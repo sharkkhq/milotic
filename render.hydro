@@ -1,6 +1,6 @@
 // user/lib/milotic/render.hydro — 1:1 elementary OS 8 / Pantheon Pixel Renderer
-// Delegates 100% of graphics math, linear-light color, SDF boxes, shadows, typography, and GVEC vectors
-// directly to user/lib/gfx/{math,color,surface,blur_shadow,font,vector}.asm and std/gfx/blit.asm.
+// Delegates 100% of graphics math, linear-light color, SDF boxes, shadows, typography, and VEX vectors
+// directly to user/lib/gfx/{math,color,surface,blur_shadow,font}.asm, user/vex/vector.asm, and std/gfx/blit.asm.
 
 import "std/gfx/blit.asm" as blit
 import "user/lib/gfx/math.asm" as math
@@ -8,7 +8,7 @@ import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
-import "user/gvec/vector.asm" as vec
+import "user/vex/vector.asm" as vec
 import "user/lib/milotic/types.hydro" as types
 import "user/lib/milotic/layout.hydro" as layout
 
@@ -906,7 +906,7 @@ region text
                         ..0,
                     }
                     blit.scale_bilinear(ctx.surface, &src_surf, &op_s)
-                elseif ctx.media_kind == types.MEDIA_KIND_GVEC and (ctx.media_data as u64) ~= 0 and ctx.media_len > 0 and (ctx.scratch as u64) ~= 0 and (ctx.media_node < 0 or ctx.media_node == node_id) then
+                elseif ctx.media_kind == types.MEDIA_KIND_VEX and (ctx.media_data as u64) ~= 0 and ctx.media_len > 0 and (ctx.scratch as u64) ~= 0 and (ctx.media_node < 0 or ctx.media_node == node_id) then
                     local vspec: vec.RenderSpec = {
                         src_ptr = ctx.media_data as u64, src_len = ctx.media_len,
                         scratch_ptr = ctx.scratch as u64, scratch_len = ctx.scratch_len,

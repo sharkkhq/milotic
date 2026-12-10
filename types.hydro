@@ -119,7 +119,7 @@ export const SFLAG_JUSTIFY_SET: u32    = 0x04
 
 // Decoded media attachment kinds for <vector>
 export const MEDIA_KIND_NONE: u32 = 0
-export const MEDIA_KIND_GVEC: u32 = 1
+export const MEDIA_KIND_VEX: u32  = 1
 export const MEDIA_KIND_PNG: u32  = 2
 
 // CSS enum encodings

@@ -2,7 +2,7 @@
 
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/font.asm" as font
-import "user/lib/rayquaza/protocol.asm" as proto
+import "user/lib/emerald/protocol.asm" as proto
 import "user/lib/milotic/types.asm" as types
 import "user/lib/milotic/uiml.asm" as uiml
 import "user/lib/milotic/css.asm" as css

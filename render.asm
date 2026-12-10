@@ -6,7 +6,7 @@ import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
-import "user/gvec/vector.asm" as vec
+import "user/vex/vector.asm" as vec
 import "user/lib/milotic/types.asm" as types
 import "user/lib/milotic/layout.asm" as layout
 struct TextDrawSpec, layout=c
