@@ -2581,11 +2581,11 @@ resolve_builtin_token:
             if t0 == t1 then
             t0 := r_s1
             if t0 ~= 0 then
-            movi @t0, 2147483648
+            movi @t0, 1140850688
             r0 := t0
             goto .ret
             end
-            movi @t0, 1291845632
+            movi @t0, 671088640
             r0 := t0
             goto .ret
             else
@@ -2594,11 +2594,11 @@ resolve_builtin_token:
             if t0 == t1 then
             t0 := r_s1
             if t0 ~= 0 then
-            movi @t0, 3422552064
+            movi @t0, 1811939328
             r0 := t0
             goto .ret
             end
-            movi @t0, 2348810240
+            movi @t0, 1207959552
             r0 := t0
             goto .ret
             else
@@ -2607,11 +2607,11 @@ resolve_builtin_token:
             if t0 == t1 then
             t0 := r_s1
             if t0 ~= 0 then
-            movi @t0, 2013265920
+            movi @t0, 1476395008
             r0 := t0
             goto .ret
             end
-            movi @t0, 939524096
+            movi @t0, 671088640
             r0 := t0
             goto .ret
             else
@@ -12679,7 +12679,7 @@ node_effective_states:
             t0 = mem8[t0]
             r_s0 := t0
             t0 := r_s2
-            t0 += 108
+            t0 += 116
             t0 = mem32[t0]
             t1 = 0
             if t0 ~= t1 then
@@ -15169,13 +15169,13 @@ resolve_tree:
             goto .ret
             end
             t0 := r_s2
-            t0 += 88
+            t0 += 96
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
-            t0 += 92
+            t0 += 100
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
@@ -15614,10 +15614,10 @@ _hstr_10799:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=4b0dcd5669184cb71cb929a6853677b4bc732b86173c90adb39644e48da51ffb target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=f2dde41958f40f6bbef98b8420f682645eaa49cd4b89f6c886a191fb87972303
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=45193f18edf578d6f865e5ff5fc78a1d79cffdc71cbca24e02b2197fa4019d08
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1ebe8a9e8c3a4bd7e034781a4259e7c6a5c3c6a05b967fb4dc9bed8b7943cf7b
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=c83eacb632a2c4187a0eb693c8f5a36135bc82543d14e287557346957baa2c8f
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff

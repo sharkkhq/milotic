@@ -2604,7 +2604,7 @@ assign_x_w:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s3
-            t0 += 96
+            t0 += 104
             t0 = mem32[t0]
             r_s4 := t0
             t0 := r_s2
@@ -2705,7 +2705,7 @@ assign_y_h:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s3
-            t0 += 96
+            t0 += 104
             t0 = mem32[t0]
             r_s4 := t0
             t0 := r_s2
@@ -2787,7 +2787,7 @@ measure_w_node:
             t0 += 268
             r_s0 := t0
             t0 = mem64[stack + frame.l0]
-            t0 += 96
+            t0 += 104
             t0 = mem32[t0]
             mem64[stack + frame.l5] = t0
             t0 := r_s0
@@ -5233,20 +5233,20 @@ assign_w_header_bar:
             t0 = 24
             mem64[stack + frame.l11] = t0
             t0 = mem64[stack + frame.l0]
-            t0 += 160
+            t0 += 168
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = mem64[stack + frame.l0]
-            t0 += 160
+            t0 += 168
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = mem64[stack + frame.l0]
-            t0 += 160
+            t0 += 168
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
@@ -5263,7 +5263,7 @@ assign_w_header_bar:
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l0]
-            t0 += 176
+            t0 += 184
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l11]
@@ -5272,14 +5272,14 @@ assign_w_header_bar:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = mem64[stack + frame.l0]
-            t0 += 176
+            t0 += 184
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = mem64[stack + frame.l0]
-            t0 += 176
+            t0 += 184
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
@@ -5295,14 +5295,14 @@ assign_w_header_bar:
             mem64[stack + frame.l10] = t0
             else
             t0 = mem64[stack + frame.l0]
-            t0 += 176
+            t0 += 184
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = mem64[stack + frame.l0]
-            t0 += 176
+            t0 += 184
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9872,7 +9872,7 @@ measure_h_node:
             t0 += 268
             r_s0 := t0
             t0 = mem64[stack + frame.l0]
-            t0 += 96
+            t0 += 104
             t0 = mem32[t0]
             mem64[stack + frame.l5] = t0
             t0 := r_s0
@@ -11814,7 +11814,7 @@ arrange_h_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
             t0 := r_s2
-            t0 += 160
+            t0 += 168
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
@@ -11823,7 +11823,7 @@ arrange_h_header_bar:
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             t0 := r_s2
-            t0 += 176
+            t0 += 184
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
@@ -15284,25 +15284,25 @@ compute:
             r_s2 := t0
             end
             t0 := r_s0
-            t0 += 100
+            t0 += 108
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 104
+            t0 += 112
             mem64[stack + frame.e0] = t0
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 96
+            t0 += 104
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 136
+            t0 += 144
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
@@ -15345,7 +15345,7 @@ end
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=21b4ec2769b1285c8a5c2022e5ebaefd0facf1723abc1e192399f54815353633
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1ebe8a9e8c3a4bd7e034781a4259e7c6a5c3c6a05b967fb4dc9bed8b7943cf7b
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=c83eacb632a2c4187a0eb693c8f5a36135bc82543d14e287557346957baa2c8f
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff

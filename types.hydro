@@ -350,6 +350,11 @@ export const MENU_ITEM_TEXT_SELALL: u8  = 8
 export const MENU_FLAG_DISABLED: u8     = 0x01
 export const MENU_FLAG_DESTRUCTIVE: u8  = 0x02
 
+// Overlay menu anchor placement modes
+export const MENU_ANCHOR_CURSOR: u8     = 0
+export const MENU_ANCHOR_WIDGET: u8     = 1
+export const MENU_ANCHOR_EXPLICIT: u8   = 2
+
 // Native File Chooser overlay constants
 export const CHOOSER_MODE_OPEN: u8      = 0
 export const CHOOSER_MODE_SAVE: u8      = 1
@@ -680,10 +685,18 @@ export struct OverlayMenu
     hovered:     i8
     pressed:     i8
     item_count:  u8
+    anchor_mode: u8
+    _pad0:       u8
+    _pad1:       u16
     target_node: i32
+    anchor_x:    i32
+    anchor_y:    i32
+    anchor_w:    i32
+    anchor_h:    i32
     box_pt:      Rect
     items:       [16]MenuItem
 end
+const assert(sizeof(OverlayMenu) == 3116)
 
 export struct OverlayDialog
     visible:         u8
@@ -817,6 +830,8 @@ export struct Tree
     last_click_y:    i32
     pointer_x_pt:    i32
     pointer_y_pt:    i32
+    last_ptr_x:      i32
+    last_ptr_y:      i32
     theme:           u32
     accent:          u32
     scale_q16:       u32
@@ -834,7 +849,7 @@ export struct Tree
     hovered_sub_idx:     i8
     hovered_scroll_id:   i32
     hovered_scroll_axis: u8
-    _pad0:               u8
+    has_last_ptr:        u8
     _pad1:               u16
     fonts:               *font.Service
     last_click_ms:       u64
@@ -946,6 +961,8 @@ region text
         tree.last_click_y = 0
         tree.pointer_x_pt = 0
         tree.pointer_y_pt = 0
+        tree.last_ptr_x = 0
+        tree.last_ptr_y = 0
         tree.theme = color.THEME_LIGHT as u32
         tree.accent = color.ACCENT_BLUE as u32
         tree.scale_q16 = math.SCALE_ONE as u32
@@ -963,7 +980,7 @@ region text
         tree.hovered_sub_idx = -1
         tree.hovered_scroll_id = -1
         tree.hovered_scroll_axis = 0
-        tree._pad0 = 0
+        tree.has_last_ptr = 0
         tree._pad1 = 0
         tree.fonts = 0 as *font.Service
         tree.last_click_ms = 0
@@ -989,7 +1006,14 @@ region text
         tree.menu.hovered = -1
         tree.menu.pressed = -1
         tree.menu.item_count = 0
+        tree.menu.anchor_mode = MENU_ANCHOR_CURSOR
+        tree.menu._pad0 = 0
+        tree.menu._pad1 = 0
         tree.menu.target_node = -1
+        tree.menu.anchor_x = 0
+        tree.menu.anchor_y = 0
+        tree.menu.anchor_w = 0
+        tree.menu.anchor_h = 0
         tree.dialog.visible = 0
         tree.dialog.destructive = 0
         tree.dialog.hovered_btn = 0
@@ -1695,16 +1719,27 @@ region text
         return n as u8
     end
 
-    export function menu_begin(tree: *Tree, x_pt: i32, y_pt: i32)
+    export function menu_begin_anchored(tree: *Tree, mode: u8, ax: i32, ay: i32, aw: i32, ah: i32)
         tree.menu.visible = 0
         tree.menu.hovered = -1
         tree.menu.pressed = -1
         tree.menu.item_count = 0
+        tree.menu.anchor_mode = mode
+        tree.menu._pad0 = 0
+        tree.menu._pad1 = 0
         tree.menu.target_node = -1
-        tree.menu.box_pt.x = x_pt
-        tree.menu.box_pt.y = y_pt
+        tree.menu.anchor_x = ax
+        tree.menu.anchor_y = ay
+        tree.menu.anchor_w = aw
+        tree.menu.anchor_h = ah
+        tree.menu.box_pt.x = ax
+        tree.menu.box_pt.y = ay
         tree.menu.box_pt.w = 0
         tree.menu.box_pt.h = 0
+    end
+
+    export function menu_begin(tree: *Tree, x_pt: i32, y_pt: i32)
+        menu_begin_anchored(tree, MENU_ANCHOR_CURSOR, x_pt, y_pt, 0, 0)
     end
 
     export function menu_add_item(tree: *Tree, spec: *const MenuItemSpec): bool
@@ -1785,12 +1820,60 @@ region text
         if vw <= 0 then vw = 800 end
         if vh <= 0 then vh = 540 end
 
-        local mx: i32 = tree.menu.box_pt.x
-        local my: i32 = tree.menu.box_pt.y
-        if mx + mw + 4 > vw then mx = vw - mw - 4 end
-        if my + mh + 4 > vh then my = vh - mh - 4 end
-        if mx < 4 then mx = 4 end
-        if my < 4 then my = 4 end
+        local ax: i32 = tree.menu.anchor_x
+        local ay: i32 = tree.menu.anchor_y
+        local aw: i32 = tree.menu.anchor_w
+        local ah: i32 = tree.menu.anchor_h
+        local mode: u8 = tree.menu.anchor_mode
+        local mx: i32 = ax
+        local my: i32 = ay
+
+        if mode == MENU_ANCHOR_WIDGET then
+            // Open neatly beneath the anchor button; right-align or flip above if overflowing viewport
+            mx = ax
+            my = ay + ah + 4
+            if mx + mw + 6 > vw then
+                mx = ax + aw - mw
+            end
+            if my + mh + 6 > vh then
+                local above_y: i32 = ay - mh - 4
+                if above_y >= 6 then
+                    my = above_y
+                else
+                    my = vh - mh - 6
+                end
+            end
+        elseif mode == MENU_ANCHOR_EXPLICIT then
+            // Use explicit coordinates with smart edge clamping
+            mx = ax
+            my = ay
+        else
+            // Cursor-anchored mode: open right next to cursor tip without pre-hovering item 1,
+            // flipping cleanly to the left or above the cursor near viewport edges
+            mx = ax + 2
+            my = ay + 2
+            if mx + mw + 6 > vw then
+                local left_x: i32 = ax - 2 - mw
+                if left_x >= 6 then
+                    mx = left_x
+                else
+                    mx = vw - mw - 6
+                end
+            end
+            if my + mh + 6 > vh then
+                local above_y: i32 = ay - 2 - mh
+                if above_y >= 6 then
+                    my = above_y
+                else
+                    my = vh - mh - 6
+                end
+            end
+        end
+
+        if mx + mw + 6 > vw then mx = vw - mw - 6 end
+        if my + mh + 6 > vh then my = vh - mh - 6 end
+        if mx < 6 then mx = 6 end
+        if my < 6 then my = 6 end
 
         tree.menu.box_pt.x = mx
         tree.menu.box_pt.y = my

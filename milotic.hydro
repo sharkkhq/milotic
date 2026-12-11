@@ -177,6 +177,10 @@ region text
         types.graph_set_label(g, corner, ptr, len)
     end
 
+    export function menu_begin_anchored(tree: *types.Tree, mode: u8, ax: i32, ay: i32, aw: i32, ah: i32)
+        types.menu_begin_anchored(tree, mode, ax, ay, aw, ah)
+    end
+
     export function menu_begin(tree: *types.Tree, x_pt: i32, y_pt: i32)
         types.menu_begin(tree, x_pt, y_pt)
     end
@@ -1352,6 +1356,9 @@ region text
         emit_event(tree, types.EVENT_NONE, -1, 0, 0)
         tree.pointer_x_pt = x_pt
         tree.pointer_y_pt = y_pt
+        tree.last_ptr_x = x_pt
+        tree.last_ptr_y = y_pt
+        tree.has_last_ptr = 1
 
         // 0. Modal File Chooser intercepts all pointer motion
         if tree.chooser.visible ~= 0 then
@@ -1573,6 +1580,9 @@ region text
         emit_event(tree, types.EVENT_NONE, -1, 0, 0)
         tree.pointer_x_pt = x_pt
         tree.pointer_y_pt = y_pt
+        tree.last_ptr_x = x_pt
+        tree.last_ptr_y = y_pt
+        tree.has_last_ptr = 1
 
         // 0. Modal File Chooser intercepts all clicks
         if tree.chooser.visible ~= 0 then
@@ -1678,12 +1688,15 @@ region text
             if is_down ~= 0 then
                 if not point_in_rect(x_pt, y_pt, &tree.menu.box_pt) then
                     types.menu_dismiss(tree)
+                    if button ~= 2 then
+                        return types.EVENT_NONE
+                    end
+                else
+                    if button == 1 then
+                        tree.menu.pressed = hit_test_menu_item(tree, x_pt, y_pt) as i8
+                    end
                     return types.EVENT_NONE
                 end
-                if button == 1 then
-                    tree.menu.pressed = hit_test_menu_item(tree, x_pt, y_pt) as i8
-                end
-                return types.EVENT_NONE
             else
                 if button == 1 then
                     local pi: i32 = tree.menu.pressed as i32

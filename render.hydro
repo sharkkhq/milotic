@@ -1691,9 +1691,9 @@ region text
                     ksh.corner_radius = kr
                     ksh.offset_y = math.scale_q16_min1(1, sc)
                     ksh.spread = math.scale_q16_min1(2, sc)
-                    local sh_a: u32 = 104
-                    if hovered then sh_a = 124 end
-                    if dark then sh_a = 160 end
+                    local sh_a: u32 = 62
+                    if hovered then sh_a = 74 end
+                    if dark then sh_a = 96 end
                     ksh.alpha = blit.mul255(sh_a, op as u32)
                     if ksh.alpha > 0 then
                         effects.draw_elevation_shadow(ctx.surface, &ksh)
@@ -1738,8 +1738,8 @@ region text
                 local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
 
                 if not active then
-                    local cb_sha: u32 = 72
-                    if dark then cb_sha = 120 end
+                    local cb_sha: u32 = 44
+                    if dark then cb_sha = 72 end
                     local csh: effects.ShadowSpec = {
                         x = bx, y = by, width = bsz, height = bsz,
                         corner_radius = cr,
@@ -1858,8 +1858,8 @@ region text
                 local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
 
                 if not active then
-                    local rb_sha: u32 = 72
-                    if dark then rb_sha = 120 end
+                    local rb_sha: u32 = 44
+                    if dark then rb_sha = 72 end
                     local rsh: effects.ShadowSpec = {
                         x = bx, y = by, width = bsz, height = bsz,
                         corner_radius = br,
@@ -2183,9 +2183,9 @@ region text
                 local kx: i32 = track_x + fill_w - knob_r
                 local ky: i32 = py + ((ph - knob_d) >> 1)
                 if not active then
-                    local sh_a: u32 = 104
-                    if hovered then sh_a = 124 end
-                    if dark then sh_a = 160 end
+                    local sh_a: u32 = 62
+                    if hovered then sh_a = 74 end
+                    if dark then sh_a = 96 end
                     local ksh: effects.ShadowSpec = {
                         x = kx, y = ky, width = knob_d, height = knob_d,
                         corner_radius = knob_r,
@@ -2492,8 +2492,8 @@ region text
             x = px, y = py, width = pw, height = ph,
             corner_radius = rad,
             offset_y = math.scale_q16_min1(2, sc),
-            spread = math.scale_q16_min1(6, sc),
-            alpha = 72,
+            spread = math.scale_q16_min1(8, sc),
+            alpha = 44,
         }
         effects.draw_elevation_shadow(ctx.surface, &sh)
 
@@ -2537,7 +2537,7 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(4, sc)
         sh.spread = math.scale_q16_min1(14, sc)
-        if dark then sh.alpha = 200 else sh.alpha = 148 end
+        if dark then sh.alpha = 96 else sh.alpha = 64 end
         effects.draw_elevation_shadow(ctx.surface, &sh)
 
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
@@ -2704,7 +2704,7 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(8, sc)
         sh.spread = math.scale_q16_min1(22, sc)
-        sh.alpha = 200
+        if dark then sh.alpha = 108 else sh.alpha = 76 end
         effects.draw_elevation_shadow(ctx.surface, &sh)
 
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
@@ -2923,7 +2923,7 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(8, sc)
         sh.spread = math.scale_q16_min1(22, sc)
-        sh.alpha = 140
+        if dark then sh.alpha = 108 else sh.alpha = 76 end
         effects.draw_elevation_shadow(ctx.surface, &sh)
 
         local card: surf.RoundedBoxSpec

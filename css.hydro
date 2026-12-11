@@ -387,17 +387,17 @@ region text
         elseif tok_id == TOK_TOAST_TEXT then
             return 0xFFFFFFFF
         elseif tok_id == TOK_SHADOW_SUBTLE then
-            // Physical 12-bit linear-light contact shadow: Light 0x4D (~30% lin) -> #D5D5D5 peak (Pantheon outset-shadow(2))
-            if dark then return 0x80000000 end
-            return 0x4D000000
+            // Physical 12-bit linear-light soft contact shadow (elementary OS 8 / Pantheon)
+            if dark then return 0x44000000 end
+            return 0x28000000
         elseif tok_id == TOK_SHADOW_ELEVATED then
-            // Physical 12-bit linear-light elevation shadow: Light 0x8C (~55% lin) -> #A6A6A6 peak (Pantheon shadow(2))
-            if dark then return 0xCC000000 end
-            return 0x8C000000
+            // Physical 12-bit linear-light soft elevation shadow (Toasts & elevated cards)
+            if dark then return 0x6C000000 end
+            return 0x48000000
         elseif tok_id == TOK_ENTRY_INSET_SHADOW then
-            // Physical 12-bit linear-light recessed inner rim: Light 0x38 (~22% lin) -> #E5E5E5 over #FFFFFF
-            if dark then return 0x78000000 end
-            return 0x38000000
+            // Physical 12-bit linear-light subtle crisp recessed inner rim
+            if dark then return 0x58000000 end
+            return 0x28000000
         elseif tok_id == TOK_WARNING_BG then
             if dark then return 0x33F9C440 end
             return 0x4DF9C440
