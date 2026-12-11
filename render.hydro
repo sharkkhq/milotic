@@ -41,19 +41,11 @@ region text
         return (na << 24) | (argb & 0x00FFFFFF)
     end
 
-    function accent_on_fill(accent: u32): u32
-        if accent == (color.ACCENT_YELLOW as u32) then
-            return 0xFF2B1F00
-        end
-        return 0xFFFFFFFF
-    end
-
-    // Desaturate/mute active accent fills toward neutral gray when window is in :backdrop
-    function dim_for_backdrop(argb: u32, dark: bool): u32
-        local a: u32 = argb & 0xFF000000
-        local gray: u32 = 0xFF9A9A9A
-        if dark then gray = 0xFF5A5A5A end
-        return (color.lerp_linear_rgb(argb, gray, 49152) & 0x00FFFFFF) | a
+    // Encode Retina-scaled inner bevel thickness (clamped 1..15px) into CornerBoxSpec.border_sides_mask bits 6..9
+    function bevel_width_bits(sc: u32): u32
+        local bw: u32 = math.scale_q16_min1(1, sc) as u32
+        if bw > 15 then bw = 15 end
+        return bw << (surf.BOX_BEVEL_WIDTH_SHIFT as u32)
     end
 
     // Exact integer vertical inset for a circular corner of radius r at horizontal distance dx from circle center
@@ -142,25 +134,6 @@ region text
         return draw_icon_exact(ctx, "application-default-icon", 24, dst, tint_argb)
     end
 
-    function utf8_char_len(ptr: *const u8, pos: u64, len: u64): u64
-        local b: u8 = ptr[pos]
-        local step: u64 = 1
-        if (b & 0xE0) == 0xC0 then
-            step = 2
-        elseif (b & 0xF0) == 0xE0 then
-            step = 3
-        elseif (b & 0xF8) == 0xF0 then
-            step = 4
-        end
-        if pos + step > len then
-            step = len - pos
-        end
-        if step == 0 then
-            step = 1
-        end
-        return step
-    end
-
     // Draw single-line or aligned text clipped to spec.rect using FontService
     function draw_text_in_rect(ctx: *const types.PaintContext, st: *const types.ComputedStyle, ptr: *const u8, len: u64, spec: *const TextDrawSpec)
         local rx: i32 = spec.rect.x
@@ -173,6 +146,20 @@ region text
         if (ctx.fonts as u64) == 0 or len == 0 or rw <= 0 or rh <= 0 then
             return
         end
+
+        // Clip strictly to text box BEFORE querying font metrics or measuring text
+        local old_x0: i32 = ctx.surface.clip_x0
+        local old_y0: i32 = ctx.surface.clip_y0
+        local old_x1: i32 = ctx.surface.clip_x1
+        local old_y1: i32 = ctx.surface.clip_y1
+        local nx0: i32 = i32_max(old_x0, rx)
+        local ny0: i32 = i32_max(old_y0, ry)
+        local nx1: i32 = i32_min(old_x1, rx + rw)
+        local ny1: i32 = i32_min(old_y1, ry + rh)
+        if nx0 >= nx1 or ny0 >= ny1 then
+            return
+        end
+
         local ppem_q6: u32 = layout.style_ppem_q6(st, scale_q16)
         local face: u32 = layout.style_font_face(st)
 
@@ -202,22 +189,17 @@ region text
             ..0,
         }
 
-        local tw_q6: i32 = font.measure_text(ctx.fonts, &dp, ptr, len)
-        local tw: i32 = (tw_q6 + 63) >> 6
+        blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
 
-        // Clip strictly to text box
-        local old_x0: i32 = ctx.surface.clip_x0
-        local old_y0: i32 = ctx.surface.clip_y0
-        local old_x1: i32 = ctx.surface.clip_x1
-        local old_y1: i32 = ctx.surface.clip_y1
-        local nx0: i32 = i32_max(old_x0, rx)
-        local ny0: i32 = i32_max(old_y0, ry)
-        local nx1: i32 = i32_min(old_x1, rx + rw)
-        local ny1: i32 = i32_min(old_y1, ry + rh)
-        if nx0 >= nx1 or ny0 >= ny1 then
+        // Fast path: start-aligned clipped text needs zero upfront measurement
+        if st.text_overflow == types.TEXT_CLIP and align == types.TEXT_START then
+            font.draw_text(ctx.fonts, ctx.surface, &dp, ptr, len)
+            blit.set_clip(ctx.surface, old_x0, old_y0, old_x1, old_y1)
             return
         end
-        blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
+
+        local tw_q6: i32 = font.measure_text(ctx.fonts, &dp, ptr, len)
+        local tw: i32 = (tw_q6 + 63) >> 6
 
         local has_nl: bool = false
         if st.text_overflow == types.TEXT_WRAP then
@@ -267,13 +249,7 @@ region text
             if st.text_overflow == types.TEXT_ELLIPSIS and tw > rw then
                 local dots_w: i32 = (font.measure_text(ctx.fonts, &dp, "...", 3) + 63) >> 6
                 local avail: i32 = i32_max(0, rw - dots_w)
-                local fit: u64 = 0
-                while fit < len do
-                    local step: u64 = utf8_char_len(ptr, fit, len)
-                    local sw: i32 = (font.measure_text(ctx.fonts, &dp, ptr, fit + step) + 63) >> 6
-                    if sw > avail then break end
-                    fit += step
-                end
+                local fit: u64 = layout.fit_text_prefix(ctx.fonts, &dp, ptr, len, avail)
                 local end_x_q6: i32 = font.draw_text(ctx.fonts, ctx.surface, &dp, ptr, fit)
                 dp.x_q6 = end_x_q6
                 font.draw_text(ctx.fonts, ctx.surface, &dp, "...", 3)
@@ -394,9 +370,10 @@ region text
         end
 
         // Determine uniform border (equal width & color on all 4 sides) vs per-side borders
-        local uniform_border: bool = (st.border_w.top > 0 and st.border_w.top == st.border_w.right and st.border_w.top == st.border_w.bottom and st.border_w.top == st.border_w.left and st.border_c_top == st.border_c_bottom and st.border_c_left == st.border_c_right and st.border_c_top == st.border_c_left)
+        local suppress_box: bool = (n.tag == types.Tag.ProgressBar or n.tag == types.Tag.Switch)
+        local uniform_border: bool = (not suppress_box) and (st.border_w.top > 0 and st.border_w.top == st.border_w.right and st.border_w.top == st.border_w.bottom and st.border_w.top == st.border_w.left and st.border_c_top == st.border_c_bottom and st.border_c_left == st.border_c_right and st.border_c_top == st.border_c_left)
         local eff_bg_kind: u8 = st.bg_kind
-        if n.tag == types.Tag.ProgressBar then
+        if suppress_box then
             eff_bg_kind = types.BG_NONE
         end
         local bg0: u32 = apply_opacity(st.bg_color0, op)
@@ -412,15 +389,15 @@ region text
             end
         end
         local hi_c: u32 = 0
-        if st.highlight_w > 0 then
+        if (not suppress_box) and st.highlight_w > 0 then
             hi_c = apply_opacity(st.highlight_color, op)
             // Enable Pantheon 4-sided specular bevel (bright highlight) or recessed inset rim (dark shadow)
             // on uniformly-bordered controls (buttons, cards, entries, active tabs, spin-buttons)
             if uniform_border and bdr_c ~= 0 and hi_c ~= 0 then
                 if (hi_c & 0xFF) >= 128 then
-                    sides_mask |= surf.BOX_FLAG_OUTSET_BEVEL as u32
+                    sides_mask |= (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 else
-                    sides_mask |= surf.BOX_FLAG_INSET_RIM as u32
+                    sides_mask |= (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                 end
             end
         end
@@ -578,7 +555,7 @@ region text
         end
 
         // 3. Per-side borders when non-uniform (e.g. HeaderBar bottom hairline, Sidebar right hairline)
-        if not uniform_border then
+        if (not uniform_border) and (not suppress_box) then
             if st.border_w.top > 0 then
                 local bt: i32 = math.scale_q16_min1(st.border_w.top, sc)
                 fill_solid_rect(ctx.surface, px, py, pw, bt, apply_opacity(st.border_c_top, op))
@@ -626,7 +603,7 @@ region text
                 surf.draw_rounded_box(ctx.surface, &pill)
             end
 
-            local isz: i32 = math.scale_q16(16, sc)
+            local isz: i32 = math.scale_q16(types.ICON_DEFAULT_PT, sc)
             local ir: types.Rect
             make_rect(cx + ((cw - isz) >> 1), cy + ((ch - isz) >> 1), isz, isz, &ir)
             if not draw_icon_exact(ctx, "window-close-symbolic", 21, &ir, fg) then
@@ -683,8 +660,8 @@ region text
 
         // If HeaderBar has no SLOT_CENTER child and root window has a title, render Retina-scaled centered title
         local has_center: bool = false
-        local margin_px: i32 = math.scale_q16(48, sc)
-        local pad_slot_px: i32 = math.scale_q16(8, sc)
+        local margin_px: i32 = math.scale_q16(types.HEADER_TITLE_MARGIN_PT, sc)
+        local pad_slot_px: i32 = math.scale_q16(types.HEADER_BTN_GAP_PT, sc)
         local min_left_px: i32 = n.box_px.x + margin_px
         local max_right_px: i32 = n.box_px.x + n.box_px.w - margin_px
         local c: i32 = n.first_child
@@ -827,9 +804,9 @@ region text
         local eff_acc500: u32 = accent500
         local eff_acc700: u32 = accent700
         if is_backdrop then
-            eff_acc300 = dim_for_backdrop(accent300, dark)
-            eff_acc500 = dim_for_backdrop(accent500, dark)
-            eff_acc700 = dim_for_backdrop(accent700, dark)
+            eff_acc300 = color.dim_for_backdrop(accent300, tree.theme)
+            eff_acc500 = color.dim_for_backdrop(accent500, tree.theme)
+            eff_acc700 = color.dim_for_backdrop(accent700, tree.theme)
         end
 
         local pad_l: i32 = math.scale_q16(st.padding.left + st.border_w.left, sc)
@@ -915,7 +892,7 @@ region text
                 local tx: i32 = ix
                 local tw: i32 = iw
                 if n.tag == types.Tag.BackButton then
-                    local isz: i32 = math.scale_q16(14, sc)
+                    local isz: i32 = math.scale_q16(types.BACK_ICON_PT, sc)
                     local ir: types.Rect
                     make_rect(tx, iy + ((ih - isz) >> 1), isz, isz, &ir)
                     local drew_back: bool = draw_icon_exact(ctx, "pan-start-symbolic", 18, &ir, fg)
@@ -929,11 +906,11 @@ region text
                         ts.align = types.TEXT_CENTER
                         draw_text_in_rect(ctx, st, "<", 1, &ts)
                     end
-                    local step: i32 = isz + math.scale_q16(4, sc)
+                    local step: i32 = isz + math.scale_q16(types.BACK_ICON_GAP_PT, sc)
                     tx += step
                     tw = i32_max(0, tw - step)
                 elseif n.icon_name.len > 0 then
-                    local isz: i32 = math.scale_q16(16, sc)
+                    local isz: i32 = math.scale_q16(types.BUTTON_ICON_PT, sc)
                     local icy: i32 = iy + ((ih - isz) >> 1)
                     local iptr: *const u8 = types.span_ptr(tree, &n.icon_name)
                     local ir: types.Rect
@@ -943,7 +920,7 @@ region text
                     else
                         make_rect(tx, icy, isz, isz, &ir)
                         draw_icon_named(ctx, iptr, n.icon_name.len as u64, &ir, fg)
-                        local step: i32 = isz + math.scale_q16(6, sc)
+                        local step: i32 = isz + math.scale_q16(types.BUTTON_ICON_GAP_PT, sc)
                         tx += step
                         tw = i32_max(0, tw - step)
                     end
@@ -1018,7 +995,7 @@ region text
                             sel.inner_highlight_argb = apply_opacity(0x2A000000, op)
                         end
                         sel.border_width_px = bdr_px as u32
-                        sel.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+                        sel.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                         surf.draw_bordered_box_ex(ctx.surface, &sel)
                     elseif k == hov_seg then
                         local hs: surf.CornerBoxSpec
@@ -1068,7 +1045,7 @@ region text
                         end
                     end
                     if slen > 5 and types.bytes_equal(sptr, 5, "icon:", 5) then
-                        local isz: i32 = math.scale_q16(16, sc)
+                        local isz: i32 = math.scale_q16(types.ICON_DEFAULT_PT, sc)
                         local icr: types.Rect
                         make_rect(sx + ((sw - isz) >> 1), py + ((ph - isz) >> 1), isz, isz, &icr)
                         draw_icon_named(ctx, &sptr[5], (slen - 5) as u64, &icr, lfg)
@@ -1120,15 +1097,14 @@ region text
                 track.radius_bl = tr_rad
                 track.border_width_px = bdr_px
                 if checked then
-                    local fill_hi: u32 = 0x18FFFFFF
-                    if dark then fill_hi = 0x10B0B0B0 end
+                    local fill_hi: u32 = color.fill_highlight(tree.theme)
                     if active then
                         track.fill_top_argb = apply_opacity(eff_acc700, op)
                         track.fill_bottom_argb = apply_opacity(eff_acc700, op)
                         track.inner_highlight_argb = 0
                     elseif hovered then
                         track.fill_top_argb = apply_opacity(eff_acc500, op)
-                        track.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(eff_acc500, eff_acc700, 42598), op)
+                        track.fill_bottom_argb = apply_opacity(color.suggested_hover_bottom(eff_acc500, eff_acc700), op)
                         track.inner_highlight_argb = apply_opacity(fill_hi, op)
                     else
                         track.fill_top_argb = apply_opacity(eff_acc500, op)
@@ -1136,7 +1112,7 @@ region text
                         track.inner_highlight_argb = apply_opacity(fill_hi, op)
                     end
                     track.border_argb = apply_opacity(eff_acc700, op)
-                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 else
                     if dark then
                         if active then
@@ -1165,12 +1141,12 @@ region text
                         if hovered then track.border_argb = apply_opacity(0x7C000000, op) else track.border_argb = apply_opacity(0x64000000, op) end
                         track.inner_highlight_argb = apply_opacity(0x38000000, op)
                     end
-                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                 end
                 surf.draw_bordered_box_ex(ctx.surface, &track)
 
                 // Elementary crisp circular thumb with linear-light contact shadow & bevel
-                local pad_k: i32 = math.scale_q16_min1(2, sc)
+                local pad_k: i32 = math.scale_q16_min1(types.SWITCH_KNOB_PAD_PT, sc)
                 local kd: i32 = i32_max(6, ph - (pad_k << 1))
                 local kr: i32 = kd >> 1
                 local kx: i32 = px + pad_k
@@ -1217,7 +1193,7 @@ region text
                     knob.fill_bottom_argb = apply_opacity(0xFFEEEEEE, op)
                     if hovered then knob.border_argb = apply_opacity(0x7C000000, op) else knob.border_argb = apply_opacity(0x64000000, op) end
                     knob.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
-                    knob.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                    knob.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 end
                 surf.draw_bordered_box_ex(ctx.surface, &knob)
             end
@@ -1227,10 +1203,10 @@ region text
             if op > 0 then
                 local checked: bool = (n.state_flags & types.STATE_CHECKED) ~= 0
                 local mixed: bool = (n.widget_flags & types.WFLAG_MIXED) ~= 0
-                local bsz: i32 = math.scale_q16(16, sc)
+                local bsz: i32 = math.scale_q16(types.CHECK_BOX_PT, sc)
                 local bx: i32 = ix
-                local by: i32 = py + ((ph - bsz) >> 1)
-                local cr: i32 = math.scale_q16_min1(3, sc)
+                local by: i32 = iy + ((ih - bsz) >> 1)
+                local cr: i32 = math.scale_q16_min1(types.CHECK_RADIUS_PT, sc)
                 local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
 
                 if not active then
@@ -1258,17 +1234,16 @@ region text
                 cb.radius_br = cr
                 cb.radius_bl = cr
                 cb.border_width_px = bdr_px
-                cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 if checked or mixed then
-                    local fill_hi: u32 = 0x18FFFFFF
-                    if dark then fill_hi = 0x10B0B0B0 end
+                    local fill_hi: u32 = color.fill_highlight(tree.theme)
                     if active then
                         cb.fill_top_argb = apply_opacity(eff_acc700, op)
                         cb.fill_bottom_argb = apply_opacity(eff_acc700, op)
                         cb.inner_highlight_argb = 0
                     elseif hovered then
                         cb.fill_top_argb = apply_opacity(eff_acc500, op)
-                        cb.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(eff_acc500, eff_acc700, 42598), op)
+                        cb.fill_bottom_argb = apply_opacity(color.suggested_hover_bottom(eff_acc500, eff_acc700), op)
                         cb.inner_highlight_argb = apply_opacity(fill_hi, op)
                     else
                         cb.fill_top_argb = apply_opacity(eff_acc500, op)
@@ -1300,7 +1275,7 @@ region text
                             cb.fill_bottom_argb = apply_opacity(0xFFE2E2E2, op)
                             cb.border_argb = apply_opacity(0x80000000, op)
                             cb.inner_highlight_argb = apply_opacity(0x38000000, op)
-                            cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+                            cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                         elseif hovered then
                             cb.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
                             cb.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
@@ -1316,7 +1291,7 @@ region text
                 end
                 surf.draw_bordered_box_ex(ctx.surface, &cb)
 
-                local mark_c: u32 = apply_opacity(accent_on_fill(tree.accent), op)
+                local mark_c: u32 = apply_opacity(color.contrast_ink(eff_acc500), op)
                 if is_backdrop then
                     if dark then mark_c = apply_opacity(0xFFD0D0D0, op) else mark_c = apply_opacity(0xFFFFFFFF, op) end
                 end
@@ -1334,7 +1309,7 @@ region text
                 end
 
                 if n.text.len > 0 then
-                    local gap_px: i32 = math.scale_q16(8, sc)
+                    local gap_px: i32 = math.scale_q16(types.CHECK_GAP_PT, sc)
                     local ptr: *const u8 = types.span_ptr(tree, &n.text)
                     local tx: i32 = bx + bsz + gap_px
                     local ts: TextDrawSpec
@@ -1348,10 +1323,10 @@ region text
             local op: u8 = st.opacity
             if op > 0 then
                 local checked: bool = (n.state_flags & types.STATE_CHECKED) ~= 0
-                local bsz: i32 = math.scale_q16(16, sc)
+                local bsz: i32 = math.scale_q16(types.CHECK_BOX_PT, sc)
                 local br: i32 = bsz >> 1
                 local bx: i32 = ix
-                local by: i32 = py + ((ph - bsz) >> 1)
+                local by: i32 = iy + ((ih - bsz) >> 1)
                 local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
 
                 if not active then
@@ -1379,17 +1354,16 @@ region text
                 rb.radius_br = br
                 rb.radius_bl = br
                 rb.border_width_px = bdr_px
-                rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 if checked then
-                    local fill_hi: u32 = 0x18FFFFFF
-                    if dark then fill_hi = 0x10B0B0B0 end
+                    local fill_hi: u32 = color.fill_highlight(tree.theme)
                     if active then
                         rb.fill_top_argb = apply_opacity(eff_acc700, op)
                         rb.fill_bottom_argb = apply_opacity(eff_acc700, op)
                         rb.inner_highlight_argb = 0
                     elseif hovered then
                         rb.fill_top_argb = apply_opacity(eff_acc500, op)
-                        rb.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(eff_acc500, eff_acc700, 42598), op)
+                        rb.fill_bottom_argb = apply_opacity(color.suggested_hover_bottom(eff_acc500, eff_acc700), op)
                         rb.inner_highlight_argb = apply_opacity(fill_hi, op)
                     else
                         rb.fill_top_argb = apply_opacity(eff_acc500, op)
@@ -1421,7 +1395,7 @@ region text
                             rb.fill_bottom_argb = apply_opacity(0xFFE2E2E2, op)
                             rb.border_argb = apply_opacity(0x80000000, op)
                             rb.inner_highlight_argb = apply_opacity(0x38000000, op)
-                            rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+                            rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                         elseif hovered then
                             rb.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
                             rb.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
@@ -1438,7 +1412,7 @@ region text
                 surf.draw_bordered_box_ex(ctx.surface, &rb)
 
                 if checked then
-                    local dot_d: i32 = math.scale_q16(6, sc)
+                    local dot_d: i32 = math.scale_q16(types.RADIO_DOT_PT, sc)
                     local dot: surf.RoundedBoxSpec
                     dot.x = bx + ((bsz - dot_d) >> 1)
                     dot.y = by + ((bsz - dot_d) >> 1)
@@ -1446,9 +1420,9 @@ region text
                     dot.height = dot_d
                     dot.radius_px = dot_d >> 1
                     dot._pad = 0
-                    if (not is_backdrop) and tree.accent == (color.ACCENT_YELLOW as u32) then
-                        dot.fill_top = apply_opacity(0xFF2B1F00, op)
-                        dot.fill_bottom = apply_opacity(0xFF2B1F00, op)
+                    if (not is_backdrop) and color.contrast_ink(eff_acc500) == 0xFF1A1A1A then
+                        dot.fill_top = apply_opacity(0xFF1A1A1A, op)
+                        dot.fill_bottom = apply_opacity(0xFF1A1A1A, op)
                     else
                         dot.fill_top = apply_opacity(0xFFFFFFFF, op)
                         dot.fill_bottom = apply_opacity(0xFFF0F0F0, op)
@@ -1459,7 +1433,7 @@ region text
                 end
 
                 if n.text.len > 0 then
-                    local gap_px: i32 = math.scale_q16(8, sc)
+                    local gap_px: i32 = math.scale_q16(types.CHECK_GAP_PT, sc)
                     local ptr: *const u8 = types.span_ptr(tree, &n.text)
                     local tx: i32 = bx + bsz + gap_px
                     local ts: TextDrawSpec
@@ -1473,7 +1447,7 @@ region text
 
             local tx: i32 = ix
             local tw: i32 = iw
-            local isz: i32 = math.scale_q16(14, sc)
+            local isz: i32 = math.scale_q16(types.SEARCH_ICON_PT, sc)
             local muted: u32 = apply_opacity(0xFF7A7A7A, st.opacity)
             if dark then muted = apply_opacity(0xFF9A9A9A, st.opacity) end
 
@@ -1481,7 +1455,7 @@ region text
                 local ir: types.Rect
                 make_rect(tx, py + ((ph - isz) >> 1), isz, isz, &ir)
                 draw_icon_named(ctx, "edit-find-symbolic", 18, &ir, muted)
-                local step: i32 = isz + math.scale_q16(6, sc)
+                local step: i32 = isz + math.scale_q16(types.SEARCH_ICON_GAP_PT, sc)
                 tx += step
                 tw = i32_max(0, tw - step)
                 if n.value.len > 0 then
@@ -1510,7 +1484,7 @@ region text
             if (ctx.fonts as u64) ~= 0 and n.value.len > 0 and caret > 0 then
                 caret_px = (font.measure_text(ctx.fonts, &dp, types.span_ptr(tree, &n.value), caret as u64) + 63) >> 6
             end
-            local caret_pad: i32 = math.scale_q16_min1(4, sc)
+            local caret_pad: i32 = math.scale_q16_min1(types.ENTRY_CARET_PAD_PT, sc)
             local text_x0: i32 = tx
             if st.text_align == types.TEXT_END then
                 local total_px: i32 = 0
@@ -1605,8 +1579,8 @@ region text
             local op: u8 = st.opacity
             if op > 0 then
                 local bdr_px: i32 = math.scale_q16_min1(1, sc)
-                local track_h: i32 = math.scale_q16_min1(5, sc)
-                local knob_d: i32 = math.scale_q16(16, sc)
+                local track_h: i32 = math.scale_q16_min1(types.SLIDER_TRACK_H_PT, sc)
+                local knob_d: i32 = math.scale_q16(types.SLIDER_KNOB_PT, sc)
                 local knob_r: i32 = knob_d >> 1
                 local track_x: i32 = px + knob_r
                 local track_w: i32 = i32_max(1, pw - knob_d)
@@ -1717,13 +1691,13 @@ region text
                     kn.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
                     kn.border_argb = apply_opacity(0x80000000, op)
                     kn.inner_highlight_argb = apply_opacity(0xDDFFFFFF, op)
-                    kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                    kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 else
                     kn.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
                     kn.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
                     kn.border_argb = apply_opacity(0x64000000, op)
                     kn.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
-                    kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                    kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 end
                 surf.draw_bordered_box_ex(ctx.surface, &kn)
             end
@@ -1767,8 +1741,8 @@ region text
                     fx = in_x + ((in_w_tot - fw) >> 1)
                 else
                     local frac: i32 = n.num_val
-                    if frac > 1000 then frac = 1000 end
-                    fw = math.divide_signed_64((in_w_tot as i64) * (frac as i64), 1000) as i32
+                    if frac > types.PROGRESS_MAX_PERMILLE then frac = types.PROGRESS_MAX_PERMILLE end
+                    fw = math.divide_signed_64((in_w_tot as i64) * (frac as i64), types.PROGRESS_MAX_PERMILLE as i64) as i32
                 end
                 if fw > 0 then
                     local fl: surf.RoundedBoxSpec
@@ -1790,16 +1764,14 @@ region text
                         fl.fill_bottom = apply_opacity(accent500, op)
                     end
                     fl.border_color = 0
-                    local pb_hi: u32 = 0x18FFFFFF
-                    if dark then pb_hi = 0x10B0B0B0 end
-                    fl.highlight_color = apply_opacity(pb_hi, op)
+                    fl.highlight_color = apply_opacity(color.fill_highlight(tree.theme), op)
                     surf.draw_bordered_box(ctx.surface, &fl)
                 end
             end
 
         when .SpinButton then
             local bdr_px: i32 = math.scale_q16_min1(1, sc)
-            local btn_w: i32 = math.scale_q16(24, sc)
+            local btn_w: i32 = math.scale_q16(types.SPIN_BTN_W_PT, sc)
             local val_w: i32 = i32_max(0, pw - (btn_w << 1))
             local bdr_c: u32 = apply_opacity(0x58000000, st.opacity)
             if dark then bdr_c = apply_opacity(0x8C000000, st.opacity) end
@@ -1831,7 +1803,7 @@ region text
             fill_solid_rect(ctx.surface, mx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
             fill_solid_rect(ctx.surface, plx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
 
-            local isz: i32 = math.scale_q16(14, sc)
+            local isz: i32 = math.scale_q16(types.SPIN_ICON_PT, sc)
             local ir_m: types.Rect
             make_rect(mx + ((btn_w - isz) >> 1), py + ((ph - isz) >> 1), isz, isz, &ir_m)
             if not draw_icon_exact(ctx, "list-remove-symbolic", 20, &ir_m, fg) then
@@ -1860,9 +1832,9 @@ region text
                         local div_c: u32 = 0x52000000
                         if dark then div_c = 0x8C000000 end
                         if st.direction == types.DIR_ROW then
-                            fill_solid_rect(ctx.surface, ch0.box_px.x + ch0.box_px.w, py, math.scale_q16_min1(1, sc), ph, div_c)
+                            fill_solid_rect(ctx.surface, ch0.box_px.x + ch0.box_px.w, py, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), ph, div_c)
                         else
-                            fill_solid_rect(ctx.surface, px, ch0.box_px.y + ch0.box_px.h, pw, math.scale_q16_min1(1, sc), div_c)
+                            fill_solid_rect(ctx.surface, px, ch0.box_px.y + ch0.box_px.h, pw, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), div_c)
                         end
                     end
                 end
@@ -1878,10 +1850,10 @@ region text
         if layout.scrollbar_thumb_rect(n, &tr) then
             local dragging: bool = (tree.drag_mode == types.DRAG_SCROLLBAR and tree.drag_node_id == node_id)
             local hovering: bool = (tree.hovered_scroll_id == node_id and tree.hovered_scroll_axis == 1)
-            local w_pt: i32 = 4
+            local w_pt: i32 = types.SCROLLBAR_IDLE_THICK_PT
             local x_pt: i32 = tr.x + 1
             if dragging or hovering then
-                w_pt = 6
+                w_pt = types.SCROLLBAR_ACTIVE_THICK_PT
                 x_pt = tr.x - 1
             end
 
@@ -1912,10 +1884,10 @@ region text
         if layout.scrollbar_h_thumb_rect(n, &hr) then
             local dragging_h: bool = (tree.drag_mode == types.DRAG_SCROLLBAR_H and tree.drag_node_id == node_id)
             local hovering_h: bool = (tree.hovered_scroll_id == node_id and tree.hovered_scroll_axis == 2)
-            local h_pt: i32 = 4
+            local h_pt: i32 = types.SCROLLBAR_IDLE_THICK_PT
             local y_pt: i32 = hr.y + 1
             if dragging_h or hovering_h then
-                h_pt = 6
+                h_pt = types.SCROLLBAR_ACTIVE_THICK_PT
                 y_pt = hr.y - 1
             end
 
@@ -2051,7 +2023,7 @@ region text
         card.radius_br = rad
         card.radius_bl = rad
         card.border_width_px = bdr_px
-        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         if dark then
             card.fill_top_argb = 0xFA303030
             card.fill_bottom_argb = 0xFA292929
@@ -2218,7 +2190,7 @@ region text
         card.radius_br = rad
         card.radius_bl = rad
         card.border_width_px = bdr_px
-        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         if dark then
             card.fill_top_argb = 0xFF363636
             card.fill_bottom_argb = 0xFF2E2E2E
@@ -2327,10 +2299,9 @@ region text
         local fw: i32 = math.scale_q16(d.confirm_rect_pt.w, sc)
         local fh: i32 = math.scale_q16(d.confirm_rect_pt.h, sc)
         local fb_rad: i32 = math.scale_q16(4, sc)
-        local fb_hi: u32 = 0x18FFFFFF
+        local fb_hi: u32 = color.fill_highlight(tree.theme)
         local fb_ins: u32 = 0x38000000
         if dark then
-            fb_hi = 0x10B0B0B0
             fb_ins = 0x78000000
         end
         local fbtn: surf.CornerBoxSpec
@@ -2350,19 +2321,19 @@ region text
                 fbtn.fill_bottom_argb = red700
                 fbtn.border_argb = 0xFF7A0000
                 fbtn.inner_highlight_argb = fb_ins
-                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
             elseif d.hovered_btn == 2 then
                 fbtn.fill_top_argb = 0xFFCE2F37
                 fbtn.fill_bottom_argb = 0xFFAF1315
                 fbtn.border_argb = 0xFF7A0000
                 fbtn.inner_highlight_argb = fb_hi
-                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
             else
                 fbtn.fill_top_argb = red500
                 fbtn.fill_bottom_argb = red700
                 fbtn.border_argb = red700
                 fbtn.inner_highlight_argb = fb_hi
-                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
             end
         else
             local accent900: u32 = color.accent_shade(tree.accent, color.SHADE_900 as u32)
@@ -2371,21 +2342,21 @@ region text
                 fbtn.fill_bottom_argb = accent700
                 fbtn.border_argb = accent900
                 fbtn.inner_highlight_argb = fb_ins
-                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
             elseif d.hovered_btn == 2 then
                 fbtn.fill_top_argb = accent500
-                fbtn.fill_bottom_argb = color.lerp_linear_rgb(accent500, accent700, 42598)
+                fbtn.fill_bottom_argb = color.suggested_hover_bottom(accent500, accent700)
                 fbtn.border_argb = accent900
                 fbtn.inner_highlight_argb = fb_hi
-                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
             else
                 fbtn.fill_top_argb = accent500
                 fbtn.fill_bottom_argb = accent700
                 fbtn.border_argb = accent700
                 fbtn.inner_highlight_argb = fb_hi
-                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
             end
-            f_fg = accent_on_fill(tree.accent)
+            f_fg = color.contrast_ink(accent500)
         end
         surf.draw_bordered_box_ex(ctx.surface, &fbtn)
 
@@ -2630,7 +2601,7 @@ region text
                     local ic_fg: u32 = fg_sec
                     if ent.is_dir ~= 0 then ic_fg = accent500 end
                     if is_sel then
-                        local sel_ink: u32 = accent_on_fill(tree.accent)
+                        local sel_ink: u32 = color.contrast_ink(accent500)
                         rfg = sel_ink
                         ic_fg = sel_ink
                     end
@@ -2798,10 +2769,9 @@ region text
         local fh: i32 = math.scale_q16(fc.confirm_rect_pt.h, sc)
         local fb_rad: i32 = math.scale_q16(4, sc)
         local fb_bdr: u32 = math.scale_q16_min1(1, sc) as u32
-        local fb_hi: u32 = 0x18FFFFFF
+        local fb_hi: u32 = color.fill_highlight(tree.theme)
         local fb_ins: u32 = 0x38000000
         if dark then
-            fb_hi = 0x10B0B0B0
             fb_ins = 0x78000000
         end
         local accent900: u32 = color.accent_shade(tree.accent, color.SHADE_900 as u32)
@@ -2820,24 +2790,24 @@ region text
             fbtn.fill_bottom_argb = accent700
             fbtn.border_argb = accent900
             fbtn.inner_highlight_argb = fb_ins
-            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
+            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
         elseif fc.hovered_part == types.CHOOSER_HIT_CONFIRM then
             fbtn.fill_top_argb = accent500
-            fbtn.fill_bottom_argb = color.lerp_linear_rgb(accent500, accent700, 42598)
+            fbtn.fill_bottom_argb = color.suggested_hover_bottom(accent500, accent700)
             fbtn.border_argb = accent900
             fbtn.inner_highlight_argb = fb_hi
-            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         else
             fbtn.fill_top_argb = accent500
             fbtn.fill_bottom_argb = accent700
             fbtn.border_argb = accent700
             fbtn.inner_highlight_argb = fb_hi
-            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
+            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         end
         surf.draw_bordered_box_ex(ctx.surface, &fbtn)
 
         local ots: TextDrawSpec
-        make_text_spec(&ots, fx, fy, fw, fh, accent_on_fill(tree.accent))
+        make_text_spec(&ots, fx, fy, fw, fh, color.contrast_ink(accent500))
         ots.scale_q16 = sc
         ots.align = types.TEXT_CENTER
         if fc.mode == types.CHOOSER_MODE_SAVE then
@@ -2847,7 +2817,36 @@ region text
         end
     end
 
-    // Public API: Paint the entire retained Styled Box Tree into ctx.surface (O(depth) sibling-pointer DFS with clip stack)
+    // Conservative visual bounding box intersection with surface clip rect (accounts for focus rings & both CSS shadows)
+    function node_intersects_clip(n: *const types.Node, s: *const blit.BlitSurface, sc: u32): bool
+        local pad: i32 = math.scale_q16_min1(4, sc)
+        local x0: i32 = n.box_px.x - pad
+        local y0: i32 = n.box_px.y - pad
+        local x1: i32 = n.box_px.x + n.box_px.w + pad
+        local y1: i32 = n.box_px.y + n.box_px.h + pad
+        local st: *const types.ComputedStyle = &n.style
+        if st.shadow_count >= 1 then
+            local dx0: i32 = math.scale_q16(st.shadow0_dx, sc)
+            local dy0: i32 = math.scale_q16(st.shadow0_dy, sc)
+            local sp0: i32 = math.scale_q16(st.shadow0_blur, sc) + 2
+            x0 = i32_min(x0, n.box_px.x + dx0 - sp0)
+            y0 = i32_min(y0, n.box_px.y + dy0 - sp0)
+            x1 = i32_max(x1, n.box_px.x + n.box_px.w + dx0 + sp0)
+            y1 = i32_max(y1, n.box_px.y + n.box_px.h + dy0 + sp0)
+        end
+        if st.shadow_count >= 2 then
+            local dx1: i32 = math.scale_q16(st.shadow1_dx, sc)
+            local dy1: i32 = math.scale_q16(st.shadow1_dy, sc)
+            local sp1: i32 = math.scale_q16(st.shadow1_blur, sc) + 2
+            x0 = i32_min(x0, n.box_px.x + dx1 - sp1)
+            y0 = i32_min(y0, n.box_px.y + dy1 - sp1)
+            x1 = i32_max(x1, n.box_px.x + n.box_px.w + dx1 + sp1)
+            y1 = i32_max(y1, n.box_px.y + n.box_px.h + dy1 + sp1)
+        end
+        return x1 > s.clip_x0 and x0 < s.clip_x1 and y1 > s.clip_y0 and y0 < s.clip_y1
+    end
+
+    // Public API: Paint the entire retained Styled Box Tree into ctx.surface (O(depth) sibling-pointer DFS with two-tier clip culling)
     export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
         if (tree as u64) == 0 or (ctx as u64) == 0 or (ctx.surface as u64) == 0 or tree.root < 0 then
             return
@@ -2871,22 +2870,20 @@ region text
             if descending then
                 local visible: bool = (n.style.display ~= types.DISPLAY_NONE) and ((n.widget_flags & types.WFLAG_HIDDEN) == 0) and (n.box_px.w > 0) and (n.box_px.h > 0)
                 if visible then
-                    paint_box_chrome(tree, ctx, n, sc)
-                    paint_widget_content(tree, ctx, cur, sc)
-                    paint_focus_ring(tree, ctx, n, sc)
+                    local in_clip: bool = node_intersects_clip(n, ctx.surface, sc)
+                    if in_clip then
+                        paint_box_chrome(tree, ctx, n, sc)
+                        paint_widget_content(tree, ctx, cur, sc)
+                        paint_focus_ring(tree, ctx, n, sc)
+                    end
 
                     if n.first_child >= 0 and depth < 39 then
-                        clip_pushed[depth as u64] = 0
-                        if n.style.overflow == types.OVERFLOW_CLIP or n.style.overflow == types.OVERFLOW_SCROLL or n.tag == types.Tag.ScrollView then
+                        local is_clipping: bool = (n.style.overflow == types.OVERFLOW_CLIP or n.style.overflow == types.OVERFLOW_SCROLL or n.tag == types.Tag.ScrollView)
+                        if is_clipping then
                             local ox0: i32 = ctx.surface.clip_x0
                             local oy0: i32 = ctx.surface.clip_y0
                             local ox1: i32 = ctx.surface.clip_x1
                             local oy1: i32 = ctx.surface.clip_y1
-                            clip_x0[depth as u64] = ox0
-                            clip_y0[depth as u64] = oy0
-                            clip_x1[depth as u64] = ox1
-                            clip_y1[depth as u64] = oy1
-                            clip_pushed[depth as u64] = 1
                             // Inset child clip rect by container border widths so scrolled/clipped children never overwrite borders
                             local cbl: i32 = 0
                             local cbr: i32 = 0
@@ -2900,13 +2897,27 @@ region text
                             local ny0: i32 = i32_max(oy0, n.box_px.y + cbt)
                             local nx1: i32 = i32_min(ox1, n.box_px.x + n.box_px.w - cbr)
                             local ny1: i32 = i32_min(oy1, n.box_px.y + n.box_px.h - cbb)
-                            blit.set_clip(ctx.surface, nx0, ny0, i32_max(nx0, nx1), i32_max(ny0, ny1))
+                            if nx0 < nx1 and ny0 < ny1 then
+                                clip_x0[depth as u64] = ox0
+                                clip_y0[depth as u64] = oy0
+                                clip_x1[depth as u64] = ox1
+                                clip_y1[depth as u64] = oy1
+                                clip_pushed[depth as u64] = 1
+                                blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
+                                depth += 1
+                                cur = n.first_child
+                                continue
+                            end
+                        else
+                            clip_pushed[depth as u64] = 0
+                            depth += 1
+                            cur = n.first_child
+                            continue
                         end
-                        depth += 1
-                        cur = n.first_child
-                        continue
                     end
-                    paint_scrollbar(tree, ctx, cur, sc)
+                    if in_clip then
+                        paint_scrollbar(tree, ctx, cur, sc)
+                    end
                 end
                 descending = false
             else
@@ -2926,7 +2937,10 @@ region text
                         end
                     end
                     if cur >= 0 then
-                        paint_scrollbar(tree, ctx, cur, sc)
+                        local pn: *const types.Node = types.node_const(tree, cur)
+                        if node_intersects_clip(pn, ctx.surface, sc) then
+                            paint_scrollbar(tree, ctx, cur, sc)
+                        end
                     end
                 end
             end

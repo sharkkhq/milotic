@@ -296,10 +296,7 @@ region text
             local c: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
             return (c & 0x00FFFFFF) | 0x80000000
         elseif tok_id == TOK_ACCENT_ON_FILL then
-            if accent == (color.ACCENT_YELLOW as u32) then
-                return 0xFF2B1F00
-            end
-            return 0xFFFFFFFF
+            return color.contrast_ink(color.accent_shade(accent, color.SHADE_500 as u32))
         elseif tok_id == TOK_WINDOW_BG then
             if dark then return 0xFF333333 end
             return 0xFFFAFAFA
@@ -421,16 +418,14 @@ region text
             if dark then return 0xFF2E2E2E end
             return 0xFFE0E0E0
         elseif tok_id == TOK_FILL_HIGHLIGHT then
-            // Linear-light calibrated bevel on saturated/colored fills (matches Pantheon Light & 5x dimmer Dark)
-            if dark then return 0x10B0B0B0 end
-            return 0x18FFFFFF
+            return color.fill_highlight(theme)
         elseif tok_id == TOK_SUGGESTED_HOV_TOP then
             // Subtle in-family gloss lift within 500..700 (stays WCAG AA >= 4.5:1 on Blue/Purple/Pink/Red/Graphite)
             return color.accent_shade(accent, color.SHADE_500 as u32)
         elseif tok_id == TOK_SUGGESTED_HOV_BOT then
             local c500: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
             local c700: u32 = color.accent_shade(accent, color.SHADE_700 as u32)
-            return color.lerp_linear_rgb(c500, c700, 42598)
+            return color.suggested_hover_bottom(c500, c700)
         end
         return 0
     end
@@ -442,14 +437,17 @@ region text
         if cref.kind == types.COLOR_SOLID then
             return cref.val
         end
-        // COLOR_TOKEN: check overlay overrides first
+        // COLOR_TOKEN: check overlay overrides first (only when an overlay sheet was appended)
         local cnt: u32 = sheet.token_count
-        local i: i32 = (cnt as i32) - 1
-        while i >= 0 do
-            if sheet.tokens[i as u64].hash == cref.val and sheet.tokens[i as u64].from_overlay ~= 0 then
-                return sheet.tokens[i as u64].argb
+        local i: i32 = 0
+        if sheet.is_overlay ~= 0 then
+            i = (cnt as i32) - 1
+            while i >= 0 do
+                if sheet.tokens[i as u64].hash == cref.val and sheet.tokens[i as u64].from_overlay ~= 0 then
+                    return sheet.tokens[i as u64].argb
+                end
+                i -= 1
             end
-            i -= 1
         end
         // Dynamic built-in theme/accent token
         if cref._p0 ~= 0 then
@@ -1474,6 +1472,12 @@ region text
         return false
     end
 
+    function class_bloom_bits(h: u32): u16
+        local b0: u32 = (1 as u32) << (h & 15)
+        local b1: u32 = (1 as u32) << ((h >> 4) & 15)
+        return (b0 | b1) as u16
+    end
+
     // Parse a rule block: `selector (, selector)* { decl* }`
     function parse_rule(p: *CssParser): bool
         local first_rule: u32 = p.sheet.rule_count
@@ -1487,11 +1491,11 @@ region text
             end
             local rule: *types.CssRule = &p.sheet.rules[p.sheet.rule_count as u64]
             rule.has_parent = 0
-            rule._pad0 = 0
+            rule.parent_tag = 0
             rule.specificity = 0
             rule.decl_start = 0
             rule.decl_count = 0
-            rule._pad1 = 0
+            rule.self_class_bloom = 0
 
             local c1: types.SelectorCompound
             local s1, ok1 = parse_compound(p, &c1)
@@ -1508,13 +1512,22 @@ region text
                 copy_compound(&rule.parent_sel, &c1)
                 copy_compound(&rule.self_sel, &c2)
                 rule.has_parent = 1
+                rule.parent_tag = c1.tag
                 rule.specificity = s1 + s2
                 if not skip_ws_and_comments(p) then return false end
             else
                 copy_compound(&rule.self_sel, &c1)
                 rule.has_parent = 0
+                rule.parent_tag = 0
                 rule.specificity = s1
             end
+
+            local bloom: u16 = 0
+            local scnt: u32 = rule.self_sel.class_count as u32
+            for bi in 0 ..< scnt do
+                bloom |= class_bloom_bits(rule.self_sel.class_hashes[bi as u64])
+            end
+            rule.self_class_bloom = bloom
 
             p.sheet.rule_count += 1
             sel_count += 1
@@ -1896,6 +1909,25 @@ region text
         apply_tag_defaults(n, theme)
 
         // Collect all matching rules & sort by (specificity << 12) | rule_index
+        local n_tag: u8 = n.tag as u8
+        local n_states: u8 = node_effective_states(tree, n)
+        local n_bloom: u16 = 0
+        local is_hidden: bool = false
+        local nc_cnt: u32 = n.class_count as u32
+        for ci in 0 ..< nc_cnt do
+            local chash: u32 = n.class_hashes[ci as u64]
+            if chash == hidden_hash then
+                is_hidden = true
+            end
+            n_bloom |= class_bloom_bits(chash)
+        end
+        local p_tag: u8 = 0
+        local pnode: *const types.Node = 0 as *const types.Node
+        if n.parent >= 0 then
+            pnode = types.node_const(tree, n.parent)
+            p_tag = pnode.tag as u8
+        end
+
         local match_idx: [64]u32
         local match_key: [64]u32
         local match_cnt: u32 = 0
@@ -1903,14 +1935,27 @@ region text
 
         for r in 0 ..< rcnt do
             local rule: *const types.CssRule = &sheet.rules[r as u64]
-            if not match_compound(tree, n, &rule.self_sel) then
+            if (rule.self_class_bloom & n_bloom) ~= rule.self_class_bloom then
+                continue
+            end
+            if rule.self_sel.tag ~= 0 and rule.self_sel.tag ~= n_tag then
+                continue
+            end
+            if rule.self_sel.state_mask ~= 0 and (n_states & rule.self_sel.state_mask) ~= rule.self_sel.state_mask then
                 continue
             end
             if rule.has_parent ~= 0 then
                 if n.parent < 0 then
                     continue
                 end
-                local pnode: *const types.Node = types.node_const(tree, n.parent)
+                if rule.parent_tag ~= 0 and rule.parent_tag ~= p_tag then
+                    continue
+                end
+            end
+            if not match_compound(tree, n, &rule.self_sel) then
+                continue
+            end
+            if rule.has_parent ~= 0 then
                 if not match_compound(tree, pnode, &rule.parent_sel) then
                     continue
                 end
@@ -1942,7 +1987,7 @@ region text
         end
 
         // Built-in .hidden invariant: always wins over app display rules
-        if types.has_class_hash(n, hidden_hash) then
+        if is_hidden then
             n.style.display = types.DISPLAY_NONE
         end
     end

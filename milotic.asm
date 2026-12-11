@@ -5522,7 +5522,13 @@ update_scrollbar_from_y:
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             t0 = sext32(t0)
-            t0 -= 8
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 -= t1
             t0 = sext32(t0)
             r_s4 := t0
             t0 := r_s4
@@ -5713,7 +5719,13 @@ update_scrollbar_from_x:
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             t0 = sext32(t0)
-            t0 -= 8
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 -= t1
             t0 = sext32(t0)
             r_s4 := t0
             t0 := r_s4
@@ -7237,7 +7249,12 @@ update_slider_from_x:
             t0 := r_s0
             t0 += 236
             t0 = smem32[t0]
-            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 16
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
             t0 := r_s0
@@ -9021,7 +9038,7 @@ text_backspace:
             a2 := t0
             t0 := r_s4
             a3 := t0
-            addr.near @t0, _hstr_6296
+            addr.near @t0, _hstr_6324
             a4 := t0
             t0 = 0
             a5 := t0
@@ -9059,7 +9076,7 @@ text_backspace:
             t0 += 152
             t0 = mem32[t0]
             a3 := t0
-            addr.near @t0, _hstr_6327
+            addr.near @t0, _hstr_6355
             a4 := t0
             t0 = 0
             a5 := t0
@@ -10380,7 +10397,13 @@ on_pointer_move:
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l24]
-            t0 -= 48
+            mem64[stack + frame.e1] = t0
+            t0 = 24
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 -= t1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -10544,9 +10567,9 @@ on_pointer_button_at:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u8[16], l23: u64, l24: u64, l25: u8[16], l26: u64, l27: u64, l28: u64, l29: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u8[16], l23: u64, l24: u64, l25: u8[16], l26: u64, l27: u64, l28: u64, l29: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-            r_s1 := a1
+            r_s2 := a1
             r_s3 := a2
             mem64[stack + frame.l3] = a3
             mem64[stack + frame.l4] = a4
@@ -10568,7 +10591,7 @@ on_pointer_button_at:
             t0 := r_s0
             t0 += 80
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
@@ -10595,7 +10618,7 @@ on_pointer_button_at:
             t0 = mem64[stack + frame.l4]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10615,7 +10638,7 @@ on_pointer_button_at:
             invoke chooser_cancel
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10638,7 +10661,7 @@ on_pointer_button_at:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10661,7 +10684,7 @@ on_pointer_button_at:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10684,7 +10707,7 @@ on_pointer_button_at:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10702,7 +10725,7 @@ on_pointer_button_at:
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -10771,7 +10794,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L192
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10797,7 +10820,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L193
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10823,7 +10846,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L194
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -10844,7 +10867,7 @@ on_pointer_button_at:
             if t0 == t1 then
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11048,7 +11071,7 @@ on_pointer_button_at:
             t0 = mem64[stack + frame.l4]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11073,7 +11096,7 @@ on_pointer_button_at:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11098,7 +11121,7 @@ on_pointer_button_at:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11152,7 +11175,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L200
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11181,7 +11204,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L201
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11225,7 +11248,7 @@ on_pointer_button_at:
             t0 = mem64[stack + frame.l4]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11257,7 +11280,7 @@ on_pointer_button_at:
             mem64[stack + frame.e0] = t0
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11291,7 +11314,7 @@ on_pointer_button_at:
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11338,7 +11361,7 @@ on_pointer_button_at:
             if t0 ~= t1 then
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11388,7 +11411,7 @@ on_pointer_button_at:
             if t0 ~= 0 then
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11438,7 +11461,7 @@ on_pointer_button_at:
             a0 := t0
             t0 = mem64[stack + frame.l16]
             a1 := t0
-            t0 := r_s1
+            t0 := r_s2
             a2 := t0
             t0 := r_s3
             a3 := t0
@@ -11454,7 +11477,7 @@ on_pointer_button_at:
             a1 := t0
             t0 = mem64[stack + frame.l16]
             a2 := t0
-            t0 := r_s1
+            t0 := r_s2
             a3 := t0
             t0 := r_s3
             t0:32 := t0:32
@@ -11499,7 +11522,7 @@ on_pointer_button_at:
             end
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11525,7 +11548,7 @@ on_pointer_button_at:
             invoke emit_event
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11558,7 +11581,7 @@ on_pointer_button_at:
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -11593,7 +11616,7 @@ on_pointer_button_at:
             end
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11619,7 +11642,7 @@ on_pointer_button_at:
             a0 := t0
             t0 = mem64[stack + frame.l19]
             a1 := t0
-            t0 := r_s1
+            t0 := r_s2
             a2 := t0
             t0 := r_s3
             a3 := t0
@@ -11630,7 +11653,7 @@ on_pointer_button_at:
             end
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11748,7 +11771,7 @@ on_pointer_button_at:
             end
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -11784,7 +11807,7 @@ on_pointer_button_at:
             t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l25
             t0 = smem32[t0]
@@ -11798,7 +11821,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L207
             end
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l25
             t0 = smem32[t0]
@@ -11822,7 +11845,7 @@ on_pointer_button_at:
             t0 := r_s0
             t0 += 64
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e1] = t0
             addr_stack @t0, frame.l25
             t0 = smem32[t0]
@@ -11846,7 +11869,7 @@ on_pointer_button_at:
             a0 := t0
             t0 = mem64[stack + frame.l23]
             a1 := t0
-            t0 := r_s1
+            t0 := r_s2
             a2 := t0
             invoke update_scrollbar_from_x
             end
@@ -11912,7 +11935,7 @@ on_pointer_button_at:
             end
             t0 := r_s0
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             t0 := r_s3
             a2 := t0
@@ -12022,7 +12045,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L210
             end
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
             t0 += 72
@@ -12130,7 +12153,7 @@ on_pointer_button_at:
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
@@ -12202,7 +12225,7 @@ on_pointer_button_at:
             a0 := t0
             t0 = mem64[stack + frame.l27]
             a1 := t0
-            t0 := r_s1
+            t0 := r_s2
             a2 := t0
             invoke update_slider_from_x
             goto .ret
@@ -12283,7 +12306,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L215
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -12319,7 +12342,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L216
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -12437,8 +12460,8 @@ on_pointer_button_at:
             a1 := t0
             invoke types.node_ptr
             t0 := r0
-            r_s2 := t0
-            t0 := r_s2
+            r_s1 := t0
+            t0 := r_s1
             t0 += 26
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -12456,7 +12479,7 @@ on_pointer_button_at:
             t0 := r_s4
             a1 := t0
             invoke types.mark_dirty
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 18
@@ -12465,11 +12488,11 @@ on_pointer_button_at:
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             t0 := r_s3
             a1 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 236
             a2 := t0
             invoke point_in_rect
@@ -12556,7 +12579,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L219
             end
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
             t0 += 72
@@ -12605,7 +12628,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L224
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 128
             t0 += 4
             t0 = mem32[t0]
@@ -12628,7 +12651,7 @@ on_pointer_button_at:
             if t0 ~= 0 then
                 goto .L226
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 16
@@ -12641,7 +12664,7 @@ on_pointer_button_at:
             if t0 ~= 0 then
                 goto .L225
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 17
@@ -12667,7 +12690,7 @@ on_pointer_button_at:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 16
@@ -12679,7 +12702,7 @@ on_pointer_button_at:
             if t0 ~= 0 then
                 goto .L228
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 17
@@ -12690,16 +12713,16 @@ on_pointer_button_at:
             end
             .L228:
             if t0 ~= 0 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 156
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 152
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -12733,7 +12756,7 @@ on_pointer_button_at:
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
@@ -12748,7 +12771,7 @@ on_pointer_button_at:
             t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 11
@@ -12760,7 +12783,7 @@ on_pointer_button_at:
             if t0 ~= 0 then
                 goto .L229
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 3
@@ -12784,7 +12807,7 @@ on_pointer_button_at:
             invoke emit_event
             goto .ret
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 13
@@ -12796,7 +12819,7 @@ on_pointer_button_at:
             if t0 ~= 0 then
                 goto .L230
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 14
@@ -12807,7 +12830,7 @@ on_pointer_button_at:
             end
             .L230:
             if t0 ~= 0 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 27
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12822,14 +12845,14 @@ on_pointer_button_at:
             mem8[t1] = t0
             t0 = 0
             mem64[stack + frame.l33] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 8
             t0 &= t1
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             mem64[stack + frame.e0] = t0
             t0 = 8
@@ -12845,7 +12868,7 @@ on_pointer_button_at:
             t0 = 0
             mem64[stack + frame.l33] = t0
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             mem64[stack + frame.e0] = t0
             t0 = mem8[t0]
@@ -12874,7 +12897,7 @@ on_pointer_button_at:
             invoke emit_event
             goto .ret
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 15
@@ -12897,7 +12920,7 @@ on_pointer_button_at:
             invoke emit_event
             goto .ret
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 12
@@ -12919,7 +12942,7 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L231
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 236
             t0 += 8
             t0 = smem32[t0]
@@ -12931,9 +12954,9 @@ on_pointer_button_at:
             end
             .L231:
             if t0 ~= 0 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
             t0 += 236
             t0 = smem32[t0]
             t1 := t0
@@ -12948,7 +12971,7 @@ on_pointer_button_at:
             t0 = mem64[stack + frame.e0]
             t0 *= t1
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 236
             t0 += 8
             t0 = smem32[t0]
@@ -12971,7 +12994,7 @@ on_pointer_button_at:
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 172
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l36]
@@ -12996,16 +13019,16 @@ on_pointer_button_at:
             goto .ret
             end
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 19
             if t0 == t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 236
             t0 += 8
             t0 = smem32[t0]
@@ -13014,7 +13037,7 @@ on_pointer_button_at:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 168
             t0 = smem32[t0]
             mem64[stack + frame.l38] = t0
@@ -13024,7 +13047,7 @@ on_pointer_button_at:
             t0 = 1
             mem64[stack + frame.l38] = t0
             end
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l37]
             t0 -= 24
@@ -13032,7 +13055,7 @@ on_pointer_button_at:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=s t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 172
             t0 = smem32[t0]
             t1 = mem64[stack + frame.l38]
@@ -13041,18 +13064,18 @@ on_pointer_button_at:
             mem64[stack + frame.l39] = t0
             t0 = mem64[stack + frame.l39]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 164
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 164
             t0 = smem32[t0]
             mem64[stack + frame.l39] = t0
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 172
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l39]
@@ -13076,15 +13099,21 @@ on_pointer_button_at:
             invoke emit_event
             goto .ret
             else
-            t0 := r_s1
+            t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l37]
-            t0 -= 48
+            mem64[stack + frame.e1] = t0
+            t0 = 24
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 -= t1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=s t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 172
             t0 = smem32[t0]
             t1 = mem64[stack + frame.l38]
@@ -13093,18 +13122,18 @@ on_pointer_button_at:
             mem64[stack + frame.l40] = t0
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 160
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <s t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 160
             t0 = smem32[t0]
             mem64[stack + frame.l40] = t0
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 172
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l40]
@@ -13130,12 +13159,49 @@ on_pointer_button_at:
             end
             end
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 17
             if t0 == t1 then
-            t0 := r_s2
+            t0 := r_s1
+            t0 += 236
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t0 += 236
+            t0 += 8
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t0 += 268
+            t0 += 76
+            t0 += 4
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t0 += 268
+            t0 += 128
+            t0 += 4
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 -= 14
+            t0 = sext32(t0)
+            t0 -= 4
+            t0 = sext32(t0)
+            mem64[stack + frame.l41] = t0
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -13148,24 +13214,8 @@ on_pointer_button_at:
             if t0 == 0 then
                 goto .L232
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 236
-            t0 = smem32[t0]
-            mem64[stack + frame.e1] = t0
-            t0 := r_s2
-            t0 += 236
-            t0 += 8
-            t0 = smem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 -= 26
-            t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = mem64[stack + frame.l41]
             if t0 >=s t1 then
                 t0 = 1
             else
@@ -13173,20 +13223,20 @@ on_pointer_button_at:
             end
             .L232:
             if t0 ~= 0 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 152
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 156
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13222,37 +13272,37 @@ on_pointer_button_at:
             if t0 ~= 0 then
             t0 := r_s0
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 = smem32[t0]
             a1 := t0
             invoke types.node_const
             t0 := r0
-            mem64[stack + frame.l41] = t0
-            t0 = mem64[stack + frame.l41]
+            mem64[stack + frame.l42] = t0
+            t0 = mem64[stack + frame.l42]
             t0 += 4
             t0 = smem32[t0]
-            mem64[stack + frame.l42] = t0
-            t0 = 0
             mem64[stack + frame.l43] = t0
             t0 = 0
             mem64[stack + frame.l44] = t0
+            t0 = 0
+            mem64[stack + frame.l45] = t0
             .L233:
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l43]
             t1 = 0
             if t0 <s t1 then
                 goto .L234
             end
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l43]
             a1 := t0
             invoke types.node_ptr
             t0 := r0
-            mem64[stack + frame.l45] = t0
-            t0 = mem64[stack + frame.l42]
+            mem64[stack + frame.l46] = t0
+            t0 = mem64[stack + frame.l43]
             t1 := r_s4
             if t0 == t1 then
-            t0 = mem64[stack + frame.l45]
+            t0 = mem64[stack + frame.l46]
             t0 += 26
             mem64[stack + frame.e0] = t0
             t0 = mem8[t0]
@@ -13260,10 +13310,10 @@ on_pointer_button_at:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 = mem64[stack + frame.l43]
-            mem64[stack + frame.l44] = t0
+            t0 = mem64[stack + frame.l44]
+            mem64[stack + frame.l45] = t0
             else
-            t0 = mem64[stack + frame.l45]
+            t0 = mem64[stack + frame.l46]
             t0 += 26
             mem64[stack + frame.e0] = t0
             t0 = 8
@@ -13279,17 +13329,17 @@ on_pointer_button_at:
             end
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l43]
             a1 := t0
             invoke types.mark_dirty
-            t0 = mem64[stack + frame.l45]
+            t0 = mem64[stack + frame.l46]
             t0 += 16
             t0 = smem32[t0]
-            mem64[stack + frame.l42] = t0
-            t0 = mem64[stack + frame.l43]
+            mem64[stack + frame.l43] = t0
+            t0 = mem64[stack + frame.l44]
             t0 += 1
             t0 = sext32(t0)
-            mem64[stack + frame.l43] = t0
+            mem64[stack + frame.l44] = t0
             goto .L233
             .L234:
             t0 := r_s0
@@ -13298,14 +13348,14 @@ on_pointer_button_at:
             a1 := t0
             t0 := r_s4
             a2 := t0
-            t0 = mem64[stack + frame.l44]
+            t0 = mem64[stack + frame.l45]
             a3 := t0
             t0 = 0
             a4 := t0
             invoke emit_event
             goto .ret
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 112
             t0 += 4
             t0 = mem32[t0]
@@ -14551,7 +14601,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l22]
             a3 := t0
-            addr.near @t0, _hstr_10438
+            addr.near @t0, _hstr_10490
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15025,7 +15075,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l28]
             a3 := t0
-            addr.near @t0, _hstr_10793
+            addr.near @t0, _hstr_10845
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15081,7 +15131,7 @@ on_key:
             t0 += 152
             t0 = mem32[t0]
             a3 := t0
-            addr.near @t0, _hstr_10838
+            addr.near @t0, _hstr_10890
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15146,7 +15196,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l31]
             a3 := t0
-            addr.near @t0, _hstr_10886
+            addr.near @t0, _hstr_10938
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15214,7 +15264,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l32]
             a3 := t0
-            addr.near @t0, _hstr_10936
+            addr.near @t0, _hstr_10988
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15852,39 +15902,39 @@ _hstr_1947:
     byte "Ctrl+A", 0
 _hstr_2359:
     byte 0
-_hstr_6296:
+_hstr_6324:
     byte 0
-_hstr_6327:
+_hstr_6355:
     byte 0
-_hstr_10438:
+_hstr_10490:
     byte 0
-_hstr_10793:
+_hstr_10845:
     byte 0
-_hstr_10838:
+_hstr_10890:
     byte 0
-_hstr_10886:
+_hstr_10938:
     byte 0
-_hstr_10936:
+_hstr_10988:
     byte 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=e75a5b2949d5ae3757594ca776cecfc85a563384b1ad656d8f883e5efe758520
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=0d4ea1902c3a858a341b18dca20cf295de918d22457ec2158b1dd5537a3785ad
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=46e52fdf7a314b3ee8087c6b985997bb7d8bc50c1628070c3bf35d72897903f4
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=03ae25f2155c4164a35bb3e76df196dbd34f1c5f51812489cc6eb992a99a6731
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=f2dde41958f40f6bbef98b8420f682645eaa49cd4b89f6c886a191fb87972303
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=21b4ec2769b1285c8a5c2022e5ebaefd0facf1723abc1e192399f54815353633
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=1f47815521585c183ceb30a5c48d7f3cda77d96289fa293e419311f2e14ad5c2
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=35d42131a997cd299a6ddbb0a4faab3dc092ea0dc264ca4842247076806663a4
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=e21aad2c9e83f52abbf27d76e7474063e199f5b384b02ca72f1fdcf0b48ba3cb
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=52e269980c3480c1188321d42fdf015e32b1d44b365d2e9b2479ccd7b4896a4a
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=f57b0dfbb9ef9326751c1e884e66234b4bf45851ccecfc870c71eac75d770fa8
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=d4bbeae3b37ad913a3cd3f5ad76c689580fa3d4955a4707a5da00dbb37ed80d8
 // @hydro-input kind=asm path=user/lib/emerald/protocol.asm ver=0.0.0 blake3=122518e4eca07126110827a56bf77cff057404899466556edfd6ed2a163b051a
-// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=c2f1b13e760d3e2e4da7011e10f96f4c26f9a144488078799c04add39313cfa5
-// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=3d17a8c3391bf313a962215ae967adb74ecc50d7c674c94317174b2cf06f11d9
+// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=7f59fb968522290151986516c73ddb43b3ccb0567fb1c083644e327087565031
+// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
-// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=ba817f04828b7675fee81f91f93d0160cfb03a9ab9af9c87d66a288d0e4a2d03
+// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=25d98bc4371cd4f8ccb8d85da7d6f79f1dfbd3d743ce93c5e2d39451092380f1
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=fefd0e3b81c452fee6a6383b3b9f1f4f48343eaa98bfb6c0e3fde3119446f671
 // @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7

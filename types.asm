@@ -88,7 +88,63 @@ WFLAG_HIDDEN = 8
 WFLAG_DIRTY = 16
 WFLAG_CUSTOM_SPLIT = 32
 WFLAG_ROW_DIR = 64
-WFLAG_HAS_BORDER = 128
+WFLAG_LINE_BREAK = 128
+ICON_DEFAULT_PT = 16
+SWITCH_W_PT = 44
+SWITCH_H_PT = 24
+SWITCH_KNOB_PAD_PT = 2
+CHECK_BOX_PT = 16
+CHECK_GAP_PT = 8
+CHECK_MIN_H_PT = 18
+CHECK_RADIUS_PT = 3
+RADIO_DOT_PT = 6
+BUTTON_ICON_PT = 16
+BUTTON_ICON_GAP_PT = 6
+BACK_ICON_PT = 14
+BACK_ICON_GAP_PT = 4
+HEADER_MIN_H_PT = 44
+HEADER_BTN_PT = 24
+HEADER_BTN_GAP_PT = 8
+HEADER_SLOT_GAP_PT = 6
+HEADER_TITLE_MARGIN_PT = 48
+MODE_ICON_SEG_W_PT = 32
+MODE_SEG_PAD_X_PT = 20
+MODE_PAD_Y_PT = 8
+MODE_MIN_H_PT = 26
+ENTRY_PREF_W_PT = 140
+ENTRY_MIN_W_PT = 48
+ENTRY_MIN_H_PT = 20
+ENTRY_CARET_PAD_PT = 4
+SEARCH_ICON_PT = 14
+SEARCH_ICON_GAP_PT = 6
+SLIDER_PREF_W_PT = 120
+SLIDER_H_PT = 22
+SLIDER_MIN_W_PT = 48
+SLIDER_TRACK_H_PT = 5
+SLIDER_KNOB_PT = 16
+PROGRESS_PREF_W_PT = 120
+PROGRESS_H_PT = 6
+PROGRESS_MIN_W_PT = 32
+PROGRESS_MAX_PERMILLE = 1000
+SPIN_PREF_W_PT = 96
+SPIN_H_PT = 28
+SPIN_BTN_W_PT = 24
+SPIN_ICON_PT = 14
+SPLIT_DEFAULT_PT = 220
+SPLIT_MIN_PANE_PT = 48
+SPLIT_DIVIDER_PT = 1
+SPLIT_HIT_SLOP_PT = 3
+SCROLLBAR_MIN_BOX_PT = 12
+SCROLLBAR_THUMB_MIN_PT = 20
+SCROLLBAR_MARGIN_PT = 4
+SCROLLBAR_INSET_PT = 9
+SCROLLBAR_TRACK_THICK_PT = 5
+SCROLLBAR_IDLE_THICK_PT = 4
+SCROLLBAR_ACTIVE_THICK_PT = 6
+SCROLLBAR_HIT_STRIP_PT = 14
+MEDIA_DEFAULT_PT = 32
+LABEL_WRAP_MIN_CAP_PT = 160
+OVERLAY_BOTTOM_PAD_PT = 18
 SFLAG_SHRINK_SET = 1
 SFLAG_TEXT_ALIGN_SET = 2
 SFLAG_JUSTIFY_SET = 4
@@ -564,21 +620,21 @@ struct CssRule, layout=c
     parent_sel: SelectorCompound
     self_sel: SelectorCompound
     has_parent: u8
-    _pad0: u8
+    parent_tag: u8
     specificity: u16
     decl_start: u32
     decl_count: u16
-    _pad1: u16
+    self_class_bloom: u16
 end
 assert CssRule.SIZE == 92
 assert CssRule.parent_sel == 0
 assert CssRule.self_sel == 40
 assert CssRule.has_parent == 80
-assert CssRule._pad0 == 81
+assert CssRule.parent_tag == 81
 assert CssRule.specificity == 82
 assert CssRule.decl_start == 84
 assert CssRule.decl_count == 88
-assert CssRule._pad1 == 90
+assert CssRule.self_class_bloom == 90
 
 struct StyleDecl, layout=c
     prop: u16
@@ -2508,7 +2564,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2375
+            addr.near @t0, _hstr_2543
             a2 := t0
             t0 = 3
             a3 := t0
@@ -2523,7 +2579,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2386
+            addr.near @t0, _hstr_2554
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2538,7 +2594,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2397
+            addr.near @t0, _hstr_2565
             a2 := t0
             t0 = 11
             a3 := t0
@@ -2560,7 +2616,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2415
+            addr.near @t0, _hstr_2583
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2575,7 +2631,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2426
+            addr.near @t0, _hstr_2594
             a2 := t0
             t0 = 9
             a3 := t0
@@ -2597,7 +2653,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2444
+            addr.near @t0, _hstr_2612
             a2 := t0
             t0 = 4
             a3 := t0
@@ -2619,7 +2675,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2462
+            addr.near @t0, _hstr_2630
             a2 := t0
             t0 = 10
             a3 := t0
@@ -2641,7 +2697,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2480
+            addr.near @t0, _hstr_2648
             a2 := t0
             t0 = 4
             a3 := t0
@@ -2663,7 +2719,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2498
+            addr.near @t0, _hstr_2666
             a2 := t0
             t0 = 5
             a3 := t0
@@ -2678,7 +2734,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2509
+            addr.near @t0, _hstr_2677
             a2 := t0
             t0 = 8
             a3 := t0
@@ -2700,7 +2756,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2527
+            addr.near @t0, _hstr_2695
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2722,7 +2778,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2545
+            addr.near @t0, _hstr_2713
             a2 := t0
             t0 = 7
             a3 := t0
@@ -2744,7 +2800,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2563
+            addr.near @t0, _hstr_2731
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2766,7 +2822,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2581
+            addr.near @t0, _hstr_2749
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2788,7 +2844,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2599
+            addr.near @t0, _hstr_2767
             a2 := t0
             t0 = 5
             a3 := t0
@@ -2803,7 +2859,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2610
+            addr.near @t0, _hstr_2778
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2818,7 +2874,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2621
+            addr.near @t0, _hstr_2789
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2833,7 +2889,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2632
+            addr.near @t0, _hstr_2800
             a2 := t0
             t0 = 10
             a3 := t0
@@ -2848,7 +2904,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2643
+            addr.near @t0, _hstr_2811
             a2 := t0
             t0 = 11
             a3 := t0
@@ -2863,7 +2919,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2654
+            addr.near @t0, _hstr_2822
             a2 := t0
             t0 = 11
             a3 := t0
@@ -2878,7 +2934,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2665
+            addr.near @t0, _hstr_2833
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2900,7 +2956,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2683
+            addr.near @t0, _hstr_2851
             a2 := t0
             t0 = 10
             a3 := t0
@@ -2922,7 +2978,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2701
+            addr.near @t0, _hstr_2869
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2944,7 +3000,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2719
+            addr.near @t0, _hstr_2887
             a2 := t0
             t0 = 6
             a3 := t0
@@ -4204,6 +4260,7 @@ add_node:
             t0 += 30
             mem64[stack + frame.e0] = t0
             t0 = 16
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             t0 = 0
@@ -7543,7 +7600,7 @@ dialog_show:
             a0 := t0
             t0 = 24
             a1 := t0
-            addr.near @t0, _hstr_6020
+            addr.near @t0, _hstr_6190
             a2 := t0
             t0 = 6
             a3 := t0
@@ -7612,7 +7669,7 @@ dialog_show:
             a0 := t0
             t0 = 24
             a1 := t0
-            addr.near @t0, _hstr_6062
+            addr.near @t0, _hstr_6232
             a2 := t0
             t0 = 2
             a3 := t0
@@ -10048,65 +10105,65 @@ has_class_hash:
 end
 
 region rodata
-_hstr_2375:
+_hstr_2543:
     byte "box", 0
-_hstr_2386:
+_hstr_2554:
     byte "button", 0
-_hstr_2397:
+_hstr_2565:
     byte "back-button", 0
-_hstr_2415:
+_hstr_2583:
     byte "canvas", 0
-_hstr_2426:
+_hstr_2594:
     byte "check-box", 0
-_hstr_2444:
+_hstr_2612:
     byte "grid", 0
-_hstr_2462:
+_hstr_2630:
     byte "header-bar", 0
-_hstr_2480:
+_hstr_2648:
     byte "icon", 0
-_hstr_2498:
+_hstr_2666:
     byte "label", 0
-_hstr_2509:
+_hstr_2677:
     byte "list-box", 0
-_hstr_2527:
+_hstr_2695:
     byte "mode-buttons", 0
-_hstr_2545:
+_hstr_2713:
     byte "overlay", 0
-_hstr_2563:
+_hstr_2731:
     byte "progress-bar", 0
-_hstr_2581:
+_hstr_2749:
     byte "radio-button", 0
-_hstr_2599:
+_hstr_2767:
     byte "stack", 0
-_hstr_2610:
+_hstr_2778:
     byte "switch", 0
-_hstr_2621:
+_hstr_2789:
     byte "slider", 0
-_hstr_2632:
+_hstr_2800:
     byte "split-pane", 0
-_hstr_2643:
+_hstr_2811:
     byte "scroll-view", 0
-_hstr_2654:
+_hstr_2822:
     byte "spin-button", 0
-_hstr_2665:
+_hstr_2833:
     byte "search-field", 0
-_hstr_2683:
+_hstr_2851:
     byte "text-field", 0
-_hstr_2701:
+_hstr_2869:
     byte "vector", 0
-_hstr_2719:
+_hstr_2887:
     byte "window", 0
-_hstr_6020:
+_hstr_6190:
     byte "Cancel", 0
-_hstr_6062:
+_hstr_6232:
     byte "OK", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=52e269980c3480c1188321d42fdf015e32b1d44b365d2e9b2479ccd7b4896a4a
-// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=3d17a8c3391bf313a962215ae967adb74ecc50d7c674c94317174b2cf06f11d9
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=f57b0dfbb9ef9326751c1e884e66234b4bf45851ccecfc870c71eac75d770fa8
+// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
 // @hydro-provenance-end

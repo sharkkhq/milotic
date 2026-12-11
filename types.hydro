@@ -110,7 +110,65 @@ export const WFLAG_HIDDEN: u8        = 0x08
 export const WFLAG_DIRTY: u8         = 0x10
 export const WFLAG_CUSTOM_SPLIT: u8  = 0x20
 export const WFLAG_ROW_DIR: u8       = 0x40
-export const WFLAG_HAS_BORDER: u8    = 0x80
+export const WFLAG_LINE_BREAK: u8    = 0x80
+
+// Canonical Widget Chrome Geometry Constants (logical pt; shared across layout, render & hit-test)
+export const ICON_DEFAULT_PT: i32          = 16
+export const SWITCH_W_PT: i32              = 44
+export const SWITCH_H_PT: i32              = 24
+export const SWITCH_KNOB_PAD_PT: i32       = 2
+export const CHECK_BOX_PT: i32             = 16
+export const CHECK_GAP_PT: i32             = 8
+export const CHECK_MIN_H_PT: i32           = 18
+export const CHECK_RADIUS_PT: i32          = 3
+export const RADIO_DOT_PT: i32             = 6
+export const BUTTON_ICON_PT: i32           = 16
+export const BUTTON_ICON_GAP_PT: i32       = 6
+export const BACK_ICON_PT: i32             = 14
+export const BACK_ICON_GAP_PT: i32         = 4
+export const HEADER_MIN_H_PT: i32          = 44
+export const HEADER_BTN_PT: i32            = 24
+export const HEADER_BTN_GAP_PT: i32        = 8
+export const HEADER_SLOT_GAP_PT: i32       = 6
+export const HEADER_TITLE_MARGIN_PT: i32   = 48
+export const MODE_ICON_SEG_W_PT: i32       = 32
+export const MODE_SEG_PAD_X_PT: i32        = 20
+export const MODE_PAD_Y_PT: i32            = 8
+export const MODE_MIN_H_PT: i32            = 26
+export const ENTRY_PREF_W_PT: i32          = 140
+export const ENTRY_MIN_W_PT: i32           = 48
+export const ENTRY_MIN_H_PT: i32           = 20
+export const ENTRY_CARET_PAD_PT: i32       = 4
+export const SEARCH_ICON_PT: i32           = 14
+export const SEARCH_ICON_GAP_PT: i32       = 6
+export const SLIDER_PREF_W_PT: i32         = 120
+export const SLIDER_H_PT: i32              = 22
+export const SLIDER_MIN_W_PT: i32          = 48
+export const SLIDER_TRACK_H_PT: i32        = 5
+export const SLIDER_KNOB_PT: i32           = 16
+export const PROGRESS_PREF_W_PT: i32       = 120
+export const PROGRESS_H_PT: i32            = 6
+export const PROGRESS_MIN_W_PT: i32        = 32
+export const PROGRESS_MAX_PERMILLE: i32    = 1000
+export const SPIN_PREF_W_PT: i32           = 96
+export const SPIN_H_PT: i32                = 28
+export const SPIN_BTN_W_PT: i32            = 24
+export const SPIN_ICON_PT: i32             = 14
+export const SPLIT_DEFAULT_PT: i32         = 220
+export const SPLIT_MIN_PANE_PT: i32        = 48
+export const SPLIT_DIVIDER_PT: i32         = 1
+export const SPLIT_HIT_SLOP_PT: i32        = 3
+export const SCROLLBAR_MIN_BOX_PT: i32     = 12
+export const SCROLLBAR_THUMB_MIN_PT: i32   = 20
+export const SCROLLBAR_MARGIN_PT: i32      = 4
+export const SCROLLBAR_INSET_PT: i32       = 9
+export const SCROLLBAR_TRACK_THICK_PT: i32 = 5
+export const SCROLLBAR_IDLE_THICK_PT: i32  = 4
+export const SCROLLBAR_ACTIVE_THICK_PT: i32 = 6
+export const SCROLLBAR_HIT_STRIP_PT: i32   = 14
+export const MEDIA_DEFAULT_PT: i32         = 32
+export const LABEL_WRAP_MIN_CAP_PT: i32    = 160
+export const OVERLAY_BOTTOM_PAD_PT: i32    = 18
 
 // ComputedStyle explicit declaration flags
 export const SFLAG_SHRINK_SET: u32     = 0x01
@@ -500,14 +558,14 @@ end
 const assert(sizeof(SelectorCompound) == 40)
 
 export struct CssRule
-    parent_sel:  SelectorCompound
-    self_sel:    SelectorCompound
-    has_parent:  u8
-    _pad0:       u8
-    specificity: u16
-    decl_start:  u32
-    decl_count:  u16
-    _pad1:       u16
+    parent_sel:       SelectorCompound
+    self_sel:         SelectorCompound
+    has_parent:       u8
+    parent_tag:       u8
+    specificity:      u16
+    decl_start:       u32
+    decl_count:       u16
+    self_class_bloom: u16
 end
 const assert(sizeof(CssRule) == 92)
 
@@ -1204,7 +1262,7 @@ region text
         end
         n.class_count = 0
         n._pad0 = 0
-        n.icon_size = 16
+        n.icon_size = ICON_DEFAULT_PT as u16
         for i in 0 ..< 8 do
             n.class_hashes[i] = 0
         end
@@ -1237,9 +1295,9 @@ region text
         n.step_val = 1
         n.num_val = 0
         if tag == Tag.ProgressBar then
-            n.max_val = 1000
+            n.max_val = PROGRESS_MAX_PERMILLE
         elseif tag == Tag.SplitPane then
-            n.num_val = 220
+            n.num_val = SPLIT_DEFAULT_PT
         end
         n.attr_w = 0
         n.attr_h = 0

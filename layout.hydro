@@ -124,8 +124,48 @@ region text
         return step
     end
 
-    // Canonical UTF-8-safe word-wrap line splitter shared between layout.hydro and render.hydro.
-    // Preserves empty lines on consecutive '\n\n' and uses the exact same FontService pixel width.
+    function measure_span_px(fonts: *font.Service, dp: *const font.DrawParams, ptr: *const u8, span_len: u64): i32
+        if span_len == 0 then return 0 end
+        if (fonts as u64) ~= 0 then
+            return (font.measure_text(fonts, dp, ptr, span_len) + 63) >> 6
+        end
+        local fs_px: i32 = (dp.ppem_q6 >> 6) as i32
+        if fs_px < 8 then fs_px = 13 end
+        return (span_len as i32) * ((fs_px * 3) >> 2)
+    end
+
+    // Binary-search the longest UTF-8-safe byte prefix of ptr[0..len) whose width <= avail_w_px
+    export function fit_text_prefix(fonts: *font.Service, dp: *const font.DrawParams, ptr: *const u8, len: u64, avail_w_px: i32): u64
+        if len == 0 or avail_w_px <= 0 then
+            return 0
+        end
+        if measure_span_px(fonts, dp, ptr, len) <= avail_w_px then
+            return len
+        end
+        local lo: u64 = 0
+        local hi: u64 = len
+        while lo < hi do
+            local mid: u64 = lo + ((hi - lo) >> 1)
+            while mid > lo and (ptr[mid] & 0xC0) == 0x80 do
+                mid -= 1
+            end
+            if mid <= lo then
+                mid = lo + utf8_char_len(ptr, lo, hi)
+                if mid >= hi then
+                    break
+                end
+            end
+            if measure_span_px(fonts, dp, ptr, mid) <= avail_w_px then
+                lo = mid
+            else
+                hi = mid
+            end
+        end
+        return lo
+    end
+
+    // Canonical O(log L) UTF-8-safe word-wrap line splitter shared between layout.hydro and render.hydro.
+    // Preserves exact kerning, empty lines on consecutive '\n\n', and headless fonts == nil fallback.
     // Returns (line_end, next_pos) where the line slice is ptr[pos .. line_end).
     export function next_wrap_line(
         fonts: *font.Service,
@@ -142,44 +182,104 @@ region text
         if ptr[pos] == 10 then
             return pos, pos + 1
         end
-        local best_end: u64 = pos
-        local last_space: u64 = 0
-        local i: u64 = pos
-        while i < len do
-            if ptr[i] == 10 then
-                return i, i + 1
-            end
-            if ptr[i] == 32 then
-                last_space = i
-            end
-            local step: u64 = utf8_char_len(ptr, i, len)
-            local next_i: u64 = i + step
-            local sub_w: i32 = 0
-            if (fonts as u64) ~= 0 then
-                sub_w = (font.measure_text(fonts, dp, &ptr[pos], next_i - pos) + 63) >> 6
-            else
-                local fs_px: i32 = (dp.ppem_q6 >> 6) as i32
-                if fs_px < 8 then fs_px = 13 end
-                sub_w = ((next_i - pos) as i32) * ((fs_px * 3) >> 2)
-            end
-            if sub_w > avail_w_px and i > pos then
-                if last_space > pos then
-                    return last_space, last_space + 1
+
+        // Exponential probe (win = 32, 64, 128...) with incremental '\n' scan
+        local lo: u64 = pos
+        local hi: u64 = len
+        local scan: u64 = pos
+        local win: u64 = 32
+        local hit_nl: bool = false
+        local overflowed: bool = false
+
+        while scan < len do
+            local target: u64 = scan + win
+            if target > len then target = len end
+            local nl_pos: u64 = len
+            local p: u64 = scan
+            while p < target do
+                if ptr[p] == 10 then
+                    nl_pos = p
+                    break
                 end
-                return i, i
+                p += utf8_char_len(ptr, p, len)
             end
-            best_end = next_i
-            i = next_i
+            local probe_end: u64 = p
+            if nl_pos < len then
+                probe_end = nl_pos
+                hit_nl = true
+            end
+            local w_px: i32 = measure_span_px(fonts, dp, &ptr[pos], probe_end - pos)
+            if w_px > avail_w_px then
+                hi = probe_end
+                overflowed = true
+                break
+            end
+            lo = probe_end
+            if hit_nl then
+                return nl_pos, nl_pos + 1
+            end
+            scan = probe_end
+            win <<= 1
         end
-        if best_end <= pos then
-            best_end = pos + utf8_char_len(ptr, pos, len)
+
+        if not overflowed then
+            return len, len
         end
-        return best_end, best_end
+
+        // UTF-8-safe binary search on [lo, hi] for exact max fitting prefix
+        while lo < hi do
+            local mid: u64 = lo + ((hi - lo) >> 1)
+            while mid > lo and (ptr[mid] & 0xC0) == 0x80 do
+                mid -= 1
+            end
+            if mid <= lo then
+                mid = lo + utf8_char_len(ptr, lo, hi)
+                if mid >= hi then
+                    break
+                end
+            end
+            if measure_span_px(fonts, dp, &ptr[pos], mid - pos) <= avail_w_px then
+                lo = mid
+            else
+                hi = mid
+            end
+        end
+
+        // Guarantee forward progress of at least one UTF-8 character
+        if lo <= pos then
+            local one: u64 = pos + utf8_char_len(ptr, pos, len)
+            if one < len and ptr[one] == 10 then
+                return one, one + 1
+            end
+            return one, one
+        end
+
+        // Backward space scan from lo down to pos + 1
+        local sp: u64 = lo
+        if sp >= len then
+            sp = len - 1
+        end
+        while sp > pos do
+            if ptr[sp] == 32 then
+                return sp, sp + 1
+            end
+            sp -= 1
+        end
+        return lo, lo
     end
 
     // Measure longest single space-delimited word in physical pixels (for TEXT_WRAP min_w)
     function measure_longest_word_px(fonts: *font.Service, st: *const types.ComputedStyle, ptr: *const u8, len: u64, scale_q16: u32): i32
         if len == 0 then return 0 end
+        local sc: u32 = scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local cap_px: i32 = math.scale_q16(types.LABEL_WRAP_MIN_CAP_PT, sc)
+        local dp: font.DrawParams = {
+            face = style_font_face(st),
+            ppem_q6 = style_ppem_q6(st, sc),
+            fg_argb = st.color,
+            ..0,
+        }
         local max_w: i32 = 0
         local i: u64 = 0
         while i < len do
@@ -191,8 +291,13 @@ region text
                 i += utf8_char_len(ptr, i, len)
             end
             if i > ws then
-                local ww, _ = measure_text_px(fonts, st, &ptr[ws], i - ws, scale_q16)
-                if ww > max_w then max_w = ww end
+                local ww: i32 = measure_span_px(fonts, &dp, &ptr[ws], i - ws)
+                if ww > max_w then
+                    max_w = ww
+                    if max_w >= cap_px then
+                        break
+                    end
+                end
             end
         end
         return max_w
@@ -200,23 +305,25 @@ region text
 
     // Measure wrapped text height in physical pixels for a given physical pixel content width
     function measure_wrapped_text_h_px(fonts: *font.Service, st: *const types.ComputedStyle, ptr: *const u8, len: u64, avail_w_px: i32, scale_q16: u32): i32
-        local tw_all, lh_px = measure_text_px(fonts, st, ptr, len, scale_q16)
+        local sc: u32 = scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local fs: i32 = st.font_size as i32
+        if fs < 8 then fs = 13 end
+        local lh_px: i32 = math.scale_q16_min1(fs + 5, sc)
+        local face: u32 = style_font_face(st)
+        local ppem_q6: u32 = style_ppem_q6(st, sc)
+        if (fonts as u64) ~= 0 then
+            local lm: font.LineMetrics
+            if font.line_metrics(fonts, face, ppem_q6, &lm) == 0 and lm.line_h_px > 0 then
+                lh_px = lm.line_h_px
+            end
+        end
         if len == 0 or avail_w_px <= 0 then
             return lh_px
         end
-        local has_nl: bool = false
-        for k in 0 ..< len do
-            if ptr[k] == 10 then
-                has_nl = true
-                break
-            end
-        end
-        if (not has_nl) and tw_all <= avail_w_px then
-            return lh_px
-        end
         local dp: font.DrawParams = {
-            face = style_font_face(st),
-            ppem_q6 = style_ppem_q6(st, scale_q16),
+            face = face,
+            ppem_q6 = ppem_q6,
             fg_argb = st.color,
             ..0,
         }
@@ -431,10 +538,10 @@ region text
             content_w = px_to_pt_ceil(tw_px, sc)
             content_h = px_to_pt_ceil(lh_px, sc)
             if st.text_overflow == types.TEXT_WRAP and n.text.len > 0 then
-                // Longest word capped at 160pt so unspaced URLs/code never blow out grow-col
+                // Longest word capped at LABEL_WRAP_MIN_CAP_PT so unspaced URLs/code never blow out grow-col
                 local lw_px: i32 = measure_longest_word_px(fonts, st, ptr, n.text.len as u64, sc)
                 local lw_pt: i32 = px_to_pt_ceil(lw_px, sc)
-                min_cw = i32_min(content_w, i32_min(lw_pt, 160))
+                min_cw = i32_min(content_w, i32_min(lw_pt, types.LABEL_WRAP_MIN_CAP_PT))
             else
                 // Ellipsis/Clip labels shrink freely down to inset_x without crushing sibling icons/buttons
                 min_cw = 0
@@ -442,7 +549,7 @@ region text
 
         when .Icon then
             local sz: i32 = n.icon_size as i32
-            if sz <= 0 then sz = 16 end
+            if sz <= 0 then sz = types.ICON_DEFAULT_PT end
             content_w = sz
             content_h = sz
             min_cw = sz
@@ -450,14 +557,14 @@ region text
         when .Vector, .Canvas then
             content_w = n.attr_w
             content_h = n.attr_h
-            if content_w <= 0 then content_w = 32 end
-            if content_h <= 0 then content_h = 32 end
+            if content_w <= 0 then content_w = types.MEDIA_DEFAULT_PT end
+            if content_h <= 0 then content_h = types.MEDIA_DEFAULT_PT end
             min_cw = content_w
 
         when .Switch then
-            content_w = 44
-            content_h = 24
-            min_cw = 44
+            content_w = types.SWITCH_W_PT
+            content_h = types.SWITCH_H_PT
+            min_cw = types.SWITCH_W_PT
             inset_x = 0
             inset_y = 0
 
@@ -466,11 +573,11 @@ region text
             local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, sc)
             local tw: i32 = px_to_pt_ceil(tw_px, sc)
             local lh: i32 = px_to_pt_ceil(lh_px, sc)
-            content_w = 16
+            content_w = types.CHECK_BOX_PT
             if tw > 0 then
-                content_w += 8 + tw
+                content_w += types.CHECK_GAP_PT + tw
             end
-            content_h = i32_max(18, lh)
+            content_h = i32_max(types.CHECK_MIN_H_PT, lh)
             min_cw = content_w
 
         when .Button, .BackButton then
@@ -509,15 +616,14 @@ region text
                 local lh: i32 = px_to_pt_ceil(lh_px, sc)
                 content_w = tw
                 content_h = lh
-                if n.icon_name.len > 0 then
-                    content_w += 16
-                    if tw > 0 then content_w += 6 end
-                    content_h = i32_max(content_h, 16)
-                end
                 if n.tag == types.Tag.BackButton then
-                    content_w += 14
-                    if tw > 0 then content_w += 4 end
-                    content_h = i32_max(content_h, 16)
+                    content_w += types.BACK_ICON_PT
+                    if tw > 0 then content_w += types.BACK_ICON_GAP_PT end
+                    content_h = i32_max(content_h, types.BUTTON_ICON_PT)
+                elseif n.icon_name.len > 0 then
+                    content_w += types.BUTTON_ICON_PT
+                    if tw > 0 then content_w += types.BUTTON_ICON_GAP_PT end
+                    content_h = i32_max(content_h, types.BUTTON_ICON_PT)
                 end
                 min_cw = content_w
             end
@@ -525,48 +631,50 @@ region text
         when .ModeButtons then
             local cnt: i32 = mode_buttons_count(tree, node_id)
             local seg_w: i32 = 0
-            local max_lh: i32 = 18
+            local max_lh: i32 = types.CHECK_MIN_H_PT
             for k in 0 ..< cnt do
                 local off, slen = mode_buttons_item(tree, node_id, k)
                 local sptr: *const u8 = &tree.strings[off as u64]
                 if slen > 5 and types.bytes_equal(sptr, 5, "icon:", 5) then
-                    seg_w = i32_max(seg_w, 32)
-                    max_lh = i32_max(max_lh, 16)
+                    seg_w = i32_max(seg_w, types.MODE_ICON_SEG_W_PT)
+                    max_lh = i32_max(max_lh, types.ICON_DEFAULT_PT)
                 else
                     local tw_px, lh_px = measure_text_px(fonts, st, sptr, slen as u64, sc)
-                    seg_w = i32_max(seg_w, px_to_pt_ceil(tw_px, sc) + 20)
+                    seg_w = i32_max(seg_w, px_to_pt_ceil(tw_px, sc) + types.MODE_SEG_PAD_X_PT)
                     max_lh = i32_max(max_lh, px_to_pt_ceil(lh_px, sc))
                 end
             end
             content_w = seg_w * cnt
-            content_h = i32_max(26, max_lh + 8)
+            content_h = i32_max(types.MODE_MIN_H_PT, max_lh + types.MODE_PAD_Y_PT)
             min_cw = content_w
 
         when .TextField, .SearchField then
             local _, lh_px = measure_text_px(fonts, st, "Ag", 2, sc)
-            content_w = 140
-            content_h = i32_max(20, px_to_pt_ceil(lh_px, sc))
-            min_cw = 48
+            content_w = types.ENTRY_PREF_W_PT
+            content_h = i32_max(types.ENTRY_MIN_H_PT, px_to_pt_ceil(lh_px, sc))
+            min_cw = types.ENTRY_MIN_W_PT
 
         when .Slider then
-            content_w = 120
-            content_h = 22
-            min_cw = 48
+            content_w = types.SLIDER_PREF_W_PT
+            content_h = types.SLIDER_H_PT
+            min_cw = types.SLIDER_MIN_W_PT
 
         when .ProgressBar then
-            content_w = 120
-            content_h = 6
-            min_cw = 32
+            content_w = types.PROGRESS_PREF_W_PT
+            content_h = types.PROGRESS_H_PT
+            min_cw = types.PROGRESS_MIN_W_PT
 
         when .SpinButton then
-            content_w = 96
-            content_h = 28
-            min_cw = 96
+            content_w = types.SPIN_PREF_W_PT
+            content_h = types.SPIN_H_PT
+            min_cw = types.SPIN_PREF_W_PT
 
         when .HeaderBar then
             local c: i32 = n.first_child
-            local max_h: i32 = 24
+            local max_h: i32 = types.HEADER_BTN_PT
+            local gap: i32 = i32_max(st.gap_col, types.HEADER_SLOT_GAP_PT)
             local sum_w: i32 = 0
+            local vis: i32 = 0
             local frameless: bool = false
             local resizable: bool = true
             if tree.root >= 0 then
@@ -575,19 +683,21 @@ region text
                 resizable = (rn.widget_flags & types.WFLAG_RESIZABLE) ~= 0
             end
             if (not frameless) and node_id == tree.header_id then
-                sum_w += 32
-                if resizable then sum_w += 32 end
+                sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT
+                if resizable then sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT end
             end
             while c >= 0 do
                 local ch: *const types.Node = types.node_const(tree, c)
                 if ch.style.display ~= types.DISPLAY_NONE then
-                    sum_w += ch.pref_w + ch.style.margin.left + ch.style.margin.right + 6
+                    if vis > 0 then sum_w += gap end
+                    sum_w += ch.pref_w + ch.style.margin.left + ch.style.margin.right
                     max_h = i32_max(max_h, ch.pref_h)
+                    vis += 1
                 end
                 c = ch.next_sibling
             end
             content_w = sum_w
-            content_h = i32_max(44 - inset_y, max_h)
+            content_h = i32_max(types.HEADER_MIN_H_PT - inset_y, max_h)
             min_cw = 0
 
         when .Stack then
@@ -628,7 +738,7 @@ region text
                 h1 = types.node_const(tree, c1).pref_h
             end
             local div: i32 = 0
-            if vis0 and vis1 then div = 1 end
+            if vis0 and vis1 then div = types.SPLIT_DIVIDER_PT end
             if st.direction == types.DIR_ROW then
                 content_w = w0 + w1 + div
                 content_h = i32_max(h0, h1)
@@ -821,7 +931,7 @@ region text
 
     function assign_w_header_bar(tree: *types.Tree, node_id: i32, ix: i32, iw: i32)
         local n: *types.Node = types.node_ptr(tree, node_id)
-        local gap: i32 = i32_max(n.style.gap_col, 6)
+        local gap: i32 = i32_max(n.style.gap_col, types.HEADER_SLOT_GAP_PT)
 
         local frameless: bool = false
         local resizable: bool = true
@@ -835,17 +945,17 @@ region text
         local right_x: i32 = ix + iw
 
         if (not frameless) and node_id == tree.header_id then
-            local btn_sz: i32 = 24
+            local btn_sz: i32 = types.HEADER_BTN_PT
             tree.close_rect_pt.x = left_x
             tree.close_rect_pt.w = btn_sz
             tree.close_rect_pt.h = btn_sz
-            left_x += btn_sz + 8
+            left_x += btn_sz + types.HEADER_BTN_GAP_PT
 
             if resizable then
                 tree.max_rect_pt.x = right_x - btn_sz
                 tree.max_rect_pt.w = btn_sz
                 tree.max_rect_pt.h = btn_sz
-                right_x -= btn_sz + 8
+                right_x -= btn_sz + types.HEADER_BTN_GAP_PT
             else
                 tree.max_rect_pt.w = 0
                 tree.max_rect_pt.h = 0
@@ -995,7 +1105,7 @@ region text
 
         if n.style.direction == types.DIR_ROW then
             local split: i32 = n.num_val
-            if split <= 0 then split = 220 end
+            if split <= 0 then split = types.SPLIT_DEFAULT_PT end
             if (n.widget_flags & types.WFLAG_CUSTOM_SPLIT) == 0 then
                 local ch0: *const types.Node = types.node_const(tree, c0)
                 if ch0.style.width.kind == types.LEN_PT then
@@ -1004,20 +1114,25 @@ region text
                     split = resolve_len(&ch0.style.width, iw, split)
                 end
             end
-            if split > iw - 48 then split = i32_max(48, iw >> 1) end
-            if split < 48 and iw >= 96 then split = 48 end
+            if split > iw - types.SPLIT_MIN_PANE_PT then split = i32_max(types.SPLIT_MIN_PANE_PT, iw >> 1) end
+            if split < types.SPLIT_MIN_PANE_PT and iw >= (types.SPLIT_MIN_PANE_PT << 1) then split = types.SPLIT_MIN_PANE_PT end
             assign_x_w(tree, c0, ix, split)
-            assign_x_w(tree, c1, ix + split + 1, i32_max(0, iw - split - 1))
+            assign_x_w(tree, c1, ix + split + types.SPLIT_DIVIDER_PT, i32_max(0, iw - split - types.SPLIT_DIVIDER_PT))
         else
             assign_x_w(tree, c0, ix, iw)
             assign_x_w(tree, c1, ix, iw)
         end
     end
 
-    function compute_grid_tracks(st: *const types.ComputedStyle, cols: i32, iw: i32, track_w: *i32)
+    function compute_grid_tracks(tree: *const types.Tree, node_id: i32, cols: i32, iw: i32, track_w: *i32)
+        local n: *const types.Node = types.node_const(tree, node_id)
+        local st: *const types.ComputedStyle = &n.style
         local fixed_sum: i32 = 0
         local fr_sum: i32 = 0
-        local last_fr: i32 = -1
+        local col_min: [16]i32
+        for k in 0 ..< 16 do
+            col_min[k] = 0
+        end
         for k in 0 ..< cols do
             if k < (st.grid_col_count as i32) and st.grid_cols[k as u64].kind == types.TRACK_PT then
                 track_w[k as u64] = st.grid_cols[k as u64].val
@@ -1029,13 +1144,60 @@ region text
                 end
                 track_w[k as u64] = -fv
                 fr_sum += fv
-                last_fr = k
             end
         end
+
+        // Compute minimum width floor for each TRACK_FR column across visible children
+        if fr_sum > 0 then
+            local col_idx: i32 = 0
+            local c: i32 = n.first_child
+            while c >= 0 do
+                local ch: *const types.Node = types.node_const(tree, c)
+                if ch.style.display ~= types.DISPLAY_NONE then
+                    if track_w[col_idx as u64] < 0 then
+                        local cmw: i32 = ch.min_w + ch.style.margin.left + ch.style.margin.right
+                        if cmw > col_min[col_idx as u64] then
+                            col_min[col_idx as u64] = cmw
+                        end
+                    end
+                    col_idx += 1
+                    if col_idx >= cols then col_idx = 0 end
+                end
+                c = ch.next_sibling
+            end
+        end
+
         local total_gaps: i32 = st.gap_col * (cols - 1)
         local rem_w: i32 = i32_max(0, iw - fixed_sum - total_gaps)
-        local fr_used: i32 = 0
+
+        // Lock any fr track whose proportional share falls below its min_w floor
         if fr_sum > 0 then
+            local changed: bool = true
+            while changed and fr_sum > 0 do
+                changed = false
+                for k in 0 ..< cols do
+                    if track_w[k as u64] < 0 and col_min[k as u64] > 0 then
+                        local fv: i32 = -track_w[k as u64]
+                        local share: i32 = math.divide_signed_64((rem_w as i64) * (fv as i64), fr_sum as i64) as i32
+                        if share < col_min[k as u64] then
+                            local locked: i32 = i32_min(col_min[k as u64], rem_w)
+                            track_w[k as u64] = locked
+                            rem_w -= locked
+                            fr_sum -= fv
+                            changed = true
+                            break
+                        end
+                    end
+                end
+            end
+        end
+
+        if fr_sum > 0 then
+            local last_fr: i32 = -1
+            for k in 0 ..< cols do
+                if track_w[k as u64] < 0 then last_fr = k end
+            end
+            local fr_used: i32 = 0
             for k in 0 ..< cols do
                 if track_w[k as u64] < 0 then
                     local fv: i32 = -track_w[k as u64]
@@ -1060,7 +1222,7 @@ region text
         if cols > 16 then cols = 16 end
 
         local track_w: [16]i32
-        compute_grid_tracks(st, cols, iw, &track_w[0])
+        compute_grid_tracks(tree, node_id, cols, iw, &track_w[0])
 
         local col_idx: i32 = 0
         local cur_x: i32 = ix
@@ -1166,6 +1328,14 @@ region text
         local inset_x: i32 = st.padding.left + st.padding.right + st.border_w.left + st.border_w.right
 
         if is_row and st.wrap == types.WRAP_WRAP then
+            // Clear stale WFLAG_LINE_BREAK on every child (including DISPLAY_NONE) before line grouping
+            local cl: i32 = n.first_child
+            while cl >= 0 do
+                local cln: *types.Node = types.node_ptr(tree, cl)
+                cln.widget_flags &= (~types.WFLAG_LINE_BREAK)
+                cl = cln.next_sibling
+            end
+
             // Wrapping row: compute each child's base width, group into wrapped lines, then justify/grow each line
             local line_start: i32 = n.first_child
             local cur_w: i32 = 0
@@ -1185,6 +1355,7 @@ region text
                     if vis_in_line > 0 then need_w += st.gap_col end
                     if vis_in_line > 0 and iw > 0 and (cur_w + need_w > iw) then
                         assign_wrap_line_x(tree, st, line_start, c, ix, iw)
+                        types.node_ptr(tree, c).widget_flags |= types.WFLAG_LINE_BREAK
                         line_start = c
                         cur_w = 0
                         vis_in_line = 0
@@ -1464,7 +1635,7 @@ region text
             content_h = i32_max(0, n.pref_h - inset_y)
             min_ch = content_h
         elseif n.tag == types.Tag.HeaderBar then
-            local max_h: i32 = 24
+            local max_h: i32 = types.HEADER_BTN_PT
             local c: i32 = n.first_child
             while c >= 0 do
                 local ch: *const types.Node = types.node_const(tree, c)
@@ -1473,7 +1644,7 @@ region text
                 end
                 c = ch.next_sibling
             end
-            content_h = i32_max(44 - inset_y, max_h)
+            content_h = i32_max(types.HEADER_MIN_H_PT - inset_y, max_h)
             min_ch = content_h
         elseif n.tag == types.Tag.Stack then
             local act: i32 = stack_active_child(tree, node_id)
@@ -1502,7 +1673,7 @@ region text
                 content_h = i32_max(h0, h1)
             else
                 local div: i32 = 0
-                if vis0 and vis1 then div = 1 end
+                if vis0 and vis1 then div = types.SPLIT_DIVIDER_PT end
                 content_h = h0 + h1 + div
             end
             min_ch = 0
@@ -1554,9 +1725,7 @@ region text
         else
             // Flex container (Window, Box, ListBox, ScrollView, container Button)
             local is_row: bool = (st.direction == types.DIR_ROW)
-            local iw: i32 = i32_max(0, n.box_pt.w - st.padding.left - st.padding.right - st.border_w.left - st.border_w.right)
             if is_row and st.wrap == types.WRAP_WRAP then
-                local cur_w: i32 = 0
                 local line_h: i32 = 0
                 local line_mh: i32 = 0
                 local total_h: i32 = 0
@@ -1567,12 +1736,9 @@ region text
                 while c >= 0 do
                     local ch: *const types.Node = types.node_const(tree, c)
                     if ch.style.display ~= types.DISPLAY_NONE then
-                        local item_w: i32 = ch.box_pt.w + ch.style.margin.left + ch.style.margin.right
                         local item_h: i32 = clamp_size(resolve_len(&ch.style.height, 0, ch.h_at_w), &ch.style.min_height, &ch.style.max_height, 0) + ch.style.margin.top + ch.style.margin.bottom
                         local item_mh: i32 = ch.min_h + ch.style.margin.top + ch.style.margin.bottom
-                        local need_w: i32 = item_w
-                        if vis_in_line > 0 then need_w += st.gap_col end
-                        if vis_in_line > 0 and iw > 0 and (cur_w + need_w > iw) then
+                        if vis_in_line > 0 and (ch.widget_flags & types.WFLAG_LINE_BREAK) ~= 0 then
                             if lines > 0 then
                                 total_h += st.gap_row
                                 total_mh += st.gap_row
@@ -1580,13 +1746,10 @@ region text
                             total_h += line_h
                             total_mh += line_mh
                             lines += 1
-                            cur_w = 0
                             line_h = 0
                             line_mh = 0
                             vis_in_line = 0
                         end
-                        if vis_in_line > 0 then cur_w += st.gap_col end
-                        cur_w += item_w
                         if item_h > line_h then line_h = item_h end
                         if item_mh > line_mh then line_mh = item_mh end
                         vis_in_line += 1
@@ -1716,7 +1879,7 @@ region text
             resizable = (rn.widget_flags & types.WFLAG_RESIZABLE) ~= 0
         end
         if (not frameless) and node_id == tree.header_id then
-            local btn_sz: i32 = 24
+            local btn_sz: i32 = types.HEADER_BTN_PT
             local btn_y: i32 = iy + ((ih - btn_sz) >> 1)
             tree.close_rect_pt.y = btn_y
             if resizable then
@@ -1758,7 +1921,7 @@ region text
             assign_y_h(tree, c1, iy, ih)
         else
             local split: i32 = n.num_val
-            if split <= 0 then split = 220 end
+            if split <= 0 then split = types.SPLIT_DEFAULT_PT end
             if (n.widget_flags & types.WFLAG_CUSTOM_SPLIT) == 0 then
                 local ch0: *const types.Node = types.node_const(tree, c0)
                 if ch0.style.height.kind == types.LEN_PT then
@@ -1767,10 +1930,10 @@ region text
                     split = resolve_len(&ch0.style.height, ih, split)
                 end
             end
-            if split > ih - 48 then split = i32_max(48, ih >> 1) end
-            if split < 48 and ih >= 96 then split = 48 end
+            if split > ih - types.SPLIT_MIN_PANE_PT then split = i32_max(types.SPLIT_MIN_PANE_PT, ih >> 1) end
+            if split < types.SPLIT_MIN_PANE_PT and ih >= (types.SPLIT_MIN_PANE_PT << 1) then split = types.SPLIT_MIN_PANE_PT end
             assign_y_h(tree, c0, iy, split)
-            assign_y_h(tree, c1, iy + split + 1, i32_max(0, ih - split - 1))
+            assign_y_h(tree, c1, iy + split + types.SPLIT_DIVIDER_PT, i32_max(0, ih - split - types.SPLIT_DIVIDER_PT))
         end
     end
 
@@ -1877,7 +2040,6 @@ region text
             end
 
             local line_start: i32 = n.first_child
-            local cur_w: i32 = 0
             local line_h: i32 = 0
             local cur_y: i32 = 0
             local lines: i32 = 0
@@ -1886,22 +2048,16 @@ region text
             while c >= 0 do
                 local ch: *const types.Node = types.node_const(tree, c)
                 if ch.style.display ~= types.DISPLAY_NONE then
-                    local item_w: i32 = ch.box_pt.w + ch.style.margin.left + ch.style.margin.right
                     local item_h: i32 = clamp_size(resolve_len(&ch.style.height, ih, ch.h_at_w), &ch.style.min_height, &ch.style.max_height, ih) + ch.style.margin.top + ch.style.margin.bottom
-                    local need_w: i32 = item_w
-                    if vis_in_line > 0 then need_w += st.gap_col end
-                    if vis_in_line > 0 and iw > 0 and (cur_w + need_w > iw) then
+                    if vis_in_line > 0 and (ch.widget_flags & types.WFLAG_LINE_BREAK) ~= 0 then
                         if lines > 0 then cur_y += st.gap_row end
                         assign_wrap_line_y(tree, st, line_start, c, iy + cur_y - sy_off, line_h)
                         cur_y += line_h
                         lines += 1
                         line_start = c
-                        cur_w = 0
                         line_h = 0
                         vis_in_line = 0
                     end
-                    if vis_in_line > 0 then cur_w += st.gap_col end
-                    cur_w += item_w
                     if item_h > line_h then line_h = item_h end
                     vis_in_line += 1
                 end
@@ -2070,7 +2226,7 @@ region text
                     local on: *const types.Node = types.node_const(tree, ov)
                     if on.style.display ~= types.DISPLAY_NONE and (on.widget_flags & types.WFLAG_HIDDEN) == 0 then
                         local oh: i32 = clamp_size(resolve_len(&on.style.height, ih, on.h_at_w), &on.style.min_height, &on.style.max_height, ih)
-                        local oy: i32 = iy + ih - oh - i32_max(on.style.margin.bottom, 18)
+                        local oy: i32 = iy + ih - oh - i32_max(on.style.margin.bottom, types.OVERLAY_BOTTOM_PAD_PT)
                         if on.style.margin.top > 0 and on.style.margin.bottom == 0 then
                             oy = iy + on.style.margin.top
                         end
@@ -2125,20 +2281,20 @@ region text
         if n.tag ~= types.Tag.ScrollView and n.style.overflow ~= types.OVERFLOW_SCROLL then
             return false
         end
-        if n.content_h <= n.box_pt.h or n.box_pt.h <= 0 or n.box_pt.w <= 12 then
+        if n.content_h <= n.box_pt.h or n.box_pt.h <= 0 or n.box_pt.w <= types.SCROLLBAR_MIN_BOX_PT then
             return false
         end
         local thumb_h: i32 = math.divide_signed_64((n.box_pt.h as i64) * (n.box_pt.h as i64), n.content_h as i64) as i32
-        if thumb_h < 20 then thumb_h = 20 end
-        local max_thumb: i32 = i32_max(12, n.box_pt.h - 8)
+        if thumb_h < types.SCROLLBAR_THUMB_MIN_PT then thumb_h = types.SCROLLBAR_THUMB_MIN_PT end
+        local max_thumb: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.h - (types.SCROLLBAR_MARGIN_PT << 1))
         if thumb_h > max_thumb then thumb_h = max_thumb end
         local max_scroll: i32 = i32_max(1, n.content_h - n.box_pt.h)
-        local track_travel: i32 = i32_max(0, n.box_pt.h - thumb_h - 8)
-        local thumb_y: i32 = n.box_pt.y + 4 + (math.divide_signed_64((n.scroll_y as i64) * (track_travel as i64), max_scroll as i64) as i32)
+        local track_travel: i32 = i32_max(0, n.box_pt.h - thumb_h - (types.SCROLLBAR_MARGIN_PT << 1))
+        local thumb_y: i32 = n.box_pt.y + types.SCROLLBAR_MARGIN_PT + (math.divide_signed_64((n.scroll_y as i64) * (track_travel as i64), max_scroll as i64) as i32)
 
-        out_r.x = n.box_pt.x + n.box_pt.w - 9
+        out_r.x = n.box_pt.x + n.box_pt.w - types.SCROLLBAR_INSET_PT
         out_r.y = thumb_y
-        out_r.w = 5
+        out_r.w = types.SCROLLBAR_TRACK_THICK_PT
         out_r.h = thumb_h
         return true
     end
@@ -2148,21 +2304,21 @@ region text
         if n.tag ~= types.Tag.ScrollView and n.style.overflow ~= types.OVERFLOW_SCROLL then
             return false
         end
-        if n.content_w <= n.box_pt.w or n.box_pt.w <= 0 or n.box_pt.h <= 12 then
+        if n.content_w <= n.box_pt.w or n.box_pt.w <= 0 or n.box_pt.h <= types.SCROLLBAR_MIN_BOX_PT then
             return false
         end
         local thumb_w: i32 = math.divide_signed_64((n.box_pt.w as i64) * (n.box_pt.w as i64), n.content_w as i64) as i32
-        if thumb_w < 20 then thumb_w = 20 end
-        local max_thumb: i32 = i32_max(12, n.box_pt.w - 8)
+        if thumb_w < types.SCROLLBAR_THUMB_MIN_PT then thumb_w = types.SCROLLBAR_THUMB_MIN_PT end
+        local max_thumb: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.w - (types.SCROLLBAR_MARGIN_PT << 1))
         if thumb_w > max_thumb then thumb_w = max_thumb end
         local max_scroll: i32 = i32_max(1, n.content_w - n.box_pt.w)
-        local track_travel: i32 = i32_max(0, n.box_pt.w - thumb_w - 8)
-        local thumb_x: i32 = n.box_pt.x + 4 + (math.divide_signed_64((n.scroll_x as i64) * (track_travel as i64), max_scroll as i64) as i32)
+        local track_travel: i32 = i32_max(0, n.box_pt.w - thumb_w - (types.SCROLLBAR_MARGIN_PT << 1))
+        local thumb_x: i32 = n.box_pt.x + types.SCROLLBAR_MARGIN_PT + (math.divide_signed_64((n.scroll_x as i64) * (track_travel as i64), max_scroll as i64) as i32)
 
         out_r.x = thumb_x
-        out_r.y = n.box_pt.y + n.box_pt.h - 9
+        out_r.y = n.box_pt.y + n.box_pt.h - types.SCROLLBAR_INSET_PT
         out_r.w = thumb_w
-        out_r.h = 5
+        out_r.h = types.SCROLLBAR_TRACK_THICK_PT
         return true
     end
 
