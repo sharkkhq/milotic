@@ -1120,10 +1120,23 @@ region text
             tree.dirty_full = 1
             return
         end
-        local rx: i32 = n.box_px.x - 4
-        local ry: i32 = n.box_px.y - 4
-        local rw: i32 = n.box_px.w + 8
-        local rh: i32 = n.box_px.h + 8
+        // Inflate dirty rect to cover focus rings and outer drop shadows (capped at 24px)
+        local pad_px: i32 = 4
+        if n.style.shadow_count >= 1 then
+            local m0: i32 = (n.style.shadow0_blur as i32) + 4
+            if n.style.shadow0_dy > 0 then m0 += n.style.shadow0_dy as i32 end
+            if m0 > pad_px then pad_px = m0 end
+        end
+        if n.style.shadow_count >= 2 then
+            local m1: i32 = (n.style.shadow1_blur as i32) + 4
+            if n.style.shadow1_dy > 0 then m1 += n.style.shadow1_dy as i32 end
+            if m1 > pad_px then pad_px = m1 end
+        end
+        if pad_px > 24 then pad_px = 24 end
+        local rx: i32 = n.box_px.x - pad_px
+        local ry: i32 = n.box_px.y - pad_px
+        local rw: i32 = n.box_px.w + (pad_px << 1)
+        local rh: i32 = n.box_px.h + (pad_px << 1)
         if rx < 0 then
             rw += rx
             rx = 0

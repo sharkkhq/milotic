@@ -48,6 +48,12 @@ const TOK_SHADOW_SUBTLE: u8      = 39
 const TOK_SHADOW_ELEVATED: u8    = 40
 const TOK_ACCENT_ON_FILL: u8     = 41
 const TOK_ENTRY_INSET_SHADOW: u8 = 42
+const TOK_WARNING_BG: u8         = 43
+const TOK_WARNING_TEXT: u8       = 44
+const TOK_WARNING_BORDER: u8     = 45
+const TOK_CATCH_LIGHT: u8        = 46
+const TOK_TAB_WELL_BG: u8        = 47
+const TOK_TAB_HOVER_BG: u8       = 48
 
 struct CssParser
     src:      *const u8
@@ -205,6 +211,8 @@ region text
             if types.bytes_equal(ptr, len, "button-hover-top", 16) then return TOK_BUTTON_HOVER_TOP end
             if types.bytes_equal(ptr, len, "button-hover-bottom", 19) then return TOK_BUTTON_HOVER_BOT end
             if types.bytes_equal(ptr, len, "button-active-bg", 16) then return TOK_BUTTON_ACTIVE_BG end
+        elseif b0 == 'c' then
+            if types.bytes_equal(ptr, len, "catch-light", 11) then return TOK_CATCH_LIGHT end
         elseif b0 == 'd' then
             if types.bytes_equal(ptr, len, "destructive", 11) then return TOK_DESTRUCTIVE end
             if types.bytes_equal(ptr, len, "destructive-bg", 14) then return TOK_DESTRUCTIVE_BG end
@@ -232,10 +240,15 @@ region text
             if types.bytes_equal(ptr, len, "trough-bg", 9) then return TOK_TROUGH_BG end
             if types.bytes_equal(ptr, len, "toast-bg", 8) then return TOK_TOAST_BG end
             if types.bytes_equal(ptr, len, "toast-text", 10) then return TOK_TOAST_TEXT end
+            if types.bytes_equal(ptr, len, "tab-well-bg", 11) then return TOK_TAB_WELL_BG end
+            if types.bytes_equal(ptr, len, "tab-hover-bg", 12) then return TOK_TAB_HOVER_BG end
         elseif b0 == 'v' then
             if types.bytes_equal(ptr, len, "view-bg", 7) then return TOK_VIEW_BG end
         elseif b0 == 'w' then
             if types.bytes_equal(ptr, len, "window-bg", 9) then return TOK_WINDOW_BG end
+            if types.bytes_equal(ptr, len, "warning-bg", 10) then return TOK_WARNING_BG end
+            if types.bytes_equal(ptr, len, "warning-text", 12) then return TOK_WARNING_TEXT end
+            if types.bytes_equal(ptr, len, "warning-border", 14) then return TOK_WARNING_BORDER end
         end
         return 0
     end
@@ -262,15 +275,16 @@ region text
                 local c: u32 = color.accent_shade(accent, color.SHADE_300 as u32)
                 return (c & 0x00FFFFFF) | 0x38000000
             end
+            // Linear-light physical tint (~28% linear -> #DCE6F8 over #FFFFFF, matches Pantheon @selected_bg_color)
             local c: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
-            return (c & 0x00FFFFFF) | 0x26000000
+            return (c & 0x00FFFFFF) | 0x47000000
         elseif tok_id == TOK_ACCENT_BORDER then
             if dark then
                 local c: u32 = color.accent_shade(accent, color.SHADE_300 as u32)
                 return (c & 0x00FFFFFF) | 0xCC000000
             end
             local c: u32 = color.accent_shade(accent, color.SHADE_700 as u32)
-            return (c & 0x00FFFFFF) | 0xB8000000
+            return (c & 0x00FFFFFF) | 0xC8000000
         elseif tok_id == TOK_ACCENT_FOCUS then
             local c: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
             return (c & 0x00FFFFFF) | 0x80000000
@@ -283,46 +297,49 @@ region text
             if dark then return 0xFF333333 end
             return 0xFFFAFAFA
         elseif tok_id == TOK_VIEW_BG then
-            if dark then return 0xFF272727 end
+            if dark then return 0xFF282828 end
             return 0xFFFFFFFF
         elseif tok_id == TOK_SIDEBAR_BG then
             if dark then return 0xFF2D2D2D end
-            return 0xFFF2F2F2
+            return 0xFFF1F1F1
         elseif tok_id == TOK_HEADER_BG then
-            if dark then return 0xFF383838 end
-            return 0xFFECECEC
+            if dark then return 0xFF2C2C2C end
+            return 0xFFDFDFDF
         elseif tok_id == TOK_HEADER_BG_TOP then
-            if dark then return 0xFF363636 end
-            return 0xFFF4F4F4
-        elseif tok_id == TOK_HEADER_BG_BOTTOM then
             if dark then return 0xFF333333 end
-            return 0xFFEFEFEF
+            return 0xFFE8E8E8
+        elseif tok_id == TOK_HEADER_BG_BOTTOM then
+            if dark then return 0xFF2A2A2A end
+            return 0xFFDFDFDF
         elseif tok_id == TOK_HEADER_BACKDROP then
             if dark then return 0xFF333333 end
-            return 0xFFF4F4F4
+            return 0xFFEDEDED
         elseif tok_id == TOK_BUTTON_BG_TOP then
             if dark then return 0xFF454545 end
-            return 0xFFFFFFFF
+            return 0xFFFAFAFA
         elseif tok_id == TOK_BUTTON_BG_BOTTOM then
-            if dark then return 0xFF3A3A3A end
-            return 0xFFF0F0F0
+            if dark then return 0xFF3B3B3B end
+            return 0xFFEDEDED
         elseif tok_id == TOK_BUTTON_HOVER_TOP then
             if dark then return 0xFF4F4F4F end
             return 0xFFFFFFFF
         elseif tok_id == TOK_BUTTON_HOVER_BOT then
             if dark then return 0xFF434343 end
-            return 0xFFF7F7F7
+            return 0xFFF3F3F3
         elseif tok_id == TOK_BUTTON_ACTIVE_BG then
-            if dark then return 0xFF2B2B2B end
-            return 0xFFDFDFDF
+            if dark then return 0xFF292929 end
+            return 0xFFE2E2E2
         elseif tok_id == TOK_BORDER_SUBTLE then
-            if dark then return 0x73000000 end
-            return 0x2E000000
+            // Physical 12-bit linear-light transmittance: 0x64 (~39% lin) over #FAFAFA -> #C8C8C8 (1:1 Pantheon rgba(0,0,0,0.20) sRGB)
+            if dark then return 0x8C000000 end
+            return 0x64000000
         elseif tok_id == TOK_BORDER_STRONG then
-            if dark then return 0xA6000000 end
-            return 0x47000000
+            // Physical 12-bit linear-light: 0x80 (50% lin) over #FAFAFA -> #B4B4B4
+            if dark then return 0xB8000000 end
+            return 0x80000000
         elseif tok_id == TOK_INNER_HIGHLIGHT then
-            if dark then return 0x17FFFFFF end
+            // Light: crisp white specular over #FAFAFA/#E8E8E8; Dark: mid-high luminance avoids 8-bit linear-white blowout
+            if dark then return 0x12B0B0B0 end
             return 0xCCFFFFFF
         elseif tok_id == TOK_TEXT_PRIMARY then
             if dark then return 0xFFF0F0F0 end
@@ -337,11 +354,13 @@ region text
             if dark then return 0xFF6B6B6B end
             return 0xFF9A9A9A
         elseif tok_id == TOK_HOVER_TINT then
-            if dark then return 0x14FFFFFF end
-            return 0x10000000
+            // Physical 12-bit linear-light: Light 0x26 -> #EAEAEA over #FAFAFA; Dark 0x14B0B0B0 -> #424242 over #333333
+            if dark then return 0x14B0B0B0 end
+            return 0x26000000
         elseif tok_id == TOK_ACTIVE_TINT then
-            if dark then return 0x24FFFFFF end
-            return 0x1F000000
+            // Physical 12-bit linear-light: Light 0x40 -> #DCDCDC over #FAFAFA; Dark 0x24B0B0B0 -> #4C4C4C over #333333
+            if dark then return 0x24B0B0B0 end
+            return 0x40000000
         elseif tok_id == TOK_TROUGH_BG then
             if dark then return 0xFF1E1E1E end
             return 0xFFDCDCDC
@@ -354,24 +373,46 @@ region text
             return color.accent_shade(color.ACCENT_RED as u32, color.SHADE_700 as u32)
         elseif tok_id == TOK_DESTRUCTIVE_BG then
             if dark then return 0x38ED5353 end
-            return 0x24C6262E
+            return 0x42C6262E
         elseif tok_id == TOK_DESTRUCTIVE_BDR then
             if dark then return 0xBFED5353 end
-            return 0xA6C6262E
+            return 0xC0C6262E
         elseif tok_id == TOK_TOAST_BG then
             if dark then return 0xF0181818 end
             return 0xEB222222
         elseif tok_id == TOK_TOAST_TEXT then
             return 0xFFFFFFFF
         elseif tok_id == TOK_SHADOW_SUBTLE then
-            if dark then return 0x38000000 end
-            return 0x14000000
+            // Physical 12-bit linear-light contact shadow: Light 0x4D (~30% lin) -> #D5D5D5 peak (Pantheon outset-shadow(2))
+            if dark then return 0x80000000 end
+            return 0x4D000000
         elseif tok_id == TOK_SHADOW_ELEVATED then
-            if dark then return 0x73000000 end
-            return 0x3D000000
+            // Physical 12-bit linear-light elevation shadow: Light 0x8C (~55% lin) -> #A6A6A6 peak (Pantheon shadow(2))
+            if dark then return 0xCC000000 end
+            return 0x8C000000
         elseif tok_id == TOK_ENTRY_INSET_SHADOW then
-            if dark then return 0x59000000 end
-            return 0x14000000
+            // Physical 12-bit linear-light recessed inner rim: Light 0x38 (~22% lin) -> #E5E5E5 over #FFFFFF
+            if dark then return 0x78000000 end
+            return 0x38000000
+        elseif tok_id == TOK_WARNING_BG then
+            if dark then return 0x33F9C440 end
+            return 0x4DF9C440
+        elseif tok_id == TOK_WARNING_TEXT then
+            if dark then return 0xFFFFE16B end
+            return 0xFF7A4E00
+        elseif tok_id == TOK_WARNING_BORDER then
+            if dark then return 0x99F9C440 end
+            return 0xA6D48E15
+        elseif tok_id == TOK_CATCH_LIGHT then
+            // Crisp 1px outer bottom specular catch-light (Pantheon 0 1px 0 rgba(255,255,255,0.3))
+            if dark then return 0x10B0B0B0 end
+            return 0xB0FFFFFF
+        elseif tok_id == TOK_TAB_WELL_BG then
+            if dark then return 0xFF262626 end
+            return 0xFFEAEAEA
+        elseif tok_id == TOK_TAB_HOVER_BG then
+            if dark then return 0xFF2E2E2E end
+            return 0xFFE0E0E0
         end
         return 0
     end

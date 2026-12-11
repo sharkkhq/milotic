@@ -389,33 +389,37 @@ region text
         local r_bl: i32 = math.scale_q16(st.radius.left, sc)
         local rad_px: i32 = i32_max(i32_max(r_tl, r_tr), i32_max(r_br, r_bl))
 
-        // 1. Elevation drop shadow layers (up to 2)
+        // 1. Elevation drop shadow / crisp catch-light layers (up to 2, true 12-bit linear-light)
         if st.shadow_count >= 1 then
             local sc0: u32 = apply_opacity(st.shadow0_color, op)
-            local sh: effects.ShadowSpec = {
-                x = px + math.scale_q16(st.shadow0_dx, sc),
+            local sh: effects.ShadowSpecEx = {
+                x = px,
                 y = py, width = pw, height = ph,
                 corner_radius = rad_px,
                 offset_y = math.scale_q16(st.shadow0_dy, sc),
-                spread = math.scale_q16_min1(st.shadow0_blur, sc),
+                spread = math.scale_q16(st.shadow0_blur, sc),
                 alpha = (sc0 >> 24) & 0xFF,
+                offset_x = math.scale_q16(st.shadow0_dx, sc),
+                color_rgb = sc0 & 0x00FFFFFF,
             }
             if sh.alpha > 0 then
-                effects.draw_elevation_shadow(ctx.surface, &sh)
+                effects.draw_elevation_shadow_ex(ctx.surface, &sh)
             end
         end
         if st.shadow_count >= 2 then
             local sc1: u32 = apply_opacity(st.shadow1_color, op)
-            local sh2: effects.ShadowSpec = {
-                x = px + math.scale_q16(st.shadow1_dx, sc),
+            local sh2: effects.ShadowSpecEx = {
+                x = px,
                 y = py, width = pw, height = ph,
                 corner_radius = rad_px,
                 offset_y = math.scale_q16(st.shadow1_dy, sc),
-                spread = math.scale_q16_min1(st.shadow1_blur, sc),
+                spread = math.scale_q16(st.shadow1_blur, sc),
                 alpha = (sc1 >> 24) & 0xFF,
+                offset_x = math.scale_q16(st.shadow1_dx, sc),
+                color_rgb = sc1 & 0x00FFFFFF,
             }
             if sh2.alpha > 0 then
-                effects.draw_elevation_shadow(ctx.surface, &sh2)
+                effects.draw_elevation_shadow_ex(ctx.surface, &sh2)
             end
         end
 
@@ -440,6 +444,15 @@ region text
         local hi_c: u32 = 0
         if st.highlight_w > 0 then
             hi_c = apply_opacity(st.highlight_color, op)
+            // Enable Pantheon 4-sided specular bevel (bright highlight) or recessed inset rim (dark shadow)
+            // on uniformly-bordered controls (buttons, cards, entries, active tabs, spin-buttons)
+            if uniform_border and bdr_c ~= 0 and hi_c ~= 0 then
+                if (hi_c & 0xFF) >= 128 then
+                    sides_mask |= surf.BOX_FLAG_OUTSET_BEVEL as u32
+                else
+                    sides_mask |= surf.BOX_FLAG_INSET_RIM as u32
+                end
+            end
         end
 
         // 2. Background + per-corner rounded + multi-pixel border + 1px inner top highlight via draw_bordered_box_ex
@@ -629,10 +642,10 @@ region text
             local ch: i32 = math.scale_q16(tree.close_rect_pt.h, sc)
 
             if tree.chrome_hover == types.CHROME_CLOSE or (tree.chrome_press == types.CHROME_CLOSE and tree.chrome_inside ~= 0) then
-                local tint: u32 = 0x16000000
-                if dark then tint = 0x1CFFFFFF end
+                local tint: u32 = 0x28000000
+                if dark then tint = 0x18B0B0B0 end
                 if tree.chrome_press == types.CHROME_CLOSE and tree.chrome_inside ~= 0 then
-                    if dark then tint = 0x30FFFFFF else tint = 0x26000000 end
+                    if dark then tint = 0x2CB0B0B0 else tint = 0x44000000 end
                 end
                 local pill: surf.RoundedBoxSpec = {
                     x = cx, y = cy, width = cw, height = ch,
@@ -662,10 +675,10 @@ region text
                 local mh: i32 = math.scale_q16(tree.max_rect_pt.h, sc)
 
                 if tree.chrome_hover == types.CHROME_MAXIMIZE or (tree.chrome_press == types.CHROME_MAXIMIZE and tree.chrome_inside ~= 0) then
-                    local tint2: u32 = 0x16000000
-                    if dark then tint2 = 0x1CFFFFFF end
+                    local tint2: u32 = 0x28000000
+                    if dark then tint2 = 0x18B0B0B0 end
                     if tree.chrome_press == types.CHROME_MAXIMIZE and tree.chrome_inside ~= 0 then
-                        if dark then tint2 = 0x30FFFFFF else tint2 = 0x26000000 end
+                        if dark then tint2 = 0x2CB0B0B0 else tint2 = 0x44000000 end
                     end
                     local pill2: surf.RoundedBoxSpec = {
                         x = mx, y = my, width = mw, height = mh,
@@ -991,8 +1004,9 @@ region text
             if cnt > 0 and op > 0 then
                 local seg_w: i32 = math.divide_signed_64(pw as i64, cnt as i64) as i32
                 local rad_px: i32 = math.scale_q16(i32_max(3, st.radius.top), sc)
-                local bdr_div: u32 = apply_opacity(0x2E000000, op)
-                if dark then bdr_div = apply_opacity(0x73000000, op) end
+                local bdr_px: i32 = math.scale_q16_min1(1, sc)
+                local bdr_div: u32 = apply_opacity(0x58000000, op)
+                if dark then bdr_div = apply_opacity(0x8C000000, op) end
                 local hov_seg: i32 = -1
                 if hovered then hov_seg = tree.hovered_sub_idx as i32 end
 
@@ -1025,23 +1039,24 @@ region text
                         if dark then
                             sel.fill_top_argb = apply_opacity((eff_acc300 & 0x00FFFFFF) | 0x40000000, op)
                             sel.fill_bottom_argb = apply_opacity((eff_acc500 & 0x00FFFFFF) | 0x30000000, op)
-                            sel.border_argb = apply_opacity((eff_acc300 & 0x00FFFFFF) | 0xB0000000, op)
+                            sel.border_argb = apply_opacity((eff_acc300 & 0x00FFFFFF) | 0xC4000000, op)
+                            sel.inner_highlight_argb = apply_opacity(0x48000000, op)
                         else
-                            sel.fill_top_argb = apply_opacity((eff_acc500 & 0x00FFFFFF) | 0x26000000, op)
-                            sel.fill_bottom_argb = apply_opacity((eff_acc500 & 0x00FFFFFF) | 0x34000000, op)
-                            sel.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0x99000000, op)
+                            sel.fill_top_argb = apply_opacity((eff_acc500 & 0x00FFFFFF) | 0x44000000, op)
+                            sel.fill_bottom_argb = apply_opacity((eff_acc500 & 0x00FFFFFF) | 0x56000000, op)
+                            sel.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xC8000000, op)
+                            sel.inner_highlight_argb = apply_opacity(0x2A000000, op)
                         end
-                        sel.border_width_px = math.scale_q16_min1(1, sc) as u32
-                        sel.border_sides_mask = surf.BORDER_SIDE_ALL as u32
-                        sel.inner_highlight_argb = 0
+                        sel.border_width_px = bdr_px as u32
+                        sel.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
                         surf.draw_bordered_box_ex(ctx.surface, &sel)
                     elseif k == hov_seg then
                         local hs: surf.CornerBoxSpec
-                        hs.x = sx + 1
-                        hs.y = py + 1
-                        hs.width = i32_max(0, sw - 2)
-                        hs.height = i32_max(0, ph - 2)
-                        local hr_in: i32 = i32_max(0, rad_px - 1)
+                        hs.x = sx + bdr_px
+                        hs.y = py + bdr_px
+                        hs.width = i32_max(0, sw - (bdr_px << 1))
+                        hs.height = i32_max(0, ph - (bdr_px << 1))
+                        local hr_in: i32 = i32_max(0, rad_px - bdr_px)
                         if k == 0 then
                             hs.radius_tl = hr_in
                             hs.radius_bl = hr_in
@@ -1056,8 +1071,8 @@ region text
                             hs.radius_tr = 0
                             hs.radius_br = 0
                         end
-                        local htint: u32 = apply_opacity(0x10000000, op)
-                        if dark then htint = apply_opacity(0x16FFFFFF, op) end
+                        local htint: u32 = apply_opacity(0x26000000, op)
+                        if dark then htint = apply_opacity(0x14B0B0B0, op) end
                         hs.fill_top_argb = htint
                         hs.fill_bottom_argb = htint
                         hs.border_argb = 0
@@ -1068,7 +1083,7 @@ region text
                     end
                     // Skip dividers adjacent to the active segment so there is zero double-border seam
                     if k > 0 and k ~= n.num_val and (k - 1) ~= n.num_val then
-                        fill_solid_rect(ctx.surface, sx, py + 2, 1, i32_max(0, ph - 4), bdr_div)
+                        fill_solid_rect(ctx.surface, sx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_div)
                     end
                     local off, slen = layout.mode_buttons_item(tree, node_id, k)
                     local sptr: *const u8 = &tree.strings[off as u64]
@@ -1101,62 +1116,91 @@ region text
             local op: u8 = st.opacity
             if op > 0 then
                 local checked: bool = (n.state_flags & types.STATE_CHECKED) ~= 0
-                local track: surf.RoundedBoxSpec
+                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
+                local tr_rad: i32 = ph >> 1
+
+                // Outer bottom specular catch-light beneath recessed switch trough
+                local cl_a: u32 = 176
+                local cl_rgb: u32 = 0x00FFFFFF
+                if dark then
+                    cl_a = 16
+                    cl_rgb = 0x00B0B0B0
+                end
+                local cl_sh: effects.ShadowSpecEx = {
+                    x = px, y = py, width = pw, height = ph,
+                    corner_radius = tr_rad,
+                    offset_y = bdr_px as i32,
+                    spread = 0,
+                    alpha = blit.mul255(cl_a, op as u32),
+                    offset_x = 0,
+                    color_rgb = cl_rgb,
+                }
+                if cl_sh.alpha > 0 then
+                    effects.draw_elevation_shadow_ex(ctx.surface, &cl_sh)
+                end
+
+                local track: surf.CornerBoxSpec
                 track.x = px
                 track.y = py
                 track.width = pw
                 track.height = ph
-                track.radius_px = ph >> 1
-                track._pad = 0
+                track.radius_tl = tr_rad
+                track.radius_tr = tr_rad
+                track.radius_br = tr_rad
+                track.radius_bl = tr_rad
+                track.border_width_px = bdr_px
                 if checked then
                     if active then
-                        track.fill_top = apply_opacity(eff_acc700, op)
-                        track.fill_bottom = apply_opacity(eff_acc700, op)
-                        track.highlight_color = 0
+                        track.fill_top_argb = apply_opacity(eff_acc700, op)
+                        track.fill_bottom_argb = apply_opacity(eff_acc700, op)
+                        track.inner_highlight_argb = 0
                     elseif hovered then
-                        track.fill_top = apply_opacity(eff_acc300, op)
-                        track.fill_bottom = apply_opacity(eff_acc500, op)
-                        track.highlight_color = apply_opacity(0x44FFFFFF, op)
+                        track.fill_top_argb = apply_opacity(eff_acc300, op)
+                        track.fill_bottom_argb = apply_opacity(eff_acc500, op)
+                        track.inner_highlight_argb = apply_opacity(0x44FFFFFF, op)
                     else
-                        track.fill_top = apply_opacity(eff_acc500, op)
-                        track.fill_bottom = apply_opacity(eff_acc700, op)
-                        track.highlight_color = apply_opacity(0x38FFFFFF, op)
+                        track.fill_top_argb = apply_opacity(eff_acc500, op)
+                        track.fill_bottom_argb = apply_opacity(eff_acc700, op)
+                        track.inner_highlight_argb = apply_opacity(0x38FFFFFF, op)
                     end
-                    track.border_color = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD0000000, op)
+                    track.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
+                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 else
                     if dark then
                         if active then
-                            track.fill_top = apply_opacity(0xFF181818, op)
-                            track.fill_bottom = apply_opacity(0xFF202020, op)
+                            track.fill_top_argb = apply_opacity(0xFF181818, op)
+                            track.fill_bottom_argb = apply_opacity(0xFF202020, op)
                         elseif hovered then
-                            track.fill_top = apply_opacity(0xFF282828, op)
-                            track.fill_bottom = apply_opacity(0xFF323232, op)
+                            track.fill_top_argb = apply_opacity(0xFF262626, op)
+                            track.fill_bottom_argb = apply_opacity(0xFF303030, op)
                         else
-                            track.fill_top = apply_opacity(0xFF1F1F1F, op)
-                            track.fill_bottom = apply_opacity(0xFF282828, op)
+                            track.fill_top_argb = apply_opacity(0xFF1E1E1E, op)
+                            track.fill_bottom_argb = apply_opacity(0xFF262626, op)
                         end
-                        if hovered then track.border_color = apply_opacity(0xA0000000, op) else track.border_color = apply_opacity(0x80000000, op) end
-                        track.highlight_color = apply_opacity(0x10FFFFFF, op)
+                        if hovered then track.border_argb = apply_opacity(0xB8000000, op) else track.border_argb = apply_opacity(0x98000000, op) end
+                        track.inner_highlight_argb = apply_opacity(0x70000000, op)
                     else
                         if active then
-                            track.fill_top = apply_opacity(0xFFC2C2C2, op)
-                            track.fill_bottom = apply_opacity(0xFFD0D0D0, op)
+                            track.fill_top_argb = apply_opacity(0xFFC2C2C2, op)
+                            track.fill_bottom_argb = apply_opacity(0xFFD0D0D0, op)
                         elseif hovered then
-                            track.fill_top = apply_opacity(0xFFCACACA, op)
-                            track.fill_bottom = apply_opacity(0xFFDADADA, op)
+                            track.fill_top_argb = apply_opacity(0xFFCCCCCC, op)
+                            track.fill_bottom_argb = apply_opacity(0xFFDADADA, op)
                         else
-                            track.fill_top = apply_opacity(0xFFD4D4D4, op)
-                            track.fill_bottom = apply_opacity(0xFFE2E2E2, op)
+                            track.fill_top_argb = apply_opacity(0xFFD4D4D4, op)
+                            track.fill_bottom_argb = apply_opacity(0xFFE4E4E4, op)
                         end
-                        if hovered then track.border_color = apply_opacity(0x4E000000, op) else track.border_color = apply_opacity(0x3A000000, op) end
-                        track.highlight_color = apply_opacity(0x40FFFFFF, op)
+                        if hovered then track.border_argb = apply_opacity(0x7C000000, op) else track.border_argb = apply_opacity(0x64000000, op) end
+                        track.inner_highlight_argb = apply_opacity(0x38000000, op)
                     end
+                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
                 end
-                surf.draw_bordered_box(ctx.surface, &track)
+                surf.draw_bordered_box_ex(ctx.surface, &track)
 
-                // Elementary crisp white circular thumb
+                // Elementary crisp circular thumb with linear-light contact shadow & bevel
                 local pad_k: i32 = math.scale_q16_min1(2, sc)
                 local kd: i32 = i32_max(6, ph - (pad_k << 1))
+                local kr: i32 = kd >> 1
                 local kx: i32 = px + pad_k
                 if checked then
                     kx = px + pw - pad_k - kd
@@ -1168,36 +1212,42 @@ region text
                     ksh.y = ky
                     ksh.width = kd
                     ksh.height = kd
-                    ksh.corner_radius = kd >> 1
+                    ksh.corner_radius = kr
                     ksh.offset_y = math.scale_q16_min1(1, sc)
                     ksh.spread = math.scale_q16_min1(2, sc)
-                    local sh_a: u32 = 52
-                    if hovered then sh_a = 68 end
+                    local sh_a: u32 = 104
+                    if hovered then sh_a = 124 end
+                    if dark then sh_a = 160 end
                     ksh.alpha = blit.mul255(sh_a, op as u32)
                     if ksh.alpha > 0 then
                         effects.draw_elevation_shadow(ctx.surface, &ksh)
                     end
                 end
 
-                local knob: surf.RoundedBoxSpec
+                local knob: surf.CornerBoxSpec
                 knob.x = kx
                 knob.y = ky
                 knob.width = kd
                 knob.height = kd
-                knob.radius_px = kd >> 1
-                knob._pad = 0
+                knob.radius_tl = kr
+                knob.radius_tr = kr
+                knob.radius_br = kr
+                knob.radius_bl = kr
+                knob.border_width_px = bdr_px
                 if active then
-                    knob.fill_top = apply_opacity(0xFFECECEC, op)
-                    knob.fill_bottom = apply_opacity(0xFFE2E2E2, op)
-                    knob.border_color = apply_opacity(0x48000000, op)
-                    knob.highlight_color = 0
+                    knob.fill_top_argb = apply_opacity(0xFFECECEC, op)
+                    knob.fill_bottom_argb = apply_opacity(0xFFE0E0E0, op)
+                    knob.border_argb = apply_opacity(0x7C000000, op)
+                    knob.inner_highlight_argb = 0
+                    knob.border_sides_mask = surf.BORDER_SIDE_ALL as u32
                 else
-                    knob.fill_top = apply_opacity(0xFFFFFFFF, op)
-                    knob.fill_bottom = apply_opacity(0xFFF2F2F2, op)
-                    if hovered then knob.border_color = apply_opacity(0x45000000, op) else knob.border_color = apply_opacity(0x33000000, op) end
-                    knob.highlight_color = apply_opacity(0xCCFFFFFF, op)
+                    knob.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
+                    knob.fill_bottom_argb = apply_opacity(0xFFEEEEEE, op)
+                    if hovered then knob.border_argb = apply_opacity(0x7C000000, op) else knob.border_argb = apply_opacity(0x64000000, op) end
+                    knob.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
+                    knob.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 end
-                surf.draw_bordered_box(ctx.surface, &knob)
+                surf.draw_bordered_box_ex(ctx.surface, &knob)
             end
 
         when .CheckBox then
@@ -1209,80 +1259,88 @@ region text
                 local bx: i32 = ix
                 local by: i32 = py + ((ph - bsz) >> 1)
                 local cr: i32 = math.scale_q16_min1(3, sc)
+                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
 
                 if not active then
+                    local cb_sha: u32 = 72
+                    if dark then cb_sha = 120 end
                     local csh: effects.ShadowSpec = {
                         x = bx, y = by, width = bsz, height = bsz,
                         corner_radius = cr,
                         offset_y = math.scale_q16_min1(1, sc),
                         spread = math.scale_q16_min1(1, sc),
-                        alpha = blit.mul255(28, op as u32),
+                        alpha = blit.mul255(cb_sha, op as u32),
                     }
                     if csh.alpha > 0 then
                         effects.draw_elevation_shadow(ctx.surface, &csh)
                     end
                 end
 
-                local cb: surf.RoundedBoxSpec
+                local cb: surf.CornerBoxSpec
                 cb.x = bx
                 cb.y = by
                 cb.width = bsz
                 cb.height = bsz
-                cb.radius_px = cr
-                cb._pad = 0
+                cb.radius_tl = cr
+                cb.radius_tr = cr
+                cb.radius_br = cr
+                cb.radius_bl = cr
+                cb.border_width_px = bdr_px
+                cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 if checked or mixed then
                     if active then
-                        cb.fill_top = apply_opacity(eff_acc700, op)
-                        cb.fill_bottom = apply_opacity(eff_acc700, op)
-                        cb.highlight_color = 0
+                        cb.fill_top_argb = apply_opacity(eff_acc700, op)
+                        cb.fill_bottom_argb = apply_opacity(eff_acc700, op)
+                        cb.inner_highlight_argb = 0
                     elseif hovered then
-                        cb.fill_top = apply_opacity(eff_acc300, op)
-                        cb.fill_bottom = apply_opacity(eff_acc500, op)
-                        cb.highlight_color = apply_opacity(0x48FFFFFF, op)
+                        cb.fill_top_argb = apply_opacity(eff_acc300, op)
+                        cb.fill_bottom_argb = apply_opacity(eff_acc500, op)
+                        cb.inner_highlight_argb = apply_opacity(0x48FFFFFF, op)
                     else
-                        cb.fill_top = apply_opacity(eff_acc500, op)
-                        cb.fill_bottom = apply_opacity(eff_acc700, op)
-                        cb.highlight_color = apply_opacity(0x40FFFFFF, op)
+                        cb.fill_top_argb = apply_opacity(eff_acc500, op)
+                        cb.fill_bottom_argb = apply_opacity(eff_acc700, op)
+                        cb.inner_highlight_argb = apply_opacity(0x40FFFFFF, op)
                     end
-                    cb.border_color = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD0000000, op)
+                    cb.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
                 else
                     if dark then
                         if active then
-                            cb.fill_top = apply_opacity(0xFF2A2A2A, op)
-                            cb.fill_bottom = apply_opacity(0xFF2A2A2A, op)
-                            cb.border_color = apply_opacity(0x68FFFFFF, op)
-                            cb.highlight_color = 0
+                            cb.fill_top_argb = apply_opacity(0xFF2A2A2A, op)
+                            cb.fill_bottom_argb = apply_opacity(0xFF2A2A2A, op)
+                            cb.border_argb = apply_opacity(0xB8000000, op)
+                            cb.inner_highlight_argb = 0
                         elseif hovered then
-                            cb.fill_top = apply_opacity(0xFF424242, op)
-                            cb.fill_bottom = apply_opacity(0xFF383838, op)
-                            cb.border_color = apply_opacity(0x68FFFFFF, op)
-                            cb.highlight_color = apply_opacity(0x22FFFFFF, op)
+                            cb.fill_top_argb = apply_opacity(0xFF4A4A4A, op)
+                            cb.fill_bottom_argb = apply_opacity(0xFF3E3E3E, op)
+                            cb.border_argb = apply_opacity(0xB8000000, op)
+                            cb.inner_highlight_argb = apply_opacity(0x18B0B0B0, op)
                         else
-                            cb.fill_top = apply_opacity(0xFF383838, op)
-                            cb.fill_bottom = apply_opacity(0xFF303030, op)
-                            cb.border_color = apply_opacity(0x50FFFFFF, op)
-                            cb.highlight_color = apply_opacity(0x1AFFFFFF, op)
+                            cb.fill_top_argb = apply_opacity(0xFF424242, op)
+                            cb.fill_bottom_argb = apply_opacity(0xFF383838, op)
+                            cb.border_argb = apply_opacity(0x98000000, op)
+                            cb.inner_highlight_argb = apply_opacity(0x12B0B0B0, op)
                         end
                     else
                         if active then
-                            cb.fill_top = apply_opacity(0xFFE4E4E4, op)
-                            cb.fill_bottom = apply_opacity(0xFFE4E4E4, op)
-                            cb.border_color = apply_opacity(0x5C000000, op)
-                            cb.highlight_color = 0
+                            cb.fill_top_argb = apply_opacity(0xFFE2E2E2, op)
+                            cb.fill_bottom_argb = apply_opacity(0xFFE2E2E2, op)
+                            cb.border_argb = apply_opacity(0x80000000, op)
+                            cb.inner_highlight_argb = apply_opacity(0x38000000, op)
+                            cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
                         elseif hovered then
-                            cb.fill_top = apply_opacity(0xFFFFFFFF, op)
-                            cb.fill_bottom = apply_opacity(0xFFF8F8F8, op)
-                            cb.border_color = apply_opacity(0x5C000000, op)
-                            cb.highlight_color = apply_opacity(0xDDFFFFFF, op)
+                            cb.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+                            cb.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
+                            cb.border_argb = apply_opacity(0x80000000, op)
+                            cb.inner_highlight_argb = apply_opacity(0xDDFFFFFF, op)
                         else
-                            cb.fill_top = apply_opacity(0xFFFFFFFF, op)
-                            cb.fill_bottom = apply_opacity(0xFFF4F4F4, op)
-                            cb.border_color = apply_opacity(0x47000000, op)
-                            cb.highlight_color = apply_opacity(0xCCFFFFFF, op)
+                            cb.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
+                            cb.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
+                            cb.border_argb = apply_opacity(0x64000000, op)
+                            cb.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                         end
                     end
                 end
-                surf.draw_bordered_box(ctx.surface, &cb)
+                surf.draw_bordered_box_ex(ctx.surface, &cb)
 
                 local mark_c: u32 = apply_opacity(accent_on_fill(tree.accent), op)
                 if is_backdrop then
@@ -1316,82 +1374,91 @@ region text
             if op > 0 then
                 local checked: bool = (n.state_flags & types.STATE_CHECKED) ~= 0
                 local bsz: i32 = math.scale_q16(16, sc)
+                local br: i32 = bsz >> 1
                 local bx: i32 = ix
                 local by: i32 = py + ((ph - bsz) >> 1)
+                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
 
                 if not active then
+                    local rb_sha: u32 = 72
+                    if dark then rb_sha = 120 end
                     local rsh: effects.ShadowSpec = {
                         x = bx, y = by, width = bsz, height = bsz,
-                        corner_radius = bsz >> 1,
+                        corner_radius = br,
                         offset_y = math.scale_q16_min1(1, sc),
                         spread = math.scale_q16_min1(1, sc),
-                        alpha = blit.mul255(28, op as u32),
+                        alpha = blit.mul255(rb_sha, op as u32),
                     }
                     if rsh.alpha > 0 then
                         effects.draw_elevation_shadow(ctx.surface, &rsh)
                     end
                 end
 
-                local rb: surf.RoundedBoxSpec
+                local rb: surf.CornerBoxSpec
                 rb.x = bx
                 rb.y = by
                 rb.width = bsz
                 rb.height = bsz
-                rb.radius_px = bsz >> 1
-                rb._pad = 0
+                rb.radius_tl = br
+                rb.radius_tr = br
+                rb.radius_br = br
+                rb.radius_bl = br
+                rb.border_width_px = bdr_px
+                rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 if checked then
                     if active then
-                        rb.fill_top = apply_opacity(eff_acc700, op)
-                        rb.fill_bottom = apply_opacity(eff_acc700, op)
-                        rb.highlight_color = 0
+                        rb.fill_top_argb = apply_opacity(eff_acc700, op)
+                        rb.fill_bottom_argb = apply_opacity(eff_acc700, op)
+                        rb.inner_highlight_argb = 0
                     elseif hovered then
-                        rb.fill_top = apply_opacity(eff_acc300, op)
-                        rb.fill_bottom = apply_opacity(eff_acc500, op)
-                        rb.highlight_color = apply_opacity(0x48FFFFFF, op)
+                        rb.fill_top_argb = apply_opacity(eff_acc300, op)
+                        rb.fill_bottom_argb = apply_opacity(eff_acc500, op)
+                        rb.inner_highlight_argb = apply_opacity(0x48FFFFFF, op)
                     else
-                        rb.fill_top = apply_opacity(eff_acc500, op)
-                        rb.fill_bottom = apply_opacity(eff_acc700, op)
-                        rb.highlight_color = apply_opacity(0x40FFFFFF, op)
+                        rb.fill_top_argb = apply_opacity(eff_acc500, op)
+                        rb.fill_bottom_argb = apply_opacity(eff_acc700, op)
+                        rb.inner_highlight_argb = apply_opacity(0x40FFFFFF, op)
                     end
-                    rb.border_color = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD0000000, op)
+                    rb.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
                 else
                     if dark then
                         if active then
-                            rb.fill_top = apply_opacity(0xFF2A2A2A, op)
-                            rb.fill_bottom = apply_opacity(0xFF2A2A2A, op)
-                            rb.border_color = apply_opacity(0x68FFFFFF, op)
-                            rb.highlight_color = 0
+                            rb.fill_top_argb = apply_opacity(0xFF2A2A2A, op)
+                            rb.fill_bottom_argb = apply_opacity(0xFF2A2A2A, op)
+                            rb.border_argb = apply_opacity(0xB8000000, op)
+                            rb.inner_highlight_argb = 0
                         elseif hovered then
-                            rb.fill_top = apply_opacity(0xFF424242, op)
-                            rb.fill_bottom = apply_opacity(0xFF383838, op)
-                            rb.border_color = apply_opacity(0x68FFFFFF, op)
-                            rb.highlight_color = apply_opacity(0x22FFFFFF, op)
+                            rb.fill_top_argb = apply_opacity(0xFF4A4A4A, op)
+                            rb.fill_bottom_argb = apply_opacity(0xFF3E3E3E, op)
+                            rb.border_argb = apply_opacity(0xB8000000, op)
+                            rb.inner_highlight_argb = apply_opacity(0x18B0B0B0, op)
                         else
-                            rb.fill_top = apply_opacity(0xFF383838, op)
-                            rb.fill_bottom = apply_opacity(0xFF303030, op)
-                            rb.border_color = apply_opacity(0x50FFFFFF, op)
-                            rb.highlight_color = apply_opacity(0x1AFFFFFF, op)
+                            rb.fill_top_argb = apply_opacity(0xFF424242, op)
+                            rb.fill_bottom_argb = apply_opacity(0xFF383838, op)
+                            rb.border_argb = apply_opacity(0x98000000, op)
+                            rb.inner_highlight_argb = apply_opacity(0x12B0B0B0, op)
                         end
                     else
                         if active then
-                            rb.fill_top = apply_opacity(0xFFE4E4E4, op)
-                            rb.fill_bottom = apply_opacity(0xFFE4E4E4, op)
-                            rb.border_color = apply_opacity(0x5C000000, op)
-                            rb.highlight_color = 0
+                            rb.fill_top_argb = apply_opacity(0xFFE2E2E2, op)
+                            rb.fill_bottom_argb = apply_opacity(0xFFE2E2E2, op)
+                            rb.border_argb = apply_opacity(0x80000000, op)
+                            rb.inner_highlight_argb = apply_opacity(0x38000000, op)
+                            rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
                         elseif hovered then
-                            rb.fill_top = apply_opacity(0xFFFFFFFF, op)
-                            rb.fill_bottom = apply_opacity(0xFFF8F8F8, op)
-                            rb.border_color = apply_opacity(0x5C000000, op)
-                            rb.highlight_color = apply_opacity(0xDDFFFFFF, op)
+                            rb.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+                            rb.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
+                            rb.border_argb = apply_opacity(0x80000000, op)
+                            rb.inner_highlight_argb = apply_opacity(0xDDFFFFFF, op)
                         else
-                            rb.fill_top = apply_opacity(0xFFFFFFFF, op)
-                            rb.fill_bottom = apply_opacity(0xFFF4F4F4, op)
-                            rb.border_color = apply_opacity(0x47000000, op)
-                            rb.highlight_color = apply_opacity(0xCCFFFFFF, op)
+                            rb.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
+                            rb.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
+                            rb.border_argb = apply_opacity(0x64000000, op)
+                            rb.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                         end
                     end
                 end
-                surf.draw_bordered_box(ctx.surface, &rb)
+                surf.draw_bordered_box_ex(ctx.surface, &rb)
 
                 if checked then
                     local dot_d: i32 = math.scale_q16(6, sc)
@@ -1559,28 +1626,58 @@ region text
         when .Slider then
             local op: u8 = st.opacity
             if op > 0 then
-                local track_h: i32 = math.scale_q16_min1(4, sc)
+                local bdr_px: i32 = math.scale_q16_min1(1, sc)
+                local track_h: i32 = math.scale_q16_min1(5, sc)
                 local knob_d: i32 = math.scale_q16(16, sc)
                 local knob_r: i32 = knob_d >> 1
                 local track_x: i32 = px + knob_r
                 local track_w: i32 = i32_max(1, pw - knob_d)
                 local track_y: i32 = py + ((ph - track_h) >> 1)
 
-                // Trough
-                local tr: surf.RoundedBoxSpec
+                // Trough with crisp linear-light border & outer bottom catch-light
+                local sl_ca: u32 = 176
+                local sl_crgb: u32 = 0x00FFFFFF
+                if dark then
+                    sl_ca = 16
+                    sl_crgb = 0x00B0B0B0
+                end
+                local cl_sh: effects.ShadowSpecEx = {
+                    x = track_x, y = track_y, width = track_w, height = track_h,
+                    corner_radius = track_h >> 1,
+                    offset_y = bdr_px,
+                    spread = 0,
+                    alpha = blit.mul255(sl_ca, op as u32),
+                    offset_x = 0,
+                    color_rgb = sl_crgb,
+                }
+                if cl_sh.alpha > 0 then
+                    effects.draw_elevation_shadow_ex(ctx.surface, &cl_sh)
+                end
+
+                local tr_rad: i32 = track_h >> 1
+                local tr: surf.CornerBoxSpec
                 tr.x = track_x
                 tr.y = track_y
                 tr.width = track_w
                 tr.height = track_h
-                tr.radius_px = track_h >> 1
-                tr._pad = 0
-                if dark then tr.fill_top = apply_opacity(0xFF1C1C1C, op) else tr.fill_top = apply_opacity(0xFFD4D4D4, op) end
-                tr.fill_bottom = tr.fill_top
-                tr.border_color = apply_opacity(0x28000000, op)
-                tr.highlight_color = 0
-                surf.draw_bordered_box(ctx.surface, &tr)
+                tr.radius_tl = tr_rad
+                tr.radius_tr = tr_rad
+                tr.radius_br = tr_rad
+                tr.radius_bl = tr_rad
+                if dark then
+                    tr.fill_top_argb = apply_opacity(0xFF1C1C1C, op)
+                    tr.border_argb = apply_opacity(0x98000000, op)
+                else
+                    tr.fill_top_argb = apply_opacity(0xFFD8D8D8, op)
+                    tr.border_argb = apply_opacity(0x64000000, op)
+                end
+                tr.fill_bottom_argb = tr.fill_top_argb
+                tr.border_width_px = bdr_px as u32
+                tr.border_sides_mask = surf.BORDER_SIDE_ALL as u32
+                tr.inner_highlight_argb = 0
+                surf.draw_bordered_box_ex(ctx.surface, &tr)
 
-                // Filled accent portion
+                // Filled accent portion inset inside trough border so border stays crisp
                 local span_v: i32 = n.max_val - n.min_val
                 local fill_w: i32 = 0
                 if span_v > 0 then
@@ -1589,10 +1686,12 @@ region text
                     if rel > span_v then rel = span_v end
                     fill_w = math.divide_signed_64((rel as i64) * (track_w as i64), span_v as i64) as i32
                 end
-                if fill_w > 0 then
+                local in_h: i32 = i32_max(1, track_h - (bdr_px << 1))
+                local in_w: i32 = i32_max(0, fill_w - bdr_px)
+                if in_w > 0 then
                     local fl: surf.RoundedBoxSpec = {
-                        x = track_x, y = track_y, width = fill_w, height = track_h,
-                        radius_px = track_h >> 1,
+                        x = track_x + bdr_px, y = track_y + bdr_px, width = in_w, height = in_h,
+                        radius_px = in_h >> 1,
                         fill_top = apply_opacity(eff_acc500, op),
                         fill_bottom = apply_opacity(eff_acc700, op),
                         ..0,
@@ -1600,12 +1699,13 @@ region text
                     surf.draw_rounded_box(ctx.surface, &fl)
                 end
 
-                // 16pt Knob thumb with hover/active contrast & elevation shadow
+                // 16pt Knob thumb with linear-light contact shadow, padding-box border & 4-sided bevel
                 local kx: i32 = track_x + fill_w - knob_r
                 local ky: i32 = py + ((ph - knob_d) >> 1)
                 if not active then
-                    local sh_a: u32 = 56
-                    if hovered then sh_a = 72 end
+                    local sh_a: u32 = 104
+                    if hovered then sh_a = 124 end
+                    if dark then sh_a = 160 end
                     local ksh: effects.ShadowSpec = {
                         x = kx, y = ky, width = knob_d, height = knob_d,
                         corner_radius = knob_r,
@@ -1618,68 +1718,87 @@ region text
                     end
                 end
 
-                local kn: surf.RoundedBoxSpec
+                local kn: surf.CornerBoxSpec
                 kn.x = kx
                 kn.y = ky
                 kn.width = knob_d
                 kn.height = knob_d
-                kn.radius_px = knob_r
-                kn._pad = 0
+                kn.radius_tl = knob_r
+                kn.radius_tr = knob_r
+                kn.radius_br = knob_r
+                kn.radius_bl = knob_r
+                kn.border_width_px = bdr_px as u32
                 if active then
-                    kn.fill_top = apply_opacity(0xFFE6E6E6, op)
-                    kn.fill_bottom = apply_opacity(0xFFDCDCDC, op)
-                    kn.border_color = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD0000000, op)
-                    kn.highlight_color = 0
+                    kn.fill_top_argb = apply_opacity(0xFFE6E6E6, op)
+                    kn.fill_bottom_argb = apply_opacity(0xFFDCDCDC, op)
+                    kn.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
+                    kn.inner_highlight_argb = 0
+                    kn.border_sides_mask = surf.BORDER_SIDE_ALL as u32
                 elseif hovered then
-                    kn.fill_top = apply_opacity(0xFFFFFFFF, op)
-                    kn.fill_bottom = apply_opacity(0xFFF6F6F6, op)
-                    kn.border_color = apply_opacity(0x5C000000, op)
-                    kn.highlight_color = apply_opacity(0xDDFFFFFF, op)
+                    kn.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+                    kn.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
+                    kn.border_argb = apply_opacity(0x80000000, op)
+                    kn.inner_highlight_argb = apply_opacity(0xDDFFFFFF, op)
+                    kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 else
-                    kn.fill_top = apply_opacity(0xFFFFFFFF, op)
-                    kn.fill_bottom = apply_opacity(0xFFEFEFEF, op)
-                    kn.border_color = apply_opacity(0x45000000, op)
-                    kn.highlight_color = apply_opacity(0xCCFFFFFF, op)
+                    kn.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
+                    kn.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
+                    kn.border_argb = apply_opacity(0x64000000, op)
+                    kn.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
+                    kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 end
-                surf.draw_bordered_box(ctx.surface, &kn)
+                surf.draw_bordered_box_ex(ctx.surface, &kn)
             end
 
         when .ProgressBar then
             local op: u8 = st.opacity
             if op > 0 then
+                local bdr_px: i32 = math.scale_q16_min1(1, sc)
                 local rad: i32 = ph >> 1
-                local tr: surf.RoundedBoxSpec
+                local tr: surf.CornerBoxSpec
                 tr.x = px
                 tr.y = py
                 tr.width = pw
                 tr.height = ph
-                tr.radius_px = rad
-                tr._pad = 0
-                if dark then tr.fill_top = apply_opacity(0xFF1E1E1E, op) else tr.fill_top = apply_opacity(0xFFDCDCDC, op) end
-                tr.fill_bottom = tr.fill_top
-                tr.border_color = apply_opacity(0x26000000, op)
-                tr.highlight_color = 0
-                surf.draw_bordered_box(ctx.surface, &tr)
+                tr.radius_tl = rad
+                tr.radius_tr = rad
+                tr.radius_br = rad
+                tr.radius_bl = rad
+                if dark then
+                    tr.fill_top_argb = apply_opacity(0xFF1E1E1E, op)
+                    tr.border_argb = apply_opacity(0x98000000, op)
+                else
+                    tr.fill_top_argb = apply_opacity(0xFFDCDCDC, op)
+                    tr.border_argb = apply_opacity(0x64000000, op)
+                end
+                tr.fill_bottom_argb = tr.fill_top_argb
+                tr.border_width_px = bdr_px as u32
+                tr.border_sides_mask = surf.BORDER_SIDE_ALL as u32
+                tr.inner_highlight_argb = 0
+                surf.draw_bordered_box_ex(ctx.surface, &tr)
 
-                local fx: i32 = px
+                local in_x: i32 = px + bdr_px
+                local in_y: i32 = py + bdr_px
+                local in_w_tot: i32 = i32_max(0, pw - (bdr_px << 1))
+                local in_h: i32 = i32_max(1, ph - (bdr_px << 1))
+                local fx: i32 = in_x
                 local fw: i32 = 0
                 if n.num_val < 0 then
-                    // Indeterminate mode: centered 35%-width bar
-                    fw = math.divide_signed_64((pw as i64) * 35, 100) as i32
-                    if fw < ph then fw = i32_min(pw, ph) end
-                    fx = px + ((pw - fw) >> 1)
+                    fw = math.divide_signed_64((in_w_tot as i64) * 35, 100) as i32
+                    if fw < in_h then fw = i32_min(in_w_tot, in_h) end
+                    fx = in_x + ((in_w_tot - fw) >> 1)
                 else
                     local frac: i32 = n.num_val
                     if frac > 1000 then frac = 1000 end
-                    fw = math.divide_signed_64((pw as i64) * (frac as i64), 1000) as i32
+                    fw = math.divide_signed_64((in_w_tot as i64) * (frac as i64), 1000) as i32
                 end
                 if fw > 0 then
                     local fl: surf.RoundedBoxSpec
                     fl.x = fx
-                    fl.y = py
+                    fl.y = in_y
                     fl.width = fw
-                    fl.height = ph
-                    fl.radius_px = rad
+                    fl.height = in_h
+                    fl.radius_px = in_h >> 1
                     fl._pad = 0
                     if st.bg_kind ~= types.BG_NONE and st.bg_color0 ~= 0 then
                         fl.fill_top = apply_opacity(st.bg_color0, op)
@@ -1699,10 +1818,11 @@ region text
             end
 
         when .SpinButton then
+            local bdr_px: i32 = math.scale_q16_min1(1, sc)
             local btn_w: i32 = math.scale_q16(24, sc)
             local val_w: i32 = i32_max(0, pw - (btn_w << 1))
-            local bdr_c: u32 = apply_opacity(0x2E000000, st.opacity)
-            if dark then bdr_c = apply_opacity(0x73000000, st.opacity) end
+            local bdr_c: u32 = apply_opacity(0x58000000, st.opacity)
+            if dark then bdr_c = apply_opacity(0x8C000000, st.opacity) end
 
             local num_buf: [24]u8
             local nlen: u64 = format_i32(&num_buf[0], n.num_val)
@@ -1716,20 +1836,20 @@ region text
 
             // Per-half hover feedback via tree.hovered_sub_idx (0 = minus, 1 = plus)
             if hovered and st.opacity > 0 then
-                local htint: u32 = apply_opacity(0x10000000, st.opacity)
-                if dark then htint = apply_opacity(0x16FFFFFF, st.opacity) end
+                local htint: u32 = apply_opacity(0x26000000, st.opacity)
+                if dark then htint = apply_opacity(0x14B0B0B0, st.opacity) end
                 if active then
-                    if dark then htint = apply_opacity(0x24FFFFFF, st.opacity) else htint = apply_opacity(0x1F000000, st.opacity) end
+                    if dark then htint = apply_opacity(0x24B0B0B0, st.opacity) else htint = apply_opacity(0x40000000, st.opacity) end
                 end
                 if tree.hovered_sub_idx == 0 then
-                    fill_solid_rect(ctx.surface, mx + 1, py + 1, i32_max(0, btn_w - 1), i32_max(0, ph - 2), htint)
+                    fill_solid_rect(ctx.surface, mx + bdr_px, py + bdr_px, i32_max(0, btn_w - bdr_px), i32_max(0, ph - (bdr_px << 1)), htint)
                 elseif tree.hovered_sub_idx == 1 then
-                    fill_solid_rect(ctx.surface, plx + 1, py + 1, i32_max(0, (px + pw - 1) - (plx + 1)), i32_max(0, ph - 2), htint)
+                    fill_solid_rect(ctx.surface, plx + bdr_px, py + bdr_px, i32_max(0, (px + pw - bdr_px) - (plx + bdr_px)), i32_max(0, ph - (bdr_px << 1)), htint)
                 end
             end
 
-            fill_solid_rect(ctx.surface, mx, py + 1, 1, i32_max(0, ph - 2), bdr_c)
-            fill_solid_rect(ctx.surface, plx, py + 1, 1, i32_max(0, ph - 2), bdr_c)
+            fill_solid_rect(ctx.surface, mx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
+            fill_solid_rect(ctx.surface, plx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
 
             local isz: i32 = math.scale_q16(14, sc)
             local ir_m: types.Rect
@@ -1757,8 +1877,8 @@ region text
                 if c1 >= 0 and ch0.style.display ~= types.DISPLAY_NONE and (ch0.widget_flags & types.WFLAG_HIDDEN) == 0 then
                     local ch1: *const types.Node = types.node_const(tree, c1)
                     if ch1.style.display ~= types.DISPLAY_NONE and (ch1.widget_flags & types.WFLAG_HIDDEN) == 0 then
-                        local div_c: u32 = 0x26000000
-                        if dark then div_c = 0x66000000 end
+                        local div_c: u32 = 0x52000000
+                        if dark then div_c = 0x8C000000 end
                         if st.direction == types.DIR_ROW then
                             fill_solid_rect(ctx.surface, ch0.box_px.x + ch0.box_px.w, py, math.scale_q16_min1(1, sc), ph, div_c)
                         else
@@ -1794,13 +1914,13 @@ region text
             sb.radius_px = sb_w >> 1
             sb._pad = 0
             if dark then
-                if dragging then sb.fill_top = 0x90FFFFFF
-                elseif hovering then sb.fill_top = 0x78FFFFFF
-                else sb.fill_top = 0x48FFFFFF end
+                if dragging then sb.fill_top = 0x60B0B0B0
+                elseif hovering then sb.fill_top = 0x42B0B0B0
+                else sb.fill_top = 0x26B0B0B0 end
             else
-                if dragging then sb.fill_top = 0x80000000
-                elseif hovering then sb.fill_top = 0x68000000
-                else sb.fill_top = 0x3C000000 end
+                if dragging then sb.fill_top = 0xA8000000
+                elseif hovering then sb.fill_top = 0x8C000000
+                else sb.fill_top = 0x5E000000 end
             end
             sb.fill_bottom = sb.fill_top
             sb.border_color = 0
@@ -1828,13 +1948,13 @@ region text
             sb.radius_px = sb_h >> 1
             sb._pad = 0
             if dark then
-                if dragging_h then sb.fill_top = 0x90FFFFFF
-                elseif hovering_h then sb.fill_top = 0x78FFFFFF
-                else sb.fill_top = 0x48FFFFFF end
+                if dragging_h then sb.fill_top = 0x60B0B0B0
+                elseif hovering_h then sb.fill_top = 0x42B0B0B0
+                else sb.fill_top = 0x26B0B0B0 end
             else
-                if dragging_h then sb.fill_top = 0x80000000
-                elseif hovering_h then sb.fill_top = 0x68000000
-                else sb.fill_top = 0x3C000000 end
+                if dragging_h then sb.fill_top = 0xA8000000
+                elseif hovering_h then sb.fill_top = 0x8C000000
+                else sb.fill_top = 0x5E000000 end
             end
             sb.fill_bottom = sb.fill_top
             sb.border_color = 0
@@ -1937,28 +2057,33 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(4, sc)
         sh.spread = math.scale_q16_min1(14, sc)
-        if dark then sh.alpha = 135 else sh.alpha = 88 end
+        if dark then sh.alpha = 200 else sh.alpha = 148 end
         effects.draw_elevation_shadow(ctx.surface, &sh)
 
-        local card: surf.RoundedBoxSpec
+        local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
+        local card: surf.CornerBoxSpec
         card.x = mx
         card.y = my
         card.width = mw
         card.height = mh
-        card.radius_px = rad
-        card._pad = 0
+        card.radius_tl = rad
+        card.radius_tr = rad
+        card.radius_br = rad
+        card.radius_bl = rad
+        card.border_width_px = bdr_px
+        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
         if dark then
-            card.fill_top = 0xFA303030
-            card.fill_bottom = 0xFA292929
-            card.border_color = 0x8C000000
-            card.highlight_color = 0x20FFFFFF
+            card.fill_top_argb = 0xFA303030
+            card.fill_bottom_argb = 0xFA292929
+            card.border_argb = 0xB8000000
+            card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top = 0xFAFFFFFF
-            card.fill_bottom = 0xFAF6F6F6
-            card.border_color = 0x38000000
-            card.highlight_color = 0xDDFFFFFF
+            card.fill_top_argb = 0xFAFAFAFA
+            card.fill_bottom_argb = 0xFAF4F4F4
+            card.border_argb = 0x6C000000
+            card.inner_highlight_argb = 0xCCFFFFFF
         end
-        surf.draw_bordered_box(ctx.surface, &card)
+        surf.draw_bordered_box_ex(ctx.surface, &card)
 
         local st_lbl: types.ComputedStyle
         types.reset_style(&st_lbl)
@@ -1992,8 +2117,8 @@ region text
             local rh: i32 = math.scale_q16(ir.h, sc)
 
             if it.kind == types.MENU_ITEM_SEPARATOR then
-                local div_c: u32 = 0x20000000
-                if dark then div_c = 0x24FFFFFF end
+                local div_c: u32 = 0x4C000000
+                if dark then div_c = 0x1CB0B0B0 end
                 fill_solid_rect(ctx.surface, rx + math.scale_q16(6, sc), ry + (rh >> 1), i32_max(0, rw - math.scale_q16(12, sc)), math.scale_q16_min1(1, sc), div_c)
                 continue
             end
@@ -2008,11 +2133,11 @@ region text
                 hbox.radius_px = math.scale_q16(4, sc)
                 hbox._pad = 0
                 if dark then
-                    hbox.fill_top = 0x18FFFFFF
-                    hbox.fill_bottom = 0x18FFFFFF
+                    hbox.fill_top = 0x18B0B0B0
+                    hbox.fill_bottom = 0x18B0B0B0
                 else
-                    hbox.fill_top = 0x14000000
-                    hbox.fill_bottom = 0x14000000
+                    hbox.fill_top = 0x2A000000
+                    hbox.fill_bottom = 0x2A000000
                 end
                 hbox.border_color = 0
                 hbox.highlight_color = 0
@@ -2099,28 +2224,33 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(8, sc)
         sh.spread = math.scale_q16_min1(22, sc)
-        sh.alpha = 140
+        sh.alpha = 200
         effects.draw_elevation_shadow(ctx.surface, &sh)
 
-        local card: surf.RoundedBoxSpec
+        local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
+        local card: surf.CornerBoxSpec
         card.x = dx
         card.y = dy
         card.width = dw
         card.height = dh
-        card.radius_px = rad
-        card._pad = 0
+        card.radius_tl = rad
+        card.radius_tr = rad
+        card.radius_br = rad
+        card.radius_bl = rad
+        card.border_width_px = bdr_px
+        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
         if dark then
-            card.fill_top = 0xFF363636
-            card.fill_bottom = 0xFF2E2E2E
-            card.border_color = 0xA6000000
-            card.highlight_color = 0x22FFFFFF
+            card.fill_top_argb = 0xFF363636
+            card.fill_bottom_argb = 0xFF2E2E2E
+            card.border_argb = 0xCC000000
+            card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top = 0xFFFAFAFA
-            card.fill_bottom = 0xFFF2F2F2
-            card.border_color = 0x3A000000
-            card.highlight_color = 0xE0FFFFFF
+            card.fill_top_argb = 0xFFFAFAFA
+            card.fill_bottom_argb = 0xFFF2F2F2
+            card.border_argb = 0x72000000
+            card.inner_highlight_argb = 0xCCFFFFFF
         end
-        surf.draw_bordered_box(ctx.surface, &card)
+        surf.draw_bordered_box_ex(ctx.surface, &card)
 
         // 3. Icon (Granite 7 48pt) + Title + Dynamic Wrapped Body
         local pad: i32 = math.scale_q16(18, sc)
@@ -2193,15 +2323,15 @@ region text
         cbtn.radius_px = math.scale_q16(4, sc)
         cbtn._pad = 0
         if d.pressed_btn == 1 then
-            if dark then cbtn.fill_top = 0xFF282828 else cbtn.fill_top = 0xFFDCDCDC end
+            if dark then cbtn.fill_top = 0xFF282828 else cbtn.fill_top = 0xFFE2E2E2 end
             cbtn.fill_bottom = cbtn.fill_top
         elseif d.hovered_btn == 1 then
-            if dark then cbtn.fill_top = 0xFF4F4F4F cbtn.fill_bottom = 0xFF424242 else cbtn.fill_top = 0xFFFFFFFF cbtn.fill_bottom = 0xFFF6F6F6 end
+            if dark then cbtn.fill_top = 0xFF4F4F4F cbtn.fill_bottom = 0xFF424242 else cbtn.fill_top = 0xFFFFFFFF cbtn.fill_bottom = 0xFFF3F3F3 end
         else
-            if dark then cbtn.fill_top = 0xFF444444 cbtn.fill_bottom = 0xFF393939 else cbtn.fill_top = 0xFFFFFFFF cbtn.fill_bottom = 0xFFEEEEEE end
+            if dark then cbtn.fill_top = 0xFF454545 cbtn.fill_bottom = 0xFF3B3B3B else cbtn.fill_top = 0xFFFAFAFA cbtn.fill_bottom = 0xFFEDEDED end
         end
-        if dark then cbtn.border_color = 0x73000000 cbtn.highlight_color = 0x18FFFFFF
-        else cbtn.border_color = 0x30000000 cbtn.highlight_color = 0xCCFFFFFF end
+        if dark then cbtn.border_color = 0x8C000000 cbtn.highlight_color = 0x12B0B0B0
+        else cbtn.border_color = 0x64000000 cbtn.highlight_color = 0xCCFFFFFF end
         surf.draw_bordered_box(ctx.surface, &cbtn)
 
         local cts: TextDrawSpec
@@ -2302,23 +2432,23 @@ region text
         if dark then
             card.fill_top = 0xFF363636
             card.fill_bottom = 0xFF2E2E2E
-            card.border_color = 0xA6000000
-            card.highlight_color = 0x22FFFFFF
+            card.border_color = 0xCC000000
+            card.highlight_color = 0x16B0B0B0
         else
             card.fill_top = 0xFFFAFAFA
             card.fill_bottom = 0xFFF2F2F2
-            card.border_color = 0x3A000000
-            card.highlight_color = 0xE0FFFFFF
+            card.border_color = 0x72000000
+            card.highlight_color = 0xCCFFFFFF
         end
         surf.draw_bordered_box(ctx.surface, &card)
 
         local fg_pri: u32 = 0xFF262626
         local fg_sec: u32 = 0xFF666666
-        local div_c: u32 = 0x22000000
+        local div_c: u32 = 0x4C000000
         if dark then
             fg_pri = 0xFFF0F0F0
             fg_sec = 0xFFB0B0B0
-            div_c = 0x2EFFFFFF
+            div_c = 0x1CB0B0B0
         end
 
         // 3. Top header bar: title ("Open File" / "Save File As")
@@ -2360,8 +2490,8 @@ region text
         else
             if dark then ubtn.fill_top = 0xFF444444 ubtn.fill_bottom = 0xFF393939 else ubtn.fill_top = 0xFFFFFFFF ubtn.fill_bottom = 0xFFEEEEEE end
         end
-        if dark then ubtn.border_color = 0x73000000 ubtn.highlight_color = 0x18FFFFFF
-        else ubtn.border_color = 0x30000000 ubtn.highlight_color = 0xCCFFFFFF end
+        if dark then ubtn.border_color = 0x8C000000 ubtn.highlight_color = 0x12B0B0B0
+        else ubtn.border_color = 0x64000000 ubtn.highlight_color = 0xCCFFFFFF end
         surf.draw_bordered_box(ctx.surface, &ubtn)
 
         local isz: i32 = math.scale_q16(16, sc)
@@ -2430,11 +2560,11 @@ region text
         if dark then
             lcard.fill_top = 0xFF262626
             lcard.fill_bottom = 0xFF262626
-            lcard.border_color = 0x68000000
+            lcard.border_color = 0x8C000000
         else
             lcard.fill_top = 0xFFFFFFFF
             lcard.fill_bottom = 0xFFFFFFFF
-            lcard.border_color = 0x28000000
+            lcard.border_color = 0x64000000
         end
         lcard.highlight_color = 0
         surf.draw_bordered_box(ctx.surface, &lcard)
@@ -2486,8 +2616,8 @@ region text
                         rbox.highlight_color = 0
                         surf.draw_rounded_box(ctx.surface, &rbox)
                     elseif is_hov then
-                        local hcol: u32 = 0x10000000
-                        if dark then hcol = 0x16FFFFFF end
+                        local hcol: u32 = 0x26000000
+                        if dark then hcol = 0x14B0B0B0 end
                         fill_solid_rect(ctx.surface, lx + 2, ry, i32_max(0, lw - 4), row_h, hcol)
                     end
 
@@ -2537,7 +2667,7 @@ region text
                     sb.height = thumb_h
                     sb.radius_px = sb_w >> 1
                     sb._pad = 0
-                    if dark then sb.fill_top = 0x55FFFFFF else sb.fill_top = 0x45000000 end
+                    if dark then sb.fill_top = 0x2AB0B0B0 else sb.fill_top = 0x64000000 end
                     sb.fill_bottom = sb.fill_top
                     sb.border_color = 0
                     sb.highlight_color = 0
@@ -2583,9 +2713,10 @@ region text
         else
             ibox.fill_top = 0xFFFFFFFF
             ibox.fill_bottom = 0xFFFFFFFF
-            ibox.border_color = 0x38000000
+            ibox.border_color = 0x68000000
         end
-        ibox.highlight_color = 0
+        ibox.highlight_color = 0x38000000
+        if dark then ibox.highlight_color = 0x78000000 end
         surf.draw_bordered_box(ctx.surface, &ibox)
 
         local itx: i32 = ix + math.scale_q16(8, sc)
@@ -2637,15 +2768,15 @@ region text
         cbtn.radius_px = math.scale_q16(4, sc)
         cbtn._pad = 0
         if fc.pressed_part == types.CHOOSER_HIT_CANCEL then
-            if dark then cbtn.fill_top = 0xFF282828 else cbtn.fill_top = 0xFFDCDCDC end
+            if dark then cbtn.fill_top = 0xFF282828 else cbtn.fill_top = 0xFFE2E2E2 end
             cbtn.fill_bottom = cbtn.fill_top
         elseif fc.hovered_part == types.CHOOSER_HIT_CANCEL then
-            if dark then cbtn.fill_top = 0xFF4F4F4F cbtn.fill_bottom = 0xFF424242 else cbtn.fill_top = 0xFFFFFFFF cbtn.fill_bottom = 0xFFF6F6F6 end
+            if dark then cbtn.fill_top = 0xFF4F4F4F cbtn.fill_bottom = 0xFF424242 else cbtn.fill_top = 0xFFFFFFFF cbtn.fill_bottom = 0xFFF3F3F3 end
         else
-            if dark then cbtn.fill_top = 0xFF444444 cbtn.fill_bottom = 0xFF393939 else cbtn.fill_top = 0xFFFFFFFF cbtn.fill_bottom = 0xFFEEEEEE end
+            if dark then cbtn.fill_top = 0xFF454545 cbtn.fill_bottom = 0xFF3B3B3B else cbtn.fill_top = 0xFFFAFAFA cbtn.fill_bottom = 0xFFEDEDED end
         end
-        if dark then cbtn.border_color = 0x73000000 cbtn.highlight_color = 0x18FFFFFF
-        else cbtn.border_color = 0x30000000 cbtn.highlight_color = 0xCCFFFFFF end
+        if dark then cbtn.border_color = 0x8C000000 cbtn.highlight_color = 0x12B0B0B0
+        else cbtn.border_color = 0x64000000 cbtn.highlight_color = 0xCCFFFFFF end
         surf.draw_bordered_box(ctx.surface, &cbtn)
 
         local cts: TextDrawSpec
@@ -2732,10 +2863,19 @@ region text
                             clip_x1[depth as u64] = ox1
                             clip_y1[depth as u64] = oy1
                             clip_pushed[depth as u64] = 1
-                            local nx0: i32 = i32_max(ox0, n.box_px.x)
-                            local ny0: i32 = i32_max(oy0, n.box_px.y)
-                            local nx1: i32 = i32_min(ox1, n.box_px.x + n.box_px.w)
-                            local ny1: i32 = i32_min(oy1, n.box_px.y + n.box_px.h)
+                            // Inset child clip rect by container border widths so scrolled/clipped children never overwrite borders
+                            local cbl: i32 = 0
+                            local cbr: i32 = 0
+                            local cbt: i32 = 0
+                            local cbb: i32 = 0
+                            if n.style.border_w.left > 0 then cbl = math.scale_q16_min1(n.style.border_w.left, sc) end
+                            if n.style.border_w.right > 0 then cbr = math.scale_q16_min1(n.style.border_w.right, sc) end
+                            if n.style.border_w.top > 0 then cbt = math.scale_q16_min1(n.style.border_w.top, sc) end
+                            if n.style.border_w.bottom > 0 then cbb = math.scale_q16_min1(n.style.border_w.bottom, sc) end
+                            local nx0: i32 = i32_max(ox0, n.box_px.x + cbl)
+                            local ny0: i32 = i32_max(oy0, n.box_px.y + cbt)
+                            local nx1: i32 = i32_min(ox1, n.box_px.x + n.box_px.w - cbr)
+                            local ny1: i32 = i32_min(oy1, n.box_px.y + n.box_px.h - cbb)
                             blit.set_clip(ctx.surface, nx0, ny0, i32_max(nx0, nx1), i32_max(ny0, ny1))
                         end
                         depth += 1
