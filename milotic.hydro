@@ -177,6 +177,10 @@ region text
         types.graph_set_label(g, corner, ptr, len)
     end
 
+    export function menu_begin_placed(tree: *types.Tree, spec: *const types.MenuPlaceSpec)
+        types.menu_begin_placed(tree, spec)
+    end
+
     export function menu_begin_anchored(tree: *types.Tree, mode: u8, ax: i32, ay: i32, aw: i32, ah: i32)
         types.menu_begin_anchored(tree, mode, ax, ay, aw, ah)
     end

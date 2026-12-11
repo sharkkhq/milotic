@@ -17325,7 +17325,7 @@ paint_tooltip:
                 goto .L196
             end
             t0 := r_s1
-            t0 += 3612
+            t0 += 3640
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
@@ -17338,7 +17338,8 @@ paint_tooltip:
                 goto .L195
             end
             t0 := r_s1
-            t0 += 4064
+            t1 = 4096
+            t0 += t1
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
@@ -17854,7 +17855,7 @@ paint_overlay_menu:
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 496
-            t0 += 28
+            t0 += 56
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s1
@@ -17864,7 +17865,7 @@ paint_overlay_menu:
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 496
-            t0 += 28
+            t0 += 56
             t0 += 4
             t0 = smem32[t0]
             a0 := t0
@@ -17875,7 +17876,7 @@ paint_overlay_menu:
             mem64[stack + frame.l7] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 496
-            t0 += 28
+            t0 += 56
             t0 += 8
             t0 = smem32[t0]
             a0 := t0
@@ -17886,7 +17887,7 @@ paint_overlay_menu:
             mem64[stack + frame.l8] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 496
-            t0 += 28
+            t0 += 56
             t0 += 12
             t0 = smem32[t0]
             a0 := t0
@@ -18171,7 +18172,7 @@ paint_overlay_menu:
             end
             t0 = mem64[stack + frame.l0]
             t0 += 496
-            t0 += 44
+            t0 += 72
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l18]
             t1 = 192
@@ -18205,7 +18206,7 @@ paint_overlay_menu:
             end
             t0 = mem64[stack + frame.l0]
             t0 += 496
-            t0 += 44
+            t0 += 72
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l19]
             t1 = 192
@@ -18816,14 +18817,14 @@ paint_overlay_dialog:
             r_s2 := a1
             r_s0 := a2
             t0 := r_s4
-            t0 += 3612
+            t0 += 3640
             t0 = mem8[t0]
             t1 = 0
             if t0 == t1 then
             goto .ret
             end
             t0 := r_s4
-            t0 += 3612
+            t0 += 3640
             r_s1 := t0
             t0 := r_s4
             t0 += 96
@@ -20273,14 +20274,16 @@ paint_overlay_chooser:
             r_s2 := a1
             r_s0 := a2
             t0 = mem64[stack + frame.l0]
-            t0 += 4064
+            t1 = 4096
+            t0 += t1
             t0 = mem8[t0]
             t1 = 0
             if t0 == t1 then
             goto .ret
             end
             t0 = mem64[stack + frame.l0]
-            t0 += 4064
+            t1 = 4096
+            t0 += t1
             r_s1 := t0
             t0 = mem64[stack + frame.l0]
             t0 += 96
@@ -24516,7 +24519,7 @@ end
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=e21aad2c9e83f52abbf27d76e7474063e199f5b384b02ca72f1fdcf0b48ba3cb
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=c83eacb632a2c4187a0eb693c8f5a36135bc82543d14e287557346957baa2c8f
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=620d2eaedb5e23e8b363a2efe03ba7a9a7094ca993283782d8f8b7d77218088c
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=ec426c25e4e6f49962ebe7633225ca736cb49c8c50649cb24584c4be9007132a
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d

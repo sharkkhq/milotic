@@ -355,6 +355,27 @@ export const MENU_ANCHOR_CURSOR: u8     = 0
 export const MENU_ANCHOR_WIDGET: u8     = 1
 export const MENU_ANCHOR_EXPLICIT: u8   = 2
 
+// Tippy.js / Floating UI placements (12 directional + 3 auto)
+export const MENU_PLACE_TOP: u8          = 0
+export const MENU_PLACE_TOP_START: u8    = 1
+export const MENU_PLACE_TOP_END: u8      = 2
+export const MENU_PLACE_BOTTOM: u8       = 3
+export const MENU_PLACE_BOTTOM_START: u8 = 4
+export const MENU_PLACE_BOTTOM_END: u8   = 5
+export const MENU_PLACE_LEFT: u8         = 6
+export const MENU_PLACE_LEFT_START: u8   = 7
+export const MENU_PLACE_LEFT_END: u8     = 8
+export const MENU_PLACE_RIGHT: u8        = 9
+export const MENU_PLACE_RIGHT_START: u8  = 10
+export const MENU_PLACE_RIGHT_END: u8    = 11
+export const MENU_PLACE_AUTO: u8         = 12
+export const MENU_PLACE_AUTO_START: u8   = 13
+export const MENU_PLACE_AUTO_END: u8     = 14
+
+export const MENU_OPT_FLIP: u8           = 1 << 0   // auto-flip when overflowing viewport (default ON)
+export const MENU_OPT_SHIFT: u8          = 1 << 1   // auto-slide along cross axis into viewport (default ON)
+export const MENU_OPT_MATCH_WIDTH: u8    = 1 << 2   // min_width = max(min_width, anchor_w)
+
 // Native File Chooser overlay constants
 export const CHOOSER_MODE_OPEN: u8      = 0
 export const CHOOSER_MODE_SAVE: u8      = 1
@@ -680,23 +701,38 @@ export struct MenuItemSpec
     id_len:       u64
 end
 
-export struct OverlayMenu
-    visible:     u8
-    hovered:     i8
-    pressed:     i8
-    item_count:  u8
-    anchor_mode: u8
-    _pad0:       u8
-    _pad1:       u16
-    target_node: i32
-    anchor_x:    i32
-    anchor_y:    i32
-    anchor_w:    i32
-    anchor_h:    i32
-    box_pt:      Rect
-    items:       [16]MenuItem
+export struct MenuPlaceSpec
+    anchor_mode:    u8      // MENU_ANCHOR_CURSOR / MENU_ANCHOR_WIDGET / MENU_ANCHOR_EXPLICIT
+    placement:      u8      // MENU_PLACE_*
+    opts:           u8      // MENU_OPT_* bitmask
+    fallback_count: u8      // 0..4 explicit fallback placements
+    fallbacks:      [4]u8   // ordered fallback MENU_PLACE_*
+    anchor_x:       i32
+    anchor_y:       i32
+    anchor_w:       i32
+    anchor_h:       i32
+    offset_skid:    i32     // Tippy.js offset[0]: cross-axis skidding in pt
+    offset_dist:    i32     // Tippy.js offset[1]: main-axis distance in pt
+    padding:        i32     // viewport edge margin in pt (default 6)
+    min_width:      i32     // optional min menu width in pt (0 -> default 160)
+    max_width:      i32     // optional max menu width in pt (0 -> default 320)
 end
-const assert(sizeof(OverlayMenu) == 3116)
+const assert(sizeof(MenuPlaceSpec) == 44)
+
+export struct OverlayMenu
+    visible:            u8
+    hovered:            i8
+    pressed:            i8
+    item_count:         u8
+    resolved_placement: u8
+    _pad0:              u8
+    _pad1:              u16
+    target_node:        i32
+    place:              MenuPlaceSpec
+    box_pt:             Rect
+    items:              [16]MenuItem
+end
+const assert(sizeof(OverlayMenu) == 3144)
 
 export struct OverlayDialog
     visible:         u8
@@ -1006,14 +1042,27 @@ region text
         tree.menu.hovered = -1
         tree.menu.pressed = -1
         tree.menu.item_count = 0
-        tree.menu.anchor_mode = MENU_ANCHOR_CURSOR
+        tree.menu.resolved_placement = MENU_PLACE_BOTTOM_START
         tree.menu._pad0 = 0
         tree.menu._pad1 = 0
         tree.menu.target_node = -1
-        tree.menu.anchor_x = 0
-        tree.menu.anchor_y = 0
-        tree.menu.anchor_w = 0
-        tree.menu.anchor_h = 0
+        tree.menu.place.anchor_mode = MENU_ANCHOR_CURSOR
+        tree.menu.place.placement = MENU_PLACE_BOTTOM_START
+        tree.menu.place.opts = MENU_OPT_FLIP | MENU_OPT_SHIFT
+        tree.menu.place.fallback_count = 0
+        tree.menu.place.fallbacks[0] = MENU_PLACE_BOTTOM_START
+        tree.menu.place.fallbacks[1] = MENU_PLACE_BOTTOM_START
+        tree.menu.place.fallbacks[2] = MENU_PLACE_BOTTOM_START
+        tree.menu.place.fallbacks[3] = MENU_PLACE_BOTTOM_START
+        tree.menu.place.anchor_x = 0
+        tree.menu.place.anchor_y = 0
+        tree.menu.place.anchor_w = 0
+        tree.menu.place.anchor_h = 0
+        tree.menu.place.offset_skid = 2
+        tree.menu.place.offset_dist = 2
+        tree.menu.place.padding = 6
+        tree.menu.place.min_width = 0
+        tree.menu.place.max_width = 0
         tree.dialog.visible = 0
         tree.dialog.destructive = 0
         tree.dialog.hovered_btn = 0
@@ -1719,27 +1768,207 @@ region text
         return n as u8
     end
 
-    export function menu_begin_anchored(tree: *Tree, mode: u8, ax: i32, ay: i32, aw: i32, ah: i32)
+    export function menu_begin_placed(tree: *Tree, spec: *const MenuPlaceSpec)
         tree.menu.visible = 0
         tree.menu.hovered = -1
         tree.menu.pressed = -1
         tree.menu.item_count = 0
-        tree.menu.anchor_mode = mode
+        local pl: u8 = spec.placement
+        if pl > MENU_PLACE_AUTO_END then pl = MENU_PLACE_BOTTOM_START end
+        tree.menu.resolved_placement = pl
         tree.menu._pad0 = 0
         tree.menu._pad1 = 0
         tree.menu.target_node = -1
-        tree.menu.anchor_x = ax
-        tree.menu.anchor_y = ay
-        tree.menu.anchor_w = aw
-        tree.menu.anchor_h = ah
-        tree.menu.box_pt.x = ax
-        tree.menu.box_pt.y = ay
+        tree.menu.place.anchor_mode = spec.anchor_mode
+        tree.menu.place.placement = pl
+        tree.menu.place.opts = spec.opts
+        local fbc: u8 = spec.fallback_count
+        if fbc > 4 then fbc = 4 end
+        tree.menu.place.fallback_count = fbc
+        for fi in 0 ..< 4 do
+            local fp: u8 = spec.fallbacks[fi as u64]
+            if fp > MENU_PLACE_AUTO_END then fp = MENU_PLACE_BOTTOM_START end
+            tree.menu.place.fallbacks[fi as u64] = fp
+        end
+        tree.menu.place.anchor_x = spec.anchor_x
+        tree.menu.place.anchor_y = spec.anchor_y
+        local aw: i32 = spec.anchor_w
+        local ah: i32 = spec.anchor_h
+        if aw < 0 then aw = 0 end
+        if ah < 0 then ah = 0 end
+        tree.menu.place.anchor_w = aw
+        tree.menu.place.anchor_h = ah
+        tree.menu.place.offset_skid = spec.offset_skid
+        tree.menu.place.offset_dist = spec.offset_dist
+        local pad: i32 = spec.padding
+        if pad < 0 then pad = 0 end
+        if pad > 64 then pad = 64 end
+        tree.menu.place.padding = pad
+        tree.menu.place.min_width = spec.min_width
+        tree.menu.place.max_width = spec.max_width
+        tree.menu.box_pt.x = spec.anchor_x
+        tree.menu.box_pt.y = spec.anchor_y
         tree.menu.box_pt.w = 0
         tree.menu.box_pt.h = 0
     end
 
+    export function menu_begin_anchored(tree: *Tree, mode: u8, ax: i32, ay: i32, aw: i32, ah: i32)
+        local spec: MenuPlaceSpec
+        spec.anchor_mode = mode
+        spec.placement = MENU_PLACE_BOTTOM_START
+        spec.fallback_count = 0
+        spec.fallbacks[0] = MENU_PLACE_BOTTOM_START
+        spec.fallbacks[1] = MENU_PLACE_BOTTOM_START
+        spec.fallbacks[2] = MENU_PLACE_BOTTOM_START
+        spec.fallbacks[3] = MENU_PLACE_BOTTOM_START
+        spec.anchor_x = ax
+        spec.anchor_y = ay
+        spec.anchor_w = aw
+        spec.anchor_h = ah
+        spec.padding = 6
+        spec.min_width = 0
+        spec.max_width = 0
+        if mode == MENU_ANCHOR_WIDGET then
+            spec.opts = MENU_OPT_FLIP | MENU_OPT_SHIFT
+            spec.offset_skid = 0
+            spec.offset_dist = 4
+        elseif mode == MENU_ANCHOR_EXPLICIT then
+            spec.opts = MENU_OPT_SHIFT
+            spec.offset_skid = 0
+            spec.offset_dist = 0
+        else
+            spec.opts = MENU_OPT_FLIP | MENU_OPT_SHIFT
+            spec.offset_skid = 2
+            spec.offset_dist = 2
+        end
+        menu_begin_placed(tree, &spec)
+    end
+
     export function menu_begin(tree: *Tree, x_pt: i32, y_pt: i32)
         menu_begin_anchored(tree, MENU_ANCHOR_CURSOR, x_pt, y_pt, 0, 0)
+    end
+
+    function resolve_auto_placement(pl: u8, spec: *const MenuPlaceSpec, vw: i32, vh: i32): u8
+        if pl < MENU_PLACE_AUTO or pl > MENU_PLACE_AUTO_END then
+            return pl
+        end
+        local align_off: u8 = pl - MENU_PLACE_AUTO
+        local ax: i32 = spec.anchor_x
+        local ay: i32 = spec.anchor_y
+        local aw: i32 = spec.anchor_w
+        local ah: i32 = spec.anchor_h
+        local dist: i32 = spec.offset_dist
+        local pad: i32 = spec.padding
+
+        local space_b: i32 = (vh - pad) - (ay + ah + dist)
+        local space_t: i32 = (ay - dist) - pad
+        local space_r: i32 = (vw - pad) - (ax + aw + dist)
+        local space_l: i32 = (ax - dist) - pad
+
+        // Pick side with max free space (tie-break: bottom, top, right, left)
+        local best_base: u8 = MENU_PLACE_BOTTOM
+        local best_space: i32 = space_b
+        if space_t > best_space then
+            best_space = space_t
+            best_base = MENU_PLACE_TOP
+        end
+        if space_r > best_space then
+            best_space = space_r
+            best_base = MENU_PLACE_RIGHT
+        end
+        if space_l > best_space then
+            best_space = space_l
+            best_base = MENU_PLACE_LEFT
+        end
+        return best_base + align_off
+    end
+
+    function eval_menu_placement(pl: u8, spec: *const MenuPlaceSpec, mw: i32, mh: i32): (i32, i32)
+        local ax: i32 = spec.anchor_x
+        local ay: i32 = spec.anchor_y
+        local aw: i32 = spec.anchor_w
+        local ah: i32 = spec.anchor_h
+        local skid: i32 = spec.offset_skid
+        local dist: i32 = spec.offset_dist
+        local end_skid: i32 = skid
+        if aw == 0 and ah == 0 then
+            end_skid = -skid
+        end
+
+        if pl == MENU_PLACE_TOP then
+            return ax + ((aw - mw) >> 1) + skid, ay - mh - dist
+        elseif pl == MENU_PLACE_TOP_START then
+            return ax + skid, ay - mh - dist
+        elseif pl == MENU_PLACE_TOP_END then
+            return ax + aw - mw + end_skid, ay - mh - dist
+        elseif pl == MENU_PLACE_BOTTOM then
+            return ax + ((aw - mw) >> 1) + skid, ay + ah + dist
+        elseif pl == MENU_PLACE_BOTTOM_START then
+            return ax + skid, ay + ah + dist
+        elseif pl == MENU_PLACE_BOTTOM_END then
+            return ax + aw - mw + end_skid, ay + ah + dist
+        elseif pl == MENU_PLACE_LEFT then
+            return ax - mw - dist, ay + ((ah - mh) >> 1) + skid
+        elseif pl == MENU_PLACE_LEFT_START then
+            return ax - mw - dist, ay + skid
+        elseif pl == MENU_PLACE_LEFT_END then
+            return ax - mw - dist, ay + ah - mh + end_skid
+        elseif pl == MENU_PLACE_RIGHT then
+            return ax + aw + dist, ay + ((ah - mh) >> 1) + skid
+        elseif pl == MENU_PLACE_RIGHT_START then
+            return ax + aw + dist, ay + skid
+        elseif pl == MENU_PLACE_RIGHT_END then
+            return ax + aw + dist, ay + ah - mh + end_skid
+        end
+        return ax + skid, ay + ah + dist
+    end
+
+    function calc_menu_overflow(mx: i32, my: i32, mw: i32, mh: i32, safe: *const Rect): i32
+        local ov: i32 = 0
+        local l_ov: i32 = safe.x - mx
+        if l_ov > 0 then ov += l_ov end
+        local r_ov: i32 = (mx + mw) - (safe.x + safe.w)
+        if r_ov > 0 then ov += r_ov end
+        local t_ov: i32 = safe.y - my
+        if t_ov > 0 then ov += t_ov end
+        local b_ov: i32 = (my + mh) - (safe.y + safe.h)
+        if b_ov > 0 then ov += b_ov end
+        return ov
+    end
+
+    function flip_main_placement(pl: u8): u8
+        if pl <= MENU_PLACE_TOP_END then
+            return pl + 3
+        elseif pl <= MENU_PLACE_BOTTOM_END then
+            return pl - 3
+        elseif pl <= MENU_PLACE_LEFT_END then
+            return pl + 3
+        elseif pl <= MENU_PLACE_RIGHT_END then
+            return pl - 3
+        end
+        return pl
+    end
+
+    function flip_cross_placement(pl: u8): u8
+        local base: u8 = MENU_PLACE_TOP
+        if pl <= MENU_PLACE_TOP_END then
+            base = MENU_PLACE_TOP
+        elseif pl <= MENU_PLACE_BOTTOM_END then
+            base = MENU_PLACE_BOTTOM
+        elseif pl <= MENU_PLACE_LEFT_END then
+            base = MENU_PLACE_LEFT
+        elseif pl <= MENU_PLACE_RIGHT_END then
+            base = MENU_PLACE_RIGHT
+        else
+            return pl
+        end
+        local align: u8 = pl - base
+        if align == 1 then
+            return base + 2
+        elseif align == 2 then
+            return base + 1
+        end
+        return pl
     end
 
     export function menu_add_item(tree: *Tree, spec: *const MenuItemSpec): bool
@@ -1776,7 +2005,23 @@ region text
         local icon_pad: i32 = 0
         if has_icons then icon_pad = 24 end
 
-        local mw: i32 = 160
+        local sp: *const MenuPlaceSpec = &tree.menu.place
+        local max_w: i32 = sp.max_width
+        if max_w <= 0 then max_w = 320 end
+        if max_w < 80 then max_w = 80 end
+        if max_w > 640 then max_w = 640 end
+
+        local min_w: i32 = sp.min_width
+        if min_w <= 0 then
+            min_w = 160
+            if min_w > max_w then min_w = max_w end
+        else
+            if min_w < 80 then min_w = 80 end
+            if min_w > 640 then min_w = 640 end
+            if max_w < min_w then max_w = min_w end
+        end
+
+        local mw: i32 = min_w
         local mh: i32 = 10
         local has_fonts: bool = ((tree.fonts as u64) ~= 0)
         local dp_lbl: font.DrawParams = {
@@ -1813,68 +2058,119 @@ region text
                 if est > mw then mw = est end
             end
         end
-        if mw > 320 then mw = 320 end
+        if (sp.opts & MENU_OPT_MATCH_WIDTH) ~= 0 then
+            if sp.anchor_w > mw then
+                mw = sp.anchor_w
+            end
+        end
+        if mw > max_w then mw = max_w end
 
         local vw: i32 = tree.viewport_w
         local vh: i32 = tree.viewport_h
         if vw <= 0 then vw = 800 end
         if vh <= 0 then vh = 540 end
 
-        local ax: i32 = tree.menu.anchor_x
-        local ay: i32 = tree.menu.anchor_y
-        local aw: i32 = tree.menu.anchor_w
-        local ah: i32 = tree.menu.anchor_h
-        local mode: u8 = tree.menu.anchor_mode
-        local mx: i32 = ax
-        local my: i32 = ay
+        local pad: i32 = sp.padding
+        if pad < 0 then pad = 0 end
+        if pad > 64 then pad = 64 end
 
-        if mode == MENU_ANCHOR_WIDGET then
-            // Open neatly beneath the anchor button; right-align or flip above if overflowing viewport
-            mx = ax
-            my = ay + ah + 4
-            if mx + mw + 6 > vw then
-                mx = ax + aw - mw
-            end
-            if my + mh + 6 > vh then
-                local above_y: i32 = ay - mh - 4
-                if above_y >= 6 then
-                    my = above_y
+        local safe: Rect
+        safe.x = pad
+        safe.y = pad
+        safe.w = vw - pad - pad
+        safe.h = vh - pad - pad
+
+        local p0: u8 = resolve_auto_placement(sp.placement, sp, vw, vh)
+        local best_pl: u8 = p0
+        local best_x, best_y = eval_menu_placement(p0, sp, mw, mh)
+        local best_ov: i32 = calc_menu_overflow(best_x, best_y, mw, mh, &safe)
+
+        if (sp.opts & MENU_OPT_FLIP) ~= 0 and best_ov > 0 then
+            local cands: [6]u8
+            local ncand: u32 = 0
+            if sp.fallback_count > 0 then
+                local fbc: u32 = sp.fallback_count as u32
+                if fbc > 4 then fbc = 4 end
+                for fi in 0 ..< fbc do
+                    cands[ncand as u64] = resolve_auto_placement(sp.fallbacks[fi as u64], sp, vw, vh)
+                    ncand += 1
+                end
+            else
+                local is_cursor: bool = (sp.anchor_w == 0 and sp.anchor_h == 0)
+                if is_cursor then
+                    local c_cross: u8 = flip_cross_placement(p0)
+                    local c_main: u8 = flip_main_placement(p0)
+                    local c_both: u8 = flip_cross_placement(c_main)
+                    if c_cross ~= p0 then
+                        cands[ncand as u64] = c_cross
+                        ncand += 1
+                    end
+                    if c_main ~= p0 then
+                        cands[ncand as u64] = c_main
+                        ncand += 1
+                    end
+                    if c_both ~= c_main and c_both ~= p0 then
+                        cands[ncand as u64] = c_both
+                        ncand += 1
+                    end
                 else
-                    my = vh - mh - 6
+                    local c_opp: u8 = flip_main_placement(p0)
+                    local c_cross: u8 = flip_cross_placement(p0)
+                    local c_opp_cross: u8 = flip_cross_placement(c_opp)
+                    cands[ncand as u64] = c_opp
+                    ncand += 1
+                    if c_cross ~= p0 then
+                        cands[ncand as u64] = c_cross
+                        ncand += 1
+                    end
+                    if c_opp_cross ~= c_opp then
+                        cands[ncand as u64] = c_opp_cross
+                        ncand += 1
+                    end
+                    if p0 <= MENU_PLACE_BOTTOM_END then
+                        cands[ncand as u64] = MENU_PLACE_RIGHT_START
+                        ncand += 1
+                        cands[ncand as u64] = MENU_PLACE_LEFT_START
+                        ncand += 1
+                    else
+                        cands[ncand as u64] = MENU_PLACE_BOTTOM_START
+                        ncand += 1
+                        cands[ncand as u64] = MENU_PLACE_TOP_START
+                        ncand += 1
+                    end
                 end
             end
-        elseif mode == MENU_ANCHOR_EXPLICIT then
-            // Use explicit coordinates with smart edge clamping
-            mx = ax
-            my = ay
-        else
-            // Cursor-anchored mode: open right next to cursor tip without pre-hovering item 1,
-            // flipping cleanly to the left or above the cursor near viewport edges
-            mx = ax + 2
-            my = ay + 2
-            if mx + mw + 6 > vw then
-                local left_x: i32 = ax - 2 - mw
-                if left_x >= 6 then
-                    mx = left_x
-                else
-                    mx = vw - mw - 6
+
+            for ci in 0 ..< ncand do
+                local cpl: u8 = cands[ci as u64]
+                local cx, cy = eval_menu_placement(cpl, sp, mw, mh)
+                local cov: i32 = calc_menu_overflow(cx, cy, mw, mh, &safe)
+                if cov == 0 then
+                    best_pl = cpl
+                    best_x = cx
+                    best_y = cy
+                    best_ov = 0
+                    break
                 end
-            end
-            if my + mh + 6 > vh then
-                local above_y: i32 = ay - 2 - mh
-                if above_y >= 6 then
-                    my = above_y
-                else
-                    my = vh - mh - 6
+                if cov < best_ov then
+                    best_pl = cpl
+                    best_x = cx
+                    best_y = cy
+                    best_ov = cov
                 end
             end
         end
 
-        if mx + mw + 6 > vw then mx = vw - mw - 6 end
-        if my + mh + 6 > vh then my = vh - mh - 6 end
-        if mx < 6 then mx = 6 end
-        if my < 6 then my = 6 end
+        local mx: i32 = best_x
+        local my: i32 = best_y
+        if (sp.opts & MENU_OPT_SHIFT) ~= 0 then
+            if mx + mw + pad > vw then mx = vw - mw - pad end
+            if my + mh + pad > vh then my = vh - mh - pad end
+            if mx < pad then mx = pad end
+            if my < pad then my = pad end
+        end
 
+        tree.menu.resolved_placement = best_pl
         tree.menu.box_pt.x = mx
         tree.menu.box_pt.y = my
         tree.menu.box_pt.w = mw
