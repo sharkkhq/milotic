@@ -1744,7 +1744,7 @@ scroll_to:
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 := t0
@@ -1905,7 +1905,7 @@ scroll_to_x:
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -4595,7 +4595,7 @@ find_split_divider_hit:
                 goto .L55
             end
             t0 := r_s1
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -4649,7 +4649,7 @@ find_split_divider_hit:
                 goto .L57
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -4682,7 +4682,7 @@ find_split_divider_hit:
             t0 := r0
             mem64[stack + frame.l9] = t0
             t0 = mem64[stack + frame.l9]
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -4713,24 +4713,24 @@ find_split_divider_hit:
             t0 = mem64[stack + frame.l2]
             a1 := t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             a2 := t0
             invoke point_in_rect
             t0 := r0
             .L58:
             if t0 ~= 0 then
             t0 := r_s1
-            t0 += 256
+            t0 += 268
             t0 += 1
             t0 = mem8[t0]
             t1 = 1
             if t0 == t1 then
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -4774,12 +4774,12 @@ find_split_divider_hit:
             end
             else
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 := t0
@@ -4888,7 +4888,7 @@ find_scrollbar_hit:
                 goto .L65
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -4923,11 +4923,11 @@ find_scrollbar_hit:
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -4949,11 +4949,11 @@ find_scrollbar_hit:
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -4974,7 +4974,7 @@ find_scrollbar_hit:
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             t1 := t0
@@ -4991,12 +4991,12 @@ find_scrollbar_hit:
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 := t0
@@ -5079,7 +5079,7 @@ find_scrollbar_h_hit:
                 goto .L72
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -5114,12 +5114,12 @@ find_scrollbar_h_hit:
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 := t0
@@ -5141,12 +5141,12 @@ find_scrollbar_h_hit:
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 := t0
@@ -5167,7 +5167,7 @@ find_scrollbar_h_hit:
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -5183,11 +5183,11 @@ find_scrollbar_h_hit:
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -5282,7 +5282,7 @@ update_split_from_pointer:
             t0 = smem32[t0]
             r_s0 := t0
             t0 := r_s1
-            t0 += 256
+            t0 += 268
             t0 += 1
             t0 = mem8[t0]
             t1 = 1
@@ -5290,7 +5290,7 @@ update_split_from_pointer:
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -5298,7 +5298,7 @@ update_split_from_pointer:
             t0 = sext32(t0)
             r_s0 := t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t0 -= 48
@@ -5332,7 +5332,7 @@ update_split_from_pointer:
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             t1 := t0
@@ -5341,7 +5341,7 @@ update_split_from_pointer:
             t0 = sext32(t0)
             r_s0 := t0
             t0 := r_s1
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t0 -= 48
@@ -5496,7 +5496,7 @@ update_scrollbar_from_y:
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 := t0
@@ -5511,7 +5511,7 @@ update_scrollbar_from_y:
             r_s3 := t0
             end
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
@@ -5544,7 +5544,7 @@ update_scrollbar_from_y:
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 4
             t0 = smem32[t0]
             t0 += 4
@@ -5687,7 +5687,7 @@ update_scrollbar_from_x:
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -5702,7 +5702,7 @@ update_scrollbar_from_x:
             r_s3 := t0
             end
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
@@ -5735,7 +5735,7 @@ update_scrollbar_from_x:
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             t0 += 4
             t0 = sext32(t0)
@@ -6008,7 +6008,7 @@ resolve_hover_cursor:
             a1 := t0
             invoke types.node_const
             t0 := r0
-            t0 += 256
+            t0 += 268
             t0 += 1
             t0 = mem8[t0]
             t1 = 1
@@ -6048,13 +6048,13 @@ resolve_hover_cursor:
             goto .ret
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 15
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 15
             t0 = mem8[t0]
             r0 := t0
@@ -6437,7 +6437,7 @@ hit_test:
             t0 := r0
             mem64[stack + frame.l4] = t0
             t0 = mem64[stack + frame.l4]
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
@@ -6472,7 +6472,7 @@ hit_test:
             t0 = mem64[stack + frame.l2]
             a1 := t0
             t0 = mem64[stack + frame.l4]
-            t0 += 224
+            t0 += 236
             a2 := t0
             invoke point_in_rect
             t0 := r0
@@ -6522,7 +6522,7 @@ hit_test:
             t0 := r0
             r_s0 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -6551,7 +6551,7 @@ hit_test:
             t0 = mem64[stack + frame.l2]
             a1 := t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             a2 := t0
             invoke point_in_rect
             t0 := r0
@@ -6685,7 +6685,7 @@ is_focusable:
             t0 := r0
             r_s0 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
@@ -6725,7 +6725,7 @@ is_focusable:
             goto .ret
             end
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 = 0
@@ -6738,7 +6738,7 @@ is_focusable:
                 goto .L109
             end
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             t0 = smem32[t0]
             t1 = 0
@@ -7235,13 +7235,13 @@ update_slider_from_x:
             t0 := r0
             r_s0 := t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             t0 += 8
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t0 -= 16
@@ -9954,7 +9954,7 @@ on_pointer_move:
             t0 := r_s2
             a1 := t0
             t0 = mem64[stack + frame.l11]
-            t0 += 224
+            t0 += 236
             a2 := t0
             invoke point_in_rect
             t0 := r0
@@ -10292,7 +10292,7 @@ on_pointer_move:
                 goto .L190
             end
             t0 = mem64[stack + frame.l20]
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 = 0
@@ -10306,7 +10306,7 @@ on_pointer_move:
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l20]
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -10321,7 +10321,7 @@ on_pointer_move:
             t0 *= t1
             a0 := t0
             t0 = mem64[stack + frame.l20]
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             a1 := t0
@@ -10354,11 +10354,11 @@ on_pointer_move:
             t1 = 19
             if t0 == t1 then
             t0 = mem64[stack + frame.l20]
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l20]
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -12470,7 +12470,7 @@ on_pointer_button_at:
             t0 := r_s3
             a1 := t0
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             a2 := t0
             invoke point_in_rect
             t0 := r0
@@ -12920,7 +12920,7 @@ on_pointer_button_at:
                 goto .L231
             end
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 = 0
@@ -12934,7 +12934,7 @@ on_pointer_button_at:
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -12949,7 +12949,7 @@ on_pointer_button_at:
             t0 *= t1
             a0 := t0
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             a1 := t0
@@ -13002,11 +13002,11 @@ on_pointer_button_at:
             t1 = 19
             if t0 == t1 then
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -13151,11 +13151,11 @@ on_pointer_button_at:
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 := r_s2
-            t0 += 224
+            t0 += 236
             t0 += 8
             t0 = smem32[t0]
             t1 := t0
@@ -15869,15 +15869,15 @@ _hstr_10936:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=68be99ac292699608d0fe504adc6a54592317c7acb7ccf38da6262a593fc3e24
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=75a2cca484448872f27cc19ef8db56c1cee062486af47821df39a44462228928
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=e75a5b2949d5ae3757594ca776cecfc85a563384b1ad656d8f883e5efe758520
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=0d4ea1902c3a858a341b18dca20cf295de918d22457ec2158b1dd5537a3785ad
 // @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=46e52fdf7a314b3ee8087c6b985997bb7d8bc50c1628070c3bf35d72897903f4
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=d47aa6440eaf8e712db43aea599d80e2e3452f033cd3b1a1b6cd5a2c9f90b64e
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=03ae25f2155c4164a35bb3e76df196dbd34f1c5f51812489cc6eb992a99a6731
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=e21aad2c9e83f52abbf27d76e7474063e199f5b384b02ca72f1fdcf0b48ba3cb
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=709f8de2c991e19a6c5294fc32318b66ab783762f2d1bb76740c8dae6522a0e2
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=52e269980c3480c1188321d42fdf015e32b1d44b365d2e9b2479ccd7b4896a4a
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=d4bbeae3b37ad913a3cd3f5ad76c689580fa3d4955a4707a5da00dbb37ed80d8
 // @hydro-input kind=asm path=user/lib/emerald/protocol.asm ver=0.0.0 blake3=122518e4eca07126110827a56bf77cff057404899466556edfd6ed2a163b051a
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=c2f1b13e760d3e2e4da7011e10f96f4c26f9a144488078799c04add39313cfa5

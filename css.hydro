@@ -1834,6 +1834,8 @@ region text
         end
         if n.tag == types.Tag.Grid then
             st.display = types.DISPLAY_GRID
+            st.gap_row = 12
+            st.gap_col = 12
             if n.attr_cols > 0 then
                 local c: u32 = n.attr_cols as u32
                 if c > 16 then c = 16 end
@@ -1848,13 +1850,23 @@ region text
             st.gap_row = n.attr_gap
             st.gap_col = n.attr_gap
         end
+        if n.tag ~= types.Tag.Window then
+            if n.attr_min_w > 0 then
+                st.min_width.kind = types.LEN_PT
+                st.min_width.val = n.attr_min_w
+            end
+            if n.attr_min_h > 0 then
+                st.min_height.kind = types.LEN_PT
+                st.min_height.val = n.attr_min_h
+            end
+        end
         if n.tag == types.Tag.ScrollView then
             st.overflow = types.OVERFLOW_SCROLL
         end
         if n.tag == types.Tag.HeaderBar then
             st.align = types.ALIGN_CENTER
         end
-        if n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.Button or n.tag == types.Tag.BackButton or n.tag == types.Tag.ModeButtons then
+        if n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Canvas or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.Button or n.tag == types.Tag.BackButton or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.SpinButton then
             st.shrink = 0
         end
         if n.tag == types.Tag.Window then
@@ -1871,6 +1883,7 @@ region text
         types.reset_style(&n.style)
 
         // Inherit typography & color from parent before applying tag defaults & CSS rules
+        // (text_overflow is intentionally NOT inherited so wrapping containers never force wrap onto buttons/entries)
         if n.parent >= 0 then
             local p: *const types.Node = types.node_const(tree, n.parent)
             n.style.color = p.style.color
@@ -1878,7 +1891,6 @@ region text
             n.style.font_size = p.style.font_size
             n.style.font_weight = p.style.font_weight
             n.style.text_align = p.style.text_align
-            n.style.text_overflow = p.style.text_overflow
         end
 
         apply_tag_defaults(n, theme)

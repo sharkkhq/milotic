@@ -5048,7 +5048,7 @@ end
 // @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=709f8de2c991e19a6c5294fc32318b66ab783762f2d1bb76740c8dae6522a0e2
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=52e269980c3480c1188321d42fdf015e32b1d44b365d2e9b2479ccd7b4896a4a
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=d4bbeae3b37ad913a3cd3f5ad76c689580fa3d4955a4707a5da00dbb37ed80d8
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=3d17a8c3391bf313a962215ae967adb74ecc50d7c674c94317174b2cf06f11d9
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d

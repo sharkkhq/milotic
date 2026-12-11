@@ -173,10 +173,7 @@ region text
         if (ctx.fonts as u64) == 0 or len == 0 or rw <= 0 or rh <= 0 then
             return
         end
-        local fs: u32 = st.font_size as u32
-        if fs < 8 then fs = 13 end
-        // ppem_q6 = round(fs * 64 * scale_q16 / 65536) = (fs * scale_q16 + 512) >> 10
-        local ppem_q6: u32 = ((fs * scale_q16) + 512) >> 10
+        local ppem_q6: u32 = layout.style_ppem_q6(st, scale_q16)
         local face: u32 = layout.style_font_face(st)
 
         local lm: font.LineMetrics
@@ -233,56 +230,29 @@ region text
         end
 
         if st.text_overflow == types.TEXT_WRAP and (tw > rw or has_nl) then
-            // Multi-line UTF-8-safe word wrap inside rect with per-line alignment
+            // Multi-line UTF-8-safe word wrap via canonical layout.next_wrap_line (1:1 parity with Sweep 3)
             local cur_y: i32 = ry + asc
             local line_start: u64 = 0
             while line_start < len and cur_y - asc < ry + rh do
-                local best_end: u64 = line_start
-                local last_space: u64 = 0
-                local i: u64 = line_start
-                while i < len do
-                    if ptr[i] == 10 then
-                        best_end = i
-                        break
-                    end
-                    if ptr[i] == 32 then
-                        last_space = i
-                    end
-                    local step: u64 = utf8_char_len(ptr, i, len)
-                    local next_i: u64 = i + step
-                    local sub_w: i32 = (font.measure_text(ctx.fonts, &dp, &ptr[line_start], next_i - line_start) + 63) >> 6
-                    if sub_w > rw and i > line_start then
-                        if last_space > line_start then
-                            best_end = last_space
-                        else
-                            best_end = i
+                local line_end, next_pos = layout.next_wrap_line(ctx.fonts, &dp, ptr, len, line_start, rw)
+                local line_len: u64 = line_end - line_start
+                if line_len > 0 then
+                    local line_ptr: *const u8 = &ptr[line_start]
+                    local draw_x: i32 = rx
+                    if align == types.TEXT_CENTER or align == types.TEXT_END then
+                        local lw_px: i32 = (font.measure_text(ctx.fonts, &dp, line_ptr, line_len) + 63) >> 6
+                        if align == types.TEXT_CENTER and lw_px < rw then
+                            draw_x = rx + ((rw - lw_px) >> 1)
+                        elseif align == types.TEXT_END and lw_px < rw then
+                            draw_x = rx + rw - lw_px
                         end
-                        break
                     end
-                    best_end = next_i
-                    i = next_i
+                    dp.x_q6 = draw_x << 6
+                    dp.base_y = cur_y
+                    font.draw_text(ctx.fonts, ctx.surface, &dp, line_ptr, line_len)
                 end
-                if best_end <= line_start then
-                    best_end = line_start + utf8_char_len(ptr, line_start, len)
-                end
-                local line_ptr: *const u8 = &ptr[line_start]
-                local line_len: u64 = best_end - line_start
-                local draw_x: i32 = rx
-                if align == types.TEXT_CENTER or align == types.TEXT_END then
-                    local lw_px: i32 = (font.measure_text(ctx.fonts, &dp, line_ptr, line_len) + 63) >> 6
-                    if align == types.TEXT_CENTER and lw_px < rw then
-                        draw_x = rx + ((rw - lw_px) >> 1)
-                    elseif align == types.TEXT_END and lw_px < rw then
-                        draw_x = rx + rw - lw_px
-                    end
-                end
-                dp.x_q6 = draw_x << 6
-                dp.base_y = cur_y
-                font.draw_text(ctx.fonts, ctx.surface, &dp, line_ptr, line_len)
-                line_start = best_end
-                if line_start < len and (ptr[line_start] == 32 or ptr[line_start] == 10) then
-                    line_start += 1
-                end
+                if next_pos <= line_start then break end
+                line_start = next_pos
                 cur_y += lh
             end
         else
@@ -1366,8 +1336,9 @@ region text
                 if n.text.len > 0 then
                     local gap_px: i32 = math.scale_q16(8, sc)
                     local ptr: *const u8 = types.span_ptr(tree, &n.text)
+                    local tx: i32 = bx + bsz + gap_px
                     local ts: TextDrawSpec
-                    make_text_spec(&ts, bx + bsz + gap_px, py, i32_max(0, pw - (bx + bsz + gap_px - px)), ph, fg)
+                    make_text_spec(&ts, tx, iy, i32_max(0, (ix + iw) - tx), ih, fg)
                     ts.scale_q16 = sc
                     draw_text_in_rect(ctx, st, ptr, n.text.len as u64, &ts)
                 end
@@ -1490,8 +1461,9 @@ region text
                 if n.text.len > 0 then
                     local gap_px: i32 = math.scale_q16(8, sc)
                     local ptr: *const u8 = types.span_ptr(tree, &n.text)
+                    local tx: i32 = bx + bsz + gap_px
                     local ts: TextDrawSpec
-                    make_text_spec(&ts, bx + bsz + gap_px, py, i32_max(0, pw - (bx + bsz + gap_px - px)), ph, fg)
+                    make_text_spec(&ts, tx, iy, i32_max(0, (ix + iw) - tx), ih, fg)
                     ts.scale_q16 = sc
                     draw_text_in_rect(ctx, st, ptr, n.text.len as u64, &ts)
                 end
@@ -2905,7 +2877,7 @@ region text
 
                     if n.first_child >= 0 and depth < 39 then
                         clip_pushed[depth as u64] = 0
-                        if n.style.overflow == types.OVERFLOW_CLIP or n.style.overflow == types.OVERFLOW_SCROLL then
+                        if n.style.overflow == types.OVERFLOW_CLIP or n.style.overflow == types.OVERFLOW_SCROLL or n.tag == types.Tag.ScrollView then
                             local ox0: i32 = ctx.surface.clip_x0
                             local oy0: i32 = ctx.surface.clip_y0
                             local ox1: i32 = ctx.surface.clip_x1

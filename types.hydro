@@ -477,6 +477,9 @@ export struct Node
     content_w:     i32
     pref_w:        i32
     pref_h:        i32
+    min_w:         i32
+    h_at_w:        i32
+    min_h:         i32
     box_pt:        Rect
     box_px:        Rect
     style:         ComputedStyle
@@ -1250,6 +1253,9 @@ region text
         n.content_w = 0
         n.pref_w = 0
         n.pref_h = 0
+        n.min_w = 0
+        n.h_at_w = 0
+        n.min_h = 0
         n.box_pt.x = 0
         n.box_pt.y = 0
         n.box_pt.w = 0

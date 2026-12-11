@@ -486,11 +486,14 @@ struct Node, layout=c
     content_w: u32 // hydro: i32
     pref_w: u32 // hydro: i32
     pref_h: u32 // hydro: i32
+    min_w: u32 // hydro: i32
+    h_at_w: u32 // hydro: i32
+    min_h: u32 // hydro: i32
     box_pt: Rect
     box_px: Rect
     style: ComputedStyle
 end
-assert Node.SIZE == 596
+assert Node.SIZE == 608
 assert Node.parent == 0
 assert Node.first_child == 4
 assert Node.last_child == 8
@@ -534,9 +537,12 @@ assert Node.scroll_x == 208
 assert Node.content_w == 212
 assert Node.pref_w == 216
 assert Node.pref_h == 220
-assert Node.box_pt == 224
-assert Node.box_px == 240
-assert Node.style == 256
+assert Node.min_w == 224
+assert Node.h_at_w == 228
+assert Node.min_h == 232
+assert Node.box_pt == 236
+assert Node.box_px == 252
+assert Node.style == 268
 
 struct SelectorCompound, layout=c
     tag: u8
@@ -1598,7 +1604,7 @@ node_ptr:
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t1 = 596
+            t1 = 608
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -1622,7 +1628,7 @@ node_const:
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t1 = 596
+            t1 = 608
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -2502,7 +2508,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2369
+            addr.near @t0, _hstr_2375
             a2 := t0
             t0 = 3
             a3 := t0
@@ -2517,7 +2523,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2380
+            addr.near @t0, _hstr_2386
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2532,7 +2538,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2391
+            addr.near @t0, _hstr_2397
             a2 := t0
             t0 = 11
             a3 := t0
@@ -2554,7 +2560,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2409
+            addr.near @t0, _hstr_2415
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2569,7 +2575,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2420
+            addr.near @t0, _hstr_2426
             a2 := t0
             t0 = 9
             a3 := t0
@@ -2591,7 +2597,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2438
+            addr.near @t0, _hstr_2444
             a2 := t0
             t0 = 4
             a3 := t0
@@ -2613,7 +2619,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2456
+            addr.near @t0, _hstr_2462
             a2 := t0
             t0 = 10
             a3 := t0
@@ -2635,7 +2641,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2474
+            addr.near @t0, _hstr_2480
             a2 := t0
             t0 = 4
             a3 := t0
@@ -2657,7 +2663,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2492
+            addr.near @t0, _hstr_2498
             a2 := t0
             t0 = 5
             a3 := t0
@@ -2672,7 +2678,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2503
+            addr.near @t0, _hstr_2509
             a2 := t0
             t0 = 8
             a3 := t0
@@ -2694,7 +2700,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2521
+            addr.near @t0, _hstr_2527
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2716,7 +2722,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2539
+            addr.near @t0, _hstr_2545
             a2 := t0
             t0 = 7
             a3 := t0
@@ -2738,7 +2744,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2557
+            addr.near @t0, _hstr_2563
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2760,7 +2766,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2575
+            addr.near @t0, _hstr_2581
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2782,7 +2788,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2593
+            addr.near @t0, _hstr_2599
             a2 := t0
             t0 = 5
             a3 := t0
@@ -2797,7 +2803,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2604
+            addr.near @t0, _hstr_2610
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2812,7 +2818,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2615
+            addr.near @t0, _hstr_2621
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2827,7 +2833,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2626
+            addr.near @t0, _hstr_2632
             a2 := t0
             t0 = 10
             a3 := t0
@@ -2842,7 +2848,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2637
+            addr.near @t0, _hstr_2643
             a2 := t0
             t0 = 11
             a3 := t0
@@ -2857,7 +2863,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2648
+            addr.near @t0, _hstr_2654
             a2 := t0
             t0 = 11
             a3 := t0
@@ -2872,7 +2878,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2659
+            addr.near @t0, _hstr_2665
             a2 := t0
             t0 = 12
             a3 := t0
@@ -2894,7 +2900,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2677
+            addr.near @t0, _hstr_2683
             a2 := t0
             t0 = 10
             a3 := t0
@@ -2916,7 +2922,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2695
+            addr.near @t0, _hstr_2701
             a2 := t0
             t0 = 6
             a3 := t0
@@ -2938,7 +2944,7 @@ lookup_tag:
             a0 := t0
             t0 := r_s0
             a1 := t0
-            addr.near @t0, _hstr_2713
+            addr.near @t0, _hstr_2719
             a2 := t0
             t0 = 6
             a3 := t0
@@ -3674,7 +3680,7 @@ mark_dirty:
             goto .ret
             end
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 8
             t0 = smem32[t0]
             t1 = 0
@@ -3687,7 +3693,7 @@ mark_dirty:
                 goto .L21
             end
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 12
             t0 = smem32[t0]
             t1 = 0
@@ -3722,13 +3728,13 @@ mark_dirty:
             t0 = 4
             r_s2 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 17
             t0 = mem8[t0]
             t1 = 1
             if t0 >=u t1 then
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 184
             t0 = smem32[t0]
             t0 = sext32(t0)
@@ -3736,13 +3742,13 @@ mark_dirty:
             t0 = sext32(t0)
             r_s4 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 180
             t0 = smem32[t0]
             t1 = 0
             if t0 >s t1 then
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 180
             t0 = smem32[t0]
             t0 = sext32(t0)
@@ -3760,13 +3766,13 @@ mark_dirty:
             end
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 17
             t0 = mem8[t0]
             t1 = 2
             if t0 >=u t1 then
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 200
             t0 = smem32[t0]
             t0 = sext32(t0)
@@ -3774,13 +3780,13 @@ mark_dirty:
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 196
             t0 = smem32[t0]
             t1 = 0
             if t0 >s t1 then
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             t0 += 196
             t0 = smem32[t0]
             t0 = sext32(t0)
@@ -3804,14 +3810,14 @@ mark_dirty:
             r_s2 := t0
             end
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 = smem32[t0]
             t1 := r_s2
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 4
             t0 = smem32[t0]
             t1 := r_s2
@@ -3819,7 +3825,7 @@ mark_dirty:
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 8
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
@@ -3832,7 +3838,7 @@ mark_dirty:
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 12
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
@@ -4508,55 +4514,73 @@ add_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 228
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 := r_s0
+            t0 += 232
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 := r_s0
+            t0 += 236
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 := r_s0
+            t0 += 236
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 224
+            t0 += 236
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 240
+            t0 += 252
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 268
             a0 := t0
             invoke reset_style
             t0 := r_s4
@@ -4788,7 +4812,7 @@ clear_children:
                 goto .L29
             end
             t0 = mem64[stack + frame.l3]
-            t0 += 256
+            t0 += 268
             t0 += 7
             t0 = mem8[t0]
             t1 = 2
@@ -7519,7 +7543,7 @@ dialog_show:
             a0 := t0
             t0 = 24
             a1 := t0
-            addr.near @t0, _hstr_6002
+            addr.near @t0, _hstr_6020
             a2 := t0
             t0 = 6
             a3 := t0
@@ -7588,7 +7612,7 @@ dialog_show:
             a0 := t0
             t0 = 24
             a1 := t0
-            addr.near @t0, _hstr_6044
+            addr.near @t0, _hstr_6062
             a2 := t0
             t0 = 2
             a3 := t0
@@ -10024,64 +10048,64 @@ has_class_hash:
 end
 
 region rodata
-_hstr_2369:
+_hstr_2375:
     byte "box", 0
-_hstr_2380:
+_hstr_2386:
     byte "button", 0
-_hstr_2391:
+_hstr_2397:
     byte "back-button", 0
-_hstr_2409:
+_hstr_2415:
     byte "canvas", 0
-_hstr_2420:
+_hstr_2426:
     byte "check-box", 0
-_hstr_2438:
+_hstr_2444:
     byte "grid", 0
-_hstr_2456:
+_hstr_2462:
     byte "header-bar", 0
-_hstr_2474:
+_hstr_2480:
     byte "icon", 0
-_hstr_2492:
+_hstr_2498:
     byte "label", 0
-_hstr_2503:
+_hstr_2509:
     byte "list-box", 0
-_hstr_2521:
+_hstr_2527:
     byte "mode-buttons", 0
-_hstr_2539:
+_hstr_2545:
     byte "overlay", 0
-_hstr_2557:
+_hstr_2563:
     byte "progress-bar", 0
-_hstr_2575:
+_hstr_2581:
     byte "radio-button", 0
-_hstr_2593:
+_hstr_2599:
     byte "stack", 0
-_hstr_2604:
+_hstr_2610:
     byte "switch", 0
-_hstr_2615:
+_hstr_2621:
     byte "slider", 0
-_hstr_2626:
+_hstr_2632:
     byte "split-pane", 0
-_hstr_2637:
+_hstr_2643:
     byte "scroll-view", 0
-_hstr_2648:
+_hstr_2654:
     byte "spin-button", 0
-_hstr_2659:
+_hstr_2665:
     byte "search-field", 0
-_hstr_2677:
+_hstr_2683:
     byte "text-field", 0
-_hstr_2695:
+_hstr_2701:
     byte "vector", 0
-_hstr_2713:
+_hstr_2719:
     byte "window", 0
-_hstr_6002:
+_hstr_6020:
     byte "Cancel", 0
-_hstr_6044:
+_hstr_6062:
     byte "OK", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=709f8de2c991e19a6c5294fc32318b66ab783762f2d1bb76740c8dae6522a0e2
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=52e269980c3480c1188321d42fdf015e32b1d44b365d2e9b2479ccd7b4896a4a
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=3d17a8c3391bf313a962215ae967adb74ecc50d7c674c94317174b2cf06f11d9
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
