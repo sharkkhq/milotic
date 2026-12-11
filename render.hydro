@@ -1150,20 +1150,22 @@ region text
                 track.radius_bl = tr_rad
                 track.border_width_px = bdr_px
                 if checked then
+                    local fill_hi: u32 = 0x18FFFFFF
+                    if dark then fill_hi = 0x10B0B0B0 end
                     if active then
                         track.fill_top_argb = apply_opacity(eff_acc700, op)
                         track.fill_bottom_argb = apply_opacity(eff_acc700, op)
                         track.inner_highlight_argb = 0
                     elseif hovered then
-                        track.fill_top_argb = apply_opacity(eff_acc300, op)
-                        track.fill_bottom_argb = apply_opacity(eff_acc500, op)
-                        track.inner_highlight_argb = apply_opacity(0x44FFFFFF, op)
+                        track.fill_top_argb = apply_opacity(eff_acc500, op)
+                        track.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(eff_acc500, eff_acc700, 42598), op)
+                        track.inner_highlight_argb = apply_opacity(fill_hi, op)
                     else
                         track.fill_top_argb = apply_opacity(eff_acc500, op)
                         track.fill_bottom_argb = apply_opacity(eff_acc700, op)
-                        track.inner_highlight_argb = apply_opacity(0x38FFFFFF, op)
+                        track.inner_highlight_argb = apply_opacity(fill_hi, op)
                     end
-                    track.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
+                    track.border_argb = apply_opacity(eff_acc700, op)
                     track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 else
                     if dark then
@@ -1288,20 +1290,22 @@ region text
                 cb.border_width_px = bdr_px
                 cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 if checked or mixed then
+                    local fill_hi: u32 = 0x18FFFFFF
+                    if dark then fill_hi = 0x10B0B0B0 end
                     if active then
                         cb.fill_top_argb = apply_opacity(eff_acc700, op)
                         cb.fill_bottom_argb = apply_opacity(eff_acc700, op)
                         cb.inner_highlight_argb = 0
                     elseif hovered then
-                        cb.fill_top_argb = apply_opacity(eff_acc300, op)
-                        cb.fill_bottom_argb = apply_opacity(eff_acc500, op)
-                        cb.inner_highlight_argb = apply_opacity(0x48FFFFFF, op)
+                        cb.fill_top_argb = apply_opacity(eff_acc500, op)
+                        cb.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(eff_acc500, eff_acc700, 42598), op)
+                        cb.inner_highlight_argb = apply_opacity(fill_hi, op)
                     else
                         cb.fill_top_argb = apply_opacity(eff_acc500, op)
                         cb.fill_bottom_argb = apply_opacity(eff_acc700, op)
-                        cb.inner_highlight_argb = apply_opacity(0x40FFFFFF, op)
+                        cb.inner_highlight_argb = apply_opacity(fill_hi, op)
                     end
-                    cb.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
+                    cb.border_argb = apply_opacity(eff_acc700, op)
                 else
                     if dark then
                         if active then
@@ -1406,20 +1410,22 @@ region text
                 rb.border_width_px = bdr_px
                 rb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
                 if checked then
+                    local fill_hi: u32 = 0x18FFFFFF
+                    if dark then fill_hi = 0x10B0B0B0 end
                     if active then
                         rb.fill_top_argb = apply_opacity(eff_acc700, op)
                         rb.fill_bottom_argb = apply_opacity(eff_acc700, op)
                         rb.inner_highlight_argb = 0
                     elseif hovered then
-                        rb.fill_top_argb = apply_opacity(eff_acc300, op)
-                        rb.fill_bottom_argb = apply_opacity(eff_acc500, op)
-                        rb.inner_highlight_argb = apply_opacity(0x48FFFFFF, op)
+                        rb.fill_top_argb = apply_opacity(eff_acc500, op)
+                        rb.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(eff_acc500, eff_acc700, 42598), op)
+                        rb.inner_highlight_argb = apply_opacity(fill_hi, op)
                     else
                         rb.fill_top_argb = apply_opacity(eff_acc500, op)
                         rb.fill_bottom_argb = apply_opacity(eff_acc700, op)
-                        rb.inner_highlight_argb = apply_opacity(0x40FFFFFF, op)
+                        rb.inner_highlight_argb = apply_opacity(fill_hi, op)
                     end
-                    rb.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
+                    rb.border_argb = apply_opacity(eff_acc700, op)
                 else
                     if dark then
                         if active then
@@ -1812,7 +1818,9 @@ region text
                         fl.fill_bottom = apply_opacity(accent500, op)
                     end
                     fl.border_color = 0
-                    fl.highlight_color = apply_opacity(0x38FFFFFF, op)
+                    local pb_hi: u32 = 0x18FFFFFF
+                    if dark then pb_hi = 0x10B0B0B0 end
+                    fl.highlight_color = apply_opacity(pb_hi, op)
                     surf.draw_bordered_box(ctx.surface, &fl)
                 end
             end
@@ -2346,43 +2354,68 @@ region text
         local fy: i32 = math.scale_q16(d.confirm_rect_pt.y, sc)
         local fw: i32 = math.scale_q16(d.confirm_rect_pt.w, sc)
         local fh: i32 = math.scale_q16(d.confirm_rect_pt.h, sc)
-        local fbtn: surf.RoundedBoxSpec
+        local fb_rad: i32 = math.scale_q16(4, sc)
+        local fb_hi: u32 = 0x18FFFFFF
+        local fb_ins: u32 = 0x38000000
+        if dark then
+            fb_hi = 0x10B0B0B0
+            fb_ins = 0x78000000
+        end
+        local fbtn: surf.CornerBoxSpec
         fbtn.x = fx
         fbtn.y = fy
         fbtn.width = fw
         fbtn.height = fh
-        fbtn.radius_px = math.scale_q16(4, sc)
-        fbtn._pad = 0
+        fbtn.radius_tl = fb_rad
+        fbtn.radius_tr = fb_rad
+        fbtn.radius_br = fb_rad
+        fbtn.radius_bl = fb_rad
+        fbtn.border_width_px = bdr_px
         local f_fg: u32 = 0xFFFFFFFF
         if d.destructive ~= 0 then
             if d.pressed_btn == 2 then
-                fbtn.fill_top = red700
-                fbtn.fill_bottom = red700
+                fbtn.fill_top_argb = red700
+                fbtn.fill_bottom_argb = red700
+                fbtn.border_argb = 0xFF7A0000
+                fbtn.inner_highlight_argb = fb_ins
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
             elseif d.hovered_btn == 2 then
-                fbtn.fill_top = red500
-                fbtn.fill_bottom = red500
+                fbtn.fill_top_argb = 0xFFCE2F37
+                fbtn.fill_bottom_argb = 0xFFAF1315
+                fbtn.border_argb = 0xFF7A0000
+                fbtn.inner_highlight_argb = fb_hi
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
             else
-                fbtn.fill_top = red500
-                fbtn.fill_bottom = red700
+                fbtn.fill_top_argb = red500
+                fbtn.fill_bottom_argb = red700
+                fbtn.border_argb = red700
+                fbtn.inner_highlight_argb = fb_hi
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
             end
-            fbtn.border_color = (red700 & 0x00FFFFFF) | 0xCC000000
-            fbtn.highlight_color = 0x38FFFFFF
         else
+            local accent900: u32 = color.accent_shade(tree.accent, color.SHADE_900 as u32)
             if d.pressed_btn == 2 then
-                fbtn.fill_top = accent700
-                fbtn.fill_bottom = accent700
+                fbtn.fill_top_argb = accent700
+                fbtn.fill_bottom_argb = accent700
+                fbtn.border_argb = accent900
+                fbtn.inner_highlight_argb = fb_ins
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
             elseif d.hovered_btn == 2 then
-                fbtn.fill_top = accent500
-                fbtn.fill_bottom = accent500
+                fbtn.fill_top_argb = accent500
+                fbtn.fill_bottom_argb = color.lerp_linear_rgb(accent500, accent700, 42598)
+                fbtn.border_argb = accent900
+                fbtn.inner_highlight_argb = fb_hi
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
             else
-                fbtn.fill_top = accent500
-                fbtn.fill_bottom = accent700
+                fbtn.fill_top_argb = accent500
+                fbtn.fill_bottom_argb = accent700
+                fbtn.border_argb = accent700
+                fbtn.inner_highlight_argb = fb_hi
+                fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
             end
-            fbtn.border_color = (accent700 & 0x00FFFFFF) | 0xCC000000
-            fbtn.highlight_color = 0x38FFFFFF
             f_fg = accent_on_fill(tree.accent)
         end
-        surf.draw_bordered_box(ctx.surface, &fbtn)
+        surf.draw_bordered_box_ex(ctx.surface, &fbtn)
 
         local fts: TextDrawSpec
         make_text_spec(&fts, fx, fy, fw, fh, f_fg)
@@ -2791,26 +2824,45 @@ region text
         local fy: i32 = math.scale_q16(fc.confirm_rect_pt.y, sc)
         local fw: i32 = math.scale_q16(fc.confirm_rect_pt.w, sc)
         local fh: i32 = math.scale_q16(fc.confirm_rect_pt.h, sc)
-        local fbtn: surf.RoundedBoxSpec
+        local fb_rad: i32 = math.scale_q16(4, sc)
+        local fb_bdr: u32 = math.scale_q16_min1(1, sc) as u32
+        local fb_hi: u32 = 0x18FFFFFF
+        local fb_ins: u32 = 0x38000000
+        if dark then
+            fb_hi = 0x10B0B0B0
+            fb_ins = 0x78000000
+        end
+        local accent900: u32 = color.accent_shade(tree.accent, color.SHADE_900 as u32)
+        local fbtn: surf.CornerBoxSpec
         fbtn.x = fx
         fbtn.y = fy
         fbtn.width = fw
         fbtn.height = fh
-        fbtn.radius_px = math.scale_q16(4, sc)
-        fbtn._pad = 0
+        fbtn.radius_tl = fb_rad
+        fbtn.radius_tr = fb_rad
+        fbtn.radius_br = fb_rad
+        fbtn.radius_bl = fb_rad
+        fbtn.border_width_px = fb_bdr
         if fc.pressed_part == types.CHOOSER_HIT_CONFIRM then
-            fbtn.fill_top = accent700
-            fbtn.fill_bottom = accent700
+            fbtn.fill_top_argb = accent700
+            fbtn.fill_bottom_argb = accent700
+            fbtn.border_argb = accent900
+            fbtn.inner_highlight_argb = fb_ins
+            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32)
         elseif fc.hovered_part == types.CHOOSER_HIT_CONFIRM then
-            fbtn.fill_top = accent500
-            fbtn.fill_bottom = accent500
+            fbtn.fill_top_argb = accent500
+            fbtn.fill_bottom_argb = color.lerp_linear_rgb(accent500, accent700, 42598)
+            fbtn.border_argb = accent900
+            fbtn.inner_highlight_argb = fb_hi
+            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
         else
-            fbtn.fill_top = accent500
-            fbtn.fill_bottom = accent700
+            fbtn.fill_top_argb = accent500
+            fbtn.fill_bottom_argb = accent700
+            fbtn.border_argb = accent700
+            fbtn.inner_highlight_argb = fb_hi
+            fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32)
         end
-        fbtn.border_color = (accent700 & 0x00FFFFFF) | 0xCC000000
-        fbtn.highlight_color = 0x38FFFFFF
-        surf.draw_bordered_box(ctx.surface, &fbtn)
+        surf.draw_bordered_box_ex(ctx.surface, &fbtn)
 
         local ots: TextDrawSpec
         make_text_spec(&ots, fx, fy, fw, fh, accent_on_fill(tree.accent))

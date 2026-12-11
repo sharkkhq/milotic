@@ -54,6 +54,9 @@ const TOK_WARNING_BORDER: u8     = 45
 const TOK_CATCH_LIGHT: u8        = 46
 const TOK_TAB_WELL_BG: u8        = 47
 const TOK_TAB_HOVER_BG: u8       = 48
+const TOK_FILL_HIGHLIGHT: u8     = 49
+const TOK_SUGGESTED_HOV_TOP: u8  = 50
+const TOK_SUGGESTED_HOV_BOT: u8  = 51
 
 struct CssParser
     src:      *const u8
@@ -186,7 +189,7 @@ region text
     end
 
     function lookup_builtin_token(ptr: *const u8, len: u64): u8
-        if len < 6 or len > 20 then
+        if len < 6 or len > 24 then
             return 0
         end
         local b0: u8 = ptr[0]
@@ -220,6 +223,8 @@ region text
             if types.bytes_equal(ptr, len, "destructive-border", 18) then return TOK_DESTRUCTIVE_BDR end
         elseif b0 == 'e' then
             if types.bytes_equal(ptr, len, "entry-inset-shadow", 18) then return TOK_ENTRY_INSET_SHADOW end
+        elseif b0 == 'f' then
+            if types.bytes_equal(ptr, len, "fill-highlight", 14) then return TOK_FILL_HIGHLIGHT end
         elseif b0 == 'h' then
             if types.bytes_equal(ptr, len, "header-bg", 9) then return TOK_HEADER_BG end
             if types.bytes_equal(ptr, len, "header-bg-top", 13) then return TOK_HEADER_BG_TOP end
@@ -232,6 +237,8 @@ region text
             if types.bytes_equal(ptr, len, "sidebar-bg", 10) then return TOK_SIDEBAR_BG end
             if types.bytes_equal(ptr, len, "shadow-subtle", 13) then return TOK_SHADOW_SUBTLE end
             if types.bytes_equal(ptr, len, "shadow-elevated", 15) then return TOK_SHADOW_ELEVATED end
+            if types.bytes_equal(ptr, len, "suggested-hover-top", 19) then return TOK_SUGGESTED_HOV_TOP end
+            if types.bytes_equal(ptr, len, "suggested-hover-bottom", 22) then return TOK_SUGGESTED_HOV_BOT end
         elseif b0 == 't' then
             if types.bytes_equal(ptr, len, "text-primary", 12) then return TOK_TEXT_PRIMARY end
             if types.bytes_equal(ptr, len, "text-secondary", 14) then return TOK_TEXT_SECONDARY end
@@ -413,6 +420,17 @@ region text
         elseif tok_id == TOK_TAB_HOVER_BG then
             if dark then return 0xFF2E2E2E end
             return 0xFFE0E0E0
+        elseif tok_id == TOK_FILL_HIGHLIGHT then
+            // Linear-light calibrated bevel on saturated/colored fills (matches Pantheon Light & 5x dimmer Dark)
+            if dark then return 0x10B0B0B0 end
+            return 0x18FFFFFF
+        elseif tok_id == TOK_SUGGESTED_HOV_TOP then
+            // Subtle in-family gloss lift within 500..700 (stays WCAG AA >= 4.5:1 on Blue/Purple/Pink/Red/Graphite)
+            return color.accent_shade(accent, color.SHADE_500 as u32)
+        elseif tok_id == TOK_SUGGESTED_HOV_BOT then
+            local c500: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
+            local c700: u32 = color.accent_shade(accent, color.SHADE_700 as u32)
+            return color.lerp_linear_rgb(c500, c700, 42598)
         end
         return 0
     end

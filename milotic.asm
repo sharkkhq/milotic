@@ -15869,10 +15869,10 @@ _hstr_10936:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=a9070425cf3c7b09489f5767204355209d1dc1c83af9d6edc2cfa6f875389eac
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=68be99ac292699608d0fe504adc6a54592317c7acb7ccf38da6262a593fc3e24
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=75a2cca484448872f27cc19ef8db56c1cee062486af47821df39a44462228928
 // @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=46e52fdf7a314b3ee8087c6b985997bb7d8bc50c1628070c3bf35d72897903f4
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f350251b97c0d419086864d463944a3f290a5197d2e96703c30e873ccba1483c
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=d47aa6440eaf8e712db43aea599d80e2e3452f033cd3b1a1b6cd5a2c9f90b64e
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
@@ -15884,7 +15884,7 @@ end
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=3d17a8c3391bf313a962215ae967adb74ecc50d7c674c94317174b2cf06f11d9
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
-// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=baf8151865a27fc99fc840e76ab3604104a5a8cde1ad5d6786e37ed82f47ed96
+// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=ba817f04828b7675fee81f91f93d0160cfb03a9ab9af9c87d66a288d0e4a2d03
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=fefd0e3b81c452fee6a6383b3b9f1f4f48343eaa98bfb6c0e3fde3119446f671
 // @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7
