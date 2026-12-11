@@ -58,6 +58,10 @@ region text
         types.stylesheet_set_tracks(sheet, tracks, track_cap)
     end
 
+    export function set_tree_graphs(tree: *types.Tree, graphs: *types.GraphData, cap: u32)
+        types.tree_set_graphs(tree, graphs, cap)
+    end
+
     export function load_uiml(tree: *types.Tree, src: *const u8, src_len: u64, out_diag: *types.Diagnostic): u32
         return uiml.parse(tree, src, src_len, out_diag)
     end
@@ -163,6 +167,14 @@ region text
 
     export function set_handler(tree: *types.Tree, node_id: i32, which: u32, ptr: *const u8, len: u64): u32
         return types.set_handler(tree, node_id, which, ptr, len)
+    end
+
+    export function graph_acquire(tree: *types.Tree, node_id: i32): *types.GraphData
+        return types.graph_acquire(tree, node_id)
+    end
+
+    export function graph_set_label(g: *types.GraphData, corner: u32, ptr: *const u8, len: u64)
+        types.graph_set_label(g, corner, ptr, len)
     end
 
     export function menu_begin(tree: *types.Tree, x_pt: i32, y_pt: i32)

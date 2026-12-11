@@ -21,6 +21,34 @@ struct TextDrawSpec
     _p1:       u16
 end
 
+struct GraphStrokeSpec
+    x0_q8:         i32
+    y0_q8:         i32
+    x1_q8:         i32
+    y1_q8:         i32
+    half_w_q8:     i32
+    stroke_argb:   u32
+    dash_on_q8:    i32
+    dash_per_q8:   i32
+    dash_phase_q8: i32
+    _pad0:         i32
+end
+
+struct GraphSeriesSpec
+    plot_x:      i32
+    plot_y:      i32
+    plot_w:      i32
+    plot_h:      i32
+    half_w_q8:   i32
+    stroke_argb: u32
+    fill_rgb:    u32
+    alpha_top:   u32
+    alpha_bot:   u32
+    dash_on_q8:  i32
+    dash_per_q8: i32
+    _pad0:       i32
+end
+
 region text
 
     function i32_max(a: i32, b: i32): i32
@@ -784,6 +812,503 @@ region text
         surf.draw_bordered_box_ex(ctx.surface, &ring)
     end
 
+    // ========================================================================
+    // Native Retina-Scaled Windows Task Manager-Style <canvas> Graph Engine
+    // ========================================================================
+
+    function graph_sample_x_q8(plot_x: i32, plot_w: i32, slot: i32): i32
+        local span_px: i64 = i32_max(1, plot_w - 1) as i64
+        local num: i64 = (slot as i64) * (span_px << 8)
+        return (plot_x << 8) + (math.divide_signed_64(num, 59) as i32)
+    end
+
+    function graph_sample_y_q8(plot_y: i32, plot_h: i32, val_pm: u16): i32
+        local v: i64 = val_pm as i64
+        if v > 1000 then v = 1000 end
+        local usable_h: i64 = i32_max(1, plot_h - 2) as i64
+        local num: i64 = (1000 - v) * (usable_h << 8)
+        return ((plot_y + 1) << 8) + (math.divide_signed_64(num, 1000) as i32)
+    end
+
+    // Distance-field anti-aliased line segment in Q24.8 subpixels with optional Retina-scaled dashing
+    function draw_aa_segment(s: *blit.BlitSurface, seg: *const GraphStrokeSpec): i32
+        local dx: i64 = (seg.x1_q8 - seg.x0_q8) as i64
+        local dy: i64 = (seg.y1_q8 - seg.y0_q8) as i64
+        local len2: i64 = (dx * dx) + (dy * dy)
+        if len2 <= 0 then
+            return seg.dash_phase_q8
+        end
+        local seg_len_q8: i64 = math.isqrt_64(len2 as u64) as i64
+        if seg_len_q8 <= 0 then
+            return seg.dash_phase_q8
+        end
+
+        local pad_px: i32 = ((seg.half_w_q8 + 256) >> 8) + 1
+        local bx0: i32 = i32_max(s.clip_x0, (i32_min(seg.x0_q8, seg.x1_q8) >> 8) - pad_px)
+        local bx1: i32 = i32_min(s.clip_x1 - 1, (i32_max(seg.x0_q8, seg.x1_q8) >> 8) + pad_px)
+        local by0: i32 = i32_max(s.clip_y0, (i32_min(seg.y0_q8, seg.y1_q8) >> 8) - pad_px)
+        local by1: i32 = i32_min(s.clip_y1 - 1, (i32_max(seg.y0_q8, seg.y1_q8) >> 8) + pad_px)
+        if bx0 <= bx1 and by0 <= by1 then
+            local pixels: *u32 = s.pixels as *u32
+            local stride: u64 = s.stride_px as u64
+            local hw_plus: i64 = (seg.half_w_q8 as i64) + 128
+            local dashed: bool = (seg.dash_per_q8 > 0)
+            local dper: u64 = seg.dash_per_q8 as u64
+            local don: i64 = seg.dash_on_q8 as i64
+            local dphase: i64 = seg.dash_phase_q8 as i64
+
+            local py: i32 = by0
+            while py <= by1 do
+                local cy: i32 = (py << 8) + 128
+                local vy: i64 = (cy - seg.y0_q8) as i64
+                local row_off: u64 = (py as u64) * stride
+                local px: i32 = bx0
+                while px <= bx1 do
+                    local cx: i32 = (px << 8) + 128
+                    local vx: i64 = (cx - seg.x0_q8) as i64
+                    local dot: i64 = (vx * dx) + (vy * dy)
+                    local dist_q8: i64 = 0
+                    local along_q8: i64 = 0
+                    if dot <= 0 then
+                        dist_q8 = math.isqrt_64(((vx * vx) + (vy * vy)) as u64) as i64
+                        along_q8 = 0
+                    elseif dot >= len2 then
+                        local ex: i64 = (cx - seg.x1_q8) as i64
+                        local ey: i64 = (cy - seg.y1_q8) as i64
+                        dist_q8 = math.isqrt_64(((ex * ex) + (ey * ey)) as u64) as i64
+                        along_q8 = seg_len_q8
+                    else
+                        local cross: i64 = (vx * dy) - (vy * dx)
+                        if cross < 0 then cross = -cross end
+                        dist_q8 = math.divide_unsigned_64(cross as u64, seg_len_q8 as u64) as i64
+                        along_q8 = math.divide_unsigned_64(dot as u64, seg_len_q8 as u64) as i64
+                    end
+
+                    local edge: i64 = hw_plus - dist_q8
+                    if edge > 0 then
+                        local draw_it: bool = true
+                        if dashed then
+                            local dpos: u64 = (dphase + along_q8) as u64
+                            local q: u64 = math.divide_unsigned_64(dpos, dper)
+                            local drem: i64 = (dpos - (q * dper)) as i64
+                            if drem >= don then
+                                draw_it = false
+                            end
+                        end
+                        if draw_it then
+                            local cov: u32 = edge as u32
+                            if cov > 255 then cov = 255 end
+                            local idx: u64 = row_off + (px as u64)
+                            pixels[idx] = color.blend_linear_over(pixels[idx], seg.stroke_argb, cov)
+                        end
+                    end
+                    px += 1
+                end
+                py += 1
+            end
+        end
+
+        if seg.dash_per_q8 > 0 then
+            local np: u64 = ((seg.dash_phase_q8 as i64) + seg_len_q8) as u64
+            local dper2: u64 = seg.dash_per_q8 as u64
+            local q2: u64 = math.divide_unsigned_64(np, dper2)
+            return (np - (q2 * dper2)) as i32
+        end
+        return 0
+    end
+
+    // Translucent area fill beneath a right-aligned time series (smooth subtle vertical fade)
+    function draw_graph_area_fill(s: *blit.BlitSurface, vals: *const u16, cnt: u32, gs: *const GraphSeriesSpec)
+        if cnt == 0 or gs.plot_w <= 0 or gs.plot_h <= 0 or gs.alpha_top == 0 then
+            return
+        end
+        local pixels: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local y_bot_lim: i32 = i32_min(s.clip_y1, gs.plot_y + gs.plot_h)
+        local da_q16: i64 = math.divide_signed_64(((gs.alpha_top as i64) - (gs.alpha_bot as i64)) << 16, i32_max(1, gs.plot_h) as i64)
+        local base_slot: i32 = 60 - (cnt as i32)
+
+        if cnt == 1 then
+            local x_px: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, 59) >> 8
+            local y_px: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[0]) >> 8
+            if x_px >= s.clip_x0 and x_px < s.clip_x1 then
+                local y0: i32 = i32_max(s.clip_y0, y_px)
+                local a_q16: i64 = ((gs.alpha_top as i64) << 16) - ((y0 - gs.plot_y) as i64) * da_q16
+                local py: i32 = y0
+                while py < y_bot_lim do
+                    local a: i64 = a_q16 >> 16
+                    if a < 1 then a = 1 end
+                    if a > 255 then a = 255 end
+                    local src_p: u32 = blit.premul_rgb(gs.fill_rgb, a as u32)
+                    local idx: u64 = ((py as u64) * stride) + (x_px as u64)
+                    pixels[idx] = blit.blend_over(pixels[idx], src_p)
+                    a_q16 -= da_q16
+                    py += 1
+                end
+            end
+            return
+        end
+
+        for k in 0 ..< (cnt - 1) do
+            local x0_q8: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32))
+            local y0_q8: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[k as u64])
+            local x1_q8: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32) + 1)
+            local y1_q8: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[(k + 1) as u64])
+
+            local cx0: i32 = x0_q8 >> 8
+            local cx1: i32 = x1_q8 >> 8
+            local is_last: bool = (k == cnt - 2)
+            local col_end: i32 = cx1
+            if is_last then col_end = cx1 + 1 end
+            local start_x: i32 = i32_max(s.clip_x0, cx0)
+            local end_x: i32 = i32_min(s.clip_x1, col_end)
+            local span_x_q8: i64 = (x1_q8 - x0_q8) as i64
+            local dy_q8: i64 = (y1_q8 - y0_q8) as i64
+
+            local cx: i32 = start_x
+            while cx < end_x do
+                local y_top_q8: i32 = y0_q8
+                if span_x_q8 > 0 then
+                    local t_q8: i64 = (((cx << 8) + 128) - x0_q8) as i64
+                    if t_q8 < 0 then t_q8 = 0 end
+                    if t_q8 > span_x_q8 then t_q8 = span_x_q8 end
+                    y_top_q8 = y0_q8 + (math.divide_signed_64(t_q8 * dy_q8, span_x_q8) as i32)
+                end
+                local y_top: i32 = i32_max(s.clip_y0, y_top_q8 >> 8)
+                local a_q16: i64 = ((gs.alpha_top as i64) << 16) - ((y_top - gs.plot_y) as i64) * da_q16
+                local py: i32 = y_top
+                while py < y_bot_lim do
+                    local a: i64 = a_q16 >> 16
+                    if a < 1 then a = 1 end
+                    if a > 255 then a = 255 end
+                    local src_p: u32 = blit.premul_rgb(gs.fill_rgb, a as u32)
+                    local idx: u64 = ((py as u64) * stride) + (cx as u64)
+                    pixels[idx] = blit.blend_over(pixels[idx], src_p)
+                    a_q16 -= da_q16
+                    py += 1
+                end
+                cx += 1
+            end
+        end
+    end
+
+    // Anti-aliased polyline stroke across right-aligned time series samples
+    function draw_graph_stroke(s: *blit.BlitSurface, vals: *const u16, cnt: u32, gs: *const GraphSeriesSpec)
+        if cnt == 0 or gs.plot_w <= 0 or gs.plot_h <= 0 then
+            return
+        end
+        local base_slot: i32 = 60 - (cnt as i32)
+        local seg: GraphStrokeSpec
+        seg.half_w_q8 = gs.half_w_q8
+        seg.stroke_argb = gs.stroke_argb
+        seg.dash_on_q8 = gs.dash_on_q8
+        seg.dash_per_q8 = gs.dash_per_q8
+        seg.dash_phase_q8 = 0
+        seg._pad0 = 0
+
+        if cnt == 1 then
+            local x1: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, 59)
+            local y1: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[0])
+            seg.x0_q8 = x1 - 256
+            seg.y0_q8 = y1
+            seg.x1_q8 = x1
+            seg.y1_q8 = y1
+            draw_aa_segment(s, &seg)
+            return
+        end
+
+        for k in 0 ..< (cnt - 1) do
+            seg.x0_q8 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32))
+            seg.y0_q8 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[k as u64])
+            seg.x1_q8 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32) + 1)
+            seg.y1_q8 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[(k + 1) as u64])
+            seg.dash_phase_q8 = draw_aa_segment(s, &seg)
+        end
+    end
+
+    // Paint Windows Task Manager-style Retina resource graph on a <canvas> node
+    function paint_canvas_graph(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32)
+        local n: *const types.Node = types.node_const(tree, node_id)
+        local st: *const types.ComputedStyle = &n.style
+        local op: u8 = st.opacity
+        if op == 0 then return end
+
+        local pad_l: i32 = math.scale_q16(st.padding.left + st.border_w.left, sc)
+        local pad_r: i32 = math.scale_q16(st.padding.right + st.border_w.right, sc)
+        local pad_t: i32 = math.scale_q16(st.padding.top + st.border_w.top, sc)
+        local pad_b: i32 = math.scale_q16(st.padding.bottom + st.border_w.bottom, sc)
+        local ix: i32 = n.box_px.x + pad_l
+        local iy: i32 = n.box_px.y + pad_t
+        local iw: i32 = i32_max(0, n.box_px.w - pad_l - pad_r)
+        local ih: i32 = i32_max(0, n.box_px.h - pad_t - pad_b)
+        if iw <= 4 or ih <= 4 then return end
+
+        local dark: bool = (tree.theme == (color.THEME_DARK as u32))
+        local accent500: u32 = color.accent_shade(tree.accent, color.SHADE_500 as u32)
+        local g: *const types.GraphData = types.graph_find(tree, node_id)
+
+        local has_g: bool = ((g as u64) ~= 0)
+        local is_compact: bool = has_g and ((g.flags & types.GRAPH_FLAG_COMPACT) ~= 0)
+        local has_s2: bool = has_g and ((g.flags & types.GRAPH_FLAG_HAS_S2) ~= 0)
+        local dashed_s2: bool = has_g and ((g.flags & types.GRAPH_FLAG_DASHED_S2) ~= 0)
+
+        local c1: u32 = accent500
+        if has_g and g.color1 ~= 0 then
+            c1 = g.color1
+        end
+        local c1_rgb: u32 = c1 & 0x00FFFFFF
+        local c2: u32 = c1
+        if has_g and g.color2 ~= 0 then
+            c2 = g.color2
+        end
+        local c2_rgb: u32 = c2 & 0x00FFFFFF
+
+        local grid_cols: i32 = 10
+        local grid_rows: i32 = 4
+        if is_compact then
+            grid_cols = 4
+            grid_rows = 2
+        end
+        if has_g then
+            if g.grid_cols > 0 then
+                grid_cols = g.grid_cols as i32
+                if grid_cols > 20 then grid_cols = 20 end
+            end
+            if g.grid_rows > 0 then
+                grid_rows = g.grid_rows as i32
+                if grid_rows > 10 then grid_rows = 10 end
+            end
+        end
+        local grid_phase: i32 = 0
+        if has_g then
+            local gp: u64 = g.grid_phase as u64
+            grid_phase = (gp - (math.divide_unsigned_64(gp, 10) * 10)) as i32
+        end
+
+        // Reserve top (16pt) and bottom (15pt) strips for corner labels in non-compact mode
+        local top_h: i32 = 0
+        local bot_h: i32 = 0
+        if (not is_compact) and has_g then
+            if g.lbl_tl_len > 0 or g.lbl_tr_len > 0 then
+                top_h = math.scale_q16(16, sc)
+            end
+            if g.lbl_bl_len > 0 or g.lbl_br_len > 0 then
+                bot_h = math.scale_q16(15, sc)
+            end
+        end
+        local card_y: i32 = iy + top_h
+        local card_h: i32 = ih - top_h - bot_h
+        if card_h < math.scale_q16(12, sc) then
+            top_h = 0
+            bot_h = 0
+            card_y = iy
+            card_h = ih
+        end
+
+        // 1. Background card + classic Windows Task Manager tinted 1px outer frame
+        local bdr_px: i32 = math.scale_q16_min1(1, sc)
+        local rad_px: i32 = math.scale_q16(4, sc)
+        if is_compact then
+            rad_px = math.scale_q16(3, sc)
+        end
+        local card: surf.CornerBoxSpec
+        card.x = ix
+        card.y = card_y
+        card.width = iw
+        card.height = card_h
+        card.radius_tl = rad_px
+        card.radius_tr = rad_px
+        card.radius_br = rad_px
+        card.radius_bl = rad_px
+        if dark then
+            card.fill_top_argb = apply_opacity(0xFF1C1F24, op)
+            card.fill_bottom_argb = card.fill_top_argb
+            card.border_argb = apply_opacity(c1_rgb | 0x88000000, op)
+        else
+            card.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+            card.fill_bottom_argb = card.fill_top_argb
+            card.border_argb = apply_opacity(c1_rgb | 0x70000000, op)
+        end
+        card.border_width_px = bdr_px as u32
+        card.border_sides_mask = surf.BORDER_SIDE_ALL as u32
+        card.inner_highlight_argb = 0
+        surf.draw_bordered_box_ex(ctx.surface, &card)
+
+        // 2. Interior plot rect clipped strictly inside the 1px outer border
+        local plot_x: i32 = ix + bdr_px
+        local plot_y: i32 = card_y + bdr_px
+        local plot_w: i32 = iw - (bdr_px << 1)
+        local plot_h: i32 = card_h - (bdr_px << 1)
+
+        if plot_w > 2 and plot_h > 2 then
+            local ox0: i32 = ctx.surface.clip_x0
+            local oy0: i32 = ctx.surface.clip_y0
+            local ox1: i32 = ctx.surface.clip_x1
+            local oy1: i32 = ctx.surface.clip_y1
+            local nx0: i32 = i32_max(ox0, plot_x)
+            local ny0: i32 = i32_max(oy0, plot_y)
+            local nx1: i32 = i32_min(ox1, plot_x + plot_w)
+            local ny1: i32 = i32_min(oy1, plot_y + plot_h)
+
+            if nx0 < nx1 and ny0 < ny1 then
+                blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
+
+                // 3. Scrolling interior grid lines
+                local grid_col: u32 = apply_opacity(c1_rgb | 0x24000000, op)
+                if dark then
+                    grid_col = apply_opacity(c1_rgb | 0x2E000000, op)
+                end
+                for r in 1 ..< (grid_rows as u32) do
+                    local gy: i32 = plot_y + (math.divide_signed_64((r as i64) * (plot_h as i64), grid_rows as i64) as i32)
+                    if gy > plot_y and gy < (plot_y + plot_h) then
+                        fill_solid_rect(ctx.surface, plot_x, gy, plot_w, 1, grid_col)
+                    end
+                end
+                local denom_v: i64 = (grid_cols as i64) * 10
+                for c in 1 ..< ((grid_cols as u32) + 2) do
+                    local num: i64 = ((c as i64) * 10) - (grid_phase as i64)
+                    if num > 0 and num < denom_v then
+                        local gx: i32 = plot_x + (math.divide_signed_64(num * (plot_w as i64), denom_v) as i32)
+                        if gx > plot_x and gx < (plot_x + plot_w) then
+                            fill_solid_rect(ctx.surface, gx, plot_y, 1, plot_h, grid_col)
+                        end
+                    end
+                end
+
+                // 4. Data series fills & crisp Retina AA strokes
+                if has_g then
+                    local cnt1: u32 = g.count
+                    if cnt1 > types.GRAPH_MAX_PTS then cnt1 = types.GRAPH_MAX_PTS end
+                    local cnt2: u32 = 0
+                    if has_s2 then
+                        cnt2 = g.count2
+                        if cnt2 > types.GRAPH_MAX_PTS then cnt2 = types.GRAPH_MAX_PTS end
+                    end
+
+                    // Stroke width: max(2.0px, 1.6 * scale) for full graphs; crisp 1.5px..2.5px for compact sparklines
+                    local sw1_q8: i32 = (((sc as i64) * 410) >> 16) as i32
+                    if sw1_q8 < 512 then sw1_q8 = 512 end
+                    if is_compact then
+                        sw1_q8 = (((sc as i64) * 320) >> 16) as i32
+                        if sw1_q8 < 384 then sw1_q8 = 384 end
+                    end
+                    local sw2_q8: i32 = (((sc as i64) * 330) >> 16) as i32
+                    if sw2_q8 < 384 then sw2_q8 = 384 end
+
+                    local gs1: GraphSeriesSpec
+                    gs1.plot_x = plot_x
+                    gs1.plot_y = plot_y
+                    gs1.plot_w = plot_w
+                    gs1.plot_h = plot_h
+                    gs1.half_w_q8 = sw1_q8 >> 1
+                    gs1.stroke_argb = apply_opacity(c1_rgb | 0xFF000000, op)
+                    gs1.fill_rgb = c1_rgb
+                    if dark then
+                        gs1.alpha_top = blit.mul255(0x3C, op as u32)
+                        gs1.alpha_bot = blit.mul255(0x16, op as u32)
+                    else
+                        gs1.alpha_top = blit.mul255(0x2E, op as u32)
+                        gs1.alpha_bot = blit.mul255(0x10, op as u32)
+                    end
+                    gs1.dash_on_q8 = 0
+                    gs1.dash_per_q8 = 0
+                    gs1._pad0 = 0
+
+                    local gs2: GraphSeriesSpec
+                    gs2.plot_x = plot_x
+                    gs2.plot_y = plot_y
+                    gs2.plot_w = plot_w
+                    gs2.plot_h = plot_h
+                    gs2.half_w_q8 = sw2_q8 >> 1
+                    gs2.stroke_argb = apply_opacity(c2_rgb | 0xE8000000, op)
+                    gs2.fill_rgb = c2_rgb
+                    if dark then
+                        gs2.alpha_top = blit.mul255(0x24, op as u32)
+                        gs2.alpha_bot = blit.mul255(0x0E, op as u32)
+                    else
+                        gs2.alpha_top = blit.mul255(0x1E, op as u32)
+                        gs2.alpha_bot = blit.mul255(0x0A, op as u32)
+                    end
+                    if dashed_s2 then
+                        local dash_u: i32 = math.scale_q16_min1(4, sc)
+                        local gap_u: i32 = math.scale_q16_min1(3, sc)
+                        gs2.dash_on_q8 = dash_u << 8
+                        gs2.dash_per_q8 = (dash_u + gap_u) << 8
+                    else
+                        gs2.dash_on_q8 = 0
+                        gs2.dash_per_q8 = 0
+                    end
+                    gs2._pad0 = 0
+
+                    if cnt1 > 0 then
+                        draw_graph_area_fill(ctx.surface, &g.vals1[0], cnt1, &gs1)
+                    end
+                    if cnt2 > 0 then
+                        draw_graph_area_fill(ctx.surface, &g.vals2[0], cnt2, &gs2)
+                        draw_graph_stroke(ctx.surface, &g.vals2[0], cnt2, &gs2)
+                    end
+                    if cnt1 > 0 then
+                        draw_graph_stroke(ctx.surface, &g.vals1[0], cnt1, &gs1)
+                    end
+                end
+
+                blit.set_clip(ctx.surface, ox0, oy0, ox1, oy1)
+            end
+        end
+
+        // 5. Crisp 10pt corner labels in reserved header & footer strips (non-compact mode)
+        if (not is_compact) and has_g then
+            local lbl_st: types.ComputedStyle
+            types.reset_style(&lbl_st)
+            lbl_st.font_family = types.FONT_SANS
+            lbl_st.font_size = 10
+            lbl_st.font_weight = types.WEIGHT_MEDIUM
+            lbl_st.text_overflow = types.TEXT_ELLIPSIS
+
+            local lbl_fg: u32 = apply_opacity(0xFF666666, op)
+            if dark then
+                lbl_fg = apply_opacity(0xFFA0A0A0, op)
+            end
+            local inset_x: i32 = math.scale_q16(2, sc)
+            local lbl_w: i32 = i32_max(0, iw - (inset_x << 1))
+
+            if top_h > 0 then
+                if g.lbl_tl_len > 0 then
+                    local ts: TextDrawSpec
+                    make_text_spec(&ts, ix + inset_x, iy, lbl_w, top_h, lbl_fg)
+                    ts.scale_q16 = sc
+                    ts.align = types.TEXT_START
+                    draw_text_in_rect(ctx, &lbl_st, &g.lbl_tl[0], g.lbl_tl_len as u64, &ts)
+                end
+                if g.lbl_tr_len > 0 then
+                    local ts: TextDrawSpec
+                    make_text_spec(&ts, ix + inset_x, iy, lbl_w, top_h, lbl_fg)
+                    ts.scale_q16 = sc
+                    ts.align = types.TEXT_END
+                    draw_text_in_rect(ctx, &lbl_st, &g.lbl_tr[0], g.lbl_tr_len as u64, &ts)
+                end
+            end
+
+            if bot_h > 0 then
+                local bot_y: i32 = iy + ih - bot_h
+                if g.lbl_bl_len > 0 then
+                    local ts: TextDrawSpec
+                    make_text_spec(&ts, ix + inset_x, bot_y, lbl_w, bot_h, lbl_fg)
+                    ts.scale_q16 = sc
+                    ts.align = types.TEXT_START
+                    draw_text_in_rect(ctx, &lbl_st, &g.lbl_bl[0], g.lbl_bl_len as u64, &ts)
+                end
+                if g.lbl_br_len > 0 then
+                    local ts: TextDrawSpec
+                    make_text_spec(&ts, ix + inset_x, bot_y, lbl_w, bot_h, lbl_fg)
+                    ts.scale_q16 = sc
+                    ts.align = types.TEXT_END
+                    draw_text_in_rect(ctx, &lbl_st, &g.lbl_br[0], g.lbl_br_len as u64, &ts)
+                end
+            end
+        end
+    end
+
     // Paint widget-specific foreground & controls
     function paint_widget_content(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32)
         local n: *const types.Node = types.node_const(tree, node_id)
@@ -886,6 +1411,9 @@ region text
                     vec.render(ctx.surface, &vspec)
                 end
             end
+
+        when .Canvas then
+            paint_canvas_graph(tree, ctx, node_id, sc)
 
         when .Button, .BackButton then
             if n.first_child < 0 then

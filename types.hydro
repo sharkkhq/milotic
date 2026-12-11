@@ -22,6 +22,11 @@ export const MAX_SHADOWS: u32          = 2
 export const MAX_TOKENS: u32           = 128
 export const MAX_DIRTY_RECTS: u32      = 16
 export const MAX_ATTRS_PER_TAG: u32    = 32
+export const MAX_GRAPHS: u32           = 16
+export const GRAPH_MAX_PTS: u32        = 60
+export const GRAPH_FLAG_COMPACT: u32   = 1 << 0
+export const GRAPH_FLAG_HAS_S2: u32    = 1 << 1
+export const GRAPH_FLAG_DASHED_S2: u32 = 1 << 2
 
 // ============================================================================
 // Error & Diagnostic Codes
@@ -768,6 +773,29 @@ export struct OverlayFileChooser
     entries:         [64]FileChooserEntry
 end
 
+export struct GraphData
+    node_id:     i32                 // -1 = unused
+    count:       u32                 // active samples (0..60)
+    count2:      u32                 // secondary series samples (0..60)
+    grid_phase:  u32                 // scrolling vertical grid offset (0..9)
+    color1:      u32                 // ARGB primary stroke color (0 -> accent500)
+    color2:      u32                 // ARGB secondary stroke color
+    flags:       u32                 // GRAPH_FLAG_*
+    grid_cols:   u32                 // vertical grid cells (default 10, compact 4)
+    grid_rows:   u32                 // horizontal grid cells (default 4, compact 2)
+    vals1:       [60]u16             // primary samples in 0..1000 permille
+    vals2:       [60]u16             // optional secondary samples in 0..1000 permille
+    lbl_tl_len:  u8
+    lbl_tr_len:  u8
+    lbl_bl_len:  u8
+    lbl_br_len:  u8
+    lbl_tl:      [28]u8              // e.g. "% Utilization"
+    lbl_tr:      [28]u8              // e.g. "100%" or "2.0 MB/s"
+    lbl_bl:      [28]u8              // e.g. "60 seconds"
+    lbl_br:      [28]u8              // e.g. "0"
+end
+const assert(sizeof(GraphData) == 392)
+
 export struct Tree
     nodes:           *Node
     node_cap:        u32
@@ -820,6 +848,9 @@ export struct Tree
     menu:            OverlayMenu
     dialog:          OverlayDialog
     chooser:         OverlayFileChooser
+    graphs:          *GraphData
+    graph_cap:       u32
+    _pad2:           u32
 end
 
 // ============================================================================
@@ -977,7 +1008,33 @@ region text
         tree.chooser.scroll_row = 0
         tree.chooser.last_click_row = -1
         tree.chooser.last_click_ms = 0
+        tree.graphs = 0 as *GraphData
+        tree.graph_cap = 0
+        tree._pad2 = 0
         return OK
+    end
+
+    export function tree_set_graphs(tree: *Tree, graphs: *GraphData, cap: u32)
+        local gcap: u32 = cap
+        if gcap > MAX_GRAPHS then gcap = MAX_GRAPHS end
+        if (graphs as u64) == 0 then gcap = 0 end
+        tree.graphs = graphs
+        tree.graph_cap = gcap
+        for gi in 0 ..< gcap do
+            tree.graphs[gi as u64].node_id = -1
+            tree.graphs[gi as u64].count = 0
+            tree.graphs[gi as u64].count2 = 0
+            tree.graphs[gi as u64].grid_phase = 0
+            tree.graphs[gi as u64].color1 = 0
+            tree.graphs[gi as u64].color2 = 0
+            tree.graphs[gi as u64].flags = 0
+            tree.graphs[gi as u64].grid_cols = 10
+            tree.graphs[gi as u64].grid_rows = 4
+            tree.graphs[gi as u64].lbl_tl_len = 0
+            tree.graphs[gi as u64].lbl_tr_len = 0
+            tree.graphs[gi as u64].lbl_bl_len = 0
+            tree.graphs[gi as u64].lbl_br_len = 0
+        end
     end
 
     // Initialize a Stylesheet backed by caller-owned rule, decl, and grid-track pools
@@ -1408,6 +1465,15 @@ region text
             end
             if tree.last_click_node == cur then tree.last_click_node = -1 end
             if tree.header_id == cur then tree.header_id = -1 end
+            if (tree.graphs as u64) ~= 0 then
+                for gi in 0 ..< tree.graph_cap do
+                    if tree.graphs[gi as u64].node_id == cur then
+                        tree.graphs[gi as u64].node_id = -1
+                        tree.graphs[gi as u64].count = 0
+                        tree.graphs[gi as u64].count2 = 0
+                    end
+                end
+            end
 
             // Push onto node freelist
             ch.tag = Tag.None
@@ -2189,6 +2255,68 @@ region text
             end
         end
         return false
+    end
+
+    // ========================================================================
+    // Native <canvas> Resource Graph Storage Helpers
+    // ========================================================================
+
+    export function graph_find(tree: *const Tree, node_id: i32): *const GraphData
+        if node_id < 0 or (tree.graphs as u64) == 0 then
+            return 0 as *const GraphData
+        end
+        for i in 0 ..< tree.graph_cap do
+            if tree.graphs[i as u64].node_id == node_id then
+                return &tree.graphs[i as u64]
+            end
+        end
+        return 0 as *const GraphData
+    end
+
+    export function graph_acquire(tree: *Tree, node_id: i32): *GraphData
+        if node_id < 0 or (node_id as u32) >= tree.node_count or (tree.graphs as u64) == 0 then
+            return 0 as *GraphData
+        end
+        for i in 0 ..< tree.graph_cap do
+            if tree.graphs[i as u64].node_id == node_id then
+                return &tree.graphs[i as u64]
+            end
+        end
+        for i in 0 ..< tree.graph_cap do
+            if tree.graphs[i as u64].node_id < 0 then
+                local g: *GraphData = &tree.graphs[i as u64]
+                g.node_id = node_id
+                g.count = 0
+                g.count2 = 0
+                g.grid_phase = 0
+                g.color1 = 0
+                g.color2 = 0
+                g.flags = 0
+                g.grid_cols = 10
+                g.grid_rows = 4
+                g.lbl_tl_len = 0
+                g.lbl_tr_len = 0
+                g.lbl_bl_len = 0
+                g.lbl_br_len = 0
+                return g
+            end
+        end
+        return 0 as *GraphData
+    end
+
+    export function graph_set_label(g: *GraphData, corner: u32, ptr: *const u8, len: u64)
+        if (g as u64) == 0 then
+            return
+        end
+        if corner == 0 then
+            g.lbl_tl_len = copy_clamped(&g.lbl_tl[0], 28, ptr, len)
+        elseif corner == 1 then
+            g.lbl_tr_len = copy_clamped(&g.lbl_tr[0], 28, ptr, len)
+        elseif corner == 2 then
+            g.lbl_bl_len = copy_clamped(&g.lbl_bl[0], 28, ptr, len)
+        elseif corner == 3 then
+            g.lbl_br_len = copy_clamped(&g.lbl_br[0], 28, ptr, len)
+        end
     end
 
 end
