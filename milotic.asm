@@ -467,6 +467,13 @@ contract set_reduce_motion
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+// hydro: function set_text_scale(tree: *types.Tree, text_scale: u32)
+contract set_text_scale
+    inputs    abi.arg0, abi.arg1
+    outputs   none
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
+    stack_net 0
+end
 contract apply_scroll_offset
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   none
@@ -4453,6 +4460,57 @@ set_reduce_motion:
     end
 
 align 4
+set_text_scale:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+        frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
+            r_s0 := a0
+            r_s2 := a1
+            t0 := r_s2
+            r_s1 := t0
+            t0 := r_s1
+            t1 = 2
+            if t0 >u t1 then
+            t0 = 2
+            r_s1 := t0
+            end
+            t0 := r_s0
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            t1 := r_s1
+            if t0 ~= t1 then
+            t0 := r_s0
+            t1 = 9425
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+            t0 := r_s0
+            t0 += 129
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+            t0 := r_s0
+            t0 += 200
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            end
+        .ret:
+        end
+        ret
+    end
+
+align 4
 apply_scroll_offset:
     do
         let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
@@ -6823,7 +6881,7 @@ tick_animations:
             t0 += t1
             t0 = smem32[t0]
             a1 := t0
-            addr.near @t0, _hstr_4509
+            addr.near @t0, _hstr_4550
             a2 := t0
             t0 = 6
             a3 := t0
@@ -7271,7 +7329,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4822
+            addr.near @t0, _hstr_4863
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7283,7 +7341,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4830
+            addr.near @t0, _hstr_4871
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7296,7 +7354,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4839
+            addr.near @t0, _hstr_4880
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7308,7 +7366,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4847
+            addr.near @t0, _hstr_4888
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7338,7 +7396,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4872
+            addr.near @t0, _hstr_4913
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7350,7 +7408,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4880
+            addr.near @t0, _hstr_4921
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7420,7 +7478,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4943
+            addr.near @t0, _hstr_4984
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7432,7 +7490,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4951
+            addr.near @t0, _hstr_4992
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7444,7 +7502,7 @@ open_header_context_menu:
             addr_stack @t0, frame.l3
             t0 += 40
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_4959
+            addr.near @t0, _hstr_5000
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l3
@@ -7645,7 +7703,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5113
+            addr.near @t0, _hstr_5154
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7657,7 +7715,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5121
+            addr.near @t0, _hstr_5162
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7669,7 +7727,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 40
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5129
+            addr.near @t0, _hstr_5170
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7712,7 +7770,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5162
+            addr.near @t0, _hstr_5203
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7724,7 +7782,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5170
+            addr.near @t0, _hstr_5211
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7736,7 +7794,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 40
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5178
+            addr.near @t0, _hstr_5219
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7774,7 +7832,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5210
+            addr.near @t0, _hstr_5251
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7786,7 +7844,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5218
+            addr.near @t0, _hstr_5259
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7798,7 +7856,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 40
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5226
+            addr.near @t0, _hstr_5267
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7894,7 +7952,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 8
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5308
+            addr.near @t0, _hstr_5349
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7906,7 +7964,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5316
+            addr.near @t0, _hstr_5357
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -7918,7 +7976,7 @@ open_text_context_menu:
             addr_stack @t0, frame.l10
             t0 += 40
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_5324
+            addr.near @t0, _hstr_5365
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             addr_stack @t0, frame.l10
@@ -8486,7 +8544,7 @@ activate_menu_item:
             a2 := t0
             t0 = mem64[stack + frame.l9]
             a3 := t0
-            addr.near @t0, _hstr_5752
+            addr.near @t0, _hstr_5793
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15054,7 +15112,7 @@ text_backspace:
             a2 := t0
             t0 := r_s4
             a3 := t0
-            addr.near @t0, _hstr_10458
+            addr.near @t0, _hstr_10499
             a4 := t0
             t0 = 0
             a5 := t0
@@ -15092,7 +15150,7 @@ text_backspace:
             t0 += 156
             t0 = mem32[t0]
             a3 := t0
-            addr.near @t0, _hstr_10489
+            addr.near @t0, _hstr_10530
             a4 := t0
             t0 = 0
             a5 := t0
@@ -21606,7 +21664,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l22]
             a3 := t0
-            addr.near @t0, _hstr_15161
+            addr.near @t0, _hstr_15202
             a4 := t0
             t0 = 0
             a5 := t0
@@ -22083,7 +22141,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l28]
             a3 := t0
-            addr.near @t0, _hstr_15519
+            addr.near @t0, _hstr_15560
             a4 := t0
             t0 = 0
             a5 := t0
@@ -22139,7 +22197,7 @@ on_key:
             t0 += 156
             t0 = mem32[t0]
             a3 := t0
-            addr.near @t0, _hstr_15564
+            addr.near @t0, _hstr_15605
             a4 := t0
             t0 = 0
             a5 := t0
@@ -22204,7 +22262,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l31]
             a3 := t0
-            addr.near @t0, _hstr_15612
+            addr.near @t0, _hstr_15653
             a4 := t0
             t0 = 0
             a5 := t0
@@ -22272,7 +22330,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l32]
             a3 := t0
-            addr.near @t0, _hstr_15662
+            addr.near @t0, _hstr_15703
             a4 := t0
             t0 = 0
             a5 := t0
@@ -22922,84 +22980,84 @@ end
 region rodata
 _hstr_2792:
     byte "hidden", 0
-_hstr_4509:
+_hstr_4550:
     byte "hidden", 0
-_hstr_4822:
+_hstr_4863:
     byte "Restore", 0
-_hstr_4830:
+_hstr_4871:
     byte "window-restore-symbolic", 0
-_hstr_4839:
-    byte "Maximize", 0
-_hstr_4847:
-    byte "window-maximize-symbolic", 0
-_hstr_4872:
-    byte "Minimize", 0
 _hstr_4880:
+    byte "Maximize", 0
+_hstr_4888:
+    byte "window-maximize-symbolic", 0
+_hstr_4913:
+    byte "Minimize", 0
+_hstr_4921:
     byte "window-minimize-symbolic", 0
-_hstr_4943:
+_hstr_4984:
     byte "Close", 0
-_hstr_4951:
+_hstr_4992:
     byte "window-close-symbolic", 0
-_hstr_4959:
+_hstr_5000:
     byte "Alt+F4", 0
-_hstr_5113:
+_hstr_5154:
     byte "Cut", 0
-_hstr_5121:
-    byte "edit-cut-symbolic", 0
-_hstr_5129:
-    byte "Ctrl+X", 0
 _hstr_5162:
-    byte "Copy", 0
+    byte "edit-cut-symbolic", 0
 _hstr_5170:
+    byte "Ctrl+X", 0
+_hstr_5203:
+    byte "Copy", 0
+_hstr_5211:
     byte "edit-copy-symbolic", 0
-_hstr_5178:
+_hstr_5219:
     byte "Ctrl+C", 0
-_hstr_5210:
+_hstr_5251:
     byte "Paste", 0
-_hstr_5218:
+_hstr_5259:
     byte "edit-paste-symbolic", 0
-_hstr_5226:
+_hstr_5267:
     byte "Ctrl+V", 0
-_hstr_5308:
+_hstr_5349:
     byte "Select All", 0
-_hstr_5316:
+_hstr_5357:
     byte "edit-select-all-symbolic", 0
-_hstr_5324:
+_hstr_5365:
     byte "Ctrl+A", 0
-_hstr_5752:
+_hstr_5793:
     byte 0
-_hstr_10458:
+_hstr_10499:
     byte 0
-_hstr_10489:
+_hstr_10530:
     byte 0
-_hstr_15161:
+_hstr_15202:
     byte 0
-_hstr_15519:
+_hstr_15560:
     byte 0
-_hstr_15564:
+_hstr_15605:
     byte 0
-_hstr_15612:
+_hstr_15653:
     byte 0
-_hstr_15662:
+_hstr_15703:
     byte 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=a3de0a9c22c7992999de0a3797c424cbe5cb7c106eebd23e2aba3a6cc1b79ca9 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=4b0dcd5669184cb71cb929a6853677b4bc732b86173c90adb39644e48da51ffb target=portable
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=5f33fe8c6201f822352b337cb27b590d3d4b3814e7b5ce76c00b33267c14c2bb
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=da8e29af50d903bf055b002dcfd5e1682a1c87f26c30341c522693ec25c9d70a
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=0ef201f6e93df3a5894afa1c1939441f359e619b1750361d4891926476cee6d1
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=bc954b036502cd935c4fa5f285e3545c1dffdd423195f36fc985cf7de3978647
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=234e85fab53d6becc81b4e869de4ad9c92d08c896bc47df8db6d26fa2d6ee3d5
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=712dd6479f5859c955a5c1afc887dbd7a1e8297cd4499d65b91dcff74bc67159
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=a810e68d595cc469897011afdaab2a45d0b618a36eb2d82b834904afcba719c4
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=e21aad2c9e83f52abbf27d76e7474063e199f5b384b02ca72f1fdcf0b48ba3cb
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=fe43f96c045820dff5badc28ea726f21bb3b6bdfa7bee28194c88924c766d4e6
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=488ce441f256db47d71f837df297a333d2bb04ab27ed4c8e71389e948669dfc1
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=43d156a783b2db5296af65a0efe4eb408766bd582c618ae0ea696df0d54db264
-// @hydro-input kind=asm path=user/lib/emerald/protocol.asm ver=0.0.0 blake3=6817cb9dda90b2f4990c20ccd288f2ca6d9e3d1bb9cd20e6cd38daa4257c8348
+// @hydro-input kind=asm path=user/lib/emerald/protocol.asm ver=0.0.0 blake3=9a434e253fb7151482787384d76e8b80fbb0b11f898cb63d73643fc32d3d2fe8
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=cc35d8a3f8e0805502d90331711b6a7cb11f706be433e2497fc2ab6267fed913
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=26a4d5fbe830ea37d8401eec12df8314805453b288f78215228b2621e5cd5f89
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=dbed224eb08c4b67fa1dcfc8d32246c155bea86b0f447fba1a4599b74291192c
-// @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
+// @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=1f111edc477f85a83ffb9ebaef905e5943ec62b41083a2dec6707302b367ad4c
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec

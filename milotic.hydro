@@ -616,6 +616,16 @@ region text
         end
     end
 
+    export function set_text_scale(tree: *types.Tree, text_scale: u32)
+        local v: u32 = text_scale
+        if v > 2 then v = 2 end
+        if (tree.text_scale as u32) ~= v then
+            tree.text_scale = v as u8
+            tree.need_relayout = 1
+            tree.dirty_full = 1
+        end
+    end
+
     // Handle pointer wheel input in standard 120 = 1 notch units (+ = scroll viewport DOWN, - = scroll viewport UP)
     // Fast-path O(subtree) scroll translation when safe, falling back to full relayout otherwise
     function apply_scroll_offset(tree: *types.Tree, sv_id: i32, old_x: i32, old_y: i32, new_x: i32, new_y: i32)

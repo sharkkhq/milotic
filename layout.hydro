@@ -45,9 +45,7 @@ region text
     export function style_ppem_q6(st: *const types.ComputedStyle, scale_q16: u32): u32
         local fs: u32 = st.font_size as u32
         if fs < 8 then fs = 13 end
-        local sc: u32 = scale_q16
-        if sc == 0 then sc = math.SCALE_ONE as u32 end
-        return ((fs * sc) + 512) >> 10
+        return math.pt_to_ppem_q6(fs, scale_q16)
     end
 
     // Ceiling conversion from physical pixels to logical points: guarantees scale_q16(pt, sc) >= px
@@ -270,14 +268,16 @@ region text
     end
 
     // Measure longest single space-delimited word in physical pixels (for TEXT_WRAP min_w)
-    function measure_longest_word_px(fonts: *font.Service, st: *const types.ComputedStyle, ptr: *const u8, len: u64, scale_q16: u32): i32
+    function measure_longest_word_px(fonts: *font.Service, st: *const types.ComputedStyle, ptr: *const u8, len: u64, scale_q16: u32, text_scale_q16: u32): i32
         if len == 0 then return 0 end
         local sc: u32 = scale_q16
         if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local tsc: u32 = text_scale_q16
+        if tsc == 0 then tsc = sc end
         local cap_px: i32 = math.scale_q16(types.LABEL_WRAP_MIN_CAP_PT, sc)
         local dp: font.DrawParams = {
             face = style_font_face(st),
-            ppem_q6 = style_ppem_q6(st, sc),
+            ppem_q6 = style_ppem_q6(st, tsc),
             fg_argb = st.color,
             ..0,
         }
@@ -517,6 +517,7 @@ region text
         local n: *types.Node = types.node_ptr(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
         local sc: u32 = tree.scale_q16
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
 
         if st.display == types.DISPLAY_NONE then
             n.pref_w = 0
@@ -535,12 +536,12 @@ region text
         match n.tag
         when .Label then
             local ptr: *const u8 = types.span_ptr(tree, &n.text)
-            local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, sc)
+            local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, tsc)
             content_w = px_to_pt_ceil(tw_px, sc)
             content_h = px_to_pt_ceil(lh_px, sc)
             if st.text_overflow == types.TEXT_WRAP and n.text.len > 0 then
                 // Longest word capped at LABEL_WRAP_MIN_CAP_PT so unspaced URLs/code never blow out grow-col
-                local lw_px: i32 = measure_longest_word_px(fonts, st, ptr, n.text.len as u64, sc)
+                local lw_px: i32 = measure_longest_word_px(fonts, st, ptr, n.text.len as u64, sc, tsc)
                 local lw_pt: i32 = px_to_pt_ceil(lw_px, sc)
                 min_cw = i32_min(content_w, i32_min(lw_pt, types.LABEL_WRAP_MIN_CAP_PT))
             else
@@ -571,7 +572,7 @@ region text
 
         when .CheckBox, .RadioButton then
             local ptr: *const u8 = types.span_ptr(tree, &n.text)
-            local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, sc)
+            local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, tsc)
             local tw: i32 = px_to_pt_ceil(tw_px, sc)
             local lh: i32 = px_to_pt_ceil(lh_px, sc)
             content_w = types.CHECK_BOX_PT
@@ -612,7 +613,7 @@ region text
                 end
             else
                 local ptr: *const u8 = types.span_ptr(tree, &n.text)
-                local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, sc)
+                local tw_px, lh_px = measure_text_px(fonts, st, ptr, n.text.len as u64, tsc)
                 local tw: i32 = px_to_pt_ceil(tw_px, sc)
                 local lh: i32 = px_to_pt_ceil(lh_px, sc)
                 content_w = tw
@@ -640,7 +641,7 @@ region text
                     seg_w = i32_max(seg_w, types.MODE_ICON_SEG_W_PT)
                     max_lh = i32_max(max_lh, types.ICON_DEFAULT_PT)
                 else
-                    local tw_px, lh_px = measure_text_px(fonts, st, sptr, slen as u64, sc)
+                    local tw_px, lh_px = measure_text_px(fonts, st, sptr, slen as u64, tsc)
                     seg_w = i32_max(seg_w, px_to_pt_ceil(tw_px, sc) + types.MODE_SEG_PAD_X_PT)
                     max_lh = i32_max(max_lh, px_to_pt_ceil(lh_px, sc))
                 end
@@ -650,7 +651,7 @@ region text
             min_cw = content_w
 
         when .TextField, .SearchField then
-            local _, lh_px = measure_text_px(fonts, st, "Ag", 2, sc)
+            local _, lh_px = measure_text_px(fonts, st, "Ag", 2, tsc)
             content_w = types.ENTRY_PREF_W_PT
             content_h = i32_max(types.ENTRY_MIN_H_PT, px_to_pt_ceil(lh_px, sc))
             min_cw = types.ENTRY_MIN_W_PT
@@ -666,8 +667,9 @@ region text
             min_cw = types.PROGRESS_MIN_W_PT
 
         when .SpinButton then
+            local _, lh_px = measure_text_px(fonts, st, "0", 1, tsc)
             content_w = types.SPIN_PREF_W_PT
-            content_h = types.SPIN_H_PT
+            content_h = i32_max(types.SPIN_H_PT, px_to_pt_ceil(lh_px, sc) + 6)
             min_cw = types.SPIN_PREF_W_PT
 
         when .HeaderBar then
@@ -696,6 +698,9 @@ region text
                     vis += 1
                 end
                 c = ch.next_sibling
+            end
+            if n.placeholder.len > 0 then
+                max_h = i32_max(max_h, 40 + ((tree.text_scale as i32) * 5))
             end
             content_w = sum_w
             content_h = i32_max(types.HEADER_MIN_H_PT - inset_y, max_h)
@@ -1630,6 +1635,7 @@ region text
         local n: *types.Node = types.node_ptr(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
         local sc: u32 = tree.scale_q16
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
 
         if st.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
             n.h_at_w = 0
@@ -1649,7 +1655,7 @@ region text
                 local pad_r_px: i32 = math.scale_q16(st.padding.right + st.border_w.right, sc)
                 local avail_w_px: i32 = i32_max(1, n.box_px.w - pad_l_px - pad_r_px)
                 local ptr: *const u8 = types.span_ptr(tree, &n.text)
-                local h_px: i32 = measure_wrapped_text_h_px(fonts, st, ptr, n.text.len as u64, avail_w_px, sc)
+                local h_px: i32 = measure_wrapped_text_h_px(fonts, st, ptr, n.text.len as u64, avail_w_px, tsc)
                 content_h = px_to_pt_ceil(h_px, sc)
             else
                 content_h = i32_max(0, n.pref_h - inset_y)
@@ -1671,6 +1677,9 @@ region text
                     max_h = i32_max(max_h, ch.h_at_w + ch.style.margin.top + ch.style.margin.bottom)
                 end
                 c = ch.next_sibling
+            end
+            if n.placeholder.len > 0 then
+                max_h = i32_max(max_h, 40 + ((tree.text_scale as i32) * 5))
             end
             content_h = i32_max(types.HEADER_MIN_H_PT - inset_y, max_h)
             min_ch = content_h

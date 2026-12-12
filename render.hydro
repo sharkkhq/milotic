@@ -667,6 +667,7 @@ region text
 
     // Paint CSD Close-left & Maximize-right buttons + default window title on HeaderBar
     function paint_header_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
         local fg: u32 = apply_opacity(n.style.color, n.style.opacity)
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
@@ -699,7 +700,7 @@ region text
             if not draw_icon_exact(ctx, "window-close-symbolic", 21, &ir, fg) then
                 local ts: TextDrawSpec
                 make_text_spec(&ts, cx, cy, cw, ch, fg)
-                ts.scale_q16 = sc
+                ts.scale_q16 = tsc
                 ts.align = types.TEXT_CENTER
                 draw_text_in_rect(ctx, &n.style, "x", 1, &ts)
             end
@@ -784,12 +785,12 @@ region text
                 local tw_avail: i32 = i32_max(0, max_right_px - min_left_px)
                 if n.placeholder.len > 0 then
                     // Stacked eOS 8 HeaderBar title + subtitle (stored in HeaderBar.placeholder)
-                    local title_h: i32 = math.scale_q16(18, sc)
-                    local sub_h: i32 = math.scale_q16(14, sc)
+                    local title_h: i32 = math.scale_q16(18, tsc)
+                    local sub_h: i32 = math.scale_q16(14, tsc)
                     local top_y: i32 = n.box_px.y + ((n.box_px.h - (title_h + sub_h)) >> 1)
                     local ts: TextDrawSpec
                     make_text_spec(&ts, min_left_px, top_y, tw_avail, title_h, fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     ts.align = types.TEXT_CENTER
                     draw_text_in_rect(ctx, &title_st, tptr, rn.text.len as u64, &ts)
 
@@ -807,13 +808,13 @@ region text
                     local sptr: *const u8 = types.span_ptr(tree, &n.placeholder)
                     local ss: TextDrawSpec
                     make_text_spec(&ss, min_left_px, top_y + title_h, tw_avail, sub_h, sub_fg)
-                    ss.scale_q16 = sc
+                    ss.scale_q16 = tsc
                     ss.align = types.TEXT_CENTER
                     draw_text_in_rect(ctx, &sub_st, sptr, n.placeholder.len as u64, &ss)
                 else
                     local ts: TextDrawSpec
                     make_text_spec(&ts, min_left_px, n.box_px.y, tw_avail, n.box_px.h, fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     ts.align = types.TEXT_CENTER
                     draw_text_in_rect(ctx, &title_st, tptr, rn.text.len as u64, &ts)
                 end
@@ -1091,6 +1092,7 @@ region text
 
     // Paint Windows Task Manager-style Retina resource graph on a <canvas> node
     function paint_canvas_graph(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const PaintXform)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
         local op: u8 = eff_opacity(st.opacity, xf.alpha_u8)
@@ -1153,10 +1155,10 @@ region text
         local bot_h: i32 = 0
         if (not is_compact) and has_g then
             if g.lbl_tl_len > 0 or g.lbl_tr_len > 0 then
-                top_h = math.scale_q16(16, sc)
+                top_h = math.scale_q16(16, tsc)
             end
             if g.lbl_bl_len > 0 or g.lbl_br_len > 0 then
-                bot_h = math.scale_q16(15, sc)
+                bot_h = math.scale_q16(15, tsc)
             end
         end
         local card_y: i32 = iy + top_h
@@ -1339,14 +1341,14 @@ region text
                 if g.lbl_tl_len > 0 then
                     local ts: TextDrawSpec
                     make_text_spec(&ts, ix + inset_x, iy, lbl_w, top_h, lbl_fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     ts.align = types.TEXT_START
                     draw_text_in_rect(ctx, &lbl_st, &g.lbl_tl[0], g.lbl_tl_len as u64, &ts)
                 end
                 if g.lbl_tr_len > 0 then
                     local ts: TextDrawSpec
                     make_text_spec(&ts, ix + inset_x, iy, lbl_w, top_h, lbl_fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     ts.align = types.TEXT_END
                     draw_text_in_rect(ctx, &lbl_st, &g.lbl_tr[0], g.lbl_tr_len as u64, &ts)
                 end
@@ -1357,14 +1359,14 @@ region text
                 if g.lbl_bl_len > 0 then
                     local ts: TextDrawSpec
                     make_text_spec(&ts, ix + inset_x, bot_y, lbl_w, bot_h, lbl_fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     ts.align = types.TEXT_START
                     draw_text_in_rect(ctx, &lbl_st, &g.lbl_bl[0], g.lbl_bl_len as u64, &ts)
                 end
                 if g.lbl_br_len > 0 then
                     local ts: TextDrawSpec
                     make_text_spec(&ts, ix + inset_x, bot_y, lbl_w, bot_h, lbl_fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     ts.align = types.TEXT_END
                     draw_text_in_rect(ctx, &lbl_st, &g.lbl_br[0], g.lbl_br_len as u64, &ts)
                 end
@@ -1374,6 +1376,7 @@ region text
 
     // Paint widget-specific foreground & controls
     function paint_widget_content(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const PaintXform)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
         local px: i32 = n.box_px.x + xf.dx_px
@@ -1416,7 +1419,7 @@ region text
                 local ptr: *const u8 = types.span_ptr(tree, &n.text)
                 local ts: TextDrawSpec
                 make_text_spec(&ts, ix, iy, iw, ih, fg)
-                ts.scale_q16 = sc
+                ts.scale_q16 = tsc
                 ts.align = st.text_align
                 draw_text_in_rect(ctx, st, ptr, n.text.len as u64, &ts)
             end
@@ -1494,7 +1497,7 @@ region text
                     if not drew_back then
                         local ts: TextDrawSpec
                         make_text_spec(&ts, tx, iy, isz, ih, fg)
-                        ts.scale_q16 = sc
+                        ts.scale_q16 = tsc
                         ts.align = types.TEXT_CENTER
                         draw_text_in_rect(ctx, st, "<", 1, &ts)
                     end
@@ -1521,7 +1524,7 @@ region text
                     local ptr: *const u8 = types.span_ptr(tree, &n.text)
                     local ts: TextDrawSpec
                     make_text_spec(&ts, tx, iy, tw, ih, fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     if (st.style_flags & types.SFLAG_TEXT_ALIGN_SET) ~= 0 then
                         ts.align = st.text_align
                     elseif (st.style_flags & types.SFLAG_JUSTIFY_SET) ~= 0 and st.justify == types.JUSTIFY_START then
@@ -1644,7 +1647,7 @@ region text
                     else
                         local ts: TextDrawSpec
                         make_text_spec(&ts, sx, py, sw, ph, lfg)
-                        ts.scale_q16 = sc
+                        ts.scale_q16 = tsc
                         ts.align = types.TEXT_CENTER
                         draw_text_in_rect(ctx, st, sptr, slen as u64, &ts)
                     end
@@ -1929,7 +1932,7 @@ region text
                     local tx: i32 = bx + bsz + gap_px
                     local ts: TextDrawSpec
                     make_text_spec(&ts, tx, iy, i32_max(0, (ix + iw) - tx), ih, fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     draw_text_in_rect(ctx, st, ptr, n.text.len as u64, &ts)
                 end
             end
@@ -2053,7 +2056,7 @@ region text
                     local tx: i32 = bx + bsz + gap_px
                     local ts: TextDrawSpec
                     make_text_spec(&ts, tx, iy, i32_max(0, (ix + iw) - tx), ih, fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     draw_text_in_rect(ctx, st, ptr, n.text.len as u64, &ts)
                 end
             end
@@ -2086,11 +2089,9 @@ region text
             local focused: bool = (n.state_flags & types.STATE_FOCUS) ~= 0
 
             // Prepare font DrawParams once for horizontal scroll, selection & caret measurement
-            local fs: u32 = st.font_size as u32
-            if fs < 8 then fs = 13 end
             local dp: font.DrawParams = {
                 face = layout.style_font_face(st),
-                ppem_q6 = ((fs * sc) + 512) >> 10,
+                ppem_q6 = layout.style_ppem_q6(st, tsc),
                 fg_argb = fg,
                 ..0,
             }
@@ -2170,7 +2171,7 @@ region text
                     blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
                     local ts: TextDrawSpec
                     make_text_spec(&ts, text_x0, py, i32_max(tw, (tx + tw) - text_x0), ph, fg)
-                    ts.scale_q16 = sc
+                    ts.scale_q16 = tsc
                     draw_text_in_rect(ctx, st, vptr, n.value.len as u64, &ts)
                     blit.set_clip(ctx.surface, ox0, oy0, ox1, oy1)
                 end
@@ -2178,7 +2179,7 @@ region text
                 local pptr: *const u8 = types.span_ptr(tree, &n.placeholder)
                 local ts: TextDrawSpec
                 make_text_spec(&ts, tx, py, tw, ph, muted)
-                ts.scale_q16 = sc
+                ts.scale_q16 = tsc
                 ts.align = st.text_align
                 draw_text_in_rect(ctx, st, pptr, n.placeholder.len as u64, &ts)
             end
@@ -2395,7 +2396,7 @@ region text
             local nlen: u64 = format_i32(&num_buf[0], n.num_val)
             local ts: TextDrawSpec
             make_text_spec(&ts, px + math.scale_q16(8, sc), py, i32_max(0, val_w - math.scale_q16(12, sc)), ph, fg)
-            ts.scale_q16 = sc
+            ts.scale_q16 = tsc
             draw_text_in_rect(ctx, st, &num_buf[0], nlen, &ts)
 
             local mx: i32 = px + val_w
@@ -2423,7 +2424,7 @@ region text
             make_rect(mx + ((btn_w - isz) >> 1), py + ((ph - isz) >> 1), isz, isz, &ir_m)
             if not draw_icon_exact(ctx, "list-remove-symbolic", 20, &ir_m, fg) then
                 make_text_spec(&ts, mx, py, btn_w, ph, fg)
-                ts.scale_q16 = sc
+                ts.scale_q16 = tsc
                 ts.align = types.TEXT_CENTER
                 draw_text_in_rect(ctx, st, "-", 1, &ts)
             end
@@ -2431,7 +2432,7 @@ region text
             make_rect(plx + ((btn_w - isz) >> 1), py + ((ph - isz) >> 1), isz, isz, &ir_p)
             if not draw_icon_exact(ctx, "list-add-symbolic", 17, &ir_p, fg) then
                 make_text_spec(&ts, plx, py, btn_w, ph, fg)
-                ts.scale_q16 = sc
+                ts.scale_q16 = tsc
                 ts.align = types.TEXT_CENTER
                 draw_text_in_rect(ctx, st, "+", 1, &ts)
             end
@@ -2554,6 +2555,7 @@ region text
 
     // Paint dark elementary hover tooltip pill inside overlay layer
     function paint_tooltip(tree: *const types.Tree, ctx: *const types.PaintContext, sc: u32)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         if tree.menu.visible ~= 0 or tree.dialog.visible ~= 0 or tree.chooser.visible ~= 0 then
             return
         end
@@ -2579,7 +2581,8 @@ region text
         st.font_weight = types.WEIGHT_MEDIUM
         st.color = 0xFFFFFFFF
 
-        local tw_pt, th_pt = layout.measure_text_pt(ctx.fonts, &st, tptr, tlen)
+        local ts_1x: u32 = math.text_scale_q16(math.SCALE_ONE as u32, tree.text_scale as u32)
+        local tw_pt, th_pt = layout.measure_text_px(ctx.fonts, &st, tptr, tlen, ts_1x)
         local pw_pt: i32 = tw_pt + 16
         local ph_pt: i32 = i32_max(24, th_pt + 8)
 
@@ -2618,13 +2621,14 @@ region text
 
         local ts: TextDrawSpec
         make_text_spec(&ts, px + math.scale_q16(8, sc), py, i32_max(0, pw - math.scale_q16(16, sc)), ph, color.scale_alpha(0xFFFFFFFF, alpha_u8))
-        ts.scale_q16 = sc
+        ts.scale_q16 = tsc
         ts.align = types.TEXT_CENTER
         draw_text_in_rect(ctx, &st, tptr, tlen, &ts)
     end
 
     // Paint elementary floating overlay menu (context menu / popover menu)
     function paint_overlay_menu(tree: *const types.Tree, ctx: *const types.PaintContext, sc: u32)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         if tree.menu.visible == 0 or tree.menu.item_count == 0 then
             return
         end
@@ -2767,9 +2771,10 @@ region text
 
             local sc_reserve: i32 = 0
             if it.shortcut_len > 0 then
-                local sc_pt: i32 = i32_max(54, ((it.shortcut_len as i32) * 7) + 10)
+                local ts_1x: u32 = math.text_scale_q16(math.SCALE_ONE as u32, tree.text_scale as u32)
+                local sc_pt: i32 = i32_max(54, ((it.shortcut_len as i32) * (7 + (tree.text_scale as i32))) + 10)
                 if (ctx.fonts as u64) ~= 0 then
-                    local sw_pt, _ = layout.measure_text_pt(ctx.fonts, &st_sc, &it.shortcut[0], it.shortcut_len as u64)
+                    local sw_pt, _ = layout.measure_text_px(ctx.fonts, &st_sc, &it.shortcut[0], it.shortcut_len as u64, ts_1x)
                     sc_pt = i32_max(54, sw_pt + 10)
                 end
                 sc_reserve = math.scale_q16(sc_pt, sc)
@@ -2780,7 +2785,7 @@ region text
                 end
                 local sts: TextDrawSpec
                 make_text_spec(&sts, rx + rw - sc_reserve - pad_l, ry, sc_reserve, rh, color.scale_alpha(sc_fg, alpha_u8))
-                sts.scale_q16 = sc
+                sts.scale_q16 = tsc
                 sts.align = types.TEXT_END
                 draw_text_in_rect(ctx, &st_sc, &it.shortcut[0], it.shortcut_len as u64, &sts)
             end
@@ -2788,7 +2793,7 @@ region text
             if it.label_len > 0 then
                 local lts: TextDrawSpec
                 make_text_spec(&lts, text_x, ry, i32_max(0, (rx + rw - pad_l - sc_reserve) - text_x), rh, fg)
-                lts.scale_q16 = sc
+                lts.scale_q16 = tsc
                 draw_text_in_rect(ctx, &st_lbl, &it.label[0], it.label_len as u64, &lts)
             end
         end
@@ -2796,6 +2801,7 @@ region text
 
     // Paint centered elementary MessageDialog sheet with dim scrim + Cancel + Suggested/Destructive Confirm
     function paint_overlay_dialog(tree: *const types.Tree, ctx: *const types.PaintContext, sc: u32)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         if tree.dialog.visible == 0 then
             return
         end
@@ -2898,10 +2904,17 @@ region text
         st_title.font_weight = types.WEIGHT_SEMIBOLD
         st_title.text_overflow = types.TEXT_ELLIPSIS
 
+        local title_h_pt: i32 = 24
+        local body_off_pt: i32 = 28
+        if tree.text_scale > 0 then
+            title_h_pt = 28
+            body_off_pt = 32
+        end
+
         if d.title_len > 0 then
             local ts: TextDrawSpec
-            make_text_spec(&ts, tx, dy + pad, tw, math.scale_q16(24, sc), fg_pri)
-            ts.scale_q16 = sc
+            make_text_spec(&ts, tx, dy + pad, tw, math.scale_q16(title_h_pt, sc), fg_pri)
+            ts.scale_q16 = tsc
             draw_text_in_rect(ctx, &st_title, &d.title[0], d.title_len as u64, &ts)
         end
 
@@ -2911,13 +2924,13 @@ region text
         st_body.font_weight = types.WEIGHT_REGULAR
         st_body.text_overflow = types.TEXT_WRAP
 
-        local body_y: i32 = dy + pad + math.scale_q16(28, sc)
+        local body_y: i32 = dy + pad + math.scale_q16(body_off_pt, sc)
         local btn_top_px: i32 = math.scale_q16(d.cancel_rect_pt.y, sc) + rise_px
         local body_h_px: i32 = i32_max(math.scale_q16(36, sc), (btn_top_px - body_y) - math.scale_q16(12, sc))
         if d.body_len > 0 then
             local bs: TextDrawSpec
             make_text_spec(&bs, tx, body_y, tw, body_h_px, fg_sec)
-            bs.scale_q16 = sc
+            bs.scale_q16 = tsc
             draw_text_in_rect(ctx, &st_body, &d.body[0], d.body_len as u64, &bs)
         end
 
@@ -2953,7 +2966,7 @@ region text
 
         local cts: TextDrawSpec
         make_text_spec(&cts, cx, cy, cw, ch, fg_pri)
-        cts.scale_q16 = sc
+        cts.scale_q16 = tsc
         cts.align = types.TEXT_CENTER
         draw_text_in_rect(ctx, &st_btn, &d.cancel_label[0], d.cancel_len as u64, &cts)
 
@@ -3028,13 +3041,14 @@ region text
 
         local fts: TextDrawSpec
         make_text_spec(&fts, fx, fy, fw, fh, color.scale_alpha(f_fg, alpha_u8))
-        fts.scale_q16 = sc
+        fts.scale_q16 = tsc
         fts.align = types.TEXT_CENTER
         draw_text_in_rect(ctx, &st_btn, &d.confirm_label[0], d.confirm_len as u64, &fts)
     end
 
     // Paint centered elementary native File Chooser modal sheet
     function paint_overlay_chooser(tree: *const types.Tree, ctx: *const types.PaintContext, sc: u32)
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         if tree.chooser.visible == 0 then
             return
         end
@@ -3113,7 +3127,7 @@ region text
         st_title.font_weight = types.WEIGHT_SEMIBOLD
         local tts: TextDrawSpec
         make_text_spec(&tts, bx + math.scale_q16(14, sc), by, i32_max(0, bw - math.scale_q16(28, sc)), hdr_h, fg_pri)
-        tts.scale_q16 = sc
+        tts.scale_q16 = tsc
         tts.align = types.TEXT_CENTER
         if fc.mode == types.CHOOSER_MODE_SAVE then
             draw_text_in_rect(ctx, &st_title, "Save File As", 12, &tts)
@@ -3159,7 +3173,7 @@ region text
         if not draw_icon_exact(ctx, "go-up-symbolic", 14, &uir, up_fg) then
             local uts: TextDrawSpec
             make_text_spec(&uts, ux, uy, uw, uh, up_fg)
-            uts.scale_q16 = sc
+            uts.scale_q16 = tsc
             uts.align = types.TEXT_CENTER
             draw_text_in_rect(ctx, &st_title, "^", 1, &uts)
         end
@@ -3196,7 +3210,7 @@ region text
         if fc.dir_len > 0 then
             local pts: TextDrawSpec
             make_text_spec(&pts, px_well + math.scale_q16(8, sc), uy, i32_max(0, pw_well - math.scale_q16(16, sc)), uh, fg_sec)
-            pts.scale_q16 = sc
+            pts.scale_q16 = tsc
             draw_text_in_rect(ctx, &st_row, &fc.dir_path[0], fc.dir_len as u64, &pts)
         end
 
@@ -3241,7 +3255,7 @@ region text
             if fc.entry_count == 0 then
                 local ets: TextDrawSpec
                 make_text_spec(&ets, lx, ly, lw, lh, fg_sec)
-                ets.scale_q16 = sc
+                ets.scale_q16 = tsc
                 ets.align = types.TEXT_CENTER
                 draw_text_in_rect(ctx, &st_row, "Empty folder", 12, &ets)
             else
@@ -3299,7 +3313,7 @@ region text
                     if ent.name_len > 0 then
                         local rts: TextDrawSpec
                         make_text_spec(&rts, tx_r, ry, i32_max(0, (lx + lw - pad_x) - tx_r), row_h, rfg)
-                        rts.scale_q16 = sc
+                        rts.scale_q16 = tsc
                         draw_text_in_rect(ctx, &st_row, &ent.name[0], ent.name_len as u64, &rts)
                     end
                     idx += 1
@@ -3383,12 +3397,12 @@ region text
         if fc.filename_len > 0 then
             local fts: TextDrawSpec
             make_text_spec(&fts, itx, iy, itw, ih, fg_pri)
-            fts.scale_q16 = sc
+            fts.scale_q16 = tsc
             draw_text_in_rect(ctx, &st_row, &fc.filename[0], fc.filename_len as u64, &fts)
         else
             local fts: TextDrawSpec
             make_text_spec(&fts, itx, iy, itw, ih, fg_sec)
-            fts.scale_q16 = sc
+            fts.scale_q16 = tsc
             draw_text_in_rect(ctx, &st_row, "Filename...", 11, &fts)
         end
 
@@ -3396,7 +3410,7 @@ region text
         if (ctx.fonts as u64) ~= 0 then
             local dp: font.DrawParams = {
                 face = font.FACE_SANS_REGULAR as u32,
-                ppem_q6 = ((13 * sc) + 512) >> 10,
+                ppem_q6 = layout.style_ppem_q6(&st_row, tsc),
                 fg_argb = fg_pri,
                 ..0,
             }
@@ -3441,7 +3455,7 @@ region text
 
         local cts: TextDrawSpec
         make_text_spec(&cts, cx, cy, cw, ch, fg_pri)
-        cts.scale_q16 = sc
+        cts.scale_q16 = tsc
         cts.align = types.TEXT_CENTER
         draw_text_in_rect(ctx, &st_btn, "Cancel", 6, &cts)
 
@@ -3493,7 +3507,7 @@ region text
 
         local ots: TextDrawSpec
         make_text_spec(&ots, fx, fy, fw, fh, color.scale_alpha(color.contrast_ink(accent500), alpha_u8))
-        ots.scale_q16 = sc
+        ots.scale_q16 = tsc
         ots.align = types.TEXT_CENTER
         if fc.mode == types.CHOOSER_MODE_SAVE then
             draw_text_in_rect(ctx, &st_btn, "Save", 4, &ots)

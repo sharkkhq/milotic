@@ -4554,11 +4554,22 @@ paint_header_chrome:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u8[40], l13: u64, l14: u8[16], l15: u8[32], l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u8[40], l22: u64, l23: u64, l24: u8[16], l25: u64, l26: u8[40], l27: u64, l28: u64, l29: u64, l31: u64, l32: u64, l34: u64, l35: u64, l36: u64, l37: u8[344], l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u8[32], l44: u8[344], l45: u64, l46: u64, l47: u8[32], l48: u8[32], e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u8[40], l14: u64, l15: u8[16], l16: u8[32], l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u8[40], l23: u64, l24: u64, l25: u8[16], l26: u64, l27: u8[40], l28: u64, l29: u64, l30: u64, l32: u64, l33: u64, l35: u64, l36: u64, l37: u64, l38: u8[344], l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u8[32], l45: u8[344], l46: u64, l47: u64, l48: u8[32], l49: u8[32], e0: u64, e1: u64), align 16
             r_s1 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
             r_s3 := a3
+            t0 := r_s3
+            a0 := t0
+            t0 := r_s1
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l4] = t0
             t0 := r_s1
             a0 := t0
             t0 = mem64[stack + frame.l2]
@@ -4578,7 +4589,7 @@ paint_header_chrome:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l5] = t0
+            mem64[stack + frame.l6] = t0
             t0 := r_s1
             t0 += 96
             t0 = mem32[t0]
@@ -4592,7 +4603,7 @@ paint_header_chrome:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l6] = t0
+            mem64[stack + frame.l7] = t0
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -4628,7 +4639,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l7] = t0
+            mem64[stack + frame.l8] = t0
             t0 := r_s1
             t0 += 168
             t0 += 4
@@ -4638,7 +4649,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l8] = t0
+            mem64[stack + frame.l9] = t0
             t0 := r_s1
             t0 += 168
             t0 += 8
@@ -4648,7 +4659,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l9] = t0
+            mem64[stack + frame.l10] = t0
             t0 := r_s1
             t0 += 168
             t0 += 12
@@ -4658,7 +4669,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l10] = t0
+            mem64[stack + frame.l11] = t0
             t0 := r_s1
             t0 += 124
             t0 = mem8[t0]
@@ -4696,11 +4707,11 @@ paint_header_chrome:
             .L70:
             if t0 ~= 0 then
             movi @t0, 671088640
-            mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l12] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 414232752
-            mem64[stack + frame.l11] = t0
+            mem64[stack + frame.l12] = t0
             end
             t0 := r_s1
             t0 += 125
@@ -4725,16 +4736,16 @@ paint_header_chrome:
             end
             .L72:
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 749777072
-            mem64[stack + frame.l11] = t0
+            mem64[stack + frame.l12] = t0
             else
             movi @t0, 1140850688
-            mem64[stack + frame.l11] = t0
+            mem64[stack + frame.l12] = t0
             end
             end
-            addr_stack @t0, frame.l12
+            addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4743,38 +4754,38 @@ paint_header_chrome:
             mem64[t1 + 16] = t0
             mem64[t1 + 24] = t0
             mem64[t1 + 32] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l12
+            addr_stack @t0, frame.l13
             a1 := t0
             invoke surf.draw_rounded_box
             end
@@ -4784,11 +4795,11 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l13] = t0
-            t0 = mem64[stack + frame.l7]
+            mem64[stack + frame.l14] = t0
+            t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l14]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -4797,10 +4808,10 @@ paint_header_chrome:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l14]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -4809,22 +4820,22 @@ paint_header_chrome:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a2 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a3 := t0
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             a4 := t0
             invoke make_rect
             t0 = mem64[stack + frame.l1]
             a0 := t0
-            addr.near @t0, _hstr_3387
+            addr.near @t0, _hstr_3397
             a1 := t0
             t0 = 21
             a2 := t0
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             a3 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
@@ -4834,26 +4845,26 @@ paint_header_chrome:
                 t0 = 0
             end
             if t0 ~= 0 then
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             a0 := t0
-            t0 = mem64[stack + frame.l7]
-            a1 := t0
             t0 = mem64[stack + frame.l8]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l9]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l10]
+            a3 := t0
+            t0 = mem64[stack + frame.l11]
             a4 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s3
+            t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -4864,11 +4875,11 @@ paint_header_chrome:
             t0 := r_s2
             t0 += 272
             a1 := t0
-            addr.near @t0, _hstr_3421
+            addr.near @t0, _hstr_3431
             a2 := t0
             t0 = 1
             a3 := t0
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -4886,7 +4897,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l16] = t0
+            mem64[stack + frame.l17] = t0
             t0 := r_s1
             t0 += 184
             t0 += 4
@@ -4896,7 +4907,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l17] = t0
+            mem64[stack + frame.l18] = t0
             t0 := r_s1
             t0 += 184
             t0 += 8
@@ -4906,7 +4917,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l18] = t0
+            mem64[stack + frame.l19] = t0
             t0 := r_s1
             t0 += 184
             t0 += 12
@@ -4916,7 +4927,7 @@ paint_header_chrome:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l19] = t0
+            mem64[stack + frame.l20] = t0
             t0 := r_s1
             t0 += 124
             t0 = mem8[t0]
@@ -4954,11 +4965,11 @@ paint_header_chrome:
             .L73:
             if t0 ~= 0 then
             movi @t0, 671088640
-            mem64[stack + frame.l20] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l21] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 414232752
-            mem64[stack + frame.l20] = t0
+            mem64[stack + frame.l21] = t0
             end
             t0 := r_s1
             t0 += 125
@@ -4983,16 +4994,16 @@ paint_header_chrome:
             end
             .L75:
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 749777072
-            mem64[stack + frame.l20] = t0
+            mem64[stack + frame.l21] = t0
             else
             movi @t0, 1140850688
-            mem64[stack + frame.l20] = t0
+            mem64[stack + frame.l21] = t0
             end
             end
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5001,57 +5012,45 @@ paint_header_chrome:
             mem64[t1 + 16] = t0
             mem64[t1 + 24] = t0
             mem64[t1 + 32] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             a1 := t0
             invoke surf.draw_rounded_box
             end
-            t0 = mem64[stack + frame.l16]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
-            t1 = mem64[stack + frame.l13]
-            t0 -= t1
-            t0 = sext32(t0)
-            t0 >>>= 1
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l22] = t0
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
-            t1 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l14]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -5060,19 +5059,31 @@ paint_header_chrome:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
-            t0 = mem64[stack + frame.l22]
-            a0 := t0
+            t0 = mem64[stack + frame.l18]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l20]
+            t1 = mem64[stack + frame.l14]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l24] = t0
             t0 = mem64[stack + frame.l23]
+            a0 := t0
+            t0 = mem64[stack + frame.l24]
             a1 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a2 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a3 := t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l25
             a4 := t0
             invoke make_rect
             t0 = 0
-            mem64[stack + frame.l25] = t0
+            mem64[stack + frame.l26] = t0
             t0 := r_s1
             t0 += 120
             t0 = mem32[t0]
@@ -5080,40 +5091,40 @@ paint_header_chrome:
             if t0 ~= t1 then
             t0 = mem64[stack + frame.l1]
             a0 := t0
-            addr.near @t0, _hstr_3588
+            addr.near @t0, _hstr_3598
             a1 := t0
             t0 = 23
             a2 := t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l25
             a3 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
-            mem64[stack + frame.l25] = t0
+            mem64[stack + frame.l26] = t0
             else
             t0 = mem64[stack + frame.l1]
             a0 := t0
-            addr.near @t0, _hstr_3599
+            addr.near @t0, _hstr_3609
             a1 := t0
             t0 = 24
             a2 := t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l25
             a3 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
-            mem64[stack + frame.l25] = t0
+            mem64[stack + frame.l26] = t0
             end
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l26]
             if t0 == 0 then
                 t0 = 1
             else
                 t0 = 0
             end
             if t0 ~= 0 then
-            addr_stack @t0, frame.l26
+            addr_stack @t0, frame.l27
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5122,12 +5133,12 @@ paint_header_chrome:
             mem64[t1 + 16] = t0
             mem64[t1 + 24] = t0
             mem64[t1 + 32] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t0 += 2
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l24]
             t0 += 2
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
@@ -5135,7 +5146,7 @@ paint_header_chrome:
             mem32[t1] = t0
             t0 = 4
             a0 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             t0 -= 4
             t0 = sext32(t0)
             a1 := t0
@@ -5146,7 +5157,7 @@ paint_header_chrome:
             mem32[t1] = t0
             t0 = 4
             a0 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             t0 -= 4
             t0 = sext32(t0)
             a1 := t0
@@ -5159,39 +5170,39 @@ paint_header_chrome:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l26
+            addr_stack @t0, frame.l27
             a1 := t0
             invoke surf.draw_bordered_box
             end
             end
             end
             t0 = 0
-            mem64[stack + frame.l27] = t0
+            mem64[stack + frame.l28] = t0
             t0 = 48
             a0 := t0
             t0 := r_s3
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l28] = t0
+            mem64[stack + frame.l29] = t0
             t0 = 8
             a0 := t0
             t0 := r_s3
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l29] = t0
+            mem64[stack + frame.l30] = t0
             t0 := r_s2
             t0 += 256
             t0 = smem32[t0]
-            t1 = mem64[stack + frame.l28]
+            t1 = mem64[stack + frame.l29]
             t0 += t1
             t0 = sext32(t0)
             r_s4 := t0
@@ -5207,23 +5218,23 @@ paint_header_chrome:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l28]
+            t1 = mem64[stack + frame.l29]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l31] = t0
+            mem64[stack + frame.l32] = t0
             t0 := r_s2
             t0 += 4
             t0 = smem32[t0]
-            mem64[stack + frame.l32] = t0
+            mem64[stack + frame.l33] = t0
             .L76:
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             t1 = 0
             if t0 <s t1 then
                 goto .L77
             end
             t0 := r_s1
             a0 := t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             a1 := t0
             invoke types.node_const
             t0 := r0
@@ -5277,7 +5288,7 @@ paint_header_chrome:
             .L79:
             if t0 ~= 0 then
             t0 = 1
-            mem64[stack + frame.l27] = t0
+            mem64[stack + frame.l28] = t0
             goto .L77
             else
             t0 := r_s0
@@ -5297,14 +5308,14 @@ paint_header_chrome:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.l30]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l34] = t0
-            t0 = mem64[stack + frame.l34]
+            mem64[stack + frame.l35] = t0
+            t0 = mem64[stack + frame.l35]
             t1 := r_s4
             if t0 >s t1 then
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             r_s4 := t0
             end
             else
@@ -5316,15 +5327,15 @@ paint_header_chrome:
             t0 := r_s0
             t0 += 256
             t0 = smem32[t0]
-            t1 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.l30]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l35] = t0
-            t0 = mem64[stack + frame.l35]
-            t1 = mem64[stack + frame.l31]
+            mem64[stack + frame.l36] = t0
+            t0 = mem64[stack + frame.l36]
+            t1 = mem64[stack + frame.l32]
             if t0 <s t1 then
-            t0 = mem64[stack + frame.l35]
-            mem64[stack + frame.l31] = t0
+            t0 = mem64[stack + frame.l36]
+            mem64[stack + frame.l32] = t0
             end
             end
             end
@@ -5333,10 +5344,10 @@ paint_header_chrome:
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0]
-            mem64[stack + frame.l32] = t0
+            mem64[stack + frame.l33] = t0
             goto .L76
             .L77:
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             if t0 == 0 then
                 t0 = 1
             else
@@ -5364,17 +5375,17 @@ paint_header_chrome:
             a1 := t0
             invoke types.node_const
             t0 := r0
-            mem64[stack + frame.l36] = t0
-            t0 = mem64[stack + frame.l36]
+            mem64[stack + frame.l37] = t0
+            t0 = mem64[stack + frame.l37]
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5383,7 +5394,7 @@ paint_header_chrome:
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5392,13 +5403,13 @@ paint_header_chrome:
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5406,22 +5417,22 @@ paint_header_chrome:
             mem8[t1] = t0
             t0 := r_s1
             a0 := t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t0 += 72
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l38] = t0
+            mem64[stack + frame.l39] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l31]
+            t0 = mem64[stack + frame.l32]
             t1 := r_s4
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l39] = t0
+            mem64[stack + frame.l40] = t0
             t0 := r_s2
             t0 += 88
             t0 += 4
@@ -5430,18 +5441,18 @@ paint_header_chrome:
             if t0 >u t1 then
             t0 = 18
             a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l40] = t0
-            t0 = 14
-            a0 := t0
-            t0 := r_s3
+            t0 = mem64[stack + frame.l4]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l41] = t0
+            t0 = 14
+            a0 := t0
+            t0 = mem64[stack + frame.l4]
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l42] = t0
             t0 := r_s2
             t0 += 256
             t0 += 4
@@ -5452,8 +5463,8 @@ paint_header_chrome:
             t0 += 12
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l40]
-            t1 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l41]
+            t1 = mem64[stack + frame.l42]
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -5465,27 +5476,27 @@ paint_header_chrome:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l42] = t0
-            addr_stack @t0, frame.l43
+            mem64[stack + frame.l43] = t0
+            addr_stack @t0, frame.l44
             a0 := t0
             t0 := r_s4
             a1 := t0
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l43]
             a2 := t0
-            t0 = mem64[stack + frame.l39]
-            a3 := t0
             t0 = mem64[stack + frame.l40]
+            a3 := t0
+            t0 = mem64[stack + frame.l41]
             a4 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s3
+            t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5493,22 +5504,22 @@ paint_header_chrome:
             mem8[t1] = t0
             t0 = mem64[stack + frame.l1]
             a0 := t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             a1 := t0
-            t0 = mem64[stack + frame.l38]
+            t0 = mem64[stack + frame.l39]
             a2 := t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             a4 := t0
             invoke draw_text_in_rect
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5517,19 +5528,19 @@ paint_header_chrome:
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 11
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5544,8 +5555,8 @@ paint_header_chrome:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l45] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l46] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 4289769648
             a0 := t0
@@ -5556,14 +5567,14 @@ paint_header_chrome:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l45] = t0
+            mem64[stack + frame.l46] = t0
             end
             t0 := r_s1
             t0 += 116
             t0 = mem32[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 4286611584
             a0 := t0
@@ -5574,7 +5585,7 @@ paint_header_chrome:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l45] = t0
+            mem64[stack + frame.l46] = t0
             else
             movi @t0, 4287269514
             a0 := t0
@@ -5585,7 +5596,7 @@ paint_header_chrome:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l45] = t0
+            mem64[stack + frame.l46] = t0
             end
             end
             t0 := r_s1
@@ -5595,30 +5606,30 @@ paint_header_chrome:
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l46] = t0
-            addr_stack @t0, frame.l47
+            mem64[stack + frame.l47] = t0
+            addr_stack @t0, frame.l48
             a0 := t0
             t0 := r_s4
             a1 := t0
-            t0 = mem64[stack + frame.l42]
-            t1 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l43]
+            t1 = mem64[stack + frame.l41]
             t0 += t1
             t0 = sext32(t0)
             a2 := t0
-            t0 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l40]
             a3 := t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l42]
             a4 := t0
-            t0 = mem64[stack + frame.l45]
+            t0 = mem64[stack + frame.l46]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l47
+            addr_stack @t0, frame.l48
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s3
+            t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l47
+            addr_stack @t0, frame.l48
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5626,20 +5637,20 @@ paint_header_chrome:
             mem8[t1] = t0
             t0 = mem64[stack + frame.l1]
             a0 := t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             a1 := t0
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l47]
             a2 := t0
             t0 := r_s2
             t0 += 88
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l47
+            addr_stack @t0, frame.l48
             a4 := t0
             invoke draw_text_in_rect
             else
-            addr_stack @t0, frame.l48
+            addr_stack @t0, frame.l49
             a0 := t0
             t0 := r_s4
             a1 := t0
@@ -5648,23 +5659,23 @@ paint_header_chrome:
             t0 += 4
             t0 = smem32[t0]
             a2 := t0
-            t0 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l40]
             a3 := t0
             t0 := r_s2
             t0 += 256
             t0 += 12
             t0 = smem32[t0]
             a4 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l48
+            addr_stack @t0, frame.l49
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s3
+            t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l48
+            addr_stack @t0, frame.l49
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5672,16 +5683,16 @@ paint_header_chrome:
             mem8[t1] = t0
             t0 = mem64[stack + frame.l1]
             a0 := t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             a1 := t0
-            t0 = mem64[stack + frame.l38]
+            t0 = mem64[stack + frame.l39]
             a2 := t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l48
+            addr_stack @t0, frame.l49
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -7690,23 +7701,34 @@ paint_canvas_graph:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u8[56], l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u8[48], l62: u8[48], l63: u64, l64: u64, l65: u8[344], l66: u64, l67: u64, l68: u64, l69: u8[32], l70: u8[32], l71: u64, l72: u8[32], l73: u8[32], e0: u64, e1: u64, e2: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u8[56], l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u8[48], l63: u8[48], l64: u64, l65: u64, l66: u8[344], l67: u64, l68: u64, l69: u64, l70: u8[32], l71: u8[32], l72: u64, l73: u8[32], l74: u8[32], e0: u64, e1: u64, e2: u64), align 16
             mem64[stack + frame.l0] = a0
             r_s1 := a1
             mem64[stack + frame.l2] = a2
-            r_s2 := a3
+            mem64[stack + frame.l3] = a3
             mem64[stack + frame.l4] = a4
+            t0 = mem64[stack + frame.l3]
+            a0 := t0
+            t0 = mem64[stack + frame.l0]
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = mem64[stack + frame.l2]
             a1 := t0
             invoke types.node_const
             t0 := r0
-            mem64[stack + frame.l5] = t0
-            t0 = mem64[stack + frame.l5]
-            t0 += 272
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l6]
+            t0 += 272
+            mem64[stack + frame.l7] = t0
+            t0 = mem64[stack + frame.l7]
             t0 += 16
             t0 = mem8[t0]
             a0 := t0
@@ -7716,18 +7738,18 @@ paint_canvas_graph:
             a1 := t0
             invoke eff_opacity
             t0 := r0
-            mem64[stack + frame.l7] = t0
-            t0 = mem64[stack + frame.l7]
+            r_s4 := t0
+            t0 := r_s4
             t1 = 0
             if t0 == t1 then
             goto .ret
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 76
             t0 += 12
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 128
             t0 += 12
             t0 = smem32[t0]
@@ -7736,53 +7758,53 @@ paint_canvas_graph:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 := r_s2
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l8] = t0
-            t0 = mem64[stack + frame.l6]
-            t0 += 76
-            t0 += 4
-            t0 = smem32[t0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
-            t0 += 128
-            t0 += 4
-            t0 = smem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
-            a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l9] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 76
+            t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 128
+            t0 += 4
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l10] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
+            t0 += 76
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l7]
+            t0 += 128
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            a0 := t0
+            t0 = mem64[stack + frame.l3]
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l11] = t0
+            t0 = mem64[stack + frame.l7]
             t0 += 76
             t0 += 8
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 128
             t0 += 8
             t0 = smem32[t0]
@@ -7791,74 +7813,74 @@ paint_canvas_graph:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l5]
-            t0 += 256
-            t0 = smem32[t0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l4]
-            t0 = smem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.l8]
-            t0 += t1
-            t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             t0 += 256
-            t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
-            t0 += 4
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l9]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-            t0 = 0
-            a0 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             t0 += 256
-            t0 += 8
+            t0 += 4
             t0 = smem32[t0]
-            t1 = mem64[stack + frame.l8]
-            t0 -= t1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l4]
+            t0 += 4
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l9]
-            t0 -= t1
+            t1 = mem64[stack + frame.l11]
+            t0 += t1
             t0 = sext32(t0)
-            a1 := t0
-            invoke i32_max
-            t0 := r0
             mem64[stack + frame.l14] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l6]
             t0 += 256
-            t0 += 12
+            t0 += 8
             t0 = smem32[t0]
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l9]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l10]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l15] = t0
-            t0 = mem64[stack + frame.l14]
+            t0 = 0
+            a0 := t0
+            t0 = mem64[stack + frame.l6]
+            t0 += 256
+            t0 += 12
+            t0 = smem32[t0]
+            t1 = mem64[stack + frame.l11]
+            t0 -= t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l12]
+            t0 -= t1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            mem64[stack + frame.l16] = t0
+            t0 = mem64[stack + frame.l15]
             t1 = 4
             if t0 <=s t1 then
                 t0 = 1
@@ -7868,7 +7890,7 @@ paint_canvas_graph:
             if t0 ~= 0 then
                 goto .L114
             end
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l16]
             t1 = 4
             if t0 <=s t1 then
                 t0 = 1
@@ -7892,7 +7914,7 @@ paint_canvas_graph:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l16] = t0
+            mem64[stack + frame.l17] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = 2
@@ -7900,7 +7922,7 @@ paint_canvas_graph:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l17] = t0
+            mem64[stack + frame.l18] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = mem64[stack + frame.l2]
@@ -7915,8 +7937,8 @@ paint_canvas_graph:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l19] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l20] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L115
             end
@@ -7932,8 +7954,8 @@ paint_canvas_graph:
                 t0 = 0
             end
             .L115:
-            mem64[stack + frame.l20] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l21] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L116
             end
@@ -7949,8 +7971,8 @@ paint_canvas_graph:
                 t0 = 0
             end
             .L116:
-            mem64[stack + frame.l21] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l22] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L117
             end
@@ -7966,10 +7988,10 @@ paint_canvas_graph:
                 t0 = 0
             end
             .L117:
-            mem64[stack + frame.l22] = t0
-            t0 = mem64[stack + frame.l17]
             mem64[stack + frame.l23] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l18]
+            mem64[stack + frame.l24] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L118
             end
@@ -7987,15 +8009,15 @@ paint_canvas_graph:
             t0 := r_s0
             t0 += 16
             t0 = mem32[t0]
-            mem64[stack + frame.l23] = t0
+            mem64[stack + frame.l24] = t0
             end
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l24]
             movi @t1, 16777215
             t0 &= t1
-            mem64[stack + frame.l24] = t0
-            t0 = mem64[stack + frame.l23]
             mem64[stack + frame.l25] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l24]
+            mem64[stack + frame.l26] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L119
             end
@@ -8013,25 +8035,25 @@ paint_canvas_graph:
             t0 := r_s0
             t0 += 20
             t0 = mem32[t0]
-            mem64[stack + frame.l25] = t0
+            mem64[stack + frame.l26] = t0
             end
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l26]
             movi @t1, 16777215
             t0 &= t1
-            mem64[stack + frame.l26] = t0
-            t0 = 10
             mem64[stack + frame.l27] = t0
+            t0 = 10
+            mem64[stack + frame.l28] = t0
+            t0 = 4
+            mem64[stack + frame.l29] = t0
+            t0 = mem64[stack + frame.l21]
+            if t0 ~= 0 then
             t0 = 4
             mem64[stack + frame.l28] = t0
+            t0 = 2
+            mem64[stack + frame.l29] = t0
+            end
             t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            t0 = 4
-            mem64[stack + frame.l27] = t0
-            t0 = 2
-            mem64[stack + frame.l28] = t0
-            end
-            t0 = mem64[stack + frame.l19]
-            if t0 ~= 0 then
             t0 := r_s0
             t0 += 28
             t0 = mem32[t0]
@@ -8039,45 +8061,45 @@ paint_canvas_graph:
             if t0 >u t1 then
             t0 := r_s0
             t0 += 28
-            t0 = mem32[t0]
-            t0 = sext32(t0)
-            mem64[stack + frame.l27] = t0
-            t0 = mem64[stack + frame.l27]
-            t1 = 20
-            if t0 >s t1 then
-            t0 = 20
-            mem64[stack + frame.l27] = t0
-            end
-            end
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 >u t1 then
-            t0 := r_s0
-            t0 += 32
             t0 = mem32[t0]
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             t0 = mem64[stack + frame.l28]
+            t1 = 20
+            if t0 >s t1 then
+            t0 = 20
+            mem64[stack + frame.l28] = t0
+            end
+            end
+            t0 := r_s0
+            t0 += 32
+            t0 = mem32[t0]
+            t1 = 0
+            if t0 >u t1 then
+            t0 := r_s0
+            t0 += 32
+            t0 = mem32[t0]
+            t0 = sext32(t0)
+            mem64[stack + frame.l29] = t0
+            t0 = mem64[stack + frame.l29]
             t1 = 10
             if t0 >s t1 then
             t0 = 10
-            mem64[stack + frame.l28] = t0
+            mem64[stack + frame.l29] = t0
             end
             end
             end
             t0 = 0
-            mem64[stack + frame.l29] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l30] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
             t0 := r_s0
             t0 += 12
             t0 = mem32[t0]
-            mem64[stack + frame.l30] = t0
-            t0 = mem64[stack + frame.l30]
+            mem64[stack + frame.l31] = t0
+            t0 = mem64[stack + frame.l31]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             a0 := t0
             t0 = 10
             a1 := t0
@@ -8089,13 +8111,13 @@ paint_canvas_graph:
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l29] = t0
+            mem64[stack + frame.l30] = t0
             end
             t0 = 0
-            mem64[stack + frame.l31] = t0
-            t0 = 0
             mem64[stack + frame.l32] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = 0
+            mem64[stack + frame.l33] = t0
+            t0 = mem64[stack + frame.l21]
             if t0 == 0 then
                 t0 = 1
             else
@@ -8104,7 +8126,7 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L120
             end
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             .L120:
             if t0 ~= 0 then
             t0 := r_s0
@@ -8132,11 +8154,11 @@ paint_canvas_graph:
             if t0 ~= 0 then
             t0 = 16
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l31] = t0
+            mem64[stack + frame.l32] = t0
             end
             t0 := r_s0
             t0 += 278
@@ -8163,31 +8185,31 @@ paint_canvas_graph:
             if t0 ~= 0 then
             t0 = 15
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l32] = t0
+            mem64[stack + frame.l33] = t0
             end
             end
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.l31]
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l32]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l33] = t0
-            t0 = mem64[stack + frame.l15]
-            t1 = mem64[stack + frame.l31]
-            t0 -= t1
-            t0 = sext32(t0)
+            mem64[stack + frame.l34] = t0
+            t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.l32]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l34] = t0
-            t0 = mem64[stack + frame.l34]
+            t1 = mem64[stack + frame.l33]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l35] = t0
+            t0 = mem64[stack + frame.l35]
             mem64[stack + frame.e0] = t0
             t0 = 12
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -8195,168 +8217,168 @@ paint_canvas_graph:
             t0 = mem64[stack + frame.e0]
             if t0 <s t1 then
             t0 = 0
-            mem64[stack + frame.l31] = t0
-            t0 = 0
             mem64[stack + frame.l32] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = 0
             mem64[stack + frame.l33] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l14]
             mem64[stack + frame.l34] = t0
+            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l35] = t0
             end
             t0 = 1
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
-            mem64[stack + frame.l35] = t0
+            mem64[stack + frame.l36] = t0
             t0 = 4
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l36] = t0
-            t0 = mem64[stack + frame.l20]
+            mem64[stack + frame.l37] = t0
+            t0 = mem64[stack + frame.l21]
             if t0 ~= 0 then
             t0 = 3
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l36] = t0
+            mem64[stack + frame.l37] = t0
             end
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l33]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l37
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l14]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l37
-            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l34]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l15]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l38
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l35]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l38
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4280033060
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 36
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 32
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             movi @t1, 2281701376
             t0 |= t1
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 36
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 32
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             movi @t1, 1879048192
             t0 |= t1
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l36]
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8365,32 +8387,22 @@ paint_canvas_graph:
             t0 := r_s1
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l36]
+            t0 += t1
+            t0 = sext32(t0)
+            r_s2 := t0
+            t0 = mem64[stack + frame.l34]
+            t1 = mem64[stack + frame.l36]
             t0 += t1
             t0 = sext32(t0)
             r_s3 := t0
-            t0 = mem64[stack + frame.l33]
-            t1 = mem64[stack + frame.l35]
-            t0 += t1
-            t0 = sext32(t0)
-            r_s4 := t0
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l15]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l35]
-            t0 <<= 1
-            t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 -= t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l40] = t0
-            t0 = mem64[stack + frame.l34]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l36]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -8398,7 +8410,17 @@ paint_canvas_graph:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l41] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l35]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l36]
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l42] = t0
+            t0 = mem64[stack + frame.l41]
             t1 = 2
             if t0 >s t1 then
                 t0 = 1
@@ -8408,7 +8430,7 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L123
             end
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l42]
             t1 = 2
             if t0 >s t1 then
                 t0 = 1
@@ -8421,32 +8443,25 @@ paint_canvas_graph:
             t0 = mem64[t0]
             t0 += 24
             t0 = smem32[t0]
-            mem64[stack + frame.l42] = t0
+            mem64[stack + frame.l43] = t0
             t0 := r_s1
             t0 = mem64[t0]
             t0 += 28
             t0 = smem32[t0]
-            mem64[stack + frame.l43] = t0
+            mem64[stack + frame.l44] = t0
             t0 := r_s1
             t0 = mem64[t0]
             t0 += 32
             t0 = smem32[t0]
-            mem64[stack + frame.l44] = t0
+            mem64[stack + frame.l45] = t0
             t0 := r_s1
             t0 = mem64[t0]
             t0 += 36
             t0 = smem32[t0]
-            mem64[stack + frame.l45] = t0
-            t0 = mem64[stack + frame.l42]
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke i32_max
-            t0 := r0
             mem64[stack + frame.l46] = t0
             t0 = mem64[stack + frame.l43]
             a0 := t0
-            t0 := r_s4
+            t0 := r_s2
             a1 := t0
             invoke i32_max
             t0 := r0
@@ -8454,16 +8469,13 @@ paint_canvas_graph:
             t0 = mem64[stack + frame.l44]
             a0 := t0
             t0 := r_s3
-            t1 = mem64[stack + frame.l40]
-            t0 += t1
-            t0 = sext32(t0)
             a1 := t0
-            invoke i32_min
+            invoke i32_max
             t0 := r0
             mem64[stack + frame.l48] = t0
             t0 = mem64[stack + frame.l45]
             a0 := t0
-            t0 := r_s4
+            t0 := r_s2
             t1 = mem64[stack + frame.l41]
             t0 += t1
             t0 = sext32(t0)
@@ -8472,7 +8484,17 @@ paint_canvas_graph:
             t0 := r0
             mem64[stack + frame.l49] = t0
             t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l48]
+            a0 := t0
+            t0 := r_s3
+            t1 = mem64[stack + frame.l42]
+            t0 += t1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_min
+            t0 := r0
+            mem64[stack + frame.l50] = t0
+            t0 = mem64[stack + frame.l47]
+            t1 = mem64[stack + frame.l49]
             if t0 <s t1 then
                 t0 = 1
             else
@@ -8481,8 +8503,8 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L124
             end
-            t0 = mem64[stack + frame.l47]
-            t1 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l48]
+            t1 = mem64[stack + frame.l50]
             if t0 <s t1 then
                 t0 = 1
             else
@@ -8493,57 +8515,57 @@ paint_canvas_graph:
             t0 := r_s1
             t0 = mem64[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l46]
-            a1 := t0
             t0 = mem64[stack + frame.l47]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l48]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l49]
+            a3 := t0
+            t0 = mem64[stack + frame.l50]
             a4 := t0
             invoke blit.set_clip
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             movi @t1, 603979776
             t0 |= t1
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l50] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l51] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             movi @t1, 771751936
             t0 |= t1
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l50] = t0
+            mem64[stack + frame.l51] = t0
             end
             t0 = 1
-            mem64[stack + frame.l51] = t0
-            t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.l52] = t0
+            t0 = mem64[stack + frame.l29]
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             .L125:
-            t0 = mem64[stack + frame.l51]
+            t0 = mem64[stack + frame.l52]
             t1 = mem64[stack + frame.e0]
             if t0 >=u t1 then
                 goto .L127
             end
-            t0 := r_s4
+            t0 := r_s3
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l51]
+            t0 = mem64[stack + frame.l52]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l42]
             t1 := t0
             t0 = mem64[stack + frame.e2]
             t0 *= t1
             a0 := t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             a1 := t0
             invoke math.divide_signed_64
             t0 := r0
@@ -8552,9 +8574,9 @@ paint_canvas_graph:
             t0 = mem64[stack + frame.e1]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l52] = t0
-            t0 = mem64[stack + frame.l52]
-            t1 := r_s4
+            mem64[stack + frame.l53] = t0
+            t0 = mem64[stack + frame.l53]
+            t1 := r_s3
             if t0 >s t1 then
                 t0 = 1
             else
@@ -8563,10 +8585,10 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L128
             end
-            t0 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l53]
             mem64[stack + frame.e1] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.l41]
+            t0 := r_s3
+            t1 = mem64[stack + frame.l42]
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -8581,52 +8603,52 @@ paint_canvas_graph:
             t0 := r_s1
             t0 = mem64[t0]
             a0 := t0
-            t0 := r_s3
+            t0 := r_s2
             a1 := t0
-            t0 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l53]
             a2 := t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             a3 := t0
             t0 = 1
             a4 := t0
-            t0 = mem64[stack + frame.l50]
+            t0 = mem64[stack + frame.l51]
             a5 := t0
             invoke fill_solid_rect
             end
             .L126:
-            t0 = mem64[stack + frame.l51]
+            t0 = mem64[stack + frame.l52]
             t0 += 1
             t0:32 := t0:32
-            mem64[stack + frame.l51] = t0
+            mem64[stack + frame.l52] = t0
             goto .L125
             .L127:
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             t1 = 10
             t0 *= t1
-            mem64[stack + frame.l53] = t0
-            t0 = 1
             mem64[stack + frame.l54] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = 1
+            mem64[stack + frame.l55] = t0
+            t0 = mem64[stack + frame.l28]
             t0:32 := t0:32
             t0 += 2
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             .L129:
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l55]
             t1 = mem64[stack + frame.e0]
             if t0 >=u t1 then
                 goto .L131
             end
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l55]
             t1 = 10
             t0 *= t1
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 -= t1
-            mem64[stack + frame.l55] = t0
-            t0 = mem64[stack + frame.l55]
+            mem64[stack + frame.l56] = t0
+            t0 = mem64[stack + frame.l56]
             t1 = 0
             if t0 >s t1 then
                 t0 = 1
@@ -8636,8 +8658,8 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L132
             end
-            t0 = mem64[stack + frame.l55]
-            t1 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l56]
+            t1 = mem64[stack + frame.l54]
             if t0 <s t1 then
                 t0 = 1
             else
@@ -8645,16 +8667,16 @@ paint_canvas_graph:
             end
             .L132:
             if t0 ~= 0 then
-            t0 := r_s3
+            t0 := r_s2
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l55]
+            t0 = mem64[stack + frame.l56]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             t1 := t0
             t0 = mem64[stack + frame.e2]
             t0 *= t1
             a0 := t0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             a1 := t0
             invoke math.divide_signed_64
             t0 := r0
@@ -8663,9 +8685,9 @@ paint_canvas_graph:
             t0 = mem64[stack + frame.e1]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l56] = t0
-            t0 = mem64[stack + frame.l56]
-            t1 := r_s3
+            mem64[stack + frame.l57] = t0
+            t0 = mem64[stack + frame.l57]
+            t1 := r_s2
             if t0 >s t1 then
                 t0 = 1
             else
@@ -8674,10 +8696,10 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L133
             end
-            t0 = mem64[stack + frame.l56]
+            t0 = mem64[stack + frame.l57]
             mem64[stack + frame.e1] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.l40]
+            t0 := r_s2
+            t1 = mem64[stack + frame.l41]
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -8692,44 +8714,30 @@ paint_canvas_graph:
             t0 := r_s1
             t0 = mem64[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l56]
+            t0 = mem64[stack + frame.l57]
             a1 := t0
-            t0 := r_s4
+            t0 := r_s3
             a2 := t0
             t0 = 1
             a3 := t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l42]
             a4 := t0
-            t0 = mem64[stack + frame.l50]
+            t0 = mem64[stack + frame.l51]
             a5 := t0
             invoke fill_solid_rect
             end
             end
             .L130:
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l55]
             t0 += 1
             t0:32 := t0:32
-            mem64[stack + frame.l54] = t0
+            mem64[stack + frame.l55] = t0
             goto .L129
             .L131:
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
             t0 := r_s0
             t0 += 4
-            t0 = mem32[t0]
-            mem64[stack + frame.l57] = t0
-            t0 = mem64[stack + frame.l57]
-            t1 = 60
-            if t0 >u t1 then
-            t0 = 60
-            mem64[stack + frame.l57] = t0
-            end
-            t0 = 0
-            mem64[stack + frame.l58] = t0
-            t0 = mem64[stack + frame.l21]
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 8
             t0 = mem32[t0]
             mem64[stack + frame.l58] = t0
             t0 = mem64[stack + frame.l58]
@@ -8738,115 +8746,129 @@ paint_canvas_graph:
             t0 = 60
             mem64[stack + frame.l58] = t0
             end
+            t0 = 0
+            mem64[stack + frame.l59] = t0
+            t0 = mem64[stack + frame.l22]
+            if t0 ~= 0 then
+            t0 := r_s0
+            t0 += 8
+            t0 = mem32[t0]
+            mem64[stack + frame.l59] = t0
+            t0 = mem64[stack + frame.l59]
+            t1 = 60
+            if t0 >u t1 then
+            t0 = 60
+            mem64[stack + frame.l59] = t0
             end
-            t0 := r_s2
+            end
+            t0 = mem64[stack + frame.l3]
             t1 = 410
             t0 *= t1
             t0 >>>= 16
             t0 = sext32(t0)
-            mem64[stack + frame.l59] = t0
-            t0 = mem64[stack + frame.l59]
+            mem64[stack + frame.l60] = t0
+            t0 = mem64[stack + frame.l60]
             t1 = 512
             if t0 <s t1 then
             t0 = 512
-            mem64[stack + frame.l59] = t0
+            mem64[stack + frame.l60] = t0
             end
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             if t0 ~= 0 then
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             t1 = 320
             t0 *= t1
             t0 >>>= 16
             t0 = sext32(t0)
-            mem64[stack + frame.l59] = t0
-            t0 = mem64[stack + frame.l59]
+            mem64[stack + frame.l60] = t0
+            t0 = mem64[stack + frame.l60]
             t1 = 384
             if t0 <s t1 then
             t0 = 384
-            mem64[stack + frame.l59] = t0
+            mem64[stack + frame.l60] = t0
             end
             end
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             t1 = 330
             t0 *= t1
             t0 >>>= 16
             t0 = sext32(t0)
-            mem64[stack + frame.l60] = t0
-            t0 = mem64[stack + frame.l60]
+            mem64[stack + frame.l61] = t0
+            t0 = mem64[stack + frame.l61]
             t1 = 384
             if t0 <s t1 then
             t0 = 384
-            mem64[stack + frame.l60] = t0
+            mem64[stack + frame.l61] = t0
             end
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
+            mem64[stack + frame.e0] = t0
+            t0 := r_s2
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l62
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l40]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l61
-            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l42]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l62
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l59]
+            t0 = mem64[stack + frame.l60]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             movi @t1, 4278190080
             t0 |= t1
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 60
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 22
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -8854,24 +8876,24 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 46
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 16
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -8879,93 +8901,93 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             t0 += 44
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
+            mem64[stack + frame.e0] = t0
+            t0 := r_s2
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l63
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l40]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l62
-            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l42]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l63
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l60]
+            t0 = mem64[stack + frame.l61]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             movi @t1, 3892314112
             t0 |= t1
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 36
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 14
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -8973,24 +8995,24 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 30
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 10
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -8998,35 +9020,35 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             if t0 ~= 0 then
             t0 = 4
             a0 := t0
-            t0 := r_s2
-            a1 := t0
-            invoke math.scale_q16_min1
-            t0 := r0
-            mem64[stack + frame.l63] = t0
-            t0 = 3
-            a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.l64] = t0
-            addr_stack @t0, frame.l62
+            t0 = 3
+            a0 := t0
+            t0 = mem64[stack + frame.l3]
+            a1 := t0
+            invoke math.scale_q16_min1
+            t0 := r0
+            mem64[stack + frame.l65] = t0
+            addr_stack @t0, frame.l63
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l64]
             t0 <<= 8
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l63]
-            t1 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l64]
+            t1 = mem64[stack + frame.l65]
             t0 += t1
             t0 = sext32(t0)
             t0 <<= 8
@@ -9034,26 +9056,26 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 44
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l57]
+            t0 = mem64[stack + frame.l58]
             t1 = 0
             if t0 >u t1 then
             t0 := r_s1
@@ -9067,13 +9089,13 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = mem64[stack + frame.l57]
+            t0 = mem64[stack + frame.l58]
             a2 := t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             a3 := t0
             invoke draw_graph_area_fill
             end
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             t1 = 0
             if t0 >u t1 then
             t0 := r_s1
@@ -9087,9 +9109,9 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             a2 := t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             a3 := t0
             invoke draw_graph_area_fill
             t0 := r_s1
@@ -9103,13 +9125,13 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             a2 := t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             a3 := t0
             invoke draw_graph_stroke
             end
-            t0 = mem64[stack + frame.l57]
+            t0 = mem64[stack + frame.l58]
             t1 = 0
             if t0 >u t1 then
             t0 := r_s1
@@ -9123,9 +9145,9 @@ paint_canvas_graph:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = mem64[stack + frame.l57]
+            t0 = mem64[stack + frame.l58]
             a2 := t0
-            addr_stack @t0, frame.l61
+            addr_stack @t0, frame.l62
             a3 := t0
             invoke draw_graph_stroke
             end
@@ -9133,18 +9155,18 @@ paint_canvas_graph:
             t0 := r_s1
             t0 = mem64[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l42]
-            a1 := t0
             t0 = mem64[stack + frame.l43]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l44]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l45]
+            a3 := t0
+            t0 = mem64[stack + frame.l46]
             a4 := t0
             invoke blit.set_clip
             end
             end
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             if t0 == 0 then
                 t0 = 1
             else
@@ -9153,31 +9175,31 @@ paint_canvas_graph:
             if t0 == 0 then
                 goto .L134
             end
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             .L134:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 10
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -9185,33 +9207,33 @@ paint_canvas_graph:
             mem8[t1] = t0
             movi @t0, 4284900966
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l66] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l67] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 4288716960
             a0 := t0
-            t0 = mem64[stack + frame.l7]
+            t0 := r_s4
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l66] = t0
+            mem64[stack + frame.l67] = t0
             end
             t0 = 2
             a0 := t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l3]
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l67] = t0
+            mem64[stack + frame.l68] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l15]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l67]
+            t0 = mem64[stack + frame.l68]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -9221,8 +9243,8 @@ paint_canvas_graph:
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l68] = t0
-            t0 = mem64[stack + frame.l31]
+            mem64[stack + frame.l69] = t0
+            t0 = mem64[stack + frame.l32]
             t1 = 0
             if t0 >s t1 then
             t0 := r_s0
@@ -9230,29 +9252,29 @@ paint_canvas_graph:
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             a0 := t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l67]
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l68]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a2 := t0
-            t0 = mem64[stack + frame.l68]
+            t0 = mem64[stack + frame.l69]
             a3 := t0
-            t0 = mem64[stack + frame.l31]
+            t0 = mem64[stack + frame.l32]
             a4 := t0
-            t0 = mem64[stack + frame.l66]
+            t0 = mem64[stack + frame.l67]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9260,7 +9282,7 @@ paint_canvas_graph:
             mem8[t1] = t0
             t0 := r_s1
             a0 := t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             a1 := t0
             t0 := r_s0
             t0 += 280
@@ -9273,7 +9295,7 @@ paint_canvas_graph:
             t0 += 276
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -9282,29 +9304,29 @@ paint_canvas_graph:
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             a0 := t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l67]
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l68]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a2 := t0
-            t0 = mem64[stack + frame.l68]
+            t0 = mem64[stack + frame.l69]
             a3 := t0
-            t0 = mem64[stack + frame.l31]
+            t0 = mem64[stack + frame.l32]
             a4 := t0
-            t0 = mem64[stack + frame.l66]
+            t0 = mem64[stack + frame.l67]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -9312,7 +9334,7 @@ paint_canvas_graph:
             mem8[t1] = t0
             t0 := r_s1
             a0 := t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             a1 := t0
             t0 := r_s0
             t0 += 308
@@ -9325,50 +9347,50 @@ paint_canvas_graph:
             t0 += 277
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             a4 := t0
             invoke draw_text_in_rect
             end
             end
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             t1 = 0
             if t0 >s t1 then
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l16]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l32]
+            t1 = mem64[stack + frame.l33]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l71] = t0
+            mem64[stack + frame.l72] = t0
             t0 := r_s0
             t0 += 278
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l72
+            addr_stack @t0, frame.l73
             a0 := t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l67]
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l68]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l71]
+            t0 = mem64[stack + frame.l72]
             a2 := t0
-            t0 = mem64[stack + frame.l68]
+            t0 = mem64[stack + frame.l69]
             a3 := t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             a4 := t0
-            t0 = mem64[stack + frame.l66]
+            t0 = mem64[stack + frame.l67]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l72
+            addr_stack @t0, frame.l73
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l72
+            addr_stack @t0, frame.l73
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9376,7 +9398,7 @@ paint_canvas_graph:
             mem8[t1] = t0
             t0 := r_s1
             a0 := t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             a1 := t0
             t0 := r_s0
             t0 += 336
@@ -9389,7 +9411,7 @@ paint_canvas_graph:
             t0 += 278
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l72
+            addr_stack @t0, frame.l73
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -9398,29 +9420,29 @@ paint_canvas_graph:
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l73
+            addr_stack @t0, frame.l74
             a0 := t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l67]
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l68]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l71]
+            t0 = mem64[stack + frame.l72]
             a2 := t0
-            t0 = mem64[stack + frame.l68]
+            t0 = mem64[stack + frame.l69]
             a3 := t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             a4 := t0
-            t0 = mem64[stack + frame.l66]
+            t0 = mem64[stack + frame.l67]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l73
+            addr_stack @t0, frame.l74
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l73
+            addr_stack @t0, frame.l74
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -9428,7 +9450,7 @@ paint_canvas_graph:
             mem8[t1] = t0
             t0 := r_s1
             a0 := t0
-            addr_stack @t0, frame.l65
+            addr_stack @t0, frame.l66
             a1 := t0
             t0 := r_s0
             t0 += 364
@@ -9441,7 +9463,7 @@ paint_canvas_graph:
             t0 += 279
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l73
+            addr_stack @t0, frame.l74
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -9459,57 +9481,68 @@ paint_widget_content:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u8[32], l33: u64, l34: u64, l35: u8[16], l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u8[40], l43: u8[32], l44: u8[64], l45: u8[64], l46: u64, l47: u64, l48: u64, l49: u8[16], l50: u64, l51: u8[32], l52: u64, l53: u64, l54: u64, l55: u64, l56: u8[16], l57: u64, l58: u64, l59: u8[32], l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l68: u64, l69: u64, l70: u8[56], l71: u8[56], l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u8[16], l80: u8[32], l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u8[40], l91: u64, l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u8[56], l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u8[32], l109: u64, l110: u8[56], l111: u64, l112: u64, l113: u64, l114: u64, l115: u64, l116: u64, l117: u64, l118: u64, l119: u64, l120: u8[32], l121: u8[56], l122: u64, l123: u64, l124: u64, l125: u64, l126: u64, l127: u8[16], l128: u64, l129: u64, l130: u64, l131: u8[32], l132: u64, l133: u64, l134: u64, l135: u64, l136: u64, l137: u64, l138: u64, l139: u64, l140: u8[32], l141: u8[56], l142: u64, l143: u64, l144: u8[40], l145: u64, l146: u64, l147: u64, l148: u8[32], l149: u64, l150: u64, l151: u64, l152: u64, l153: u8[16], l154: u64, l155: u8[16], l156: u64, l157: u64, l158: u64, l159: u8[32], l160: u64, l161: u64, l162: u64, l163: u64, l164: u64, l165: u64, l166: u64, l167: u64, l168: u64, l169: u64, l170: u64, l171: u64, l172: u64, l173: u64, l174: u64, l175: u8[40], l176: u64, l177: u64, l178: u64, l179: u64, l180: u64, l181: u64, l182: u64, l183: u64, l184: u64, l185: u8[32], l186: u64, l187: u8[32], l188: u64, l189: u64, l190: u64, l191: u64, l192: u64, l193: u64, l194: u64, l195: u64, l196: u64, l197: u64, l198: u64, l199: u64, l200: u8[40], l201: u64, l202: u8[56], l203: u64, l204: u64, l205: u64, l206: u64, l207: u64, l208: u8[40], l209: u64, l210: u64, l211: u64, l212: u8[32], l213: u8[56], l214: u64, l215: u64, l216: u64, l217: u8[56], l218: u64, l219: u64, l220: u64, l221: u64, l222: u64, l223: u64, l224: u64, l225: u8[40], l226: u64, l227: u64, l228: u64, l229: u64, l230: u8[24], l231: u64, l232: u8[32], l233: u64, l234: u64, l235: u64, l236: u64, l237: u8[16], l238: u8[16], l239: u64, l240: u64, l241: u64, l242: u64, l243: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l4: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u8[32], l34: u64, l35: u64, l36: u8[16], l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u8[40], l44: u8[32], l45: u8[64], l46: u8[64], l47: u64, l48: u64, l49: u64, l50: u8[16], l51: u64, l52: u8[32], l53: u64, l54: u64, l55: u64, l56: u64, l57: u8[16], l58: u64, l59: u64, l60: u8[32], l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l69: u64, l70: u64, l71: u8[56], l72: u8[56], l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u8[16], l81: u8[32], l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u64, l91: u8[40], l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u64, l101: u8[56], l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u8[32], l110: u64, l111: u8[56], l112: u64, l113: u64, l114: u64, l115: u64, l116: u64, l117: u64, l118: u64, l119: u64, l120: u64, l121: u8[32], l122: u8[56], l123: u64, l124: u64, l125: u64, l126: u64, l127: u64, l128: u8[16], l129: u64, l130: u64, l131: u64, l132: u8[32], l133: u64, l134: u64, l135: u64, l136: u64, l137: u64, l138: u64, l139: u64, l140: u64, l141: u8[32], l142: u8[56], l143: u64, l144: u64, l145: u8[40], l146: u64, l147: u64, l148: u64, l149: u8[32], l150: u64, l151: u64, l152: u64, l153: u64, l154: u8[16], l155: u64, l156: u8[16], l157: u64, l158: u64, l159: u8[32], l160: u64, l161: u64, l162: u64, l163: u64, l164: u64, l165: u64, l166: u64, l167: u64, l168: u64, l169: u64, l170: u64, l171: u64, l172: u64, l173: u64, l174: u64, l175: u8[40], l176: u64, l177: u64, l178: u64, l179: u64, l180: u64, l181: u64, l182: u64, l183: u64, l184: u64, l185: u8[32], l186: u64, l187: u8[32], l188: u64, l189: u64, l190: u64, l191: u64, l192: u64, l193: u64, l194: u64, l195: u64, l196: u64, l197: u64, l198: u64, l199: u64, l200: u8[40], l201: u64, l202: u8[56], l203: u64, l204: u64, l205: u64, l206: u64, l207: u64, l208: u8[40], l209: u64, l210: u64, l211: u64, l212: u8[32], l213: u8[56], l214: u64, l215: u64, l216: u64, l217: u8[56], l218: u64, l219: u64, l220: u64, l221: u64, l222: u64, l223: u64, l224: u64, l225: u8[40], l226: u64, l227: u64, l228: u64, l229: u64, l230: u8[24], l231: u64, l232: u8[32], l233: u64, l234: u64, l235: u64, l236: u64, l237: u8[16], l238: u8[16], l239: u64, l240: u64, l241: u64, l242: u64, l243: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
             mem64[stack + frame.l0] = a0
             r_s0 := a1
             mem64[stack + frame.l2] = a2
-            r_s1 := a3
+            r_s2 := a3
             mem64[stack + frame.l4] = a4
+            t0 := r_s2
+            a0 := t0
+            t0 = mem64[stack + frame.l0]
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = mem64[stack + frame.l2]
             a1 := t0
             invoke types.node_const
             t0 := r0
-            r_s2 := t0
-            t0 := r_s2
+            r_s1 := t0
+            t0 := r_s1
             t0 += 272
-            mem64[stack + frame.l6] = t0
-            t0 := r_s2
-            t0 += 256
-            t0 = smem32[t0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l4]
-            t0 = smem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 256
-            t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
-            t0 += 4
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-            t0 := r_s2
+            t0 := r_s1
+            t0 += 256
+            t0 += 4
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l4]
+            t0 += 4
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l9] = t0
+            t0 := r_s1
             t0 += 256
             t0 += 8
             t0 = smem32[t0]
-            mem64[stack + frame.l9] = t0
-            t0 := r_s2
+            mem64[stack + frame.l10] = t0
+            t0 := r_s1
             t0 += 256
             t0 += 12
             t0 = smem32[t0]
-            mem64[stack + frame.l10] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l11] = t0
+            t0 = mem64[stack + frame.l7]
             t0 += 16
             t0 = mem8[t0]
             a0 := t0
@@ -9519,16 +9552,16 @@ paint_widget_content:
             a1 := t0
             invoke eff_opacity
             t0 := r0
-            mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l12] = t0
+            t0 = mem64[stack + frame.l7]
             t0 += 116
             t0 = mem32[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l12] = t0
+            mem64[stack + frame.l13] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = 2
@@ -9536,7 +9569,7 @@ paint_widget_content:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l13] = t0
+            mem64[stack + frame.l14] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = 3
@@ -9544,7 +9577,7 @@ paint_widget_content:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l14] = t0
+            mem64[stack + frame.l15] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = 1
@@ -9552,7 +9585,7 @@ paint_widget_content:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l15] = t0
+            mem64[stack + frame.l16] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 96
             t0 = mem32[t0]
@@ -9566,7 +9599,7 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l16] = t0
+            mem64[stack + frame.l17] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 116
             t0 = mem32[t0]
@@ -9576,8 +9609,8 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l17] = t0
-            t0 := r_s2
+            mem64[stack + frame.l18] = t0
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 1
@@ -9588,8 +9621,8 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l18] = t0
-            t0 := r_s2
+            mem64[stack + frame.l19] = t0
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 2
@@ -9600,25 +9633,16 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l19] = t0
-            t0 = mem64[stack + frame.l15]
             mem64[stack + frame.l20] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l16]
             mem64[stack + frame.l21] = t0
             t0 = mem64[stack + frame.l14]
             mem64[stack + frame.l22] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l15]
+            mem64[stack + frame.l23] = t0
+            t0 = mem64[stack + frame.l18]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l15]
-            a0 := t0
-            t0 = mem64[stack + frame.l0]
-            t0 += 96
-            t0 = mem32[t0]
-            a1 := t0
-            invoke color.dim_for_backdrop
-            t0 := r0
-            mem64[stack + frame.l20] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l16]
             a0 := t0
             t0 = mem64[stack + frame.l0]
             t0 += 96
@@ -9636,118 +9660,127 @@ paint_widget_content:
             invoke color.dim_for_backdrop
             t0 := r0
             mem64[stack + frame.l22] = t0
-            end
-            t0 = mem64[stack + frame.l6]
-            t0 += 76
-            t0 += 12
-            t0 = smem32[t0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
-            t0 += 128
-            t0 += 12
-            t0 = smem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
+            t0 = mem64[stack + frame.l15]
             a0 := t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l0]
+            t0 += 96
+            t0 = mem32[t0]
             a1 := t0
-            invoke math.scale_q16
+            invoke color.dim_for_backdrop
             t0 := r0
             mem64[stack + frame.l23] = t0
-            t0 = mem64[stack + frame.l6]
+            end
+            t0 = mem64[stack + frame.l7]
             t0 += 76
-            t0 += 4
+            t0 += 12
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 128
-            t0 += 4
+            t0 += 12
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l24] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 76
+            t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 128
+            t0 += 4
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l25] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 76
-            t0 += 8
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 128
-            t0 += 8
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l26] = t0
             t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.l23]
+            t0 += 76
+            t0 += 8
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l7]
+            t0 += 128
+            t0 += 8
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
+            a0 := t0
+            t0 := r_s2
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
             mem64[stack + frame.l27] = t0
             t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.l25]
+            t1 = mem64[stack + frame.l24]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
-            t0 = 0
-            a0 := t0
             t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.l23]
-            t0 -= t1
+            t1 = mem64[stack + frame.l26]
+            t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l24]
-            t0 -= t1
-            t0 = sext32(t0)
-            a1 := t0
-            invoke i32_max
-            t0 := r0
             mem64[stack + frame.l29] = t0
             t0 = 0
             a0 := t0
             t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.l25]
+            t1 = mem64[stack + frame.l24]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l25]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l30] = t0
-            t0 := r_s2
+            t0 = 0
+            a0 := t0
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l26]
+            t0 -= t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l27]
+            t0 -= t1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            mem64[stack + frame.l31] = t0
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             match t0
@@ -9775,12 +9808,12 @@ paint_widget_content:
             a1 := t0
             t0 = mem64[stack + frame.l2]
             a2 := t0
-            t0 := r_s1
+            t0 := r_s2
             a3 := t0
             invoke paint_header_chrome
             goto .L150
             .L136:
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
@@ -9788,57 +9821,57 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l31] = t0
-            addr_stack @t0, frame.l32
+            mem64[stack + frame.l32] = t0
+            addr_stack @t0, frame.l33
             a0 := t0
-            t0 = mem64[stack + frame.l27]
-            a1 := t0
             t0 = mem64[stack + frame.l28]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l29]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l30]
+            a3 := t0
+            t0 = mem64[stack + frame.l31]
             a4 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 13
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            t0 = mem64[stack + frame.l31]
+            t0 = mem64[stack + frame.l32]
             a2 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             a4 := t0
             invoke draw_text_in_rect
             end
             goto .L150
             .L137:
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             t0 += 4
             t0 = mem32[t0]
@@ -9846,23 +9879,23 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l33] = t0
-            t0 = mem64[stack + frame.l29]
-            a0 := t0
+            mem64[stack + frame.l34] = t0
             t0 = mem64[stack + frame.l30]
+            a0 := t0
+            t0 = mem64[stack + frame.l31]
             a1 := t0
             invoke i32_min
             t0 := r0
-            mem64[stack + frame.l34] = t0
-            t0 = mem64[stack + frame.l27]
+            mem64[stack + frame.l35] = t0
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l30]
+            t1 = mem64[stack + frame.l35]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -9871,10 +9904,10 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l35]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -9883,32 +9916,32 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             a2 := t0
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             a3 := t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l33]
+            t0 = mem64[stack + frame.l34]
             a1 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             t0 += 4
             t0 = mem32[t0]
             a2 := t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             end
             goto .L150
             .L138:
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             t1 = 0
             if t0 >s t1 then
                 t0 = 1
@@ -9918,7 +9951,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L151
             end
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             t1 = 0
             if t0 >s t1 then
                 t0 = 1
@@ -10005,50 +10038,31 @@ paint_widget_content:
             t0 := r_s0
             t0 += 84
             t0 = mem32[t0]
-            mem64[stack + frame.l36] = t0
+            mem64[stack + frame.l37] = t0
             t0 := r_s0
             t0 += 88
             t0 = mem32[t0]
-            mem64[stack + frame.l37] = t0
-            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.l38] = t0
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.l39] = t0
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l37]
+            t0 = mem64[stack + frame.l31]
+            mem64[stack + frame.l40] = t0
+            t0 = mem64[stack + frame.l30]
+            t1 = mem64[stack + frame.l38]
             t0 *= t1
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l37]
             t0 *= t1
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <=s t1 then
-            t0 = mem64[stack + frame.l29]
-            mem64[stack + frame.l38] = t0
-            t0 = 1
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l37]
-            t0 *= t1
-            a0 := t0
-            t0 = mem64[stack + frame.l36]
-            a1 := t0
-            invoke math.divide_signed_64
-            t0 := r0
-            t0 = sext32(t0)
-            a1 := t0
-            a0 = mem64[stack + frame.e0]
-            invoke i32_max
-            t0 := r0
-            mem64[stack + frame.l39] = t0
-            else
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.l39] = t0
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l36]
+            t1 = mem64[stack + frame.l38]
             t0 *= t1
             a0 := t0
             t0 = mem64[stack + frame.l37]
@@ -10060,20 +10074,27 @@ paint_widget_content:
             a0 = mem64[stack + frame.e0]
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l38] = t0
-            end
-            t0 = mem64[stack + frame.l27]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l38]
-            t0 -= t1
-            t0 = sext32(t0)
-            t0 >>>= 1
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
             mem64[stack + frame.l40] = t0
+            else
+            t0 = mem64[stack + frame.l31]
+            mem64[stack + frame.l40] = t0
+            t0 = 1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l37]
+            t0 *= t1
+            a0 := t0
+            t0 = mem64[stack + frame.l38]
+            a1 := t0
+            invoke math.divide_signed_64
+            t0 := r0
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            mem64[stack + frame.l39] = t0
+            end
             t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l30]
@@ -10086,7 +10107,19 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l41] = t0
-            addr_stack @t0, frame.l42
+            t0 = mem64[stack + frame.l29]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l40]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l42] = t0
+            addr_stack @t0, frame.l43
             a0 := t0
             t0 := r_s0
             t0 += 64
@@ -10106,7 +10139,7 @@ paint_widget_content:
             a4 := t0
             invoke blit.surface_init
             t0 := r0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -10126,20 +10159,20 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l42]
             t1 = mem64[stack + frame.e0]
             t1 += 20
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l38]
+            t0 = mem64[stack + frame.l39]
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l40]
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 28
@@ -10147,9 +10180,9 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l42
-            a1 := t0
             addr_stack @t0, frame.l43
+            a1 := t0
+            addr_stack @t0, frame.l44
             a2 := t0
             invoke blit.scale_bilinear
             else
@@ -10228,7 +10261,7 @@ paint_widget_content:
             .L161:
             .L157:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -10263,30 +10296,30 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem64[t1] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem32[t1] = t0
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l45
             a1 := t0
             invoke vec.render
             t0 := r0
@@ -10327,7 +10360,7 @@ paint_widget_content:
             end
             .L162:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l45
+            addr_stack @t0, frame.l46
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -10362,30 +10395,30 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem64[t1] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem32[t1] = t0
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l45
+            addr_stack @t0, frame.l46
             a1 := t0
             invoke vec.render
             t0 := r0
@@ -10401,40 +10434,40 @@ paint_widget_content:
             a1 := t0
             t0 = mem64[stack + frame.l2]
             a2 := t0
-            t0 := r_s1
+            t0 := r_s2
             a3 := t0
             t0 = mem64[stack + frame.l4]
             a4 := t0
             invoke paint_canvas_graph
             goto .L150
             .L140:
-            t0 := r_s2
+            t0 := r_s1
             t0 += 4
             t0 = smem32[t0]
             t1 = 0
             if t0 <s t1 then
-            t0 = mem64[stack + frame.l27]
-            mem64[stack + frame.l46] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.l47] = t0
-            t0 := r_s2
+            t0 = mem64[stack + frame.l30]
+            mem64[stack + frame.l48] = t0
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 3
             if t0 == t1 then
             t0 = 14
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l48] = t0
-            t0 = mem64[stack + frame.l46]
+            mem64[stack + frame.l49] = t0
+            t0 = mem64[stack + frame.l47]
             a0 := t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l49]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -10443,27 +10476,27 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l49]
             a2 := t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l49]
             a3 := t0
-            addr_stack @t0, frame.l49
+            addr_stack @t0, frame.l50
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_7916
+            addr.near @t0, _hstr_7946
             a1 := t0
             t0 = 18
             a2 := t0
-            addr_stack @t0, frame.l49
+            addr_stack @t0, frame.l50
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
-            mem64[stack + frame.l50] = t0
-            t0 = mem64[stack + frame.l50]
+            mem64[stack + frame.l51] = t0
+            t0 = mem64[stack + frame.l51]
             if t0 == 0 then
                 t0 = 1
             else
@@ -10472,45 +10505,45 @@ paint_widget_content:
             if t0 ~= 0 then
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_7929
+            addr.near @t0, _hstr_7959
             a1 := t0
             t0 = 20
             a2 := t0
-            addr_stack @t0, frame.l49
+            addr_stack @t0, frame.l50
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
-            mem64[stack + frame.l50] = t0
+            mem64[stack + frame.l51] = t0
             end
-            t0 = mem64[stack + frame.l50]
+            t0 = mem64[stack + frame.l51]
             if t0 == 0 then
                 t0 = 1
             else
                 t0 = 0
             end
             if t0 ~= 0 then
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             a0 := t0
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l47]
             a1 := t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             a2 := t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l49]
             a3 := t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             a4 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -10518,21 +10551,21 @@ paint_widget_content:
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            addr.near @t0, _hstr_7964
+            addr.near @t0, _hstr_7994
             a2 := t0
             t0 = 1
             a3 := t0
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             a4 := t0
             invoke draw_text_in_rect
             end
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l49]
             mem64[stack + frame.e0] = t0
             t0 = 4
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -10540,24 +10573,24 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l52] = t0
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l52]
+            mem64[stack + frame.l53] = t0
+            t0 = mem64[stack + frame.l47]
+            t1 = mem64[stack + frame.l53]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l46] = t0
+            mem64[stack + frame.l47] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l47]
-            t1 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l48]
+            t1 = mem64[stack + frame.l53]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l47] = t0
+            mem64[stack + frame.l48] = t0
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             t0 += 4
             t0 = mem32[t0]
@@ -10565,15 +10598,15 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = 16
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l53] = t0
-            t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.l54] = t0
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l54]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -10581,25 +10614,25 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l54] = t0
+            mem64[stack + frame.l55] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l55] = t0
-            t0 := r_s2
+            mem64[stack + frame.l56] = t0
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             t1 = 0
             if t0 == t1 then
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l30]
+            t1 = mem64[stack + frame.l54]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -10608,62 +10641,62 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l55]
             a1 := t0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             a2 := t0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             a3 := t0
-            addr_stack @t0, frame.l56
+            addr_stack @t0, frame.l57
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l55]
+            t0 = mem64[stack + frame.l56]
             a1 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             t0 += 4
             t0 = mem32[t0]
             a2 := t0
-            addr_stack @t0, frame.l56
+            addr_stack @t0, frame.l57
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             else
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l47]
             a0 := t0
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l55]
             a1 := t0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             a2 := t0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             a3 := t0
-            addr_stack @t0, frame.l56
+            addr_stack @t0, frame.l57
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l55]
+            t0 = mem64[stack + frame.l56]
             a1 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             t0 += 4
             t0 = mem32[t0]
             a2 := t0
-            addr_stack @t0, frame.l56
+            addr_stack @t0, frame.l57
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             mem64[stack + frame.e0] = t0
             t0 = 6
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -10671,26 +10704,26 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l57] = t0
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l57]
+            mem64[stack + frame.l58] = t0
+            t0 = mem64[stack + frame.l47]
+            t1 = mem64[stack + frame.l58]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l46] = t0
+            mem64[stack + frame.l47] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l47]
-            t1 = mem64[stack + frame.l57]
+            t0 = mem64[stack + frame.l48]
+            t1 = mem64[stack + frame.l58]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l47] = t0
+            mem64[stack + frame.l48] = t0
             end
             end
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
@@ -10698,48 +10731,48 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l58] = t0
-            addr_stack @t0, frame.l59
+            mem64[stack + frame.l59] = t0
+            addr_stack @t0, frame.l60
             a0 := t0
-            t0 = mem64[stack + frame.l46]
-            a1 := t0
-            t0 = mem64[stack + frame.l28]
-            a2 := t0
             t0 = mem64[stack + frame.l47]
+            a1 := t0
+            t0 = mem64[stack + frame.l29]
+            a2 := t0
+            t0 = mem64[stack + frame.l48]
             a3 := t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             a4 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 208
             t0 = mem32[t0]
             t1 = 2
             t0 &= t1
             t1 = 0
             if t0 ~= t1 then
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 13
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 208
             t0 = mem32[t0]
             t1 = 4
@@ -10753,7 +10786,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L164
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 4
             t0 = mem8[t0]
             t1 = 0
@@ -10764,14 +10797,14 @@ paint_widget_content:
             end
             .L164:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 208
             t0 = mem32[t0]
             t1 = 4
@@ -10785,7 +10818,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L165
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 4
             t0 = mem8[t0]
             t1 = 2
@@ -10796,14 +10829,14 @@ paint_widget_content:
             end
             .L165:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 3
@@ -10815,7 +10848,7 @@ paint_widget_content:
             if t0 ~= 0 then
                 goto .L166
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 96
             t0 += 4
             t0 = mem32[t0]
@@ -10827,14 +10860,14 @@ paint_widget_content:
             end
             .L166:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -10846,23 +10879,23 @@ paint_widget_content:
             end
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             a2 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l59
+            addr_stack @t0, frame.l60
             a4 := t0
             invoke draw_text_in_rect
             end
             end
             goto .L150
             .L141:
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             r_s3 := t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
@@ -10870,8 +10903,8 @@ paint_widget_content:
             a1 := t0
             invoke layout.mode_buttons_count
             t0 := r0
-            mem64[stack + frame.l61] = t0
-            t0 = mem64[stack + frame.l61]
+            mem64[stack + frame.l62] = t0
+            t0 = mem64[stack + frame.l62]
             t1 = 0
             if t0 >s t1 then
                 t0 = 1
@@ -10890,44 +10923,44 @@ paint_widget_content:
             end
             .L167:
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             a0 := t0
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l62]
             a1 := t0
             invoke math.divide_signed_64
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l62] = t0
+            mem64[stack + frame.l63] = t0
             t0 = 3
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 160
             t0 = smem32[t0]
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l63] = t0
+            mem64[stack + frame.l64] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
-            mem64[stack + frame.l64] = t0
+            mem64[stack + frame.l65] = t0
             movi @t0, 1476395008
             a0 := t0
             t0 := r_s3
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l65] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l66] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 2348810240
             a0 := t0
@@ -10935,23 +10968,23 @@ paint_widget_content:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l65] = t0
+            mem64[stack + frame.l66] = t0
             end
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem64[stack + frame.l66] = t0
-            t0 = mem64[stack + frame.l18]
+            mem64[stack + frame.l67] = t0
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l0]
             t0 += 131
             t0 = smem8[t0]
             t0 = sext32(t0)
-            mem64[stack + frame.l66] = t0
+            mem64[stack + frame.l67] = t0
             end
             t0 = 0
             r_s4 := t0
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e0] = t0
             .L168:
             t0 := r_s4
@@ -10959,90 +10992,90 @@ paint_widget_content:
             if t0 >=s t1 then
                 goto .L170
             end
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e1] = t0
             t0 := r_s4
-            t1 = mem64[stack + frame.l62]
+            t1 = mem64[stack + frame.l63]
             t0 *= t1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l68] = t0
-            t0 = mem64[stack + frame.l62]
             mem64[stack + frame.l69] = t0
+            t0 = mem64[stack + frame.l63]
+            mem64[stack + frame.l70] = t0
             t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l62]
             t0 -= 1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l68]
+            t1 = mem64[stack + frame.l69]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l69] = t0
+            mem64[stack + frame.l70] = t0
             end
             t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-            addr_stack @t0, frame.l70
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l68]
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l70
-            t0 += 4
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l70
-            t0 += 8
+            addr_stack @t0, frame.l71
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l69]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
+            t0 += 4
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l71
+            t0 += 8
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l70]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l71
             t0 += 12
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             t0 := r_s4
             t1 = 0
             if t0 == t1 then
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 16
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l64]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 28
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l64]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 16
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 28
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -11051,44 +11084,44 @@ paint_widget_content:
             end
             t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l62]
             t0 -= 1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 20
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l64]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 24
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l64]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 20
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 24
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             end
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 32
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 1073741824
@@ -11100,10 +11133,10 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 36
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 805306368
@@ -11115,10 +11148,10 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 40
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 3288334336
@@ -11130,7 +11163,7 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 52
             mem64[stack + frame.e1] = t0
             movi @t0, 1207959552
@@ -11142,10 +11175,10 @@ paint_widget_content:
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 32
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 1140850688
@@ -11157,10 +11190,10 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 36
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 1442840576
@@ -11172,10 +11205,10 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 40
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 3355443200
@@ -11187,7 +11220,7 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 52
             mem64[stack + frame.e1] = t0
             movi @t0, 704643072
@@ -11199,14 +11232,14 @@ paint_widget_content:
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 44
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             t0:32 := t0:32
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             t0 += 48
             mem64[stack + frame.e1] = t0
             t0 = 15
@@ -11218,7 +11251,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e2]
             t0 |= t1
             mem64[stack + frame.e2] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -11230,38 +11263,38 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l70
+            addr_stack @t0, frame.l71
             a1 := t0
             invoke surf.draw_bordered_box_ex
             else
             t0 := r_s4
-            t1 = mem64[stack + frame.l66]
+            t1 = mem64[stack + frame.l67]
             if t0 == t1 then
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l68]
-            t1 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l69]
+            t1 = mem64[stack + frame.l65]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 4
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l65]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l69]
+            t0 = mem64[stack + frame.l70]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -11273,14 +11306,14 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 12
             mem64[stack + frame.e1] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -11294,37 +11327,37 @@ paint_widget_content:
             mem32[t1] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l63]
-            t1 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l64]
+            t1 = mem64[stack + frame.l65]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l72] = t0
+            mem64[stack + frame.l73] = t0
             t0 := r_s4
             t1 = 0
             if t0 == t1 then
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 16
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l72]
+            t0 = mem64[stack + frame.l73]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 28
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l72]
+            t0 = mem64[stack + frame.l73]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 16
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 28
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -11333,32 +11366,32 @@ paint_widget_content:
             end
             t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l62]
             t0 -= 1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 20
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l72]
+            t0 = mem64[stack + frame.l73]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 24
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l72]
+            t0 = mem64[stack + frame.l73]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 20
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 24
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -11371,8 +11404,8 @@ paint_widget_content:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l73] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l74] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 347123888
             a0 := t0
@@ -11380,39 +11413,39 @@ paint_widget_content:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l73] = t0
+            mem64[stack + frame.l74] = t0
             end
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 32
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l73]
+            t0 = mem64[stack + frame.l74]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 36
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l73]
+            t0 = mem64[stack + frame.l74]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 40
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 44
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 48
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             t0 += 52
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -11421,7 +11454,7 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l72
             a1 := t0
             invoke surf.draw_bordered_box_ex
             end
@@ -11438,7 +11471,7 @@ paint_widget_content:
             end
             t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             t1 := t0
@@ -11456,7 +11489,7 @@ paint_widget_content:
             t0 -= 1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             t1 := t0
@@ -11471,20 +11504,20 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l68]
+            t0 = mem64[stack + frame.l69]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l65]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             mem64[stack + frame.e4] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e5] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -11495,7 +11528,7 @@ paint_widget_content:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e5] = t0
-            t0 = mem64[stack + frame.l65]
+            t0 = mem64[stack + frame.l66]
             a5 := t0
             a0 = mem64[stack + frame.e1]
             a1 = mem64[stack + frame.e2]
@@ -11511,29 +11544,29 @@ paint_widget_content:
             t0 := r_s4
             a2 := t0
             invoke layout.mode_buttons_item
-            mem64[stack + frame.l74] = r0
-            mem64[stack + frame.l75] = r1
+            mem64[stack + frame.l75] = r0
+            mem64[stack + frame.l76] = r1
             t0 = mem64[stack + frame.l0]
             t0 += 16
             t0 = mem64[t0]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l74]
+            t0 = mem64[stack + frame.l75]
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            mem64[stack + frame.l76] = t0
-            t0 = mem64[stack + frame.l12]
             mem64[stack + frame.l77] = t0
+            t0 = mem64[stack + frame.l13]
+            mem64[stack + frame.l78] = t0
             t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 4288322202
             a0 := t0
@@ -11541,7 +11574,7 @@ paint_widget_content:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l77] = t0
+            mem64[stack + frame.l78] = t0
             else
             movi @t0, 4285164138
             a0 := t0
@@ -11549,10 +11582,10 @@ paint_widget_content:
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l77] = t0
+            mem64[stack + frame.l78] = t0
             end
             else
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l0]
             a0 := t0
@@ -11567,19 +11600,19 @@ paint_widget_content:
             a0 = mem64[stack + frame.e1]
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l77] = t0
+            mem64[stack + frame.l78] = t0
             else
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l15]
             a0 := t0
             t0 := r_s3
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l77] = t0
+            mem64[stack + frame.l78] = t0
             end
             end
             end
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l76]
             t1 = 5
             if t0 >u t1 then
                 t0 = 1
@@ -11589,11 +11622,11 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L173
             end
-            t0 = mem64[stack + frame.l76]
+            t0 = mem64[stack + frame.l77]
             a0 := t0
             t0 = 5
             a1 := t0
-            addr.near @t0, _hstr_8782
+            addr.near @t0, _hstr_8812
             a2 := t0
             t0 = 5
             a3 := t0
@@ -11603,15 +11636,15 @@ paint_widget_content:
             if t0 ~= 0 then
             t0 = 16
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l78] = t0
-            t0 = mem64[stack + frame.l68]
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.l79] = t0
             t0 = mem64[stack + frame.l69]
-            t1 = mem64[stack + frame.l78]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l70]
+            t1 = mem64[stack + frame.l79]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -11620,10 +11653,10 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.l78]
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l79]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -11632,52 +11665,52 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l78]
+            t0 = mem64[stack + frame.l79]
             a2 := t0
-            t0 = mem64[stack + frame.l78]
+            t0 = mem64[stack + frame.l79]
             a3 := t0
-            addr_stack @t0, frame.l79
+            addr_stack @t0, frame.l80
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l76]
+            t0 = mem64[stack + frame.l77]
             mem64[stack + frame.e1] = t0
             t0 = 5
             t1 = mem64[stack + frame.e1]
             t0 += t1
             a1 := t0
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l76]
             t0 -= 5
             t0:32 := t0:32
             a2 := t0
-            addr_stack @t0, frame.l79
+            addr_stack @t0, frame.l80
             a3 := t0
-            t0 = mem64[stack + frame.l77]
+            t0 = mem64[stack + frame.l78]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             else
-            addr_stack @t0, frame.l80
+            addr_stack @t0, frame.l81
             a0 := t0
-            t0 = mem64[stack + frame.l68]
-            a1 := t0
-            t0 = mem64[stack + frame.l8]
-            a2 := t0
             t0 = mem64[stack + frame.l69]
+            a1 := t0
+            t0 = mem64[stack + frame.l9]
+            a2 := t0
+            t0 = mem64[stack + frame.l70]
             a3 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             a4 := t0
-            t0 = mem64[stack + frame.l77]
+            t0 = mem64[stack + frame.l78]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l80
+            addr_stack @t0, frame.l81
             t0 += 20
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l80
+            addr_stack @t0, frame.l81
             t0 += 24
             mem64[stack + frame.e1] = t0
             t0 = 1
@@ -11685,13 +11718,13 @@ paint_widget_content:
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            t0 = mem64[stack + frame.l76]
+            t0 = mem64[stack + frame.l77]
             a2 := t0
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l76]
             a3 := t0
-            addr_stack @t0, frame.l80
+            addr_stack @t0, frame.l81
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -11705,12 +11738,12 @@ paint_widget_content:
             end
             goto .L150
             .L142:
-            t0 = mem64[stack + frame.l11]
-            mem64[stack + frame.l81] = t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.l82] = t0
+            t0 = mem64[stack + frame.l82]
             t1 = 0
             if t0 >u t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 8
@@ -11721,70 +11754,70 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l82] = t0
-            t0 = 0
             mem64[stack + frame.l83] = t0
-            t0 = mem64[stack + frame.l82]
+            t0 = 0
+            mem64[stack + frame.l84] = t0
+            t0 = mem64[stack + frame.l83]
             if t0 ~= 0 then
             movi @t0, 65536
-            mem64[stack + frame.l83] = t0
+            mem64[stack + frame.l84] = t0
             end
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = mem64[stack + frame.l2]
             a1 := t0
             invoke types.find_ctrl_anim
-            mem64[stack + frame.l84] = r0
-            mem64[stack + frame.l85] = r1
-            t0 = mem64[stack + frame.l85]
+            mem64[stack + frame.l85] = r0
+            mem64[stack + frame.l86] = r1
+            t0 = mem64[stack + frame.l86]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l84]
-            mem64[stack + frame.l83] = t0
+            t0 = mem64[stack + frame.l85]
+            mem64[stack + frame.l84] = t0
             end
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l86] = t0
-            t0 = mem64[stack + frame.l10]
-            t0 >>>= 1
             mem64[stack + frame.l87] = t0
-            t0 = 176
+            t0 = mem64[stack + frame.l11]
+            t0 >>>= 1
             mem64[stack + frame.l88] = t0
-            movi @t0, 16777215
+            t0 = 176
             mem64[stack + frame.l89] = t0
-            t0 = mem64[stack + frame.l16]
+            movi @t0, 16777215
+            mem64[stack + frame.l90] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = 16
-            mem64[stack + frame.l88] = t0
-            movi @t0, 11579568
             mem64[stack + frame.l89] = t0
+            movi @t0, 11579568
+            mem64[stack + frame.l90] = t0
             end
-            addr_stack @t0, frame.l90
+            addr_stack @t0, frame.l91
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
-            t1 += 4
             mem32[t1] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
-            t1 += 8
+            t1 += 4
             mem32[t1] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
+            t1 += 8
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l87]
+            t0 = mem64[stack + frame.l88]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l86]
+            t0 = mem64[stack + frame.l87]
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             t1 += 20
@@ -11793,9 +11826,9 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l88]
+            t0 = mem64[stack + frame.l89]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -11807,11 +11840,11 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l89]
+            t0 = mem64[stack + frame.l90]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            addr_stack @t0, frame.l90
+            addr_stack @t0, frame.l91
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -11819,7 +11852,7 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l90
+            addr_stack @t0, frame.l91
             a1 := t0
             invoke effects.draw_elevation_shadow_ex
             end
@@ -11829,198 +11862,198 @@ paint_widget_content:
             a0 := t0
             invoke color.fill_highlight
             t0 := r0
-            mem64[stack + frame.l91] = t0
-            t0 = mem64[stack + frame.l21]
             mem64[stack + frame.l92] = t0
             t0 = mem64[stack + frame.l22]
             mem64[stack + frame.l93] = t0
-            t0 = mem64[stack + frame.l91]
+            t0 = mem64[stack + frame.l23]
             mem64[stack + frame.l94] = t0
+            t0 = mem64[stack + frame.l92]
+            mem64[stack + frame.l95] = t0
+            t0 = mem64[stack + frame.l20]
+            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l23]
+            mem64[stack + frame.l93] = t0
+            t0 = mem64[stack + frame.l23]
+            mem64[stack + frame.l94] = t0
+            t0 = 0
+            mem64[stack + frame.l95] = t0
+            else
             t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l22]
-            mem64[stack + frame.l92] = t0
-            t0 = mem64[stack + frame.l22]
-            mem64[stack + frame.l93] = t0
-            t0 = 0
-            mem64[stack + frame.l94] = t0
-            else
-            t0 = mem64[stack + frame.l18]
-            if t0 ~= 0 then
-            t0 = mem64[stack + frame.l21]
             a0 := t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a1 := t0
             invoke color.suggested_hover_bottom
             t0 := r0
-            mem64[stack + frame.l93] = t0
+            mem64[stack + frame.l94] = t0
             end
             end
-            t0 = mem64[stack + frame.l22]
-            mem64[stack + frame.l95] = t0
-            movi @t0, 4292138196
+            t0 = mem64[stack + frame.l23]
             mem64[stack + frame.l96] = t0
-            movi @t0, 4293190884
+            movi @t0, 4292138196
             mem64[stack + frame.l97] = t0
-            movi @t0, 1677721600
+            movi @t0, 4293190884
             mem64[stack + frame.l98] = t0
-            movi @t0, 939524096
+            movi @t0, 1677721600
             mem64[stack + frame.l99] = t0
-            t0 = mem64[stack + frame.l16]
+            movi @t0, 939524096
+            mem64[stack + frame.l100] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
             movi @t0, 4279769112
-            mem64[stack + frame.l96] = t0
+            mem64[stack + frame.l97] = t0
             movi @t0, 4280295456
-            mem64[stack + frame.l97] = t0
-            else
-            t0 = mem64[stack + frame.l18]
-            if t0 ~= 0 then
-            movi @t0, 4280690214
-            mem64[stack + frame.l96] = t0
-            movi @t0, 4281348144
-            mem64[stack + frame.l97] = t0
-            else
-            movi @t0, 4280163870
-            mem64[stack + frame.l96] = t0
-            movi @t0, 4280690214
-            mem64[stack + frame.l97] = t0
-            end
-            end
-            t0 = mem64[stack + frame.l18]
-            if t0 ~= 0 then
-            movi @t0, 3087007744
             mem64[stack + frame.l98] = t0
-            else
-            movi @t0, 2550136832
-            mem64[stack + frame.l98] = t0
-            end
-            movi @t0, 1879048192
-            mem64[stack + frame.l99] = t0
             else
             t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            movi @t0, 4290953922
-            mem64[stack + frame.l96] = t0
-            movi @t0, 4291875024
+            movi @t0, 4280690214
             mem64[stack + frame.l97] = t0
+            movi @t0, 4281348144
+            mem64[stack + frame.l98] = t0
             else
-            t0 = mem64[stack + frame.l18]
-            if t0 ~= 0 then
-            movi @t0, 4291611852
-            mem64[stack + frame.l96] = t0
-            movi @t0, 4292532954
+            movi @t0, 4280163870
             mem64[stack + frame.l97] = t0
-            end
-            end
-            t0 = mem64[stack + frame.l18]
-            if t0 ~= 0 then
-            movi @t0, 2080374784
+            movi @t0, 4280690214
             mem64[stack + frame.l98] = t0
             end
             end
-            addr_stack @t0, frame.l100
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 4
+            t0 = mem64[stack + frame.l19]
+            if t0 ~= 0 then
+            movi @t0, 3087007744
+            mem64[stack + frame.l99] = t0
+            else
+            movi @t0, 2550136832
+            mem64[stack + frame.l99] = t0
+            end
+            movi @t0, 1879048192
+            mem64[stack + frame.l100] = t0
+            else
+            t0 = mem64[stack + frame.l20]
+            if t0 ~= 0 then
+            movi @t0, 4290953922
+            mem64[stack + frame.l97] = t0
+            movi @t0, 4291875024
+            mem64[stack + frame.l98] = t0
+            else
+            t0 = mem64[stack + frame.l19]
+            if t0 ~= 0 then
+            movi @t0, 4291611852
+            mem64[stack + frame.l97] = t0
+            movi @t0, 4292532954
+            mem64[stack + frame.l98] = t0
+            end
+            end
+            t0 = mem64[stack + frame.l19]
+            if t0 ~= 0 then
+            movi @t0, 2080374784
+            mem64[stack + frame.l99] = t0
+            end
+            end
+            addr_stack @t0, frame.l101
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 8
+            addr_stack @t0, frame.l101
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 12
+            addr_stack @t0, frame.l101
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l101
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l87]
+            t0 = mem64[stack + frame.l88]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l87]
+            t0 = mem64[stack + frame.l88]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l87]
+            t0 = mem64[stack + frame.l88]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 28
             mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l88]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l101
+            t0 += 44
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l87]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 44
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l86]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             movi @t1, 65536
             if t0 >=u t1 then
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l92]
-            a0 := t0
-            t0 = mem64[stack + frame.l81]
-            a1 := t0
-            invoke apply_opacity
-            t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l93]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 40
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l95]
-            a0 := t0
-            t0 = mem64[stack + frame.l81]
-            a1 := t0
-            invoke apply_opacity
-            t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 52
+            addr_stack @t0, frame.l101
+            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l94]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
+            t0 += 40
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l96]
+            a0 := t0
+            t0 = mem64[stack + frame.l82]
+            a1 := t0
+            invoke apply_opacity
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l101
+            t0 += 52
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l95]
+            a0 := t0
+            t0 = mem64[stack + frame.l82]
+            a1 := t0
+            invoke apply_opacity
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l101
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12032,7 +12065,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -12042,54 +12075,54 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             t1 = 0
             if t0 == t1 then
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l96]
-            a0 := t0
-            t0 = mem64[stack + frame.l81]
-            a1 := t0
-            invoke apply_opacity
-            t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l97]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 40
+            addr_stack @t0, frame.l101
+            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l98]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 52
+            addr_stack @t0, frame.l101
+            t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l99]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
+            t0 += 52
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l100]
+            a0 := t0
+            t0 = mem64[stack + frame.l82]
+            a1 := t0
+            invoke apply_opacity
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l101
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12101,7 +12134,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -12111,86 +12144,86 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l96]
-            a0 := t0
-            t0 = mem64[stack + frame.l92]
-            a1 := t0
-            t0 = mem64[stack + frame.l83]
-            a2 := t0
-            invoke color.lerp_linear_rgb
-            t0 := r0
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l81]
-            a1 := t0
-            a0 = mem64[stack + frame.e1]
-            invoke apply_opacity
-            t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l97]
             a0 := t0
             t0 = mem64[stack + frame.l93]
             a1 := t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             a2 := t0
             invoke color.lerp_linear_rgb
             t0 := r0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             a0 = mem64[stack + frame.e1]
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 40
+            addr_stack @t0, frame.l101
+            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l98]
             a0 := t0
-            t0 = mem64[stack + frame.l95]
+            t0 = mem64[stack + frame.l94]
             a1 := t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             a2 := t0
             invoke color.lerp_linear_rgb
             t0 := r0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             a0 = mem64[stack + frame.e1]
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l100
-            t0 += 52
+            addr_stack @t0, frame.l101
+            t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l99]
             a0 := t0
-            t0 = mem64[stack + frame.l94]
+            t0 = mem64[stack + frame.l96]
             a1 := t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             a2 := t0
             invoke color.lerp_linear_rgb
             t0 := r0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             a0 = mem64[stack + frame.e1]
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l83]
+            addr_stack @t0, frame.l101
+            t0 += 52
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l100]
+            a0 := t0
+            t0 = mem64[stack + frame.l95]
+            a1 := t0
+            t0 = mem64[stack + frame.l84]
+            a2 := t0
+            invoke color.lerp_linear_rgb
+            t0 := r0
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l82]
+            a1 := t0
+            a0 = mem64[stack + frame.e1]
+            invoke apply_opacity
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l84]
             t1 = 32768
             if t0 >=u t1 then
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12202,7 +12235,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -12212,7 +12245,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12224,7 +12257,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -12239,21 +12272,21 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l100
+            addr_stack @t0, frame.l101
             a1 := t0
             invoke surf.draw_bordered_box_ex
             t0 = 2
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
-            mem64[stack + frame.l101] = t0
+            mem64[stack + frame.l102] = t0
             t0 = 6
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l101]
+            t0 = mem64[stack + frame.l102]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -12263,123 +12296,123 @@ paint_widget_content:
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l102] = t0
-            t0 = mem64[stack + frame.l102]
-            t0 >>>= 1
             mem64[stack + frame.l103] = t0
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.l101]
-            t0 += t1
-            t0 = sext32(t0)
+            t0 = mem64[stack + frame.l103]
+            t0 >>>= 1
             mem64[stack + frame.l104] = t0
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l102]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l101]
-            t0 -= t1
+            mem64[stack + frame.l105] = t0
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
+            t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l102]
             t0 -= t1
             t0 = sext32(t0)
-            mem64[stack + frame.l105] = t0
-            t0 = mem64[stack + frame.l104]
-            a0 := t0
+            t1 = mem64[stack + frame.l103]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l106] = t0
             t0 = mem64[stack + frame.l105]
+            a0 := t0
+            t0 = mem64[stack + frame.l106]
             a1 := t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             a2 := t0
             invoke motion.lerp_i32
             t0 := r0
-            mem64[stack + frame.l106] = t0
-            t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.l101]
+            mem64[stack + frame.l107] = t0
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l102]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l107] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l108] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 t0 = 1
             else
                 t0 = 0
             end
             if t0 ~= 0 then
-            addr_stack @t0, frame.l108
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l106]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l108
-            t0 += 4
+            addr_stack @t0, frame.l109
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l107]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l108
+            addr_stack @t0, frame.l109
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l108]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l109
             t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l102]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l108
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l102]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l108
-            t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l103]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l108
+            addr_stack @t0, frame.l109
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l103]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l109
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l104]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l109
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l108
+            addr_stack @t0, frame.l109
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = 62
-            mem64[stack + frame.l109] = t0
-            t0 = mem64[stack + frame.l18]
+            mem64[stack + frame.l110] = t0
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
             t0 = 74
-            mem64[stack + frame.l109] = t0
+            mem64[stack + frame.l110] = t0
             end
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = 96
-            mem64[stack + frame.l109] = t0
+            mem64[stack + frame.l110] = t0
             end
-            addr_stack @t0, frame.l108
+            addr_stack @t0, frame.l109
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l109]
+            t0 = mem64[stack + frame.l110]
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l108
+            addr_stack @t0, frame.l109
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -12387,106 +12420,106 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l108
+            addr_stack @t0, frame.l109
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
             end
-            addr_stack @t0, frame.l110
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l106]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l110
-            t0 += 4
+            addr_stack @t0, frame.l111
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l107]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l108]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l111
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l102]
+            t0 = mem64[stack + frame.l103]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l102]
+            t0 = mem64[stack + frame.l103]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l103]
+            t0 = mem64[stack + frame.l104]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l103]
+            t0 = mem64[stack + frame.l104]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l103]
+            t0 = mem64[stack + frame.l104]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l103]
+            t0 = mem64[stack + frame.l104]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l86]
+            t0 = mem64[stack + frame.l87]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4293717228
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4292927712
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2080374784
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12494,66 +12527,66 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4293848814
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2080374784
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             a0 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12565,7 +12598,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -12578,18 +12611,18 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             a1 := t0
             invoke surf.draw_bordered_box_ex
             end
             goto .L150
             .L143:
-            t0 = mem64[stack + frame.l11]
-            mem64[stack + frame.l111] = t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.l112] = t0
+            t0 = mem64[stack + frame.l112]
             t1 = 0
             if t0 >u t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 8
@@ -12600,8 +12633,8 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l112] = t0
-            t0 := r_s2
+            mem64[stack + frame.l113] = t0
+            t0 := r_s1
             t0 += 27
             t0 = mem8[t0]
             t1 = 1
@@ -12612,20 +12645,20 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l113] = t0
+            mem64[stack + frame.l114] = t0
             t0 = 16
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l114] = t0
-            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.l115] = t0
             t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.l116] = t0
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l115]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -12633,23 +12666,23 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l116] = t0
+            mem64[stack + frame.l117] = t0
             t0 = 3
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
-            mem64[stack + frame.l117] = t0
+            mem64[stack + frame.l118] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l118] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l119] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 t0 = 1
             else
@@ -12657,36 +12690,36 @@ paint_widget_content:
             end
             if t0 ~= 0 then
             t0 = 44
-            mem64[stack + frame.l119] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l120] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = 72
-            mem64[stack + frame.l119] = t0
+            mem64[stack + frame.l120] = t0
             end
-            addr_stack @t0, frame.l120
+            addr_stack @t0, frame.l121
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l115]
+            t0 = mem64[stack + frame.l116]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l116]
+            t0 = mem64[stack + frame.l117]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l117]
+            t0 = mem64[stack + frame.l118]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -12695,16 +12728,16 @@ paint_widget_content:
             mem32[t1] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l119]
+            t0 = mem64[stack + frame.l120]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -12712,7 +12745,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            addr_stack @t0, frame.l120
+            addr_stack @t0, frame.l121
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -12720,65 +12753,65 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l120
+            addr_stack @t0, frame.l121
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
             end
-            addr_stack @t0, frame.l121
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l115]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l121
-            t0 += 4
+            addr_stack @t0, frame.l122
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l116]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l117]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l122
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 16
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l117]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l121
-            t0 += 20
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l117]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l121
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l117]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l121
-            t0 += 28
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l117]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l121
-            t0 += 44
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l118]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
+            t0 += 20
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l118]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l122
+            t0 += 24
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l118]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l122
+            t0 += 28
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l118]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l122
+            t0 += 44
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l119]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l122
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -12790,7 +12823,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -12799,11 +12832,11 @@ paint_widget_content:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l112]
+            t0 = mem64[stack + frame.l113]
             if t0 ~= 0 then
                 goto .L174
             end
-            t0 = mem64[stack + frame.l113]
+            t0 = mem64[stack + frame.l114]
             .L174:
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l0]
@@ -12812,108 +12845,108 @@ paint_widget_content:
             a0 := t0
             invoke color.fill_highlight
             t0 := r0
-            mem64[stack + frame.l122] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l123] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l21]
-            a0 := t0
             t0 = mem64[stack + frame.l22]
+            a0 := t0
+            t0 = mem64[stack + frame.l23]
             a1 := t0
             invoke color.suggested_hover_bottom
             t0 := r0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             a0 = mem64[stack + frame.e1]
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l122]
+            t0 = mem64[stack + frame.l123]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l21]
-            a0 := t0
-            t0 = mem64[stack + frame.l111]
-            a1 := t0
-            invoke apply_opacity
-            t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l121
-            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l22]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
+            t0 += 36
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l23]
+            a0 := t0
+            t0 = mem64[stack + frame.l112]
+            a1 := t0
+            invoke apply_opacity
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l122]
+            t0 = mem64[stack + frame.l123]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -12921,148 +12954,148 @@ paint_widget_content:
             mem32[t1] = t0
             end
             end
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4280953386
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4280953386
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 3087007744
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4283058762
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4282269246
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 3087007744
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 414232752
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4282532418
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4281874488
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2550136832
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 313569456
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -13071,53 +13104,53 @@ paint_widget_content:
             end
             end
             else
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4293059298
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4293059298
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2147483648
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 939524096
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -13129,7 +13162,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -13139,92 +13172,92 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4294177779
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2147483648
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3724541951
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4293783021
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -13237,77 +13270,65 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l121
+            addr_stack @t0, frame.l122
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             a0 := t0
             invoke color.contrast_ink
             t0 := r0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l123] = t0
-            t0 = mem64[stack + frame.l17]
+            mem64[stack + frame.l124] = t0
+            t0 = mem64[stack + frame.l18]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 4291875024
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l123] = t0
+            mem64[stack + frame.l124] = t0
             else
             movi @t0, 4294967295
             a0 := t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l123] = t0
+            mem64[stack + frame.l124] = t0
             end
             end
-            t0 = mem64[stack + frame.l113]
+            t0 = mem64[stack + frame.l114]
             if t0 ~= 0 then
             t0 = 6
             a0 := t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t0 -= 6
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l124] = t0
+            mem64[stack + frame.l125] = t0
             t0 = 2
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
-            mem64[stack + frame.l125] = t0
+            mem64[stack + frame.l126] = t0
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l115]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l114]
-            t1 = mem64[stack + frame.l124]
-            t0 -= t1
-            t0 = sext32(t0)
-            t0 >>>= 1
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
-            a1 := t0
             t0 = mem64[stack + frame.l116]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t1 = mem64[stack + frame.l125]
             t0 -= t1
             t0 = sext32(t0)
@@ -13316,50 +13337,62 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
+            a1 := t0
+            t0 = mem64[stack + frame.l117]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l115]
+            t1 = mem64[stack + frame.l126]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
             a2 := t0
-            t0 = mem64[stack + frame.l124]
-            a3 := t0
             t0 = mem64[stack + frame.l125]
+            a3 := t0
+            t0 = mem64[stack + frame.l126]
             a4 := t0
-            t0 = mem64[stack + frame.l123]
+            t0 = mem64[stack + frame.l124]
             a5 := t0
             invoke fill_solid_rect
             else
-            t0 = mem64[stack + frame.l112]
+            t0 = mem64[stack + frame.l113]
             if t0 ~= 0 then
             t0 = 8
             a0 := t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t0 -= 4
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l126] = t0
-            t0 = mem64[stack + frame.l115]
-            t0 += 2
-            t0 = sext32(t0)
-            a0 := t0
+            mem64[stack + frame.l127] = t0
             t0 = mem64[stack + frame.l116]
             t0 += 2
             t0 = sext32(t0)
+            a0 := t0
+            t0 = mem64[stack + frame.l117]
+            t0 += 2
+            t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l126]
+            t0 = mem64[stack + frame.l127]
             a2 := t0
-            t0 = mem64[stack + frame.l126]
+            t0 = mem64[stack + frame.l127]
             a3 := t0
-            addr_stack @t0, frame.l127
+            addr_stack @t0, frame.l128
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_10183
+            addr.near @t0, _hstr_10213
             a1 := t0
             t0 = 22
             a2 := t0
-            addr_stack @t0, frame.l127
+            addr_stack @t0, frame.l128
             a3 := t0
-            t0 = mem64[stack + frame.l123]
+            t0 = mem64[stack + frame.l124]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
@@ -13372,17 +13405,17 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l115]
+            t0 = mem64[stack + frame.l116]
             t0 += 4
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l116]
+            t0 = mem64[stack + frame.l117]
             t0 += 4
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
             t0 = 4
             a0 := t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t0 -= 8
             t0 = sext32(t0)
             a1 := t0
@@ -13391,14 +13424,14 @@ paint_widget_content:
             mem64[stack + frame.e3] = t0
             t0 = 4
             a0 := t0
-            t0 = mem64[stack + frame.l114]
+            t0 = mem64[stack + frame.l115]
             t0 -= 8
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l123]
+            t0 = mem64[stack + frame.l124]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -13409,7 +13442,7 @@ paint_widget_content:
             end
             end
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
@@ -13417,49 +13450,49 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = 8
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l128] = t0
+            mem64[stack + frame.l129] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l129] = t0
-            t0 = mem64[stack + frame.l115]
-            t1 = mem64[stack + frame.l114]
-            t0 += t1
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.l128]
-            t0 += t1
-            t0 = sext32(t0)
             mem64[stack + frame.l130] = t0
-            addr_stack @t0, frame.l131
+            t0 = mem64[stack + frame.l116]
+            t1 = mem64[stack + frame.l115]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l129]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l131] = t0
+            addr_stack @t0, frame.l132
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l130]
+            t0 = mem64[stack + frame.l131]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e2] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l27]
-            t1 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l28]
+            t1 = mem64[stack + frame.l30]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l130]
+            t1 = mem64[stack + frame.l131]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -13467,36 +13500,36 @@ paint_widget_content:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l131
+            addr_stack @t0, frame.l132
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            t0 = mem64[stack + frame.l129]
+            t0 = mem64[stack + frame.l130]
             a2 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l131
+            addr_stack @t0, frame.l132
             a4 := t0
             invoke draw_text_in_rect
             end
             end
             goto .L150
             .L144:
-            t0 = mem64[stack + frame.l11]
-            mem64[stack + frame.l132] = t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.l133] = t0
+            t0 = mem64[stack + frame.l133]
             t1 = 0
             if t0 >u t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 8
@@ -13507,23 +13540,23 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l133] = t0
+            mem64[stack + frame.l134] = t0
             t0 = 16
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l134] = t0
-            t0 = mem64[stack + frame.l134]
-            t0 >>>= 1
             mem64[stack + frame.l135] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l135]
+            t0 >>>= 1
             mem64[stack + frame.l136] = t0
             t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.l137] = t0
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.l134]
+            t0 = mem64[stack + frame.l31]
+            t1 = mem64[stack + frame.l135]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -13531,16 +13564,16 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l137] = t0
+            mem64[stack + frame.l138] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l138] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l139] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 t0 = 1
             else
@@ -13548,36 +13581,36 @@ paint_widget_content:
             end
             if t0 ~= 0 then
             t0 = 44
-            mem64[stack + frame.l139] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l140] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = 72
-            mem64[stack + frame.l139] = t0
+            mem64[stack + frame.l140] = t0
             end
-            addr_stack @t0, frame.l140
+            addr_stack @t0, frame.l141
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l136]
+            t0 = mem64[stack + frame.l137]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l137]
+            t0 = mem64[stack + frame.l138]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l134]
+            t0 = mem64[stack + frame.l135]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l134]
+            t0 = mem64[stack + frame.l135]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l135]
+            t0 = mem64[stack + frame.l136]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -13586,16 +13619,16 @@ paint_widget_content:
             mem32[t1] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l139]
+            t0 = mem64[stack + frame.l140]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             t0:32 := t0:32
             a1 := t0
             invoke blit.mul255
@@ -13603,7 +13636,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            addr_stack @t0, frame.l140
+            addr_stack @t0, frame.l141
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -13611,65 +13644,65 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l140
+            addr_stack @t0, frame.l141
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
             end
-            addr_stack @t0, frame.l141
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l136]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 4
+            addr_stack @t0, frame.l142
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l137]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l134]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l134]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 16
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l135]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 20
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l135]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l135]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 28
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l135]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 44
+            addr_stack @t0, frame.l142
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l138]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l135]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l135]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l136]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
+            t0 += 20
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l136]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
+            t0 += 24
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l136]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
+            t0 += 28
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l136]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
+            t0 += 44
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l139]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -13681,7 +13714,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -13690,7 +13723,7 @@ paint_widget_content:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l133]
+            t0 = mem64[stack + frame.l134]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l0]
             t0 += 96
@@ -13698,108 +13731,108 @@ paint_widget_content:
             a0 := t0
             invoke color.fill_highlight
             t0 := r0
-            mem64[stack + frame.l142] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l143] = t0
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l21]
-            a0 := t0
             t0 = mem64[stack + frame.l22]
+            a0 := t0
+            t0 = mem64[stack + frame.l23]
             a1 := t0
             invoke color.suggested_hover_bottom
             t0 := r0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             a0 = mem64[stack + frame.e1]
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l142]
+            t0 = mem64[stack + frame.l143]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l21]
-            a0 := t0
-            t0 = mem64[stack + frame.l132]
-            a1 := t0
-            invoke apply_opacity
-            t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l141
-            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l22]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
+            t0 += 36
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l23]
+            a0 := t0
+            t0 = mem64[stack + frame.l133]
+            a1 := t0
+            invoke apply_opacity
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l142]
+            t0 = mem64[stack + frame.l143]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -13807,148 +13840,148 @@ paint_widget_content:
             mem32[t1] = t0
             end
             end
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4280953386
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4280953386
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 3087007744
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4283058762
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4282269246
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 3087007744
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 414232752
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4282532418
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4281874488
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2550136832
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 313569456
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -13957,53 +13990,53 @@ paint_widget_content:
             end
             end
             else
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4293059298
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4293059298
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2147483648
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 939524096
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -14015,7 +14048,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -14025,92 +14058,92 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4294177779
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 2147483648
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3724541951
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4293783021
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -14123,40 +14156,24 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l141
+            addr_stack @t0, frame.l142
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            t0 = mem64[stack + frame.l133]
+            t0 = mem64[stack + frame.l134]
             if t0 ~= 0 then
             t0 = 6
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l143] = t0
-            addr_stack @t0, frame.l144
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l136]
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l134]
-            t1 = mem64[stack + frame.l143]
-            t0 -= t1
-            t0 = sext32(t0)
-            t0 >>>= 1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l144
-            t0 += 4
+            mem64[stack + frame.l144] = t0
+            addr_stack @t0, frame.l145
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l137]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l134]
-            t1 = mem64[stack + frame.l143]
+            t0 = mem64[stack + frame.l135]
+            t1 = mem64[stack + frame.l144]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -14166,32 +14183,48 @@ paint_widget_content:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l138]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l135]
+            t1 = mem64[stack + frame.l144]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l145
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l143]
+            t0 = mem64[stack + frame.l144]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l143]
+            t0 = mem64[stack + frame.l144]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l143]
+            t0 = mem64[stack + frame.l144]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             if t0 == 0 then
                 t0 = 1
             else
@@ -14200,7 +14233,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L175
             end
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             a0 := t0
             invoke color.contrast_ink
             t0 := r0
@@ -14212,59 +14245,59 @@ paint_widget_content:
             end
             .L175:
             if t0 ~= 0 then
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4279900698
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4279900698
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4293980400
             a0 := t0
-            t0 = mem64[stack + frame.l132]
+            t0 = mem64[stack + frame.l133]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14273,11 +14306,11 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l144
+            addr_stack @t0, frame.l145
             a1 := t0
             invoke surf.draw_rounded_box
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
@@ -14285,49 +14318,49 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = 8
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l145] = t0
+            mem64[stack + frame.l146] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l146] = t0
-            t0 = mem64[stack + frame.l136]
-            t1 = mem64[stack + frame.l134]
-            t0 += t1
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.l145]
-            t0 += t1
-            t0 = sext32(t0)
             mem64[stack + frame.l147] = t0
-            addr_stack @t0, frame.l148
+            t0 = mem64[stack + frame.l137]
+            t1 = mem64[stack + frame.l135]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l146]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l148] = t0
+            addr_stack @t0, frame.l149
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l147]
+            t0 = mem64[stack + frame.l148]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e2] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l27]
-            t1 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l28]
+            t1 = mem64[stack + frame.l30]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l147]
+            t1 = mem64[stack + frame.l148]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -14335,69 +14368,69 @@ paint_widget_content:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l148
+            addr_stack @t0, frame.l149
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            t0 = mem64[stack + frame.l146]
+            t0 = mem64[stack + frame.l147]
             a2 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 72
             t0 += 4
             t0 = mem32[t0]
             a3 := t0
-            addr_stack @t0, frame.l148
+            addr_stack @t0, frame.l149
             a4 := t0
             invoke draw_text_in_rect
             end
             end
             goto .L150
             .L145:
-            t0 = mem64[stack + frame.l27]
-            mem64[stack + frame.l149] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.l150] = t0
+            t0 = mem64[stack + frame.l30]
+            mem64[stack + frame.l151] = t0
             t0 = 14
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l151] = t0
+            mem64[stack + frame.l152] = t0
             movi @t0, 4286216826
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l152] = t0
-            t0 = mem64[stack + frame.l16]
+            mem64[stack + frame.l153] = t0
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 4288322202
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
-            mem64[stack + frame.l152] = t0
+            mem64[stack + frame.l153] = t0
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 24
             t0 = mem8[t0]
             t1 = 17
             if t0 == t1 then
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l152]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -14406,30 +14439,30 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l152]
             a2 := t0
-            t0 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l152]
             a3 := t0
-            addr_stack @t0, frame.l153
+            addr_stack @t0, frame.l154
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_10989
+            addr.near @t0, _hstr_11019
             a1 := t0
             t0 = 18
             a2 := t0
-            addr_stack @t0, frame.l153
+            addr_stack @t0, frame.l154
             a3 := t0
-            t0 = mem64[stack + frame.l152]
+            t0 = mem64[stack + frame.l153]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
-            t0 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l152]
             mem64[stack + frame.e0] = t0
             t0 = 6
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -14437,40 +14470,40 @@ paint_widget_content:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l154] = t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l154]
+            mem64[stack + frame.l155] = t0
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l155]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l149] = t0
+            mem64[stack + frame.l150] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l150]
-            t1 = mem64[stack + frame.l154]
+            t0 = mem64[stack + frame.l151]
+            t1 = mem64[stack + frame.l155]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l150] = t0
-            t0 := r_s2
+            mem64[stack + frame.l151] = t0
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
             t1 = 0
             if t0 >u t1 then
-            t0 = mem64[stack + frame.l27]
-            t1 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l28]
+            t1 = mem64[stack + frame.l30]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l151]
+            t1 = mem64[stack + frame.l152]
             t0 -= t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l152]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -14479,57 +14512,57 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l152]
             a2 := t0
-            t0 = mem64[stack + frame.l151]
+            t0 = mem64[stack + frame.l152]
             a3 := t0
-            addr_stack @t0, frame.l155
+            addr_stack @t0, frame.l156
             a4 := t0
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_11047
+            addr.near @t0, _hstr_11077
             a1 := t0
             t0 = 19
             a2 := t0
-            addr_stack @t0, frame.l155
+            addr_stack @t0, frame.l156
             a3 := t0
-            t0 = mem64[stack + frame.l152]
+            t0 = mem64[stack + frame.l153]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l150]
-            t1 = mem64[stack + frame.l154]
+            t0 = mem64[stack + frame.l151]
+            t1 = mem64[stack + frame.l155]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l150] = t0
+            mem64[stack + frame.l151] = t0
             end
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 156
             t0 = mem32[t0]
-            mem64[stack + frame.l156] = t0
-            t0 = mem64[stack + frame.l156]
+            mem64[stack + frame.l157] = t0
+            t0 = mem64[stack + frame.l157]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
-            mem64[stack + frame.l156] = t0
+            mem64[stack + frame.l157] = t0
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 26
             t0 = mem8[t0]
             t1 = 4
@@ -14540,18 +14573,7 @@ paint_widget_content:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l157] = t0
-            t0 = mem64[stack + frame.l6]
-            t0 += 12
-            t0 = mem8[t0]
-            t0:32 := t0:32
             mem64[stack + frame.l158] = t0
-            t0 = mem64[stack + frame.l158]
-            t1 = 8
-            if t0 <u t1 then
-            t0 = 13
-            mem64[stack + frame.l158] = t0
-            end
             addr_stack @t0, frame.l159
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14560,23 +14582,22 @@ paint_widget_content:
             mem64[t1 + 8] = t0
             mem64[t1 + 16] = t0
             mem64[t1 + 24] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a0 := t0
             invoke layout.style_font_face
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l158]
-            t1 := r_s1
-            t0 *= t1
-            t0:32 := t0:32
-            t0 += 512
-            t0:32 := t0:32
-            t0 >>= 10
+            t0 = mem64[stack + frame.l7]
+            a0 := t0
+            t0 = mem64[stack + frame.l5]
+            a1 := t0
+            invoke layout.style_ppem_q6
+            t0 := r0
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
@@ -14594,7 +14615,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L177
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -14608,7 +14629,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L176
             end
-            t0 = mem64[stack + frame.l156]
+            t0 = mem64[stack + frame.l157]
             t1 = 0
             if t0 >u t1 then
                 t0 = 1
@@ -14625,13 +14646,13 @@ paint_widget_content:
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             a1 := t0
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l156]
+            t0 = mem64[stack + frame.l157]
             a3 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -14645,14 +14666,14 @@ paint_widget_content:
             end
             t0 = 4
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.l161] = t0
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             mem64[stack + frame.l162] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 13
             t0 = mem8[t0]
             t1 = 2
@@ -14671,7 +14692,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L178
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -14691,13 +14712,13 @@ paint_widget_content:
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             a1 := t0
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.e2] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -14712,8 +14733,8 @@ paint_widget_content:
             t0 >>>= 6
             mem64[stack + frame.l163] = t0
             end
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l161]
@@ -14723,15 +14744,15 @@ paint_widget_content:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l162] = t0
-            t0 = mem64[stack + frame.l157]
+            t0 = mem64[stack + frame.l158]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l162]
             t1 = mem64[stack + frame.l160]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l149]
+            t1 = mem64[stack + frame.l150]
             if t0 <s t1 then
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             t1 = mem64[stack + frame.l160]
             t0 -= t1
             t0 = sext32(t0)
@@ -14742,8 +14763,8 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l161]
@@ -14752,8 +14773,8 @@ paint_widget_content:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l161]
@@ -14769,11 +14790,11 @@ paint_widget_content:
             else
             t0 = 0
             mem64[stack + frame.l164] = t0
-            t0 = mem64[stack + frame.l157]
+            t0 = mem64[stack + frame.l158]
             if t0 == 0 then
                 goto .L180
             end
-            t0 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l151]
             t1 = mem64[stack + frame.l161]
             if t0 >s t1 then
                 t0 = 1
@@ -14786,7 +14807,7 @@ paint_widget_content:
             end
             t0 = mem64[stack + frame.l160]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l151]
             t1 = mem64[stack + frame.l161]
             t0 -= t1
             t0 = sext32(t0)
@@ -14801,7 +14822,7 @@ paint_widget_content:
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l160]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l151]
             t1 = mem64[stack + frame.l161]
             t0 -= t1
             t0 = sext32(t0)
@@ -14811,13 +14832,13 @@ paint_widget_content:
             t0 = sext32(t0)
             mem64[stack + frame.l164] = t0
             end
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             t1 = mem64[stack + frame.l164]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l162] = t0
             end
-            t0 = mem64[stack + frame.l157]
+            t0 = mem64[stack + frame.l158]
             if t0 == 0 then
                 goto .L183
             end
@@ -14834,7 +14855,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L182
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -14848,7 +14869,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L181
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 160
             t0 = smem32[t0]
             t1 = 0
@@ -14859,44 +14880,44 @@ paint_widget_content:
             end
             .L181:
             if t0 ~= 0 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 160
             t0 = smem32[t0]
             t0:32 := t0:32
             mem64[stack + frame.l165] = t0
             t0 = mem64[stack + frame.l165]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
             mem64[stack + frame.l165] = t0
             end
             t0 = mem64[stack + frame.l165]
-            t1 = mem64[stack + frame.l156]
+            t1 = mem64[stack + frame.l157]
             if t0 ~= t1 then
             t0 = mem64[stack + frame.l165]
             mem64[stack + frame.l166] = t0
-            t0 = mem64[stack + frame.l156]
+            t0 = mem64[stack + frame.l157]
             mem64[stack + frame.l167] = t0
             t0 = mem64[stack + frame.l166]
             t1 = mem64[stack + frame.l167]
             if t0 >u t1 then
-            t0 = mem64[stack + frame.l156]
+            t0 = mem64[stack + frame.l157]
             mem64[stack + frame.l166] = t0
             t0 = mem64[stack + frame.l165]
             mem64[stack + frame.l167] = t0
             end
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             a1 := t0
             invoke types.span_ptr
@@ -14940,10 +14961,10 @@ paint_widget_content:
             t0 = sext32(t0)
             t0 >>>= 6
             mem64[stack + frame.l170] = t0
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
@@ -14959,10 +14980,10 @@ paint_widget_content:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l171] = t0
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
@@ -14983,11 +15004,11 @@ paint_widget_content:
             if t0 >s t1 then
             t0 = 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e1] = t0
             t0 = 8
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -15000,7 +15021,7 @@ paint_widget_content:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l173] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 1207959552
@@ -15018,9 +15039,9 @@ paint_widget_content:
             t0 = mem64[stack + frame.l171]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l173]
             t0 -= t1
             t0 = sext32(t0)
@@ -15045,7 +15066,7 @@ paint_widget_content:
             mem32[t1] = t0
             t0 = 2
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -15069,7 +15090,7 @@ paint_widget_content:
             end
             end
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -15077,7 +15098,7 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             a1 := t0
             invoke types.span_ptr
@@ -15105,22 +15126,22 @@ paint_widget_content:
             mem64[stack + frame.l180] = t0
             t0 = mem64[stack + frame.l177]
             a0 := t0
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l181] = t0
             t0 = mem64[stack + frame.l178]
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l182] = t0
             t0 = mem64[stack + frame.l179]
             a0 := t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
@@ -15129,8 +15150,8 @@ paint_widget_content:
             mem64[stack + frame.l183] = t0
             t0 = mem64[stack + frame.l180]
             a0 := t0
-            t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l11]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
@@ -15172,12 +15193,12 @@ paint_widget_content:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l162]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l151]
             a0 := t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l162]
@@ -15187,9 +15208,9 @@ paint_widget_content:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -15200,16 +15221,16 @@ paint_widget_content:
             addr_stack @t0, frame.l185
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
             t0 = mem64[stack + frame.l176]
             a2 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 80
             t0 += 4
             t0 = mem32[t0]
@@ -15231,7 +15252,7 @@ paint_widget_content:
             invoke blit.set_clip
             end
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 88
             t0 += 4
             t0 = mem32[t0]
@@ -15239,7 +15260,7 @@ paint_widget_content:
             if t0 >u t1 then
             t0 = mem64[stack + frame.l0]
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 88
             a1 := t0
             invoke types.span_ptr
@@ -15247,38 +15268,38 @@ paint_widget_content:
             mem64[stack + frame.l186] = t0
             addr_stack @t0, frame.l187
             a0 := t0
-            t0 = mem64[stack + frame.l149]
-            a1 := t0
-            t0 = mem64[stack + frame.l8]
-            a2 := t0
             t0 = mem64[stack + frame.l150]
+            a1 := t0
+            t0 = mem64[stack + frame.l9]
+            a2 := t0
+            t0 = mem64[stack + frame.l151]
             a3 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             a4 := t0
-            t0 = mem64[stack + frame.l152]
+            t0 = mem64[stack + frame.l153]
             a5 := t0
             invoke make_text_spec
             addr_stack @t0, frame.l187
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l187
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 13
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
             t0 = mem64[stack + frame.l186]
             a2 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 88
             t0 += 4
             t0 = mem32[t0]
@@ -15288,7 +15309,7 @@ paint_widget_content:
             invoke draw_text_in_rect
             end
             end
-            t0 = mem64[stack + frame.l157]
+            t0 = mem64[stack + frame.l158]
             if t0 == 0 then
                 goto .L185
             end
@@ -15303,10 +15324,10 @@ paint_widget_content:
             end
             .L185:
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l149]
+            t0 = mem64[stack + frame.l150]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l149]
-            t1 = mem64[stack + frame.l150]
+            t0 = mem64[stack + frame.l150]
+            t1 = mem64[stack + frame.l151]
             t0 += t1
             t0 = sext32(t0)
             t0 -= 2
@@ -15328,11 +15349,11 @@ paint_widget_content:
             mem64[stack + frame.l188] = t0
             t0 = 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e1] = t0
             t0 = 10
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -15350,9 +15371,9 @@ paint_widget_content:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l188]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l189]
             t0 -= t1
             t0 = sext32(t0)
@@ -15364,16 +15385,16 @@ paint_widget_content:
             mem64[stack + frame.e2] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.e3] = t0
             t0 = mem64[stack + frame.l189]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -15387,28 +15408,28 @@ paint_widget_content:
             end
             goto .L150
             .L146:
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             mem64[stack + frame.l190] = t0
             t0 = mem64[stack + frame.l190]
             t1 = 0
             if t0 >u t1 then
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.l191] = t0
             t0 = 5
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.l192] = t0
             t0 = 16
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -15416,14 +15437,14 @@ paint_widget_content:
             t0 = mem64[stack + frame.l193]
             t0 >>>= 1
             mem64[stack + frame.l194] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l194]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l195] = t0
             t0 = 1
             a0 := t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l193]
             t0 -= t1
             t0 = sext32(t0)
@@ -15431,9 +15452,9 @@ paint_widget_content:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l196] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l192]
             t0 -= t1
             t0 = sext32(t0)
@@ -15447,7 +15468,7 @@ paint_widget_content:
             mem64[stack + frame.l198] = t0
             movi @t0, 16777215
             mem64[stack + frame.l199] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = 16
             mem64[stack + frame.l198] = t0
@@ -15564,7 +15585,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.l201]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             addr_stack @t0, frame.l202
             t0 += 32
@@ -15646,11 +15667,11 @@ paint_widget_content:
             addr_stack @t0, frame.l202
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            t0 := r_s2
+            t0 := r_s1
             t0 += 168
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 164
             t0 = smem32[t0]
             t1 := t0
@@ -15663,11 +15684,11 @@ paint_widget_content:
             t0 = mem64[stack + frame.l203]
             t1 = 0
             if t0 >s t1 then
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 164
             t0 = smem32[t0]
             t1 := t0
@@ -15764,7 +15785,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             a0 := t0
             t0 = mem64[stack + frame.l190]
             a1 := t0
@@ -15773,7 +15794,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a0 := t0
             t0 = mem64[stack + frame.l190]
             a1 := t0
@@ -15797,9 +15818,9 @@ paint_widget_content:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l209] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l193]
             t0 -= t1
             t0 = sext32(t0)
@@ -15809,7 +15830,7 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l210] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 t0 = 1
             else
@@ -15818,12 +15839,12 @@ paint_widget_content:
             if t0 ~= 0 then
             t0 = 62
             mem64[stack + frame.l211] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
             t0 = 74
             mem64[stack + frame.l211] = t0
             end
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             t0 = 96
             mem64[stack + frame.l211] = t0
@@ -15851,7 +15872,7 @@ paint_widget_content:
             mem32[t1] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -15860,7 +15881,7 @@ paint_widget_content:
             mem32[t1] = t0
             t0 = 2
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -15944,7 +15965,7 @@ paint_widget_content:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
             addr_stack @t0, frame.l213
             t0 += 32
@@ -15971,7 +15992,7 @@ paint_widget_content:
             addr_stack @t0, frame.l213
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 3623878656
@@ -15997,7 +16018,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
             addr_stack @t0, frame.l213
             t0 += 32
@@ -16055,7 +16076,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -16121,7 +16142,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -16141,42 +16162,42 @@ paint_widget_content:
             end
             goto .L150
             .L147:
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             mem64[stack + frame.l214] = t0
             t0 = mem64[stack + frame.l214]
             t1 = 0
             if t0 >u t1 then
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.l215] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t0 >>>= 1
             mem64[stack + frame.l216] = t0
             addr_stack @t0, frame.l217
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l217
-            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l217
-            t0 += 8
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l217
-            t0 += 12
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l217
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l217
@@ -16203,7 +16224,7 @@ paint_widget_content:
             t0 = mem64[stack + frame.l216]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             addr_stack @t0, frame.l217
             t0 += 32
@@ -16285,19 +16306,19 @@ paint_widget_content:
             addr_stack @t0, frame.l217
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l215]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l218] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l215]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l219] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l215]
             t0 <<= 1
@@ -16312,7 +16333,7 @@ paint_widget_content:
             mem64[stack + frame.l220] = t0
             t0 = 1
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l215]
             t0 <<= 1
@@ -16329,7 +16350,7 @@ paint_widget_content:
             mem64[stack + frame.l222] = t0
             t0 = 0
             mem64[stack + frame.l223] = t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             t1 = 0
@@ -16368,7 +16389,7 @@ paint_widget_content:
             t0 = sext32(t0)
             mem64[stack + frame.l222] = t0
             else
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             mem64[stack + frame.l224] = t0
@@ -16431,7 +16452,7 @@ paint_widget_content:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 9
             t0 = mem8[t0]
             t1 = 0
@@ -16443,7 +16464,7 @@ paint_widget_content:
             if t0 == 0 then
                 goto .L186
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 108
             t0 = mem32[t0]
             t1 = 0
@@ -16457,7 +16478,7 @@ paint_widget_content:
             addr_stack @t0, frame.l225
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 108
             t0 = mem32[t0]
             a0 := t0
@@ -16467,7 +16488,7 @@ paint_widget_content:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 112
             t0 = mem32[t0]
             t1 = 0
@@ -16475,7 +16496,7 @@ paint_widget_content:
             addr_stack @t0, frame.l225
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 112
             t0 = mem32[t0]
             a0 := t0
@@ -16499,7 +16520,7 @@ paint_widget_content:
             addr_stack @t0, frame.l225
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l16]
             a0 := t0
             t0 = mem64[stack + frame.l214]
             a1 := t0
@@ -16510,7 +16531,7 @@ paint_widget_content:
             addr_stack @t0, frame.l225
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             a0 := t0
             t0 = mem64[stack + frame.l214]
             a1 := t0
@@ -16554,21 +16575,21 @@ paint_widget_content:
             .L148:
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.l226] = t0
             t0 = 24
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l227] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l227]
             t0 <<= 1
@@ -16583,16 +16604,16 @@ paint_widget_content:
             mem64[stack + frame.l228] = t0
             movi @t0, 1476395008
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             mem64[stack + frame.l229] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 2348810240
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -16604,7 +16625,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 := r_s2
+            t0 := r_s1
             t0 += 176
             t0 = smem32[t0]
             a1 := t0
@@ -16613,11 +16634,11 @@ paint_widget_content:
             mem64[stack + frame.l231] = t0
             addr_stack @t0, frame.l232
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e1] = t0
             t0 = 8
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -16626,7 +16647,7 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e2] = t0
             t0 = 0
             mem64[stack + frame.e3] = t0
@@ -16634,7 +16655,7 @@ paint_widget_content:
             mem64[stack + frame.e4] = t0
             t0 = 12
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -16647,9 +16668,9 @@ paint_widget_content:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -16660,12 +16681,12 @@ paint_widget_content:
             addr_stack @t0, frame.l232
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
             addr_stack @t0, frame.l230
             mem64[stack + frame.e0] = t0
@@ -16678,7 +16699,7 @@ paint_widget_content:
             addr_stack @t0, frame.l232
             a4 := t0
             invoke draw_text_in_rect
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l228]
             t0 += t1
             t0 = sext32(t0)
@@ -16688,11 +16709,11 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l234] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             if t0 == 0 then
                 goto .L187
             end
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             t1 = 0
             if t0 >u t1 then
                 t0 = 1
@@ -16703,28 +16724,28 @@ paint_widget_content:
             if t0 ~= 0 then
             movi @t0, 637534208
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             mem64[stack + frame.l235] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 347123888
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
             mem64[stack + frame.l235] = t0
             end
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 615559344
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -16732,7 +16753,7 @@ paint_widget_content:
             else
             movi @t0, 1073741824
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a1 := t0
             invoke apply_opacity
             t0 := r0
@@ -16752,7 +16773,7 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l226]
             t0 += t1
             t0 = sext32(t0)
@@ -16769,7 +16790,7 @@ paint_widget_content:
             mem64[stack + frame.e3] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
             t0 = mem64[stack + frame.l226]
             t0 <<= 1
@@ -16804,15 +16825,15 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l226]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l226]
@@ -16833,7 +16854,7 @@ paint_widget_content:
             mem64[stack + frame.e3] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
             t0 = mem64[stack + frame.l226]
             t0 <<= 1
@@ -16862,7 +16883,7 @@ paint_widget_content:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l233]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l226]
             t0 += t1
             t0 = sext32(t0)
@@ -16871,7 +16892,7 @@ paint_widget_content:
             mem64[stack + frame.e3] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
             t0 = mem64[stack + frame.l226]
             t0 <<= 1
@@ -16897,7 +16918,7 @@ paint_widget_content:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l234]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l226]
             t0 += t1
             t0 = sext32(t0)
@@ -16906,7 +16927,7 @@ paint_widget_content:
             mem64[stack + frame.e3] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
             t0 = mem64[stack + frame.l226]
             t0 <<= 1
@@ -16929,7 +16950,7 @@ paint_widget_content:
             invoke fill_solid_rect
             t0 = 14
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -16946,9 +16967,9 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l236]
             t0 -= t1
             t0 = sext32(t0)
@@ -16967,13 +16988,13 @@ paint_widget_content:
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_12979
+            addr.near @t0, _hstr_12993
             a1 := t0
             t0 = 20
             a2 := t0
             addr_stack @t0, frame.l237
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
@@ -16987,19 +17008,19 @@ paint_widget_content:
             a0 := t0
             t0 = mem64[stack + frame.l233]
             a1 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             a2 := t0
             t0 = mem64[stack + frame.l227]
             a3 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             a4 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             invoke make_text_spec
             addr_stack @t0, frame.l232
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l232
@@ -17010,9 +17031,9 @@ paint_widget_content:
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            addr.near @t0, _hstr_13009
+            addr.near @t0, _hstr_13023
             a2 := t0
             t0 = 1
             a3 := t0
@@ -17032,9 +17053,9 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l236]
             t0 -= t1
             t0 = sext32(t0)
@@ -17053,13 +17074,13 @@ paint_widget_content:
             invoke make_rect
             t0 := r_s0
             a0 := t0
-            addr.near @t0, _hstr_13042
+            addr.near @t0, _hstr_13056
             a1 := t0
             t0 = 17
             a2 := t0
             addr_stack @t0, frame.l238
             a3 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
@@ -17073,19 +17094,19 @@ paint_widget_content:
             a0 := t0
             t0 = mem64[stack + frame.l234]
             a1 := t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             a2 := t0
             t0 = mem64[stack + frame.l227]
             a3 := t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             a4 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             a5 := t0
             invoke make_text_spec
             addr_stack @t0, frame.l232
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l232
@@ -17096,9 +17117,9 @@ paint_widget_content:
             mem8[t1] = t0
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
-            addr.near @t0, _hstr_13072
+            addr.near @t0, _hstr_13086
             a2 := t0
             t0 = 1
             a3 := t0
@@ -17108,7 +17129,7 @@ paint_widget_content:
             end
             goto .L150
             .L149:
-            t0 := r_s2
+            t0 := r_s1
             t0 += 4
             t0 = smem32[t0]
             mem64[stack + frame.l239] = t0
@@ -17196,12 +17217,12 @@ paint_widget_content:
             if t0 ~= 0 then
             movi @t0, 1375731712
             mem64[stack + frame.l243] = t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if t0 ~= 0 then
             movi @t0, 2348810240
             mem64[stack + frame.l243] = t0
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 1
             t0 = mem8[t0]
             t1 = 1
@@ -17222,16 +17243,16 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e2] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e4] = t0
             t0 = mem64[stack + frame.l243]
             a5 := t0
@@ -17245,7 +17266,7 @@ paint_widget_content:
             t0 := r_s0
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l240]
             t0 += 256
@@ -17261,11 +17282,11 @@ paint_widget_content:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e3] = t0
             t0 = 1
             a0 := t0
-            t0 := r_s1
+            t0 := r_s2
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -17889,11 +17910,22 @@ paint_tooltip:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u64, l7: u64, l8: u64, l9: u8[344], l10: u64, l11: u64, l12: u64, l13: u64, l14: u8[16], l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u8[32], l25: u8[40], l26: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), align 16
-            r_s1 := a0
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u8[344], l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u8[16], l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u8[32], l27: u8[40], l28: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), align 16
+            r_s0 := a0
             r_s3 := a1
-            r_s0 := a2
+            r_s1 := a2
             t0 := r_s1
+            a0 := t0
+            t0 := r_s0
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l3] = t0
+            t0 := r_s0
             t0 += 496
             t0 = mem8[t0]
             t1 = 0
@@ -17905,7 +17937,7 @@ paint_tooltip:
             if t0 ~= 0 then
                 goto .L198
             end
-            t0 := r_s1
+            t0 := r_s0
             t0 += 3776
             t0 = mem8[t0]
             t1 = 0
@@ -17918,7 +17950,7 @@ paint_tooltip:
             if t0 ~= 0 then
                 goto .L197
             end
-            t0 := r_s1
+            t0 := r_s0
             t1 = 4304
             t0 += t1
             t0 = mem8[t0]
@@ -17932,7 +17964,7 @@ paint_tooltip:
             if t0 ~= 0 then
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s0
             t0 += 56
             t0 = smem32[t0]
             r_s4 := t0
@@ -17949,7 +17981,7 @@ paint_tooltip:
             t0 := r_s4
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 12
             t0 = mem32[t0]
             t1 := t0
@@ -17963,12 +17995,12 @@ paint_tooltip:
             if t0 ~= 0 then
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s0
             t1 = 9464
             t0 += t1
             t0 = mem32[t0]
-            mem64[stack + frame.l4] = t0
-            t0 = mem64[stack + frame.l4]
+            mem64[stack + frame.l5] = t0
+            t0 = mem64[stack + frame.l5]
             a0 := t0
             invoke q16_to_alpha_u8
             t0 := r0
@@ -17978,14 +18010,14 @@ paint_tooltip:
             if t0 == t1 then
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s0
             a0 := t0
             t0 := r_s4
             a1 := t0
             invoke types.node_const
             t0 := r0
-            mem64[stack + frame.l6] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l7] = t0
+            t0 = mem64[stack + frame.l7]
             t0 += 24
             t0 = mem8[t0]
             t1 = 0
@@ -17997,7 +18029,7 @@ paint_tooltip:
             if t0 ~= 0 then
                 goto .L200
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 144
             t0 += 4
             t0 = mem32[t0]
@@ -18011,165 +18043,179 @@ paint_tooltip:
             if t0 ~= 0 then
             goto .ret
             end
-            t0 := r_s1
+            t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             t0 += 144
             a1 := t0
             invoke types.span_ptr
             t0 := r0
-            mem64[stack + frame.l7] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l8] = t0
+            t0 = mem64[stack + frame.l7]
             t0 += 144
             t0 += 4
             t0 = mem32[t0]
-            mem64[stack + frame.l8] = t0
-            addr_stack @t0, frame.l9
+            mem64[stack + frame.l9] = t0
+            addr_stack @t0, frame.l10
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l9
+            addr_stack @t0, frame.l10
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 11
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l9
+            addr_stack @t0, frame.l10
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l9
+            addr_stack @t0, frame.l10
             t0 += 116
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+            movi @t0, 65536
+            t0:32 := t0:32
+            a0 := t0
+            t0 := r_s0
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l11] = t0
             t0 := r_s3
             t0 += 8
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l9
+            addr_stack @t0, frame.l10
             a1 := t0
-            t0 = mem64[stack + frame.l7]
-            a2 := t0
             t0 = mem64[stack + frame.l8]
+            a2 := t0
+            t0 = mem64[stack + frame.l9]
             a3 := t0
-            invoke layout.measure_text_pt
-            mem64[stack + frame.l10] = r0
-            mem64[stack + frame.l11] = r1
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
+            a4 := t0
+            invoke layout.measure_text_px
+            mem64[stack + frame.l12] = r0
+            mem64[stack + frame.l13] = r1
+            t0 = mem64[stack + frame.l12]
             t0 += 16
             t0 = sext32(t0)
-            mem64[stack + frame.l12] = t0
+            mem64[stack + frame.l14] = t0
             t0 = 24
             a0 := t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l13]
             t0 += 8
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l13] = t0
-            t0 := r_s1
+            mem64[stack + frame.l15] = t0
+            t0 := r_s0
             a0 := t0
             t0 := r_s4
             a1 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l14]
             a2 := t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l15]
             a3 := t0
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l16
             a4 := t0
             invoke types.tooltip_solve_rect
             t0 := r0
-            mem64[stack + frame.l15] = t0
+            mem64[stack + frame.l17] = t0
             t0 = 3
             a0 := t0
             t0 = 0
             a1 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a2 := t0
             invoke motion.lerp_i32
             t0 := r0
-            mem64[stack + frame.l16] = t0
-            t0 = mem64[stack + frame.l15]
+            mem64[stack + frame.l18] = t0
+            t0 = mem64[stack + frame.l17]
             a0 := t0
-            t0 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l18]
             a1 := t0
-            t0 := r_s0
+            t0 := r_s1
             a2 := t0
             invoke slide_offset_px
-            mem64[stack + frame.l17] = r0
-            mem64[stack + frame.l18] = r1
-            addr_stack @t0, frame.l14
+            mem64[stack + frame.l19] = r0
+            mem64[stack + frame.l20] = r1
+            addr_stack @t0, frame.l16
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l17]
+            t1 = mem64[stack + frame.l19]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l19] = t0
-            addr_stack @t0, frame.l14
+            mem64[stack + frame.l21] = t0
+            addr_stack @t0, frame.l16
             t0 += 4
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.l20]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l20] = t0
-            t0 = mem64[stack + frame.l12]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l21] = t0
-            t0 = mem64[stack + frame.l13]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
             mem64[stack + frame.l22] = t0
-            t0 = 5
+            t0 = mem64[stack + frame.l14]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l23] = t0
-            addr_stack @t0, frame.l24
+            t0 = mem64[stack + frame.l15]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l24] = t0
+            t0 = 5
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l25] = t0
+            addr_stack @t0, frame.l26
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l19]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 = mem64[stack + frame.l20]
-            t1 = mem64[stack + frame.e0]
-            t1 += 4
-            mem32[t1] = t0
             t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
-            t1 += 8
             mem32[t1] = t0
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
-            t1 += 12
+            t1 += 4
             mem32[t1] = t0
             t0 = mem64[stack + frame.l23]
+            t1 = mem64[stack + frame.e0]
+            t1 += 8
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l24]
+            t1 = mem64[stack + frame.e0]
+            t1 += 12
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
             t0 = 2
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -18178,7 +18224,7 @@ paint_tooltip:
             mem32[t1] = t0
             t0 = 8
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
@@ -18194,7 +18240,7 @@ paint_tooltip:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l26
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -18202,11 +18248,11 @@ paint_tooltip:
             t0 := r_s3
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l26
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
-            addr_stack @t0, frame.l25
+            addr_stack @t0, frame.l27
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -18215,22 +18261,22 @@ paint_tooltip:
             mem64[t1 + 16] = t0
             mem64[t1 + 24] = t0
             mem64[t1 + 32] = t0
-            t0 = mem64[stack + frame.l19]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 = mem64[stack + frame.l20]
-            t1 = mem64[stack + frame.e0]
-            t1 += 4
-            mem32[t1] = t0
             t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
-            t1 += 8
             mem32[t1] = t0
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
-            t1 += 12
+            t1 += 4
             mem32[t1] = t0
             t0 = mem64[stack + frame.l23]
+            t1 = mem64[stack + frame.e0]
+            t1 += 8
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l24]
+            t1 = mem64[stack + frame.e0]
+            t1 += 12
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
@@ -18273,16 +18319,16 @@ paint_tooltip:
             t0 := r_s3
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l25
+            addr_stack @t0, frame.l27
             a1 := t0
             invoke surf.draw_bordered_box
-            addr_stack @t0, frame.l26
+            addr_stack @t0, frame.l28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e1] = t0
             t0 = 8
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -18291,15 +18337,15 @@ paint_tooltip:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l22]
             mem64[stack + frame.e2] = t0
             t0 = 0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l23]
             mem64[stack + frame.e4] = t0
             t0 = 16
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -18312,7 +18358,7 @@ paint_tooltip:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l24]
             mem64[stack + frame.e4] = t0
             movi @t0, 4294967295
             a0 := t0
@@ -18327,13 +18373,13 @@ paint_tooltip:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l26
+            addr_stack @t0, frame.l28
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l26
+            addr_stack @t0, frame.l28
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -18341,13 +18387,13 @@ paint_tooltip:
             mem8[t1] = t0
             t0 := r_s3
             a0 := t0
-            addr_stack @t0, frame.l9
+            addr_stack @t0, frame.l10
             a1 := t0
-            t0 = mem64[stack + frame.l7]
-            a2 := t0
             t0 = mem64[stack + frame.l8]
+            a2 := t0
+            t0 = mem64[stack + frame.l9]
             a3 := t0
-            addr_stack @t0, frame.l26
+            addr_stack @t0, frame.l28
             a4 := t0
             invoke draw_text_in_rect
         .ret:
@@ -18362,11 +18408,22 @@ paint_overlay_menu:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u8[32], l15: u64, l16: u8[56], l17: u8[344], l18: u8[344], l19: u64, l20: u64, l21: u64, l22: u64, l24: u8[16], l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u8[40], l33: u64, l34: u64, l35: u64, l36: u8[16], l37: u64, l38: u64, l39: u64, l40: u64, l41: u8[32], l42: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
-            mem64[stack + frame.l0] = a0
-            r_s3 := a1
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u8[32], l16: u64, l17: u8[56], l18: u8[344], l19: u8[344], l20: u64, l21: u64, l22: u64, l23: u64, l25: u8[16], l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u8[40], l34: u64, l35: u64, l36: u64, l37: u8[16], l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u8[32], l44: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
+            r_s3 := a0
+            r_s4 := a1
             r_s1 := a2
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s1
+            a0 := t0
+            t0 := r_s3
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l3] = t0
+            t0 := r_s3
             t0 += 496
             t0 = mem8[t0]
             t1 = 0
@@ -18378,7 +18435,7 @@ paint_overlay_menu:
             if t0 ~= 0 then
                 goto .L201
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 3
             t0 = mem8[t0]
@@ -18392,22 +18449,22 @@ paint_overlay_menu:
             if t0 ~= 0 then
             goto .ret
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 3144
             t0 = mem32[t0]
-            mem64[stack + frame.l3] = t0
-            t0 = mem64[stack + frame.l3]
+            mem64[stack + frame.l4] = t0
+            t0 = mem64[stack + frame.l4]
             a0 := t0
             invoke q16_to_alpha_u8
             t0 := r0
-            mem64[stack + frame.l4] = t0
-            t0 = mem64[stack + frame.l4]
+            mem64[stack + frame.l5] = t0
+            t0 = mem64[stack + frame.l5]
             t1 = 0
             if t0 == t1 then
             goto .ret
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 96
             t0 = mem32[t0]
             mem64[stack + frame.e0] = t0
@@ -18420,45 +18477,31 @@ paint_overlay_menu:
             else
                 t0 = 0
             end
-            r_s4 := t0
+            mem64[stack + frame.l6] = t0
             t0 = 4
             a0 := t0
             t0 = 0
             a1 := t0
-            t0 = mem64[stack + frame.l3]
+            t0 = mem64[stack + frame.l4]
             a2 := t0
             invoke motion.lerp_i32
             t0 := r0
-            mem64[stack + frame.l6] = t0
-            t0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l7] = t0
+            t0 := r_s3
             t0 += 496
             t0 += 4
             t0 = mem8[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             a1 := t0
             t0 := r_s1
             a2 := t0
             invoke slide_offset_px
-            mem64[stack + frame.l7] = r0
-            mem64[stack + frame.l8] = r1
-            t0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l8] = r0
+            mem64[stack + frame.l9] = r1
+            t0 := r_s3
             t0 += 496
             t0 += 56
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            t1 = mem64[stack + frame.l7]
-            t0 += t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l9] = t0
-            t0 = mem64[stack + frame.l0]
-            t0 += 496
-            t0 += 56
-            t0 += 4
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s1
@@ -18469,21 +18512,24 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 56
-            t0 += 8
+            t0 += 4
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
+            t1 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 56
-            t0 += 12
+            t0 += 8
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s1
@@ -18491,43 +18537,54 @@ paint_overlay_menu:
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l12] = t0
-            t0 = 6
+            t0 := r_s3
+            t0 += 496
+            t0 += 56
+            t0 += 12
+            t0 = smem32[t0]
             a0 := t0
             t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l13] = t0
-            addr_stack @t0, frame.l14
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l14
-            t0 += 4
+            t0 = 6
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l14] = t0
+            addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l14
-            t0 += 8
+            addr_stack @t0, frame.l15
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l14
-            t0 += 12
+            addr_stack @t0, frame.l15
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l14
-            t0 += 16
+            addr_stack @t0, frame.l15
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l15
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -18538,7 +18595,7 @@ paint_overlay_menu:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 14
@@ -18549,41 +18606,41 @@ paint_overlay_menu:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 96
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 64
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke blit.mul255
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
             if t0 >u t1 then
-            t0 := r_s3
+            t0 := r_s4
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l14
+            addr_stack @t0, frame.l15
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
@@ -18594,61 +18651,61 @@ paint_overlay_menu:
             invoke math.scale_q16_min1
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l15] = t0
-            addr_stack @t0, frame.l16
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 4
+            mem64[stack + frame.l16] = t0
+            addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 8
+            addr_stack @t0, frame.l17
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 12
+            addr_stack @t0, frame.l17
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l17
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -18669,128 +18726,128 @@ paint_overlay_menu:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4197462064
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4197001513
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 3087007744
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 380678320
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4210752250
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4210357492
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 1811939328
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke scale_corner_box
-            t0 := r_s3
+            t0 := r_s4
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            addr_stack @t0, frame.l17
+            addr_stack @t0, frame.l18
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l17
+            addr_stack @t0, frame.l18
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l17
+            addr_stack @t0, frame.l18
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l17
+            addr_stack @t0, frame.l18
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 11
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 3
             t0 = mem8[t0]
             t0:32 := t0:32
-            mem64[stack + frame.l19] = t0
-            t0 = 0
             mem64[stack + frame.l20] = t0
             t0 = 0
             mem64[stack + frame.l21] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = 0
+            mem64[stack + frame.l22] = t0
+            t0 = mem64[stack + frame.l20]
             mem64[stack + frame.e0] = t0
             .L202:
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             if t0 >=u t1 then
                 goto .L204
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 72
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             t1 = 192
             t0 *= t1
             t1 = mem64[stack + frame.e1]
@@ -18800,42 +18857,42 @@ paint_overlay_menu:
             t1 = 0
             if t0 >u t1 then
             t0 = 1
-            mem64[stack + frame.l20] = t0
+            mem64[stack + frame.l21] = t0
             goto .L204
             end
             .L203:
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l22]
             t0 += 1
             t0:32 := t0:32
-            mem64[stack + frame.l21] = t0
+            mem64[stack + frame.l22] = t0
             goto .L202
             .L204:
             t0 = 0
-            mem64[stack + frame.l22] = t0
-            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l23] = t0
+            t0 = mem64[stack + frame.l20]
             mem64[stack + frame.e0] = t0
             .L205:
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             if t0 >=u t1 then
                 goto .L207
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 72
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t1 = 192
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s0 := t0
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             a0 := t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t0 = sext32(t0)
             a1 := t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l25
             a2 := t0
             invoke types.menu_item_rect
             t0 := r0
@@ -18847,19 +18904,7 @@ paint_overlay_menu:
             if t0 ~= 0 then
             goto .L206
             end
-            addr_stack @t0, frame.l24
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            t1 = mem64[stack + frame.l7]
-            t0 += t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l25] = t0
-            addr_stack @t0, frame.l24
-            t0 += 4
+            addr_stack @t0, frame.l25
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s1
@@ -18870,7 +18915,19 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
-            addr_stack @t0, frame.l24
+            addr_stack @t0, frame.l25
+            t0 += 4
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            t1 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l27] = t0
+            addr_stack @t0, frame.l25
             t0 += 8
             t0 = smem32[t0]
             a0 := t0
@@ -18878,8 +18935,8 @@ paint_overlay_menu:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l27] = t0
-            addr_stack @t0, frame.l24
+            mem64[stack + frame.l28] = t0
+            addr_stack @t0, frame.l25
             t0 += 12
             t0 = smem32[t0]
             a0 := t0
@@ -18887,22 +18944,22 @@ paint_overlay_menu:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l28] = t0
+            mem64[stack + frame.l29] = t0
             t0 := r_s0
             t0 = mem8[t0]
             t1 = 1
             if t0 == t1 then
             movi @t0, 1275068416
-            mem64[stack + frame.l29] = t0
-            t0 := r_s4
+            mem64[stack + frame.l30] = t0
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             movi @t0, 481341616
-            mem64[stack + frame.l29] = t0
+            mem64[stack + frame.l30] = t0
             end
-            t0 := r_s3
+            t0 := r_s4
             t0 = mem64[t0]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l26]
             mem64[stack + frame.e2] = t0
             t0 = 6
             a0 := t0
@@ -18915,9 +18972,9 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             t0 >>>= 1
             t1 := t0
             t0 = mem64[stack + frame.e3]
@@ -18926,7 +18983,7 @@ paint_overlay_menu:
             mem64[stack + frame.e3] = t0
             t0 = 0
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e5] = t0
             t0 = 12
             a0 := t0
@@ -18950,9 +19007,9 @@ paint_overlay_menu:
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.e5] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
@@ -18965,10 +19022,10 @@ paint_overlay_menu:
             invoke fill_solid_rect
             goto .L206
             end
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s3
             t0 += 496
             t0 += 1
             t0 = smem8[t0]
@@ -18993,33 +19050,33 @@ paint_overlay_menu:
                 t0 = 0
             end
             .L208:
-            mem64[stack + frame.l30] = t0
-            t0 = mem64[stack + frame.l30]
+            mem64[stack + frame.l31] = t0
+            t0 = mem64[stack + frame.l31]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l31
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l31
-            t0 += 4
+            addr_stack @t0, frame.l32
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
-            t0 += 8
+            addr_stack @t0, frame.l32
+            t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
-            t0 += 12
+            addr_stack @t0, frame.l32
+            t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
+            t0 += 12
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l32
             t0 += 16
             mem64[stack + frame.e1] = t0
             t0 = 4
@@ -19030,67 +19087,67 @@ paint_overlay_menu:
             t0 := r0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 20
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 24
             mem64[stack + frame.e1] = t0
             movi @t0, 414232752
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 28
             mem64[stack + frame.e1] = t0
             movi @t0, 414232752
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 24
             mem64[stack + frame.e1] = t0
             movi @t0, 704643072
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 28
             mem64[stack + frame.e1] = t0
             movi @t0, 704643072
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 32
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             t0 += 36
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke scale_rounded_box
-            t0 := r_s3
+            t0 := r_s4
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             a1 := t0
             invoke surf.draw_rounded_box
             end
             movi @t0, 4280690214
             r_s2 := t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             movi @t0, 4293980400
             r_s2 := t0
@@ -19100,7 +19157,7 @@ paint_overlay_menu:
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             movi @t0, 4285558896
             r_s2 := t0
@@ -19114,7 +19171,7 @@ paint_overlay_menu:
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             t0 = 3
             t0:32 := t0:32
@@ -19140,7 +19197,7 @@ paint_overlay_menu:
             end
             t0 := r_s2
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
@@ -19151,32 +19208,32 @@ paint_overlay_menu:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l33] = t0
+            mem64[stack + frame.l34] = t0
             t0 = 16
             a0 := t0
             t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l34] = t0
-            t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.l33]
+            mem64[stack + frame.l35] = t0
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l34]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l35] = t0
-            t0 = mem64[stack + frame.l20]
+            mem64[stack + frame.l36] = t0
+            t0 = mem64[stack + frame.l21]
             if t0 ~= 0 then
             t0 := r_s0
             t0 += 4
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            t0 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l36]
             a0 := t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l28]
-            t1 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.l35]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -19185,14 +19242,14 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             a2 := t0
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             a3 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a4 := t0
             invoke make_rect
-            t0 := r_s3
+            t0 := r_s4
             a0 := t0
             t0 := r_s0
             t0 += 48
@@ -19205,14 +19262,14 @@ paint_overlay_menu:
             t0 += 4
             t0 = mem8[t0]
             a2 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a3 := t0
             t0 := r_s2
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             end
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             mem64[stack + frame.e1] = t0
             t0 = 8
             a0 := t0
@@ -19225,25 +19282,50 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
-            t0 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l36]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l35] = t0
+            mem64[stack + frame.l36] = t0
             end
             t0 = 0
-            mem64[stack + frame.l37] = t0
+            mem64[stack + frame.l38] = t0
             t0 := r_s0
             t0 += 5
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
+            movi @t0, 65536
+            t0:32 := t0:32
+            a0 := t0
+            t0 := r_s3
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l39] = t0
             t0 = 54
             a0 := t0
             t0 := r_s0
             t0 += 5
             t0 = mem8[t0]
             t0 = sext32(t0)
-            t1 = 7
+            mem64[stack + frame.e1] = t0
+            t0 = 7
+            mem64[stack + frame.e2] = t0
+            t0 := r_s3
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e2]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
             t0 *= t1
             t0 = sext32(t0)
             t0 += 10
@@ -19251,17 +19333,17 @@ paint_overlay_menu:
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l38] = t0
-            t0 := r_s3
+            mem64[stack + frame.l40] = t0
+            t0 := r_s4
             t0 += 8
             t0 = mem64[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s3
+            t0 := r_s4
             t0 += 8
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             a1 := t0
             t0 := r_s0
             t0 += 96
@@ -19274,68 +19356,70 @@ paint_overlay_menu:
             t0 += 5
             t0 = mem8[t0]
             a3 := t0
-            invoke layout.measure_text_pt
-            mem64[stack + frame.l39] = r0
+            t0 = mem64[stack + frame.l39]
+            a4 := t0
+            invoke layout.measure_text_px
+            mem64[stack + frame.l41] = r0
             t0 = 54
             a0 := t0
-            t0 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l41]
             t0 += 10
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l38] = t0
+            mem64[stack + frame.l40] = t0
             end
-            t0 = mem64[stack + frame.l38]
+            t0 = mem64[stack + frame.l40]
             a0 := t0
             t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l37] = t0
+            mem64[stack + frame.l38] = t0
             movi @t0, 2351310374
-            mem64[stack + frame.l40] = t0
-            t0 := r_s4
+            mem64[stack + frame.l42] = t0
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             movi @t0, 2364600560
-            mem64[stack + frame.l40] = t0
+            mem64[stack + frame.l42] = t0
             end
             t0 := r_s0
             t0 += 1
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             movi @t0, 1433432176
-            mem64[stack + frame.l40] = t0
+            mem64[stack + frame.l42] = t0
             else
             movi @t0, 1436195482
-            mem64[stack + frame.l40] = t0
+            mem64[stack + frame.l42] = t0
             end
             end
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l28]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l37]
+            t1 = mem64[stack + frame.l38]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l33]
+            t1 = mem64[stack + frame.l34]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l37]
+            t0 = mem64[stack + frame.l38]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e5] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l42]
             a0 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
@@ -19346,21 +19430,21 @@ paint_overlay_menu:
             a3 = mem64[stack + frame.e4]
             a4 = mem64[stack + frame.e5]
             invoke make_text_spec
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l43
             t0 += 20
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l43
             t0 += 24
             mem64[stack + frame.e1] = t0
             t0 = 2
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-            t0 := r_s3
+            t0 := r_s4
             a0 := t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             a1 := t0
             t0 := r_s0
             t0 += 96
@@ -19373,7 +19457,7 @@ paint_overlay_menu:
             t0 += 5
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l43
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -19382,32 +19466,32 @@ paint_overlay_menu:
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l44
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l36]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e3] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l28]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l33]
+            t1 = mem64[stack + frame.l34]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l37]
+            t1 = mem64[stack + frame.l38]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l35]
+            t1 = mem64[stack + frame.l36]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e5] = t0
             t0 := r_s2
             a5 := t0
@@ -19417,15 +19501,15 @@ paint_overlay_menu:
             a3 = mem64[stack + frame.e4]
             a4 = mem64[stack + frame.e5]
             invoke make_text_spec
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l44
             t0 += 20
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            t0 := r_s3
+            t0 := r_s4
             a0 := t0
-            addr_stack @t0, frame.l17
+            addr_stack @t0, frame.l18
             a1 := t0
             t0 := r_s0
             t0 += 8
@@ -19438,15 +19522,15 @@ paint_overlay_menu:
             t0 += 3
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l44
             a4 := t0
             invoke draw_text_in_rect
             end
             .L206:
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t0 += 1
             t0:32 := t0:32
-            mem64[stack + frame.l22] = t0
+            mem64[stack + frame.l23] = t0
             goto .L205
             .L207:
         .ret:
@@ -19461,25 +19545,36 @@ paint_overlay_dialog:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u8[32], l19: u64, l20: u8[56], l21: u64, l22: u64, l23: u8[16], l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u8[344], l30: u8[32], l31: u8[344], l32: u64, l33: u64, l34: u64, l35: u8[32], l36: u8[344], l37: u64, l38: u64, l39: u64, l40: u64, l41: u8[40], l42: u8[32], l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u8[56], l51: u64, l52: u64, l53: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), align 16
-            mem64[stack + frame.l0] = a0
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u8[32], l20: u64, l21: u8[56], l22: u64, l23: u64, l24: u8[16], l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u8[344], l31: u64, l32: u64, l33: u8[32], l34: u8[344], l35: u64, l36: u64, l37: u64, l38: u8[32], l39: u8[344], l40: u64, l41: u64, l42: u64, l43: u64, l44: u8[40], l45: u8[32], l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u8[56], l54: u64, l55: u64, l56: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), align 16
+            r_s4 := a0
             r_s2 := a1
-            r_s0 := a2
-            t0 = mem64[stack + frame.l0]
+            r_s1 := a2
+            t0 := r_s1
+            a0 := t0
+            t0 := r_s4
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l3] = t0
+            t0 := r_s4
             t0 += 3776
             t0 = mem8[t0]
             t1 = 0
             if t0 == t1 then
             goto .ret
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s4
             t0 += 3776
-            r_s1 := t0
-            t0 := r_s1
+            r_s0 := t0
+            t0 := r_s0
             t0 += 496
             t0 = mem32[t0]
-            mem64[stack + frame.l4] = t0
-            t0 = mem64[stack + frame.l4]
+            mem64[stack + frame.l5] = t0
+            t0 = mem64[stack + frame.l5]
             a0 := t0
             invoke q16_to_alpha_u8
             t0 := r0
@@ -19489,7 +19584,7 @@ paint_overlay_dialog:
             if t0 == t1 then
             goto .ret
             end
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s4
             t0 += 96
             t0 = mem32[t0]
             mem64[stack + frame.e0] = t0
@@ -19502,23 +19597,23 @@ paint_overlay_dialog:
             else
                 t0 = 0
             end
-            r_s4 := t0
-            t0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l7] = t0
+            t0 := r_s4
             a0 := t0
             t0 = 2
-            t0:32 := t0:32
-            a1 := t0
-            invoke render_accent_shade
-            t0 := r0
-            mem64[stack + frame.l7] = t0
-            t0 = mem64[stack + frame.l0]
-            a0 := t0
-            t0 = 3
             t0:32 := t0:32
             a1 := t0
             invoke render_accent_shade
             t0 := r0
             mem64[stack + frame.l8] = t0
+            t0 := r_s4
+            a0 := t0
+            t0 = 3
+            t0:32 := t0:32
+            a1 := t0
+            invoke render_accent_shade
+            t0 := r0
+            mem64[stack + frame.l9] = t0
             t0 = 3
             t0:32 := t0:32
             a0 := t0
@@ -19527,7 +19622,7 @@ paint_overlay_dialog:
             a1 := t0
             invoke color.accent_shade
             t0 := r0
-            mem64[stack + frame.l9] = t0
+            mem64[stack + frame.l10] = t0
             t0 = 3
             t0:32 := t0:32
             a0 := t0
@@ -19536,10 +19631,10 @@ paint_overlay_dialog:
             a1 := t0
             invoke color.accent_shade
             t0 := r0
-            mem64[stack + frame.l10] = t0
-            movi @t0, 1711276032
             mem64[stack + frame.l11] = t0
-            t0 := r_s1
+            movi @t0, 1711276032
+            mem64[stack + frame.l12] = t0
+            t0 := r_s0
             t0 += 10
             t0 = mem8[t0]
             t1 = 0
@@ -19551,7 +19646,7 @@ paint_overlay_dialog:
             if t0 == 0 then
                 goto .L209
             end
-            t0 := r_s1
+            t0 := r_s0
             t0 += 12
             t0 = mem8[t0]
             t1 = 3
@@ -19563,7 +19658,7 @@ paint_overlay_dialog:
             .L209:
             if t0 ~= 0 then
             movi @t0, 402653184
-            mem64[stack + frame.l11] = t0
+            mem64[stack + frame.l12] = t0
             end
             t0 := r_s2
             t0 = mem64[t0]
@@ -19584,7 +19679,7 @@ paint_overlay_dialog:
             t0 = mem32[t0]
             t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -19601,120 +19696,120 @@ paint_overlay_dialog:
             a0 := t0
             t0 = 0
             a1 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a2 := t0
             invoke motion.lerp_i32
             t0 := r0
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l12] = t0
-            t0 := r_s1
+            mem64[stack + frame.l13] = t0
+            t0 := r_s0
             t0 += 56
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l13] = t0
-            t0 := r_s1
+            mem64[stack + frame.l14] = t0
+            t0 := r_s0
             t0 += 56
             t0 += 4
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l13]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l14] = t0
-            t0 := r_s1
+            mem64[stack + frame.l15] = t0
+            t0 := r_s0
             t0 += 56
             t0 += 8
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l15] = t0
             t0 := r_s1
-            t0 += 56
-            t0 += 12
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l16] = t0
-            t0 = 8
-            a0 := t0
             t0 := r_s0
+            t0 += 56
+            t0 += 12
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l17] = t0
-            addr_stack @t0, frame.l18
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l18
-            t0 += 4
+            t0 = 8
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l18] = t0
+            addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l18
-            t0 += 8
+            addr_stack @t0, frame.l19
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l18
-            t0 += 12
+            addr_stack @t0, frame.l19
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l18
-            t0 += 16
+            addr_stack @t0, frame.l19
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l19
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 8
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 22
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 108
@@ -19726,7 +19821,7 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 76
@@ -19738,7 +19833,7 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -19746,72 +19841,72 @@ paint_overlay_dialog:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l19
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
             t0 = 1
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l19] = t0
-            addr_stack @t0, frame.l20
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l20
-            t0 += 4
+            mem64[stack + frame.l20] = t0
+            addr_stack @t0, frame.l21
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
-            t0 += 8
+            addr_stack @t0, frame.l21
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
-            t0 += 12
+            addr_stack @t0, frame.l21
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l17]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l21
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -19823,7 +19918,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -19832,59 +19927,59 @@ paint_overlay_dialog:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4281742902
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4281216558
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 3422552064
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 380678320
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4294111986
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 1912602624
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             t0 += 52
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -19892,125 +19987,125 @@ paint_overlay_dialog:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l20
+            addr_stack @t0, frame.l21
             a1 := t0
             invoke surf.draw_bordered_box_ex
             t0 = 18
             a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l21] = t0
-            t0 = 48
-            a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l22] = t0
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.l21]
+            t0 = 48
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l23] = t0
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l22]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l14]
-            t1 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l15]
+            t1 = mem64[stack + frame.l22]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a2 := t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             a3 := t0
-            addr_stack @t0, frame.l23
+            addr_stack @t0, frame.l24
             a4 := t0
             invoke make_rect
-            t0 = mem64[stack + frame.l7]
-            mem64[stack + frame.l24] = t0
-            t0 := r_s1
+            t0 = mem64[stack + frame.l8]
+            mem64[stack + frame.l25] = t0
+            t0 := r_s0
             t0 += 1
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 = mem64[stack + frame.l9]
-            mem64[stack + frame.l24] = t0
+            t0 = mem64[stack + frame.l10]
+            mem64[stack + frame.l25] = t0
             end
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             a0 := t0
             t0 := r_s3
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
-            mem64[stack + frame.l24] = t0
-            t0 := r_s1
+            mem64[stack + frame.l25] = t0
+            t0 := r_s0
             t0 += 6
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
             t0 := r_s2
             a0 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 360
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 6
             t0 = mem8[t0]
             a2 := t0
-            addr_stack @t0, frame.l23
+            addr_stack @t0, frame.l24
             a3 := t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             else
-            t0 := r_s1
+            t0 := r_s0
             t0 += 1
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
             t0 := r_s2
             a0 := t0
-            addr.near @t0, _hstr_15428
+            addr.near @t0, _hstr_15505
             a1 := t0
             t0 = 23
             a2 := t0
-            addr_stack @t0, frame.l23
+            addr_stack @t0, frame.l24
             a3 := t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             else
             t0 := r_s2
             a0 := t0
-            addr.near @t0, _hstr_15438
+            addr.near @t0, _hstr_15515
             a1 := t0
             t0 = 27
             a2 := t0
-            addr_stack @t0, frame.l23
+            addr_stack @t0, frame.l24
             a3 := t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             end
             end
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l22]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l22]
+            t1 = mem64[stack + frame.l23]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 = 14
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -20018,41 +20113,34 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l25] = t0
+            mem64[stack + frame.l26] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l13]
-            t1 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l16]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l21]
+            t1 = mem64[stack + frame.l22]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l25]
+            t1 = mem64[stack + frame.l26]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l26] = t0
-            movi @t0, 4280690214
             mem64[stack + frame.l27] = t0
-            movi @t0, 4284506208
+            movi @t0, 4280690214
             mem64[stack + frame.l28] = t0
-            t0 := r_s4
+            movi @t0, 4284506208
+            mem64[stack + frame.l29] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 4293980400
-            mem64[stack + frame.l27] = t0
-            movi @t0, 4290295992
             mem64[stack + frame.l28] = t0
+            movi @t0, 4290295992
+            mem64[stack + frame.l29] = t0
             end
-            t0 = mem64[stack + frame.l27]
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke color.scale_alpha
-            t0 := r0
-            mem64[stack + frame.l27] = t0
             t0 = mem64[stack + frame.l28]
             a0 := t0
             t0 := r_s3
@@ -20060,51 +20148,73 @@ paint_overlay_dialog:
             invoke color.scale_alpha
             t0 := r0
             mem64[stack + frame.l28] = t0
-            addr_stack @t0, frame.l29
+            t0 = mem64[stack + frame.l29]
+            a0 := t0
+            t0 := r_s3
+            a1 := t0
+            invoke color.scale_alpha
+            t0 := r0
+            mem64[stack + frame.l29] = t0
+            addr_stack @t0, frame.l30
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l29
+            addr_stack @t0, frame.l30
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l29
+            addr_stack @t0, frame.l30
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l29
+            addr_stack @t0, frame.l30
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s1
+            t0 = 24
+            mem64[stack + frame.l31] = t0
+            t0 = 28
+            mem64[stack + frame.l32] = t0
+            t0 := r_s4
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t1 = 0
+            if t0 >u t1 then
+            t0 = 28
+            mem64[stack + frame.l31] = t0
+            t0 = 32
+            mem64[stack + frame.l32] = t0
+            end
+            t0 := r_s0
             t0 += 4
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l30
+            addr_stack @t0, frame.l33
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l26]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l14]
-            t1 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l15]
+            t1 = mem64[stack + frame.l22]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e3] = t0
-            t0 = 24
+            t0 = mem64[stack + frame.l31]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -20112,60 +20222,60 @@ paint_overlay_dialog:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l30
+            addr_stack @t0, frame.l33
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l29
+            addr_stack @t0, frame.l30
             a1 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 104
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 4
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l30
+            addr_stack @t0, frame.l33
             a4 := t0
             invoke draw_text_in_rect
             end
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l34
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l34
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l34
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l34
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 = mem64[stack + frame.l14]
-            t1 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l15]
+            t1 = mem64[stack + frame.l22]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 = 28
+            t0 = mem64[stack + frame.l32]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -20173,35 +20283,35 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l32] = t0
-            t0 := r_s1
+            mem64[stack + frame.l35] = t0
+            t0 := r_s0
             t0 += 72
             t0 += 4
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l13]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l33] = t0
+            mem64[stack + frame.l36] = t0
             t0 = 36
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l33]
-            t1 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l36]
+            t1 = mem64[stack + frame.l35]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
             t0 = 12
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
@@ -20213,204 +20323,204 @@ paint_overlay_dialog:
             a0 = mem64[stack + frame.e0]
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l34] = t0
-            t0 := r_s1
+            mem64[stack + frame.l37] = t0
+            t0 := r_s0
             t0 += 5
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l38
             a0 := t0
-            t0 = mem64[stack + frame.l25]
-            a1 := t0
-            t0 = mem64[stack + frame.l32]
-            a2 := t0
             t0 = mem64[stack + frame.l26]
+            a1 := t0
+            t0 = mem64[stack + frame.l35]
+            a2 := t0
+            t0 = mem64[stack + frame.l27]
             a3 := t0
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l37]
             a4 := t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l38
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l34
             a1 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 168
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 5
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l38
             a4 := t0
             invoke draw_text_in_rect
             end
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l39
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l39
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l39
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 72
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l37] = t0
             t0 := r_s1
-            t0 += 72
-            t0 += 4
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            t1 = mem64[stack + frame.l12]
-            t0 += t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l38] = t0
-            t0 := r_s1
-            t0 += 72
-            t0 += 8
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l39] = t0
-            t0 := r_s1
-            t0 += 72
-            t0 += 12
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l40] = t0
-            addr_stack @t0, frame.l41
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l37]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            t0 := r_s0
+            t0 += 72
             t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l38]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l41] = t0
+            t0 := r_s0
+            t0 += 72
             t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l39]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l42] = t0
+            t0 := r_s0
+            t0 += 72
             t0 += 12
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l43] = t0
+            addr_stack @t0, frame.l44
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l41]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l44
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l42]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l44
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l43]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l44
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
             a0 := t0
-            t0 := r_s0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 3
             t0 = mem8[t0]
             t1 = 1
             if t0 == t1 then
-            t0 := r_s4
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4280821800
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4293059298
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 28
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s0
             t0 += 2
             t0 = mem8[t0]
             t1 = 1
             if t0 == t1 then
-            t0 := r_s4
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4283387727
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4282532418
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294177779
@@ -20418,28 +20528,28 @@ paint_overlay_dialog:
             mem32[t1] = t0
             end
             else
-            t0 := r_s4
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4282729797
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4282071867
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4293783021
@@ -20448,35 +20558,35 @@ paint_overlay_dialog:
             end
             end
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 2348810240
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 313569456
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -20484,29 +20594,29 @@ paint_overlay_dialog:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l44
             a1 := t0
             invoke surf.draw_bordered_box
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l45
             a0 := t0
-            t0 = mem64[stack + frame.l37]
-            a1 := t0
-            t0 = mem64[stack + frame.l38]
-            a2 := t0
-            t0 = mem64[stack + frame.l39]
-            a3 := t0
             t0 = mem64[stack + frame.l40]
+            a1 := t0
+            t0 = mem64[stack + frame.l41]
+            a2 := t0
+            t0 = mem64[stack + frame.l42]
+            a3 := t0
+            t0 = mem64[stack + frame.l43]
             a4 := t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l45
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l45
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -20514,181 +20624,181 @@ paint_overlay_dialog:
             mem8[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l39
             a1 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 400
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 7
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l45
             a4 := t0
             invoke draw_text_in_rect
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l39
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 88
             t0 = smem32[t0]
             a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l43] = t0
             t0 := r_s1
-            t0 += 88
-            t0 += 4
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            t1 = mem64[stack + frame.l12]
-            t0 += t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l44] = t0
-            t0 := r_s1
-            t0 += 88
-            t0 += 8
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
-            mem64[stack + frame.l45] = t0
-            t0 := r_s1
-            t0 += 88
-            t0 += 12
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l46] = t0
-            t0 = 4
-            a0 := t0
             t0 := r_s0
+            t0 += 88
+            t0 += 4
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
             a1 := t0
             invoke math.scale_q16
             t0 := r0
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s0
+            t0 += 88
+            t0 += 8
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l48] = t0
+            t0 := r_s0
+            t0 += 88
+            t0 += 12
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l49] = t0
+            t0 = 4
+            a0 := t0
+            t0 := r_s1
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l50] = t0
+            t0 := r_s4
             t0 += 96
             t0 = mem32[t0]
             a0 := t0
             invoke color.fill_highlight
             t0 := r0
-            mem64[stack + frame.l48] = t0
+            mem64[stack + frame.l51] = t0
             movi @t0, 939524096
-            mem64[stack + frame.l49] = t0
-            t0 := r_s4
+            mem64[stack + frame.l52] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 2013265920
-            mem64[stack + frame.l49] = t0
+            mem64[stack + frame.l52] = t0
             end
-            addr_stack @t0, frame.l50
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l43]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l50
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l44]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l50
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l45]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l50
-            t0 += 12
+            addr_stack @t0, frame.l53
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l46]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l47]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l53
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l48]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l53
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l49]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l53
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l50]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l50]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l50]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l50]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             movi @t0, 4294967295
-            mem64[stack + frame.l51] = t0
-            t0 := r_s1
+            mem64[stack + frame.l54] = t0
+            t0 := r_s0
             t0 += 1
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 := r_s1
+            t0 := r_s0
             t0 += 3
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 4286185472
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l52]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -20700,7 +20810,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -20710,36 +20820,36 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s0
             t0 += 2
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 4291702583
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 4289663765
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 40
             mem64[stack + frame.e0] = t0
             movi @t0, 4286185472
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -20751,7 +20861,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -20761,31 +20871,31 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -20797,7 +20907,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -20809,44 +20919,44 @@ paint_overlay_dialog:
             end
             end
             else
-            t0 = mem64[stack + frame.l0]
+            t0 := r_s4
             a0 := t0
             t0 = 4
             t0:32 := t0:32
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l52] = t0
-            t0 := r_s1
+            mem64[stack + frame.l55] = t0
+            t0 := r_s0
             t0 += 3
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 40
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l55]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l53
+            t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l52]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
-            t0 += 52
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l49]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -20858,7 +20968,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -20868,41 +20978,41 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
+            t0 := r_s0
             t0 += 2
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
-            a0 := t0
             t0 = mem64[stack + frame.l8]
+            a0 := t0
+            t0 = mem64[stack + frame.l9]
             a1 := t0
             invoke color.suggested_hover_bottom
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l55]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -20914,7 +21024,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -20924,31 +21034,31 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -20960,7 +21070,7 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
+            t0 := r_s1
             a0 := t0
             invoke bevel_width_bits
             t0 := r0
@@ -20971,13 +21081,13 @@ paint_overlay_dialog:
             mem32[t1] = t0
             end
             end
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             a0 := t0
             invoke color.contrast_ink
             t0 := r0
-            mem64[stack + frame.l51] = t0
+            mem64[stack + frame.l54] = t0
             end
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -20985,20 +21095,20 @@ paint_overlay_dialog:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l53
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            addr_stack @t0, frame.l53
+            addr_stack @t0, frame.l56
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l43]
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l44]
-            mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l45]
-            mem64[stack + frame.e3] = t0
             t0 = mem64[stack + frame.l46]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l47]
+            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l48]
+            mem64[stack + frame.e3] = t0
+            t0 = mem64[stack + frame.l49]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l51]
+            t0 = mem64[stack + frame.l54]
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -21011,13 +21121,13 @@ paint_overlay_dialog:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l53
+            addr_stack @t0, frame.l56
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l53
+            addr_stack @t0, frame.l56
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -21025,20 +21135,20 @@ paint_overlay_dialog:
             mem8[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l39
             a1 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 424
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 := r_s1
+            t0 := r_s0
             t0 += 8
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l53
+            addr_stack @t0, frame.l56
             a4 := t0
             invoke draw_text_in_rect
         .ret:
@@ -21053,10 +21163,21 @@ paint_overlay_chooser:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u8[32], l16: u8[40], l17: u64, l18: u64, l19: u64, l20: u64, l21: u8[344], l22: u8[32], l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u8[40], l29: u64, l30: u64, l31: u8[16], l32: u8[32], l33: u64, l34: u64, l35: u8[40], l36: u8[344], l37: u8[32], l39: u64, l40: u64, l41: u64, l42: u8[40], l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u8[32], l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u8[40], l63: u64, l64: u64, l65: u64, l66: u64, l67: u8[16], l68: u64, l69: u8[32], l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u8[40], l78: u64, l79: u64, l80: u64, l81: u64, l82: u8[40], l83: u64, l84: u8[40], l85: u64, l86: u64, l87: u8[32], l88: u8[32], l89: u8[32], l90: u64, l91: u64, l92: u64, l93: u8[344], l94: u64, l95: u64, l96: u64, l97: u64, l98: u8[40], l99: u8[32], l100: u64, l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u8[56], l110: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u8[32], l17: u8[40], l18: u64, l19: u64, l20: u64, l21: u64, l22: u8[344], l23: u8[32], l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u8[40], l30: u64, l31: u64, l32: u8[16], l33: u8[32], l34: u64, l35: u64, l36: u8[40], l37: u8[344], l38: u8[32], l40: u64, l41: u64, l42: u64, l43: u8[40], l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u8[32], l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u8[40], l64: u64, l65: u64, l66: u64, l67: u64, l68: u8[16], l69: u64, l70: u8[32], l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u8[40], l79: u64, l80: u64, l81: u64, l82: u64, l83: u8[40], l84: u64, l85: u8[40], l86: u64, l87: u64, l88: u8[32], l89: u8[32], l90: u8[32], l91: u64, l92: u64, l93: u64, l94: u8[344], l95: u64, l96: u64, l97: u64, l98: u64, l99: u8[40], l100: u8[32], l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u8[56], l111: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
             mem64[stack + frame.l0] = a0
             r_s2 := a1
             r_s0 := a2
+            t0 := r_s0
+            a0 := t0
+            t0 = mem64[stack + frame.l0]
+            t1 = 9425
+            t0 += t1
+            t0 = mem8[t0]
+            t0:32 := t0:32
+            a1 := t0
+            invoke math.text_scale_q16
+            t0 := r0
+            mem64[stack + frame.l3] = t0
             t0 = mem64[stack + frame.l0]
             t1 = 4304
             t0 += t1
@@ -21073,8 +21194,8 @@ paint_overlay_chooser:
             t1 = 5048
             t0 += t1
             t0 = mem32[t0]
-            mem64[stack + frame.l4] = t0
-            t0 = mem64[stack + frame.l4]
+            mem64[stack + frame.l5] = t0
+            t0 = mem64[stack + frame.l5]
             a0 := t0
             invoke q16_to_alpha_u8
             t0 := r0
@@ -21097,7 +21218,7 @@ paint_overlay_chooser:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l6] = t0
+            mem64[stack + frame.l7] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = 2
@@ -21105,7 +21226,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l7] = t0
+            mem64[stack + frame.l8] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             t0 = 3
@@ -21113,7 +21234,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l8] = t0
+            mem64[stack + frame.l9] = t0
             t0 := r_s2
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
@@ -21150,7 +21271,7 @@ paint_overlay_chooser:
             a0 := t0
             t0 = 0
             a1 := t0
-            t0 = mem64[stack + frame.l4]
+            t0 = mem64[stack + frame.l5]
             a2 := t0
             invoke motion.lerp_i32
             t0 := r0
@@ -21160,7 +21281,7 @@ paint_overlay_chooser:
             a0 = mem64[stack + frame.e0]
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l9] = t0
+            mem64[stack + frame.l10] = t0
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0]
@@ -21169,7 +21290,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l10] = t0
+            mem64[stack + frame.l11] = t0
             t0 := r_s1
             t0 += 40
             t0 += 4
@@ -21179,23 +21300,13 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l11] = t0
-            t0 := r_s1
-            t0 += 40
-            t0 += 8
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
             mem64[stack + frame.l12] = t0
             t0 := r_s1
             t0 += 40
-            t0 += 12
+            t0 += 8
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s0
@@ -21203,43 +21314,53 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l13] = t0
-            t0 = 8
+            t0 := r_s1
+            t0 += 40
+            t0 += 12
+            t0 = smem32[t0]
             a0 := t0
             t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l14] = t0
-            addr_stack @t0, frame.l15
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l15
-            t0 += 4
+            t0 = 8
+            a0 := t0
+            t0 := r_s0
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l15] = t0
+            addr_stack @t0, frame.l16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l15
-            t0 += 8
+            addr_stack @t0, frame.l16
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l15
-            t0 += 12
+            addr_stack @t0, frame.l16
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l15
-            t0 += 16
+            addr_stack @t0, frame.l16
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l15]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l16
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 8
@@ -21250,7 +21371,7 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 22
@@ -21261,9 +21382,9 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 108
@@ -21275,7 +21396,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 76
@@ -21287,7 +21408,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             t0 += 28
             t0 = mem32[t0]
             t1 = 0
@@ -21295,98 +21416,98 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l15
+            addr_stack @t0, frame.l16
             a1 := t0
             invoke effects.draw_elevation_shadow
             end
-            addr_stack @t0, frame.l16
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 4
+            addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 8
+            addr_stack @t0, frame.l17
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 12
+            addr_stack @t0, frame.l17
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
-            t0 += 16
+            addr_stack @t0, frame.l17
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l15]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l17
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4281742902
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4281216558
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 3422552064
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 380678320
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294111986
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1912602624
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -21394,31 +21515,24 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l17
             a1 := t0
             invoke surf.draw_bordered_box
             movi @t0, 4280690214
-            mem64[stack + frame.l17] = t0
-            movi @t0, 4284900966
             mem64[stack + frame.l18] = t0
-            movi @t0, 1275068416
+            movi @t0, 4284900966
             mem64[stack + frame.l19] = t0
-            t0 = mem64[stack + frame.l6]
+            movi @t0, 1275068416
+            mem64[stack + frame.l20] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 4293980400
-            mem64[stack + frame.l17] = t0
-            movi @t0, 4289769648
             mem64[stack + frame.l18] = t0
-            movi @t0, 481341616
+            movi @t0, 4289769648
             mem64[stack + frame.l19] = t0
+            movi @t0, 481341616
+            mem64[stack + frame.l20] = t0
             end
-            t0 = mem64[stack + frame.l17]
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke color.scale_alpha
-            t0 := r0
-            mem64[stack + frame.l17] = t0
             t0 = mem64[stack + frame.l18]
             a0 := t0
             t0 := r_s3
@@ -21433,31 +21547,38 @@ paint_overlay_chooser:
             invoke color.scale_alpha
             t0 := r0
             mem64[stack + frame.l19] = t0
+            t0 = mem64[stack + frame.l20]
+            a0 := t0
+            t0 := r_s3
+            a1 := t0
+            invoke color.scale_alpha
+            t0 := r0
+            mem64[stack + frame.l20] = t0
             t0 = 34
             a0 := t0
             t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l20] = t0
-            addr_stack @t0, frame.l21
+            mem64[stack + frame.l21] = t0
+            addr_stack @t0, frame.l22
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 14
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l22
+            addr_stack @t0, frame.l23
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e1] = t0
             t0 = 14
             a0 := t0
@@ -21470,11 +21591,11 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l12]
             mem64[stack + frame.e2] = t0
             t0 = 0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e4] = t0
             t0 = 28
             a0 := t0
@@ -21491,9 +21612,9 @@ paint_overlay_chooser:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -21501,13 +21622,13 @@ paint_overlay_chooser:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l22
+            addr_stack @t0, frame.l23
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l22
+            addr_stack @t0, frame.l23
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -21520,43 +21641,43 @@ paint_overlay_chooser:
             if t0 == t1 then
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             a1 := t0
-            addr.near @t0, _hstr_16720
+            addr.near @t0, _hstr_16825
             a2 := t0
             t0 = 12
             a3 := t0
-            addr_stack @t0, frame.l22
+            addr_stack @t0, frame.l23
             a4 := t0
             invoke draw_text_in_rect
             else
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             a1 := t0
-            addr.near @t0, _hstr_16731
+            addr.near @t0, _hstr_16836
             a2 := t0
             t0 = 9
             a3 := t0
-            addr_stack @t0, frame.l22
+            addr_stack @t0, frame.l23
             a4 := t0
             invoke draw_text_in_rect
             end
             t0 := r_s2
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l11]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l21]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
             t0 -= 2
             t0 = sext32(t0)
             a1 := t0
@@ -21570,7 +21691,7 @@ paint_overlay_chooser:
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l20]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -21586,7 +21707,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l23] = t0
+            mem64[stack + frame.l24] = t0
             t0 := r_s1
             t0 += 56
             t0 += 4
@@ -21596,10 +21717,10 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l24] = t0
+            mem64[stack + frame.l25] = t0
             t0 := r_s1
             t0 += 56
             t0 += 8
@@ -21609,7 +21730,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l25] = t0
+            mem64[stack + frame.l26] = t0
             t0 := r_s1
             t0 += 56
             t0 += 12
@@ -21619,7 +21740,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l26] = t0
+            mem64[stack + frame.l27] = t0
             t0 := r_s1
             t0 += 4
             t0 = mem16[t0]
@@ -21629,31 +21750,31 @@ paint_overlay_chooser:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l27] = t0
-            addr_stack @t0, frame.l28
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l23]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l28
-            t0 += 4
+            mem64[stack + frame.l28] = t0
+            addr_stack @t0, frame.l29
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
-            t0 += 8
+            addr_stack @t0, frame.l29
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
-            t0 += 12
+            addr_stack @t0, frame.l29
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l27]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l29
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -21664,13 +21785,13 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             if t0 == 0 then
                 t0 = 1
             else
@@ -21690,32 +21811,32 @@ paint_overlay_chooser:
             end
             .L210:
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4280821800
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4292664540
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 28
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             if t0 == 0 then
                 t0 = 1
             else
@@ -21735,28 +21856,28 @@ paint_overlay_chooser:
             end
             .L211:
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4283387727
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4282532418
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294375158
@@ -21764,28 +21885,28 @@ paint_overlay_chooser:
             mem32[t1] = t0
             end
             else
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4282664004
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4281940281
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4293848814
@@ -21794,35 +21915,35 @@ paint_overlay_chooser:
             end
             end
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 2348810240
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 313569456
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -21830,7 +21951,7 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l29
             a1 := t0
             invoke surf.draw_bordered_box
             t0 = 16
@@ -21839,12 +21960,12 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l29] = t0
-            t0 = mem64[stack + frame.l17]
             mem64[stack + frame.l30] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l18]
+            mem64[stack + frame.l31] = t0
+            t0 = mem64[stack + frame.l28]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 4285427310
             a0 := t0
@@ -21852,7 +21973,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
-            mem64[stack + frame.l30] = t0
+            mem64[stack + frame.l31] = t0
             else
             movi @t0, 4288716960
             a0 := t0
@@ -21860,13 +21981,13 @@ paint_overlay_chooser:
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
-            mem64[stack + frame.l30] = t0
+            mem64[stack + frame.l31] = t0
             end
             end
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l24]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l30]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -21875,10 +21996,10 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l26]
-            t1 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l27]
+            t1 = mem64[stack + frame.l30]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -21887,22 +22008,22 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             a2 := t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             a3 := t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             a4 := t0
             invoke make_rect
             t0 := r_s2
             a0 := t0
-            addr.near @t0, _hstr_17005
+            addr.near @t0, _hstr_17110
             a1 := t0
             t0 = 14
             a2 := t0
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l32
             a3 := t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             a4 := t0
             invoke draw_icon_exact
             t0 := r0
@@ -21912,26 +22033,26 @@ paint_overlay_chooser:
                 t0 = 0
             end
             if t0 ~= 0 then
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             a0 := t0
-            t0 = mem64[stack + frame.l23]
-            a1 := t0
             t0 = mem64[stack + frame.l24]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l25]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l26]
+            a3 := t0
+            t0 = mem64[stack + frame.l27]
             a4 := t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l31]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -21939,18 +22060,18 @@ paint_overlay_chooser:
             mem8[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l22
             a1 := t0
-            addr.near @t0, _hstr_17038
+            addr.near @t0, _hstr_17143
             a2 := t0
             t0 = 1
             a3 := t0
-            addr_stack @t0, frame.l32
+            addr_stack @t0, frame.l33
             a4 := t0
             invoke draw_text_in_rect
             end
-            t0 = mem64[stack + frame.l23]
-            t1 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l24]
+            t1 = mem64[stack + frame.l26]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -21964,11 +22085,11 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l33] = t0
+            mem64[stack + frame.l34] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l13]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -21982,38 +22103,38 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e1]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l33]
+            t1 = mem64[stack + frame.l34]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l34] = t0
-            addr_stack @t0, frame.l35
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l33]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l35
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l24]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l35
-            t0 += 8
+            mem64[stack + frame.l35] = t0
+            addr_stack @t0, frame.l36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l34]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
-            t0 += 12
+            addr_stack @t0, frame.l36
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l35]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l36
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l27]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l36
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -22024,59 +22145,59 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4280558628
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4280558628
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1610612736
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 637534208
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -22084,25 +22205,25 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l36
             a1 := t0
             invoke surf.draw_bordered_box
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -22113,9 +22234,9 @@ paint_overlay_chooser:
             t0 = mem16[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l33]
+            t0 = mem64[stack + frame.l34]
             mem64[stack + frame.e1] = t0
             t0 = 8
             a0 := t0
@@ -22128,11 +22249,11 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e2] = t0
             t0 = 0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l34]
+            t0 = mem64[stack + frame.l35]
             mem64[stack + frame.e4] = t0
             t0 = 16
             a0 := t0
@@ -22149,9 +22270,9 @@ paint_overlay_chooser:
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -22159,15 +22280,15 @@ paint_overlay_chooser:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a1 := t0
             t0 := r_s1
             t0 += 136
@@ -22180,7 +22301,7 @@ paint_overlay_chooser:
             t0 += 4
             t0 = mem16[t0]
             a3 := t0
-            addr_stack @t0, frame.l37
+            addr_stack @t0, frame.l38
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -22202,23 +22323,13 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l39] = t0
-            t0 := r_s1
-            t0 += 72
-            t0 += 8
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
             mem64[stack + frame.l40] = t0
             t0 := r_s1
             t0 += 72
-            t0 += 12
+            t0 += 8
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s0
@@ -22226,30 +22337,40 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l41] = t0
-            addr_stack @t0, frame.l42
+            t0 := r_s1
+            t0 += 72
+            t0 += 12
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s0
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l42] = t0
+            addr_stack @t0, frame.l43
             mem64[stack + frame.e0] = t0
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l39]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l42
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
-            t0 += 12
+            addr_stack @t0, frame.l43
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l42]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l43
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -22260,59 +22381,59 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4280690214
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4280690214
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 2348810240
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -22320,41 +22441,32 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l43
             a1 := t0
             invoke surf.draw_bordered_box
             t0 := r_s2
             t0 = mem64[t0]
             t0 += 24
             t0 = smem32[t0]
-            mem64[stack + frame.l43] = t0
+            mem64[stack + frame.l44] = t0
             t0 := r_s2
             t0 = mem64[t0]
             t0 += 28
             t0 = smem32[t0]
-            mem64[stack + frame.l44] = t0
+            mem64[stack + frame.l45] = t0
             t0 := r_s2
             t0 = mem64[t0]
             t0 += 32
             t0 = smem32[t0]
-            mem64[stack + frame.l45] = t0
+            mem64[stack + frame.l46] = t0
             t0 := r_s2
             t0 = mem64[t0]
             t0 += 36
             t0 = smem32[t0]
-            mem64[stack + frame.l46] = t0
-            t0 = mem64[stack + frame.l43]
-            a0 := t0
-            t0 := r_s4
-            t0 += 1
-            t0 = sext32(t0)
-            a1 := t0
-            invoke i32_max
-            t0 := r0
             mem64[stack + frame.l47] = t0
             t0 = mem64[stack + frame.l44]
             a0 := t0
-            t0 = mem64[stack + frame.l39]
+            t0 := r_s4
             t0 += 1
             t0 = sext32(t0)
             a1 := t0
@@ -22363,19 +22475,16 @@ paint_overlay_chooser:
             mem64[stack + frame.l48] = t0
             t0 = mem64[stack + frame.l45]
             a0 := t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.l40]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 -= 1
+            t0 = mem64[stack + frame.l40]
+            t0 += 1
             t0 = sext32(t0)
             a1 := t0
-            invoke i32_min
+            invoke i32_max
             t0 := r0
             mem64[stack + frame.l49] = t0
             t0 = mem64[stack + frame.l46]
             a0 := t0
-            t0 = mem64[stack + frame.l39]
+            t0 := r_s4
             t1 = mem64[stack + frame.l41]
             t0 += t1
             t0 = sext32(t0)
@@ -22385,8 +22494,20 @@ paint_overlay_chooser:
             invoke i32_min
             t0 := r0
             mem64[stack + frame.l50] = t0
-            t0 = mem64[stack + frame.l49]
-            t1 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l47]
+            a0 := t0
+            t0 = mem64[stack + frame.l40]
+            t1 = mem64[stack + frame.l42]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_min
+            t0 := r0
+            mem64[stack + frame.l51] = t0
+            t0 = mem64[stack + frame.l50]
+            t1 = mem64[stack + frame.l48]
             if t0 >s t1 then
                 t0 = 1
             else
@@ -22395,8 +22516,8 @@ paint_overlay_chooser:
             if t0 == 0 then
                 goto .L212
             end
-            t0 = mem64[stack + frame.l50]
-            t1 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l51]
+            t1 = mem64[stack + frame.l49]
             if t0 >s t1 then
                 t0 = 1
             else
@@ -22407,13 +22528,13 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l47]
-            a1 := t0
             t0 = mem64[stack + frame.l48]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l49]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l50]
+            a3 := t0
+            t0 = mem64[stack + frame.l51]
             a4 := t0
             invoke blit.set_clip
             t0 := r_s1
@@ -22421,26 +22542,26 @@ paint_overlay_chooser:
             t0 = mem32[t0]
             t1 = 0
             if t0 == t1 then
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             a0 := t0
             t0 := r_s4
             a1 := t0
-            t0 = mem64[stack + frame.l39]
-            a2 := t0
             t0 = mem64[stack + frame.l40]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l41]
+            a3 := t0
+            t0 = mem64[stack + frame.l42]
             a4 := t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -22448,13 +22569,13 @@ paint_overlay_chooser:
             mem8[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a1 := t0
-            addr.near @t0, _hstr_17445
+            addr.near @t0, _hstr_17550
             a2 := t0
             t0 = 12
             a3 := t0
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l52
             a4 := t0
             invoke draw_text_in_rect
             else
@@ -22464,37 +22585,37 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l52] = t0
+            mem64[stack + frame.l53] = t0
             t0 = 8
             a0 := t0
             t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l53] = t0
+            mem64[stack + frame.l54] = t0
             t0 = mem64[stack + frame.l0]
             a0 := t0
             invoke types.file_chooser_visible_rows
             t0 := r0
             t0 += 1
             t0 = sext32(t0)
-            mem64[stack + frame.l54] = t0
+            mem64[stack + frame.l55] = t0
             t0 := r_s1
             t0 += 24
             t0 = smem32[t0]
-            mem64[stack + frame.l55] = t0
-            t0 = mem64[stack + frame.l55]
+            mem64[stack + frame.l56] = t0
+            t0 = mem64[stack + frame.l56]
             t1 = 0
             if t0 <s t1 then
             t0 = 0
-            mem64[stack + frame.l55] = t0
-            end
-            t0 = mem64[stack + frame.l55]
             mem64[stack + frame.l56] = t0
-            t0 = 0
-            mem64[stack + frame.l57] = t0
-            .L213:
+            end
             t0 = mem64[stack + frame.l56]
+            mem64[stack + frame.l57] = t0
+            t0 = 0
+            mem64[stack + frame.l58] = t0
+            .L213:
+            t0 = mem64[stack + frame.l57]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             t0 += 12
@@ -22510,8 +22631,8 @@ paint_overlay_chooser:
             if t0 == 0 then
                 goto .L215
             end
-            t0 = mem64[stack + frame.l57]
-            t1 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l58]
+            t1 = mem64[stack + frame.l55]
             if t0 <s t1 then
                 t0 = 1
             else
@@ -22521,21 +22642,21 @@ paint_overlay_chooser:
             if t0 == 0 then
                 goto .L214
             end
-            t0 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l57]
-            t1 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l58]
+            t1 = mem64[stack + frame.l53]
             t0 *= t1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l58] = t0
-            t0 = mem64[stack + frame.l58]
+            mem64[stack + frame.l59] = t0
+            t0 = mem64[stack + frame.l59]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l39]
-            t1 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l40]
+            t1 = mem64[stack + frame.l42]
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -22546,13 +22667,13 @@ paint_overlay_chooser:
             t0 := r_s1
             t0 += 952
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l56]
+            t0 = mem64[stack + frame.l57]
             t1 = 64
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l59] = t0
-            t0 = mem64[stack + frame.l56]
+            mem64[stack + frame.l60] = t0
+            t0 = mem64[stack + frame.l57]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             t0 += 16
@@ -22564,8 +22685,8 @@ paint_overlay_chooser:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l60] = t0
-            t0 = mem64[stack + frame.l56]
+            mem64[stack + frame.l61] = t0
+            t0 = mem64[stack + frame.l57]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             t0 += 20
@@ -22580,17 +22701,17 @@ paint_overlay_chooser:
             if t0 == 0 then
                 goto .L216
             end
-            t0 = mem64[stack + frame.l60]
+            t0 = mem64[stack + frame.l61]
             if t0 == 0 then
                 t0 = 1
             else
                 t0 = 0
             end
             .L216:
-            mem64[stack + frame.l61] = t0
-            t0 = mem64[stack + frame.l60]
+            mem64[stack + frame.l62] = t0
+            t0 = mem64[stack + frame.l61]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             mem64[stack + frame.e0] = t0
             t0 := r_s4
             mem64[stack + frame.e1] = t0
@@ -22606,10 +22727,10 @@ paint_overlay_chooser:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             mem64[stack + frame.e1] = t0
             t0 = 1
             a0 := t0
@@ -22623,12 +22744,12 @@ paint_overlay_chooser:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             mem64[stack + frame.e2] = t0
             t0 = 6
             a0 := t0
@@ -22646,12 +22767,12 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l53]
             mem64[stack + frame.e2] = t0
             t0 = 2
             a0 := t0
@@ -22669,7 +22790,7 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -22680,16 +22801,16 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -22697,21 +22818,21 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 28
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 24
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -22720,18 +22841,18 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l62
+            addr_stack @t0, frame.l63
             a1 := t0
             invoke surf.draw_rounded_box
             else
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l62]
             if t0 ~= 0 then
             movi @t0, 637534208
-            mem64[stack + frame.l63] = t0
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l64] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 347123888
-            mem64[stack + frame.l63] = t0
+            mem64[stack + frame.l64] = t0
             end
             t0 := r_s2
             t0 = mem64[t0]
@@ -22740,20 +22861,20 @@ paint_overlay_chooser:
             t0 += 2
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             mem64[stack + frame.e2] = t0
             t0 = 0
             a0 := t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             t0 -= 4
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l53]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l64]
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -22768,25 +22889,25 @@ paint_overlay_chooser:
             invoke fill_solid_rect
             end
             end
-            t0 = mem64[stack + frame.l17]
-            mem64[stack + frame.l64] = t0
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.l65] = t0
-            t0 = mem64[stack + frame.l59]
+            t0 = mem64[stack + frame.l19]
+            mem64[stack + frame.l66] = t0
+            t0 = mem64[stack + frame.l60]
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             a0 := t0
             t0 := r_s3
             a1 := t0
             invoke color.scale_alpha
             t0 := r0
-            mem64[stack + frame.l65] = t0
+            mem64[stack + frame.l66] = t0
             end
-            t0 = mem64[stack + frame.l60]
+            t0 = mem64[stack + frame.l61]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             a0 := t0
             invoke color.contrast_ink
             t0 := r0
@@ -22796,21 +22917,21 @@ paint_overlay_chooser:
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
-            mem64[stack + frame.l66] = t0
-            t0 = mem64[stack + frame.l66]
-            mem64[stack + frame.l64] = t0
-            t0 = mem64[stack + frame.l66]
+            mem64[stack + frame.l67] = t0
+            t0 = mem64[stack + frame.l67]
             mem64[stack + frame.l65] = t0
+            t0 = mem64[stack + frame.l67]
+            mem64[stack + frame.l66] = t0
             end
             t0 := r_s4
-            t1 = mem64[stack + frame.l53]
+            t1 = mem64[stack + frame.l54]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l52]
-            t1 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l53]
+            t1 = mem64[stack + frame.l30]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -22819,48 +22940,48 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             a2 := t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             a3 := t0
-            addr_stack @t0, frame.l67
+            addr_stack @t0, frame.l68
             a4 := t0
             invoke make_rect
-            t0 = mem64[stack + frame.l59]
+            t0 = mem64[stack + frame.l60]
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
             t0 := r_s2
             a0 := t0
-            addr.near @t0, _hstr_17736
+            addr.near @t0, _hstr_17841
             a1 := t0
             t0 = 15
             a2 := t0
-            addr_stack @t0, frame.l67
+            addr_stack @t0, frame.l68
             a3 := t0
-            t0 = mem64[stack + frame.l65]
+            t0 = mem64[stack + frame.l66]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             else
             t0 := r_s2
             a0 := t0
-            addr.near @t0, _hstr_17746
+            addr.near @t0, _hstr_17851
             a1 := t0
             t0 = 23
             a2 := t0
-            addr_stack @t0, frame.l67
+            addr_stack @t0, frame.l68
             a3 := t0
-            t0 = mem64[stack + frame.l65]
+            t0 = mem64[stack + frame.l66]
             a4 := t0
             invoke draw_icon_named
             t0 := r0
             end
             t0 := r_s4
-            t1 = mem64[stack + frame.l53]
+            t1 = mem64[stack + frame.l54]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.l30]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -22874,37 +22995,37 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l68] = t0
-            t0 = mem64[stack + frame.l59]
+            mem64[stack + frame.l69] = t0
+            t0 = mem64[stack + frame.l60]
             t0 += 1
             t0 = mem8[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l68]
+            t0 = mem64[stack + frame.l69]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             mem64[stack + frame.e2] = t0
             t0 = 0
             a0 := t0
             t0 := r_s4
-            t1 = mem64[stack + frame.l40]
+            t1 = mem64[stack + frame.l41]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l53]
+            t1 = mem64[stack + frame.l54]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l68]
+            t1 = mem64[stack + frame.l69]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l52]
+            t0 = mem64[stack + frame.l53]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             a5 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -22912,51 +23033,51 @@ paint_overlay_chooser:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a1 := t0
-            t0 = mem64[stack + frame.l59]
+            t0 = mem64[stack + frame.l60]
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 = mem64[stack + frame.l59]
+            t0 = mem64[stack + frame.l60]
             t0 += 1
             t0 = mem8[t0]
             a3 := t0
-            addr_stack @t0, frame.l69
+            addr_stack @t0, frame.l70
             a4 := t0
             invoke draw_text_in_rect
             end
-            t0 = mem64[stack + frame.l56]
-            t0 += 1
-            t0 = sext32(t0)
-            mem64[stack + frame.l56] = t0
             t0 = mem64[stack + frame.l57]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l57] = t0
+            t0 = mem64[stack + frame.l58]
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.l58] = t0
             goto .L213
             .L214:
             t0 = mem64[stack + frame.l0]
             a0 := t0
             invoke types.file_chooser_visible_rows
             t0 := r0
-            mem64[stack + frame.l70] = t0
+            mem64[stack + frame.l71] = t0
             t0 := r_s1
             t0 += 12
             t0 = mem32[t0]
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l70]
+            t1 = mem64[stack + frame.l71]
             if t0 >s t1 then
             t0 = 4
             a0 := t0
@@ -22964,10 +23085,10 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l71] = t0
+            mem64[stack + frame.l72] = t0
             t0 = 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l42]
             mem64[stack + frame.e1] = t0
             t0 = 8
             a0 := t0
@@ -22983,10 +23104,10 @@ paint_overlay_chooser:
             a0 = mem64[stack + frame.e0]
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l72] = t0
-            t0 = mem64[stack + frame.l72]
+            mem64[stack + frame.l73] = t0
+            t0 = mem64[stack + frame.l73]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l70]
+            t0 = mem64[stack + frame.l71]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
@@ -22998,8 +23119,8 @@ paint_overlay_chooser:
             invoke math.divide_signed_64
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l73] = t0
-            t0 = mem64[stack + frame.l73]
+            mem64[stack + frame.l74] = t0
+            t0 = mem64[stack + frame.l74]
             mem64[stack + frame.e0] = t0
             t0 = 20
             a0 := t0
@@ -23016,13 +23137,13 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l73] = t0
+            mem64[stack + frame.l74] = t0
             end
-            t0 = mem64[stack + frame.l73]
-            t1 = mem64[stack + frame.l72]
+            t0 = mem64[stack + frame.l74]
+            t1 = mem64[stack + frame.l73]
             if t0 >s t1 then
-            t0 = mem64[stack + frame.l72]
-            mem64[stack + frame.l73] = t0
+            t0 = mem64[stack + frame.l73]
+            mem64[stack + frame.l74] = t0
             end
             t0 = 1
             a0 := t0
@@ -23030,24 +23151,24 @@ paint_overlay_chooser:
             t0 += 12
             t0 = mem32[t0]
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l70]
-            t0 -= t1
-            t0 = sext32(t0)
-            a1 := t0
-            invoke i32_max
-            t0 := r0
-            mem64[stack + frame.l74] = t0
-            t0 = 0
-            a0 := t0
-            t0 = mem64[stack + frame.l72]
-            t1 = mem64[stack + frame.l73]
+            t1 = mem64[stack + frame.l71]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             mem64[stack + frame.l75] = t0
-            t0 = mem64[stack + frame.l39]
+            t0 = 0
+            a0 := t0
+            t0 = mem64[stack + frame.l73]
+            t1 = mem64[stack + frame.l74]
+            t0 -= t1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            mem64[stack + frame.l76] = t0
+            t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
             t0 = 4
             a0 := t0
@@ -23064,12 +23185,12 @@ paint_overlay_chooser:
             t0 += 24
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l76]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 *= t1
             a0 := t0
-            t0 = mem64[stack + frame.l74]
+            t0 = mem64[stack + frame.l75]
             a1 := t0
             invoke math.divide_signed_64
             t0 := r0
@@ -23078,14 +23199,14 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l76] = t0
-            addr_stack @t0, frame.l77
+            mem64[stack + frame.l77] = t0
+            addr_stack @t0, frame.l78
             mem64[stack + frame.e0] = t0
             t0 := r_s4
-            t1 = mem64[stack + frame.l40]
+            t1 = mem64[stack + frame.l41]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l71]
+            t1 = mem64[stack + frame.l72]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -23101,57 +23222,57 @@ paint_overlay_chooser:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l76]
+            t0 = mem64[stack + frame.l77]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l71]
+            t0 = mem64[stack + frame.l72]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l73]
+            t0 = mem64[stack + frame.l74]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l71]
+            t0 = mem64[stack + frame.l72]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 716222640
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 24
             t0 = mem32[t0]
             a0 := t0
@@ -23161,21 +23282,21 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 28
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 24
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -23184,7 +23305,7 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l77
+            addr_stack @t0, frame.l78
             a1 := t0
             invoke surf.draw_rounded_box
             end
@@ -23192,13 +23313,13 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            t0 = mem64[stack + frame.l43]
-            a1 := t0
             t0 = mem64[stack + frame.l44]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l45]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l46]
+            a3 := t0
+            t0 = mem64[stack + frame.l47]
             a4 := t0
             invoke blit.set_clip
             end
@@ -23210,7 +23331,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l78] = t0
+            mem64[stack + frame.l79] = t0
             t0 := r_s1
             t0 += 88
             t0 += 4
@@ -23220,23 +23341,13 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l79] = t0
-            t0 := r_s1
-            t0 += 88
-            t0 += 8
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
             mem64[stack + frame.l80] = t0
             t0 := r_s1
             t0 += 88
-            t0 += 12
+            t0 += 8
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s0
@@ -23244,50 +23355,46 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l81] = t0
+            t0 := r_s1
+            t0 += 88
+            t0 += 12
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s0
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l82] = t0
             t0 = 2
             a0 := t0
             t0 := r_s0
             a1 := t0
             invoke math.scale_q16_min1
             t0 := r0
-            mem64[stack + frame.l83] = t0
-            addr_stack @t0, frame.l82
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l78]
-            t1 = mem64[stack + frame.l83]
-            t0 -= t1
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l82
-            t0 += 4
+            mem64[stack + frame.l84] = t0
+            addr_stack @t0, frame.l83
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l79]
-            t1 = mem64[stack + frame.l83]
+            t1 = mem64[stack + frame.l84]
             t0 -= t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
-            t0 += 8
+            addr_stack @t0, frame.l83
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l80]
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l83]
-            t0 <<= 1
-            t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
-            t0 += t1
+            t1 = mem64[stack + frame.l84]
+            t0 -= t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
-            t0 += 12
+            addr_stack @t0, frame.l83
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l81]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l84]
             t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
@@ -23296,7 +23403,21 @@ paint_overlay_chooser:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l82]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l84]
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l83
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 6
@@ -23307,28 +23428,28 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             movi @t1, 16777215
             t0 &= t1
             movi @t1, 2147483648
@@ -23340,7 +23461,7 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -23349,33 +23470,33 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l82
+            addr_stack @t0, frame.l83
             a1 := t0
             invoke surf.draw_bordered_box
-            addr_stack @t0, frame.l84
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l78]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l84
-            t0 += 4
+            addr_stack @t0, frame.l85
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l79]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
-            t0 += 8
+            addr_stack @t0, frame.l85
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l80]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
-            t0 += 12
+            addr_stack @t0, frame.l85
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l81]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l82]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l85
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -23386,68 +23507,68 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4280558628
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4280558628
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1929379840
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1744830464
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 939524096
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 2013265920
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -23455,10 +23576,10 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l84
+            addr_stack @t0, frame.l85
             a1 := t0
             invoke surf.draw_bordered_box
-            t0 = mem64[stack + frame.l78]
+            t0 = mem64[stack + frame.l79]
             mem64[stack + frame.e0] = t0
             t0 = 8
             a0 := t0
@@ -23470,10 +23591,10 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l85] = t0
+            mem64[stack + frame.l86] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l80]
+            t0 = mem64[stack + frame.l81]
             mem64[stack + frame.e1] = t0
             t0 = 16
             a0 := t0
@@ -23489,34 +23610,34 @@ paint_overlay_chooser:
             a0 = mem64[stack + frame.e0]
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l86] = t0
+            mem64[stack + frame.l87] = t0
             t0 := r_s1
             t0 += 6
             t0 = mem16[t0]
             t1 = 0
             if t0 >u t1 then
-            addr_stack @t0, frame.l87
+            addr_stack @t0, frame.l88
             a0 := t0
-            t0 = mem64[stack + frame.l85]
-            a1 := t0
-            t0 = mem64[stack + frame.l79]
-            a2 := t0
             t0 = mem64[stack + frame.l86]
+            a1 := t0
+            t0 = mem64[stack + frame.l80]
+            a2 := t0
+            t0 = mem64[stack + frame.l87]
             a3 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a4 := t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l87
+            addr_stack @t0, frame.l88
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a1 := t0
             t0 := r_s1
             t0 += 392
@@ -23529,38 +23650,38 @@ paint_overlay_chooser:
             t0 += 6
             t0 = mem16[t0]
             a3 := t0
-            addr_stack @t0, frame.l87
+            addr_stack @t0, frame.l88
             a4 := t0
             invoke draw_text_in_rect
             else
-            addr_stack @t0, frame.l88
+            addr_stack @t0, frame.l89
             a0 := t0
-            t0 = mem64[stack + frame.l85]
-            a1 := t0
-            t0 = mem64[stack + frame.l79]
-            a2 := t0
             t0 = mem64[stack + frame.l86]
+            a1 := t0
+            t0 = mem64[stack + frame.l80]
+            a2 := t0
+            t0 = mem64[stack + frame.l87]
             a3 := t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             a4 := t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l19]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l88
+            addr_stack @t0, frame.l89
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l37
             a1 := t0
-            addr.near @t0, _hstr_18319
+            addr.near @t0, _hstr_18424
             a2 := t0
             t0 = 11
             a3 := t0
-            addr_stack @t0, frame.l88
+            addr_stack @t0, frame.l89
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -23569,7 +23690,7 @@ paint_overlay_chooser:
             t0 = mem64[t0]
             t1 = 0
             if t0 ~= t1 then
-            addr_stack @t0, frame.l89
+            addr_stack @t0, frame.l90
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -23581,22 +23702,21 @@ paint_overlay_chooser:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = 13
-            t1 := r_s0
-            t0 *= t1
-            t0:32 := t0:32
-            t0 += 512
-            t0:32 := t0:32
-            t0 >>= 10
+            addr_stack @t0, frame.l37
+            a0 := t0
+            t0 = mem64[stack + frame.l3]
+            a1 := t0
+            invoke layout.style_ppem_q6
+            t0 := r0
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
             t0 = 0
-            mem64[stack + frame.l90] = t0
+            mem64[stack + frame.l91] = t0
             t0 := r_s1
             t0 += 6
             t0 = mem16[t0]
@@ -23606,7 +23726,7 @@ paint_overlay_chooser:
             t0 += 8
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l89
+            addr_stack @t0, frame.l90
             a1 := t0
             t0 := r_s1
             t0 += 392
@@ -23624,17 +23744,17 @@ paint_overlay_chooser:
             t0 += 63
             t0 = sext32(t0)
             t0 >>>= 6
-            mem64[stack + frame.l90] = t0
+            mem64[stack + frame.l91] = t0
             end
-            t0 = mem64[stack + frame.l85]
-            t1 = mem64[stack + frame.l86]
+            t0 = mem64[stack + frame.l86]
+            t1 = mem64[stack + frame.l87]
             t0 += t1
             t0 = sext32(t0)
             t0 -= 2
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l85]
-            t1 = mem64[stack + frame.l90]
+            t0 = mem64[stack + frame.l86]
+            t1 = mem64[stack + frame.l91]
             t0 += t1
             t0 = sext32(t0)
             t0 += 1
@@ -23642,10 +23762,10 @@ paint_overlay_chooser:
             a1 := t0
             invoke i32_min
             t0 := r0
-            mem64[stack + frame.l91] = t0
+            mem64[stack + frame.l92] = t0
             t0 = 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l81]
+            t0 = mem64[stack + frame.l82]
             mem64[stack + frame.e1] = t0
             t0 = 10
             a0 := t0
@@ -23661,16 +23781,16 @@ paint_overlay_chooser:
             a0 = mem64[stack + frame.e0]
             invoke i32_max
             t0 := r0
-            mem64[stack + frame.l92] = t0
+            mem64[stack + frame.l93] = t0
             t0 := r_s2
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l91]
+            t0 = mem64[stack + frame.l92]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l79]
+            t0 = mem64[stack + frame.l80]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l81]
-            t1 = mem64[stack + frame.l92]
+            t0 = mem64[stack + frame.l82]
+            t1 = mem64[stack + frame.l93]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -23686,9 +23806,9 @@ paint_overlay_chooser:
             invoke math.scale_q16_min1
             t0 := r0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l92]
+            t0 = mem64[stack + frame.l93]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -23702,16 +23822,16 @@ paint_overlay_chooser:
             a4 = mem64[stack + frame.e4]
             invoke fill_solid_rect
             end
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             a0 := t0
             invoke types.reset_style
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -23725,7 +23845,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l94] = t0
+            mem64[stack + frame.l95] = t0
             t0 := r_s1
             t0 += 104
             t0 += 4
@@ -23735,23 +23855,13 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l95] = t0
-            t0 := r_s1
-            t0 += 104
-            t0 += 8
-            t0 = smem32[t0]
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            invoke math.scale_q16
-            t0 := r0
             mem64[stack + frame.l96] = t0
             t0 := r_s1
             t0 += 104
-            t0 += 12
+            t0 += 8
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s0
@@ -23759,30 +23869,40 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             mem64[stack + frame.l97] = t0
-            addr_stack @t0, frame.l98
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l94]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l98
-            t0 += 4
+            t0 := r_s1
+            t0 += 104
+            t0 += 12
+            t0 = smem32[t0]
+            a0 := t0
+            t0 := r_s0
+            a1 := t0
+            invoke math.scale_q16
+            t0 := r0
+            mem64[stack + frame.l98] = t0
+            addr_stack @t0, frame.l99
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l95]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
-            t0 += 8
+            addr_stack @t0, frame.l99
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l96]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
-            t0 += 12
+            addr_stack @t0, frame.l99
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l97]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l98]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l99
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -23793,7 +23913,7 @@ paint_overlay_chooser:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -23804,26 +23924,26 @@ paint_overlay_chooser:
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4280821800
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4293059298
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 28
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
@@ -23834,28 +23954,28 @@ paint_overlay_chooser:
             t0 = mem8[t0]
             t1 = 2
             if t0 == t1 then
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4283387727
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4282532418
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4294177779
@@ -23863,28 +23983,28 @@ paint_overlay_chooser:
             mem32[t1] = t0
             end
             else
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4282729797
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4282071867
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 4294638330
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 28
             mem64[stack + frame.e0] = t0
             movi @t0, 4293783021
@@ -23893,35 +24013,35 @@ paint_overlay_chooser:
             end
             end
             end
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 2348810240
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 313569456
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 32
             mem64[stack + frame.e0] = t0
             movi @t0, 1677721600
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             t0 += 36
             mem64[stack + frame.e0] = t0
             movi @t0, 3439329279
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -23929,29 +24049,29 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l98
+            addr_stack @t0, frame.l99
             a1 := t0
             invoke surf.draw_bordered_box
-            addr_stack @t0, frame.l99
+            addr_stack @t0, frame.l100
             a0 := t0
-            t0 = mem64[stack + frame.l94]
-            a1 := t0
             t0 = mem64[stack + frame.l95]
-            a2 := t0
+            a1 := t0
             t0 = mem64[stack + frame.l96]
-            a3 := t0
+            a2 := t0
             t0 = mem64[stack + frame.l97]
+            a3 := t0
+            t0 = mem64[stack + frame.l98]
             a4 := t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l18]
             a5 := t0
             invoke make_text_spec
-            addr_stack @t0, frame.l99
+            addr_stack @t0, frame.l100
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l99
+            addr_stack @t0, frame.l100
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -23959,16 +24079,16 @@ paint_overlay_chooser:
             mem8[t1] = t0
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             a1 := t0
-            addr.near @t0, _hstr_18652
+            addr.near @t0, _hstr_18756
             a2 := t0
             t0 = 6
             a3 := t0
-            addr_stack @t0, frame.l99
+            addr_stack @t0, frame.l100
             a4 := t0
             invoke draw_text_in_rect
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -23982,7 +24102,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l100] = t0
+            mem64[stack + frame.l101] = t0
             t0 := r_s1
             t0 += 120
             t0 += 4
@@ -23992,10 +24112,10 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            t1 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.l10]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l101] = t0
+            mem64[stack + frame.l102] = t0
             t0 := r_s1
             t0 += 120
             t0 += 8
@@ -24005,7 +24125,7 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l102] = t0
+            mem64[stack + frame.l103] = t0
             t0 := r_s1
             t0 += 120
             t0 += 12
@@ -24015,14 +24135,14 @@ paint_overlay_chooser:
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l103] = t0
+            mem64[stack + frame.l104] = t0
             t0 = 4
             a0 := t0
             t0 := r_s0
             a1 := t0
             invoke math.scale_q16
             t0 := r0
-            mem64[stack + frame.l104] = t0
+            mem64[stack + frame.l105] = t0
             t0 = 1
             a0 := t0
             t0 := r_s0
@@ -24030,20 +24150,20 @@ paint_overlay_chooser:
             invoke math.scale_q16_min1
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l105] = t0
+            mem64[stack + frame.l106] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 96
             t0 = mem32[t0]
             a0 := t0
             invoke color.fill_highlight
             t0 := r0
-            mem64[stack + frame.l106] = t0
-            movi @t0, 939524096
             mem64[stack + frame.l107] = t0
-            t0 = mem64[stack + frame.l6]
+            movi @t0, 939524096
+            mem64[stack + frame.l108] = t0
+            t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             movi @t0, 2013265920
-            mem64[stack + frame.l107] = t0
+            mem64[stack + frame.l108] = t0
             end
             t0 = mem64[stack + frame.l0]
             a0 := t0
@@ -24052,58 +24172,58 @@ paint_overlay_chooser:
             a1 := t0
             invoke render_accent_shade
             t0 := r0
-            mem64[stack + frame.l108] = t0
-            addr_stack @t0, frame.l109
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l100]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l109
-            t0 += 4
+            mem64[stack + frame.l109] = t0
+            addr_stack @t0, frame.l110
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l101]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
-            t0 += 8
+            addr_stack @t0, frame.l110
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l102]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
-            t0 += 12
+            addr_stack @t0, frame.l110
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l103]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l104]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l110
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l104]
+            t0 = mem64[stack + frame.l105]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l104]
+            t0 = mem64[stack + frame.l105]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l104]
+            t0 = mem64[stack + frame.l105]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l104]
+            t0 = mem64[stack + frame.l105]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l105]
+            t0 = mem64[stack + frame.l106]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s1
@@ -24111,31 +24231,31 @@ paint_overlay_chooser:
             t0 = mem8[t0]
             t1 = 3
             if t0 == t1 then
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 40
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l109]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            addr_stack @t0, frame.l110
+            t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l108]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
-            t0 += 52
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l107]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -24162,36 +24282,36 @@ paint_overlay_chooser:
             t0 = mem8[t0]
             t1 = 3
             if t0 == t1 then
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
-            a0 := t0
             t0 = mem64[stack + frame.l8]
+            a0 := t0
+            t0 = mem64[stack + frame.l9]
             a1 := t0
             invoke color.suggested_hover_bottom
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l108]
+            t0 = mem64[stack + frame.l109]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l106]
+            t0 = mem64[stack + frame.l107]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -24213,31 +24333,31 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 32
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 52
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l106]
+            t0 = mem64[stack + frame.l107]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -24260,7 +24380,7 @@ paint_overlay_chooser:
             mem32[t1] = t0
             end
             end
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             a0 := t0
             t0 := r_s3
             a1 := t0
@@ -24268,20 +24388,20 @@ paint_overlay_chooser:
             t0 := r_s2
             t0 = mem64[t0]
             a0 := t0
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l110
             a1 := t0
             invoke surf.draw_bordered_box_ex
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l100]
-            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l101]
-            mem64[stack + frame.e2] = t0
+            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l102]
-            mem64[stack + frame.e3] = t0
+            mem64[stack + frame.e2] = t0
             t0 = mem64[stack + frame.l103]
+            mem64[stack + frame.e3] = t0
+            t0 = mem64[stack + frame.l104]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l8]
             a0 := t0
             invoke color.contrast_ink
             t0 := r0
@@ -24298,13 +24418,13 @@ paint_overlay_chooser:
             a3 = mem64[stack + frame.e3]
             a4 = mem64[stack + frame.e4]
             invoke make_text_spec
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
+            t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -24317,25 +24437,25 @@ paint_overlay_chooser:
             if t0 == t1 then
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             a1 := t0
-            addr.near @t0, _hstr_18948
+            addr.near @t0, _hstr_19052
             a2 := t0
             t0 = 4
             a3 := t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             a4 := t0
             invoke draw_text_in_rect
             else
             t0 := r_s2
             a0 := t0
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l94
             a1 := t0
-            addr.near @t0, _hstr_18959
+            addr.near @t0, _hstr_19063
             a2 := t0
             t0 = 4
             a3 := t0
-            addr_stack @t0, frame.l110
+            addr_stack @t0, frame.l111
             a4 := t0
             invoke draw_text_in_rect
             end
@@ -25906,76 +26026,76 @@ _hstr_2695:
     byte "checkerboard-dark", 0
 _hstr_2717:
     byte "checkerboard-light", 0
-_hstr_3387:
+_hstr_3397:
     byte "window-close-symbolic", 0
-_hstr_3421:
+_hstr_3431:
     byte "x", 0
-_hstr_3588:
+_hstr_3598:
     byte "window-restore-symbolic", 0
-_hstr_3599:
+_hstr_3609:
     byte "window-maximize-symbolic", 0
-_hstr_7916:
+_hstr_7946:
     byte "pan-start-symbolic", 0
-_hstr_7929:
+_hstr_7959:
     byte "go-previous-symbolic", 0
-_hstr_7964:
+_hstr_7994:
     byte "<", 0
-_hstr_8782:
+_hstr_8812:
     byte "icon:", 0
-_hstr_10183:
+_hstr_10213:
     byte "object-select-symbolic", 0
-_hstr_10989:
+_hstr_11019:
     byte "edit-find-symbolic", 0
-_hstr_11047:
+_hstr_11077:
     byte "edit-clear-symbolic", 0
-_hstr_12979:
+_hstr_12993:
     byte "list-remove-symbolic", 0
-_hstr_13009:
+_hstr_13023:
     byte "-", 0
-_hstr_13042:
+_hstr_13056:
     byte "list-add-symbolic", 0
-_hstr_13072:
+_hstr_13086:
     byte "+", 0
-_hstr_15428:
+_hstr_15505:
     byte "dialog-warning-symbolic", 0
-_hstr_15438:
+_hstr_15515:
     byte "dialog-information-symbolic", 0
-_hstr_16720:
+_hstr_16825:
     byte "Save File As", 0
-_hstr_16731:
+_hstr_16836:
     byte "Open File", 0
-_hstr_17005:
+_hstr_17110:
     byte "go-up-symbolic", 0
-_hstr_17038:
+_hstr_17143:
     byte "^", 0
-_hstr_17445:
+_hstr_17550:
     byte "Empty folder", 0
-_hstr_17736:
+_hstr_17841:
     byte "folder-symbolic", 0
-_hstr_17746:
+_hstr_17851:
     byte "text-x-generic-symbolic", 0
-_hstr_18319:
+_hstr_18424:
     byte "Filename...", 0
-_hstr_18652:
+_hstr_18756:
     byte "Cancel", 0
-_hstr_18948:
+_hstr_19052:
     byte "Save", 0
-_hstr_18959:
+_hstr_19063:
     byte "Open", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=a3de0a9c22c7992999de0a3797c424cbe5cb7c106eebd23e2aba3a6cc1b79ca9 target=portable
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=da8e29af50d903bf055b002dcfd5e1682a1c87f26c30341c522693ec25c9d70a
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=bc954b036502cd935c4fa5f285e3545c1dffdd423195f36fc985cf7de3978647
+// @hydro-tool ver=0.1.0 commit=dev blake3=4b0dcd5669184cb71cb929a6853677b4bc732b86173c90adb39644e48da51ffb target=portable
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=234e85fab53d6becc81b4e869de4ad9c92d08c896bc47df8db6d26fa2d6ee3d5
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=a810e68d595cc469897011afdaab2a45d0b618a36eb2d82b834904afcba719c4
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=e21aad2c9e83f52abbf27d76e7474063e199f5b384b02ca72f1fdcf0b48ba3cb
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=fe43f96c045820dff5badc28ea726f21bb3b6bdfa7bee28194c88924c766d4e6
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=488ce441f256db47d71f837df297a333d2bb04ab27ed4c8e71389e948669dfc1
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=cc35d8a3f8e0805502d90331711b6a7cb11f706be433e2497fc2ab6267fed913
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=26a4d5fbe830ea37d8401eec12df8314805453b288f78215228b2621e5cd5f89
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=dbed224eb08c4b67fa1dcfc8d32246c155bea86b0f447fba1a4599b74291192c
-// @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
+// @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=1f111edc477f85a83ffb9ebaef905e5943ec62b41083a2dec6707302b367ad4c
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec

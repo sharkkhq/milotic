@@ -1020,7 +1020,7 @@ export struct Tree
     tooltip_pending_id:  i32
     toast_node_id:       i32
     need_resolve:        u8
-    _pad_anim0:          u8
+    text_scale:          u8
     _pad_anim1:          u16
     _pad_anim2:          u32
     clock_ns:            u64
@@ -1266,7 +1266,7 @@ region text
         tree.tooltip_pending_id = -1
         tree.toast_node_id = -1
         tree.need_resolve = 0
-        tree._pad_anim0 = 0
+        tree.text_scale = 0
         tree._pad_anim1 = 0
         tree._pad_anim2 = 0
         tree.clock_ns = 0
@@ -2860,16 +2860,18 @@ region text
 
         local mw: i32 = min_w
         local mh: i32 = 10
+        local ts_1x: u32 = math.text_scale_q16(math.SCALE_ONE as u32, tree.text_scale as u32)
+        local row_h: i32 = 28 + ((tree.text_scale as i32) * 2)
         local has_fonts: bool = ((tree.fonts as u64) ~= 0)
         local dp_lbl: font.DrawParams = {
             face = font.FACE_SANS_REGULAR as u32,
-            ppem_q6 = 13 << 6,
+            ppem_q6 = math.pt_to_ppem_q6(13, ts_1x),
             fg_argb = 0xFFFFFFFF,
             ..0,
         }
         local dp_sc: font.DrawParams = {
             face = font.FACE_SANS_REGULAR as u32,
-            ppem_q6 = 11 << 6,
+            ppem_q6 = math.pt_to_ppem_q6(11, ts_1x),
             fg_argb = 0xFFFFFFFF,
             ..0,
         }
@@ -2878,14 +2880,14 @@ region text
             if it.kind == MENU_ITEM_SEPARATOR then
                 mh += 9
             else
-                mh += 28
-                local lbl_w: i32 = (it.label_len as i32) * 7
+                mh += row_h
+                local lbl_w: i32 = (it.label_len as i32) * (7 + (tree.text_scale as i32))
                 if has_fonts and it.label_len > 0 then
                     lbl_w = (font.measure_text(tree.fonts, &dp_lbl, &it.label[0], it.label_len as u64) + 63) >> 6
                 end
                 local est: i32 = 24 + icon_pad + lbl_w
                 if it.shortcut_len > 0 then
-                    local sc_w: i32 = (it.shortcut_len as i32) * 6
+                    local sc_w: i32 = (it.shortcut_len as i32) * (6 + (tree.text_scale as i32))
                     if has_fonts then
                         sc_w = (font.measure_text(tree.fonts, &dp_sc, &it.shortcut[0], it.shortcut_len as u64) + 63) >> 6
                     end
@@ -2943,15 +2945,16 @@ region text
         if idx < 0 or (idx as u32) >= (tree.menu.item_count as u32) then
             return false
         end
+        local row_h: i32 = 28 + ((tree.text_scale as i32) * 2)
         local cy: i32 = tree.menu.box_pt.y + 5
         for i in 0 ..< (idx as u32) do
             if tree.menu.items[i as u64].kind == MENU_ITEM_SEPARATOR then
                 cy += 9
             else
-                cy += 28
+                cy += row_h
             end
         end
-        local ih: i32 = 28
+        local ih: i32 = row_h
         if tree.menu.items[idx as u64].kind == MENU_ITEM_SEPARATOR then
             ih = 9
         end
@@ -2960,6 +2963,98 @@ region text
         out_r.w = tree.menu.box_pt.w - 8
         out_r.h = ih
         return true
+    end
+
+    export function dialog_layout(tree: *Tree)
+        local d: *OverlayDialog = &tree.dialog
+        local vw: i32 = tree.viewport_w
+        local vh: i32 = tree.viewport_h
+        if vw <= 0 then vw = 800 end
+        if vh <= 0 then vh = 540 end
+
+        if d.has_place == 0 or d.place.anchor_mode == ANCHOR_VIEWPORT then
+            d.place.anchor_x = 0
+            d.place.anchor_y = 0
+            d.place.anchor_w = vw
+            d.place.anchor_h = vh
+        end
+
+        local dw: i32 = 400
+        if dw > vw - 32 then dw = vw - 32 end
+        if dw < 260 then dw = 260 end
+        if d.has_place ~= 0 then
+            if (d.place.opts & PLACE_OPT_MATCH_WIDTH) ~= 0 and d.place.anchor_w > dw then
+                dw = d.place.anchor_w
+            end
+            if d.place.min_width > 0 and dw < d.place.min_width then dw = d.place.min_width end
+            if d.place.max_width > 0 and dw > d.place.max_width then dw = d.place.max_width end
+            if dw < 220 then dw = 220 end
+            if dw > vw - 16 then dw = vw - 16 end
+        end
+
+        // Compute dynamic dialog height from wrapped body lines (48pt Granite 7 icon + 18pt padding + 14pt gap)
+        local ts: i32 = tree.text_scale as i32
+        local text_w: i32 = dw - 98
+        if text_w < 120 then text_w = 120 end
+        local char_w: i32 = 7 + ts
+        local chars_per_line: i32 = math.divide_signed_64(text_w as i64, char_w as i64) as i32
+        if chars_per_line < 16 then chars_per_line = 16 end
+        local body_lines: i32 = 0
+        if d.body_len > 0 then
+            body_lines = 1
+            local col_c: i32 = 0
+            local blen: u64 = d.body_len as u64
+            for i in 0 ..< blen do
+                local ch: u8 = d.body[i]
+                if ch == 10 then
+                    body_lines += 1
+                    col_c = 0
+                else
+                    col_c += 1
+                    if col_c >= chars_per_line then
+                        body_lines += 1
+                        col_c = 0
+                    end
+                end
+            end
+        end
+        local line_h: i32 = 18 + (ts * 3)
+        local body_h: i32 = body_lines * line_h
+        if body_h < (line_h * 2) then body_h = line_h * 2 end
+        local title_band: i32 = 28
+        if ts > 0 then title_band = 32 end
+        local content_h: i32 = title_band + body_h
+        if content_h < 48 then content_h = 48 end
+        local dh: i32 = content_h + 80
+        if dh < 152 then dh = 152 end
+        local max_dh: i32 = vh - 32
+        if max_dh < 152 then max_dh = 152 end
+        if dh > max_dh then dh = max_dh end
+
+        local solved: Rect
+        d.resolved_placement = solve_anchored_rect(&d.place, dw, dh, vw, vh, &solved)
+        local dx: i32 = solved.x
+        local dy: i32 = solved.y
+
+        d.box_pt.x = dx
+        d.box_pt.y = dy
+        d.box_pt.w = dw
+        d.box_pt.h = dh
+
+        local btn_h: i32 = 30
+        if ts > 0 then btn_h = 32 end
+        local conf_w: i32 = 104
+        local canc_w: i32 = 88
+        local btn_y: i32 = dy + dh - btn_h - 14
+        d.confirm_rect_pt.x = dx + dw - conf_w - 16
+        d.confirm_rect_pt.y = btn_y
+        d.confirm_rect_pt.w = conf_w
+        d.confirm_rect_pt.h = btn_h
+
+        d.cancel_rect_pt.x = d.confirm_rect_pt.x - canc_w - 8
+        d.cancel_rect_pt.y = btn_y
+        d.cancel_rect_pt.w = canc_w
+        d.cancel_rect_pt.h = btn_h
     end
 
     export function dialog_show_placed(tree: *Tree, spec: *const DialogSpec, place: *const MenuPlaceSpec)
@@ -2985,11 +3080,6 @@ region text
         d.cb_len = copy_clamped(&d.confirm_cb[0], 48, spec.cb_ptr, spec.cb_len)
         if spec.destructive ~= 0 then d.destructive = 1 else d.destructive = 0 end
 
-        local vw: i32 = tree.viewport_w
-        local vh: i32 = tree.viewport_h
-        if vw <= 0 then vw = 800 end
-        if vh <= 0 then vh = 540 end
-
         local use_place: bool = ((place as u64) ~= 0)
         if use_place then
             copy_place_spec(&d.place, place, PLACE_CENTER)
@@ -3004,10 +3094,6 @@ region text
             d.place.fallbacks[1] = PLACE_CENTER
             d.place.fallbacks[2] = PLACE_CENTER
             d.place.fallbacks[3] = PLACE_CENTER
-            d.place.anchor_x = 0
-            d.place.anchor_y = 0
-            d.place.anchor_w = vw
-            d.place.anchor_h = vh
             d.place.offset_skid = 0
             d.place.offset_dist = 0
             d.place.padding = 8
@@ -3015,76 +3101,7 @@ region text
             d.place.max_width = 0
         end
 
-        local dw: i32 = 400
-        if dw > vw - 32 then dw = vw - 32 end
-        if dw < 260 then dw = 260 end
-        if use_place then
-            if (d.place.opts & PLACE_OPT_MATCH_WIDTH) ~= 0 and d.place.anchor_w > dw then
-                dw = d.place.anchor_w
-            end
-            if d.place.min_width > 0 and dw < d.place.min_width then dw = d.place.min_width end
-            if d.place.max_width > 0 and dw > d.place.max_width then dw = d.place.max_width end
-            if dw < 220 then dw = 220 end
-            if dw > vw - 16 then dw = vw - 16 end
-        end
-
-        // Compute dynamic dialog height from wrapped body lines (48pt Granite 7 icon + 18pt padding + 14pt gap)
-        local text_w: i32 = dw - 98
-        if text_w < 120 then text_w = 120 end
-        local chars_per_line: i32 = math.divide_signed_64(text_w as i64, 7) as i32
-        if chars_per_line < 16 then chars_per_line = 16 end
-        local body_lines: i32 = 0
-        if d.body_len > 0 then
-            body_lines = 1
-            local col_c: i32 = 0
-            local blen: u64 = d.body_len as u64
-            for i in 0 ..< blen do
-                local ch: u8 = d.body[i]
-                if ch == 10 then
-                    body_lines += 1
-                    col_c = 0
-                else
-                    col_c += 1
-                    if col_c >= chars_per_line then
-                        body_lines += 1
-                        col_c = 0
-                    end
-                end
-            end
-        end
-        local body_h: i32 = body_lines * 18
-        if body_h < 36 then body_h = 36 end
-        local content_h: i32 = 28 + body_h
-        if content_h < 48 then content_h = 48 end
-        local dh: i32 = content_h + 80
-        if dh < 152 then dh = 152 end
-        local max_dh: i32 = vh - 32
-        if max_dh < 152 then max_dh = 152 end
-        if dh > max_dh then dh = max_dh end
-
-        local solved: Rect
-        d.resolved_placement = solve_anchored_rect(&d.place, dw, dh, vw, vh, &solved)
-        local dx: i32 = solved.x
-        local dy: i32 = solved.y
-
-        d.box_pt.x = dx
-        d.box_pt.y = dy
-        d.box_pt.w = dw
-        d.box_pt.h = dh
-
-        local btn_h: i32 = 30
-        local conf_w: i32 = 104
-        local canc_w: i32 = 88
-        local btn_y: i32 = dy + dh - btn_h - 14
-        d.confirm_rect_pt.x = dx + dw - conf_w - 16
-        d.confirm_rect_pt.y = btn_y
-        d.confirm_rect_pt.w = conf_w
-        d.confirm_rect_pt.h = btn_h
-
-        d.cancel_rect_pt.x = d.confirm_rect_pt.x - canc_w - 8
-        d.cancel_rect_pt.y = btn_y
-        d.cancel_rect_pt.w = canc_w
-        d.cancel_rect_pt.h = btn_h
+        dialog_layout(tree)
 
         d.hovered_btn = 0
         d.pressed_btn = 0
