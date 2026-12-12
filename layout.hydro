@@ -1540,11 +1540,38 @@ region text
                 while ov >= 0 do
                     local on: *const types.Node = types.node_const(tree, ov)
                     if on.style.display ~= types.DISPLAY_NONE then
-                        local ow: i32 = clamp_size(resolve_len(&on.style.width, iw, on.pref_w), &on.style.min_width, &on.style.max_width, iw)
-                        local max_ow: i32 = i32_max(0, iw - on.style.margin.left - on.style.margin.right)
-                        if ow > max_ow and max_ow > 0 then ow = max_ow end
-                        local ox: i32 = ix + ((iw - ow) >> 1)
-                        assign_x_w(tree, ov, ox, ow)
+                        if tree.popover.visible ~= 0 and ov == tree.popover.panel_node_id then
+                            // Refresh anchor X/W if anchored to a live widget node
+                            local aid: i32 = tree.popover.anchor_node_id
+                            if tree.popover.place.anchor_mode == types.ANCHOR_WIDGET and aid >= 0 and (aid as u32) < tree.node_count then
+                                local an: *const types.Node = types.node_const(tree, aid)
+                                if an.tag ~= types.Tag.None and an.style.display ~= types.DISPLAY_NONE and (an.widget_flags & types.WFLAG_HIDDEN) == 0 and an.box_pt.w > 0 then
+                                    tree.popover.place.anchor_x = an.box_pt.x
+                                    tree.popover.place.anchor_w = an.box_pt.w
+                                end
+                            end
+                            local sp: *const types.MenuPlaceSpec = &tree.popover.place
+                            local ow: i32 = clamp_size(resolve_len(&on.style.width, iw, on.pref_w), &on.style.min_width, &on.style.max_width, iw)
+                            if (sp.opts & types.PLACE_OPT_MATCH_WIDTH) ~= 0 and sp.anchor_w > ow then
+                                ow = sp.anchor_w
+                            end
+                            if sp.min_width > 0 and ow < sp.min_width then ow = sp.min_width end
+                            if sp.max_width > 0 and ow > sp.max_width then ow = sp.max_width end
+                            local pad: i32 = sp.padding
+                            if pad < 0 then pad = 0 end
+                            if pad > 64 then pad = 64 end
+                            local max_vw: i32 = i32_max(1, tree.viewport_w - (pad << 1))
+                            if ow > max_vw then ow = max_vw end
+                            local pre_r: types.Rect
+                            types.solve_anchored_rect(sp, ow, on.pref_h, tree.viewport_w, tree.viewport_h, &pre_r)
+                            assign_x_w(tree, ov, pre_r.x, ow)
+                        else
+                            local ow: i32 = clamp_size(resolve_len(&on.style.width, iw, on.pref_w), &on.style.min_width, &on.style.max_width, iw)
+                            local max_ow: i32 = i32_max(0, iw - on.style.margin.left - on.style.margin.right)
+                            if ow > max_ow and max_ow > 0 then ow = max_ow end
+                            local ox: i32 = ix + ((iw - ow) >> 1)
+                            assign_x_w(tree, ov, ox, ow)
+                        end
                     else
                         hide_subtree(tree, ov)
                     end
@@ -2196,6 +2223,34 @@ region text
         end
     end
 
+    // Shift horizontal coordinates of an entire visible subtree by dx logical points (O(1)-stack iterative)
+    function shift_subtree_x(tree: *types.Tree, root_id: i32, dx: i32)
+        if dx == 0 then return end
+        local cur: i32 = root_id
+        while cur >= 0 do
+            local n: *types.Node = types.node_ptr(tree, cur)
+            if n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
+                assign_x_w(tree, cur, n.box_pt.x + dx, n.box_pt.w)
+                if n.first_child >= 0 then
+                    cur = n.first_child
+                    continue
+                end
+            end
+            while cur >= 0 do
+                if cur == root_id then
+                    cur = -1
+                    break
+                end
+                local cn: *const types.Node = types.node_const(tree, cur)
+                if cn.next_sibling >= 0 then
+                    cur = cn.next_sibling
+                    break
+                end
+                cur = cn.parent
+            end
+        end
+    end
+
     function arrange_h_children(tree: *types.Tree, node_id: i32)
         local n: *const types.Node = types.node_const(tree, node_id)
         if n.first_child < 0 then return end
@@ -2226,11 +2281,36 @@ region text
                     local on: *const types.Node = types.node_const(tree, ov)
                     if on.style.display ~= types.DISPLAY_NONE and (on.widget_flags & types.WFLAG_HIDDEN) == 0 then
                         local oh: i32 = clamp_size(resolve_len(&on.style.height, ih, on.h_at_w), &on.style.min_height, &on.style.max_height, ih)
-                        local oy: i32 = iy + ih - oh - i32_max(on.style.margin.bottom, types.OVERLAY_BOTTOM_PAD_PT)
-                        if on.style.margin.top > 0 and on.style.margin.bottom == 0 then
-                            oy = iy + on.style.margin.top
+                        if tree.popover.visible ~= 0 and ov == tree.popover.panel_node_id then
+                            // Refresh full anchor rect if anchored to a live widget node
+                            local aid: i32 = tree.popover.anchor_node_id
+                            if tree.popover.place.anchor_mode == types.ANCHOR_WIDGET and aid >= 0 and (aid as u32) < tree.node_count then
+                                local an: *const types.Node = types.node_const(tree, aid)
+                                if an.tag ~= types.Tag.None and an.style.display ~= types.DISPLAY_NONE and (an.widget_flags & types.WFLAG_HIDDEN) == 0 and an.box_pt.w > 0 and an.box_pt.h > 0 then
+                                    tree.popover.place.anchor_x = an.box_pt.x
+                                    tree.popover.place.anchor_y = an.box_pt.y
+                                    tree.popover.place.anchor_w = an.box_pt.w
+                                    tree.popover.place.anchor_h = an.box_pt.h
+                                end
+                            end
+                            local solved: types.Rect
+                            local rpl: u8 = types.solve_anchored_rect(&tree.popover.place, on.box_pt.w, oh, tree.viewport_w, tree.viewport_h, &solved)
+                            tree.popover.resolved_placement = rpl
+                            tree.popover.box_pt.x = solved.x
+                            tree.popover.box_pt.y = solved.y
+                            tree.popover.box_pt.w = solved.w
+                            tree.popover.box_pt.h = solved.h
+                            if solved.x ~= on.box_pt.x then
+                                shift_subtree_x(tree, ov, solved.x - on.box_pt.x)
+                            end
+                            assign_y_h(tree, ov, solved.y, oh)
+                        else
+                            local oy: i32 = iy + ih - oh - i32_max(on.style.margin.bottom, types.OVERLAY_BOTTOM_PAD_PT)
+                            if on.style.margin.top > 0 and on.style.margin.bottom == 0 then
+                                oy = iy + on.style.margin.top
+                            end
+                            assign_y_h(tree, ov, oy, oh)
                         end
-                        assign_y_h(tree, ov, oy, oh)
                     end
                     ov = on.next_sibling
                 end

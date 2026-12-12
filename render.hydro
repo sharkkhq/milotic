@@ -2468,19 +2468,11 @@ region text
         local tw_pt, th_pt = layout.measure_text_pt(ctx.fonts, &st, tptr, tlen)
         local pw_pt: i32 = tw_pt + 16
         local ph_pt: i32 = i32_max(24, th_pt + 8)
-        local vw: i32 = tree.viewport_w
-        local vh: i32 = tree.viewport_h
-        if vw <= 0 then vw = 800 end
-        if vh <= 0 then vh = 540 end
 
-        local px_pt: i32 = n.box_pt.x + ((n.box_pt.w - pw_pt) >> 1)
-        local py_pt: i32 = n.box_pt.y + n.box_pt.h + 6
-        if py_pt + ph_pt + 4 > vh then
-            py_pt = n.box_pt.y - ph_pt - 6
-        end
-        if px_pt + pw_pt + 4 > vw then px_pt = vw - pw_pt - 4 end
-        if px_pt < 4 then px_pt = 4 end
-        if py_pt < 4 then py_pt = 4 end
+        local tip_r: types.Rect
+        types.tooltip_solve_rect(tree, tid, pw_pt, ph_pt, &tip_r)
+        local px_pt: i32 = tip_r.x
+        local py_pt: i32 = tip_r.y
 
         local px: i32 = math.scale_q16(px_pt, sc)
         local py: i32 = math.scale_q16(py_pt, sc)
@@ -2686,8 +2678,12 @@ region text
         local red500: u32 = color.accent_shade(color.ACCENT_RED as u32, color.SHADE_500 as u32)
         local red700: u32 = color.accent_shade(color.ACCENT_RED as u32, color.SHADE_700 as u32)
 
-        // 1. Modal dim scrim over entire surface
-        fill_solid_rect(ctx.surface, 0, 0, ctx.surface.width as i32, ctx.surface.height as i32, 0x66000000)
+        // 1. Modal dim scrim over entire surface (ultra-subtle dim when anchored to widget/cursor)
+        if d.has_place ~= 0 and d.place.anchor_mode ~= types.ANCHOR_VIEWPORT then
+            fill_solid_rect(ctx.surface, 0, 0, ctx.surface.width as i32, ctx.surface.height as i32, 0x18000000)
+        else
+            fill_solid_rect(ctx.surface, 0, 0, ctx.surface.width as i32, ctx.surface.height as i32, 0x66000000)
+        end
 
         local dx: i32 = math.scale_q16(d.box_pt.x, sc)
         local dy: i32 = math.scale_q16(d.box_pt.y, sc)

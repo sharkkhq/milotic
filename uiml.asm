@@ -1685,7 +1685,7 @@ apply_attr:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l4: u64, l5: u64, l6: u64, l10: u64, l11: u64, l12: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l4: u64, l5: u64, l6: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, e0: u64, e1: u64), align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
             r_s1 := a2
@@ -2061,7 +2061,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 176
+            t0 += 180
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2087,7 +2087,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 180
+            t0 += 184
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2113,7 +2113,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 184
+            t0 += 188
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2139,7 +2139,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 188
+            t0 += 192
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2298,7 +2298,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 172
+            t0 += 176
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2332,7 +2332,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 192
+            t0 += 196
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2358,7 +2358,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 196
+            t0 += 200
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2426,7 +2426,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 172
+            t0 += 176
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2563,7 +2563,7 @@ apply_attr:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 152
+            t0 += 156
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
@@ -2592,7 +2592,7 @@ apply_attr:
             .L44:
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 172
+            t0 += 176
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2669,22 +2669,27 @@ apply_attr:
             a1 := t0
             addr.near @t0, _hstr_1684
             a2 := t0
-            t0 = 3
+            t0 = 17
             a3 := t0
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 160
-            mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
             t0 := r_s4
             a1 := t0
-            invoke parse_i32
-            t0 := r0
+            invoke types.parse_placement
+            mem64[stack + frame.l12] = r0
+            mem64[stack + frame.l13] = r1
+            t0 = mem64[stack + frame.l13]
+            if t0 ~= 0 then
+            t0 := r_s0
+            t0 += 152
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem8[t1] = t0
+            end
             t0 = 1
             r0 := t0
             goto .ret
@@ -2693,7 +2698,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1701
+            addr.near @t0, _hstr_1708
             a2 := t0
             t0 = 3
             a3 := t0
@@ -2719,7 +2724,33 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1718
+            addr.near @t0, _hstr_1725
+            a2 := t0
+            t0 = 3
+            a3 := t0
+            invoke types.bytes_equal
+            t0 := r0
+            if t0 ~= 0 then
+            t0 := r_s0
+            t0 += 168
+            mem64[stack + frame.e0] = t0
+            t0 := r_s3
+            a0 := t0
+            t0 := r_s4
+            a1 := t0
+            invoke parse_i32
+            t0 := r0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 = 1
+            r0 := t0
+            goto .ret
+            else
+            t0 := r_s1
+            a0 := t0
+            t0 := r_s2
+            a1 := t0
+            addr.near @t0, _hstr_1742
             a2 := t0
             t0 = 4
             a3 := t0
@@ -2732,14 +2763,14 @@ apply_attr:
             a1 := t0
             invoke parse_i32
             t0 := r0
-            mem64[stack + frame.l12] = t0
-            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.l14] = t0
+            t0 = mem64[stack + frame.l14]
             t1 = 0
             if t0 >s t1 then
             t0 := r_s0
-            t0 += 168
+            t0 += 172
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2751,7 +2782,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1743
+            addr.near @t0, _hstr_1767
             a2 := t0
             t0 = 8
             a3 := t0
@@ -2759,7 +2790,7 @@ apply_attr:
             t0 := r0
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 172
+            t0 += 176
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             a0 := t0
@@ -2777,7 +2808,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1760
+            addr.near @t0, _hstr_1784
             a2 := t0
             t0 = 8
             a3 := t0
@@ -2790,7 +2821,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1767
+            addr.near @t0, _hstr_1791
             a2 := t0
             t0 = 9
             a3 := t0
@@ -2804,7 +2835,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1775
+            addr.near @t0, _hstr_1799
             a2 := t0
             t0 = 9
             a3 := t0
@@ -2818,7 +2849,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1783
+            addr.near @t0, _hstr_1807
             a2 := t0
             t0 = 8
             a3 := t0
@@ -2832,7 +2863,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1791
+            addr.near @t0, _hstr_1815
             a2 := t0
             t0 = 8
             a3 := t0
@@ -2861,7 +2892,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1812
+            addr.near @t0, _hstr_1836
             a2 := t0
             t0 = 9
             a3 := t0
@@ -2874,7 +2905,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1819
+            addr.near @t0, _hstr_1843
             a2 := t0
             t0 = 7
             a3 := t0
@@ -2903,7 +2934,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1840
+            addr.near @t0, _hstr_1864
             a2 := t0
             t0 = 15
             a3 := t0
@@ -2931,7 +2962,7 @@ apply_attr:
             a0 := t0
             t0 := r_s2
             a1 := t0
-            addr.near @t0, _hstr_1860
+            addr.near @t0, _hstr_1884
             a2 := t0
             t0 = 15
             a3 := t0
@@ -2954,6 +2985,7 @@ apply_attr:
             t0 = 1
             r0 := t0
             goto .ret
+            end
             end
             end
             end
@@ -4200,6 +4232,30 @@ parse:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s1
+            t0 += 3640
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 := r_s1
+            t0 += 3640
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 := r_s1
+            t0 += 3712
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+            t0 := r_s1
             t0 += 200
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5018,38 +5074,40 @@ _hstr_1644:
 _hstr_1664:
     byte "tooltip", 0
 _hstr_1684:
+    byte "tooltip-placement", 0
+_hstr_1708:
     byte "min", 0
-_hstr_1701:
+_hstr_1725:
     byte "max", 0
-_hstr_1718:
+_hstr_1742:
     byte "step", 0
-_hstr_1743:
-    byte "fraction", 0
-_hstr_1760:
-    byte "on-click", 0
 _hstr_1767:
-    byte "on-change", 0
-_hstr_1775:
-    byte "on-toggle", 0
-_hstr_1783:
-    byte "on-input", 0
+    byte "fraction", 0
+_hstr_1784:
+    byte "on-click", 0
 _hstr_1791:
+    byte "on-change", 0
+_hstr_1799:
+    byte "on-toggle", 0
+_hstr_1807:
+    byte "on-input", 0
+_hstr_1815:
     byte "on-close", 0
-_hstr_1812:
+_hstr_1836:
     byte "on-submit", 0
-_hstr_1819:
+_hstr_1843:
     byte "on-drop", 0
-_hstr_1840:
+_hstr_1864:
     byte "on-double-click", 0
-_hstr_1860:
+_hstr_1884:
     byte "on-context-menu", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=4b0dcd5669184cb71cb929a6853677b4bc732b86173c90adb39644e48da51ffb target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=620d2eaedb5e23e8b363a2efe03ba7a9a7094ca993283782d8f8b7d77218088c
-// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=d4bbeae3b37ad913a3cd3f5ad76c689580fa3d4955a4707a5da00dbb37ed80d8
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909444438eec79f5fa0f87d941fcc8652a63a1d1bf9a976c4fc886d1ae1fc50c
+// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=43d156a783b2db5296af65a0efe4eb408766bd582c618ae0ea696df0d54db264
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff

@@ -14075,7 +14075,7 @@ apply_tag_defaults:
             r_s0 := a0
             r_s4 := a1
             t0 := r_s0
-            t0 += 268
+            t0 += 272
             r_s1 := t0
             t0 := r_s0
             t0 += 24
@@ -14222,12 +14222,12 @@ apply_tag_defaults:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 192
+            t0 += 196
             t0 = smem32[t0]
             t1 = 0
             if t0 >s t1 then
             t0 := r_s0
-            t0 += 192
+            t0 += 196
             t0 = smem32[t0]
             t0:32 := t0:32
             r_s3 := t0
@@ -14287,7 +14287,7 @@ apply_tag_defaults:
             end
             end
             t0 := r_s0
-            t0 += 196
+            t0 += 200
             t0 = smem32[t0]
             t1 = 0
             if t0 >s t1 then
@@ -14295,7 +14295,7 @@ apply_tag_defaults:
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 196
+            t0 += 200
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
@@ -14303,7 +14303,7 @@ apply_tag_defaults:
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 196
+            t0 += 200
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
@@ -14314,7 +14314,7 @@ apply_tag_defaults:
             t1 = 1
             if t0 ~= t1 then
             t0 := r_s0
-            t0 += 184
+            t0 += 188
             t0 = smem32[t0]
             t1 = 0
             if t0 >s t1 then
@@ -14329,13 +14329,13 @@ apply_tag_defaults:
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 184
+            t0 += 188
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
             t0 := r_s0
-            t0 += 188
+            t0 += 192
             t0 = smem32[t0]
             t1 = 0
             if t0 >s t1 then
@@ -14350,7 +14350,7 @@ apply_tag_defaults:
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 188
+            t0 += 192
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
@@ -14568,7 +14568,7 @@ resolve_node:
             t0 := r0
             r_s3 := t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             a0 := t0
             invoke types.reset_style
             t0 := r_s3
@@ -14584,51 +14584,51 @@ resolve_node:
             t0 := r0
             mem64[stack + frame.l7] = t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             t0 += 116
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
-            t0 += 268
+            t0 += 272
             t0 += 116
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
-            t0 += 268
+            t0 += 272
             t0 += 10
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
-            t0 += 268
+            t0 += 272
             t0 += 12
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
-            t0 += 268
+            t0 += 272
             t0 += 11
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             t0 += 13
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
-            t0 += 268
+            t0 += 272
             t0 += 13
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e0]
@@ -15085,7 +15085,7 @@ resolve_node:
             t0 := r_s4
             a0 := t0
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             a1 := t0
             t0 = mem64[stack + frame.l31]
             a2 := t0
@@ -15111,7 +15111,7 @@ resolve_node:
             t0 = mem64[stack + frame.l11]
             if t0 ~= 0 then
             t0 := r_s3
-            t0 += 268
+            t0 += 272
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
@@ -15617,7 +15617,7 @@ end
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=45193f18edf578d6f865e5ff5fc78a1d79cffdc71cbca24e02b2197fa4019d08
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=620d2eaedb5e23e8b363a2efe03ba7a9a7094ca993283782d8f8b7d77218088c
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909444438eec79f5fa0f87d941fcc8652a63a1d1bf9a976c4fc886d1ae1fc50c
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff

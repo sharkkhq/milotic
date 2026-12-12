@@ -386,6 +386,12 @@ region text
             n.tooltip.off = val_off
             n.tooltip.len = val_len
             return true
+        elseif types.bytes_equal(name_ptr, name_len, "tooltip-placement", 17) then
+            local tpl, tok = types.parse_placement(vptr, vlen)
+            if tok then
+                n.tooltip_place = tpl
+            end
+            return true
         elseif types.bytes_equal(name_ptr, name_len, "min", 3) then
             n.min_val = parse_i32(vptr, vlen)
             return true
@@ -632,6 +638,9 @@ region text
         tree.last_click_node = -1
         tree.last_click_ms = 0
         tree.menu.visible = 0
+        tree.popover.visible = 0
+        tree.popover.panel_node_id = -1
+        tree.popover.anchor_node_id = -1
         tree.dialog.visible = 0
         tree.dirty_full = 1
         tree.dirty_count = 0

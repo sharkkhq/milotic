@@ -161,6 +161,10 @@ region text
         return types.set_tooltip(tree, node_id, ptr, len)
     end
 
+    export function set_tooltip_placement(tree: *types.Tree, node_id: i32, place: u8, dist: i8, skid: i8, opts: u8)
+        types.set_tooltip_placement(tree, node_id, place, dist, skid, opts)
+    end
+
     export function set_placeholder(tree: *types.Tree, node_id: i32, ptr: *const u8, len: u64): u32
         return types.set_placeholder(tree, node_id, ptr, len)
     end
@@ -199,6 +203,18 @@ region text
 
     export function menu_dismiss(tree: *types.Tree)
         types.menu_dismiss(tree)
+    end
+
+    export function popover_show(tree: *types.Tree, panel_id: i32, anchor_node_id: i32, spec: *const types.MenuPlaceSpec, dismiss_outside: u8)
+        types.popover_show(tree, panel_id, anchor_node_id, spec, dismiss_outside)
+    end
+
+    export function popover_dismiss(tree: *types.Tree)
+        types.popover_dismiss(tree)
+    end
+
+    export function dialog_show_placed(tree: *types.Tree, spec: *const types.DialogSpec, place: *const types.MenuPlaceSpec)
+        types.dialog_show_placed(tree, spec, place)
     end
 
     export function dialog_show(tree: *types.Tree, spec: *const types.DialogSpec)
@@ -1714,6 +1730,16 @@ region text
             end
         end
 
+        // 2b. Anchored Popover outside-click auto-dismiss (when dismiss_outside ~= 0)
+        if tree.popover.visible ~= 0 and tree.popover.dismiss_outside ~= 0 and is_down ~= 0 then
+            if not point_in_rect(x_pt, y_pt, &tree.popover.box_pt) then
+                types.popover_dismiss(tree)
+                if button ~= 2 then
+                    return types.EVENT_NONE
+                end
+            end
+        end
+
         // 3. Secondary button (button == 2): Right-Click Context Menu
         if button == 2 then
             if is_down ~= 0 then
@@ -2138,6 +2164,12 @@ region text
                 types.menu_dismiss(tree)
                 return types.EVENT_NONE
             end
+            return types.EVENT_NONE
+        end
+
+        // 2b. Anchored Popover dismisses on Escape
+        if tree.popover.visible ~= 0 and tree.popover.dismiss_outside ~= 0 and (hid_code == HID_ESC or utf32 == 27) then
+            types.popover_dismiss(tree)
             return types.EVENT_NONE
         end
 
