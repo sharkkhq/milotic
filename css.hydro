@@ -430,7 +430,19 @@ region text
         return 0
     end
 
-    export function resolve_color(sheet: *const types.Stylesheet, cref: *const types.ColorRef, theme: u32, accent: u32): u32
+    function resolve_builtin_token_blended(tree: *const types.Tree, tok_id: u8, theme: u32, accent: u32): u32
+        if (tree as u64) ~= 0 and tree.appear_active ~= 0 and tree.appear_anim_q16 < 65536 then
+            local c0: u32 = resolve_builtin_token(tok_id, tree.prev_theme, tree.prev_accent)
+            local c1: u32 = resolve_builtin_token(tok_id, theme, accent)
+            if c0 == c1 then
+                return c1
+            end
+            return color.lerp_linear_rgb(c0, c1, tree.appear_anim_q16)
+        end
+        return resolve_builtin_token(tok_id, theme, accent)
+    end
+
+    function resolve_color_tree(tree: *const types.Tree, sheet: *const types.Stylesheet, cref: *const types.ColorRef, theme: u32, accent: u32): u32
         if cref.kind == types.COLOR_NONE then
             return 0
         end
@@ -449,9 +461,9 @@ region text
                 i -= 1
             end
         end
-        // Dynamic built-in theme/accent token
+        // Dynamic built-in theme/accent token (blended in 12-bit linear light during 160 ms morph)
         if cref._p0 ~= 0 then
-            return resolve_builtin_token(cref._p0, theme, accent)
+            return resolve_builtin_token_blended(tree, cref._p0, theme, accent)
         end
         // Base stylesheet custom token
         i = (cnt as i32) - 1
@@ -462,6 +474,10 @@ region text
             i -= 1
         end
         return 0
+    end
+
+    export function resolve_color(sheet: *const types.Stylesheet, cref: *const types.ColorRef, theme: u32, accent: u32): u32
+        return resolve_color_tree(0 as *const types.Tree, sheet, cref, theme, accent)
     end
 
     // Parse signed integer at p.pos; returns (val, ok)
@@ -1688,7 +1704,7 @@ region text
         return true
     end
 
-    function apply_decl(sheet: *const types.Stylesheet, st: *types.ComputedStyle, d: *const types.StyleDecl, theme: u32, accent: u32)
+    function apply_decl(tree: *const types.Tree, sheet: *const types.Stylesheet, st: *types.ComputedStyle, d: *const types.StyleDecl, theme: u32, accent: u32)
         local prop: u16 = d.prop
         if prop == types.PROP_DISPLAY then
             st.display = d.flags as u8
@@ -1760,19 +1776,19 @@ region text
         elseif prop == types.PROP_BACKGROUND then
             st.bg_kind = d.flags as u8
             if st.bg_kind == types.BG_SOLID then
-                st.bg_color0 = resolve_color(sheet, &d.c0, theme, accent)
+                st.bg_color0 = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
                 st.bg_color1 = st.bg_color0
             elseif st.bg_kind == types.BG_GRAD_V or st.bg_kind == types.BG_GRAD_H then
-                st.bg_color0 = resolve_color(sheet, &d.c0, theme, accent)
-                st.bg_color1 = resolve_color(sheet, &d.c1, theme, accent)
+                st.bg_color0 = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
+                st.bg_color1 = resolve_color_tree(tree, sheet, &d.c1, theme, accent)
             else
                 st.bg_color0 = 0
                 st.bg_color1 = 0
             end
         elseif prop == types.PROP_COLOR then
-            st.color = resolve_color(sheet, &d.c0, theme, accent)
+            st.color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_BORDER then
-            local c: u32 = resolve_color(sheet, &d.c0, theme, accent)
+            local c: u32 = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
             st.border_w.top = d.v0
             st.border_w.right = d.v0
             st.border_w.bottom = d.v0
@@ -1783,16 +1799,16 @@ region text
             st.border_c_left = c
         elseif prop == types.PROP_BORDER_TOP then
             st.border_w.top = d.v0
-            st.border_c_top = resolve_color(sheet, &d.c0, theme, accent)
+            st.border_c_top = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_BORDER_RIGHT then
             st.border_w.right = d.v0
-            st.border_c_right = resolve_color(sheet, &d.c0, theme, accent)
+            st.border_c_right = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_BORDER_BOTTOM then
             st.border_w.bottom = d.v0
-            st.border_c_bottom = resolve_color(sheet, &d.c0, theme, accent)
+            st.border_c_bottom = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_BORDER_LEFT then
             st.border_w.left = d.v0
-            st.border_c_left = resolve_color(sheet, &d.c0, theme, accent)
+            st.border_c_left = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_BORDER_RADIUS then
             st.radius.top = d.v0
             st.radius.right = d.v1
@@ -1800,7 +1816,7 @@ region text
             st.radius.left = d.v3
         elseif prop == types.PROP_INNER_HIGHLIGHT then
             st.highlight_w = d.v0
-            st.highlight_color = resolve_color(sheet, &d.c0, theme, accent)
+            st.highlight_color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
         elseif prop == types.PROP_SHADOW then
             if d.flags == 0 then
                 st.shadow_count = 0
@@ -1809,13 +1825,13 @@ region text
                 st.shadow0_dx = d.v0
                 st.shadow0_dy = d.v1
                 st.shadow0_blur = d.v2
-                st.shadow0_color = resolve_color(sheet, &d.c0, theme, accent)
+                st.shadow0_color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
             elseif d.flags == 2 then
                 st.shadow_count = 2
                 st.shadow1_dx = d.v0
                 st.shadow1_dy = d.v1
                 st.shadow1_blur = d.v2
-                st.shadow1_color = resolve_color(sheet, &d.c0, theme, accent)
+                st.shadow1_color = resolve_color_tree(tree, sheet, &d.c0, theme, accent)
             end
         elseif prop == types.PROP_BACKDROP_BLUR then
             st.backdrop_blur = d.v0 as u16
@@ -1837,7 +1853,7 @@ region text
         end
     end
 
-    function apply_tag_defaults(n: *types.Node, theme: u32)
+    function apply_tag_defaults(tree: *const types.Tree, n: *types.Node, theme: u32)
         local st: *types.ComputedStyle = &n.style
         if n.tag == types.Tag.HeaderBar or n.tag == types.Tag.SplitPane or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.Button or n.tag == types.Tag.BackButton or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.SpinButton then
             st.direction = types.DIR_ROW
@@ -1883,10 +1899,18 @@ region text
             st.shrink = 0
         end
         if n.tag == types.Tag.Window then
+            local c_end: u32 = 0xFF262626
             if theme == (color.THEME_DARK as u32) then
-                st.color = 0xFFF0F0F0
+                c_end = 0xFFF0F0F0
+            end
+            if (tree as u64) ~= 0 and tree.appear_active ~= 0 and tree.appear_anim_q16 < 65536 and tree.prev_theme ~= theme then
+                local c_start: u32 = 0xFF262626
+                if tree.prev_theme == (color.THEME_DARK as u32) then
+                    c_start = 0xFFF0F0F0
+                end
+                st.color = color.lerp_linear_rgb(c_start, c_end, tree.appear_anim_q16)
             else
-                st.color = 0xFF262626
+                st.color = c_end
             end
         end
     end
@@ -1906,7 +1930,7 @@ region text
             n.style.text_align = p.style.text_align
         end
 
-        apply_tag_defaults(n, theme)
+        apply_tag_defaults(tree, n, theme)
 
         // Collect all matching rules & sort by (specificity << 12) | rule_index
         local n_tag: u8 = n.tag as u8
@@ -1982,7 +2006,7 @@ region text
             local dcnt: u32 = rule.decl_count as u32
             for k in 0 ..< dcnt do
                 local d: *const types.StyleDecl = &sheet.decls[(dstart + k) as u64]
-                apply_decl(sheet, &n.style, d, theme, accent)
+                apply_decl(tree, sheet, &n.style, d, theme, accent)
             end
         end
 

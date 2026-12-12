@@ -6,6 +6,7 @@ import "std/gfx/blit.asm" as blit
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/font.asm" as font
+import "user/lib/gfx/motion.asm" as motion
 
 // ============================================================================
 // Spec 15 §6 Hard Resource Bounds
@@ -27,6 +28,27 @@ export const GRAPH_MAX_PTS: u32        = 60
 export const GRAPH_FLAG_COMPACT: u32   = 1 << 0
 export const GRAPH_FLAG_HAS_S2: u32    = 1 << 1
 export const GRAPH_FLAG_DASHED_S2: u32 = 1 << 2
+export const MAX_SCROLL_ANIMS: u32     = 4
+export const MAX_CTRL_ANIMS: u32       = 16
+
+// Deliberate UI Motion Timings (nanoseconds)
+export const ANIM_FRAME_NS: u64        = 16000000   // 16 ms (~60 Hz)
+export const ANIM_APPEAR_NS: u64       = 160000000  // 160 ms desktop theme/accent morph
+export const ANIM_TIP_DELAY_NS: u64    = 260000000  // 260 ms tooltip hover-intent delay
+export const ANIM_TIP_WARM_NS: u64     = 220000000  // 220 ms tooltip warm-handoff window
+export const ANIM_TIP_IN_NS: u64       = 100000000  // 100 ms tooltip fade & slide in
+export const ANIM_TIP_OUT_NS: u64      = 80000000   // 80 ms tooltip fade & slide out
+export const ANIM_MENU_IN_NS: u64      = 105000000  // 105 ms context/dropdown menu open
+export const ANIM_MENU_OUT_NS: u64     = 80000000   // 80 ms context/dropdown menu close
+export const ANIM_POPOVER_IN_NS: u64   = 115000000  // 115 ms anchored popover open
+export const ANIM_POPOVER_OUT_NS: u64  = 85000000   // 85 ms anchored popover close
+export const ANIM_TOAST_IN_NS: u64     = 120000000  // 120 ms toast enter
+export const ANIM_TOAST_OUT_NS: u64    = 95000000   // 95 ms toast exit
+export const ANIM_DIALOG_IN_NS: u64    = 120000000  // 120 ms modal dialog / chooser open
+export const ANIM_DIALOG_OUT_NS: u64   = 90000000   // 90 ms modal dialog / chooser close
+export const ANIM_SWITCH_NS: u64       = 110000000  // 110 ms <switch> knob & track transition
+export const ANIM_SB_HOLD_NS: u64      = 650000000  // 650 ms scrollbar active hold after wheel scroll
+export const ANIM_SB_FADE_NS: u64      = 220000000  // 220 ms scrollbar settle back to resting state
 
 // ============================================================================
 // Error & Diagnostic Codes
@@ -760,6 +782,40 @@ export struct MenuPlaceSpec
 end
 const assert(sizeof(MenuPlaceSpec) == 44)
 
+export struct OverlayAnim
+    anim_q16:   u32         // current eased progress 0..65536
+    start_q16:  u32         // starting value 0..65536
+    target_q16: u32         // destination value 0..65536
+    closing:    u8          // 1 while fading out prior to hiding
+    active:     u8          // 1 while advancing per frame
+    _pad0:      u16
+    start_ns:   u64
+    dur_ns:     u64
+end
+const assert(sizeof(OverlayAnim) == 32)
+
+export struct ScrollAnim
+    node_id:        i32                     // -1 = unused
+    active_sb:      u32                     // 1 while scrollbar width/alpha is elevated or settling
+    sb_alpha_q16:   u32                     // 0 (resting) .. 65536 (active)
+    sb_width_q16:   u32                     // 0 (4 pt) .. 65536 (6 pt)
+    last_scroll_ns: u64                     // monotonic ns of last scroll impulse/hover
+    scroller:       motion.SmoothScroller   // 32 B Q24.8 exponential smooth scroller
+end
+const assert(sizeof(ScrollAnim) == 56)
+
+export struct ControlAnim
+    node_id:    i32         // -1 = unused
+    active:     u32         // 1 while advancing
+    val_q16:    u32         // current eased 0..65536
+    start_q16:  u32
+    target_q16: u32
+    _pad0:      u32
+    start_ns:   u64
+    dur_ns:     u64
+end
+const assert(sizeof(ControlAnim) == 40)
+
 export struct OverlayMenu
     visible:            u8
     hovered:            i8
@@ -772,8 +828,9 @@ export struct OverlayMenu
     place:              MenuPlaceSpec
     box_pt:             Rect
     items:              [16]MenuItem
+    anim:               OverlayAnim
 end
-const assert(sizeof(OverlayMenu) == 3144)
+const assert(sizeof(OverlayMenu) == 3176)
 
 export struct OverlayPopover
     visible:            u8
@@ -784,8 +841,9 @@ export struct OverlayPopover
     anchor_node_id:     i32     // -1 if cursor/explicit/viewport; >= 0 refreshes anchor on resize
     place:              MenuPlaceSpec
     box_pt:             Rect    // solved popover position & size!
+    anim:               OverlayAnim
 end
-const assert(sizeof(OverlayPopover) == 72)
+const assert(sizeof(OverlayPopover) == 104)
 
 export struct OverlayDialog
     visible:            u8
@@ -810,6 +868,7 @@ export struct OverlayDialog
     cancel_label:       [24]u8
     confirm_label:      [24]u8
     confirm_cb:         [48]u8
+    anim:               OverlayAnim
 end
 
 export struct DialogSpec
@@ -875,6 +934,7 @@ export struct OverlayFileChooser
     result_path:     [384]u8
     result_cb:       [48]u8
     entries:         [64]FileChooserEntry
+    anim:            OverlayAnim
 end
 
 export struct GraphData
@@ -955,9 +1015,27 @@ export struct Tree
     popover:         OverlayPopover
     dialog:          OverlayDialog
     chooser:         OverlayFileChooser
-    graphs:          *GraphData
-    graph_cap:       u32
-    _pad2:           u32
+    graphs:              *GraphData
+    graph_cap:           u32
+    reduce_motion:       u32
+    prev_theme:          u32
+    prev_accent:         u32
+    appear_anim_q16:     u32
+    appear_active:       u32
+    tooltip_pending_id:  i32
+    toast_node_id:       i32
+    need_resolve:        u8
+    _pad_anim0:          u8
+    _pad_anim1:          u16
+    _pad_anim2:          u32
+    clock_ns:            u64
+    appear_start_ns:     u64
+    tooltip_hover_ns:    u64
+    tooltip_hide_ns:     u64
+    tooltip_anim:        OverlayAnim
+    toast_anim:          OverlayAnim
+    scroll_anims:        [4]ScrollAnim
+    ctrl_anims:          [16]ControlAnim
 end
 
 // ============================================================================
@@ -1185,8 +1263,156 @@ region text
         tree.chooser.last_click_ms = 0
         tree.graphs = 0 as *GraphData
         tree.graph_cap = 0
-        tree._pad2 = 0
+        tree.reduce_motion = 0
+        tree.prev_theme = color.THEME_LIGHT as u32
+        tree.prev_accent = color.ACCENT_BLUE as u32
+        tree.appear_anim_q16 = motion.Q16_ONE as u32
+        tree.appear_active = 0
+        tree.tooltip_pending_id = -1
+        tree.toast_node_id = -1
+        tree.need_resolve = 0
+        tree._pad_anim0 = 0
+        tree._pad_anim1 = 0
+        tree._pad_anim2 = 0
+        tree.clock_ns = 0
+        tree.appear_start_ns = 0
+        tree.tooltip_hover_ns = 0
+        tree.tooltip_hide_ns = 0
+        overlay_anim_init(&tree.menu.anim)
+        overlay_anim_init(&tree.popover.anim)
+        overlay_anim_init(&tree.dialog.anim)
+        overlay_anim_init(&tree.chooser.anim)
+        overlay_anim_init(&tree.tooltip_anim)
+        overlay_anim_init(&tree.toast_anim)
+        for si in 0 ..< MAX_SCROLL_ANIMS do
+            tree.scroll_anims[si as u64].node_id = -1
+            tree.scroll_anims[si as u64].active_sb = 0
+            tree.scroll_anims[si as u64].sb_alpha_q16 = 0
+            tree.scroll_anims[si as u64].sb_width_q16 = 0
+            tree.scroll_anims[si as u64].last_scroll_ns = 0
+            tree.scroll_anims[si as u64].scroller.pos_q8 = 0
+            tree.scroll_anims[si as u64].scroller.target_q8 = 0
+            tree.scroll_anims[si as u64].scroller.min_q8 = 0
+            tree.scroll_anims[si as u64].scroller.max_q8 = 0
+            tree.scroll_anims[si as u64].scroller.active = 0
+            tree.scroll_anims[si as u64].scroller._pad = 0
+            tree.scroll_anims[si as u64].scroller.last_ns = 0
+        end
+        for ci in 0 ..< MAX_CTRL_ANIMS do
+            tree.ctrl_anims[ci as u64].node_id = -1
+            tree.ctrl_anims[ci as u64].active = 0
+            tree.ctrl_anims[ci as u64].val_q16 = 0
+            tree.ctrl_anims[ci as u64].start_q16 = 0
+            tree.ctrl_anims[ci as u64].target_q16 = 0
+            tree.ctrl_anims[ci as u64]._pad0 = 0
+            tree.ctrl_anims[ci as u64].start_ns = 0
+            tree.ctrl_anims[ci as u64].dur_ns = 0
+        end
         return OK
+    end
+
+    export function overlay_anim_init(a: *OverlayAnim)
+        a.anim_q16 = 0
+        a.start_q16 = 0
+        a.target_q16 = 0
+        a.closing = 0
+        a.active = 0
+        a._pad0 = 0
+        a.start_ns = 0
+        a.dur_ns = 0
+    end
+
+    export function overlay_anim_start_open(tree: *const Tree, a: *OverlayAnim, dur_ns: u64)
+        a.closing = 0
+        if tree.reduce_motion == 0 and tree.clock_ns > 0 and dur_ns > 0 then
+            a.anim_q16 = 0
+            a.start_q16 = 0
+            a.target_q16 = motion.Q16_ONE as u32
+            a.active = 1
+            a.start_ns = tree.clock_ns
+            a.dur_ns = dur_ns
+        else
+            a.anim_q16 = motion.Q16_ONE as u32
+            a.start_q16 = motion.Q16_ONE as u32
+            a.target_q16 = motion.Q16_ONE as u32
+            a.active = 0
+            a.start_ns = 0
+            a.dur_ns = 0
+        end
+    end
+
+    // Returns true if smooth close fade started (caller keeps visible=1 until finish), false if snapped immediately.
+    export function overlay_anim_start_close(tree: *const Tree, a: *OverlayAnim, dur_ns: u64): bool
+        if tree.reduce_motion == 0 and tree.clock_ns > 0 and dur_ns > 0 and a.anim_q16 > 0 then
+            if a.closing == 0 then
+                a.closing = 1
+                a.active = 1
+                a.start_q16 = a.anim_q16
+                a.target_q16 = 0
+                a.start_ns = tree.clock_ns
+                a.dur_ns = dur_ns
+            end
+            return true
+        end
+        overlay_anim_init(a)
+        return false
+    end
+
+    export function find_scroll_anim(tree: *const Tree, node_id: i32): *const ScrollAnim
+        if node_id < 0 then
+            return 0 as *const ScrollAnim
+        end
+        for si in 0 ..< MAX_SCROLL_ANIMS do
+            if tree.scroll_anims[si as u64].node_id == node_id then
+                return &tree.scroll_anims[si as u64]
+            end
+        end
+        return 0 as *const ScrollAnim
+    end
+
+    export function cancel_scroll_anim_for_node(tree: *Tree, node_id: i32)
+        if node_id < 0 then return end
+        for si in 0 ..< MAX_SCROLL_ANIMS do
+            if tree.scroll_anims[si as u64].node_id == node_id then
+                tree.scroll_anims[si as u64].node_id = -1
+                tree.scroll_anims[si as u64].active_sb = 0
+                tree.scroll_anims[si as u64].sb_alpha_q16 = 0
+                tree.scroll_anims[si as u64].sb_width_q16 = 0
+                tree.scroll_anims[si as u64].scroller.active = 0
+            end
+        end
+    end
+
+    export function find_ctrl_anim(tree: *const Tree, node_id: i32): (u32, bool)
+        if node_id < 0 then
+            return 0, false
+        end
+        for ci in 0 ..< MAX_CTRL_ANIMS do
+            if tree.ctrl_anims[ci as u64].active ~= 0 and tree.ctrl_anims[ci as u64].node_id == node_id then
+                return tree.ctrl_anims[ci as u64].val_q16, true
+            end
+        end
+        return 0, false
+    end
+
+    export function cancel_ctrl_anim_for_node(tree: *Tree, node_id: i32)
+        if node_id < 0 then return end
+        for ci in 0 ..< MAX_CTRL_ANIMS do
+            if tree.ctrl_anims[ci as u64].node_id == node_id then
+                tree.ctrl_anims[ci as u64].node_id = -1
+                tree.ctrl_anims[ci as u64].active = 0
+            end
+        end
+    end
+
+    export function clear_tooltip_immediate(tree: *Tree)
+        if tree.tooltip_node_id >= 0 or tree.tooltip_anim.active ~= 0 then
+            tree.dirty_full = 1
+        end
+        tree.tooltip_node_id = -1
+        tree.tooltip_pending_id = -1
+        tree.tooltip_hover_ns = 0
+        overlay_anim_init(&tree.tooltip_anim)
     end
 
     export function tree_set_graphs(tree: *Tree, graphs: *GraphData, cap: u32)
@@ -1394,7 +1620,56 @@ region text
         st.style_flags = 0
     end
 
-    // Record a dirty physical rectangle (inflated by 4px for focus rings / AA edges)
+    // Record an explicit physical dirty rectangle with containment skip & overlap merge
+    export function mark_dirty_rect(tree: *Tree, rx: i32, ry: i32, rw: i32, rh: i32)
+        if tree.dirty_full ~= 0 or rw <= 0 or rh <= 0 then
+            return
+        end
+        local x0: i32 = rx
+        local y0: i32 = ry
+        local x1: i32 = rx + rw
+        local y1: i32 = ry + rh
+        if x0 < 0 then x0 = 0 end
+        if y0 < 0 then y0 = 0 end
+        if x1 <= x0 or y1 <= y0 then
+            return
+        end
+
+        local cnt: u32 = tree.dirty_count
+        for i in 0 ..< cnt do
+            local r: *Rect = &tree.dirty_rects[i as u64]
+            local ex0: i32 = r.x
+            local ey0: i32 = r.y
+            local ex1: i32 = ex0 + r.w
+            local ey1: i32 = ey0 + r.h
+            if x0 >= ex0 and y0 >= ey0 and x1 <= ex1 and y1 <= ey1 then
+                return
+            end
+            if x0 < ex1 and x1 > ex0 and y0 < ey1 and y1 > ey0 then
+                if x0 < ex0 then ex0 = x0 end
+                if y0 < ey0 then ey0 = y0 end
+                if x1 > ex1 then ex1 = x1 end
+                if y1 > ey1 then ey1 = y1 end
+                r.x = ex0
+                r.y = ey0
+                r.w = ex1 - ex0
+                r.h = ey1 - ey0
+                return
+            end
+        end
+
+        if cnt >= MAX_DIRTY_RECTS then
+            tree.dirty_full = 1
+            return
+        end
+        tree.dirty_rects[cnt as u64].x = x0
+        tree.dirty_rects[cnt as u64].y = y0
+        tree.dirty_rects[cnt as u64].w = x1 - x0
+        tree.dirty_rects[cnt as u64].h = y1 - y0
+        tree.dirty_count = cnt + 1
+    end
+
+    // Record a dirty physical rectangle (scaled focus/shadow padding, clipped to scroll/overflow ancestors)
     export function mark_dirty(tree: *Tree, node_id: i32)
         if node_id < 0 or (node_id as u32) >= tree.node_count then
             tree.dirty_full = 1
@@ -1405,45 +1680,71 @@ region text
         if tree.dirty_full ~= 0 then
             return
         end
-        if n.box_px.w <= 0 or n.box_px.h <= 0 then
-            tree.dirty_full = 1
+        if n.style.display == DISPLAY_NONE or (n.widget_flags & WFLAG_HIDDEN) ~= 0 or n.box_px.w <= 0 or n.box_px.h <= 0 then
             return
         end
-        if tree.dirty_count >= MAX_DIRTY_RECTS then
-            tree.dirty_full = 1
-            return
-        end
-        // Inflate dirty rect to cover focus rings and outer drop shadows (capped at 24px)
-        local pad_px: i32 = 4
+
+        // Scale shadow & focus padding by tree.scale_q16 (min 6pt, capped at 32pt)
+        local sc: u32 = tree.scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local pad_pt: i32 = 6
         if n.style.shadow_count >= 1 then
-            local m0: i32 = (n.style.shadow0_blur as i32) + 4
-            if n.style.shadow0_dy > 0 then m0 += n.style.shadow0_dy as i32 end
-            if m0 > pad_px then pad_px = m0 end
+            local adx0: i32 = n.style.shadow0_dx
+            if adx0 < 0 then adx0 = -adx0 end
+            local ady0: i32 = n.style.shadow0_dy
+            if ady0 < 0 then ady0 = -ady0 end
+            local off0: i32 = adx0
+            if ady0 > off0 then off0 = ady0 end
+            local m0: i32 = n.style.shadow0_blur + off0 + 4
+            if m0 > pad_pt then pad_pt = m0 end
         end
         if n.style.shadow_count >= 2 then
-            local m1: i32 = (n.style.shadow1_blur as i32) + 4
-            if n.style.shadow1_dy > 0 then m1 += n.style.shadow1_dy as i32 end
-            if m1 > pad_px then pad_px = m1 end
+            local adx1: i32 = n.style.shadow1_dx
+            if adx1 < 0 then adx1 = -adx1 end
+            local ady1: i32 = n.style.shadow1_dy
+            if ady1 < 0 then ady1 = -ady1 end
+            local off1: i32 = adx1
+            if ady1 > off1 then off1 = ady1 end
+            local m1: i32 = n.style.shadow1_blur + off1 + 4
+            if m1 > pad_pt then pad_pt = m1 end
         end
-        if pad_px > 24 then pad_px = 24 end
-        local rx: i32 = n.box_px.x - pad_px
-        local ry: i32 = n.box_px.y - pad_px
-        local rw: i32 = n.box_px.w + (pad_px << 1)
-        local rh: i32 = n.box_px.h + (pad_px << 1)
-        if rx < 0 then
-            rw += rx
-            rx = 0
+        if pad_pt > 32 then pad_pt = 32 end
+        local pad_px: i32 = math.scale_q16_min1(pad_pt, sc)
+
+        local rx0: i32 = n.box_px.x - pad_px
+        local ry0: i32 = n.box_px.y - pad_px
+        local rx1: i32 = n.box_px.x + n.box_px.w + pad_px
+        local ry1: i32 = n.box_px.y + n.box_px.h + pad_px
+
+        // Clip against hidden or scrolling/clipping ancestors so scrolled-out items never dirty outside viewport
+        local anc_id: i32 = n.parent
+        local depth: u32 = 0
+        while anc_id >= 0 and (anc_id as u32) < tree.node_count and depth < MAX_DEPTH do
+            local anc: *const Node = node_const(tree, anc_id)
+            if anc.style.display == DISPLAY_NONE or (anc.widget_flags & WFLAG_HIDDEN) ~= 0 then
+                return
+            end
+            if anc.tag == Tag.ScrollView or anc.style.overflow == OVERFLOW_CLIP or anc.style.overflow == OVERFLOW_SCROLL then
+                if anc.box_px.w <= 0 or anc.box_px.h <= 0 then
+                    return
+                end
+                local cx0: i32 = anc.box_px.x
+                local cy0: i32 = anc.box_px.y
+                local cx1: i32 = cx0 + anc.box_px.w
+                local cy1: i32 = cy0 + anc.box_px.h
+                if rx0 < cx0 then rx0 = cx0 end
+                if ry0 < cy0 then ry0 = cy0 end
+                if rx1 > cx1 then rx1 = cx1 end
+                if ry1 > cy1 then ry1 = cy1 end
+                if rx1 <= rx0 or ry1 <= ry0 then
+                    return
+                end
+            end
+            anc_id = anc.parent
+            depth += 1
         end
-        if ry < 0 then
-            rh += ry
-            ry = 0
-        end
-        local idx: u32 = tree.dirty_count
-        tree.dirty_rects[idx as u64].x = rx
-        tree.dirty_rects[idx as u64].y = ry
-        tree.dirty_rects[idx as u64].w = rw
-        tree.dirty_rects[idx as u64].h = rh
-        tree.dirty_count = idx + 1
+
+        mark_dirty_rect(tree, rx0, ry0, rx1 - rx0, ry1 - ry0)
     end
 
     export function clear_dirty(tree: *Tree)
@@ -1581,6 +1882,7 @@ region text
                 p.last_child = id
             end
         end
+        tree.need_resolve = 1
         tree.dirty_full = 1
         return id
     end
@@ -1595,11 +1897,13 @@ region text
         n.content_h = 0
         n.scroll_x = 0
         n.content_w = 0
+        cancel_scroll_anim_for_node(tree, node_id)
         if n.parent >= 0 and (n.parent as u32) < tree.node_count then
             local p: *Node = node_ptr(tree, n.parent)
             if p.tag == Tag.ScrollView or p.style.overflow == OVERFLOW_SCROLL then
                 p.scroll_y = 0
                 p.scroll_x = 0
+                cancel_scroll_anim_for_node(tree, n.parent)
             end
         end
         local q_head: i32 = n.first_child
@@ -1637,7 +1941,19 @@ region text
             end
             if tree.pressed_id == cur then tree.pressed_id = -1 end
             if tree.focused_id == cur then tree.focused_id = -1 end
-            if tree.tooltip_node_id == cur then tree.tooltip_node_id = -1 end
+            if tree.tooltip_node_id == cur then
+                tree.tooltip_node_id = -1
+                overlay_anim_init(&tree.tooltip_anim)
+            end
+            if tree.tooltip_pending_id == cur then
+                tree.tooltip_pending_id = -1
+            end
+            if tree.toast_node_id == cur then
+                tree.toast_node_id = -1
+                overlay_anim_init(&tree.toast_anim)
+            end
+            cancel_scroll_anim_for_node(tree, cur)
+            cancel_ctrl_anim_for_node(tree, cur)
             if tree.drag_node_id == cur then
                 tree.drag_node_id = -1
                 tree.drag_mode = DRAG_NONE
@@ -1648,6 +1964,7 @@ region text
                 tree.popover.visible = 0
                 tree.popover.panel_node_id = -1
                 tree.popover.anchor_node_id = -1
+                overlay_anim_init(&tree.popover.anim)
             elseif tree.popover.anchor_node_id == cur then
                 tree.popover.anchor_node_id = -1
             end
@@ -1697,6 +2014,7 @@ region text
             tree.str_used = max_end
         end
 
+        tree.need_resolve = 1
         tree.dirty_full = 1
     end
 
@@ -1726,6 +2044,7 @@ region text
             n.id.off = 0
             n.id.len = 0
             n.id_hash = 0
+            tree.need_resolve = 1
             return OK
         end
         local off, ok = arena_push_str(tree, ptr, len)
@@ -1735,22 +2054,31 @@ region text
         n.id.off = off
         n.id.len = len as u32
         n.id_hash = hash_bytes(ptr, len)
+        tree.need_resolve = 1
         return OK
     end
 
-    export function set_text(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+    export function set_text_changed(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): (u32, bool)
         if node_id < 0 or (node_id as u32) >= tree.node_count then
-            return ERR_NOT_FOUND
+            return ERR_NOT_FOUND, false
+        end
+        local n: *Node = node_ptr(tree, node_id)
+        if span_equal(tree, &n.text, ptr, len) then
+            return OK, false
         end
         local off, ok = arena_push_str(tree, ptr, len)
         if not ok then
-            return ERR_OUT_OF_STRINGS
+            return ERR_OUT_OF_STRINGS, false
         end
-        local n: *Node = node_ptr(tree, node_id)
         n.text.off = off
         n.text.len = len as u32
         mark_dirty(tree, node_id)
-        return OK
+        return OK, true
+    end
+
+    export function set_text(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+        local err, _ch = set_text_changed(tree, node_id, ptr, len)
+        return err
     end
 
     export function set_text_value(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
@@ -1800,6 +2128,7 @@ region text
             return
         end
         local n: *Node = node_ptr(tree, node_id)
+        local old_sf: u8 = n.state_flags
         if disabled ~= 0 then
             n.state_flags |= STATE_DISABLED
             n.state_flags &= (~(STATE_HOVER | STATE_ACTIVE))
@@ -1808,7 +2137,10 @@ region text
         else
             n.state_flags &= (~STATE_DISABLED)
         end
-        mark_dirty(tree, node_id)
+        if n.state_flags ~= old_sf then
+            tree.need_resolve = 1
+            mark_dirty(tree, node_id)
+        end
     end
 
     export function set_tooltip(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
@@ -1974,6 +2306,7 @@ region text
         tree.menu.box_pt.y = spec.anchor_y
         tree.menu.box_pt.w = 0
         tree.menu.box_pt.h = 0
+        overlay_anim_init(&tree.menu.anim)
     end
 
     export function menu_begin_anchored(tree: *Tree, mode: u8, ax: i32, ay: i32, aw: i32, ah: i32)
@@ -2370,7 +2703,7 @@ region text
         return solve_anchored_rect(&ps, pw_pt, ph_pt, tree.viewport_w, tree.viewport_h, out_rect)
     end
 
-    export function popover_dismiss(tree: *Tree)
+    export function popover_dismiss_immediate(tree: *Tree)
         if tree.popover.visible ~= 0 then
             local pid: i32 = tree.popover.panel_node_id
             if pid >= 0 and (pid as u32) < tree.node_count then
@@ -2385,8 +2718,20 @@ region text
             tree.popover.box_pt.y = 0
             tree.popover.box_pt.w = 0
             tree.popover.box_pt.h = 0
+            overlay_anim_init(&tree.popover.anim)
+            tree.need_resolve = 1
             tree.need_relayout = 1
             tree.dirty_full = 1
+        end
+    end
+
+    export function popover_dismiss(tree: *Tree)
+        if tree.popover.visible ~= 0 then
+            if overlay_anim_start_close(tree, &tree.popover.anim, ANIM_POPOVER_OUT_NS) then
+                tree.dirty_full = 1
+            else
+                popover_dismiss_immediate(tree)
+            end
         end
     end
 
@@ -2397,9 +2742,9 @@ region text
         if node_const(tree, panel_id).tag == Tag.None then
             return
         end
-        menu_dismiss(tree)
+        menu_dismiss_immediate(tree)
         if tree.popover.visible ~= 0 and tree.popover.panel_node_id >= 0 and tree.popover.panel_node_id ~= panel_id then
-            popover_dismiss(tree)
+            popover_dismiss_immediate(tree)
         end
         remove_class(tree, panel_id, "hidden", 6)
         copy_place_spec(&tree.popover.place, spec, PLACE_BOTTOM_START)
@@ -2412,7 +2757,9 @@ region text
             tree.popover.dismiss_outside = 0
         end
         tree.popover.visible = 1
-        tree.tooltip_node_id = -1
+        overlay_anim_start_open(tree, &tree.popover.anim, ANIM_POPOVER_IN_NS)
+        clear_tooltip_immediate(tree)
+        tree.need_resolve = 1
         tree.need_relayout = 1
         tree.dirty_full = 1
     end
@@ -2520,16 +2867,31 @@ region text
         tree.menu.visible = 1
         tree.menu.hovered = -1
         tree.menu.pressed = -1
-        tree.tooltip_node_id = -1
+        overlay_anim_start_open(tree, &tree.menu.anim, ANIM_MENU_IN_NS)
+        clear_tooltip_immediate(tree)
         tree.dirty_full = 1
     end
 
-    export function menu_dismiss(tree: *Tree)
+    export function menu_dismiss_immediate(tree: *Tree)
         if tree.menu.visible ~= 0 then
             tree.menu.visible = 0
             tree.menu.hovered = -1
             tree.menu.pressed = -1
+            overlay_anim_init(&tree.menu.anim)
             tree.dirty_full = 1
+        end
+    end
+
+    export function menu_dismiss(tree: *Tree)
+        if tree.menu.visible ~= 0 then
+            tree.menu.hovered = -1
+            tree.menu.pressed = -1
+            if overlay_anim_start_close(tree, &tree.menu.anim, ANIM_MENU_OUT_NS) then
+                tree.dirty_full = 1
+            else
+                tree.menu.visible = 0
+                tree.dirty_full = 1
+            end
         end
     end
 
@@ -2557,10 +2919,10 @@ region text
     end
 
     export function dialog_show_placed(tree: *Tree, spec: *const DialogSpec, place: *const MenuPlaceSpec)
-        menu_dismiss(tree)
-        popover_dismiss(tree)
-        file_chooser_dismiss(tree)
-        tree.tooltip_node_id = -1
+        menu_dismiss_immediate(tree)
+        popover_dismiss_immediate(tree)
+        file_chooser_dismiss_immediate(tree)
+        clear_tooltip_immediate(tree)
 
         local d: *OverlayDialog = &tree.dialog
         d.title_len = copy_clamped(&d.title[0], 64, spec.title_ptr, spec.title_len)
@@ -2683,6 +3045,7 @@ region text
         d.hovered_btn = 0
         d.pressed_btn = 0
         d.visible = 1
+        overlay_anim_start_open(tree, &d.anim, ANIM_DIALOG_IN_NS)
         tree.dirty_full = 1
     end
 
@@ -2690,12 +3053,26 @@ region text
         dialog_show_placed(tree, spec, 0 as *const MenuPlaceSpec)
     end
 
-    export function dialog_dismiss(tree: *Tree)
+    export function dialog_dismiss_immediate(tree: *Tree)
         if tree.dialog.visible ~= 0 then
             tree.dialog.visible = 0
             tree.dialog.hovered_btn = 0
             tree.dialog.pressed_btn = 0
+            overlay_anim_init(&tree.dialog.anim)
             tree.dirty_full = 1
+        end
+    end
+
+    export function dialog_dismiss(tree: *Tree)
+        if tree.dialog.visible ~= 0 then
+            tree.dialog.hovered_btn = 0
+            tree.dialog.pressed_btn = 0
+            if overlay_anim_start_close(tree, &tree.dialog.anim, ANIM_DIALOG_OUT_NS) then
+                tree.dirty_full = 1
+            else
+                tree.dialog.visible = 0
+                tree.dirty_full = 1
+            end
         end
     end
 
@@ -2810,10 +3187,10 @@ region text
     end
 
     export function file_chooser_open(tree: *Tree, spec: *const FileChooserSpec)
-        menu_dismiss(tree)
-        popover_dismiss(tree)
-        dialog_dismiss(tree)
-        tree.tooltip_node_id = -1
+        menu_dismiss_immediate(tree)
+        popover_dismiss_immediate(tree)
+        dialog_dismiss_immediate(tree)
+        clear_tooltip_immediate(tree)
 
         local fc: *OverlayFileChooser = &tree.chooser
         if spec.mode ~= 0 then fc.mode = CHOOSER_MODE_SAVE else fc.mode = CHOOSER_MODE_OPEN end
@@ -2850,16 +3227,32 @@ region text
         fc.hovered_part = CHOOSER_HIT_NONE
         fc.pressed_part = CHOOSER_HIT_NONE
         fc.visible = 1
+        overlay_anim_start_open(tree, &fc.anim, ANIM_DIALOG_IN_NS)
         tree.dirty_full = 1
     end
 
-    export function file_chooser_dismiss(tree: *Tree)
+    export function file_chooser_dismiss_immediate(tree: *Tree)
         if tree.chooser.visible ~= 0 then
             tree.chooser.visible = 0
             tree.chooser.hovered_part = CHOOSER_HIT_NONE
             tree.chooser.pressed_part = CHOOSER_HIT_NONE
             tree.chooser.hovered_idx = -1
+            overlay_anim_init(&tree.chooser.anim)
             tree.dirty_full = 1
+        end
+    end
+
+    export function file_chooser_dismiss(tree: *Tree)
+        if tree.chooser.visible ~= 0 then
+            tree.chooser.hovered_part = CHOOSER_HIT_NONE
+            tree.chooser.pressed_part = CHOOSER_HIT_NONE
+            tree.chooser.hovered_idx = -1
+            if overlay_anim_start_close(tree, &tree.chooser.anim, ANIM_DIALOG_OUT_NS) then
+                tree.dirty_full = 1
+            else
+                tree.chooser.visible = 0
+                tree.dirty_full = 1
+            end
         end
     end
 
@@ -2880,36 +3273,42 @@ region text
         end
     end
 
-    export function add_class(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+    export function add_class_changed(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): (u32, bool)
         if node_id < 0 or (node_id as u32) >= tree.node_count then
-            return ERR_NOT_FOUND
+            return ERR_NOT_FOUND, false
         end
         if len == 0 then
-            return OK
+            return OK, false
         end
         local h: u32 = hash_bytes(ptr, len)
         local n: *Node = node_ptr(tree, node_id)
         local cnt: u32 = n.class_count as u32
         for i in 0 ..< cnt do
             if n.class_hashes[i as u64] == h then
-                return OK
+                return OK, false
             end
         end
         if cnt >= MAX_CLASSES_PER_NODE then
-            return ERR_MAX_CLASSES
+            return ERR_MAX_CLASSES, false
         end
         n.class_hashes[cnt as u64] = h
         n.class_count = (cnt + 1) as u8
+        tree.need_resolve = 1
         mark_dirty(tree, node_id)
-        return OK
+        return OK, true
     end
 
-    export function remove_class(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+    export function add_class(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+        local err, _ch = add_class_changed(tree, node_id, ptr, len)
+        return err
+    end
+
+    export function remove_class_changed(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): (u32, bool)
         if node_id < 0 or (node_id as u32) >= tree.node_count then
-            return ERR_NOT_FOUND
+            return ERR_NOT_FOUND, false
         end
         if len == 0 then
-            return OK
+            return OK, false
         end
         local h: u32 = hash_bytes(ptr, len)
         local n: *Node = node_ptr(tree, node_id)
@@ -2923,11 +3322,17 @@ region text
                 end
                 n.class_hashes[(cnt - 1) as u64] = 0
                 n.class_count = (cnt - 1) as u8
+                tree.need_resolve = 1
                 mark_dirty(tree, node_id)
-                return OK
+                return OK, true
             end
         end
-        return OK
+        return OK, false
+    end
+
+    export function remove_class(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+        local err, _ch = remove_class_changed(tree, node_id, ptr, len)
+        return err
     end
 
     // Replace all classes from a space-separated class list (enforcing <= 8 classes)
@@ -2957,6 +3362,7 @@ region text
                 return err
             end
         end
+        tree.need_resolve = 1
         mark_dirty(tree, node_id)
         return OK
     end
@@ -2966,13 +3372,18 @@ region text
             return
         end
         local n: *Node = node_ptr(tree, node_id)
+        local old_sf: u8 = n.state_flags
+        local old_wf: u8 = n.widget_flags
         n.widget_flags &= (~WFLAG_MIXED)
         if checked ~= 0 then
             n.state_flags |= STATE_CHECKED
         else
             n.state_flags &= (~STATE_CHECKED)
         end
-        mark_dirty(tree, node_id)
+        if n.state_flags ~= old_sf or n.widget_flags ~= old_wf then
+            tree.need_resolve = 1
+            mark_dirty(tree, node_id)
+        end
     end
 
     export function set_value(tree: *Tree, node_id: i32, val: i32)
@@ -3004,6 +3415,7 @@ region text
             return ERR_NOT_FOUND
         end
         local err: u32 = set_text_value(tree, stack_id, child_id_ptr, child_id_len)
+        tree.need_resolve = 1
         tree.dirty_full = 1
         return err
     end

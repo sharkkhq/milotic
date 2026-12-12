@@ -4,6 +4,7 @@
 
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/font.asm" as font
+import "user/lib/gfx/motion.asm" as motion
 import "user/lib/emerald/protocol.asm" as proto
 import "user/lib/milotic/types.hydro" as types
 import "user/lib/milotic/uiml.hydro" as uiml
@@ -89,6 +90,7 @@ region text
     export function set_backdrop(tree: *types.Tree, is_backdrop: u32)
         if tree.backdrop ~= is_backdrop then
             tree.backdrop = is_backdrop
+            tree.need_resolve = 1
             tree.dirty_full = 1
         end
     end
@@ -96,6 +98,7 @@ region text
     export function set_maximized(tree: *types.Tree, is_max: u32)
         if tree.maximized ~= is_max then
             tree.maximized = is_max
+            tree.need_resolve = 1
             tree.dirty_full = 1
         end
     end
@@ -130,6 +133,16 @@ region text
     end
 
     export function set_checked(tree: *types.Tree, node_id: i32, checked: u32)
+        if node_id >= 0 and (node_id as u32) < tree.node_count then
+            local n: *const types.Node = types.node_const(tree, node_id)
+            local was_chk: bool = (n.state_flags & types.STATE_CHECKED) ~= 0
+            local new_chk: bool = (checked ~= 0)
+            types.set_checked(tree, node_id, checked)
+            if n.tag == types.Tag.Switch and was_chk ~= new_chk then
+                start_switch_anim(tree, node_id, new_chk)
+            end
+            return
+        end
         types.set_checked(tree, node_id, checked)
     end
 
@@ -289,6 +302,7 @@ region text
             end
             n.scroll_y = clamped
         end
+        jump_scroll_anim_for_node(tree, node_id, n.scroll_y)
         tree.need_relayout = 1
         tree.dirty_full = 1
     end
@@ -319,6 +333,651 @@ region text
         end
         tree.need_relayout = 1
         tree.dirty_full = 1
+    end
+
+    // ========================================================================
+    // Motion, Smooth Scrolling, Hover-Intent Tooltip & 0%-Idle Animation Engine
+    // ========================================================================
+
+    export function set_clock_ns(tree: *types.Tree, now_ns: u64)
+        tree.clock_ns = now_ns
+    end
+
+    function claim_scroll_anim(tree: *types.Tree, node_id: i32): *types.ScrollAnim
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            if tree.scroll_anims[si as u64].node_id == node_id then
+                return &tree.scroll_anims[si as u64]
+            end
+        end
+        local slot_idx: u32 = 0
+        local found_free: bool = false
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            if tree.scroll_anims[si as u64].node_id < 0 then
+                slot_idx = si
+                found_free = true
+                break
+            end
+        end
+        if not found_free then
+            for si in 0 ..< types.MAX_SCROLL_ANIMS do
+                if tree.scroll_anims[si as u64].scroller.active == 0 and tree.scroll_anims[si as u64].active_sb == 0 then
+                    slot_idx = si
+                    found_free = true
+                    break
+                end
+            end
+        end
+        local slot: *types.ScrollAnim = &tree.scroll_anims[slot_idx as u64]
+        if slot.node_id >= 0 and (slot.node_id as u32) < tree.node_count and slot.scroller.active ~= 0 then
+            local old_n: *types.Node = types.node_ptr(tree, slot.node_id)
+            local sy: i32 = (slot.scroller.target_q8 + 128) >> 8
+            if sy < 0 then sy = 0 end
+            old_n.scroll_y = sy
+        end
+        slot.node_id = node_id
+        slot.active_sb = 0
+        slot.sb_alpha_q16 = 0
+        slot.sb_width_q16 = 0
+        slot.last_scroll_ns = 0
+        local cur_sy: i32 = 0
+        local max_s: i32 = 0
+        if node_id >= 0 and (node_id as u32) < tree.node_count then
+            local n: *const types.Node = types.node_const(tree, node_id)
+            cur_sy = n.scroll_y
+            max_s = n.content_h - n.box_pt.h
+            if max_s < 0 then max_s = 0 end
+        end
+        motion.scroller_init(&slot.scroller, 0, max_s << 8)
+        motion.scroller_jump(&slot.scroller, cur_sy << 8)
+        return slot
+    end
+
+    function jump_scroll_anim_for_node(tree: *types.Tree, node_id: i32, scroll_y: i32)
+        if node_id < 0 then return end
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            if tree.scroll_anims[si as u64].node_id == node_id then
+                local n: *const types.Node = types.node_const(tree, node_id)
+                local max_s: i32 = n.content_h - n.box_pt.h
+                if max_s < 0 then max_s = 0 end
+                motion.scroller_set_bounds(&tree.scroll_anims[si as u64].scroller, 0, max_s << 8)
+                motion.scroller_jump(&tree.scroll_anims[si as u64].scroller, scroll_y << 8)
+                return
+            end
+        end
+    end
+
+    export function start_switch_anim(tree: *types.Tree, node_id: i32, checked: bool)
+        if node_id < 0 or (node_id as u32) >= tree.node_count then
+            return
+        end
+        if tree.reduce_motion ~= 0 or tree.clock_ns == 0 then
+            types.cancel_ctrl_anim_for_node(tree, node_id)
+            return
+        end
+        local tgt: u32 = 0
+        local start_v: u32 = 65536
+        if checked then
+            tgt = 65536
+            start_v = 0
+        end
+        local slot_idx: i32 = -1
+        for ci in 0 ..< types.MAX_CTRL_ANIMS do
+            if tree.ctrl_anims[ci as u64].node_id == node_id then
+                slot_idx = ci as i32
+                if tree.ctrl_anims[ci as u64].active ~= 0 then
+                    start_v = tree.ctrl_anims[ci as u64].val_q16
+                end
+                break
+            end
+        end
+        if slot_idx < 0 then
+            for ci in 0 ..< types.MAX_CTRL_ANIMS do
+                if tree.ctrl_anims[ci as u64].active == 0 then
+                    slot_idx = ci as i32
+                    break
+                end
+            end
+        end
+        if slot_idx < 0 then slot_idx = 0 end
+        local ca: *types.ControlAnim = &tree.ctrl_anims[slot_idx as u64]
+        ca.node_id = node_id
+        ca.val_q16 = start_v
+        ca.start_q16 = start_v
+        ca.target_q16 = tgt
+        ca.start_ns = tree.clock_ns
+        ca.dur_ns = types.ANIM_SWITCH_NS
+        ca.active = 1
+        types.mark_dirty(tree, node_id)
+    end
+
+    // Dirty only the vertical scrollbar strip along the right edge of a ScrollView
+    function mark_scrollbar_dirty(tree: *types.Tree, node_id: i32)
+        if node_id < 0 or (node_id as u32) >= tree.node_count then
+            return
+        end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        if n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 or n.box_px.w <= 0 or n.box_px.h <= 0 then
+            return
+        end
+        local sc: u32 = tree.scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local sb_w: i32 = math.scale_q16_min1(14, sc)
+        if sb_w > n.box_px.w then sb_w = n.box_px.w end
+        types.mark_dirty_rect(tree, n.box_px.x + n.box_px.w - sb_w, n.box_px.y, sb_w, n.box_px.h)
+    end
+
+    // Dirty only the horizontal scrollbar strip along the bottom edge of a ScrollView
+    function mark_scrollbar_h_dirty(tree: *types.Tree, node_id: i32)
+        if node_id < 0 or (node_id as u32) >= tree.node_count then
+            return
+        end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        if n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 or n.box_px.w <= 0 or n.box_px.h <= 0 then
+            return
+        end
+        local sc: u32 = tree.scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local sb_h: i32 = math.scale_q16_min1(14, sc)
+        if sb_h > n.box_px.h then sb_h = n.box_px.h end
+        types.mark_dirty_rect(tree, n.box_px.x, n.box_px.y + n.box_px.h - sb_h, n.box_px.w, sb_h)
+    end
+
+    export function start_appearance_morph(tree: *types.Tree, new_theme: u32, new_accent: u32, now_ns: u64)
+        if new_theme == tree.theme and new_accent == tree.accent then
+            return
+        end
+        if tree.reduce_motion ~= 0 or now_ns == 0 then
+            tree.prev_theme = new_theme
+            tree.prev_accent = new_accent
+            tree.theme = new_theme
+            tree.accent = new_accent
+            tree.appear_anim_q16 = 65536
+            tree.appear_active = 0
+            tree.appear_start_ns = 0
+            tree.need_resolve = 1
+            tree.dirty_full = 1
+            return
+        end
+        tree.prev_theme = tree.theme
+        tree.prev_accent = tree.accent
+        tree.theme = new_theme
+        tree.accent = new_accent
+        tree.appear_anim_q16 = 4096
+        tree.appear_start_ns = now_ns
+        tree.appear_active = 1
+        tree.need_resolve = 1
+        tree.dirty_full = 1
+    end
+
+    export function set_reduce_motion(tree: *types.Tree, reduce: u32)
+        local rm: u32 = 0
+        if reduce ~= 0 then rm = 1 end
+        tree.reduce_motion = rm
+        if rm == 0 then
+            return
+        end
+        // Immediately settle all in-flight animations for zero animation frames under Reduce Motion
+        if tree.appear_active ~= 0 then
+            tree.appear_active = 0
+            tree.appear_anim_q16 = 65536
+            tree.prev_theme = tree.theme
+            tree.prev_accent = tree.accent
+            tree.need_resolve = 1
+            tree.dirty_full = 1
+        end
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            local sa: *types.ScrollAnim = &tree.scroll_anims[si as u64]
+            if sa.node_id >= 0 and (sa.node_id as u32) < tree.node_count then
+                if sa.scroller.active ~= 0 then
+                    local tgt_y: i32 = (sa.scroller.target_q8 + 128) >> 8
+                    if tgt_y < 0 then tgt_y = 0 end
+                    motion.scroller_jump(&sa.scroller, sa.scroller.target_q8)
+                    types.node_ptr(tree, sa.node_id).scroll_y = tgt_y
+                    tree.need_relayout = 1
+                    tree.dirty_full = 1
+                end
+            end
+            sa.active_sb = 0
+            sa.sb_alpha_q16 = 0
+            sa.sb_width_q16 = 0
+        end
+        for ci in 0 ..< types.MAX_CTRL_ANIMS do
+            if tree.ctrl_anims[ci as u64].active ~= 0 then
+                types.mark_dirty(tree, tree.ctrl_anims[ci as u64].node_id)
+                tree.ctrl_anims[ci as u64].active = 0
+                tree.ctrl_anims[ci as u64].node_id = -1
+            end
+        end
+        if tree.tooltip_pending_id >= 0 then
+            tree.tooltip_node_id = tree.tooltip_pending_id
+            tree.tooltip_pending_id = -1
+            tree.tooltip_anim.anim_q16 = 65536
+            tree.tooltip_anim.active = 0
+            tree.tooltip_anim.closing = 0
+            tree.dirty_full = 1
+        elseif tree.tooltip_anim.active ~= 0 then
+            if tree.tooltip_anim.closing ~= 0 then
+                types.clear_tooltip_immediate(tree)
+            else
+                tree.tooltip_anim.anim_q16 = 65536
+                tree.tooltip_anim.active = 0
+            end
+            tree.dirty_full = 1
+        end
+        if tree.menu.anim.active ~= 0 then
+            if tree.menu.anim.closing ~= 0 then
+                types.menu_dismiss_immediate(tree)
+            else
+                tree.menu.anim.anim_q16 = 65536
+                tree.menu.anim.active = 0
+                tree.dirty_full = 1
+            end
+        end
+        if tree.popover.anim.active ~= 0 then
+            if tree.popover.anim.closing ~= 0 then
+                types.popover_dismiss_immediate(tree)
+            else
+                tree.popover.anim.anim_q16 = 65536
+                tree.popover.anim.active = 0
+                tree.dirty_full = 1
+            end
+        end
+        if tree.dialog.anim.active ~= 0 then
+            if tree.dialog.anim.closing ~= 0 then
+                types.dialog_dismiss_immediate(tree)
+            else
+                tree.dialog.anim.anim_q16 = 65536
+                tree.dialog.anim.active = 0
+                tree.dirty_full = 1
+            end
+        end
+        if tree.chooser.anim.active ~= 0 then
+            if tree.chooser.anim.closing ~= 0 then
+                types.file_chooser_dismiss_immediate(tree)
+            else
+                tree.chooser.anim.anim_q16 = 65536
+                tree.chooser.anim.active = 0
+                tree.dirty_full = 1
+            end
+        end
+        if tree.toast_anim.active ~= 0 then
+            if tree.toast_anim.closing ~= 0 then
+                types.overlay_anim_init(&tree.toast_anim)
+                if tree.toast_node_id >= 0 then
+                    types.add_class(tree, tree.toast_node_id, "hidden", 6)
+                    tree.need_resolve = 1
+                    tree.need_relayout = 1
+                end
+            else
+                tree.toast_anim.anim_q16 = 65536
+                tree.toast_anim.active = 0
+            end
+            tree.dirty_full = 1
+        end
+    end
+
+    // Handle pointer wheel input in standard 120 = 1 notch units (+ = scroll viewport DOWN, - = scroll viewport UP)
+    export function on_scroll_wheel(tree: *types.Tree, x_pt: i32, y_pt: i32, delta_y: i32): u32
+        if delta_y == 0 then
+            return 0
+        end
+        if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
+            local delta_rows: i32 = math.divide_signed_64(delta_y as i64, 40) as i32
+            if delta_y > 0 and delta_rows < 1 then delta_rows = 1 end
+            if delta_y < 0 and delta_rows > -1 then delta_rows = -1 end
+            types.file_chooser_scroll(tree, delta_rows)
+            return 1
+        end
+        local cur: i32 = hit_test(tree, x_pt, y_pt)
+        while cur >= 0 do
+            local n: *types.Node = types.node_ptr(tree, cur)
+            if n.tag == types.Tag.ScrollView or n.style.overflow == types.OVERFLOW_SCROLL then
+                local max_s: i32 = n.content_h - n.box_pt.h
+                if max_s < 0 then max_s = 0 end
+                if max_s == 0 then
+                    return 0
+                end
+                local step_pt: i32 = math.divide_signed_64((delta_y as i64) * 48, 120) as i32
+                if delta_y > 0 and step_pt < 16 then step_pt = 16 end
+                if delta_y < 0 and step_pt > -16 then step_pt = -16 end
+
+                local slot: *types.ScrollAnim = claim_scroll_anim(tree, cur)
+                motion.scroller_set_bounds(&slot.scroller, 0, max_s << 8)
+                if slot.scroller.active == 0 then
+                    motion.scroller_jump(&slot.scroller, n.scroll_y << 8)
+                end
+                local act: u32 = motion.scroller_impulse(&slot.scroller, step_pt << 8, tree.clock_ns, tree.reduce_motion)
+                slot.last_scroll_ns = tree.clock_ns
+
+                if tree.reduce_motion ~= 0 then
+                    local ny: i32 = (slot.scroller.pos_q8 + 128) >> 8
+                    if ny < 0 then ny = 0 end
+                    if ny > max_s then ny = max_s end
+                    slot.active_sb = 0
+                    slot.sb_alpha_q16 = 0
+                    slot.sb_width_q16 = 0
+                    if ny ~= n.scroll_y then
+                        n.scroll_y = ny
+                        tree.need_relayout = 1
+                        tree.dirty_full = 1
+                        return 1
+                    end
+                    return 0
+                end
+
+                slot.active_sb = 1
+                if act ~= 0 then
+                    return 1
+                end
+                return 1
+            end
+            cur = n.parent
+        end
+        return 0
+    end
+
+    function step_overlay_anim(a: *types.OverlayAnim, now_ns: u64): (bool, bool)
+        if a.active == 0 then
+            return false, false
+        end
+        local elapsed: u64 = 0
+        if now_ns > a.start_ns then
+            elapsed = now_ns - a.start_ns
+        end
+        local t: u32 = motion.progress_q16(elapsed, a.dur_ns)
+        local eased: u32 = motion.ease_out_cubic(t)
+        a.anim_q16 = motion.lerp_u32(a.start_q16, a.target_q16, eased)
+        if t >= 65536 then
+            a.anim_q16 = a.target_q16
+            a.active = 0
+            if a.closing ~= 0 then
+                a.closing = 0
+                return true, true
+            end
+        end
+        return true, false
+    end
+
+    function step_q16_toward(cur: u32, target: u32): u32
+        if cur == target then
+            return target
+        end
+        local nv: i32 = motion.step_toward_q16(cur as i32, target as i32, 16, 40)
+        if nv < 0 then nv = 0 end
+        if nv > 65536 then nv = 65536 end
+        local diff: i32 = nv - (target as i32)
+        if diff < 0 then diff = -diff end
+        if diff <= 512 then
+            return target
+        end
+        return nv as u32
+    end
+
+    // Returns delay in ns until next animation wakeup (0 = completely idle -> 0% idle CPU!)
+    export function next_anim_delay_ns(tree: *const types.Tree, now_ns: u64): u64
+        if tree.reduce_motion ~= 0 then
+            return 0
+        end
+        if tree.appear_active ~= 0 then
+            return types.ANIM_FRAME_NS
+        end
+        if tree.tooltip_anim.active ~= 0 or tree.menu.anim.active ~= 0 or tree.popover.anim.active ~= 0 or tree.dialog.anim.active ~= 0 or tree.chooser.anim.active ~= 0 or tree.toast_anim.active ~= 0 then
+            return types.ANIM_FRAME_NS
+        end
+        for ci in 0 ..< types.MAX_CTRL_ANIMS do
+            if tree.ctrl_anims[ci as u64].active ~= 0 then
+                return types.ANIM_FRAME_NS
+            end
+        end
+        local min_long: u64 = 0
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            local sa: *const types.ScrollAnim = &tree.scroll_anims[si as u64]
+            if sa.scroller.active ~= 0 then
+                return types.ANIM_FRAME_NS
+            end
+            if sa.active_sb ~= 0 and sa.node_id >= 0 then
+                local dragging: bool = (tree.drag_mode == types.DRAG_SCROLLBAR and tree.drag_node_id == sa.node_id)
+                local hovering: bool = (tree.hovered_scroll_id == sa.node_id and tree.hovered_scroll_axis == 1)
+                local holding: bool = (now_ns >= sa.last_scroll_ns and (now_ns - sa.last_scroll_ns) < types.ANIM_SB_HOLD_NS)
+                local want_w: u32 = 0
+                local want_a: u32 = 0
+                if dragging or hovering or holding then
+                    want_w = 65536
+                    want_a = 65536
+                end
+                if sa.sb_width_q16 ~= want_w or sa.sb_alpha_q16 ~= want_a then
+                    return types.ANIM_FRAME_NS
+                end
+                if (not dragging) and (not hovering) and holding then
+                    local rem: u64 = types.ANIM_SB_HOLD_NS - (now_ns - sa.last_scroll_ns)
+                    if rem < 1000000 then rem = 1000000 end
+                    if min_long == 0 or rem < min_long then
+                        min_long = rem
+                    end
+                end
+            end
+        end
+        if tree.tooltip_pending_id >= 0 then
+            local rem: u64 = types.ANIM_TIP_DELAY_NS
+            if now_ns > tree.tooltip_hover_ns then
+                local el: u64 = now_ns - tree.tooltip_hover_ns
+                if el >= types.ANIM_TIP_DELAY_NS then
+                    rem = 1000000
+                else
+                    rem = types.ANIM_TIP_DELAY_NS - el
+                end
+            end
+            if rem < 1000000 then rem = 1000000 end
+            if min_long == 0 or rem < min_long then
+                min_long = rem
+            end
+        end
+        return min_long
+    end
+
+    export function has_active_anim(tree: *const types.Tree): u32
+        if next_anim_delay_ns(tree, tree.clock_ns) ~= 0 then
+            return 1
+        end
+        return 0
+    end
+
+    // Advance all active Milotic transitions & smooth scrollers at monotonic timestamp now_ns
+    export function tick_animations(tree: *types.Tree, now_ns: u64): u32
+        tree.clock_ns = now_ns
+        local changed: u32 = 0
+
+        // 1. 160 ms Desktop Accent Color & Theme Morph
+        if tree.appear_active ~= 0 then
+            local elapsed: u64 = 0
+            if now_ns > tree.appear_start_ns then
+                elapsed = now_ns - tree.appear_start_ns
+            end
+            local t: u32 = motion.progress_q16(elapsed, types.ANIM_APPEAR_NS)
+            if t >= 65536 then
+                tree.appear_anim_q16 = 65536
+                tree.appear_active = 0
+                tree.prev_theme = tree.theme
+                tree.prev_accent = tree.accent
+            else
+                local eased: u32 = motion.ease_out_cubic(t)
+                if eased < 4096 then eased = 4096 end
+                tree.appear_anim_q16 = eased
+            end
+            tree.need_resolve = 1
+            tree.dirty_full = 1
+            changed = 1
+        end
+
+        // 2. Smooth ScrollView coasting & scrollbar thumb width/opacity transitions
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            local sa: *types.ScrollAnim = &tree.scroll_anims[si as u64]
+            if sa.node_id < 0 or (sa.node_id as u32) >= tree.node_count then
+                sa.node_id = -1
+                sa.scroller.active = 0
+                sa.active_sb = 0
+                continue
+            end
+            local sn: *types.Node = types.node_ptr(tree, sa.node_id)
+            if sn.tag == types.Tag.None then
+                sa.node_id = -1
+                sa.scroller.active = 0
+                sa.active_sb = 0
+                continue
+            end
+            if sa.scroller.active ~= 0 then
+                motion.scroller_step(&sa.scroller, now_ns)
+                local max_s: i32 = sn.content_h - sn.box_pt.h
+                if max_s < 0 then max_s = 0 end
+                local ny: i32 = (sa.scroller.pos_q8 + 128) >> 8
+                if ny < 0 then ny = 0 end
+                if ny > max_s then ny = max_s end
+                if ny ~= sn.scroll_y then
+                    sn.scroll_y = ny
+                    tree.need_relayout = 1
+                    types.mark_dirty(tree, sa.node_id)
+                    changed = 1
+                end
+                sa.last_scroll_ns = now_ns
+            end
+            if sa.active_sb ~= 0 then
+                local dragging: bool = (tree.drag_mode == types.DRAG_SCROLLBAR and tree.drag_node_id == sa.node_id)
+                local hovering: bool = (tree.hovered_scroll_id == sa.node_id and tree.hovered_scroll_axis == 1)
+                local coasting: bool = (sa.scroller.active ~= 0)
+                local holding: bool = (now_ns >= sa.last_scroll_ns and (now_ns - sa.last_scroll_ns) < types.ANIM_SB_HOLD_NS)
+                local want_w: u32 = 0
+                local want_a: u32 = 0
+                if dragging or hovering or coasting or holding then
+                    want_w = 65536
+                    want_a = 65536
+                end
+                local nw: u32 = step_q16_toward(sa.sb_width_q16, want_w)
+                local na: u32 = step_q16_toward(sa.sb_alpha_q16, want_a)
+                if nw ~= sa.sb_width_q16 or na ~= sa.sb_alpha_q16 then
+                    sa.sb_width_q16 = nw
+                    sa.sb_alpha_q16 = na
+                    mark_scrollbar_dirty(tree, sa.node_id)
+                    changed = 1
+                end
+                if (not dragging) and (not hovering) and (not coasting) and (not holding) and sa.sb_width_q16 == 0 and sa.sb_alpha_q16 == 0 then
+                    sa.active_sb = 0
+                end
+            end
+        end
+
+        // 3. Smooth <switch> control animations (110 ms ease_out_cubic)
+        for ci in 0 ..< types.MAX_CTRL_ANIMS do
+            local ca: *types.ControlAnim = &tree.ctrl_anims[ci as u64]
+            if ca.active ~= 0 then
+                local elapsed: u64 = 0
+                if now_ns > ca.start_ns then
+                    elapsed = now_ns - ca.start_ns
+                end
+                local t: u32 = motion.progress_q16(elapsed, ca.dur_ns)
+                local eased: u32 = motion.ease_out_cubic(t)
+                ca.val_q16 = motion.lerp_u32(ca.start_q16, ca.target_q16, eased)
+                types.mark_dirty(tree, ca.node_id)
+                changed = 1
+                if t >= 65536 then
+                    ca.val_q16 = ca.target_q16
+                    ca.active = 0
+                    ca.node_id = -1
+                end
+            end
+        end
+
+        // 4. Tooltip hover-intent delay (260 ms) + fade & slide (100 ms in / 80 ms out)
+        if tree.tooltip_pending_id >= 0 then
+            local el: u64 = 0
+            if now_ns > tree.tooltip_hover_ns then
+                el = now_ns - tree.tooltip_hover_ns
+            end
+            if el >= types.ANIM_TIP_DELAY_NS then
+                tree.tooltip_node_id = tree.tooltip_pending_id
+                tree.tooltip_pending_id = -1
+                tree.tooltip_anim.anim_q16 = 0
+                tree.tooltip_anim.start_q16 = 0
+                tree.tooltip_anim.target_q16 = 65536
+                tree.tooltip_anim.closing = 0
+                tree.tooltip_anim.active = 1
+                tree.tooltip_anim.start_ns = now_ns
+                tree.tooltip_anim.dur_ns = types.ANIM_TIP_IN_NS
+                tree.dirty_full = 1
+                changed = 1
+            end
+        end
+        local tip_ch, tip_closed = step_overlay_anim(&tree.tooltip_anim, now_ns)
+        if tip_ch then
+            tree.dirty_full = 1
+            changed = 1
+            if tip_closed then
+                tree.tooltip_node_id = -1
+                tree.tooltip_hide_ns = now_ns
+            end
+        end
+
+        // 5. Context Menu open/close fade & slide
+        local menu_ch, menu_closed = step_overlay_anim(&tree.menu.anim, now_ns)
+        if menu_ch then
+            tree.dirty_full = 1
+            changed = 1
+            if menu_closed then
+                tree.menu.visible = 0
+                tree.menu.hovered = -1
+                tree.menu.pressed = -1
+            end
+        end
+
+        // 6. Anchored Popover open/close fade & slide
+        local pop_ch, pop_closed = step_overlay_anim(&tree.popover.anim, now_ns)
+        if pop_ch then
+            tree.dirty_full = 1
+            changed = 1
+            if pop_closed then
+                types.popover_dismiss_immediate(tree)
+            end
+        end
+
+        // 7. Modal MessageDialog open/close fade & gentle rise
+        local dlg_ch, dlg_closed = step_overlay_anim(&tree.dialog.anim, now_ns)
+        if dlg_ch then
+            tree.dirty_full = 1
+            changed = 1
+            if dlg_closed then
+                tree.dialog.visible = 0
+                tree.dialog.hovered_btn = 0
+                tree.dialog.pressed_btn = 0
+            end
+        end
+
+        // 8. Native File Chooser open/close fade & gentle rise
+        local fc_ch, fc_closed = step_overlay_anim(&tree.chooser.anim, now_ns)
+        if fc_ch then
+            tree.dirty_full = 1
+            changed = 1
+            if fc_closed then
+                tree.chooser.visible = 0
+                tree.chooser.hovered_part = types.CHOOSER_HIT_NONE
+                tree.chooser.pressed_part = types.CHOOSER_HIT_NONE
+                tree.chooser.hovered_idx = -1
+            end
+        end
+
+        // 9. Toast enter/exit fade & slide
+        local tst_ch, tst_closed = step_overlay_anim(&tree.toast_anim, now_ns)
+        if tst_ch then
+            tree.dirty_full = 1
+            changed = 1
+            if tst_closed then
+                if tree.toast_node_id >= 0 and (tree.toast_node_id as u32) < tree.node_count then
+                    types.add_class(tree, tree.toast_node_id, "hidden", 6)
+                    tree.need_resolve = 1
+                    tree.need_relayout = 1
+                end
+            end
+        end
+
+        return changed
     end
 
     // ========================================================================
@@ -529,6 +1188,7 @@ region text
         types.menu_dismiss(tree)
         if kind == types.MENU_ITEM_HEADER_MAX then
             if tree.maximized ~= 0 then tree.maximized = 0 else tree.maximized = 1 end
+            tree.need_resolve = 1
             tree.dirty_full = 1
             return emit_event(tree, types.EVENT_TOGGLE_MAXIMIZE, tree.root, tree.maximized as i32, 0)
         elseif kind == types.MENU_ITEM_HEADER_MIN then
@@ -833,6 +1493,7 @@ region text
         if ns > max_scroll then ns = max_scroll end
         if ns ~= n.scroll_y then
             n.scroll_y = ns
+            jump_scroll_anim_for_node(tree, sv_id, ns)
             tree.need_relayout = 1
             tree.dirty_full = 1
         end
@@ -1068,6 +1729,7 @@ region text
             end
             types.mark_dirty(tree, new_id)
         end
+        tree.need_resolve = 1
     end
 
     // Focus a node while preserving its current caret_pos & sel_anchor (used by keypad/toolbar text edits)
@@ -1080,7 +1742,11 @@ region text
             return
         end
         if tree.focused_id == node_id then
-            nw.state_flags |= types.STATE_FOCUS
+            if (nw.state_flags & types.STATE_FOCUS) == 0 then
+                nw.state_flags |= types.STATE_FOCUS
+                tree.need_resolve = 1
+                types.mark_dirty(tree, node_id)
+            end
             return
         end
         if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
@@ -1090,6 +1756,7 @@ region text
         end
         tree.focused_id = node_id
         nw.state_flags |= types.STATE_FOCUS
+        tree.need_resolve = 1
         types.mark_dirty(tree, node_id)
     end
 
@@ -1136,6 +1803,7 @@ region text
                     else
                         other.state_flags &= (~types.STATE_CHECKED)
                     end
+                    tree.need_resolve = 1
                     types.mark_dirty(tree, i as i32)
                 end
             end
@@ -1381,7 +2049,7 @@ region text
         tree.has_last_ptr = 1
 
         // 0. Modal File Chooser intercepts all pointer motion
-        if tree.chooser.visible ~= 0 then
+        if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
             local fc: *types.OverlayFileChooser = &tree.chooser
             local nh: u8 = types.CHOOSER_HIT_NONE
             local nr: i32 = -1
@@ -1413,7 +2081,7 @@ region text
         end
 
         // 1. Modal MessageDialog intercepts all pointer motion
-        if tree.dialog.visible ~= 0 then
+        if tree.dialog.visible ~= 0 and tree.dialog.anim.closing == 0 then
             local nh: u8 = 0
             if point_in_rect(x_pt, y_pt, &tree.dialog.cancel_rect_pt) then
                 nh = 1
@@ -1433,7 +2101,7 @@ region text
         end
 
         // 2. Overlay Menu intercepts pointer motion
-        if tree.menu.visible ~= 0 then
+        if tree.menu.visible ~= 0 and tree.menu.anim.closing == 0 then
             local mhit: i32 = hit_test_menu_item(tree, x_pt, y_pt)
             if mhit >= 0 then
                 local it: *const types.MenuItem = &tree.menu.items[mhit as u64]
@@ -1504,9 +2172,11 @@ region text
             local was_active: bool = (pn.state_flags & types.STATE_ACTIVE) ~= 0
             if inside and (not was_active) then
                 pn.state_flags |= types.STATE_ACTIVE
+                tree.need_resolve = 1
                 types.mark_dirty(tree, tree.pressed_id)
             elseif (not inside) and was_active then
                 pn.state_flags &= (~types.STATE_ACTIVE)
+                tree.need_resolve = 1
                 types.mark_dirty(tree, tree.pressed_id)
             end
             return types.EVENT_NONE
@@ -1524,13 +2194,31 @@ region text
             end
         end
         if sb_hov_id ~= tree.hovered_scroll_id or sb_hov_axis ~= tree.hovered_scroll_axis then
-            if tree.hovered_scroll_id >= 0 and (tree.hovered_scroll_id as u32) < tree.node_count then
-                types.mark_dirty(tree, tree.hovered_scroll_id)
+            local prev_sb: i32 = tree.hovered_scroll_id
+            local prev_axis: u8 = tree.hovered_scroll_axis
+            if prev_sb >= 0 and (prev_sb as u32) < tree.node_count then
+                if prev_axis == 2 then
+                    mark_scrollbar_h_dirty(tree, prev_sb)
+                else
+                    mark_scrollbar_dirty(tree, prev_sb)
+                end
+                if tree.reduce_motion == 0 and tree.clock_ns > 0 then
+                    local psa: *types.ScrollAnim = claim_scroll_anim(tree, prev_sb)
+                    psa.active_sb = 1
+                end
             end
             tree.hovered_scroll_id = sb_hov_id
             tree.hovered_scroll_axis = sb_hov_axis
             if sb_hov_id >= 0 then
-                types.mark_dirty(tree, sb_hov_id)
+                if sb_hov_axis == 2 then
+                    mark_scrollbar_h_dirty(tree, sb_hov_id)
+                else
+                    mark_scrollbar_dirty(tree, sb_hov_id)
+                end
+                if sb_hov_axis == 1 and tree.reduce_motion == 0 and tree.clock_ns > 0 then
+                    local nsa: *types.ScrollAnim = claim_scroll_anim(tree, sb_hov_id)
+                    nsa.active_sb = 1
+                end
             end
         end
 
@@ -1538,9 +2226,69 @@ region text
         tree.active_cursor = resolve_hover_cursor(tree, x_pt, y_pt, hit)
 
         local new_tip: i32 = find_tooltip_node(tree, hit)
-        if new_tip ~= tree.tooltip_node_id then
-            tree.tooltip_node_id = new_tip
-            tree.dirty_full = 1
+        if tree.clock_ns == 0 or tree.reduce_motion ~= 0 then
+            tree.tooltip_pending_id = -1
+            tree.tooltip_anim.active = 0
+            tree.tooltip_anim.closing = 0
+            if new_tip ~= tree.tooltip_node_id then
+                tree.tooltip_node_id = new_tip
+                if new_tip >= 0 then
+                    tree.tooltip_anim.anim_q16 = 65536
+                else
+                    tree.tooltip_anim.anim_q16 = 0
+                end
+                tree.dirty_full = 1
+            end
+        else
+            local now_ns: u64 = tree.clock_ns
+            if new_tip >= 0 then
+                if new_tip == tree.tooltip_node_id then
+                    tree.tooltip_pending_id = -1
+                    if tree.tooltip_anim.closing ~= 0 then
+                        tree.tooltip_anim.closing = 0
+                        tree.tooltip_anim.active = 1
+                        tree.tooltip_anim.start_q16 = tree.tooltip_anim.anim_q16
+                        tree.tooltip_anim.target_q16 = 65536
+                        tree.tooltip_anim.start_ns = now_ns
+                        tree.tooltip_anim.dur_ns = types.ANIM_TIP_IN_NS
+                        tree.dirty_full = 1
+                    end
+                else
+                    local warm: bool = false
+                    if tree.tooltip_node_id >= 0 and tree.tooltip_anim.anim_q16 > 0 then
+                        warm = true
+                    elseif tree.tooltip_hide_ns > 0 and now_ns >= tree.tooltip_hide_ns and (now_ns - tree.tooltip_hide_ns) <= types.ANIM_TIP_WARM_NS then
+                        warm = true
+                    end
+                    if warm then
+                        tree.tooltip_node_id = new_tip
+                        tree.tooltip_pending_id = -1
+                        tree.tooltip_anim.anim_q16 = 0
+                        tree.tooltip_anim.start_q16 = 0
+                        tree.tooltip_anim.target_q16 = 65536
+                        tree.tooltip_anim.closing = 0
+                        tree.tooltip_anim.active = 1
+                        tree.tooltip_anim.start_ns = now_ns
+                        tree.tooltip_anim.dur_ns = types.ANIM_TIP_IN_NS
+                        tree.dirty_full = 1
+                    elseif new_tip ~= tree.tooltip_pending_id then
+                        tree.tooltip_pending_id = new_tip
+                        tree.tooltip_hover_ns = now_ns
+                    end
+                end
+            else
+                tree.tooltip_pending_id = -1
+                if tree.tooltip_node_id >= 0 and tree.tooltip_anim.closing == 0 then
+                    tree.tooltip_anim.closing = 1
+                    tree.tooltip_anim.active = 1
+                    tree.tooltip_anim.start_q16 = tree.tooltip_anim.anim_q16
+                    tree.tooltip_anim.target_q16 = 0
+                    tree.tooltip_anim.start_ns = now_ns
+                    tree.tooltip_anim.dur_ns = types.ANIM_TIP_OUT_NS
+                    tree.tooltip_hide_ns = now_ns
+                    tree.dirty_full = 1
+                end
+            end
         end
 
         local target: i32 = find_interactive_target(tree, hit)
@@ -1576,6 +2324,7 @@ region text
             if tree.hovered_id >= 0 and (tree.hovered_id as u32) < tree.node_count then
                 local old: *types.Node = types.node_ptr(tree, tree.hovered_id)
                 old.state_flags &= (~types.STATE_HOVER)
+                tree.need_resolve = 1
                 types.mark_dirty(tree, tree.hovered_id)
             end
             tree.hovered_id = target
@@ -1584,6 +2333,7 @@ region text
                 local nw: *types.Node = types.node_ptr(tree, target)
                 if (nw.state_flags & types.STATE_DISABLED) == 0 then
                     nw.state_flags |= types.STATE_HOVER
+                    tree.need_resolve = 1
                     types.mark_dirty(tree, target)
                 end
             end
@@ -1605,7 +2355,7 @@ region text
         tree.has_last_ptr = 1
 
         // 0. Modal File Chooser intercepts all clicks
-        if tree.chooser.visible ~= 0 then
+        if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
             if button ~= 1 then
                 return types.EVENT_NONE
             end
@@ -1673,7 +2423,7 @@ region text
         end
 
         // 1. Modal MessageDialog intercepts all clicks
-        if tree.dialog.visible ~= 0 then
+        if tree.dialog.visible ~= 0 and tree.dialog.anim.closing == 0 then
             if button ~= 1 then
                 return types.EVENT_NONE
             end
@@ -1704,7 +2454,7 @@ region text
         end
 
         // 2. Overlay Menu intercepts all clicks
-        if tree.menu.visible ~= 0 then
+        if tree.menu.visible ~= 0 and tree.menu.anim.closing == 0 then
             if is_down ~= 0 then
                 if not point_in_rect(x_pt, y_pt, &tree.menu.box_pt) then
                     types.menu_dismiss(tree)
@@ -1731,7 +2481,7 @@ region text
         end
 
         // 2b. Anchored Popover outside-click auto-dismiss (when dismiss_outside ~= 0)
-        if tree.popover.visible ~= 0 and tree.popover.dismiss_outside ~= 0 and is_down ~= 0 then
+        if tree.popover.visible ~= 0 and tree.popover.anim.closing == 0 and tree.popover.dismiss_outside ~= 0 and is_down ~= 0 then
             if not point_in_rect(x_pt, y_pt, &tree.popover.box_pt) then
                 types.popover_dismiss(tree)
                 if button ~= 2 then
@@ -1766,10 +2516,7 @@ region text
 
         if is_down ~= 0 then
             // Clear tooltip on click
-            if tree.tooltip_node_id >= 0 then
-                tree.tooltip_node_id = -1
-                tree.dirty_full = 1
-            end
+            types.clear_tooltip_immediate(tree)
 
             // 1. 8-edge resize border check
             local edge: u32 = detect_resize_edge(tree, x_pt, y_pt)
@@ -1859,6 +2606,7 @@ region text
                     tree.last_click_node = -1
                     tree.last_click_ms = 0
                     if tree.maximized ~= 0 then tree.maximized = 0 else tree.maximized = 1 end
+                    tree.need_resolve = 1
                     tree.dirty_full = 1
                     return emit_event(tree, types.EVENT_TOGGLE_MAXIMIZE, tree.root, tree.maximized as i32, 0)
                 end
@@ -1876,6 +2624,7 @@ region text
             set_focused_node(tree, target)
             tree.pressed_id = target
             tn.state_flags |= types.STATE_ACTIVE
+            tree.need_resolve = 1
             types.mark_dirty(tree, target)
 
             if tn.tag == types.Tag.Slider then
@@ -1902,6 +2651,7 @@ region text
                     return emit_event(tree, types.EVENT_CLOSE_REQUESTED, tree.root, 0, 0)
                 elseif cp == types.CHROME_MAXIMIZE and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
                     if tree.maximized ~= 0 then tree.maximized = 0 else tree.maximized = 1 end
+                    tree.need_resolve = 1
                     tree.dirty_full = 1
                     return emit_event(tree, types.EVENT_TOGGLE_MAXIMIZE, tree.root, tree.maximized as i32, 0)
                 end
@@ -1917,6 +2667,7 @@ region text
             tree.pressed_id = -1
             local pn: *types.Node = types.node_ptr(tree, pid)
             pn.state_flags &= (~types.STATE_ACTIVE)
+            tree.need_resolve = 1
             types.mark_dirty(tree, pid)
 
             if pn.tag == types.Tag.Slider then
@@ -1964,6 +2715,10 @@ region text
                 else
                     pn.state_flags |= types.STATE_CHECKED
                     now_chk = 1
+                end
+                tree.need_resolve = 1
+                if pn.tag == types.Tag.Switch then
+                    start_switch_anim(tree, pid, now_chk ~= 0)
                 end
                 types.mark_dirty(tree, pid)
                 return emit_event(tree, types.EVENT_TOGGLE, pid, now_chk, 0)
@@ -2026,6 +2781,7 @@ region text
                     else
                         ch.state_flags &= (~types.STATE_CHECKED)
                     end
+                    tree.need_resolve = 1
                     types.mark_dirty(tree, c)
                     c = ch.next_sibling
                     row_idx += 1
@@ -2075,7 +2831,7 @@ region text
         end
 
         // 0. Modal File Chooser intercepts Esc / Enter / Up / Down / Backspace / Filename typing
-        if tree.chooser.visible ~= 0 then
+        if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
             local fc: *types.OverlayFileChooser = &tree.chooser
             if hid_code == HID_ESC or utf32 == 27 then
                 return chooser_cancel(tree)
@@ -2122,7 +2878,7 @@ region text
         end
 
         // 1. Modal MessageDialog intercepts Esc / Enter
-        if tree.dialog.visible ~= 0 then
+        if tree.dialog.visible ~= 0 and tree.dialog.anim.closing == 0 then
             if hid_code == HID_ESC or utf32 == 27 then
                 types.dialog_dismiss(tree)
                 return types.EVENT_NONE
@@ -2134,7 +2890,7 @@ region text
         end
 
         // 2. Overlay Menu intercepts Esc / Up / Down / Enter
-        if tree.menu.visible ~= 0 then
+        if tree.menu.visible ~= 0 and tree.menu.anim.closing == 0 then
             if hid_code == HID_ESC or utf32 == 27 then
                 types.menu_dismiss(tree)
                 return types.EVENT_NONE
@@ -2168,7 +2924,7 @@ region text
         end
 
         // 2b. Anchored Popover dismisses on Escape
-        if tree.popover.visible ~= 0 and tree.popover.dismiss_outside ~= 0 and (hid_code == HID_ESC or utf32 == 27) then
+        if tree.popover.visible ~= 0 and tree.popover.anim.closing == 0 and tree.popover.dismiss_outside ~= 0 and (hid_code == HID_ESC or utf32 == 27) then
             types.popover_dismiss(tree)
             return types.EVENT_NONE
         end
@@ -2323,6 +3079,10 @@ region text
                         else
                             fn.state_flags |= types.STATE_CHECKED
                             now_chk = 1
+                        end
+                        tree.need_resolve = 1
+                        if fn.tag == types.Tag.Switch then
+                            start_switch_anim(tree, fid, now_chk ~= 0)
                         end
                         types.mark_dirty(tree, fid)
                         return emit_event(tree, types.EVENT_TOGGLE, fid, now_chk, 0)

@@ -9560,7 +9560,7 @@ assign_w_children:
             t1 = 2
             if t0 ~= t1 then
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
@@ -9574,7 +9574,7 @@ assign_w_children:
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 4
             t0 = smem32[t0]
             t1 := t0
@@ -9587,12 +9587,12 @@ assign_w_children:
             .L197:
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 8
             t0 = smem32[t0]
             mem64[stack + frame.l11] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 = mem8[t0]
             t1 = 1
@@ -9690,7 +9690,7 @@ assign_w_children:
             .L200:
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -9700,7 +9700,7 @@ assign_w_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -9713,7 +9713,7 @@ assign_w_children:
             end
             end
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             r_s2 := t0
             t0 := r_s1
@@ -14976,7 +14976,7 @@ arrange_h_children:
             t0 := r0
             mem64[stack + frame.l12] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 = mem8[t0]
             t1 = 0
             if t0 ~= t1 then
@@ -14990,7 +14990,7 @@ arrange_h_children:
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 4
             t0 = smem32[t0]
             t1 := t0
@@ -15003,12 +15003,12 @@ arrange_h_children:
             .L305:
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 8
             t0 = smem32[t0]
             mem64[stack + frame.l13] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 = mem8[t0]
             t1 = 1
@@ -15120,7 +15120,7 @@ arrange_h_children:
             .L308:
             if t0 ~= 0 then
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15130,7 +15130,7 @@ arrange_h_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -15141,7 +15141,7 @@ arrange_h_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -15152,7 +15152,7 @@ arrange_h_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -15165,7 +15165,7 @@ arrange_h_children:
             end
             end
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 12
             a0 := t0
             t0 := r_s1
@@ -15189,14 +15189,14 @@ arrange_h_children:
             t0 := r0
             mem64[stack + frame.l16] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 56
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l15
@@ -15204,7 +15204,7 @@ arrange_h_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 56
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -15214,7 +15214,7 @@ arrange_h_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 56
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15224,7 +15224,7 @@ arrange_h_children:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t0 += 3640
+            t0 += 3672
             t0 += 56
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -16123,12 +16123,13 @@ _hstr_2776:
     byte "Ag", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=4b0dcd5669184cb71cb929a6853677b4bc732b86173c90adb39644e48da51ffb target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=a3de0a9c22c7992999de0a3797c424cbe5cb7c106eebd23e2aba3a6cc1b79ca9 target=portable
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=cf350cf5538c10b8153941a81130c4a710277b4ee9ab6b8e04de589df5714410
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909444438eec79f5fa0f87d941fcc8652a63a1d1bf9a976c4fc886d1ae1fc50c
-// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=b38a496f539d510cc9013cfa0e0268149a1bea30f1d79257a2e4677bec8f0584
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=ffe6c1402e18c9fb28d9b0f13ad1893cc7663356fbfa9aeb86eacc26d3d8e513
+// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=26a4d5fbe830ea37d8401eec12df8314805453b288f78215228b2621e5cd5f89
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=7797e6a5b69059442ef5263f1628728ab2fb879a149cce662a260bcfc557ab4d
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=0e6eb8591449651450366050054bbcb2f7f1318253b3ab707e47c97e0e5b3bff
+// @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=fbf2468d651853e5e5a6a1904d9b325bb0de44a026f3314a5584b33d81dc5afa
 // @hydro-provenance-end
