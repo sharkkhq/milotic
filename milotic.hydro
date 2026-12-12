@@ -509,13 +509,20 @@ region text
         end
     end
 
+    function settle_overlay_anim(tree: *types.Tree, a: *types.OverlayAnim): bool
+        if a.active == 0 then return false end
+        if a.closing ~= 0 then return true end
+        a.anim_q16 = 65536
+        a.active = 0
+        tree.dirty_full = 1
+        return false
+    end
+
     export function set_reduce_motion(tree: *types.Tree, reduce: u32)
         local rm: u32 = 0
         if reduce ~= 0 then rm = 1 end
         tree.reduce_motion = rm
-        if rm == 0 then
-            return
-        end
+        if rm == 0 then return end
         // Immediately settle all in-flight animations for zero animation frames under Reduce Motion
         if tree.appear_active ~= 0 then
             local m: motion.AppearanceMorph
@@ -527,15 +534,13 @@ region text
         end
         for si in 0 ..< types.MAX_SCROLL_ANIMS do
             local sa: *types.ScrollAnim = &tree.scroll_anims[si as u64]
-            if sa.node_id >= 0 and (sa.node_id as u32) < tree.node_count then
-                if sa.scroller.active ~= 0 then
-                    local tgt_y: i32 = (sa.scroller.target_q8 + 128) >> 8
-                    if tgt_y < 0 then tgt_y = 0 end
-                    motion.scroller_jump(&sa.scroller, sa.scroller.target_q8)
-                    types.node_ptr(tree, sa.node_id).scroll_y = tgt_y
-                    tree.need_relayout = 1
-                    tree.dirty_full = 1
-                end
+            if sa.node_id >= 0 and (sa.node_id as u32) < tree.node_count and sa.scroller.active ~= 0 then
+                local tgt_y: i32 = (sa.scroller.target_q8 + 128) >> 8
+                if tgt_y < 0 then tgt_y = 0 end
+                motion.scroller_jump(&sa.scroller, sa.scroller.target_q8)
+                types.node_ptr(tree, sa.node_id).scroll_y = tgt_y
+                tree.need_relayout = 1
+                tree.dirty_full = 1
             end
             sa.active_sb = 0
             sa.sb_alpha_q16 = 0
@@ -555,62 +560,19 @@ region text
             tree.tooltip_anim.active = 0
             tree.tooltip_anim.closing = 0
             tree.dirty_full = 1
-        elseif tree.tooltip_anim.active ~= 0 then
-            if tree.tooltip_anim.closing ~= 0 then
-                types.clear_tooltip_immediate(tree)
-            else
-                tree.tooltip_anim.anim_q16 = 65536
-                tree.tooltip_anim.active = 0
-            end
-            tree.dirty_full = 1
+        elseif settle_overlay_anim(tree, &tree.tooltip_anim) then
+            types.clear_tooltip_immediate(tree)
         end
-        if tree.menu.anim.active ~= 0 then
-            if tree.menu.anim.closing ~= 0 then
-                types.menu_dismiss_immediate(tree)
-            else
-                tree.menu.anim.anim_q16 = 65536
-                tree.menu.anim.active = 0
-                tree.dirty_full = 1
-            end
-        end
-        if tree.popover.anim.active ~= 0 then
-            if tree.popover.anim.closing ~= 0 then
-                types.popover_dismiss_immediate(tree)
-            else
-                tree.popover.anim.anim_q16 = 65536
-                tree.popover.anim.active = 0
-                tree.dirty_full = 1
-            end
-        end
-        if tree.dialog.anim.active ~= 0 then
-            if tree.dialog.anim.closing ~= 0 then
-                types.dialog_dismiss_immediate(tree)
-            else
-                tree.dialog.anim.anim_q16 = 65536
-                tree.dialog.anim.active = 0
-                tree.dirty_full = 1
-            end
-        end
-        if tree.chooser.anim.active ~= 0 then
-            if tree.chooser.anim.closing ~= 0 then
-                types.file_chooser_dismiss_immediate(tree)
-            else
-                tree.chooser.anim.anim_q16 = 65536
-                tree.chooser.anim.active = 0
-                tree.dirty_full = 1
-            end
-        end
-        if tree.toast_anim.active ~= 0 then
-            if tree.toast_anim.closing ~= 0 then
-                types.overlay_anim_init(&tree.toast_anim)
-                if tree.toast_node_id >= 0 then
-                    types.add_class(tree, tree.toast_node_id, "hidden", 6)
-                    tree.need_resolve = 1
-                    tree.need_relayout = 1
-                end
-            else
-                tree.toast_anim.anim_q16 = 65536
-                tree.toast_anim.active = 0
+        if settle_overlay_anim(tree, &tree.menu.anim) then types.menu_dismiss_immediate(tree) end
+        if settle_overlay_anim(tree, &tree.popover.anim) then types.popover_dismiss_immediate(tree) end
+        if settle_overlay_anim(tree, &tree.dialog.anim) then types.dialog_dismiss_immediate(tree) end
+        if settle_overlay_anim(tree, &tree.chooser.anim) then types.file_chooser_dismiss_immediate(tree) end
+        if settle_overlay_anim(tree, &tree.toast_anim) then
+            types.overlay_anim_init(&tree.toast_anim)
+            if tree.toast_node_id >= 0 then
+                types.add_class(tree, tree.toast_node_id, "hidden", 6)
+                tree.need_resolve = 1
+                tree.need_relayout = 1
             end
             tree.dirty_full = 1
         end
@@ -733,6 +695,16 @@ region text
             end
         end
         return true, false
+    end
+
+    function tick_overlay_anim(tree: *types.Tree, a: *types.OverlayAnim, now_ns: u64, changed: *u32): bool
+        local ch, closed = step_overlay_anim(a, now_ns)
+        if ch then
+            tree.dirty_full = 1
+            changed[0] = 1
+            return closed
+        end
+        return false
     end
 
     function step_q16_toward(cur: u32, target: u32): u32
@@ -930,74 +902,44 @@ region text
                 changed = 1
             end
         end
-        local tip_ch, tip_closed = step_overlay_anim(&tree.tooltip_anim, now_ns)
-        if tip_ch then
-            tree.dirty_full = 1
-            changed = 1
-            if tip_closed then
-                tree.tooltip_node_id = -1
-                tree.tooltip_hide_ns = now_ns
-            end
+        if tick_overlay_anim(tree, &tree.tooltip_anim, now_ns, &changed) then
+            tree.tooltip_node_id = -1
+            tree.tooltip_hide_ns = now_ns
         end
 
         // 5. Context Menu open/close fade & slide
-        local menu_ch, menu_closed = step_overlay_anim(&tree.menu.anim, now_ns)
-        if menu_ch then
-            tree.dirty_full = 1
-            changed = 1
-            if menu_closed then
-                tree.menu.visible = 0
-                tree.menu.hovered = -1
-                tree.menu.pressed = -1
-            end
+        if tick_overlay_anim(tree, &tree.menu.anim, now_ns, &changed) then
+            tree.menu.visible = 0
+            tree.menu.hovered = -1
+            tree.menu.pressed = -1
         end
 
         // 6. Anchored Popover open/close fade & slide
-        local pop_ch, pop_closed = step_overlay_anim(&tree.popover.anim, now_ns)
-        if pop_ch then
-            tree.dirty_full = 1
-            changed = 1
-            if pop_closed then
-                types.popover_dismiss_immediate(tree)
-            end
+        if tick_overlay_anim(tree, &tree.popover.anim, now_ns, &changed) then
+            types.popover_dismiss_immediate(tree)
         end
 
         // 7. Modal MessageDialog open/close fade & gentle rise
-        local dlg_ch, dlg_closed = step_overlay_anim(&tree.dialog.anim, now_ns)
-        if dlg_ch then
-            tree.dirty_full = 1
-            changed = 1
-            if dlg_closed then
-                tree.dialog.visible = 0
-                tree.dialog.hovered_btn = 0
-                tree.dialog.pressed_btn = 0
-            end
+        if tick_overlay_anim(tree, &tree.dialog.anim, now_ns, &changed) then
+            tree.dialog.visible = 0
+            tree.dialog.hovered_btn = 0
+            tree.dialog.pressed_btn = 0
         end
 
         // 8. Native File Chooser open/close fade & gentle rise
-        local fc_ch, fc_closed = step_overlay_anim(&tree.chooser.anim, now_ns)
-        if fc_ch then
-            tree.dirty_full = 1
-            changed = 1
-            if fc_closed then
-                tree.chooser.visible = 0
-                tree.chooser.hovered_part = types.CHOOSER_HIT_NONE
-                tree.chooser.pressed_part = types.CHOOSER_HIT_NONE
-                tree.chooser.hovered_idx = -1
-            end
+        if tick_overlay_anim(tree, &tree.chooser.anim, now_ns, &changed) then
+            tree.chooser.visible = 0
+            tree.chooser.hovered_part = types.CHOOSER_HIT_NONE
+            tree.chooser.pressed_part = types.CHOOSER_HIT_NONE
+            tree.chooser.hovered_idx = -1
         end
 
         // 9. Toast enter/exit fade & slide
-        local tst_ch, tst_closed = step_overlay_anim(&tree.toast_anim, now_ns)
-        if tst_ch then
-            tree.dirty_full = 1
-            changed = 1
-            if tst_closed then
-                if tree.toast_node_id >= 0 and (tree.toast_node_id as u32) < tree.node_count then
-                    types.add_class(tree, tree.toast_node_id, "hidden", 6)
-                    tree.need_resolve = 1
-                    tree.need_relayout = 1
-                end
+        if tick_overlay_anim(tree, &tree.toast_anim, now_ns, &changed) then
+            if tree.toast_node_id >= 0 and (tree.toast_node_id as u32) < tree.node_count then
+                types.add_class(tree, tree.toast_node_id, "hidden", 6)
+                tree.need_resolve = 1
+                tree.need_relayout = 1
             end
         end
 
@@ -1047,71 +989,43 @@ region text
         return kind
     end
 
+    function cstr_len(p: *const u8): u64
+        if (p as u64) == 0 then return 0 end
+        local n: u64 = 0
+        while p[n] ~= 0 do n += 1 end
+        return n
+    end
+
+    function add_builtin_menu_item(tree: *types.Tree, kind_flags: u32, lbl: *const u8, ico: *const u8, sc: *const u8)
+        local sp: types.MenuItemSpec = {
+            kind = (kind_flags & 0xFF) as u8, flags = ((kind_flags >> 8) & 0xFF) as u8,
+            label_ptr = lbl, label_len = cstr_len(lbl),
+            icon_ptr = ico, icon_len = cstr_len(ico),
+            shortcut_ptr = sc, shortcut_len = cstr_len(sc),
+            ..0,
+        }
+        types.menu_add_item(tree, &sp)
+    end
+
     function open_header_context_menu(tree: *types.Tree, x_pt: i32, y_pt: i32)
         types.menu_begin(tree, x_pt, y_pt)
-        local sp: types.MenuItemSpec
-        sp._pad0 = 0
-        sp._pad1 = 0
-        sp.shortcut_ptr = 0 as *const u8
-        sp.shortcut_len = 0
-        sp.cb_ptr = 0 as *const u8
-        sp.cb_len = 0
-        sp.id_ptr = 0 as *const u8
-        sp.id_len = 0
-
-        sp.kind = types.MENU_ITEM_HEADER_MAX
-        sp.flags = 0
+        local nilp: *const u8 = 0 as *const u8
         if tree.maximized ~= 0 then
-            sp.label_ptr = "Restore"
-            sp.label_len = 7
-            sp.icon_ptr = "window-restore-symbolic"
-            sp.icon_len = 23
+            add_builtin_menu_item(tree, types.MENU_ITEM_HEADER_MAX as u32, "Restore", "window-restore-symbolic", nilp)
         else
-            sp.label_ptr = "Maximize"
-            sp.label_len = 8
-            sp.icon_ptr = "window-maximize-symbolic"
-            sp.icon_len = 24
+            add_builtin_menu_item(tree, types.MENU_ITEM_HEADER_MAX as u32, "Maximize", "window-maximize-symbolic", nilp)
         end
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_HEADER_MIN
-        sp.flags = 0
-        sp.label_ptr = "Minimize"
-        sp.label_len = 8
-        sp.icon_ptr = "window-minimize-symbolic"
-        sp.icon_len = 24
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_SEPARATOR
-        sp.flags = 0
-        sp.label_ptr = 0 as *const u8
-        sp.label_len = 0
-        sp.icon_ptr = 0 as *const u8
-        sp.icon_len = 0
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_HEADER_CLOSE
-        sp.flags = types.MENU_FLAG_DESTRUCTIVE
-        sp.label_ptr = "Close"
-        sp.label_len = 5
-        sp.icon_ptr = "window-close-symbolic"
-        sp.icon_len = 21
-        sp.shortcut_ptr = "Alt+F4"
-        sp.shortcut_len = 6
-        types.menu_add_item(tree, &sp)
-
+        add_builtin_menu_item(tree, types.MENU_ITEM_HEADER_MIN as u32, "Minimize", "window-minimize-symbolic", nilp)
+        add_builtin_menu_item(tree, types.MENU_ITEM_SEPARATOR as u32, nilp, nilp, nilp)
+        add_builtin_menu_item(tree, (types.MENU_ITEM_HEADER_CLOSE as u32) | ((types.MENU_FLAG_DESTRUCTIVE as u32) << 8), "Close", "window-close-symbolic", "Alt+F4")
         types.menu_finish(tree)
     end
 
     function open_text_context_menu(tree: *types.Tree, node_id: i32, x_pt: i32, y_pt: i32)
-        if node_id < 0 or (node_id as u32) >= tree.node_count then
-            return
-        end
+        if node_id < 0 or (node_id as u32) >= tree.node_count then return end
         local n: *const types.Node = types.node_const(tree, node_id)
         local is_dis: bool = (n.state_flags & types.STATE_DISABLED) ~= 0
-        if not is_dis then
-            set_focused_node(tree, node_id)
-        end
+        if not is_dis then set_focused_node(tree, node_id) end
         local lo, hi = text_selection_range(n)
         local has_sel: bool = (hi > lo)
         local has_text: bool = (n.value.len > 0)
@@ -1119,68 +1033,22 @@ region text
         types.menu_begin(tree, x_pt, y_pt)
         tree.menu.target_node = node_id
 
-        local sp: types.MenuItemSpec
-        sp._pad0 = 0
-        sp._pad1 = 0
-        sp.cb_ptr = 0 as *const u8
-        sp.cb_len = 0
-        sp.id_ptr = 0 as *const u8
-        sp.id_len = 0
+        local nilp: *const u8 = 0 as *const u8
+        local dflag: u32 = (types.MENU_FLAG_DISABLED as u32) << 8
+        local f_cut: u32 = types.MENU_ITEM_TEXT_CUT as u32
+        if (not has_sel) or is_dis then f_cut |= dflag end
+        local f_cpy: u32 = types.MENU_ITEM_TEXT_COPY as u32
+        if not has_sel then f_cpy |= dflag end
+        local f_pst: u32 = types.MENU_ITEM_TEXT_PASTE as u32
+        if is_dis then f_pst |= dflag end
+        local f_all: u32 = types.MENU_ITEM_TEXT_SELALL as u32
+        if not has_text then f_all |= dflag end
 
-        sp.kind = types.MENU_ITEM_TEXT_CUT
-        sp.flags = 0
-        if (not has_sel) or is_dis then sp.flags = types.MENU_FLAG_DISABLED end
-        sp.label_ptr = "Cut"
-        sp.label_len = 3
-        sp.icon_ptr = "edit-cut-symbolic"
-        sp.icon_len = 17
-        sp.shortcut_ptr = "Ctrl+X"
-        sp.shortcut_len = 6
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_TEXT_COPY
-        sp.flags = 0
-        if not has_sel then sp.flags = types.MENU_FLAG_DISABLED end
-        sp.label_ptr = "Copy"
-        sp.label_len = 4
-        sp.icon_ptr = "edit-copy-symbolic"
-        sp.icon_len = 18
-        sp.shortcut_ptr = "Ctrl+C"
-        sp.shortcut_len = 6
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_TEXT_PASTE
-        sp.flags = 0
-        if is_dis then sp.flags = types.MENU_FLAG_DISABLED end
-        sp.label_ptr = "Paste"
-        sp.label_len = 5
-        sp.icon_ptr = "edit-paste-symbolic"
-        sp.icon_len = 19
-        sp.shortcut_ptr = "Ctrl+V"
-        sp.shortcut_len = 6
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_SEPARATOR
-        sp.flags = 0
-        sp.label_ptr = 0 as *const u8
-        sp.label_len = 0
-        sp.icon_ptr = 0 as *const u8
-        sp.icon_len = 0
-        sp.shortcut_ptr = 0 as *const u8
-        sp.shortcut_len = 0
-        types.menu_add_item(tree, &sp)
-
-        sp.kind = types.MENU_ITEM_TEXT_SELALL
-        sp.flags = 0
-        if not has_text then sp.flags = types.MENU_FLAG_DISABLED end
-        sp.label_ptr = "Select All"
-        sp.label_len = 10
-        sp.icon_ptr = "edit-select-all-symbolic"
-        sp.icon_len = 24
-        sp.shortcut_ptr = "Ctrl+A"
-        sp.shortcut_len = 6
-        types.menu_add_item(tree, &sp)
-
+        add_builtin_menu_item(tree, f_cut, "Cut", "edit-cut-symbolic", "Ctrl+X")
+        add_builtin_menu_item(tree, f_cpy, "Copy", "edit-copy-symbolic", "Ctrl+C")
+        add_builtin_menu_item(tree, f_pst, "Paste", "edit-paste-symbolic", "Ctrl+V")
+        add_builtin_menu_item(tree, types.MENU_ITEM_SEPARATOR as u32, nilp, nilp, nilp)
+        add_builtin_menu_item(tree, f_all, "Select All", "edit-select-all-symbolic", "Ctrl+A")
         types.menu_finish(tree)
     end
 
@@ -1607,28 +1475,7 @@ region text
         end
     end
 
-    function edge_to_cursor(edge: u32): u8
-        local has_l: bool = (edge & (proto.EDGE_LEFT as u32)) ~= 0
-        local has_r: bool = (edge & (proto.EDGE_RIGHT as u32)) ~= 0
-        local has_t: bool = (edge & (proto.EDGE_TOP as u32)) ~= 0
-        local has_b: bool = (edge & (proto.EDGE_BOTTOM as u32)) ~= 0
-        if (has_l and has_t) or (has_r and has_b) then
-            return types.CURSOR_RESIZE_NW
-        elseif (has_r and has_t) or (has_l and has_b) then
-            return types.CURSOR_RESIZE_NE
-        elseif has_l or has_r then
-            return types.CURSOR_RESIZE_EW
-        elseif has_t or has_b then
-            return types.CURSOR_RESIZE_NS
-        end
-        return types.CURSOR_DEFAULT
-    end
-
     function resolve_hover_cursor(tree: *const types.Tree, x_pt: i32, y_pt: i32, hit: i32): u8
-        local edge: u32 = detect_resize_edge(tree, x_pt, y_pt)
-        if edge ~= 0 then
-            return edge_to_cursor(edge)
-        end
         if tree.chrome_hover ~= types.CHROME_NONE then
             return types.CURSOR_POINTER
         end
@@ -1778,14 +1625,29 @@ region text
         return emit_event(tree, types.EVENT_CHANGE, row_id, sel_idx, 0)
     end
 
+    function is_node_visible_chain(tree: *const types.Tree, node_id: i32): bool
+        local cur: i32 = node_id
+        local steps: u32 = 0
+        while cur >= 0 and (cur as u32) < tree.node_count and steps < 128 do
+            local n: *const types.Node = types.node_const(tree, cur)
+            if n.tag == types.Tag.None or n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+                return false
+            end
+            local p_id: i32 = n.parent
+            if p_id >= 0 and types.node_const(tree, p_id).tag == types.Tag.Stack and lay.stack_active_child(tree, p_id) ~= cur then
+                return false
+            end
+            cur = p_id
+            steps += 1
+        end
+        return cur < 0 and steps > 0
+    end
+
     function is_focusable(tree: *const types.Tree, node_id: i32): bool
-        if node_id < 0 or (node_id as u32) >= tree.node_count then
+        if not is_node_visible_chain(tree, node_id) then
             return false
         end
         local n: *const types.Node = types.node_const(tree, node_id)
-        if n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
-            return false
-        end
         if (n.state_flags & types.STATE_DISABLED) ~= 0 then
             return false
         end
@@ -1977,6 +1839,78 @@ region text
         return c, a
     end
 
+    function caret_pos_from_click_x(tree: *const types.Tree, node_id: i32, x_pt: i32): u32
+        local n: *const types.Node = types.node_const(tree, node_id)
+        if n.value.len == 0 then return 0 end
+        if (tree.fonts as u64) == 0 then return n.value.len end
+        local sc: u32 = tree.scale_q16
+        if sc == 0 then sc = 65536 end
+        local st: *const types.ComputedStyle = &n.style
+
+        local tx_pt: i32 = n.box_pt.x + st.padding.left + st.border_w.left
+        local tw_pt: i32 = n.box_pt.w - st.padding.left - st.border_w.left - st.padding.right - st.border_w.right
+        if n.tag == types.Tag.SearchField then
+            local step_pt: i32 = types.SEARCH_ICON_PT + types.SEARCH_ICON_GAP_PT
+            tx_pt += step_pt
+            tw_pt -= step_pt + step_pt
+        end
+        local tx: i32 = math.scale_q16(tx_pt, sc)
+        local tw: i32 = math.scale_q16(tw_pt, sc)
+        if tw < 0 then tw = 0 end
+
+        local dp: font.DrawParams = {
+            face = lay.style_font_face(st),
+            ppem_q6 = lay.style_ppem_q6(st, math.text_scale_q16(sc, tree.text_scale as u32)),
+            fg_argb = 0,
+            ..0,
+        }
+        local vptr: *const u8 = types.span_ptr(tree, &n.value)
+        local caret_pad: i32 = math.scale_q16_min1(types.ENTRY_CARET_PAD_PT, sc)
+        local text_x0: i32 = tx
+        if st.text_align == types.TEXT_END then
+            text_x0 = tx + tw - caret_pad - ((font.measure_text(tree.fonts, &dp, vptr, n.value.len as u64) + 63) >> 6)
+        elseif n.caret_pos > 0 and tw > caret_pad then
+            local cp: u32 = n.caret_pos
+            if cp > n.value.len then cp = n.value.len end
+            local cpx: i32 = (font.measure_text(tree.fonts, &dp, vptr, cp as u64) + 63) >> 6
+            if cpx > tw - caret_pad then text_x0 = tx - (cpx - (tw - caret_pad)) end
+        end
+
+        local rel_px: i32 = math.scale_q16(x_pt, sc) - text_x0
+        if rel_px <= 0 then return 0 end
+
+        local prev_pos: u32 = 0
+        local prev_w: i32 = 0
+        local pos: u32 = 0
+        while pos < n.value.len do
+            local next_pos: u32 = pos + 1
+            while next_pos < n.value.len and (vptr[next_pos as u64] & 0xC0) == 0x80 do
+                next_pos += 1
+            end
+            local w: i32 = (font.measure_text(tree.fonts, &dp, vptr, next_pos as u64) + 63) >> 6
+            if w >= rel_px then
+                if rel_px < ((prev_w + w) >> 1) then return prev_pos end
+                return next_pos
+            end
+            prev_pos = next_pos
+            prev_w = w
+            pos = next_pos
+        end
+        return n.value.len
+    end
+
+    function copy_printable(dst: *u8, src: *const u8, len: u64): u64
+        local w: u64 = 0
+        for i in 0 ..< len do
+            local ch: u8 = src[i]
+            if ch >= 32 and ch ~= 127 then
+                dst[w] = ch
+                w += 1
+            end
+        end
+        return w
+    end
+
     function text_replace_range(tree: *types.Tree, fid: i32, lo: u32, hi: u32, ins_ptr: *const u8, ins_len: u64): bool
         local fn: *types.Node = types.node_ptr(tree, fid)
         local old_len: u32 = fn.value.len
@@ -1986,43 +1920,39 @@ region text
         local kept_ins: u64 = 0
         for i in 0 ..< ins_len do
             local ch: u8 = ins_ptr[i]
-            if (ch >= 32 and ch < 127) or ch >= 128 then
-                kept_ins += 1
-            end
+            if ch >= 32 and ch ~= 127 then kept_ins += 1 end
         end
         local tail_len: u32 = old_len - hi
         local new_len: u64 = (lo as u64) + kept_ins + (tail_len as u64)
-        // Tail-reclaim: mutate in-place when value sits at the tail of Tree.strings
-        if old_len > 0 and ((fn.value.off as u64) + (old_len as u64)) == (tree.str_used as u64) and ((fn.value.off as u64) + new_len) <= (tree.str_cap as u64) then
-            local clip_overlaps: bool = tree.clip_span.len > 0 and (tree.clip_span.off as u64) < ((fn.value.off as u64) + (old_len as u64)) and ((tree.clip_span.off as u64) + (tree.clip_span.len as u64)) > (fn.value.off as u64)
-            local base: *u8 = &tree.strings[fn.value.off as u64]
-            local max_span: u64 = old_len as u64
-            if new_len > max_span then max_span = new_len end
-            local ins_aliases: bool = ins_len > 0 and (ins_ptr as u64) < ((base as u64) + max_span) and ((ins_ptr as u64) + ins_len) > (base as u64)
-            if not clip_overlaps and not ins_aliases then
+        local cap: u64 = 0
+        if fn.text.len == 0 then cap = fn.text_cap as u64 end
+        local voff: u64 = fn.value.off as u64
+        local res_end: u64 = voff + (old_len as u64)
+        if cap > (old_len as u64) then res_end = voff + cap end
+        local in_cap: bool = cap > 0 and new_len <= cap and res_end <= (tree.str_used as u64)
+        local at_tail: bool = (old_len > 0 or cap > 0) and res_end == (tree.str_used as u64) and (voff + new_len) <= (tree.str_cap as u64)
+
+        // Reuse fn.text_cap in-place (zero arena allocations while typing) or tail-reclaim at Tree.strings end
+        if in_cap or at_tail then
+            local clip_ov: bool = tree.clip_span.len > 0 and (tree.clip_span.off as u64) < res_end and ((tree.clip_span.off as u64) + (tree.clip_span.len as u64)) > voff
+            local base: *u8 = &tree.strings[voff]
+            local ins_ov: bool = ins_len > 0 and (ins_ptr as u64) < ((base as u64) + (old_len as u64) + new_len) and ((ins_ptr as u64) + ins_len) > (base as u64)
+            if not clip_ov and not ins_ov then
                 local dst_tail: u64 = (lo as u64) + kept_ins
-                if tail_len > 0 then
-                    if dst_tail > (hi as u64) then
-                        local k: u64 = tail_len as u64
-                        while k > 0 do
-                            k -= 1
-                            base[dst_tail + k] = base[(hi as u64) + k]
-                        end
-                    elseif dst_tail < (hi as u64) then
-                        for k in 0 ..< (tail_len as u64) do
-                            base[dst_tail + k] = base[(hi as u64) + k]
-                        end
+                if tail_len > 0 and dst_tail > (hi as u64) then
+                    local k: u64 = tail_len as u64
+                    while k > 0 do
+                        k -= 1
+                        base[dst_tail + k] = base[(hi as u64) + k]
                     end
+                elseif tail_len > 0 and dst_tail < (hi as u64) then
+                    for k in 0 ..< (tail_len as u64) do base[dst_tail + k] = base[(hi as u64) + k] end
                 end
-                local w: u64 = lo as u64
-                for i in 0 ..< ins_len do
-                    local ch: u8 = ins_ptr[i]
-                    if (ch >= 32 and ch < 127) or ch >= 128 then
-                        base[w] = ch
-                        w += 1
-                    end
+                copy_printable(&base[lo as u64], ins_ptr, ins_len)
+                if not in_cap then
+                    tree.str_used = fn.value.off + (new_len as u32)
+                    if fn.text.len == 0 and new_len <= 255 then fn.text_cap = new_len as u8 else fn.text_cap = 0 end
                 end
-                tree.str_used = fn.value.off + (new_len as u32)
                 fn.value.len = new_len as u32
                 fn.caret_pos = lo + (kept_ins as u32)
                 fn.sel_anchor = -1
@@ -2030,32 +1960,27 @@ region text
                 return true
             end
         end
-        if new_len > (tree.str_cap as u64) or (tree.str_used as u64) + new_len > (tree.str_cap as u64) then
+
+        local alloc_cap: u64 = new_len
+        if fn.text.len == 0 and alloc_cap < 64 and (tree.str_used as u64) + 64 <= (tree.str_cap as u64) then
+            alloc_cap = 64
+        end
+        if new_len > (tree.str_cap as u64) or (tree.str_used as u64) + alloc_cap > (tree.str_cap as u64) then
             return false
         end
         local new_off: u32 = tree.str_used
         local dst: *u8 = &tree.strings[new_off as u64]
         local src: *const u8 = types.span_ptr(tree, &fn.value)
-        local p: u64 = 0
-        for i in 0 ..< (lo as u64) do
-            dst[p] = src[i]
-            p += 1
-        end
-        for i in 0 ..< ins_len do
-            local ch: u8 = ins_ptr[i]
-            if (ch >= 32 and ch < 127) or ch >= 128 then
-                dst[p] = ch
-                p += 1
-            end
-        end
-        for i in (hi as u64) ..< (old_len as u64) do
-            dst[p] = src[i]
-            p += 1
-        end
-        tree.str_used = new_off + (p as u32)
+        for i in 0 ..< (lo as u64) do dst[i] = src[i] end
+        local p: u64 = (lo as u64) + copy_printable(&dst[lo as u64], ins_ptr, ins_len)
+        for i in (hi as u64) ..< (old_len as u64) do dst[p] = src[i]; p += 1 end
+        tree.str_used = new_off + (alloc_cap as u32)
         fn.value.off = new_off
         fn.value.len = p as u32
-        fn.caret_pos = lo + ((p as u32) - lo - tail_len)
+        if fn.text.len == 0 then
+            if alloc_cap <= 255 then fn.text_cap = alloc_cap as u8 else fn.text_cap = 0 end
+        end
+        fn.caret_pos = lo + (kept_ins as u32)
         fn.sel_anchor = -1
         types.mark_dirty(tree, fid)
         return true
@@ -2189,6 +2114,75 @@ region text
     // Pointer & Keyboard Input State Machine
     // ========================================================================
 
+    export function clear_hover_and_tooltip(tree: *types.Tree)
+        if tree.hovered_id >= 0 and (tree.hovered_id as u32) < tree.node_count then
+            types.node_ptr(tree, tree.hovered_id).state_flags &= (~types.STATE_HOVER)
+            tree.need_resolve = 1
+            types.mark_dirty(tree, tree.hovered_id)
+        end
+        tree.hovered_id = -1
+        tree.hovered_sub_idx = -1
+        if tree.chrome_hover ~= types.CHROME_NONE then
+            tree.chrome_hover = types.CHROME_NONE
+            types.mark_dirty(tree, tree.header_id)
+        end
+        if tree.hovered_scroll_id >= 0 then
+            if tree.hovered_scroll_axis == 2 then mark_scrollbar_h_dirty(tree, tree.hovered_scroll_id)
+            else mark_scrollbar_dirty(tree, tree.hovered_scroll_id) end
+            tree.hovered_scroll_id = -1
+            tree.hovered_scroll_axis = 0
+        end
+        types.clear_tooltip_immediate(tree)
+    end
+
+    export function cancel_active_interaction(tree: *types.Tree)
+        if tree.drag_mode ~= types.DRAG_NONE then
+            tree.drag_mode = types.DRAG_NONE
+            tree.drag_node_id = -1
+            tree.drag_offset = 0
+            tree.dirty_full = 1
+        end
+        if tree.chrome_press ~= types.CHROME_NONE then
+            tree.chrome_press = types.CHROME_NONE
+            tree.chrome_inside = 0
+            types.mark_dirty(tree, tree.header_id)
+        end
+        if tree.pressed_id >= 0 and (tree.pressed_id as u32) < tree.node_count then
+            local pn: *types.Node = types.node_ptr(tree, tree.pressed_id)
+            pn.state_flags &= (~types.STATE_ACTIVE)
+            tree.need_resolve = 1
+            types.mark_dirty(tree, tree.pressed_id)
+        end
+        tree.pressed_id = -1
+        tree.active_cursor = types.CURSOR_DEFAULT
+    end
+
+    export function on_pointer_leave(tree: *types.Tree)
+        emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        // Clear hover & tooltip cleanly even during active drag/press, while preserving
+        // active drag_mode / pressed_id so Porygon's capture_slot keeps delivering motion & POINTER_UP.
+        clear_hover_and_tooltip(tree)
+        if tree.menu.visible ~= 0 and tree.menu.hovered >= 0 then
+            tree.menu.hovered = -1
+            tree.dirty_full = 1
+        end
+        if tree.drag_mode == types.DRAG_NONE and tree.pressed_id < 0 and tree.chrome_press == types.CHROME_NONE then
+            tree.active_cursor = types.CURSOR_DEFAULT
+        end
+    end
+
+    export function on_window_blur(tree: *types.Tree)
+        emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        if tree.menu.visible ~= 0 then
+            types.menu_dismiss(tree)
+        end
+        if tree.popover.visible ~= 0 then
+            types.popover_dismiss(tree)
+        end
+        clear_hover_and_tooltip(tree)
+        cancel_active_interaction(tree)
+    end
+
     export function on_pointer_move(tree: *types.Tree, x_pt: i32, y_pt: i32): u32
         emit_event(tree, types.EVENT_NONE, -1, 0, 0)
         tree.pointer_x_pt = x_pt
@@ -2199,6 +2193,7 @@ region text
 
         // 0. Modal File Chooser intercepts all pointer motion
         if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
+            clear_hover_and_tooltip(tree)
             local fc: *types.OverlayFileChooser = &tree.chooser
             local nh: u8 = types.CHOOSER_HIT_NONE
             local nr: i32 = -1
@@ -2231,6 +2226,7 @@ region text
 
         // 1. Modal MessageDialog intercepts all pointer motion
         if tree.dialog.visible ~= 0 and tree.dialog.anim.closing == 0 then
+            clear_hover_and_tooltip(tree)
             local nh: u8 = 0
             if point_in_rect(x_pt, y_pt, &tree.dialog.cancel_rect_pt) then
                 nh = 1
@@ -2251,6 +2247,7 @@ region text
 
         // 2. Overlay Menu intercepts pointer motion
         if tree.menu.visible ~= 0 and tree.menu.anim.closing == 0 then
+            clear_hover_and_tooltip(tree)
             local mhit: i32 = hit_test_menu_item(tree, x_pt, y_pt)
             if mhit >= 0 then
                 local it: *const types.MenuItem = &tree.menu.items[mhit as u64]
@@ -2669,13 +2666,8 @@ region text
             // Clear tooltip on click
             types.clear_tooltip_immediate(tree)
 
-            // 1. 8-edge resize border check
-            local edge: u32 = detect_resize_edge(tree, x_pt, y_pt)
-            if edge ~= 0 then
-                return emit_event(tree, types.EVENT_BEGIN_RESIZE, tree.root, edge as i32, edge)
-            end
-
-            // 2. HeaderBar Close-left & Maximize-right CSD chrome buttons (blocked when covered by open popover)
+            // 1. HeaderBar Close-left & Maximize-right CSD chrome buttons (blocked when covered by open popover)
+            // (Porygon's 8 pt outer CSD halo handles all 8 resize edges so inner viewport clicks reach widgets.)
             if not popover_open_at(tree, x_pt, y_pt) then
                 if point_in_rect(x_pt, y_pt, &tree.close_rect_pt) then
                     tree.chrome_press = types.CHROME_CLOSE
@@ -2774,7 +2766,12 @@ region text
                 return types.EVENT_NONE
             end
 
+            local was_focused: bool = (tree.focused_id == target)
             set_focused_node(tree, target)
+            if was_focused and (tn.tag == types.Tag.TextField or tn.tag == types.Tag.SearchField) then
+                tn.sel_anchor = -1
+                tn.caret_pos = caret_pos_from_click_x(tree, target, x_pt)
+            end
             tree.pressed_id = target
             tn.state_flags |= types.STATE_ACTIVE
             tree.need_resolve = 1
@@ -2860,21 +2857,7 @@ region text
                 return emit_event(tree, types.EVENT_CLICK, pid, 1, 0)
 
             elseif pn.tag == types.Tag.Switch or pn.tag == types.Tag.CheckBox then
-                pn.widget_flags &= (~types.WFLAG_MIXED)
-                local now_chk: i32 = 0
-                if (pn.state_flags & types.STATE_CHECKED) ~= 0 then
-                    pn.state_flags &= (~types.STATE_CHECKED)
-                    now_chk = 0
-                else
-                    pn.state_flags |= types.STATE_CHECKED
-                    now_chk = 1
-                end
-                tree.need_resolve = 1
-                if pn.tag == types.Tag.Switch then
-                    start_switch_anim(tree, pid, now_chk ~= 0)
-                end
-                types.mark_dirty(tree, pid)
-                return emit_event(tree, types.EVENT_TOGGLE, pid, now_chk, 0)
+                return toggle_check_node(tree, pid)
 
             elseif pn.tag == types.Tag.RadioButton then
                 select_radio(tree, pid)
@@ -2930,32 +2913,85 @@ region text
         end
     end
 
+    function toggle_check_node(tree: *types.Tree, node_id: i32): u32
+        local n: *types.Node = types.node_ptr(tree, node_id)
+        n.widget_flags &= (~types.WFLAG_MIXED)
+        local now_chk: i32 = 0
+        if (n.state_flags & types.STATE_CHECKED) ~= 0 then
+            n.state_flags &= (~types.STATE_CHECKED)
+        else
+            n.state_flags |= types.STATE_CHECKED
+            now_chk = 1
+        end
+        tree.need_resolve = 1
+        if n.tag == types.Tag.Switch then start_switch_anim(tree, node_id, now_chk ~= 0) end
+        types.mark_dirty(tree, node_id)
+        return emit_event(tree, types.EVENT_TOGGLE, node_id, now_chk, 0)
+    end
+
     export function on_pointer_button(tree: *types.Tree, x_pt: i32, y_pt: i32, button: u32, is_down: u32): u32
         return on_pointer_button_at(tree, x_pt, y_pt, button, is_down, 0)
     end
 
-    // Cycle keyboard focus forward (dir = +1) or backward (dir = -1) across visible enabled widgets
+    // Cycle keyboard focus forward (Tab) or backward (Shift+Tab) in depth-first visual DOM order
     function cycle_focus(tree: *types.Tree, reverse: bool)
-        local cnt: i32 = tree.node_count as i32
-        if cnt <= 0 then return end
-        local start: i32 = tree.focused_id
-        if start < 0 or start >= cnt then
-            if reverse then start = 0 else start = cnt - 1 end
-        end
-        local step: i32 = 1
-        if reverse then step = -1 end
+        if tree.root < 0 or tree.node_count == 0 then return end
+        local cur_focus: i32 = tree.focused_id
+        local first_foc: i32 = -1
+        local last_foc: i32 = -1
+        local prev_foc: i32 = -1
+        local next_foc: i32 = -1
+        local seen_cur: bool = false
 
-        local cur: i32 = start
-        for k in 0 ..< (cnt as u32) do
-            cur += step
-            if cur >= cnt then cur = 0 end
-            if cur < 0 then cur = cnt - 1 end
-            if is_focusable(tree, cur) then
-                tree.focus_visible = 1
-                set_focused_node(tree, cur)
-                types.mark_dirty(tree, cur)
-                return
+        local stack: [64]i32
+        local sp: u32 = 1
+        stack[0] = tree.root
+        while sp > 0 do
+            sp -= 1
+            local cur: i32 = stack[sp as u64]
+            local n: *const types.Node = types.node_const(tree, cur)
+            if n.tag == types.Tag.None or n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+                continue
             end
+            if is_focusable(tree, cur) then
+                if first_foc < 0 then first_foc = cur end
+                last_foc = cur
+                if cur ~= cur_focus then
+                    if seen_cur then
+                        if next_foc < 0 then next_foc = cur end
+                    else
+                        prev_foc = cur
+                    end
+                end
+            end
+            if cur == cur_focus then seen_cur = true end
+
+            if n.tag == types.Tag.Stack then
+                local ac: i32 = lay.stack_active_child(tree, cur)
+                if ac >= 0 and sp < 64 then
+                    stack[sp as u64] = ac
+                    sp += 1
+                end
+            else
+                local c: i32 = n.last_child
+                while c >= 0 and sp < 64 do
+                    stack[sp as u64] = c
+                    sp += 1
+                    c = types.node_const(tree, c).prev_sibling
+                end
+            end
+        end
+
+        local target: i32 = first_foc
+        if reverse then
+            if prev_foc >= 0 then target = prev_foc else target = last_foc end
+        elseif next_foc >= 0 then
+            target = next_foc
+        end
+        if target >= 0 then
+            tree.focus_visible = 1
+            set_focused_node(tree, target)
+            types.mark_dirty(tree, target)
         end
     end
 
@@ -3073,6 +3109,10 @@ region text
 
         local fid: i32 = tree.focused_id
         if fid >= 0 and (fid as u32) < tree.node_count then
+            if not is_node_visible_chain(tree, fid) then
+                set_focused_node(tree, -1)
+                return types.EVENT_NONE
+            end
             local fn: *types.Node = types.node_ptr(tree, fid)
             if (fn.state_flags & types.STATE_DISABLED) == 0 then
                 // 4. Text / Search field full caret, selection, and clipboard editing
@@ -3116,34 +3156,22 @@ region text
                         return emit_event(tree, types.EVENT_CLIPBOARD_PASTE, fid, 0, 0)
                     elseif hid_code == HID_ENTER or utf32 == 13 or utf32 == 10 then
                         return emit_event(tree, types.EVENT_SUBMIT, fid, fn.value.len as i32, 0)
-                    elseif hid_code == HID_LEFT then
+                    elseif hid_code == HID_LEFT or hid_code == HID_RIGHT then
+                        local is_left: bool = (hid_code == HID_LEFT)
                         if shift then
                             if fn.sel_anchor < 0 then fn.sel_anchor = fn.caret_pos as i32 end
-                            if fn.caret_pos > 0 then
+                            if is_left and fn.caret_pos > 0 then
                                 fn.caret_pos = utf8_prev_pos(types.span_ptr(tree, &fn.value), fn.caret_pos)
-                            end
-                        else
-                            local lo, hi = text_selection_range(fn)
-                            if hi > lo then
-                                fn.caret_pos = lo
-                            elseif fn.caret_pos > 0 then
-                                fn.caret_pos = utf8_prev_pos(types.span_ptr(tree, &fn.value), fn.caret_pos)
-                            end
-                            fn.sel_anchor = -1
-                        end
-                        types.mark_dirty(tree, fid)
-                        return types.EVENT_NONE
-                    elseif hid_code == HID_RIGHT then
-                        if shift then
-                            if fn.sel_anchor < 0 then fn.sel_anchor = fn.caret_pos as i32 end
-                            if fn.caret_pos < fn.value.len then
+                            elseif (not is_left) and fn.caret_pos < fn.value.len then
                                 fn.caret_pos = utf8_next_pos(types.span_ptr(tree, &fn.value), fn.caret_pos, fn.value.len)
                             end
                         else
                             local lo, hi = text_selection_range(fn)
                             if hi > lo then
-                                fn.caret_pos = hi
-                            elseif fn.caret_pos < fn.value.len then
+                                if is_left then fn.caret_pos = lo else fn.caret_pos = hi end
+                            elseif is_left and fn.caret_pos > 0 then
+                                fn.caret_pos = utf8_prev_pos(types.span_ptr(tree, &fn.value), fn.caret_pos)
+                            elseif (not is_left) and fn.caret_pos < fn.value.len then
                                 fn.caret_pos = utf8_next_pos(types.span_ptr(tree, &fn.value), fn.caret_pos, fn.value.len)
                             end
                             fn.sel_anchor = -1
@@ -3168,30 +3196,17 @@ region text
                         fn.caret_pos = fn.value.len
                         types.mark_dirty(tree, fid)
                         return types.EVENT_NONE
-                    elseif hid_code == HID_BACKSPACE or utf32 == 8 then
+                    elseif hid_code == HID_BACKSPACE or utf32 == 8 or hid_code == HID_DELETE or utf32 == 127 then
                         local lo, hi = text_selection_range(fn)
-                        if hi > lo then
-                            if text_replace_range(tree, fid, lo, hi, "" as *const u8, 0) then
-                                return emit_event(tree, types.EVENT_INPUT, fid, fn.value.len as i32, 0)
-                            end
-                        elseif fn.caret_pos > 0 then
-                            local del_lo: u32 = utf8_prev_pos(types.span_ptr(tree, &fn.value), fn.caret_pos)
-                            if text_replace_range(tree, fid, del_lo, fn.caret_pos, "" as *const u8, 0) then
-                                return emit_event(tree, types.EVENT_INPUT, fid, fn.value.len as i32, 0)
+                        if hi == lo then
+                            if hid_code == HID_BACKSPACE or utf32 == 8 then
+                                if fn.caret_pos > 0 then lo = utf8_prev_pos(types.span_ptr(tree, &fn.value), fn.caret_pos) end
+                            elseif fn.caret_pos < fn.value.len then
+                                hi = utf8_next_pos(types.span_ptr(tree, &fn.value), fn.caret_pos, fn.value.len)
                             end
                         end
-                        return types.EVENT_NONE
-                    elseif hid_code == HID_DELETE or utf32 == 127 then
-                        local lo, hi = text_selection_range(fn)
-                        if hi > lo then
-                            if text_replace_range(tree, fid, lo, hi, "" as *const u8, 0) then
-                                return emit_event(tree, types.EVENT_INPUT, fid, fn.value.len as i32, 0)
-                            end
-                        elseif fn.caret_pos < fn.value.len then
-                            local del_hi: u32 = utf8_next_pos(types.span_ptr(tree, &fn.value), fn.caret_pos, fn.value.len)
-                            if text_replace_range(tree, fid, fn.caret_pos, del_hi, "" as *const u8, 0) then
-                                return emit_event(tree, types.EVENT_INPUT, fid, fn.value.len as i32, 0)
-                            end
+                        if hi > lo and text_replace_range(tree, fid, lo, hi, "" as *const u8, 0) then
+                            return emit_event(tree, types.EVENT_INPUT, fid, fn.value.len as i32, 0)
                         end
                         return types.EVENT_NONE
                     elseif (not ctrl) and (modifiers & (MOD_ALT | MOD_SUPER)) == 0 and utf32 >= 32 and utf32 ~= 127 and utf32 <= 0x10FFFF then
@@ -3212,20 +3227,7 @@ region text
                     if fn.tag == types.Tag.Button or fn.tag == types.Tag.BackButton then
                         return emit_event(tree, types.EVENT_CLICK, fid, 1, 0)
                     elseif fn.tag == types.Tag.Switch or fn.tag == types.Tag.CheckBox then
-                        fn.widget_flags &= (~types.WFLAG_MIXED)
-                        local now_chk: i32 = 0
-                        if (fn.state_flags & types.STATE_CHECKED) ~= 0 then
-                            fn.state_flags &= (~types.STATE_CHECKED)
-                        else
-                            fn.state_flags |= types.STATE_CHECKED
-                            now_chk = 1
-                        end
-                        tree.need_resolve = 1
-                        if fn.tag == types.Tag.Switch then
-                            start_switch_anim(tree, fid, now_chk ~= 0)
-                        end
-                        types.mark_dirty(tree, fid)
-                        return emit_event(tree, types.EVENT_TOGGLE, fid, now_chk, 0)
+                        return toggle_check_node(tree, fid)
                     elseif fn.tag == types.Tag.RadioButton then
                         select_radio(tree, fid)
                         return emit_event(tree, types.EVENT_TOGGLE, fid, 1, 0)

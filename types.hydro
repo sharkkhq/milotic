@@ -2122,13 +2122,18 @@ region text
         if node_id < 0 or (node_id as u32) >= tree.node_count then
             return ERR_NOT_FOUND
         end
-        local off, ok = arena_push_str(tree, ptr, len)
-        if not ok then
-            return ERR_OUT_OF_STRINGS
-        end
         local n: *Node = node_ptr(tree, node_id)
-        n.value.off = off
-        n.value.len = len as u32
+        if n.text.len == 0 and n.text_cap > 0 and len <= (n.text_cap as u64) and ((n.value.off as u64) + (n.text_cap as u64)) <= (tree.str_used as u64) then
+            local dst: *u8 = &tree.strings[n.value.off as u64]
+            for i in 0 ..< len do dst[i] = ptr[i] end
+            n.value.len = len as u32
+        else
+            local off, ok = arena_push_str(tree, ptr, len)
+            if not ok then return ERR_OUT_OF_STRINGS end
+            n.value.off = off
+            n.value.len = len as u32
+            if n.text.len == 0 then n.text_cap = 0 end
+        end
         n.caret_pos = n.value.len
         n.sel_anchor = -1
         mark_dirty(tree, node_id)
