@@ -1973,9 +1973,54 @@ region text
         if lo > old_len then lo = old_len end
         if hi > old_len then hi = old_len end
         if lo > hi then lo = hi end
+        local kept_ins: u64 = 0
+        for i in 0 ..< ins_len do
+            local ch: u8 = ins_ptr[i]
+            if (ch >= 32 and ch < 127) or ch >= 128 then
+                kept_ins += 1
+            end
+        end
         local tail_len: u32 = old_len - hi
-        local new_len: u64 = (lo as u64) + ins_len + (tail_len as u64)
-        if (tree.str_used as u64) + new_len > (tree.str_cap as u64) then
+        local new_len: u64 = (lo as u64) + kept_ins + (tail_len as u64)
+        // Tail-reclaim: mutate in-place when value sits at the tail of Tree.strings
+        if old_len > 0 and ((fn.value.off as u64) + (old_len as u64)) == (tree.str_used as u64) and ((fn.value.off as u64) + new_len) <= (tree.str_cap as u64) then
+            local clip_overlaps: bool = tree.clip_span.len > 0 and (tree.clip_span.off as u64) < ((fn.value.off as u64) + (old_len as u64)) and ((tree.clip_span.off as u64) + (tree.clip_span.len as u64)) > (fn.value.off as u64)
+            local base: *u8 = &tree.strings[fn.value.off as u64]
+            local max_span: u64 = old_len as u64
+            if new_len > max_span then max_span = new_len end
+            local ins_aliases: bool = ins_len > 0 and (ins_ptr as u64) < ((base as u64) + max_span) and ((ins_ptr as u64) + ins_len) > (base as u64)
+            if not clip_overlaps and not ins_aliases then
+                local dst_tail: u64 = (lo as u64) + kept_ins
+                if tail_len > 0 then
+                    if dst_tail > (hi as u64) then
+                        local k: u64 = tail_len as u64
+                        while k > 0 do
+                            k -= 1
+                            base[dst_tail + k] = base[(hi as u64) + k]
+                        end
+                    elseif dst_tail < (hi as u64) then
+                        for k in 0 ..< (tail_len as u64) do
+                            base[dst_tail + k] = base[(hi as u64) + k]
+                        end
+                    end
+                end
+                local w: u64 = lo as u64
+                for i in 0 ..< ins_len do
+                    local ch: u8 = ins_ptr[i]
+                    if (ch >= 32 and ch < 127) or ch >= 128 then
+                        base[w] = ch
+                        w += 1
+                    end
+                end
+                tree.str_used = fn.value.off + (new_len as u32)
+                fn.value.len = new_len as u32
+                fn.caret_pos = lo + (kept_ins as u32)
+                fn.sel_anchor = -1
+                types.mark_dirty(tree, fid)
+                return true
+            end
+        end
+        if new_len > (tree.str_cap as u64) or (tree.str_used as u64) + new_len > (tree.str_cap as u64) then
             return false
         end
         local new_off: u32 = tree.str_used

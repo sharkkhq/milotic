@@ -593,7 +593,7 @@ export struct Node
     state_flags:   u8
     widget_flags:  u8
     class_count:   u8
-    _pad0:         u8
+    text_cap:      u8
     icon_size:     u16
     class_hashes:  [8]u32
     id:            Span
@@ -1794,7 +1794,7 @@ region text
             n.widget_flags |= WFLAG_RESIZABLE
         end
         n.class_count = 0
-        n._pad0 = 0
+        n.text_cap = 0
         n.icon_size = ICON_DEFAULT_PT as u16
         for i in 0 ..< 8 do
             n.class_hashes[i] = 0
@@ -2058,12 +2058,57 @@ region text
         if span_equal(tree, &n.text, ptr, len) then
             return OK, false
         end
-        local off, ok = arena_push_str(tree, ptr, len)
-        if not ok then
+        if len == 0 then
+            n.text.len = 0
+            mark_dirty(tree, node_id)
+            return OK, true
+        end
+        if n.text_cap == 0 and n.text.len > 0 and len <= (n.text.len as u64) and (n.text.off as u64) + (n.text.len as u64) <= (tree.str_used as u64) then
+            local prom_cap: u32 = n.text.len
+            if prom_cap > 255 then
+                prom_cap = 255
+            end
+            if len <= (prom_cap as u64) then
+                n.text_cap = prom_cap as u8
+            end
+        end
+        if n.text_cap > 0 and len <= (n.text_cap as u64) and (n.text.off as u64) + (n.text_cap as u64) <= (tree.str_used as u64) then
+            local dst: *u8 = &tree.strings[n.text.off as u64]
+            for i in 0 ..< len do
+                dst[i] = ptr[i]
+            end
+            n.text.len = len as u32
+            mark_dirty(tree, node_id)
+            return OK, true
+        end
+        if len > (tree.str_cap as u64) then
             return ERR_OUT_OF_STRINGS, false
         end
+        local alloc_cap: u64 = len
+        if len <= 255 then
+            if alloc_cap < 24 then
+                alloc_cap = 24
+            end
+            if (tree.str_used as u64) + alloc_cap > (tree.str_cap as u64) then
+                alloc_cap = len
+            end
+        end
+        if (tree.str_used as u64) + alloc_cap > (tree.str_cap as u64) then
+            return ERR_OUT_OF_STRINGS, false
+        end
+        local off: u32 = tree.str_used
+        local dst: *u8 = &tree.strings[off as u64]
+        for i in 0 ..< len do
+            dst[i] = ptr[i]
+        end
+        tree.str_used = off + (alloc_cap as u32)
         n.text.off = off
         n.text.len = len as u32
+        if alloc_cap <= 255 then
+            n.text_cap = alloc_cap as u8
+        else
+            n.text_cap = 0
+        end
         mark_dirty(tree, node_id)
         return OK, true
     end
