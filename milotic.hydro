@@ -2018,7 +2018,48 @@ region text
         local eff_suf: u64 = 0
         if (suf_ptr as u64) ~= 0 then eff_suf = suf_len end
         local needed: u64 = (lo as u64) + eff_pre + (sel_len as u64) + eff_suf + (tail_len as u64)
-        if (tree.str_used as u64) + needed > (tree.str_cap as u64) then
+        // Reclaim tail or reuse fn.text_cap when wrapping at Tree.strings tail to prevent bump-arena exhaustion
+        local cap_w: u64 = 0
+        if fn.text.len == 0 then cap_w = fn.text_cap as u64 end
+        local voff_w: u64 = fn.value.off as u64
+        local res_end_w: u64 = voff_w + (old_len as u64)
+        if cap_w > (old_len as u64) then res_end_w = voff_w + cap_w end
+        local clip_ov_w: bool = tree.clip_span.len > 0 and (tree.clip_span.off as u64) < res_end_w and ((tree.clip_span.off as u64) + (tree.clip_span.len as u64)) > voff_w
+        if not clip_ov_w and needed <= 255 and (cap_w >= needed and res_end_w <= (tree.str_used as u64) or (old_len > 0 and res_end_w == (tree.str_used as u64) and voff_w + needed <= (tree.str_cap as u64))) then
+            local tmp_w: [256]u8
+            local src_w: *const u8 = types.span_ptr(tree, &fn.value)
+            local p_w: u64 = 0
+            for i in 0 ..< (lo as u64) do tmp_w[p_w] = src_w[i]; p_w += 1 end
+            local pre_w0: u32 = 0
+            for i in 0 ..< eff_pre do
+                local ch: u8 = pre_ptr[i]
+                if (ch >= 32 and ch < 127) or ch >= 128 then tmp_w[p_w] = ch; p_w += 1; pre_w0 += 1 end
+            end
+            for i in (lo as u64) ..< (hi as u64) do tmp_w[p_w] = src_w[i]; p_w += 1 end
+            local suf_w0: u32 = 0
+            for i in 0 ..< eff_suf do
+                local ch: u8 = suf_ptr[i]
+                if (ch >= 32 and ch < 127) or ch >= 128 then tmp_w[p_w] = ch; p_w += 1; suf_w0 += 1 end
+            end
+            for i in (hi as u64) ..< (old_len as u64) do tmp_w[p_w] = src_w[i]; p_w += 1 end
+            local dst_in: *u8 = &tree.strings[voff_w]
+            for i in 0 ..< p_w do dst_in[i] = tmp_w[i] end
+            if p_w > cap_w then
+                tree.str_used = fn.value.off + (p_w as u32)
+                if fn.text.len == 0 and p_w <= 255 then fn.text_cap = p_w as u8 else fn.text_cap = 0 end
+            end
+            fn.value.len = p_w as u32
+            if sel_len > 0 then fn.caret_pos = lo + pre_w0 + sel_len + suf_w0 else fn.caret_pos = lo + pre_w0 end
+            fn.sel_anchor = -1
+            types.mark_dirty(tree, node_id)
+            return true
+        end
+
+        local alloc_w: u64 = needed
+        if fn.text.len == 0 and alloc_w < 64 and (tree.str_used as u64) + 64 <= (tree.str_cap as u64) then
+            alloc_w = 64
+        end
+        if needed > (tree.str_cap as u64) or (tree.str_used as u64) + alloc_w > (tree.str_cap as u64) then
             return false
         end
 
@@ -2057,9 +2098,12 @@ region text
             p += 1
         end
 
-        tree.str_used = new_off + (p as u32)
+        tree.str_used = new_off + (alloc_w as u32)
         fn.value.off = new_off
         fn.value.len = p as u32
+        if fn.text.len == 0 then
+            if alloc_w <= 255 then fn.text_cap = alloc_w as u8 else fn.text_cap = 0 end
+        end
         if sel_len > 0 then
             fn.caret_pos = lo + pre_w + sel_len + suf_w
         else
