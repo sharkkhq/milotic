@@ -3013,7 +3013,7 @@ region text
         if (hid_code == HID_TAB or utf32 == 9) and (modifiers & MOD_CTRL) == 0 then
             local shift: bool = (modifiers & MOD_SHIFT) ~= 0
             cycle_focus(tree, shift)
-            return types.EVENT_NONE
+            return emit_event(tree, types.EVENT_KEY_ACCEL, -1, hid_code as i32, modifiers)
         end
 
         local fid: i32 = tree.focused_id

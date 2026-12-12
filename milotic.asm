@@ -20786,8 +20786,20 @@ on_key:
             t0 = mem64[stack + frame.l14]
             a1 := t0
             invoke cycle_focus
-            t0 = 0
-            r0 := t0
+            t0 := r_s1
+            a0 := t0
+            t0 = 17
+            a1 := t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            a2 := t0
+            t0 := r_s3
+            t0 = sext32(t0)
+            a3 := t0
+            t0 = mem64[stack + frame.l3]
+            a4 := t0
+            invoke emit_event
             goto .ret
             end
             t0 := r_s1
@@ -21118,7 +21130,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l22]
             a3 := t0
-            addr.near @t0, _hstr_14842
+            addr.near @t0, _hstr_14851
             a4 := t0
             t0 = 0
             a5 := t0
@@ -21595,7 +21607,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l28]
             a3 := t0
-            addr.near @t0, _hstr_15200
+            addr.near @t0, _hstr_15209
             a4 := t0
             t0 = 0
             a5 := t0
@@ -21651,7 +21663,7 @@ on_key:
             t0 += 156
             t0 = mem32[t0]
             a3 := t0
-            addr.near @t0, _hstr_15245
+            addr.near @t0, _hstr_15254
             a4 := t0
             t0 = 0
             a5 := t0
@@ -21716,7 +21728,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l31]
             a3 := t0
-            addr.near @t0, _hstr_15293
+            addr.near @t0, _hstr_15302
             a4 := t0
             t0 = 0
             a5 := t0
@@ -21784,7 +21796,7 @@ on_key:
             a2 := t0
             t0 = mem64[stack + frame.l32]
             a3 := t0
-            addr.near @t0, _hstr_15343
+            addr.near @t0, _hstr_15352
             a4 := t0
             t0 = 0
             a5 := t0
@@ -22484,22 +22496,22 @@ _hstr_10148:
     byte 0
 _hstr_10179:
     byte 0
-_hstr_14842:
+_hstr_14851:
     byte 0
-_hstr_15200:
+_hstr_15209:
     byte 0
-_hstr_15245:
+_hstr_15254:
     byte 0
-_hstr_15293:
+_hstr_15302:
     byte 0
-_hstr_15343:
+_hstr_15352:
     byte 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=a3de0a9c22c7992999de0a3797c424cbe5cb7c106eebd23e2aba3a6cc1b79ca9 target=portable
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=5f33fe8c6201f822352b337cb27b590d3d4b3814e7b5ce76c00b33267c14c2bb
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=da8e29af50d903bf055b002dcfd5e1682a1c87f26c30341c522693ec25c9d70a
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=85cd95f21f4ff9506279bfd42c8edd923e2ffbe545a41d4de8e639edfaa586e4
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=7228f4ac1817efe5c2c87ef02401f645115de2409b56107276a78176a5ae72fe
 // @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=bc954b036502cd935c4fa5f285e3545c1dffdd423195f36fc985cf7de3978647
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
