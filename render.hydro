@@ -3651,6 +3651,7 @@ region text
                     descending = true
                 else
                     cur = n.parent
+                    local sb_depth: u32 = depth
                     if depth > 0 then
                         depth -= 1
                         if clip_pushed[depth as u64] ~= 0 then
@@ -3660,9 +3661,9 @@ region text
                     end
                     if cur >= 0 then
                         local p_xf: PaintXform
-                        p_xf.dx_px = xf_dx[depth as u64]
-                        p_xf.dy_px = xf_dy[depth as u64]
-                        p_xf.alpha_u8 = xf_alpha[depth as u64]
+                        p_xf.dx_px = xf_dx[sb_depth as u64]
+                        p_xf.dy_px = xf_dy[sb_depth as u64]
+                        p_xf.alpha_u8 = xf_alpha[sb_depth as u64]
                         p_xf._p0 = 0
                         p_xf._p1 = 0
                         local pn: *const types.Node = types.node_const(tree, cur)

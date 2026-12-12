@@ -11,6 +11,7 @@
 //     Sweep 4 (Top-Down):  assign final (box_pt.y, box_pt.h, box_px.y, box_px.h) with headroom-weighted Bresenham shrink
 
 import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/motion.asm" as motion
 import "user/lib/gfx/font.asm" as font
 import "user/lib/milotic/types.hydro" as types
 
@@ -2364,14 +2365,20 @@ region text
         if n.content_h <= n.box_pt.h or n.box_pt.h <= 0 or n.box_pt.w <= types.SCROLLBAR_MIN_BOX_PT then
             return false
         end
-        local thumb_h: i32 = math.divide_signed_64((n.box_pt.h as i64) * (n.box_pt.h as i64), n.content_h as i64) as i32
-        if thumb_h < types.SCROLLBAR_THUMB_MIN_PT then thumb_h = types.SCROLLBAR_THUMB_MIN_PT end
-        local max_thumb: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.h - (types.SCROLLBAR_MARGIN_PT << 1))
-        if thumb_h > max_thumb then thumb_h = max_thumb end
-        local max_scroll: i32 = i32_max(1, n.content_h - n.box_pt.h)
-        local track_travel: i32 = i32_max(0, n.box_pt.h - thumb_h - (types.SCROLLBAR_MARGIN_PT << 1))
-        local thumb_y: i32 = n.box_pt.y + types.SCROLLBAR_MARGIN_PT + (math.divide_signed_64((n.scroll_y as i64) * (track_travel as i64), max_scroll as i64) as i32)
-
+        local track_len: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.h - (types.SCROLLBAR_MARGIN_PT << 1))
+        local spec: motion.ScrollbarSpec
+        spec.track_pos = n.box_pt.y + types.SCROLLBAR_MARGIN_PT
+        spec.track_len = track_len
+        spec.min_thumb = types.SCROLLBAR_THUMB_MIN_PT
+        spec.inverted = 0
+        spec.viewport_len = n.box_pt.h as u32
+        spec.content_len = n.content_h as u32
+        spec.pos_q8 = n.scroll_y << 8
+        spec._pad = 0
+        local thumb_y, thumb_h = motion.scrollbar_thumb(&spec)
+        if thumb_h <= 0 then
+            return false
+        end
         out_r.x = n.box_pt.x + n.box_pt.w - types.SCROLLBAR_INSET_PT
         out_r.y = thumb_y
         out_r.w = types.SCROLLBAR_TRACK_THICK_PT
@@ -2387,19 +2394,84 @@ region text
         if n.content_w <= n.box_pt.w or n.box_pt.w <= 0 or n.box_pt.h <= types.SCROLLBAR_MIN_BOX_PT then
             return false
         end
-        local thumb_w: i32 = math.divide_signed_64((n.box_pt.w as i64) * (n.box_pt.w as i64), n.content_w as i64) as i32
-        if thumb_w < types.SCROLLBAR_THUMB_MIN_PT then thumb_w = types.SCROLLBAR_THUMB_MIN_PT end
-        local max_thumb: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.w - (types.SCROLLBAR_MARGIN_PT << 1))
-        if thumb_w > max_thumb then thumb_w = max_thumb end
-        local max_scroll: i32 = i32_max(1, n.content_w - n.box_pt.w)
-        local track_travel: i32 = i32_max(0, n.box_pt.w - thumb_w - (types.SCROLLBAR_MARGIN_PT << 1))
-        local thumb_x: i32 = n.box_pt.x + types.SCROLLBAR_MARGIN_PT + (math.divide_signed_64((n.scroll_x as i64) * (track_travel as i64), max_scroll as i64) as i32)
-
+        local track_len: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.w - (types.SCROLLBAR_MARGIN_PT << 1))
+        local spec: motion.ScrollbarSpec
+        spec.track_pos = n.box_pt.x + types.SCROLLBAR_MARGIN_PT
+        spec.track_len = track_len
+        spec.min_thumb = types.SCROLLBAR_THUMB_MIN_PT
+        spec.inverted = 0
+        spec.viewport_len = n.box_pt.w as u32
+        spec.content_len = n.content_w as u32
+        spec.pos_q8 = n.scroll_x << 8
+        spec._pad = 0
+        local thumb_x, thumb_w = motion.scrollbar_thumb(&spec)
+        if thumb_w <= 0 then
+            return false
+        end
         out_r.x = thumb_x
         out_r.y = n.box_pt.y + n.box_pt.h - types.SCROLLBAR_INSET_PT
         out_r.w = thumb_w
         out_r.h = types.SCROLLBAR_TRACK_THICK_PT
         return true
+    end
+
+    // Fast O(subtree) scroll translation (zero recursion, O(1) stack, bit-exact fractional Retina seams)
+    export function shift_scroll_subtree(tree: *types.Tree, sv_id: i32, delta_x_pt: i32, delta_y_pt: i32)
+        if (tree as u64) == 0 or sv_id < 0 or (sv_id as u32) >= tree.node_count then
+            return
+        end
+        if delta_x_pt == 0 and delta_y_pt == 0 then
+            return
+        end
+        local sv: *const types.Node = types.node_const(tree, sv_id)
+        if sv.first_child < 0 then
+            return
+        end
+
+        local cur: i32 = sv.first_child
+        while cur >= 0 do
+            local n: *types.Node = types.node_ptr(tree, cur)
+            local descend: i32 = -1
+            if n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
+                if delta_x_pt ~= 0 then
+                    assign_x_w(tree, cur, n.box_pt.x - delta_x_pt, n.box_pt.w)
+                end
+                if delta_y_pt ~= 0 then
+                    assign_y_h(tree, cur, n.box_pt.y - delta_y_pt, n.box_pt.h)
+                end
+                if n.tag == types.Tag.Stack then
+                    descend = stack_active_child(tree, cur)
+                else
+                    descend = n.first_child
+                end
+            end
+
+            if descend >= 0 then
+                cur = descend
+            else
+                while cur >= 0 do
+                    if cur == sv_id then
+                        cur = -1
+                        break
+                    end
+                    local cn: *const types.Node = types.node_const(tree, cur)
+                    local p_id: i32 = cn.parent
+                    if p_id == sv_id then
+                        cur = cn.next_sibling
+                        break
+                    end
+                    if p_id >= 0 and types.node_const(tree, p_id).tag == types.Tag.Stack then
+                        cur = p_id
+                        continue
+                    end
+                    if cn.next_sibling >= 0 then
+                        cur = cn.next_sibling
+                        break
+                    end
+                    cur = p_id
+                end
+            end
+        end
     end
 
     // Public API: Deterministic 2-Phase Height-for-Width Layout (4 O(N) sweeps, zero iterative reflow)
@@ -2418,6 +2490,19 @@ region text
         run_assign_w_pass(tree, viewport_w)
         run_measure_h_pass(tree, fonts)
         run_arrange_h_pass(tree, viewport_h)
+
+        // Re-clamp any active smooth scrollers when layout shrinks content_h
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            local sa: *types.ScrollAnim = &tree.scroll_anims[si as u64]
+            if sa.node_id >= 0 and (sa.node_id as u32) < tree.node_count then
+                local sn: *const types.Node = types.node_const(tree, sa.node_id)
+                local max_s: i32 = i32_max(0, sn.content_h - sn.box_pt.h)
+                local max_q8: i32 = max_s << 8
+                if sa.scroller.max_q8 ~= max_q8 or sa.scroller.pos_q8 > max_q8 then
+                    motion.scroller_set_bounds(&sa.scroller, 0, max_q8)
+                end
+            end
+        end
     end
 
 end

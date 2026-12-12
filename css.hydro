@@ -57,6 +57,7 @@ const TOK_TAB_HOVER_BG: u8       = 48
 const TOK_FILL_HIGHLIGHT: u8     = 49
 const TOK_SUGGESTED_HOV_TOP: u8  = 50
 const TOK_SUGGESTED_HOV_BOT: u8  = 51
+const TOK_ACCENT_STRONG: u8      = 52
 
 struct CssParser
     src:      *const u8
@@ -204,6 +205,7 @@ region text
             if types.bytes_equal(ptr, len, "accent-text", 11) then return TOK_ACCENT_TEXT end
             if types.bytes_equal(ptr, len, "accent-focus", 12) then return TOK_ACCENT_FOCUS end
             if types.bytes_equal(ptr, len, "accent-border", 13) then return TOK_ACCENT_BORDER end
+            if types.bytes_equal(ptr, len, "accent-strong", 13) then return TOK_ACCENT_STRONG end
             if types.bytes_equal(ptr, len, "accent-on-fill", 14) then return TOK_ACCENT_ON_FILL end
             if types.bytes_equal(ptr, len, "active-tint", 11) then return TOK_ACTIVE_TINT end
         elseif b0 == 'b' then
@@ -292,6 +294,11 @@ region text
             end
             local c: u32 = color.accent_shade(accent, color.SHADE_700 as u32)
             return (c & 0x00FFFFFF) | 0xC8000000
+        elseif tok_id == TOK_ACCENT_STRONG then
+            if dark then
+                return color.accent_shade(accent, color.SHADE_300 as u32)
+            end
+            return color.accent_shade(accent, color.SHADE_700 as u32)
         elseif tok_id == TOK_ACCENT_FOCUS then
             local c: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
             return (c & 0x00FFFFFF) | 0x80000000
