@@ -204,15 +204,13 @@ is_ident_cont:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke is_lower
             t0 := r0
             if t0 ~= 0 then
                 goto .L3
             end
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke is_digit
             t0 := r0
             .L3:
@@ -287,12 +285,8 @@ fail:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-            t0 := r_s1
-            t0 += 32
-            mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s1 + 32] = t0
             t0 := r_s0
             r0 := t0
         .ret:
@@ -309,12 +303,9 @@ advance:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
@@ -327,8 +318,7 @@ advance:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s1
-            t1 = 10
-            if t0 == t1 then
+            if t0 == 10 then
             t0 := r_s0
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -337,12 +327,8 @@ advance:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s0
-            t0 += 28
-            mem64[stack + frame.e0] = t0
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 28] = t0
             else
             t0 := r_s0
             t0 += 28
@@ -369,50 +355,29 @@ check_cr:
         let r_s0 @ abi.s0
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
+            if t0 >=u t1 then
                 goto .L6
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 13
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 13 then
+                goto .L6
             end
-            .L6:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
             t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
-            end
+            .L6:
             t0 = 1
             r0 := t0
         .ret:
@@ -430,287 +395,178 @@ skip_ws_and_comments:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             .L7:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
                 goto .L8
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             r_s2 := t0
             t0 := r_s2
-            t1 = 13
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 13 then
             t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
+            a0 := r_s2
             invoke is_ws
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
             goto .L7
             end
             t0 := r_s2
-            t1 = 60
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
+            if t0 ~= 60 then
                 goto .L9
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 3
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L9
             end
-            .L9:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 33
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 33 then
+                goto .L10
             end
-            if t0 == 0 then
-                goto .L11
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L11:
-            if t0 == 0 then
+            if t0 ~= 45 then
                 goto .L10
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 3
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 45 then
+                goto .L10
             end
-            .L10:
-            if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
             t0 = 0
             r_s1 := t0
-            .L12:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L11:
+            t0 = mem64[r_s0 + 16]
             t0 += 2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L13
+                goto .L12
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 13
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 13 then
             t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 45 then
+                goto .L13
             end
-            if t0 == 0 then
-                goto .L15
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 45 then
+                goto .L13
             end
-            .L15:
-            if t0 == 0 then
-                goto .L14
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 62
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 62 then
+                goto .L13
             end
-            .L14:
-            if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
             t0 = 1
             r_s1 := t0
-            goto .L13
-            end
-            t0 := r_s0
-            a0 := t0
-            invoke advance
-            t0 := r0
             goto .L12
             .L13:
+            a0 := r_s0
+            invoke advance
+            t0 := r0
+            goto .L11
+            .L12:
             t0 := r_s1
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+                goto .L14
+            end
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
-            end
+            .L14:
             goto .L7
-            end
-            end
+            .L10:
+            .L9:
             goto .L8
             goto .L7
             .L8:
@@ -730,102 +586,68 @@ parse_ident:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             r_s1 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
                 goto .L16
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             a0 := t0
             invoke is_lower
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 0 then
+                goto .L15
             end
             .L16:
-            if t0 ~= 0 then
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
+            .L15:
+            a0 := r_s0
             invoke advance
             t0 := r0
             .L17:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L18
             end
-            if t0 == 0 then
-                goto .L19
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             a0 := t0
             invoke is_ident_cont
             t0 := r0
-            .L19:
             if t0 == 0 then
                 goto .L18
             end
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
             goto .L17
             .L18:
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 := r_s1
             t0 -= t1
             r1 := t0
@@ -844,70 +666,40 @@ decode_entity:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             r_s2 := t0
-            .L20:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L19:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L20
             end
-            if t0 == 0 then
-                goto .L22
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 59
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 59 then
+                goto .L20
             end
-            .L22:
-            if t0 == 0 then
-                goto .L21
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             r_s1 := t0
             t0 := r_s1
-            t1 = 13
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 13 then
             t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -915,120 +707,76 @@ decode_entity:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
+            a0 := r_s1
             invoke is_lower
             t0 := r0
             if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+                goto .L22
             end
-            if t0 ~= 0 then
-                goto .L23
-            end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 := r_s2
             t0 -= t1
-            t1 = 6
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u 6 then
+                goto .L21
             end
-            .L23:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            .L22:
             t0 = 11
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
+            .L21:
+            a0 := r_s0
             invoke advance
             t0 := r0
-            goto .L20
-            .L21:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            goto .L19
+            .L20:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
                 goto .L24
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 59
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 59 then
+                goto .L23
             end
             .L24:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
             t0 = 11
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L23:
+            t0 = mem64[r_s0 + 16]
             t1 := r_s2
             t0 -= t1
             r_s3 := t0
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             t1 := r_s2
             t0 += t1
             r_s4 := t0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s4
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a0 := r_s4
+            a1 := r_s3
             addr.near @t0, _hstr_539
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1039,14 +787,11 @@ decode_entity:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-            t0 := r_s4
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a0 := r_s4
+            a1 := r_s3
             addr.near @t0, _hstr_550
             a2 := t0
-            t0 = 2
-            a3 := t0
+            a3 = 2
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1057,14 +802,11 @@ decode_entity:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-            t0 := r_s4
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a0 := r_s4
+            a1 := r_s3
             addr.near @t0, _hstr_561
             a2 := t0
-            t0 = 2
-            a3 := t0
+            a3 = 2
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1075,14 +817,11 @@ decode_entity:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-            t0 := r_s4
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a0 := r_s4
+            a1 := r_s3
             addr.near @t0, _hstr_572
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1093,14 +832,11 @@ decode_entity:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-            t0 := r_s4
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a0 := r_s4
+            a1 := r_s3
             addr.near @t0, _hstr_583
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1115,12 +851,8 @@ decode_entity:
             end
             end
             end
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
             t0 = 11
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1142,8 +874,7 @@ parse_i32:
             r_s2 := a0
             r_s3 := a1
             t0 := r_s3
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
@@ -1152,14 +883,8 @@ parse_i32:
             r_s0 := t0
             t0 = 0
             r_s4 := t0
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
+            t0 = mem8[r_s2]
+            if t0 == 45 then
             t0 = 1
             r_s4 := t0
             t0 = 1
@@ -1170,13 +895,8 @@ parse_i32:
             .L25:
             t0 := r_s0
             t1 := r_s3
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L27
+            if t0 >=u t1 then
+                goto .L26
             end
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1187,7 +907,6 @@ parse_i32:
             a0 := t0
             invoke is_digit
             t0 := r0
-            .L27:
             if t0 == 0 then
                 goto .L26
             end
@@ -1241,8 +960,7 @@ parse_fraction_permille:
             r_s2 := a0
             r_s3 := a1
             t0 := r_s3
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
@@ -1251,16 +969,11 @@ parse_fraction_permille:
             r_s0 := t0
             t0 = 0
             r_s4 := t0
-            .L28:
+            .L27:
             t0 := r_s0
             t1 := r_s3
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L30
+            if t0 >=u t1 then
+                goto .L28
             end
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1271,9 +984,8 @@ parse_fraction_permille:
             a0 := t0
             invoke is_digit
             t0 := r0
-            .L30:
             if t0 == 0 then
-                goto .L29
+                goto .L28
             end
             t0 := r_s4
             t1 = 10
@@ -1297,21 +1009,16 @@ parse_fraction_permille:
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L28
-            .L29:
+            goto .L27
+            .L28:
             t0 = 0
             mem64[stack + frame.l4] = t0
             t0 = 100
             r_s1 := t0
             t0 := r_s0
             t1 := r_s3
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L31
+            if t0 >=u t1 then
+                goto .L29
             end
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1319,27 +1026,17 @@ parse_fraction_permille:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 46 then
+                goto .L29
             end
-            .L31:
-            if t0 ~= 0 then
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            .L32:
+            .L30:
             t0 := r_s0
             t1 := r_s3
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L35
+            if t0 >=u t1 then
+                goto .L31
             end
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1350,20 +1047,12 @@ parse_fraction_permille:
             a0 := t0
             invoke is_digit
             t0 := r0
-            .L35:
             if t0 == 0 then
-                goto .L34
+                goto .L31
             end
             t0 := r_s1
-            t1 = 0
-            if t0 >s t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L34:
-            if t0 == 0 then
-                goto .L33
+            if t0 <=s 0 then
+                goto .L31
             end
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1383,14 +1072,12 @@ parse_fraction_permille:
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
             t0 := r_s1
-            t1 = 100
-            if t0 == t1 then
+            if t0 == 100 then
             t0 = 10
             r_s1 := t0
             else
             t0 := r_s1
-            t1 = 10
-            if t0 == t1 then
+            if t0 == 10 then
             t0 = 1
             r_s1 := t0
             else
@@ -1401,9 +1088,9 @@ parse_fraction_permille:
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L32
-            .L33:
-            end
+            goto .L30
+            .L31:
+            .L29:
             t0 := r_s4
             t1 = 1000
             t0 *= t1
@@ -1413,14 +1100,12 @@ parse_fraction_permille:
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 <s t1 then
+            if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l6] = t0
             end
             t0 = mem64[stack + frame.l6]
-            t1 = 1000
-            if t0 >s t1 then
+            if t0 >s 1000 then
             t0 = 1000
             mem64[stack + frame.l6] = t0
             end
@@ -1441,13 +1126,9 @@ push_arena_byte:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-            t0 := r_s0
-            t0 += 28
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 28]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 24
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 24]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
@@ -1455,13 +1136,9 @@ push_arena_byte:
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 28
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 28]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -1492,48 +1169,32 @@ parse_attr_value:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
-            t0 += 28
-            t0 = mem32[t0]
+            t0 = mem64[r_s0 + 40]
+            t0 = mem32[t0 + 28]
             r_s2 := t0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            .L36:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L32:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L37
+                goto .L33
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             r_s1 := t0
             t0 := r_s1
-            t1 = 13
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 13 then
             t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1542,19 +1203,14 @@ parse_attr_value:
             goto .ret
             end
             t0 := r_s1
-            t1 = 34
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
+            if t0 == 34 then
+            a0 := r_s0
             invoke advance
             t0 := r0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
-            t0 += 28
-            t0 = mem32[t0]
+            t0 = mem64[r_s0 + 40]
+            t0 = mem32[t0 + 28]
             t1 := r_s2
             t0 -= t1
             t0:32 := t0:32
@@ -1563,14 +1219,9 @@ parse_attr_value:
             goto .ret
             end
             t0 := r_s1
-            t1 = 60
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 60 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1579,95 +1230,65 @@ parse_attr_value:
             goto .ret
             end
             t0 := r_s1
-            t1 = 38
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
+            if t0 == 38 then
+            a0 := r_s0
             invoke decode_entity
             r_s3 := r0
             r_s4 := r1
             t0 := r_s4
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L34
+            end
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            .L34:
+            t0 = mem64[r_s0 + 40]
             a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a1 := r_s3
             invoke push_arena_byte
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+                goto .L35
+            end
             t0 = 17
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L35:
             else
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             a0 := t0
-            t0 := r_s1
-            a1 := t0
+            a1 := r_s1
             invoke push_arena_byte
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+                goto .L36
+            end
             t0 = 17
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
+            .L36:
             end
-            end
-            goto .L36
-            .L37:
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            goto .L32
+            .L33:
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1693,19 +1314,15 @@ apply_attr:
             mem64[stack + frame.l4] = a4
             mem64[stack + frame.l5] = a5
             t0 = mem64[stack + frame.l0]
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 40]
             mem64[stack + frame.l6] = t0
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+            a0 = mem64[stack + frame.l6]
+            a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             r_s0 := t0
             t0 = mem64[stack + frame.l6]
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
             t1 := t0
@@ -1714,14 +1331,11 @@ apply_attr:
             r_s3 := t0
             t0 = mem64[stack + frame.l5]
             r_s4 := t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1039
             a2 := t0
-            t0 = 2
-            a3 := t0
+            a3 = 2
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1739,49 +1353,34 @@ apply_attr:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 = mem64[stack + frame.l5]
-            t1 = 0
-            if t0 >u t1 then
-            t0 := r_s0
-            t0 += 20
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            if t0 >u 0 then
+            a0 := r_s3
+            a1 := r_s4
             invoke types.hash_bytes
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 20] = t0
             end
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1072
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s3
-            a2 := t0
-            t0 := r_s4
-            a3 := t0
+            a0 = mem64[stack + frame.l6]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s3
+            a3 := r_s4
             invoke types.set_class
             t0 := r0
             mem64[stack + frame.l10] = t0
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l0]
             t0 += 32
             mem64[stack + frame.e0] = t0
@@ -1796,25 +1395,19 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1103
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1111
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -1831,70 +1424,46 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1127
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1135
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 25
-            mem64[stack + frame.e0] = t0
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + 25] = t0
             else
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1148
             a2 := t0
-            t0 = 6
-            a3 := t0
+            a3 = 6
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 25
-            mem64[stack + frame.e0] = t0
             t0 = 2
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + 25] = t0
             else
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1161
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 25
-            mem64[stack + frame.e0] = t0
             t0 = 3
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + 25] = t0
             end
             end
             end
@@ -1902,31 +1471,27 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1179
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
                 goto .L38
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1186
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
+            if t0 == 0 then
+                goto .L37
+            end
             .L38:
-            if t0 ~= 0 then
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1943,46 +1508,39 @@ apply_attr:
             t0 = 1
             r0 := t0
             goto .ret
-            else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            goto .L39
+            .L37:
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1207
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L40
+                goto .L41
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1214
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
-            .L40:
             if t0 ~= 0 then
-                goto .L39
+                goto .L41
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1222
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
-            .L39:
-            if t0 ~= 0 then
+            if t0 == 0 then
+                goto .L40
+            end
+            .L41:
             t0 := r_s0
             t0 += 96
             mem64[stack + frame.e0] = t0
@@ -1999,179 +1557,118 @@ apply_attr:
             t0 = 1
             r0 := t0
             goto .ret
-            else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            goto .L42
+            .L40:
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1243
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
             mem64[stack + frame.l11] = t0
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 >s t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L41
+            if t0 <=s 0 then
+                goto .L43
             end
             t0 = mem64[stack + frame.l11]
-            t1 = 256
-            if t0 <=s t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >s 256 then
+                goto .L43
             end
-            .L41:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 30
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t0 = zext16(t0)
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            end
+            mem16[r_s0 + 30] = t0
+            .L43:
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1274
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 180
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 180] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1291
             a2 := t0
-            t0 = 6
-            a3 := t0
+            a3 = 6
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 184
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 184] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1308
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 188
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 188] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1325
             a2 := t0
-            t0 = 10
-            a3 := t0
+            a3 = 10
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 192
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 192] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1342
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1350
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2202,25 +1699,19 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1373
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1381
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2237,42 +1728,35 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1397
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1405
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L42
+                goto .L45
             end
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1412
             a2 := t0
-            t0 = 10
-            a3 := t0
+            a3 = 10
             invoke types.bytes_equal
             t0 := r0
-            .L42:
-            if t0 ~= 0 then
+            if t0 == 0 then
+                goto .L44
+            end
+            .L45:
             t0 := r_s0
             t0 += 27
             mem64[stack + frame.e0] = t0
@@ -2281,33 +1765,24 @@ apply_attr:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            end
+            .L44:
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1429
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 176
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 176] = t0
             t0 := r_s0
             t0 += 27
             mem64[stack + frame.e0] = t0
@@ -2320,83 +1795,61 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1451
             a2 := t0
-            t0 = 7
-            a3 := t0
+            a3 = 7
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 196
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 196] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1468
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 200
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 200] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1485
             a2 := t0
-            t0 = 6
-            a3 := t0
+            a3 = 6
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L43
+                goto .L47
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1492
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
-            .L43:
-            if t0 ~= 0 then
+            if t0 == 0 then
+                goto .L46
+            end
+            .L47:
             t0 := r_s0
             t0 += 80
             mem64[stack + frame.e0] = t0
@@ -2413,52 +1866,38 @@ apply_attr:
             t0 = 1
             r0 := t0
             goto .ret
-            else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            goto .L48
+            .L46:
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1513
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 176
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 176] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1530
             a2 := t0
-            t0 = 7
-            a3 := t0
+            a3 = 7
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1538
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2475,25 +1914,19 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1554
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             addr.near @t0, _hstr_1562
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2510,14 +1943,11 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1578
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2538,14 +1968,11 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1598
             a2 := t0
-            t0 = 5
-            a3 := t0
+            a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2562,59 +1989,32 @@ apply_attr:
             t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s0
-            t0 += 156
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 24
-            t0 = mem8[t0]
-            t1 = 18
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            mem32[r_s0 + 156] = t0
+            t0 = mem8[r_s0 + 24]
+            if t0 == 18 then
+                goto .L50
             end
-            if t0 ~= 0 then
-                goto .L44
+            t0 = mem8[r_s0 + 24]
+            if t0 ~= 19 then
+                goto .L49
             end
-            t0 := r_s0
-            t0 += 24
-            t0 = mem8[t0]
-            t1 = 19
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L44:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 176
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            .L50:
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            end
+            mem32[r_s0 + 176] = t0
+            .L49:
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1644
             a2 := t0
-            t0 = 11
-            a3 := t0
+            a3 = 11
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2635,14 +2035,11 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1664
             a2 := t0
-            t0 = 7
-            a3 := t0
+            a3 = 7
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2663,214 +2060,152 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1684
             a2 := t0
-            t0 = 17
-            a3 := t0
+            a3 = 17
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke types.parse_placement
             mem64[stack + frame.l12] = r0
             mem64[stack + frame.l13] = r1
             t0 = mem64[stack + frame.l13]
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 152
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + 152] = t0
             end
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1708
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 164
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 164] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1725
             a2 := t0
-            t0 = 3
-            a3 := t0
+            a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 168
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 168] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1742
             a2 := t0
-            t0 = 4
-            a3 := t0
+            a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_i32
             t0 := r0
             mem64[stack + frame.l14] = t0
             t0 = mem64[stack + frame.l14]
-            t1 = 0
-            if t0 >s t1 then
-            t0 := r_s0
-            t0 += 172
-            mem64[stack + frame.e0] = t0
+            if t0 >s 0 then
             t0 = mem64[stack + frame.l14]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 172] = t0
             end
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1767
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 176
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 := r_s3
+            a1 := r_s4
             invoke parse_fraction_permille
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 176] = t0
             t0 = 1
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1784
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L48
+                goto .L52
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1791
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
-            .L48:
             if t0 ~= 0 then
-                goto .L47
+                goto .L52
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1799
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
-            .L47:
             if t0 ~= 0 then
-                goto .L46
+                goto .L52
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1807
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
-            .L46:
             if t0 ~= 0 then
-                goto .L45
+                goto .L52
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1815
             a2 := t0
-            t0 = 8
-            a3 := t0
+            a3 = 8
             invoke types.bytes_equal
             t0 := r0
-            .L45:
-            if t0 ~= 0 then
+            if t0 == 0 then
+                goto .L51
+            end
+            .L52:
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -2887,32 +2222,29 @@ apply_attr:
             t0 = 1
             r0 := t0
             goto .ret
-            else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            goto .L53
+            .L51:
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1836
             a2 := t0
-            t0 = 9
-            a3 := t0
+            a3 = 9
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L49
+                goto .L55
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1843
             a2 := t0
-            t0 = 7
-            a3 := t0
+            a3 = 7
             invoke types.bytes_equal
             t0 := r0
-            .L49:
-            if t0 ~= 0 then
+            if t0 == 0 then
+                goto .L54
+            end
+            .L55:
             t0 := r_s0
             t0 += 120
             mem64[stack + frame.e0] = t0
@@ -2929,15 +2261,13 @@ apply_attr:
             t0 = 1
             r0 := t0
             goto .ret
-            else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            goto .L56
+            .L54:
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1864
             a2 := t0
-            t0 = 15
-            a3 := t0
+            a3 = 15
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2958,14 +2288,11 @@ apply_attr:
             r0 := t0
             goto .ret
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            a0 := r_s1
+            a1 := r_s2
             addr.near @t0, _hstr_1884
             a2 := t0
-            t0 = 15
-            a3 := t0
+            a3 = 15
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
@@ -2987,6 +2314,8 @@ apply_attr:
             goto .ret
             end
             end
+            .L56:
+            .L53:
             end
             end
             end
@@ -2999,6 +2328,7 @@ apply_attr:
             end
             end
             end
+            .L48:
             end
             end
             end
@@ -3010,11 +2340,8 @@ apply_attr:
             end
             end
             end
-            end
-            end
-            end
-            end
-            end
+            .L42:
+            .L39:
             end
             end
             end
@@ -3036,24 +2363,17 @@ parse_open_tag:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u8[128], l10: u64, l11: u64, l12: u64, l13: u64, l16: u64, l17: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
             mem64[stack + frame.l1] = a1
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l2] = r0
             mem64[stack + frame.l3] = r1
             t0 = mem64[stack + frame.l3]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 0 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3063,27 +2383,19 @@ parse_open_tag:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             t1 = mem64[stack + frame.l2]
             t0 += t1
             mem64[stack + frame.l4] = t0
-            t0 = mem64[stack + frame.l4]
-            a0 := t0
-            t0 = mem64[stack + frame.l3]
-            a1 := t0
+            a0 = mem64[stack + frame.l4]
+            a1 = mem64[stack + frame.l3]
             invoke types.lookup_tag
             t0 := r0
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l5]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 0 then
             t0 = 6
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3093,26 +2405,17 @@ parse_open_tag:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 = mem64[stack + frame.l5]
-            a2 := t0
+            a1 = mem64[stack + frame.l1]
+            a2 = mem64[stack + frame.l5]
             invoke types.add_node
             t0 := r0
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 <s t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 <s 0 then
             t0 = 14
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3124,73 +2427,51 @@ parse_open_tag:
             end
             t0 = 0
             r_s4 := t0
-            .L50:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L57:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L51
+                goto .L58
             end
             t0 = 0
             r_s2 := t0
-            .L52:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L59:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L60
             end
-            if t0 == 0 then
-                goto .L54
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             a0 := t0
             invoke is_ws
             t0 := r0
-            .L54:
             if t0 == 0 then
-                goto .L53
+                goto .L60
             end
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
             t0 = 1
             r_s2 := t0
-            goto .L52
-            .L53:
-            t0 := r_s0
-            a0 := t0
+            goto .L59
+            .L60:
+            a0 := r_s0
             invoke check_cr
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L61
+            end
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3199,23 +2480,15 @@ parse_open_tag:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L61:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
             t0 = 7
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3225,21 +2498,16 @@ parse_open_tag:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l10] = t0
             t0 = mem64[stack + frame.l10]
-            t1 = 62
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
+            if t0 == 62 then
+            a0 := r_s0
             invoke advance
             t0 := r0
             t0 = mem64[stack + frame.l6]
@@ -3250,52 +2518,30 @@ parse_open_tag:
             goto .ret
             end
             t0 = mem64[stack + frame.l10]
-            t1 = 47
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
+            if t0 == 47 then
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+                goto .L63
             end
-            if t0 ~= 0 then
-                goto .L55
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 62
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 62 then
+                goto .L62
             end
-            .L55:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            .L63:
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3304,9 +2550,8 @@ parse_open_tag:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
+            .L62:
+            a0 := r_s0
             invoke advance
             t0 := r0
             t0 = mem64[stack + frame.l6]
@@ -3317,18 +2562,11 @@ parse_open_tag:
             goto .ret
             end
             t0 := r_s2
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+                goto .L64
+            end
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3337,21 +2575,15 @@ parse_open_tag:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
+            .L64:
+            a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l11] = r0
             mem64[stack + frame.l12] = r1
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 0 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3361,15 +2593,12 @@ parse_open_tag:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             t1 = mem64[stack + frame.l11]
             t0 += t1
             mem64[stack + frame.l13] = t0
-            t0 = mem64[stack + frame.l13]
-            a0 := t0
-            t0 = mem64[stack + frame.l12]
-            a1 := t0
+            a0 = mem64[stack + frame.l13]
+            a1 = mem64[stack + frame.l12]
             invoke types.hash_bytes
             t0 := r0
             r_s3 := t0
@@ -3377,11 +2606,11 @@ parse_open_tag:
             r_s1 := t0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            .L56:
+            .L65:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L58
+                goto .L67
             end
             addr_stack @t0, frame.l7
             mem64[stack + frame.e1] = t0
@@ -3392,12 +2621,8 @@ parse_open_tag:
             t0 = mem32[t0]
             t1 := r_s3
             if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e1] = t0
             t0 = 10
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3407,16 +2632,15 @@ parse_open_tag:
             r0 = mem64[stack + frame.e1]
             goto .ret
             end
-            .L57:
+            .L66:
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
-            goto .L56
-            .L58:
+            goto .L65
+            .L67:
             t0 := r_s4
-            t1 = 32
-            if t0 <u t1 then
+            if t0 <u 32 then
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -3432,46 +2656,26 @@ parse_open_tag:
             t0:32 := t0:32
             r_s4 := t0
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+                goto .L69
             end
-            if t0 ~= 0 then
-                goto .L59
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 61
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 61 then
+                goto .L68
             end
-            .L59:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            .L69:
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3480,51 +2684,30 @@ parse_open_tag:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
+            .L68:
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+                goto .L71
             end
-            if t0 ~= 0 then
-                goto .L60
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 34
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 34 then
+                goto .L70
             end
-            .L60:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            .L71:
             t0 = 9
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3533,45 +2716,12 @@ parse_open_tag:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
+            .L70:
+            a0 := r_s0
             invoke parse_attr_value
             mem64[stack + frame.l16] = r0
             mem64[stack + frame.l17] = r1
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l6]
-            a1 := t0
-            t0 = mem64[stack + frame.l13]
-            a2 := t0
-            t0 = mem64[stack + frame.l12]
-            a3 := t0
-            t0 = mem64[stack + frame.l16]
-            a4 := t0
-            t0 = mem64[stack + frame.l17]
-            a5 := t0
-            invoke apply_attr
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
+            t0 = mem32[r_s0 + 32]
             if t0 ~= 0 then
             t0 = 1
             t0 = -t0
@@ -3582,14 +2732,30 @@ parse_open_tag:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            goto .L50
-            .L51:
-            t0 := r_s0
-            t0 += 32
+            a0 := r_s0
+            a1 = mem64[stack + frame.l6]
+            a2 = mem64[stack + frame.l13]
+            a3 = mem64[stack + frame.l12]
+            a4 = mem64[stack + frame.l16]
+            a5 = mem64[stack + frame.l17]
+            invoke apply_attr
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L72
+            end
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            .L72:
+            goto .L57
+            .L58:
             t0 = 7
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -3612,185 +2778,116 @@ parse_text_run:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l6: u64, l7: u64, l8: u64, e0: u64), align 16
             r_s0 := a0
             mem64[stack + frame.l1] = a1
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
-            t0 += 28
-            t0 = mem32[t0]
+            t0 = mem64[r_s0 + 40]
+            t0 = mem32[t0 + 28]
             mem64[stack + frame.l2] = t0
             t0 = 0
             mem64[stack + frame.l3] = t0
-            .L61:
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            .L73:
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L74
             end
-            if t0 == 0 then
-                goto .L63
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 60
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 60 then
+                goto .L74
             end
-            .L63:
-            if t0 == 0 then
-                goto .L62
-            end
-            t0 := r_s0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             r_s3 := t0
             t0 := r_s3
-            t1 = 13
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 == 13 then
             t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
             end
             t0 := r_s3
-            t1 = 38
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
+            if t0 == 38 then
+            a0 := r_s0
             invoke decode_entity
             r_s4 := r0
             mem64[stack + frame.l6] = r1
             t0 = mem64[stack + frame.l6]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L75
+            end
             t0 = 0
             r0 := t0
             goto .ret
-            end
-            t0 := r_s4
-            a0 := t0
+            .L75:
+            a0 := r_s4
             invoke is_ws
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L76
+            end
             t0 = 1
             mem64[stack + frame.l3] = t0
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            .L76:
+            t0 = mem64[r_s0 + 40]
             a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a1 := r_s4
             invoke push_arena_byte
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+                goto .L77
+            end
             t0 = 17
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
-            end
+            .L77:
             else
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke advance
             t0 := r0
-            t0 := r_s3
-            a0 := t0
+            a0 := r_s3
             invoke is_ws
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L78
+            end
             t0 = 1
             mem64[stack + frame.l3] = t0
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            .L78:
+            t0 = mem64[r_s0 + 40]
             a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a1 := r_s3
             invoke push_arena_byte
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+                goto .L79
+            end
             t0 = 17
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
+            .L79:
             end
-            end
-            goto .L61
-            .L62:
+            goto .L73
+            .L74:
             t0 = mem64[stack + frame.l3]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+                goto .L80
+            end
+            t0 = mem64[r_s0 + 40]
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l2]
@@ -3799,72 +2896,48 @@ parse_text_run:
             t0 = 1
             r0 := t0
             goto .ret
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            .L80:
+            t0 = mem64[r_s0 + 40]
             a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+            a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l7] = t0
             t0 = mem64[stack + frame.l7]
-            t0 += 24
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 24]
             a0 := t0
             invoke types.is_text_leaf_tag
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+                goto .L81
+            end
+            t0 = mem64[r_s0 + 40]
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
             t0 = 12
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
             t0 = 0
             r0 := t0
             goto .ret
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
-            t0 += 28
-            t0 = mem32[t0]
+            .L81:
+            t0 = mem64[r_s0 + 40]
+            t0 = mem32[t0 + 28]
             mem64[stack + frame.l8] = t0
             t0 = mem64[stack + frame.l2]
             r_s1 := t0
             t0 = mem64[stack + frame.l8]
             r_s2 := t0
-            .L64:
+            .L82:
             t0 := r_s1
             t1 := r_s2
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L83
             end
-            if t0 == 0 then
-                goto .L66
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
@@ -3873,32 +2946,23 @@ parse_text_run:
             a0 := t0
             invoke is_ws
             t0 := r0
-            .L66:
             if t0 == 0 then
-                goto .L65
+                goto .L83
             end
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
-            goto .L64
-            .L65:
-            .L67:
+            goto .L82
+            .L83:
+            .L84:
             t0 := r_s2
             t1 := r_s1
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u t1 then
+                goto .L85
             end
-            if t0 == 0 then
-                goto .L69
-            end
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 -= 1
@@ -3909,16 +2973,15 @@ parse_text_run:
             a0 := t0
             invoke is_ws
             t0 := r0
-            .L69:
             if t0 == 0 then
-                goto .L68
+                goto .L85
             end
             t0 := r_s2
             t0 -= 1
             t0:32 := t0:32
             r_s2 := t0
-            goto .L67
-            .L68:
+            goto .L84
+            .L85:
             t0 = mem64[stack + frame.l7]
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -3955,66 +3018,35 @@ parse:
             mem64[stack + frame.l2] = a2
             r_s2 := a3
             t0 := r_s1
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L70
+            if t0 == 0 then
+                goto .L87
             end
             t0 = mem64[stack + frame.l1]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L70:
             if t0 ~= 0 then
+                goto .L86
+            end
+            .L87:
             t0 = 1
             r0 := t0
             goto .ret
-            end
+            .L86:
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2] = t0
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2 + 4] = t0
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 12
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2 + 8] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s2 + 12] = t0
             end
             t0 = mem64[stack + frame.l2]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s2] = t0
             end
             t0 = 5
             r0 := t0
@@ -4024,201 +3056,92 @@ parse:
             movi @t1, 262144
             if t0 >u t1 then
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             t0 = 2
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s2] = t0
             end
             t0 = 2
             r0 := t0
             goto .ret
             end
             t0 = mem64[stack + frame.l2]
-            t1 = 3
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L73
+            if t0 <u 3 then
+                goto .L88
             end
             t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
             t0 = mem8[t0]
-            t1 = 239
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L73:
-            if t0 == 0 then
-                goto .L72
+            if t0 ~= 239 then
+                goto .L88
             end
             t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 187
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L72:
-            if t0 == 0 then
-                goto .L71
+            t0 = mem8[t0 + 1]
+            if t0 ~= 187 then
+                goto .L88
             end
             t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 = 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 191
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem8[t0 + 2]
+            if t0 ~= 191 then
+                goto .L88
             end
-            .L71:
+            t0 := r_s2
             if t0 ~= 0 then
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
             t0 = 3
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s2] = t0
             end
             t0 = 3
             r0 := t0
             goto .ret
-            end
-            t0 := r_s1
-            t0 += 12
-            mem64[stack + frame.e0] = t0
+            .L88:
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 28
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 12] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 28] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 36
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 32] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 40
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 36] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 44
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 40] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 48
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 44] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 52
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 48] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 56
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 52] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 60
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 56] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 64
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 60] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 128
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 64] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            t0 += 127
-            mem64[stack + frame.e0] = t0
+            mem8[r_s1 + 128] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            t0 += 129
-            mem64[stack + frame.e0] = t0
+            mem8[r_s1 + 127] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            t0 += 68
-            mem64[stack + frame.e0] = t0
+            mem8[r_s1 + 129] = t0
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 152
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 68] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
+            mem64[r_s1 + 152] = t0
             t0 := r_s1
             t0 += 496
             mem64[stack + frame.e0] = t0
@@ -4255,18 +3178,10 @@ parse:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s1
-            t0 += 200
-            mem64[stack + frame.e0] = t0
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            t0 += 204
-            mem64[stack + frame.e0] = t0
+            mem32[r_s1 + 200] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s1 + 204] = t0
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l1]
@@ -4312,79 +3227,48 @@ parse:
             a0 := t0
             invoke skip_ws_and_comments
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L89
+            end
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 32]
+            mem32[r_s2] = t0
             addr_stack @t0, frame.l4
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 24]
+            mem32[r_s2 + 4] = t0
             addr_stack @t0, frame.l4
-            t0 += 28
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = mem32[t0 + 28]
+            mem32[r_s2 + 8] = t0
             end
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 32]
             r0 := t0
             goto .ret
-            end
+            .L89:
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L74
+                goto .L91
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 60
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 60 then
+                goto .L90
             end
-            .L74:
-            if t0 ~= 0 then
+            .L91:
             addr_stack @t0, frame.l4
             t0 += 32
             mem64[stack + frame.e0] = t0
@@ -4392,38 +3276,22 @@ parse:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 32]
+            mem32[r_s2] = t0
             addr_stack @t0, frame.l4
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 24]
+            mem32[r_s2 + 4] = t0
             addr_stack @t0, frame.l4
-            t0 += 28
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = mem32[t0 + 28]
+            mem32[r_s2 + 8] = t0
             end
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 32]
             r0 := t0
             goto .ret
-            end
+            .L90:
             t0 = 0
             r_s0 := t0
             addr_stack @t0, frame.l4
@@ -4436,54 +3304,31 @@ parse:
             mem64[stack + frame.l8] = r0
             mem64[stack + frame.l9] = r1
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            t0 = mem32[t0 + 32]
+            if t0 ~= 0 then
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 32]
+            mem32[r_s2] = t0
             addr_stack @t0, frame.l4
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 24]
+            mem32[r_s2 + 4] = t0
             addr_stack @t0, frame.l4
-            t0 += 28
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = mem32[t0 + 28]
+            mem32[r_s2 + 8] = t0
             end
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 32]
             r0 := t0
             goto .ret
             end
             t0 = mem64[stack + frame.l9]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l8]
-            a1 := t0
+                goto .L92
+            end
+            a0 := r_s1
+            a1 = mem64[stack + frame.l8]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l10] = t0
@@ -4504,26 +3349,22 @@ parse:
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
-            t0 += 24
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 24]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 = 1
             r_s0 := t0
-            end
-            .L75:
+            .L92:
+            .L93:
             t0 := r_s0
-            t1 = 0
-            if t0 <=u t1 then
-                goto .L76
+            if t0 <=u 0 then
+                goto .L94
             end
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
@@ -4533,158 +3374,110 @@ parse:
             t0 = 7
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
+            goto .L94
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             r_s3 := t0
             t0 := r_s3
-            t1 = 13
-            if t0 == t1 then
+            if t0 == 13 then
             addr_stack @t0, frame.l4
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
+            goto .L94
             end
             t0 := r_s3
-            t1 = 60
-            if t0 == t1 then
+            if t0 == 60 then
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t0 += 3
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L79
+            if t0 >=u t1 then
+                goto .L95
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t0 += 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 33
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L79:
-            if t0 == 0 then
-                goto .L78
+            if t0 ~= 33 then
+                goto .L95
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t0 += 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L78:
-            if t0 == 0 then
-                goto .L77
+            if t0 ~= 45 then
+                goto .L95
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t0 += 3
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 45 then
+                goto .L95
             end
-            .L77:
-            if t0 ~= 0 then
             addr_stack @t0, frame.l4
             a0 := t0
             invoke skip_ws_and_comments
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            goto .L76
+                goto .L96
             end
-            goto .L75
-            end
+            goto .L94
+            .L96:
+            goto .L93
+            .L95:
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L80
+            if t0 >=u t1 then
+                goto .L97
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t0 += 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 47
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 47 then
+                goto .L97
             end
-            .L80:
-            if t0 ~= 0 then
             addr_stack @t0, frame.l4
             a0 := t0
             invoke advance
@@ -4699,81 +3492,65 @@ parse:
             mem64[stack + frame.l12] = r0
             r_s4 := r1
             t0 := r_s4
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             addr_stack @t0, frame.l4
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
+            goto .L94
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             t1 = mem64[stack + frame.l12]
             t0 += t1
             mem64[stack + frame.l14] = t0
-            t0 = mem64[stack + frame.l14]
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
             invoke types.lookup_tag
             t0 := r0
             mem64[stack + frame.l15] = t0
             t0 = mem64[stack + frame.l15]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             addr_stack @t0, frame.l4
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 6
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
+            goto .L94
             end
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L81
+                goto .L99
             end
             addr_stack @t0, frame.l4
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 62
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 62 then
+                goto .L98
             end
-            .L81:
-            if t0 ~= 0 then
+            .L99:
             addr_stack @t0, frame.l4
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
-            end
+            goto .L94
+            .L98:
             addr_stack @t0, frame.l4
             a0 := t0
             invoke advance
@@ -4797,14 +3574,14 @@ parse:
             t0 = 8
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
+            goto .L94
             end
             t0 := r_s0
             t0 -= 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L75
-            end
+            goto .L93
+            .L97:
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -4816,41 +3593,32 @@ parse:
             t0 = smem32[t0]
             mem64[stack + frame.l16] = t0
             t0 := r_s0
-            t1 = 32
-            if t0 >=u t1 then
+            if t0 >=u 32 then
             addr_stack @t0, frame.l4
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L76
+            goto .L94
             end
             addr_stack @t0, frame.l4
             a0 := t0
-            t0 = mem64[stack + frame.l16]
-            a1 := t0
+            a1 = mem64[stack + frame.l16]
             invoke parse_open_tag
             mem64[stack + frame.l17] = r0
             mem64[stack + frame.l18] = r1
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            goto .L76
+            t0 = mem32[t0 + 32]
+            if t0 ~= 0 then
+            goto .L94
             end
             t0 = mem64[stack + frame.l18]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l17]
-            a1 := t0
+                goto .L100
+            end
+            a0 := r_s1
+            a1 = mem64[stack + frame.l17]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l19] = t0
@@ -4871,15 +3639,14 @@ parse:
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
-            t0 += 24
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 24]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             r_s0 := t0
-            end
+            .L100:
             else
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
@@ -4893,38 +3660,30 @@ parse:
             mem64[stack + frame.l20] = t0
             addr_stack @t0, frame.l4
             a0 := t0
-            t0 = mem64[stack + frame.l20]
-            a1 := t0
+            a1 = mem64[stack + frame.l20]
             invoke parse_text_run
             t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            goto .L76
+                goto .L101
             end
+            goto .L94
+            .L101:
             end
-            goto .L75
-            .L76:
+            goto .L93
+            .L94:
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+            t0 = mem32[t0 + 32]
+            if t0 == 0 then
             addr_stack @t0, frame.l4
             a0 := t0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
             addr_stack @t0, frame.l4
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
@@ -4938,40 +3697,22 @@ parse:
             end
             end
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            t0 = mem32[t0 + 32]
+            if t0 ~= 0 then
             t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 32]
+            mem32[r_s2] = t0
             addr_stack @t0, frame.l4
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            t0 = mem32[t0 + 24]
+            mem32[r_s2 + 4] = t0
             addr_stack @t0, frame.l4
-            t0 += 28
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = mem32[t0 + 28]
+            mem32[r_s2 + 8] = t0
             end
             addr_stack @t0, frame.l4
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 32]
             r0 := t0
             goto .ret
             end
@@ -5103,13 +3844,13 @@ _hstr_1884:
     byte "on-context-menu", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=4b0dcd5669184cb71cb929a6853677b4bc732b86173c90adb39644e48da51ffb target=portable
-// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=b5e4d3d9482c1e65533d92d39dd221fcc5535773cceae9ff752aedd1213eed1a
-// @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=5fe41e28bec8bfd3c2da709146a35ea07a1da623435e7bb99b9cee40b0cb80dd
+// @hydro-tool ver=0.1.0 commit=dev blake3=0735c7305d71237e915381a8bf866fd445c048dd08b3984fb51b229e4ce5c574 target=portable
+// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
+// @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=74eb4e51bbce2701c057db2e1c841ef6b5203a080cbed9e03a81d09acbeb1e2a
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=43d156a783b2db5296af65a0efe4eb408766bd582c618ae0ea696df0d54db264
-// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=26a4d5fbe830ea37d8401eec12df8314805453b288f78215228b2621e5cd5f89
-// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=dbed224eb08c4b67fa1dcfc8d32246c155bea86b0f447fba1a4599b74291192c
+// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
+// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-provenance-end
