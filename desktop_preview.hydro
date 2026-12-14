@@ -1,0 +1,1407 @@
+// user/lib/milotic/desktop_preview.hydro — Portable Miniature Desktop Preview Engine
+// Shared across Settings (Appearance, Wallpaper, Dock, Displays, Hot Corners) and Onboarding.
+// 100% freestanding, pure-integer, dual-arch portable (`sysv_x64` + `aapcs64`), zero heap allocations.
+
+import "std/gfx/blit.asm" as blit
+import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/motion.asm" as motion
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/font.asm" as font
+import "user/vex/vector.asm" as vec
+import "./types.hydro" as types
+
+struct PreviewCtx
+    tree:      *const types.Tree
+    pctx:      *const types.PaintContext
+    pv:        *const types.PreviewSpec
+    node_id:   i32
+    rx:        i32
+    ry:        i32
+    rw:        i32
+    rh:        i32
+    rad_px:    i32
+    sc:        u32
+    theme:     u32
+    accent:    u32
+    accent500: u32
+    accent700: u32
+    accent_on: u32
+    accent_bg: u32
+    op:        u8
+    _pad0:     u8
+    _pad1:     u16
+end
+
+struct MiniTextCfg
+    ppem_q6: u32
+    face:    u32
+    fg:      u32
+    align:   u8
+    _pad0:   u8
+    _pad1:   u16
+end
+
+struct MiniWinSpec
+    x:         i32
+    y:         i32
+    w:         i32
+    h:         i32
+    hdr_h:     i32
+    rad:       i32
+    ui_sc:     u32
+    focused:   u8
+    force_lt:  u8
+    mode:      u8    // 0 = standard 2-col, 1 = night-light doc, 2 = scale doc, 3 = compact/back
+    _pad0:     u8
+    title_ptr: *const u8
+    title_len: u64
+end
+
+region text
+
+    function i32_max(a: i32, b: i32): i32
+        if a > b then return a end
+        return b
+    end
+
+    function i32_min(a: i32, b: i32): i32
+        if a < b then return a end
+        return b
+    end
+
+    function i32_clamp(v: i32, lo: i32, hi: i32): i32
+        if v < lo then return lo end
+        if v > hi then return hi end
+        return v
+    end
+
+    function lerp_i32(a: i32, b: i32, t_q16: i32): i32
+        local t: i32 = i32_clamp(t_q16, 0, 65536)
+        local d: i64 = (b - a) as i64
+        return a + (((d * (t as i64)) + 32768) >> 16) as i32
+    end
+
+    function apply_op(argb: u32, op: u8): u32
+        if argb == 0 then return 0 end
+        if op == 255 then return argb end
+        return color.scale_alpha(argb, op as u32)
+    end
+
+    function eff_op(a: u8, b: u8): u8
+        if b == 255 then return a end
+        if a == 0 or b == 0 then return 0 end
+        return blit.mul255(a as u32, b as u32) as u8
+    end
+
+    function set_rect(r: *types.Rect, x: i32, y: i32, w: i32, h: i32)
+        r.x = x
+        r.y = y
+        r.w = w
+        r.h = h
+    end
+
+    // Compute normalized Q16 (0..65536) progress within [t0..t1] ms
+    function phase_q16(ms: u32, t0: u32, t1: u32): u32
+        if ms <= t0 then return 0 end
+        if ms >= t1 or t1 <= t0 then return 65536 end
+        return math.divide_unsigned_64(((ms - t0) as u64) << 16, (t1 - t0) as u64) as u32
+    end
+
+    // Dock window expansion factor in Q16 (0 = calm above dock, 65536 = expanded)
+    export function dock_expand_q16(pv: *const types.PreviewSpec, reduce_motion: u32): u32
+        if reduce_motion ~= 0 then
+            return 65536
+        end
+        if pv.animate == 0 or pv.anim_start_ns == 0 or pv.anim_now_ns <= pv.anim_start_ns then
+            return 0
+        end
+        local period: u32 = pv.anim_period_ms
+        if period < 1000 then period = 4400 end
+        local el_ms: u64 = math.divide_unsigned_64(pv.anim_now_ns - pv.anim_start_ns, 1000000)
+        local q: u64 = math.divide_unsigned_64(el_ms, period as u64)
+        local ms: u32 = (el_ms - (q * (period as u64))) as u32
+        if ms < 900 then
+            return 0
+        elseif ms < 1650 then
+            return motion.ease_in_out_cubic(phase_q16(ms, 900, 1650))
+        elseif ms < 2750 then
+            return 65536
+        elseif ms < 3450 then
+            local rev: u32 = motion.ease_in_out_cubic(phase_q16(ms, 2750, 3450))
+            if rev >= 65536 then return 0 end
+            return 65536 - rev
+        end
+        return 0
+    end
+
+    // Returns true when dock intellihide should be hiding at current dock animation phase
+    export function dock_wants_hide(pv: *const types.PreviewSpec, reduce_motion: u32): bool
+        if pv.scene ~= types.PREVIEW_SCENE_DOCK or pv.dock_intellihide == 0 then
+            return false
+        end
+        local exp: u32 = dock_expand_q16(pv, reduce_motion)
+        return exp >= 27500
+    end
+
+    function draw_box(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, top_c: u32, bot_c: u32, bdr_c: u32)
+        if r.w <= 0 or r.h <= 0 then return end
+        local spec: surf.RoundedBoxSpec = {
+            x = r.x, y = r.y, width = r.w, height = r.h,
+            radius_px = rad,
+            _pad = 0,
+            fill_top = top_c,
+            fill_bottom = bot_c,
+            border_color = bdr_c,
+            highlight_color = 0,
+        }
+        if bdr_c ~= 0 then
+            surf.draw_bordered_box(s, &spec)
+        else
+            surf.draw_rounded_box(s, &spec)
+        end
+    end
+
+    function draw_box_hi(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, fill_c: u32, bdr_c: u32, hi_c: u32)
+        if r.w <= 0 or r.h <= 0 then return end
+        local spec: surf.RoundedBoxSpec = {
+            x = r.x, y = r.y, width = r.w, height = r.h,
+            radius_px = rad,
+            _pad = 0,
+            fill_top = fill_c,
+            fill_bottom = fill_c,
+            border_color = bdr_c,
+            highlight_color = hi_c,
+        }
+        surf.draw_bordered_box(s, &spec)
+    end
+
+    function draw_win_shadow(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, dark: bool, op: u8)
+        local a_out: u32 = 22
+        local a_in: u32 = 38
+        if dark then
+            a_out = 36
+            a_in = 58
+        end
+        local spec: surf.RoundedBoxSpec = {
+            x = r.x - 2, y = r.y + 1, width = r.w + 4, height = r.h + 4,
+            radius_px = rad + 2,
+            _pad = 0,
+            fill_top = apply_op(a_out << 24, op),
+            fill_bottom = apply_op(a_out << 24, op),
+            border_color = 0,
+            highlight_color = 0,
+        }
+        surf.draw_rounded_box(s, &spec)
+        spec.x = r.x - 1
+        spec.y = r.y + 2
+        spec.width = r.w + 2
+        spec.height = r.h + 1
+        spec.radius_px = rad + 1
+        spec.fill_top = apply_op(a_in << 24, op)
+        spec.fill_bottom = spec.fill_top
+        surf.draw_rounded_box(s, &spec)
+    end
+
+    function draw_icon(ctx: *const types.PaintContext, name_ptr: *const u8, name_len: u64, dst: *const types.Rect, tint_argb: u32): bool
+        if (ctx.icons_pack as u64) == 0 or ctx.icons_len == 0 or name_len == 0 or dst.w <= 0 or dst.h <= 0 then
+            return false
+        end
+        if (ctx.scratch as u64) == 0 or ctx.scratch_len == 0 then
+            return false
+        end
+        local entry: vec.PackEntry
+        if vec.pack_find(ctx.icons_pack, ctx.icons_len, name_ptr, name_len, &entry) ~= 0 then
+            return false
+        end
+        local rspec: vec.RenderSpec = {
+            src_ptr = entry.payload_ptr,
+            src_len = entry.payload_len as u64,
+            scratch_ptr = ctx.scratch as u64,
+            scratch_len = ctx.scratch_len,
+            dst_x = dst.x, dst_y = dst.y, dst_width = dst.w, dst_height = dst.h,
+            ..0,
+        }
+        if ((entry.flags as u32) & (vec.PACK_FLAG_SYMBOLIC as u32)) ~= 0 then
+            rspec.tint_argb = tint_argb
+        end
+        if (entry.kind as u32) == (vec.PACK_KIND_DEFLATE as u32) then
+            rspec.flags = vec.RENDER_DEFLATE as u32
+        end
+        return vec.render(ctx.surface, &rspec) == 0
+    end
+
+    function draw_text_line(ctx: *const types.PaintContext, dst: *const types.Rect, ptr: *const u8, len: u64, cfg: *const MiniTextCfg)
+        if (ctx.fonts as u64) == 0 or len == 0 or dst.w <= 2 or dst.h <= 2 or ((cfg.fg >> 24) & 0xFF) == 0 then
+            return
+        end
+        local s: *blit.BlitSurface = ctx.surface
+        local ox0: i32 = s.clip_x0
+        local oy0: i32 = s.clip_y0
+        local ox1: i32 = s.clip_x1
+        local oy1: i32 = s.clip_y1
+        local nx0: i32 = i32_max(ox0, dst.x)
+        local ny0: i32 = i32_max(oy0, dst.y)
+        local nx1: i32 = i32_min(ox1, dst.x + dst.w)
+        local ny1: i32 = i32_min(oy1, dst.y + dst.h)
+        if nx0 >= nx1 or ny0 >= ny1 then
+            return
+        end
+
+        local lm: font.LineMetrics
+        local asc: i32 = (cfg.ppem_q6 >> 6) as i32
+        local lh: i32 = asc + 2
+        local cap_h: i32 = 0
+        if font.line_metrics(ctx.fonts, cfg.face, cfg.ppem_q6, &lm) == 0 then
+            asc = lm.ascent_px
+            if lm.line_h_px > 0 then lh = lm.line_h_px end
+            if lm.cap_height > 0 then cap_h = lm.cap_height end
+        end
+        local base_y: i32 = dst.y + ((dst.h - lh) >> 1) + asc
+        if cap_h > 0 then
+            base_y = dst.y + ((dst.h + cap_h) >> 1)
+            if base_y < dst.y + asc then base_y = dst.y + asc end
+            if base_y > dst.y + dst.h then base_y = dst.y + dst.h end
+        end
+
+        local dp: font.DrawParams = {
+            face = cfg.face,
+            ppem_q6 = cfg.ppem_q6,
+            x_q6 = dst.x << 6,
+            base_y = base_y,
+            fg_argb = cfg.fg,
+            ..0,
+        }
+        if cfg.align ~= types.TEXT_START then
+            local tw_q6: i32 = font.measure_text(ctx.fonts, &dp, ptr, len)
+            local tw: i32 = (tw_q6 + 63) >> 6
+            if cfg.align == types.TEXT_CENTER then
+                dp.x_q6 = (dst.x + ((dst.w - tw) >> 1)) << 6
+            else
+                dp.x_q6 = (dst.x + dst.w - tw) << 6
+            end
+        end
+
+        blit.set_clip(s, nx0, ny0, nx1, ny1)
+        font.draw_text(ctx.fonts, s, &dp, ptr, len)
+        blit.set_clip(s, ox0, oy0, ox1, oy1)
+    end
+
+    // Format Kelvin badge string "6500 K" .. "4000 K" into caller buffer (at least 8 bytes)
+    function format_kelvin(level: u32, buf: *u8): u64
+        local lvl: u32 = level
+        if lvl > 100 then lvl = 100 end
+        local k: u32 = 6500 - (lvl * 25)
+        local d0: u32 = math.divide_unsigned_64(k as u64, 1000) as u32
+        local r0: u32 = k - (d0 * 1000)
+        local d1: u32 = math.divide_unsigned_64(r0 as u64, 100) as u32
+        local r1: u32 = r0 - (d1 * 100)
+        local d2: u32 = math.divide_unsigned_64(r1 as u64, 10) as u32
+        local d3: u32 = r1 - (d2 * 10)
+        buf[0] = (48 + d0) as u8
+        buf[1] = (48 + d1) as u8
+        buf[2] = (48 + d2) as u8
+        buf[3] = (48 + d3) as u8
+        buf[4] = 32   // ' '
+        buf[5] = 75   // 'K'
+        return 6
+    end
+
+    // Calibrated Accent solid wallpaper tone matching Porygon
+    function calibrated_solid_accent(accent: u32, theme: u32): u32
+        local a500: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
+        if theme == (color.THEME_DARK as u32) then
+            local a900: u32 = color.accent_shade(accent, color.SHADE_900 as u32)
+            return color.lerp_linear_rgb(a900, 0xFF10141C, 22000)
+        end
+        local a300: u32 = color.accent_shade(accent, color.SHADE_300 as u32)
+        return color.lerp_linear_rgb(a300, a500, 18000)
+    end
+
+    // Procedural mountain sky backdrop when no MediaSlot RGBA wallpaper is bound yet
+    function paint_procedural_wallpaper(pc: *const PreviewCtx, daylight: bool)
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local dark: bool = (not daylight) and (pc.theme == (color.THEME_DARK as u32))
+        local sky_top: u32 = 0xFF5DA4E8
+        local sky_bot: u32 = 0xFFC5E0F5
+        local far_hill: u32 = 0xFF6B8FB5
+        local near_hill: u32 = 0xFF3E5C7E
+        if daylight then
+            sky_top = 0xFF4B93DC
+            sky_bot = 0xFFCFE5F7
+            far_hill = 0xFF6C92B8
+            near_hill = 0xFF3C5F84
+        elseif dark then
+            sky_top = 0xFF0F1829
+            sky_bot = 0xFF253654
+            far_hill = 0xFF1B2942
+            near_hill = 0xFF121C30
+        end
+
+        // 1. Sky gradient clipped to rounded preview rect
+        local rr: types.Rect
+        set_rect(&rr, pc.rx, pc.ry, pc.rw, pc.rh)
+        draw_box(s, &rr, pc.rad_px, apply_op(sky_top, pc.op), apply_op(sky_bot, pc.op), 0)
+
+        // 2. Layered mountain silhouettes using horizontal bands (fast, zero FP)
+        local horizon_y: i32 = pc.ry + ((pc.rh * 58) / 100)
+        local peak1_x: i32 = pc.rx + ((pc.rw * 28) / 100)
+        local peak2_x: i32 = pc.rx + ((pc.rw * 74) / 100)
+        local far_h: i32 = i32_max(8, (pc.rh * 20) / 100)
+        local near_h: i32 = i32_max(6, (pc.rh * 15) / 100)
+        local step: i32 = i32_max(2, pc.rw / 48)
+        local col_x: i32 = pc.rx
+        local far_c: u32 = apply_op(far_hill, pc.op)
+        local near_c: u32 = apply_op(near_hill, pc.op)
+        local spec: surf.RoundedBoxSpec = {
+            x = 0, y = 0, width = step + 1, height = 0,
+            radius_px = 0, _pad = 0,
+            fill_top = far_c, fill_bottom = far_c,
+            border_color = 0, highlight_color = 0,
+        }
+        while col_x < pc.rx + pc.rw do
+            local d1: i32 = col_x - peak1_x
+            if d1 < 0 then d1 = -d1 end
+            local d2: i32 = col_x - peak2_x
+            if d2 < 0 then d2 = -d2 end
+            local h1: i32 = far_h - ((d1 * far_h) / i32_max(1, (pc.rw * 42) / 100))
+            local h2: i32 = ((far_h * 82) / 100) - ((d2 * far_h) / i32_max(1, (pc.rw * 45) / 100))
+            local fh: i32 = i32_max(0, i32_max(h1, h2))
+            local fy: i32 = horizon_y - fh
+            local bw: i32 = i32_min(step + 1, (pc.rx + pc.rw) - col_x)
+            spec.x = col_x
+            spec.y = fy
+            spec.width = bw
+            spec.height = (pc.ry + pc.rh) - fy
+            spec.fill_top = far_c
+            spec.fill_bottom = far_c
+            surf.draw_rounded_box(s, &spec)
+
+            local d3: i32 = col_x - (pc.rx + ((pc.rw * 62) / 100))
+            if d3 < 0 then d3 = -d3 end
+            local d4: i32 = col_x - (pc.rx + ((pc.rw * 15) / 100))
+            if d4 < 0 then d4 = -d4 end
+            local nh1: i32 = near_h - ((d3 * near_h) / i32_max(1, (pc.rw * 48) / 100))
+            local nh2: i32 = ((near_h * 70) / 100) - ((d4 * near_h) / i32_max(1, (pc.rw * 36) / 100))
+            local nh: i32 = i32_max(0, i32_max(nh1, nh2))
+            local ny: i32 = (pc.ry + ((pc.rh * 72) / 100)) - nh
+            spec.y = ny
+            spec.height = (pc.ry + pc.rh) - ny
+            spec.fill_top = near_c
+            spec.fill_bottom = near_c
+            surf.draw_rounded_box(s, &spec)
+
+            col_x += step
+        end
+    end
+
+    function paint_backdrop(pc: *const PreviewCtx)
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local pv: *const types.PreviewSpec = pc.pv
+        local daylight_nl: bool = (pv.scene == types.PREVIEW_SCENE_NIGHT_LIGHT)
+        local rr: types.Rect
+        set_rect(&rr, pc.rx, pc.ry, pc.rw, pc.rh)
+
+        if pv.wallpaper_kind == 1 and (not daylight_nl) then
+            local fill_c: u32 = pv.solid_argb
+            if fill_c == 0 then
+                fill_c = calibrated_solid_accent(pc.accent, pc.theme)
+            else
+                fill_c = fill_c | 0xFF000000
+            end
+            local fc: u32 = apply_op(fill_c, pc.op)
+            draw_box(s, &rr, pc.rad_px, fc, fc, 0)
+        else
+            local found_slot: *const types.MediaSlot = 0 as *const types.MediaSlot
+            if (pc.pctx.media_slots as u64) ~= 0 and pc.pctx.media_slot_count > 0 then
+                for i in 0 ..< pc.pctx.media_slot_count do
+                    local sl: *const types.MediaSlot = &pc.pctx.media_slots[i as u64]
+                    if sl.node_id == pc.node_id and (sl.data as u64) ~= 0 and sl.kind == types.MEDIA_SLOT_RGBA and sl.w > 0 and sl.h > 0 then
+                        found_slot = sl
+                        break
+                    end
+                end
+            end
+
+            if (found_slot as u64) ~= 0 then
+                local mw: i64 = found_slot.w as i64
+                local mh: i64 = found_slot.h as i64
+                local bflags: u32 = surf.BLIT_FLAG_BILINEAR as u32
+                if pc.op < 255 then
+                    bflags = bflags | (surf.BLIT_FLAG_GLOBAL_ALPHA as u32) | ((pc.op as u32) << (surf.BLIT_ALPHA_SHIFT as u32))
+                end
+                if pv.wallpaper_fit == 1 and (not daylight_nl) then
+                    local matte: u32 = 0xFF1A1E26
+                    if pc.theme == (color.THEME_LIGHT as u32) then matte = 0xFF282E3A end
+                    local mc: u32 = apply_op(matte, pc.op)
+                    draw_box(s, &rr, pc.rad_px, mc, mc, 0)
+                    local cw: i32 = i32_max(1, ((pc.rw * 68) / 100))
+                    local ch: i32 = i32_max(1, ((pc.rh * 68) / 100))
+                    local dw: i32 = cw
+                    local dh: i32 = ch
+                    if (cw as i64) * mh <= (ch as i64) * mw then
+                        dh = i32_max(1, math.divide_signed_64((cw as i64) * mh, mw) as i32)
+                    else
+                        dw = i32_max(1, math.divide_signed_64((ch as i64) * mw, mh) as i32)
+                    end
+                    local bspec: surf.RetinaBlitSpec = {
+                        src_pixels = found_slot.data as u64,
+                        src_width = found_slot.w,
+                        src_height = found_slot.h,
+                        src_stride_px = found_slot.w,
+                        dst_x = pc.rx + ((pc.rw - dw) >> 1),
+                        dst_y = pc.ry + ((pc.rh - dh) >> 1),
+                        dst_width = dw,
+                        dst_height = dh,
+                        corner_radius = i32_min(pc.rad_px, 2),
+                        flags = bflags,
+                        _pad = 0,
+                    }
+                    surf.blit_retina(s, &bspec)
+                else
+                    local cw: i32 = found_slot.w as i32
+                    local ch: i32 = found_slot.h as i32
+                    local sx: i32 = 0
+                    local sy: i32 = 0
+                    if mw * (pc.rh as i64) > mh * (pc.rw as i64) then
+                        cw = i32_max(1, math.divide_signed_64(mh * (pc.rw as i64), pc.rh as i64) as i32)
+                        sx = ((found_slot.w as i32) - cw) >> 1
+                    else
+                        ch = i32_max(1, math.divide_signed_64(mw * (pc.rh as i64), pc.rw as i64) as i32)
+                        sy = ((found_slot.h as i32) - ch) >> 1
+                    end
+                    local off_bytes: u64 = (((sy as u64) * (found_slot.w as u64)) + (sx as u64)) * 4
+                    local bspec: surf.RetinaBlitSpec = {
+                        src_pixels = (found_slot.data as u64) + off_bytes,
+                        src_width = cw as u32,
+                        src_height = ch as u32,
+                        src_stride_px = found_slot.w,
+                        dst_x = pc.rx,
+                        dst_y = pc.ry,
+                        dst_width = pc.rw,
+                        dst_height = pc.rh,
+                        corner_radius = pc.rad_px,
+                        flags = bflags,
+                        _pad = 0,
+                    }
+                    surf.blit_retina(s, &bspec)
+                end
+            else
+                paint_procedural_wallpaper(pc, daylight_nl)
+            end
+        end
+
+        // Dark-mode wallpaper dimming veil (~23% black = 196/256 Porygon dim)
+        if pv.dim_wallpaper ~= 0 and pc.theme == (color.THEME_DARK as u32) and (not daylight_nl) then
+            local vc: u32 = apply_op(0x3B000000, pc.op)
+            draw_box(s, &rr, pc.rad_px, vc, vc, 0)
+        end
+    end
+
+    // Paint Wingull top bar (returns bar height in px)
+    function paint_wingull_bar(pc: *const PreviewCtx, ui_sc: u32): i32
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local pv: *const types.PreviewSpec = pc.pv
+        local base_pt: i32 = i32_clamp((pc.rh * 10) / i32_max(1, math.scale_q16(130, pc.sc)), 12, 16)
+        local bar_h: i32 = i32_clamp(math.scale_q16(base_pt, ui_sc), 12, (pc.rh * 22) / 100)
+
+        local t_q16: i32 = i32_clamp(pv.trans_cur_q16, 0, 65536)
+        local a_top: u32 = lerp_i32(255, 88, t_q16) as u32
+        local a_bot: u32 = lerp_i32(255, 10, t_q16) as u32
+        local r: types.Rect
+        set_rect(&r, pc.rx, pc.ry, pc.rw, bar_h)
+        draw_box(s, &r, 0, apply_op(a_top << 24, pc.op), apply_op(a_bot << 24, pc.op), 0)
+
+        // Typography (>= 8pt crisp Inter SemiBold)
+        local font_pt: i32 = i32_clamp((bar_h * 64) / i32_max(1, math.scale_q16(100, pc.sc)), 8, 15)
+        local tcfg: MiniTextCfg = {
+            ppem_q6 = (i32_max(8, math.scale_q16(font_pt, pc.sc)) as u32) << 6,
+            face = font.FACE_SANS_SEMIBOLD as u32,
+            fg = apply_op(0xF5FFFFFF, pc.op),
+            align = types.TEXT_START,
+            _pad0 = 0, _pad1 = 0,
+        }
+        local pad_x: i32 = i32_max(5, math.scale_q16(6, ui_sc))
+
+        // Left: "Applications"
+        set_rect(&r, pc.rx + pad_x, pc.ry, (pc.rw * 42) / 100, bar_h)
+        draw_text_line(pc.pctx, &r, "Applications", 12, &tcfg)
+
+        // Center: live Kelvin badge in NIGHT_LIGHT scene, or "14:30"
+        tcfg.align = types.TEXT_CENTER
+        if pv.scene == types.PREVIEW_SCENE_NIGHT_LIGHT then
+            local kbuf: [8]u8
+            local lvl: u32 = (pv.night_cur_q8 >> 8) as u32
+            local klen: u64 = format_kelvin(lvl, &kbuf[0])
+            set_rect(&r, pc.rx + (pc.rw / 4), pc.ry, pc.rw >> 1, bar_h)
+            draw_text_line(pc.pctx, &r, &kbuf[0], klen, &tcfg)
+        else
+            set_rect(&r, pc.rx + (pc.rw / 3), pc.ry, pc.rw / 3, bar_h)
+            draw_text_line(pc.pctx, &r, "14:30", 5, &tcfg)
+        end
+
+        // Right: 3 real symbolic VEX icons
+        local isz: i32 = i32_clamp((bar_h * 68) / 100, 8, 16)
+        local igap: i32 = i32_max(3, isz / 3)
+        local iy: i32 = pc.ry + ((bar_h - isz) >> 1)
+        local ix2: i32 = pc.rx + pc.rw - pad_x - isz
+        local ix1: i32 = ix2 - isz - igap
+        local ix0: i32 = ix1 - isz - igap
+        local icon_fg: u32 = apply_op(0xEEFFFFFF, pc.op)
+        local fb_c: u32 = apply_op(0xCCFFFFFF, pc.op)
+
+        set_rect(&r, ix2, iy, isz, isz)
+        if not draw_icon(pc.pctx, "system-shutdown-symbolic", 24, &r, icon_fg) then
+            set_rect(&r, ix2 + 2, iy + 2, i32_max(3, isz - 4), i32_max(3, isz - 4))
+            draw_box(s, &r, isz >> 1, fb_c, fb_c, 0)
+        end
+        set_rect(&r, ix1, iy, isz, isz)
+        if not draw_icon(pc.pctx, "notification-symbolic", 21, &r, icon_fg) then
+            set_rect(&r, ix1 + 2, iy + 2, i32_max(3, isz - 4), i32_max(3, isz - 4))
+            draw_box(s, &r, isz >> 1, fb_c, fb_c, 0)
+        end
+        set_rect(&r, ix0, iy, isz, isz)
+        if not draw_icon(pc.pctx, "network-wired-symbolic", 22, &r, icon_fg) then
+            set_rect(&r, ix0 + 2, iy + 2, i32_max(3, isz - 4), i32_max(3, isz - 4))
+            draw_box(s, &r, 2, fb_c, fb_c, 0)
+        end
+
+        return bar_h
+    end
+
+    // Paint a genuine miniature elementary / Pantheon CSD window
+    function paint_csd_window(pc: *const PreviewCtx, w: *const MiniWinSpec)
+        if w.w < 24 or w.h < 20 then return end
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local dark: bool = (w.force_lt == 0) and (pc.theme == (color.THEME_DARK as u32))
+
+        local body_c: u32 = 0xFFFAFAFA
+        local hdr_top: u32 = 0xFFECEEF1
+        local hdr_bot: u32 = 0xFFE6E8EC
+        local side_c: u32 = 0xFFF2F3F5
+        local bdr_c: u32 = 0x38000000
+        local div_c: u32 = 0x22000000
+        local title_c: u32 = 0xFF2D2F33
+        local skel_c: u32 = 0xFFDCDEE3
+        local skel2_c: u32 = 0xFFE6E8EC
+        local ctrl_c: u32 = 0xFFCFD3D9
+        if w.focused == 0 then
+            body_c = 0xFFECEEEF
+            hdr_top = 0xFFE3E5EA
+            hdr_bot = 0xFFDFE1E6
+            side_c = 0xFFE5E7EB
+            title_c = 0xFF6B707A
+        end
+        if dark then
+            if w.focused ~= 0 then
+                body_c = 0xFF2C2E33
+                hdr_top = 0xFF26282D
+                hdr_bot = 0xFF222429
+                side_c = 0xFF24262B
+                title_c = 0xFFECEDF0
+                skel_c = 0xFF42454D
+                skel2_c = 0xFF383B42
+                ctrl_c = 0xFF4A4E57
+            else
+                body_c = 0xFF24262B
+                hdr_top = 0xFF1F2126
+                hdr_bot = 0xFF1C1E23
+                side_c = 0xFF1F2126
+                title_c = 0xFF8B909B
+                skel_c = 0xFF34373E
+                skel2_c = 0xFF2E3138
+                ctrl_c = 0xFF3A3D45
+            end
+            bdr_c = 0x80000000
+            div_c = 0x50000000
+        end
+
+        body_c = apply_op(body_c, pc.op)
+        hdr_top = apply_op(hdr_top, pc.op)
+        hdr_bot = apply_op(hdr_bot, pc.op)
+        side_c = apply_op(side_c, pc.op)
+        bdr_c = apply_op(bdr_c, pc.op)
+        div_c = apply_op(div_c, pc.op)
+        title_c = apply_op(title_c, pc.op)
+        skel_c = apply_op(skel_c, pc.op)
+        skel2_c = apply_op(skel2_c, pc.op)
+        ctrl_c = apply_op(ctrl_c, pc.op)
+        local ac500: u32 = apply_op(pc.accent500, pc.op)
+        local ac700: u32 = apply_op(pc.accent700, pc.op)
+        local ac_bg: u32 = apply_op(pc.accent_bg, pc.op)
+        local ac_on: u32 = apply_op(pc.accent_on, pc.op)
+
+        // 1. Soft 2-layer elevation shadow + outer body
+        local r: types.Rect
+        set_rect(&r, w.x, w.y, w.w, w.h)
+        draw_win_shadow(s, &r, w.rad, dark, pc.op)
+        draw_box(s, &r, w.rad, body_c, body_c, bdr_c)
+
+        // 2. HeaderBar + 1px bottom hairline
+        local hh: i32 = i32_clamp(w.hdr_h, 12, w.h / 3)
+        set_rect(&r, w.x + 1, w.y + 1, w.w - 2, hh)
+        draw_box(s, &r, i32_max(0, w.rad - 1), hdr_top, hdr_bot, 0)
+        set_rect(&r, w.x + 1, w.y + hh, w.w - 2, 1)
+        draw_box(s, &r, 0, div_c, div_c, 0)
+
+        // Close (left) & Maximize (right) circles
+        local btn_d: i32 = i32_clamp((hh * 42) / 100, 4, 10)
+        local btn_pad: i32 = i32_max(4, hh / 3)
+        local btn_y: i32 = w.y + 1 + ((hh - btn_d) >> 1)
+        set_rect(&r, w.x + btn_pad, btn_y, btn_d, btn_d)
+        draw_box(s, &r, btn_d >> 1, ctrl_c, ctrl_c, 0)
+        set_rect(&r, w.x + w.w - btn_pad - btn_d, btn_y, btn_d, btn_d)
+        draw_box(s, &r, btn_d >> 1, ctrl_c, ctrl_c, 0)
+
+        // Header title (>= 8pt crisp Inter SemiBold)
+        local t_pt: i32 = i32_clamp((hh * 58) / i32_max(1, math.scale_q16(100, pc.sc)), 8, 16)
+        local tcfg: MiniTextCfg = {
+            ppem_q6 = (i32_max(8, math.scale_q16(t_pt, pc.sc)) as u32) << 6,
+            face = font.FACE_SANS_SEMIBOLD as u32,
+            fg = title_c,
+            align = types.TEXT_CENTER,
+            _pad0 = 0, _pad1 = 0,
+        }
+        if w.title_len > 0 then
+            set_rect(&r, w.x + btn_pad + btn_d + 4, w.y + 1, w.w - ((btn_pad + btn_d + 4) * 2), hh)
+            draw_text_line(pc.pctx, &r, w.title_ptr, w.title_len, &tcfg)
+        end
+
+        // Body interior
+        local bx: i32 = w.x + 1
+        local by: i32 = w.y + hh + 1
+        local bw: i32 = w.w - 2
+        local bh: i32 = w.h - hh - 2
+        if bh < 10 or bw < 16 then return end
+
+        local pad: i32 = i32_max(4, math.scale_q16(6, w.ui_sc))
+        local bar_h: i32 = i32_clamp(math.scale_q16(3, w.ui_sc), 2, 5)
+
+        if w.mode == 3 then
+            local rx: i32 = bx + pad
+            local rw: i32 = i32_max(8, bw - (pad * 2))
+            set_rect(&r, rx, by + pad, (rw * 55) / 100, bar_h)
+            draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
+            set_rect(&r, rx, by + pad + (bar_h * 3), (rw * 82) / 100, bar_h)
+            draw_box(s, &r, bar_h >> 1, skel2_c, skel2_c, 0)
+            if bh > pad * 2 + bar_h * 6 then
+                set_rect(&r, rx, by + pad + (bar_h * 6), (rw * 68) / 100, bar_h)
+                draw_box(s, &r, bar_h >> 1, skel2_c, skel2_c, 0)
+            end
+            return
+        end
+
+        if w.mode == 1 or w.mode == 2 then
+            local cx: i32 = bx + pad
+            local cw: i32 = i32_max(12, bw - (pad * 2))
+            local cy: i32 = by + pad
+            if w.mode == 2 then
+                local body_pt: i32 = i32_clamp(math.scale_q16(8, w.ui_sc), 8, 22)
+                local line_h: i32 = i32_max(11, (body_pt * 135) / 100)
+                tcfg.ppem_q6 = (body_pt as u32) << 6
+                tcfg.face = font.FACE_SANS_REGULAR as u32
+                tcfg.fg = title_c
+                tcfg.align = types.TEXT_START
+                set_rect(&r, cx, cy, cw, line_h)
+                draw_text_line(pc.pctx, &r, "Text and controls scale crisply.", 32, &tcfg)
+                cy += line_h + i32_max(3, pad / 2)
+                if cy + bar_h < by + bh - pad then
+                    set_rect(&r, cx, cy, (cw * 78) / 100, bar_h)
+                    draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
+                end
+            else
+                set_rect(&r, cx, cy, (cw * 58) / 100, bar_h + 1)
+                draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
+                cy += (bar_h * 3) + 2
+                for li in 0 ..< 3 do
+                    if cy + bar_h >= by + bh - pad - 12 then break end
+                    local lw: i32 = (cw * 90) / 100
+                    if li == 2 then lw = (cw * 64) / 100 end
+                    set_rect(&r, cx, cy, lw, bar_h)
+                    draw_box(s, &r, bar_h >> 1, skel2_c, skel2_c, 0)
+                    cy += (bar_h * 2) + 2
+                end
+            end
+
+            local dbtn_h: i32 = i32_clamp(math.scale_q16(13, w.ui_sc), 11, i32_max(12, bh / 3))
+            local dbtn_w: i32 = i32_clamp(math.scale_q16(36, w.ui_sc), 28, i32_max(30, cw / 2))
+            local dbtn_x: i32 = bx + bw - pad - dbtn_w
+            local dbtn_y: i32 = by + bh - pad - dbtn_h
+            if dbtn_y > by + 4 then
+                set_rect(&r, dbtn_x, dbtn_y, dbtn_w, dbtn_h)
+                draw_box(s, &r, i32_max(2, dbtn_h / 4), ac500, ac700, ac700)
+                tcfg.ppem_q6 = (i32_clamp((dbtn_h * 62) / 100, 8, 16) as u32) << 6
+                tcfg.face = font.FACE_SANS_SEMIBOLD as u32
+                tcfg.fg = ac_on
+                tcfg.align = types.TEXT_CENTER
+                draw_text_line(pc.pctx, &r, "Save", 4, &tcfg)
+            end
+            return
+        end
+
+        // Standard 2-column Pantheon window (sidebar + right settings pane with @accent switch & "Save")
+        local sb_w: i32 = (bw * 30) / 100
+        if sb_w >= 18 then
+            set_rect(&r, bx, by, sb_w, bh)
+            draw_box(s, &r, 0, side_c, side_c, 0)
+            set_rect(&r, bx + sb_w, by, 1, bh)
+            draw_box(s, &r, 0, div_c, div_c, 0)
+
+            local row_h: i32 = i32_clamp(math.scale_q16(11, w.ui_sc), 8, 18)
+            local rpad: i32 = i32_max(3, pad / 2)
+            local ry0: i32 = by + rpad
+            if ry0 + row_h < by + bh then
+                set_rect(&r, bx + 2, ry0, sb_w - 4, row_h)
+                draw_box(s, &r, 2, ac_bg, ac_bg, 0)
+                set_rect(&r, bx + 2, ry0 + 2, 2, row_h - 4)
+                draw_box(s, &r, 1, ac500, ac500, 0)
+                set_rect(&r, bx + 7, ry0 + ((row_h - bar_h) >> 1), i32_max(6, sb_w - 13), bar_h)
+                draw_box(s, &r, bar_h >> 1, ac500, ac500, 0)
+            end
+            for ri in 1 ..< 3 do
+                local ry: i32 = ry0 + ((ri as i32) * (row_h + 2))
+                if ry + row_h >= by + bh - 2 then break end
+                local rw_s: i32 = i32_max(5, ((sb_w - 12) * (85 - ((ri as i32) * 12))) / 100)
+                set_rect(&r, bx + 7, ry + ((row_h - bar_h) >> 1), rw_s, bar_h)
+                draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
+            end
+        else
+            sb_w = 0
+        end
+
+        local px: i32 = bx + sb_w + pad
+        local pw: i32 = i32_max(12, bw - sb_w - (pad * 2))
+        local py: i32 = by + pad
+
+        set_rect(&r, px, py, (pw * 58) / 100, bar_h + 1)
+        draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
+        py += (bar_h * 3) + 1
+        if py + bar_h < by + bh - pad then
+            set_rect(&r, px, py, (pw * 84) / 100, bar_h)
+            draw_box(s, &r, bar_h >> 1, skel2_c, skel2_c, 0)
+        end
+
+        // Miniature <switch> ON in @accent
+        local sw_h: i32 = i32_clamp(math.scale_q16(10, w.ui_sc), 8, 16)
+        local sw_w: i32 = (sw_h * 18) / 10
+        local sw_y: i32 = py + (bar_h * 3)
+        if sw_y + sw_h < by + bh - pad - 4 then
+            set_rect(&r, px, sw_y + ((sw_h - bar_h) >> 1), i32_max(8, pw - sw_w - 8), bar_h)
+            draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
+            local sw_x: i32 = px + pw - sw_w
+            set_rect(&r, sw_x, sw_y, sw_w, sw_h)
+            draw_box(s, &r, sw_h >> 1, ac500, ac700, 0)
+            local knob_d: i32 = i32_max(4, sw_h - 2)
+            set_rect(&r, sw_x + sw_w - knob_d - 1, sw_y + 1, knob_d, knob_d)
+            draw_box(s, &r, knob_d >> 1, apply_op(0xFFFFFFFF, pc.op), apply_op(0xFFF2F2F2, pc.op), 0)
+        end
+
+        // Bottom-right suggested "Save" button in @accent
+        local sbtn_h: i32 = i32_clamp(math.scale_q16(13, w.ui_sc), 10, i32_max(12, bh / 3))
+        local sbtn_w: i32 = i32_clamp(math.scale_q16(34, w.ui_sc), 26, i32_max(28, pw / 2))
+        local sbtn_x: i32 = px + pw - sbtn_w
+        local sbtn_y: i32 = by + bh - pad - sbtn_h
+        if sbtn_y > sw_y + sw_h + 2 then
+            set_rect(&r, sbtn_x, sbtn_y, sbtn_w, sbtn_h)
+            draw_box(s, &r, i32_max(2, sbtn_h / 4), ac500, ac700, ac700)
+            tcfg.ppem_q6 = (i32_clamp((sbtn_h * 62) / 100, 8, 14) as u32) << 6
+            tcfg.face = font.FACE_SANS_SEMIBOLD as u32
+            tcfg.fg = ac_on
+            tcfg.align = types.TEXT_CENTER
+            draw_text_line(pc.pctx, &r, "Save", 4, &tcfg)
+        end
+    end
+
+    // Compute resting Pelipper dock icon size and height, returning rest_y
+    function compute_dock_metrics(pc: *const PreviewCtx, ui_sc: u32, out_icon_px: *i32, out_dock_h: *i32): i32
+        local pv: *const types.PreviewSpec = pc.pv
+        local sz_q8: i32 = pv.dock_sz_cur_q8 as i32
+        if sz_q8 < (36 << 8) then sz_q8 = 48 << 8 end
+        local base_pt: i32 = 11 + (((sz_q8 - (36 << 8)) * 9) / (28 << 8))
+        local icon_px: i32 = i32_clamp(math.scale_q16(base_pt, ui_sc), 11, (pc.rh * 18) / 100)
+        local pad_v: i32 = i32_max(3, icon_px / 4)
+        local dock_h: i32 = icon_px + (pad_v * 2) + 2
+        local margin_b: i32 = i32_max(3, math.scale_q16(4, ui_sc))
+        local rest_y: i32 = pc.ry + pc.rh - margin_b - dock_h
+        if (out_icon_px as u64) ~= 0 then out_icon_px[0] = icon_px end
+        if (out_dock_h as u64) ~= 0 then out_dock_h[0] = dock_h end
+        return rest_y
+    end
+
+    // Paint frosted Pelipper dock with real full-color VEX icons, optional WS switcher & intellihide slide
+    function paint_pelipper_dock(pc: *const PreviewCtx, ui_sc: u32)
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local pv: *const types.PreviewSpec = pc.pv
+        local icon_px: i32 = 14
+        local dock_h: i32 = 22
+        local rest_y: i32 = compute_dock_metrics(pc, ui_sc, &icon_px, &dock_h)
+
+        local slide_q16: i32 = i32_clamp(pv.dock_slide_q16, 0, 65536)
+        local eased_slide: i32 = motion.ease_out_cubic(slide_q16 as u32) as i32
+        local slide_dist: i32 = dock_h + i32_max(6, math.scale_q16(8, ui_sc))
+        local dock_y: i32 = rest_y + (((slide_dist as i64) * (eased_slide as i64)) >> 16) as i32
+        if dock_y >= pc.ry + pc.rh then
+            return
+        end
+
+        local gap: i32 = i32_max(3, icon_px / 4)
+        local pad_h: i32 = i32_max(5, icon_px / 3)
+        local ws_q16: i32 = i32_clamp(pv.ws_cur_q16, 0, 65536)
+        local ws_extra: i32 = (((icon_px + gap + 5) as i64) * (ws_q16 as i64) >> 16) as i32
+        local apps_w: i32 = (5 * icon_px) + (4 * gap)
+        local dock_w: i32 = (pad_h * 2) + ws_extra + apps_w
+        if dock_w > pc.rw - 8 then dock_w = pc.rw - 8 end
+        local dock_x: i32 = pc.rx + ((pc.rw - dock_w) >> 1)
+        local dock_r: i32 = i32_max(4, dock_h / 3)
+
+        local dark: bool = (pc.theme == (color.THEME_DARK as u32))
+        local cap_bg: u32 = 0xC8F8F8FA
+        local cap_bdr: u32 = 0x48000000
+        local cap_hi: u32 = 0x90FFFFFF
+        local div_c: u32 = 0x38000000
+        if dark then
+            cap_bg = 0xC8282A30
+            cap_bdr = 0x90000000
+            cap_hi = 0x26FFFFFF
+            div_c = 0x55FFFFFF
+        end
+
+        local r: types.Rect
+        set_rect(&r, dock_x, dock_y, dock_w, dock_h)
+        draw_win_shadow(s, &r, dock_r, dark, pc.op)
+        draw_box_hi(s, &r, dock_r, apply_op(cap_bg, pc.op), apply_op(cap_bdr, pc.op), apply_op(cap_hi, pc.op))
+
+        local ix: i32 = dock_x + pad_h
+        local iy: i32 = dock_y + ((dock_h - icon_px) >> 1) - 1
+
+        if ws_extra >= 6 then
+            local ws_sz: i32 = i32_clamp((icon_px * ws_q16) >> 16, 4, icon_px)
+            local ws_y: i32 = dock_y + ((dock_h - ws_sz) >> 1) - 1
+            set_rect(&r, ix, ws_y, ws_sz, ws_sz)
+            if not draw_icon(pc.pctx, "multitasking-view", 17, &r, 0) then
+                draw_box(s, &r, i32_max(2, ws_sz / 4), apply_op(0xFF4A90D9, pc.op), apply_op(0xFF2E6CB8, pc.op), 0)
+            end
+            local div_x: i32 = ix + ws_extra - 3
+            set_rect(&r, div_x, dock_y + 4, 1, dock_h - 8)
+            draw_box(s, &r, 0, apply_op(div_c, pc.op), apply_op(div_c, pc.op), 0)
+            ix += ws_extra
+        end
+
+        local ac500: u32 = apply_op(pc.accent500, pc.op)
+        for di in 0 ..< 5 do
+            local drew: bool = false
+            local fb_c: u32 = 0xFF3689E6
+            set_rect(&r, ix, iy, icon_px, icon_px)
+            if di == 0 then
+                drew = draw_icon(pc.pctx, "utilities-terminal", 18, &r, 0)
+                fb_c = 0xFF2C323B
+            elseif di == 1 then
+                drew = draw_icon(pc.pctx, "system-file-manager", 19, &r, 0)
+                fb_c = 0xFF4898E8
+            elseif di == 2 then
+                drew = draw_icon(pc.pctx, "preferences-system", 18, &r, 0)
+                fb_c = 0xFF6B7785
+            elseif di == 3 then
+                drew = draw_icon(pc.pctx, "accessories-text-editor", 23, &r, 0)
+                fb_c = 0xFFE69A36
+            else
+                drew = draw_icon(pc.pctx, "accessories-calculator", 22, &r, 0)
+                fb_c = 0xFF46A65A
+            end
+            if not drew then
+                local fc: u32 = apply_op(fb_c, pc.op)
+                draw_box(s, &r, i32_max(2, icon_px / 4), fc, fc, apply_op(0x30000000, pc.op))
+            end
+            if di == 2 then
+                local dot_d: i32 = i32_clamp(icon_px / 5, 2, 4)
+                set_rect(&r, ix + ((icon_px - dot_d) >> 1), dock_y + dock_h - dot_d - 1, dot_d, dot_d)
+                draw_box(s, &r, dot_d >> 1, ac500, ac500, 0)
+            end
+            ix += icon_px + gap
+        end
+    end
+
+    // Porygon's exact 12-bit linear-light Night Light Kelvin post-pass over the clipped rounded preview rect
+    function apply_night_light_postpass(pc: *const PreviewCtx)
+        local strength: u32 = (pc.pv.night_cur_q8 >> 8) as u32
+        if strength == 0 then return end
+        if strength > 100 then strength = 100 end
+
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local x0: i32 = i32_max(pc.rx, s.clip_x0)
+        local y0: i32 = i32_max(pc.ry, s.clip_y0)
+        local x1: i32 = i32_min(pc.rx + pc.rw, s.clip_x1)
+        local y1: i32 = i32_min(pc.ry + pc.rh, s.clip_y1)
+        if x0 >= x1 or y0 >= y1 then return end
+
+        local gmul: u32 = 256 - (math.divide_unsigned_64((strength as u64) * 108, 100) as u32)
+        local bmul: u32 = 256 - (math.divide_unsigned_64((strength as u64) * 212, 100) as u32)
+        local g_lut: [256]u8
+        local b_lut: [256]u8
+        for i in 0 ..< 256 do
+            local lin: u32 = color.to_linear12(i as u32)
+            g_lut[i] = color.from_linear12(((lin * gmul) + 128) >> 8) as u8
+            b_lut[i] = color.from_linear12(((lin * bmul) + 128) >> 8) as u8
+        end
+
+        local pixels: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local rad: i32 = pc.rad_px
+        local rr: i32 = rad * rad
+        local rx0: i32 = pc.rx + rad
+        local rx1: i32 = pc.rx + pc.rw - rad - 1
+        local ry0: i32 = pc.ry + rad
+        local ry1: i32 = pc.ry + pc.rh - rad - 1
+
+        local py: i32 = y0
+        while py < y1 do
+            local row_off: u64 = (py as u64) * stride
+            local dy: i32 = 0
+            if rad > 0 then
+                if py < ry0 then
+                    dy = ry0 - py
+                elseif py > ry1 then
+                    dy = py - ry1
+                end
+            end
+            local dy2: i32 = dy * dy
+            local px: i32 = x0
+            while px < x1 do
+                local inside: bool = true
+                if dy > 0 then
+                    if px < rx0 then
+                        local dx: i32 = rx0 - px
+                        if (dx * dx) + dy2 > rr then inside = false end
+                    elseif px > rx1 then
+                        local dx: i32 = px - rx1
+                        if (dx * dx) + dy2 > rr then inside = false end
+                    end
+                end
+                if inside then
+                    local idx: u64 = row_off + (px as u64)
+                    local p: u32 = pixels[idx]
+                    local g: u32 = g_lut[((p >> 8) & 0xFF) as u64] as u32
+                    local b: u32 = b_lut[(p & 0xFF) as u64] as u32
+                    pixels[idx] = (p & 0xFFFF0000) | (g << 8) | b
+                end
+                px += 1
+            end
+            py += 1
+        end
+    end
+
+    // Paint Hot Corners scene choreography (cursor glide + corner pulse + overview/apps/maximize action)
+    function paint_scene_hot_corners(pc: *const PreviewCtx, bar_h: i32)
+        local s: *blit.BlitSurface = pc.pctx.surface
+        local pv: *const types.PreviewSpec = pc.pv
+        local wy: i32 = pc.ry + bar_h + 4
+        local wh: i32 = pc.rh - bar_h - 8
+        local r: types.Rect
+
+        local dc: u8 = pv.hc_demo_corner & 3
+        local action: u8 = 0
+        if pv.hot_corners_enabled ~= 0 then
+            if dc == 0 then action = pv.hc_tl
+            elseif dc == 1 then action = pv.hc_tr
+            elseif dc == 2 then action = pv.hc_bl
+            else action = pv.hc_br end
+        end
+
+        local move_q16: i32 = 0
+        local act_q16: i32 = 0
+        local pulse_q16: i32 = 0
+        local show_cursor: bool = false
+        if pv.hot_corners_enabled ~= 0 and action ~= 0 then
+            show_cursor = true
+            if pc.tree.reduce_motion ~= 0 then
+                move_q16 = 65536
+                act_q16 = 65536
+                pulse_q16 = 45000
+            elseif pv.animate ~= 0 and pv.anim_start_ns ~= 0 and pv.anim_now_ns > pv.anim_start_ns then
+                local period: u32 = pv.anim_period_ms
+                if period < 1000 then period = 3800 end
+                local el_ms: u64 = math.divide_unsigned_64(pv.anim_now_ns - pv.anim_start_ns, 1000000)
+                local q: u64 = math.divide_unsigned_64(el_ms, period as u64)
+                local ms: u32 = (el_ms - (q * (period as u64))) as u32
+                if ms < 500 then
+                    move_q16 = 0
+                elseif ms < 1150 then
+                    move_q16 = motion.ease_in_out_cubic(phase_q16(ms, 500, 1150)) as i32
+                elseif ms < 2500 then
+                    move_q16 = 65536
+                    if ms < 1550 then
+                        act_q16 = motion.ease_out_cubic(phase_q16(ms, 1150, 1550)) as i32
+                        pulse_q16 = motion.ease_out_cubic(phase_q16(ms, 1100, 1380)) as i32
+                    else
+                        act_q16 = 65536
+                        pulse_q16 = 28000
+                    end
+                elseif ms < 3100 then
+                    local rev: i32 = motion.ease_in_out_cubic(phase_q16(ms, 2500, 3100)) as i32
+                    move_q16 = 65536 - rev
+                    act_q16 = 65536 - rev
+                end
+            end
+        end
+
+        if action == 1 and act_q16 > 0 then
+            local dim_c: u32 = apply_op((((act_q16 as u64) * 110) >> 16) as u32 << 24, pc.op)
+            set_rect(&r, pc.rx, pc.ry + bar_h, pc.rw, pc.rh - bar_h)
+            draw_box(s, &r, 0, dim_c, dim_c, 0)
+        end
+
+        local bw0: i32 = (pc.rw * 46) / 100
+        local bh0: i32 = (wh * 56) / 100
+        local bx0: i32 = pc.rx + ((pc.rw * 10) / 100)
+        local by0: i32 = wy + ((wh * 8) / 100)
+
+        local fw0: i32 = (pc.rw * 58) / 100
+        local fh0: i32 = (wh * 64) / 100
+        local fx0: i32 = pc.rx + ((pc.rw * 28) / 100)
+        local fy0: i32 = wy + ((wh * 16) / 100)
+
+        local back_w: MiniWinSpec = {
+            x = bx0, y = by0, w = bw0, h = bh0,
+            hdr_h = i32_max(12, math.scale_q16(13, pc.sc)),
+            rad = i32_max(3, math.scale_q16(4, pc.sc)),
+            ui_sc = pc.sc,
+            focused = 0, force_lt = 0, mode = 3, _pad0 = 0,
+            title_ptr = "Files", title_len = 5,
+        }
+        local front_w: MiniWinSpec = {
+            x = fx0, y = fy0, w = fw0, h = fh0,
+            hdr_h = i32_max(13, math.scale_q16(14, pc.sc)),
+            rad = i32_max(4, math.scale_q16(5, pc.sc)),
+            ui_sc = pc.sc,
+            focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
+            title_ptr = "Settings", title_len = 8,
+        }
+
+        if action == 1 and act_q16 > 0 then
+            local tw: i32 = (pc.rw * 40) / 100
+            local th: i32 = (wh * 48) / 100
+            local ty: i32 = wy + ((wh - th) >> 1) - 4
+            back_w.x = lerp_i32(bx0, pc.rx + ((pc.rw * 7) / 100), act_q16)
+            back_w.y = lerp_i32(by0, ty, act_q16)
+            back_w.w = lerp_i32(bw0, tw, act_q16)
+            back_w.h = lerp_i32(bh0, th, act_q16)
+            front_w.x = lerp_i32(fx0, pc.rx + ((pc.rw * 53) / 100), act_q16)
+            front_w.y = lerp_i32(fy0, ty, act_q16)
+            front_w.w = lerp_i32(fw0, tw, act_q16)
+            front_w.h = lerp_i32(fh0, th, act_q16)
+        elseif action == 3 and act_q16 > 0 then
+            local rest_y: i32 = compute_dock_metrics(pc, pc.sc, 0 as *i32, 0 as *i32)
+            front_w.x = lerp_i32(fx0, pc.rx + 3, act_q16)
+            front_w.y = lerp_i32(fy0, pc.ry + bar_h + 2, act_q16)
+            front_w.w = lerp_i32(fw0, pc.rw - 6, act_q16)
+            front_w.h = lerp_i32(fh0, i32_max(28, rest_y - (pc.ry + bar_h) - 5), act_q16)
+        end
+
+        paint_csd_window(pc, &back_w)
+        paint_csd_window(pc, &front_w)
+        paint_pelipper_dock(pc, pc.sc)
+
+        // Action == 2: mini Wingull Applications launcher popover top-left
+        if action == 2 and act_q16 > 2048 then
+            local pop_w: i32 = (pc.rw * 38) / 100
+            local pop_h: i32 = (wh * 48) / 100
+            local pop_x: i32 = pc.rx + 6
+            local pop_y: i32 = pc.ry + bar_h + 3 - lerp_i32(6, 0, act_q16)
+            local pop_op: u8 = eff_op(pc.op, ((act_q16 * 255) >> 16) as u8)
+            local pop_bg: u32 = 0xF5FAFAFA
+            local pop_bdr: u32 = 0x38000000
+            if pc.theme == (color.THEME_DARK as u32) then
+                pop_bg = 0xF52A2C32
+                pop_bdr = 0x80000000
+            end
+            set_rect(&r, pop_x, pop_y, pop_w, pop_h)
+            draw_win_shadow(s, &r, 5, pc.theme == (color.THEME_DARK as u32), pop_op)
+            local pbg: u32 = apply_op(pop_bg, pop_op)
+            draw_box(s, &r, 5, pbg, pbg, apply_op(pop_bdr, pop_op))
+            local tile_s: i32 = i32_clamp((pop_w - 20) / 3, 8, 16)
+            local gx0: i32 = pop_x + ((pop_w - (tile_s * 3 + 8)) >> 1)
+            local gy0: i32 = pop_y + 8
+            for gi in 0 ..< 6 do
+                local col: i32 = (gi as i32) - (((gi as i32) / 3) * 3)
+                local row: i32 = (gi as i32) / 3
+                local tc: u32 = pc.accent500
+                if gi == 1 then tc = 0xFF46A65A
+                elseif gi == 2 then tc = 0xFFE69A36
+                elseif gi == 3 then tc = 0xFF9B59B6
+                elseif gi == 4 then tc = 0xFFE74C3C
+                elseif gi == 5 then tc = 0xFF5D6D7E end
+                local ftc: u32 = apply_op(tc, pop_op)
+                set_rect(&r, gx0 + (col * (tile_s + 4)), gy0 + (row * (tile_s + 5)), tile_s, tile_s)
+                draw_box(s, &r, i32_max(2, tile_s / 4), ftc, ftc, 0)
+            end
+        end
+
+        // Subtle @accent corner glow indicators on every configured corner
+        if pv.hot_corners_enabled ~= 0 then
+            local gsz: i32 = i32_clamp(math.scale_q16(18, pc.sc), 12, 28)
+            local c_base: u32 = apply_op((pc.accent500 & 0x00FFFFFF) | 0x4C000000, pc.op)
+            local c_pulse: u32 = apply_op((pc.accent500 & 0x00FFFFFF) | (((76 + ((pulse_q16 * 140) >> 16)) as u32) << 24), pc.op)
+            if pv.hc_tl ~= 0 then
+                local cc: u32 = c_base
+                if dc == 0 and pulse_q16 > 0 then cc = c_pulse end
+                set_rect(&r, pc.rx - (gsz >> 1), pc.ry - (gsz >> 1), gsz, gsz)
+                draw_box(s, &r, gsz >> 1, cc, cc, 0)
+            end
+            if pv.hc_tr ~= 0 then
+                local cc: u32 = c_base
+                if dc == 1 and pulse_q16 > 0 then cc = c_pulse end
+                set_rect(&r, pc.rx + pc.rw - (gsz >> 1), pc.ry - (gsz >> 1), gsz, gsz)
+                draw_box(s, &r, gsz >> 1, cc, cc, 0)
+            end
+            if pv.hc_bl ~= 0 then
+                local cc: u32 = c_base
+                if dc == 2 and pulse_q16 > 0 then cc = c_pulse end
+                set_rect(&r, pc.rx - (gsz >> 1), pc.ry + pc.rh - (gsz >> 1), gsz, gsz)
+                draw_box(s, &r, gsz >> 1, cc, cc, 0)
+            end
+            if pv.hc_br ~= 0 then
+                local cc: u32 = c_base
+                if dc == 3 and pulse_q16 > 0 then cc = c_pulse end
+                set_rect(&r, pc.rx + pc.rw - (gsz >> 1), pc.ry + pc.rh - (gsz >> 1), gsz, gsz)
+                draw_box(s, &r, gsz >> 1, cc, cc, 0)
+            end
+        end
+
+        // Real "cursor-default" VEX pointer gliding from center to demo corner
+        if show_cursor then
+            local csz: i32 = i32_clamp(math.scale_q16(14, pc.sc), 12, 22)
+            local sx: i32 = pc.rx + (pc.rw >> 1)
+            local sy: i32 = pc.ry + (pc.rh >> 1)
+            local tx: i32 = pc.rx + 3
+            local ty: i32 = pc.ry + 3
+            if dc == 1 then tx = pc.rx + pc.rw - csz + 2; ty = pc.ry + 3
+            elseif dc == 2 then tx = pc.rx + 3; ty = pc.ry + pc.rh - csz + 2
+            elseif dc == 3 then tx = pc.rx + pc.rw - csz + 2; ty = pc.ry + pc.rh - csz + 2 end
+            local cx: i32 = lerp_i32(sx, tx, move_q16)
+            local cy: i32 = lerp_i32(sy, ty, move_q16)
+            set_rect(&r, cx, cy, csz, csz)
+            if not draw_icon(pc.pctx, "cursor-default", 14, &r, 0) then
+                set_rect(&r, cx, cy, 7, 7)
+                draw_box(s, &r, 3, apply_op(0xFFFFFFFF, pc.op), apply_op(0xFFE8E8E8, pc.op), apply_op(0xCC000000, pc.op))
+            end
+        end
+    end
+
+    // Main portable entry point called from render.hydro when a <canvas> has an attached PreviewSpec
+    export function paint(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, pv: *const types.PreviewSpec, sc: u32, xf: *const types.PaintXform)
+        if (pv as u64) == 0 or (ctx.surface as u64) == 0 then
+            return
+        end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        local st: *const types.ComputedStyle = &n.style
+        local op: u8 = eff_op(st.opacity, xf.alpha_u8)
+        if op == 0 then return end
+
+        local pad_l: i32 = math.scale_q16(st.padding.left + st.border_w.left, sc)
+        local pad_r: i32 = math.scale_q16(st.padding.right + st.border_w.right, sc)
+        local pad_t: i32 = math.scale_q16(st.padding.top + st.border_w.top, sc)
+        local pad_b: i32 = math.scale_q16(st.padding.bottom + st.border_w.bottom, sc)
+        local ox: i32 = n.box_px.x + xf.dx_px + pad_l
+        local oy: i32 = n.box_px.y + xf.dy_px + pad_t
+        local ow: i32 = i32_max(0, n.box_px.w - pad_l - pad_r)
+        local oh: i32 = i32_max(0, n.box_px.h - pad_t - pad_b)
+        if ow < 48 or oh < 32 then return end
+
+        local rad_px: i32 = math.scale_q16(st.radius.top, sc)
+        if rad_px <= 0 then rad_px = i32_max(4, math.scale_q16(6, sc)) end
+
+        local rx: i32 = ox
+        local ry: i32 = oy
+        local rw: i32 = ow
+        local rh: i32 = oh
+        local inner_rad: i32 = rad_px
+        local r: types.Rect
+
+        if pv.show_bezel ~= 0 then
+            local bz: i32 = i32_max(3, math.scale_q16(3, sc))
+            set_rect(&r, ox, oy, ow, oh)
+            draw_box_hi(ctx.surface, &r, rad_px + 2, apply_op(0xFF161920, op), apply_op(0xFF3A3F4C, op), apply_op(0x30FFFFFF, op))
+            rx = ox + bz
+            ry = oy + bz
+            rw = i32_max(32, ow - (bz * 2))
+            rh = i32_max(24, oh - (bz * 2))
+            inner_rad = i32_max(2, rad_px - 1)
+        end
+
+        local eff_theme: u32 = tree.theme
+        if pv.theme == 0 then eff_theme = color.THEME_LIGHT as u32
+        elseif pv.theme == 1 then eff_theme = color.THEME_DARK as u32 end
+        local eff_accent: u32 = tree.accent
+        if pv.accent < (color.ACCENT_COUNT as u8) then
+            eff_accent = pv.accent as u32
+        end
+        local a500: u32 = color.accent_shade(eff_accent, color.SHADE_500 as u32)
+        local a700: u32 = color.accent_shade(eff_accent, color.SHADE_700 as u32)
+        local a_on: u32 = color.contrast_ink(a500)
+        local a_bg: u32 = (a500 & 0x00FFFFFF) | 0x26000000
+        if eff_theme == (color.THEME_DARK as u32) then
+            a_bg = (a500 & 0x00FFFFFF) | 0x38000000
+        end
+
+        local pc: PreviewCtx = {
+            tree = tree,
+            pctx = ctx,
+            pv = pv,
+            node_id = node_id,
+            rx = rx, ry = ry, rw = rw, rh = rh,
+            rad_px = inner_rad,
+            sc = sc,
+            theme = eff_theme,
+            accent = eff_accent,
+            accent500 = a500,
+            accent700 = a700,
+            accent_on = a_on,
+            accent_bg = a_bg,
+            op = op,
+            _pad0 = 0, _pad1 = 0,
+        }
+
+        local s: *blit.BlitSurface = ctx.surface
+        local cx0: i32 = s.clip_x0
+        local cy0: i32 = s.clip_y0
+        local cx1: i32 = s.clip_x1
+        local cy1: i32 = s.clip_y1
+        local nx0: i32 = i32_max(cx0, rx)
+        local ny0: i32 = i32_max(cy0, ry)
+        local nx1: i32 = i32_min(cx1, rx + rw)
+        local ny1: i32 = i32_min(cy1, ry + rh)
+        if nx0 >= nx1 or ny0 >= ny1 then return end
+        blit.set_clip(s, nx0, ny0, nx1, ny1)
+
+        // 1. Wallpaper backdrop (always 100% physical pixels)
+        paint_backdrop(&pc)
+
+        // Effective UI scale for SCALE scene
+        local ui_sc: u32 = sc
+        if pv.scene == types.PREVIEW_SCENE_SCALE then
+            local sp_q8: u32 = pv.cur_scale_pct_q8 as u32
+            if sp_q8 < (100 << 8) then sp_q8 = 100 << 8 end
+            ui_sc = math.divide_unsigned_64((sc as u64) * (sp_q8 as u64), (100 << 8) as u64) as u32
+        end
+
+        // 2. Wingull top bar
+        local bar_h: i32 = paint_wingull_bar(&pc, ui_sc)
+        local wy: i32 = ry + bar_h + 4
+        local wh: i32 = i32_max(20, rh - bar_h - 8)
+
+        // 3. Scene-specific composition
+        if pv.scene == types.PREVIEW_SCENE_STYLE then
+            local back_w: MiniWinSpec = {
+                x = rx + ((rw * 9) / 100),
+                y = wy + ((wh * 5) / 100),
+                w = (rw * 48) / 100,
+                h = (wh * 55) / 100,
+                hdr_h = i32_max(12, math.scale_q16(13, sc)),
+                rad = i32_max(3, math.scale_q16(4, sc)),
+                ui_sc = sc, focused = 0, force_lt = 0, mode = 3, _pad0 = 0,
+                title_ptr = "Files", title_len = 5,
+            }
+            local front_w: MiniWinSpec = {
+                x = rx + ((rw * 24) / 100),
+                y = wy + ((wh * 14) / 100),
+                w = (rw * 62) / 100,
+                h = (wh * 64) / 100,
+                hdr_h = i32_max(13, math.scale_q16(14, sc)),
+                rad = i32_max(4, math.scale_q16(5, sc)),
+                ui_sc = sc, focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
+                title_ptr = "Settings", title_len = 8,
+            }
+            paint_csd_window(&pc, &back_w)
+            paint_csd_window(&pc, &front_w)
+            paint_pelipper_dock(&pc, sc)
+
+        elseif pv.scene == types.PREVIEW_SCENE_WALLPAPER then
+            local win_w: MiniWinSpec = {
+                x = rx + ((rw * 44) / 100),
+                y = wy + ((wh * 14) / 100),
+                w = (rw * 46) / 100,
+                h = (wh * 56) / 100,
+                hdr_h = i32_max(12, math.scale_q16(13, sc)),
+                rad = i32_max(4, math.scale_q16(5, sc)),
+                ui_sc = sc, focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
+                title_ptr = "Settings", title_len = 8,
+            }
+            paint_csd_window(&pc, &win_w)
+            paint_pelipper_dock(&pc, sc)
+
+        elseif pv.scene == types.PREVIEW_SCENE_DOCK then
+            local rest_y: i32 = compute_dock_metrics(&pc, sc, 0 as *i32, 0 as *i32)
+            local exp_q16: i32 = dock_expand_q16(pv, tree.reduce_motion) as i32
+            local win_y: i32 = wy + ((wh * 6) / 100)
+            local calm_bot: i32 = i32_max(win_y + 36, rest_y - i32_max(10, math.scale_q16(14, sc)))
+            local max_bot: i32 = rest_y - i32_max(3, math.scale_q16(4, sc))
+            if pv.dock_intellihide ~= 0 then
+                max_bot = ry + rh - i32_max(4, math.scale_q16(5, sc))
+            end
+            local cur_bot: i32 = lerp_i32(calm_bot, max_bot, exp_q16)
+            local win_w: MiniWinSpec = {
+                x = rx + ((rw * 16) / 100),
+                y = win_y,
+                w = (rw * 68) / 100,
+                h = i32_max(32, cur_bot - win_y),
+                hdr_h = i32_max(13, math.scale_q16(14, sc)),
+                rad = i32_max(4, math.scale_q16(5, sc)),
+                ui_sc = sc, focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
+                title_ptr = "Settings", title_len = 8,
+            }
+            paint_csd_window(&pc, &win_w)
+            paint_pelipper_dock(&pc, sc)
+
+        elseif pv.scene == types.PREVIEW_SCENE_NIGHT_LIGHT then
+            local win_w: MiniWinSpec = {
+                x = rx + ((rw * 18) / 100),
+                y = wy + ((wh * 10) / 100),
+                w = (rw * 64) / 100,
+                h = (wh * 64) / 100,
+                hdr_h = i32_max(13, math.scale_q16(14, sc)),
+                rad = i32_max(4, math.scale_q16(5, sc)),
+                ui_sc = sc, focused = 1, force_lt = 1, mode = 1, _pad0 = 0,
+                title_ptr = "Evening Reading", title_len = 15,
+            }
+            paint_csd_window(&pc, &win_w)
+            paint_pelipper_dock(&pc, sc)
+
+        elseif pv.scene == types.PREVIEW_SCENE_SCALE then
+            local w_base: i32 = (rw * 50) / 100
+            local h_base: i32 = (wh * 48) / 100
+            local sp_q8: u32 = pv.cur_scale_pct_q8 as u32
+            if sp_q8 < (100 << 8) then sp_q8 = 100 << 8 end
+            local sw_px: i32 = i32_clamp(math.divide_unsigned_64((w_base as u64) * (sp_q8 as u64), (100 << 8) as u64) as i32, w_base, rw - 12)
+            local sh_px: i32 = i32_clamp(math.divide_unsigned_64((h_base as u64) * (sp_q8 as u64), (100 << 8) as u64) as i32, h_base, (wh * 72) / 100)
+            local win_w: MiniWinSpec = {
+                x = rx + ((rw - sw_px) >> 1),
+                y = wy + ((wh - sh_px) / 3),
+                w = sw_px,
+                h = sh_px,
+                hdr_h = i32_max(13, math.scale_q16(13, ui_sc)),
+                rad = i32_max(4, math.scale_q16(5, ui_sc)),
+                ui_sc = ui_sc, focused = 1, force_lt = 0, mode = 2, _pad0 = 0,
+                title_ptr = "Documents", title_len = 9,
+            }
+            paint_csd_window(&pc, &win_w)
+            paint_pelipper_dock(&pc, ui_sc)
+
+        else
+            paint_scene_hot_corners(&pc, bar_h)
+        end
+
+        // 4. Porygon's exact 12-bit linear-light Night Light Kelvin post-pass
+        if pv.night_cur_q8 > 0 then
+            apply_night_light_postpass(&pc)
+        end
+
+        // 5. Crisp 1px inner perimeter hairline frame
+        local frame_c: u32 = 0x26000000
+        if eff_theme == (color.THEME_DARK as u32) then frame_c = 0x38FFFFFF end
+        set_rect(&r, rx, ry, rw, rh)
+        draw_box(s, &r, inner_rad, 0, 0, apply_op(frame_c, op))
+
+        blit.set_clip(s, cx0, cy0, cx1, cy1)
+    end
+
+end

@@ -118,24 +118,24 @@ struct MiloticCtx, layout=c
     _pad0: u16
     _pad1: u32
 end
-assert MiloticCtx.SIZE == 13096
+assert MiloticCtx.SIZE == 13112
 assert MiloticCtx.tree == 0
-assert MiloticCtx.sheet == 10392
-assert MiloticCtx.fonts == 12504
-assert MiloticCtx.paint_ctx == 12896
-assert MiloticCtx.surface == 13008
-assert MiloticCtx.font_cache_ptr == 13048
-assert MiloticCtx.font_cache_cap == 13056
-assert MiloticCtx.fonts_loaded == 13064
-assert MiloticCtx.theme == 13068
-assert MiloticCtx.accent == 13072
-assert MiloticCtx.scale_q16 == 13076
-assert MiloticCtx.viewport_w == 13080
-assert MiloticCtx.viewport_h == 13084
-assert MiloticCtx.last_cursor == 13088
-assert MiloticCtx.event_pending == 13089
-assert MiloticCtx._pad0 == 13090
-assert MiloticCtx._pad1 == 13092
+assert MiloticCtx.sheet == 10408
+assert MiloticCtx.fonts == 12520
+assert MiloticCtx.paint_ctx == 12912
+assert MiloticCtx.surface == 13024
+assert MiloticCtx.font_cache_ptr == 13064
+assert MiloticCtx.font_cache_cap == 13072
+assert MiloticCtx.fonts_loaded == 13080
+assert MiloticCtx.theme == 13084
+assert MiloticCtx.accent == 13088
+assert MiloticCtx.scale_q16 == 13092
+assert MiloticCtx.viewport_w == 13096
+assert MiloticCtx.viewport_h == 13100
+assert MiloticCtx.last_cursor == 13104
+assert MiloticCtx.event_pending == 13105
+assert MiloticCtx._pad0 == 13106
+assert MiloticCtx._pad1 == 13108
 
 contract align16
     inputs    abi.arg0
@@ -810,7 +810,7 @@ note_event:
             r_s0 := a1
             if r_s0 ~= 0 then
             t0 := r_s1
-            t1 = 13089
+            t1 = 13105
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -837,7 +837,7 @@ milotic_footprint:
             addr_stack @t0, frame.l1
             a1 := t0
             invoke resolve_limits
-            t0 = 13096
+            t0 = 13112
             a0 := t0
             invoke align16
             t0 := r0
@@ -956,7 +956,7 @@ milotic_init:
             invoke resolve_limits
             t0 = 0
             r_s3 := t0
-            t0 = 13096
+            t0 = 13112
             mem64[stack + frame.e0] = t0
             .L2:
             t1 = mem64[stack + frame.e0]
@@ -978,7 +978,7 @@ milotic_init:
             .L4:
             t0 := r_s2
             r_s0 := t0
-            t0 = 13096
+            t0 = 13112
             a0 := t0
             invoke align16
             t0 := r0
@@ -1118,7 +1118,7 @@ milotic_init:
             a2 := t0
             invoke milotic.set_tree_graphs
             t0 := r_s0
-            t1 = 10392
+            t1 = 10408
             t0 += t1
             a0 := t0
             a1 = mem64[stack + frame.l10]
@@ -1132,7 +1132,7 @@ milotic_init:
             invoke milotic.init_stylesheet
             t0 := r0
             t0 := r_s0
-            t1 = 10392
+            t1 = 10408
             t0 += t1
             a0 := t0
             a1 = mem64[stack + frame.l12]
@@ -1141,50 +1141,50 @@ milotic_init:
             a2 := t0
             invoke milotic.set_stylesheet_tracks
             t0 = mem64[stack + frame.l14]
-            mem64[r_s0 + 13048] = t0
+            mem64[r_s0 + 13064] = t0
             addr_stack @t0, frame.l4
             t0 = mem32[t0 + 24]
-            mem64[r_s0 + 13056] = t0
-            t0 = 0
-            mem32[r_s0 + 13064] = t0
-            t0 = 0
-            t0:32 := t0:32
-            mem32[r_s0 + 13068] = t0
-            t0 = 0
-            t0:32 := t0:32
-            mem32[r_s0 + 13072] = t0
-            movi @t0, 65536
-            t0:32 := t0:32
-            mem32[r_s0 + 13076] = t0
+            mem64[r_s0 + 13072] = t0
             t0 = 0
             mem32[r_s0 + 13080] = t0
             t0 = 0
+            t0:32 := t0:32
             mem32[r_s0 + 13084] = t0
+            t0 = 0
+            t0:32 := t0:32
+            mem32[r_s0 + 13088] = t0
+            movi @t0, 65536
+            t0:32 := t0:32
+            mem32[r_s0 + 13092] = t0
+            t0 = 0
+            mem32[r_s0 + 13096] = t0
+            t0 = 0
+            mem32[r_s0 + 13100] = t0
             t0 := r_s0
-            t1 = 13088
+            t1 = 13104
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
-            t1 = 13089
+            t1 = 13105
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 13008
+            t1 = 13024
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -1192,7 +1192,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -1200,7 +1200,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -1208,7 +1208,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 32
             mem64[stack + frame.e0] = t0
@@ -1216,7 +1216,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 40
             mem64[stack + frame.e0] = t0
@@ -1225,7 +1225,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 48
             mem64[stack + frame.e0] = t0
@@ -1233,7 +1233,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -1241,7 +1241,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 64
             mem64[stack + frame.e0] = t0
@@ -1249,7 +1249,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1257,7 +1257,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 80
             mem64[stack + frame.e0] = t0
@@ -1265,7 +1265,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 84
             mem64[stack + frame.e0] = t0
@@ -1273,7 +1273,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 88
             mem64[stack + frame.e0] = t0
@@ -1281,7 +1281,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 92
             mem64[stack + frame.e0] = t0
@@ -1291,7 +1291,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 96
             mem64[stack + frame.e0] = t0
@@ -1299,7 +1299,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 104
             mem64[stack + frame.e0] = t0
@@ -1307,7 +1307,7 @@ milotic_init:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 108
             mem64[stack + frame.e0] = t0
@@ -1455,9 +1455,9 @@ milotic_load_fonts_glyf:
             end
             .L8:
             t0 = 0
-            mem32[r_s0 + 13064] = t0
+            mem32[r_s0 + 13080] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -1486,7 +1486,7 @@ milotic_load_fonts_glyf:
             r0 := t0
             goto .ret
             .L7:
-            t0 = mem64[r_s0 + 13056]
+            t0 = mem64[r_s0 + 13072]
             mem64[stack + frame.e0] = t0
             movi @t0, 192512
             t1 := t0
@@ -1497,14 +1497,14 @@ milotic_load_fonts_glyf:
             goto .ret
             end
             t0 := r_s0
-            t1 = 12504
+            t1 = 12520
             t0 += t1
             a0 := t0
             a1 := r_s1
             a2 := r_s2
-            t0 = mem64[r_s0 + 13048]
+            t0 = mem64[r_s0 + 13064]
             a3 := t0
-            t0 = mem64[r_s0 + 13056]
+            t0 = mem64[r_s0 + 13072]
             a4 := t0
             invoke font.init
             t0 := r0
@@ -1516,14 +1516,14 @@ milotic_load_fonts_glyf:
             goto .ret
             end
             t0 = 1
-            mem32[r_s0 + 13064] = t0
+            mem32[r_s0 + 13080] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 12504
+            t1 = 12520
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
@@ -1531,7 +1531,7 @@ milotic_load_fonts_glyf:
             t0 += 144
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 12504
+            t1 = 12520
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
@@ -1572,7 +1572,7 @@ milotic_load_icons_vpk:
             goto .ret
             end
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -1580,7 +1580,7 @@ milotic_load_icons_vpk:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -1617,9 +1617,9 @@ milotic_set_appearance:
             goto .ret
             end
             t0 := r_s1
-            mem32[r_s0 + 13068] = t0
+            mem32[r_s0 + 13084] = t0
             t0 := r_s2
-            mem32[r_s0 + 13072] = t0
+            mem32[r_s0 + 13088] = t0
             if r_s3 >u 0 then
             t0 := r_s0
             a0 := t0
@@ -1705,10 +1705,10 @@ milotic_set_scale:
             t0:32 := t0:32
             r_s1 := t0
             end
-            t0 = mem32[r_s0 + 13076]
+            t0 = mem32[r_s0 + 13092]
             if r_s1 ~= t0 then
             t0 := r_s1
-            mem32[r_s0 + 13076] = t0
+            mem32[r_s0 + 13092] = t0
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
@@ -1854,7 +1854,7 @@ milotic_load_css:
             mem64[t1] = t0
             mem64[t1 + 8] = t0
             t0 := r_s0
-            t1 = 10392
+            t1 = 10408
             t0 += t1
             a0 := t0
             a1 := r_s1
@@ -1926,7 +1926,7 @@ milotic_append_css:
             mem64[t1] = t0
             mem64[t1 + 8] = t0
             t0 := r_s0
-            t1 = 10392
+            t1 = 10408
             t0 += t1
             a0 := t0
             a1 := r_s1
@@ -2010,19 +2010,19 @@ milotic_tick:
             if r_s3 <=s 0 then
                 goto .L9
             end
-            t0 = smem32[r_s0 + 13080]
+            t0 = smem32[r_s0 + 13096]
             if r_s2 ~= t0 then
                 goto .L11
             end
-            t0 = smem32[r_s0 + 13084]
+            t0 = smem32[r_s0 + 13100]
             if r_s3 == t0 then
                 goto .L10
             end
             .L11:
             t0 := r_s2
-            mem32[r_s0 + 13080] = t0
+            mem32[r_s0 + 13096] = t0
             t0 := r_s3
-            mem32[r_s0 + 13084] = t0
+            mem32[r_s0 + 13100] = t0
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
@@ -2045,12 +2045,12 @@ milotic_tick:
             t0 := r_s0
             a0 := t0
             t0 := r_s0
-            t1 = 10392
+            t1 = 10408
             t0 += t1
             a1 := t0
-            t0 = mem32[r_s0 + 13068]
+            t0 = mem32[r_s0 + 13084]
             a2 := t0
-            t0 = mem32[r_s0 + 13072]
+            t0 = mem32[r_s0 + 13088]
             a3 := t0
             invoke milotic.resolve
             t0 := r_s0
@@ -2072,30 +2072,30 @@ milotic_tick:
             if t0 == 0 then
                 goto .L12
             end
-            t0 = smem32[r_s0 + 13080]
+            t0 = smem32[r_s0 + 13096]
             if t0 <=s 0 then
                 goto .L12
             end
-            t0 = smem32[r_s0 + 13084]
+            t0 = smem32[r_s0 + 13100]
             if t0 <=s 0 then
                 goto .L12
             end
             t0 = 0
             mem64[stack + frame.l6] = t0
-            t0 = mem32[r_s0 + 13064]
+            t0 = mem32[r_s0 + 13080]
             if t0 ~= 0 then
             t0 := r_s0
-            t1 = 12504
+            t1 = 12520
             t0 += t1
             mem64[stack + frame.l6] = t0
             end
             t0 := r_s0
             a0 := t0
-            t0 = smem32[r_s0 + 13080]
+            t0 = smem32[r_s0 + 13096]
             a1 := t0
-            t0 = smem32[r_s0 + 13084]
+            t0 = smem32[r_s0 + 13100]
             a2 := t0
-            t0 = mem32[r_s0 + 13076]
+            t0 = mem32[r_s0 + 13092]
             a3 := t0
             a4 = mem64[stack + frame.l6]
             invoke milotic.layout
@@ -2132,14 +2132,14 @@ milotic_tick:
             t0 = mem8[t0 + 127]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 13088
+            t1 = 13104
             t0 += t1
             t0 = mem8[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
             t0 := r_s0
-            t1 = 13088
+            t1 = 13104
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2472,7 +2472,7 @@ paint_impl:
             mem64[stack + frame.l6] = t0
             end
             t0 := r_s0
-            t1 = 13008
+            t1 = 13024
             t0 += t1
             a0 := t0
             a1 = mem64[stack + frame.l1]
@@ -2488,29 +2488,29 @@ paint_impl:
             invoke blit.surface_init
             t0 := r0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 13008
+            t1 = 13024
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 = mem32[r_s0 + 13064]
+            t0 = mem32[r_s0 + 13080]
             if t0 ~= 0 then
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 12504
+            t1 = 12520
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             else
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -2532,7 +2532,7 @@ paint_impl:
             end
             .L25:
             t0 := r_s0
-            t1 = 13008
+            t1 = 13024
             t0 += t1
             a0 := t0
             a1 = 0
@@ -2543,7 +2543,7 @@ paint_impl:
             t0 := r_s0
             a0 := t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             a1 := t0
             invoke milotic.paint
@@ -2655,7 +2655,7 @@ paint_impl:
                 goto .L30
             end
             t0 := r_s0
-            t1 = 13008
+            t1 = 13024
             t0 += t1
             a0 := t0
             a1 := r_s1
@@ -2666,7 +2666,7 @@ paint_impl:
             t0 := r_s0
             a0 := t0
             t0 := r_s0
-            t1 = 12896
+            t1 = 12912
             t0 += t1
             a1 := t0
             invoke milotic.paint
@@ -3097,7 +3097,7 @@ milotic_poll_event:
             goto .ret
             .L33:
             t0 := r_s0
-            t1 = 13089
+            t1 = 13105
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
@@ -3111,7 +3111,7 @@ milotic_poll_event:
             end
             .L36:
             t0 := r_s0
-            t1 = 13089
+            t1 = 13105
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3122,7 +3122,7 @@ milotic_poll_event:
             goto .ret
             .L35:
             t0 := r_s0
-            t1 = 13089
+            t1 = 13105
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4817,14 +4817,15 @@ end
 // @hydro-tool ver=0.1.0 commit=dev blake3=2408fc264375f14a14dc97cbd199b9d1d86bdc5074705392c85c367a14d78a05 target=portable
 // @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=c92127d29bca9db80d9db3f19d6074d939d63f8f0dd3c3c23fdc1467c07ac796
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=f43cfffc4d5c542713a0de23c058f7d4f626d20cd4b595af3210d7ca8fb5aa94
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=bf405e6890ccc15948a5b3207d088cafbc63a772fd4ce2bf9c7517c4c9f9c7d9
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=1b115fafdb9fbeb200a89525c822cb99743926781ab9817ea7e8b7fc7d0ac75f
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f19cb358f66e717bab06f622b923e68221c57fc5f716e518d732bae7e49b9c11
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=f436b725eb606e429979e7fd414129b8617a441afa982e77604c2ca202d3eeaf
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=fc819f26d47e51ed6fc80d5c5a7dad3061a62d327412c7259bc5c5774e87818d
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=02d06b420b044f5d3a3ea7f3207c7b5ee8755cd9cf9035fdb42293a20b4b7495
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=a0fa6e557f18a49e31b653fe920a2f9ff860e07e897476e3d428eabdbcb272c4
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=a81441bb45c2839b0f9b706f2714cf4cbb29b4580aa6f1d4f522908b527dc5a4
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=5016177b2c9e0ece1b6567425e2ad6219b1dd510beb3f54da6db8196e9da8e6a
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=2eb9bb42c428fee5727a0d53a4617cf72f134d6226c847fdc27272ac9fb88d21
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539

@@ -12,14 +12,7 @@ import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
 import "./types.hydro" as types
 import "./layout.hydro" as layout
-
-struct PaintXform
-    dx_px:    i32
-    dy_px:    i32
-    alpha_u8: u8
-    _p0:      u8
-    _p1:      u16
-end
+import "./desktop_preview.hydro" as desktop_preview
 
 struct TextDrawSpec
     rect:      types.Rect
@@ -711,7 +704,7 @@ region text
     end
 
     // Paint elevation shadows, background (solid or linear-gradient), per-corner radii, multi-pixel borders, and inner highlight
-    function paint_box_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const PaintXform)
+    function paint_box_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
         local st: *const types.ComputedStyle = &n.style
         local px: i32 = n.box_px.x + xf.dx_px
         local py: i32 = n.box_px.y + xf.dy_px
@@ -1130,7 +1123,7 @@ region text
     end
 
     // Paint consistent 2pt rounded accent focus ring for :focus-visible keyboard focus (and always for TextField/SearchField)
-    function paint_focus_ring(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const PaintXform)
+    function paint_focus_ring(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
         if (n.state_flags & types.STATE_FOCUS) == 0 or (n.state_flags & types.STATE_DISABLED) ~= 0 then
             return
         end
@@ -1398,7 +1391,7 @@ region text
     end
 
     // Paint Windows Task Manager-style Retina resource graph on a <canvas> node
-    function paint_canvas_graph(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const PaintXform)
+    function paint_canvas_graph(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const types.PaintXform)
         local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
@@ -1682,7 +1675,7 @@ region text
     end
 
     // Paint widget-specific foreground & controls
-    function paint_widget_content(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const PaintXform)
+    function paint_widget_content(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const types.PaintXform)
         local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
         local st: *const types.ComputedStyle = &n.style
@@ -1911,7 +1904,12 @@ region text
             end
 
         when .Canvas then
-            paint_canvas_graph(tree, ctx, node_id, sc, xf)
+            local pv: *const types.PreviewSpec = types.preview_find(tree, node_id)
+            if (pv as u64) ~= 0 then
+                desktop_preview.paint(tree, ctx, node_id, pv, sc, xf)
+            else
+                paint_canvas_graph(tree, ctx, node_id, sc, xf)
+            end
 
         when .Button, .BackButton then
             if n.first_child < 0 then
@@ -2748,7 +2746,7 @@ region text
     end
 
     // Paint subtle elementary overlay scrollbar thumbs (vertical & horizontal) on ScrollView when content overflows
-    function paint_scrollbar(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const PaintXform)
+    function paint_scrollbar(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const types.PaintXform)
         local n: *const types.Node = types.node_const(tree, node_id)
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
         local sa: *const types.ScrollAnim = types.find_scroll_anim(tree, node_id)
@@ -3639,7 +3637,7 @@ region text
     end
 
     // Conservative visual bounding box intersection with surface clip rect (accounts for focus rings, shadows & PaintXform)
-    function node_intersects_clip(n: *const types.Node, s: *const blit.BlitSurface, sc: u32, xf: *const PaintXform): bool
+    function node_intersects_clip(n: *const types.Node, s: *const blit.BlitSurface, sc: u32, xf: *const types.PaintXform): bool
         local pad: i32 = math.scale_q16_min1(4, sc)
         local bx: i32 = n.box_px.x + xf.dx_px
         local by: i32 = n.box_px.y + xf.dy_px
@@ -3698,7 +3696,7 @@ region text
             local n: *const types.Node = types.node_const(tree, cur)
             if descending then
                 // Compute effective transform for current node (popover panel or .toast overlay box fade & slide)
-                local cur_xf: PaintXform
+                local cur_xf: types.PaintXform
                 cur_xf.dx_px = xf_dx[depth as u64]
                 cur_xf.dy_px = xf_dy[depth as u64]
                 cur_xf.alpha_u8 = xf_alpha[depth as u64]
@@ -3796,7 +3794,7 @@ region text
                         end
                     end
                     if cur >= 0 then
-                        local p_xf: PaintXform
+                        local p_xf: types.PaintXform
                         p_xf.dx_px = xf_dx[sb_depth as u64]
                         p_xf.dy_px = xf_dy[sb_depth as u64]
                         p_xf.alpha_u8 = xf_alpha[sb_depth as u64]

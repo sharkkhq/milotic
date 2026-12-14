@@ -19,6 +19,7 @@ import "../types.asm" as mtypes
 import "../uiml.asm" as muiml
 import "../css.asm" as mcss
 import "../layout.asm" as mlay
+import "../desktop_preview.asm" as mprev
 import "../render.asm" as mren
 import "../milotic.asm" as milotic
 import "../c_api.asm" as capi
@@ -234,6 +235,7 @@ region rodata, alloc, align=16
     emit muiml.rodata
     emit mcss.rodata
     emit mlay.rodata
+    emit mprev.rodata
     emit mren.rodata
     emit milotic.rodata
     emit mbridge.rodata
@@ -332,6 +334,7 @@ milotic_kahlua_init:
     emit muiml.text
     emit mcss.text
     emit mlay.text
+    emit mprev.text
     emit mren.text
     emit milotic.text
     emit capi.text

@@ -10,6 +10,7 @@ import "./uiml.hydro" as uiml
 import "./css.hydro" as css
 import "./layout.hydro" as lay
 import "./render.hydro" as ren
+import "./desktop_preview.hydro" as desktop_preview
 
 const RESIZE_BORDER_PT: i32 = 6
 
@@ -60,6 +61,10 @@ region text
 
     export function set_tree_graphs(tree: *types.Tree, graphs: *types.GraphData, cap: u32)
         types.tree_set_graphs(tree, graphs, cap)
+    end
+
+    export function set_tree_previews(tree: *types.Tree, previews: *types.PreviewSpec, cap: u32)
+        types.tree_set_previews(tree, previews, cap)
     end
 
     export function set_host_policy(tree: *types.Tree, policy: *const types.HostPolicy)
@@ -195,6 +200,10 @@ region text
 
     export function graph_acquire(tree: *types.Tree, node_id: i32): *types.GraphData
         return types.graph_acquire(tree, node_id)
+    end
+
+    export function preview_acquire(tree: *types.Tree, node_id: i32): *types.PreviewSpec
+        return types.preview_acquire(tree, node_id)
     end
 
     export function graph_set_label(g: *types.GraphData, corner: u32, ptr: *const u8, len: u64)
@@ -774,6 +783,103 @@ region text
         return nv as u32
     end
 
+    function step_u16_q8_toward(cur: u16, target: u16): u16
+        if cur == target then return target end
+        local d: i32 = (target as i32) - (cur as i32)
+        local step: i32 = d / 3
+        if step == 0 then
+            if d > 0 then step = 1 else step = -1 end
+        end
+        local nv: i32 = (cur as i32) + step
+        local rem: i32 = (target as i32) - nv
+        if rem < 0 then rem = -rem end
+        if rem <= 48 then
+            return target
+        end
+        return nv as u16
+    end
+
+    function step_i32_q16_toward(cur: i32, target: i32): i32
+        if cur == target then return target end
+        local d: i32 = target - cur
+        local step: i32 = d / 3
+        if step == 0 then
+            if d > 0 then step = 1 else step = -1 end
+        end
+        local nv: i32 = cur + step
+        local rem: i32 = target - nv
+        if rem < 0 then rem = -rem end
+        if rem <= 512 then
+            return target
+        end
+        return nv
+    end
+
+    function is_preview_visible(tree: *const types.Tree, node_id: i32): bool
+        if node_id < 0 or (node_id as u32) >= tree.node_count then
+            return false
+        end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        if n.tag ~= types.Tag.Canvas then
+            return false
+        end
+        if n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+            return false
+        end
+        if n.box_px.w <= 0 or n.box_px.h <= 0 then
+            return false
+        end
+        local cur: i32 = n.parent
+        local hops: u32 = 0
+        while cur >= 0 and (cur as u32) < tree.node_count and hops < types.MAX_DEPTH do
+            local p: *const types.Node = types.node_const(tree, cur)
+            if p.style.display == types.DISPLAY_NONE or (p.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+                return false
+            end
+            cur = p.parent
+            hops += 1
+        end
+        return true
+    end
+
+    function preview_needs_loop(p: *const types.PreviewSpec): bool
+        if p.animate == 0 then
+            return false
+        end
+        if p.scene == types.PREVIEW_SCENE_DOCK then
+            return true
+        end
+        if p.scene == types.PREVIEW_SCENE_HOT_CORNERS and p.hot_corners_enabled ~= 0 then
+            if (p.hc_tl | p.hc_tr | p.hc_bl | p.hc_br) ~= 0 then
+                return true
+            end
+        end
+        return false
+    end
+
+    function preview_has_pending_tween(p: *const types.PreviewSpec): bool
+        if p.transition_active ~= 0 then
+            return true
+        end
+        local tgt_sc: u16 = p.display_scale_pct << 8
+        if tgt_sc < (100 << 8) then tgt_sc = 100 << 8 end
+        local tgt_nl: u16 = (p.night_light_level as u16) << 8
+        local dsz: u8 = p.dock_icon_size
+        if dsz < 36 then dsz = 48 end
+        local tgt_dsz: u16 = (dsz as u16) << 8
+        local tgt_ws: i32 = 0
+        if p.dock_show_ws ~= 0 then tgt_ws = 65536 end
+        local tgt_tr: i32 = 0
+        if p.panel_transparent ~= 0 then tgt_tr = 65536 end
+        if p.cur_scale_pct_q8 ~= tgt_sc or p.night_cur_q8 ~= tgt_nl or p.dock_sz_cur_q8 ~= tgt_dsz or p.ws_cur_q16 ~= tgt_ws or p.trans_cur_q16 ~= tgt_tr then
+            return true
+        end
+        if p.dock_intellihide == 0 and p.dock_slide_q16 ~= 0 then
+            return true
+        end
+        return false
+    end
+
     // Returns delay in ns until next animation wakeup (0 = completely idle -> 0% idle CPU!)
     export function next_anim_delay_ns(tree: *const types.Tree, now_ns: u64): u64
         if tree.reduce_motion ~= 0 then
@@ -788,6 +894,16 @@ region text
         for ci in 0 ..< types.MAX_CTRL_ANIMS do
             if (tree.ctrl_anims[ci as u64].tw.flags & (motion.TWEEN_FLAG_ACTIVE as u32)) ~= 0 then
                 return types.ANIM_FRAME_NS
+            end
+        end
+        if (tree.previews as u64) ~= 0 and tree.preview_cap > 0 then
+            for pi in 0 ..< tree.preview_cap do
+                local pv: *const types.PreviewSpec = &tree.previews[pi as u64]
+                if pv.node_id >= 0 and is_preview_visible(tree, pv.node_id) then
+                    if preview_has_pending_tween(pv) or preview_needs_loop(pv) then
+                        return types.ANIM_FRAME_NS
+                    end
+                end
             end
         end
         local min_long: u64 = 0
@@ -992,6 +1108,107 @@ region text
                 types.add_class(tree, tree.toast_node_id, "hidden", 6)
                 tree.need_resolve = 1
                 tree.need_relayout = 1
+            end
+        end
+
+        // 10. Miniature Desktop Preview animations & interactive tweens (dirty only the preview canvas rect!)
+        if (tree.previews as u64) ~= 0 and tree.preview_cap > 0 then
+            for pi in 0 ..< tree.preview_cap do
+                local pv: *types.PreviewSpec = &tree.previews[pi as u64]
+                if pv.node_id < 0 then
+                    continue
+                end
+                local vis: bool = is_preview_visible(tree, pv.node_id)
+                if not vis then
+                    pv.anim_start_ns = 0
+                    continue
+                end
+
+                local tgt_sc: u16 = pv.display_scale_pct << 8
+                if tgt_sc < (100 << 8) then tgt_sc = 100 << 8 end
+                local tgt_nl: u16 = (pv.night_light_level as u16) << 8
+                local dsz: u8 = pv.dock_icon_size
+                if dsz < 36 then dsz = 48 end
+                local tgt_dsz: u16 = (dsz as u16) << 8
+                local tgt_ws: i32 = 0
+                if pv.dock_show_ws ~= 0 then tgt_ws = 65536 end
+                local tgt_tr: i32 = 0
+                if pv.panel_transparent ~= 0 then tgt_tr = 65536 end
+
+                if tree.reduce_motion ~= 0 then
+                    local want_slide: i32 = 0
+                    if desktop_preview.dock_wants_hide(pv, 1) then want_slide = 65536 end
+                    local snapped: bool = (pv.cur_scale_pct_q8 ~= tgt_sc) or (pv.night_cur_q8 ~= tgt_nl) or (pv.dock_sz_cur_q8 ~= tgt_dsz) or (pv.ws_cur_q16 ~= tgt_ws) or (pv.trans_cur_q16 ~= tgt_tr) or (pv.dock_slide_q16 ~= want_slide)
+                    pv.cur_scale_pct_q8 = tgt_sc
+                    pv.night_cur_q8 = tgt_nl
+                    pv.dock_sz_cur_q8 = tgt_dsz
+                    pv.ws_cur_q16 = tgt_ws
+                    pv.trans_cur_q16 = tgt_tr
+                    pv.dock_slide_q16 = want_slide
+                    pv.transition_active = 0
+                    pv.anim_now_ns = now_ns
+                    if snapped then
+                        types.mark_dirty(tree, pv.node_id)
+                        changed = 1
+                    end
+                    continue
+                end
+
+                local dt_ms: i32 = 16
+                if pv.anim_now_ns > 0 and now_ns > pv.anim_now_ns then
+                    dt_ms = math.divide_unsigned_64(now_ns - pv.anim_now_ns, 1000000) as i32
+                    if dt_ms < 1 then dt_ms = 1 end
+                    if dt_ms > 50 then dt_ms = 50 end
+                end
+                local loop_on: bool = preview_needs_loop(pv)
+                if loop_on and pv.anim_start_ns == 0 then
+                    pv.anim_start_ns = now_ns
+                end
+                pv.anim_now_ns = now_ns
+
+                local pv_dirty: bool = loop_on
+                local n_sc: u16 = step_u16_q8_toward(pv.cur_scale_pct_q8, tgt_sc)
+                local n_nl: u16 = step_u16_q8_toward(pv.night_cur_q8, tgt_nl)
+                local n_dsz: u16 = step_u16_q8_toward(pv.dock_sz_cur_q8, tgt_dsz)
+                local n_ws: i32 = step_i32_q16_toward(pv.ws_cur_q16, tgt_ws)
+                local n_tr: i32 = step_i32_q16_toward(pv.trans_cur_q16, tgt_tr)
+                if n_sc ~= pv.cur_scale_pct_q8 or n_nl ~= pv.night_cur_q8 or n_dsz ~= pv.dock_sz_cur_q8 or n_ws ~= pv.ws_cur_q16 or n_tr ~= pv.trans_cur_q16 then
+                    pv.cur_scale_pct_q8 = n_sc
+                    pv.night_cur_q8 = n_nl
+                    pv.dock_sz_cur_q8 = n_dsz
+                    pv.ws_cur_q16 = n_ws
+                    pv.trans_cur_q16 = n_tr
+                    pv_dirty = true
+                end
+
+                // Exact 200ms dock intellihide slide progress
+                local want_slide: i32 = 0
+                if desktop_preview.dock_wants_hide(pv, 0) then
+                    want_slide = 65536
+                end
+                if pv.dock_slide_q16 ~= want_slide then
+                    local delta: i32 = math.divide_unsigned_64((dt_ms as u64) * 65536, 200) as i32
+                    if delta < 1 then delta = 1 end
+                    if pv.dock_slide_q16 < want_slide then
+                        pv.dock_slide_q16 += delta
+                        if pv.dock_slide_q16 > want_slide then pv.dock_slide_q16 = want_slide end
+                    else
+                        pv.dock_slide_q16 -= delta
+                        if pv.dock_slide_q16 < want_slide then pv.dock_slide_q16 = want_slide end
+                    end
+                    pv_dirty = true
+                end
+
+                if pv.cur_scale_pct_q8 == tgt_sc and pv.night_cur_q8 == tgt_nl and pv.dock_sz_cur_q8 == tgt_dsz and pv.ws_cur_q16 == tgt_ws and pv.trans_cur_q16 == tgt_tr and pv.dock_slide_q16 == want_slide then
+                    pv.transition_active = 0
+                else
+                    pv.transition_active = 1
+                end
+
+                if pv_dirty then
+                    types.mark_dirty(tree, pv.node_id)
+                    changed = 1
+                end
             end
         end
 
