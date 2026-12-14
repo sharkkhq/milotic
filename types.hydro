@@ -477,6 +477,18 @@ export const HANDLER_CONTEXT: u32  = 3
 export const CHROME_NONE: u8     = 0
 export const CHROME_CLOSE: u8    = 1
 export const CHROME_MAXIMIZE: u8 = 2
+export const CHROME_MINIMIZE: u8 = 3
+
+// HeaderBar window control visual style & slot orderings
+export const CHROME_STYLE_SYMBOLIC: u8       = 0
+export const CHROME_STYLE_TRAFFIC_LIGHTS: u8 = 1
+
+export const WINCTRL_ORDER_CMM: u8 = 0  // close, minimize, maximize
+export const WINCTRL_ORDER_MMC: u8 = 1  // minimize, maximize, close
+export const WINCTRL_ORDER_CXM: u8 = 2  // close, maximize, minimize
+export const WINCTRL_ORDER_XMC: u8 = 3  // maximize, minimize, close
+export const WINCTRL_ORDER_MCM: u8 = 4  // minimize, close, maximize
+export const WINCTRL_ORDER_XCM: u8 = 5  // maximize, close, minimize
 
 // Window resize edge bitmask (matches Emerald protocol EDGE_* bit-for-bit)
 export const EDGE_TOP: u32    = 0x01
@@ -1077,7 +1089,7 @@ export struct PreviewSpec
     hc_demo_corner:      u8          // +20 (0=tl, 1=tr, 2=bl, 3=br)
     animate:             u8          // +21 (0 | 1)
     show_bezel:          u8          // +22 (0 | 1)
-    _pad0:               u8          // +23
+    win_btn_side:        u8          // +23 (0 = Left, 1 = Right)
     display_scale_pct:   u16         // +24 (100 | 125 | 150 | 200)
     cur_scale_pct_q8:    u16         // +26 smoothly tweened (display_scale_pct << 8)
     solid_argb:          u32         // +28 (0xFFRRGGBB, or 0 = calibrated Accent solid)
@@ -1090,7 +1102,8 @@ export struct PreviewSpec
     ws_cur_q16:          i32         // +60 (0..65536 smooth WS icon visibility)
     trans_cur_q16:       i32         // +64 (0..65536 smooth top bar transparency)
     transition_active:   u8          // +68 (1 while any interactive tween is in-flight, 0 when settled)
-    _pad1:               [3]u8       // +69
+    win_btn_order:       u8          // +69 (0..5 WINCTRL_ORDER_*)
+    _pad1:               [2]u8       // +70
 end
 const assert(sizeof(PreviewSpec) == 72)
 
@@ -1172,6 +1185,12 @@ export struct Tree
     previews:            *PreviewSpec
     preview_cap:         u32
     _pad_pv:             u32
+    min_rect_pt:            Rect
+    chrome_cluster_rect_pt: Rect
+    chrome_cluster_hover:   u8
+    chrome_order:           u8
+    chrome_style:           u8
+    _pad_ch:                u8
 end
 
 // ============================================================================
@@ -1402,6 +1421,18 @@ region text
         tree.previews = 0 as *PreviewSpec
         tree.preview_cap = 0
         tree._pad_pv = 0
+        tree.min_rect_pt.x = 0
+        tree.min_rect_pt.y = 0
+        tree.min_rect_pt.w = 0
+        tree.min_rect_pt.h = 0
+        tree.chrome_cluster_rect_pt.x = 0
+        tree.chrome_cluster_rect_pt.y = 0
+        tree.chrome_cluster_rect_pt.w = 0
+        tree.chrome_cluster_rect_pt.h = 0
+        tree.chrome_cluster_hover = 0
+        tree.chrome_order = WINCTRL_ORDER_CMM
+        tree.chrome_style = CHROME_STYLE_SYMBOLIC
+        tree._pad_ch = 0
         tree.reduce_motion = 0
         tree.prev_theme = color.THEME_LIGHT as u32
         tree.prev_accent = color.ACCENT_BLUE as u32
@@ -1570,6 +1601,54 @@ region text
         return '/'
     end
 
+    export function winctrl_slot_btn(order: u8, slot: u32): u8
+        if order == WINCTRL_ORDER_MMC then
+            if slot == 0 then return CHROME_MINIMIZE end
+            if slot == 1 then return CHROME_MAXIMIZE end
+            return CHROME_CLOSE
+        elseif order == WINCTRL_ORDER_CXM then
+            if slot == 0 then return CHROME_CLOSE end
+            if slot == 1 then return CHROME_MAXIMIZE end
+            return CHROME_MINIMIZE
+        elseif order == WINCTRL_ORDER_XMC then
+            if slot == 0 then return CHROME_MAXIMIZE end
+            if slot == 1 then return CHROME_MINIMIZE end
+            return CHROME_CLOSE
+        elseif order == WINCTRL_ORDER_MCM then
+            if slot == 0 then return CHROME_MINIMIZE end
+            if slot == 1 then return CHROME_CLOSE end
+            return CHROME_MAXIMIZE
+        elseif order == WINCTRL_ORDER_XCM then
+            if slot == 0 then return CHROME_MAXIMIZE end
+            if slot == 1 then return CHROME_CLOSE end
+            return CHROME_MINIMIZE
+        end
+        // Default WINCTRL_ORDER_CMM: close, minimize, maximize
+        if slot == 0 then return CHROME_CLOSE end
+        if slot == 1 then return CHROME_MINIMIZE end
+        return CHROME_MAXIMIZE
+    end
+
+    export function set_window_controls(tree: *Tree, side_right: u8, order: u8, traffic_lights: u8)
+        if side_right ~= 0 then
+            tree.host.chrome_layout = CHROME_LAYOUT_END
+        else
+            tree.host.chrome_layout = CHROME_LAYOUT_START
+        end
+        if order <= 5 then
+            tree.chrome_order = order
+        else
+            tree.chrome_order = WINCTRL_ORDER_CMM
+        end
+        if traffic_lights ~= 0 then
+            tree.chrome_style = CHROME_STYLE_TRAFFIC_LIGHTS
+        else
+            tree.chrome_style = CHROME_STYLE_SYMBOLIC
+        end
+        tree.need_relayout = 1
+        tree.dirty_full = 1
+    end
+
     export function set_host_policy(tree: *Tree, policy: *const HostPolicy)
         if (policy as u64) == 0 then
             tree.host.flags = 0
@@ -1578,6 +1657,7 @@ region text
             tree.host.window_radius_pt = 0
             tree.host.path_sep = 0
             tree.host._reserved = 0
+            tree.chrome_order = WINCTRL_ORDER_CMM
         else
             tree.host.flags = policy.flags
             tree.host.chrome_layout = policy.chrome_layout
@@ -1585,6 +1665,11 @@ region text
             tree.host.window_radius_pt = policy.window_radius_pt
             tree.host.path_sep = policy.path_sep
             tree.host._reserved = 0
+            if policy.chrome_layout == CHROME_LAYOUT_END then
+                tree.chrome_order = WINCTRL_ORDER_MMC
+            else
+                tree.chrome_order = WINCTRL_ORDER_CMM
+            end
         end
         tree.need_relayout = 1
         tree.dirty_full = 1
@@ -3815,7 +3900,7 @@ region text
                 p.hc_demo_corner = 0
                 p.animate = 0
                 p.show_bezel = 0
-                p._pad0 = 0
+                p.win_btn_side = 0
                 p.display_scale_pct = 100
                 p.cur_scale_pct_q8 = 100 << 8
                 p.solid_argb = 0
@@ -3828,9 +3913,9 @@ region text
                 p.ws_cur_q16 = 65536
                 p.trans_cur_q16 = 65536
                 p.transition_active = 0
+                p.win_btn_order = 0
                 p._pad1[0] = 0
                 p._pad1[1] = 0
-                p._pad1[2] = 0
                 return p
             end
         end

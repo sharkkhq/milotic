@@ -686,8 +686,12 @@ region text
                 resizable = (rn.widget_flags & types.WFLAG_RESIZABLE) ~= 0
             end
             if (not frameless) and node_id == tree.header_id and tree.host.chrome_layout ~= types.CHROME_LAYOUT_NONE then
-                sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT
-                if resizable then sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT end
+                if tree.chrome_style == types.CHROME_STYLE_TRAFFIC_LIGHTS and (tree.host.chrome_layout == types.CHROME_LAYOUT_START or tree.host.chrome_layout == types.CHROME_LAYOUT_END) then
+                    sum_w += 64
+                else
+                    sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT
+                    if resizable then sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT end
+                end
             end
             while c >= 0 do
                 local ch: *const types.Node = types.node_const(tree, c)
@@ -955,42 +959,77 @@ region text
             tree.close_rect_pt.h = 0
             tree.max_rect_pt.w = 0
             tree.max_rect_pt.h = 0
+            tree.min_rect_pt.w = 0
+            tree.min_rect_pt.h = 0
+            tree.chrome_cluster_rect_pt.w = 0
+            tree.chrome_cluster_rect_pt.h = 0
             local cl: u8 = tree.host.chrome_layout
             if (not frameless) and cl ~= types.CHROME_LAYOUT_NONE then
-                local btn_sz: i32 = types.HEADER_BTN_PT
-                if cl == types.CHROME_LAYOUT_END then
-                    tree.close_rect_pt.x = right_x - btn_sz
-                    tree.close_rect_pt.w = btn_sz
-                    tree.close_rect_pt.h = btn_sz
-                    right_x -= btn_sz + types.HEADER_BTN_GAP_PT
-                    if resizable then
-                        tree.max_rect_pt.x = right_x - btn_sz
-                        tree.max_rect_pt.w = btn_sz
-                        tree.max_rect_pt.h = btn_sz
-                        right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                if tree.chrome_style == types.CHROME_STYLE_TRAFFIC_LIGHTS and (cl == types.CHROME_LAYOUT_START or cl == types.CHROME_LAYOUT_END) then
+                    local box_x: i32 = n.box_pt.x
+                    local box_w: i32 = n.box_pt.w
+                    local cluster_x: i32 = box_x + 12
+                    if cl == types.CHROME_LAYOUT_END then
+                        cluster_x = box_x + box_w - 12 - 52
+                        right_x = i32_min(right_x - 62, cluster_x - 10)
+                    else
+                        left_x = i32_max(left_x + 62, cluster_x + 62)
                     end
-                elseif cl == types.CHROME_LAYOUT_START then
-                    tree.close_rect_pt.x = left_x
-                    tree.close_rect_pt.w = btn_sz
-                    tree.close_rect_pt.h = btn_sz
-                    left_x += btn_sz + types.HEADER_BTN_GAP_PT
-                    if resizable then
-                        tree.max_rect_pt.x = left_x
-                        tree.max_rect_pt.w = btn_sz
-                        tree.max_rect_pt.h = btn_sz
-                        left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                    tree.chrome_cluster_rect_pt.x = cluster_x - 3
+                    tree.chrome_cluster_rect_pt.w = 58
+                    for slot in 0 ..< 3 do
+                        local dot_cx: i32 = cluster_x + 6 + ((slot as i32) * 20)
+                        local btn: u8 = types.winctrl_slot_btn(tree.chrome_order, slot as u32)
+                        if btn == types.CHROME_CLOSE then
+                            tree.close_rect_pt.x = dot_cx - 9
+                            tree.close_rect_pt.w = 18
+                            tree.close_rect_pt.h = 18
+                        elseif btn == types.CHROME_MINIMIZE then
+                            tree.min_rect_pt.x = dot_cx - 9
+                            tree.min_rect_pt.w = 18
+                            tree.min_rect_pt.h = 18
+                        else
+                            tree.max_rect_pt.x = dot_cx - 9
+                            tree.max_rect_pt.w = 18
+                            tree.max_rect_pt.h = 18
+                        end
                     end
                 else
-                    // Default CHROME_LAYOUT_PANTHEON: Close left, Maximize right
-                    tree.close_rect_pt.x = left_x
-                    tree.close_rect_pt.w = btn_sz
-                    tree.close_rect_pt.h = btn_sz
-                    left_x += btn_sz + types.HEADER_BTN_GAP_PT
-                    if resizable then
-                        tree.max_rect_pt.x = right_x - btn_sz
-                        tree.max_rect_pt.w = btn_sz
-                        tree.max_rect_pt.h = btn_sz
+                    local btn_sz: i32 = types.HEADER_BTN_PT
+                    if cl == types.CHROME_LAYOUT_END then
+                        tree.close_rect_pt.x = right_x - btn_sz
+                        tree.close_rect_pt.w = btn_sz
+                        tree.close_rect_pt.h = btn_sz
                         right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                        if resizable then
+                            tree.max_rect_pt.x = right_x - btn_sz
+                            tree.max_rect_pt.w = btn_sz
+                            tree.max_rect_pt.h = btn_sz
+                            right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                        end
+                    elseif cl == types.CHROME_LAYOUT_START then
+                        tree.close_rect_pt.x = left_x
+                        tree.close_rect_pt.w = btn_sz
+                        tree.close_rect_pt.h = btn_sz
+                        left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                        if resizable then
+                            tree.max_rect_pt.x = left_x
+                            tree.max_rect_pt.w = btn_sz
+                            tree.max_rect_pt.h = btn_sz
+                            left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                        end
+                    else
+                        // Default CHROME_LAYOUT_PANTHEON: Close left, Maximize right
+                        tree.close_rect_pt.x = left_x
+                        tree.close_rect_pt.w = btn_sz
+                        tree.close_rect_pt.h = btn_sz
+                        left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                        if resizable then
+                            tree.max_rect_pt.x = right_x - btn_sz
+                            tree.max_rect_pt.w = btn_sz
+                            tree.max_rect_pt.h = btn_sz
+                            right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                        end
                     end
                 end
             end
@@ -1944,11 +1983,20 @@ region text
             resizable = (rn.widget_flags & types.WFLAG_RESIZABLE) ~= 0
         end
         if (not frameless) and node_id == tree.header_id and tree.host.chrome_layout ~= types.CHROME_LAYOUT_NONE then
-            local btn_sz: i32 = types.HEADER_BTN_PT
-            local btn_y: i32 = iy + ((ih - btn_sz) >> 1)
-            tree.close_rect_pt.y = btn_y
-            if resizable then
+            if tree.chrome_style == types.CHROME_STYLE_TRAFFIC_LIGHTS and tree.chrome_cluster_rect_pt.w > 0 then
+                local btn_y: i32 = iy + ((ih - 18) >> 1)
+                tree.close_rect_pt.y = btn_y
+                tree.min_rect_pt.y = btn_y
                 tree.max_rect_pt.y = btn_y
+                tree.chrome_cluster_rect_pt.y = iy + ((ih - 20) >> 1)
+                tree.chrome_cluster_rect_pt.h = 20
+            else
+                local btn_sz: i32 = types.HEADER_BTN_PT
+                local btn_y: i32 = iy + ((ih - btn_sz) >> 1)
+                tree.close_rect_pt.y = btn_y
+                if resizable then
+                    tree.max_rect_pt.y = btn_y
+                end
             end
         end
         local c: i32 = n.first_child

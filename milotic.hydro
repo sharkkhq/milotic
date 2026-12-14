@@ -71,6 +71,10 @@ region text
         types.set_host_policy(tree, policy)
     end
 
+    export function set_window_controls(tree: *types.Tree, side_right: u8, order: u8, traffic_lights: u8)
+        types.set_window_controls(tree, side_right, order, traffic_lights)
+    end
+
     export function get_host_policy(tree: *const types.Tree, out_policy: *types.HostPolicy)
         types.get_host_policy(tree, out_policy)
     end
@@ -2472,6 +2476,11 @@ region text
     // Pointer & Keyboard Input State Machine
     // ========================================================================
 
+    function root_is_resizable(tree: *const types.Tree): bool
+        if tree.root < 0 then return true end
+        return (types.node_const(tree, tree.root).widget_flags & types.WFLAG_RESIZABLE) ~= 0
+    end
+
     export function clear_hover_and_tooltip(tree: *types.Tree)
         if tree.hovered_id >= 0 and (tree.hovered_id as u32) < tree.node_count then
             types.node_ptr(tree, tree.hovered_id).state_flags &= (~types.STATE_HOVER)
@@ -2480,8 +2489,9 @@ region text
         end
         tree.hovered_id = -1
         tree.hovered_sub_idx = -1
-        if tree.chrome_hover ~= types.CHROME_NONE then
+        if tree.chrome_hover ~= types.CHROME_NONE or tree.chrome_cluster_hover ~= 0 then
             tree.chrome_hover = types.CHROME_NONE
+            tree.chrome_cluster_hover = 0
             types.mark_dirty(tree, tree.header_id)
         end
         if tree.hovered_scroll_id >= 0 then
@@ -2641,12 +2651,23 @@ region text
 
         // 4. Update HeaderBar CSD chrome hover & press-inside state
         local new_ch_hover: u8 = types.CHROME_NONE
+        local new_cluster_hover: u8 = 0
+        local resizable: bool = root_is_resizable(tree)
         if not popover_open_at(tree, x_pt, y_pt) then
+            if tree.chrome_cluster_rect_pt.w > 0 and point_in_rect(x_pt, y_pt, &tree.chrome_cluster_rect_pt) then
+                new_cluster_hover = 1
+            end
             if point_in_rect(x_pt, y_pt, &tree.close_rect_pt) then
                 new_ch_hover = types.CHROME_CLOSE
-            elseif point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
+            elseif point_in_rect(x_pt, y_pt, &tree.min_rect_pt) then
+                new_ch_hover = types.CHROME_MINIMIZE
+            elseif resizable and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
                 new_ch_hover = types.CHROME_MAXIMIZE
             end
+        end
+        if new_cluster_hover ~= tree.chrome_cluster_hover then
+            tree.chrome_cluster_hover = new_cluster_hover
+            types.mark_dirty(tree, tree.header_id)
         end
         if new_ch_hover ~= tree.chrome_hover then
             tree.chrome_hover = new_ch_hover
@@ -2656,7 +2677,9 @@ region text
             local inside_ch: u8 = 0
             if tree.chrome_press == types.CHROME_CLOSE and point_in_rect(x_pt, y_pt, &tree.close_rect_pt) then
                 inside_ch = 1
-            elseif tree.chrome_press == types.CHROME_MAXIMIZE and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
+            elseif tree.chrome_press == types.CHROME_MINIMIZE and point_in_rect(x_pt, y_pt, &tree.min_rect_pt) then
+                inside_ch = 1
+            elseif tree.chrome_press == types.CHROME_MAXIMIZE and resizable and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
                 inside_ch = 1
             end
             if inside_ch ~= tree.chrome_inside then
@@ -3044,7 +3067,13 @@ region text
                     types.mark_dirty(tree, tree.header_id)
                     return types.EVENT_NONE
                 end
-                if point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
+                if point_in_rect(x_pt, y_pt, &tree.min_rect_pt) then
+                    tree.chrome_press = types.CHROME_MINIMIZE
+                    tree.chrome_inside = 1
+                    types.mark_dirty(tree, tree.header_id)
+                    return types.EVENT_NONE
+                end
+                if root_is_resizable(tree) and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
                     tree.chrome_press = types.CHROME_MAXIMIZE
                     tree.chrome_inside = 1
                     types.mark_dirty(tree, tree.header_id)
@@ -3171,7 +3200,9 @@ region text
                 types.mark_dirty(tree, tree.header_id)
                 if cp == types.CHROME_CLOSE and point_in_rect(x_pt, y_pt, &tree.close_rect_pt) then
                     return emit_event(tree, types.EVENT_CLOSE_REQUESTED, tree.root, 0, 0)
-                elseif cp == types.CHROME_MAXIMIZE and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
+                elseif cp == types.CHROME_MINIMIZE and point_in_rect(x_pt, y_pt, &tree.min_rect_pt) then
+                    return emit_event(tree, types.EVENT_MINIMIZE_REQ, tree.root, 0, 0)
+                elseif cp == types.CHROME_MAXIMIZE and root_is_resizable(tree) and point_in_rect(x_pt, y_pt, &tree.max_rect_pt) then
                     if tree.maximized ~= 0 then tree.maximized = 0 else tree.maximized = 1 end
                     tree.need_resolve = 1
                     tree.dirty_full = 1

@@ -978,13 +978,155 @@ region text
         surf.draw_rounded_box(s, &pill)
     end
 
+    function paint_traffic_light_dot(tree: *const types.Tree, s: *blit.BlitSurface, hit_pt: *const types.Rect, which: u8, sc: u32)
+        if hit_pt.w <= 0 or hit_pt.h <= 0 then return end
+        local dark: bool = (tree.theme == (color.THEME_DARK as u32))
+        local resizable: bool = true
+        if tree.root >= 0 then
+            resizable = (types.node_const(tree, tree.root).widget_flags & types.WFLAG_RESIZABLE) ~= 0
+        end
+        local hx: i32 = math.scale_q16(hit_pt.x, sc)
+        local hy: i32 = math.scale_q16(hit_pt.y, sc)
+        local hw: i32 = math.scale_q16(hit_pt.w, sc)
+        local hh: i32 = math.scale_q16(hit_pt.h, sc)
+        local dot_px: i32 = math.scale_q16(12, sc)
+        if dot_px < 6 then dot_px = 6 end
+        local dx: i32 = hx + ((hw - dot_px) >> 1)
+        local dy: i32 = hy + ((hh - dot_px) >> 1)
+
+        local is_disabled: bool = (which == types.CHROME_MAXIMIZE and (not resizable))
+        local cluster_hot: bool = (tree.chrome_cluster_hover ~= 0 or tree.chrome_press ~= types.CHROME_NONE)
+        local is_unfocused: bool = (tree.backdrop ~= 0 and (not cluster_hot))
+        local is_pressed: bool = (not is_disabled) and (tree.chrome_press == which and tree.chrome_inside ~= 0)
+
+        local fill_c: u32 = 0xFFD4D4D6
+        local rim_c: u32 = 0xFFBEBFC2
+        local glyph_c: u32 = 0
+        if is_disabled or is_unfocused then
+            if dark then
+                fill_c = 0xFF484A50
+                rim_c = 0xFF383A40
+            end
+        elseif which == types.CHROME_CLOSE then
+            if is_pressed then
+                fill_c = 0xFFBF4741
+                rim_c = 0xFF9E3631
+                glyph_c = 0xEE360000
+            else
+                fill_c = 0xFFFF5F57
+                if dark then rim_c = 0xFFD1433C else rim_c = 0xFFE0443E end
+                glyph_c = 0xDA4D0000
+            end
+        elseif which == types.CHROME_MINIMIZE then
+            if is_pressed then
+                fill_c = 0xFFBF8D22
+                rim_c = 0xFF9E7219
+                glyph_c = 0xEE422B00
+            else
+                fill_c = 0xFFFEBC2E
+                if dark then rim_c = 0xFFC9901E else rim_c = 0xFFDEA123 end
+                glyph_c = 0xDA5C3D00
+            end
+        else
+            if is_pressed then
+                fill_c = 0xFF1E9630
+                rim_c = 0xFF157A23
+                glyph_c = 0xEE003609
+            else
+                fill_c = 0xFF28C840
+                if dark then rim_c = 0xFF189A26 else rim_c = 0xFF1AAB29 end
+                glyph_c = 0xDA004D0D
+            end
+        end
+
+        local spec: surf.RoundedBoxSpec = {
+            x = dx, y = dy, width = dot_px, height = dot_px,
+            radius_px = dot_px >> 1,
+            _pad = 0,
+            fill_top = fill_c,
+            fill_bottom = fill_c,
+            border_color = rim_c,
+            highlight_color = 0,
+        }
+        surf.draw_bordered_box(s, &spec)
+
+        if cluster_hot and (not is_disabled) and glyph_c ~= 0 then
+            local arm_px: i32 = math.scale_q16(6, sc)
+            if arm_px < 4 then arm_px = 4 end
+            local stroke_px: i32 = math.scale_q16(3, sc) >> 1
+            if stroke_px < 1 then stroke_px = 1 end
+
+            if which == types.CHROME_CLOSE then
+                local cx_q8: i32 = (dx << 8) + (dot_px << 7)
+                local cy_q8: i32 = (dy << 8) + (dot_px << 7)
+                local half_q8: i32 = (arm_px << 7) - 128
+                if half_q8 < 256 then half_q8 = 256 end
+                local hw_q8: i32 = i32_max(160, math.scale_q16(3, sc) << 6)
+                local seg: GraphStrokeSpec = {
+                    x0_q8 = cx_q8 - half_q8,
+                    y0_q8 = cy_q8 - half_q8,
+                    x1_q8 = cx_q8 + half_q8,
+                    y1_q8 = cy_q8 + half_q8,
+                    half_w_q8 = hw_q8,
+                    stroke_argb = glyph_c,
+                    dash_on_q8 = 0,
+                    dash_per_q8 = 0,
+                    dash_phase_q8 = 0,
+                    _pad0 = 0,
+                }
+                draw_aa_segment(s, &seg)
+                seg.x0_q8 = cx_q8 + half_q8
+                seg.y0_q8 = cy_q8 - half_q8
+                seg.x1_q8 = cx_q8 - half_q8
+                seg.y1_q8 = cy_q8 + half_q8
+                draw_aa_segment(s, &seg)
+            elseif which == types.CHROME_MINIMIZE then
+                local gx: i32 = dx + ((dot_px - arm_px) >> 1)
+                local gy: i32 = dy + ((dot_px - stroke_px) >> 1)
+                fill_solid_rect(s, gx, gy, arm_px, stroke_px, glyph_c)
+            else
+                if tree.maximized == 0 then
+                    local gx_h: i32 = dx + ((dot_px - arm_px) >> 1)
+                    local gy_h: i32 = dy + ((dot_px - stroke_px) >> 1)
+                    local gx_v: i32 = dx + ((dot_px - stroke_px) >> 1)
+                    local gy_v: i32 = dy + ((dot_px - arm_px) >> 1)
+                    fill_solid_rect(s, gx_h, gy_h, arm_px, stroke_px, glyph_c)
+                    local top_h: i32 = gy_h - gy_v
+                    if top_h > 0 then
+                        fill_solid_rect(s, gx_v, gy_v, stroke_px, top_h, glyph_c)
+                    end
+                    local bot_y: i32 = gy_h + stroke_px
+                    local bot_h: i32 = (gy_v + arm_px) - bot_y
+                    if bot_h > 0 then
+                        fill_solid_rect(s, gx_v, bot_y, stroke_px, bot_h, glyph_c)
+                    end
+                else
+                    local sq_px: i32 = i32_max(4, arm_px)
+                    local sq_x: i32 = dx + ((dot_px - sq_px) >> 1)
+                    local sq_y: i32 = dy + ((dot_px - sq_px) >> 1)
+                    local bsq: surf.RoundedBoxSpec = {
+                        x = sq_x, y = sq_y, width = sq_px, height = sq_px,
+                        radius_px = 1, _pad = 0,
+                        fill_top = 0, fill_bottom = 0,
+                        border_color = glyph_c, highlight_color = 0,
+                    }
+                    surf.draw_bordered_box(s, &bsq)
+                end
+            end
+        end
+    end
+
     function paint_header_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32)
         local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
         local fg: u32 = apply_opacity(n.style.color, n.style.opacity)
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
 
-        if node_id == tree.header_id and tree.close_rect_pt.w > 0 then
+        if node_id == tree.header_id and tree.chrome_style == types.CHROME_STYLE_TRAFFIC_LIGHTS and tree.chrome_cluster_rect_pt.w > 0 then
+            paint_traffic_light_dot(tree, ctx.surface, &tree.close_rect_pt, types.CHROME_CLOSE, sc)
+            paint_traffic_light_dot(tree, ctx.surface, &tree.min_rect_pt, types.CHROME_MINIMIZE, sc)
+            paint_traffic_light_dot(tree, ctx.surface, &tree.max_rect_pt, types.CHROME_MAXIMIZE, sc)
+        elseif node_id == tree.header_id and tree.close_rect_pt.w > 0 then
             // Close button (LEFT)
             local cr: types.Rect
             make_rect(math.scale_q16(tree.close_rect_pt.x, sc), math.scale_q16(tree.close_rect_pt.y, sc), math.scale_q16(tree.close_rect_pt.w, sc), math.scale_q16(tree.close_rect_pt.h, sc), &cr)
@@ -1035,7 +1177,7 @@ region text
         local pad_slot_px: i32 = math.scale_q16(types.HEADER_BTN_GAP_PT, sc)
         local min_left_px: i32 = n.box_px.x + margin_px
         local max_right_px: i32 = n.box_px.x + n.box_px.w - margin_px
-        // Clamp against CSD window button clusters (handles CHROME_LAYOUT_START / CHROME_LAYOUT_END 2-button clusters)
+        // Clamp against CSD window button clusters (handles CHROME_LAYOUT_START / CHROME_LAYOUT_END & traffic lights)
         local mid_px: i32 = n.box_px.x + (n.box_px.w >> 1)
         if node_id == tree.header_id and tree.close_rect_pt.w > 0 then
             local cx0: i32 = math.scale_q16(tree.close_rect_pt.x, sc)
@@ -1046,6 +1188,15 @@ region text
                 if cx0 - pad_slot_px < max_right_px then max_right_px = cx0 - pad_slot_px end
             end
         end
+        if node_id == tree.header_id and tree.min_rect_pt.w > 0 then
+            local nx0: i32 = math.scale_q16(tree.min_rect_pt.x, sc)
+            local nx1: i32 = math.scale_q16(tree.min_rect_pt.x + tree.min_rect_pt.w, sc)
+            if nx0 < mid_px then
+                if nx1 + pad_slot_px > min_left_px then min_left_px = nx1 + pad_slot_px end
+            else
+                if nx0 - pad_slot_px < max_right_px then max_right_px = nx0 - pad_slot_px end
+            end
+        end
         if node_id == tree.header_id and tree.max_rect_pt.w > 0 then
             local mx0: i32 = math.scale_q16(tree.max_rect_pt.x, sc)
             local mx1: i32 = math.scale_q16(tree.max_rect_pt.x + tree.max_rect_pt.w, sc)
@@ -1053,6 +1204,15 @@ region text
                 if mx1 + pad_slot_px > min_left_px then min_left_px = mx1 + pad_slot_px end
             else
                 if mx0 - pad_slot_px < max_right_px then max_right_px = mx0 - pad_slot_px end
+            end
+        end
+        if node_id == tree.header_id and tree.chrome_cluster_rect_pt.w > 0 then
+            local kx0: i32 = math.scale_q16(tree.chrome_cluster_rect_pt.x, sc)
+            local kx1: i32 = math.scale_q16(tree.chrome_cluster_rect_pt.x + tree.chrome_cluster_rect_pt.w, sc)
+            if kx0 < mid_px then
+                if kx1 + pad_slot_px > min_left_px then min_left_px = kx1 + pad_slot_px end
+            else
+                if kx0 - pad_slot_px < max_right_px then max_right_px = kx0 - pad_slot_px end
             end
         end
         local c: i32 = n.first_child
@@ -1082,14 +1242,32 @@ region text
                 title_st.font_weight = types.WEIGHT_SEMIBOLD
                 title_st.text_overflow = types.TEXT_ELLIPSIS
                 local tptr: *const u8 = types.span_ptr(tree, &rn.text)
+                local title_x: i32 = min_left_px
                 local tw_avail: i32 = i32_max(0, max_right_px - min_left_px)
+                local sym_pad: i32 = i32_max(min_left_px - n.box_px.x, (n.box_px.x + n.box_px.w) - max_right_px)
+                local sym_w: i32 = n.box_px.w - (sym_pad << 1)
+                if sym_w > 0 then
+                    local measured_px: i32 = 0
+                    if (ctx.fonts as u64) ~= 0 then
+                        local dp: font.DrawParams = {
+                            face = layout.style_font_face(&title_st),
+                            ppem_q6 = layout.style_ppem_q6(&title_st, tsc),
+                            ..0,
+                        }
+                        measured_px = (font.measure_text(ctx.fonts, &dp, tptr, rn.text.len as u64) + 63) >> 6
+                    end
+                    if sym_w >= measured_px then
+                        title_x = n.box_px.x + sym_pad
+                        tw_avail = sym_w
+                    end
+                end
                 if n.placeholder.len > 0 then
                     // Stacked eOS 8 HeaderBar title + subtitle (stored in HeaderBar.placeholder)
                     local title_h: i32 = math.scale_q16(18, tsc)
                     local sub_h: i32 = math.scale_q16(14, tsc)
                     local top_y: i32 = n.box_px.y + ((n.box_px.h - (title_h + sub_h)) >> 1)
                     local ts: TextDrawSpec
-                    make_text_spec(&ts, min_left_px, top_y, tw_avail, title_h, fg)
+                    make_text_spec(&ts, title_x, top_y, tw_avail, title_h, fg)
                     ts.scale_q16 = tsc
                     ts.align = types.TEXT_CENTER
                     draw_text_in_rect(ctx, &title_st, tptr, rn.text.len as u64, &ts)
@@ -1107,13 +1285,13 @@ region text
                     end
                     local sptr: *const u8 = types.span_ptr(tree, &n.placeholder)
                     local ss: TextDrawSpec
-                    make_text_spec(&ss, min_left_px, top_y + title_h, tw_avail, sub_h, sub_fg)
+                    make_text_spec(&ss, title_x, top_y + title_h, tw_avail, sub_h, sub_fg)
                     ss.scale_q16 = tsc
                     ss.align = types.TEXT_CENTER
                     draw_text_in_rect(ctx, &sub_st, sptr, n.placeholder.len as u64, &ss)
                 else
                     local ts: TextDrawSpec
-                    make_text_spec(&ts, min_left_px, n.box_px.y, tw_avail, n.box_px.h, fg)
+                    make_text_spec(&ts, title_x, n.box_px.y, tw_avail, n.box_px.h, fg)
                     ts.scale_q16 = tsc
                     ts.align = types.TEXT_CENTER
                     draw_text_in_rect(ctx, &title_st, tptr, rn.text.len as u64, &ts)

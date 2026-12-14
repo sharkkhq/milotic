@@ -203,6 +203,33 @@ region text
         surf.draw_rounded_box(s, &spec)
     end
 
+    function draw_dock_shadow(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, dark: bool, op: u8)
+        local a_out: u32 = 12
+        local a_in: u32 = 22
+        if dark then
+            a_out = 20
+            a_in = 34
+        end
+        local spec: surf.RoundedBoxSpec = {
+            x = r.x - 2, y = r.y + 1, width = r.w + 4, height = r.h + 4,
+            radius_px = rad + 2,
+            _pad = 0,
+            fill_top = apply_op(a_out << 24, op),
+            fill_bottom = apply_op(a_out << 24, op),
+            border_color = 0,
+            highlight_color = 0,
+        }
+        surf.draw_rounded_box(s, &spec)
+        spec.x = r.x - 1
+        spec.y = r.y + 2
+        spec.width = r.w + 2
+        spec.height = r.h + 1
+        spec.radius_px = rad + 1
+        spec.fill_top = apply_op(a_in << 24, op)
+        spec.fill_bottom = spec.fill_top
+        surf.draw_rounded_box(s, &spec)
+    end
+
     function draw_icon(ctx: *const types.PaintContext, name_ptr: *const u8, name_len: u64, dst: *const types.Rect, tint_argb: u32): bool
         if (ctx.icons_pack as u64) == 0 or ctx.icons_len == 0 or name_len == 0 or dst.w <= 0 or dst.h <= 0 then
             return false
@@ -502,8 +529,14 @@ region text
     function paint_wingull_bar(pc: *const PreviewCtx, ui_sc: u32): i32
         local s: *blit.BlitSurface = pc.pctx.surface
         local pv: *const types.PreviewSpec = pc.pv
-        local base_pt: i32 = i32_clamp((pc.rh * 10) / i32_max(1, math.scale_q16(130, pc.sc)), 12, 16)
-        local bar_h: i32 = i32_clamp(math.scale_q16(base_pt, ui_sc), 12, (pc.rh * 22) / 100)
+        local base_h: i32 = i32_clamp((pc.rh * 9) / 100, 10, 15)
+        local bar_h: i32 = base_h
+        if pv.scene == types.PREVIEW_SCENE_SCALE then
+            local sp_q8: u32 = pv.cur_scale_pct_q8 as u32
+            if sp_q8 < (100 << 8) then sp_q8 = 100 << 8 end
+            bar_h = math.divide_unsigned_64((base_h as u64) * (sp_q8 as u64), (100 << 8) as u64) as i32
+        end
+        bar_h = i32_clamp(bar_h, 10, i32_max(10, (pc.rh * 18) / 100))
 
         local t_q16: i32 = i32_clamp(pv.trans_cur_q16, 0, 65536)
         local a_top: u32 = lerp_i32(255, 88, t_q16) as u32
@@ -638,22 +671,55 @@ region text
         draw_box(s, &r, w.rad, body_c, body_c, bdr_c)
 
         // 2. HeaderBar + 1px bottom hairline
-        local hh: i32 = i32_clamp(w.hdr_h, 12, w.h / 3)
+        local hh: i32 = i32_clamp(w.hdr_h, 10, i32_max(10, w.h / 3))
         set_rect(&r, w.x + 1, w.y + 1, w.w - 2, hh)
         draw_box(s, &r, i32_max(0, w.rad - 1), hdr_top, hdr_bot, 0)
         set_rect(&r, w.x + 1, w.y + hh, w.w - 2, 1)
         draw_box(s, &r, 0, div_c, div_c, 0)
 
-        // Close (left) & Maximize (right) circles
-        local btn_d: i32 = i32_clamp((hh * 42) / 100, 4, 10)
+        // Live macOS-style traffic-light controls positioned by pv.win_btn_side & ordered by pv.win_btn_order
+        local dot_lo: i32 = i32_max(4, math.scale_q16(4, pc.sc))
+        local dot_hi: i32 = i32_min(10, i32_max(6, math.scale_q16(6, pc.sc)))
+        if dot_lo > dot_hi then dot_lo = dot_hi end
+        local dot_d: i32 = i32_clamp((hh * 36) / 100, dot_lo, dot_hi)
+        local dot_gap: i32 = i32_max(2, (dot_d * 55) / 100)
+        local cluster_w: i32 = (dot_d * 3) + (dot_gap * 2)
         local btn_pad: i32 = i32_max(4, hh / 3)
-        local btn_y: i32 = w.y + 1 + ((hh - btn_d) >> 1)
-        set_rect(&r, w.x + btn_pad, btn_y, btn_d, btn_d)
-        draw_box(s, &r, btn_d >> 1, ctrl_c, ctrl_c, 0)
-        set_rect(&r, w.x + w.w - btn_pad - btn_d, btn_y, btn_d, btn_d)
-        draw_box(s, &r, btn_d >> 1, ctrl_c, ctrl_c, 0)
+        local btn_y: i32 = w.y + 1 + ((hh - dot_d) >> 1)
+        local cluster_x: i32 = w.x + btn_pad
+        if pc.pv.win_btn_side ~= 0 then
+            cluster_x = w.x + w.w - btn_pad - cluster_w
+        end
+        for slot in 0 ..< 3 do
+            local btn: u8 = types.winctrl_slot_btn(pc.pv.win_btn_order, slot as u32)
+            local d_fill: u32 = 0xFFC8CBD2
+            local d_rim: u32 = 0xFFBEBFC2
+            if w.focused == 0 then
+                if dark then
+                    d_fill = 0xFF444750
+                    d_rim = 0xFF383A40
+                end
+            elseif btn == types.CHROME_CLOSE then
+                d_fill = 0xFFFF5F57
+                if dark then d_rim = 0xFFD1433C else d_rim = 0xFFE0443E end
+            elseif btn == types.CHROME_MINIMIZE then
+                d_fill = 0xFFFEBC2E
+                if dark then d_rim = 0xFFC9901E else d_rim = 0xFFDEA123 end
+            else
+                d_fill = 0xFF28C840
+                if dark then d_rim = 0xFF189A26 else d_rim = 0xFF1AAB29 end
+            end
+            local dx: i32 = cluster_x + ((slot as i32) * (dot_d + dot_gap))
+            set_rect(&r, dx, btn_y, dot_d, dot_d)
+            local df: u32 = apply_op(d_fill, pc.op)
+            if dot_d >= 8 then
+                draw_box(s, &r, dot_d >> 1, df, df, apply_op(d_rim, pc.op))
+            else
+                draw_box(s, &r, dot_d >> 1, df, df, 0)
+            end
+        end
 
-        // Header title (>= 8pt crisp Inter SemiBold)
+        // Header title (>= 8pt crisp Inter SemiBold), symmetrically inset past the 3-dot cluster
         local t_pt: i32 = i32_clamp((hh * 58) / i32_max(1, math.scale_q16(100, pc.sc)), 8, 16)
         local tcfg: MiniTextCfg = {
             ppem_q6 = (i32_max(8, math.scale_q16(t_pt, pc.sc)) as u32) << 6,
@@ -662,8 +728,9 @@ region text
             align = types.TEXT_CENTER,
             _pad0 = 0, _pad1 = 0,
         }
-        if w.title_len > 0 then
-            set_rect(&r, w.x + btn_pad + btn_d + 4, w.y + 1, w.w - ((btn_pad + btn_d + 4) * 2), hh)
+        local title_inset: i32 = cluster_w + btn_pad + 4
+        if w.title_len > 0 and w.w > (title_inset * 2) + 8 then
+            set_rect(&r, w.x + title_inset, w.y + 1, w.w - (title_inset * 2), hh)
             draw_text_line(pc.pctx, &r, w.title_ptr, w.title_len, &tcfg)
         end
 
@@ -674,8 +741,8 @@ region text
         local bh: i32 = w.h - hh - 2
         if bh < 10 or bw < 16 then return end
 
-        local pad: i32 = i32_max(4, math.scale_q16(6, w.ui_sc))
-        local bar_h: i32 = i32_clamp(math.scale_q16(3, w.ui_sc), 2, 5)
+        local pad: i32 = i32_clamp((bh * 9) / 100, 3, 8)
+        local bar_h: i32 = i32_clamp((bh * 5) / 100, 2, 5)
 
         if w.mode == 3 then
             local rx: i32 = bx + pad
@@ -775,18 +842,25 @@ region text
 
         set_rect(&r, px, py, (pw * 58) / 100, bar_h + 1)
         draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
-        py += (bar_h * 3) + 1
+        py += bar_h + 1 + i32_max(2, pad / 2)
         if py + bar_h < by + bh - pad then
             set_rect(&r, px, py, (pw * 84) / 100, bar_h)
             draw_box(s, &r, bar_h >> 1, skel2_c, skel2_c, 0)
         end
 
-        // Miniature <switch> ON in @accent
-        local sw_h: i32 = i32_clamp(math.scale_q16(10, w.ui_sc), 8, 16)
+        // Bottom-right suggested "Save" button in @accent + miniature <switch> ON in @accent
+        local sbtn_h: i32 = i32_clamp((bh * 22) / 100, 10, 16)
+        local sbtn_w: i32 = i32_clamp(math.scale_q16(34, w.ui_sc), 26, i32_max(28, pw / 2))
+        local sbtn_x: i32 = px + pw - sbtn_w
+        local sbtn_y: i32 = by + bh - pad - sbtn_h
+
+        local sw_h: i32 = i32_clamp((bh * 18) / 100, 7, 15)
         local sw_w: i32 = (sw_h * 18) / 10
-        local sw_y: i32 = py + (bar_h * 3)
-        if sw_y + sw_h < by + bh - pad - 4 then
-            set_rect(&r, px, sw_y + ((sw_h - bar_h) >> 1), i32_max(8, pw - sw_w - 8), bar_h)
+        local sw_top_min: i32 = py + bar_h + i32_max(2, pad / 2)
+        local sw_space: i32 = sbtn_y - sw_top_min - 2
+        local sw_y: i32 = sw_top_min + i32_max(0, (sw_space - sw_h) >> 1)
+        if sw_y + sw_h <= sbtn_y - 2 then
+            set_rect(&r, px, sw_y + ((sw_h - bar_h) >> 1), i32_max(8, pw - sw_w - 6), bar_h)
             draw_box(s, &r, bar_h >> 1, skel_c, skel_c, 0)
             local sw_x: i32 = px + pw - sw_w
             set_rect(&r, sw_x, sw_y, sw_w, sw_h)
@@ -796,12 +870,7 @@ region text
             draw_box(s, &r, knob_d >> 1, apply_op(0xFFFFFFFF, pc.op), apply_op(0xFFF2F2F2, pc.op), 0)
         end
 
-        // Bottom-right suggested "Save" button in @accent
-        local sbtn_h: i32 = i32_clamp(math.scale_q16(13, w.ui_sc), 10, i32_max(12, bh / 3))
-        local sbtn_w: i32 = i32_clamp(math.scale_q16(34, w.ui_sc), 26, i32_max(28, pw / 2))
-        local sbtn_x: i32 = px + pw - sbtn_w
-        local sbtn_y: i32 = by + bh - pad - sbtn_h
-        if sbtn_y > sw_y + sw_h + 2 then
+        if sbtn_y >= by + pad then
             set_rect(&r, sbtn_x, sbtn_y, sbtn_w, sbtn_h)
             draw_box(s, &r, i32_max(2, sbtn_h / 4), ac500, ac700, ac700)
             tcfg.ppem_q6 = (i32_clamp((sbtn_h * 62) / 100, 8, 14) as u32) << 6
@@ -852,24 +921,35 @@ region text
         local dock_w: i32 = (pad_h * 2) + ws_extra + apps_w
         if dock_w > pc.rw - 8 then dock_w = pc.rw - 8 end
         local dock_x: i32 = pc.rx + ((pc.rw - dock_w) >> 1)
-        local dock_r: i32 = i32_max(4, dock_h / 3)
+        local dock_r: i32 = i32_max(5, (dock_h * 44) / 100)
 
         local dark: bool = (pc.theme == (color.THEME_DARK as u32))
-        local cap_bg: u32 = 0xC8F8F8FA
-        local cap_bdr: u32 = 0x48000000
-        local cap_hi: u32 = 0x90FFFFFF
-        local div_c: u32 = 0x38000000
+        local cap_top: u32 = 0xAAFAFAFA
+        local cap_bot: u32 = 0x9EEAEAEA
+        local cap_bdr: u32 = 0x22000000
+        local cap_hi: u32 = 0x68FFFFFF
+        local div_c: u32 = 0x20000000
         if dark then
-            cap_bg = 0xC8282A30
-            cap_bdr = 0x90000000
-            cap_hi = 0x26FFFFFF
-            div_c = 0x55FFFFFF
+            cap_top = 0xB22C2C2C
+            cap_bot = 0xAE1E1E1E
+            cap_bdr = 0x48000000
+            cap_hi = 0x22FFFFFF
+            div_c = 0x28FFFFFF
         end
 
         local r: types.Rect
         set_rect(&r, dock_x, dock_y, dock_w, dock_h)
-        draw_win_shadow(s, &r, dock_r, dark, pc.op)
-        draw_box_hi(s, &r, dock_r, apply_op(cap_bg, pc.op), apply_op(cap_bdr, pc.op), apply_op(cap_hi, pc.op))
+        draw_dock_shadow(s, &r, dock_r, dark, pc.op)
+        local dspec: surf.RoundedBoxSpec = {
+            x = dock_x, y = dock_y, width = dock_w, height = dock_h,
+            radius_px = dock_r,
+            _pad = 0,
+            fill_top = apply_op(cap_top, pc.op),
+            fill_bottom = apply_op(cap_bot, pc.op),
+            border_color = apply_op(cap_bdr, pc.op),
+            highlight_color = apply_op(cap_hi, pc.op),
+        }
+        surf.draw_bordered_box(s, &dspec)
 
         local ix: i32 = dock_x + pad_h
         local iy: i32 = dock_y + ((dock_h - icon_px) >> 1) - 1
@@ -991,11 +1071,9 @@ region text
     end
 
     // Paint Hot Corners scene choreography (cursor glide + corner pulse + overview/apps/maximize action)
-    function paint_scene_hot_corners(pc: *const PreviewCtx, bar_h: i32)
+    function paint_scene_hot_corners(pc: *const PreviewCtx, bar_h: i32, wy: i32, avail_h: i32, dock_rest_y: i32)
         local s: *blit.BlitSurface = pc.pctx.surface
         local pv: *const types.PreviewSpec = pc.pv
-        local wy: i32 = pc.ry + bar_h + 4
-        local wh: i32 = pc.rh - bar_h - 8
         local r: types.Rect
 
         local dc: u8 = pv.hc_demo_corner & 3
@@ -1051,18 +1129,18 @@ region text
         end
 
         local bw0: i32 = (pc.rw * 46) / 100
-        local bh0: i32 = (wh * 56) / 100
+        local bh0: i32 = (avail_h * 68) / 100
         local bx0: i32 = pc.rx + ((pc.rw * 10) / 100)
-        local by0: i32 = wy + ((wh * 8) / 100)
+        local by0: i32 = wy + ((avail_h * 4) / 100)
 
         local fw0: i32 = (pc.rw * 58) / 100
-        local fh0: i32 = (wh * 64) / 100
+        local fh0: i32 = (avail_h * 84) / 100
         local fx0: i32 = pc.rx + ((pc.rw * 28) / 100)
-        local fy0: i32 = wy + ((wh * 16) / 100)
+        local fy0: i32 = wy + ((avail_h * 12) / 100)
 
         local back_w: MiniWinSpec = {
             x = bx0, y = by0, w = bw0, h = bh0,
-            hdr_h = i32_max(12, math.scale_q16(13, pc.sc)),
+            hdr_h = i32_clamp((bh0 * 19) / 100, 10, 15),
             rad = i32_max(3, math.scale_q16(4, pc.sc)),
             ui_sc = pc.sc,
             focused = 0, force_lt = 0, mode = 3, _pad0 = 0,
@@ -1070,7 +1148,7 @@ region text
         }
         local front_w: MiniWinSpec = {
             x = fx0, y = fy0, w = fw0, h = fh0,
-            hdr_h = i32_max(13, math.scale_q16(14, pc.sc)),
+            hdr_h = i32_clamp((fh0 * 19) / 100, 10, 15),
             rad = i32_max(4, math.scale_q16(5, pc.sc)),
             ui_sc = pc.sc,
             focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
@@ -1079,8 +1157,8 @@ region text
 
         if action == 1 and act_q16 > 0 then
             local tw: i32 = (pc.rw * 40) / 100
-            local th: i32 = (wh * 48) / 100
-            local ty: i32 = wy + ((wh - th) >> 1) - 4
+            local th: i32 = (avail_h * 64) / 100
+            local ty: i32 = wy + ((avail_h - th) >> 1)
             back_w.x = lerp_i32(bx0, pc.rx + ((pc.rw * 7) / 100), act_q16)
             back_w.y = lerp_i32(by0, ty, act_q16)
             back_w.w = lerp_i32(bw0, tw, act_q16)
@@ -1090,11 +1168,10 @@ region text
             front_w.w = lerp_i32(fw0, tw, act_q16)
             front_w.h = lerp_i32(fh0, th, act_q16)
         elseif action == 3 and act_q16 > 0 then
-            local rest_y: i32 = compute_dock_metrics(pc, pc.sc, 0 as *i32, 0 as *i32)
             front_w.x = lerp_i32(fx0, pc.rx + 3, act_q16)
             front_w.y = lerp_i32(fy0, pc.ry + bar_h + 2, act_q16)
             front_w.w = lerp_i32(fw0, pc.rw - 6, act_q16)
-            front_w.h = lerp_i32(fh0, i32_max(28, rest_y - (pc.ry + bar_h) - 5), act_q16)
+            front_w.h = lerp_i32(fh0, i32_max(28, dock_rest_y - (pc.ry + bar_h) - 5), act_q16)
         end
 
         paint_csd_window(pc, &back_w)
@@ -1104,7 +1181,7 @@ region text
         // Action == 2: mini Wingull Applications launcher popover top-left
         if action == 2 and act_q16 > 2048 then
             local pop_w: i32 = (pc.rw * 38) / 100
-            local pop_h: i32 = (wh * 48) / 100
+            local pop_h: i32 = (avail_h * 68) / 100
             local pop_x: i32 = pc.rx + 6
             local pop_y: i32 = pc.ry + bar_h + 3 - lerp_i32(6, 0, act_q16)
             local pop_op: u8 = eff_op(pc.op, ((act_q16 * 255) >> 16) as u8)
@@ -1284,29 +1361,34 @@ region text
             ui_sc = math.divide_unsigned_64((sc as u64) * (sp_q8 as u64), (100 << 8) as u64) as u32
         end
 
-        // 2. Wingull top bar
+        // 2. Compute dock resting edge once before scene layout + paint Wingull top bar
+        local dock_icon_px: i32 = 14
+        local dock_h: i32 = 22
+        local dock_rest_y: i32 = compute_dock_metrics(&pc, ui_sc, &dock_icon_px, &dock_h)
         local bar_h: i32 = paint_wingull_bar(&pc, ui_sc)
-        local wy: i32 = ry + bar_h + 4
-        local wh: i32 = i32_max(20, rh - bar_h - 8)
+        local wy: i32 = ry + bar_h + i32_max(3, (rh * 3) / 100)
+        local avail_h: i32 = i32_max(28, dock_rest_y - wy - i32_max(4, (rh * 4) / 100))
 
-        // 3. Scene-specific composition
+        // 3. Scene-specific composition (strictly dock-aware: no window ever collides with dock_rest_y)
         if pv.scene == types.PREVIEW_SCENE_STYLE then
+            local bh: i32 = (avail_h * 68) / 100
+            local fh: i32 = (avail_h * 86) / 100
             local back_w: MiniWinSpec = {
                 x = rx + ((rw * 9) / 100),
-                y = wy + ((wh * 5) / 100),
+                y = wy + ((avail_h * 3) / 100),
                 w = (rw * 48) / 100,
-                h = (wh * 55) / 100,
-                hdr_h = i32_max(12, math.scale_q16(13, sc)),
+                h = bh,
+                hdr_h = i32_clamp((bh * 19) / 100, 10, 15),
                 rad = i32_max(3, math.scale_q16(4, sc)),
                 ui_sc = sc, focused = 0, force_lt = 0, mode = 3, _pad0 = 0,
                 title_ptr = "Files", title_len = 5,
             }
             local front_w: MiniWinSpec = {
                 x = rx + ((rw * 24) / 100),
-                y = wy + ((wh * 14) / 100),
+                y = wy + ((avail_h * 12) / 100),
                 w = (rw * 62) / 100,
-                h = (wh * 64) / 100,
-                hdr_h = i32_max(13, math.scale_q16(14, sc)),
+                h = fh,
+                hdr_h = i32_clamp((fh * 19) / 100, 10, 15),
                 rad = i32_max(4, math.scale_q16(5, sc)),
                 ui_sc = sc, focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
                 title_ptr = "Settings", title_len = 8,
@@ -1316,12 +1398,13 @@ region text
             paint_pelipper_dock(&pc, sc)
 
         elseif pv.scene == types.PREVIEW_SCENE_WALLPAPER then
+            local wh_wp: i32 = (avail_h * 76) / 100
             local win_w: MiniWinSpec = {
                 x = rx + ((rw * 44) / 100),
-                y = wy + ((wh * 14) / 100),
+                y = wy + ((avail_h * 14) / 100),
                 w = (rw * 46) / 100,
-                h = (wh * 56) / 100,
-                hdr_h = i32_max(12, math.scale_q16(13, sc)),
+                h = wh_wp,
+                hdr_h = i32_clamp((wh_wp * 19) / 100, 10, 15),
                 rad = i32_max(4, math.scale_q16(5, sc)),
                 ui_sc = sc, focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
                 title_ptr = "Settings", title_len = 8,
@@ -1330,21 +1413,21 @@ region text
             paint_pelipper_dock(&pc, sc)
 
         elseif pv.scene == types.PREVIEW_SCENE_DOCK then
-            local rest_y: i32 = compute_dock_metrics(&pc, sc, 0 as *i32, 0 as *i32)
             local exp_q16: i32 = dock_expand_q16(pv, tree.reduce_motion) as i32
-            local win_y: i32 = wy + ((wh * 6) / 100)
-            local calm_bot: i32 = i32_max(win_y + 36, rest_y - i32_max(10, math.scale_q16(14, sc)))
-            local max_bot: i32 = rest_y - i32_max(3, math.scale_q16(4, sc))
+            local win_y: i32 = wy + ((avail_h * 4) / 100)
+            local calm_bot: i32 = i32_max(win_y + 36, dock_rest_y - i32_max(8, (rh * 5) / 100))
+            local max_bot: i32 = dock_rest_y - i32_max(3, math.scale_q16(4, sc))
             if pv.dock_intellihide ~= 0 then
                 max_bot = ry + rh - i32_max(4, math.scale_q16(5, sc))
             end
             local cur_bot: i32 = lerp_i32(calm_bot, max_bot, exp_q16)
+            local cur_h: i32 = i32_max(32, cur_bot - win_y)
             local win_w: MiniWinSpec = {
                 x = rx + ((rw * 16) / 100),
                 y = win_y,
                 w = (rw * 68) / 100,
-                h = i32_max(32, cur_bot - win_y),
-                hdr_h = i32_max(13, math.scale_q16(14, sc)),
+                h = cur_h,
+                hdr_h = i32_clamp((cur_h * 19) / 100, 10, 15),
                 rad = i32_max(4, math.scale_q16(5, sc)),
                 ui_sc = sc, focused = 1, force_lt = 0, mode = 0, _pad0 = 0,
                 title_ptr = "Settings", title_len = 8,
@@ -1353,12 +1436,13 @@ region text
             paint_pelipper_dock(&pc, sc)
 
         elseif pv.scene == types.PREVIEW_SCENE_NIGHT_LIGHT then
+            local wh_nl: i32 = (avail_h * 84) / 100
             local win_w: MiniWinSpec = {
                 x = rx + ((rw * 18) / 100),
-                y = wy + ((wh * 10) / 100),
+                y = wy + ((avail_h * 8) / 100),
                 w = (rw * 64) / 100,
-                h = (wh * 64) / 100,
-                hdr_h = i32_max(13, math.scale_q16(14, sc)),
+                h = wh_nl,
+                hdr_h = i32_clamp((wh_nl * 19) / 100, 10, 15),
                 rad = i32_max(4, math.scale_q16(5, sc)),
                 ui_sc = sc, focused = 1, force_lt = 1, mode = 1, _pad0 = 0,
                 title_ptr = "Evening Reading", title_len = 15,
@@ -1368,17 +1452,17 @@ region text
 
         elseif pv.scene == types.PREVIEW_SCENE_SCALE then
             local w_base: i32 = (rw * 50) / 100
-            local h_base: i32 = (wh * 48) / 100
+            local h_base: i32 = (avail_h * 66) / 100
             local sp_q8: u32 = pv.cur_scale_pct_q8 as u32
             if sp_q8 < (100 << 8) then sp_q8 = 100 << 8 end
             local sw_px: i32 = i32_clamp(math.divide_unsigned_64((w_base as u64) * (sp_q8 as u64), (100 << 8) as u64) as i32, w_base, rw - 12)
-            local sh_px: i32 = i32_clamp(math.divide_unsigned_64((h_base as u64) * (sp_q8 as u64), (100 << 8) as u64) as i32, h_base, (wh * 72) / 100)
+            local sh_px: i32 = i32_clamp(math.divide_unsigned_64((h_base as u64) * (sp_q8 as u64), (100 << 8) as u64) as i32, h_base, avail_h)
             local win_w: MiniWinSpec = {
                 x = rx + ((rw - sw_px) >> 1),
-                y = wy + ((wh - sh_px) / 3),
+                y = wy + ((avail_h - sh_px) >> 1),
                 w = sw_px,
                 h = sh_px,
-                hdr_h = i32_max(13, math.scale_q16(13, ui_sc)),
+                hdr_h = i32_clamp((sh_px * 19) / 100, 10, 15),
                 rad = i32_max(4, math.scale_q16(5, ui_sc)),
                 ui_sc = ui_sc, focused = 1, force_lt = 0, mode = 2, _pad0 = 0,
                 title_ptr = "Documents", title_len = 9,
@@ -1387,7 +1471,7 @@ region text
             paint_pelipper_dock(&pc, ui_sc)
 
         else
-            paint_scene_hot_corners(&pc, bar_h)
+            paint_scene_hot_corners(&pc, bar_h, wy, avail_h, dock_rest_y)
         end
 
         // 4. Porygon's exact 12-bit linear-light Night Light Kelvin post-pass
