@@ -1,0 +1,390 @@
+/* ============================================================================
+ * milotic.h — Portable, Zero-Malloc, OS-Agnostic C ABI for Milotic UI Toolkit
+ *
+ * Milotic provides:
+ *   - Strict single-pass UIML v1 parser (24 frozen widgets, zero HTML5 quirks)
+ *   - Scoped Flex/Grid CSS v1 engine + 12-bit linear-light Pantheon tokens
+ *   - Embedded canonical Pantheon default stylesheet (milotic_load_default_css)
+ *   - Deterministic 2-phase (4 linear O(N) sweeps) height-for-width layout
+ *   - 12-bit linear-light SDF/shadow/font/VEX renderer with MIT icon fallbacks
+ *   - AppKit press-tracking, smooth scroller, 2D wheel, clipboard & overlays
+ *
+ * Freestanding: zero libc calls, zero OS syscalls, zero global mutable state.
+ * License: MIT
+ * ============================================================================ */
+
+#ifndef MILOTIC_H
+#define MILOTIC_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(_WIN32) && defined(__x86_64__)
+#define MILOTIC_ABI __attribute__((sysv_abi))
+#else
+#define MILOTIC_ABI
+#endif
+
+typedef struct milotic_ctx milotic_ctx_t;
+
+/* ---- Status / Error Codes ---- */
+enum {
+    MILOTIC_OK                 = 0,
+    MILOTIC_ERR_INVALID_ARG    = 1,
+    MILOTIC_ERR_SIZE_LIMIT     = 2,
+    MILOTIC_ERR_BOM            = 3,
+    MILOTIC_ERR_BARE_CR        = 4,
+    MILOTIC_ERR_SYNTAX         = 5,
+    MILOTIC_ERR_UNKNOWN_TAG    = 6,
+    MILOTIC_ERR_UNCLOSED_TAG   = 7,
+    MILOTIC_ERR_MISMATCHED_TAG = 8,
+    MILOTIC_ERR_UNQUOTED_ATTR  = 9,
+    MILOTIC_ERR_DUPLICATE_ATTR = 10,
+    MILOTIC_ERR_INVALID_ENTITY = 11,
+    MILOTIC_ERR_UNEXPECTED_TXT = 12,
+    MILOTIC_ERR_MAX_DEPTH      = 13,
+    MILOTIC_ERR_MAX_NODES      = 14,
+    MILOTIC_ERR_MAX_CLASSES    = 15,
+    MILOTIC_ERR_TRAILING       = 16,
+    MILOTIC_ERR_OUT_OF_STRINGS = 17,
+    MILOTIC_ERR_CSS_FORB_SEL   = 18,
+    MILOTIC_ERR_CSS_FORB_AT    = 19,
+    MILOTIC_ERR_CSS_UNK_PROP   = 20,
+    MILOTIC_ERR_CSS_BAD_VALUE  = 21,
+    MILOTIC_ERR_CSS_MAX_RULES  = 22,
+    MILOTIC_ERR_CSS_MAX_DECLS  = 23,
+    MILOTIC_ERR_CSS_MAX_TOKENS = 24,
+    MILOTIC_ERR_NOT_FOUND      = 25
+};
+
+/* ---- Themes & 8 Aqua Accents ---- */
+enum {
+    MILOTIC_THEME_LIGHT = 0,
+    MILOTIC_THEME_DARK  = 1
+};
+
+enum {
+    MILOTIC_ACCENT_BLUE     = 0,
+    MILOTIC_ACCENT_PURPLE   = 1,
+    MILOTIC_ACCENT_PINK     = 2,
+    MILOTIC_ACCENT_RED      = 3,
+    MILOTIC_ACCENT_ORANGE   = 4,
+    MILOTIC_ACCENT_YELLOW   = 5,
+    MILOTIC_ACCENT_GREEN    = 6,
+    MILOTIC_ACCENT_GRAPHITE = 7
+};
+
+/* ---- Q16.16 Scale & Text Scale ---- */
+enum {
+    MILOTIC_SCALE_1X = 65536u,
+    MILOTIC_SCALE_2X = 131072u
+};
+
+/* ---- Frame Tick Status Flags (returned by milotic_tick) ---- */
+enum {
+    MILOTIC_FRAME_REDRAW         = 1u << 0,
+    MILOTIC_FRAME_ANIMATING      = 1u << 1,
+    MILOTIC_FRAME_CURSOR_CHANGED = 1u << 2
+};
+
+/* ---- Host Platform Policy ---- */
+enum {
+    MILOTIC_HOST_SUPER_PRIMARY  = 1u << 0, /* macOS: Cmd+X/C/V/A & Cmd+W shortcuts */
+    MILOTIC_HOST_NO_HEADER_DRAG = 1u << 1  /* Suppress EVENT_BEGIN_MOVE / HeaderBar dblclick */
+};
+
+enum {
+    MILOTIC_CHROME_PANTHEON = 0, /* Close left, Maximize right (default) */
+    MILOTIC_CHROME_NONE     = 1, /* Native OS titlebar: zero CSD window buttons */
+    MILOTIC_CHROME_END      = 2, /* Windows/GNOME: Maximize + Close on right */
+    MILOTIC_CHROME_START    = 3  /* macOS CSD: Close + Maximize on left */
+};
+
+/* ---- Input ABI: Pointer Buttons, Modifiers, Resize Edges, USB HID Page 0x07 ---- */
+enum {
+    MILOTIC_BTN_PRIMARY        = 1,
+    MILOTIC_BTN_SECONDARY      = 2,
+    MILOTIC_BTN_MIDDLE         = 3,
+    MILOTIC_SCROLL_NOTCH_UNITS = 120
+};
+
+enum {
+    MILOTIC_MOD_SHIFT = 0x01u,
+    MILOTIC_MOD_CTRL  = 0x04u,
+    MILOTIC_MOD_ALT   = 0x08u,
+    MILOTIC_MOD_SUPER = 0x10u
+};
+
+enum {
+    MILOTIC_EDGE_TOP    = 0x01u,
+    MILOTIC_EDGE_BOTTOM = 0x02u,
+    MILOTIC_EDGE_LEFT   = 0x04u,
+    MILOTIC_EDGE_RIGHT  = 0x08u
+};
+
+enum {
+    MILOTIC_HID_A         = 0x04u,
+    MILOTIC_HID_C         = 0x06u,
+    MILOTIC_HID_V         = 0x19u,
+    MILOTIC_HID_W         = 0x1Au,
+    MILOTIC_HID_X         = 0x1Bu,
+    MILOTIC_HID_ENTER     = 0x28u,
+    MILOTIC_HID_ESC       = 0x29u,
+    MILOTIC_HID_BACKSPACE = 0x2Au,
+    MILOTIC_HID_TAB       = 0x2Bu,
+    MILOTIC_HID_SPACE     = 0x2Cu,
+    MILOTIC_HID_HOME      = 0x4Au,
+    MILOTIC_HID_DELETE    = 0x4Cu,
+    MILOTIC_HID_END       = 0x4Du,
+    MILOTIC_HID_RIGHT     = 0x4Fu,
+    MILOTIC_HID_LEFT      = 0x50u,
+    MILOTIC_HID_DOWN      = 0x51u,
+    MILOTIC_HID_UP        = 0x52u
+};
+
+/* ---- Cursor IDs (returned by milotic_cursor) ---- */
+enum {
+    MILOTIC_CURSOR_DEFAULT       = 0,
+    MILOTIC_CURSOR_POINTER       = 1,
+    MILOTIC_CURSOR_TEXT          = 2,
+    MILOTIC_CURSOR_MOVE          = 3,
+    MILOTIC_CURSOR_RESIZE_EW     = 4,
+    MILOTIC_CURSOR_RESIZE_NS     = 5,
+    MILOTIC_CURSOR_RESIZE_NW     = 6,
+    MILOTIC_CURSOR_RESIZE_NE     = 7,
+    MILOTIC_CURSOR_GRAB          = 8,
+    MILOTIC_CURSOR_GRABBING      = 9,
+    MILOTIC_CURSOR_CROSSHAIR     = 10,
+    MILOTIC_CURSOR_COPY          = 11,
+    MILOTIC_CURSOR_NOT_ALLOWED   = 12,
+    MILOTIC_CURSOR_WAIT          = 13,
+    MILOTIC_CURSOR_PROGRESS      = 14,
+    MILOTIC_CURSOR_HELP          = 15,
+    MILOTIC_CURSOR_ALIAS         = 16,
+    MILOTIC_CURSOR_CELL          = 17,
+    MILOTIC_CURSOR_CONTEXT_MENU  = 18,
+    MILOTIC_CURSOR_NO_DROP       = 19,
+    MILOTIC_CURSOR_ALL_SCROLL    = 20,
+    MILOTIC_CURSOR_VERTICAL_TEXT = 21,
+    MILOTIC_CURSOR_ZOOM_IN       = 22,
+    MILOTIC_CURSOR_ZOOM_OUT      = 23
+};
+
+/* ---- 24 Frozen UIML Widget Tags (for milotic_add_node) ---- */
+enum {
+    MILOTIC_TAG_NONE         = 0,
+    MILOTIC_TAG_WINDOW       = 1,
+    MILOTIC_TAG_HEADER_BAR   = 2,
+    MILOTIC_TAG_BACK_BUTTON  = 3,
+    MILOTIC_TAG_BOX          = 4,
+    MILOTIC_TAG_GRID         = 5,
+    MILOTIC_TAG_SPLIT_PANE   = 6,
+    MILOTIC_TAG_STACK        = 7,
+    MILOTIC_TAG_SCROLL_VIEW  = 8,
+    MILOTIC_TAG_LIST_BOX     = 9,
+    MILOTIC_TAG_OVERLAY      = 10,
+    MILOTIC_TAG_BUTTON       = 11,
+    MILOTIC_TAG_MODE_BUTTONS = 12,
+    MILOTIC_TAG_SWITCH       = 13,
+    MILOTIC_TAG_CHECK_BOX    = 14,
+    MILOTIC_TAG_RADIO_BUTTON = 15,
+    MILOTIC_TAG_TEXT_FIELD   = 16,
+    MILOTIC_TAG_SEARCH_FIELD = 17,
+    MILOTIC_TAG_SLIDER       = 18,
+    MILOTIC_TAG_SPIN_BUTTON  = 19,
+    MILOTIC_TAG_LABEL        = 20,
+    MILOTIC_TAG_PROGRESS_BAR = 21,
+    MILOTIC_TAG_ICON         = 22,
+    MILOTIC_TAG_VECTOR       = 23,
+    MILOTIC_TAG_CANVAS       = 24
+};
+
+/* ---- Event Kinds (returned by input calls & milotic_poll_event) ---- */
+enum {
+    MILOTIC_EVENT_NONE            = 0,
+    MILOTIC_EVENT_CLICK           = 1,
+    MILOTIC_EVENT_TOGGLE          = 2,
+    MILOTIC_EVENT_CHANGE          = 3,
+    MILOTIC_EVENT_INPUT           = 4,
+    MILOTIC_EVENT_SUBMIT          = 5,
+    MILOTIC_EVENT_CLOSE_REQUESTED = 6,
+    MILOTIC_EVENT_TOGGLE_MAXIMIZE = 7,
+    MILOTIC_EVENT_BEGIN_MOVE      = 8,
+    MILOTIC_EVENT_BEGIN_RESIZE    = 9,
+    MILOTIC_EVENT_DOUBLE_CLICK    = 10,
+    MILOTIC_EVENT_CONTEXT_MENU    = 11,
+    MILOTIC_EVENT_MENU_ITEM       = 12,
+    MILOTIC_EVENT_DIALOG_CONFIRM  = 13,
+    MILOTIC_EVENT_MINIMIZE_REQ    = 14,
+    MILOTIC_EVENT_CLIPBOARD_COPY  = 15,
+    MILOTIC_EVENT_CLIPBOARD_PASTE = 16,
+    MILOTIC_EVENT_KEY_ACCEL       = 17,
+    MILOTIC_EVENT_CHOOSER_NAV     = 18,
+    MILOTIC_EVENT_CHOOSER_CONFIRM = 19,
+    MILOTIC_EVENT_CHOOSER_CANCEL  = 20
+};
+
+/* ---- Menu Flags & File Chooser Modes ---- */
+enum {
+    MILOTIC_MENU_FLAG_DISABLED    = 1u << 0,
+    MILOTIC_MENU_FLAG_DESTRUCTIVE = 1u << 1,
+    MILOTIC_MENU_FLAG_SEPARATOR   = 0x8000u
+};
+
+enum {
+    MILOTIC_CHOOSER_OPEN = 0,
+    MILOTIC_CHOOSER_SAVE = 1
+};
+
+/* ---- Placement Constants (for milotic_popover_show; matches types.PLACE_*) ---- */
+enum {
+    MILOTIC_PLACE_TOP          = 0,
+    MILOTIC_PLACE_TOP_START    = 1,
+    MILOTIC_PLACE_TOP_END      = 2,
+    MILOTIC_PLACE_BOTTOM       = 3,
+    MILOTIC_PLACE_BOTTOM_START = 4,
+    MILOTIC_PLACE_BOTTOM_END   = 5,
+    MILOTIC_PLACE_LEFT         = 6,
+    MILOTIC_PLACE_LEFT_START   = 7,
+    MILOTIC_PLACE_LEFT_END     = 8,
+    MILOTIC_PLACE_RIGHT        = 9,
+    MILOTIC_PLACE_RIGHT_START  = 10,
+    MILOTIC_PLACE_RIGHT_END    = 11,
+    MILOTIC_PLACE_AUTO         = 12,
+    MILOTIC_PLACE_AUTO_START   = 13,
+    MILOTIC_PLACE_AUTO_END     = 14,
+    MILOTIC_PLACE_CENTER       = 15
+};
+
+/* ---- Stable C ABI Structs ---- */
+
+typedef struct milotic_limits {
+    uint32_t max_nodes;        /* 0 -> default (1024) */
+    uint32_t string_arena_cap; /* 0 -> default (65536) */
+    uint32_t max_rules;        /* 0 -> default (640) */
+    uint32_t max_decls;        /* 0 -> default (2048) */
+    uint32_t max_grid_tracks;  /* 0 -> default (256) */
+    uint32_t max_graphs;       /* 0 -> default (16) */
+    uint32_t font_cache_bytes; /* 0 -> default (262144) */
+    uint32_t icon_scratch_cap; /* 0 -> default (131072) */
+} milotic_limits_t;
+
+typedef struct milotic_rect {
+    int32_t x;
+    int32_t y;
+    int32_t w;
+    int32_t h;
+} milotic_rect_t;
+
+typedef struct milotic_diagnostic {
+    uint32_t error_code;
+    uint32_t line;
+    uint32_t column;
+    uint32_t byte_off;
+} milotic_diagnostic_t;
+
+typedef struct milotic_host_policy {
+    uint8_t  flags;            /* MILOTIC_HOST_* bitmask (0 = Emerald/Pantheon default) */
+    uint8_t  chrome_layout;    /* MILOTIC_CHROME_* (0 = Pantheon) */
+    uint8_t  resize_border_pt; /* 0 = compositor outer halo; >0 = inner-border resize */
+    uint8_t  window_radius_pt; /* 0 = square/compositor-masked; >0 = SDF corner alpha mask */
+    uint8_t  path_sep;         /* 0 or '/' = POSIX; '\\' = Windows */
+    uint8_t  _reserved0;
+    uint16_t _reserved1;
+} milotic_host_policy_t;
+
+typedef struct milotic_event {
+    uint32_t    kind;        /* MILOTIC_EVENT_* */
+    int32_t     node_id;     /* target node id, or -1 */
+    int32_t     value;       /* widget value / menu item index / byte length */
+    uint32_t    aux;         /* resize EDGE_* / cut flag / modifiers */
+    const char *handler_ptr; /* non-NUL-terminated handler name slice (or NULL) */
+    uint32_t    handler_len;
+    uint32_t    text_len;
+    const char *text_ptr;    /* clipboard / input / chooser path / menu label slice (or NULL) */
+} milotic_event_t;
+
+/* ---- 1. Lifecycle & Embedded Default Stylesheet ---- */
+MILOTIC_ABI size_t         milotic_footprint(const milotic_limits_t *limits);
+MILOTIC_ABI milotic_ctx_t *milotic_init(void *arena_mem, size_t arena_bytes, const milotic_limits_t *limits);
+MILOTIC_ABI const char    *milotic_default_css(size_t *out_len);
+MILOTIC_ABI uint32_t       milotic_load_default_css(milotic_ctx_t *ctx, milotic_diagnostic_t *out_diag);
+
+/* ---- 2. Host Policy, Assets & Appearance ---- */
+MILOTIC_ABI void     milotic_set_host_policy(milotic_ctx_t *ctx, const milotic_host_policy_t *policy);
+MILOTIC_ABI void     milotic_get_host_policy(const milotic_ctx_t *ctx, milotic_host_policy_t *out_policy);
+MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
+MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
+MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);
+MILOTIC_ABI void     milotic_set_scale(milotic_ctx_t *ctx, uint32_t scale_q16, uint32_t text_scale);
+MILOTIC_ABI void     milotic_set_reduce_motion(milotic_ctx_t *ctx, uint32_t enabled);
+
+/* ---- 3. UIML & CSS Loading (len == 0 accepts NUL-terminated C strings) ---- */
+MILOTIC_ABI uint32_t milotic_load_uiml(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
+MILOTIC_ABI uint32_t milotic_load_css(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
+MILOTIC_ABI uint32_t milotic_append_css(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
+
+/* ---- 4. 0%-Idle Tick, Damage Rects & Painting ---- */
+MILOTIC_ABI uint32_t milotic_tick(milotic_ctx_t *ctx, int32_t viewport_w_pt, int32_t viewport_h_pt, uint64_t now_ns);
+MILOTIC_ABI uint64_t milotic_next_anim_delay_ns(const milotic_ctx_t *ctx, uint64_t now_ns);
+MILOTIC_ABI uint32_t milotic_dirty_rects(const milotic_ctx_t *ctx, milotic_rect_t *out_rects, uint32_t cap, uint32_t *out_full);
+MILOTIC_ABI uint32_t milotic_paint(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+MILOTIC_ABI uint32_t milotic_paint_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+
+/* ---- 5. Input & Event Dispatch ---- */
+MILOTIC_ABI uint32_t milotic_pointer_move(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
+MILOTIC_ABI uint32_t milotic_pointer_leave(milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_pointer_button(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt, uint32_t button, uint32_t is_down);
+MILOTIC_ABI uint32_t milotic_scroll(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt, int32_t delta_x, int32_t delta_y);
+MILOTIC_ABI uint32_t milotic_key(milotic_ctx_t *ctx, uint32_t hid_code, uint32_t utf32, uint32_t modifiers, uint32_t is_down);
+MILOTIC_ABI uint32_t milotic_paste_utf8(milotic_ctx_t *ctx, const char *ptr, size_t len);
+MILOTIC_ABI void     milotic_set_backdrop(milotic_ctx_t *ctx, uint32_t is_backdrop);
+MILOTIC_ABI void     milotic_set_maximized(milotic_ctx_t *ctx, uint32_t is_maximized);
+MILOTIC_ABI uint32_t milotic_cursor(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
+
+/* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
+MILOTIC_ABI int32_t     milotic_find(const milotic_ctx_t *ctx, const char *id_ptr, size_t id_len);
+MILOTIC_ABI int32_t     milotic_add_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag);
+MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
+MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);
+MILOTIC_ABI uint32_t    milotic_set_text(milotic_ctx_t *ctx, int32_t node_id, const char *ptr, size_t len);
+MILOTIC_ABI uint32_t    milotic_set_text_value(milotic_ctx_t *ctx, int32_t node_id, const char *ptr, size_t len);
+MILOTIC_ABI const char *milotic_get_text(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
+MILOTIC_ABI const char *milotic_get_text_value(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
+MILOTIC_ABI uint32_t    milotic_set_value(milotic_ctx_t *ctx, int32_t node_id, int32_t val);
+MILOTIC_ABI int32_t     milotic_get_value(const milotic_ctx_t *ctx, int32_t node_id);
+MILOTIC_ABI uint32_t    milotic_set_checked(milotic_ctx_t *ctx, int32_t node_id, uint32_t checked);
+MILOTIC_ABI uint32_t    milotic_get_checked(const milotic_ctx_t *ctx, int32_t node_id);
+MILOTIC_ABI uint32_t    milotic_add_class(milotic_ctx_t *ctx, int32_t node_id, const char *cls_ptr, size_t cls_len);
+MILOTIC_ABI uint32_t    milotic_remove_class(milotic_ctx_t *ctx, int32_t node_id, const char *cls_ptr, size_t cls_len);
+MILOTIC_ABI uint32_t    milotic_set_disabled(milotic_ctx_t *ctx, int32_t node_id, uint32_t disabled);
+MILOTIC_ABI uint32_t    milotic_set_icon(milotic_ctx_t *ctx, int32_t node_id, const char *icon_ptr, size_t icon_len);
+MILOTIC_ABI uint32_t    milotic_set_tooltip(milotic_ctx_t *ctx, int32_t node_id, const char *tip_ptr, size_t tip_len);
+MILOTIC_ABI uint32_t    milotic_set_active_child(milotic_ctx_t *ctx, int32_t stack_id, const char *child_id_ptr, size_t child_id_len);
+MILOTIC_ABI void        milotic_focus(milotic_ctx_t *ctx, int32_t node_id);
+MILOTIC_ABI void        milotic_scroll_to(milotic_ctx_t *ctx, int32_t node_id, int32_t scroll_y_pt);
+
+/* ---- 7. Overlays (Menu, Popover, Dialog, File Chooser) ---- */
+MILOTIC_ABI void     milotic_menu_begin(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
+MILOTIC_ABI void     milotic_menu_add_item(milotic_ctx_t *ctx, const char *label_ptr, size_t label_len, const char *cb_ptr, size_t cb_len, uint32_t flags);
+MILOTIC_ABI void     milotic_menu_finish(milotic_ctx_t *ctx);
+MILOTIC_ABI void     milotic_menu_dismiss(milotic_ctx_t *ctx);
+MILOTIC_ABI void     milotic_popover_show(milotic_ctx_t *ctx, int32_t node_id, int32_t anchor_id, uint32_t placement);
+MILOTIC_ABI void     milotic_popover_dismiss(milotic_ctx_t *ctx);
+MILOTIC_ABI void     milotic_dialog_open(milotic_ctx_t *ctx, const char *title_cstr, const char *body_cstr, const char *confirm_cstr, const char *cancel_cstr, uint32_t destructive);
+MILOTIC_ABI void     milotic_dialog_dismiss(milotic_ctx_t *ctx);
+MILOTIC_ABI void     milotic_chooser_open(milotic_ctx_t *ctx, uint32_t mode, const char *dir_ptr, size_t dir_len, const char *default_ptr, size_t default_len);
+MILOTIC_ABI uint32_t milotic_chooser_add_entry(milotic_ctx_t *ctx, const char *name_ptr, size_t name_len, uint32_t is_dir);
+MILOTIC_ABI void     milotic_chooser_dismiss(milotic_ctx_t *ctx);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* MILOTIC_H */

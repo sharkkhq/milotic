@@ -1,0 +1,233 @@
+// c_abi.asm — Freestanding Dual-Arch C ABI Object Driver for Milotic (`--emit obj --prune`)
+// Bundles Milotic UIML + Scoped CSS + 2-Phase Layout + 12-Bit Linear-Light Renderer +
+// GLYF FontService + VEX Vector Rasterizer + embedded styles/system.css into a single
+// relocatable ELF64 object (milotic.o / libmilotic.a) with:
+//   - Zero libc calls, zero OS syscalls, zero global mutable state
+//   - Strictly STB_GLOBAL `milotic_*` public symbols (all internal symbols STB_LOCAL)
+
+import "std/enc/codec.asm" as codec
+import "std/compress/deflate.asm" as deflate
+import "std/gfx/png.asm" as png
+import "std/gfx/blit.asm" as blit
+import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/motion.asm" as motion
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "user/vex/vector.asm" as vec
+import "./types.asm" as mtypes
+import "./uiml.asm" as muiml
+import "./css.asm" as mcss
+import "./layout.asm" as mlay
+import "./render.asm" as mren
+import "./milotic.asm" as milotic
+import "./c_api.asm" as capi
+
+// ============================================================================
+// Public C ABI Symbol Exports (Zero-Byte Aliases -> Section-Relative STT_FUNC)
+// ============================================================================
+
+export milotic_default_css, function
+export milotic_load_default_css, function
+
+alias milotic_footprint           = capi.milotic_footprint
+alias milotic_init                = capi.milotic_init
+alias milotic_set_host_policy     = capi.milotic_set_host_policy
+alias milotic_get_host_policy     = capi.milotic_get_host_policy
+alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
+alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
+alias milotic_set_appearance      = capi.milotic_set_appearance
+alias milotic_set_scale           = capi.milotic_set_scale
+alias milotic_set_reduce_motion   = capi.milotic_set_reduce_motion
+alias milotic_load_uiml           = capi.milotic_load_uiml
+alias milotic_load_css            = capi.milotic_load_css
+alias milotic_append_css          = capi.milotic_append_css
+alias milotic_tick                = capi.milotic_tick
+alias milotic_next_anim_delay_ns  = capi.milotic_next_anim_delay_ns
+alias milotic_dirty_rects         = capi.milotic_dirty_rects
+alias milotic_paint               = capi.milotic_paint
+alias milotic_paint_rgba          = capi.milotic_paint_rgba
+alias milotic_pointer_move        = capi.milotic_pointer_move
+alias milotic_pointer_leave       = capi.milotic_pointer_leave
+alias milotic_pointer_button      = capi.milotic_pointer_button
+alias milotic_scroll              = capi.milotic_scroll
+alias milotic_key                 = capi.milotic_key
+alias milotic_paste_utf8          = capi.milotic_paste_utf8
+alias milotic_set_backdrop        = capi.milotic_set_backdrop
+alias milotic_set_maximized       = capi.milotic_set_maximized
+alias milotic_cursor              = capi.milotic_cursor
+alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
+alias milotic_poll_event          = capi.milotic_poll_event
+alias milotic_find                = capi.milotic_find
+alias milotic_add_node            = capi.milotic_add_node
+alias milotic_clear_children      = capi.milotic_clear_children
+alias milotic_set_id              = capi.milotic_set_id
+alias milotic_set_text            = capi.milotic_set_text
+alias milotic_set_text_value      = capi.milotic_set_text_value
+alias milotic_get_text            = capi.milotic_get_text
+alias milotic_get_text_value      = capi.milotic_get_text_value
+alias milotic_set_value           = capi.milotic_set_value
+alias milotic_get_value           = capi.milotic_get_value
+alias milotic_set_checked         = capi.milotic_set_checked
+alias milotic_get_checked         = capi.milotic_get_checked
+alias milotic_add_class           = capi.milotic_add_class
+alias milotic_remove_class        = capi.milotic_remove_class
+alias milotic_set_disabled        = capi.milotic_set_disabled
+alias milotic_set_icon            = capi.milotic_set_icon
+alias milotic_set_tooltip         = capi.milotic_set_tooltip
+alias milotic_set_active_child    = capi.milotic_set_active_child
+alias milotic_focus               = capi.milotic_focus
+alias milotic_scroll_to           = capi.milotic_scroll_to
+alias milotic_menu_begin          = capi.milotic_menu_begin
+alias milotic_menu_add_item       = capi.milotic_menu_add_item
+alias milotic_menu_finish         = capi.milotic_menu_finish
+alias milotic_menu_dismiss        = capi.milotic_menu_dismiss
+alias milotic_popover_show        = capi.milotic_popover_show
+alias milotic_popover_dismiss     = capi.milotic_popover_dismiss
+alias milotic_dialog_open         = capi.milotic_dialog_open
+alias milotic_dialog_dismiss      = capi.milotic_dialog_dismiss
+alias milotic_chooser_open        = capi.milotic_chooser_open
+alias milotic_chooser_add_entry   = capi.milotic_chooser_add_entry
+alias milotic_chooser_dismiss     = capi.milotic_chooser_dismiss
+
+export milotic_footprint, function
+export milotic_init, function
+export milotic_set_host_policy, function
+export milotic_get_host_policy, function
+export milotic_load_fonts_glyf, function
+export milotic_load_icons_vpk, function
+export milotic_set_appearance, function
+export milotic_set_scale, function
+export milotic_set_reduce_motion, function
+export milotic_load_uiml, function
+export milotic_load_css, function
+export milotic_append_css, function
+export milotic_tick, function
+export milotic_next_anim_delay_ns, function
+export milotic_dirty_rects, function
+export milotic_paint, function
+export milotic_paint_rgba, function
+export milotic_pointer_move, function
+export milotic_pointer_leave, function
+export milotic_pointer_button, function
+export milotic_scroll, function
+export milotic_key, function
+export milotic_paste_utf8, function
+export milotic_set_backdrop, function
+export milotic_set_maximized, function
+export milotic_cursor, function
+export milotic_has_pointer_capture, function
+export milotic_poll_event, function
+export milotic_find, function
+export milotic_add_node, function
+export milotic_clear_children, function
+export milotic_set_id, function
+export milotic_set_text, function
+export milotic_set_text_value, function
+export milotic_get_text, function
+export milotic_get_text_value, function
+export milotic_set_value, function
+export milotic_get_value, function
+export milotic_set_checked, function
+export milotic_get_checked, function
+export milotic_add_class, function
+export milotic_remove_class, function
+export milotic_set_disabled, function
+export milotic_set_icon, function
+export milotic_set_tooltip, function
+export milotic_set_active_child, function
+export milotic_focus, function
+export milotic_scroll_to, function
+export milotic_menu_begin, function
+export milotic_menu_add_item, function
+export milotic_menu_finish, function
+export milotic_menu_dismiss, function
+export milotic_popover_show, function
+export milotic_popover_dismiss, function
+export milotic_dialog_open, function
+export milotic_dialog_dismiss, function
+export milotic_chooser_open, function
+export milotic_chooser_add_entry, function
+export milotic_chooser_dismiss, function
+
+// ============================================================================
+// Read-Only Data: Embedded Canonical styles/system.css + Library Rodata
+// ============================================================================
+
+region rodata, alloc, align=16
+    sys_css_start:
+        incbin "./styles/system.css"
+    sys_css_end:
+        byte 0
+
+    emit deflate.rodata
+    emit codec.rodata
+    emit png.rodata
+    emit math.rodata
+    emit color.rodata
+    emit vec.rodata
+    emit mtypes.rodata
+    emit muiml.rodata
+    emit mcss.rodata
+    emit mlay.rodata
+    emit mren.rodata
+    emit milotic.rodata
+end
+
+// ============================================================================
+// Executable Text: Embedded Default CSS Helpers + Emitted Libraries
+// ============================================================================
+
+region text, alloc, exec, align=16
+
+// const char *milotic_default_css(size_t *out_len)
+milotic_default_css:
+    do
+        let out_len @ abi.arg0
+        let len_val @ abi.t0
+        let r0      @ abi.ret0
+        movi @len_val, sys_css_end - sys_css_start
+        if out_len ~= 0 then
+            mem64[out_len] = len_val
+        end
+        addr.near @r0, sys_css_start
+        ret
+    end
+
+// uint32_t milotic_load_default_css(milotic_ctx_t *ctx, milotic_diagnostic_t *out_diag)
+milotic_load_default_css:
+    do
+        let ctx      @ abi.arg0
+        let out_diag @ abi.arg1
+        let a1       @ abi.arg1
+        let a2       @ abi.arg2
+        let a3       @ abi.arg3
+        frame save abi.lr align 16
+            a3 := out_diag
+            addr.near @a1, sys_css_start
+            movi @a2, sys_css_end - sys_css_start
+            invoke capi.milotic_load_css
+        end
+        ret
+    end
+
+    emit blit.text
+    emit deflate.text
+    emit codec.text
+    emit png.text
+    emit math.text
+    emit color.text
+    emit motion.text
+    emit surf.text
+    emit effects.text
+    emit font.text
+    emit vec.text
+    emit mtypes.text
+    emit muiml.text
+    emit mcss.text
+    emit mlay.text
+    emit mren.text
+    emit milotic.text
+    emit capi.text
+end

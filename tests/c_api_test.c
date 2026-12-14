@@ -1,0 +1,285 @@
+/* ============================================================================
+ * tests/c_api_test.c — Standalone C Verification Suite for libmilotic.a
+ *
+ * Links directly against Milotic's freestanding ELF64 object (milotic.o /
+ * libmilotic.a) via include/milotic.h and verifies every layer from pure C:
+ *   1. Deterministic zero-malloc footprint, arena init, multi-instance isolation
+ *   2. Embedded default Pantheon CSS + app override + strict UIML/CSS diagnostics
+ *   3. 0%-idle tick loop, damage rects, ARGB8888 & RGBA8888 painting + MIT fallbacks
+ *   4. HostPolicy (chrome layouts, inner resize, macOS Super primary, no-drag,
+ *      Windows backslash paths, rounded CSD corner alpha mask)
+ *   5. Interactive widgets (button click, switch toggle, text edit/clipboard,
+ *      2D scroll, dynamic tree add/clear, menus, dialogs, file chooser)
+ *   6. Optional real GLYF fonts & VPK2 icons when passed as argv[1] / argv[2]
+ * ============================================================================ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "milotic.h"
+
+static int g_pass = 0;
+static int g_fail = 0;
+
+#define CHECK(cond, msg)                                                       \
+    do {                                                                       \
+        if (!(cond)) {                                                         \
+            fprintf(stderr, "  [FAIL] %s (line %d)\n", (msg), __LINE__);       \
+            g_fail++;                                                          \
+            return;                                                            \
+        }                                                                      \
+    } while (0)
+
+static void report_suite(const char *name) {
+    printf("[PASS] %s\n", name);
+    g_pass++;
+}
+
+static unsigned char *read_file_opt(const char *path, size_t *out_len) {
+    if (!path) return NULL;
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    long sz = ftell(f);
+    if (sz <= 0) { fclose(f); return NULL; }
+    rewind(f);
+    unsigned char *buf = (unsigned char *)malloc((size_t)sz);
+    if (!buf) { fclose(f); return NULL; }
+    size_t got = fread(buf, 1, (size_t)sz, f);
+    fclose(f);
+    if (got != (size_t)sz) { free(buf); return NULL; }
+    *out_len = got;
+    return buf;
+}
+
+static const char *SAMPLE_UIML =
+    "<window title=\"Milotic Portable\" width=\"640\" height=\"400\" resizable=\"true\">\n"
+    "  <header-bar id=\"hb\">\n"
+    "    <button id=\"btn-save\" slot=\"end\" class=\"suggested\" on-click=\"on_save\">Save</button>\n"
+    "  </header-bar>\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"lbl-title\" class=\"title-2\">OS-Agnostic Milotic</label>\n"
+    "    <box class=\"row spaced\">\n"
+    "      <switch id=\"sw-dark\" on-toggle=\"on_dark\"/>\n"
+    "      <search-field id=\"sf-query\" placeholder=\"Search widgets...\"/>\n"
+    "    </box>\n"
+    "    <scroll-view id=\"sv-list\" class=\"card\">\n"
+    "      <box id=\"dyn-list\" class=\"spaced\">\n"
+    "        <label>Item 1</label>\n"
+    "      </box>\n"
+    "    </scroll-view>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static const char *APP_CSS =
+    "#sv-list { height: 140pt; }\n"
+    "#dyn-list { width: 900pt; height: 480pt; }\n";
+
+static void test_lifecycle_and_diagnostics(void) {
+    size_t fp = milotic_footprint(NULL);
+    CHECK(fp > 65536 && fp < 8 * 1024 * 1024, "reasonable default footprint");
+
+    void *tiny = malloc(128);
+    CHECK(milotic_init(tiny, 128, NULL) == NULL, "reject undersized arena");
+    free(tiny);
+
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "milotic_init ok");
+
+    size_t css_len = 0;
+    const char *def_css = milotic_default_css(&css_len);
+    CHECK(def_css != NULL && css_len > 4000, "embedded system.css present");
+
+    milotic_diagnostic_t diag = {0};
+    CHECK(milotic_load_default_css(ctx, &diag) == MILOTIC_OK, "load embedded system.css");
+    CHECK(milotic_append_css(ctx, APP_CSS, 0, &diag) == MILOTIC_OK, "append app CSS");
+    CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, &diag) == MILOTIC_OK, "load UIML");
+
+    /* Strict refusal checks */
+    CHECK(milotic_load_uiml(ctx, "<window><marquee>no</marquee></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
+          "reject forbidden tag <marquee>");
+    CHECK(milotic_append_css(ctx, "box label { color: #000; }", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL,
+          "reject descendant CSS selector");
+
+    free(arena);
+    report_suite("C1. Zero-Malloc Footprint, Embedded Default CSS & Strict Diagnostics");
+}
+
+static void test_host_policy_and_painting(const unsigned char *fonts, size_t fonts_len,
+                                          const unsigned char *icons, size_t icons_len) {
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "init ctx");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "load default css");
+    CHECK(milotic_append_css(ctx, APP_CSS, 0, NULL) == MILOTIC_OK, "append css");
+    CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, NULL) == MILOTIC_OK, "load uiml");
+
+    if (fonts && fonts_len > 0) {
+        CHECK(milotic_load_fonts_glyf(ctx, fonts, fonts_len) == MILOTIC_OK, "load GLYF fonts");
+    }
+    if (icons && icons_len > 0) {
+        CHECK(milotic_load_icons_vpk(ctx, icons, icons_len) == MILOTIC_OK, "load VPK2 icons");
+    }
+
+    /* Configure Wayland/macOS-style portable HostPolicy */
+    milotic_host_policy_t pol = {0};
+    pol.flags = MILOTIC_HOST_SUPER_PRIMARY | MILOTIC_HOST_NO_HEADER_DRAG;
+    pol.chrome_layout = MILOTIC_CHROME_START;
+    pol.resize_border_pt = 6;
+    pol.window_radius_pt = 10;
+    pol.path_sep = '\\';
+    milotic_set_host_policy(ctx, &pol);
+
+    milotic_host_policy_t got = {0};
+    milotic_get_host_policy(ctx, &got);
+    CHECK(got.flags == pol.flags && got.chrome_layout == pol.chrome_layout &&
+          got.resize_border_pt == 6 && got.window_radius_pt == 10 && got.path_sep == '\\',
+          "HostPolicy round-trip");
+
+    uint32_t frame = milotic_tick(ctx, 640, 400, 1000000000ULL);
+    CHECK((frame & MILOTIC_FRAME_REDRAW) != 0, "initial tick requests redraw");
+
+    /* Inner-border resize cursor + EVENT_BEGIN_RESIZE at (2, 2) */
+    milotic_pointer_move(ctx, 2, 2);
+    CHECK(milotic_cursor(ctx) == MILOTIC_CURSOR_RESIZE_NW, "inner resize NW cursor");
+    uint32_t evk = milotic_pointer_button(ctx, 2, 2, MILOTIC_BTN_PRIMARY, 1);
+    CHECK(evk == MILOTIC_EVENT_BEGIN_RESIZE, "inner resize press emits BEGIN_RESIZE");
+    milotic_event_t ev = {0};
+    CHECK(milotic_poll_event(ctx, &ev) == 1, "poll BEGIN_RESIZE event");
+    CHECK(ev.kind == MILOTIC_EVENT_BEGIN_RESIZE &&
+          ev.aux == (MILOTIC_EDGE_TOP | MILOTIC_EDGE_LEFT), "BEGIN_RESIZE aux == TOP|LEFT");
+
+    /* HOST_NO_HEADER_DRAG suppresses EVENT_BEGIN_MOVE on HeaderBar click */
+    CHECK(milotic_pointer_button(ctx, 320, 20, MILOTIC_BTN_PRIMARY, 1) == MILOTIC_EVENT_NONE,
+          "NO_HEADER_DRAG suppresses BEGIN_MOVE");
+
+    /* Paint ARGB8888 with corner mask (window_radius_pt == 10) */
+    uint32_t *fb = (uint32_t *)malloc(640u * 400u * sizeof(uint32_t));
+    CHECK(fb != NULL, "alloc fb");
+    memset(fb, 0xFF, 640u * 400u * sizeof(uint32_t));
+
+    uint32_t painted = milotic_paint(ctx, fb, 640, 400, 640);
+    CHECK(painted >= 1, "milotic_paint painted frame");
+    CHECK(fb[0] == 0x00000000u, "corner (0,0) alpha-masked to 0");
+    CHECK((fb[200 * 640 + 320] >> 24) == 0xFFu, "center pixel opaque");
+
+    /* Paint RGBA8888 channel swizzle verification in Dark/Blue theme */
+    milotic_set_appearance(ctx, MILOTIC_THEME_DARK, MILOTIC_ACCENT_BLUE, 0);
+    milotic_tick(ctx, 640, 400, 1016000000ULL);
+    uint32_t *fb_rgba = (uint32_t *)malloc(640u * 400u * sizeof(uint32_t));
+    CHECK(fb_rgba != NULL, "alloc fb_rgba");
+    CHECK(milotic_paint_rgba(ctx, fb_rgba, 640, 400, 640) >= 1, "milotic_paint_rgba ok");
+    CHECK(fb_rgba[0] == 0x00000000u, "RGBA corner (0,0) alpha-masked");
+    CHECK((fb_rgba[200 * 640 + 320] >> 24) == 0xFFu, "RGBA center pixel opaque");
+
+    /* Verify procedural MIT icon fallback works cleanly with icons_pack == NULL */
+    milotic_load_icons_vpk(ctx, NULL, 0);
+    milotic_dialog_open(ctx, "Delete File?", "This cannot be undone.", "Delete", "Cancel", 1);
+    milotic_tick(ctx, 640, 400, 1032000000ULL);
+    CHECK(milotic_paint(ctx, fb, 640, 400, 640) >= 1, "paint dialog with procedural icon fallback");
+    milotic_dialog_dismiss(ctx);
+
+    free(fb_rgba);
+    free(fb);
+    free(arena);
+    report_suite("C2. HostPolicy, Inner Resize, Corner Alpha Mask, ARGB/RGBA & MIT Fallbacks");
+}
+
+static void test_interactions_dynamic_and_multi_instance(void) {
+    size_t fp = milotic_footprint(NULL);
+    void *a1 = malloc(fp);
+    void *a2 = malloc(fp);
+    milotic_ctx_t *c1 = milotic_init(a1, fp, NULL);
+    milotic_ctx_t *c2 = milotic_init(a2, fp, NULL);
+    CHECK(c1 != NULL && c2 != NULL && c1 != c2, "two independent contexts");
+
+    CHECK(milotic_load_default_css(c1, NULL) == MILOTIC_OK, "c1 css");
+    CHECK(milotic_append_css(c1, APP_CSS, 0, NULL) == MILOTIC_OK, "c1 app css");
+    CHECK(milotic_load_uiml(c1, SAMPLE_UIML, 0, NULL) == MILOTIC_OK, "c1 uiml");
+
+    CHECK(milotic_load_default_css(c2, NULL) == MILOTIC_OK, "c2 css");
+    CHECK(milotic_load_uiml(c2, "<window title=\"Second\"><label id=\"only-c2\">Hi</label></window>", 0, NULL) == MILOTIC_OK, "c2 uiml");
+
+    CHECK(milotic_find(c1, "only-c2", 0) < 0 && milotic_find(c2, "only-c2", 0) >= 0,
+          "complete isolation between contexts");
+
+    milotic_set_reduce_motion(c1, 1);
+    milotic_tick(c1, 640, 400, 2000000000ULL);
+
+    /* TextField typing + macOS Cmd+C clipboard copy + paste */
+    milotic_host_policy_t mac_pol = {0};
+    mac_pol.flags = MILOTIC_HOST_SUPER_PRIMARY;
+    mac_pol.path_sep = '\\';
+    milotic_set_host_policy(c1, &mac_pol);
+
+    int32_t sf = milotic_find(c1, "sf-query", 0);
+    CHECK(sf >= 0, "find #sf-query");
+    milotic_focus(c1, sf);
+    CHECK(milotic_paste_utf8(c1, "Milotic!", 0) == MILOTIC_EVENT_INPUT, "paste into SearchField");
+
+    uint32_t vlen = 0;
+    const char *vptr = milotic_get_text_value(c1, sf, &vlen);
+    CHECK(vptr != NULL && vlen == 8 && memcmp(vptr, "Milotic!", 8) == 0, "read back text value");
+
+    CHECK(milotic_key(c1, MILOTIC_HID_C, 0, MILOTIC_MOD_SUPER, 1) == MILOTIC_EVENT_CLIPBOARD_COPY,
+          "Super+C triggers CLIPBOARD_COPY");
+    milotic_event_t ev = {0};
+    CHECK(milotic_poll_event(c1, &ev) == 1, "poll CLIPBOARD_COPY");
+    CHECK(ev.text_ptr != NULL && ev.text_len == 8 && memcmp(ev.text_ptr, "Milotic!", 8) == 0,
+          "clipboard slice matches");
+
+    /* 2D scrolling (both vertical and horizontal) */
+    CHECK(milotic_scroll(c1, 200, 260, 120, 120) == 1, "2D on_scroll handled");
+
+    /* Dynamic tree mutation (add_node, set_text, clear_children) */
+    int32_t list = milotic_find(c1, "dyn-list", 0);
+    CHECK(list >= 0, "find #dyn-list");
+    CHECK(milotic_clear_children(c1, list) == MILOTIC_OK, "clear_children");
+    for (int i = 0; i < 10; i++) {
+        int32_t row = milotic_add_node(c1, list, MILOTIC_TAG_LABEL);
+        CHECK(row >= 0, "add_node label");
+        CHECK(milotic_set_text(c1, row, "Dynamic Row", 0) == MILOTIC_OK, "set_text on dynamic node");
+    }
+
+    /* Windows FileChooser path normalization + entry population */
+    milotic_chooser_open(c1, MILOTIC_CHOOSER_OPEN, "C:\\Projects\\milotic", 0, "readme.md", 0);
+    CHECK(milotic_chooser_add_entry(c1, "src", 0, 1) == 1, "chooser add dir");
+    CHECK(milotic_chooser_add_entry(c1, "milotic.h", 0, 0) == 1, "chooser add file");
+    milotic_chooser_dismiss(c1);
+
+    /* Context menu build + dismiss */
+    milotic_menu_begin(c1, 100, 100);
+    milotic_menu_add_item(c1, "Open", 0, "on_open", 0, 0);
+    milotic_menu_add_item(c1, NULL, 0, NULL, 0, MILOTIC_MENU_FLAG_SEPARATOR);
+    milotic_menu_add_item(c1, "Delete", 0, "on_del", 0, MILOTIC_MENU_FLAG_DESTRUCTIVE);
+    milotic_menu_finish(c1);
+    milotic_menu_dismiss(c1);
+
+    /* 0%-idle check when reduce_motion == 1 and overlays dismissed */
+    milotic_tick(c1, 640, 400, 3000000000ULL);
+    CHECK(milotic_next_anim_delay_ns(c1, 3000000000ULL) == 0, "0%-idle delay == 0 when idle");
+
+    free(a2);
+    free(a1);
+    report_suite("C3. Interactions, Super+C Clipboard, 2D Scroll, Dynamic Tree, Overlays & Isolation");
+}
+
+int main(int argc, char **argv) {
+    size_t flen = 0, ilen = 0;
+    unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
+    unsigned char *icons = (argc > 2) ? read_file_opt(argv[2], &ilen) : NULL;
+
+    test_lifecycle_and_diagnostics();
+    test_host_policy_and_painting(fonts, flen, icons, ilen);
+    test_interactions_dynamic_and_multi_instance();
+
+    free(icons);
+    free(fonts);
+
+    printf("[MILOTIC-C-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
+    return (g_fail == 0) ? 0 : 1;
+}
