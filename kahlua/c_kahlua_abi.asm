@@ -1,0 +1,341 @@
+// kahlua/c_kahlua_abi.asm — Freestanding Dual-Arch Batteries-Included C ABI Object
+// Bundles Milotic UI + Kahlua Lua 5.5 VM + Portable UI Bridge + embedded styles/system.css
+// + embedded kahlua/sdk_ui.lua into a single relocatable ELF64 object (libmilotic_kahlua.a / .so):
+//   - Zero libc calls, zero OS syscalls, zero global mutable state
+//   - Strictly STB_GLOBAL `milotic_*` & `milotic_kahlua_*` symbols (all internals STB_LOCAL)
+
+import "std/enc/codec.asm" as codec
+import "std/compress/deflate.asm" as deflate
+import "std/gfx/png.asm" as png
+import "std/gfx/blit.asm" as blit
+import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/motion.asm" as motion
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "user/vex/vector.asm" as vec
+import "../types.asm" as mtypes
+import "../uiml.asm" as muiml
+import "../css.asm" as mcss
+import "../layout.asm" as mlay
+import "../render.asm" as mren
+import "../milotic.asm" as milotic
+import "../c_api.asm" as capi
+import "kahlua/lib.asm" as klua
+import "./bridge.asm" as mbridge
+import "./c_kahlua_api.asm" as kapi
+
+// ============================================================================
+// Public C ABI Exports: All `milotic_*` (UI) + All `milotic_kahlua_*` (Lua 5.5)
+// ============================================================================
+
+export milotic_default_css, function
+export milotic_load_default_css, function
+export milotic_kahlua_sdk_lua, function
+export milotic_kahlua_init, function
+
+// Core Milotic UI C ABI exports
+alias milotic_footprint           = capi.milotic_footprint
+alias milotic_init                = capi.milotic_init
+alias milotic_set_host_policy     = capi.milotic_set_host_policy
+alias milotic_get_host_policy     = capi.milotic_get_host_policy
+alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
+alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
+alias milotic_set_appearance      = capi.milotic_set_appearance
+alias milotic_set_scale           = capi.milotic_set_scale
+alias milotic_set_reduce_motion   = capi.milotic_set_reduce_motion
+alias milotic_load_uiml           = capi.milotic_load_uiml
+alias milotic_load_css            = capi.milotic_load_css
+alias milotic_append_css          = capi.milotic_append_css
+alias milotic_tick                = capi.milotic_tick
+alias milotic_next_anim_delay_ns  = capi.milotic_next_anim_delay_ns
+alias milotic_dirty_rects         = capi.milotic_dirty_rects
+alias milotic_paint               = capi.milotic_paint
+alias milotic_paint_rgba          = capi.milotic_paint_rgba
+alias milotic_pointer_move        = capi.milotic_pointer_move
+alias milotic_pointer_leave       = capi.milotic_pointer_leave
+alias milotic_pointer_button      = capi.milotic_pointer_button
+alias milotic_scroll              = capi.milotic_scroll
+alias milotic_key                 = capi.milotic_key
+alias milotic_paste_utf8          = capi.milotic_paste_utf8
+alias milotic_set_backdrop        = capi.milotic_set_backdrop
+alias milotic_set_maximized       = capi.milotic_set_maximized
+alias milotic_cursor              = capi.milotic_cursor
+alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
+alias milotic_poll_event          = capi.milotic_poll_event
+alias milotic_find                = capi.milotic_find
+alias milotic_add_node            = capi.milotic_add_node
+alias milotic_clear_children      = capi.milotic_clear_children
+alias milotic_set_id              = capi.milotic_set_id
+alias milotic_set_text            = capi.milotic_set_text
+alias milotic_set_text_value      = capi.milotic_set_text_value
+alias milotic_get_text            = capi.milotic_get_text
+alias milotic_get_text_value      = capi.milotic_get_text_value
+alias milotic_set_value           = capi.milotic_set_value
+alias milotic_get_value           = capi.milotic_get_value
+alias milotic_set_checked         = capi.milotic_set_checked
+alias milotic_get_checked         = capi.milotic_get_checked
+alias milotic_add_class           = capi.milotic_add_class
+alias milotic_remove_class        = capi.milotic_remove_class
+alias milotic_set_disabled        = capi.milotic_set_disabled
+alias milotic_set_icon            = capi.milotic_set_icon
+alias milotic_set_tooltip         = capi.milotic_set_tooltip
+alias milotic_set_active_child    = capi.milotic_set_active_child
+alias milotic_focus               = capi.milotic_focus
+alias milotic_scroll_to           = capi.milotic_scroll_to
+alias milotic_menu_begin          = capi.milotic_menu_begin
+alias milotic_menu_add_item       = capi.milotic_menu_add_item
+alias milotic_menu_finish         = capi.milotic_menu_finish
+alias milotic_menu_dismiss        = capi.milotic_menu_dismiss
+alias milotic_popover_show        = capi.milotic_popover_show
+alias milotic_popover_dismiss     = capi.milotic_popover_dismiss
+alias milotic_dialog_open         = capi.milotic_dialog_open
+alias milotic_dialog_dismiss      = capi.milotic_dialog_dismiss
+alias milotic_chooser_open        = capi.milotic_chooser_open
+alias milotic_chooser_add_entry   = capi.milotic_chooser_add_entry
+alias milotic_chooser_dismiss     = capi.milotic_chooser_dismiss
+
+// Milotic + Kahlua C ABI exports
+alias milotic_kahlua_footprint           = kapi.milotic_kahlua_footprint
+alias milotic_kahlua_ui                  = kapi.milotic_kahlua_ui
+alias milotic_kahlua_set_fuel            = kapi.milotic_kahlua_set_fuel
+alias milotic_kahlua_eval                = kapi.milotic_kahlua_eval
+alias milotic_kahlua_last_output         = kapi.milotic_kahlua_last_output
+alias milotic_kahlua_pump                = kapi.milotic_kahlua_pump
+alias milotic_kahlua_fire_interval       = kapi.milotic_kahlua_fire_interval
+alias milotic_kahlua_notify_resize       = kapi.milotic_kahlua_notify_resize
+alias milotic_kahlua_notify_appearance   = kapi.milotic_kahlua_notify_appearance
+alias milotic_kahlua_supply_clipboard    = kapi.milotic_kahlua_supply_clipboard
+alias milotic_kahlua_dismiss_toast       = kapi.milotic_kahlua_dismiss_toast
+alias milotic_kahlua_tick                = kapi.milotic_kahlua_tick
+alias milotic_kahlua_paint               = kapi.milotic_kahlua_paint
+alias milotic_kahlua_paint_rgba          = kapi.milotic_kahlua_paint_rgba
+alias milotic_kahlua_poll_action         = kapi.milotic_kahlua_poll_action
+alias milotic_kahlua_set_custom_dispatch = kapi.milotic_kahlua_set_custom_dispatch
+alias milotic_kahlua_userdata            = kapi.milotic_kahlua_userdata
+alias milotic_kahlua_register_native     = kapi.milotic_kahlua_register_native
+alias milotic_kahlua_arg_str             = kapi.milotic_kahlua_arg_str
+alias milotic_kahlua_arg_int             = kapi.milotic_kahlua_arg_int
+alias milotic_kahlua_arg_bool            = kapi.milotic_kahlua_arg_bool
+alias milotic_kahlua_ret_nil             = kapi.milotic_kahlua_ret_nil
+alias milotic_kahlua_ret_bool            = kapi.milotic_kahlua_ret_bool
+alias milotic_kahlua_ret_int             = kapi.milotic_kahlua_ret_int
+alias milotic_kahlua_ret_str             = kapi.milotic_kahlua_ret_str
+
+export milotic_footprint, function
+export milotic_init, function
+export milotic_set_host_policy, function
+export milotic_get_host_policy, function
+export milotic_load_fonts_glyf, function
+export milotic_load_icons_vpk, function
+export milotic_set_appearance, function
+export milotic_set_scale, function
+export milotic_set_reduce_motion, function
+export milotic_load_uiml, function
+export milotic_load_css, function
+export milotic_append_css, function
+export milotic_tick, function
+export milotic_next_anim_delay_ns, function
+export milotic_dirty_rects, function
+export milotic_paint, function
+export milotic_paint_rgba, function
+export milotic_pointer_move, function
+export milotic_pointer_leave, function
+export milotic_pointer_button, function
+export milotic_scroll, function
+export milotic_key, function
+export milotic_paste_utf8, function
+export milotic_set_backdrop, function
+export milotic_set_maximized, function
+export milotic_cursor, function
+export milotic_has_pointer_capture, function
+export milotic_poll_event, function
+export milotic_find, function
+export milotic_add_node, function
+export milotic_clear_children, function
+export milotic_set_id, function
+export milotic_set_text, function
+export milotic_set_text_value, function
+export milotic_get_text, function
+export milotic_get_text_value, function
+export milotic_set_value, function
+export milotic_get_value, function
+export milotic_set_checked, function
+export milotic_get_checked, function
+export milotic_add_class, function
+export milotic_remove_class, function
+export milotic_set_disabled, function
+export milotic_set_icon, function
+export milotic_set_tooltip, function
+export milotic_set_active_child, function
+export milotic_focus, function
+export milotic_scroll_to, function
+export milotic_menu_begin, function
+export milotic_menu_add_item, function
+export milotic_menu_finish, function
+export milotic_menu_dismiss, function
+export milotic_popover_show, function
+export milotic_popover_dismiss, function
+export milotic_dialog_open, function
+export milotic_dialog_dismiss, function
+export milotic_chooser_open, function
+export milotic_chooser_add_entry, function
+export milotic_chooser_dismiss, function
+
+export milotic_kahlua_footprint, function
+export milotic_kahlua_ui, function
+export milotic_kahlua_set_fuel, function
+export milotic_kahlua_eval, function
+export milotic_kahlua_last_output, function
+export milotic_kahlua_pump, function
+export milotic_kahlua_fire_interval, function
+export milotic_kahlua_notify_resize, function
+export milotic_kahlua_notify_appearance, function
+export milotic_kahlua_supply_clipboard, function
+export milotic_kahlua_dismiss_toast, function
+export milotic_kahlua_tick, function
+export milotic_kahlua_paint, function
+export milotic_kahlua_paint_rgba, function
+export milotic_kahlua_poll_action, function
+export milotic_kahlua_set_custom_dispatch, function
+export milotic_kahlua_userdata, function
+export milotic_kahlua_register_native, function
+export milotic_kahlua_arg_str, function
+export milotic_kahlua_arg_int, function
+export milotic_kahlua_arg_bool, function
+export milotic_kahlua_ret_nil, function
+export milotic_kahlua_ret_bool, function
+export milotic_kahlua_ret_int, function
+export milotic_kahlua_ret_str, function
+
+// ============================================================================
+// Read-Only Data: Embedded system.css + sdk_ui.lua + Emitted Rodata
+// ============================================================================
+
+region rodata, alloc, align=16
+    sys_css_start:
+        incbin "../styles/system.css"
+    sys_css_end:
+        byte 0
+
+    sdk_ui_start:
+        incbin "./sdk_ui.lua"
+    sdk_ui_end:
+        byte 0
+
+    emit deflate.rodata
+    emit codec.rodata
+    emit png.rodata
+    emit math.rodata
+    emit color.rodata
+    emit vec.rodata
+    emit mtypes.rodata
+    emit muiml.rodata
+    emit mcss.rodata
+    emit mlay.rodata
+    emit mren.rodata
+    emit milotic.rodata
+    emit mbridge.rodata
+    emit klua.rodata
+end
+
+// ============================================================================
+// Executable Text: Embedded CSS/SDK Entry Points + Emitted Libraries
+// ============================================================================
+
+region text, alloc, exec, align=16
+
+// const char *milotic_default_css(size_t *out_len)
+milotic_default_css:
+    do
+        let out_len @ abi.arg0
+        let len_val @ abi.t0
+        let r0      @ abi.ret0
+        movi @len_val, sys_css_end - sys_css_start
+        if out_len ~= 0 then
+            mem64[out_len] = len_val
+        end
+        addr.near @r0, sys_css_start
+        ret
+    end
+
+// uint32_t milotic_load_default_css(milotic_ctx_t *ctx, milotic_diagnostic_t *out_diag)
+milotic_load_default_css:
+    do
+        let ctx      @ abi.arg0
+        let out_diag @ abi.arg1
+        let a1       @ abi.arg1
+        let a2       @ abi.arg2
+        let a3       @ abi.arg3
+        frame save abi.lr align 16
+            a3 := out_diag
+            addr.near @a1, sys_css_start
+            movi @a2, sys_css_end - sys_css_start
+            invoke capi.milotic_load_css
+        end
+        ret
+    end
+
+// const char *milotic_kahlua_sdk_lua(size_t *out_len)
+milotic_kahlua_sdk_lua:
+    do
+        let out_len @ abi.arg0
+        let len_val @ abi.t0
+        let r0      @ abi.ret0
+        movi @len_val, sdk_ui_end - sdk_ui_start
+        if out_len ~= 0 then
+            mem64[out_len] = len_val
+        end
+        addr.near @r0, sdk_ui_start
+        ret
+    end
+
+// milotic_kahlua_ctx_t *milotic_kahlua_init(void *arena, size_t bytes, const milotic_limits_t *lim, size_t lua_heap)
+milotic_kahlua_init:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4
+        let r0 @ abi.ret0
+        let r_s0 @ abi.s0
+        frame save abi.lr, abi.s0 align 16
+            addr.near @a4, kapi.kahlua_dispatch_entry
+            invoke kapi.milotic_kahlua_init_core
+            if r0 ~= 0 then
+                r_s0 := r0
+                a0 := r_s0
+                addr.near @a1, sdk_ui_start
+                movi @a2, sdk_ui_end - sdk_ui_start
+                a3 = 0
+                invoke kapi.milotic_kahlua_eval
+                if r0 ~= 0 then
+                    r0 = 0
+                else
+                    r0 := r_s0
+                end
+            end
+        end
+        ret
+    end
+
+    emit blit.text
+    emit deflate.text
+    emit codec.text
+    emit png.text
+    emit math.text
+    emit color.text
+    emit motion.text
+    emit surf.text
+    emit effects.text
+    emit font.text
+    emit vec.text
+    emit mtypes.text
+    emit muiml.text
+    emit mcss.text
+    emit mlay.text
+    emit mren.text
+    emit milotic.text
+    emit capi.text
+    emit klua.text
+    emit mbridge.text
+    emit kapi.text
+end

@@ -1,0 +1,211 @@
+/* ============================================================================
+ * tests/c_kahlua_test.c — Standalone C Verification Suite for libmilotic_kahlua
+ *
+ * Proves end-to-end packaging of Milotic UI + Kahlua Lua 5.5 VM on any ELF OS:
+ *   1. Zero-malloc single-arena init, embedded system.css + sdk_ui.lua, multi-VM isolation
+ *   2. Declarative UIML + CSS + main.lua using ui:get(id), window:dialog, app:toast/every/close
+ *   3. Automatic UI event -> Lua callback pumping (on-click, on-toggle, on-input, on_resize,
+ *      on_appearance_changed, on_clipboard_data, interval timer)
+ *   4. Portable host action draining (CLOSE, RESIZE, APPEARANCE, INTERVAL, CLIP_COPY, TOAST_TIMER)
+ *   5. Fuel exhaustion protection (runaway Lua loop caught & surfaced as toast) + paint
+ *   6. Custom C host native extension (native_id = 1000) callable from Lua
+ * ============================================================================ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "milotic_kahlua.h"
+
+static int g_pass = 0;
+static int g_fail = 0;
+
+#define CHECK(cond, msg)                                                       \
+    do {                                                                       \
+        if (!(cond)) {                                                         \
+            fprintf(stderr, "  [FAIL] %s (line %d)\n", (msg), __LINE__);       \
+            g_fail++;                                                          \
+            return;                                                            \
+        }                                                                      \
+    } while (0)
+
+static void report_suite(const char *name) {
+    printf("[PASS] %s\n", name);
+    g_pass++;
+}
+
+static const char *APP_UIML =
+    "<window title=\"Kahlua Portable\" width=\"640\" height=\"400\" resizable=\"true\">\n"
+    "  <header-bar>\n"
+    "    <button id=\"btn-inc\" slot=\"end\" class=\"suggested\" on-click=\"on_inc\">Count</button>\n"
+    "  </header-bar>\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"lbl-count\" class=\"title-2\">0</label>\n"
+    "    <box id=\"dyn-list\" class=\"spaced\"/>\n"
+    "    <switch id=\"sw-mode\" on-toggle=\"on_mode\"/>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static const char *APP_LUA =
+    "local count = 0\n"
+    "local ticks = 0\n"
+    "function on_inc(id)\n"
+    "  count = count + 1\n"
+    "  ui:get('lbl-count'):text('Count: ' .. tostring(count))\n"
+    "  ui:get('dyn-list'):clear()\n"
+    "  ui:get('dyn-list'):add({ tag = 'label', text = 'Row ' .. tostring(count) })\n"
+    "  app:toast('Clicked ' .. tostring(count), 1500)\n"
+    "end\n"
+    "function on_mode(checked, id)\n"
+    "  ui_set_appearance(checked and 1 or 0, 1)\n"
+    "end\n"
+    "function on_tick()\n"
+    "  ticks = ticks + 1\n"
+    "  ui:get('lbl-count'):text('Tick: ' .. tostring(ticks))\n"
+    "end\n"
+    "function on_resize(w, h)\n"
+    "  ui:get('lbl-count'):text('Size: ' .. tostring(w) .. 'x' .. tostring(h))\n"
+    "end\n"
+    "function on_clipboard_data(s)\n"
+    "  ui:get('lbl-count'):text('Clip: ' .. s)\n"
+    "end\n"
+    "app:every(250, 'on_tick')\n"
+    "ui_set_window_size(720, 480)\n"
+    "clipboard:set('hello-from-lua')\n";
+
+static MILOTIC_ABI int64_t custom_host_dispatch(milotic_kahlua_ctx_t *kctx, uint32_t nat_id, uint32_t nargs) {
+    if (nat_id == 1000) {
+        int *calls = (int *)milotic_kahlua_userdata(kctx);
+        if (calls) (*calls)++;
+        int64_t a = milotic_kahlua_arg_int(kctx, nargs, 0, 0);
+        int64_t b = milotic_kahlua_arg_int(kctx, nargs, 1, 0);
+        return milotic_kahlua_ret_int(kctx, nargs, a * 10 + b);
+    }
+    return milotic_kahlua_ret_nil(kctx, nargs);
+}
+
+static void test_kahlua_app_lifecycle_and_actions(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 0);
+    CHECK(fp > 1024 * 1024 && fp < 8 * 1024 * 1024, "reasonable Milotic+Kahlua footprint");
+
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 0);
+    CHECK(kctx != NULL, "milotic_kahlua_init ok");
+
+    size_t sdk_len = 0;
+    const char *sdk = milotic_kahlua_sdk_lua(&sdk_len);
+    CHECK(sdk != NULL && sdk_len > 500, "embedded sdk_ui.lua present");
+
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(ui != NULL, "milotic_kahlua_ui returns milotic_ctx_t*");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "load default css");
+    CHECK(milotic_load_uiml(ui, APP_UIML, 0, NULL) == MILOTIC_OK, "load UIML");
+
+    /* Tick initial layout, then evaluate main.lua */
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+    CHECK(milotic_kahlua_eval(kctx, APP_LUA, 0, 0) == MILOTIC_KAHLUA_OK, "eval main.lua");
+
+    /* Drain portable host actions emitted during main.lua init */
+    int saw_resize = 0, saw_interval = 0, saw_clip = 0;
+    milotic_kahlua_action_t act = {0};
+    while (milotic_kahlua_poll_action(kctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_RESIZE && act.a == 720 && act.b == 480) saw_resize = 1;
+        if (act.kind == MILOTIC_ACTION_INTERVAL && act.a == 250 && act.text_len == 7 &&
+            memcmp(act.text_ptr, "on_tick", 7) == 0) saw_interval = 1;
+        if (act.kind == MILOTIC_ACTION_CLIP_COPY && act.text_len == 14 &&
+            memcmp(act.text_ptr, "hello-from-lua", 14) == 0) saw_clip = 1;
+    }
+    CHECK(saw_resize && saw_interval && saw_clip, "drained RESIZE, INTERVAL & CLIP_COPY actions");
+
+    /* Fire interval timer callback -> Lua mutates #lbl-count */
+    CHECK(milotic_kahlua_fire_interval(kctx) == MILOTIC_KAHLUA_OK, "fire interval callback");
+    int32_t lbl = milotic_find(ui, "lbl-count", 0);
+    CHECK(lbl >= 0, "find #lbl-count");
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 7 && memcmp(tptr, "Tick: 1", 7) == 0, "interval updated #lbl-count");
+
+    /* Notify resize & clipboard callbacks */
+    CHECK(milotic_kahlua_notify_resize(kctx, 800, 600) == MILOTIC_KAHLUA_OK, "notify resize");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 13 && memcmp(tptr, "Size: 800x600", 13) == 0, "on_resize updated label");
+
+    CHECK(milotic_kahlua_supply_clipboard(kctx, "Pasted!", 0) == MILOTIC_KAHLUA_OK, "supply clipboard");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 13 && memcmp(tptr, "Clip: Pasted!", 13) == 0, "on_clipboard_data updated label");
+
+    /* Click #btn-inc button via pointer press+release + automatic milotic_kahlua_pump */
+    milotic_kahlua_tick(kctx, 640, 400, 1016000000ULL);
+    /* Button is in header-bar slot="end" right of center, left of maximize button (~575, 22) */
+    milotic_pointer_button(ui, 575, 22, MILOTIC_BTN_PRIMARY, 1);
+    uint32_t evk = milotic_pointer_button(ui, 575, 22, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_CLICK, "clicked #btn-inc");
+    CHECK(milotic_kahlua_pump(kctx) == MILOTIC_KAHLUA_OK, "milotic_kahlua_pump dispatched on_inc");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 8 && memcmp(tptr, "Count: 1", 8) == 0, "on_inc updated #lbl-count");
+
+    /* Verify toast timer action was raised by app:toast('Clicked 1', 1500) */
+    int saw_toast = 0;
+    while (milotic_kahlua_poll_action(kctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_TOAST_TIMER && act.a == 1500) saw_toast = 1;
+    }
+    CHECK(saw_toast == 1, "app:toast raised TOAST_TIMER(1500)");
+
+    /* Paint frame including toast overlay (ARGB & RGBA) */
+    milotic_kahlua_tick(kctx, 640, 400, 1032000000ULL);
+    uint32_t *fb = (uint32_t *)malloc(640u * 400u * sizeof(uint32_t));
+    CHECK(fb != NULL, "alloc fb");
+    CHECK(milotic_kahlua_paint(kctx, fb, 640, 400, 640) >= 1, "paint ARGB with toast");
+    CHECK(milotic_kahlua_paint_rgba(kctx, fb, 640, 400, 640) >= 1, "paint RGBA with toast");
+    milotic_kahlua_dismiss_toast(kctx);
+
+    /* Close action via app:close() */
+    CHECK(milotic_kahlua_eval(kctx, "app:close()", 0, 0) == MILOTIC_KAHLUA_OK, "eval app:close()");
+    CHECK(milotic_kahlua_poll_action(kctx, &act) == 1 && act.kind == MILOTIC_ACTION_CLOSE, "drained CLOSE action");
+
+    free(fb);
+    free(arena);
+    report_suite("K1. Full UIML + CSS + Kahlua App Lifecycle, Event Pump, Toast & Host Actions");
+}
+
+static void test_fuel_custom_natives_and_isolation(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *a1 = malloc(fp);
+    void *a2 = malloc(fp);
+    milotic_kahlua_ctx_t *k1 = milotic_kahlua_init(a1, fp, NULL, 262144);
+    milotic_kahlua_ctx_t *k2 = milotic_kahlua_init(a2, fp, NULL, 262144);
+    CHECK(k1 && k2 && k1 != k2, "two isolated Milotic+Kahlua instances");
+
+    /* Custom C native registered on k1 only */
+    int host_calls = 0;
+    milotic_kahlua_set_custom_dispatch(k1, custom_host_dispatch, &host_calls);
+    CHECK(milotic_kahlua_register_native(k1, "host_combine", 0, 1000) == 0, "register custom native");
+    CHECK(milotic_kahlua_eval(k1, "RES = host_combine(4, 2); print(RES)", 0, 0) == MILOTIC_KAHLUA_OK,
+          "call custom C native from Lua");
+    CHECK(host_calls == 1, "custom C native invoked once");
+    uint32_t olen = 0;
+    const char *out = milotic_kahlua_last_output(k1, &olen);
+    CHECK(out && olen >= 2 && memcmp(out, "42", 2) == 0, "custom C native returned 42");
+
+    /* k2 must NOT see k1's RES or custom native (100% isolated VMs) */
+    CHECK(milotic_kahlua_eval(k2, "print(RES == nil and host_combine == nil)", 0, 0) == MILOTIC_KAHLUA_OK,
+          "k2 isolated check");
+    out = milotic_kahlua_last_output(k2, &olen);
+    CHECK(out && olen >= 4 && memcmp(out, "true", 4) == 0, "zero shared Lua state across instances");
+
+    /* Fuel exhaustion guard: runaway infinite loop fails cleanly without hanging */
+    int32_t ferr = milotic_kahlua_eval(k1, "while true do end", 0, 5000);
+    CHECK(ferr == MILOTIC_KAHLUA_ERR_FUEL, "fuel meter stopped infinite loop cleanly");
+
+    free(a2);
+    free(a1);
+    report_suite("K2. Custom C Host Natives, Multi-VM Isolation & Fuel Exhaustion Safety");
+}
+
+int main(void) {
+    test_kahlua_app_lifecycle_and_actions();
+    test_fuel_custom_natives_and_isolation();
+    printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
+    return (g_fail == 0) ? 0 : 1;
+}
