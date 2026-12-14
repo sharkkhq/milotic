@@ -334,6 +334,20 @@ typedef struct milotic_media_slot {
     uint64_t       len;        /* byte length */
 } milotic_media_slot_t;
 
+typedef struct milotic_folder_peek_spec {
+    uint32_t       *dst_pixels;    /* premultiplied ARGB8888 destination buffer */
+    uint32_t        dst_w;         /* destination width in px */
+    uint32_t        dst_h;         /* destination height in px */
+    uint32_t        dst_stride_px; /* destination stride in px (>= dst_w) */
+    uint32_t        dark;          /* 0 = Light, 1 = Dark */
+    const uint32_t *img1_px;       /* primary photo premultiplied ARGB8888 */
+    uint32_t        img1_w;
+    uint32_t        img1_h;
+    const uint32_t *img2_px;       /* optional secondary photo (NULL if 1-photo folder) */
+    uint32_t        img2_w;
+    uint32_t        img2_h;
+} milotic_folder_peek_spec_t;
+
 /* ---- 1. Lifecycle & Embedded Default Stylesheet ---- */
 MILOTIC_ABI size_t         milotic_footprint(const milotic_limits_t *limits);
 MILOTIC_ABI milotic_ctx_t *milotic_init(void *arena_mem, size_t arena_bytes, const milotic_limits_t *limits);
@@ -346,6 +360,7 @@ MILOTIC_ABI void     milotic_get_host_policy(const milotic_ctx_t *ctx, milotic_h
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
+MILOTIC_ABI void     milotic_compose_folder_peek_rgba(const milotic_folder_peek_spec_t *spec);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);
 MILOTIC_ABI void     milotic_set_scale(milotic_ctx_t *ctx, uint32_t scale_q16, uint32_t text_scale);
 MILOTIC_ABI void     milotic_set_reduce_motion(milotic_ctx_t *ctx, uint32_t enabled);

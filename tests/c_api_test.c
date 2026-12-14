@@ -483,8 +483,8 @@ static void test_framed_tilted_media_slots(void) {
     CHECK(milotic_paint(ctx, fb1, 480, 300, 480) >= 1, "c5 paint tilted framed prints");
 
     /* Scan #photo-a region [20..160, 20..130] and #photo-b region [176..316, 20..130] */
-    int a_matte = 0, a_img = 0, a_shadow = 0;
-    int b_matte = 0, b_img = 0, b_shadow = 0;
+    int a_matte = 0, a_img = 0, a_shadow = 0, a_inner_aa = 0, a_outer_aa = 0;
+    int b_matte = 0, b_img = 0, b_shadow = 0, b_inner_aa = 0, b_outer_aa = 0;
     for (int y = 20; y < 130; y++) {
         for (int x = 20; x < 160; x++) {
             uint32_t p = fb1[y * 480 + x];
@@ -492,6 +492,12 @@ static void test_framed_tilted_media_slots(void) {
             if (r >= 0xD8u && g >= 0xD8u && b >= 0xD8u) a_matte++;
             if (r >= 0xB8u && g <= 0x48u && b <= 0x48u) a_img++;
             if (r < 0x6Au && g < 0x6Au && b < 0x6Au) a_shadow++;
+            /* Smooth AA intermediate rose pixels on tilted photo-to-matte boundary */
+            if (r >= 0xC0u && g > 0x48u && g < 0xD4u && b > 0x48u && b < 0xD4u) a_inner_aa++;
+            /* Smooth AA intermediate neutral pixels on tilted outer keyline/silhouette */
+            if (r > 0x76u && r < 0xD4u &&
+                (r >= g ? r - g : g - r) <= 4u &&
+                (g >= b ? g - b : b - g) <= 4u) a_outer_aa++;
         }
         for (int x = 176; x < 316; x++) {
             uint32_t p = fb1[y * 480 + x];
@@ -499,10 +505,16 @@ static void test_framed_tilted_media_slots(void) {
             if (r >= 0xD8u && g >= 0xD8u && b >= 0xD8u) b_matte++;
             if (r >= 0xB8u && g <= 0x48u && b <= 0x48u) b_img++;
             if (r < 0x6Au && g < 0x6Au && b < 0x6Au) b_shadow++;
+            if (r >= 0xC0u && g > 0x48u && g < 0xD4u && b > 0x48u && b < 0xD4u) b_inner_aa++;
+            if (r > 0x76u && r < 0xD4u &&
+                (r >= g ? r - g : g - r) <= 4u &&
+                (g >= b ? g - b : b - g) <= 4u) b_outer_aa++;
         }
     }
     CHECK(a_matte > 100 && a_img > 1000 && a_shadow > 40, "c5 photo-a (-2.7 deg) has paper matte + photo + drop shadow");
     CHECK(b_matte > 100 && b_img > 1000 && b_shadow > 40, "c5 photo-b (+1.9 deg) has paper matte + photo + drop shadow");
+    CHECK(a_inner_aa > 40 && b_inner_aa > 40, "c5 tilted inner photo-to-matte boundary has smooth AA ramp pixels");
+    CHECK(a_outer_aa > 40 && b_outer_aa > 40, "c5 tilted outer keyline/silhouette has smooth AA ramp pixels");
 
     /* Hover #photo-a -> straightens from -2.7 deg to 0 deg */
     milotic_pointer_move(ctx, 90, 75);
@@ -537,10 +549,82 @@ static void test_framed_tilted_media_slots(void) {
     milotic_tick(ctx, 32, 24, 1048000000ULL);
     CHECK(milotic_paint(ctx, fb2, 32, 24, 32) >= 1, "c5 paint heavily clipped tiny viewport safely");
 
+    /* Reusable 3-Layer Ajar Folder Media Peek Composer */
+    CHECK(sizeof(milotic_folder_peek_spec_t) == 56, "milotic_folder_peek_spec_t ABI size == 56 bytes");
+    uint32_t img2[32 * 24];
+    for (int i = 0; i < 32 * 24; i++) {
+        img2[i] = 0xFF2058D8u; /* cobalt blue secondary photo */
+    }
+    uint32_t peek96[96 * 96];
+    memset(peek96, 0xCC, sizeof(peek96));
+    milotic_folder_peek_spec_t fspec;
+    memset(&fspec, 0, sizeof(fspec));
+    fspec.dst_pixels    = peek96;
+    fspec.dst_w         = 96;
+    fspec.dst_h         = 96;
+    fspec.dst_stride_px = 96;
+    fspec.dark          = 0;
+    fspec.img1_px       = img;
+    fspec.img1_w        = 32;
+    fspec.img1_h        = 24;
+    fspec.img2_px       = img2;
+    fspec.img2_w        = 32;
+    fspec.img2_h        = 24;
+    milotic_compose_folder_peek_rgba(&fspec);
+
+    int gold_flap = 0, peek_red = 0, peek_blue = 0, peek_aa = 0;
+    for (int y = 0; y < 96; y++) {
+        for (int x = 0; x < 96; x++) {
+            uint32_t p = peek96[y * 96 + x];
+            uint32_t a = (p >> 24) & 0xFFu;
+            uint32_t r = (p >> 16) & 0xFFu, g = (p >> 8) & 0xFFu, b = p & 0xFFu;
+            if (a > 0u && a < 255u) peek_aa++;
+            if (y >= 40 && a == 255u && r >= 0xD8u && r > g && g > b && b >= 0x78u) gold_flap++;
+            if (y < 36 && a == 255u && r >= 0xB8u && g <= 0x48u && b <= 0x48u) peek_red++;
+            if (y < 36 && a == 255u && b >= 0xB8u && r <= 0x48u) peek_blue++;
+        }
+    }
+    CHECK(peek96[0] == 0u && peek96[95] == 0u, "c5 folder peek clears transparent corners");
+    CHECK(gold_flap > 2000, "c5 folder peek renders warm-gold lowered front pocket flap");
+    CHECK(peek_red > 30 && peek_blue > 30, "c5 2-photo folder peek shows both tilted mini-prints peeking above flap");
+    CHECK(peek_aa > 100, "c5 folder peek has smooth AA edges");
+
+    /* 1-photo dark mode folder peek + defensive null/zero guards */
+    uint32_t peek64[64 * 64];
+    fspec.dst_pixels    = peek64;
+    fspec.dst_w         = 64;
+    fspec.dst_h         = 64;
+    fspec.dst_stride_px = 64;
+    fspec.dark          = 1;
+    fspec.img2_px       = NULL;
+    fspec.img2_w        = 0;
+    fspec.img2_h        = 0;
+    milotic_compose_folder_peek_rgba(&fspec);
+    int dark_gold = 0, dark_red = 0;
+    for (int y = 0; y < 64; y++) {
+        for (int x = 0; x < 64; x++) {
+            uint32_t p = peek64[y * 64 + x];
+            uint32_t a = (p >> 24) & 0xFFu;
+            uint32_t r = (p >> 16) & 0xFFu, g = (p >> 8) & 0xFFu, b = p & 0xFFu;
+            if (y >= 26 && a == 255u && r >= 0xD8u && r > g && g > b && b >= 0x78u) dark_gold++;
+            if (y < 24 && a == 255u && r >= 0xB8u && g <= 0x48u && b <= 0x48u) dark_red++;
+        }
+    }
+    CHECK(dark_gold > 800 && dark_red > 15, "c5 1-photo dark folder peek renders warm-gold flap + tilted photo");
+
+    /* Defensive edge cases: NULL spec, empty photos, zero dims (zero crash) */
+    milotic_compose_folder_peek_rgba(NULL);
+    fspec.img1_px = NULL;
+    fspec.img1_w = 0;
+    fspec.img1_h = 0;
+    milotic_compose_folder_peek_rgba(&fspec);
+    fspec.dst_w = 0;
+    milotic_compose_folder_peek_rgba(&fspec);
+
     free(fb2);
     free(fb1);
     free(arena);
-    report_suite("C5. MediaSlot Framed & Tilted Darkroom Prints, Hover Straightening & Selection Halo");
+    report_suite("C5. MediaSlot Framed & Tilted Darkroom Prints, Smooth AA & Ajar Folder Peek");
 }
 
 int main(int argc, char **argv) {

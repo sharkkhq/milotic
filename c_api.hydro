@@ -8,6 +8,7 @@ import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/font.asm" as font
 import "./types.hydro" as types
+import "./render.hydro" as ren
 import "./milotic.hydro" as milotic
 
 // Sensible default arena limits when MiloticLimits == NULL or a field is 0
@@ -26,6 +27,21 @@ export const FRAME_ANIMATING: u32      = 1 << 1
 export const FRAME_CURSOR_CHANGED: u32 = 1 << 2
 
 // Stable C ABI structs (layout=c, explicit padding, compile-time size proofs)
+export struct MiloticFolderPeekSpec
+    dst_pixels:    *u32
+    dst_w:         u32
+    dst_h:         u32
+    dst_stride_px: u32
+    dark:          u32
+    img1_px:       *const u32
+    img1_w:        u32
+    img1_h:        u32
+    img2_px:       *const u32
+    img2_w:        u32
+    img2_h:        u32
+end
+const assert(sizeof(MiloticFolderPeekSpec) == 56)
+
 export struct MiloticLimits
     max_nodes:        u32
     string_arena_cap: u32
@@ -325,6 +341,25 @@ region text
         ctx.paint_ctx.media_slots = slots
         ctx.paint_ctx.media_slot_count = count
         ctx.tree.dirty_full = 1
+    end
+
+    export function milotic_compose_folder_peek_rgba(spec: *const MiloticFolderPeekSpec)
+        if (spec as u64) == 0 or (spec.dst_pixels as u64) == 0 or spec.dst_w == 0 or spec.dst_h == 0 or spec.dst_stride_px < spec.dst_w then
+            return
+        end
+        local surf: blit.BlitSurface = { ..0 }
+        blit.surface_init(&surf, spec.dst_pixels, spec.dst_w, spec.dst_h, spec.dst_stride_px)
+
+        local r_spec: ren.FolderPeekSpec = { ..0 }
+        r_spec.dst     = &surf
+        r_spec.img1_px = spec.img1_px
+        r_spec.img1_w  = spec.img1_w
+        r_spec.img1_h  = spec.img1_h
+        r_spec.img2_px = spec.img2_px
+        r_spec.img2_w  = spec.img2_w
+        r_spec.img2_h  = spec.img2_h
+        r_spec.dark    = spec.dark
+        ren.compose_folder_peek_rgba(&r_spec)
     end
 
     export function milotic_set_appearance(ctx: *MiloticCtx, theme: u32, accent: u32, now_ns: u64)

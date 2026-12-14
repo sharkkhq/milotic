@@ -131,6 +131,13 @@ contract paint
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+// hydro: function compose_folder_peek_rgba(spec: *const ren.FolderPeekSpec)
+contract compose_folder_peek_rgba
+    inputs    abi.arg0
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
 // hydro: function set_backdrop(tree: *types.Tree, is_backdrop: u32)
 contract set_backdrop
     inputs    abi.arg0, abi.arg1
@@ -1293,6 +1300,22 @@ paint:
             a0 := r_s0
             a1 := r_s1
             invoke ren.paint
+        .ret:
+        end
+        ret
+    end
+
+align 4
+compose_folder_peek_rgba:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0
+        frame save abi.lr, abi.s0, align 16
+            r_s0 := a0
+            a0 := r_s0
+            invoke ren.compose_folder_peek_rgba
         .ret:
         end
         ret
@@ -3769,7 +3792,7 @@ set_reduce_motion:
             a0 := r_s0
             t0 = smem32[r_s0 + 9420]
             a1 := t0
-            addr.near @t0, _hstr_2821
+            addr.near @t0, _hstr_2832
             a2 := t0
             a3 = 6
             invoke types.add_class
@@ -6229,7 +6252,7 @@ tick_animations:
             a0 := r_s2
             t0 = smem32[r_s2 + 9420]
             a1 := t0
-            addr.near @t0, _hstr_5273
+            addr.near @t0, _hstr_5284
             a2 := t0
             a3 = 6
             invoke types.add_class
@@ -7134,9 +7157,9 @@ open_header_context_menu:
             t0 = 2
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6131
+            addr.near @t0, _hstr_6142
             a2 := t0
-            addr.near @t0, _hstr_6132
+            addr.near @t0, _hstr_6143
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7145,9 +7168,9 @@ open_header_context_menu:
             t0 = 2
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6143
+            addr.near @t0, _hstr_6154
             a2 := t0
-            addr.near @t0, _hstr_6144
+            addr.near @t0, _hstr_6155
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7156,9 +7179,9 @@ open_header_context_menu:
             t0 = 3
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6155
+            addr.near @t0, _hstr_6166
             a2 := t0
-            addr.near @t0, _hstr_6156
+            addr.near @t0, _hstr_6167
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7170,7 +7193,7 @@ open_header_context_menu:
             a3 := r_s1
             a4 := r_s1
             invoke add_builtin_menu_item
-            addr.near @t0, _hstr_6173
+            addr.near @t0, _hstr_6184
             r_s2 := t0
             t0 := r_s0
             t1 = 9426
@@ -7179,7 +7202,7 @@ open_header_context_menu:
             t1 = 1
             t0 &= t1
             if t0 ~= 0 then
-            addr.near @t0, _hstr_6185
+            addr.near @t0, _hstr_6196
             r_s2 := t0
             end
             t0 := r_s0
@@ -7195,9 +7218,9 @@ open_header_context_menu:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            addr.near @t0, _hstr_6201
+            addr.near @t0, _hstr_6212
             mem64[stack + frame.e2] = t0
-            addr.near @t0, _hstr_6202
+            addr.near @t0, _hstr_6213
             mem64[stack + frame.e3] = t0
             t0 := r_s2
             a4 := t0
@@ -7378,29 +7401,29 @@ open_text_context_menu:
             if t0 ~= 0 then
             a0 := r_s0
             a1 := r_s4
-            addr.near @t0, _hstr_6375
+            addr.near @t0, _hstr_6386
             a2 := t0
-            addr.near @t0, _hstr_6376
+            addr.near @t0, _hstr_6387
             a3 := t0
-            addr.near @t0, _hstr_6377
+            addr.near @t0, _hstr_6388
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
-            addr.near @t0, _hstr_6383
+            addr.near @t0, _hstr_6394
             a2 := t0
-            addr.near @t0, _hstr_6384
+            addr.near @t0, _hstr_6395
             a3 := t0
-            addr.near @t0, _hstr_6385
+            addr.near @t0, _hstr_6396
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6391
+            addr.near @t0, _hstr_6402
             a2 := t0
-            addr.near @t0, _hstr_6392
+            addr.near @t0, _hstr_6403
             a3 := t0
-            addr.near @t0, _hstr_6393
+            addr.near @t0, _hstr_6404
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
@@ -7413,39 +7436,39 @@ open_text_context_menu:
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l15]
-            addr.near @t0, _hstr_6410
+            addr.near @t0, _hstr_6421
             a2 := t0
-            addr.near @t0, _hstr_6411
+            addr.near @t0, _hstr_6422
             a3 := t0
-            addr.near @t0, _hstr_6412
+            addr.near @t0, _hstr_6423
             a4 := t0
             invoke add_builtin_menu_item
             else
             a0 := r_s0
             a1 := r_s4
-            addr.near @t0, _hstr_6419
+            addr.near @t0, _hstr_6430
             a2 := t0
-            addr.near @t0, _hstr_6420
+            addr.near @t0, _hstr_6431
             a3 := t0
-            addr.near @t0, _hstr_6421
+            addr.near @t0, _hstr_6432
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
-            addr.near @t0, _hstr_6427
+            addr.near @t0, _hstr_6438
             a2 := t0
-            addr.near @t0, _hstr_6428
+            addr.near @t0, _hstr_6439
             a3 := t0
-            addr.near @t0, _hstr_6429
+            addr.near @t0, _hstr_6440
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6435
+            addr.near @t0, _hstr_6446
             a2 := t0
-            addr.near @t0, _hstr_6436
+            addr.near @t0, _hstr_6447
             a3 := t0
-            addr.near @t0, _hstr_6437
+            addr.near @t0, _hstr_6448
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
@@ -7458,11 +7481,11 @@ open_text_context_menu:
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l15]
-            addr.near @t0, _hstr_6454
+            addr.near @t0, _hstr_6465
             a2 := t0
-            addr.near @t0, _hstr_6455
+            addr.near @t0, _hstr_6466
             a3 := t0
-            addr.near @t0, _hstr_6456
+            addr.near @t0, _hstr_6467
             a4 := t0
             invoke add_builtin_menu_item
             end
@@ -7849,7 +7872,7 @@ activate_menu_item:
             a1 := r_s2
             a2 = mem64[stack + frame.l8]
             a3 = mem64[stack + frame.l9]
-            addr.near @t0, _hstr_6875
+            addr.near @t0, _hstr_6886
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -13821,7 +13844,7 @@ text_backspace:
             a1 := r_s2
             a2 := r_s3
             a3 := r_s4
-            addr.near @t0, _hstr_12766
+            addr.near @t0, _hstr_12777
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -13848,7 +13871,7 @@ text_backspace:
             a2 = mem64[stack + frame.l5]
             t0 = mem32[r_s0 + 156]
             a3 := t0
-            addr.near @t0, _hstr_12797
+            addr.near @t0, _hstr_12808
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -18833,7 +18856,7 @@ on_key:
             a1 = mem64[stack + frame.l15]
             a2 = mem64[stack + frame.l22]
             a3 = mem64[stack + frame.l23]
-            addr.near @t0, _hstr_18270
+            addr.near @t0, _hstr_18281
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -19213,7 +19236,7 @@ on_key:
             a1 = mem64[stack + frame.l15]
             a2 = mem64[stack + frame.l27]
             a3 = mem64[stack + frame.l28]
-            addr.near @t0, _hstr_18670
+            addr.near @t0, _hstr_18681
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -19566,87 +19589,87 @@ on_key:
 end
 
 region rodata
-_hstr_2821:
+_hstr_2832:
     byte "hidden", 0
-_hstr_5273:
+_hstr_5284:
     byte "hidden", 0
-_hstr_6131:
+_hstr_6142:
     byte "Restore", 0
-_hstr_6132:
-    byte "window-restore-symbolic", 0
 _hstr_6143:
+    byte "window-restore-symbolic", 0
+_hstr_6154:
     byte "Maximize", 0
-_hstr_6144:
-    byte "window-maximize-symbolic", 0
 _hstr_6155:
+    byte "window-maximize-symbolic", 0
+_hstr_6166:
     byte "Minimize", 0
-_hstr_6156:
+_hstr_6167:
     byte "window-minimize-symbolic", 0
-_hstr_6173:
+_hstr_6184:
     byte "Alt+F4", 0
-_hstr_6185:
+_hstr_6196:
     byte "Cmd+W", 0
-_hstr_6201:
+_hstr_6212:
     byte "Close", 0
-_hstr_6202:
+_hstr_6213:
     byte "window-close-symbolic", 0
-_hstr_6375:
+_hstr_6386:
     byte "Cut", 0
-_hstr_6376:
+_hstr_6387:
     byte "edit-cut-symbolic", 0
-_hstr_6377:
+_hstr_6388:
     byte "Cmd+X", 0
-_hstr_6383:
+_hstr_6394:
     byte "Copy", 0
-_hstr_6384:
+_hstr_6395:
     byte "edit-copy-symbolic", 0
-_hstr_6385:
+_hstr_6396:
     byte "Cmd+C", 0
-_hstr_6391:
+_hstr_6402:
     byte "Paste", 0
-_hstr_6392:
+_hstr_6403:
     byte "edit-paste-symbolic", 0
-_hstr_6393:
+_hstr_6404:
     byte "Cmd+V", 0
-_hstr_6410:
-    byte "Select All", 0
-_hstr_6411:
-    byte "edit-select-all-symbolic", 0
-_hstr_6412:
-    byte "Cmd+A", 0
-_hstr_6419:
-    byte "Cut", 0
-_hstr_6420:
-    byte "edit-cut-symbolic", 0
 _hstr_6421:
-    byte "Ctrl+X", 0
-_hstr_6427:
-    byte "Copy", 0
-_hstr_6428:
-    byte "edit-copy-symbolic", 0
-_hstr_6429:
-    byte "Ctrl+C", 0
-_hstr_6435:
-    byte "Paste", 0
-_hstr_6436:
-    byte "edit-paste-symbolic", 0
-_hstr_6437:
-    byte "Ctrl+V", 0
-_hstr_6454:
     byte "Select All", 0
-_hstr_6455:
+_hstr_6422:
     byte "edit-select-all-symbolic", 0
-_hstr_6456:
+_hstr_6423:
+    byte "Cmd+A", 0
+_hstr_6430:
+    byte "Cut", 0
+_hstr_6431:
+    byte "edit-cut-symbolic", 0
+_hstr_6432:
+    byte "Ctrl+X", 0
+_hstr_6438:
+    byte "Copy", 0
+_hstr_6439:
+    byte "edit-copy-symbolic", 0
+_hstr_6440:
+    byte "Ctrl+C", 0
+_hstr_6446:
+    byte "Paste", 0
+_hstr_6447:
+    byte "edit-paste-symbolic", 0
+_hstr_6448:
+    byte "Ctrl+V", 0
+_hstr_6465:
+    byte "Select All", 0
+_hstr_6466:
+    byte "edit-select-all-symbolic", 0
+_hstr_6467:
     byte "Ctrl+A", 0
-_hstr_6875:
+_hstr_6886:
     byte 0
-_hstr_12766:
+_hstr_12777:
     byte 0
-_hstr_12797:
+_hstr_12808:
     byte 0
-_hstr_18270:
+_hstr_18281:
     byte 0
-_hstr_18670:
+_hstr_18681:
     byte 0
 end
 // @hydro-provenance v1
@@ -19654,8 +19677,8 @@ end
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=4a2bf27ebf10583944cef691e1af3152c8503db1bfe1cb5253c120755b30a935
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=392894b375516e000b388e57b7d6d48b6f8bf4de25f7bb81d0b00e48f34e0a2a
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=460758953d83551fb4dc145605f0e40b020effff14f14eccabf5f1e084a34953
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=707246fa9e445b89ca4900f6c3391ede91cd6eba62ed902d2a03febc957c3ce7
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0

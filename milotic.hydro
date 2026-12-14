@@ -104,6 +104,10 @@ region text
         ren.paint(tree, ctx)
     end
 
+    export function compose_folder_peek_rgba(spec: *const ren.FolderPeekSpec)
+        ren.compose_folder_peek_rgba(spec)
+    end
+
     export function set_backdrop(tree: *types.Tree, is_backdrop: u32)
         if tree.backdrop ~= is_backdrop then
             tree.backdrop = is_backdrop
