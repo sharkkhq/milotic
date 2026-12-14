@@ -1,0 +1,2487 @@
+// kahlua/bridge.hydro — Portable, OS-Agnostic Milotic <-> Kahlua Lua 5.5 UI Bridge
+// Shared 1:1 between standalone Milotic+Kahlua hosts (libmilotic_kahlua.a) and Ruby OS (milotic.exe).
+// Zero syscalls, zero libc, zero Ruby/Emerald dependencies.
+
+import "std/gfx/blit.asm" as blit
+import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/motion.asm" as motion
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "../types.hydro" as mtypes
+import "../milotic.hydro" as milotic
+import "kahlua/lib.asm" as klua
+import "kahlua/rt.asm" as krt
+
+// Canonical Portable UI Native IDs (frozen numeric IDs matching Ruby's runner_core.hydro)
+export const NAT_UI_SET_TEXT: u32          = 100
+export const NAT_UI_SET_VALUE: u32         = 101
+export const NAT_UI_SET_CHECKED: u32       = 102
+export const NAT_UI_ADD_CLASS: u32         = 103
+export const NAT_UI_REMOVE_CLASS: u32      = 104
+export const NAT_UI_SET_ACTIVE: u32        = 105
+export const NAT_UI_SHOW_TOAST: u32        = 106
+export const NAT_UI_SET_APPEARANCE: u32    = 107
+export const NAT_UI_CLOSE: u32             = 110
+export const NAT_UI_CLEAR: u32             = 111
+export const NAT_UI_ADD: u32               = 112
+export const NAT_UI_SET_ICON: u32          = 113
+export const NAT_UI_SET_DISABLED: u32      = 114
+export const NAT_UI_SET_TOOLTIP: u32       = 115
+export const NAT_UI_SHOW_MENU: u32         = 116
+export const NAT_UI_SHOW_DIALOG: u32       = 117
+export const NAT_UI_CLIPBOARD_COPY: u32    = 118
+export const NAT_UI_CLIPBOARD_PASTE: u32   = 119
+export const NAT_UI_SHOW_FILE_CHOOSER: u32 = 128
+export const NAT_UI_FOCUS: u32             = 129
+export const NAT_UI_SCROLL_TO: u32         = 130
+export const NAT_UI_TEXT_INSERT: u32       = 132
+export const NAT_UI_TEXT_WRAP: u32         = 133
+export const NAT_UI_TEXT_BACKSPACE: u32    = 134
+export const NAT_UI_SET_WINDOW_SIZE: u32   = 135
+export const NAT_UI_FONT_INFO: u32         = 138
+export const NAT_UI_SET_GRAPH: u32         = 139
+export const NAT_UI_SET_INTERVAL: u32      = 140
+export const NAT_UI_SHOW_POPOVER: u32      = 143
+export const NAT_UI_HIDE_POPOVER: u32      = 144
+export const NAT_UI_SET_CLASS: u32         = 145
+export const NAT_UI_IS_POPOVER_OPEN: u32   = 163
+
+// Portable pending host-action bitmask (drained by Ruby IPC or C/Rust/other-OS hosts)
+export const ACT_CLOSE: u32       = 1 << 0
+export const ACT_RESIZE: u32      = 1 << 1
+export const ACT_APPEARANCE: u32  = 1 << 2
+export const ACT_INTERVAL: u32    = 1 << 3
+export const ACT_CLIP_COPY: u32   = 1 << 4
+export const ACT_CLIP_PASTE: u32  = 1 << 5
+export const ACT_CHOOSER: u32     = 1 << 6
+export const ACT_TOAST_TIMER: u32 = 1 << 7
+
+// Kahlua VM stack_top field offset (VmState.stack_top @ +136; verified in kahlua/vm_loop.asm)
+const KAHLUA_VM_OFF_STACK_TOP: u64 = 136
+
+// Portable UI Bridge State (borrows *mtypes.Tree; works with MiloticCtx AND Ruby's RunnerState)
+export struct BridgeState
+    tree:               *mtypes.Tree
+    theme:              u32
+    accent:             u32
+    scale_q16:          u32
+    log_w:              i32
+    log_h:              i32
+    has_configured:     u32
+    need_resolve:       u8
+    need_layout:        u8
+    need_paint:         u8
+    title_dirty:        u8
+    pending_actions:    u32
+
+    // Toast overlay state (shared 100% between Ruby and standalone C/Rust hosts)
+    toast_box_id:       i32
+    toast_label_id:     i32
+    toast_visible:      u8
+    toast_custom_place: u8
+    _pad_toast:         u16
+    toast_duration_ms:  u32
+    toast_len:          u32
+    _pad_toast2:        u32
+    toast_place:        mtypes.MenuPlaceSpec
+    toast_box_pt:       mtypes.Rect
+    toast_buf:          [128]u8
+
+    // Pending host action payloads
+    req_win_w:          u32
+    req_win_h:          u32
+    req_theme:          u32
+    req_accent:         u32
+    req_scale_q16:      u32
+    interval_ms:        u32
+    interval_cb_len:    u32
+    _pad_int:           u32
+    interval_cb:        [64]u8
+
+    clip_out_len:       u32
+    clip_in_len:        u32
+    clip_out_buf:       [1024]u8
+    clip_in_buf:        [1024]u8
+end
+
+region text
+
+    // ========================================================================
+    // Small Freestanding Byte/Buffer Helpers
+    // ========================================================================
+
+    function copy_bytes(dst: *u8, src: *const u8, len: u64)
+        for i in 0 ..< len do
+            dst[i] = src[i]
+        end
+    end
+
+    export function buf_append(dst: *u8, pos: u64, cap: u64, src: *const u8, len: u64): u64
+        local p: u64 = pos
+        for i in 0 ..< len do
+            if p >= cap then return p end
+            dst[p] = src[i]
+            p += 1
+        end
+        return p
+    end
+
+    export function buf_append_byte(dst: *u8, pos: u64, cap: u64, b: u8): u64
+        if pos >= cap then return pos end
+        dst[pos] = b
+        return pos + 1
+    end
+
+    export function buf_append_i64(dst: *u8, pos: u64, cap: u64, val: i64): u64
+        local p: u64 = pos
+        local v: i64 = val
+        if v < 0 then
+            p = buf_append_byte(dst, p, cap, '-')
+            v = -v
+        end
+        local tmp: [24]u8
+        local n: u64 = 0
+        if v == 0 then
+            tmp[0] = '0'
+            n = 1
+        else
+            while v > 0 and n < 24 do
+                local q: i64 = math.divide_signed_64(v, 10)
+                local rem: i64 = v - (q * 10)
+                tmp[n] = ('0' + (rem as u8))
+                n += 1
+                v = q
+            end
+        end
+        while n > 0 do
+            n -= 1
+            p = buf_append_byte(dst, p, cap, tmp[n])
+        end
+        return p
+    end
+
+    function is_ident_start(c: u8): bool
+        return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c == '_'
+    end
+
+    function is_ident_cont(c: u8): bool
+        return is_ident_start(c) or (c >= '0' and c <= '9')
+    end
+
+    export function is_valid_lua_ident(ptr: *const u8, len: u64): bool
+        if (ptr as u64) == 0 or len == 0 or len > 64 then
+            return false
+        end
+        if not is_ident_start(ptr[0]) then
+            return false
+        end
+        for i in 1 ..< len do
+            if not is_ident_cont(ptr[i]) then
+                return false
+            end
+        end
+        return true
+    end
+
+    export function buf_append_lua_escaped(dst: *u8, pos: u64, cap: u64, src: *const u8, len: u64): u64
+        local p: u64 = pos
+        for i in 0 ..< len do
+            local c: u8 = src[i]
+            if c == '"' or c == '\\' then
+                p = buf_append_byte(dst, p, cap, '\\')
+                p = buf_append_byte(dst, p, cap, c)
+            elseif (c >= 32 and c < 127) or c >= 128 then
+                p = buf_append_byte(dst, p, cap, c)
+            end
+        end
+        return p
+    end
+
+    // ========================================================================
+    // Bridge Initialization & Registration
+    // ========================================================================
+
+    export function init_bridge(b: *BridgeState, tree: *mtypes.Tree)
+        local raw: *u8 = b as *u8
+        for i in 0 ..< (sizeof(BridgeState) as u64) do
+            raw[i] = 0
+        end
+        b.tree = tree
+        b.theme = color.THEME_LIGHT as u32
+        b.accent = color.ACCENT_BLUE as u32
+        b.scale_q16 = math.SCALE_ONE as u32
+        b.toast_box_id = -1
+        b.toast_label_id = -1
+        b.req_theme = 0xFFFFFFFF
+        b.req_accent = 0xFFFFFFFF
+    end
+
+    export function register_ui_globals(vm_ptr: *u8)
+        if (vm_ptr as u64) == 0 then return end
+        set_vm_global_int(vm_ptr, "MOD_SHIFT", 9, mtypes.MOD_SHIFT as i64)
+        set_vm_global_int(vm_ptr, "MOD_CTRL", 8, mtypes.MOD_CTRL as i64)
+        set_vm_global_int(vm_ptr, "MOD_ALT", 7, mtypes.MOD_ALT as i64)
+        set_vm_global_int(vm_ptr, "MOD_SUPER", 9, mtypes.MOD_SUPER as i64)
+    end
+
+    // Register all 32 portable Milotic UI natives + MOD_* globals into a Kahlua VM
+    export function register_ui_natives(vm_ptr: *u8)
+        if (vm_ptr as u64) == 0 then return end
+        klua.kahlua_register_native(vm_ptr, "ui_set_text", 11, NAT_UI_SET_TEXT)
+        klua.kahlua_register_native(vm_ptr, "ui_set_value", 12, NAT_UI_SET_VALUE)
+        klua.kahlua_register_native(vm_ptr, "ui_set_checked", 14, NAT_UI_SET_CHECKED)
+        klua.kahlua_register_native(vm_ptr, "ui_add_class", 12, NAT_UI_ADD_CLASS)
+        klua.kahlua_register_native(vm_ptr, "ui_remove_class", 15, NAT_UI_REMOVE_CLASS)
+        klua.kahlua_register_native(vm_ptr, "ui_set_class", 12, NAT_UI_SET_CLASS)
+        klua.kahlua_register_native(vm_ptr, "ui_set_active", 13, NAT_UI_SET_ACTIVE)
+        klua.kahlua_register_native(vm_ptr, "ui_show_toast", 13, NAT_UI_SHOW_TOAST)
+        klua.kahlua_register_native(vm_ptr, "ui_set_appearance", 17, NAT_UI_SET_APPEARANCE)
+        klua.kahlua_register_native(vm_ptr, "ui_close", 8, NAT_UI_CLOSE)
+        klua.kahlua_register_native(vm_ptr, "ui_clear", 8, NAT_UI_CLEAR)
+        klua.kahlua_register_native(vm_ptr, "ui_add", 6, NAT_UI_ADD)
+        klua.kahlua_register_native(vm_ptr, "ui_set_icon", 11, NAT_UI_SET_ICON)
+        klua.kahlua_register_native(vm_ptr, "ui_set_disabled", 15, NAT_UI_SET_DISABLED)
+        klua.kahlua_register_native(vm_ptr, "ui_set_tooltip", 14, NAT_UI_SET_TOOLTIP)
+        klua.kahlua_register_native(vm_ptr, "ui_show_menu", 12, NAT_UI_SHOW_MENU)
+        klua.kahlua_register_native(vm_ptr, "ui_show_popover", 15, NAT_UI_SHOW_POPOVER)
+        klua.kahlua_register_native(vm_ptr, "ui_hide_popover", 15, NAT_UI_HIDE_POPOVER)
+        klua.kahlua_register_native(vm_ptr, "ui_is_popover_open", 18, NAT_UI_IS_POPOVER_OPEN)
+        klua.kahlua_register_native(vm_ptr, "ui_show_dialog", 14, NAT_UI_SHOW_DIALOG)
+        klua.kahlua_register_native(vm_ptr, "ui_clipboard_copy", 17, NAT_UI_CLIPBOARD_COPY)
+        klua.kahlua_register_native(vm_ptr, "ui_clipboard_paste", 18, NAT_UI_CLIPBOARD_PASTE)
+        klua.kahlua_register_native(vm_ptr, "ui_show_file_chooser", 20, NAT_UI_SHOW_FILE_CHOOSER)
+        klua.kahlua_register_native(vm_ptr, "ui_focus", 8, NAT_UI_FOCUS)
+        klua.kahlua_register_native(vm_ptr, "ui_scroll_to", 12, NAT_UI_SCROLL_TO)
+        klua.kahlua_register_native(vm_ptr, "ui_text_insert", 14, NAT_UI_TEXT_INSERT)
+        klua.kahlua_register_native(vm_ptr, "ui_text_wrap", 12, NAT_UI_TEXT_WRAP)
+        klua.kahlua_register_native(vm_ptr, "ui_text_backspace", 17, NAT_UI_TEXT_BACKSPACE)
+        klua.kahlua_register_native(vm_ptr, "ui_set_window_size", 18, NAT_UI_SET_WINDOW_SIZE)
+        klua.kahlua_register_native(vm_ptr, "ui_font_info", 12, NAT_UI_FONT_INFO)
+        klua.kahlua_register_native(vm_ptr, "ui_set_graph", 12, NAT_UI_SET_GRAPH)
+        klua.kahlua_register_native(vm_ptr, "ui_set_interval", 15, NAT_UI_SET_INTERVAL)
+        register_ui_globals(vm_ptr)
+    end
+
+    // ========================================================================
+    // Public Kahlua Stack & Table Marshalling Helpers (uses kahlua/lib.asm)
+    // ========================================================================
+
+    export function arg_slot_ptr(vm_ptr: *u8, nargs: u32, idx: u32): *u8
+        local st_ptr: *const u32 = ((vm_ptr as u64) + KAHLUA_VM_OFF_STACK_TOP) as *const u32
+        local base: u32 = st_ptr[0] - nargs
+        return klua.kahlua_slot_ptr(vm_ptr, base + idx)
+    end
+
+    export function extract_str(v: *const u8): (*const u8, u64)
+        if klua.kahlua_val_tag(v) ~= (klua.KAHLUA_TAG_STR as u32) then
+            return 0 as *const u8, 0
+        end
+        local p, l = klua.kahlua_val_as_str(v)
+        return p, l
+    end
+
+    export function extract_int(v: *const u8): (i64, bool)
+        local tag: u32 = klua.kahlua_val_tag(v)
+        if tag == (klua.KAHLUA_TAG_INT as u32) then
+            return klua.kahlua_val_as_int(v), true
+        elseif tag == (klua.KAHLUA_TAG_FLOAT as u32) then
+            return krt.rt_f64_to_i64(klua.kahlua_val_as_float(v)), true
+        end
+        return 0, false
+    end
+
+    export function extract_bool(v: *const u8): u32
+        local tag: u32 = klua.kahlua_val_tag(v)
+        if tag == (klua.KAHLUA_TAG_BOOL as u32) then
+            if klua.kahlua_val_as_bool(v) then return 1 end
+            return 0
+        elseif tag == (klua.KAHLUA_TAG_INT as u32) then
+            if klua.kahlua_val_as_int(v) ~= 0 then return 1 end
+            return 0
+        end
+        return 0
+    end
+
+    export function extract_str_arg(vm_ptr: *u8, nargs: u32, arg_idx: u32, out_buf: *u8, out_cap: u64): u64
+        if nargs <= arg_idx or out_cap == 0 then return 0 end
+        local sp, sl = extract_str(arg_slot_ptr(vm_ptr, nargs, arg_idx))
+        if (sp as u64) == 0 or sl == 0 then return 0 end
+        local n: u64 = sl
+        if n > out_cap then n = out_cap end
+        copy_bytes(out_buf, sp, n)
+        return n
+    end
+
+    export function extract_str_span(vm_ptr: *u8, nargs: u32, arg_idx: u32): (*const u8, u64)
+        if nargs <= arg_idx then return 0 as *const u8, 0 end
+        local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, arg_idx))
+        return p, l
+    end
+
+    export function extract_int_arg(vm_ptr: *u8, nargs: u32, arg_idx: u32, default_val: i64): i64
+        if nargs <= arg_idx then return default_val end
+        local v, ok = extract_int(arg_slot_ptr(vm_ptr, nargs, arg_idx))
+        if ok then return v end
+        return default_val
+    end
+
+    export function push_nil_result(vm_ptr: *u8, nargs: u32): i64
+        klua.kahlua_val_set_nil(arg_slot_ptr(vm_ptr, nargs, 0))
+        return 1
+    end
+
+    export function push_bool_result(vm_ptr: *u8, nargs: u32, ok: u32): i64
+        klua.kahlua_val_set_bool(arg_slot_ptr(vm_ptr, nargs, 0), ok)
+        return 1
+    end
+
+    export function push_int_result(vm_ptr: *u8, nargs: u32, val: i64): i64
+        klua.kahlua_val_set_int(arg_slot_ptr(vm_ptr, nargs, 0), val)
+        return 1
+    end
+
+    export function push_str_result(vm_ptr: *u8, nargs: u32, ptr: *const u8, len: u64): i64
+        local dst: *u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+        if (ptr as u64) == 0 then
+            klua.kahlua_val_set_nil(dst)
+            return 1
+        end
+        if not klua.kahlua_val_set_str(vm_ptr, dst, ptr, len) then
+            klua.kahlua_val_set_nil(dst)
+        end
+        return 1
+    end
+
+    export function set_table_str_field(vm_ptr: *u8, tbl: *u8, k_ptr: *const u8, k_len: u64, v_ptr: *const u8, v_len: u64)
+        local kv: [16]u8
+        if not klua.kahlua_val_set_str(vm_ptr, &kv[0], v_ptr, v_len) then return end
+        klua.kahlua_table_set_cstr(vm_ptr, tbl, k_ptr, k_len, &kv[0])
+    end
+
+    export function set_table_int_field(vm_ptr: *u8, tbl: *u8, k_ptr: *const u8, k_len: u64, val: i64)
+        local kv: [16]u8
+        klua.kahlua_val_set_int(&kv[0], val)
+        klua.kahlua_table_set_cstr(vm_ptr, tbl, k_ptr, k_len, &kv[0])
+    end
+
+    export function set_table_bool_field(vm_ptr: *u8, tbl: *u8, k_ptr: *const u8, k_len: u64, val: u32)
+        local kv: [16]u8
+        klua.kahlua_val_set_bool(&kv[0], val)
+        klua.kahlua_table_set_cstr(vm_ptr, tbl, k_ptr, k_len, &kv[0])
+    end
+
+    export function set_vm_global_bytes(vm_ptr: *u8, name: *const u8, nlen: u64, ptr: *const u8, len: u64)
+        local kv: [16]u8
+        if not klua.kahlua_val_set_str(vm_ptr, &kv[0], ptr, len) then return end
+        klua.kahlua_set_global(vm_ptr, name, nlen, &kv[0])
+    end
+
+    export function set_vm_global_int(vm_ptr: *u8, name: *const u8, nlen: u64, val: i64)
+        local kv: [16]u8
+        klua.kahlua_val_set_int(&kv[0], val)
+        klua.kahlua_set_global(vm_ptr, name, nlen, &kv[0])
+    end
+
+    export function copy_vm_global_bytes(vm_ptr: *u8, name: *const u8, nlen: u64, dst: *u8, cap: u64): u64
+        local kv: [16]u8
+        if not klua.kahlua_get_global(vm_ptr, name, nlen, &kv[0]) then return 0 end
+        local sp, sl = extract_str(&kv[0])
+        if (sp as u64) == 0 or sl == 0 or sl > cap then return 0 end
+        copy_bytes(dst, sp, sl)
+        return sl
+    end
+
+    function resolve_node_arg(tree: *const mtypes.Tree, v: *const u8): i32
+        local tag: u32 = klua.kahlua_val_tag(v)
+        if tag == (klua.KAHLUA_TAG_STR as u32) then
+            local id_p, id_l = klua.kahlua_val_as_str(v)
+            if (id_p as u64) == 0 then return -1 end
+            return milotic.find_by_id(tree, id_p, id_l)
+        elseif tag == (klua.KAHLUA_TAG_INT as u32) then
+            local id: i64 = klua.kahlua_val_as_int(v)
+            if id >= 0 and (id as u64) < (tree.node_count as u64) then
+                if mtypes.node_const(tree, id as i32).tag ~= mtypes.Tag.None then
+                    return id as i32
+                end
+            end
+        end
+        return -1
+    end
+
+    // ========================================================================
+    // Toast Overlay State & Adaptive Fallback Pill Renderer
+    // ========================================================================
+
+    export function dismiss_toast(b: *BridgeState)
+        if b.toast_visible == 0 then return end
+        local tree: *mtypes.Tree = b.tree
+        if mtypes.overlay_anim_start_close(tree, &tree.toast_anim, mtypes.ANIM_TOAST_OUT_NS) then
+            tree.dirty_full = 1
+            b.need_paint = 1
+            return
+        end
+        b.toast_visible = 0
+        if b.toast_box_id >= 0 then
+            milotic.add_class(tree, b.toast_box_id, "hidden", 6)
+            b.need_resolve = 1
+            b.need_layout = 1
+        end
+        tree.dirty_full = 1
+        b.need_paint = 1
+    end
+
+    export function tick_toast_close(b: *BridgeState): u32
+        local tree: *mtypes.Tree = b.tree
+        if b.toast_visible ~= 0 and tree.toast_anim.active == 0 and tree.toast_anim.anim_q16 == 0 then
+            b.toast_visible = 0
+            if b.toast_box_id >= 0 then
+                milotic.add_class(tree, b.toast_box_id, "hidden", 6)
+            end
+            b.need_resolve = 1
+            b.need_layout = 1
+            tree.dirty_full = 1
+            b.need_paint = 1
+            return 1
+        end
+        return 0
+    end
+
+    export function show_eval_error(b: *BridgeState, err_ptr: *const u8, err_len: u64, err_code: i32)
+        local tree: *mtypes.Tree = b.tree
+        local pos: u64 = buf_append(&b.toast_buf[0], 0, 127, "Script error: ", 14)
+
+        if (err_ptr as u64) ~= 0 and err_len > 0 then
+            local end_i: u64 = err_len
+            while end_i > 0 and (err_ptr[end_i - 1] == 10 or err_ptr[end_i - 1] == 13 or err_ptr[end_i - 1] == 32) do
+                end_i -= 1
+            end
+            local start_i: u64 = end_i
+            while start_i > 0 and err_ptr[start_i - 1] ~= 10 and err_ptr[start_i - 1] ~= 13 do
+                start_i -= 1
+            end
+            for i in start_i ..< end_i do
+                if pos >= 127 then break end
+                local ch: u8 = err_ptr[i]
+                if ch == 9 then ch = 32 end
+                if ch >= 32 and ch < 127 then
+                    b.toast_buf[pos] = ch
+                    pos += 1
+                end
+            end
+        end
+
+        if pos == 14 then
+            if err_code == 1 then
+                pos = buf_append(&b.toast_buf[0], pos, 127, "compile failure", 15)
+            elseif err_code == 2 then
+                pos = buf_append(&b.toast_buf[0], pos, 127, "runtime failure", 15)
+            elseif err_code == 3 then
+                pos = buf_append(&b.toast_buf[0], pos, 127, "fuel exhausted", 14)
+            elseif err_code == 4 then
+                pos = buf_append(&b.toast_buf[0], pos, 127, "out of memory", 13)
+            else
+                pos = buf_append(&b.toast_buf[0], pos, 127, "unknown error", 13)
+            end
+        end
+
+        b.toast_buf[pos] = 0
+        b.toast_len = pos as u32
+        b.toast_visible = 1
+        b.toast_duration_ms = 0
+        b.toast_custom_place = 0
+        local vw, vh = get_viewport(b)
+        init_place_spec(&b.toast_place, mtypes.ANCHOR_VIEWPORT, mtypes.PLACE_BOTTOM, 18, vw, vh)
+        mtypes.overlay_anim_start_open(tree, &tree.toast_anim, mtypes.ANIM_TOAST_IN_NS)
+        if b.toast_box_id >= 0 and b.toast_label_id >= 0 then
+            milotic.set_text(tree, b.toast_label_id, &b.toast_buf[0], pos)
+            milotic.remove_class(tree, b.toast_box_id, "hidden", 6)
+            b.need_resolve = 1
+            b.need_layout = 1
+        end
+        tree.dirty_full = 1
+        b.need_paint = 1
+    end
+
+    export function solve_toast_rect(b: *const BridgeState, fonts: *font.Service, out_rect: *mtypes.Rect): u8
+        local tree: *const mtypes.Tree = b.tree
+        local vw, vh = get_viewport(b)
+
+        local ts_1x: u32 = math.text_scale_q16(math.SCALE_ONE as u32, tree.text_scale as u32)
+        local dp: font.DrawParams = {
+            face = font.FACE_SANS_MEDIUM as u32,
+            ppem_q6 = math.pt_to_ppem_q6(13, ts_1x),
+            fg_argb = 0xFFFFFFFF,
+            ..0,
+        }
+        local text_w_pt: i32 = (b.toast_len as i32) * (7 + (tree.text_scale as i32))
+        if (fonts as u64) ~= 0 and b.toast_len > 0 then
+            local tw_q6: i32 = font.measure_text(fonts, &dp, &b.toast_buf[0], b.toast_len as u64)
+            if tw_q6 > 0 then
+                text_w_pt = (tw_q6 + 63) >> 6
+            end
+        end
+
+        local sp: *const mtypes.MenuPlaceSpec = &b.toast_place
+        local pill_w_pt: i32 = text_w_pt + 32
+        if (sp.opts & mtypes.PLACE_OPT_MATCH_WIDTH) ~= 0 and sp.anchor_w > pill_w_pt then
+            pill_w_pt = sp.anchor_w
+        end
+        if sp.min_width > 0 and pill_w_pt < sp.min_width then
+            pill_w_pt = sp.min_width
+        end
+        if pill_w_pt < 80 then pill_w_pt = 80 end
+        if sp.max_width > 0 and pill_w_pt > sp.max_width then
+            pill_w_pt = sp.max_width
+        end
+        local max_vw: i32 = vw - 16
+        if max_vw < 80 then max_vw = 80 end
+        if pill_w_pt > max_vw then pill_w_pt = max_vw end
+
+        local pill_h_pt: i32 = 36 + ((tree.text_scale as i32) * 2)
+        return mtypes.solve_anchored_rect(sp, pill_w_pt, pill_h_pt, vw, vh, out_rect)
+    end
+
+    export function paint_toast_fallback(b: *const BridgeState, ctx: *const mtypes.PaintContext)
+        if b.toast_visible == 0 or b.toast_len == 0 then return end
+        if b.toast_box_id >= 0 and b.toast_custom_place == 0 then return end
+        local tree: *const mtypes.Tree = b.tree
+        local q16: u32 = tree.toast_anim.anim_q16
+        local alpha_u8: u32 = 255
+        if q16 < 65536 then
+            alpha_u8 = ((q16 * 255) + 32768) >> 16
+            if alpha_u8 > 255 then alpha_u8 = 255 end
+        end
+        if alpha_u8 == 0 then return end
+
+        local sc: u32 = b.scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+        local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
+        local pad_x: i32 = math.scale_q16(16, sc)
+        local ppem_q6: u32 = math.pt_to_ppem_q6(13, tsc)
+        local face: u32 = font.FACE_SANS_MEDIUM as u32
+
+        local r_pt: mtypes.Rect
+        local rpl: u8 = solve_toast_rect(b, ctx.fonts, &r_pt)
+        local max_slide: i32 = 6
+        if tree.toast_anim.closing ~= 0 then max_slide = 4 end
+        local slide_px: i32 = math.scale_q16(motion.lerp_i32(max_slide, 0, q16), sc)
+        local dy_slide: i32 = slide_px
+        if rpl <= mtypes.PLACE_TOP_END then dy_slide = -slide_px end
+
+        local px: i32 = math.scale_q16(r_pt.x, sc)
+        local py: i32 = math.scale_q16(r_pt.y, sc) + dy_slide
+        local pill_w: i32 = math.scale_q16(r_pt.w, sc)
+        local pill_h: i32 = math.scale_q16(r_pt.h, sc)
+
+        local dp: font.DrawParams = {
+            face = face,
+            ppem_q6 = ppem_q6,
+            fg_argb = color.scale_alpha(0xFFFFFFFF, alpha_u8),
+            ..0,
+        }
+        local text_w: i32 = math.scale_q16((b.toast_len as i32) * 7, tsc)
+        if (ctx.fonts as u64) ~= 0 then
+            local tw_q6: i32 = font.measure_text(ctx.fonts, &dp, &b.toast_buf[0], b.toast_len as u64)
+            if tw_q6 > 0 then text_w = (tw_q6 + 63) >> 6 end
+        end
+
+        local rad: i32 = pill_h >> 1
+        local sh: effects.ShadowSpec = {
+            x = px, y = py, width = pill_w, height = pill_h,
+            corner_radius = rad,
+            offset_y = math.scale_q16_min1(4, sc),
+            spread = math.scale_q16_min1(12, sc),
+            alpha = blit.mul255(96, alpha_u8),
+        }
+        if sh.alpha > 0 then
+            effects.draw_elevation_shadow(ctx.surface, &sh)
+        end
+
+        local box: surf.RoundedBoxSpec = {
+            x = px, y = py, width = pill_w, height = pill_h,
+            radius_px = rad,
+            fill_top = color.scale_alpha(0xEB222222, alpha_u8),
+            fill_bottom = color.scale_alpha(0xEB1A1A1A, alpha_u8),
+            border_color = color.scale_alpha(0x24FFFFFF, alpha_u8),
+            highlight_color = color.scale_alpha(0x18FFFFFF, alpha_u8),
+            ..0,
+        }
+        surf.draw_bordered_box(ctx.surface, &box)
+
+        if (ctx.fonts as u64) ~= 0 then
+            local lm: font.LineMetrics
+            local asc: i32 = (ppem_q6 >> 6) as i32
+            local lh: i32 = asc + 4
+            local cap_h: i32 = 0
+            if font.line_metrics(ctx.fonts, face, ppem_q6, &lm) == 0 then
+                asc = lm.ascent_px
+                if lm.line_h_px > 0 then lh = lm.line_h_px end
+                if lm.cap_height > 0 then cap_h = lm.cap_height end
+            end
+            local base_y: i32 = py + ((pill_h - lh) >> 1) + asc
+            if cap_h > 0 then
+                base_y = py + ((pill_h + cap_h) >> 1)
+                if base_y < py + asc then base_y = py + asc end
+                if base_y > py + pill_h then base_y = py + pill_h end
+            end
+            local draw_x: i32 = px + pad_x
+            local avail_w: i32 = pill_w - (pad_x << 1)
+            if text_w < avail_w then
+                draw_x = px + pad_x + ((avail_w - text_w) >> 1)
+            end
+            dp.x_q6 = draw_x << 6
+            dp.base_y = base_y
+            local s: *blit.BlitSurface = ctx.surface
+            local old_x0: i32 = s.clip_x0
+            local old_y0: i32 = s.clip_y0
+            local old_x1: i32 = s.clip_x1
+            local old_y1: i32 = s.clip_y1
+            local cx0: i32 = px + pad_x
+            local cy0: i32 = py
+            local cx1: i32 = px + pill_w - pad_x
+            local cy1: i32 = py + pill_h
+            if cx0 < old_x0 then cx0 = old_x0 end
+            if cy0 < old_y0 then cy0 = old_y0 end
+            if cx1 > old_x1 then cx1 = old_x1 end
+            if cy1 > old_y1 then cy1 = old_y1 end
+            if cx0 < cx1 and cy0 < cy1 then
+                blit.set_clip(s, cx0, cy0, cx1, cy1)
+                font.draw_text(ctx.fonts, s, &dp, &b.toast_buf[0], b.toast_len as u64)
+                blit.set_clip(s, old_x0, old_y0, old_x1, old_y1)
+            end
+        end
+    end
+
+    // ========================================================================
+    // Safe, Injection-Proof Lua Callback Formatters
+    // ========================================================================
+
+    export function hid_key_name(hid: u32, out_buf: *u8): u64
+        if hid >= 0x04 and hid <= 0x1D then
+            out_buf[0] = ('a' + ((hid - 0x04) as u8))
+            return 1
+        elseif hid >= 0x1E and hid <= 0x26 then
+            out_buf[0] = ('1' + ((hid - 0x1E) as u8))
+            return 1
+        elseif hid == 0x27 then
+            out_buf[0] = '0'
+            return 1
+        elseif hid == 0x28 or hid == 0x58 then
+            copy_bytes(out_buf, "enter", 5)
+            return 5
+        elseif hid == 0x29 then
+            copy_bytes(out_buf, "escape", 6)
+            return 6
+        elseif hid == 0x2A then
+            copy_bytes(out_buf, "backspace", 9)
+            return 9
+        elseif hid == 0x2B then
+            copy_bytes(out_buf, "tab", 3)
+            return 3
+        elseif hid == 0x2C then
+            copy_bytes(out_buf, "space", 5)
+            return 5
+        elseif hid == 0x2D or hid == 0x56 then
+            out_buf[0] = '-'
+            return 1
+        elseif hid == 0x2E then
+            out_buf[0] = '='
+            return 1
+        elseif hid == 0x37 or hid == 0x63 then
+            out_buf[0] = '.'
+            return 1
+        elseif hid == 0x38 or hid == 0x54 then
+            out_buf[0] = '/'
+            return 1
+        elseif hid == 0x55 then
+            out_buf[0] = '*'
+            return 1
+        elseif hid == 0x57 then
+            out_buf[0] = '+'
+            return 1
+        elseif hid >= 0x59 and hid <= 0x61 then
+            out_buf[0] = ('1' + ((hid - 0x59) as u8))
+            return 1
+        elseif hid == 0x62 then
+            out_buf[0] = '0'
+            return 1
+        elseif hid >= 0x3A and hid <= 0x45 then
+            local n: u32 = (hid - 0x3A) + 1
+            out_buf[0] = 'f'
+            if n < 10 then
+                out_buf[1] = ('0' + (n as u8))
+                return 2
+            else
+                out_buf[1] = '1'
+                out_buf[2] = ('0' + ((n - 10) as u8))
+                return 3
+            end
+        elseif hid == 0x4A then
+            copy_bytes(out_buf, "home", 4)
+            return 4
+        elseif hid == 0x4B then
+            copy_bytes(out_buf, "page_up", 7)
+            return 7
+        elseif hid == 0x4C then
+            copy_bytes(out_buf, "delete", 6)
+            return 6
+        elseif hid == 0x4D then
+            copy_bytes(out_buf, "end", 3)
+            return 3
+        elseif hid == 0x4E then
+            copy_bytes(out_buf, "page_down", 9)
+            return 9
+        elseif hid == 0x4F then
+            copy_bytes(out_buf, "right", 5)
+            return 5
+        elseif hid == 0x50 then
+            copy_bytes(out_buf, "left", 4)
+            return 4
+        elseif hid == 0x51 then
+            copy_bytes(out_buf, "down", 4)
+            return 4
+        elseif hid == 0x52 then
+            copy_bytes(out_buf, "up", 2)
+            return 2
+        end
+        return 0
+    end
+
+    export function store_clipboard_data(b: *BridgeState, ptr: *const u8, len: u64)
+        local c: u64 = len
+        if c > 1024 then c = 1024 end
+        if (ptr as u64) ~= 0 and c > 0 then
+            copy_bytes(&b.clip_in_buf[0], ptr, c)
+            b.clip_in_len = c as u32
+        else
+            b.clip_in_len = 0
+        end
+    end
+
+    export function format_clipboard_callback(b: *const BridgeState, out_buf: *u8, out_cap: u64): u64
+        local p: u64 = 0
+        p = buf_append(out_buf, p, out_cap, "if type(on_clipboard_data) == \"function\" then on_clipboard_data(\"", 65)
+        p = buf_append_lua_escaped(out_buf, p, out_cap, &b.clip_in_buf[0], b.clip_in_len as u64)
+        p = buf_append(out_buf, p, out_cap, "\") end", 6)
+        if p >= out_cap then return 0 end
+        return p
+    end
+
+    export function format_appearance_callback(theme: u32, accent: u32, scale_q16: u32, out_buf: *u8, out_cap: u64): u64
+        local p: u64 = 0
+        p = buf_append(out_buf, p, out_cap, "if type(on_appearance_changed) == \"function\" then on_appearance_changed(", 72)
+        p = buf_append_i64(out_buf, p, out_cap, theme as i64)
+        p = buf_append_byte(out_buf, p, out_cap, ',')
+        p = buf_append_i64(out_buf, p, out_cap, accent as i64)
+        p = buf_append_byte(out_buf, p, out_cap, ',')
+        p = buf_append_i64(out_buf, p, out_cap, scale_q16 as i64)
+        p = buf_append(out_buf, p, out_cap, ") end", 5)
+        if p >= out_cap then return 0 end
+        return p
+    end
+
+    export function format_resize_callback(log_w: i32, log_h: i32, out_buf: *u8, out_cap: u64): u64
+        local p: u64 = 0
+        p = buf_append(out_buf, p, out_cap, "if type(on_resize) == \"function\" then on_resize(", 48)
+        p = buf_append_i64(out_buf, p, out_cap, log_w as i64)
+        p = buf_append_byte(out_buf, p, out_cap, ',')
+        p = buf_append_i64(out_buf, p, out_cap, log_h as i64)
+        p = buf_append(out_buf, p, out_cap, ") end", 5)
+        if p >= out_cap then return 0 end
+        return p
+    end
+
+    export function format_font_changed_callback(out_buf: *u8, out_cap: u64): u64
+        return buf_append(out_buf, 0, out_cap, "if type(on_font_changed) == \"function\" then on_font_changed() end", 65)
+    end
+
+    export function format_interval_callback(b: *const BridgeState, out_buf: *u8, out_cap: u64): u64
+        if b.interval_cb_len == 0 or not is_valid_lua_ident(&b.interval_cb[0], b.interval_cb_len as u64) then
+            return 0
+        end
+        local p: u64 = 0
+        p = buf_append(out_buf, p, out_cap, "if type(", 8)
+        p = buf_append(out_buf, p, out_cap, &b.interval_cb[0], b.interval_cb_len as u64)
+        p = buf_append(out_buf, p, out_cap, ") == \"function\" then ", 21)
+        p = buf_append(out_buf, p, out_cap, &b.interval_cb[0], b.interval_cb_len as u64)
+        p = buf_append(out_buf, p, out_cap, "() end", 6)
+        return p
+    end
+
+    export function format_event_callback(tree: *const mtypes.Tree, out_buf: *u8, out_cap: u64): u64
+        local ev: *const mtypes.UiEvent = &tree.last_event
+        if ev.kind == mtypes.EVENT_NONE then return 0 end
+
+        if ev.kind == mtypes.EVENT_MENU_ITEM then
+            if ev.value < 0 or (ev.value as u32) >= (tree.menu.item_count as u32) then return 0 end
+            local it: *const mtypes.MenuItem = &tree.menu.items[ev.value as u64]
+            if not is_valid_lua_ident(&it.callback[0], it.cb_len as u64) then return 0 end
+            local p: u64 = 0
+            p = buf_append(out_buf, p, out_cap, "if type(", 8)
+            p = buf_append(out_buf, p, out_cap, &it.callback[0], it.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, ") == \"function\" then ", 21)
+            p = buf_append(out_buf, p, out_cap, &it.callback[0], it.cb_len as u64)
+            p = buf_append_byte(out_buf, p, out_cap, '(')
+            if it.id_len > 0 then
+                p = buf_append_byte(out_buf, p, out_cap, '"')
+                p = buf_append_lua_escaped(out_buf, p, out_cap, &it.item_id[0], it.id_len as u64)
+                p = buf_append(out_buf, p, out_cap, "\", ", 3)
+                p = buf_append_i64(out_buf, p, out_cap, (ev.value + 1) as i64)
+            else
+                p = buf_append_i64(out_buf, p, out_cap, (ev.value + 1) as i64)
+            end
+            p = buf_append(out_buf, p, out_cap, ") end", 5)
+            return p
+        end
+
+        if ev.kind == mtypes.EVENT_DIALOG_CONFIRM then
+            if not is_valid_lua_ident(&tree.dialog.confirm_cb[0], tree.dialog.cb_len as u64) then return 0 end
+            local p: u64 = 0
+            p = buf_append(out_buf, p, out_cap, "if type(", 8)
+            p = buf_append(out_buf, p, out_cap, &tree.dialog.confirm_cb[0], tree.dialog.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, ") == \"function\" then ", 21)
+            p = buf_append(out_buf, p, out_cap, &tree.dialog.confirm_cb[0], tree.dialog.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, "() end", 6)
+            return p
+        end
+
+        if ev.kind == mtypes.EVENT_CHOOSER_CONFIRM then
+            if not is_valid_lua_ident(&tree.chooser.result_cb[0], tree.chooser.cb_len as u64) then return 0 end
+            local p: u64 = 0
+            p = buf_append(out_buf, p, out_cap, "if type(", 8)
+            p = buf_append(out_buf, p, out_cap, &tree.chooser.result_cb[0], tree.chooser.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, ") == \"function\" then ", 21)
+            p = buf_append(out_buf, p, out_cap, &tree.chooser.result_cb[0], tree.chooser.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, "(\"", 2)
+            p = buf_append_lua_escaped(out_buf, p, out_cap, &tree.chooser.result_path[0], tree.chooser.result_len as u64)
+            p = buf_append(out_buf, p, out_cap, "\") end", 6)
+            return p
+        end
+
+        if ev.kind == mtypes.EVENT_CHOOSER_CANCEL then
+            if not is_valid_lua_ident(&tree.chooser.result_cb[0], tree.chooser.cb_len as u64) then return 0 end
+            local p: u64 = 0
+            p = buf_append(out_buf, p, out_cap, "if type(", 8)
+            p = buf_append(out_buf, p, out_cap, &tree.chooser.result_cb[0], tree.chooser.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, ") == \"function\" then ", 21)
+            p = buf_append(out_buf, p, out_cap, &tree.chooser.result_cb[0], tree.chooser.cb_len as u64)
+            p = buf_append(out_buf, p, out_cap, "(nil) end", 9)
+            return p
+        end
+
+        if ev.kind == mtypes.EVENT_KEY_ACCEL then
+            local kbuf: [16]u8
+            local klen: u64 = hid_key_name(ev.value as u32, &kbuf[0])
+            if klen == 0 then return 0 end
+            local p: u64 = 0
+            p = buf_append(out_buf, p, out_cap, "if type(on_key) == \"function\" then on_key(\"", 43)
+            p = buf_append(out_buf, p, out_cap, &kbuf[0], klen)
+            p = buf_append(out_buf, p, out_cap, "\", ", 3)
+            p = buf_append_i64(out_buf, p, out_cap, ev.aux as i64)
+            p = buf_append(out_buf, p, out_cap, ") end", 5)
+            return p
+        end
+
+        if ev.handler.len == 0 or ev.handler.len > 64 then return 0 end
+        local hptr: *const u8 = mtypes.span_ptr(tree, &ev.handler)
+        local hlen: u64 = ev.handler.len as u64
+        if not is_valid_lua_ident(hptr, hlen) then return 0 end
+
+        local id_ptr: *const u8 = ""
+        local id_len: u64 = 0
+        local val_ptr: *const u8 = ""
+        local val_len: u64 = 0
+        if ev.node_id >= 0 and (ev.node_id as u32) < tree.node_count then
+            local n: *const mtypes.Node = mtypes.node_const(tree, ev.node_id)
+            if n.id.len > 0 then
+                id_ptr = mtypes.span_ptr(tree, &n.id)
+                id_len = n.id.len as u64
+            end
+            if n.value.len > 0 then
+                val_ptr = mtypes.span_ptr(tree, &n.value)
+                val_len = n.value.len as u64
+            end
+        end
+
+        local p: u64 = 0
+        p = buf_append(out_buf, p, out_cap, "if type(", 8)
+        p = buf_append(out_buf, p, out_cap, hptr, hlen)
+        p = buf_append(out_buf, p, out_cap, ") == \"function\" then ", 21)
+        p = buf_append(out_buf, p, out_cap, hptr, hlen)
+        p = buf_append_byte(out_buf, p, out_cap, '(')
+
+        if ev.kind == mtypes.EVENT_CLICK or ev.kind == mtypes.EVENT_DOUBLE_CLICK then
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+            p = buf_append(out_buf, p, out_cap, id_ptr, id_len)
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+        elseif ev.kind == mtypes.EVENT_CONTEXT_MENU then
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+            p = buf_append(out_buf, p, out_cap, id_ptr, id_len)
+            p = buf_append(out_buf, p, out_cap, "\", ", 3)
+            p = buf_append_i64(out_buf, p, out_cap, ev.value as i64)
+            p = buf_append(out_buf, p, out_cap, ", ", 2)
+            p = buf_append_i64(out_buf, p, out_cap, (ev.aux as i32) as i64)
+        elseif ev.kind == mtypes.EVENT_TOGGLE then
+            if ev.value ~= 0 then
+                p = buf_append(out_buf, p, out_cap, "true", 4)
+            else
+                p = buf_append(out_buf, p, out_cap, "false", 5)
+            end
+            p = buf_append(out_buf, p, out_cap, ", \"", 3)
+            p = buf_append(out_buf, p, out_cap, id_ptr, id_len)
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+        elseif ev.kind == mtypes.EVENT_CHANGE then
+            p = buf_append_i64(out_buf, p, out_cap, ev.value as i64)
+            p = buf_append(out_buf, p, out_cap, ", \"", 3)
+            p = buf_append(out_buf, p, out_cap, id_ptr, id_len)
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+        elseif ev.kind == mtypes.EVENT_INPUT or ev.kind == mtypes.EVENT_SUBMIT or (ev.kind == mtypes.EVENT_CLIPBOARD_COPY and ev.aux == 1) then
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+            p = buf_append_lua_escaped(out_buf, p, out_cap, val_ptr, val_len)
+            p = buf_append(out_buf, p, out_cap, "\", \"", 4)
+            p = buf_append(out_buf, p, out_cap, id_ptr, id_len)
+            p = buf_append_byte(out_buf, p, out_cap, '"')
+        end
+
+        p = buf_append(out_buf, p, out_cap, ") end", 5)
+        if p >= out_cap then return 0 end
+        return p
+    end
+
+    // ========================================================================
+    // Internal Widget/Placement/Graph Table Extraction
+    // ========================================================================
+
+    function tbl_get(tbl: *u8, k_ptr: *const u8, k_len: u64, out_v: *u8)
+        klua.kahlua_val_set_nil(out_v)
+        klua.kahlua_table_get_cstr(tbl, k_ptr, k_len, out_v)
+    end
+
+    function apply_table_node_props(b: *BridgeState, tbl: *u8, nid: i32)
+        local tree: *mtypes.Tree = b.tree
+        local v: [16]u8
+
+        tbl_get(tbl, "id", 2, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_id(tree, nid, p, l) end
+        end
+
+        tbl_get(tbl, "class", 5, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_class(tree, nid, p, l) end
+        end
+
+        tbl_get(tbl, "text", 4, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "label", 5, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "title", 5, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_text(tree, nid, p, l) end
+        end
+
+        tbl_get(tbl, "icon", 4, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "name", 4, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_icon(tree, nid, p, l) end
+        end
+
+        tbl_get(tbl, "size", 4, &v[0])
+        local sz, ok_sz = extract_int(&v[0])
+        if ok_sz and sz > 0 and sz <= 256 then
+            milotic.set_icon_size(tree, nid, sz as u16)
+        end
+
+        tbl_get(tbl, "checked", 7, &v[0])
+        if klua.kahlua_val_tag(&v[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            milotic.set_checked(tree, nid, extract_bool(&v[0]))
+        end
+
+        tbl_get(tbl, "disabled", 8, &v[0])
+        if klua.kahlua_val_tag(&v[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            milotic.set_disabled(tree, nid, extract_bool(&v[0]))
+        end
+
+        tbl_get(tbl, "tooltip", 7, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_tooltip(tree, nid, p, l) end
+        end
+
+        tbl_get(tbl, "tooltip_placement", 17, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            local tpl, tok = mtypes.parse_placement(p, l)
+            if tok then mtypes.node_ptr(tree, nid).tooltip_place = tpl end
+        end
+
+        tbl_get(tbl, "placeholder", 11, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_placeholder(tree, nid, p, l) end
+        end
+
+        tbl_get(tbl, "value", 5, &v[0])
+        local vtag: u32 = klua.kahlua_val_tag(&v[0])
+        if vtag == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then mtypes.set_text_value(tree, nid, p, l) end
+        elseif vtag == (klua.KAHLUA_TAG_INT as u32) then
+            milotic.set_value(tree, nid, klua.kahlua_val_as_int(&v[0]) as i32)
+        elseif vtag == (klua.KAHLUA_TAG_FLOAT as u32) then
+            local node: *const mtypes.Node = mtypes.node_const(tree, nid)
+            local fbits: u64 = klua.kahlua_val_as_float(&v[0])
+            if node.tag == mtypes.Tag.ProgressBar then
+                local f1000: u64 = 0x408F400000000000
+                local permille: i32 = krt.rt_f64_to_i64(krt.rt_f64_mul(fbits, f1000)) as i32
+                milotic.set_value(tree, nid, permille)
+            else
+                milotic.set_value(tree, nid, krt.rt_f64_to_i64(fbits) as i32)
+            end
+        end
+
+        tbl_get(tbl, "slot", 4, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            local nd: *mtypes.Node = mtypes.node_ptr(tree, nid)
+            if mtypes.bytes_equal(p, l, "start", 5) then nd.slot = mtypes.SLOT_START
+            elseif mtypes.bytes_equal(p, l, "center", 6) then nd.slot = mtypes.SLOT_CENTER
+            elseif mtypes.bytes_equal(p, l, "end", 3) then nd.slot = mtypes.SLOT_END end
+        end
+
+        tbl_get(tbl, "on_click", 8, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "on_change", 9, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "on_toggle", 9, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "on_input", 8, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_PRIMARY, p, l) end
+        end
+
+        tbl_get(tbl, "on_submit", 9, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_SECONDARY, p, l) end
+        end
+
+        tbl_get(tbl, "on_double_click", 15, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_DBLCLICK, p, l) end
+        end
+
+        tbl_get(tbl, "on_context_menu", 15, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_CONTEXT, p, l) end
+        end
+    end
+
+    function parse_hex_nibble(c: u8): i32
+        if c >= '0' and c <= '9' then return (c - '0') as i32 end
+        if c >= 'a' and c <= 'f' then return ((c - 'a') as i32) + 10 end
+        if c >= 'A' and c <= 'F' then return ((c - 'A') as i32) + 10 end
+        return -1
+    end
+
+    function parse_graph_color(v: *const u8, default_argb: u32): u32
+        local tag: u32 = klua.kahlua_val_tag(v)
+        if tag == (klua.KAHLUA_TAG_INT as u32) or tag == (klua.KAHLUA_TAG_FLOAT as u32) then
+            local iv, ok = extract_int(v)
+            if not ok then return default_argb end
+            local col: u32 = iv as u32
+            if col ~= 0 and (col & 0xFF000000) == 0 then col |= 0xFF000000 end
+            return col
+        elseif tag == (klua.KAHLUA_TAG_STR as u32) then
+            local sp, sl = klua.kahlua_val_as_str(v)
+            if (sp as u64) == 0 or sl == 0 then return default_argb end
+            if mtypes.bytes_equal(sp, sl, "blue", 4) then return 0xFF117DBB end
+            if mtypes.bytes_equal(sp, sl, "purple", 6) then return 0xFF8B12AE end
+            if mtypes.bytes_equal(sp, sl, "green", 5) then return 0xFF2B8A3E end
+            if mtypes.bytes_equal(sp, sl, "orange", 6) then return 0xFFD96B27 end
+            if mtypes.bytes_equal(sp, sl, "teal", 4) then return 0xFF0E8A8A end
+            if mtypes.bytes_equal(sp, sl, "red", 3) then return 0xFFC6262E end
+            if mtypes.bytes_equal(sp, sl, "yellow", 6) then return 0xFFD48E15 end
+            if mtypes.bytes_equal(sp, sl, "pink", 4) then return 0xFFDE3E80 end
+            if mtypes.bytes_equal(sp, sl, "graphite", 8) then return 0xFF667885 end
+            if mtypes.bytes_equal(sp, sl, "accent", 6) then return 0 end
+            if sp[0] == '#' and (sl == 7 or sl == 9) then
+                local acc: u32 = 0
+                local ok_hex: bool = true
+                for i in 1 ..< sl do
+                    local nib: i32 = parse_hex_nibble(sp[i])
+                    if nib < 0 then ok_hex = false; break end
+                    acc = (acc << 4) | (nib as u32)
+                end
+                if ok_hex then
+                    if sl == 7 then acc |= 0xFF000000 end
+                    return acc
+                end
+            end
+        end
+        return default_argb
+    end
+
+    function extract_graph_series(arr: *u8, dst: *u16): u32
+        local len: i64 = klua.kahlua_table_len(arr)
+        if len <= 0 then return 0 end
+        local start_i: i64 = 1
+        local cnt: u32 = len as u32
+        if len > (mtypes.GRAPH_MAX_PTS as i64) then
+            start_i = len - (mtypes.GRAPH_MAX_PTS as i64) + 1
+            cnt = mtypes.GRAPH_MAX_PTS
+        end
+        for i in 0 ..< cnt do
+            local ev: [16]u8
+            klua.kahlua_table_get_int(arr, start_i + (i as i64), &ev[0])
+            local iv, ok = extract_int(&ev[0])
+            if not ok or iv < 0 then iv = 0 end
+            if iv > 1000 then iv = 1000 end
+            dst[i as u64] = iv as u16
+        end
+        return cnt
+    end
+
+    function init_place_spec(spec: *mtypes.MenuPlaceSpec, mode: u8, placement: u8, pad: i32, vw: i32, vh: i32)
+        spec.anchor_mode = mode
+        spec.placement = placement
+        spec.opts = mtypes.PLACE_OPT_FLIP | mtypes.PLACE_OPT_SHIFT
+        spec.fallback_count = 0
+        spec.fallbacks[0] = placement
+        spec.fallbacks[1] = placement
+        spec.fallbacks[2] = placement
+        spec.fallbacks[3] = placement
+        spec.anchor_x = 0
+        spec.anchor_y = 0
+        if mode == mtypes.ANCHOR_VIEWPORT then
+            spec.anchor_w = vw
+            spec.anchor_h = vh
+        else
+            spec.anchor_w = 0
+            spec.anchor_h = 0
+        end
+        spec.offset_skid = 0
+        spec.offset_dist = 0
+        spec.padding = pad
+        spec.min_width = 0
+        spec.max_width = 0
+    end
+
+    function get_viewport(b: *const BridgeState): (i32, i32)
+        local tree: *const mtypes.Tree = b.tree
+        local vw: i32 = tree.viewport_w
+        local vh: i32 = tree.viewport_h
+        if vw <= 0 then vw = b.log_w end
+        if vh <= 0 then vh = b.log_h end
+        if vw <= 0 then vw = 800 end
+        if vh <= 0 then vh = 540 end
+        return vw, vh
+    end
+
+    function get_cursor(b: *const BridgeState, vw: i32, vh: i32): (i32, i32)
+        local tree: *const mtypes.Tree = b.tree
+        if tree.has_last_ptr ~= 0 then
+            return tree.last_ptr_x, tree.last_ptr_y
+        end
+        return vw >> 1, vh >> 1
+    end
+
+    function resolve_anchor_val(b: *const BridgeState, av: *const u8, spec: *mtypes.MenuPlaceSpec, default_dist: i32): (bool, i32)
+        local tree: *const mtypes.Tree = b.tree
+        local vw, vh = get_viewport(b)
+        local ptr_x, ptr_y = get_cursor(b, vw, vh)
+        local tag: u32 = klua.kahlua_val_tag(av)
+        if tag == (klua.KAHLUA_TAG_STR as u32) then
+            local ap, al = klua.kahlua_val_as_str(av)
+            if (ap as u64) == 0 or al == 0 then return false, -1 end
+            if mtypes.bytes_equal(ap, al, "cursor", 6) then
+                spec.anchor_mode = mtypes.ANCHOR_CURSOR
+                spec.anchor_x = ptr_x
+                spec.anchor_y = ptr_y
+                spec.anchor_w = 0
+                spec.anchor_h = 0
+                if default_dist > 4 then
+                    spec.offset_skid = 0
+                    spec.offset_dist = default_dist
+                else
+                    spec.offset_skid = 2
+                    spec.offset_dist = 2
+                end
+                spec.opts = mtypes.PLACE_OPT_FLIP | mtypes.PLACE_OPT_SHIFT
+                return true, -1
+            elseif mtypes.bytes_equal(ap, al, "viewport", 8) then
+                spec.anchor_mode = mtypes.ANCHOR_VIEWPORT
+                spec.anchor_x = 0
+                spec.anchor_y = 0
+                spec.anchor_w = vw
+                spec.anchor_h = vh
+                spec.offset_skid = 0
+                spec.offset_dist = 0
+                return true, -1
+            end
+            local aid: i32 = resolve_node_arg(tree, av)
+            if aid >= 0 then
+                local an: *const mtypes.Node = mtypes.node_const(tree, aid)
+                spec.anchor_mode = mtypes.ANCHOR_WIDGET
+                if an.box_pt.w > 0 and an.box_pt.h > 0 then
+                    spec.anchor_x = an.box_pt.x
+                    spec.anchor_y = an.box_pt.y
+                    spec.anchor_w = an.box_pt.w
+                    spec.anchor_h = an.box_pt.h
+                else
+                    spec.anchor_x = ptr_x
+                    spec.anchor_y = ptr_y
+                    spec.anchor_w = 0
+                    spec.anchor_h = 0
+                end
+                spec.offset_skid = 0
+                spec.offset_dist = default_dist
+                spec.opts = mtypes.PLACE_OPT_FLIP | mtypes.PLACE_OPT_SHIFT
+                return true, aid
+            end
+            return false, -1
+        elseif tag == (klua.KAHLUA_TAG_INT as u32) then
+            local aid: i32 = resolve_node_arg(tree, av)
+            if aid >= 0 then
+                local an: *const mtypes.Node = mtypes.node_const(tree, aid)
+                spec.anchor_mode = mtypes.ANCHOR_WIDGET
+                if an.box_pt.w > 0 and an.box_pt.h > 0 then
+                    spec.anchor_x = an.box_pt.x
+                    spec.anchor_y = an.box_pt.y
+                    spec.anchor_w = an.box_pt.w
+                    spec.anchor_h = an.box_pt.h
+                else
+                    spec.anchor_x = ptr_x
+                    spec.anchor_y = ptr_y
+                    spec.anchor_w = 0
+                    spec.anchor_h = 0
+                end
+                spec.offset_skid = 0
+                spec.offset_dist = default_dist
+                spec.opts = mtypes.PLACE_OPT_FLIP | mtypes.PLACE_OPT_SHIFT
+                return true, aid
+            end
+            return false, -1
+        elseif tag == (klua.KAHLUA_TAG_TABLE as u32) then
+            local atbl: *u8 = klua.kahlua_val_as_table(av)
+            if (atbl as u64) == 0 then return false, -1 end
+            local tv: [16]u8
+            local ax: i32 = ptr_x
+            local ay: i32 = ptr_y
+            local aw: i32 = 0
+            local ah: i32 = 0
+
+            tbl_get(atbl, "x", 1, &tv[0])
+            if klua.kahlua_val_tag(&tv[0]) == (klua.KAHLUA_TAG_NIL as u32) then klua.kahlua_table_get_int(atbl, 1, &tv[0]) end
+            local xv, ok_x = extract_int(&tv[0])
+            if ok_x then ax = xv as i32 end
+
+            tbl_get(atbl, "y", 1, &tv[0])
+            if klua.kahlua_val_tag(&tv[0]) == (klua.KAHLUA_TAG_NIL as u32) then klua.kahlua_table_get_int(atbl, 2, &tv[0]) end
+            local yv, ok_y = extract_int(&tv[0])
+            if ok_y then ay = yv as i32 end
+
+            tbl_get(atbl, "w", 1, &tv[0])
+            if klua.kahlua_val_tag(&tv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(atbl, "width", 5, &tv[0]) end
+            if klua.kahlua_val_tag(&tv[0]) == (klua.KAHLUA_TAG_NIL as u32) then klua.kahlua_table_get_int(atbl, 3, &tv[0]) end
+            local wv, ok_w = extract_int(&tv[0])
+            if ok_w and wv > 0 then aw = wv as i32 end
+
+            tbl_get(atbl, "h", 1, &tv[0])
+            if klua.kahlua_val_tag(&tv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(atbl, "height", 6, &tv[0]) end
+            if klua.kahlua_val_tag(&tv[0]) == (klua.KAHLUA_TAG_NIL as u32) then klua.kahlua_table_get_int(atbl, 4, &tv[0]) end
+            local hv, ok_h = extract_int(&tv[0])
+            if ok_h and hv > 0 then ah = hv as i32 end
+
+            spec.anchor_x = ax
+            spec.anchor_y = ay
+            spec.anchor_w = aw
+            spec.anchor_h = ah
+            if aw > 0 or ah > 0 then
+                spec.anchor_mode = mtypes.ANCHOR_EXPLICIT
+                spec.offset_skid = 0
+                spec.offset_dist = default_dist
+                spec.opts = mtypes.PLACE_OPT_FLIP | mtypes.PLACE_OPT_SHIFT
+            else
+                spec.anchor_mode = mtypes.ANCHOR_CURSOR
+                spec.offset_skid = 2
+                spec.offset_dist = 2
+                spec.opts = mtypes.PLACE_OPT_FLIP | mtypes.PLACE_OPT_SHIFT
+            end
+            return true, -1
+        end
+        return false, -1
+    end
+
+    function apply_place_opts(b: *const BridgeState, opts_tbl: *u8, spec: *mtypes.MenuPlaceSpec, default_dist: i32, anchor_cfg: u32): (bool, i32)
+        if (opts_tbl as u64) == 0 then return false, -1 end
+        local any_set: bool = false
+        local anchor_nid: i32 = -1
+        local anchor_default_pl: u8 = (anchor_cfg & 0xFF) as u8
+        local anchor_pad_raw: u32 = (anchor_cfg >> 8) & 0xFF
+        local fv: [16]u8
+
+        tbl_get(opts_tbl, "anchor", 6, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            local aok, aid = resolve_anchor_val(b, &fv[0], spec, default_dist)
+            if aok then
+                any_set = true
+                anchor_nid = aid
+                if spec.anchor_mode ~= mtypes.ANCHOR_VIEWPORT then
+                    if anchor_pad_raw ~= 0xFF then spec.padding = anchor_pad_raw as i32 end
+                    if anchor_default_pl <= mtypes.PLACE_CENTER then spec.placement = anchor_default_pl end
+                end
+            end
+        end
+
+        tbl_get(opts_tbl, "placement", 9, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&fv[0])
+            local pl, ok = mtypes.parse_placement(p, l)
+            if ok then spec.placement = pl; any_set = true end
+        end
+
+        tbl_get(opts_tbl, "fallback_placements", 19, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_TABLE as u32) then
+            local farr: *u8 = klua.kahlua_val_as_table(&fv[0])
+            if (farr as u64) ~= 0 then
+                local flen: i64 = klua.kahlua_table_len(farr)
+                if flen > 0 then
+                    spec.fallback_count = 0
+                    local max_i: i64 = flen
+                    if max_i > 8 then max_i = 8 end
+                    for fi in 1 ..< (max_i + 1) do
+                        if spec.fallback_count >= 4 then break end
+                        local ev: [16]u8
+                        klua.kahlua_table_get_int(farr, fi, &ev[0])
+                        if klua.kahlua_val_tag(&ev[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                            local ep, el = klua.kahlua_val_as_str(&ev[0])
+                            local fpl, fok = mtypes.parse_placement(ep, el)
+                            if fok then
+                                spec.fallbacks[spec.fallback_count as u64] = fpl
+                                spec.fallback_count += 1
+                                any_set = true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        tbl_get(opts_tbl, "offset", 6, &fv[0])
+        local otag: u32 = klua.kahlua_val_tag(&fv[0])
+        if otag == (klua.KAHLUA_TAG_TABLE as u32) then
+            local oarr: *u8 = klua.kahlua_val_as_table(&fv[0])
+            if (oarr as u64) ~= 0 then
+                local ov: [16]u8
+                klua.kahlua_table_get_int(oarr, 1, &ov[0])
+                local sv, ok_s = extract_int(&ov[0])
+                if ok_s then
+                    if sv < -2048 then sv = -2048 end
+                    if sv > 2048 then sv = 2048 end
+                    spec.offset_skid = sv as i32
+                    any_set = true
+                end
+                klua.kahlua_table_get_int(oarr, 2, &ov[0])
+                local dv, ok_d = extract_int(&ov[0])
+                if ok_d then
+                    if dv < -2048 then dv = -2048 end
+                    if dv > 2048 then dv = 2048 end
+                    spec.offset_dist = dv as i32
+                    any_set = true
+                end
+            end
+        elseif otag == (klua.KAHLUA_TAG_INT as u32) or otag == (klua.KAHLUA_TAG_FLOAT as u32) then
+            local dv, ok_d = extract_int(&fv[0])
+            if ok_d then
+                if dv < -2048 then dv = -2048 end
+                if dv > 2048 then dv = 2048 end
+                spec.offset_dist = dv as i32
+                any_set = true
+            end
+        end
+
+        tbl_get(opts_tbl, "flip", 4, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            if extract_bool(&fv[0]) ~= 0 then spec.opts |= mtypes.PLACE_OPT_FLIP
+            else spec.opts &= (~mtypes.PLACE_OPT_FLIP) end
+            any_set = true
+        end
+
+        tbl_get(opts_tbl, "shift", 5, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            if extract_bool(&fv[0]) ~= 0 then spec.opts |= mtypes.PLACE_OPT_SHIFT
+            else spec.opts &= (~mtypes.PLACE_OPT_SHIFT) end
+            any_set = true
+        end
+
+        tbl_get(opts_tbl, "padding", 7, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            local pv, ok_p = extract_int(&fv[0])
+            if ok_p then
+                if pv < 0 then pv = 0 end
+                if pv > 64 then pv = 64 end
+                spec.padding = pv as i32
+                any_set = true
+            end
+        end
+
+        tbl_get(opts_tbl, "min_width", 9, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            local mv, ok_m = extract_int(&fv[0])
+            if ok_m then
+                if mv < 40 then mv = 40 end
+                if mv > 640 then mv = 640 end
+                spec.min_width = mv as i32
+                any_set = true
+            end
+        end
+
+        tbl_get(opts_tbl, "max_width", 9, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            local mv, ok_m = extract_int(&fv[0])
+            if ok_m then
+                if mv < 40 then mv = 40 end
+                if mv > 640 then mv = 640 end
+                spec.max_width = mv as i32
+                any_set = true
+            end
+        end
+
+        tbl_get(opts_tbl, "match_width", 11, &fv[0])
+        if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+            if extract_bool(&fv[0]) ~= 0 then spec.opts |= mtypes.PLACE_OPT_MATCH_WIDTH
+            else spec.opts &= (~mtypes.PLACE_OPT_MATCH_WIDTH) end
+            any_set = true
+        end
+
+        return any_set, anchor_nid
+    end
+
+    function is_anchor_rect_table(tbl: *u8): bool
+        local fv: [16]u8
+        tbl_get(tbl, "x", 1, &fv[0])
+        local t: u32 = klua.kahlua_val_tag(&fv[0])
+        if t == (klua.KAHLUA_TAG_INT as u32) or t == (klua.KAHLUA_TAG_FLOAT as u32) then return true end
+        tbl_get(tbl, "y", 1, &fv[0])
+        t = klua.kahlua_val_tag(&fv[0])
+        if t == (klua.KAHLUA_TAG_INT as u32) or t == (klua.KAHLUA_TAG_FLOAT as u32) then return true end
+        klua.kahlua_table_get_int(tbl, 1, &fv[0])
+        t = klua.kahlua_val_tag(&fv[0])
+        if t == (klua.KAHLUA_TAG_INT as u32) or t == (klua.KAHLUA_TAG_FLOAT as u32) then return true end
+        return false
+    end
+
+    function handle_show_menu(b: *BridgeState, vm_ptr: *u8, nargs: u32): i64
+        if nargs < 1 then return 0 end
+        local tree: *mtypes.Tree = b.tree
+        local vw, vh = get_viewport(b)
+        local ptr_x, ptr_y = get_cursor(b, vw, vh)
+
+        local spec: mtypes.MenuPlaceSpec
+        init_place_spec(&spec, mtypes.ANCHOR_CURSOR, mtypes.PLACE_BOTTOM_START, 6, vw, vh)
+        spec.anchor_x = ptr_x
+        spec.anchor_y = ptr_y
+        spec.offset_skid = 2
+        spec.offset_dist = 2
+
+        local items_tbl: *u8 = 0 as *u8
+        local opts_tbl: *u8 = 0 as *u8
+        local def_cb_p: *const u8 = 0 as *const u8
+        local def_cb_l: u64 = 0
+        local trail_idx: u32 = 0
+        local parse_trail: bool = false
+
+        local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+        local a0_tag: u32 = klua.kahlua_val_tag(a0)
+        if a0_tag == (klua.KAHLUA_TAG_TABLE as u32) then
+            local t0: *u8 = klua.kahlua_val_as_table(a0)
+            if (t0 as u64) == 0 then return 0 end
+            local iv_chk: [16]u8
+            tbl_get(t0, "items", 5, &iv_chk[0])
+            if klua.kahlua_val_tag(&iv_chk[0]) == (klua.KAHLUA_TAG_TABLE as u32) then
+                items_tbl = klua.kahlua_val_as_table(&iv_chk[0])
+                opts_tbl = t0
+                local cbv: [16]u8
+                tbl_get(t0, "on_select", 9, &cbv[0])
+                if klua.kahlua_val_tag(&cbv[0]) == (klua.KAHLUA_TAG_NIL as u32) then
+                    tbl_get(t0, "callback", 8, &cbv[0])
+                end
+                if klua.kahlua_val_tag(&cbv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local cp, cl = klua.kahlua_val_as_str(&cbv[0])
+                    if (cp as u64) ~= 0 and cl > 0 then def_cb_p = cp; def_cb_l = cl end
+                end
+            else
+                items_tbl = t0
+                trail_idx = 1
+                parse_trail = true
+            end
+        elseif a0_tag == (klua.KAHLUA_TAG_STR as u32) then
+            if nargs < 2 then return 0 end
+            local ia: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            if klua.kahlua_val_tag(ia) ~= (klua.KAHLUA_TAG_TABLE as u32) then return 0 end
+            items_tbl = klua.kahlua_val_as_table(ia)
+            resolve_anchor_val(b, a0, &spec, 4)
+            trail_idx = 2
+            parse_trail = true
+        else
+            if nargs < 3 then return 0 end
+            if a0_tag ~= (klua.KAHLUA_TAG_NIL as u32) then
+                local xv, ok_x = extract_int(a0)
+                if not ok_x then return 0 end
+                spec.anchor_x = xv as i32
+            end
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            if klua.kahlua_val_tag(a1) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                local yv, ok_y = extract_int(a1)
+                if not ok_y then return 0 end
+                spec.anchor_y = yv as i32
+            end
+            local ia: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+            if klua.kahlua_val_tag(ia) ~= (klua.KAHLUA_TAG_TABLE as u32) then return 0 end
+            items_tbl = klua.kahlua_val_as_table(ia)
+            trail_idx = 3
+            parse_trail = true
+        end
+
+        if parse_trail and nargs > trail_idx then
+            local t_arg: *const u8 = arg_slot_ptr(vm_ptr, nargs, trail_idx)
+            local tt: u32 = klua.kahlua_val_tag(t_arg)
+            if tt == (klua.KAHLUA_TAG_STR as u32) then
+                local cp, cl = klua.kahlua_val_as_str(t_arg)
+                if (cp as u64) ~= 0 and cl > 0 then def_cb_p = cp; def_cb_l = cl end
+                if nargs > trail_idx + 1 then
+                    local oa: *const u8 = arg_slot_ptr(vm_ptr, nargs, trail_idx + 1)
+                    if klua.kahlua_val_tag(oa) == (klua.KAHLUA_TAG_TABLE as u32) then opts_tbl = klua.kahlua_val_as_table(oa) end
+                end
+            elseif tt == (klua.KAHLUA_TAG_TABLE as u32) then
+                opts_tbl = klua.kahlua_val_as_table(t_arg)
+            elseif tt == (klua.KAHLUA_TAG_NIL as u32) and nargs > trail_idx + 1 then
+                local oa: *const u8 = arg_slot_ptr(vm_ptr, nargs, trail_idx + 1)
+                if klua.kahlua_val_tag(oa) == (klua.KAHLUA_TAG_TABLE as u32) then opts_tbl = klua.kahlua_val_as_table(oa) end
+            end
+        end
+
+        if (items_tbl as u64) == 0 then return 0 end
+        if (opts_tbl as u64) ~= 0 then
+            apply_place_opts(b, opts_tbl, &spec, 4, 0xFFFF)
+        end
+
+        local cnt: i64 = klua.kahlua_table_len(items_tbl)
+        if cnt <= 0 then return 0 end
+        if cnt > (mtypes.MAX_MENU_ITEMS as i64) then cnt = mtypes.MAX_MENU_ITEMS as i64 end
+
+        milotic.menu_begin_placed(tree, &spec)
+        for i in 1 ..< (cnt + 1) do
+            local iv: [16]u8
+            klua.kahlua_table_get_int(items_tbl, i, &iv[0])
+            local sp: mtypes.MenuItemSpec = {
+                kind = mtypes.MENU_ITEM_NORMAL,
+                cb_ptr = def_cb_p,
+                cb_len = def_cb_l,
+                ..0,
+            }
+            local itag: u32 = klua.kahlua_val_tag(&iv[0])
+            if itag == (klua.KAHLUA_TAG_STR as u32) then
+                local s_p, s_l = klua.kahlua_val_as_str(&iv[0])
+                if mtypes.bytes_equal(s_p, s_l, "-", 1) then
+                    sp.kind = mtypes.MENU_ITEM_SEPARATOR
+                    milotic.menu_add_item(tree, &sp)
+                end
+            elseif itag == (klua.KAHLUA_TAG_TABLE as u32) then
+                local itbl: *u8 = klua.kahlua_val_as_table(&iv[0])
+                if (itbl as u64) == 0 then continue end
+                local fv: [16]u8
+                tbl_get(itbl, "separator", 9, &fv[0])
+                if extract_bool(&fv[0]) ~= 0 then
+                    sp.kind = mtypes.MENU_ITEM_SEPARATOR
+                    milotic.menu_add_item(tree, &sp)
+                    continue
+                end
+                tbl_get(itbl, "id", 2, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local p, l = klua.kahlua_val_as_str(&fv[0]); sp.id_ptr = p; sp.id_len = l
+                end
+                tbl_get(itbl, "label", 5, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local p, l = klua.kahlua_val_as_str(&fv[0]); sp.label_ptr = p; sp.label_len = l
+                end
+                tbl_get(itbl, "icon", 4, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local p, l = klua.kahlua_val_as_str(&fv[0]); sp.icon_ptr = p; sp.icon_len = l
+                end
+                tbl_get(itbl, "accel", 5, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(itbl, "shortcut", 8, &fv[0]) end
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local p, l = klua.kahlua_val_as_str(&fv[0]); sp.shortcut_ptr = p; sp.shortcut_len = l
+                end
+                tbl_get(itbl, "callback", 8, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(itbl, "on_click", 8, &fv[0]) end
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local p, l = klua.kahlua_val_as_str(&fv[0]); sp.cb_ptr = p; sp.cb_len = l
+                end
+                tbl_get(itbl, "disabled", 8, &fv[0])
+                if extract_bool(&fv[0]) ~= 0 then sp.flags |= mtypes.MENU_FLAG_DISABLED end
+                tbl_get(itbl, "destructive", 11, &fv[0])
+                if extract_bool(&fv[0]) ~= 0 then sp.flags |= mtypes.MENU_FLAG_DESTRUCTIVE end
+                milotic.menu_add_item(tree, &sp)
+            end
+        end
+        milotic.menu_finish(tree)
+        b.need_paint = 1
+        return 0
+    end
+
+    function handle_show_popover(b: *BridgeState, vm_ptr: *u8, nargs: u32): i64
+        if nargs < 1 then return 0 end
+        local tree: *mtypes.Tree = b.tree
+        local vw, vh = get_viewport(b)
+        local ptr_x, ptr_y = get_cursor(b, vw, vh)
+
+        local spec: mtypes.MenuPlaceSpec
+        init_place_spec(&spec, mtypes.ANCHOR_CURSOR, mtypes.PLACE_BOTTOM_START, 6, vw, vh)
+        spec.anchor_x = ptr_x
+        spec.anchor_y = ptr_y
+        spec.offset_skid = 0
+        spec.offset_dist = 6
+
+        local panel_nid: i32 = -1
+        local anchor_nid: i32 = -1
+        local opts_tbl: *u8 = 0 as *u8
+        local dismiss_out: u8 = 1
+
+        local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+        if klua.kahlua_val_tag(a0) == (klua.KAHLUA_TAG_TABLE as u32) then
+            local t0: *u8 = klua.kahlua_val_as_table(a0)
+            if (t0 as u64) == 0 then return 0 end
+            local pv: [16]u8
+            tbl_get(t0, "panel", 5, &pv[0])
+            if klua.kahlua_val_tag(&pv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(t0, "id", 2, &pv[0]) end
+            panel_nid = resolve_node_arg(tree, &pv[0])
+            opts_tbl = t0
+        else
+            panel_nid = resolve_node_arg(tree, a0)
+            if nargs >= 2 then
+                local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+                local a1_tag: u32 = klua.kahlua_val_tag(a1)
+                if a1_tag == (klua.KAHLUA_TAG_TABLE as u32) then
+                    local t1: *u8 = klua.kahlua_val_as_table(a1)
+                    if (t1 as u64) ~= 0 and is_anchor_rect_table(t1) then
+                        local _, aid = resolve_anchor_val(b, a1, &spec, 6)
+                        anchor_nid = aid
+                        if nargs >= 3 then
+                            local a2: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+                            if klua.kahlua_val_tag(a2) == (klua.KAHLUA_TAG_TABLE as u32) then opts_tbl = klua.kahlua_val_as_table(a2) end
+                        end
+                    else
+                        opts_tbl = t1
+                    end
+                elseif a1_tag ~= (klua.KAHLUA_TAG_NIL as u32) then
+                    local _, aid = resolve_anchor_val(b, a1, &spec, 6)
+                    anchor_nid = aid
+                    if nargs >= 3 then
+                        local a2: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+                        if klua.kahlua_val_tag(a2) == (klua.KAHLUA_TAG_TABLE as u32) then opts_tbl = klua.kahlua_val_as_table(a2) end
+                    end
+                elseif nargs >= 3 then
+                    local a2: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+                    if klua.kahlua_val_tag(a2) == (klua.KAHLUA_TAG_TABLE as u32) then opts_tbl = klua.kahlua_val_as_table(a2) end
+                end
+            end
+        end
+
+        if panel_nid < 0 then return 0 end
+        if (opts_tbl as u64) ~= 0 then
+            local _, aid2 = apply_place_opts(b, opts_tbl, &spec, 6, (6 << 8) | 0xFF)
+            if aid2 >= 0 then anchor_nid = aid2 end
+            local dv: [16]u8
+            tbl_get(opts_tbl, "dismiss_outside", 15, &dv[0])
+            if klua.kahlua_val_tag(&dv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                if extract_bool(&dv[0]) ~= 0 then dismiss_out = 1 else dismiss_out = 0 end
+            end
+        end
+
+        milotic.popover_show(tree, panel_nid, anchor_nid, &spec, dismiss_out)
+        b.need_resolve = 1
+        b.need_layout = 1
+        b.need_paint = 1
+        return 0
+    end
+
+    function handle_set_tooltip(b: *BridgeState, vm_ptr: *u8, nargs: u32): i64
+        if nargs < 2 then return 0 end
+        local tree: *mtypes.Tree = b.tree
+        local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+        if nid < 0 then return 0 end
+
+        local tp, tl = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+        if (tp as u64) ~= 0 then milotic.set_tooltip(tree, nid, tp, tl)
+        else milotic.set_tooltip(tree, nid, "", 0) end
+
+        if nargs >= 3 then
+            local a2: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+            local a2_tag: u32 = klua.kahlua_val_tag(a2)
+            local cur_n: *const mtypes.Node = mtypes.node_const(tree, nid)
+            if a2_tag == (klua.KAHLUA_TAG_STR as u32) then
+                local pp, pl_len = klua.kahlua_val_as_str(a2)
+                local tpl, tok = mtypes.parse_placement(pp, pl_len)
+                if tok then
+                    milotic.set_tooltip_placement(tree, nid, tpl, cur_n.tooltip_dist, cur_n.tooltip_skid, cur_n.tooltip_opts)
+                end
+            elseif a2_tag == (klua.KAHLUA_TAG_TABLE as u32) then
+                local otbl: *u8 = klua.kahlua_val_as_table(a2)
+                if (otbl as u64) == 0 then return 0 end
+                local pl: u8 = cur_n.tooltip_place
+                local dist: i32 = 6
+                local skid: i32 = 0
+                local topts: u8 = mtypes.TOOLTIP_OPT_CUSTOM | mtypes.TOOLTIP_OPT_FLIP | mtypes.TOOLTIP_OPT_SHIFT
+                if (cur_n.tooltip_opts & mtypes.TOOLTIP_OPT_CUSTOM) ~= 0 then
+                    dist = cur_n.tooltip_dist as i32
+                    skid = cur_n.tooltip_skid as i32
+                    topts = cur_n.tooltip_opts
+                end
+
+                local fv: [16]u8
+                tbl_get(otbl, "anchor", 6, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local ap, al = klua.kahlua_val_as_str(&fv[0])
+                    if mtypes.bytes_equal(ap, al, "cursor", 6) then topts |= mtypes.TOOLTIP_OPT_CURSOR
+                    elseif mtypes.bytes_equal(ap, al, "widget", 6) then topts &= (~mtypes.TOOLTIP_OPT_CURSOR) end
+                end
+
+                tbl_get(otbl, "placement", 9, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local pp, pl_len = klua.kahlua_val_as_str(&fv[0])
+                    local tpl, tok = mtypes.parse_placement(pp, pl_len)
+                    if tok then pl = tpl end
+                end
+
+                tbl_get(otbl, "offset", 6, &fv[0])
+                local otag: u32 = klua.kahlua_val_tag(&fv[0])
+                if otag == (klua.KAHLUA_TAG_TABLE as u32) then
+                    local oarr: *u8 = klua.kahlua_val_as_table(&fv[0])
+                    if (oarr as u64) ~= 0 then
+                        local ov: [16]u8
+                        klua.kahlua_table_get_int(oarr, 1, &ov[0])
+                        local sv, ok_s = extract_int(&ov[0])
+                        if ok_s then
+                            if sv < -127 then sv = -127 end
+                            if sv > 127 then sv = 127 end
+                            skid = sv as i32
+                        end
+                        klua.kahlua_table_get_int(oarr, 2, &ov[0])
+                        local dv, ok_d = extract_int(&ov[0])
+                        if ok_d then
+                            if dv < -127 then dv = -127 end
+                            if dv > 127 then dv = 127 end
+                            dist = dv as i32
+                        end
+                    end
+                elseif otag == (klua.KAHLUA_TAG_INT as u32) or otag == (klua.KAHLUA_TAG_FLOAT as u32) then
+                    local dv, ok_d = extract_int(&fv[0])
+                    if ok_d then
+                        if dv < -127 then dv = -127 end
+                        if dv > 127 then dv = 127 end
+                        dist = dv as i32
+                    end
+                end
+
+                tbl_get(otbl, "flip", 4, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                    if extract_bool(&fv[0]) ~= 0 then topts |= mtypes.TOOLTIP_OPT_FLIP
+                    else topts &= (~mtypes.TOOLTIP_OPT_FLIP) end
+                end
+
+                tbl_get(otbl, "shift", 5, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                    if extract_bool(&fv[0]) ~= 0 then topts |= mtypes.TOOLTIP_OPT_SHIFT
+                    else topts &= (~mtypes.TOOLTIP_OPT_SHIFT) end
+                end
+
+                milotic.set_tooltip_placement(tree, nid, pl, dist as i8, skid as i8, topts)
+            end
+        end
+        return 0
+    end
+
+    function handle_show_toast(b: *BridgeState, vm_ptr: *u8, nargs: u32): i64
+        if nargs < 1 then return 0 end
+        local tree: *mtypes.Tree = b.tree
+        local vw, vh = get_viewport(b)
+        local mp: *const u8 = 0 as *const u8
+        local ml: u64 = 0
+        local opts_tbl: *u8 = 0 as *u8
+
+        local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+        if klua.kahlua_val_tag(a0) == (klua.KAHLUA_TAG_TABLE as u32) then
+            opts_tbl = klua.kahlua_val_as_table(a0)
+            if (opts_tbl as u64) == 0 then return 0 end
+            local mv: [16]u8
+            tbl_get(opts_tbl, "text", 4, &mv[0])
+            if klua.kahlua_val_tag(&mv[0]) == (klua.KAHLUA_TAG_NIL as u32) then
+                tbl_get(opts_tbl, "message", 7, &mv[0])
+            end
+            local p, l = extract_str(&mv[0])
+            mp = p; ml = l
+        else
+            local p, l = extract_str(a0)
+            mp = p; ml = l
+            if nargs >= 2 then
+                local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+                if klua.kahlua_val_tag(a1) == (klua.KAHLUA_TAG_TABLE as u32) then opts_tbl = klua.kahlua_val_as_table(a1) end
+            end
+        end
+
+        if (mp as u64) == 0 or ml == 0 then return 0 end
+        local c: u64 = ml
+        if c > 127 then c = 127 end
+        copy_bytes(&b.toast_buf[0], mp, c)
+        b.toast_buf[c] = 0
+        b.toast_len = c as u32
+
+        init_place_spec(&b.toast_place, mtypes.ANCHOR_VIEWPORT, mtypes.PLACE_BOTTOM, 18, vw, vh)
+        b.toast_duration_ms = 3000
+        b.toast_custom_place = 0
+
+        if (opts_tbl as u64) ~= 0 then
+            local dv: [16]u8
+            tbl_get(opts_tbl, "duration_ms", 11, &dv[0])
+            if klua.kahlua_val_tag(&dv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                local dms, ok_d = extract_int(&dv[0])
+                if ok_d then
+                    if dms <= 0 then
+                        b.toast_duration_ms = 0
+                    else
+                        if dms < 100 then dms = 100 end
+                        if dms > 600000 then dms = 600000 end
+                        b.toast_duration_ms = dms as u32
+                    end
+                end
+            end
+            local any_place, _ = apply_place_opts(b, opts_tbl, &b.toast_place, 8, (6 << 8) | 0xFF)
+            if any_place then b.toast_custom_place = 1 end
+        end
+
+        solve_toast_rect(b, tree.fonts, &b.toast_box_pt)
+        b.toast_visible = 1
+        b.pending_actions |= ACT_TOAST_TIMER
+        mtypes.overlay_anim_start_open(tree, &tree.toast_anim, mtypes.ANIM_TOAST_IN_NS)
+
+        if b.toast_box_id >= 0 and b.toast_label_id >= 0 then
+            if b.toast_custom_place == 0 then
+                milotic.set_text(tree, b.toast_label_id, &b.toast_buf[0], c)
+                milotic.remove_class(tree, b.toast_box_id, "hidden", 6)
+            else
+                milotic.add_class(tree, b.toast_box_id, "hidden", 6)
+            end
+            b.need_resolve = 1
+            b.need_layout = 1
+        end
+        tree.dirty_full = 1
+        b.need_paint = 1
+        return 0
+    end
+
+    export function push_font_info_result(vm_ptr: *u8, nargs: u32, svc: *const font.Service): i64
+        if (svc as u64) == 0 or svc.valid == 0 then
+            return push_nil_result(vm_ptr, nargs)
+        end
+        local finfo: font.FaceInfo
+        if font.face_info(svc, 0, &finfo) ~= (font.OK as u64) then
+            return push_nil_result(vm_ptr, nargs)
+        end
+        local tbl: *u8 = klua.kahlua_table_new(vm_ptr, 0, 8)
+        if (tbl as u64) == 0 then return push_nil_result(vm_ptr, nargs) end
+        klua.kahlua_gc_push_root(vm_ptr, tbl)
+        if finfo.family_ptr ~= 0 and finfo.family_len > 0 then
+            set_table_str_field(vm_ptr, tbl, "family", 6, finfo.family_ptr as *const u8, finfo.family_len as u64)
+        else
+            set_table_str_field(vm_ptr, tbl, "family", 6, "", 0)
+        end
+        if finfo.style_ptr ~= 0 and finfo.style_len > 0 then
+            set_table_str_field(vm_ptr, tbl, "style", 5, finfo.style_ptr as *const u8, finfo.style_len as u64)
+        else
+            set_table_str_field(vm_ptr, tbl, "style", 5, "", 0)
+        end
+        set_table_int_field(vm_ptr, tbl, "weight", 6, finfo.weight as i64)
+        set_table_int_field(vm_ptr, tbl, "faces", 5, svc.num_faces as i64)
+        set_table_int_field(vm_ptr, tbl, "upem", 4, finfo.upem as i64)
+        klua.kahlua_val_set_table(arg_slot_ptr(vm_ptr, nargs, 0), tbl)
+        klua.kahlua_gc_pop_roots(vm_ptr, 1)
+        return 1
+    end
+
+    export function open_file_chooser_from_lua(b: *BridgeState, vm_ptr: *u8, nargs: u32): u32
+        local tree: *mtypes.Tree = b.tree
+        local sp: mtypes.FileChooserSpec = {
+            mode = mtypes.CHOOSER_MODE_OPEN as u32,
+            dir_ptr = "/",
+            dir_len = 1,
+            ..0,
+        }
+        if nargs >= 1 then
+            local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+            if klua.kahlua_val_tag(a0) == (klua.KAHLUA_TAG_STR as u32) then
+                local mp, ml = klua.kahlua_val_as_str(a0)
+                if mtypes.bytes_equal(mp, ml, "save", 4) then sp.mode = mtypes.CHOOSER_MODE_SAVE as u32 end
+            else
+                local mv, ok_m = extract_int(a0)
+                if ok_m and mv ~= 0 then sp.mode = mtypes.CHOOSER_MODE_SAVE as u32 end
+            end
+        end
+        if nargs >= 2 then
+            local dp, dl = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if (dp as u64) ~= 0 and dl > 0 then sp.dir_ptr = dp; sp.dir_len = dl end
+        end
+        if nargs >= 3 then
+            local np, nl = extract_str(arg_slot_ptr(vm_ptr, nargs, 2))
+            if (np as u64) ~= 0 and nl > 0 then sp.default_ptr = np; sp.default_len = nl end
+        end
+        if nargs >= 4 then
+            local cp, cl = extract_str(arg_slot_ptr(vm_ptr, nargs, 3))
+            if (cp as u64) ~= 0 and cl > 0 then sp.cb_ptr = cp; sp.cb_len = cl end
+        end
+        milotic.file_chooser_open(tree, &sp)
+        b.pending_actions |= ACT_CHOOSER
+        b.need_paint = 1
+        return 1
+    end
+
+    // ========================================================================
+    // Unified Portable UI Native Dispatcher (`NAT_UI_*`, 32 portable natives)
+    // Returns (nret, handled)
+    // ========================================================================
+
+    export function handle_ui_native(b: *BridgeState, fonts: *const font.Service, vm_ptr: *u8, nat_id: u32, nargs: u32): (i64, bool)
+        local tree: *mtypes.Tree = b.tree
+
+        match nat_id
+        when NAT_UI_SET_TEXT then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            local changed: bool = false
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            local t1: u32 = klua.kahlua_val_tag(a1)
+            if t1 == (klua.KAHLUA_TAG_STR as u32) then
+                local tp, tl = klua.kahlua_val_as_str(a1)
+                if (tp as u64) ~= 0 then
+                    local _, ch = mtypes.set_text_changed(tree, nid, tp, tl)
+                    changed = ch
+                end
+            elseif t1 == (klua.KAHLUA_TAG_INT as u32) then
+                local nbuf: [32]u8
+                local nlen: u64 = buf_append_i64(&nbuf[0], 0, 32, klua.kahlua_val_as_int(a1))
+                local _, ch = mtypes.set_text_changed(tree, nid, &nbuf[0], nlen)
+                changed = ch
+            elseif t1 == (klua.KAHLUA_TAG_BOOL as u32) then
+                if klua.kahlua_val_as_bool(a1) then
+                    local _, ch = mtypes.set_text_changed(tree, nid, "true", 4); changed = ch
+                else
+                    local _, ch = mtypes.set_text_changed(tree, nid, "false", 5); changed = ch
+                end
+            end
+            if changed then
+                if nid == tree.root then b.title_dirty = 1 end
+                b.need_layout = 1
+                b.need_paint = 1
+            end
+            return 0, true
+
+        when NAT_UI_SET_VALUE then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            local node: *const mtypes.Node = mtypes.node_const(tree, nid)
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            local t1: u32 = klua.kahlua_val_tag(a1)
+            if t1 == (klua.KAHLUA_TAG_STR as u32) then
+                local vp, vl = klua.kahlua_val_as_str(a1)
+                if (vp as u64) ~= 0 then
+                    mtypes.set_text_value(tree, nid, vp, vl)
+                    if node.tag == mtypes.Tag.Stack then b.need_layout = 1 end
+                end
+            elseif t1 == (klua.KAHLUA_TAG_FLOAT as u32) then
+                local fbits: u64 = klua.kahlua_val_as_float(a1)
+                if node.tag == mtypes.Tag.ProgressBar then
+                    local f1000: u64 = 0x408F400000000000
+                    local permille: i32 = krt.rt_f64_to_i64(krt.rt_f64_mul(fbits, f1000)) as i32
+                    milotic.set_value(tree, nid, permille)
+                else
+                    milotic.set_value(tree, nid, krt.rt_f64_to_i64(fbits) as i32)
+                end
+            elseif t1 == (klua.KAHLUA_TAG_INT as u32) then
+                milotic.set_value(tree, nid, klua.kahlua_val_as_int(a1) as i32)
+            end
+            b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_SET_CHECKED then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            milotic.set_checked(tree, nid, extract_bool(arg_slot_ptr(vm_ptr, nargs, 1)))
+            b.need_resolve = 1
+            b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_ADD_CLASS then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            local cl_p, cl_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if nid < 0 or (cl_p as u64) == 0 then return 0, true end
+            local _, ch = mtypes.add_class_changed(tree, nid, cl_p, cl_l)
+            if ch then b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1 end
+            return 0, true
+
+        when NAT_UI_REMOVE_CLASS then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            local cl_p, cl_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if nid < 0 or (cl_p as u64) == 0 then return 0, true end
+            local _, ch = mtypes.remove_class_changed(tree, nid, cl_p, cl_l)
+            if ch then b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1 end
+            return 0, true
+
+        when NAT_UI_SET_CLASS then
+            if nargs < 3 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            local cl_p, cl_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if nid < 0 or (cl_p as u64) == 0 then return 0, true end
+            local en_v: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+            local etag: u32 = klua.kahlua_val_tag(en_v)
+            local enabled: bool = false
+            if etag == (klua.KAHLUA_TAG_NIL as u32) then enabled = false
+            elseif etag == (klua.KAHLUA_TAG_BOOL as u32) then enabled = klua.kahlua_val_as_bool(en_v)
+            elseif etag == (klua.KAHLUA_TAG_INT as u32) then enabled = (klua.kahlua_val_as_int(en_v) ~= 0)
+            elseif etag == (klua.KAHLUA_TAG_FLOAT as u32) then enabled = ((klua.kahlua_val_as_float(en_v) & 0x7FFFFFFFFFFFFFFF) ~= 0)
+            else enabled = true end
+            local ch: bool = false
+            if enabled then
+                local _, c = mtypes.add_class_changed(tree, nid, cl_p, cl_l); ch = c
+            else
+                local _, c = mtypes.remove_class_changed(tree, nid, cl_p, cl_l); ch = c
+            end
+            if ch then b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1 end
+            return 0, true
+
+        when NAT_UI_SET_ACTIVE then
+            if nargs < 2 then return 0, true end
+            local sid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            local cid_p, cid_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if sid < 0 or (cid_p as u64) == 0 then return 0, true end
+            milotic.set_active_child(tree, sid, cid_p, cid_l)
+            b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_SHOW_TOAST then
+            return handle_show_toast(b, vm_ptr, nargs), true
+
+        when NAT_UI_SET_APPEARANCE then
+            local req_theme: u32 = 0xFFFFFFFF
+            local req_accent: u32 = 0xFFFFFFFF
+            local req_scale: u32 = 0
+            local next_theme: u32 = b.theme
+            local next_accent: u32 = b.accent
+            if nargs >= 1 then
+                local tv, ok_t = extract_int(arg_slot_ptr(vm_ptr, nargs, 0))
+                if ok_t and tv >= 0 and tv <= (color.THEME_DARK as i64) then
+                    req_theme = tv as u32; next_theme = req_theme
+                end
+            end
+            if nargs >= 2 then
+                local av, ok_a = extract_int(arg_slot_ptr(vm_ptr, nargs, 1))
+                if ok_a and av >= 0 and av < (color.ACCENT_COUNT as i64) then
+                    req_accent = av as u32; next_accent = req_accent
+                end
+            end
+            if nargs >= 3 then
+                local sv, ok_s = extract_int(arg_slot_ptr(vm_ptr, nargs, 2))
+                if ok_s and sv >= 32768 and sv <= 262144 then req_scale = sv as u32 end
+            end
+            if b.has_configured ~= 0 and (next_theme ~= b.theme or next_accent ~= b.accent) then
+                milotic.start_appearance_morph(tree, next_theme, next_accent, tree.clock_ns)
+            end
+            b.theme = next_theme; tree.theme = next_theme
+            b.accent = next_accent; tree.accent = next_accent
+            b.req_theme = req_theme; b.req_accent = req_accent; b.req_scale_q16 = req_scale
+            b.pending_actions |= ACT_APPEARANCE
+            b.need_resolve = 1
+            tree.dirty_full = 1
+            b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_CLOSE then
+            b.pending_actions |= ACT_CLOSE
+            return 0, true
+
+        when NAT_UI_CLEAR then
+            if nargs < 1 then return 0, true end
+            local pid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if pid < 0 then return 0, true end
+            milotic.clear_children(tree, pid)
+            b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_ADD then
+            if nargs < 2 then return push_nil_result(vm_ptr, nargs), true end
+            local pid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if pid < 0 then return push_nil_result(vm_ptr, nargs), true end
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            local a1_tag: u32 = klua.kahlua_val_tag(a1)
+            if a1_tag == (klua.KAHLUA_TAG_TABLE as u32) then
+                local tbl: *u8 = klua.kahlua_val_as_table(a1)
+                if (tbl as u64) == 0 then return push_nil_result(vm_ptr, nargs), true end
+                local tv: [16]u8
+                tbl_get(tbl, "tag", 3, &tv[0])
+                local tp, tl = extract_str(&tv[0])
+                if (tp as u64) == 0 then return push_nil_result(vm_ptr, nargs), true end
+                local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
+                if tag == mtypes.Tag.None then return push_nil_result(vm_ptr, nargs), true end
+                local nid: i32 = milotic.add_node(tree, pid, tag)
+                if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
+                apply_table_node_props(b, tbl, nid)
+                b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1
+                return push_int_result(vm_ptr, nargs, nid as i64), true
+            elseif a1_tag == (klua.KAHLUA_TAG_STR as u32) then
+                local tp, tl = klua.kahlua_val_as_str(a1)
+                local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
+                if tag == mtypes.Tag.None then return push_nil_result(vm_ptr, nargs), true end
+                local nid: i32 = milotic.add_node(tree, pid, tag)
+                if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
+                if nargs >= 3 then
+                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 2))
+                    if (p as u64) ~= 0 then milotic.set_id(tree, nid, p, l) end
+                end
+                if nargs >= 4 then
+                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 3))
+                    if (p as u64) ~= 0 then milotic.set_class(tree, nid, p, l) end
+                end
+                if nargs >= 5 then
+                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 4))
+                    if (p as u64) ~= 0 then milotic.set_text(tree, nid, p, l) end
+                end
+                if nargs >= 6 then
+                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 5))
+                    if (p as u64) ~= 0 then milotic.set_icon(tree, nid, p, l) end
+                end
+                if nargs >= 7 then
+                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 6))
+                    if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_PRIMARY, p, l) end
+                end
+                if nargs >= 8 then
+                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 7))
+                    if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_DBLCLICK, p, l) end
+                end
+                b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1
+                return push_int_result(vm_ptr, nargs, nid as i64), true
+            end
+            return push_nil_result(vm_ptr, nargs), true
+
+        when NAT_UI_SET_ICON then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            local ip, il = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if nid < 0 or (ip as u64) == 0 then return 0, true end
+            milotic.set_icon(tree, nid, ip, il)
+            b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_SET_DISABLED then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            milotic.set_disabled(tree, nid, extract_bool(arg_slot_ptr(vm_ptr, nargs, 1)))
+            b.need_resolve = 1; b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_SET_TOOLTIP then
+            return handle_set_tooltip(b, vm_ptr, nargs), true
+
+        when NAT_UI_SHOW_MENU then
+            return handle_show_menu(b, vm_ptr, nargs), true
+
+        when NAT_UI_SHOW_POPOVER then
+            return handle_show_popover(b, vm_ptr, nargs), true
+
+        when NAT_UI_HIDE_POPOVER then
+            milotic.popover_dismiss(tree)
+            b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_IS_POPOVER_OPEN then
+            local open: u32 = 0
+            if tree.popover.visible ~= 0 and tree.popover.anim.closing == 0 then open = 1 end
+            return push_bool_result(vm_ptr, nargs, open), true
+
+        when NAT_UI_SHOW_DIALOG then
+            if nargs < 1 then return 0, true end
+            local ds: mtypes.DialogSpec = { ..0 }
+            local vw, vh = get_viewport(b)
+            local dplace: mtypes.MenuPlaceSpec
+            init_place_spec(&dplace, mtypes.ANCHOR_VIEWPORT, mtypes.PLACE_CENTER, 8, vw, vh)
+            local use_placed: bool = false
+
+            local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+            if klua.kahlua_val_tag(a0) == (klua.KAHLUA_TAG_TABLE as u32) then
+                local dtbl: *u8 = klua.kahlua_val_as_table(a0)
+                if (dtbl as u64) == 0 then return 0, true end
+                local fv: [16]u8
+                tbl_get(dtbl, "title", 5, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.title_ptr = p; ds.title_len = l end
+                tbl_get(dtbl, "body", 4, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.body_ptr = p; ds.body_len = l end
+                tbl_get(dtbl, "icon", 4, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.icon_ptr = p; ds.icon_len = l end
+                tbl_get(dtbl, "cancel_label", 12, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.cancel_ptr = p; ds.cancel_len = l end
+                tbl_get(dtbl, "confirm_label", 13, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.confirm_ptr = p; ds.confirm_len = l end
+                tbl_get(dtbl, "destructive", 11, &fv[0])
+                ds.destructive = extract_bool(&fv[0])
+                tbl_get(dtbl, "on_confirm", 10, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(dtbl, "callback", 8, &fv[0]) end
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.cb_ptr = p; ds.cb_len = l end
+                local any_p, _ = apply_place_opts(b, dtbl, &dplace, 6, (6 << 8) | (mtypes.PLACE_BOTTOM_START as u32))
+                if any_p and (dplace.anchor_mode ~= mtypes.ANCHOR_VIEWPORT or dplace.placement ~= mtypes.PLACE_CENTER or dplace.offset_skid ~= 0 or dplace.offset_dist ~= 0 or dplace.min_width > 0 or dplace.max_width > 0 or dplace.padding ~= 8) then
+                    use_placed = true
+                end
+            else
+                local p0, l0 = extract_str(a0); ds.title_ptr = p0; ds.title_len = l0
+                if nargs >= 2 then local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1)); ds.body_ptr = p; ds.body_len = l end
+                if nargs >= 3 then local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 2)); ds.icon_ptr = p; ds.icon_len = l end
+                if nargs >= 4 then local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 3)); ds.cancel_ptr = p; ds.cancel_len = l end
+                if nargs >= 5 then local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 4)); ds.confirm_ptr = p; ds.confirm_len = l end
+                if nargs >= 6 then ds.destructive = extract_bool(arg_slot_ptr(vm_ptr, nargs, 5)) end
+                if nargs >= 7 then local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 6)); ds.cb_ptr = p; ds.cb_len = l end
+            end
+
+            if use_placed then milotic.dialog_show_placed(tree, &ds, &dplace)
+            else milotic.dialog_show(tree, &ds) end
+            b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_CLIPBOARD_COPY then
+            if nargs < 1 then return 0, true end
+            local cp, cl = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
+            if (cp as u64) == 0 then return 0, true end
+            local n: u64 = cl
+            if n > 1024 then n = 1024 end
+            copy_bytes(&b.clip_out_buf[0], cp, n)
+            b.clip_out_len = n as u32
+            b.pending_actions |= ACT_CLIP_COPY
+            return 0, true
+
+        when NAT_UI_CLIPBOARD_PASTE then
+            b.pending_actions |= ACT_CLIP_PASTE
+            return push_str_result(vm_ptr, nargs, &b.clip_in_buf[0], b.clip_in_len as u64), true
+
+        when NAT_UI_SHOW_FILE_CHOOSER then
+            open_file_chooser_from_lua(b, vm_ptr, nargs)
+            return 0, true
+
+        when NAT_UI_FOCUS then
+            local nid: i32 = -1
+            if nargs >= 1 then
+                local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+                if klua.kahlua_val_tag(a0) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                    nid = resolve_node_arg(tree, a0)
+                    if nid < 0 then return 0, true end
+                end
+            end
+            milotic.set_focus(tree, nid)
+            b.need_resolve = 1; b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_SCROLL_TO then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            local yv, ok_y = extract_int(arg_slot_ptr(vm_ptr, nargs, 1))
+            if ok_y then milotic.scroll_to(tree, nid, yv as i32) end
+            if nargs >= 3 then
+                local xv, ok_x = extract_int(arg_slot_ptr(vm_ptr, nargs, 2))
+                if ok_x then milotic.scroll_to_x(tree, nid, xv as i32) end
+            end
+            b.need_layout = 1; b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_TEXT_INSERT then
+            if nargs < 2 then return push_nil_result(vm_ptr, nargs), true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
+            local sp, sl = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            if (sp as u64) ~= 0 and sl > 0 then milotic.text_insert(tree, nid, sp, sl) end
+            milotic.focus_keep_caret(tree, nid)
+            b.need_resolve = 1; b.need_paint = 1
+            local fn: *const mtypes.Node = mtypes.node_const(tree, nid)
+            return push_str_result(vm_ptr, nargs, mtypes.span_ptr(tree, &fn.value), fn.value.len as u64), true
+
+        when NAT_UI_TEXT_WRAP then
+            if nargs < 2 then return push_nil_result(vm_ptr, nargs), true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
+            local pp, pl = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+            local sp: *const u8 = 0 as *const u8
+            local sl: u64 = 0
+            if nargs >= 3 then local s_p, s_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 2)); sp = s_p; sl = s_l end
+            milotic.text_wrap(tree, nid, pp, pl, sp, sl)
+            milotic.focus_keep_caret(tree, nid)
+            b.need_resolve = 1; b.need_paint = 1
+            local fn: *const mtypes.Node = mtypes.node_const(tree, nid)
+            return push_str_result(vm_ptr, nargs, mtypes.span_ptr(tree, &fn.value), fn.value.len as u64), true
+
+        when NAT_UI_TEXT_BACKSPACE then
+            if nargs < 1 then return push_nil_result(vm_ptr, nargs), true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
+            milotic.text_backspace(tree, nid)
+            milotic.focus_keep_caret(tree, nid)
+            b.need_resolve = 1; b.need_paint = 1
+            local fn: *const mtypes.Node = mtypes.node_const(tree, nid)
+            return push_str_result(vm_ptr, nargs, mtypes.span_ptr(tree, &fn.value), fn.value.len as u64), true
+
+        when NAT_UI_SET_WINDOW_SIZE then
+            if nargs < 2 then return 0, true end
+            local wv, ok_w = extract_int(arg_slot_ptr(vm_ptr, nargs, 0))
+            local hv, ok_h = extract_int(arg_slot_ptr(vm_ptr, nargs, 1))
+            if ok_w and ok_h and wv > 0 and hv > 0 then
+                if wv > 65535 then wv = 65535 end
+                if hv > 65535 then hv = 65535 end
+                b.req_win_w = wv as u32
+                b.req_win_h = hv as u32
+                b.pending_actions |= ACT_RESIZE
+            end
+            return 0, true
+
+        when NAT_UI_FONT_INFO then
+            return push_font_info_result(vm_ptr, nargs, fonts), true
+
+        when NAT_UI_SET_GRAPH then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            if klua.kahlua_val_tag(a1) ~= (klua.KAHLUA_TAG_TABLE as u32) then return 0, true end
+            local tbl: *u8 = klua.kahlua_val_as_table(a1)
+            if (tbl as u64) == 0 then return 0, true end
+            local g: *mtypes.GraphData = milotic.graph_acquire(tree, nid)
+            if (g as u64) == 0 then return 0, true end
+            local fv: [16]u8
+
+            tbl_get(tbl, "values", 6, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_TABLE as u32) then
+                local arr: *u8 = klua.kahlua_val_as_table(&fv[0])
+                if (arr as u64) ~= 0 then g.count = extract_graph_series(arr, &g.vals1[0]) end
+            elseif klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                g.count = 0
+            end
+
+            tbl_get(tbl, "values2", 7, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_TABLE as u32) then
+                local arr2: *u8 = klua.kahlua_val_as_table(&fv[0])
+                if (arr2 as u64) ~= 0 then
+                    g.count2 = extract_graph_series(arr2, &g.vals2[0])
+                    g.flags |= mtypes.GRAPH_FLAG_HAS_S2
+                end
+            else
+                g.count2 = 0
+                g.flags &= (~mtypes.GRAPH_FLAG_HAS_S2)
+            end
+
+            tbl_get(tbl, "color", 5, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then g.color1 = parse_graph_color(&fv[0], g.color1) end
+
+            tbl_get(tbl, "color2", 6, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then g.color2 = parse_graph_color(&fv[0], g.color2) end
+
+            tbl_get(tbl, "compact", 7, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                if extract_bool(&fv[0]) ~= 0 then
+                    g.flags |= mtypes.GRAPH_FLAG_COMPACT; g.grid_cols = 4; g.grid_rows = 2
+                else
+                    g.flags &= (~mtypes.GRAPH_FLAG_COMPACT); g.grid_cols = 10; g.grid_rows = 4
+                end
+            end
+
+            tbl_get(tbl, "grid_cols", 9, &fv[0])
+            local gc_v, ok_gc = extract_int(&fv[0])
+            if ok_gc and gc_v >= 1 and gc_v <= 20 then g.grid_cols = gc_v as u32 end
+
+            tbl_get(tbl, "grid_rows", 9, &fv[0])
+            local gr_v, ok_gr = extract_int(&fv[0])
+            if ok_gr and gr_v >= 1 and gr_v <= 10 then g.grid_rows = gr_v as u32 end
+
+            tbl_get(tbl, "dashed2", 7, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                if extract_bool(&fv[0]) ~= 0 then g.flags |= mtypes.GRAPH_FLAG_DASHED_S2
+                else g.flags &= (~mtypes.GRAPH_FLAG_DASHED_S2) end
+            end
+
+            tbl_get(tbl, "grid_phase", 10, &fv[0])
+            local gp_v, ok_gp = extract_int(&fv[0])
+            if ok_gp then
+                local gp_mod: i64 = gp_v - (math.divide_signed_64(gp_v, 10) * 10)
+                if gp_mod < 0 then gp_mod += 10 end
+                g.grid_phase = gp_mod as u32
+            end
+
+            tbl_get(tbl, "top_left", 8, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); milotic.graph_set_label(g, 0, p, l) end
+            tbl_get(tbl, "top_right", 9, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); milotic.graph_set_label(g, 1, p, l) end
+            tbl_get(tbl, "bottom_left", 11, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); milotic.graph_set_label(g, 2, p, l) end
+            tbl_get(tbl, "bottom_right", 12, &fv[0])
+            if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); milotic.graph_set_label(g, 3, p, l) end
+
+            mtypes.mark_dirty(tree, nid)
+            b.need_paint = 1
+            return 0, true
+
+        when NAT_UI_SET_INTERVAL then
+            local ms: i64 = 0
+            if nargs >= 1 then
+                local mv, ok_m = extract_int(arg_slot_ptr(vm_ptr, nargs, 0))
+                if ok_m then ms = mv end
+            end
+            if ms <= 0 then
+                b.interval_ms = 0
+                b.interval_cb_len = 0
+                b.interval_cb[0] = 0
+                b.pending_actions |= ACT_INTERVAL
+                return 0, true
+            end
+            if ms < 100 then ms = 100 end
+            if ms > 60000 then ms = 60000 end
+            local cb_p: *const u8 = 0 as *const u8
+            local cb_l: u64 = 0
+            if nargs >= 2 then
+                local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
+                cb_p = p; cb_l = l
+            end
+            if not is_valid_lua_ident(cb_p, cb_l) then
+                b.interval_ms = 0
+                b.interval_cb_len = 0
+                b.interval_cb[0] = 0
+                b.pending_actions |= ACT_INTERVAL
+                return 0, true
+            end
+            local c: u64 = cb_l
+            if c > 63 then c = 63 end
+            copy_bytes(&b.interval_cb[0], cb_p, c)
+            b.interval_cb[c] = 0
+            b.interval_cb_len = c as u32
+            b.interval_ms = ms as u32
+            b.pending_actions |= ACT_INTERVAL
+            return 0, true
+        end
+
+        return 0, false
+    end
+
+end
