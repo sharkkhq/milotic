@@ -537,7 +537,7 @@ copy_bytes:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64, e2: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
             r_s3 := a2
@@ -550,20 +550,8 @@ copy_bytes:
             if r_s0 >=u t1 then
                 goto .L2
             end
-            t0 := r_s1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s2
-            mem64[stack + frame.e2] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e2]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e1]
-            mem8[t1] = t0
+            t0 = mem8[r_s2 + r_s0]
+            mem8[r_s1 + r_s0] = t0
             .L1:
             r_s0 += 1
             goto .L0
@@ -580,7 +568,7 @@ buf_append:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l4: u64, e0: u64, e1: u64, e2: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l4: u64, e0: u64), align 16
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s3 := a2
@@ -601,20 +589,8 @@ buf_append:
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s4
-            mem64[stack + frame.e2] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e2]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e1]
-            mem8[t1] = t0
+            t0 = mem8[r_s4 + r_s1]
+            mem8[r_s2 + r_s0] = t0
             r_s0 += 1
             .L4:
             r_s1 += 1
@@ -634,25 +610,19 @@ buf_append_byte:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, align 16
             r_s1 := a0
             r_s0 := a1
             r_s2 := a2
             r_s3 := a3
+            r_s3 = zext8(r_s3)
             if r_s0 >=u r_s2 then
             t0 := r_s0
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
             t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + r_s0] = t0
             t0 := r_s0
             t0 += 1
             r0 := t0
@@ -668,7 +638,7 @@ buf_append_i64:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l6: u8[24], e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l6: u8[24], e0: u64), align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
@@ -721,22 +691,16 @@ buf_append_i64:
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             r_s4 := t0
-            addr_stack @t0, frame.l6
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
             t0 = 48
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.e0] = t0
             t0 := r_s4
             t0 = zext8(t0)
             t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            addr_stack @t1, frame.l6
+            mem8[t1 + r_s0] = t0
             r_s0 += 1
             r_s1 := r_s3
             goto .L6
@@ -750,12 +714,8 @@ buf_append_i64:
             a0 = mem64[stack + frame.l0]
             a1 := r_s2
             a2 = mem64[stack + frame.l2]
-            addr_stack @t0, frame.l6
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            addr_stack @t1, frame.l6
+            t0 = mem8[t1 + r_s0]
             a3 := t0
             invoke buf_append_byte
             t0 := r0
@@ -778,6 +738,7 @@ is_ident_start:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
+            r_s0 = zext8(r_s0)
             t0 := r_s0
             t1 = 97
             if t0 >=u t1 then
@@ -844,9 +805,58 @@ is_ident_cont:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-            a0 := r_s0
-            invoke is_ident_start
-            t0 := r0
+            r_s0 = zext8(r_s0)
+            t0 := r_s0
+            t1 = 97
+            if t0 >=u t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 == 0 then
+                goto .L17
+            end
+            t0 := r_s0
+            t1 = 122
+            if t0 <=u t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L17:
+            if t0 ~= 0 then
+                goto .L16
+            end
+            t0 := r_s0
+            t1 = 65
+            if t0 >=u t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 == 0 then
+                goto .L18
+            end
+            t0 := r_s0
+            t1 = 90
+            if t0 <=u t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L18:
+            .L16:
+            if t0 ~= 0 then
+                goto .L15
+            end
+            t0 := r_s0
+            t1 = 95
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L15:
             if t0 ~= 0 then
                 goto .L14
             end
@@ -858,7 +868,7 @@ is_ident_cont:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L15
+                goto .L19
             end
             t0 := r_s0
             t1 = 57
@@ -867,7 +877,7 @@ is_ident_cont:
             else
                 t0 = 0
             end
-            .L15:
+            .L19:
             .L14:
             r0 := t0
         .ret:
@@ -882,64 +892,76 @@ is_valid_lua_ident:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
             t0 := r_s1
             if t0 == 0 then
-                goto .L17
-            end
-            if r_s2 == 0 then
-                goto .L17
-            end
-            if r_s2 <=u 64 then
-                goto .L16
-            end
-            .L17:
-            t0 = 0
-            r0 := t0
-            goto .ret
-            .L16:
-            t0 = mem8[r_s1]
-            a0 := t0
-            invoke is_ident_start
-            t0 := r0
-            if t0 ~= 0 then
-                goto .L18
-            end
-            t0 = 0
-            r0 := t0
-            goto .ret
-            .L18:
-            t0 = 1
-            r_s0 := t0
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            .L19:
-            t1 = mem64[stack + frame.e0]
-            if r_s0 >=u t1 then
                 goto .L21
             end
-            t0 := r_s1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
-            a0 := t0
-            invoke is_ident_cont
-            t0 := r0
-            if t0 ~= 0 then
+            if r_s2 == 0 then
+                goto .L21
+            end
+            if r_s2 <=u 64 then
+                goto .L20
+            end
+            .L21:
+            t0 = 0
+            r0 := t0
+            goto .ret
+            .L20:
+            t0 = mem8[r_s1]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            if t0 <u 97 then
+                goto .L23
+            end
+            t0 = mem64[stack + frame.e0]
+            if t0 <=u 122 then
+                goto .L22
+            end
+            .L23:
+            t0 = mem64[stack + frame.e0]
+            if t0 <u 65 then
+                goto .L24
+            end
+            t0 = mem64[stack + frame.e0]
+            if t0 <=u 90 then
+                goto .L22
+            end
+            .L24:
+            t0 = mem64[stack + frame.e0]
+            if t0 == 95 then
                 goto .L22
             end
             t0 = 0
             r0 := t0
             goto .ret
             .L22:
-            .L20:
+            t0 = 1
+            r_s0 := t0
+            t0 := r_s2
+            mem64[stack + frame.e0] = t0
+            .L25:
+            t1 = mem64[stack + frame.e0]
+            if r_s0 >=u t1 then
+                goto .L27
+            end
+            t0 = mem8[r_s1 + r_s0]
+            a0 := t0
+            invoke is_ident_cont
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L28
+            end
+            t0 = 0
+            r0 := t0
+            goto .ret
+            .L28:
+            .L26:
             r_s0 += 1
-            goto .L19
-            .L21:
+            goto .L25
+            .L27:
             t0 = 1
             r0 := t0
         .ret:
@@ -954,7 +976,7 @@ buf_append_lua_escaped:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, e0: u64), align 16
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s3 := a2
@@ -965,25 +987,21 @@ buf_append_lua_escaped:
             r_s4 := t0
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            .L23:
+            .L29:
             t1 = mem64[stack + frame.e0]
             if r_s4 >=u t1 then
-                goto .L25
+                goto .L31
             end
-            t0 = mem64[stack + frame.l3]
-            mem64[stack + frame.e1] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t1 = mem64[stack + frame.l3]
+            t0 = mem8[t1 + r_s4]
             r_s0 := t0
             if r_s0 == 34 then
-                goto .L27
+                goto .L33
             end
             if r_s0 ~= 92 then
-                goto .L26
+                goto .L32
             end
-            .L27:
+            .L33:
             a0 := r_s2
             a1 := r_s1
             a2 := r_s3
@@ -998,19 +1016,19 @@ buf_append_lua_escaped:
             invoke buf_append_byte
             t0 := r0
             r_s1 := t0
-            goto .L28
-            .L26:
+            goto .L34
+            .L32:
             if r_s0 <u 32 then
-                goto .L31
+                goto .L37
             end
             if r_s0 <u 127 then
-                goto .L30
+                goto .L36
             end
-            .L31:
+            .L37:
             if r_s0 <u 128 then
-                goto .L29
+                goto .L35
             end
-            .L30:
+            .L36:
             a0 := r_s2
             a1 := r_s1
             a2 := r_s3
@@ -1018,12 +1036,12 @@ buf_append_lua_escaped:
             invoke buf_append_byte
             t0 := r0
             r_s1 := t0
-            .L29:
-            .L28:
-            .L24:
+            .L35:
+            .L34:
+            .L30:
             r_s4 += 1
-            goto .L23
-            .L25:
+            goto .L29
+            .L31:
             t0 := r_s1
             r0 := t0
         .ret:
@@ -1038,7 +1056,7 @@ init_bridge:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s1 := a0
             r_s3 := a1
             t0 := r_s1
@@ -1047,24 +1065,17 @@ init_bridge:
             r_s0 := t0
             t0 = 2408
             mem64[stack + frame.e0] = t0
-            .L32:
+            .L38:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L34
+                goto .L40
             end
-            t0 := r_s2
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem8[t1] = t0
-            .L33:
+            mem8[r_s2 + r_s0] = t0
+            .L39:
             r_s0 += 1
-            goto .L32
-            .L34:
+            goto .L38
+            .L40:
             t0 := r_s3
             mem64[r_s1] = t0
             t0 = 0
@@ -1159,6 +1170,7 @@ register_ui_natives:
             a3 = 100
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_767
             a1 := t0
@@ -1166,6 +1178,7 @@ register_ui_natives:
             a3 = 101
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_775
             a1 := t0
@@ -1173,6 +1186,7 @@ register_ui_natives:
             a3 = 102
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_783
             a1 := t0
@@ -1180,6 +1194,7 @@ register_ui_natives:
             a3 = 103
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_791
             a1 := t0
@@ -1187,6 +1202,7 @@ register_ui_natives:
             a3 = 104
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_799
             a1 := t0
@@ -1194,6 +1210,7 @@ register_ui_natives:
             a3 = 145
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_807
             a1 := t0
@@ -1201,6 +1218,7 @@ register_ui_natives:
             a3 = 105
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_815
             a1 := t0
@@ -1208,6 +1226,7 @@ register_ui_natives:
             a3 = 106
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_823
             a1 := t0
@@ -1215,6 +1234,7 @@ register_ui_natives:
             a3 = 107
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_831
             a1 := t0
@@ -1222,6 +1242,7 @@ register_ui_natives:
             a3 = 110
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_839
             a1 := t0
@@ -1229,6 +1250,7 @@ register_ui_natives:
             a3 = 111
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_847
             a1 := t0
@@ -1236,6 +1258,7 @@ register_ui_natives:
             a3 = 112
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_855
             a1 := t0
@@ -1243,6 +1266,7 @@ register_ui_natives:
             a3 = 113
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_863
             a1 := t0
@@ -1250,6 +1274,7 @@ register_ui_natives:
             a3 = 114
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_871
             a1 := t0
@@ -1257,6 +1282,7 @@ register_ui_natives:
             a3 = 115
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_879
             a1 := t0
@@ -1264,6 +1290,7 @@ register_ui_natives:
             a3 = 116
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_887
             a1 := t0
@@ -1271,6 +1298,7 @@ register_ui_natives:
             a3 = 143
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_895
             a1 := t0
@@ -1278,6 +1306,7 @@ register_ui_natives:
             a3 = 144
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_903
             a1 := t0
@@ -1285,6 +1314,7 @@ register_ui_natives:
             a3 = 163
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_911
             a1 := t0
@@ -1292,6 +1322,7 @@ register_ui_natives:
             a3 = 117
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_919
             a1 := t0
@@ -1299,6 +1330,7 @@ register_ui_natives:
             a3 = 118
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_927
             a1 := t0
@@ -1306,6 +1338,7 @@ register_ui_natives:
             a3 = 119
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_935
             a1 := t0
@@ -1313,6 +1346,7 @@ register_ui_natives:
             a3 = 128
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_943
             a1 := t0
@@ -1320,6 +1354,7 @@ register_ui_natives:
             a3 = 129
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_951
             a1 := t0
@@ -1327,6 +1362,7 @@ register_ui_natives:
             a3 = 130
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_959
             a1 := t0
@@ -1334,6 +1370,7 @@ register_ui_natives:
             a3 = 132
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_967
             a1 := t0
@@ -1341,6 +1378,7 @@ register_ui_natives:
             a3 = 133
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_975
             a1 := t0
@@ -1348,6 +1386,7 @@ register_ui_natives:
             a3 = 134
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_983
             a1 := t0
@@ -1355,6 +1394,7 @@ register_ui_natives:
             a3 = 135
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_991
             a1 := t0
@@ -1362,6 +1402,7 @@ register_ui_natives:
             a3 = 138
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_999
             a1 := t0
@@ -1369,6 +1410,7 @@ register_ui_natives:
             a3 = 139
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             addr.near @t0, _hstr_1007
             a1 := t0
@@ -1376,6 +1418,7 @@ register_ui_natives:
             a3 = 140
             invoke klua.kahlua_register_native
             t0 := r0
+            t0 = sext32(t0)
             a0 := r_s0
             invoke register_ui_globals
         .ret:
@@ -1390,10 +1433,12 @@ arg_slot_ptr:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             t0 := r_s0
             t0 += 136
             r_s3 := t0
@@ -1424,6 +1469,7 @@ extract_str:
             a0 := r_s0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -1463,6 +1509,7 @@ extract_int:
             a0 := r_s0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s1 := t0
             t0 = 2
             t0:32 := t0:32
@@ -1514,6 +1561,7 @@ extract_bool:
             a0 := r_s0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s1 := t0
             t0 = 1
             t0:32 := t0:32
@@ -1563,20 +1611,22 @@ extract_str_arg:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l6: u64), align 16
             mem64[stack + frame.l0] = a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s3 := a2
+            r_s3:32 := r_s3:32
             mem64[stack + frame.l3] = a3
             r_s1 := a4
             if r_s2 <=u r_s3 then
-                goto .L36
+                goto .L42
             end
             if r_s1 ~= 0 then
-                goto .L35
+                goto .L41
             end
-            .L36:
+            .L42:
             t0 = 0
             r0 := t0
             goto .ret
-            .L35:
+            .L41:
             a0 = mem64[stack + frame.l0]
             a1 := r_s2
             a2 := r_s3
@@ -1588,17 +1638,17 @@ extract_str_arg:
             mem64[stack + frame.l6] = r1
             t0 := r_s4
             if t0 == 0 then
-                goto .L38
+                goto .L44
             end
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-                goto .L37
+                goto .L43
             end
-            .L38:
+            .L44:
             t0 = 0
             r0 := t0
             goto .ret
-            .L37:
+            .L43:
             r_s0 = mem64[stack + frame.l6]
             if r_s0 >u r_s1 then
             r_s0 := r_s1
@@ -1624,7 +1674,9 @@ extract_str_span:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s2 := a0
             r_s0 := a1
+            r_s0:32 := r_s0:32
             r_s1 := a2
+            r_s1:32 := r_s1:32
             if r_s0 <=u r_s1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -1662,7 +1714,9 @@ extract_int_arg:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64), align 16
             r_s3 := a0
             r_s0 := a1
+            r_s0:32 := r_s0:32
             r_s1 := a2
+            r_s1:32 := r_s1:32
             r_s2 := a3
             if r_s0 <=u r_s1 then
             t0 := r_s2
@@ -1701,6 +1755,7 @@ push_nil_result:
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             a0 := r_s0
             a1 := r_s1
             a2 = 0
@@ -1725,7 +1780,9 @@ push_bool_result:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             a0 := r_s0
             a1 := r_s1
             a2 = 0
@@ -1753,6 +1810,7 @@ push_int_result:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
             a0 := r_s0
             a1 := r_s1
@@ -1781,6 +1839,7 @@ push_str_result:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s1 := a0
             r_s3 := a1
+            r_s3:32 := r_s3:32
             r_s2 := a2
             r_s4 := a3
             a0 := r_s1
@@ -1804,11 +1863,11 @@ push_str_result:
             invoke klua.kahlua_val_set_str
             t0 := r0
             if t0 ~= 0 then
-                goto .L39
+                goto .L45
             end
             a0 := r_s0
             invoke klua.kahlua_val_set_nil
-            .L39:
+            .L45:
             t0 = 1
             r0 := t0
         .ret:
@@ -1842,10 +1901,10 @@ set_table_str_field:
             invoke klua.kahlua_val_set_str
             t0 := r0
             if t0 ~= 0 then
-                goto .L40
+                goto .L46
             end
             goto .ret
-            .L40:
+            .L46:
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -1858,6 +1917,7 @@ set_table_str_field:
             a4 := t0
             invoke klua.kahlua_table_set_cstr
             t0 := r0
+            t0 = sext32(t0)
         .ret:
         end
         ret
@@ -1896,6 +1956,7 @@ set_table_int_field:
             a4 := t0
             invoke klua.kahlua_table_set_cstr
             t0 := r0
+            t0 = sext32(t0)
         .ret:
         end
         ret
@@ -1914,6 +1975,7 @@ set_table_bool_field:
             r_s2 := a2
             r_s3 := a3
             r_s4 := a4
+            r_s4:32 := r_s4:32
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1934,6 +1996,7 @@ set_table_bool_field:
             a4 := t0
             invoke klua.kahlua_table_set_cstr
             t0 := r0
+            t0 = sext32(t0)
         .ret:
         end
         ret
@@ -1964,10 +2027,10 @@ set_vm_global_bytes:
             invoke klua.kahlua_val_set_str
             t0 := r0
             if t0 ~= 0 then
-                goto .L41
+                goto .L47
             end
             goto .ret
-            .L41:
+            .L47:
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -1979,6 +2042,7 @@ set_vm_global_bytes:
             a3 := t0
             invoke klua.kahlua_set_global
             t0 := r0
+            t0 = sext32(t0)
         .ret:
         end
         ret
@@ -2015,6 +2079,7 @@ set_vm_global_int:
             a3 := t0
             invoke klua.kahlua_set_global
             t0 := r0
+            t0 = sext32(t0)
         .ret:
         end
         ret
@@ -2045,12 +2110,12 @@ copy_vm_global_bytes:
             invoke klua.kahlua_get_global
             t0 := r0
             if t0 ~= 0 then
-                goto .L42
+                goto .L48
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L42:
+            .L48:
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2062,20 +2127,20 @@ copy_vm_global_bytes:
             r_s0 := r1
             t0 := r_s1
             if t0 == 0 then
-                goto .L44
+                goto .L50
             end
             if r_s0 == 0 then
-                goto .L44
+                goto .L50
             end
             t0 = mem64[stack + frame.l4]
             if r_s0 <=u t0 then
-                goto .L43
+                goto .L49
             end
-            .L44:
+            .L50:
             t0 = 0
             r0 := t0
             goto .ret
-            .L43:
+            .L49:
             a0 = mem64[stack + frame.l3]
             a1 := r_s1
             a2 := r_s0
@@ -2100,6 +2165,7 @@ resolve_node_arg:
             a0 := r_s2
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s3 := t0
             t0 = 4
             t0:32 := t0:32
@@ -2130,7 +2196,7 @@ resolve_node_arg:
             t0 := r0
             r_s0 := t0
             if r_s0 <s 0 then
-                goto .L45
+                goto .L51
             end
             t0 := r_s0
             mem64[stack + frame.e0] = t0
@@ -2138,7 +2204,7 @@ resolve_node_arg:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L45
+                goto .L51
             end
             a0 := r_s1
             t0 := r_s0
@@ -2153,7 +2219,7 @@ resolve_node_arg:
             r0 := t0
             goto .ret
             end
-            .L45:
+            .L51:
             end
             end
             t0 = 1
@@ -2207,6 +2273,7 @@ dismiss_toast:
             a3 = 6
             invoke milotic.add_class
             t0 := r0
+            t0:32 := t0:32
             t0 = 1
             mem8[r_s0 + 32] = t0
             t0 = 1
@@ -2234,21 +2301,21 @@ tick_toast_close:
             r_s1 := t0
             t0 = mem8[r_s0 + 48]
             if t0 == 0 then
-                goto .L46
+                goto .L52
             end
             t0 := r_s1
             t1 = 9496
             t0 += t1
             t0 = mem8[t0 + 13]
             if t0 ~= 0 then
-                goto .L46
+                goto .L52
             end
             t0 := r_s1
             t1 = 9496
             t0 += t1
             t0 = mem32[t0]
             if t0 ~= 0 then
-                goto .L46
+                goto .L52
             end
             t0 = 0
             mem8[r_s0 + 48] = t0
@@ -2262,6 +2329,7 @@ tick_toast_close:
             a3 = 6
             invoke milotic.add_class
             t0 := r0
+            t0:32 := t0:32
             end
             t0 = 1
             mem8[r_s0 + 32] = t0
@@ -2274,7 +2342,7 @@ tick_toast_close:
             t0 = 1
             r0 := t0
             goto .ret
-            .L46:
+            .L52:
             t0 = 0
             r0 := t0
         .ret:
@@ -2293,7 +2361,9 @@ show_eval_error:
             r_s1 := a0
             r_s3 := a1
             mem64[stack + frame.l2] = a2
-            mem64[stack + frame.l3] = a3
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
             t0 = mem64[r_s1]
             mem64[stack + frame.l4] = t0
             t0 := r_s1
@@ -2313,111 +2383,87 @@ show_eval_error:
             r_s0 := t0
             t0 := r_s3
             if t0 == 0 then
-                goto .L47
+                goto .L53
             end
             t0 = mem64[stack + frame.l2]
             if t0 <=u 0 then
-                goto .L47
+                goto .L53
             end
             r_s2 = mem64[stack + frame.l2]
-            .L48:
+            .L54:
             if r_s2 <=u 0 then
-                goto .L49
+                goto .L55
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + t0]
             if t0 == 10 then
-                goto .L50
+                goto .L56
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + t0]
             if t0 == 13 then
-                goto .L50
+                goto .L56
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + t0]
             if t0 ~= 32 then
-                goto .L49
+                goto .L55
             end
-            .L50:
+            .L56:
             r_s2 -= 1
-            goto .L48
-            .L49:
+            goto .L54
+            .L55:
             t0 := r_s2
             mem64[stack + frame.l7] = t0
-            .L51:
+            .L57:
             t0 = mem64[stack + frame.l7]
             if t0 <=u 0 then
-                goto .L52
+                goto .L58
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + t0]
             if t0 == 10 then
-                goto .L52
+                goto .L58
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + t0]
             if t0 == 13 then
-                goto .L52
+                goto .L58
             end
             t0 = mem64[stack + frame.l7]
             t0 -= 1
             mem64[stack + frame.l7] = t0
-            goto .L51
-            .L52:
+            goto .L57
+            .L58:
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l8] = t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            .L53:
+            .L59:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l8]
             if t0 >=u t1 then
-                goto .L55
+                goto .L61
             end
             if r_s0 >=u 127 then
-            goto .L55
+            goto .L61
             end
-            t0 := r_s3
-            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + t0]
             r_s4 := t0
             if r_s4 == 9 then
             r_s4 = 32
             end
             if r_s4 <u 32 then
-                goto .L56
+                goto .L62
             end
             if r_s4 >=u 127 then
-                goto .L56
+                goto .L62
             end
             t0 := r_s1
             t0 += 124
@@ -2430,14 +2476,14 @@ show_eval_error:
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
             r_s0 += 1
-            .L56:
-            .L54:
+            .L62:
+            .L60:
             t0 = mem64[stack + frame.l8]
             t0 += 1
             mem64[stack + frame.l8] = t0
-            goto .L53
-            .L55:
-            .L47:
+            goto .L59
+            .L61:
+            .L53:
             if r_s0 == 14 then
             t0 = mem64[stack + frame.l3]
             if t0 == 1 then
@@ -2552,8 +2598,12 @@ show_eval_error:
             mem8[r_s1 + 49] = t0
             a0 := r_s1
             invoke get_viewport
-            mem64[stack + frame.l10] = r0
-            mem64[stack + frame.l11] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l11] = t0
             t0 := r_s1
             t0 += 64
             a0 := t0
@@ -2572,11 +2622,11 @@ show_eval_error:
             invoke mtypes.overlay_anim_start_open
             t0 = smem32[r_s1 + 40]
             if t0 <s 0 then
-                goto .L57
+                goto .L63
             end
             t0 = smem32[r_s1 + 44]
             if t0 <s 0 then
-                goto .L57
+                goto .L63
             end
             a0 = mem64[stack + frame.l4]
             t0 = smem32[r_s1 + 44]
@@ -2591,6 +2641,7 @@ show_eval_error:
             a3 := r_s0
             invoke milotic.set_text
             t0 := r0
+            t0:32 := t0:32
             a0 = mem64[stack + frame.l4]
             t0 = smem32[r_s1 + 40]
             a1 := t0
@@ -2599,11 +2650,12 @@ show_eval_error:
             a3 = 6
             invoke milotic.remove_class
             t0 := r0
+            t0:32 := t0:32
             t0 = 1
             mem8[r_s1 + 32] = t0
             t0 = 1
             mem8[r_s1 + 33] = t0
-            .L57:
+            .L63:
             t0 = mem64[stack + frame.l4]
             t0 += 200
             mem64[stack + frame.e0] = t0
@@ -2632,8 +2684,12 @@ solve_toast_rect:
             r_s4 := t0
             a0 := r_s2
             invoke get_viewport
-            mem64[stack + frame.l4] = r0
-            mem64[stack + frame.l5] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             movi @t0, 65536
             t0:32 := t0:32
             a0 := t0
@@ -2645,6 +2701,7 @@ solve_toast_rect:
             a1 := t0
             invoke math.text_scale_q16
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l6] = t0
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
@@ -2662,6 +2719,7 @@ solve_toast_rect:
             a1 = mem64[stack + frame.l6]
             invoke math.pt_to_ppem_q6
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
@@ -2690,11 +2748,11 @@ solve_toast_rect:
             mem64[stack + frame.l8] = t0
             t0 = mem64[stack + frame.l1]
             if t0 == 0 then
-                goto .L58
+                goto .L64
             end
             t0 = mem32[r_s2 + 56]
             if t0 <=u 0 then
-                goto .L58
+                goto .L64
             end
             a0 = mem64[stack + frame.l1]
             addr_stack @t0, frame.l7
@@ -2710,6 +2768,7 @@ solve_toast_rect:
             a3 := t0
             invoke font.measure_text
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
             t0 = mem64[stack + frame.l9]
             if t0 >s 0 then
@@ -2719,7 +2778,7 @@ solve_toast_rect:
             t0 >>>= 6
             mem64[stack + frame.l8] = t0
             end
-            .L58:
+            .L64:
             t0 := r_s2
             t0 += 64
             r_s1 := t0
@@ -2731,40 +2790,40 @@ solve_toast_rect:
             t1 = 4
             t0 &= t1
             if t0 == 0 then
-                goto .L59
+                goto .L65
             end
             t0 = smem32[r_s1 + 16]
             if t0 <=s r_s0 then
-                goto .L59
+                goto .L65
             end
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-            .L59:
+            .L65:
             t0 = smem32[r_s1 + 36]
             if t0 <=s 0 then
-                goto .L60
+                goto .L66
             end
             t0 = smem32[r_s1 + 36]
             if r_s0 >=s t0 then
-                goto .L60
+                goto .L66
             end
             t0 = smem32[r_s1 + 36]
             r_s0 := t0
-            .L60:
+            .L66:
             if r_s0 <s 80 then
             r_s0 = 80
             end
             t0 = smem32[r_s1 + 40]
             if t0 <=s 0 then
-                goto .L61
+                goto .L67
             end
             t0 = smem32[r_s1 + 40]
             if r_s0 <=s t0 then
-                goto .L61
+                goto .L67
             end
             t0 = smem32[r_s1 + 40]
             r_s0 := t0
-            .L61:
+            .L67:
             t0 = mem64[stack + frame.l4]
             t0 -= 16
             t0 = sext32(t0)
@@ -2782,8 +2841,7 @@ solve_toast_rect:
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
-            t1 = 2
-            t0 *= t1
+            t0 <<= 1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -2814,25 +2872,25 @@ paint_toast_fallback:
             r_s4 := a1
             t0 = mem8[r_s0 + 48]
             if t0 == 0 then
-                goto .L63
+                goto .L69
             end
             t0 = mem32[r_s0 + 56]
             if t0 ~= 0 then
-                goto .L62
+                goto .L68
             end
-            .L63:
+            .L69:
             goto .ret
-            .L62:
+            .L68:
             t0 = smem32[r_s0 + 40]
             if t0 <s 0 then
-                goto .L64
+                goto .L70
             end
             t0 = mem8[r_s0 + 49]
             if t0 ~= 0 then
-                goto .L64
+                goto .L70
             end
             goto .ret
-            .L64:
+            .L70:
             t0 = mem64[r_s0]
             mem64[stack + frame.l2] = t0
             t0 = mem64[stack + frame.l2]
@@ -2876,16 +2934,19 @@ paint_toast_fallback:
             a1 := t0
             invoke math.text_scale_q16
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l6] = t0
             a0 = 16
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
             a0 = 13
             a1 = mem64[stack + frame.l6]
             invoke math.pt_to_ppem_q6
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l8] = t0
             t0 = 1
             t0:32 := t0:32
@@ -2897,6 +2958,7 @@ paint_toast_fallback:
             a2 := t0
             invoke solve_toast_rect
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.l11] = t0
             t0 = 6
             mem64[stack + frame.l12] = t0
@@ -2913,12 +2975,14 @@ paint_toast_fallback:
             a2 = mem64[stack + frame.l3]
             invoke motion.lerp_i32
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.l14] = t0
@@ -2935,6 +2999,7 @@ paint_toast_fallback:
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
             addr_stack @t0, frame.l10
             t0 = smem32[t0 + 4]
@@ -2942,6 +3007,7 @@ paint_toast_fallback:
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             t1 = mem64[stack + frame.l14]
             t0 += t1
             t0 = sext32(t0)
@@ -2952,6 +3018,7 @@ paint_toast_fallback:
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             addr_stack @t0, frame.l10
             t0 = smem32[t0 + 12]
@@ -2959,6 +3026,7 @@ paint_toast_fallback:
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
@@ -2979,6 +3047,7 @@ paint_toast_fallback:
             a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
@@ -2991,6 +3060,7 @@ paint_toast_fallback:
             a1 = mem64[stack + frame.l6]
             invoke math.scale_q16
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
             t0 = mem64[r_s4 + 8]
             if t0 ~= 0 then
@@ -3009,6 +3079,7 @@ paint_toast_fallback:
             a3 := t0
             invoke font.measure_text
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
             t0 = mem64[stack + frame.l21]
             if t0 >s 0 then
@@ -3047,6 +3118,7 @@ paint_toast_fallback:
             a1 := r_s1
             invoke math.scale_q16_min1
             t0 := r0
+            t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             t1 += 20
             mem32[t1] = t0
@@ -3054,6 +3126,7 @@ paint_toast_fallback:
             a1 := r_s1
             invoke math.scale_q16_min1
             t0 := r0
+            t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
@@ -3061,6 +3134,7 @@ paint_toast_fallback:
             a1 := r_s2
             invoke blit.mul255
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
@@ -3105,6 +3179,7 @@ paint_toast_fallback:
             a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
@@ -3112,6 +3187,7 @@ paint_toast_fallback:
             a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
@@ -3119,6 +3195,7 @@ paint_toast_fallback:
             a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
@@ -3126,6 +3203,7 @@ paint_toast_fallback:
             a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
@@ -3342,12 +3420,12 @@ paint_toast_fallback:
             t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.l39]
             if t0 >=s t1 then
-                goto .L65
+                goto .L71
             end
             t0 = mem64[stack + frame.l38]
             t1 = mem64[stack + frame.l40]
             if t0 >=s t1 then
-                goto .L65
+                goto .L71
             end
             a0 = mem64[stack + frame.l32]
             a1 = mem64[stack + frame.l37]
@@ -3371,13 +3449,14 @@ paint_toast_fallback:
             a4 := t0
             invoke font.draw_text
             t0 := r0
+            t0 = sext32(t0)
             a0 = mem64[stack + frame.l32]
             a1 = mem64[stack + frame.l33]
             a2 = mem64[stack + frame.l34]
             a3 = mem64[stack + frame.l35]
             a4 = mem64[stack + frame.l36]
             invoke blit.set_clip
-            .L65:
+            .L71:
             end
         .ret:
         end
@@ -3393,12 +3472,13 @@ hid_key_name:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64), align 16
             r_s0 := a0
+            r_s0:32 := r_s0:32
             r_s1 := a1
             if r_s0 <u 4 then
-                goto .L66
+                goto .L72
             end
             if r_s0 >u 29 then
-                goto .L66
+                goto .L72
             end
             t0 = 97
             mem64[stack + frame.e0] = t0
@@ -3414,13 +3494,13 @@ hid_key_name:
             t0 = 1
             r0 := t0
             goto .ret
-            goto .L67
-            .L66:
+            goto .L73
+            .L72:
             if r_s0 <u 30 then
-                goto .L68
+                goto .L74
             end
             if r_s0 >u 38 then
-                goto .L68
+                goto .L74
             end
             t0 = 49
             mem64[stack + frame.e0] = t0
@@ -3436,8 +3516,8 @@ hid_key_name:
             t0 = 1
             r0 := t0
             goto .ret
-            goto .L69
-            .L68:
+            goto .L75
+            .L74:
             if r_s0 == 39 then
             t0 = 48
             mem8[r_s1] = t0
@@ -3446,12 +3526,12 @@ hid_key_name:
             goto .ret
             else
             if r_s0 == 40 then
-                goto .L71
+                goto .L77
             end
             if r_s0 ~= 88 then
-                goto .L70
+                goto .L76
             end
-            .L71:
+            .L77:
             a0 := r_s1
             addr.near @t0, _hstr_3212
             a1 := t0
@@ -3460,8 +3540,8 @@ hid_key_name:
             t0 = 5
             r0 := t0
             goto .ret
-            goto .L72
-            .L70:
+            goto .L78
+            .L76:
             if r_s0 == 41 then
             a0 := r_s1
             addr.near @t0, _hstr_3224
@@ -3503,19 +3583,19 @@ hid_key_name:
             goto .ret
             else
             if r_s0 == 45 then
-                goto .L74
+                goto .L80
             end
             if r_s0 ~= 86 then
-                goto .L73
+                goto .L79
             end
-            .L74:
+            .L80:
             t0 = 45
             mem8[r_s1] = t0
             t0 = 1
             r0 := t0
             goto .ret
-            goto .L75
-            .L73:
+            goto .L81
+            .L79:
             if r_s0 == 46 then
             t0 = 61
             mem8[r_s1] = t0
@@ -3524,33 +3604,33 @@ hid_key_name:
             goto .ret
             else
             if r_s0 == 55 then
-                goto .L77
+                goto .L83
             end
             if r_s0 ~= 99 then
-                goto .L76
+                goto .L82
             end
-            .L77:
+            .L83:
             t0 = 46
             mem8[r_s1] = t0
             t0 = 1
             r0 := t0
             goto .ret
-            goto .L78
-            .L76:
+            goto .L84
+            .L82:
             if r_s0 == 56 then
-                goto .L80
+                goto .L86
             end
             if r_s0 ~= 84 then
-                goto .L79
+                goto .L85
             end
-            .L80:
+            .L86:
             t0 = 47
             mem8[r_s1] = t0
             t0 = 1
             r0 := t0
             goto .ret
-            goto .L81
-            .L79:
+            goto .L87
+            .L85:
             if r_s0 == 85 then
             t0 = 42
             mem8[r_s1] = t0
@@ -3566,10 +3646,10 @@ hid_key_name:
             goto .ret
             else
             if r_s0 <u 89 then
-                goto .L82
+                goto .L88
             end
             if r_s0 >u 97 then
-                goto .L82
+                goto .L88
             end
             t0 = 49
             mem64[stack + frame.e0] = t0
@@ -3585,8 +3665,8 @@ hid_key_name:
             t0 = 1
             r0 := t0
             goto .ret
-            goto .L83
-            .L82:
+            goto .L89
+            .L88:
             if r_s0 == 98 then
             t0 = 48
             mem8[r_s1] = t0
@@ -3595,10 +3675,10 @@ hid_key_name:
             goto .ret
             else
             if r_s0 <u 58 then
-                goto .L84
+                goto .L90
             end
             if r_s0 >u 69 then
-                goto .L84
+                goto .L90
             end
             t0 := r_s0
             t0 -= 58
@@ -3639,8 +3719,8 @@ hid_key_name:
             r0 := t0
             goto .ret
             end
-            goto .L85
-            .L84:
+            goto .L91
+            .L90:
             if r_s0 == 74 then
             a0 := r_s1
             addr.near @t0, _hstr_3437
@@ -3739,23 +3819,23 @@ hid_key_name:
             end
             end
             end
-            .L85:
+            .L91:
             end
-            .L83:
+            .L89:
             end
+            end
+            .L87:
+            .L84:
             end
             .L81:
+            end
+            end
+            end
+            end
             .L78:
             end
             .L75:
-            end
-            end
-            end
-            end
-            .L72:
-            end
-            .L69:
-            .L67:
+            .L73:
             t0 = 0
             r0 := t0
         .ret:
@@ -3780,10 +3860,10 @@ store_clipboard_data:
             end
             t0 := r_s2
             if t0 == 0 then
-                goto .L86
+                goto .L92
             end
             if r_s0 <=u 0 then
-                goto .L86
+                goto .L92
             end
             t0 := r_s1
             t0 += 1380
@@ -3798,11 +3878,11 @@ store_clipboard_data:
             t0 := r_s0
             t0:32 := t0:32
             mem32[r_s1 + 352] = t0
-            goto .L87
-            .L86:
+            goto .L93
+            .L92:
             t0 = 0
             mem32[r_s1 + 352] = t0
-            .L87:
+            .L93:
         .ret:
         end
         ret
@@ -3874,8 +3954,12 @@ format_appearance_callback:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64), align 16
             r_s3 := a0
+            r_s3:32 := r_s3:32
             r_s4 := a1
-            mem64[stack + frame.l2] = a2
+            r_s4:32 := r_s4:32
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
             r_s2 := a3
             r_s1 := a4
             r_s0 = 0
@@ -3956,7 +4040,9 @@ format_resize_callback:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s3 := a0
+            r_s3 = sext32(r_s3)
             r_s4 := a1
+            r_s4 = sext32(r_s4)
             r_s2 := a2
             r_s1 := a3
             r_s0 = 0
@@ -4048,7 +4134,7 @@ format_interval_callback:
             r_s3 := a2
             t0 = mem32[r_s1 + 276]
             if t0 == 0 then
-                goto .L89
+                goto .L95
             end
             t0 := r_s1
             t0 += 284
@@ -4062,13 +4148,13 @@ format_interval_callback:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L88
+                goto .L94
             end
-            .L89:
+            .L95:
             t0 = 0
             r0 := t0
             goto .ret
-            .L88:
+            .L94:
             r_s0 = 0
             a0 := r_s2
             a1 := r_s0
@@ -4158,7 +4244,7 @@ format_event_callback:
             if t0 == 12 then
             t0 = smem32[r_s3 + 8]
             if t0 <s 0 then
-                goto .L91
+                goto .L97
             end
             t0 = smem32[r_s3 + 8]
             t0:32 := t0:32
@@ -4170,13 +4256,13 @@ format_event_callback:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L90
+                goto .L96
             end
-            .L91:
+            .L97:
             t0 = 0
             r0 := t0
             goto .ret
-            .L90:
+            .L96:
             t0 := r_s4
             t0 += 496
             t0 += 72
@@ -4200,12 +4286,12 @@ format_event_callback:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L92
+                goto .L98
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L92:
+            .L98:
             t0 = 0
             mem64[stack + frame.l5] = t0
             a0 := r_s1
@@ -4352,12 +4438,12 @@ format_event_callback:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L93
+                goto .L99
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L93:
+            .L99:
             t0 = 0
             mem64[stack + frame.l6] = t0
             a0 := r_s1
@@ -4446,12 +4532,12 @@ format_event_callback:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L94
+                goto .L100
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L94:
+            .L100:
             t0 = 0
             mem64[stack + frame.l7] = t0
             a0 := r_s1
@@ -4573,12 +4659,12 @@ format_event_callback:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L95
+                goto .L101
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L95:
+            .L101:
             t0 = 0
             mem64[stack + frame.l8] = t0
             a0 := r_s1
@@ -4730,19 +4816,19 @@ format_event_callback:
             t0 += 16
             t0 = mem32[t0 + 4]
             if t0 == 0 then
-                goto .L97
+                goto .L103
             end
             t0 := r_s3
             t0 += 16
             t0 = mem32[t0 + 4]
             if t0 <=u 64 then
-                goto .L96
+                goto .L102
             end
-            .L97:
+            .L103:
             t0 = 0
             r0 := t0
             goto .ret
-            .L96:
+            .L102:
             a0 := r_s4
             t0 := r_s3
             t0 += 16
@@ -4759,12 +4845,12 @@ format_event_callback:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L98
+                goto .L104
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L98:
+            .L104:
             addr.near @t0, _hstr_4604
             mem64[stack + frame.l14] = t0
             t0 = 0
@@ -4775,7 +4861,7 @@ format_event_callback:
             mem64[stack + frame.l17] = t0
             t0 = smem32[r_s3 + 4]
             if t0 <s 0 then
-                goto .L99
+                goto .L105
             end
             t0 = smem32[r_s3 + 4]
             t0:32 := t0:32
@@ -4784,7 +4870,7 @@ format_event_callback:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L99
+                goto .L105
             end
             a0 := r_s4
             t0 = smem32[r_s3 + 4]
@@ -4824,7 +4910,7 @@ format_event_callback:
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l17] = t0
             end
-            .L99:
+            .L105:
             r_s2 = 0
             a0 := r_s1
             a1 := r_s2
@@ -4869,13 +4955,13 @@ format_event_callback:
             r_s2 := t0
             t0 = mem32[r_s3]
             if t0 == 1 then
-                goto .L101
+                goto .L107
             end
             t0 = mem32[r_s3]
             if t0 ~= 10 then
-                goto .L100
+                goto .L106
             end
-            .L101:
+            .L107:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -4898,8 +4984,8 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
-            goto .L102
-            .L100:
+            goto .L108
+            .L106:
             t0 = mem32[r_s3]
             if t0 == 11 then
             a0 := r_s1
@@ -5039,21 +5125,21 @@ format_event_callback:
             else
             t0 = mem32[r_s3]
             if t0 == 4 then
-                goto .L104
+                goto .L110
             end
             t0 = mem32[r_s3]
             if t0 == 5 then
-                goto .L104
+                goto .L110
             end
             t0 = mem32[r_s3]
             if t0 ~= 15 then
-                goto .L103
+                goto .L109
             end
             t0 = mem32[r_s3 + 12]
             if t0 ~= 1 then
-                goto .L103
+                goto .L109
             end
-            .L104:
+            .L110:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5093,11 +5179,11 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
-            .L103:
+            .L109:
             end
             end
             end
-            .L102:
+            .L108:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5155,6 +5241,7 @@ apply_table_node_props:
             mem64[stack + frame.l0] = a0
             r_s0 := a1
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             r_s1 := t0
@@ -5177,6 +5264,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5200,6 +5288,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l6]
             invoke milotic.set_id
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -5221,6 +5310,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5244,6 +5334,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l8]
             invoke milotic.set_class
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -5265,6 +5356,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -5291,6 +5383,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -5317,6 +5410,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5340,6 +5434,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l10]
             invoke milotic.set_text
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -5361,6 +5456,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -5387,6 +5483,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -5413,6 +5510,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5436,6 +5534,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l12]
             invoke milotic.set_icon
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -5460,13 +5559,13 @@ apply_table_node_props:
             mem64[stack + frame.l14] = r1
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
-                goto .L105
+                goto .L111
             end
             if r_s3 <=s 0 then
-                goto .L105
+                goto .L111
             end
             if r_s3 >s 256 then
-                goto .L105
+                goto .L111
             end
             a0 := r_s1
             a1 := r_s2
@@ -5474,7 +5573,7 @@ apply_table_node_props:
             t0 = zext16(t0)
             a2 := t0
             invoke milotic.set_icon_size
-            .L105:
+            .L111:
             a0 := r_s0
             addr.near @t0, _hstr_5398
             a1 := t0
@@ -5497,11 +5596,11 @@ apply_table_node_props:
             mem64[stack + frame.l16] = r1
             t0 = mem64[stack + frame.l16]
             if t0 == 0 then
-                goto .L106
+                goto .L112
             end
             t0 = mem64[stack + frame.l15]
             if t0 <=s 0 then
-                goto .L106
+                goto .L112
             end
             a0 := r_s1
             a1 := r_s2
@@ -5515,7 +5614,7 @@ apply_table_node_props:
             mem32[t1] = t0
             t0 = 1
             mem8[r_s1 + 129] = t0
-            .L106:
+            .L112:
             a0 := r_s0
             addr.near @t0, _hstr_5437
             a1 := t0
@@ -5538,11 +5637,11 @@ apply_table_node_props:
             mem64[stack + frame.l18] = r1
             t0 = mem64[stack + frame.l18]
             if t0 == 0 then
-                goto .L107
+                goto .L113
             end
             t0 = mem64[stack + frame.l17]
             if t0 <=s 0 then
-                goto .L107
+                goto .L113
             end
             a0 := r_s1
             a1 := r_s2
@@ -5556,7 +5655,7 @@ apply_table_node_props:
             mem32[t1] = t0
             t0 = 1
             mem8[r_s1 + 129] = t0
-            .L107:
+            .L113:
             a0 := r_s0
             addr.near @t0, _hstr_5476
             a1 := t0
@@ -5576,6 +5675,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -5594,6 +5694,7 @@ apply_table_node_props:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             a2 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -5618,6 +5719,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -5636,6 +5738,7 @@ apply_table_node_props:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             a2 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -5660,6 +5763,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5683,6 +5787,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l20]
             invoke milotic.set_tooltip
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -5704,6 +5809,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5722,7 +5828,9 @@ apply_table_node_props:
             a0 = mem64[stack + frame.l21]
             a1 = mem64[stack + frame.l22]
             invoke mtypes.parse_placement
-            mem64[stack + frame.l23] = r0
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l23] = t0
             mem64[stack + frame.l24] = r1
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
@@ -5756,6 +5864,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -5779,6 +5888,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l26]
             invoke milotic.set_placeholder
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -5800,6 +5910,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s4 := t0
             t0 = 4
             t0:32 := t0:32
@@ -5821,6 +5932,7 @@ apply_table_node_props:
             a3 = mem64[stack + frame.l29]
             invoke mtypes.set_text_value
             t0 := r0
+            t0:32 := t0:32
             end
             else
             t0 = 2
@@ -5915,6 +6027,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -6002,6 +6115,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -6028,6 +6142,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -6054,6 +6169,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -6080,6 +6196,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -6104,6 +6221,7 @@ apply_table_node_props:
             a4 = mem64[stack + frame.l38]
             invoke milotic.set_handler
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -6125,6 +6243,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -6149,6 +6268,7 @@ apply_table_node_props:
             a4 = mem64[stack + frame.l40]
             invoke milotic.set_handler
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -6170,6 +6290,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -6194,6 +6315,7 @@ apply_table_node_props:
             a4 = mem64[stack + frame.l42]
             invoke milotic.set_handler
             t0 := r0
+            t0:32 := t0:32
             end
             end
             a0 := r_s0
@@ -6215,6 +6337,7 @@ apply_table_node_props:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -6239,6 +6362,7 @@ apply_table_node_props:
             a4 = mem64[stack + frame.l44]
             invoke milotic.set_handler
             t0 := r0
+            t0:32 := t0:32
             end
             end
         .ret:
@@ -6255,11 +6379,12 @@ parse_hex_nibble:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
+            r_s0 = zext8(r_s0)
             if r_s0 <u 48 then
-                goto .L108
+                goto .L114
             end
             if r_s0 >u 57 then
-                goto .L108
+                goto .L114
             end
             t0 := r_s0
             t0 -= 48
@@ -6267,12 +6392,12 @@ parse_hex_nibble:
             t0 = sext32(t0)
             r0 := t0
             goto .ret
-            .L108:
+            .L114:
             if r_s0 <u 97 then
-                goto .L109
+                goto .L115
             end
             if r_s0 >u 102 then
-                goto .L109
+                goto .L115
             end
             t0 := r_s0
             t0 -= 97
@@ -6282,12 +6407,12 @@ parse_hex_nibble:
             t0 = sext32(t0)
             r0 := t0
             goto .ret
-            .L109:
+            .L115:
             if r_s0 <u 65 then
-                goto .L110
+                goto .L116
             end
             if r_s0 >u 70 then
-                goto .L110
+                goto .L116
             end
             t0 := r_s0
             t0 -= 65
@@ -6297,7 +6422,7 @@ parse_hex_nibble:
             t0 = sext32(t0)
             r0 := t0
             goto .ret
-            .L110:
+            .L116:
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -6316,10 +6441,13 @@ parse_graph_color:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l9: u64, e0: u64, e1: u64), align 16
             mem64[stack + frame.l0] = a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             a0 = mem64[stack + frame.l0]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l2] = t0
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
@@ -6328,7 +6456,7 @@ parse_graph_color:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L112
+                goto .L118
             end
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
@@ -6337,44 +6465,44 @@ parse_graph_color:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L111
+                goto .L117
             end
-            .L112:
+            .L118:
             a0 = mem64[stack + frame.l0]
             invoke extract_int
             mem64[stack + frame.l3] = r0
             mem64[stack + frame.l4] = r1
             t0 = mem64[stack + frame.l4]
             if t0 ~= 0 then
-                goto .L113
+                goto .L119
             end
             t0 = mem64[stack + frame.l1]
             r0 := t0
             goto .ret
-            .L113:
+            .L119:
             t0 = mem64[stack + frame.l3]
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l5]
             if t0 == 0 then
-                goto .L114
+                goto .L120
             end
             t0 = mem64[stack + frame.l5]
             movi @t1, 4278190080
             t0 &= t1
             if t0 ~= 0 then
-                goto .L114
+                goto .L120
             end
             t0 = mem64[stack + frame.l5]
             movi @t1, 4278190080
             t0 |= t1
             mem64[stack + frame.l5] = t0
-            .L114:
+            .L120:
             t0 = mem64[stack + frame.l5]
             r0 := t0
             goto .ret
-            goto .L115
-            .L111:
+            goto .L121
+            .L117:
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -6388,16 +6516,16 @@ parse_graph_color:
             r_s1 := r1
             t0 := r_s0
             if t0 == 0 then
-                goto .L117
+                goto .L123
             end
             if r_s1 ~= 0 then
-                goto .L116
+                goto .L122
             end
-            .L117:
+            .L123:
             t0 = mem64[stack + frame.l1]
             r0 := t0
             goto .ret
-            .L116:
+            .L122:
             a0 := r_s0
             a1 := r_s1
             addr.near @t0, _hstr_6339
@@ -6520,15 +6648,15 @@ parse_graph_color:
             end
             t0 = mem8[r_s0]
             if t0 ~= 35 then
-                goto .L118
+                goto .L124
             end
             if r_s1 == 7 then
-                goto .L119
+                goto .L125
             end
             if r_s1 ~= 9 then
-                goto .L118
+                goto .L124
             end
-            .L119:
+            .L125:
             r_s2 = 0
             t0 = 1
             mem64[stack + frame.l9] = t0
@@ -6536,25 +6664,21 @@ parse_graph_color:
             r_s3 := t0
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            .L120:
+            .L126:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L122
+                goto .L128
             end
-            t0 := r_s0
-            mem64[stack + frame.e1] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s0 + r_s3]
             a0 := t0
             invoke parse_hex_nibble
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
             if r_s4 <s 0 then
             t0 = 0
             mem64[stack + frame.l9] = t0
-            goto .L122
+            goto .L128
             end
             t0 := r_s2
             t0 <<= 4
@@ -6566,10 +6690,10 @@ parse_graph_color:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             r_s2 := t0
-            .L121:
+            .L127:
             r_s3 += 1
-            goto .L120
-            .L122:
+            goto .L126
+            .L128:
             t0 = mem64[stack + frame.l9]
             if t0 ~= 0 then
             if r_s1 == 7 then
@@ -6580,9 +6704,9 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
-            .L118:
+            .L124:
             end
-            .L115:
+            .L121:
             t0 = mem64[stack + frame.l1]
             r0 := t0
         .ret:
@@ -6635,10 +6759,10 @@ extract_graph_series:
             r_s1 := t0
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            .L123:
+            .L129:
             t1 = mem64[stack + frame.e0]
             if r_s1 >=u t1 then
-                goto .L125
+                goto .L131
             end
             a0 := r_s3
             t0 := r_s4
@@ -6665,14 +6789,14 @@ extract_graph_series:
             r_s0 := r0
             r_s2 := r1
             if r_s2 == 0 then
-                goto .L127
+                goto .L133
             end
             if r_s0 >=s 0 then
-                goto .L126
+                goto .L132
             end
-            .L127:
+            .L133:
             r_s0 = 0
-            .L126:
+            .L132:
             if r_s0 >s 1000 then
             r_s0 = 1000
             end
@@ -6687,11 +6811,11 @@ extract_graph_series:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e1]
             mem16[t1] = t0
-            .L124:
+            .L130:
             r_s1 += 1
             r_s1:32 := r_s1:32
-            goto .L123
-            .L125:
+            goto .L129
+            .L131:
             t0 = mem64[stack + frame.l4]
             r0 := t0
         .ret:
@@ -6709,10 +6833,16 @@ init_place_spec:
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = zext8(r_s2)
             r_s1 := a2
+            r_s1 = zext8(r_s1)
             r_s3 := a3
+            r_s3 = sext32(r_s3)
             r_s4 := a4
-            mem64[stack + frame.l5] = a5
+            r_s4 = sext32(r_s4)
+            t0 := a5
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             t0 := r_s2
             mem8[r_s0] = t0
             t0 := r_s1
@@ -6842,7 +6972,9 @@ get_cursor:
         frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s3 := a2
+            r_s3 = sext32(r_s3)
             t0 = mem64[r_s1]
             r_s0 := t0
             t0 = mem8[r_s0 + 137]
@@ -6877,23 +7009,34 @@ resolve_anchor_val:
             mem64[stack + frame.l0] = a0
             r_s4 := a1
             r_s0 := a2
-            mem64[stack + frame.l3] = a3
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             mem64[stack + frame.l4] = t0
             a0 = mem64[stack + frame.l0]
             invoke get_viewport
-            mem64[stack + frame.l5] = r0
-            mem64[stack + frame.l6] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l6] = t0
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l5]
             a2 = mem64[stack + frame.l6]
             invoke get_cursor
-            mem64[stack + frame.l7] = r0
-            mem64[stack + frame.l8] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l8] = t0
             a0 := r_s4
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l9] = t0
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
@@ -6908,13 +7051,13 @@ resolve_anchor_val:
             mem64[stack + frame.l11] = r1
             t0 = mem64[stack + frame.l10]
             if t0 == 0 then
-                goto .L129
+                goto .L135
             end
             t0 = mem64[stack + frame.l11]
             if t0 ~= 0 then
-                goto .L128
+                goto .L134
             end
-            .L129:
+            .L135:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -6923,7 +7066,7 @@ resolve_anchor_val:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L128:
+            .L134:
             a0 = mem64[stack + frame.l10]
             a1 = mem64[stack + frame.l11]
             addr.near @t0, _hstr_6900
@@ -7003,6 +7146,7 @@ resolve_anchor_val:
             a1 := r_s4
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
             t0 = mem64[stack + frame.l12]
             if t0 >=s 0 then
@@ -7017,13 +7161,13 @@ resolve_anchor_val:
             t0 += 240
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
-                goto .L130
+                goto .L136
             end
             t0 := r_s2
             t0 += 240
             t0 = smem32[t0 + 12]
             if t0 <=s 0 then
-                goto .L130
+                goto .L136
             end
             t0 := r_s2
             t0 += 240
@@ -7041,8 +7185,8 @@ resolve_anchor_val:
             t0 += 240
             t0 = smem32[t0 + 12]
             mem32[r_s0 + 20] = t0
-            goto .L131
-            .L130:
+            goto .L137
+            .L136:
             t0 = mem64[stack + frame.l7]
             mem32[r_s0 + 8] = t0
             t0 = mem64[stack + frame.l8]
@@ -7051,7 +7195,7 @@ resolve_anchor_val:
             mem32[r_s0 + 16] = t0
             t0 = 0
             mem32[r_s0 + 20] = t0
-            .L131:
+            .L137:
             t0 = 0
             mem32[r_s0 + 24] = t0
             t0 = mem64[stack + frame.l3]
@@ -7087,6 +7231,7 @@ resolve_anchor_val:
             a1 := r_s4
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
             t0 = mem64[stack + frame.l14]
             if t0 >=s 0 then
@@ -7101,13 +7246,13 @@ resolve_anchor_val:
             t0 += 240
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
-                goto .L132
+                goto .L138
             end
             t0 := r_s3
             t0 += 240
             t0 = smem32[t0 + 12]
             if t0 <=s 0 then
-                goto .L132
+                goto .L138
             end
             t0 := r_s3
             t0 += 240
@@ -7125,8 +7270,8 @@ resolve_anchor_val:
             t0 += 240
             t0 = smem32[t0 + 12]
             mem32[r_s0 + 20] = t0
-            goto .L133
-            .L132:
+            goto .L139
+            .L138:
             t0 = mem64[stack + frame.l7]
             mem32[r_s0 + 8] = t0
             t0 = mem64[stack + frame.l8]
@@ -7135,7 +7280,7 @@ resolve_anchor_val:
             mem32[r_s0 + 16] = t0
             t0 = 0
             mem32[r_s0 + 20] = t0
-            .L133:
+            .L139:
             t0 = 0
             mem32[r_s0 + 24] = t0
             t0 = mem64[stack + frame.l3]
@@ -7209,6 +7354,7 @@ resolve_anchor_val:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7259,6 +7405,7 @@ resolve_anchor_val:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7309,6 +7456,7 @@ resolve_anchor_val:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7335,6 +7483,7 @@ resolve_anchor_val:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7362,16 +7511,16 @@ resolve_anchor_val:
             mem64[stack + frame.l27] = r1
             t0 = mem64[stack + frame.l27]
             if t0 == 0 then
-                goto .L134
+                goto .L140
             end
             t0 = mem64[stack + frame.l26]
             if t0 <=s 0 then
-                goto .L134
+                goto .L140
             end
             t0 = mem64[stack + frame.l26]
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
-            .L134:
+            .L140:
             a0 := r_s1
             addr.near @t0, _hstr_7434
             a1 := t0
@@ -7391,6 +7540,7 @@ resolve_anchor_val:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7417,6 +7567,7 @@ resolve_anchor_val:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7444,16 +7595,16 @@ resolve_anchor_val:
             mem64[stack + frame.l29] = r1
             t0 = mem64[stack + frame.l29]
             if t0 == 0 then
-                goto .L135
+                goto .L141
             end
             t0 = mem64[stack + frame.l28]
             if t0 <=s 0 then
-                goto .L135
+                goto .L141
             end
             t0 = mem64[stack + frame.l28]
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
-            .L135:
+            .L141:
             t0 = mem64[stack + frame.l18]
             mem32[r_s0 + 8] = t0
             t0 = mem64[stack + frame.l19]
@@ -7464,13 +7615,13 @@ resolve_anchor_val:
             mem32[r_s0 + 20] = t0
             t0 = mem64[stack + frame.l20]
             if t0 >s 0 then
-                goto .L137
+                goto .L143
             end
             t0 = mem64[stack + frame.l21]
             if t0 <=s 0 then
-                goto .L136
+                goto .L142
             end
-            .L137:
+            .L143:
             t0 = 2
             mem8[r_s0] = t0
             t0 = 0
@@ -7481,8 +7632,8 @@ resolve_anchor_val:
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
-            goto .L138
-            .L136:
+            goto .L144
+            .L142:
             t0 = 0
             mem8[r_s0] = t0
             t0 = 2
@@ -7493,7 +7644,7 @@ resolve_anchor_val:
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
-            .L138:
+            .L144:
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7528,8 +7679,12 @@ apply_place_opts:
             mem64[stack + frame.l0] = a0
             r_s2 := a1
             r_s0 := a2
-            mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
+            t0 := a4
+            t0:32 := t0:32
+            mem64[stack + frame.l4] = t0
             t0 := r_s2
             if t0 == 0 then
             t0 = 0
@@ -7575,6 +7730,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -7592,7 +7748,9 @@ apply_place_opts:
             a3 = mem64[stack + frame.l3]
             invoke resolve_anchor_val
             mem64[stack + frame.l10] = r0
-            mem64[stack + frame.l11] = r1
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l11] = t0
             t0 = mem64[stack + frame.l10]
             if t0 ~= 0 then
             r_s1 = 1
@@ -7633,6 +7791,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -7651,7 +7810,9 @@ apply_place_opts:
             a0 = mem64[stack + frame.l12]
             a1 = mem64[stack + frame.l13]
             invoke mtypes.parse_placement
-            mem64[stack + frame.l14] = r0
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l14] = t0
             mem64[stack + frame.l15] = r1
             t0 = mem64[stack + frame.l15]
             if t0 ~= 0 then
@@ -7679,6 +7840,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -7716,14 +7878,14 @@ apply_place_opts:
             t0 = mem64[stack + frame.l18]
             t0 += 1
             mem64[stack + frame.e0] = t0
-            .L139:
+            .L145:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=s t1 then
-                goto .L141
+                goto .L147
             end
             t0 = mem8[r_s0 + 3]
             if t0 >=u 4 then
-            goto .L141
+            goto .L147
             end
             a0 = mem64[stack + frame.l16]
             a1 := r_s3
@@ -7742,6 +7904,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 4
             t0:32 := t0:32
@@ -7760,7 +7923,9 @@ apply_place_opts:
             a0 := r_s4
             a1 = mem64[stack + frame.l22]
             invoke mtypes.parse_placement
-            mem64[stack + frame.l23] = r0
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l23] = t0
             mem64[stack + frame.l24] = r1
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
@@ -7785,10 +7950,10 @@ apply_place_opts:
             r_s1 = 1
             end
             end
-            .L140:
+            .L146:
             r_s3 += 1
-            goto .L139
-            .L141:
+            goto .L145
+            .L147:
             end
             end
             end
@@ -7811,6 +7976,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l25] = t0
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
@@ -7921,7 +8087,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L143
+                goto .L149
             end
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
@@ -7930,9 +8096,9 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L142
+                goto .L148
             end
-            .L143:
+            .L149:
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7965,7 +8131,7 @@ apply_place_opts:
             mem32[r_s0 + 28] = t0
             r_s1 = 1
             end
-            .L142:
+            .L148:
             end
             a0 := r_s2
             addr.near @t0, _hstr_8107
@@ -7986,6 +8152,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8000,6 +8167,7 @@ apply_place_opts:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 := r_s0
             t0 += 2
@@ -8045,6 +8213,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8059,6 +8228,7 @@ apply_place_opts:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 := r_s0
             t0 += 2
@@ -8104,6 +8274,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8156,6 +8327,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8208,6 +8380,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8260,6 +8433,7 @@ apply_place_opts:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8274,6 +8448,7 @@ apply_place_opts:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 := r_s0
             t0 += 2
@@ -8338,22 +8513,23 @@ is_anchor_rect_table:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s0 := t0
             t0 = 2
             t0:32 := t0:32
             if r_s0 == t0 then
-                goto .L145
+                goto .L151
             end
             t0 = 3
             t0:32 := t0:32
             if r_s0 ~= t0 then
-                goto .L144
+                goto .L150
             end
-            .L145:
+            .L151:
             t0 = 1
             r0 := t0
             goto .ret
-            .L144:
+            .L150:
             a0 := r_s1
             addr.near @t0, _hstr_8483
             a1 := t0
@@ -8373,22 +8549,23 @@ is_anchor_rect_table:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s0 := t0
             t0 = 2
             t0:32 := t0:32
             if r_s0 == t0 then
-                goto .L147
+                goto .L153
             end
             t0 = 3
             t0:32 := t0:32
             if r_s0 ~= t0 then
-                goto .L146
+                goto .L152
             end
-            .L147:
+            .L153:
             t0 = 1
             r0 := t0
             goto .ret
-            .L146:
+            .L152:
             a0 := r_s1
             a1 = 1
             addr_stack @t0, frame.l1
@@ -8406,22 +8583,23 @@ is_anchor_rect_table:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s0 := t0
             t0 = 2
             t0:32 := t0:32
             if r_s0 == t0 then
-                goto .L149
+                goto .L155
             end
             t0 = 3
             t0:32 := t0:32
             if r_s0 ~= t0 then
-                goto .L148
+                goto .L154
             end
-            .L149:
+            .L155:
             t0 = 1
             r0 := t0
             goto .ret
-            .L148:
+            .L154:
             t0 = 0
             r0 := t0
         .ret:
@@ -8440,6 +8618,7 @@ handle_show_menu:
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
             r_s2 := a2
+            r_s2:32 := r_s2:32
             if r_s2 <u 1 then
             t0 = 0
             r0 := t0
@@ -8450,14 +8629,22 @@ handle_show_menu:
             r_s1 := t0
             a0 = mem64[stack + frame.l0]
             invoke get_viewport
-            mem64[stack + frame.l4] = r0
-            mem64[stack + frame.l5] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l4]
             a2 = mem64[stack + frame.l5]
             invoke get_cursor
-            mem64[stack + frame.l6] = r0
-            mem64[stack + frame.l7] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l6] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
             addr_stack @t0, frame.l8
             a0 := t0
             a1 = 0
@@ -8511,6 +8698,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l15]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l16] = t0
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
@@ -8548,6 +8736,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -8584,6 +8773,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8610,6 +8800,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -8627,17 +8818,17 @@ handle_show_menu:
             mem64[stack + frame.l21] = r1
             t0 = mem64[stack + frame.l20]
             if t0 == 0 then
-                goto .L150
+                goto .L156
             end
             t0 = mem64[stack + frame.l21]
             if t0 <=u 0 then
-                goto .L150
+                goto .L156
             end
             t0 = mem64[stack + frame.l20]
             mem64[stack + frame.l11] = t0
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.l12] = t0
-            .L150:
+            .L156:
             end
             else
             t0 = mem64[stack + frame.l17]
@@ -8669,6 +8860,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l22]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -8713,12 +8905,12 @@ handle_show_menu:
             mem64[stack + frame.l24] = r1
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
-                goto .L151
+                goto .L157
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L151:
+            .L157:
             addr_stack @t0, frame.l8
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -8736,6 +8928,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l25]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -8748,12 +8941,12 @@ handle_show_menu:
             mem64[stack + frame.l27] = r1
             t0 = mem64[stack + frame.l27]
             if t0 ~= 0 then
-                goto .L152
+                goto .L158
             end
             t0 = 0
             r0 := t0
             goto .ret
-            .L152:
+            .L158:
             addr_stack @t0, frame.l8
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -8771,6 +8964,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l28]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -8793,11 +8987,11 @@ handle_show_menu:
             end
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
-                goto .L153
+                goto .L159
             end
             t0 = mem64[stack + frame.l13]
             if r_s2 <=u t0 then
-                goto .L153
+                goto .L159
             end
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
@@ -8808,6 +9002,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l29]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l30] = t0
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
@@ -8822,17 +9017,17 @@ handle_show_menu:
             mem64[stack + frame.l32] = r1
             t0 = mem64[stack + frame.l31]
             if t0 == 0 then
-                goto .L154
+                goto .L160
             end
             t0 = mem64[stack + frame.l32]
             if t0 <=u 0 then
-                goto .L154
+                goto .L160
             end
             t0 = mem64[stack + frame.l31]
             mem64[stack + frame.l11] = t0
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.l12] = t0
-            .L154:
+            .L160:
             t0 = mem64[stack + frame.l13]
             t0 += 1
             t0:32 := t0:32
@@ -8849,6 +9044,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l33]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -8881,13 +9077,13 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L155
+                goto .L161
             end
             t0 = mem64[stack + frame.l13]
             t0 += 1
             t0:32 := t0:32
             if r_s2 <=u t0 then
-                goto .L155
+                goto .L161
             end
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
@@ -8901,6 +9097,7 @@ handle_show_menu:
             a0 = mem64[stack + frame.l34]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -8912,10 +9109,10 @@ handle_show_menu:
             t0 := r0
             mem64[stack + frame.l10] = t0
             end
-            .L155:
+            .L161:
             end
             end
-            .L153:
+            .L159:
             t0 = mem64[stack + frame.l9]
             if t0 == 0 then
             t0 = 0
@@ -8961,10 +9158,10 @@ handle_show_menu:
             t0 = mem64[stack + frame.l35]
             t0 += 1
             mem64[stack + frame.e0] = t0
-            .L156:
+            .L162:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=s t1 then
-                goto .L158
+                goto .L164
             end
             a0 = mem64[stack + frame.l9]
             a1 := r_s3
@@ -8980,12 +9177,12 @@ handle_show_menu:
             a0 = 0
             t0 = mem64[stack + frame.e1]
             t1 = 88
-            .L159:
+            .L165:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L159
+                goto .L165
             end
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -9006,6 +9203,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             r_s4 := t0
             t0 = 4
             t0:32 := t0:32
@@ -9053,7 +9251,7 @@ handle_show_menu:
             r_s0 := t0
             t0 := r_s0
             if t0 == 0 then
-            goto .L157
+            goto .L163
             end
             a0 := r_s0
             addr.near @t0, _hstr_9283
@@ -9074,6 +9272,7 @@ handle_show_menu:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             addr_stack @t0, frame.l38
             mem64[stack + frame.e1] = t0
@@ -9085,7 +9284,7 @@ handle_show_menu:
             a1 := t0
             invoke milotic.menu_add_item
             t0 := r0
-            goto .L157
+            goto .L163
             end
             a0 := r_s0
             addr.near @t0, _hstr_9316
@@ -9106,6 +9305,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 4
             t0:32 := t0:32
@@ -9153,6 +9353,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 4
             t0:32 := t0:32
@@ -9200,6 +9401,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 4
             t0:32 := t0:32
@@ -9247,6 +9449,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 0
             t0:32 := t0:32
@@ -9273,6 +9476,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 4
             t0:32 := t0:32
@@ -9320,6 +9524,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 0
             t0:32 := t0:32
@@ -9346,6 +9551,7 @@ handle_show_menu:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
             t0 = 4
             t0:32 := t0:32
@@ -9393,6 +9599,7 @@ handle_show_menu:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             addr_stack @t0, frame.l38
             t0 += 1
@@ -9422,6 +9629,7 @@ handle_show_menu:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             addr_stack @t0, frame.l38
             t0 += 1
@@ -9439,10 +9647,10 @@ handle_show_menu:
             t0 := r0
             end
             end
-            .L157:
+            .L163:
             r_s3 += 1
-            goto .L156
-            .L158:
+            goto .L162
+            .L164:
             a0 := r_s1
             invoke milotic.menu_finish
             t0 = mem64[stack + frame.l0]
@@ -9469,6 +9677,7 @@ handle_show_popover:
             r_s1 := a0
             r_s3 := a1
             r_s0 := a2
+            r_s0:32 := r_s0:32
             if r_s0 <u 1 then
             t0 = 0
             r0 := t0
@@ -9478,14 +9687,22 @@ handle_show_popover:
             mem64[stack + frame.l3] = t0
             a0 := r_s1
             invoke get_viewport
-            mem64[stack + frame.l4] = r0
-            mem64[stack + frame.l5] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             a0 := r_s1
             a1 = mem64[stack + frame.l4]
             a2 = mem64[stack + frame.l5]
             invoke get_cursor
-            mem64[stack + frame.l6] = r0
-            mem64[stack + frame.l7] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l6] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
             addr_stack @t0, frame.l8
             a0 := t0
             a1 = 0
@@ -9539,6 +9756,7 @@ handle_show_popover:
             a0 = mem64[stack + frame.l13]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -9574,6 +9792,7 @@ handle_show_popover:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -9601,6 +9820,7 @@ handle_show_popover:
             a1 := t0
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
             r_s2 = mem64[stack + frame.l14]
             else
@@ -9608,6 +9828,7 @@ handle_show_popover:
             a1 = mem64[stack + frame.l13]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
             if r_s0 >=u 2 then
             a0 := r_s3
@@ -9619,6 +9840,7 @@ handle_show_popover:
             a0 = mem64[stack + frame.l16]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l17] = t0
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
@@ -9633,13 +9855,13 @@ handle_show_popover:
             mem64[stack + frame.l18] = t0
             t0 = mem64[stack + frame.l18]
             if t0 == 0 then
-                goto .L160
+                goto .L166
             end
             a0 = mem64[stack + frame.l18]
             invoke is_anchor_rect_table
             t0 := r0
             if t0 == 0 then
-                goto .L160
+                goto .L166
             end
             a0 := r_s1
             a1 = mem64[stack + frame.l16]
@@ -9647,7 +9869,9 @@ handle_show_popover:
             a2 := t0
             a3 = 6
             invoke resolve_anchor_val
-            mem64[stack + frame.l19] = r1
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l19] = t0
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.l10] = t0
             if r_s0 >=u 3 then
@@ -9660,6 +9884,7 @@ handle_show_popover:
             a0 = mem64[stack + frame.l20]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -9672,10 +9897,10 @@ handle_show_popover:
             r_s2 := t0
             end
             end
-            goto .L161
-            .L160:
+            goto .L167
+            .L166:
             r_s2 = mem64[stack + frame.l18]
-            .L161:
+            .L167:
             else
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
@@ -9690,7 +9915,9 @@ handle_show_popover:
             a2 := t0
             a3 = 6
             invoke resolve_anchor_val
-            mem64[stack + frame.l21] = r1
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l21] = t0
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.l10] = t0
             if r_s0 >=u 3 then
@@ -9703,6 +9930,7 @@ handle_show_popover:
             a0 = mem64[stack + frame.l22]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -9726,6 +9954,7 @@ handle_show_popover:
             a0 = mem64[stack + frame.l23]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -9768,7 +9997,9 @@ handle_show_popover:
             a2 = mem64[stack + frame.e2]
             a3 = mem64[stack + frame.e3]
             invoke apply_place_opts
-            mem64[stack + frame.l24] = r1
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l24] = t0
             t0 = mem64[stack + frame.l24]
             if t0 >=s 0 then
             t0 = mem64[stack + frame.l24]
@@ -9793,6 +10024,7 @@ handle_show_popover:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -9807,6 +10039,7 @@ handle_show_popover:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 = 1
             mem64[stack + frame.l12] = t0
@@ -9846,7 +10079,9 @@ handle_set_tooltip:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l5: u64, l6: u64, l7: u64, l8: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l19: u8[16], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u8[16], l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, e0: u64), align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
             t0 = mem64[stack + frame.l2]
             if t0 <u 2 then
             t0 = 0
@@ -9867,6 +10102,7 @@ handle_set_tooltip:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             r_s3 := t0
             if r_s3 <s 0 then
             t0 = 0
@@ -9890,6 +10126,7 @@ handle_set_tooltip:
             a3 = mem64[stack + frame.l6]
             invoke milotic.set_tooltip
             t0 := r0
+            t0:32 := t0:32
             else
             a0 := r_s2
             a1 := r_s3
@@ -9898,6 +10135,7 @@ handle_set_tooltip:
             a3 = 0
             invoke milotic.set_tooltip
             t0 := r0
+            t0:32 := t0:32
             end
             t0 = mem64[stack + frame.l2]
             if t0 >=u 3 then
@@ -9910,6 +10148,7 @@ handle_set_tooltip:
             a0 = mem64[stack + frame.l7]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l8] = t0
             a0 := r_s2
             a1 := r_s3
@@ -9930,7 +10169,9 @@ handle_set_tooltip:
             a0 = mem64[stack + frame.l10]
             a1 = mem64[stack + frame.l11]
             invoke mtypes.parse_placement
-            mem64[stack + frame.l12] = r0
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l12] = t0
             mem64[stack + frame.l13] = r1
             t0 = mem64[stack + frame.l13]
             if t0 ~= 0 then
@@ -10007,6 +10248,7 @@ handle_set_tooltip:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -10067,6 +10309,7 @@ handle_set_tooltip:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -10085,7 +10328,9 @@ handle_set_tooltip:
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l23]
             invoke mtypes.parse_placement
-            mem64[stack + frame.l24] = r0
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l24] = t0
             mem64[stack + frame.l25] = r1
             t0 = mem64[stack + frame.l25]
             if t0 ~= 0 then
@@ -10112,6 +10357,7 @@ handle_set_tooltip:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l26] = t0
             t0 = mem64[stack + frame.l26]
             mem64[stack + frame.e0] = t0
@@ -10220,7 +10466,7 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L163
+                goto .L169
             end
             t0 = mem64[stack + frame.l26]
             mem64[stack + frame.e0] = t0
@@ -10229,9 +10475,9 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L162
+                goto .L168
             end
-            .L163:
+            .L169:
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10263,7 +10509,7 @@ handle_set_tooltip:
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
             end
-            .L162:
+            .L168:
             end
             a0 := r_s4
             addr.near @t0, _hstr_10593
@@ -10284,6 +10530,7 @@ handle_set_tooltip:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -10298,6 +10545,7 @@ handle_set_tooltip:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 = 1
             r_s0 |= t0
@@ -10327,6 +10575,7 @@ handle_set_tooltip:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -10341,6 +10590,7 @@ handle_set_tooltip:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 = 2
             r_s0 |= t0
@@ -10382,7 +10632,9 @@ handle_show_toast:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l9: u64, l10: u8[16], l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l17: u8[16], l19: u64, l20: u64, e0: u64, e1: u64, e2: u64, e3: u64), align 16
             r_s0 := a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
             t0 = mem64[stack + frame.l2]
             if t0 <u 1 then
             t0 = 0
@@ -10393,8 +10645,12 @@ handle_show_toast:
             r_s2 := t0
             a0 := r_s0
             invoke get_viewport
-            mem64[stack + frame.l4] = r0
-            mem64[stack + frame.l5] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             t0 = 0
             mem64[stack + frame.l6] = t0
             t0 = 0
@@ -10410,6 +10666,7 @@ handle_show_toast:
             a0 = mem64[stack + frame.l9]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -10445,6 +10702,7 @@ handle_show_toast:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -10496,6 +10754,7 @@ handle_show_toast:
             a0 = mem64[stack + frame.l15]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -10511,17 +10770,17 @@ handle_show_toast:
             end
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
-                goto .L165
+                goto .L171
             end
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-                goto .L164
+                goto .L170
             end
-            .L165:
+            .L171:
             t0 = 0
             r0 := t0
             goto .ret
-            .L164:
+            .L170:
             r_s3 = mem64[stack + frame.l7]
             if r_s3 >u 127 then
             r_s3 = 127
@@ -10583,6 +10842,7 @@ handle_show_toast:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -10652,6 +10912,7 @@ handle_show_toast:
             a2 := t0
             invoke solve_toast_rect
             t0 := r0
+            t0 = zext8(t0)
             t0 = 1
             mem8[r_s0 + 48] = t0
             t0 := r_s0
@@ -10671,11 +10932,11 @@ handle_show_toast:
             invoke mtypes.overlay_anim_start_open
             t0 = smem32[r_s0 + 40]
             if t0 <s 0 then
-                goto .L166
+                goto .L172
             end
             t0 = smem32[r_s0 + 44]
             if t0 <s 0 then
-                goto .L166
+                goto .L172
             end
             t0 = mem8[r_s0 + 49]
             if t0 == 0 then
@@ -10692,6 +10953,7 @@ handle_show_toast:
             a3 := r_s3
             invoke milotic.set_text
             t0 := r0
+            t0:32 := t0:32
             a0 := r_s2
             t0 = smem32[r_s0 + 40]
             a1 := t0
@@ -10700,6 +10962,7 @@ handle_show_toast:
             a3 = 6
             invoke milotic.remove_class
             t0 := r0
+            t0:32 := t0:32
             else
             a0 := r_s2
             t0 = smem32[r_s0 + 40]
@@ -10709,12 +10972,13 @@ handle_show_toast:
             a3 = 6
             invoke milotic.add_class
             t0 := r0
+            t0:32 := t0:32
             end
             t0 = 1
             mem8[r_s0 + 32] = t0
             t0 = 1
             mem8[r_s0 + 33] = t0
-            .L166:
+            .L172:
             t0 = 1
             mem32[r_s2 + 200] = t0
             t0 = 1
@@ -10736,21 +11000,22 @@ push_font_info_result:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l3: u8[72], e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s3 := a2
             t0 := r_s3
             if t0 == 0 then
-                goto .L168
+                goto .L174
             end
             t0 = mem32[r_s3 + 328]
             if t0 ~= 0 then
-                goto .L167
+                goto .L173
             end
-            .L168:
+            .L174:
             a0 := r_s0
             a1 := r_s2
             invoke push_nil_result
             goto .ret
-            .L167:
+            .L173:
             a0 := r_s3
             a1 = 0
             addr_stack @t0, frame.l3
@@ -10786,12 +11051,12 @@ push_font_info_result:
             addr_stack @t0, frame.l3
             t0 = mem64[t0]
             if t0 == 0 then
-                goto .L169
+                goto .L175
             end
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 8]
             if t0 <=u 0 then
-                goto .L169
+                goto .L175
             end
             a0 := r_s0
             a1 := r_s1
@@ -10805,8 +11070,8 @@ push_font_info_result:
             t0 = mem32[t0 + 8]
             a5 := t0
             invoke set_table_str_field
-            goto .L170
-            .L169:
+            goto .L176
+            .L175:
             a0 := r_s0
             a1 := r_s1
             addr.near @t0, _hstr_11241
@@ -10816,16 +11081,16 @@ push_font_info_result:
             a4 := t0
             a5 = 0
             invoke set_table_str_field
-            .L170:
+            .L176:
             addr_stack @t0, frame.l3
             t0 = mem64[t0 + 16]
             if t0 == 0 then
-                goto .L171
+                goto .L177
             end
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 12]
             if t0 <=u 0 then
-                goto .L171
+                goto .L177
             end
             a0 := r_s0
             a1 := r_s1
@@ -10839,8 +11104,8 @@ push_font_info_result:
             t0 = mem32[t0 + 12]
             a5 := t0
             invoke set_table_str_field
-            goto .L172
-            .L171:
+            goto .L178
+            .L177:
             a0 := r_s0
             a1 := r_s1
             addr.near @t0, _hstr_11278
@@ -10850,7 +11115,7 @@ push_font_info_result:
             a4 := t0
             a5 = 0
             invoke set_table_str_field
-            .L172:
+            .L178:
             a0 := r_s0
             a1 := r_s1
             addr.near @t0, _hstr_11288
@@ -10908,6 +11173,7 @@ open_file_chooser_from_lua:
             r_s2 := a0
             r_s1 := a1
             r_s0 := a2
+            r_s0:32 := r_s0:32
             t0 = mem64[r_s2]
             mem64[stack + frame.l3] = t0
             addr_stack @t0, frame.l4
@@ -10943,6 +11209,7 @@ open_file_chooser_from_lua:
             a0 := r_s3
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -10975,11 +11242,11 @@ open_file_chooser_from_lua:
             mem64[stack + frame.l9] = r1
             t0 = mem64[stack + frame.l9]
             if t0 == 0 then
-                goto .L173
+                goto .L179
             end
             t0 = mem64[stack + frame.l8]
             if t0 == 0 then
-                goto .L173
+                goto .L179
             end
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
@@ -10987,7 +11254,7 @@ open_file_chooser_from_lua:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L173:
+            .L179:
             end
             end
             if r_s0 >=u 2 then
@@ -11002,11 +11269,11 @@ open_file_chooser_from_lua:
             mem64[stack + frame.l11] = r1
             t0 := r_s4
             if t0 == 0 then
-                goto .L174
+                goto .L180
             end
             t0 = mem64[stack + frame.l11]
             if t0 <=u 0 then
-                goto .L174
+                goto .L180
             end
             addr_stack @t0, frame.l4
             t0 += 8
@@ -11020,7 +11287,7 @@ open_file_chooser_from_lua:
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            .L174:
+            .L180:
             end
             if r_s0 >=u 3 then
             a0 := r_s1
@@ -11034,11 +11301,11 @@ open_file_chooser_from_lua:
             mem64[stack + frame.l13] = r1
             t0 = mem64[stack + frame.l12]
             if t0 == 0 then
-                goto .L175
+                goto .L181
             end
             t0 = mem64[stack + frame.l13]
             if t0 <=u 0 then
-                goto .L175
+                goto .L181
             end
             addr_stack @t0, frame.l4
             t0 += 24
@@ -11052,7 +11319,7 @@ open_file_chooser_from_lua:
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            .L175:
+            .L181:
             end
             if r_s0 >=u 4 then
             a0 := r_s1
@@ -11066,11 +11333,11 @@ open_file_chooser_from_lua:
             mem64[stack + frame.l15] = r1
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
-                goto .L176
+                goto .L182
             end
             t0 = mem64[stack + frame.l15]
             if t0 <=u 0 then
-                goto .L176
+                goto .L182
             end
             addr_stack @t0, frame.l4
             t0 += 40
@@ -11084,7 +11351,7 @@ open_file_chooser_from_lua:
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            .L176:
+            .L182:
             end
             a0 = mem64[stack + frame.l3]
             addr_stack @t0, frame.l4
@@ -11118,47 +11385,50 @@ handle_ui_native:
             r_s1 := a0
             mem64[stack + frame.l1] = a1
             r_s2 := a2
-            mem64[stack + frame.l3] = a3
+            t0 := a3
+            t0:32 := t0:32
+            mem64[stack + frame.l3] = t0
             r_s0 := a4
+            r_s0:32 := r_s0:32
             t0 = mem64[r_s1]
             r_s3 := t0
             t0 = mem64[stack + frame.l3]
             match t0
-            when 100 goto .L177
-            when 101 goto .L178
-            when 102 goto .L179
-            when 103 goto .L180
-            when 104 goto .L181
-            when 145 goto .L182
-            when 105 goto .L183
-            when 106 goto .L184
-            when 107 goto .L185
-            when 110 goto .L186
-            when 111 goto .L187
-            when 112 goto .L188
-            when 113 goto .L189
-            when 114 goto .L190
-            when 115 goto .L191
-            when 116 goto .L192
-            when 143 goto .L193
-            when 144 goto .L194
-            when 163 goto .L195
-            when 117 goto .L196
-            when 118 goto .L197
-            when 119 goto .L198
-            when 128 goto .L199
-            when 129 goto .L200
-            when 130 goto .L201
-            when 132 goto .L202
-            when 133 goto .L203
-            when 134 goto .L204
-            when 135 goto .L205
-            when 138 goto .L206
-            when 139 goto .L207
-            when 140 goto .L208
-            else goto .L209
+            when 100 goto .L183
+            when 101 goto .L184
+            when 102 goto .L185
+            when 103 goto .L186
+            when 104 goto .L187
+            when 145 goto .L188
+            when 105 goto .L189
+            when 106 goto .L190
+            when 107 goto .L191
+            when 110 goto .L192
+            when 111 goto .L193
+            when 112 goto .L194
+            when 113 goto .L195
+            when 114 goto .L196
+            when 115 goto .L197
+            when 116 goto .L198
+            when 143 goto .L199
+            when 144 goto .L200
+            when 163 goto .L201
+            when 117 goto .L202
+            when 118 goto .L203
+            when 119 goto .L204
+            when 128 goto .L205
+            when 129 goto .L206
+            when 130 goto .L207
+            when 132 goto .L208
+            when 133 goto .L209
+            when 134 goto .L210
+            when 135 goto .L211
+            when 138 goto .L212
+            when 139 goto .L213
+            when 140 goto .L214
+            else goto .L215
             end
-            .L177:
+            .L183:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11178,6 +11448,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l6]
             if t0 <s 0 then
@@ -11199,6 +11470,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l8]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l9] = t0
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
@@ -11320,8 +11592,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L178:
+            goto .L215
+            .L184:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11341,6 +11613,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
             t0 = mem64[stack + frame.l18]
             if t0 <s 0 then
@@ -11365,6 +11638,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l20]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l21] = t0
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e0] = t0
@@ -11385,6 +11659,7 @@ handle_ui_native:
             a3 = mem64[stack + frame.l23]
             invoke mtypes.set_text_value
             t0 := r0
+            t0:32 := t0:32
             t0 = mem64[stack + frame.l19]
             t0 = mem8[t0 + 24]
             if t0 == 7 then
@@ -11467,8 +11742,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L179:
+            goto .L215
+            .L185:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11488,6 +11763,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
             t0 = mem64[stack + frame.l27]
             if t0 <s 0 then
@@ -11510,6 +11786,7 @@ handle_ui_native:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             a2 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -11524,8 +11801,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L180:
+            goto .L215
+            .L186:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11545,6 +11822,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             a0 := r_s2
             a1 := r_s0
@@ -11557,20 +11835,20 @@ handle_ui_native:
             mem64[stack + frame.l30] = r1
             t0 = mem64[stack + frame.l28]
             if t0 <s 0 then
-                goto .L211
+                goto .L217
             end
             t0 = mem64[stack + frame.l29]
             if t0 ~= 0 then
-                goto .L210
+                goto .L216
             end
-            .L211:
+            .L217:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L210:
+            .L216:
             a0 := r_s3
             a1 = mem64[stack + frame.l28]
             a2 = mem64[stack + frame.l29]
@@ -11592,8 +11870,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L181:
+            goto .L215
+            .L187:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11613,6 +11891,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l32] = t0
             a0 := r_s2
             a1 := r_s0
@@ -11625,20 +11904,20 @@ handle_ui_native:
             mem64[stack + frame.l34] = r1
             t0 = mem64[stack + frame.l32]
             if t0 <s 0 then
-                goto .L213
+                goto .L219
             end
             t0 = mem64[stack + frame.l33]
             if t0 ~= 0 then
-                goto .L212
+                goto .L218
             end
-            .L213:
+            .L219:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L212:
+            .L218:
             a0 := r_s3
             a1 = mem64[stack + frame.l32]
             a2 = mem64[stack + frame.l33]
@@ -11660,8 +11939,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L182:
+            goto .L215
+            .L188:
             if r_s0 <u 3 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11681,6 +11960,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
             a0 := r_s2
             a1 := r_s0
@@ -11693,20 +11973,20 @@ handle_ui_native:
             mem64[stack + frame.l38] = r1
             t0 = mem64[stack + frame.l36]
             if t0 <s 0 then
-                goto .L215
+                goto .L221
             end
             t0 = mem64[stack + frame.l37]
             if t0 ~= 0 then
-                goto .L214
+                goto .L220
             end
-            .L215:
+            .L221:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L214:
+            .L220:
             a0 := r_s2
             a1 := r_s0
             a2 = 2
@@ -11716,6 +11996,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l39]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l40] = t0
             t0 = 0
             mem64[stack + frame.l41] = t0
@@ -11822,8 +12103,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L183:
+            goto .L215
+            .L189:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11843,6 +12124,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
             a0 := r_s2
             a1 := r_s0
@@ -11855,26 +12137,27 @@ handle_ui_native:
             mem64[stack + frame.l47] = r1
             t0 = mem64[stack + frame.l45]
             if t0 <s 0 then
-                goto .L217
+                goto .L223
             end
             t0 = mem64[stack + frame.l46]
             if t0 ~= 0 then
-                goto .L216
+                goto .L222
             end
-            .L217:
+            .L223:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L216:
+            .L222:
             a0 := r_s3
             a1 = mem64[stack + frame.l45]
             a2 = mem64[stack + frame.l46]
             a3 = mem64[stack + frame.l47]
             invoke milotic.set_active_child
             t0 := r0
+            t0:32 := t0:32
             t0 = 1
             mem8[r_s1 + 32] = t0
             t0 = 1
@@ -11887,8 +12170,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L184:
+            goto .L215
+            .L190:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -11899,8 +12182,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L185:
+            goto .L215
+            .L191:
             movi @t0, 4294967295
             mem64[stack + frame.l48] = t0
             movi @t0, 4294967295
@@ -11923,11 +12206,11 @@ handle_ui_native:
             mem64[stack + frame.l54] = r1
             t0 = mem64[stack + frame.l54]
             if t0 == 0 then
-                goto .L218
+                goto .L224
             end
             t0 = mem64[stack + frame.l53]
             if t0 <s 0 then
-                goto .L218
+                goto .L224
             end
             t0 = mem64[stack + frame.l53]
             mem64[stack + frame.e0] = t0
@@ -11935,14 +12218,14 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
-                goto .L218
+                goto .L224
             end
             t0 = mem64[stack + frame.l53]
             t0:32 := t0:32
             mem64[stack + frame.l48] = t0
             t0 = mem64[stack + frame.l48]
             mem64[stack + frame.l51] = t0
-            .L218:
+            .L224:
             end
             if r_s0 >=u 2 then
             a0 := r_s2
@@ -11956,11 +12239,11 @@ handle_ui_native:
             mem64[stack + frame.l56] = r1
             t0 = mem64[stack + frame.l56]
             if t0 == 0 then
-                goto .L219
+                goto .L225
             end
             t0 = mem64[stack + frame.l55]
             if t0 <s 0 then
-                goto .L219
+                goto .L225
             end
             t0 = mem64[stack + frame.l55]
             mem64[stack + frame.e0] = t0
@@ -11968,14 +12251,14 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=s t1 then
-                goto .L219
+                goto .L225
             end
             t0 = mem64[stack + frame.l55]
             t0:32 := t0:32
             mem64[stack + frame.l49] = t0
             t0 = mem64[stack + frame.l49]
             mem64[stack + frame.l52] = t0
-            .L219:
+            .L225:
             end
             if r_s0 >=u 3 then
             a0 := r_s2
@@ -11989,26 +12272,26 @@ handle_ui_native:
             mem64[stack + frame.l58] = r1
             t0 = mem64[stack + frame.l58]
             if t0 == 0 then
-                goto .L220
+                goto .L226
             end
             t0 = mem64[stack + frame.l57]
             t1 = 32768
             if t0 <s t1 then
-                goto .L220
+                goto .L226
             end
             t0 = mem64[stack + frame.l57]
             movi @t1, 262144
             if t0 >s t1 then
-                goto .L220
+                goto .L226
             end
             t0 = mem64[stack + frame.l57]
             t0:32 := t0:32
             mem64[stack + frame.l50] = t0
-            .L220:
+            .L226:
             end
             t0 = mem32[r_s1 + 28]
             if t0 == 0 then
-                goto .L221
+                goto .L227
             end
             t0 = mem64[stack + frame.l51]
             mem64[stack + frame.e0] = t0
@@ -12016,7 +12299,7 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L222
+                goto .L228
             end
             t0 = mem64[stack + frame.l52]
             mem64[stack + frame.e0] = t0
@@ -12024,16 +12307,16 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L221
+                goto .L227
             end
-            .L222:
+            .L228:
             a0 := r_s3
             a1 = mem64[stack + frame.l51]
             a2 = mem64[stack + frame.l52]
             t0 = mem64[r_s3 + 9432]
             a3 := t0
             invoke milotic.start_appearance_morph
-            .L221:
+            .L227:
             t0 = mem64[stack + frame.l51]
             mem32[r_s1 + 8] = t0
             t0 = mem64[stack + frame.l51]
@@ -12068,8 +12351,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L186:
+            goto .L215
+            .L192:
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -12084,8 +12367,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L187:
+            goto .L215
+            .L193:
             if r_s0 <u 1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12105,6 +12388,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l59] = t0
             t0 = mem64[stack + frame.l59]
             if t0 <s 0 then
@@ -12130,8 +12414,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L188:
+            goto .L215
+            .L194:
             if r_s0 <u 2 then
             a0 := r_s2
             a1 := r_s0
@@ -12154,6 +12438,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l60] = t0
             t0 = mem64[stack + frame.l60]
             if t0 <s 0 then
@@ -12176,6 +12461,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l61]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l62] = t0
             t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e0] = t0
@@ -12236,6 +12522,7 @@ handle_ui_native:
             a1 = mem64[stack + frame.l66]
             invoke mtypes.lookup_tag
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.l67] = t0
             t0 = mem64[stack + frame.l67]
             if t0 == 0 then
@@ -12254,6 +12541,7 @@ handle_ui_native:
             a2 = mem64[stack + frame.l67]
             invoke milotic.add_node
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l68] = t0
             t0 = mem64[stack + frame.l68]
             if t0 <s 0 then
@@ -12304,6 +12592,7 @@ handle_ui_native:
             a1 = mem64[stack + frame.l70]
             invoke mtypes.lookup_tag
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.l71] = t0
             t0 = mem64[stack + frame.l71]
             if t0 == 0 then
@@ -12322,6 +12611,7 @@ handle_ui_native:
             a2 = mem64[stack + frame.l71]
             invoke milotic.add_node
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l72] = t0
             t0 = mem64[stack + frame.l72]
             if t0 <s 0 then
@@ -12353,6 +12643,7 @@ handle_ui_native:
             a3 = mem64[stack + frame.l74]
             invoke milotic.set_id
             t0 := r0
+            t0:32 := t0:32
             end
             end
             if r_s0 >=u 4 then
@@ -12373,6 +12664,7 @@ handle_ui_native:
             a3 = mem64[stack + frame.l76]
             invoke milotic.set_class
             t0 := r0
+            t0:32 := t0:32
             end
             end
             if r_s0 >=u 5 then
@@ -12393,6 +12685,7 @@ handle_ui_native:
             a3 = mem64[stack + frame.l78]
             invoke milotic.set_text
             t0 := r0
+            t0:32 := t0:32
             end
             end
             if r_s0 >=u 6 then
@@ -12413,6 +12706,7 @@ handle_ui_native:
             a3 = mem64[stack + frame.l80]
             invoke milotic.set_icon
             t0 := r0
+            t0:32 := t0:32
             end
             end
             if r_s0 >=u 7 then
@@ -12434,6 +12728,7 @@ handle_ui_native:
             a4 = mem64[stack + frame.l82]
             invoke milotic.set_handler
             t0 := r0
+            t0:32 := t0:32
             end
             end
             if r_s0 >=u 8 then
@@ -12455,6 +12750,7 @@ handle_ui_native:
             a4 = mem64[stack + frame.l84]
             invoke milotic.set_handler
             t0 := r0
+            t0:32 := t0:32
             end
             end
             t0 = 1
@@ -12485,8 +12781,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L189:
+            goto .L215
+            .L195:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12506,6 +12802,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l85] = t0
             a0 := r_s2
             a1 := r_s0
@@ -12518,26 +12815,27 @@ handle_ui_native:
             mem64[stack + frame.l87] = r1
             t0 = mem64[stack + frame.l85]
             if t0 <s 0 then
-                goto .L224
+                goto .L230
             end
             t0 = mem64[stack + frame.l86]
             if t0 ~= 0 then
-                goto .L223
+                goto .L229
             end
-            .L224:
+            .L230:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L223:
+            .L229:
             a0 := r_s3
             a1 = mem64[stack + frame.l85]
             a2 = mem64[stack + frame.l86]
             a3 = mem64[stack + frame.l87]
             invoke milotic.set_icon
             t0 := r0
+            t0:32 := t0:32
             t0 = 1
             mem8[r_s1 + 34] = t0
             t0 = 0
@@ -12546,8 +12844,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L190:
+            goto .L215
+            .L196:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12567,6 +12865,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l88] = t0
             t0 = mem64[stack + frame.l88]
             if t0 <s 0 then
@@ -12589,6 +12888,7 @@ handle_ui_native:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             a2 := t0
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
@@ -12603,8 +12903,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L191:
+            goto .L215
+            .L197:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -12615,8 +12915,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L192:
+            goto .L215
+            .L198:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -12627,8 +12927,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L193:
+            goto .L215
+            .L199:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -12639,8 +12939,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L194:
+            goto .L215
+            .L200:
             a0 := r_s3
             invoke milotic.popover_dismiss
             t0 = 1
@@ -12655,26 +12955,26 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L195:
+            goto .L215
+            .L201:
             t0 = 0
             mem64[stack + frame.l89] = t0
             t0 := r_s3
             t0 += 3672
             t0 = mem8[t0]
             if t0 == 0 then
-                goto .L225
+                goto .L231
             end
             t0 := r_s3
             t0 += 3672
             t0 += 72
             t0 = mem8[t0 + 12]
             if t0 ~= 0 then
-                goto .L225
+                goto .L231
             end
             t0 = 1
             mem64[stack + frame.l89] = t0
-            .L225:
+            .L231:
             a0 := r_s2
             a1 := r_s0
             a2 = mem64[stack + frame.l89]
@@ -12685,8 +12985,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L196:
+            goto .L215
+            .L202:
             if r_s0 <u 1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12700,17 +13000,21 @@ handle_ui_native:
             a0 = 0
             t0 = mem64[stack + frame.e0]
             t1 = 104
-            .L226:
+            .L232:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L226
+                goto .L232
             end
             a0 := r_s1
             invoke get_viewport
-            mem64[stack + frame.l91] = r0
-            mem64[stack + frame.l92] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l91] = t0
+            t0 := r1
+            t0 = sext32(t0)
+            mem64[stack + frame.l92] = t0
             addr_stack @t0, frame.l93
             a0 := t0
             a1 = 3
@@ -12730,6 +13034,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l95]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -12768,6 +13073,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -12814,6 +13120,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -12861,6 +13168,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -12908,6 +13216,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -12955,6 +13264,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -13005,6 +13315,7 @@ handle_ui_native:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             a0 = mem64[stack + frame.l96]
@@ -13026,6 +13337,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -13052,6 +13364,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -13106,47 +13419,47 @@ handle_ui_native:
             mem64[stack + frame.l110] = r0
             t0 = mem64[stack + frame.l110]
             if t0 == 0 then
-                goto .L227
+                goto .L233
             end
             addr_stack @t0, frame.l93
             t0 = mem8[t0]
             if t0 ~= 3 then
-                goto .L228
+                goto .L234
             end
             addr_stack @t0, frame.l93
             t0 = mem8[t0 + 1]
             if t0 ~= 15 then
-                goto .L228
+                goto .L234
             end
             addr_stack @t0, frame.l93
             t0 = smem32[t0 + 24]
             if t0 ~= 0 then
-                goto .L228
+                goto .L234
             end
             addr_stack @t0, frame.l93
             t0 = smem32[t0 + 28]
             if t0 ~= 0 then
-                goto .L228
+                goto .L234
             end
             addr_stack @t0, frame.l93
             t0 = smem32[t0 + 36]
             if t0 >s 0 then
-                goto .L228
+                goto .L234
             end
             addr_stack @t0, frame.l93
             t0 = smem32[t0 + 40]
             if t0 >s 0 then
-                goto .L228
+                goto .L234
             end
             addr_stack @t0, frame.l93
             t0 = smem32[t0 + 32]
             if t0 == 8 then
-                goto .L227
+                goto .L233
             end
-            .L228:
+            .L234:
             t0 = 1
             mem64[stack + frame.l94] = t0
-            .L227:
+            .L233:
             else
             a0 = mem64[stack + frame.l95]
             invoke extract_str
@@ -13267,6 +13580,7 @@ handle_ui_native:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -13316,8 +13630,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L197:
+            goto .L215
+            .L203:
             if r_s0 <u 1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13378,8 +13692,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L198:
+            goto .L215
+            .L204:
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -13406,21 +13720,22 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L199:
+            goto .L215
+            .L205:
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             invoke open_file_chooser_from_lua
             t0 := r0
+            t0:32 := t0:32
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L200:
+            goto .L215
+            .L206:
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -13435,6 +13750,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l127]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -13445,6 +13761,7 @@ handle_ui_native:
             a1 = mem64[stack + frame.l127]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l126] = t0
             t0 = mem64[stack + frame.l126]
             if t0 <s 0 then
@@ -13470,8 +13787,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L201:
+            goto .L215
+            .L207:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13491,6 +13808,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l128] = t0
             t0 = mem64[stack + frame.l128]
             if t0 <s 0 then
@@ -13549,8 +13867,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L202:
+            goto .L215
+            .L208:
             if r_s0 <u 2 then
             a0 := r_s2
             a1 := r_s0
@@ -13573,6 +13891,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l133] = t0
             t0 = mem64[stack + frame.l133]
             if t0 <s 0 then
@@ -13597,11 +13916,11 @@ handle_ui_native:
             mem64[stack + frame.l135] = r1
             t0 = mem64[stack + frame.l134]
             if t0 == 0 then
-                goto .L229
+                goto .L235
             end
             t0 = mem64[stack + frame.l135]
             if t0 <=u 0 then
-                goto .L229
+                goto .L235
             end
             a0 := r_s3
             a1 = mem64[stack + frame.l133]
@@ -13609,7 +13928,7 @@ handle_ui_native:
             a3 = mem64[stack + frame.l135]
             invoke milotic.text_insert
             t0 := r0
-            .L229:
+            .L235:
             a0 := r_s3
             a1 = mem64[stack + frame.l133]
             invoke milotic.focus_keep_caret
@@ -13647,8 +13966,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L203:
+            goto .L215
+            .L209:
             if r_s0 <u 2 then
             a0 := r_s2
             a1 := r_s0
@@ -13671,6 +13990,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l137] = t0
             t0 = mem64[stack + frame.l137]
             if t0 <s 0 then
@@ -13757,8 +14077,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L204:
+            goto .L215
+            .L210:
             if r_s0 <u 1 then
             a0 := r_s2
             a1 := r_s0
@@ -13781,6 +14101,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l145] = t0
             t0 = mem64[stack + frame.l145]
             if t0 <s 0 then
@@ -13835,8 +14156,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L205:
+            goto .L215
+            .L211:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13865,19 +14186,19 @@ handle_ui_native:
             mem64[stack + frame.l150] = r1
             t0 = mem64[stack + frame.l148]
             if t0 == 0 then
-                goto .L230
+                goto .L236
             end
             t0 = mem64[stack + frame.l150]
             if t0 == 0 then
-                goto .L230
+                goto .L236
             end
             t0 = mem64[stack + frame.l147]
             if t0 <=s 0 then
-                goto .L230
+                goto .L236
             end
             t0 = mem64[stack + frame.l149]
             if t0 <=s 0 then
-                goto .L230
+                goto .L236
             end
             t0 = mem64[stack + frame.l147]
             t1 = 65535
@@ -13905,15 +14226,15 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L230:
+            .L236:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L206:
+            goto .L215
+            .L212:
             a0 := r_s2
             a1 := r_s0
             a2 = mem64[stack + frame.l1]
@@ -13924,8 +14245,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L207:
+            goto .L215
+            .L213:
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13945,6 +14266,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             invoke resolve_node_arg
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l151] = t0
             t0 = mem64[stack + frame.l151]
             if t0 <s 0 then
@@ -13964,6 +14286,7 @@ handle_ui_native:
             a0 = mem64[stack + frame.l152]
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -14023,6 +14346,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -14051,6 +14375,7 @@ handle_ui_native:
             a1 := t0
             invoke extract_graph_series
             t0 := r0
+            t0:32 := t0:32
             mem32[r_s4 + 4] = t0
             end
             else
@@ -14062,6 +14387,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -14091,6 +14417,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 5
             t0:32 := t0:32
@@ -14119,6 +14446,7 @@ handle_ui_native:
             a1 := t0
             invoke extract_graph_series
             t0 := r0
+            t0:32 := t0:32
             mem32[r_s4 + 8] = t0
             t0 := r_s4
             t0 += 24
@@ -14165,6 +14493,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -14181,6 +14510,7 @@ handle_ui_native:
             a1 := t0
             invoke parse_graph_color
             t0 := r0
+            t0:32 := t0:32
             mem32[r_s4 + 16] = t0
             end
             a0 = mem64[stack + frame.l153]
@@ -14202,6 +14532,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -14218,6 +14549,7 @@ handle_ui_native:
             a1 := t0
             invoke parse_graph_color
             t0 := r0
+            t0:32 := t0:32
             mem32[r_s4 + 20] = t0
             end
             a0 = mem64[stack + frame.l153]
@@ -14239,6 +14571,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -14253,6 +14586,7 @@ handle_ui_native:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 := r_s4
             t0 += 24
@@ -14308,20 +14642,20 @@ handle_ui_native:
             mem64[stack + frame.l159] = r1
             t0 = mem64[stack + frame.l159]
             if t0 == 0 then
-                goto .L231
+                goto .L237
             end
             t0 = mem64[stack + frame.l158]
             if t0 <s 1 then
-                goto .L231
+                goto .L237
             end
             t0 = mem64[stack + frame.l158]
             if t0 >s 20 then
-                goto .L231
+                goto .L237
             end
             t0 = mem64[stack + frame.l158]
             t0:32 := t0:32
             mem32[r_s4 + 28] = t0
-            .L231:
+            .L237:
             a0 = mem64[stack + frame.l153]
             addr.near @t0, _hstr_14900
             a1 := t0
@@ -14344,20 +14678,20 @@ handle_ui_native:
             mem64[stack + frame.l161] = r1
             t0 = mem64[stack + frame.l161]
             if t0 == 0 then
-                goto .L232
+                goto .L238
             end
             t0 = mem64[stack + frame.l160]
             if t0 <s 1 then
-                goto .L232
+                goto .L238
             end
             t0 = mem64[stack + frame.l160]
             if t0 >s 10 then
-                goto .L232
+                goto .L238
             end
             t0 = mem64[stack + frame.l160]
             t0:32 := t0:32
             mem32[r_s4 + 32] = t0
-            .L232:
+            .L238:
             a0 = mem64[stack + frame.l153]
             addr.near @t0, _hstr_14935
             a1 := t0
@@ -14377,6 +14711,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0:32 := t0:32
@@ -14391,6 +14726,7 @@ handle_ui_native:
             a0 := t0
             invoke extract_bool
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 := r_s4
             t0 += 24
@@ -14479,6 +14815,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -14519,6 +14856,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -14559,6 +14897,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -14599,6 +14938,7 @@ handle_ui_native:
             a0 := t0
             invoke klua.kahlua_val_tag
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t0:32 := t0:32
@@ -14631,8 +14971,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L208:
+            goto .L215
+            .L214:
             t0 = 0
             mem64[stack + frame.l173] = t0
             if r_s0 >=u 1 then
@@ -14717,7 +15057,7 @@ handle_ui_native:
             invoke is_valid_lua_ident
             t0 := r0
             if t0 ~= 0 then
-                goto .L233
+                goto .L239
             end
             t0 = 0
             mem32[r_s1 + 272] = t0
@@ -14747,7 +15087,7 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L233:
+            .L239:
             t0 = mem64[stack + frame.l177]
             mem64[stack + frame.l180] = t0
             t0 = mem64[stack + frame.l180]
@@ -14795,8 +15135,8 @@ handle_ui_native:
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            goto .L209
-            .L209:
+            goto .L215
+            .L215:
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -15254,7 +15594,7 @@ _hstr_15150:
     byte "bottom_right", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=422c841dcd3f3912f40b39f06df6c5f2949eeb40a6deadd611cc2d8aa8c863bd target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=b9cb463b9bf910de4fea64e7dc4ca423a353a55e4db6589c3c92c4154d1f1902 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=3d2e45e1316b525fedab5c5f1897c11645822270cea9e6aaf73cfcb0e0ab0399
 // @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=6a1c18e47b80a43d0836a5ab0fa61634aab14d4c1f18e5118505201f4835407c
 // @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=e6741f5842db46f8642e43f60222ca930d48eb3b9f6e45dd085e540b3cf69445
@@ -15279,8 +15619,8 @@ end
 // @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
 // @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
 // @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=4a2bf27ebf10583944cef691e1af3152c8503db1bfe1cb5253c120755b30a935
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=70b7208d52aaab993f924caf33a3f8e36992185f573c26665720c6b2c8653ec8
-// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=71226bb226bceac91b35722dcfbdfecd0bd34edabde9b1fa9bf57d6b2cc4b388
+// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=392894b375516e000b388e57b7d6d48b6f8bf4de25f7bb81d0b00e48f34e0a2a
+// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=cbd708ece9b1d6144991f440af88495b44f0e181df586cec6a6830b8e8a464c1
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3

@@ -308,6 +308,32 @@ typedef struct milotic_event {
     const char *text_ptr;    /* clipboard / input / chooser path / menu label slice (or NULL) */
 } milotic_event_t;
 
+/* ---- Multi-Slot Media Kinds & Fit Modes (matches types.MEDIA_*) ---- */
+enum {
+    MILOTIC_MEDIA_SLOT_NONE = 0,
+    MILOTIC_MEDIA_SLOT_RGBA = 1,
+    MILOTIC_MEDIA_SLOT_VEX  = 2
+};
+
+enum {
+    MILOTIC_MEDIA_FIT_CONTAIN     = 0,
+    MILOTIC_MEDIA_FIT_COVER       = 1,
+    MILOTIC_MEDIA_FIT_CENTERED    = 2,
+    MILOTIC_MEDIA_FIT_MASK        = 0x0F,
+    MILOTIC_MEDIA_FIT_FLAG_FRAMED = 0x80
+};
+
+typedef struct milotic_media_slot {
+    int32_t        node_id;    /* target <vector> node id */
+    uint8_t        kind;       /* MILOTIC_MEDIA_SLOT_* */
+    uint8_t        fit_mode;   /* MILOTIC_MEDIA_FIT_* | optional MILOTIC_MEDIA_FIT_FLAG_FRAMED */
+    int16_t        tilt_deg10; /* signed tenths of a degree (-450..+450; 0 = straight) */
+    uint32_t       w;          /* RGBA width in px (0 for VEX) */
+    uint32_t       h;          /* RGBA height in px (0 for VEX) */
+    const uint8_t *data;       /* premultiplied ARGB8888 pixels or VEX bytes */
+    uint64_t       len;        /* byte length */
+} milotic_media_slot_t;
+
 /* ---- 1. Lifecycle & Embedded Default Stylesheet ---- */
 MILOTIC_ABI size_t         milotic_footprint(const milotic_limits_t *limits);
 MILOTIC_ABI milotic_ctx_t *milotic_init(void *arena_mem, size_t arena_bytes, const milotic_limits_t *limits);
@@ -319,6 +345,7 @@ MILOTIC_ABI void     milotic_set_host_policy(milotic_ctx_t *ctx, const milotic_h
 MILOTIC_ABI void     milotic_get_host_policy(const milotic_ctx_t *ctx, milotic_host_policy_t *out_policy);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
+MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);
 MILOTIC_ABI void     milotic_set_scale(milotic_ctx_t *ctx, uint32_t scale_q16, uint32_t text_scale);
 MILOTIC_ABI void     milotic_set_reduce_motion(milotic_ctx_t *ctx, uint32_t enabled);

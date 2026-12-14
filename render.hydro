@@ -51,6 +51,23 @@ struct GraphSeriesSpec
     _pad0:       i32
 end
 
+struct FramedMediaSpec
+    node_id:   i32
+    ix:        i32
+    iy:        i32
+    iw:        i32
+    ih:        i32
+    tilt_d10:  i32
+    src_w:     u32
+    src_h:     u32
+    scale_q16: u32
+    base_op:   u8
+    framed:    u8
+    fit_mode:  u8
+    _pad0:     u8
+    src_data:  *const u8
+end
+
 region text
 
     function i32_max(a: i32, b: i32): i32
@@ -1836,6 +1853,366 @@ region text
         end
     end
 
+    // ========================================================================
+    // High-Craft AA Framed & Tilted Photo Print Renderer (Darkroom Matte)
+    // ========================================================================
+
+    // Signed distance to centered rounded rectangle in Q16.16 pixel coordinates.
+    // Negative inside, 0 on boundary, positive outside.
+    function rrect_sdf_q16(lx_q16: i64, ly_q16: i64, hw_q16: i64, hh_q16: i64, r_q16: i64): i64
+        local ax: i64 = lx_q16
+        if ax < 0 then ax = -ax end
+        local ay: i64 = ly_q16
+        if ay < 0 then ay = -ay end
+        local qx: i64 = ax - (hw_q16 - r_q16)
+        local qy: i64 = ay - (hh_q16 - r_q16)
+        if qx > 0 and qy > 0 then
+            local qx8: i64 = qx >> 8
+            local qy8: i64 = qy >> 8
+            local dist8: i64 = math.isqrt_64(((qx8 * qx8) + (qy8 * qy8)) as u64) as i64
+            return (dist8 << 8) - r_q16
+        end
+        local m: i64 = qx
+        if qy > m then m = qy end
+        return m - r_q16
+    end
+
+    // Bilinear premultiplied ARGB8888 texture sample with strict [0..sw-1, 0..sh-1] clamping.
+    function sample_premul_bilinear(src: *const u32, sw: u32, sh: u32, u_q16: i64, v_q16: i64): u32
+        local max_u: i64 = ((sw - 1) as i64) << 16
+        local max_v: i64 = ((sh - 1) as i64) << 16
+        local u: i64 = u_q16
+        local v: i64 = v_q16
+        if u < 0 then u = 0 end
+        if u > max_u then u = max_u end
+        if v < 0 then v = 0 end
+        if v > max_v then v = max_v end
+
+        local u0: u64 = (u >> 16) as u64
+        local v0: u64 = (v >> 16) as u64
+        local u1: u64 = u0 + 1
+        local v1: u64 = v0 + 1
+        local sw64: u64 = sw as u64
+        local sh64: u64 = sh as u64
+        if u1 >= sw64 then u1 = sw64 - 1 end
+        if v1 >= sh64 then v1 = sh64 - 1 end
+
+        local fu: u32 = ((u >> 8) & 0xFF) as u32
+        local fv: u32 = ((v >> 8) & 0xFF) as u32
+        local ifu: u32 = 256 - fu
+        local ifv: u32 = 256 - fv
+        local w00: u32 = (ifu * ifv) >> 8
+        local w10: u32 = (fu * ifv) >> 8
+        local w01: u32 = (ifu * fv) >> 8
+        local w11: u32 = 256 - w00 - w10 - w01
+
+        local row0: u64 = v0 * sw64
+        local row1: u64 = v1 * sw64
+        local p00: u32 = src[row0 + u0]
+        local p10: u32 = src[row0 + u1]
+        local p01: u32 = src[row1 + u0]
+        local p11: u32 = src[row1 + u1]
+
+        local a: u32 = ((((p00 >> 24) & 0xFF) * w00) + (((p10 >> 24) & 0xFF) * w10) + (((p01 >> 24) & 0xFF) * w01) + (((p11 >> 24) & 0xFF) * w11) + 128) >> 8
+        local r: u32 = ((((p00 >> 16) & 0xFF) * w00) + (((p10 >> 16) & 0xFF) * w10) + (((p01 >> 16) & 0xFF) * w01) + (((p11 >> 16) & 0xFF) * w11) + 128) >> 8
+        local g: u32 = ((((p00 >> 8) & 0xFF) * w00) + (((p10 >> 8) & 0xFF) * w10) + (((p01 >> 8) & 0xFF) * w01) + (((p11 >> 8) & 0xFF) * w11) + 128) >> 8
+        local b: u32 = (((p00 & 0xFF) * w00) + ((p10 & 0xFF) * w10) + ((p01 & 0xFF) * w01) + ((p11 & 0xFF) * w11) + 128) >> 8
+        if a > 255 then a = 255 end
+        if r > 255 then r = 255 end
+        if g > 255 then g = 255 end
+        if b > 255 then b = 255 end
+        return (a << 24) | (r << 16) | (g << 8) | b
+    end
+
+    // Paint an anti-aliased framed and/or tilted RGBA photo print with gravity-true
+    // drop shadow, paper matte, studio vellum backing, bilinear sampling, hover/selection
+    // straightening, and 2pt @accent-500 selection halo.
+    function paint_framed_tilted_rgba(tree: *const types.Tree, ctx: *const types.PaintContext, spec: *const FramedMediaSpec)
+        if spec.iw <= 0 or spec.ih <= 0 or spec.src_w == 0 or spec.src_h == 0 or spec.base_op == 0 or (spec.src_data as u64) == 0 then
+            return
+        end
+        local s: *blit.BlitSurface = ctx.surface
+        if (s as u64) == 0 or (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 or s.stride_px == 0 then
+            return
+        end
+
+        // 1. Tactile Hover & Selection Choreography (check node and direct parent)
+        local n: *const types.Node = types.node_const(tree, spec.node_id)
+        local is_hov: bool = ((n.state_flags & types.STATE_HOVER) ~= 0)
+        local is_sel: bool = ((n.state_flags & types.STATE_CHECKED) ~= 0)
+        if n.parent >= 0 then
+            local p: *const types.Node = types.node_const(tree, n.parent)
+            if (p.state_flags & types.STATE_HOVER) ~= 0 then is_hov = true end
+            if (p.state_flags & types.STATE_CHECKED) ~= 0 then is_sel = true end
+        end
+
+        local eff_tilt: i32 = spec.tilt_d10
+        if is_hov or is_sel then
+            eff_tilt = 0
+        end
+        if eff_tilt < -450 then eff_tilt = -450 end
+        if eff_tilt > 450 then eff_tilt = 450 end
+
+        // 2. Trig in Q16.16 (once per card, zero per-pixel trig)
+        local deg_q16: i64 = math.divide_signed_64((eff_tilt as i64) * 65536, 10)
+        local cos_q16: i64 = math.cosine_degrees_q16(deg_q16)
+        local sin_q16: i64 = math.sine_degrees_q16(deg_q16)
+        local abs_cos: i64 = cos_q16
+        if abs_cos < 0 then abs_cos = -abs_cos end
+        local abs_sin: i64 = sin_q16
+        if abs_sin < 0 then abs_sin = -abs_sin end
+
+        // 3. Aspect-Preserving Corner-Safe Bounds
+        local sc: u32 = spec.scale_q16
+        local is_framed: bool = (spec.framed ~= 0)
+        local pad_px: i32 = 0
+        local sh_dy: i32 = 0
+        if is_framed then
+            pad_px = i32_max(1, math.scale_q16(2, sc))
+            if i32_min(spec.iw, spec.ih) >= math.scale_q16(112, sc) then
+                pad_px = i32_max(1, math.scale_q16(3, sc))
+            end
+            sh_dy = i32_max(1, math.scale_q16(2, sc))
+        end
+        local sh_blur_px: i32 = i32_max(2, math.scale_q16(3, sc))
+        local ring_px: i32 = i32_max(1, math.scale_q16(2, sc))
+        local margin_px: i32 = math.scale_q16(4, sc)
+        if is_sel then
+            margin_px += ring_px
+        end
+
+        local avail_w: i32 = spec.iw - (margin_px << 1)
+        local avail_h: i32 = spec.ih - (margin_px << 1) - sh_dy
+        if avail_w < 2 or avail_h < 2 then
+            margin_px = 0
+            sh_dy = 0
+            avail_w = spec.iw
+            avail_h = spec.ih
+            if avail_w < 1 or avail_h < 1 then
+                return
+            end
+        end
+
+        local mw: i64 = spec.src_w as i64
+        local mh: i64 = spec.src_h as i64
+        local cw: i32 = avail_w
+        local ch: i32 = avail_h
+        if (avail_w as i64) * mh <= (avail_h as i64) * mw then
+            cw = avail_w
+            ch = i32_max(1, math.divide_signed_64((avail_w as i64) * mh, mw) as i32)
+        else
+            ch = avail_h
+            cw = i32_max(1, math.divide_signed_64((avail_h as i64) * mw, mh) as i32)
+        end
+
+        local max_hw: i64 = (avail_w as i64) >> 1
+        local max_hh: i64 = (avail_h as i64) >> 1
+        if max_hw < 1 then max_hw = 1 end
+        if max_hh < 1 then max_hh = 1 end
+        local rot_hw: i64 = (((cw as i64) * abs_cos) + ((ch as i64) * abs_sin) + 65536) >> 17
+        local rot_hh: i64 = (((cw as i64) * abs_sin) + ((ch as i64) * abs_cos) + 65536) >> 17
+        if rot_hw > max_hw or rot_hh > max_hh then
+            local sf_q16: i64 = 65536
+            if rot_hw > max_hw and rot_hw > 0 then
+                local sx: i64 = math.divide_signed_64(max_hw << 16, rot_hw)
+                if sx < sf_q16 then sf_q16 = sx end
+            end
+            if rot_hh > max_hh and rot_hh > 0 then
+                local sy: i64 = math.divide_signed_64(max_hh << 16, rot_hh)
+                if sy < sf_q16 then sf_q16 = sy end
+            end
+            cw = i32_max(1, (((cw as i64) * sf_q16) >> 16) as i32)
+            ch = i32_max(1, (((ch as i64) * sf_q16) >> 16) as i32)
+        end
+
+        if is_framed then
+            local max_pad: i32 = i32_max(0, (i32_min(cw, ch) - 2) >> 1)
+            if pad_px > max_pad then pad_px = max_pad end
+        end
+
+        local cx_q16: i64 = ((spec.ix as i64) << 16) + ((spec.iw as i64) << 15)
+        local cy_q16: i64 = ((spec.iy as i64) << 16) + (((spec.ih - sh_dy) as i64) << 15)
+        local card_hw_q16: i64 = (cw as i64) << 15
+        local card_hh_q16: i64 = (ch as i64) << 15
+
+        local rad_q16: i64 = (i32_max(1, math.scale_q16(2, sc)) as i64) << 16
+        if rad_q16 > card_hw_q16 then rad_q16 = card_hw_q16 end
+        if rad_q16 > card_hh_q16 then rad_q16 = card_hh_q16 end
+
+        local inner_hw_q16: i64 = card_hw_q16 - ((pad_px as i64) << 16)
+        local inner_hh_q16: i64 = card_hh_q16 - ((pad_px as i64) << 16)
+        if inner_hw_q16 < 32768 then inner_hw_q16 = 32768 end
+        if inner_hh_q16 < 32768 then inner_hh_q16 = 32768 end
+
+        // 4. Strict Clip-Rect & Bounding Box Clamping
+        local c_x0: i32 = i32_max(0, s.clip_x0)
+        local c_y0: i32 = i32_max(0, s.clip_y0)
+        local c_x1: i32 = i32_min(s.width as i32, s.clip_x1)
+        local c_y1: i32 = i32_min(s.height as i32, s.clip_y1)
+        if c_x0 >= c_x1 or c_y0 >= c_y1 then
+            return
+        end
+
+        local extra_px: i32 = i32_max(sh_blur_px + 2, ring_px + 2)
+        local bb_hw: i32 = ((((card_hw_q16 * abs_cos) + (card_hh_q16 * abs_sin)) >> 32) as i32) + extra_px + 2
+        local bb_hh: i32 = ((((card_hw_q16 * abs_sin) + (card_hh_q16 * abs_cos)) >> 32) as i32) + extra_px + sh_dy + 2
+        local cx_i: i32 = (cx_q16 >> 16) as i32
+        local cy_i: i32 = (cy_q16 >> 16) as i32
+
+        local x0: i32 = i32_max(c_x0, i32_max(spec.ix, cx_i - bb_hw))
+        local x1: i32 = i32_min(c_x1, i32_min(spec.ix + spec.iw, cx_i + bb_hw + 1))
+        local y0: i32 = i32_max(c_y0, i32_max(spec.iy, cy_i - bb_hh))
+        local y1: i32 = i32_min(c_y1, i32_min(spec.iy + spec.ih, cy_i + bb_hh + 1))
+        if x0 >= x1 or y0 >= y1 then
+            return
+        end
+
+        // 5. Precompute Palette, Shadow & Texture Steps (Zero Per-Pixel Divides)
+        local dark: bool = (tree.theme == (color.THEME_DARK as u32))
+        local matte_col: u32 = 0xFFFFFFFF
+        local vellum_col: u32 = 0xFFF4F4F2
+        local keyline_col: u32 = 0x24000000
+        local well_hair_col: u32 = 0x0F000000
+        local sh_alpha_max: u32 = 48
+        if dark then
+            matte_col = 0xFFEAE9E4
+            vellum_col = 0xFF2B2D31
+            keyline_col = 0x80000000
+            well_hair_col = 0x2E000000
+            sh_alpha_max = 96
+        end
+        local base_op_u32: u32 = spec.base_op as u32
+        sh_alpha_max = blit.mul255(sh_alpha_max, base_op_u32)
+
+        local accent500_rgb: u32 = render_accent_shade(tree, color.SHADE_500 as u32) & 0x00FFFFFF
+        local ring_q16: i64 = (ring_px as i64) << 16
+        local sh_blur_q16: i64 = (sh_blur_px as i64) << 16
+        local inv_sh_blur_q16: i64 = math.divide_signed_64(255 << 16, sh_blur_q16)
+        local sh_off_lx: i64 = (sh_dy as i64) * sin_q16
+        local sh_off_ly: i64 = (sh_dy as i64) * cos_q16
+
+        local u_step_q16: i64 = math.divide_signed_64(mw << 32, inner_hw_q16 << 1)
+        local v_step_q16: i64 = math.divide_signed_64(mh << 32, inner_hh_q16 << 1)
+
+        local pixels: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local src_px: *const u32 = spec.src_data as *const u32
+
+        local dx0_q16: i64 = ((x0 as i64) << 16) + 32768 - cx_q16
+        local dy0_q16: i64 = ((y0 as i64) << 16) + 32768 - cy_q16
+        local row_lx: i64 = ((dx0_q16 * cos_q16) + (dy0_q16 * sin_q16)) >> 16
+        local row_ly: i64 = ((-dx0_q16 * sin_q16) + (dy0_q16 * cos_q16)) >> 16
+
+        // 6. Incremental Q16.16 Scanline Pass (Gravity-True Shadow -> Selection Halo -> Print + Photo)
+        local py: i32 = y0
+        while py < y1 do
+            local lx: i64 = row_lx
+            local ly: i64 = row_ly
+            local row_off: u64 = (py as u64) * stride
+            local px: i32 = x0
+            while px < x1 do
+                local d_card: i64 = rrect_sdf_q16(lx, ly, card_hw_q16, card_hh_q16, rad_q16)
+                local idx: u64 = row_off + (px as u64)
+                local dst: u32 = pixels[idx]
+                local touched: bool = false
+
+                // Pass 1: Gravity-True Soft Drop Shadow at screen offset (0, +sh_dy)
+                if is_framed and sh_alpha_max > 0 and (base_op_u32 < 255 or d_card > -65536) then
+                    local d_sh: i64 = rrect_sdf_q16(lx - sh_off_lx, ly - sh_off_ly, card_hw_q16, card_hh_q16, rad_q16)
+                    if d_sh < sh_blur_q16 then
+                        local st_u32: u32 = 255
+                        if d_sh > 0 then
+                            local t_lin: i64 = ((sh_blur_q16 - d_sh) * inv_sh_blur_q16) >> 16
+                            if t_lin < 0 then t_lin = 0 end
+                            if t_lin > 255 then t_lin = 255 end
+                            st_u32 = (((t_lin * t_lin) + 128) >> 8) as u32
+                        end
+                        local sa: u32 = blit.mul255(sh_alpha_max, st_u32)
+                        if sa > 0 then
+                            dst = blit.blend_over(dst, sa << 24)
+                            touched = true
+                        end
+                    end
+                end
+
+                // Pass 2a: 2pt @accent-500 Outer Selection Halo when checked
+                if is_sel and d_card > -65536 and d_card < (ring_q16 + 32768) then
+                    local rcov_q16: i64 = 32768 - (d_card - ring_q16)
+                    if rcov_q16 > 0 then
+                        if rcov_q16 > 65536 then rcov_q16 = 65536 end
+                        local rcov_u8: u32 = (((rcov_q16 * 255) + 32768) >> 16) as u32
+                        local ra: u32 = blit.mul255(rcov_u8, base_op_u32)
+                        if ra > 0 then
+                            dst = blit.blend_over(dst, blit.premul_rgb(accent500_rgb, ra))
+                            touched = true
+                        end
+                    end
+                end
+
+                // Pass 2b: Paper Print Matte + Bilinear Rotated Photo + Hairlines
+                if d_card < 32768 then
+                    local cov_q16: i64 = 32768 - d_card
+                    if cov_q16 > 65536 then cov_q16 = 65536 end
+                    local cov_u8: u32 = (((cov_q16 * 255) + 32768) >> 16) as u32
+                    local final_op: u32 = blit.mul255(cov_u8, base_op_u32)
+                    if final_op > 0 then
+                        local card_px: u32 = matte_col
+                        local ax: i64 = lx
+                        if ax < 0 then ax = -ax end
+                        local ay: i64 = ly
+                        if ay < 0 then ay = -ay end
+
+                        if (not is_framed) or (ax <= inner_hw_q16 and ay <= inner_hh_q16) then
+                            local u_q16: i64 = (((lx + inner_hw_q16) * u_step_q16) >> 16) - 32768
+                            local v_q16: i64 = (((ly + inner_hh_q16) * v_step_q16) >> 16) - 32768
+                            local samp: u32 = sample_premul_bilinear(src_px, spec.src_w, spec.src_h, u_q16, v_q16)
+                            if is_framed then
+                                card_px = blit.blend_over(vellum_col, samp)
+                                if pad_px > 0 then
+                                    local dx_well: i64 = inner_hw_q16 - ax
+                                    local dy_well: i64 = inner_hh_q16 - ay
+                                    local d_well: i64 = dx_well
+                                    if dy_well < d_well then d_well = dy_well end
+                                    if d_well < 65536 then
+                                        card_px = blit.blend_over(card_px, well_hair_col)
+                                    end
+                                end
+                            else
+                                card_px = samp
+                            end
+                        end
+
+                        if is_framed and d_card > -65536 then
+                            card_px = blit.blend_over(card_px, keyline_col)
+                        end
+
+                        if final_op < 255 then
+                            local ca: u32 = blit.mul255((card_px >> 24) & 0xFF, final_op)
+                            local cr: u32 = blit.mul255((card_px >> 16) & 0xFF, final_op)
+                            local cg: u32 = blit.mul255((card_px >> 8) & 0xFF, final_op)
+                            local cb: u32 = blit.mul255(card_px & 0xFF, final_op)
+                            card_px = (ca << 24) | (cr << 16) | (cg << 8) | cb
+                        end
+
+                        dst = blit.blend_over(dst, card_px)
+                        touched = true
+                    end
+                end
+
+                if touched then
+                    pixels[idx] = dst
+                end
+
+                lx += cos_q16
+                ly -= sin_q16
+                px += 1
+            end
+            row_lx += sin_q16
+            row_ly += cos_q16
+            py += 1
+        end
+    end
+
     // Paint widget-specific foreground & controls
     function paint_widget_content(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32, xf: *const types.PaintXform)
         local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
@@ -1900,6 +2277,8 @@ region text
                 // Multi-slot lookup first, falling back to legacy single-slot PaintContext fields
                 local m_kind: u8 = types.MEDIA_SLOT_NONE
                 local m_fit: u8 = types.MEDIA_FIT_CONTAIN
+                local m_framed: bool = false
+                local m_tilt: i32 = 0
                 local m_w: u32 = 0
                 local m_h: u32 = 0
                 local m_data: *const u8 = 0 as *const u8
@@ -1910,7 +2289,9 @@ region text
                         local sl: *const types.MediaSlot = &ctx.media_slots[i]
                         if sl.node_id == node_id and (sl.data as u64) ~= 0 then
                             m_kind = sl.kind
-                            m_fit = sl.fit_mode
+                            m_fit = sl.fit_mode & types.MEDIA_FIT_MASK
+                            m_framed = ((sl.fit_mode & types.MEDIA_FIT_FLAG_FRAMED) ~= 0)
+                            m_tilt = sl.tilt_deg10 as i32
                             m_w = sl.w
                             m_h = sl.h
                             m_data = sl.data
@@ -1940,6 +2321,28 @@ region text
                 end
 
                 if m_kind == types.MEDIA_SLOT_RGBA and (m_data as u64) ~= 0 and m_w > 0 and m_h > 0 and base_op > 0 then
+                    if m_framed or m_tilt ~= 0 then
+                        local fspec: FramedMediaSpec
+                        fspec.node_id = node_id
+                        fspec.ix = ix
+                        fspec.iy = iy
+                        fspec.iw = iw
+                        fspec.ih = ih
+                        fspec.tilt_d10 = m_tilt
+                        fspec.src_w = m_w
+                        fspec.src_h = m_h
+                        fspec.scale_q16 = sc
+                        fspec.base_op = base_op
+                        if m_framed then
+                            fspec.framed = 1
+                        else
+                            fspec.framed = 0
+                        end
+                        fspec.fit_mode = m_fit
+                        fspec._pad0 = 0
+                        fspec.src_data = m_data
+                        paint_framed_tilted_rgba(tree, ctx, &fspec)
+                    else
                     local r_tl: i32 = math.scale_q16(st.radius.top, sc)
                     local r_tr: i32 = math.scale_q16(st.radius.right, sc)
                     local r_br: i32 = math.scale_q16(st.radius.bottom, sc)
@@ -2052,6 +2455,7 @@ region text
                             _pad = 0,
                         }
                         surf.blit_retina(ctx.surface, &bspec)
+                    end
                     end
                 elseif m_kind == types.MEDIA_SLOT_VEX and (m_data as u64) ~= 0 and m_len > 0 and (ctx.scratch as u64) ~= 0 then
                     local vspec: vec.RenderSpec = {

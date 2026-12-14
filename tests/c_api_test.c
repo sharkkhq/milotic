@@ -407,6 +407,142 @@ static void test_header_centering_and_surface_gradients(void) {
     report_suite("C4. HeaderBar True Full-Bar Centering, Justify Overrides & Surface Gradients");
 }
 
+static void test_framed_tilted_media_slots(void) {
+    CHECK(sizeof(milotic_media_slot_t) == 32, "milotic_media_slot_t ABI size == 32 bytes");
+
+    static const char *PHOTO_UIML =
+        "<window title=\"Darkroom Prints\" width=\"480\" height=\"300\">\n"
+        "  <box id=\"stage\" class=\"row\">\n"
+        "    <button id=\"tile-a\" class=\"flat\"><vector id=\"photo-a\"/></button>\n"
+        "    <vector id=\"photo-b\"/>\n"
+        "    <vector id=\"photo-tiny\"/>\n"
+        "    <vector id=\"photo-clip\"/>\n"
+        "  </box>\n"
+        "</window>\n";
+    static const char *PHOTO_CSS =
+        "#stage { background: #707070; padding: 20pt; gap: 16pt; grow: 1; align: start; }\n"
+        "#tile-a { padding: 0pt; }\n"
+        "#photo-a { width: 140pt; height: 110pt; }\n"
+        "#photo-b { width: 140pt; height: 110pt; }\n"
+        "#photo-tiny { width: 6pt; height: 6pt; }\n"
+        "#photo-clip { width: 12pt; height: 4pt; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c5 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c5 init ctx");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c5 default css");
+    CHECK(milotic_append_css(ctx, PHOTO_CSS, 0, NULL) == MILOTIC_OK, "c5 photo css");
+    CHECK(milotic_load_uiml(ctx, PHOTO_UIML, 0, NULL) == MILOTIC_OK, "c5 uiml");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_set_appearance(ctx, MILOTIC_THEME_LIGHT, MILOTIC_ACCENT_BLUE, 0);
+
+    int32_t id_a = milotic_find(ctx, "photo-a", 0);
+    int32_t id_b = milotic_find(ctx, "photo-b", 0);
+    int32_t id_tiny = milotic_find(ctx, "photo-tiny", 0);
+    int32_t id_clip = milotic_find(ctx, "photo-clip", 0);
+    CHECK(id_a >= 0 && id_b >= 0 && id_tiny >= 0 && id_clip >= 0, "c5 find photo nodes");
+
+    /* 32x24 vivid crimson premultiplied ARGB8888 test image */
+    uint32_t img[32 * 24];
+    for (int i = 0; i < 32 * 24; i++) {
+        img[i] = 0xFFD82020u;
+    }
+
+    milotic_media_slot_t slots[4];
+    memset(slots, 0, sizeof(slots));
+    slots[0].node_id    = id_a;
+    slots[0].kind       = MILOTIC_MEDIA_SLOT_RGBA;
+    slots[0].fit_mode   = MILOTIC_MEDIA_FIT_CONTAIN | MILOTIC_MEDIA_FIT_FLAG_FRAMED;
+    slots[0].tilt_deg10 = -27; /* -2.7 deg */
+    slots[0].w          = 32;
+    slots[0].h          = 24;
+    slots[0].data       = (const uint8_t *)img;
+    slots[0].len        = sizeof(img);
+
+    slots[1]            = slots[0];
+    slots[1].node_id    = id_b;
+    slots[1].tilt_deg10 = 19;  /* +1.9 deg */
+
+    slots[2]            = slots[0];
+    slots[2].node_id    = id_tiny;
+    slots[2].tilt_deg10 = 450;
+
+    slots[3]            = slots[0];
+    slots[3].node_id    = id_clip;
+    slots[3].tilt_deg10 = -450;
+
+    milotic_set_media_slots(ctx, slots, 4);
+    milotic_tick(ctx, 480, 300, 1000000000ULL);
+
+    uint32_t *fb1 = (uint32_t *)malloc(480u * 300u * sizeof(uint32_t));
+    uint32_t *fb2 = (uint32_t *)malloc(480u * 300u * sizeof(uint32_t));
+    CHECK(fb1 != NULL && fb2 != NULL, "c5 alloc framebuffers");
+
+    CHECK(milotic_paint(ctx, fb1, 480, 300, 480) >= 1, "c5 paint tilted framed prints");
+
+    /* Scan #photo-a region [20..160, 20..130] and #photo-b region [176..316, 20..130] */
+    int a_matte = 0, a_img = 0, a_shadow = 0;
+    int b_matte = 0, b_img = 0, b_shadow = 0;
+    for (int y = 20; y < 130; y++) {
+        for (int x = 20; x < 160; x++) {
+            uint32_t p = fb1[y * 480 + x];
+            uint32_t r = (p >> 16) & 0xFFu, g = (p >> 8) & 0xFFu, b = p & 0xFFu;
+            if (r >= 0xD8u && g >= 0xD8u && b >= 0xD8u) a_matte++;
+            if (r >= 0xB8u && g <= 0x48u && b <= 0x48u) a_img++;
+            if (r < 0x6Au && g < 0x6Au && b < 0x6Au) a_shadow++;
+        }
+        for (int x = 176; x < 316; x++) {
+            uint32_t p = fb1[y * 480 + x];
+            uint32_t r = (p >> 16) & 0xFFu, g = (p >> 8) & 0xFFu, b = p & 0xFFu;
+            if (r >= 0xD8u && g >= 0xD8u && b >= 0xD8u) b_matte++;
+            if (r >= 0xB8u && g <= 0x48u && b <= 0x48u) b_img++;
+            if (r < 0x6Au && g < 0x6Au && b < 0x6Au) b_shadow++;
+        }
+    }
+    CHECK(a_matte > 100 && a_img > 1000 && a_shadow > 40, "c5 photo-a (-2.7 deg) has paper matte + photo + drop shadow");
+    CHECK(b_matte > 100 && b_img > 1000 && b_shadow > 40, "c5 photo-b (+1.9 deg) has paper matte + photo + drop shadow");
+
+    /* Hover #photo-a -> straightens from -2.7 deg to 0 deg */
+    milotic_pointer_move(ctx, 90, 75);
+    milotic_tick(ctx, 480, 300, 1016000000ULL);
+    memcpy(fb2, fb1, 480u * 300u * sizeof(uint32_t));
+    CHECK(milotic_paint(ctx, fb2, 480, 300, 480) >= 1, "c5 paint hovered print");
+
+    int diff_a = 0;
+    for (int y = 20; y < 130; y++) {
+        for (int x = 20; x < 160; x++) {
+            if (fb1[y * 480 + x] != fb2[y * 480 + x]) diff_a++;
+        }
+    }
+    CHECK(diff_a > 50, "c5 STATE_HOVER straightens tilted photo-a");
+
+    /* Check #photo-b -> straightens & draws 2pt Blue @accent-500 outer halo */
+    milotic_set_checked(ctx, id_b, 1);
+    milotic_tick(ctx, 480, 300, 1032000000ULL);
+    CHECK(milotic_paint(ctx, fb2, 480, 300, 480) >= 1, "c5 paint checked print");
+
+    int b_halo = 0;
+    for (int y = 20; y < 130; y++) {
+        for (int x = 176; x < 316; x++) {
+            uint32_t p = fb2[y * 480 + x];
+            uint32_t r = (p >> 16) & 0xFFu, b = p & 0xFFu;
+            if (b > r + 40u) b_halo++;
+        }
+    }
+    CHECK(b_halo > 100, "c5 STATE_CHECKED draws Blue @accent-500 outer selection halo");
+
+    /* Tiny/clipped viewport safety check (zero crash) */
+    milotic_tick(ctx, 32, 24, 1048000000ULL);
+    CHECK(milotic_paint(ctx, fb2, 32, 24, 32) >= 1, "c5 paint heavily clipped tiny viewport safely");
+
+    free(fb2);
+    free(fb1);
+    free(arena);
+    report_suite("C5. MediaSlot Framed & Tilted Darkroom Prints, Hover Straightening & Selection Halo");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -416,6 +552,7 @@ int main(int argc, char **argv) {
     test_host_policy_and_painting(fonts, flen, icons, ilen);
     test_interactions_dynamic_and_multi_instance();
     test_header_centering_and_surface_gradients();
+    test_framed_tilted_media_slots();
 
     free(icons);
     free(fonts);

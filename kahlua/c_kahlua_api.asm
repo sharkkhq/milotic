@@ -324,7 +324,7 @@ cstr_len:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
-        frame save abi.s0, abi.s1, locals(e0: u64), align 16
+        frame save abi.s0, abi.s1, align 16
             r_s1 := a0
             t0 := r_s1
             if t0 == 0 then
@@ -334,12 +334,7 @@ cstr_len:
             end
             r_s0 = 0
             .L0:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s1 + r_s0]
             if t0 == 0 then
                 goto .L1
             end
@@ -526,7 +521,9 @@ kahlua_dispatch_entry:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, l7: u64), align 16
             r_s1 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s3 := a2
+            r_s3:32 := r_s3:32
             t0 := r_s1
             if t0 == 0 then
             t0 = 0
@@ -595,7 +592,7 @@ milotic_kahlua_footprint:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64), align 16
             r_s1 := a0
             r_s2 := a1
             r_s0 := r_s2
@@ -607,20 +604,36 @@ milotic_kahlua_footprint:
             t0 := r0
             r_s3 := t0
             t0 = 6296
-            a0 := t0
-            invoke align16
-            t0 := r0
             mem64[stack + frame.e0] = t0
-            a0 := r_s3
-            invoke align16
-            t0 := r0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
+            mem64[stack + frame.e0] = t0
+            t0 := r_s3
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            a0 := r_s0
-            invoke align16
-            t0 := r0
+            t0 := r_s0
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
@@ -658,21 +671,37 @@ milotic_kahlua_init_core:
             t0 := r0
             mem64[stack + frame.l6] = t0
             t0 = 6296
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s4 := t0
-            a0 = mem64[stack + frame.l6]
-            invoke align16
-            t0 := r0
+            t0 = mem64[stack + frame.l6]
+            t0 += 15
+            mem64[stack + frame.e0] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 &= t1
             mem64[stack + frame.l8] = t0
             t0 := r_s4
             t1 = mem64[stack + frame.l8]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            a0 := r_s3
-            invoke align16
-            t0 := r0
+            t0 := r_s3
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
@@ -693,15 +722,8 @@ milotic_kahlua_init_core:
             if r_s0 >=u t1 then
                 goto .L5
             end
-            t0 := r_s1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem8[t1] = t0
+            mem8[r_s1 + r_s0] = t0
             .L4:
             r_s0 += 1
             goto .L3
@@ -756,6 +778,7 @@ milotic_kahlua_init_core:
             a2 := r_s3
             invoke klua.kahlua_init
             t0 := r0
+            t0 = sext32(t0)
             if t0 ~= 0 then
             t0 = 0
             r0 := t0
@@ -905,7 +928,9 @@ milotic_kahlua_eval:
             a5 = 2048
             invoke klua.kahlua_eval
             mem64[stack + frame.l6] = r0
-            r_s1 := r1
+            t0 := r1
+            t0 = sext32(t0)
+            r_s1 := t0
             t0 = 0
             mem8[r_s0 + 2704] = t0
             t0 = mem64[stack + frame.l6]
@@ -1159,7 +1184,9 @@ milotic_kahlua_notify_resize:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -1211,8 +1238,11 @@ milotic_kahlua_notify_appearance:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             r_s3 := a3
+            r_s3:32 := r_s3:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -1348,7 +1378,9 @@ milotic_kahlua_tick:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s3 := a2
+            r_s3 = sext32(r_s3)
             r_s4 := a3
             t0 := r_s0
             if t0 == 0 then
@@ -1363,6 +1395,7 @@ milotic_kahlua_tick:
             a3 := r_s4
             invoke capi.milotic_tick
             t0 := r0
+            t0:32 := t0:32
             r_s1 := t0
             a0 := r_s0
             invoke sync_ui_to_bridge
@@ -1371,6 +1404,7 @@ milotic_kahlua_tick:
             a0 := t0
             invoke bridge.tick_toast_close
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             a0 := r_s0
             invoke sync_bridge_to_ui
@@ -1395,8 +1429,11 @@ milotic_kahlua_paint:
             r_s0 := a0
             r_s3 := a1
             r_s1 := a2
+            r_s1 = sext32(r_s1)
             r_s2 := a3
+            r_s2 = sext32(r_s2)
             r_s4 := a4
+            r_s4 = sext32(r_s4)
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -1411,6 +1448,7 @@ milotic_kahlua_paint:
             a4 := r_s4
             invoke capi.milotic_paint
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             t0 := r_s0
             t0 += 256
@@ -1461,9 +1499,15 @@ milotic_kahlua_paint_rgba:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l13: u64, e0: u64, e1: u64), align 16
             mem64[stack + frame.l0] = a0
             r_s3 := a1
-            mem64[stack + frame.l2] = a2
-            mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
+            t0 := a2
+            t0 = sext32(t0)
+            mem64[stack + frame.l2] = t0
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
+            t0 := a4
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
             t0 = mem64[stack + frame.l0]
             if t0 == 0 then
             t0 = 0
@@ -1479,6 +1523,7 @@ milotic_kahlua_paint_rgba:
             a4 = mem64[stack + frame.l4]
             invoke capi.milotic_paint
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l0]
             t0 += 256
@@ -1542,18 +1587,13 @@ milotic_kahlua_paint_rgba:
             if r_s0 >=s t0 then
                 goto .L17
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.e0] = t0
             t0 := r_s0
             t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t0 = mem64[stack + frame.e0]
             t0 += t1
-            t0 <<= 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem32[t0]
+            t0 = mem32[r_s3 + t0 * 4]
             r_s1 := t0
             t0 := r_s1
             t0 >>= 16
@@ -1966,6 +2006,7 @@ milotic_kahlua_register_native:
             r_s0 := a1
             r_s2 := a2
             r_s3 := a3
+            r_s3:32 := r_s3:32
             t0 := r_s1
             if t0 == 0 then
                 goto .L21
@@ -2011,7 +2052,9 @@ milotic_kahlua_arg_str:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s3 := a2
+            r_s3:32 := r_s3:32
             r_s0 := a3
             t0 := r_s1
             if t0 == 0 then
@@ -2064,7 +2107,9 @@ milotic_kahlua_arg_int:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s3 := a2
+            r_s3:32 := r_s3:32
             r_s1 := a3
             t0 := r_s0
             if t0 == 0 then
@@ -2097,7 +2142,9 @@ milotic_kahlua_arg_bool:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             t0 := r_s0
             if t0 == 0 then
                 goto .L25
@@ -2137,6 +2184,7 @@ milotic_kahlua_ret_nil:
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -2166,7 +2214,9 @@ milotic_kahlua_ret_bool:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -2197,6 +2247,7 @@ milotic_kahlua_ret_int:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
             t0 := r_s0
             if t0 == 0 then
@@ -2228,6 +2279,7 @@ milotic_kahlua_ret_str:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -2259,7 +2311,7 @@ milotic_kahlua_ret_str:
 end
 
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=422c841dcd3f3912f40b39f06df6c5f2949eeb40a6deadd611cc2d8aa8c863bd target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=b9cb463b9bf910de4fea64e7dc4ca423a353a55e4db6589c3c92c4154d1f1902 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=3d2e45e1316b525fedab5c5f1897c11645822270cea9e6aaf73cfcb0e0ab0399
 // @hydro-input kind=hydro path=c_kahlua_api.hydro ver=0.0.0 blake3=ed2a9cdacaf8e928fbdf24e06e65423989d383d1b0badaee83383ae8e0210b35
 // @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=6a1c18e47b80a43d0836a5ab0fa61634aab14d4c1f18e5118505201f4835407c
@@ -2281,13 +2333,13 @@ end
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=423d09494609b7090e512f72e70562e1321e199fa2592fd04e11ac883d181250
-// @hydro-input kind=hydro path=user/lib/milotic/c_api.hydro ver=0.0.0 blake3=c92127d29bca9db80d9db3f19d6074d939d63f8f0dd3c3c23fdc1467c07ac796
+// @hydro-input kind=hydro path=user/lib/milotic/c_api.hydro ver=0.0.0 blake3=108d78880ee410ad20e7a20d74d227623ba02290ef979a34e985663a5ca46c1e
 // @hydro-input kind=hydro path=user/lib/milotic/css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
 // @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
 // @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
 // @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=4a2bf27ebf10583944cef691e1af3152c8503db1bfe1cb5253c120755b30a935
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=70b7208d52aaab993f924caf33a3f8e36992185f573c26665720c6b2c8653ec8
-// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=71226bb226bceac91b35722dcfbdfecd0bd34edabde9b1fa9bf57d6b2cc4b388
+// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=392894b375516e000b388e57b7d6d48b6f8bf4de25f7bb81d0b00e48f34e0a2a
+// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=cbd708ece9b1d6144991f440af88495b44f0e181df586cec6a6830b8e8a464c1
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3

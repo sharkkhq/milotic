@@ -221,10 +221,12 @@ export const MEDIA_SLOT_NONE: u8 = 0
 export const MEDIA_SLOT_RGBA: u8 = 1
 export const MEDIA_SLOT_VEX: u8  = 2
 
-// Media fit modes for MediaSlot.fit_mode
-export const MEDIA_FIT_CONTAIN: u8  = 0
-export const MEDIA_FIT_COVER: u8    = 1
-export const MEDIA_FIT_CENTERED: u8 = 2
+// Media fit modes for MediaSlot.fit_mode (low nibble = fit mode, high bits = flags)
+export const MEDIA_FIT_CONTAIN: u8     = 0
+export const MEDIA_FIT_COVER: u8       = 1
+export const MEDIA_FIT_CENTERED: u8    = 2
+export const MEDIA_FIT_MASK: u8        = 0x0F
+export const MEDIA_FIT_FLAG_FRAMED: u8 = 0x80
 
 // CSS enum encodings
 export const DISPLAY_FLEX: u8   = 0
@@ -802,14 +804,14 @@ end
 const assert(sizeof(UiEvent) == 32)
 
 export struct MediaSlot
-    node_id:  i32        // +0
-    kind:     u8         // +4 (1 = rgba raster, 2 = vex)
-    fit_mode: u8         // +5 (0 = contain, 1 = cover, 2 = centered)
-    _pad:     u16        // +6
-    w:        u32        // +8
-    h:        u32        // +12
-    data:     *const u8  // +16
-    len:      u64        // +24
+    node_id:    i32        // +0
+    kind:       u8         // +4 (1 = rgba raster, 2 = vex)
+    fit_mode:   u8         // +5 (low nibble: 0=contain, 1=cover, 2=centered; 0x80=framed)
+    tilt_deg10: i16        // +6 (signed tenths of a degree, -450..+450; 0 = straight)
+    w:          u32        // +8
+    h:          u32        // +12
+    data:       *const u8  // +16
+    len:        u64        // +24
 end
 const assert(sizeof(MediaSlot) == 32)
 

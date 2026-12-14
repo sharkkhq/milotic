@@ -320,6 +320,13 @@ region text
         return types.OK
     end
 
+    export function milotic_set_media_slots(ctx: *MiloticCtx, slots: *const types.MediaSlot, count: u32)
+        if (ctx as u64) == 0 then return end
+        ctx.paint_ctx.media_slots = slots
+        ctx.paint_ctx.media_slot_count = count
+        ctx.tree.dirty_full = 1
+    end
+
     export function milotic_set_appearance(ctx: *MiloticCtx, theme: u32, accent: u32, now_ns: u64)
         if (ctx as u64) == 0 then return end
         ctx.theme = theme

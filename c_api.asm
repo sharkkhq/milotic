@@ -215,6 +215,13 @@ contract milotic_load_icons_vpk
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+// hydro: function milotic_set_media_slots(ctx: *MiloticCtx, slots: *const types.MediaSlot, count: u32)
+contract milotic_set_media_slots
+    inputs    abi.arg0, abi.arg1, abi.arg2
+    outputs   none
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
+    stack_net 0
+end
 // hydro: function milotic_set_appearance(ctx: *MiloticCtx, theme: u32, accent: u32, now_ns: u64)
 contract milotic_set_appearance
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
@@ -629,7 +636,7 @@ cstr_len:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
-        frame save abi.s0, abi.s1, locals(e0: u64), align 16
+        frame save abi.s0, abi.s1, align 16
             r_s1 := a0
             t0 := r_s1
             if t0 == 0 then
@@ -639,12 +646,7 @@ cstr_len:
             end
             r_s0 = 0
             .L0:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s1 + r_s0]
             if t0 == 0 then
                 goto .L1
             end
@@ -808,6 +810,7 @@ note_event:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
+            r_s0:32 := r_s0:32
             if r_s0 ~= 0 then
             t0 := r_s1
             t1 = 13145
@@ -831,16 +834,22 @@ milotic_footprint:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
-        frame save abi.lr, abi.s0, abi.s1, locals(l1: u8[32], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, locals(l1: u8[32], e0: u64, e1: u64), align 16
             r_s1 := a0
             a0 := r_s1
             addr_stack @t0, frame.l1
             a1 := t0
             invoke resolve_limits
             t0 = 13152
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 := t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0]
@@ -849,15 +858,27 @@ milotic_footprint:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 4]
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 8]
@@ -866,9 +887,15 @@ milotic_footprint:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 12]
@@ -877,9 +904,15 @@ milotic_footprint:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 16]
@@ -888,9 +921,15 @@ milotic_footprint:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 20]
@@ -899,21 +938,39 @@ milotic_footprint:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 24]
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             addr_stack @t0, frame.l1
             t0 = mem32[t0 + 28]
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s0 += t0
             t0 := r_s0
             r0 := t0
@@ -963,15 +1020,8 @@ milotic_init:
             if r_s3 >=u t1 then
                 goto .L4
             end
-            t0 := r_s2
-            mem64[stack + frame.e1] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem8[t1] = t0
+            mem8[r_s2 + r_s3] = t0
             .L3:
             r_s3 += 1
             goto .L2
@@ -979,9 +1029,15 @@ milotic_init:
             t0 := r_s2
             r_s0 := t0
             t0 = 13152
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 := t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -996,9 +1052,15 @@ milotic_init:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1008,9 +1070,15 @@ milotic_init:
             mem64[stack + frame.l9] = t0
             addr_stack @t0, frame.l4
             t0 = mem32[t0 + 4]
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1025,9 +1093,15 @@ milotic_init:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1042,9 +1116,15 @@ milotic_init:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1059,9 +1139,15 @@ milotic_init:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1076,9 +1162,15 @@ milotic_init:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1088,9 +1180,15 @@ milotic_init:
             mem64[stack + frame.l14] = t0
             addr_stack @t0, frame.l4
             t0 = mem32[t0 + 24]
-            a0 := t0
-            invoke align16
-            t0 := r0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 += 15
+            mem64[stack + frame.e1] = t0
+            t0 = 15
+            t0 = ~t0
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             r_s1 += t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -1110,6 +1208,7 @@ milotic_init:
             a4 := t0
             invoke milotic.init_tree
             t0 := r0
+            t0:32 := t0:32
             t0 := r_s0
             a0 := t0
             a1 = mem64[stack + frame.l13]
@@ -1131,6 +1230,7 @@ milotic_init:
             a4 := t0
             invoke milotic.init_stylesheet
             t0 := r0
+            t0:32 := t0:32
             t0 := r_s0
             t1 = 10448
             t0 += t1
@@ -1601,6 +1701,49 @@ milotic_load_icons_vpk:
     end
 
 align 4
+milotic_set_media_slots:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+        frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
+            r_s0 := a0
+            r_s1 := a1
+            r_s2 := a2
+            r_s2:32 := r_s2:32
+            t0 := r_s0
+            if t0 == 0 then
+            goto .ret
+            end
+            t0 := r_s0
+            t1 = 12952
+            t0 += t1
+            t0 += 96
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t1 = mem64[stack + frame.e0]
+            mem64[t1] = t0
+            t0 := r_s0
+            t1 = 12952
+            t0 += t1
+            t0 += 104
+            mem64[stack + frame.e0] = t0
+            t0 := r_s2
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            t0 := r_s0
+            t0 += 200
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        .ret:
+        end
+        ret
+    end
+
+align 4
 milotic_set_appearance:
     do
         let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
@@ -1610,7 +1753,9 @@ milotic_set_appearance:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             r_s3 := a3
             t0 := r_s0
             if t0 == 0 then
@@ -1694,7 +1839,9 @@ milotic_set_scale:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
             r_s3 := a2
+            r_s3:32 := r_s3:32
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -1741,6 +1888,7 @@ milotic_set_reduce_motion:
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -1791,6 +1939,7 @@ milotic_load_uiml:
             a3 := t0
             invoke milotic.load_uiml
             t0 := r0
+            t0:32 := t0:32
             r_s2 := t0
             addr_stack @t0, frame.l5
             a0 := t0
@@ -1863,6 +2012,7 @@ milotic_load_css:
             a3 := t0
             invoke milotic.load_css
             t0 := r0
+            t0:32 := t0:32
             r_s2 := t0
             addr_stack @t0, frame.l5
             a0 := t0
@@ -1935,6 +2085,7 @@ milotic_append_css:
             a3 := t0
             invoke milotic.append_css
             t0 := r0
+            t0:32 := t0:32
             r_s2 := t0
             addr_stack @t0, frame.l5
             a0 := t0
@@ -1978,7 +2129,9 @@ milotic_tick:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s3 := a2
+            r_s3 = sext32(r_s3)
             r_s4 := a3
             t0 := r_s0
             if t0 == 0 then
@@ -1997,6 +2150,7 @@ milotic_tick:
             a1 := r_s4
             invoke milotic.tick_animations
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
@@ -2124,6 +2278,7 @@ milotic_tick:
             a0 := t0
             invoke milotic.has_active_anim
             t0 := r0
+            t0:32 := t0:32
             if t0 ~= 0 then
             t0 = 2
             r_s1 |= t0
@@ -2191,7 +2346,9 @@ milotic_dirty_rects:
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l5: u64, e0: u64, e1: u64, e2: u64), align 16
             r_s1 := a0
             r_s2 := a1
-            mem64[stack + frame.l2] = a2
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
             r_s4 := a3
             t0 := r_s1
             if t0 == 0 then
@@ -2344,10 +2501,18 @@ swizzle_argb_to_rgba_rect:
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l11: u64, e0: u64, e1: u64), align 16
             r_s3 := a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
-            mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
-            mem64[stack + frame.l5] = a5
+            t0 := a2
+            t0 = sext32(t0)
+            mem64[stack + frame.l2] = t0
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
+            t0 := a4
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := a5
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.l6] = t0
             .L18:
@@ -2366,18 +2531,13 @@ swizzle_argb_to_rgba_rect:
             if r_s0 >=s t0 then
                 goto .L21
             end
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.e0] = t0
             t0 := r_s0
             t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t0 = mem64[stack + frame.e0]
             t0 += t1
-            t0 <<= 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem32[t0]
+            t0 = mem32[r_s3 + t0 * 4]
             r_s1 := t0
             t0 := r_s1
             t0 >>= 16
@@ -2438,9 +2598,15 @@ paint_impl:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l13: u64, e0: u64, e1: u64, e2: u64), align 16
             r_s0 := a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
-            mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
+            t0 := a2
+            t0 = sext32(t0)
+            mem64[stack + frame.l2] = t0
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
+            t0 := a4
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
             mem64[stack + frame.l5] = a5
             t0 := r_s0
             if t0 == 0 then
@@ -2712,8 +2878,11 @@ milotic_paint:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             r_s3 := a3
+            r_s3 = sext32(r_s3)
             r_s4 := a4
+            r_s4 = sext32(r_s4)
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -2737,8 +2906,11 @@ milotic_paint_rgba:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             r_s3 := a3
+            r_s3 = sext32(r_s3)
             r_s4 := a4
+            r_s4 = sext32(r_s4)
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -2761,7 +2933,9 @@ milotic_pointer_move:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -2776,6 +2950,7 @@ milotic_pointer_move:
             a2 := r_s2
             invoke milotic.on_pointer_move
             t0 := r0
+            t0:32 := t0:32
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke note_event
@@ -2822,9 +2997,13 @@ milotic_pointer_button:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             r_s3 := a3
+            r_s3:32 := r_s3:32
             r_s4 := a4
+            r_s4:32 := r_s4:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -2841,6 +3020,7 @@ milotic_pointer_button:
             a4 := r_s4
             invoke milotic.on_pointer_button
             t0 := r0
+            t0:32 := t0:32
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke note_event
@@ -2859,9 +3039,13 @@ milotic_scroll:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             r_s3 := a3
+            r_s3 = sext32(r_s3)
             r_s4 := a4
+            r_s4 = sext32(r_s4)
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -2890,9 +3074,13 @@ milotic_key:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             r_s2 := a2
+            r_s2:32 := r_s2:32
             r_s3 := a3
+            r_s3:32 := r_s3:32
             r_s4 := a4
+            r_s4:32 := r_s4:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -2909,6 +3097,7 @@ milotic_key:
             a4 := r_s4
             invoke milotic.on_key
             t0 := r0
+            t0:32 := t0:32
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke note_event
@@ -2947,6 +3136,7 @@ milotic_paste_utf8:
             a2 := r_s3
             invoke milotic.paste_text
             t0 := r0
+            t0:32 := t0:32
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke note_event
@@ -2965,6 +3155,7 @@ milotic_set_backdrop:
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -2993,6 +3184,7 @@ milotic_set_maximized:
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -3439,7 +3631,9 @@ milotic_add_node:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s3 := a2
+            r_s3:32 := r_s3:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
@@ -3456,6 +3650,7 @@ milotic_add_node:
             a2 := t0
             invoke types.add_node
             t0 := r0
+            t0 = sext32(t0)
             r_s1 := t0
             if r_s1 >=s 0 then
             t0 := r_s0
@@ -3495,6 +3690,7 @@ milotic_clear_children:
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
                 goto .L52
@@ -3557,6 +3753,7 @@ milotic_set_id:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, e0: u64), align 16
             r_s0 := a0
             r_s3 := a1
+            r_s3 = sext32(r_s3)
             r_s1 := a2
             r_s4 := a3
             t0 := r_s0
@@ -3577,6 +3774,7 @@ milotic_set_id:
             a3 = mem64[stack + frame.l4]
             invoke types.set_id
             t0 := r0
+            t0:32 := t0:32
             r_s2 := t0
             if r_s2 == 0 then
             t0 := r_s0
@@ -3604,6 +3802,7 @@ milotic_set_text:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -3623,7 +3822,9 @@ milotic_set_text:
             a2 := r_s1
             a3 := r_s4
             invoke types.set_text_changed
-            mem64[stack + frame.l5] = r0
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
@@ -3651,6 +3852,7 @@ milotic_set_text_value:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -3685,6 +3887,7 @@ milotic_get_text:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             t0 := r_s0
             if t0 == 0 then
@@ -3755,6 +3958,7 @@ milotic_get_text_value:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             t0 := r_s0
             if t0 == 0 then
@@ -3825,7 +4029,9 @@ milotic_set_value:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             t0 := r_s0
             if t0 == 0 then
                 goto .L58
@@ -3870,6 +4076,7 @@ milotic_get_value:
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
                 goto .L60
@@ -3914,7 +4121,9 @@ milotic_set_checked:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2:32 := r_s2:32
             t0 := r_s0
             if t0 == 0 then
                 goto .L62
@@ -3966,6 +4175,7 @@ milotic_get_checked:
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
                 goto .L64
@@ -4018,6 +4228,7 @@ milotic_add_class:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -4037,7 +4248,9 @@ milotic_add_class:
             a2 := r_s1
             a3 := r_s4
             invoke types.add_class_changed
-            mem64[stack + frame.l5] = r0
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
@@ -4072,6 +4285,7 @@ milotic_remove_class:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -4091,7 +4305,9 @@ milotic_remove_class:
             a2 := r_s1
             a3 := r_s4
             invoke types.remove_class_changed
-            mem64[stack + frame.l5] = r0
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
@@ -4126,7 +4342,9 @@ milotic_set_disabled:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2:32 := r_s2:32
             t0 := r_s0
             if t0 == 0 then
                 goto .L66
@@ -4178,6 +4396,7 @@ milotic_set_icon:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -4212,6 +4431,7 @@ milotic_set_tooltip:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
             r_s0 := a0
             r_s2 := a1
+            r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
             t0 := r_s0
@@ -4246,6 +4466,7 @@ milotic_set_active_child:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, e0: u64), align 16
             r_s0 := a0
             r_s3 := a1
+            r_s3 = sext32(r_s3)
             r_s1 := a2
             r_s4 := a3
             t0 := r_s0
@@ -4266,6 +4487,7 @@ milotic_set_active_child:
             a3 = mem64[stack + frame.l4]
             invoke types.set_active_child
             t0 := r0
+            t0:32 := t0:32
             r_s2 := t0
             if r_s2 == 0 then
             t0 := r_s0
@@ -4298,6 +4520,7 @@ milotic_focus:
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -4321,7 +4544,9 @@ milotic_scroll_to:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -4346,7 +4571,9 @@ milotic_menu_begin:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -4375,6 +4602,7 @@ milotic_menu_add_item:
             r_s2 := a3
             mem64[stack + frame.l4] = a4
             r_s3 := a5
+            r_s3:32 := r_s3:32
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -4504,8 +4732,11 @@ milotic_popover_show:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l4: u8[48], e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1 = sext32(r_s1)
             r_s2 := a2
+            r_s2 = sext32(r_s2)
             r_s3 := a3
+            r_s3:32 := r_s3:32
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -4593,7 +4824,9 @@ milotic_dialog_open:
             r_s2 := a2
             r_s3 := a3
             r_s4 := a4
-            mem64[stack + frame.l5] = a5
+            t0 := a5
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
             t0 := r_s0
             if t0 == 0 then
             goto .ret
@@ -4694,6 +4927,7 @@ milotic_chooser_open:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u8[56], e0: u64), align 16
             r_s0 := a0
             r_s3 := a1
+            r_s3:32 := r_s3:32
             r_s1 := a2
             r_s4 := a3
             r_s2 := a4
@@ -4760,6 +4994,7 @@ milotic_chooser_add_entry:
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
+            r_s3:32 := r_s3:32
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
@@ -4814,18 +5049,18 @@ milotic_chooser_dismiss:
 end
 
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=1aaae2aa58af5053134b2d340d81d9f7b0d432f199db23b5be9876652c747890 target=portable
-// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=c92127d29bca9db80d9db3f19d6074d939d63f8f0dd3c3c23fdc1467c07ac796
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=453e64bb607152cc39f0e34fda33f94ef524cdc6d8814460bce6dca3593fa490
-// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=6a802a7221acbcab710c201863ebfa9921fef113b0a411d195554ded14ed1903
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=f2e1501561795bed3d56a9b52c802ff8648b0ff4243fa1fcbe1b0be0278fe6af
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=35906b1ccd07d7cd66866868a10ff091e3a672c758bcf305bebdf0af6427cab8
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f00c90ae05bb56dc3ada450d6cb5f9b8557d7864dd3f95582a1ea638fcfe5e64
+// @hydro-tool ver=0.1.0 commit=dev blake3=b9cb463b9bf910de4fea64e7dc4ca423a353a55e4db6589c3c92c4154d1f1902 target=portable
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=108d78880ee410ad20e7a20d74d227623ba02290ef979a34e985663a5ca46c1e
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=4a2bf27ebf10583944cef691e1af3152c8503db1bfe1cb5253c120755b30a935
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=392894b375516e000b388e57b7d6d48b6f8bf4de25f7bb81d0b00e48f34e0a2a
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=71226bb226bceac91b35722dcfbdfecd0bd34edabde9b1fa9bf57d6b2cc4b388
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=cbd708ece9b1d6144991f440af88495b44f0e181df586cec6a6830b8e8a464c1
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=2eb9bb42c428fee5727a0d53a4617cf72f134d6226c847fdc27272ac9fb88d21
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
