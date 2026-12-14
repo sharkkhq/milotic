@@ -3,7 +3,7 @@
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/motion.asm" as motion
 import "user/lib/gfx/font.asm" as font
-import "user/lib/milotic/types.asm" as types
+import "./types.asm" as types
 contract i32_max
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
@@ -13002,7 +13002,7 @@ _hstr_2846:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2408fc264375f14a14dc97cbd199b9d1d86bdc5074705392c85c367a14d78a05 target=portable
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=a79b81f10dfcab56941e6647f80a5c7dac7ec83699748c1b901bebc89d285674
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=bf405e6890ccc15948a5b3207d088cafbc63a772fd4ce2bf9c7517c4c9f9c7d9
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=dcffc9d9d270b663ff38285669c3a0c0aa6c15482b65cf4e1fb098140ae46042

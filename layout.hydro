@@ -13,7 +13,7 @@
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/motion.asm" as motion
 import "user/lib/gfx/font.asm" as font
-import "user/lib/milotic/types.hydro" as types
+import "./types.hydro" as types
 
 region text
 

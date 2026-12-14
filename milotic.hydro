@@ -5,11 +5,11 @@
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/font.asm" as font
 import "user/lib/gfx/motion.asm" as motion
-import "user/lib/milotic/types.hydro" as types
-import "user/lib/milotic/uiml.hydro" as uiml
-import "user/lib/milotic/css.hydro" as css
-import "user/lib/milotic/layout.hydro" as lay
-import "user/lib/milotic/render.hydro" as ren
+import "./types.hydro" as types
+import "./uiml.hydro" as uiml
+import "./css.hydro" as css
+import "./layout.hydro" as lay
+import "./render.hydro" as ren
 
 const RESIZE_BORDER_PT: i32 = 6
 

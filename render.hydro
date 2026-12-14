@@ -10,8 +10,8 @@ import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
-import "user/lib/milotic/types.hydro" as types
-import "user/lib/milotic/layout.hydro" as layout
+import "./types.hydro" as types
+import "./layout.hydro" as layout
 
 struct PaintXform
     dx_px:    i32

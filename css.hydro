@@ -3,7 +3,7 @@
 // Zero runtime string matching per frame; live Light/Dark & 8 Aqua accent ramps via user/lib/gfx/color.asm.
 
 import "user/lib/gfx/color.asm" as color
-import "user/lib/milotic/types.hydro" as types
+import "./types.hydro" as types
 
 // Built-in dynamic semantic token IDs (stored in ColorRef._p0)
 const TOK_ACCENT: u8             = 1

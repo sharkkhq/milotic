@@ -8,8 +8,8 @@ import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
-import "user/lib/milotic/types.asm" as types
-import "user/lib/milotic/layout.asm" as layout
+import "./types.asm" as types
+import "./layout.asm" as layout
 struct PaintXform, layout=c
     dx_px: u32 // hydro: i32
     dy_px: u32 // hydro: i32
@@ -22797,8 +22797,8 @@ _hstr_19779:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2408fc264375f14a14dc97cbd199b9d1d86bdc5074705392c85c367a14d78a05 target=portable
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=f456ddce5ea7ac2d2f142d48559276f97d6120a919659b458fcaf2ed52ed8260
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=26ef63352208f7fba51d2c54355ebeb93157e7e6db55a7496c52c8b77b590564
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=bf405e6890ccc15948a5b3207d088cafbc63a772fd4ce2bf9c7517c4c9f9c7d9
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=dbb24661ea6d641e2907e021347ba89161515c91e89fe6ec5f6db3b983716665
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0

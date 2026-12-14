@@ -2,7 +2,7 @@
 // Normative Spec: docs/spec/15-milotic-uiml-and-css.md §2–§3, §6
 // Zero tag-soup recovery, zero recursion, zero hidden allocations, dual-arch portable.
 
-import "user/lib/milotic/types.hydro" as types
+import "./types.hydro" as types
 
 struct Parser
     src:      *const u8

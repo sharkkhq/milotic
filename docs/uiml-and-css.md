@@ -1,0 +1,281 @@
+# Milotic UIML v1 & Scoped CSS v1 Specification
+
+**Status:** Normative Specification, v1.0 (Finite Scope — Anti-Browser-Creep Gate)  
+**Scope:** Declarative UI markup (**UIML**, `.uiml`) and scoped styling (**CSS**, `.css`) implemented by Milotic (`types.hydro`, `uiml.hydro`, `css.hydro`, `styles/system.css`).
+
+---
+
+## 1. Purpose & Anti-Browser-Creep Invariant
+
+Milotic is a freestanding, zero-hidden-allocation client-side UI framework for native desktop applications. It provides crisp elementary/Pantheon defaults and expressive custom layouts without ever growing into a web browser engine.
+
+Any tag, selector combinator, at-rule, or CSS property outside the finite tables in Sections 2–5 is **forbidden by default** and rejected at parse time with line/column diagnostics. Extending the language requires an explicit amendment to this specification justified against Section 7 (Refusal Ledger).
+
+---
+
+## 2. UIML v1 (`.uiml`) — Strict Single-Pass Grammar
+
+UIML is strict UTF-8 element markup parsed in **one linear pass** using an explicit bounded stack (`MAX_DEPTH = 32`, zero recursion, zero backtracking, zero tag-soup recovery).
+
+```ebnf
+document   = { ws | comment }, element, { ws | comment }, EOF ;
+element    = "<", tag, { ws1, attr }, ws, "/>"
+           | "<", tag, { ws1, attr }, ws, ">", { child }, "</", tag, ">" ;
+child      = element | comment | text_run ;   (* text_run permitted ONLY inside text leaf tags *)
+attr       = ident, "=", "\"", attr_chars, "\"" ;
+comment    = "<!--", comment_chars, "-->" ;   (* non-nested *)
+tag        = lower, { lower | digit | "-" } ;
+ident      = lower, { lower | digit | "-" } ;
+ws         = { " " | "\t" | "\n" } ;
+ws1        = ( " " | "\t" | "\n" ), ws ;
+```
+
+### 2.1 Strict Parse Invariants
+
+1. **UTF-8 & Line Endings:** UTF-8 BOM (`EF BB BF`, `ERR_BOM`) and bare CR (`0x0D`, `ERR_BARE_CR`) are immediate parse errors. Only LF (`\n`), HT (`\t`), and SP (` `) are recognized as whitespace.
+2. **No Tag-Soup Recovery:** Empty input, unclosed tags (`ERR_UNCLOSED_TAG`), mismatched closing tags (`ERR_MISMATCHED_TAG`), unknown tags (`ERR_UNKNOWN_TAG`), unquoted attributes (`ERR_UNQUOTED_ATTR`), duplicate attributes on the same element (`ERR_DUPLICATE_ATTR`, up to 32 attributes tracked per tag), `<` inside attribute values (`ERR_SYNTAX`), and trailing content after the root element (`ERR_TRAILING_CONTENT`) all fail immediately with `(error_code, line, column)`.
+3. **Exactly 5 Entities:** Only `&amp;` (`&`), `&lt;` (`<`), `&gt;` (`>`), `&quot;` (`"`), and `&apos;` (`'`) are decoded in attribute values and text runs. Numeric character references, DTDs, CDATA sections, processing instructions, and all other named entities fail with `ERR_INVALID_ENTITY`.
+4. **No Mixed Inline/Block Content:** Non-whitespace text runs are permitted **only** inside the 5 designated text-bearing leaf tags:
+   - `<label>`
+   - `<button>`
+   - `<back-button>`
+   - `<check-box>`
+   - `<radio-button>`
+
+   Non-whitespace text inside any other element fails with `ERR_UNEXPECTED_TEXT`. Leading and trailing ASCII formatting whitespace (` `, `\t`, `\n`) is trimmed from text runs; whitespace-only runs between container children are discarded without consuming string-arena space.
+5. **Comments:** Non-nested `<!-- ... -->` comments are stripped during parsing. Unterminated comments fail with `ERR_SYNTAX`.
+6. **Declarative Event Attributes (No Inline Code):** Event attributes (`on-click`, `on-change`, `on-toggle`, `on-input`, `on-close`, `on-submit`, `on-drop`, `on-double-click`, `on-context-menu`) name a handler identifier dispatched by the host controller or scripting bridge. Inline executable code is never evaluated.
+
+---
+
+## 3. Frozen UIML Tag Set (24 Tags)
+
+Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNOWN_TAG`.
+
+### 3.1 Common Attributes (All Tags)
+
+| Attribute | Values & Behavior |
+| :--- | :--- |
+| `id` | Unique element identifier (FNV-1a hashed for `find_by_id` and `#id` CSS matching) |
+| `class` | Space-separated list of up to `8` CSS class names (`ERR_MAX_CLASSES` if exceeded) |
+| `disabled` | `"true"` sets `:disabled` state |
+| `slot` | `"start"` \| `"center"` \| `"end"` (HeaderBar child placement) |
+| `tooltip` | Hover tooltip text string |
+| `tooltip-placement` | `"top"`, `"top-start"`, `"top-end"`, `"bottom"`, `"bottom-start"`, `"bottom-end"`, `"left"`, `"left-start"`, `"left-end"`, `"right"`, `"right-start"`, `"right-end"`, `"auto"`, `"auto-start"`, `"auto-end"`, `"center"` |
+| `on-click`, `on-change`, `on-toggle`, `on-input`, `on-close` | Primary event handler name (`on_primary` slot) |
+| `on-submit`, `on-drop` | Secondary event handler name (`on_secondary` slot) |
+| `on-double-click` | Double-click handler name (`on_dblclick` slot) |
+| `on-context-menu` | Secondary-click context-menu handler name (`on_context` slot) |
+
+### 3.2 Top-Level & Window Chrome (3 Tags)
+
+| Tag | Role | Tag-Specific Attributes |
+| :--- | :--- | :--- |
+| `<window>` | Root window container (resizable by default) | `title`, `width`, `height`, `min-width`, `min-height`, `resizable` (`"true"`\|`"false"`), `frameless` (`"true"`) |
+| `<header-bar>` | Client-side header bar with `start`/`center`/`end` slots, window buttons (governed by `HostPolicy`), drag-move & double-click maximize | `title`, `label` |
+| `<back-button>` | Pointed back-navigation button (text leaf) | `label`, `on-click` |
+
+### 3.3 Layout Containers (7 Tags)
+
+| Tag | Role | Tag-Specific Attributes |
+| :--- | :--- | :--- |
+| `<box>` | Generic Flex container (default `display: flex`, `direction: column`) | `direction` (`"row"`\|`"horizontal"`), `gap`, `min-width`, `min-height` |
+| `<grid>` | Explicit 2D Grid container (default `display: grid`, `gap: 12pt`) | `columns` (integer `1..16` -> `repeat(n, 1fr)`), `gap`, `min-width`, `min-height` |
+| `<split-pane>` | Resizable two-child horizontal or vertical pane (default `direction: row`, `220pt` split) | `direction` (`"row"`\|`"horizontal"`), `position` (initial split offset in `pt`) |
+| `<stack>` | Single-visible-child view switcher | `active` (child `id` to display) |
+| `<scroll-view>` | Clipped scrollable viewport with overlay scrollbars (default `overflow: scroll`) | `min-width`, `min-height` |
+| `<list-box>` | Vertical selectable row list (direct children act as selectable rows) | `gap` |
+| `<overlay>` | Base child + floating overlay children (e.g., toasts, popovers, badges) | — |
+
+### 3.4 Interactive Controls (9 Tags)
+
+| Tag | Role | Tag-Specific Attributes |
+| :--- | :--- | :--- |
+| `<button>` | Push, flat, suggested, destructive, or linked button (text leaf) | `label`, `icon`, `on-click` |
+| `<mode-buttons>` | Segmented control | `items`, `selected` (0-based index), `on-change` |
+| `<switch>` | Pill toggle switch (`44pt × 24pt`) | `checked` (`"true"`), `on-toggle` |
+| `<check-box>` | Checkbox (text leaf) | `label`, `checked` (`"true"`), `mixed` (`"true"`), `on-toggle` |
+| `<radio-button>` | Radio button (text leaf) | `label`, `group` (radio group name; defaults to sibling scope), `checked` (`"true"`), `on-toggle` |
+| `<text-field>` | Single-line UTF-8 editable text entry | `value`, `placeholder`, `on-input`, `on-submit` |
+| `<search-field>` | Search entry with search and clear icons | `value`, `placeholder`, `on-input`, `on-submit` |
+| `<slider>` | Continuous/stepped range slider | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
+| `<spin-button>` | Numeric stepper field | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
+
+### 3.5 Display & Media (5 Tags)
+
+| Tag | Role | Tag-Specific Attributes |
+| :--- | :--- | :--- |
+| `<label>` | Styled single-line or wrapped text leaf | `label` (or element text content) |
+| `<progress-bar>` | Determinate progress bar | `fraction` (`0.0`..`1.0`, parsed to `0..1000` integer permille) |
+| `<icon>` | Symbolic or full-color icon from icon pack or procedural fallback | `name` (or `icon`), `size` (`1..256` pt, default `16`) |
+| `<vector>` | Vector or raster artwork asset | `src` (or `name`), `width`, `height` |
+| `<canvas>` | Custom drawing / chart / pixel-buffer surface | `width`, `height` |
+
+*Transient surfaces (context/dropdown menus, anchored popovers, toasts, modal dialogs, and file choosers) are managed by Milotic's overlay layer either around nodes inside `<overlay>` or via runtime API calls (`menu_begin*`, `popover_show`, `dialog_show*`, `file_chooser_open`) without requiring extra UIML tags.*
+
+---
+
+## 4. Scoped CSS v1 (`.css`) — Tokens, Selectors & Cascade
+
+Stylesheets are compiled once at load time into a **flat, integer-indexed rule and declaration table** (`Stylesheet`). Per-frame resolution performs zero string matching (using FNV-1a hashes, 16-bit class bloom filters, and tag/state bitmasks).
+
+- **Encoding:** UTF-8 without BOM (`ERR_BOM`) and without bare CR (`ERR_BARE_CR`).
+- **Comments:** `/* ... */` block comments (unterminated comments fail with `ERR_SYNTAX`).
+- **Layering:** Load the base stylesheet with `load_css(...)` and optionally layer an application stylesheet with `append_css(...)`. Overlay `@color` tokens override base tokens.
+
+### 4.1 `@color` Semantic Tokens & 12-Bit Linear-Light Color
+
+Only `@color` at-rules are permitted; all other `@` rules (`@media`, `@supports`, `@keyframes`, `@import`, `@font-face`, etc.) fail with `ERR_CSS_FORBIDDEN_AT`.
+
+```css
+@color surface-tint  rgba(54, 137, 230, 0.28);
+@color card-border   @border-subtle;
+```
+
+- **Color Literal Formats:**
+  - `#RGB`, `#RRGGBB`, `#RRGGBBAA` (hex; note CSS `#RRGGBBAA` alpha is at the end, stored internally as `0xAARRGGBB`)
+  - `rgb(r, g, b)` (`0..255`), `rgba(r, g, b, a)` (`a` in `0.0..1.0` rounded to `0..255`)
+  - `transparent` (`0x00000000`)
+  - `@token-name` (references a built-in dynamic token or a previously declared `@color` token)
+- **Linear-Light Compositing:** All fills, borders, bevels, gradients, shadows, icons, and text composite in **12-bit linear light** (IEC 61966-2-1). Alpha represents physical linear transmittance rather than gamma-warped sRGB opacity.
+- **Live Theme & Accent Morphing:** Built-in tokens resolve dynamically against the active Light/Dark theme (`THEME_LIGHT = 0`, `THEME_DARK = 1`) and active Aqua accent (`0..7`), smoothly interpolating in 12-bit linear light during the 160 ms appearance morph.
+
+#### Aqua Accent Palette (8 Accents × 5 Shades)
+
+| Accent ID | Name | `100` | `300` | `500` (Primary) | `700` | `900` |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| `0` | **Blue** | `#8CD5FF` | `#64BAFF` | `#3689E6` | `#0D52BF` | `#002E99` |
+| `1` | **Purple** | `#E4C6FA` | `#CD9EF7` | `#A56DE2` | `#7239B3` | `#452981` |
+| `2` | **Pink** | `#FE9AB8` | `#F4679D` | `#DE3E80` | `#BC245D` | `#910E38` |
+| `3` | **Red** | `#FF8C82` | `#ED5353` | `#C6262E` | `#A10705` | `#7A0000` |
+| `4` | **Orange** | `#FFC27D` | `#FFA154` | `#F37329` | `#CC3B02` | `#A62100` |
+| `5` | **Yellow** | `#FFF394` | `#FFE16B` | `#F9C440` | `#D48E15` | `#AD5F00` |
+| `6` | **Green** | `#D1FF82` | `#9BDB4D` | `#68B723` | `#3A9104` | `#206B00` |
+| `7` | **Graphite** | `#95A3AB` | `#667885` | `#485A6C` | `#273445` | `#0E141F` |
+
+#### Built-In Dynamic Semantic Tokens (52 Tokens)
+
+| Category | Tokens |
+| :--- | :--- |
+| **Accent** | `@accent` (alias of `@accent-500`), `@accent-100`, `@accent-300`, `@accent-500`, `@accent-700`, `@accent-900`, `@accent-strong` (`700` Light / `300` Dark), `@accent-text` (`700` Light / `100` Dark), `@accent-bg`, `@accent-border`, `@accent-focus`, `@accent-on-fill` (WCAG contrast ink on `500`), `@suggested-hover-top`, `@suggested-hover-bottom` |
+| **Surfaces** | `@window-bg`, `@view-bg`, `@sidebar-bg`, `@header-bg`, `@header-bg-top`, `@header-bg-bottom`, `@header-backdrop-bg`, `@tab-well-bg`, `@tab-hover-bg`, `@trough-bg`, `@toast-bg`, `@toast-text` |
+| **Controls** | `@button-bg-top`, `@button-bg-bottom`, `@button-hover-top`, `@button-hover-bottom`, `@button-active-bg`, `@hover-tint`, `@active-tint` |
+| **Borders, Bevels & Shadows** | `@border-subtle`, `@border-strong`, `@inner-highlight`, `@fill-highlight`, `@entry-inset-shadow`, `@catch-light`, `@shadow-subtle`, `@shadow-elevated` |
+| **Typography** | `@text-primary`, `@text-secondary`, `@text-backdrop`, `@text-disabled` |
+| **Status** | `@destructive`, `@destructive-text`, `@destructive-bg`, `@destructive-border`, `@warning-bg`, `@warning-text`, `@warning-border` |
+
+### 4.2 Finite Selector Grammar
+
+Only **single-compound** and **one-level direct-child (`>`)** selectors are permitted. Comma-separated selector lists share one compiled declaration range.
+
+```ebnf
+selector_list = selector, { ws, ",", ws, selector } ;
+selector      = compound, [ ws, ">", ws, compound ] ;
+compound      = ( tag | "*" ), { ".", ident }, [ "#", ident ], { ":", state }
+              | ".", ident, { ".", ident }, [ "#", ident ], { ":", state }
+              | "#", ident, { ":", state } ;
+state         = "hover" | "active" | "focus" | "checked" | "disabled"
+              | "backdrop" | "first" | "last" ;
+```
+
+- **State Semantics:** `:hover`, `:active`, `:focus`, `:checked`, and `:disabled` come from node state flags; `:backdrop` is active across all nodes when the window is unfocused (`tree.backdrop != 0`); `:first` and `:last` match the first and last sibling under a parent.
+- **Explicitly Forbidden Selectors (`ERR_CSS_FORBIDDEN_SEL`):**
+  - Descendant combinators (`a b`) and chained child combinators (`a > b > c`)
+  - Sibling combinators (`+`, `~`)
+  - Attribute selectors (`[attr=...]`)
+  - Multiple IDs in one compound (`#a#b`)
+  - Functional pseudo-classes (`:not()`, `:has()`, `:nth-child()`, etc.)
+  - Pseudo-elements (`::before`, `::after`)
+  - Unknown tag names or unknown pseudo-states
+
+### 4.3 Specificity, Inheritance & Cascade
+
+1. **Inheritance (Pre-Order):** Before applying tag defaults and matching rules, each child inherits `color`, `font-family`, `font-size`, `font-weight`, and `text-align` from its parent. (`text-overflow` is intentionally **not** inherited so wrapping containers do not force wrapping inside buttons or text entries.)
+2. **Tag Defaults:** Built-in layout defaults (e.g., `direction: row` on `<header-bar>`, `<split-pane>`, `<button>`, etc.; `display: grid` on `<grid>`; `overflow: scroll` on `<scroll-view>`; `shrink: 0` on leaf controls) apply before CSS rules.
+3. **Specificity & Sort Key:** Each compound adds `100` per `#id`, `10` per `.class`, `10` per `:state`, `1` per `tag`, and `0` for `*`. Direct-child rules sum both compounds' specificities. Matching rules (up to 64 per node) are applied in ascending `(specificity << 12) | rule_index` order so higher specificity and later source order win.
+4. **Built-In `.hidden` Invariant:** Any node with class `hidden` resolves unconditionally to `display: none` after all rules apply.
+
+---
+
+## 5. Frozen CSS Property Allowlist (26 Properties)
+
+Every element uses **`box-sizing: border-box`** unconditionally. All lengths are logical points (`<int>pt`) or percentages (`<int>%`); bare `0` is accepted without a unit, while web units (`px`, `em`, `rem`, `vh`, `vw`) are rejected (`ERR_CSS_BAD_VALUE`). Margins **never collapse**. Unknown properties fail with `ERR_CSS_UNKNOWN_PROP`.
+
+### 5.1 Layout Properties (12 Groups)
+
+| Property | Allowed Values |
+| :--- | :--- |
+| `display` | `flex` \| `grid` \| `none` |
+| `direction` | `row` \| `column` |
+| `wrap` | `nowrap` \| `wrap` |
+| `gap` | `<pt>` \| `<row-pt> <col-pt>` (non-negative) |
+| `align` | `start` \| `center` \| `end` \| `stretch` |
+| `justify` | `start` \| `center` \| `end` \| `between` \| `around` |
+| `grow` | Integer `0`..`16` |
+| `shrink` | `0` \| `1` |
+| `grid-columns` | `repeat(<1..16>, <n>fr)` \| space-separated list of `<pt>` / `<n>fr` tracks (max `16`) |
+| `width`, `height` | `auto` \| `<pt>` \| `<pct>%` (plus `min-width`, `min-height`, `max-width`, `max-height`) |
+| `padding`, `margin` | `1`..`4` `<pt>` values (CSS top/right/bottom/left shorthand; margins never collapse) |
+| `overflow` | `visible` \| `clip` \| `scroll` |
+
+### 5.2 Visual & Typography Properties (14 Properties)
+
+| Property | Allowed Values |
+| :--- | :--- |
+| `background` | `none` \| `<color>` \| `linear-gradient(vertical\|horizontal, <color>, <color>)` |
+| `color` | `<color>` |
+| `border` | `none` \| `<pt> <color>` (also per-side: `border-top`, `border-right`, `border-bottom`, `border-left`) |
+| `border-radius` | `1`..`4` `<pt>` values |
+| `inner-highlight` | `none` \| `<pt> <color>` (4-sided interior specular bevel or recessed inset rim) |
+| `shadow` | `none` \| `<dx-pt> <dy-pt> <blur-pt> <color>` (up to 2 comma-separated linear-light layers; `blur=0pt` renders crisp offset catch-lights) |
+| `backdrop-blur` | `none` \| `<pt>` (non-negative) |
+| `opacity` | `0.0`..`1.0` (quantized to `0..255`) |
+| `font-family` | `sans` \| `mono` |
+| `font-size` | `<pt>` (`8pt`..`72pt`) |
+| `font-weight` | `regular` (`400`) \| `medium` (`500`) \| `semibold` (`600`) \| `bold` (`700`) |
+| `text-align` | `start` \| `center` \| `end` |
+| `text-overflow` | `clip` \| `ellipsis` \| `wrap` |
+| `cursor` | Any of the 24 standard cursor keywords below |
+
+#### Allowed `cursor` Values (24)
+
+`default`, `pointer`, `text`, `move`, `resize-ew`, `resize-ns`, `resize-nwse`, `resize-nesw`, `grab`, `grabbing`, `crosshair`, `copy`, `not-allowed`, `wait`, `progress`, `help`, `alias`, `cell`, `context-menu`, `no-drop`, `all-scroll`, `vertical-text`, `zoom-in`, `zoom-out`.
+
+### 5.3 Default Stylesheet (`styles/system.css`)
+
+Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles all 24 tags and provides standard utility classes:
+
+- **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
+- **Buttons:** `.flat`, `.suggested` / `.suggested-action`, `.destructive` / `.destructive-action`, `.linked`
+- **Typography & Status:** `.title-1` (`24pt`), `.title-2` (`18pt`), `.title-3` (`15pt`), `.title-4` (`13pt`), `.caption` (`11pt`), `.dim-label`, `.accent-label`, `.monospace`, `.badge`
+- **Components:** `.tab-bar`, `.tab`, `.tab.active`, `.info-bar` (`.info`, `.warning`, `.error`, `.question`), `.placeholder`, `.toast`
+
+---
+
+## 6. Bounded Resource Profile
+
+All limits are enforced before or during parsing and layout with zero hidden heap allocations:
+
+| Resource | Hard Maximum | Constant |
+| :--- | ---: | :--- |
+| `.uiml` source size | `256 KiB` | `MAX_UIML_BYTES` |
+| `.css` source size | `128 KiB` | `MAX_CSS_BYTES` |
+| Live nodes per `Tree` | `4,096` | `MAX_NODES` |
+| Element nesting depth | `32` | `MAX_DEPTH` |
+| Compiled CSS rules per `Stylesheet` | `1,024` | `MAX_RULES` |
+| Classes per node / selector compound | `8` | `MAX_CLASSES_PER_NODE` |
+| Attributes tracked per opening tag | `32` | `MAX_ATTRS_PER_TAG` |
+| Grid tracks per `grid-columns` | `16` | `MAX_GRID_TRACKS` |
+| Stacked shadow layers per node | `2` | `MAX_SHADOWS` |
+| Custom `@color` tokens per `Stylesheet` | `128` | `MAX_TOKENS` |
+| Layout passes per frame | `2` phases (`4` linear `O(N)` sweeps: horizontal `measure_w -> assign_w`, then height-for-width `measure_h -> arrange_h`; `O(1)` stack, zero iterative reflow loops) | — |
+
+---
+
+## 7. Explicit Refusal Ledger
+
+Milotic deliberately refuses the following web-engine features to preserve deterministic performance, small auditable code size, and bounded memory:
+
+1. **No HTML5 / Web DOM:** No `innerHTML`, `document`, tag-soup recovery, `<script>`, `<iframe>`, `<form>` submission, or `<table>` layout.
+2. **No CSS Box-Model Quirks:** No `content-box`, no collapsing margins, no floats/clearfix, no inline-vs-block flow interleaving, no `z-index` stacking-context trees, no `@keyframes` / CSS animation engine (motion lives in explicit bounded transitions), no `@font-face` network loads, and no `calc()` expression parser.
+3. **No Ambient Resource Loading:** `.uiml` and `.css` never open files or URLs directly. All icon packs, fonts, vectors, and media buffers are explicitly supplied by the host application through `PaintContext`.
