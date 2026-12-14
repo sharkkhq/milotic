@@ -18,7 +18,7 @@ SAPPHIRE      ?= $(if $(_SAPPHIRE_LOCAL),$(_SAPPHIRE_LOCAL),$(shell command -v s
 HYDRO         ?= $(if $(_HYDRO_LOCAL),$(_HYDRO_LOCAL),$(shell command -v hydro 2>/dev/null || echo hydro))
 SAPPHIRE_ROOT ?= $(patsubst %/,%,$(dir $(SAPPHIRE)))
 
-# Auto-discover sharkkhq/gfx and sharkkhq/vex (either Ruby submodule layout or sibling standalone clones)
+# Auto-discover sharkkhq/gfx, sharkkhq/vex, and optional sharkkhq/kahlua
 _GFX_LOCAL := $(firstword $(abspath $(wildcard \
 	../gfx \
 	../../gfx \
@@ -28,13 +28,18 @@ _VEX_LOCAL := $(firstword $(abspath $(wildcard \
 	../vex \
 	../../vex \
 	../../../user/vex)))
+_KAHLUA_LOCAL := $(firstword $(abspath $(wildcard \
+	../kahlua \
+	../../kahlua \
+	../../../user/kahlua)))
 
-GFX_DIR   ?= $(_GFX_LOCAL)
-VEX_DIR   ?= $(_VEX_LOCAL)
-BUILD_DIR ?= build
-CC        ?= cc
-AR        ?= ar
-NM        ?= nm
+GFX_DIR    ?= $(_GFX_LOCAL)
+VEX_DIR    ?= $(_VEX_LOCAL)
+KAHLUA_DIR ?= $(_KAHLUA_LOCAL)
+BUILD_DIR  ?= build
+CC         ?= cc
+AR         ?= ar
+NM         ?= nm
 
 _HOST_M := $(shell uname -m)
 ifneq ($(filter arm64 aarch64,$(_HOST_M)),)
@@ -43,19 +48,28 @@ else
 HOST_TARGET ?= sysv_x64
 endif
 
-INC_STAGE := $(BUILD_DIR)/inc
-INC_FLAGS := -I $(INC_STAGE) -I $(SAPPHIRE_ROOT)
+INC_STAGE  := $(BUILD_DIR)/inc
+INC_FLAGS  := -I $(INC_STAGE) -I $(SAPPHIRE_ROOT)
+KINC_STAGE := $(BUILD_DIR)/inc/kahlua
 
-HYDRO_SRCS := types.hydro uiml.hydro css.hydro layout.hydro render.hydro milotic.hydro c_api.hydro
-ASM_OBJS   := $(HYDRO_SRCS:.hydro=.asm)
+HYDRO_SRCS        := types.hydro uiml.hydro css.hydro layout.hydro render.hydro milotic.hydro c_api.hydro
+ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm)
+KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
+KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
 
-LIB_OBJ    := $(BUILD_DIR)/milotic.o
-LIB_A      := $(BUILD_DIR)/libmilotic.a
-LIB_SO     := $(BUILD_DIR)/libmilotic.so
-OBJ_X64    := $(BUILD_DIR)/milotic_x64.o
-OBJ_ARM64  := $(BUILD_DIR)/milotic_arm64.o
+LIB_OBJ      := $(BUILD_DIR)/milotic.o
+LIB_A        := $(BUILD_DIR)/libmilotic.a
+LIB_SO       := $(BUILD_DIR)/libmilotic.so
+OBJ_X64      := $(BUILD_DIR)/milotic_x64.o
+OBJ_ARM64    := $(BUILD_DIR)/milotic_arm64.o
 
-.PHONY: all hydro lib lib-all test example clean
+KLIB_OBJ     := $(BUILD_DIR)/milotic_kahlua.o
+KLIB_A       := $(BUILD_DIR)/libmilotic_kahlua.a
+KLIB_SO      := $(BUILD_DIR)/libmilotic_kahlua.so
+KOBJ_X64     := $(BUILD_DIR)/milotic_kahlua_x64.o
+KOBJ_ARM64   := $(BUILD_DIR)/milotic_kahlua_arm64.o
+
+.PHONY: all hydro hydro-kahlua lib lib-all kahlua kahlua-all test test-kahlua example example-kahlua clean
 
 all: lib test
 
@@ -66,10 +80,19 @@ $(INC_STAGE):
 	@ln -sfn $(abspath $(GFX_DIR)) $(INC_STAGE)/user/lib/gfx
 	@ln -sfn $(abspath $(VEX_DIR)) $(INC_STAGE)/user/vex
 
+$(KINC_STAGE): | $(INC_STAGE)
+	@test -n "$(KAHLUA_DIR)" || (echo "[FAIL] sharkkhq/kahlua not found; set KAHLUA_DIR=/path/to/kahlua" >&2; exit 1)
+	@ln -sfn $(abspath $(KAHLUA_DIR))/kahlua $(KINC_STAGE)
+
 %.asm: %.hydro | $(INC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
+kahlua/%.asm: kahlua/%.hydro | $(KINC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
 hydro: $(ASM_OBJS)
+
+hydro-kahlua: $(ASM_OBJS) $(KAHLUA_ASM_OBJS)
 
 $(LIB_OBJ): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
@@ -96,15 +119,52 @@ $(OBJ_ARM64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 
 lib-all: $(OBJ_X64) $(OBJ_ARM64) $(LIB_A) $(LIB_SO)
 
+# ---- Optional Batteries-Included Milotic + Kahlua Lua 5.5 Package ----
+
+$(KLIB_OBJ): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(KLIB_A): $(KLIB_OBJ)
+	$(AR) rcs $@ $<
+
+$(KLIB_SO): $(KLIB_OBJ)
+	$(CC) -shared -o $@ $<
+
+kahlua: $(KLIB_A) $(KLIB_SO)
+
+$(KOBJ_X64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(KOBJ_ARM64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KLIB_A) $(KLIB_SO)
+
 test: $(LIB_A) $(LIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c $(LIB_A) -o $(BUILD_DIR)/c_api_test_static
 	$(abspath $(BUILD_DIR))/c_api_test_static
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -o $(BUILD_DIR)/c_api_test_shared
 	$(abspath $(BUILD_DIR))/c_api_test_shared
 
+test-kahlua: $(KLIB_A) $(KLIB_SO)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_kahlua_test.c $(KLIB_A) -o $(BUILD_DIR)/c_kahlua_test_static
+	$(abspath $(BUILD_DIR))/c_kahlua_test_static
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_kahlua_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic_kahlua -o $(BUILD_DIR)/c_kahlua_test_shared
+	$(abspath $(BUILD_DIR))/c_kahlua_test_shared
+
 example: $(LIB_A)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/render_ppm.c $(LIB_A) -o $(BUILD_DIR)/render_ppm
 	$(abspath $(BUILD_DIR))/render_ppm $(BUILD_DIR)/milotic_demo_light.ppm $(BUILD_DIR)/milotic_demo_dark.ppm
+
+example-kahlua: $(KLIB_A)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/kahlua_demo.c $(KLIB_A) -o $(BUILD_DIR)/kahlua_demo
+	$(abspath $(BUILD_DIR))/kahlua_demo $(BUILD_DIR)/kahlua_demo.ppm
 
 clean:
 	rm -rf $(BUILD_DIR)

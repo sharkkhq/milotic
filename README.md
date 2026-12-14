@@ -16,25 +16,26 @@
 | :--- | :--- |
 | `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro` | Portable Hydro UI toolkit core (+ precompiled `.asm` outputs) |
 | `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
-| `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`) |
+| `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, Kahlua-free) |
+| `kahlua/bridge.hydro`, `kahlua/sdk_ui.lua`, `kahlua/c_kahlua_*.{hydro,asm}`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) |
 | `docs/uiml-and-css.md` | Normative UIML v1 & Scoped CSS v1 specification |
 | `docs/porting.md` | Platform porting guide (Linux/Wayland/X11/SDL, macOS, Windows, bare-metal) |
-| `tests/c_api_test.c` | Standalone C verification suite (static PIE + shared `.so`) |
-| `examples/render_ppm.c` | Zero-dependency C example rendering Light & Dark frames to PPM |
+| `tests/c_api_test.c`, `tests/c_kahlua_test.c` | Standalone C verification suites (static PIE + shared `.so`) |
+| `examples/render_ppm.c`, `examples/kahlua_demo.c` | Zero-dependency C examples (pure UI & Kahlua Lua 5.5 driven) |
 
 ## Standalone Quickstart (C / Rust / Any OS)
 
-Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain), [`sharkkhq/gfx`](https://github.com/sharkkhq/gfx), and [`sharkkhq/vex`](https://github.com/sharkkhq/vex) (all 100% syscall-free).
+Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain), [`sharkkhq/gfx`](https://github.com/sharkkhq/gfx), and [`sharkkhq/vex`](https://github.com/sharkkhq/vex) (plus optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) for `make kahlua` — all 100% syscall-free).
 
 ```sh
-# Build libmilotic.a + libmilotic.so and run the C test suite
+# 1. Core Milotic (Kahlua-free): libmilotic.a + libmilotic.so + C tests
 make GFX_DIR=../gfx VEX_DIR=../vex
 
-# Build & verify both x86_64 (sysv_x64) and aarch64 (aapcs64) objects
-make lib-all GFX_DIR=../gfx VEX_DIR=../vex
+# 2. Optional Milotic + Kahlua Lua 5.5 package: libmilotic_kahlua.a + .so + tests
+make kahlua-all test-kahlua GFX_DIR=../gfx VEX_DIR=../vex KAHLUA_DIR=../kahlua
 
-# Render Light & Dark demo PPM images (zero external assets required)
-make example GFX_DIR=../gfx VEX_DIR=../vex
+# 3. Render zero-asset demo PPM images
+make example example-kahlua GFX_DIR=../gfx VEX_DIR=../vex KAHLUA_DIR=../kahlua
 ```
 
 Minimal C host loop:
