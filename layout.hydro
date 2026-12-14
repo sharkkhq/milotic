@@ -2343,9 +2343,12 @@ region text
                             end
                             assign_y_h(tree, ov, solved.y, oh)
                         else
-                            local oy: i32 = iy + ih - oh - i32_max(on.style.margin.bottom, types.OVERLAY_BOTTOM_PAD_PT)
-                            if on.style.margin.top > 0 and on.style.margin.bottom == 0 then
-                                oy = iy + on.style.margin.top
+                            local oy: i32 = iy
+                            if oh < ih then
+                                oy = iy + ih - oh - i32_max(on.style.margin.bottom, types.OVERLAY_BOTTOM_PAD_PT)
+                                if on.style.margin.top > 0 and on.style.margin.bottom == 0 then
+                                    oy = iy + on.style.margin.top
+                                end
                             end
                             assign_y_h(tree, ov, oy, oh)
                         end

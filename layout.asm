@@ -12165,6 +12165,10 @@ arrange_h_children:
             goto .L305
             .L302:
             t0 = mem64[stack + frame.l4]
+            mem64[stack + frame.l17] = t0
+            t0 = mem64[stack + frame.l12]
+            if t0 <s r_s4 then
+            t0 = mem64[stack + frame.l4]
             t0 += r_s4
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l12]
@@ -12210,6 +12214,7 @@ arrange_h_children:
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             .L306:
+            end
             a0 := r_s0
             a1 := r_s3
             a2 = mem64[stack + frame.l17]
@@ -13002,7 +13007,7 @@ _hstr_2846:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2408fc264375f14a14dc97cbd199b9d1d86bdc5074705392c85c367a14d78a05 target=portable
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=bf405e6890ccc15948a5b3207d088cafbc63a772fd4ce2bf9c7517c4c9f9c7d9
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=fc819f26d47e51ed6fc80d5c5a7dad3061a62d327412c7259bc5c5774e87818d
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=a81441bb45c2839b0f9b706f2714cf4cbb29b4580aa6f1d4f522908b527dc5a4
