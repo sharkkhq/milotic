@@ -4196,9 +4196,9 @@ paint_csd_window:
             mem64[stack + frame.l3] = t0
             movi @t0, 4294112245
             mem64[stack + frame.l4] = t0
-            movi @t0, 4293717746
+            movi @t0, 4294243832
             mem64[stack + frame.l5] = t0
-            movi @t0, 4292928489
+            movi @t0, 4293191404
             mem64[stack + frame.l6] = t0
             movi @t0, 4293388782
             mem64[stack + frame.l7] = t0
@@ -12450,8 +12450,8 @@ _hstr_8974:
     byte "Documents", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=1aaae2aa58af5053134b2d340d81d9f7b0d432f199db23b5be9876652c747890 target=portable
-// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=6a802a7221acbcab710c201863ebfa9921fef113b0a411d195554ded14ed1903
+// @hydro-tool ver=0.1.0 commit=dev blake3=422c841dcd3f3912f40b39f06df6c5f2949eeb40a6deadd611cc2d8aa8c863bd target=portable
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0

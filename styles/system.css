@@ -14,11 +14,17 @@
 @color accent-900         #002E99;
 @color accent-on-fill     #FFFFFF;
 @color window-bg          #F2F3F5;
+@color window-bg-top      #F7F8FA;
+@color window-bg-bottom   #EFF1F5;
 @color view-bg            #FFFFFF;
 @color sidebar-bg         #E7E9EE;
+@color sidebar-bg-top     #ECEEF3;
+@color sidebar-bg-bottom  #E4E7ED;
+@color card-bg-top        #FFFFFF;
+@color card-bg-bottom     #FAFBFD;
 @color header-bg          #E0E3E9;
-@color header-bg-top      #ECEEF2;
-@color header-bg-bottom   #E0E3E9;
+@color header-bg-top      #F4F5F8;
+@color header-bg-bottom   #E4E6EC;
 @color header-backdrop-bg #F1F2F5;
 @color button-bg-top      #FFFFFF;
 @color button-bg-bottom   #ECEDF1;
@@ -50,7 +56,7 @@
 window {
     display: flex;
     direction: column;
-    background: @window-bg;
+    background: linear-gradient(vertical, @window-bg-top, @window-bg-bottom);
     color: @text-primary;
     font-family: sans;
     font-size: 13pt;
@@ -99,7 +105,7 @@ box {
 }
 
 .card {
-    background: @view-bg;
+    background: linear-gradient(vertical, @card-bg-top, @card-bg-bottom);
     border: 1pt @border-subtle;
     border-radius: 6pt;
     inner-highlight: 1pt @inner-highlight;
@@ -109,7 +115,7 @@ box {
 }
 
 .sidebar {
-    background: @sidebar-bg;
+    background: linear-gradient(vertical, @sidebar-bg-top, @sidebar-bg-bottom);
     padding: 6pt;
     gap: 2pt;
 }

@@ -1064,7 +1064,8 @@ region text
             c = ch.prev_sibling
         end
 
-        // 3. SLOT_CENTER (and unslotted) children centered (or grown) between left_x and right_x
+        // 3. SLOT_CENTER (and unslotted) children: measure base widths, grow/shrink, then align
+        local avail_c: i32 = i32_max(0, right_x - left_x)
         local center_w: i32 = 0
         local center_n: i32 = 0
         local total_grow: i32 = 0
@@ -1074,7 +1075,7 @@ region text
             local ch: *const types.Node = types.node_const(tree, c)
             if ch.style.display ~= types.DISPLAY_NONE and (ch.slot == types.SLOT_CENTER or ch.slot == types.SLOT_NONE) then
                 if center_n > 0 then center_w += gap end
-                local cw: i32 = clamp_size(resolve_len(&ch.style.width, iw, ch.pref_w), &ch.style.min_width, &ch.style.max_width, iw)
+                local cw: i32 = clamp_size(resolve_len(&ch.style.width, avail_c, ch.pref_w), &ch.style.min_width, &ch.style.max_width, avail_c)
                 center_w += cw + ch.style.margin.left + ch.style.margin.right
                 if ch.style.grow > 0 then
                     total_grow += ch.style.grow as i32
@@ -1088,20 +1089,72 @@ region text
             c = ch.next_sibling
         end
 
-        local avail_c: i32 = i32_max(0, right_x - left_x)
         local extra_c: i32 = 0
         local deficit_c: i32 = 0
-        local cx: i32 = left_x
         if total_grow > 0 and avail_c > center_w then
             extra_c = avail_c - center_w
-            cx = left_x
         elseif avail_c < center_w then
             deficit_c = center_w - avail_c
+        end
+
+        // Pre-pass: compute actual final_center_w after grow (clamped by max_width) / shrink
+        local final_center_w: i32 = 0
+        if center_n > 0 then
+            local fc_n: i32 = 0
+            local cum_g0: i32 = 0
+            local prev_g0: i32 = 0
+            local cum_h0: i32 = 0
+            local prev_cut0: i32 = 0
+            c = n.first_child
+            while c >= 0 do
+                local ch: *const types.Node = types.node_const(tree, c)
+                if ch.style.display ~= types.DISPLAY_NONE and (ch.slot == types.SLOT_CENTER or ch.slot == types.SLOT_NONE) then
+                    if fc_n > 0 then final_center_w += gap end
+                    local cw: i32 = clamp_size(resolve_len(&ch.style.width, avail_c, ch.pref_w), &ch.style.min_width, &ch.style.max_width, avail_c)
+                    if extra_c > 0 and total_grow > 0 and ch.style.grow > 0 then
+                        cum_g0 += ch.style.grow as i32
+                        local cur_g: i32 = math.divide_signed_64((extra_c as i64) * (cum_g0 as i64), total_grow as i64) as i32
+                        cw += (cur_g - prev_g0)
+                        prev_g0 = cur_g
+                        cw = clamp_size(cw, &ch.style.min_width, &ch.style.max_width, avail_c)
+                    elseif deficit_c > 0 and total_headroom > 0 and child_can_shrink(ch, true) then
+                        local hr: i32 = i32_max(0, cw - ch.min_w)
+                        if hr > 0 then
+                            if deficit_c >= total_headroom then
+                                cw -= hr
+                            else
+                                cum_h0 += hr
+                                local cur_cut: i32 = math.divide_signed_64((deficit_c as i64) * (cum_h0 as i64), total_headroom as i64) as i32
+                                cw -= (cur_cut - prev_cut0)
+                                prev_cut0 = cur_cut
+                            end
+                        end
+                    end
+                    final_center_w += cw + ch.style.margin.left + ch.style.margin.right
+                    fc_n += 1
+                end
+                c = ch.next_sibling
+            end
+        end
+        if final_center_w > avail_c then
+            final_center_w = avail_c
+        end
+
+        local cx: i32 = left_x
+        if n.style.justify == types.JUSTIFY_START then
             cx = left_x
+        elseif n.style.justify == types.JUSTIFY_BETWEEN then
+            cx = left_x + ((avail_c - final_center_w) >> 1)
         else
-            cx = ix + ((iw - center_w) >> 1)
-            if cx < left_x then cx = left_x end
-            if cx + center_w > right_x then cx = i32_max(left_x, right_x - center_w) end
+            // Default (JUSTIFY_CENTER): true full-bar horizontal center with smooth collision clamping
+            local bar_mid: i32 = n.box_pt.x + (n.box_pt.w >> 1)
+            cx = bar_mid - (final_center_w >> 1)
+            if cx + final_center_w > right_x then
+                cx = right_x - final_center_w
+            end
+            if cx < left_x then
+                cx = left_x
+            end
         end
 
         local cum_g: i32 = 0

@@ -158,7 +158,7 @@ Only `@color` at-rules are permitted; all other `@` rules (`@media`, `@supports`
 | Category | Tokens |
 | :--- | :--- |
 | **Accent** | `@accent` (alias of `@accent-500`), `@accent-100`, `@accent-300`, `@accent-500`, `@accent-700`, `@accent-900`, `@accent-strong` (`700` Light / `300` Dark), `@accent-text` (`700` Light / `100` Dark), `@accent-bg`, `@accent-border`, `@accent-focus`, `@accent-on-fill` (WCAG contrast ink on `500`), `@suggested-hover-top`, `@suggested-hover-bottom` |
-| **Surfaces** | `@window-bg`, `@view-bg`, `@sidebar-bg`, `@header-bg`, `@header-bg-top`, `@header-bg-bottom`, `@header-backdrop-bg`, `@tab-well-bg`, `@tab-hover-bg`, `@trough-bg`, `@toast-bg`, `@toast-text` |
+| **Surfaces** | `@window-bg`, `@window-bg-top`, `@window-bg-bottom`, `@view-bg`, `@sidebar-bg`, `@sidebar-bg-top`, `@sidebar-bg-bottom`, `@card-bg-top`, `@card-bg-bottom`, `@header-bg`, `@header-bg-top`, `@header-bg-bottom`, `@header-backdrop-bg`, `@tab-well-bg`, `@tab-hover-bg`, `@trough-bg`, `@toast-bg`, `@toast-text` |
 | **Controls** | `@button-bg-top`, `@button-bg-bottom`, `@button-hover-top`, `@button-hover-bottom`, `@button-active-bg`, `@hover-tint`, `@active-tint` |
 | **Borders, Bevels & Shadows** | `@border-subtle`, `@border-strong`, `@inner-highlight`, `@fill-highlight`, `@entry-inset-shadow`, `@catch-light`, `@shadow-subtle`, `@shadow-elevated` |
 | **Typography** | `@text-primary`, `@text-secondary`, `@text-backdrop`, `@text-disabled` |

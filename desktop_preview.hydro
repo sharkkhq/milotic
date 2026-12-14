@@ -609,8 +609,8 @@ region text
         local dark: bool = (w.force_lt == 0) and (pc.theme == (color.THEME_DARK as u32))
 
         local body_c: u32 = 0xFFF2F3F5
-        local hdr_top: u32 = 0xFFECEEF2
-        local hdr_bot: u32 = 0xFFE0E3E9
+        local hdr_top: u32 = 0xFFF4F5F8
+        local hdr_bot: u32 = 0xFFE4E6EC
         local side_c: u32 = 0xFFE7E9EE
         local bdr_c: u32 = 0x78000000
         local div_c: u32 = 0x64000000

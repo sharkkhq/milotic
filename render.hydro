@@ -1068,6 +1068,25 @@ region text
         end
     end
 
+    function header_text_span(box_x: i32, box_w: i32, min_left: i32, max_right: i32, measured_px: i32, justify: u8): (i32, i32)
+        local avail_w: i32 = i32_max(0, max_right - min_left)
+        if justify == types.JUSTIFY_START or justify == types.JUSTIFY_BETWEEN then
+            return min_left, avail_w
+        end
+        local draw_w: i32 = avail_w
+        if measured_px > 0 and measured_px < avail_w then
+            draw_w = measured_px
+        end
+        local ideal_x: i32 = box_x + ((box_w - draw_w) >> 1)
+        if ideal_x + draw_w > max_right then
+            ideal_x = max_right - draw_w
+        end
+        if ideal_x < min_left then
+            ideal_x = min_left
+        end
+        return ideal_x, draw_w
+    end
+
     function paint_header_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, sc: u32)
         local tsc: u32 = math.text_scale_q16(sc, tree.text_scale as u32)
         local n: *const types.Node = types.node_const(tree, node_id)
@@ -1194,25 +1213,20 @@ region text
                 title_st.font_weight = types.WEIGHT_SEMIBOLD
                 title_st.text_overflow = types.TEXT_ELLIPSIS
                 local tptr: *const u8 = types.span_ptr(tree, &rn.text)
-                local title_x: i32 = min_left_px
-                local tw_avail: i32 = i32_max(0, max_right_px - min_left_px)
-                local sym_pad: i32 = i32_max(min_left_px - n.box_px.x, (n.box_px.x + n.box_px.w) - max_right_px)
-                local sym_w: i32 = n.box_px.w - (sym_pad << 1)
-                if sym_w > 0 then
-                    local measured_px: i32 = 0
-                    if (ctx.fonts as u64) ~= 0 then
-                        local dp: font.DrawParams = {
-                            face = layout.style_font_face(&title_st),
-                            ppem_q6 = layout.style_ppem_q6(&title_st, tsc),
-                            ..0,
-                        }
-                        measured_px = (font.measure_text(ctx.fonts, &dp, tptr, rn.text.len as u64) + 63) >> 6
-                    end
-                    if sym_w >= measured_px then
-                        title_x = n.box_px.x + sym_pad
-                        tw_avail = sym_w
-                    end
+                local measured_px: i32 = 0
+                if (ctx.fonts as u64) ~= 0 then
+                    local dp: font.DrawParams = {
+                        face = layout.style_font_face(&title_st),
+                        ppem_q6 = layout.style_ppem_q6(&title_st, tsc),
+                        ..0,
+                    }
+                    measured_px = (font.measure_text(ctx.fonts, &dp, tptr, rn.text.len as u64) + 63) >> 6
                 end
+                local title_align: u8 = types.TEXT_CENTER
+                if n.style.justify == types.JUSTIFY_START then
+                    title_align = types.TEXT_START
+                end
+                local title_x: i32, tw_avail: i32 = header_text_span(n.box_px.x, n.box_px.w, min_left_px, max_right_px, measured_px, n.style.justify)
                 if n.placeholder.len > 0 then
                     // Stacked eOS 8 HeaderBar title + subtitle (stored in HeaderBar.placeholder)
                     local title_h: i32 = math.scale_q16(18, tsc)
@@ -1221,7 +1235,7 @@ region text
                     local ts: TextDrawSpec
                     make_text_spec(&ts, title_x, top_y, tw_avail, title_h, fg)
                     ts.scale_q16 = tsc
-                    ts.align = types.TEXT_CENTER
+                    ts.align = title_align
                     draw_text_in_rect(ctx, &title_st, tptr, rn.text.len as u64, &ts)
 
                     local sub_st: types.ComputedStyle
@@ -1236,16 +1250,26 @@ region text
                         if dark then sub_fg = apply_opacity(0xFF808080, n.style.opacity) else sub_fg = apply_opacity(0xFF646973, n.style.opacity) end
                     end
                     local sptr: *const u8 = types.span_ptr(tree, &n.placeholder)
+                    local sub_measured_px: i32 = 0
+                    if (ctx.fonts as u64) ~= 0 then
+                        local sdp: font.DrawParams = {
+                            face = layout.style_font_face(&sub_st),
+                            ppem_q6 = layout.style_ppem_q6(&sub_st, tsc),
+                            ..0,
+                        }
+                        sub_measured_px = (font.measure_text(ctx.fonts, &sdp, sptr, n.placeholder.len as u64) + 63) >> 6
+                    end
+                    local sub_x: i32, sub_w: i32 = header_text_span(n.box_px.x, n.box_px.w, min_left_px, max_right_px, sub_measured_px, n.style.justify)
                     local ss: TextDrawSpec
-                    make_text_spec(&ss, title_x, top_y + title_h, tw_avail, sub_h, sub_fg)
+                    make_text_spec(&ss, sub_x, top_y + title_h, sub_w, sub_h, sub_fg)
                     ss.scale_q16 = tsc
-                    ss.align = types.TEXT_CENTER
+                    ss.align = title_align
                     draw_text_in_rect(ctx, &sub_st, sptr, n.placeholder.len as u64, &ss)
                 else
                     local ts: TextDrawSpec
                     make_text_spec(&ts, title_x, n.box_px.y, tw_avail, n.box_px.h, fg)
                     ts.scale_q16 = tsc
-                    ts.align = types.TEXT_CENTER
+                    ts.align = title_align
                     draw_text_in_rect(ctx, &title_st, tptr, rn.text.len as u64, &ts)
                 end
             end

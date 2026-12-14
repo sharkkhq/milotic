@@ -268,6 +268,120 @@ static void test_interactions_dynamic_and_multi_instance(void) {
     report_suite("C3. Interactions, Super+C Clipboard, 2D Scroll, Dynamic Tree, Overlays & Isolation");
 }
 
+static int click_hits_center(milotic_ctx_t *ctx, int32_t x, int32_t y) {
+    milotic_event_t ev = {0};
+    while (milotic_poll_event(ctx, &ev)) {}
+    milotic_pointer_button(ctx, x, y, 1u, 1u);
+    milotic_pointer_button(ctx, x, y, 1u, 0u);
+    int hit = 0;
+    while (milotic_poll_event(ctx, &ev)) {
+        if (ev.kind == MILOTIC_EVENT_CLICK && ev.handler_ptr != NULL &&
+            ev.handler_len == 10 && memcmp(ev.handler_ptr, "hit_center", 10) == 0) {
+            hit = 1;
+        }
+    }
+    return hit;
+}
+
+static void test_header_centering_and_surface_gradients(void) {
+    static const char *HDR_UIML =
+        "<window title=\"Center Test\" width=\"900\" height=\"400\" resizable=\"true\">\n"
+        "  <header-bar id=\"hb\">\n"
+        "    <button id=\"b-left\" slot=\"start\">Wide Left Control</button>\n"
+        "    <button id=\"b-center\" slot=\"center\" on-click=\"hit_center\">Center</button>\n"
+        "  </header-bar>\n"
+        "  <box id=\"body-row\" class=\"row\">\n"
+        "    <box id=\"side\" class=\"sidebar\"/>\n"
+        "    <box class=\"content-area\">\n"
+        "      <box id=\"crd\" class=\"card\"/>\n"
+        "    </box>\n"
+        "  </box>\n"
+        "</window>\n";
+    static const char *HDR_CSS_BASE =
+        "#b-left { width: 160pt; }\n"
+        "#b-center { grow: 1; max-width: 300pt; }\n"
+        "#body-row { grow: 1; align: stretch; }\n"
+        "#side { width: 160pt; }\n"
+        "#crd { height: 120pt; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c4 init");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c4 default css");
+    CHECK(milotic_append_css(ctx, HDR_CSS_BASE, 0, NULL) == MILOTIC_OK, "c4 base css");
+    CHECK(milotic_load_uiml(ctx, HDR_UIML, 0, NULL) == MILOTIC_OK, "c4 uiml");
+    milotic_set_reduce_motion(ctx, 1);
+
+    /* 1. Default (justify: center) on 900pt window: bar_mid=450 -> #b-center at [300, 600] */
+    milotic_tick(ctx, 900, 400, 1000000000ULL);
+    CHECK(click_hits_center(ctx, 315, 22) == 1, "default center: x=315 inside [300,600]");
+    CHECK(click_hits_center(ctx, 585, 22) == 1, "default center: x=585 inside [300,600]");
+    CHECK(click_hits_center(ctx, 250, 22) == 0, "default center: x=250 outside left of [300,600]");
+    CHECK(click_hits_center(ctx, 640, 22) == 0, "default center: x=640 outside right of [300,600]");
+
+    /* 2. Smooth collision clamp on narrow 560pt window: left_x~210 -> #b-center clamped to [210, 510] */
+    milotic_tick(ctx, 560, 400, 1016000000ULL);
+    CHECK(click_hits_center(ctx, 225, 22) == 1, "narrow smooth clamp: x=225 hits clamped center");
+    CHECK(click_hits_center(ctx, 495, 22) == 1, "narrow smooth clamp: x=495 hits clamped center");
+
+    /* 3. Per-app override: header-bar { justify: start; } -> flush at left_x (~210..510) */
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c4 reload css for start");
+    CHECK(milotic_append_css(ctx, HDR_CSS_BASE, 0, NULL) == MILOTIC_OK, "c4 base css for start");
+    CHECK(milotic_append_css(ctx, "header-bar { justify: start; }\n", 0, NULL) == MILOTIC_OK, "c4 justify:start");
+    milotic_tick(ctx, 900, 400, 1032000000ULL);
+    CHECK(click_hits_center(ctx, 225, 22) == 1, "justify:start: x=225 hits flush-left center");
+    CHECK(click_hits_center(ctx, 550, 22) == 0, "justify:start: x=550 outside flush-left center");
+
+    /* 4. Per-app override: header-bar { justify: between; } -> gap-centered in [210, 856] (~383..683) */
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c4 reload css for between");
+    CHECK(milotic_append_css(ctx, HDR_CSS_BASE, 0, NULL) == MILOTIC_OK, "c4 base css for between");
+    CHECK(milotic_append_css(ctx, "header-bar { justify: between; }\n", 0, NULL) == MILOTIC_OK, "c4 justify:between");
+    milotic_tick(ctx, 900, 400, 1048000000ULL);
+    CHECK(click_hits_center(ctx, 650, 22) == 1, "justify:between: x=650 hits gap-centered child");
+    CHECK(click_hits_center(ctx, 320, 22) == 0, "justify:between: x=320 left of gap-centered child");
+
+    /* 5. Light & Dark vertical surface gradients (Header, Window, Sidebar, Card) */
+    uint32_t *fb = (uint32_t *)malloc(900u * 400u * sizeof(uint32_t));
+    CHECK(fb != NULL, "c4 fb alloc");
+    milotic_set_appearance(ctx, MILOTIC_THEME_LIGHT, MILOTIC_ACCENT_BLUE, 0);
+    milotic_tick(ctx, 900, 400, 1064000000ULL);
+    CHECK(milotic_paint(ctx, fb, 900, 400, 900) >= 1, "c4 paint light");
+
+    uint32_t hdr_top_r = (fb[3 * 900 + 760] >> 16) & 0xFFu;
+    uint32_t hdr_bot_r = (fb[40 * 900 + 760] >> 16) & 0xFFu;
+    CHECK(hdr_top_r > hdr_bot_r && hdr_top_r >= 0xF0u && hdr_bot_r <= 0xEAu,
+          "light header vertical gradient 0xF4F5F8 -> 0xE4E6EC");
+
+    uint32_t win_top_r = (fb[50 * 900 + 885] >> 16) & 0xFFu;
+    uint32_t win_bot_r = (fb[390 * 900 + 885] >> 16) & 0xFFu;
+    CHECK(win_top_r > win_bot_r && win_top_r >= 0xF5u && win_bot_r <= 0xF2u,
+          "light window vertical gradient 0xF7F8FA -> 0xEFF1F5");
+
+    uint32_t side_top_r = (fb[55 * 900 + 80] >> 16) & 0xFFu;
+    uint32_t side_bot_r = (fb[385 * 900 + 80] >> 16) & 0xFFu;
+    CHECK(side_top_r > side_bot_r && side_top_r >= 0xEAu && side_bot_r <= 0xE7u,
+          "light sidebar vertical gradient 0xECEEF3 -> 0xE4E7ED");
+
+    uint32_t card_top_r = (fb[68 * 900 + 400] >> 16) & 0xFFu;
+    uint32_t card_bot_r = (fb[175 * 900 + 400] >> 16) & 0xFFu;
+    CHECK(card_top_r >= card_bot_r && card_top_r >= 0xFDu && card_bot_r >= 0xF8u,
+          "light card vertical gradient 0xFFFFFF -> 0xFAFBFD");
+
+    milotic_set_appearance(ctx, MILOTIC_THEME_DARK, MILOTIC_ACCENT_BLUE, 0);
+    milotic_tick(ctx, 900, 400, 1080000000ULL);
+    CHECK(milotic_paint(ctx, fb, 900, 400, 900) >= 1, "c4 paint dark");
+
+    uint32_t dwin_top_r = (fb[50 * 900 + 885] >> 16) & 0xFFu;
+    uint32_t dwin_bot_r = (fb[390 * 900 + 885] >> 16) & 0xFFu;
+    CHECK(dwin_top_r > dwin_bot_r && dwin_top_r <= 0x3Au && dwin_bot_r <= 0x32u,
+          "dark window vertical gradient 0x363636 -> 0x2E2E2E");
+
+    free(fb);
+    free(arena);
+    report_suite("C4. HeaderBar True Full-Bar Centering, Justify Overrides & Surface Gradients");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -276,6 +390,7 @@ int main(int argc, char **argv) {
     test_lifecycle_and_diagnostics();
     test_host_policy_and_painting(fonts, flen, icons, ilen);
     test_interactions_dynamic_and_multi_instance();
+    test_header_centering_and_surface_gradients();
 
     free(icons);
     free(fonts);

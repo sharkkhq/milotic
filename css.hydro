@@ -58,6 +58,12 @@ const TOK_FILL_HIGHLIGHT: u8     = 49
 const TOK_SUGGESTED_HOV_TOP: u8  = 50
 const TOK_SUGGESTED_HOV_BOT: u8  = 51
 const TOK_ACCENT_STRONG: u8      = 52
+const TOK_WINDOW_BG_TOP: u8      = 53
+const TOK_WINDOW_BG_BOTTOM: u8   = 54
+const TOK_SIDEBAR_BG_TOP: u8     = 55
+const TOK_SIDEBAR_BG_BOTTOM: u8  = 56
+const TOK_CARD_BG_TOP: u8        = 57
+const TOK_CARD_BG_BOTTOM: u8     = 58
 
 struct CssParser
     src:      *const u8
@@ -218,6 +224,8 @@ region text
             if types.bytes_equal(ptr, len, "button-active-bg", 16) then return TOK_BUTTON_ACTIVE_BG end
         elseif b0 == 'c' then
             if types.bytes_equal(ptr, len, "catch-light", 11) then return TOK_CATCH_LIGHT end
+            if types.bytes_equal(ptr, len, "card-bg-top", 11) then return TOK_CARD_BG_TOP end
+            if types.bytes_equal(ptr, len, "card-bg-bottom", 14) then return TOK_CARD_BG_BOTTOM end
         elseif b0 == 'd' then
             if types.bytes_equal(ptr, len, "destructive", 11) then return TOK_DESTRUCTIVE end
             if types.bytes_equal(ptr, len, "destructive-bg", 14) then return TOK_DESTRUCTIVE_BG end
@@ -237,6 +245,8 @@ region text
             if types.bytes_equal(ptr, len, "inner-highlight", 15) then return TOK_INNER_HIGHLIGHT end
         elseif b0 == 's' then
             if types.bytes_equal(ptr, len, "sidebar-bg", 10) then return TOK_SIDEBAR_BG end
+            if types.bytes_equal(ptr, len, "sidebar-bg-top", 14) then return TOK_SIDEBAR_BG_TOP end
+            if types.bytes_equal(ptr, len, "sidebar-bg-bottom", 17) then return TOK_SIDEBAR_BG_BOTTOM end
             if types.bytes_equal(ptr, len, "shadow-subtle", 13) then return TOK_SHADOW_SUBTLE end
             if types.bytes_equal(ptr, len, "shadow-elevated", 15) then return TOK_SHADOW_ELEVATED end
             if types.bytes_equal(ptr, len, "suggested-hover-top", 19) then return TOK_SUGGESTED_HOV_TOP end
@@ -255,6 +265,8 @@ region text
             if types.bytes_equal(ptr, len, "view-bg", 7) then return TOK_VIEW_BG end
         elseif b0 == 'w' then
             if types.bytes_equal(ptr, len, "window-bg", 9) then return TOK_WINDOW_BG end
+            if types.bytes_equal(ptr, len, "window-bg-top", 13) then return TOK_WINDOW_BG_TOP end
+            if types.bytes_equal(ptr, len, "window-bg-bottom", 16) then return TOK_WINDOW_BG_BOTTOM end
             if types.bytes_equal(ptr, len, "warning-bg", 10) then return TOK_WARNING_BG end
             if types.bytes_equal(ptr, len, "warning-text", 12) then return TOK_WARNING_TEXT end
             if types.bytes_equal(ptr, len, "warning-border", 14) then return TOK_WARNING_BORDER end
@@ -320,21 +332,39 @@ region text
         elseif tok_id == TOK_WINDOW_BG then
             if dark then return 0xFF333333 end
             return 0xFFF2F3F5
+        elseif tok_id == TOK_WINDOW_BG_TOP then
+            if dark then return 0xFF363636 end
+            return 0xFFF7F8FA
+        elseif tok_id == TOK_WINDOW_BG_BOTTOM then
+            if dark then return 0xFF2E2E2E end
+            return 0xFFEFF1F5
         elseif tok_id == TOK_VIEW_BG then
             if dark then return 0xFF282828 end
             return 0xFFFFFFFF
         elseif tok_id == TOK_SIDEBAR_BG then
             if dark then return 0xFF2D2D2D end
             return 0xFFE7E9EE
+        elseif tok_id == TOK_SIDEBAR_BG_TOP then
+            if dark then return 0xFF303030 end
+            return 0xFFECEEF3
+        elseif tok_id == TOK_SIDEBAR_BG_BOTTOM then
+            if dark then return 0xFF2A2A2A end
+            return 0xFFE4E7ED
+        elseif tok_id == TOK_CARD_BG_TOP then
+            if dark then return 0xFF3A3A3A end
+            return 0xFFFFFFFF
+        elseif tok_id == TOK_CARD_BG_BOTTOM then
+            if dark then return 0xFF343434 end
+            return 0xFFFAFBFD
         elseif tok_id == TOK_HEADER_BG then
             if dark then return 0xFF2C2C2C end
             return 0xFFE0E3E9
         elseif tok_id == TOK_HEADER_BG_TOP then
             if dark then return 0xFF333333 end
-            return 0xFFECEEF2
+            return 0xFFF4F5F8
         elseif tok_id == TOK_HEADER_BG_BOTTOM then
             if dark then return 0xFF2A2A2A end
-            return 0xFFE0E3E9
+            return 0xFFE4E6EC
         elseif tok_id == TOK_HEADER_BACKDROP then
             if dark then return 0xFF333333 end
             return 0xFFF1F2F5
@@ -1910,6 +1940,7 @@ region text
         end
         if n.tag == types.Tag.HeaderBar then
             st.align = types.ALIGN_CENTER
+            st.justify = types.JUSTIFY_CENTER
         end
         if n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Canvas or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.Button or n.tag == types.Tag.BackButton or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.SpinButton then
             st.shrink = 0
