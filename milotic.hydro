@@ -5,7 +5,6 @@
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/font.asm" as font
 import "user/lib/gfx/motion.asm" as motion
-import "user/lib/emerald/protocol.asm" as proto
 import "user/lib/milotic/types.hydro" as types
 import "user/lib/milotic/uiml.hydro" as uiml
 import "user/lib/milotic/css.hydro" as css
@@ -14,29 +13,29 @@ import "user/lib/milotic/render.hydro" as ren
 
 const RESIZE_BORDER_PT: i32 = 6
 
-// USB HID Usage IDs (Keyboard/Keypad page 0x07)
-const HID_A: u32         = 0x04
-const HID_C: u32         = 0x06
-const HID_V: u32         = 0x19
-const HID_X: u32         = 0x1B
-const HID_ENTER: u32     = 0x28
-const HID_ESC: u32       = 0x29
-const HID_BACKSPACE: u32 = 0x2A
-const HID_TAB: u32       = 0x2B
-const HID_SPACE: u32     = 0x2C
-const HID_HOME: u32      = 0x4A
-const HID_DELETE: u32    = 0x4C
-const HID_END: u32       = 0x4D
-const HID_RIGHT: u32     = 0x4F
-const HID_LEFT: u32      = 0x50
-const HID_DOWN: u32      = 0x51
-const HID_UP: u32        = 0x52
+// USB HID Usage IDs (re-exported from types.hydro)
+const HID_A: u32         = types.HID_A
+const HID_C: u32         = types.HID_C
+const HID_V: u32         = types.HID_V
+const HID_X: u32         = types.HID_X
+const HID_ENTER: u32     = types.HID_ENTER
+const HID_ESC: u32       = types.HID_ESC
+const HID_BACKSPACE: u32 = types.HID_BACKSPACE
+const HID_TAB: u32       = types.HID_TAB
+const HID_SPACE: u32     = types.HID_SPACE
+const HID_HOME: u32      = types.HID_HOME
+const HID_DELETE: u32    = types.HID_DELETE
+const HID_END: u32       = types.HID_END
+const HID_RIGHT: u32     = types.HID_RIGHT
+const HID_LEFT: u32      = types.HID_LEFT
+const HID_DOWN: u32      = types.HID_DOWN
+const HID_UP: u32        = types.HID_UP
 
-// Keyboard modifier flags (match src/l0_abi/dev_types.asm MOD_*)
-const MOD_SHIFT: u32     = 0x01
-const MOD_CTRL: u32      = 0x04
-const MOD_ALT: u32       = 0x08
-const MOD_SUPER: u32     = 0x10
+// Keyboard modifier flags (re-exported from types.hydro)
+const MOD_SHIFT: u32     = types.MOD_SHIFT
+const MOD_CTRL: u32      = types.MOD_CTRL
+const MOD_ALT: u32       = types.MOD_ALT
+const MOD_SUPER: u32     = types.MOD_SUPER
 
 const DBLCLICK_MAX_MS: u64 = 400
 const DBLCLICK_MAX_PT: i32 = 4
@@ -61,6 +60,14 @@ region text
 
     export function set_tree_graphs(tree: *types.Tree, graphs: *types.GraphData, cap: u32)
         types.tree_set_graphs(tree, graphs, cap)
+    end
+
+    export function set_host_policy(tree: *types.Tree, policy: *const types.HostPolicy)
+        types.set_host_policy(tree, policy)
+    end
+
+    export function get_host_policy(tree: *const types.Tree, out_policy: *types.HostPolicy)
+        types.get_host_policy(tree, out_policy)
     end
 
     export function load_uiml(tree: *types.Tree, src: *const u8, src_len: u64, out_diag: *types.Diagnostic): u32
@@ -605,11 +612,14 @@ region text
         end
     end
 
-    export function on_scroll_wheel(tree: *types.Tree, x_pt: i32, y_pt: i32, delta_y: i32): u32
-        if delta_y == 0 then
+    // Handle 2D pointer wheel/trackpad scroll in standard 120 = 1 notch units
+    // (+delta_y = scroll viewport DOWN, +delta_x = scroll viewport RIGHT)
+    export function on_scroll(tree: *types.Tree, x_pt: i32, y_pt: i32, delta_x: i32, delta_y: i32): u32
+        if delta_x == 0 and delta_y == 0 then
             return 0
         end
         if tree.chooser.visible ~= 0 and tree.chooser.anim.closing == 0 then
+            if delta_y == 0 then return 0 end
             local delta_rows: i32 = math.divide_signed_64(delta_y as i64, 40) as i32
             if delta_y > 0 and delta_rows < 1 then delta_rows = 1 end
             if delta_y < 0 and delta_rows > -1 then delta_rows = -1 end
@@ -620,54 +630,96 @@ region text
         if (tree.dialog.visible ~= 0 and tree.dialog.anim.closing == 0) or (tree.menu.visible ~= 0 and tree.menu.anim.closing == 0) then
             return 0
         end
-        local cur: i32 = hit_test(tree, x_pt, y_pt)
-        while cur >= 0 do
-            local n: *types.Node = types.node_ptr(tree, cur)
-            if n.tag == types.Tag.ScrollView or n.style.overflow == types.OVERFLOW_SCROLL then
-                local max_s: i32 = n.content_h - n.box_pt.h
-                if max_s < 0 then max_s = 0 end
-                if max_s == 0 then
-                    // Bubble up to an outer scrollable ScrollView
-                    cur = n.parent
-                    continue
-                end
-                // Dismiss any active or pending tooltip on scroll so it never detaches
-                types.clear_tooltip_immediate(tree)
+        local handled: u32 = 0
+        local hit: i32 = hit_test(tree, x_pt, y_pt)
 
-                local delta_q8: i32 = motion.wheel_delta_q8(delta_y, 48, 16 << 8)
-                local slot: *types.ScrollAnim = claim_scroll_anim(tree, cur)
-                motion.scroller_set_bounds(&slot.scroller, 0, max_s << 8)
-                if slot.scroller.active == 0 then
-                    motion.scroller_jump(&slot.scroller, n.scroll_y << 8)
-                end
-                local act: u32 = motion.scroller_impulse(&slot.scroller, delta_q8, tree.clock_ns, tree.reduce_motion)
-                slot.last_scroll_ns = tree.clock_ns
-
-                if tree.reduce_motion ~= 0 then
-                    local ny: i32 = (slot.scroller.pos_q8 + 128) >> 8
-                    if ny < 0 then ny = 0 end
-                    if ny > max_s then ny = max_s end
-                    slot.active_sb = 0
-                    slot.sb_alpha_q16 = 0
-                    slot.sb_width_q16 = 0
-                    if ny ~= n.scroll_y then
-                        local old_y: i32 = n.scroll_y
-                        n.scroll_y = ny
-                        apply_scroll_offset(tree, cur, n.scroll_x, old_y, n.scroll_x, ny)
-                        return 1
+        if delta_y ~= 0 then
+            local cur: i32 = hit
+            while cur >= 0 do
+                local n: *types.Node = types.node_ptr(tree, cur)
+                if n.tag == types.Tag.ScrollView or n.style.overflow == types.OVERFLOW_SCROLL then
+                    local max_s: i32 = n.content_h - n.box_pt.h
+                    if max_s < 0 then max_s = 0 end
+                    if max_s == 0 then
+                        // Bubble up to an outer scrollable ScrollView
+                        cur = n.parent
+                        continue
                     end
-                    return 0
-                end
+                    // Dismiss any active or pending tooltip on scroll so it never detaches
+                    types.clear_tooltip_immediate(tree)
 
-                slot.active_sb = 1
-                if act ~= 0 then
-                    return 1
+                    local delta_q8: i32 = motion.wheel_delta_q8(delta_y, 48, 16 << 8)
+                    local slot: *types.ScrollAnim = claim_scroll_anim(tree, cur)
+                    motion.scroller_set_bounds(&slot.scroller, 0, max_s << 8)
+                    if slot.scroller.active == 0 then
+                        motion.scroller_jump(&slot.scroller, n.scroll_y << 8)
+                    end
+                    local act: u32 = motion.scroller_impulse(&slot.scroller, delta_q8, tree.clock_ns, tree.reduce_motion)
+                    slot.last_scroll_ns = tree.clock_ns
+
+                    if tree.reduce_motion ~= 0 then
+                        local ny: i32 = (slot.scroller.pos_q8 + 128) >> 8
+                        if ny < 0 then ny = 0 end
+                        if ny > max_s then ny = max_s end
+                        slot.active_sb = 0
+                        slot.sb_alpha_q16 = 0
+                        slot.sb_width_q16 = 0
+                        if ny ~= n.scroll_y then
+                            local old_y: i32 = n.scroll_y
+                            n.scroll_y = ny
+                            apply_scroll_offset(tree, cur, n.scroll_x, old_y, n.scroll_x, ny)
+                            handled = 1
+                        end
+                    else
+                        slot.active_sb = 1
+                        if act ~= 0 then
+                            handled = 1
+                        else
+                            handled = 1
+                        end
+                    end
+                    break
                 end
-                return 1
+                cur = n.parent
             end
-            cur = n.parent
         end
-        return 0
+
+        if delta_x ~= 0 then
+            local cur_x: i32 = hit
+            while cur_x >= 0 do
+                local nx_node: *types.Node = types.node_ptr(tree, cur_x)
+                if nx_node.tag == types.Tag.ScrollView or nx_node.style.overflow == types.OVERFLOW_SCROLL then
+                    local max_sx: i32 = nx_node.content_w - nx_node.box_pt.w
+                    if max_sx < 0 then max_sx = 0 end
+                    if max_sx == 0 then
+                        cur_x = nx_node.parent
+                        continue
+                    end
+                    types.clear_tooltip_immediate(tree)
+                    local dx_q8: i32 = motion.wheel_delta_q8(delta_x, 48, 16 << 8)
+                    local dx_pt: i32 = (dx_q8 + 128) >> 8
+                    if dx_pt == 0 then
+                        if delta_x > 0 then dx_pt = 1 else dx_pt = -1 end
+                    end
+                    local nx: i32 = nx_node.scroll_x + dx_pt
+                    if nx < 0 then nx = 0 end
+                    if nx > max_sx then nx = max_sx end
+                    if nx ~= nx_node.scroll_x then
+                        local old_x: i32 = nx_node.scroll_x
+                        nx_node.scroll_x = nx
+                        apply_scroll_offset(tree, cur_x, old_x, nx_node.scroll_y, nx, nx_node.scroll_y)
+                        handled = 1
+                    end
+                    break
+                end
+                cur_x = nx_node.parent
+            end
+        end
+        return handled
+    end
+
+    export function on_scroll_wheel(tree: *types.Tree, x_pt: i32, y_pt: i32, delta_y: i32): u32
+        return on_scroll(tree, x_pt, y_pt, 0, delta_y)
     end
 
     function step_overlay_anim(a: *types.OverlayAnim, now_ns: u64): (bool, bool)
@@ -1017,7 +1069,9 @@ region text
         end
         add_builtin_menu_item(tree, types.MENU_ITEM_HEADER_MIN as u32, "Minimize", "window-minimize-symbolic", nilp)
         add_builtin_menu_item(tree, types.MENU_ITEM_SEPARATOR as u32, nilp, nilp, nilp)
-        add_builtin_menu_item(tree, (types.MENU_ITEM_HEADER_CLOSE as u32) | ((types.MENU_FLAG_DESTRUCTIVE as u32) << 8), "Close", "window-close-symbolic", "Alt+F4")
+        local sc_close: *const u8 = "Alt+F4"
+        if (tree.host.flags & types.HOST_SUPER_PRIMARY) ~= 0 then sc_close = "Cmd+W" end
+        add_builtin_menu_item(tree, (types.MENU_ITEM_HEADER_CLOSE as u32) | ((types.MENU_FLAG_DESTRUCTIVE as u32) << 8), "Close", "window-close-symbolic", sc_close)
         types.menu_finish(tree)
     end
 
@@ -1044,11 +1098,20 @@ region text
         local f_all: u32 = types.MENU_ITEM_TEXT_SELALL as u32
         if not has_text then f_all |= dflag end
 
-        add_builtin_menu_item(tree, f_cut, "Cut", "edit-cut-symbolic", "Ctrl+X")
-        add_builtin_menu_item(tree, f_cpy, "Copy", "edit-copy-symbolic", "Ctrl+C")
-        add_builtin_menu_item(tree, f_pst, "Paste", "edit-paste-symbolic", "Ctrl+V")
-        add_builtin_menu_item(tree, types.MENU_ITEM_SEPARATOR as u32, nilp, nilp, nilp)
-        add_builtin_menu_item(tree, f_all, "Select All", "edit-select-all-symbolic", "Ctrl+A")
+        local use_cmd: bool = (tree.host.flags & types.HOST_SUPER_PRIMARY) ~= 0
+        if use_cmd then
+            add_builtin_menu_item(tree, f_cut, "Cut", "edit-cut-symbolic", "Cmd+X")
+            add_builtin_menu_item(tree, f_cpy, "Copy", "edit-copy-symbolic", "Cmd+C")
+            add_builtin_menu_item(tree, f_pst, "Paste", "edit-paste-symbolic", "Cmd+V")
+            add_builtin_menu_item(tree, types.MENU_ITEM_SEPARATOR as u32, nilp, nilp, nilp)
+            add_builtin_menu_item(tree, f_all, "Select All", "edit-select-all-symbolic", "Cmd+A")
+        else
+            add_builtin_menu_item(tree, f_cut, "Cut", "edit-cut-symbolic", "Ctrl+X")
+            add_builtin_menu_item(tree, f_cpy, "Copy", "edit-copy-symbolic", "Ctrl+C")
+            add_builtin_menu_item(tree, f_pst, "Paste", "edit-paste-symbolic", "Ctrl+V")
+            add_builtin_menu_item(tree, types.MENU_ITEM_SEPARATOR as u32, nilp, nilp, nilp)
+            add_builtin_menu_item(tree, f_all, "Select All", "edit-select-all-symbolic", "Ctrl+A")
+        end
         types.menu_finish(tree)
     end
 
@@ -1134,15 +1197,19 @@ region text
 
     function chooser_nav_up(tree: *types.Tree): u32
         local fc: *types.OverlayFileChooser = &tree.chooser
-        if fc.dir_len <= 1 then
+        local sep: u8 = types.host_path_sep(tree)
+        local has_drive: bool = (sep == '\\') and fc.dir_len >= 3 and fc.dir_path[1] == ':' and fc.dir_path[2] == '\\'
+        if (not has_drive and fc.dir_len <= 1) or (has_drive and fc.dir_len <= 3) then
             return types.EVENT_NONE
         end
         local i: i32 = (fc.dir_len as i32) - 1
-        while i > 0 and fc.dir_path[i as u64] ~= '/' do
+        while i > 0 and fc.dir_path[i as u64] ~= sep do
             i -= 1
         end
-        if i <= 0 then
-            fc.dir_path[0] = '/'
+        if has_drive and i <= 2 then
+            fc.dir_len = 3
+        elseif i <= 0 then
+            fc.dir_path[0] = sep
             fc.dir_len = 1
         else
             fc.dir_len = i as u16
@@ -1156,13 +1223,14 @@ region text
         if (name_ptr as u64) == 0 or name_len == 0 then
             return types.EVENT_NONE
         end
+        local sep: u8 = types.host_path_sep(tree)
         local cur: u64 = fc.dir_len as u64
         if cur == 0 then
-            fc.dir_path[0] = '/'
+            fc.dir_path[0] = sep
             cur = 1
-        elseif not (cur == 1 and fc.dir_path[0] == '/') then
+        elseif fc.dir_path[cur - 1] ~= sep then
             if cur < 255 then
-                fc.dir_path[cur] = '/'
+                fc.dir_path[cur] = sep
                 cur += 1
             end
         end
@@ -1208,9 +1276,11 @@ region text
             end
         end
 
-        // Combine dir_path + filename into result_path
+        // Combine dir_path + filename into result_path honoring host path separator
+        local sep: u8 = types.host_path_sep(tree)
+        local is_abs: bool = (fc.filename[0] == sep) or (fc.filename[0] == '/') or (sep == '\\' and fc.filename_len >= 2 and fc.filename[1] == ':')
         local out_p: u64 = 0
-        if fc.filename[0] == '/' then
+        if is_abs then
             local fl: u64 = fc.filename_len as u64
             if fl > 383 then fl = 383 end
             for i in 0 ..< fl do
@@ -1220,7 +1290,7 @@ region text
         else
             local dl: u64 = fc.dir_len as u64
             if dl == 0 then
-                fc.result_path[0] = '/'
+                fc.result_path[0] = sep
                 out_p = 1
             else
                 if dl > 255 then dl = 255 end
@@ -1228,8 +1298,8 @@ region text
                     fc.result_path[out_p] = fc.dir_path[i]
                     out_p += 1
                 end
-                if not (out_p == 1 and fc.result_path[0] == '/') then
-                    fc.result_path[out_p] = '/'
+                if out_p > 0 and fc.result_path[out_p - 1] ~= sep then
+                    fc.result_path[out_p] = sep
                     out_p += 1
                 end
             end
@@ -1475,7 +1545,30 @@ region text
         end
     end
 
+    function resize_cursor_for_edges(edges: u32): u8
+        local l: bool = (edges & types.EDGE_LEFT) ~= 0
+        local r: bool = (edges & types.EDGE_RIGHT) ~= 0
+        local t: bool = (edges & types.EDGE_TOP) ~= 0
+        local b: bool = (edges & types.EDGE_BOTTOM) ~= 0
+        if (l and t) or (r and b) then
+            return types.CURSOR_RESIZE_NW
+        elseif (r and t) or (l and b) then
+            return types.CURSOR_RESIZE_NE
+        elseif l or r then
+            return types.CURSOR_RESIZE_EW
+        elseif t or b then
+            return types.CURSOR_RESIZE_NS
+        end
+        return types.CURSOR_DEFAULT
+    end
+
     function resolve_hover_cursor(tree: *const types.Tree, x_pt: i32, y_pt: i32, hit: i32): u8
+        if tree.host.resize_border_pt > 0 then
+            local edges: u32 = detect_resize_edge(tree, x_pt, y_pt)
+            if edges ~= 0 then
+                return resize_cursor_for_edges(edges)
+            end
+        end
         if tree.chrome_hover ~= types.CHROME_NONE then
             return types.CURSOR_POINTER
         end
@@ -1527,7 +1620,7 @@ region text
         return start_id
     end
 
-    // Detect 8-edge resize border hit (returns protocol.EDGE_* bitmask or 0)
+    // Detect 8-edge resize border hit (returns types.EDGE_* bitmask or 0)
     export function detect_resize_edge(tree: *const types.Tree, x_pt: i32, y_pt: i32): u32
         if tree.root < 0 or tree.maximized ~= 0 then
             return 0
@@ -1544,16 +1637,20 @@ region text
         if x_pt < 0 or y_pt < 0 or x_pt >= w or y_pt >= h then
             return 0
         end
-        local edges: u32 = 0
-        if x_pt < RESIZE_BORDER_PT then
-            edges |= proto.EDGE_LEFT as u32
-        elseif x_pt >= w - RESIZE_BORDER_PT then
-            edges |= proto.EDGE_RIGHT as u32
+        local border_pt: i32 = RESIZE_BORDER_PT
+        if tree.host.resize_border_pt > 0 then
+            border_pt = tree.host.resize_border_pt as i32
         end
-        if y_pt < RESIZE_BORDER_PT then
-            edges |= proto.EDGE_TOP as u32
-        elseif y_pt >= h - RESIZE_BORDER_PT then
-            edges |= proto.EDGE_BOTTOM as u32
+        local edges: u32 = 0
+        if x_pt < border_pt then
+            edges |= types.EDGE_LEFT
+        elseif x_pt >= w - border_pt then
+            edges |= types.EDGE_RIGHT
+        end
+        if y_pt < border_pt then
+            edges |= types.EDGE_TOP
+        elseif y_pt >= h - border_pt then
+            edges |= types.EDGE_BOTTOM
         end
         return edges
     end
@@ -1949,7 +2046,7 @@ region text
                     for k in 0 ..< (tail_len as u64) do base[dst_tail + k] = base[(hi as u64) + k] end
                 end
                 copy_printable(&base[lo as u64], ins_ptr, ins_len)
-                if not in_cap then
+                if at_tail and ((not in_cap) or new_len < (old_len as u64)) then
                     tree.str_used = fn.value.off + (new_len as u32)
                     if fn.text.len == 0 and new_len <= 255 then fn.text_cap = new_len as u8 else fn.text_cap = 0 end
                 end
@@ -2540,6 +2637,9 @@ region text
 
     export function on_pointer_button_at(tree: *types.Tree, x_pt: i32, y_pt: i32, button: u32, is_down: u32, now_ms: u64): u32
         emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        if now_ms == 0 and tree.clock_ns > 0 then
+            now_ms = math.divide_unsigned_64(tree.clock_ns, 1000000)
+        end
         tree.pointer_x_pt = x_pt
         tree.pointer_y_pt = y_pt
         tree.last_ptr_x = x_pt
@@ -2710,8 +2810,16 @@ region text
             // Clear tooltip on click
             types.clear_tooltip_immediate(tree)
 
-            // 1. HeaderBar Close-left & Maximize-right CSD chrome buttons (blocked when covered by open popover)
-            // (Porygon's 8 pt outer CSD halo handles all 8 resize edges so inner viewport clicks reach widgets.)
+            // 0b. Optional inner-border resize when host enables HostPolicy.resize_border_pt > 0
+            // (Default 0 preserves Porygon's 8 pt outer CSD halo so inner viewport clicks reach widgets.)
+            if tree.host.resize_border_pt > 0 and (not popover_open_at(tree, x_pt, y_pt)) then
+                local edges: u32 = detect_resize_edge(tree, x_pt, y_pt)
+                if edges ~= 0 then
+                    return emit_event(tree, types.EVENT_BEGIN_RESIZE, tree.root, 0, edges)
+                end
+            end
+
+            // 1. HeaderBar CSD chrome buttons (blocked when covered by open popover)
             if not popover_open_at(tree, x_pt, y_pt) then
                 if point_in_rect(x_pt, y_pt, &tree.close_rect_pt) then
                     tree.chrome_press = types.CHROME_CLOSE
@@ -2790,6 +2898,9 @@ region text
 
             local tn: *types.Node = types.node_ptr(tree, target)
             if tn.tag == types.Tag.HeaderBar then
+                if (tree.host.flags & types.HOST_NO_HEADER_DRAG) ~= 0 then
+                    return types.EVENT_NONE
+                end
                 // Double-clicking HeaderBar toggles maximize cleanly!
                 if now_ms > 0 and tree.last_click_node == target and tree.last_click_ms > 0 and now_ms >= tree.last_click_ms and (now_ms - tree.last_click_ms) <= DBLCLICK_MAX_MS and i32_abs(x_pt - tree.last_click_x) <= DBLCLICK_MAX_PT and i32_abs(y_pt - tree.last_click_y) <= DBLCLICK_MAX_PT then
                     tree.last_click_node = -1
@@ -3161,7 +3272,11 @@ region text
             if (fn.state_flags & types.STATE_DISABLED) == 0 then
                 // 4. Text / Search field full caret, selection, and clipboard editing
                 if fn.tag == types.Tag.TextField or fn.tag == types.Tag.SearchField then
-                    local ctrl: bool = (modifiers & MOD_CTRL) ~= 0
+                    local pri_mod: u32 = MOD_CTRL
+                    if (tree.host.flags & types.HOST_SUPER_PRIMARY) ~= 0 then
+                        pri_mod = MOD_SUPER
+                    end
+                    local ctrl: bool = (modifiers & pri_mod) ~= 0
                     local shift: bool = (modifiers & MOD_SHIFT) ~= 0
                     if fn.caret_pos > fn.value.len then fn.caret_pos = fn.value.len end
 
@@ -3253,7 +3368,7 @@ region text
                             return emit_event(tree, types.EVENT_INPUT, fid, fn.value.len as i32, 0)
                         end
                         return types.EVENT_NONE
-                    elseif (not ctrl) and (modifiers & (MOD_ALT | MOD_SUPER)) == 0 and utf32 >= 32 and utf32 ~= 127 and utf32 <= 0x10FFFF then
+                    elseif (modifiers & (MOD_CTRL | MOD_ALT | MOD_SUPER)) == 0 and utf32 >= 32 and utf32 ~= 127 and utf32 <= 0x10FFFF then
                         local ubuf: [4]u8
                         local ulen: u64 = utf8_encode_cp(utf32, &ubuf[0])
                         if ulen > 0 then

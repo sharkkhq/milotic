@@ -459,6 +459,63 @@ export const CHROME_NONE: u8     = 0
 export const CHROME_CLOSE: u8    = 1
 export const CHROME_MAXIMIZE: u8 = 2
 
+// Window resize edge bitmask (matches Emerald protocol EDGE_* bit-for-bit)
+export const EDGE_TOP: u32    = 0x01
+export const EDGE_BOTTOM: u32 = 0x02
+export const EDGE_LEFT: u32   = 0x04
+export const EDGE_RIGHT: u32  = 0x08
+
+// USB HID Usage IDs (Keyboard/Keypad Page 0x07) — OS-agnostic input ABI
+export const HID_A: u32         = 0x04
+export const HID_C: u32         = 0x06
+export const HID_V: u32         = 0x19
+export const HID_W: u32         = 0x1A
+export const HID_X: u32         = 0x1B
+export const HID_ENTER: u32     = 0x28
+export const HID_ESC: u32       = 0x29
+export const HID_BACKSPACE: u32 = 0x2A
+export const HID_TAB: u32       = 0x2B
+export const HID_SPACE: u32     = 0x2C
+export const HID_HOME: u32      = 0x4A
+export const HID_DELETE: u32    = 0x4C
+export const HID_END: u32       = 0x4D
+export const HID_RIGHT: u32     = 0x4F
+export const HID_LEFT: u32      = 0x50
+export const HID_DOWN: u32      = 0x51
+export const HID_UP: u32        = 0x52
+
+// Keyboard modifier bitmask (OS-agnostic input ABI)
+export const MOD_SHIFT: u32 = 0x01
+export const MOD_CTRL: u32  = 0x04
+export const MOD_ALT: u32   = 0x08
+export const MOD_SUPER: u32 = 0x10
+
+// Pointer button ids & scroll unit
+export const BTN_PRIMARY: u32        = 1
+export const BTN_SECONDARY: u32      = 2
+export const BTN_MIDDLE: u32         = 3
+export const SCROLL_NOTCH_UNITS: i32 = 120
+
+// Host platform policy flags (0 = Emerald/Pantheon defaults)
+export const HOST_SUPER_PRIMARY: u8  = 1 << 0  // Primary shortcut modifier is MOD_SUPER (Cmd+X/C/V/A, Cmd+W)
+export const HOST_NO_HEADER_DRAG: u8 = 1 << 1  // Suppress EVENT_BEGIN_MOVE & HeaderBar dblclick-maximize (native OS titlebar)
+
+// HeaderBar CSD window button layout (0 = Pantheon default)
+export const CHROME_LAYOUT_PANTHEON: u8 = 0  // Close left, Maximize right (default)
+export const CHROME_LAYOUT_NONE: u8     = 1  // Native OS titlebar: pure toolbar, zero CSD buttons
+export const CHROME_LAYOUT_END: u8      = 2  // Windows/GNOME style: Maximize + Close on right
+export const CHROME_LAYOUT_START: u8    = 3  // macOS CSD style: Close + Maximize on left
+
+export struct HostPolicy
+    flags:            u8  // HOST_* bitmask (default 0)
+    chrome_layout:    u8  // CHROME_LAYOUT_* (default 0 = Pantheon)
+    resize_border_pt: u8  // 0 = external compositor halo (Porygon default); >0 = inner-border cursor + EVENT_BEGIN_RESIZE
+    window_radius_pt: u8  // 0 = rectangular/compositor-masked; >0 = SDF-mask root corners to alpha 0
+    path_sep:         u8  // 0 or '/' = POSIX/Ruby; '\\' = Windows path separator
+    _reserved:        u8
+end
+const assert(sizeof(HostPolicy) == 6)
+
 // ============================================================================
 // Core Value Types (layout=c with compile-time proofs)
 // ============================================================================
@@ -1021,8 +1078,7 @@ export struct Tree
     toast_node_id:       i32
     need_resolve:        u8
     text_scale:          u8
-    _pad_anim1:          u16
-    _pad_anim2:          u32
+    host:                HostPolicy
     clock_ns:            u64
     appear_start_ns:     u64
     tooltip_hover_ns:    u64
@@ -1267,8 +1323,12 @@ region text
         tree.toast_node_id = -1
         tree.need_resolve = 0
         tree.text_scale = 0
-        tree._pad_anim1 = 0
-        tree._pad_anim2 = 0
+        tree.host.flags = 0
+        tree.host.chrome_layout = CHROME_LAYOUT_PANTHEON
+        tree.host.resize_border_pt = 0
+        tree.host.window_radius_pt = 0
+        tree.host.path_sep = 0
+        tree.host._reserved = 0
         tree.clock_ns = 0
         tree.appear_start_ns = 0
         tree.tooltip_hover_ns = 0
@@ -1413,6 +1473,43 @@ region text
         tree.tooltip_pending_id = -1
         tree.tooltip_hover_ns = 0
         overlay_anim_init(&tree.tooltip_anim)
+    end
+
+    export function host_path_sep(tree: *const Tree): u8
+        if tree.host.path_sep == '\\' then
+            return '\\'
+        end
+        return '/'
+    end
+
+    export function set_host_policy(tree: *Tree, policy: *const HostPolicy)
+        if (policy as u64) == 0 then
+            tree.host.flags = 0
+            tree.host.chrome_layout = CHROME_LAYOUT_PANTHEON
+            tree.host.resize_border_pt = 0
+            tree.host.window_radius_pt = 0
+            tree.host.path_sep = 0
+            tree.host._reserved = 0
+        else
+            tree.host.flags = policy.flags
+            tree.host.chrome_layout = policy.chrome_layout
+            tree.host.resize_border_pt = policy.resize_border_pt
+            tree.host.window_radius_pt = policy.window_radius_pt
+            tree.host.path_sep = policy.path_sep
+            tree.host._reserved = 0
+        end
+        tree.need_relayout = 1
+        tree.dirty_full = 1
+    end
+
+    export function get_host_policy(tree: *const Tree, out_policy: *HostPolicy)
+        if (out_policy as u64) == 0 then return end
+        out_policy.flags = tree.host.flags
+        out_policy.chrome_layout = tree.host.chrome_layout
+        out_policy.resize_border_pt = tree.host.resize_border_pt
+        out_policy.window_radius_pt = tree.host.window_radius_pt
+        out_policy.path_sep = tree.host.path_sep
+        out_policy._reserved = 0
     end
 
     export function tree_set_graphs(tree: *Tree, graphs: *GraphData, cap: u32)
@@ -3261,23 +3358,31 @@ region text
         local fc: *OverlayFileChooser = &tree.chooser
         if spec.mode ~= 0 then fc.mode = CHOOSER_MODE_SAVE else fc.mode = CHOOSER_MODE_OPEN end
 
-        // Normalize initial directory path (always starts with '/', no trailing '/' unless root)
+        // Normalize initial directory path honoring host path separator ('/' default, '\\' on Windows)
+        local sep: u8 = host_path_sep(tree)
         local dlen: u64 = spec.dir_len
         if (spec.dir_ptr as u64) == 0 or dlen == 0 then
-            fc.dir_path[0] = '/'
+            fc.dir_path[0] = sep
             fc.dir_len = 1
         else
             local out_i: u64 = 0
-            if spec.dir_ptr[0] ~= '/' then
-                fc.dir_path[0] = '/'
+            local has_drive: bool = (sep == '\\') and dlen >= 2 and spec.dir_ptr[1] == ':'
+            if (not has_drive) and spec.dir_ptr[0] ~= sep and spec.dir_ptr[0] ~= '/' then
+                fc.dir_path[0] = sep
                 out_i = 1
             end
             for i in 0 ..< dlen do
                 if out_i >= 255 then break end
-                fc.dir_path[out_i] = spec.dir_ptr[i]
+                local ch: u8 = spec.dir_ptr[i]
+                if sep == '\\' and ch == '/' then ch = '\\' end
+                fc.dir_path[out_i] = ch
                 out_i += 1
             end
-            while out_i > 1 and fc.dir_path[out_i - 1] == '/' do
+            local min_keep: u64 = 1
+            if has_drive and out_i >= 3 and fc.dir_path[2] == '\\' then
+                min_keep = 3
+            end
+            while out_i > min_keep and fc.dir_path[out_i - 1] == sep do
                 out_i -= 1
             end
             fc.dir_len = out_i as u16

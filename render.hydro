@@ -352,6 +352,181 @@ region text
         return draw_icon_exact(ctx, "application-default-icon", 24, dst, tint_argb)
     end
 
+    // Procedural MIT-licensed fallbacks when no VPK2 icon pack is loaded (ctx.icons_pack == nil)
+    function draw_fallback_search(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+        local sz: i32 = i32_min(r.w, r.h)
+        if sz < 6 then return end
+        local d: i32 = (sz * 2) / 3
+        if d < 5 then d = 5 end
+        local ring: surf.RoundedBoxSpec = {
+            x = r.x + 1, y = r.y + 1, width = d, height = d,
+            radius_px = d >> 1, border_color = fg,
+            ..0,
+        }
+        surf.draw_bordered_box(s, &ring)
+        local h0: i32 = (d * 3) / 4
+        local hlen: i32 = sz - h0 - 1
+        if hlen < 2 then hlen = 2 end
+        local thick: i32 = i32_max(1, sz >> 4)
+        for i in 0 ..< (hlen as u64) do
+            fill_solid_rect(s, r.x + h0 + (i as i32), r.y + h0 + (i as i32), thick, thick, fg)
+        end
+    end
+
+    function draw_fallback_clear(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+        local sz: i32 = i32_min(r.w, r.h)
+        if sz < 6 then return end
+        local pad: i32 = i32_max(2, sz >> 2)
+        local span: i32 = sz - (pad << 1)
+        if span < 3 then span = 3 end
+        local thick: i32 = i32_max(1, sz >> 4)
+        local ox: i32 = r.x + ((r.w - span) >> 1)
+        local oy: i32 = r.y + ((r.h - span) >> 1)
+        for i in 0 ..< (span as u64) do
+            local k: i32 = i as i32
+            fill_solid_rect(s, ox + k, oy + k, thick, thick, fg)
+            fill_solid_rect(s, ox + (span - 1 - k), oy + k, thick, thick, fg)
+        end
+    end
+
+    function draw_fallback_dialog_badge(s: *blit.BlitSurface, r: *const types.Rect, fg: u32, is_warn: bool)
+        local sz: i32 = i32_min(r.w, r.h)
+        if sz < 12 then return end
+        local pad: i32 = i32_max(2, sz >> 4)
+        local d: i32 = sz - (pad << 1)
+        local ox: i32 = r.x + ((r.w - d) >> 1)
+        local oy: i32 = r.y + ((r.h - d) >> 1)
+        local fill_bg: u32 = color.scale_alpha(fg, 36)
+        local ring: surf.RoundedBoxSpec = {
+            x = ox, y = oy, width = d, height = d,
+            radius_px = d >> 1, fill_top = fill_bg, fill_bottom = fill_bg,
+            border_color = fg,
+            ..0,
+        }
+        surf.draw_bordered_box(s, &ring)
+        local bar_w: i32 = i32_max(2, d / 9)
+        local cx: i32 = ox + ((d - bar_w) >> 1)
+        if is_warn then
+            fill_solid_rect(s, cx, oy + (d / 4), bar_w, (d * 3) / 8, fg)
+            fill_solid_rect(s, cx, oy + ((d * 11) / 16), bar_w, bar_w, fg)
+        else
+            fill_solid_rect(s, cx, oy + (d / 4), bar_w, bar_w, fg)
+            fill_solid_rect(s, cx, oy + ((d * 7) / 16), bar_w, (d * 5) / 16, fg)
+        end
+    end
+
+    function draw_fallback_folder(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+        local sz: i32 = i32_min(r.w, r.h)
+        if sz < 8 then return end
+        local pad: i32 = i32_max(1, sz >> 4)
+        local fw: i32 = sz - (pad << 1)
+        local fh: i32 = (fw * 3) / 4
+        local ox: i32 = r.x + ((r.w - fw) >> 1)
+        local oy: i32 = r.y + ((r.h - fh) >> 1)
+        local tab_h: i32 = i32_max(2, fh / 5)
+        fill_solid_rect(s, ox, oy, (fw * 5) / 12, tab_h, fg)
+        local body: surf.RoundedBoxSpec = {
+            x = ox, y = oy + tab_h - 1, width = fw, height = i32_max(4, fh - tab_h + 1),
+            radius_px = 2, fill_top = color.scale_alpha(fg, 48), fill_bottom = color.scale_alpha(fg, 48),
+            border_color = fg,
+            ..0,
+        }
+        surf.draw_bordered_box(s, &body)
+    end
+
+    function draw_fallback_file(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+        local sz: i32 = i32_min(r.w, r.h)
+        if sz < 8 then return end
+        local pad: i32 = i32_max(1, sz >> 4)
+        local fh: i32 = sz - (pad << 1)
+        local fw: i32 = (fh * 4) / 5
+        local ox: i32 = r.x + ((r.w - fw) >> 1)
+        local oy: i32 = r.y + ((r.h - fh) >> 1)
+        local doc: surf.RoundedBoxSpec = {
+            x = ox, y = oy, width = fw, height = fh,
+            radius_px = 1, border_color = fg,
+            ..0,
+        }
+        surf.draw_bordered_box(s, &doc)
+        local lx: i32 = ox + i32_max(2, fw / 5)
+        local lw: i32 = i32_max(2, fw - ((lx - ox) << 1))
+        local lh: i32 = i32_max(1, fh >> 4)
+        fill_solid_rect(s, lx, oy + (fh / 3), lw, lh, fg)
+        fill_solid_rect(s, lx, oy + ((fh * 3) / 5), (lw * 3) / 4, lh, fg)
+    end
+
+    // Fast anti-aliased SDF corner alpha mask for frameless/Wayland CSD rounded window surfaces
+    function mask_window_corners(s: *blit.BlitSurface, rad_px: i32)
+        if rad_px <= 0 or (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 then
+            return
+        end
+        local sw: i32 = s.width as i32
+        local sh: i32 = s.height as i32
+        local max_r: i32 = i32_min(sw >> 1, sh >> 1)
+        local r: i32 = i32_min(rad_px, max_r)
+        if r <= 0 then return end
+        local pixels: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local cx0: i32 = i32_max(0, s.clip_x0)
+        local cy0: i32 = i32_max(0, s.clip_y0)
+        local cx1: i32 = i32_min(sw, s.clip_x1)
+        local cy1: i32 = i32_min(sh, s.clip_y1)
+        if cx0 >= cx1 or cy0 >= cy1 then return end
+
+        local r_q8: i64 = (r as i64) << 8
+        local outer_sq: i64 = (r_q8 + 128) * (r_q8 + 128)
+        local inner_q8: i64 = r_q8 - 128
+        if inner_q8 < 0 then inner_q8 = 0 end
+        local inner_sq: i64 = inner_q8 * inner_q8
+
+        for ci in 0 ..< 4 do
+            local bx0: i32 = 0
+            local by0: i32 = 0
+            local c_x_q8: i64 = r_q8
+            local c_y_q8: i64 = r_q8
+            if ci == 1 or ci == 3 then
+                bx0 = sw - r
+                c_x_q8 = ((sw - r) as i64) << 8
+            end
+            if ci == 2 or ci == 3 then
+                by0 = sh - r
+                c_y_q8 = ((sh - r) as i64) << 8
+            end
+            local ix0: i32 = i32_max(cx0, bx0)
+            local iy0: i32 = i32_max(cy0, by0)
+            local ix1: i32 = i32_min(cx1, bx0 + r)
+            local iy1: i32 = i32_min(cy1, by0 + r)
+            if ix0 >= ix1 or iy0 >= iy1 then continue end
+
+            local py: i32 = iy0
+            while py < iy1 do
+                local dy_q8: i64 = (((py as i64) << 8) + 128) - c_y_q8
+                local dy2: i64 = dy_q8 * dy_q8
+                local row_off: u64 = (py as u64) * stride
+                local px: i32 = ix0
+                while px < ix1 do
+                    local dx_q8: i64 = (((px as i64) << 8) + 128) - c_x_q8
+                    local d2: i64 = (dx_q8 * dx_q8) + dy2
+                    if d2 >= outer_sq then
+                        pixels[row_off + (px as u64)] = 0
+                    elseif d2 > inner_sq then
+                        local dist_q8: i64 = math.isqrt_64(d2 as u64) as i64
+                        local cov_q8: i64 = (r_q8 + 128) - dist_q8
+                        if cov_q8 <= 0 then
+                            pixels[row_off + (px as u64)] = 0
+                        elseif cov_q8 < 256 then
+                            local p: u32 = pixels[row_off + (px as u64)]
+                            local a: u32 = blit.mul255((p >> 24) & 0xFF, cov_q8 as u32)
+                            pixels[row_off + (px as u64)] = (a << 24) | (p & 0x00FFFFFF)
+                        end
+                    end
+                    px += 1
+                end
+                py += 1
+            end
+        end
+    end
+
     // Draw single-line or aligned text clipped to spec.rect using FontService
     function draw_text_in_rect(ctx: *const types.PaintContext, st: *const types.ComputedStyle, ptr: *const u8, len: u64, spec: *const TextDrawSpec)
         local rx: i32 = spec.rect.x
@@ -867,6 +1042,26 @@ region text
         local pad_slot_px: i32 = math.scale_q16(types.HEADER_BTN_GAP_PT, sc)
         local min_left_px: i32 = n.box_px.x + margin_px
         local max_right_px: i32 = n.box_px.x + n.box_px.w - margin_px
+        // Clamp against CSD window button clusters (handles CHROME_LAYOUT_START / CHROME_LAYOUT_END 2-button clusters)
+        local mid_px: i32 = n.box_px.x + (n.box_px.w >> 1)
+        if node_id == tree.header_id and tree.close_rect_pt.w > 0 then
+            local cx0: i32 = math.scale_q16(tree.close_rect_pt.x, sc)
+            local cx1: i32 = math.scale_q16(tree.close_rect_pt.x + tree.close_rect_pt.w, sc)
+            if cx0 < mid_px then
+                if cx1 + pad_slot_px > min_left_px then min_left_px = cx1 + pad_slot_px end
+            else
+                if cx0 - pad_slot_px < max_right_px then max_right_px = cx0 - pad_slot_px end
+            end
+        end
+        if node_id == tree.header_id and tree.max_rect_pt.w > 0 then
+            local mx0: i32 = math.scale_q16(tree.max_rect_pt.x, sc)
+            local mx1: i32 = math.scale_q16(tree.max_rect_pt.x + tree.max_rect_pt.w, sc)
+            if mx0 < mid_px then
+                if mx1 + pad_slot_px > min_left_px then min_left_px = mx1 + pad_slot_px end
+            else
+                if mx0 - pad_slot_px < max_right_px then max_right_px = mx0 - pad_slot_px end
+            end
+        end
         local c: i32 = n.first_child
         while c >= 0 do
             local ch: *const types.Node = types.node_const(tree, c)
@@ -2038,14 +2233,18 @@ region text
             if n.tag == types.Tag.SearchField then
                 local ir: types.Rect
                 make_rect(tx, py + ((ph - isz) >> 1), isz, isz, &ir)
-                draw_icon_named(ctx, "edit-find-symbolic", 18, &ir, muted)
+                if not draw_icon_exact(ctx, "edit-find-symbolic", 18, &ir, muted) then
+                    draw_fallback_search(ctx.surface, &ir, muted)
+                end
                 local step: i32 = isz + math.scale_q16(types.SEARCH_ICON_GAP_PT, sc)
                 tx += step
                 tw = i32_max(0, tw - step)
                 if n.value.len > 0 then
                     local clr_r: types.Rect
                     make_rect(ix + iw - isz, py + ((ph - isz) >> 1), isz, isz, &clr_r)
-                    draw_icon_named(ctx, "edit-clear-symbolic", 19, &clr_r, muted)
+                    if not draw_icon_exact(ctx, "edit-clear-symbolic", 19, &clr_r, muted) then
+                        draw_fallback_clear(ctx.surface, &clr_r, muted)
+                    end
                     tw = i32_max(0, tw - step)
                 end
             end
@@ -2846,11 +3045,17 @@ region text
         if d.destructive ~= 0 then ic_tint = red500 end
         ic_tint = color.scale_alpha(ic_tint, alpha_u8)
         if d.icon_len > 0 then
-            draw_icon_named(ctx, &d.icon[0], d.icon_len as u64, &icr, ic_tint)
+            if not draw_icon_exact(ctx, &d.icon[0], d.icon_len as u64, &icr, ic_tint) then
+                draw_fallback_dialog_badge(ctx.surface, &icr, ic_tint, d.destructive ~= 0)
+            end
         elseif d.destructive ~= 0 then
-            draw_icon_named(ctx, "dialog-warning-symbolic", 23, &icr, ic_tint)
+            if not draw_icon_exact(ctx, "dialog-warning-symbolic", 23, &icr, ic_tint) then
+                draw_fallback_dialog_badge(ctx.surface, &icr, ic_tint, true)
+            end
         else
-            draw_icon_named(ctx, "dialog-information-symbolic", 27, &icr, ic_tint)
+            if not draw_icon_exact(ctx, "dialog-information-symbolic", 27, &icr, ic_tint) then
+                draw_fallback_dialog_badge(ctx.surface, &icr, ic_tint, false)
+            end
         end
 
         local tx: i32 = dx + pad + isz + math.scale_q16(14, sc)
@@ -3161,9 +3366,13 @@ region text
                     local ir: types.Rect
                     make_rect(lx + pad_x, ry + ((row_h - isz) >> 1), isz, isz, &ir)
                     if ent.is_dir ~= 0 then
-                        draw_icon_named(ctx, "folder-symbolic", 15, &ir, ic_fg)
+                        if not draw_icon_exact(ctx, "folder-symbolic", 15, &ir, ic_fg) then
+                            draw_fallback_folder(ctx.surface, &ir, ic_fg)
+                        end
                     else
-                        draw_icon_named(ctx, "text-x-generic-symbolic", 23, &ir, ic_fg)
+                        if not draw_icon_exact(ctx, "text-x-generic-symbolic", 23, &ir, ic_fg) then
+                            draw_fallback_file(ctx.surface, &ir, ic_fg)
+                        end
                     end
 
                     local tx_r: i32 = lx + pad_x + isz + math.scale_q16(8, sc)
@@ -3483,6 +3692,11 @@ region text
         paint_overlay_menu(tree, ctx, sc)
         paint_overlay_dialog(tree, ctx, sc)
         paint_overlay_chooser(tree, ctx, sc)
+
+        // Optional frameless CSD window corner alpha mask (0 = no-op for Porygon / native frames)
+        if tree.host.window_radius_pt > 0 and tree.maximized == 0 then
+            mask_window_corners(ctx.surface, math.scale_q16(tree.host.window_radius_pt as i32, sc))
+        end
     end
 
 end

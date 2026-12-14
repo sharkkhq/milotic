@@ -685,7 +685,7 @@ region text
                 frameless = (rn.widget_flags & types.WFLAG_FRAMELESS) ~= 0
                 resizable = (rn.widget_flags & types.WFLAG_RESIZABLE) ~= 0
             end
-            if (not frameless) and node_id == tree.header_id then
+            if (not frameless) and node_id == tree.header_id and tree.host.chrome_layout ~= types.CHROME_LAYOUT_NONE then
                 sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT
                 if resizable then sum_w += types.HEADER_BTN_PT + types.HEADER_BTN_GAP_PT end
             end
@@ -950,21 +950,49 @@ region text
         local left_x: i32 = ix
         local right_x: i32 = ix + iw
 
-        if (not frameless) and node_id == tree.header_id then
-            local btn_sz: i32 = types.HEADER_BTN_PT
-            tree.close_rect_pt.x = left_x
-            tree.close_rect_pt.w = btn_sz
-            tree.close_rect_pt.h = btn_sz
-            left_x += btn_sz + types.HEADER_BTN_GAP_PT
-
-            if resizable then
-                tree.max_rect_pt.x = right_x - btn_sz
-                tree.max_rect_pt.w = btn_sz
-                tree.max_rect_pt.h = btn_sz
-                right_x -= btn_sz + types.HEADER_BTN_GAP_PT
-            else
-                tree.max_rect_pt.w = 0
-                tree.max_rect_pt.h = 0
+        if node_id == tree.header_id then
+            tree.close_rect_pt.w = 0
+            tree.close_rect_pt.h = 0
+            tree.max_rect_pt.w = 0
+            tree.max_rect_pt.h = 0
+            local cl: u8 = tree.host.chrome_layout
+            if (not frameless) and cl ~= types.CHROME_LAYOUT_NONE then
+                local btn_sz: i32 = types.HEADER_BTN_PT
+                if cl == types.CHROME_LAYOUT_END then
+                    tree.close_rect_pt.x = right_x - btn_sz
+                    tree.close_rect_pt.w = btn_sz
+                    tree.close_rect_pt.h = btn_sz
+                    right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                    if resizable then
+                        tree.max_rect_pt.x = right_x - btn_sz
+                        tree.max_rect_pt.w = btn_sz
+                        tree.max_rect_pt.h = btn_sz
+                        right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                    end
+                elseif cl == types.CHROME_LAYOUT_START then
+                    tree.close_rect_pt.x = left_x
+                    tree.close_rect_pt.w = btn_sz
+                    tree.close_rect_pt.h = btn_sz
+                    left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                    if resizable then
+                        tree.max_rect_pt.x = left_x
+                        tree.max_rect_pt.w = btn_sz
+                        tree.max_rect_pt.h = btn_sz
+                        left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                    end
+                else
+                    // Default CHROME_LAYOUT_PANTHEON: Close left, Maximize right
+                    tree.close_rect_pt.x = left_x
+                    tree.close_rect_pt.w = btn_sz
+                    tree.close_rect_pt.h = btn_sz
+                    left_x += btn_sz + types.HEADER_BTN_GAP_PT
+                    if resizable then
+                        tree.max_rect_pt.x = right_x - btn_sz
+                        tree.max_rect_pt.w = btn_sz
+                        tree.max_rect_pt.h = btn_sz
+                        right_x -= btn_sz + types.HEADER_BTN_GAP_PT
+                    end
+                end
             end
         end
 
@@ -1518,7 +1546,7 @@ region text
 
     function assign_w_children(tree: *types.Tree, node_id: i32)
         local n: *const types.Node = types.node_const(tree, node_id)
-        if n.first_child < 0 then return end
+        if n.first_child < 0 and n.tag ~= types.Tag.HeaderBar then return end
         local st: *const types.ComputedStyle = &n.style
         local ix: i32 = n.box_pt.x + st.padding.left + st.border_w.left
         local iw: i32 = i32_max(0, n.box_pt.w - st.padding.left - st.padding.right - st.border_w.left - st.border_w.right)
@@ -1915,7 +1943,7 @@ region text
             frameless = (rn.widget_flags & types.WFLAG_FRAMELESS) ~= 0
             resizable = (rn.widget_flags & types.WFLAG_RESIZABLE) ~= 0
         end
-        if (not frameless) and node_id == tree.header_id then
+        if (not frameless) and node_id == tree.header_id and tree.host.chrome_layout ~= types.CHROME_LAYOUT_NONE then
             local btn_sz: i32 = types.HEADER_BTN_PT
             local btn_y: i32 = iy + ((ih - btn_sz) >> 1)
             tree.close_rect_pt.y = btn_y
@@ -2263,7 +2291,7 @@ region text
 
     function arrange_h_children(tree: *types.Tree, node_id: i32)
         local n: *const types.Node = types.node_const(tree, node_id)
-        if n.first_child < 0 then return end
+        if n.first_child < 0 and n.tag ~= types.Tag.HeaderBar then return end
         local st: *const types.ComputedStyle = &n.style
         local iy: i32 = n.box_pt.y + st.padding.top + st.border_w.top
         local iw: i32 = i32_max(0, n.box_pt.w - st.padding.left - st.padding.right - st.border_w.left - st.border_w.right)
