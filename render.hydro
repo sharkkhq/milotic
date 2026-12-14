@@ -1051,68 +1051,15 @@ region text
         surf.draw_bordered_box(s, &spec)
 
         if cluster_hot and (not is_disabled) and glyph_c ~= 0 then
-            local arm_px: i32 = math.scale_q16(6, sc)
-            if arm_px < 4 then arm_px = 4 end
-            local stroke_px: i32 = math.scale_q16(3, sc) >> 1
-            if stroke_px < 1 then stroke_px = 1 end
-
+            local gkind: u32 = surf.TRAFFIC_GLYPH_MAXIMIZE
             if which == types.CHROME_CLOSE then
-                local cx_q8: i32 = (dx << 8) + (dot_px << 7)
-                local cy_q8: i32 = (dy << 8) + (dot_px << 7)
-                local half_q8: i32 = (arm_px << 7) - 128
-                if half_q8 < 256 then half_q8 = 256 end
-                local hw_q8: i32 = i32_max(160, math.scale_q16(3, sc) << 6)
-                local seg: GraphStrokeSpec = {
-                    x0_q8 = cx_q8 - half_q8,
-                    y0_q8 = cy_q8 - half_q8,
-                    x1_q8 = cx_q8 + half_q8,
-                    y1_q8 = cy_q8 + half_q8,
-                    half_w_q8 = hw_q8,
-                    stroke_argb = glyph_c,
-                    dash_on_q8 = 0,
-                    dash_per_q8 = 0,
-                    dash_phase_q8 = 0,
-                    _pad0 = 0,
-                }
-                draw_aa_segment(s, &seg)
-                seg.x0_q8 = cx_q8 + half_q8
-                seg.y0_q8 = cy_q8 - half_q8
-                seg.x1_q8 = cx_q8 - half_q8
-                seg.y1_q8 = cy_q8 + half_q8
-                draw_aa_segment(s, &seg)
+                gkind = surf.TRAFFIC_GLYPH_CLOSE
             elseif which == types.CHROME_MINIMIZE then
-                local gx: i32 = dx + ((dot_px - arm_px) >> 1)
-                local gy: i32 = dy + ((dot_px - stroke_px) >> 1)
-                fill_solid_rect(s, gx, gy, arm_px, stroke_px, glyph_c)
-            else
-                if tree.maximized == 0 then
-                    local gx_h: i32 = dx + ((dot_px - arm_px) >> 1)
-                    local gy_h: i32 = dy + ((dot_px - stroke_px) >> 1)
-                    local gx_v: i32 = dx + ((dot_px - stroke_px) >> 1)
-                    local gy_v: i32 = dy + ((dot_px - arm_px) >> 1)
-                    fill_solid_rect(s, gx_h, gy_h, arm_px, stroke_px, glyph_c)
-                    local top_h: i32 = gy_h - gy_v
-                    if top_h > 0 then
-                        fill_solid_rect(s, gx_v, gy_v, stroke_px, top_h, glyph_c)
-                    end
-                    local bot_y: i32 = gy_h + stroke_px
-                    local bot_h: i32 = (gy_v + arm_px) - bot_y
-                    if bot_h > 0 then
-                        fill_solid_rect(s, gx_v, bot_y, stroke_px, bot_h, glyph_c)
-                    end
-                else
-                    local sq_px: i32 = i32_max(4, arm_px)
-                    local sq_x: i32 = dx + ((dot_px - sq_px) >> 1)
-                    local sq_y: i32 = dy + ((dot_px - sq_px) >> 1)
-                    local bsq: surf.RoundedBoxSpec = {
-                        x = sq_x, y = sq_y, width = sq_px, height = sq_px,
-                        radius_px = 1, _pad = 0,
-                        fill_top = 0, fill_bottom = 0,
-                        border_color = glyph_c, highlight_color = 0,
-                    }
-                    surf.draw_bordered_box(s, &bsq)
-                end
+                gkind = surf.TRAFFIC_GLYPH_MINIMIZE
+            elseif tree.maximized ~= 0 then
+                gkind = surf.TRAFFIC_GLYPH_RESTORE
             end
+            surf.draw_traffic_light_glyph(s, dx, dy, dot_px, gkind, glyph_c)
         end
     end
 
