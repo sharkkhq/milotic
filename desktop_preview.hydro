@@ -608,22 +608,22 @@ region text
         local s: *blit.BlitSurface = pc.pctx.surface
         local dark: bool = (w.force_lt == 0) and (pc.theme == (color.THEME_DARK as u32))
 
-        local body_c: u32 = 0xFFFAFAFA
-        local hdr_top: u32 = 0xFFECEEF1
-        local hdr_bot: u32 = 0xFFE6E8EC
-        local side_c: u32 = 0xFFF2F3F5
-        local bdr_c: u32 = 0x38000000
-        local div_c: u32 = 0x22000000
-        local title_c: u32 = 0xFF2D2F33
+        local body_c: u32 = 0xFFF2F3F5
+        local hdr_top: u32 = 0xFFECEEF2
+        local hdr_bot: u32 = 0xFFE0E3E9
+        local side_c: u32 = 0xFFE7E9EE
+        local bdr_c: u32 = 0x78000000
+        local div_c: u32 = 0x64000000
+        local title_c: u32 = 0xFF1E2025
         local skel_c: u32 = 0xFFDCDEE3
         local skel2_c: u32 = 0xFFE6E8EC
         local ctrl_c: u32 = 0xFFCFD3D9
         if w.focused == 0 then
-            body_c = 0xFFECEEEF
-            hdr_top = 0xFFE3E5EA
-            hdr_bot = 0xFFDFE1E6
-            side_c = 0xFFE5E7EB
-            title_c = 0xFF6B707A
+            body_c = 0xFFF2F3F5
+            hdr_top = 0xFFF1F2F5
+            hdr_bot = 0xFFF1F2F5
+            side_c = 0xFFE7E9EE
+            title_c = 0xFF646973
         end
         if dark then
             if w.focused ~= 0 then

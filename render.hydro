@@ -156,7 +156,8 @@ region text
         local op: u8 = ((flags >> 8) & 0xFF) as u8
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
         if not active then
-            local sha: u32 = 44
+            local sha: u32 = 56
+            if hovered then sha = 68 end
             if dark then sha = 72 end
             local sh: effects.ShadowSpec = {
                 x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = cr,
@@ -193,10 +194,10 @@ region text
             else cb.fill_top_argb = 0xFF424242; cb.fill_bottom_argb = 0xFF383838; cb.border_argb = 0x98000000; cb.inner_highlight_argb = 0x12B0B0B0 end
         else
             if active then
-                cb.fill_top_argb = 0xFFE2E2E2; cb.fill_bottom_argb = 0xFFE2E2E2; cb.border_argb = 0x80000000; cb.inner_highlight_argb = 0x38000000
+                cb.fill_top_argb = 0xFFD8DCE3; cb.fill_bottom_argb = 0xFFD8DCE3; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0x48000000
                 cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
-            elseif hovered then cb.fill_top_argb = 0xFFFFFFFF; cb.fill_bottom_argb = 0xFFF3F3F3; cb.border_argb = 0x80000000; cb.inner_highlight_argb = 0xDDFFFFFF
-            else cb.fill_top_argb = 0xFFFAFAFA; cb.fill_bottom_argb = 0xFFEDEDED; cb.border_argb = 0x64000000; cb.inner_highlight_argb = 0xCCFFFFFF end
+            elseif hovered then cb.fill_top_argb = 0xFFF2F4F7; cb.fill_bottom_argb = 0xFFE1E4EA; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0xDDFFFFFF
+            else cb.fill_top_argb = 0xFFFFFFFF; cb.fill_bottom_argb = 0xFFECEEF2; cb.border_argb = 0x84000000; cb.inner_highlight_argb = 0xCCFFFFFF end
         end
         scale_corner_box(&cb, op as u32)
         surf.draw_bordered_box_ex(s, &cb)
@@ -253,15 +254,19 @@ region text
     function paint_neutral_btn(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, dark: bool, state: u8, alpha_u8: u32)
         local b: surf.RoundedBoxSpec = { x = r.x, y = r.y, width = r.w, height = r.h, radius_px = rad, ..0 }
         if state == 2 then
-            if dark then b.fill_top = 0xFF282828 else b.fill_top = 0xFFE2E2E2 end
+            if dark then b.fill_top = 0xFF282828 else b.fill_top = 0xFFD8DCE3 end
             b.fill_bottom = b.fill_top
         elseif state == 1 then
-            if dark then b.fill_top = 0xFF4F4F4F; b.fill_bottom = 0xFF424242 else b.fill_top = 0xFFFFFFFF; b.fill_bottom = 0xFFF3F3F3 end
+            if dark then b.fill_top = 0xFF4F4F4F; b.fill_bottom = 0xFF424242 else b.fill_top = 0xFFF3F4F7; b.fill_bottom = 0xFFE1E4EA end
         else
-            if dark then b.fill_top = 0xFF454545; b.fill_bottom = 0xFF3B3B3B else b.fill_top = 0xFFFAFAFA; b.fill_bottom = 0xFFEDEDED end
+            if dark then b.fill_top = 0xFF454545; b.fill_bottom = 0xFF3B3B3B else b.fill_top = 0xFFFFFFFF; b.fill_bottom = 0xFFECEDF1 end
         end
-        if dark then b.border_color = 0x8C000000; b.highlight_color = 0x12B0B0B0
-        else b.border_color = 0x64000000; b.highlight_color = 0xCCFFFFFF end
+        if dark then
+            b.border_color = 0x8C000000; b.highlight_color = 0x12B0B0B0
+        else
+            if state == 0 then b.border_color = 0x78000000 else b.border_color = 0x9E000000 end
+            b.highlight_color = 0xCCFFFFFF
+        end
         scale_rounded_box(&b, alpha_u8)
         surf.draw_bordered_box(s, &b)
     end
@@ -965,9 +970,9 @@ region text
     function paint_chrome_pill(tree: *const types.Tree, s: *blit.BlitSurface, r: *const types.Rect, which: u8, dark: bool)
         local pressed: bool = (tree.chrome_press == which and tree.chrome_inside ~= 0)
         if tree.chrome_hover ~= which and (not pressed) then return end
-        local tint: u32 = 0x28000000
+        local tint: u32 = 0x3E000000
         if pressed then
-            if dark then tint = 0x2CB0B0B0 else tint = 0x44000000 end
+            if dark then tint = 0x2CB0B0B0 else tint = 0x5C000000 end
         elseif dark then
             tint = 0x18B0B0B0
         end
@@ -1225,10 +1230,10 @@ region text
                     sub_st.font_size = 11
                     sub_st.font_weight = types.WEIGHT_REGULAR
                     sub_st.text_overflow = types.TEXT_ELLIPSIS
-                    local sub_fg: u32 = apply_opacity(0xFF666666, n.style.opacity)
+                    local sub_fg: u32 = apply_opacity(0xFF545861, n.style.opacity)
                     if dark then sub_fg = apply_opacity(0xFFB0B0B0, n.style.opacity) end
                     if tree.backdrop ~= 0 then
-                        if dark then sub_fg = apply_opacity(0xFF808080, n.style.opacity) else sub_fg = apply_opacity(0xFF8A8A8A, n.style.opacity) end
+                        if dark then sub_fg = apply_opacity(0xFF808080, n.style.opacity) else sub_fg = apply_opacity(0xFF646973, n.style.opacity) end
                     end
                     local sptr: *const u8 = types.span_ptr(tree, &n.placeholder)
                     local ss: TextDrawSpec
@@ -1265,7 +1270,15 @@ region text
         if op == 0 or n.box_px.w <= 0 or n.box_px.h <= 0 then
             return
         end
-        local accent500: u32 = render_accent_shade(tree, color.SHADE_500 as u32)
+        local dark: bool = (tree.theme == (color.THEME_DARK as u32))
+        local focus_c: u32 = (render_accent_shade(tree, color.SHADE_500 as u32) & 0x00FFFFFF) | 0x80000000
+        if not dark then
+            local frgb: u32 = render_accent_shade(tree, color.SHADE_500 as u32)
+            if tree.accent == (color.ACCENT_YELLOW as u32) then
+                frgb = render_accent_shade(tree, color.SHADE_700 as u32)
+            end
+            focus_c = (frgb & 0x00FFFFFF) | 0xB8000000
+        end
         local r_tl: i32 = math.scale_q16(st.radius.top, sc)
         local r_tr: i32 = math.scale_q16(st.radius.right, sc)
         local r_br: i32 = math.scale_q16(st.radius.bottom, sc)
@@ -1294,7 +1307,7 @@ region text
         ring.radius_bl = r_bl
         ring.fill_top_argb = 0
         ring.fill_bottom_argb = 0
-        ring.border_argb = apply_opacity((accent500 & 0x00FFFFFF) | 0x80000000, op)
+        ring.border_argb = apply_opacity(focus_c, op)
         ring.border_width_px = math.scale_q16_min1(2, sc) as u32
         ring.border_sides_mask = surf.BORDER_SIDE_ALL as u32
         ring.inner_highlight_argb = 0
@@ -2101,7 +2114,7 @@ region text
                 local seg_w: i32 = math.divide_signed_64(pw as i64, cnt as i64) as i32
                 local rad_px: i32 = math.scale_q16(i32_max(3, st.radius.top), sc)
                 local bdr_px: i32 = math.scale_q16_min1(1, sc)
-                local bdr_div: u32 = apply_opacity(0x58000000, op)
+                local bdr_div: u32 = apply_opacity(0x6C000000, op)
                 if dark then bdr_div = apply_opacity(0x8C000000, op) end
                 local hov_seg: i32 = -1
                 if hovered then hov_seg = tree.hovered_sub_idx as i32 end
@@ -2167,7 +2180,7 @@ region text
                             hs.radius_tr = 0
                             hs.radius_br = 0
                         end
-                        local htint: u32 = apply_opacity(0x26000000, op)
+                        local htint: u32 = apply_opacity(0x3E000000, op)
                         if dark then htint = apply_opacity(0x14B0B0B0, op) end
                         hs.fill_top_argb = htint
                         hs.fill_bottom_argb = htint
@@ -2190,7 +2203,11 @@ region text
                         elseif dark then
                             lfg = apply_opacity(render_accent_shade(tree, color.SHADE_100 as u32), op)
                         else
-                            lfg = apply_opacity(accent700, op)
+                            if tree.accent == (color.ACCENT_YELLOW as u32) or tree.accent == (color.ACCENT_GREEN as u32) then
+                                lfg = apply_opacity(render_accent_shade(tree, color.SHADE_900 as u32), op)
+                            else
+                                lfg = apply_opacity(accent700, op)
+                            end
                         end
                     end
                     if slen > 5 and types.bytes_equal(sptr, 5, "icon:", 5) then
@@ -2255,10 +2272,10 @@ region text
                 end
                 local on_bdr: u32 = eff_acc700
 
-                local off_top: u32 = 0xFFD4D4D4
-                local off_bot: u32 = 0xFFE4E4E4
-                local off_bdr: u32 = 0x64000000
-                local off_hi: u32 = 0x38000000
+                local off_top: u32 = 0xFFC2C6CE
+                local off_bot: u32 = 0xFFCFD3DA
+                local off_bdr: u32 = 0x78000000
+                local off_hi: u32 = 0x48000000
                 if dark then
                     if active then
                         off_top = 0xFF181818
@@ -2274,13 +2291,14 @@ region text
                     off_hi = 0x70000000
                 else
                     if active then
-                        off_top = 0xFFC2C2C2
-                        off_bot = 0xFFD0D0D0
+                        off_top = 0xFFAEB3BD
+                        off_bot = 0xFFBCC0C9
+                        off_bdr = 0x9E000000
                     elseif hovered then
-                        off_top = 0xFFCCCCCC
-                        off_bot = 0xFFDADADA
+                        off_top = 0xFFB8BDC6
+                        off_bot = 0xFFC5C9D1
+                        off_bdr = 0x94000000
                     end
-                    if hovered then off_bdr = 0x7C000000 end
                 end
 
                 local track: surf.CornerBoxSpec
@@ -2335,8 +2353,8 @@ region text
                     ksh.corner_radius = kr
                     ksh.offset_y = math.scale_q16_min1(1, sc)
                     ksh.spread = math.scale_q16_min1(2, sc)
-                    local sh_a: u32 = 62
-                    if hovered then sh_a = 74 end
+                    local sh_a: u32 = 96
+                    if hovered then sh_a = 108 end
                     if dark then sh_a = 96 end
                     ksh.alpha = blit.mul255(sh_a, op as u32)
                     if ksh.alpha > 0 then
@@ -2355,15 +2373,27 @@ region text
                 knob.radius_bl = kr
                 knob.border_width_px = bdr_px
                 if active then
-                    knob.fill_top_argb = apply_opacity(0xFFECECEC, op)
-                    knob.fill_bottom_argb = apply_opacity(0xFFE0E0E0, op)
-                    knob.border_argb = apply_opacity(0x7C000000, op)
+                    if dark then
+                        knob.fill_top_argb = apply_opacity(0xFFECECEC, op)
+                        knob.fill_bottom_argb = apply_opacity(0xFFE0E0E0, op)
+                        knob.border_argb = apply_opacity(0x7C000000, op)
+                    else
+                        knob.fill_top_argb = apply_opacity(0xFFE6E8EC, op)
+                        knob.fill_bottom_argb = apply_opacity(0xFFD8DCE3, op)
+                        knob.border_argb = apply_opacity(0x9E000000, op)
+                    end
                     knob.inner_highlight_argb = 0
                     knob.border_sides_mask = surf.BORDER_SIDE_ALL as u32
                 else
-                    knob.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
-                    knob.fill_bottom_argb = apply_opacity(0xFFEEEEEE, op)
-                    if hovered then knob.border_argb = apply_opacity(0x7C000000, op) else knob.border_argb = apply_opacity(0x64000000, op) end
+                    if dark then
+                        knob.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
+                        knob.fill_bottom_argb = apply_opacity(0xFFEEEEEE, op)
+                        if hovered then knob.border_argb = apply_opacity(0x7C000000, op) else knob.border_argb = apply_opacity(0x64000000, op) end
+                    else
+                        knob.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+                        knob.fill_bottom_argb = apply_opacity(0xFFF5F6F8, op)
+                        if hovered then knob.border_argb = apply_opacity(0x9E000000, op) else knob.border_argb = apply_opacity(0x84000000, op) end
+                    end
                     knob.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                     knob.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 end
@@ -2474,7 +2504,7 @@ region text
             local tx: i32 = ix
             local tw: i32 = iw
             local isz: i32 = math.scale_q16(types.SEARCH_ICON_PT, sc)
-            local muted: u32 = apply_opacity(0xFF7A7A7A, base_op)
+            local muted: u32 = apply_opacity(0xFF686D77, base_op)
             if dark then muted = apply_opacity(0xFF9A9A9A, base_op) end
 
             if n.tag == types.Tag.SearchField then
@@ -2648,8 +2678,8 @@ region text
                     tr.fill_top_argb = apply_opacity(0xFF1C1C1C, op)
                     tr.border_argb = apply_opacity(0x98000000, op)
                 else
-                    tr.fill_top_argb = apply_opacity(0xFFD8D8D8, op)
-                    tr.border_argb = apply_opacity(0x64000000, op)
+                    tr.fill_top_argb = apply_opacity(0xFFC5C9D1, op)
+                    tr.border_argb = apply_opacity(0x78000000, op)
                 end
                 tr.fill_bottom_argb = tr.fill_top_argb
                 tr.border_width_px = bdr_px as u32
@@ -2683,8 +2713,8 @@ region text
                 local kx: i32 = track_x + fill_w - knob_r
                 local ky: i32 = py + ((ph - knob_d) >> 1)
                 if not active then
-                    local sh_a: u32 = 62
-                    if hovered then sh_a = 74 end
+                    local sh_a: u32 = 96
+                    if hovered then sh_a = 108 end
                     if dark then sh_a = 96 end
                     local ksh: effects.ShadowSpec = {
                         x = kx, y = ky, width = knob_d, height = knob_d,
@@ -2709,21 +2739,38 @@ region text
                 kn.radius_bl = knob_r
                 kn.border_width_px = bdr_px as u32
                 if active then
-                    kn.fill_top_argb = apply_opacity(0xFFE6E6E6, op)
-                    kn.fill_bottom_argb = apply_opacity(0xFFDCDCDC, op)
+                    if dark then
+                        kn.fill_top_argb = apply_opacity(0xFFE6E6E6, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFDCDCDC, op)
+                    else
+                        kn.fill_top_argb = apply_opacity(0xFFD8DCE3, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFD8DCE3, op)
+                    end
                     kn.border_argb = apply_opacity((eff_acc700 & 0x00FFFFFF) | 0xD8000000, op)
                     kn.inner_highlight_argb = 0
                     kn.border_sides_mask = surf.BORDER_SIDE_ALL as u32
                 elseif hovered then
-                    kn.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
-                    kn.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
-                    kn.border_argb = apply_opacity(0x80000000, op)
+                    if dark then
+                        kn.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFF3F3F3, op)
+                        kn.border_argb = apply_opacity(0x80000000, op)
+                    else
+                        kn.fill_top_argb = apply_opacity(0xFFF5F6F9, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFE3E6EC, op)
+                        kn.border_argb = apply_opacity(0xA6000000, op)
+                    end
                     kn.inner_highlight_argb = apply_opacity(0xDDFFFFFF, op)
                     kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 else
-                    kn.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
-                    kn.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
-                    kn.border_argb = apply_opacity(0x64000000, op)
+                    if dark then
+                        kn.fill_top_argb = apply_opacity(0xFFFAFAFA, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
+                        kn.border_argb = apply_opacity(0x64000000, op)
+                    else
+                        kn.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFEFF1F4, op)
+                        kn.border_argb = apply_opacity(0x8C000000, op)
+                    end
                     kn.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                     kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 end
@@ -2748,8 +2795,8 @@ region text
                     tr.fill_top_argb = apply_opacity(0xFF1E1E1E, op)
                     tr.border_argb = apply_opacity(0x98000000, op)
                 else
-                    tr.fill_top_argb = apply_opacity(0xFFDCDCDC, op)
-                    tr.border_argb = apply_opacity(0x64000000, op)
+                    tr.fill_top_argb = apply_opacity(0xFFCDD0D7, op)
+                    tr.border_argb = apply_opacity(0x78000000, op)
                 end
                 tr.fill_bottom_argb = tr.fill_top_argb
                 tr.border_width_px = bdr_px as u32
@@ -2801,7 +2848,7 @@ region text
             local bdr_px: i32 = math.scale_q16_min1(1, sc)
             local btn_w: i32 = math.scale_q16(types.SPIN_BTN_W_PT, sc)
             local val_w: i32 = i32_max(0, pw - (btn_w << 1))
-            local bdr_c: u32 = apply_opacity(0x58000000, base_op)
+            local bdr_c: u32 = apply_opacity(0x6C000000, base_op)
             if dark then bdr_c = apply_opacity(0x8C000000, base_op) end
 
             local num_buf: [24]u8
@@ -2816,10 +2863,10 @@ region text
 
             // Per-half hover feedback via tree.hovered_sub_idx (0 = minus, 1 = plus)
             if hovered and base_op > 0 then
-                local htint: u32 = apply_opacity(0x26000000, base_op)
+                local htint: u32 = apply_opacity(0x3E000000, base_op)
                 if dark then htint = apply_opacity(0x14B0B0B0, base_op) end
                 if active then
-                    if dark then htint = apply_opacity(0x24B0B0B0, base_op) else htint = apply_opacity(0x40000000, base_op) end
+                    if dark then htint = apply_opacity(0x24B0B0B0, base_op) else htint = apply_opacity(0x5C000000, base_op) end
                 end
                 if tree.hovered_sub_idx == 0 then
                     fill_solid_rect(ctx.surface, mx + bdr_px, py + bdr_px, i32_max(0, btn_w - bdr_px), i32_max(0, ph - (bdr_px << 1)), htint)
@@ -2857,7 +2904,7 @@ region text
                 if c1 >= 0 and ch0.style.display ~= types.DISPLAY_NONE and (ch0.widget_flags & types.WFLAG_HIDDEN) == 0 then
                     local ch1: *const types.Node = types.node_const(tree, c1)
                     if ch1.style.display ~= types.DISPLAY_NONE and (ch1.widget_flags & types.WFLAG_HIDDEN) == 0 then
-                        local div_c: u32 = 0x52000000
+                        local div_c: u32 = 0x6C000000
                         if dark then div_c = 0x8C000000 end
                         if st.direction == types.DIR_ROW then
                             fill_solid_rect(ctx.surface, ch0.box_px.x + ch0.box_px.w, py, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), ph, div_c)
@@ -2906,7 +2953,7 @@ region text
             sb.height = math.scale_q16(tr.h, sc)
             sb.radius_px = sb_w >> 1
             sb._pad = 0
-            local alpha_c: u32 = 0x5E
+            local alpha_c: u32 = 0x76
             local rgb_c: u32 = 0x00000000
             if dark then
                 rgb_c = 0x00B0B0B0
@@ -2917,9 +2964,9 @@ region text
                 end
             else
                 if dragging then
-                    alpha_c = 0xA8
+                    alpha_c = 0xC8
                 else
-                    alpha_c = motion.lerp_i32(0x5E, 0x8C, a_q16) as u32
+                    alpha_c = motion.lerp_i32(0x76, 0xA6, a_q16) as u32
                 end
             end
             sb.fill_top = apply_opacity((alpha_c << 24) | rgb_c, xf.alpha_u8)
@@ -2953,9 +3000,9 @@ region text
                 elseif hovering_h then sb.fill_top = 0x42B0B0B0
                 else sb.fill_top = 0x26B0B0B0 end
             else
-                if dragging_h then sb.fill_top = 0xA8000000
-                elseif hovering_h then sb.fill_top = 0x8C000000
-                else sb.fill_top = 0x5E000000 end
+                if dragging_h then sb.fill_top = 0xC8000000
+                elseif hovering_h then sb.fill_top = 0xA6000000
+                else sb.fill_top = 0x76000000 end
             end
             sb.fill_top = apply_opacity(sb.fill_top, xf.alpha_u8)
             sb.fill_bottom = sb.fill_top
@@ -3068,7 +3115,7 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(4, sc)
         sh.spread = math.scale_q16_min1(14, sc)
-        if dark then sh.alpha = blit.mul255(96, alpha_u8) else sh.alpha = blit.mul255(64, alpha_u8) end
+        if dark then sh.alpha = blit.mul255(96, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
         if sh.alpha > 0 then
             effects.draw_elevation_shadow(ctx.surface, &sh)
         end
@@ -3091,9 +3138,9 @@ region text
             card.border_argb = 0xB8000000
             card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top_argb = 0xFAFAFAFA
-            card.fill_bottom_argb = 0xFAF4F4F4
-            card.border_argb = 0x6C000000
+            card.fill_top_argb = 0xFCF8F9FB
+            card.fill_bottom_argb = 0xFCF1F3F6
+            card.border_argb = 0x82000000
             card.inner_highlight_argb = 0xCCFFFFFF
         end
         scale_corner_box(&card, alpha_u8)
@@ -3131,7 +3178,7 @@ region text
             local rh: i32 = math.scale_q16(ir.h, sc)
 
             if it.kind == types.MENU_ITEM_SEPARATOR then
-                local div_c: u32 = 0x4C000000
+                local div_c: u32 = 0x64000000
                 if dark then div_c = 0x1CB0B0B0 end
                 fill_solid_rect(ctx.surface, rx + math.scale_q16(6, sc), ry + (rh >> 1), i32_max(0, rw - math.scale_q16(12, sc)), math.scale_q16_min1(1, sc), color.scale_alpha(div_c, alpha_u8))
                 continue
@@ -3150,8 +3197,8 @@ region text
                     hbox.fill_top = 0x18B0B0B0
                     hbox.fill_bottom = 0x18B0B0B0
                 else
-                    hbox.fill_top = 0x2A000000
-                    hbox.fill_bottom = 0x2A000000
+                    hbox.fill_top = 0x3E000000
+                    hbox.fill_bottom = 0x3E000000
                 end
                 hbox.border_color = 0
                 hbox.highlight_color = 0
@@ -3159,10 +3206,10 @@ region text
                 surf.draw_rounded_box(ctx.surface, &hbox)
             end
 
-            local fg: u32 = 0xFF262626
+            local fg: u32 = 0xFF1E2025
             if dark then fg = 0xFFF0F0F0 end
             if it.disabled ~= 0 then
-                if dark then fg = 0xFF707070 else fg = 0xFF9A9A9A end
+                if dark then fg = 0xFF707070 else fg = 0xFF8C919C end
             elseif it.destructive ~= 0 then
                 if dark then fg = color.accent_shade(color.ACCENT_RED as u32, color.SHADE_100 as u32)
                 else fg = color.accent_shade(color.ACCENT_RED as u32, color.SHADE_700 as u32) end
@@ -3190,10 +3237,10 @@ region text
                     sc_pt = i32_max(54, sw_pt + 10)
                 end
                 sc_reserve = math.scale_q16(sc_pt, sc)
-                local sc_fg: u32 = 0x8C262626
+                local sc_fg: u32 = 0xFF5C616B
                 if dark then sc_fg = 0x8CF0F0F0 end
                 if it.disabled ~= 0 then
-                    if dark then sc_fg = 0x55707070 else sc_fg = 0x559A9A9A end
+                    if dark then sc_fg = 0x55707070 else sc_fg = 0xFF8C919C end
                 end
                 local sts: TextDrawSpec
                 make_text_spec(&sts, rx + rw - sc_reserve - pad_l, ry, sc_reserve, rh, color.scale_alpha(sc_fg, alpha_u8))
@@ -3252,7 +3299,7 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(8, sc)
         sh.spread = math.scale_q16_min1(22, sc)
-        if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(76, alpha_u8) end
+        if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
         if sh.alpha > 0 then
             effects.draw_elevation_shadow(ctx.surface, &sh)
         end
@@ -3275,9 +3322,9 @@ region text
             card.border_argb = 0xCC000000
             card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top_argb = 0xFFFAFAFA
-            card.fill_bottom_argb = 0xFFF2F2F2
-            card.border_argb = 0x72000000
+            card.fill_top_argb = 0xFFFFFFFF
+            card.fill_bottom_argb = 0xFFF2F3F5
+            card.border_argb = 0x84000000
             card.inner_highlight_argb = 0xCCFFFFFF
         end
         scale_corner_box(&card, alpha_u8)
@@ -3307,8 +3354,8 @@ region text
 
         local tx: i32 = dx + pad + isz + math.scale_q16(14, sc)
         local tw: i32 = i32_max(0, (dx + dw - pad) - tx)
-        local fg_pri: u32 = 0xFF262626
-        local fg_sec: u32 = 0xFF606060
+        local fg_pri: u32 = 0xFF1E2025
+        local fg_sec: u32 = 0xFF545861
         if dark then
             fg_pri = 0xFFF0F0F0
             fg_sec = 0xFFB8B8B8
@@ -3429,7 +3476,7 @@ region text
         sh.corner_radius = rad
         sh.offset_y = math.scale_q16_min1(8, sc)
         sh.spread = math.scale_q16_min1(22, sc)
-        if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(76, alpha_u8) end
+        if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
         if sh.alpha > 0 then
             effects.draw_elevation_shadow(ctx.surface, &sh)
         end
@@ -3447,17 +3494,17 @@ region text
             card.border_color = 0xCC000000
             card.highlight_color = 0x16B0B0B0
         else
-            card.fill_top = 0xFFFAFAFA
-            card.fill_bottom = 0xFFF2F2F2
-            card.border_color = 0x72000000
+            card.fill_top = 0xFFF8F9FB
+            card.fill_bottom = 0xFFF1F2F5
+            card.border_color = 0x84000000
             card.highlight_color = 0xCCFFFFFF
         end
         scale_rounded_box(&card, alpha_u8)
         surf.draw_bordered_box(ctx.surface, &card)
 
-        local fg_pri: u32 = 0xFF262626
-        local fg_sec: u32 = 0xFF666666
-        local div_c: u32 = 0x4C000000
+        local fg_pri: u32 = 0xFF1E2025
+        local fg_sec: u32 = 0xFF545861
+        local div_c: u32 = 0x64000000
         if dark then
             fg_pri = 0xFFF0F0F0
             fg_sec = 0xFFB0B0B0
@@ -3519,7 +3566,7 @@ region text
         local pr: types.Rect
         make_rect(px_well, uy, pw_well, uh, &pr)
         local p_fill: u32 = 0xFFFFFFFF
-        local p_bdr: u32 = 0x26000000
+        local p_bdr: u32 = 0x74000000
         if dark then p_fill = 0xFF242424; p_bdr = 0x60000000 end
         draw_bordered_solid(ctx.surface, &pr, math.scale_q16(4, sc), color.scale_alpha(p_fill, alpha_u8), color.scale_alpha(p_bdr, alpha_u8), 0)
 
@@ -3545,7 +3592,7 @@ region text
         local lr: types.Rect
         make_rect(lx, ly, lw, lh, &lr)
         local l_fill: u32 = 0xFFFFFFFF
-        local l_bdr: u32 = 0x64000000
+        local l_bdr: u32 = 0x78000000
         if dark then l_fill = 0xFF262626; l_bdr = 0x8C000000 end
         draw_bordered_solid(ctx.surface, &lr, math.scale_q16(4, sc), color.scale_alpha(l_fill, alpha_u8), color.scale_alpha(l_bdr, alpha_u8), 0)
 
@@ -3596,7 +3643,7 @@ region text
                         rbox.highlight_color = 0
                         surf.draw_rounded_box(ctx.surface, &rbox)
                     elseif is_hov then
-                        local hcol: u32 = 0x26000000
+                        local hcol: u32 = 0x3E000000
                         if dark then hcol = 0x14B0B0B0 end
                         fill_solid_rect(ctx.surface, lx + 2, ry, i32_max(0, lw - 4), row_h, color.scale_alpha(hcol, alpha_u8))
                     end
@@ -3651,7 +3698,7 @@ region text
                     sb.height = thumb_h
                     sb.radius_px = sb_w >> 1
                     sb._pad = 0
-                    if dark then sb.fill_top = 0x2AB0B0B0 else sb.fill_top = 0x64000000 end
+                    if dark then sb.fill_top = 0x2AB0B0B0 else sb.fill_top = 0x76000000 end
                     sb.fill_top = color.scale_alpha(sb.fill_top, alpha_u8)
                     sb.fill_bottom = sb.fill_top
                     sb.border_color = 0
@@ -3673,13 +3720,21 @@ region text
         local rw_pad: i32 = math.scale_q16_min1(2, sc)
         local rr: types.Rect
         make_rect(ix - rw_pad, iy - rw_pad, iw + (rw_pad << 1), ih + (rw_pad << 1), &rr)
-        draw_bordered_solid(ctx.surface, &rr, math.scale_q16(6, sc), 0, color.scale_alpha((accent500 & 0x00FFFFFF) | 0x80000000, alpha_u8), 0)
+        local fc_focus: u32 = (accent500 & 0x00FFFFFF) | 0x80000000
+        if not dark then
+            local frgb: u32 = accent500
+            if tree.accent == (color.ACCENT_YELLOW as u32) then
+                frgb = render_accent_shade(tree, color.SHADE_700 as u32)
+            end
+            fc_focus = (frgb & 0x00FFFFFF) | 0xB8000000
+        end
+        draw_bordered_solid(ctx.surface, &rr, math.scale_q16(6, sc), 0, color.scale_alpha(fc_focus, alpha_u8), 0)
 
         local ir_box: types.Rect
         make_rect(ix, iy, iw, ih, &ir_box)
         local i_fill: u32 = 0xFFFFFFFF
-        local i_bdr: u32 = 0x68000000
-        local i_hi: u32 = 0x38000000
+        local i_bdr: u32 = 0x78000000
+        local i_hi: u32 = 0x48000000
         if dark then i_fill = 0xFF242424; i_bdr = 0x73000000; i_hi = 0x78000000 end
         draw_bordered_solid(ctx.surface, &ir_box, math.scale_q16(4, sc), color.scale_alpha(i_fill, alpha_u8), color.scale_alpha(i_bdr, alpha_u8), color.scale_alpha(i_hi, alpha_u8))
 
