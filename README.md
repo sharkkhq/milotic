@@ -1,13 +1,70 @@
 # milotic
 
-Milotic client-side UI framework for Emerald: UIML parser, scoped Flex/Grid CSS engine, layout & 1:1 elementary renderer
+**Milotic** is a standalone, OS-agnostic, zero-`malloc` client-side UI toolkit written in **Hydro** (compiling to portable dual-arch **Kyogre/Sapphire** assembly for `x86_64` and `aarch64`):
 
-Part of the **Ruby OS / Emerald Desktop** ecosystem (`https://github.com/sharkkhq/ruby`).
+- **Strict UIML v1 parser** — 24 frozen declarative widgets, single-pass UTF-8, zero HTML5/DOM quirks (`docs/uiml-and-css.md`).
+- **Scoped Flex/Grid CSS v1 engine** — 26 allowlisted properties, unconditional `border-box`, 12-bit linear-light semantic `@color` tokens (Light & Dark themes + 8 Aqua 5-shade accent ramps).
+- **Canonical Pantheon default stylesheet** — `styles/system.css` included directly in the repo (and embedded into `libmilotic.a` via `milotic_load_default_css`).
+- **Deterministic 2-phase (4 linear `O(N)` sweeps) height-for-width layout** — Q16.16 live Retina scaling, smooth physics scroller, Tippy.js-style anchored overlays.
+- **12-bit linear-light renderer** — SDF rounded boxes, elevation shadows, `.glyf` font rendering, `.vpk` VEX icons, and built-in MIT procedural icon fallbacks when no icon pack is loaded.
+- **Freestanding C ABI (`include/milotic.h` + `libmilotic.a` / `libmilotic.so`)** — zero libc calls, zero OS syscalls, zero global mutable state, 61 `STB_GLOBAL` `milotic_*` symbols, works from C, C++, Rust, Zig, or bare-metal OSes.
+- **Configurable `HostPolicy`** — tune CSD window button layout (`PANTHEON`, `NONE`, `END`, `START`), `Cmd` vs `Ctrl` primary shortcuts, inner-border resize vs external compositor halo, rounded CSD corner alpha masking, and POSIX/Windows path separators.
 
-## Mounting in Ruby
+## Repository Layout
 
-Mounted as a git submodule at `user/lib/milotic` inside `sharkkhq/ruby` (`https://github.com/sharkkhq/milotic`).
+| Path | Role |
+| :--- | :--- |
+| `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro` | Portable Hydro UI toolkit core (+ precompiled `.asm` outputs) |
+| `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
+| `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`) |
+| `docs/uiml-and-css.md` | Normative UIML v1 & Scoped CSS v1 specification |
+| `docs/porting.md` | Platform porting guide (Linux/Wayland/X11/SDL, macOS, Windows, bare-metal) |
+| `tests/c_api_test.c` | Standalone C verification suite (static PIE + shared `.so`) |
+| `examples/render_ppm.c` | Zero-dependency C example rendering Light & Dark frames to PPM |
 
-## License
+## Standalone Quickstart (C / Rust / Any OS)
 
-MIT
+Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain), [`sharkkhq/gfx`](https://github.com/sharkkhq/gfx), and [`sharkkhq/vex`](https://github.com/sharkkhq/vex) (all 100% syscall-free).
+
+```sh
+# Build libmilotic.a + libmilotic.so and run the C test suite
+make GFX_DIR=../gfx VEX_DIR=../vex
+
+# Build & verify both x86_64 (sysv_x64) and aarch64 (aapcs64) objects
+make lib-all GFX_DIR=../gfx VEX_DIR=../vex
+
+# Render Light & Dark demo PPM images (zero external assets required)
+make example GFX_DIR=../gfx VEX_DIR=../vex
+```
+
+Minimal C host loop:
+
+```c
+#include <stdlib.h>
+#include "milotic.h"
+
+size_t bytes = milotic_footprint(NULL);
+void *arena = malloc(bytes);
+milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+
+milotic_load_default_css(ctx, NULL);
+milotic_load_uiml(ctx, "<window title=\"Hi\"><header-bar/><label>Hello</label></window>", 0, NULL);
+
+/* Optional: configure for non-Ruby platforms (see docs/porting.md) */
+milotic_host_policy_t pol = { .chrome_layout = MILOTIC_CHROME_END, .resize_border_pt = 6, .window_radius_pt = 10 };
+milotic_set_host_policy(ctx, &pol);
+
+/* Frame tick (0%-idle friendly) & paint into ARGB8888 or RGBA8888 framebuffer */
+if (milotic_tick(ctx, width_pt, height_pt, now_ns) & MILOTIC_FRAME_REDRAW) {
+    milotic_paint(ctx, argb_pixels, width_px, height_px, stride_px);
+}
+```
+
+## Mounting in Ruby OS
+
+Mounted as a git submodule at `user/lib/milotic` inside [`sharkkhq/ruby`](https://github.com/sharkkhq/ruby). Zero-initialized `HostPolicy` preserves 100% Ruby / Emerald / Porygon defaults with zero overhead.
+
+## Licensing
+
+- **Milotic core, `styles/system.css`, C ABI, and procedural icon fallbacks:** **MIT** (`LICENSE`).
+- **Optional icon packs** (such as `sharkkhq/icons`, derived from `elementary/icons`, GPL-3.0) are loaded dynamically at runtime via `milotic_load_icons_vpk` and are never bundled into Milotic.

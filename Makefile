@@ -1,0 +1,110 @@
+# Standalone & Submodule Makefile for Milotic (https://github.com/sharkkhq/milotic)
+# Works identically inside sharkkhq/ruby (user/lib/milotic) OR in an isolated standalone clone.
+
+_SAPPHIRE_LOCAL := $(firstword $(abspath $(wildcard \
+	../sapphire/sapphire \
+	../../sapphire/sapphire \
+	../../../../sapphire/sapphire \
+	$(HOME)/projects/sapphire/sapphire \
+	$(HOME)/Projects/sapphire/sapphire)))
+_HYDRO_LOCAL := $(firstword $(abspath $(wildcard \
+	../sapphire/hydro \
+	../../sapphire/hydro \
+	../../../../sapphire/hydro \
+	$(HOME)/projects/sapphire/hydro \
+	$(HOME)/Projects/sapphire/hydro)))
+
+SAPPHIRE      ?= $(if $(_SAPPHIRE_LOCAL),$(_SAPPHIRE_LOCAL),$(shell command -v sapphire 2>/dev/null || echo sapphire))
+HYDRO         ?= $(if $(_HYDRO_LOCAL),$(_HYDRO_LOCAL),$(shell command -v hydro 2>/dev/null || echo hydro))
+SAPPHIRE_ROOT ?= $(patsubst %/,%,$(dir $(SAPPHIRE)))
+
+# Auto-discover sharkkhq/gfx and sharkkhq/vex (either Ruby submodule layout or sibling standalone clones)
+_GFX_LOCAL := $(firstword $(abspath $(wildcard \
+	../gfx \
+	../../gfx \
+	../lib/gfx \
+	../../../user/lib/gfx)))
+_VEX_LOCAL := $(firstword $(abspath $(wildcard \
+	../vex \
+	../../vex \
+	../../../user/vex)))
+
+GFX_DIR   ?= $(_GFX_LOCAL)
+VEX_DIR   ?= $(_VEX_LOCAL)
+BUILD_DIR ?= build
+CC        ?= cc
+AR        ?= ar
+NM        ?= nm
+
+_HOST_M := $(shell uname -m)
+ifneq ($(filter arm64 aarch64,$(_HOST_M)),)
+HOST_TARGET ?= aapcs64
+else
+HOST_TARGET ?= sysv_x64
+endif
+
+INC_STAGE := $(BUILD_DIR)/inc
+INC_FLAGS := -I $(INC_STAGE) -I $(SAPPHIRE_ROOT)
+
+HYDRO_SRCS := types.hydro uiml.hydro css.hydro layout.hydro render.hydro milotic.hydro c_api.hydro
+ASM_OBJS   := $(HYDRO_SRCS:.hydro=.asm)
+
+LIB_OBJ    := $(BUILD_DIR)/milotic.o
+LIB_A      := $(BUILD_DIR)/libmilotic.a
+LIB_SO     := $(BUILD_DIR)/libmilotic.so
+OBJ_X64    := $(BUILD_DIR)/milotic_x64.o
+OBJ_ARM64  := $(BUILD_DIR)/milotic_arm64.o
+
+.PHONY: all hydro lib lib-all test example clean
+
+all: lib test
+
+$(INC_STAGE):
+	@test -n "$(GFX_DIR)" || (echo "[FAIL] sharkkhq/gfx not found; set GFX_DIR=/path/to/gfx" >&2; exit 1)
+	@test -n "$(VEX_DIR)" || (echo "[FAIL] sharkkhq/vex not found; set VEX_DIR=/path/to/vex" >&2; exit 1)
+	@mkdir -p $(INC_STAGE)/user/lib
+	@ln -sfn $(abspath $(GFX_DIR)) $(INC_STAGE)/user/lib/gfx
+	@ln -sfn $(abspath $(VEX_DIR)) $(INC_STAGE)/user/vex
+
+%.asm: %.hydro | $(INC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+hydro: $(ASM_OBJS)
+
+$(LIB_OBJ): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ c_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(LIB_A): $(LIB_OBJ)
+	$(AR) rcs $@ $<
+
+$(LIB_SO): $(LIB_OBJ)
+	$(CC) -shared -o $@ $<
+
+lib: $(LIB_A) $(LIB_SO)
+
+$(OBJ_X64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ c_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(OBJ_ARM64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ c_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+lib-all: $(OBJ_X64) $(OBJ_ARM64) $(LIB_A) $(LIB_SO)
+
+test: $(LIB_A) $(LIB_SO)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c $(LIB_A) -o $(BUILD_DIR)/c_api_test_static
+	$(abspath $(BUILD_DIR))/c_api_test_static
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -o $(BUILD_DIR)/c_api_test_shared
+	$(abspath $(BUILD_DIR))/c_api_test_shared
+
+example: $(LIB_A)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/render_ppm.c $(LIB_A) -o $(BUILD_DIR)/render_ppm
+	$(abspath $(BUILD_DIR))/render_ppm $(BUILD_DIR)/milotic_demo_light.ppm $(BUILD_DIR)/milotic_demo_dark.ppm
+
+clean:
+	rm -rf $(BUILD_DIR)
