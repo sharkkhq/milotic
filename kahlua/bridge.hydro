@@ -985,6 +985,7 @@ region text
 
         tbl_get(tbl, "icon", 4, &v[0])
         if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "name", 4, &v[0]) end
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "src", 3, &v[0]) end
         if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
             local p, l = klua.kahlua_val_as_str(&v[0])
             if (p as u64) ~= 0 then milotic.set_icon(tree, nid, p, l) end
@@ -994,6 +995,20 @@ region text
         local sz, ok_sz = extract_int(&v[0])
         if ok_sz and sz > 0 and sz <= 256 then
             milotic.set_icon_size(tree, nid, sz as u16)
+        end
+
+        tbl_get(tbl, "width", 5, &v[0])
+        local aw, ok_aw = extract_int(&v[0])
+        if ok_aw and aw > 0 then
+            mtypes.node_ptr(tree, nid).attr_w = aw as i32
+            tree.need_relayout = 1
+        end
+
+        tbl_get(tbl, "height", 6, &v[0])
+        local ah, ok_ah = extract_int(&v[0])
+        if ok_ah and ah > 0 then
+            mtypes.node_ptr(tree, nid).attr_h = ah as i32
+            tree.need_relayout = 1
         end
 
         tbl_get(tbl, "checked", 7, &v[0])

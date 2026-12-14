@@ -202,10 +202,20 @@ export const SFLAG_SHRINK_SET: u32     = 0x01
 export const SFLAG_TEXT_ALIGN_SET: u32 = 0x02
 export const SFLAG_JUSTIFY_SET: u32    = 0x04
 
-// Decoded media attachment kinds for <vector>
+// Decoded media attachment kinds for <vector> (legacy PaintContext.media_kind)
 export const MEDIA_KIND_NONE: u32 = 0
 export const MEDIA_KIND_VEX: u32  = 1
 export const MEDIA_KIND_PNG: u32  = 2
+
+// Multi-slot media kinds for MediaSlot.kind
+export const MEDIA_SLOT_NONE: u8 = 0
+export const MEDIA_SLOT_RGBA: u8 = 1
+export const MEDIA_SLOT_VEX: u8  = 2
+
+// Media fit modes for MediaSlot.fit_mode
+export const MEDIA_FIT_CONTAIN: u8  = 0
+export const MEDIA_FIT_COVER: u8    = 1
+export const MEDIA_FIT_CENTERED: u8 = 2
 
 // CSS enum encodings
 export const DISPLAY_FLEX: u8   = 0
@@ -770,22 +780,38 @@ export struct UiEvent
 end
 const assert(sizeof(UiEvent) == 32)
 
-export struct PaintContext
-    surface:     *blit.BlitSurface
-    fonts:       *font.Service
-    icons_pack:  *const u8
-    icons_len:   u64
-    scratch:     *u8
-    scratch_len: u64
-    vector_src:  *const u8
-    vector_len:  u64
-    media_data:  *const u8
-    media_len:   u64
-    media_kind:  u32
-    media_w:     u32
-    media_h:     u32
-    media_node:  i32
+export struct MediaSlot
+    node_id:  i32        // +0
+    kind:     u8         // +4 (1 = rgba raster, 2 = vex)
+    fit_mode: u8         // +5 (0 = contain, 1 = cover, 2 = centered)
+    _pad:     u16        // +6
+    w:        u32        // +8
+    h:        u32        // +12
+    data:     *const u8  // +16
+    len:      u64        // +24
 end
+const assert(sizeof(MediaSlot) == 32)
+
+export struct PaintContext
+    surface:          *blit.BlitSurface
+    fonts:            *font.Service
+    icons_pack:       *const u8
+    icons_len:        u64
+    scratch:          *u8
+    scratch_len:      u64
+    vector_src:       *const u8
+    vector_len:       u64
+    media_data:       *const u8
+    media_len:        u64
+    media_kind:       u32
+    media_w:          u32
+    media_h:          u32
+    media_node:       i32
+    media_slots:      *const MediaSlot
+    media_slot_count: u32
+    _pad_ms:          u32
+end
+const assert(sizeof(PaintContext) == 112)
 
 export struct MenuItem
     kind:         u8

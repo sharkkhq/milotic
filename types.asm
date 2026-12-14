@@ -176,6 +176,12 @@ SFLAG_JUSTIFY_SET = 4
 MEDIA_KIND_NONE = 0
 MEDIA_KIND_VEX = 1
 MEDIA_KIND_PNG = 2
+MEDIA_SLOT_NONE = 0
+MEDIA_SLOT_RGBA = 1
+MEDIA_SLOT_VEX = 2
+MEDIA_FIT_CONTAIN = 0
+MEDIA_FIT_COVER = 1
+MEDIA_FIT_CENTERED = 2
 DISPLAY_FLEX = 0
 DISPLAY_GRID = 1
 DISPLAY_NONE = 2
@@ -849,6 +855,26 @@ assert UiEvent.aux == 12
 assert UiEvent.handler == 16
 assert UiEvent._pad == 24
 
+struct MediaSlot, layout=c
+    node_id: u32 // hydro: i32
+    kind: u8
+    fit_mode: u8
+    _pad: u16
+    w: u32
+    h: u32
+    data: u64 // hydro: *const u8
+    len: u64
+end
+assert MediaSlot.SIZE == 32
+assert MediaSlot.node_id == 0
+assert MediaSlot.kind == 4
+assert MediaSlot.fit_mode == 5
+assert MediaSlot._pad == 6
+assert MediaSlot.w == 8
+assert MediaSlot.h == 12
+assert MediaSlot.data == 16
+assert MediaSlot.len == 24
+
 struct PaintContext, layout=c
     surface: u64 // hydro: *blit.BlitSurface
     fonts: u64 // hydro: *font.Service
@@ -864,8 +890,11 @@ struct PaintContext, layout=c
     media_w: u32
     media_h: u32
     media_node: u32 // hydro: i32
+    media_slots: u64 // hydro: *const MediaSlot
+    media_slot_count: u32
+    _pad_ms: u32
 end
-assert PaintContext.SIZE == 96
+assert PaintContext.SIZE == 112
 assert PaintContext.surface == 0
 assert PaintContext.fonts == 8
 assert PaintContext.icons_pack == 16
@@ -880,6 +909,9 @@ assert PaintContext.media_kind == 80
 assert PaintContext.media_w == 84
 assert PaintContext.media_h == 88
 assert PaintContext.media_node == 92
+assert PaintContext.media_slots == 96
+assert PaintContext.media_slot_count == 104
+assert PaintContext._pad_ms == 108
 
 struct MenuItem, layout=c
     kind: u8
@@ -4893,7 +4925,7 @@ lookup_tag:
             if r_s2 == 98 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4777
+            addr.near @t0, _hstr_4830
             a2 := t0
             a3 = 3
             invoke bytes_equal
@@ -4905,7 +4937,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4788
+            addr.near @t0, _hstr_4841
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -4917,7 +4949,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4799
+            addr.near @t0, _hstr_4852
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -4934,7 +4966,7 @@ lookup_tag:
             if r_s2 == 99 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4817
+            addr.near @t0, _hstr_4870
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -4946,7 +4978,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4828
+            addr.near @t0, _hstr_4881
             a2 := t0
             a3 = 9
             invoke bytes_equal
@@ -4963,7 +4995,7 @@ lookup_tag:
             if r_s2 == 103 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4846
+            addr.near @t0, _hstr_4899
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -4980,7 +5012,7 @@ lookup_tag:
             if r_s2 == 104 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4864
+            addr.near @t0, _hstr_4917
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -4997,7 +5029,7 @@ lookup_tag:
             if r_s2 == 105 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4882
+            addr.near @t0, _hstr_4935
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -5014,7 +5046,7 @@ lookup_tag:
             if r_s2 == 108 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4900
+            addr.near @t0, _hstr_4953
             a2 := t0
             a3 = 5
             invoke bytes_equal
@@ -5026,7 +5058,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4911
+            addr.near @t0, _hstr_4964
             a2 := t0
             a3 = 8
             invoke bytes_equal
@@ -5043,7 +5075,7 @@ lookup_tag:
             if r_s2 == 109 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4929
+            addr.near @t0, _hstr_4982
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -5060,7 +5092,7 @@ lookup_tag:
             if r_s2 == 111 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4947
+            addr.near @t0, _hstr_5000
             a2 := t0
             a3 = 7
             invoke bytes_equal
@@ -5077,7 +5109,7 @@ lookup_tag:
             if r_s2 == 112 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4965
+            addr.near @t0, _hstr_5018
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -5094,7 +5126,7 @@ lookup_tag:
             if r_s2 == 114 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_4983
+            addr.near @t0, _hstr_5036
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -5111,7 +5143,7 @@ lookup_tag:
             if r_s2 == 115 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5001
+            addr.near @t0, _hstr_5054
             a2 := t0
             a3 = 5
             invoke bytes_equal
@@ -5123,7 +5155,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5012
+            addr.near @t0, _hstr_5065
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -5135,7 +5167,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5023
+            addr.near @t0, _hstr_5076
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -5147,7 +5179,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5034
+            addr.near @t0, _hstr_5087
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -5159,7 +5191,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5045
+            addr.near @t0, _hstr_5098
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -5171,7 +5203,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5056
+            addr.near @t0, _hstr_5109
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -5183,7 +5215,7 @@ lookup_tag:
             end
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5067
+            addr.near @t0, _hstr_5120
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -5200,7 +5232,7 @@ lookup_tag:
             if r_s2 == 116 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5085
+            addr.near @t0, _hstr_5138
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -5217,7 +5249,7 @@ lookup_tag:
             if r_s2 == 118 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5103
+            addr.near @t0, _hstr_5156
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -5234,7 +5266,7 @@ lookup_tag:
             if r_s2 == 119 then
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5121
+            addr.near @t0, _hstr_5174
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -8699,7 +8731,7 @@ parse_placement:
             if r_s2 == 116 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8628
+            addr.near @t0, _hstr_8681
             a2 := t0
             a3 = 3
             invoke bytes_equal
@@ -8714,7 +8746,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8639
+            addr.near @t0, _hstr_8692
             a2 := t0
             a3 = 9
             invoke bytes_equal
@@ -8729,7 +8761,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8650
+            addr.near @t0, _hstr_8703
             a2 := t0
             a3 = 7
             invoke bytes_equal
@@ -8746,7 +8778,7 @@ parse_placement:
             if r_s2 == 98 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8665
+            addr.near @t0, _hstr_8718
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -8761,7 +8793,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8676
+            addr.near @t0, _hstr_8729
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -8776,7 +8808,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8687
+            addr.near @t0, _hstr_8740
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -8793,7 +8825,7 @@ parse_placement:
             if r_s2 == 108 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8702
+            addr.near @t0, _hstr_8755
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -8808,7 +8840,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8713
+            addr.near @t0, _hstr_8766
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -8823,7 +8855,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8724
+            addr.near @t0, _hstr_8777
             a2 := t0
             a3 = 8
             invoke bytes_equal
@@ -8840,7 +8872,7 @@ parse_placement:
             if r_s2 == 114 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8739
+            addr.near @t0, _hstr_8792
             a2 := t0
             a3 = 5
             invoke bytes_equal
@@ -8855,7 +8887,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8750
+            addr.near @t0, _hstr_8803
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -8870,7 +8902,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8761
+            addr.near @t0, _hstr_8814
             a2 := t0
             a3 = 9
             invoke bytes_equal
@@ -8887,7 +8919,7 @@ parse_placement:
             if r_s2 == 97 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8776
+            addr.near @t0, _hstr_8829
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -8902,7 +8934,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8787
+            addr.near @t0, _hstr_8840
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -8917,7 +8949,7 @@ parse_placement:
             end
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8798
+            addr.near @t0, _hstr_8851
             a2 := t0
             a3 = 8
             invoke bytes_equal
@@ -8934,7 +8966,7 @@ parse_placement:
             if r_s2 == 99 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_8813
+            addr.near @t0, _hstr_8866
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -11243,7 +11275,7 @@ popover_dismiss_immediate:
             if t0 ~= 0 then
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11040
+            addr.near @t0, _hstr_11093
             a2 := t0
             a3 = 6
             invoke add_class
@@ -11422,7 +11454,7 @@ popover_show:
             .L159:
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11206
+            addr.near @t0, _hstr_11259
             a2 := t0
             a3 = 6
             invoke remove_class
@@ -12898,7 +12930,7 @@ dialog_show_placed:
             t0 += t1
             a0 := t0
             a1 = 24
-            addr.near @t0, _hstr_12694
+            addr.near @t0, _hstr_12747
             a2 := t0
             a3 = 6
             invoke copy_clamped
@@ -12938,7 +12970,7 @@ dialog_show_placed:
             t0 += t1
             a0 := t0
             a1 = 24
-            addr.near @t0, _hstr_12736
+            addr.near @t0, _hstr_12789
             a2 := t0
             a3 = 2
             invoke copy_clamped
@@ -15285,100 +15317,100 @@ graph_set_label:
 end
 
 region rodata
-_hstr_4777:
+_hstr_4830:
     byte "box", 0
-_hstr_4788:
+_hstr_4841:
     byte "button", 0
-_hstr_4799:
+_hstr_4852:
     byte "back-button", 0
-_hstr_4817:
+_hstr_4870:
     byte "canvas", 0
-_hstr_4828:
+_hstr_4881:
     byte "check-box", 0
-_hstr_4846:
+_hstr_4899:
     byte "grid", 0
-_hstr_4864:
+_hstr_4917:
     byte "header-bar", 0
-_hstr_4882:
+_hstr_4935:
     byte "icon", 0
-_hstr_4900:
+_hstr_4953:
     byte "label", 0
-_hstr_4911:
+_hstr_4964:
     byte "list-box", 0
-_hstr_4929:
+_hstr_4982:
     byte "mode-buttons", 0
-_hstr_4947:
+_hstr_5000:
     byte "overlay", 0
-_hstr_4965:
+_hstr_5018:
     byte "progress-bar", 0
-_hstr_4983:
+_hstr_5036:
     byte "radio-button", 0
-_hstr_5001:
+_hstr_5054:
     byte "stack", 0
-_hstr_5012:
+_hstr_5065:
     byte "switch", 0
-_hstr_5023:
+_hstr_5076:
     byte "slider", 0
-_hstr_5034:
+_hstr_5087:
     byte "split-pane", 0
-_hstr_5045:
+_hstr_5098:
     byte "scroll-view", 0
-_hstr_5056:
+_hstr_5109:
     byte "spin-button", 0
-_hstr_5067:
+_hstr_5120:
     byte "search-field", 0
-_hstr_5085:
+_hstr_5138:
     byte "text-field", 0
-_hstr_5103:
+_hstr_5156:
     byte "vector", 0
-_hstr_5121:
+_hstr_5174:
     byte "window", 0
-_hstr_8628:
+_hstr_8681:
     byte "top", 0
-_hstr_8639:
+_hstr_8692:
     byte "top-start", 0
-_hstr_8650:
+_hstr_8703:
     byte "top-end", 0
-_hstr_8665:
+_hstr_8718:
     byte "bottom", 0
-_hstr_8676:
+_hstr_8729:
     byte "bottom-start", 0
-_hstr_8687:
+_hstr_8740:
     byte "bottom-end", 0
-_hstr_8702:
+_hstr_8755:
     byte "left", 0
-_hstr_8713:
+_hstr_8766:
     byte "left-start", 0
-_hstr_8724:
+_hstr_8777:
     byte "left-end", 0
-_hstr_8739:
+_hstr_8792:
     byte "right", 0
-_hstr_8750:
+_hstr_8803:
     byte "right-start", 0
-_hstr_8761:
+_hstr_8814:
     byte "right-end", 0
-_hstr_8776:
+_hstr_8829:
     byte "auto", 0
-_hstr_8787:
+_hstr_8840:
     byte "auto-start", 0
-_hstr_8798:
+_hstr_8851:
     byte "auto-end", 0
-_hstr_8813:
+_hstr_8866:
     byte "center", 0
-_hstr_11040:
+_hstr_11093:
     byte "hidden", 0
-_hstr_11206:
+_hstr_11259:
     byte "hidden", 0
-_hstr_12694:
+_hstr_12747:
     byte "Cancel", 0
-_hstr_12736:
+_hstr_12789:
     byte "OK", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2408fc264375f14a14dc97cbd199b9d1d86bdc5074705392c85c367a14d78a05 target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=dcffc9d9d270b663ff38285669c3a0c0aa6c15482b65cf4e1fb098140ae46042
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=a81441bb45c2839b0f9b706f2714cf4cbb29b4580aa6f1d4f522908b527dc5a4
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3

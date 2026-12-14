@@ -402,42 +402,42 @@ sync_ui_to_bridge:
             t0 += 256
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 13052]
+            t0 = mem32[r_s1 + 13068]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             t0 += 256
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 13056]
+            t0 = mem32[r_s1 + 13072]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             t0 += 256
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 13060]
+            t0 = mem32[r_s1 + 13076]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             t0 += 256
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 13064]
+            t0 = smem32[r_s1 + 13080]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             t0 := r_s0
             t0 += 256
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 13068]
+            t0 = smem32[r_s1 + 13084]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = smem32[r_s1 + 13064]
+            t0 = smem32[r_s1 + 13080]
             if t0 <=s 0 then
                 goto .L2
             end
-            t0 = smem32[r_s1 + 13068]
+            t0 = smem32[r_s1 + 13084]
             if t0 <=s 0 then
                 goto .L2
             end
@@ -507,9 +507,9 @@ sync_bridge_to_ui:
             t0 &= t1
             if t0 ~= 0 then
             t0 = mem32[r_s0 + 8]
-            mem32[r_s1 + 13052] = t0
+            mem32[r_s1 + 13068] = t0
             t0 = mem32[r_s0 + 12]
-            mem32[r_s1 + 13056] = t0
+            mem32[r_s1 + 13072] = t0
             end
         .ret:
         end
@@ -540,7 +540,7 @@ kahlua_dispatch_entry:
             t0 = 0
             r_s4 := t0
             t0 = mem64[r_s0 + 2664]
-            t0 = mem32[t0 + 13048]
+            t0 = mem32[t0 + 13064]
             if t0 ~= 0 then
             t0 = mem64[r_s0 + 2664]
             t1 = 12504
@@ -1030,7 +1030,7 @@ milotic_kahlua_pump:
             t0 = mem64[r_s2 + 2664]
             r_s1 := t0
             t0 := r_s1
-            t1 = 13073
+            t1 = 13089
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
@@ -1097,7 +1097,7 @@ milotic_kahlua_pump:
             end
             if r_s0 ~= 15 then
             t0 := r_s1
-            t1 = 13073
+            t1 = 13089
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1427,7 +1427,7 @@ milotic_kahlua_paint:
             a0 := r_s0
             invoke sync_ui_to_bridge
             t0 = mem64[r_s0 + 2664]
-            t1 = 12992
+            t1 = 13008
             t0 += t1
             a0 := t0
             a1 = 0
@@ -1496,7 +1496,7 @@ milotic_kahlua_paint_rgba:
             invoke sync_ui_to_bridge
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0 + 2664]
-            t1 = 12992
+            t1 = 13008
             t0 += t1
             a0 := t0
             a1 = 0
@@ -2260,8 +2260,10 @@ end
 
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2408fc264375f14a14dc97cbd199b9d1d86bdc5074705392c85c367a14d78a05 target=portable
-// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=648edede620150afdbcf2abd799b1d522b020768646a5df573e4be599a7b83cd
+// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=3d2e45e1316b525fedab5c5f1897c11645822270cea9e6aaf73cfcb0e0ab0399
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=c92127d29bca9db80d9db3f19d6074d939d63f8f0dd3c3c23fdc1467c07ac796
 // @hydro-input kind=hydro path=c_kahlua_api.hydro ver=0.0.0 blake3=ed2a9cdacaf8e928fbdf24e06e65423989d383d1b0badaee83383ae8e0210b35
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=f43cfffc4d5c542713a0de23c058f7d4f626d20cd4b595af3210d7ca8fb5aa94
 // @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=6a1c18e47b80a43d0836a5ab0fa61634aab14d4c1f18e5118505201f4835407c
 // @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=e6741f5842db46f8642e43f60222ca930d48eb3b9f6e45dd085e540b3cf69445
 // @hydro-input kind=asm path=kahlua/jit_rt.asm ver=0.0.0 blake3=8abee69d5482d2ba19fd70dca885ebfc4ceff0960052e3d898228e05a9d34750
@@ -2271,23 +2273,21 @@ end
 // @hydro-input kind=asm path=kahlua/std.asm ver=0.0.0 blake3=0463ae5b73d5a1e97351066eb5372301a74cfc213b61989dd49485a6a7e36cff
 // @hydro-input kind=asm path=kahlua/vm.asm ver=0.0.0 blake3=d6cd352a0978b88b3cbb48f8f26cf9178749948f384f99c125f17bb3305199c3
 // @hydro-input kind=asm path=kahlua/vm_loop.asm ver=0.0.0 blake3=dc1d364d809bb313b869a3c7cebcdbbb195517995c6b00b72a6d68b207a29e37
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=bf405e6890ccc15948a5b3207d088cafbc63a772fd4ce2bf9c7517c4c9f9c7d9
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=1b115fafdb9fbeb200a89525c822cb99743926781ab9817ea7e8b7fc7d0ac75f
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f19cb358f66e717bab06f622b923e68221c57fc5f716e518d732bae7e49b9c11
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=a81441bb45c2839b0f9b706f2714cf4cbb29b4580aa6f1d4f522908b527dc5a4
+// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=2eb9bb42c428fee5727a0d53a4617cf72f134d6226c847fdc27272ac9fb88d21
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=cbd0064dfac25392290830166225a8d897a6ed76772aa70db1fc9f00b5cf610a
-// @hydro-input kind=hydro path=user/lib/milotic/c_api.hydro ver=0.0.0 blake3=d9b3b2bbd3d80e2b1d4f4d76371c87d42f209f3456b06fcef3b6216b401ef285
-// @hydro-input kind=hydro path=user/lib/milotic/css.hydro ver=0.0.0 blake3=f43cfffc4d5c542713a0de23c058f7d4f626d20cd4b595af3210d7ca8fb5aa94
-// @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=bf405e6890ccc15948a5b3207d088cafbc63a772fd4ce2bf9c7517c4c9f9c7d9
-// @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=1b115fafdb9fbeb200a89525c822cb99743926781ab9817ea7e8b7fc7d0ac75f
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=dbb24661ea6d641e2907e021347ba89161515c91e89fe6ec5f6db3b983716665
-// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=dcffc9d9d270b663ff38285669c3a0c0aa6c15482b65cf4e1fb098140ae46042
-// @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3
 // @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7
