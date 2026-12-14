@@ -1975,11 +1975,15 @@ region text
     end
 
     function is_node_visible_chain(tree: *const types.Tree, node_id: i32): bool
+        local hidden_h: u32 = types.hash_bytes("hidden", 6)
         local cur: i32 = node_id
         local steps: u32 = 0
         while cur >= 0 and (cur as u32) < tree.node_count and steps < 128 do
             local n: *const types.Node = types.node_const(tree, cur)
-            if n.tag == types.Tag.None or n.style.display == types.DISPLAY_NONE or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+            if n.tag == types.Tag.None or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 or types.has_class_hash(n, hidden_h) then
+                return false
+            end
+            if tree.need_resolve == 0 and n.style.display == types.DISPLAY_NONE then
                 return false
             end
             local p_id: i32 = n.parent
@@ -3545,8 +3549,7 @@ region text
         if fid >= 0 and (fid as u32) < tree.node_count then
             if not is_node_visible_chain(tree, fid) then
                 set_focused_node(tree, -1)
-                return types.EVENT_NONE
-            end
+            else
             local fn: *types.Node = types.node_ptr(tree, fid)
             if (fn.state_flags & types.STATE_DISABLED) == 0 then
                 // 4. Text / Search field full caret, selection, and clipboard editing
@@ -3705,6 +3708,7 @@ region text
                         return types.EVENT_NONE
                     end
                 end
+            end
             end
         end
 
