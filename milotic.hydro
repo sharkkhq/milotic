@@ -13,6 +13,7 @@ import "./render.hydro" as ren
 import "./desktop_preview.hydro" as desktop_preview
 
 const RESIZE_BORDER_PT: i32 = 6
+const RESIZE_CORNER_PT: i32 = 16
 
 // USB HID Usage IDs (re-exported from types.hydro)
 const HID_A: u32         = types.HID_A
@@ -1862,6 +1863,18 @@ region text
         if tree.host.resize_border_pt > 0 then
             border_pt = tree.host.resize_border_pt as i32
         end
+        local corner_pt: i32 = RESIZE_CORNER_PT
+        if (border_pt * 2 + 4) > corner_pt then
+            corner_pt = border_pt * 2 + 4
+        end
+        local max_cx: i32 = w >> 2
+        local max_cy: i32 = h >> 2
+        if corner_pt > max_cx then
+            corner_pt = max_cx
+        end
+        if corner_pt > max_cy then
+            corner_pt = max_cy
+        end
         local edges: u32 = 0
         if x_pt < border_pt then
             edges |= types.EDGE_LEFT
@@ -1872,6 +1885,20 @@ region text
             edges |= types.EDGE_TOP
         elseif y_pt >= h - border_pt then
             edges |= types.EDGE_BOTTOM
+        end
+        if (edges & (types.EDGE_LEFT | types.EDGE_RIGHT)) ~= 0 then
+            if y_pt < corner_pt then
+                edges |= types.EDGE_TOP
+            elseif y_pt >= h - corner_pt then
+                edges |= types.EDGE_BOTTOM
+            end
+        end
+        if (edges & (types.EDGE_TOP | types.EDGE_BOTTOM)) ~= 0 then
+            if x_pt < corner_pt then
+                edges |= types.EDGE_LEFT
+            elseif x_pt >= w - corner_pt then
+                edges |= types.EDGE_RIGHT
+            end
         end
         return edges
     end

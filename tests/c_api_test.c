@@ -153,6 +153,31 @@ static void test_host_policy_and_painting(const unsigned char *fonts, size_t fon
     CHECK(ev.kind == MILOTIC_EVENT_BEGIN_RESIZE &&
           ev.aux == (MILOTIC_EDGE_TOP | MILOTIC_EDGE_LEFT), "BEGIN_RESIZE aux == TOP|LEFT");
 
+    /* L-shaped corner resize promotion: left strip near top -> NW, bottom strip near right -> SE */
+    milotic_pointer_move(ctx, 2, 12);
+    CHECK(milotic_cursor(ctx) == MILOTIC_CURSOR_RESIZE_NW, "L-corner (2,12) promotes to NW cursor");
+    evk = milotic_pointer_button(ctx, 2, 12, MILOTIC_BTN_PRIMARY, 1);
+    CHECK(evk == MILOTIC_EVENT_BEGIN_RESIZE, "L-corner (2,12) emits BEGIN_RESIZE");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.aux == (MILOTIC_EDGE_LEFT | MILOTIC_EDGE_TOP),
+          "L-corner (2,12) aux == LEFT|TOP");
+
+    milotic_pointer_move(ctx, 640 - 12, 400 - 2);
+    CHECK(milotic_cursor(ctx) == MILOTIC_CURSOR_RESIZE_NW, "L-corner (w-12,h-2) promotes to NW/SE diagonal cursor");
+    evk = milotic_pointer_button(ctx, 640 - 12, 400 - 2, MILOTIC_BTN_PRIMARY, 1);
+    CHECK(evk == MILOTIC_EVENT_BEGIN_RESIZE, "L-corner (w-12,h-2) emits BEGIN_RESIZE");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.aux == (MILOTIC_EDGE_RIGHT | MILOTIC_EDGE_BOTTOM),
+          "L-corner (w-12,h-2) aux == RIGHT|BOTTOM");
+
+    /* Interior point (12, 12) must NOT be a resize edge */
+    milotic_pointer_move(ctx, 12, 12);
+    uint32_t cur_in = milotic_cursor(ctx);
+    CHECK(cur_in < MILOTIC_CURSOR_RESIZE_EW || cur_in > MILOTIC_CURSOR_RESIZE_NE,
+          "interior (12,12) is not a resize cursor");
+    CHECK(milotic_pointer_button(ctx, 12, 12, MILOTIC_BTN_PRIMARY, 1) != MILOTIC_EVENT_BEGIN_RESIZE,
+          "interior (12,12) does not emit BEGIN_RESIZE");
+    milotic_pointer_button(ctx, 12, 12, MILOTIC_BTN_PRIMARY, 0);
+    while (milotic_poll_event(ctx, &ev) == 1) {}
+
     /* HOST_NO_HEADER_DRAG suppresses EVENT_BEGIN_MOVE on HeaderBar click */
     CHECK(milotic_pointer_button(ctx, 320, 20, MILOTIC_BTN_PRIMARY, 1) == MILOTIC_EVENT_NONE,
           "NO_HEADER_DRAG suppresses BEGIN_MOVE");

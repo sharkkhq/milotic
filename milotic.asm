@@ -10,6 +10,7 @@ import "./layout.asm" as lay
 import "./render.asm" as ren
 import "./desktop_preview.asm" as desktop_preview
 RESIZE_BORDER_PT = 6
+RESIZE_CORNER_PT = 16
 HID_A = 4
 HID_C = 6
 HID_V = 25
@@ -3686,7 +3687,7 @@ set_reduce_motion:
             a0 := r_s0
             t0 = smem32[r_s0 + 9420]
             a1 := t0
-            addr.near @t0, _hstr_2818
+            addr.near @t0, _hstr_2821
             a2 := t0
             a3 = 6
             invoke types.add_class
@@ -6106,7 +6107,7 @@ tick_animations:
             a0 := r_s2
             t0 = smem32[r_s2 + 9420]
             a1 := t0
-            addr.near @t0, _hstr_5270
+            addr.near @t0, _hstr_5273
             a2 := t0
             a3 = 6
             invoke types.add_class
@@ -7000,9 +7001,9 @@ open_header_context_menu:
             t0 = 2
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6128
+            addr.near @t0, _hstr_6131
             a2 := t0
-            addr.near @t0, _hstr_6129
+            addr.near @t0, _hstr_6132
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7011,9 +7012,9 @@ open_header_context_menu:
             t0 = 2
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6140
+            addr.near @t0, _hstr_6143
             a2 := t0
-            addr.near @t0, _hstr_6141
+            addr.near @t0, _hstr_6144
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7022,9 +7023,9 @@ open_header_context_menu:
             t0 = 3
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6152
+            addr.near @t0, _hstr_6155
             a2 := t0
-            addr.near @t0, _hstr_6153
+            addr.near @t0, _hstr_6156
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7036,7 +7037,7 @@ open_header_context_menu:
             a3 := r_s1
             a4 := r_s1
             invoke add_builtin_menu_item
-            addr.near @t0, _hstr_6170
+            addr.near @t0, _hstr_6173
             r_s2 := t0
             t0 := r_s0
             t1 = 9426
@@ -7045,7 +7046,7 @@ open_header_context_menu:
             t1 = 1
             t0 &= t1
             if t0 ~= 0 then
-            addr.near @t0, _hstr_6182
+            addr.near @t0, _hstr_6185
             r_s2 := t0
             end
             t0 := r_s0
@@ -7061,9 +7062,9 @@ open_header_context_menu:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            addr.near @t0, _hstr_6198
+            addr.near @t0, _hstr_6201
             mem64[stack + frame.e2] = t0
-            addr.near @t0, _hstr_6199
+            addr.near @t0, _hstr_6202
             mem64[stack + frame.e3] = t0
             t0 := r_s2
             a4 := t0
@@ -7235,29 +7236,29 @@ open_text_context_menu:
             if t0 ~= 0 then
             a0 := r_s0
             a1 := r_s4
-            addr.near @t0, _hstr_6372
+            addr.near @t0, _hstr_6375
             a2 := t0
-            addr.near @t0, _hstr_6373
+            addr.near @t0, _hstr_6376
             a3 := t0
-            addr.near @t0, _hstr_6374
+            addr.near @t0, _hstr_6377
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
-            addr.near @t0, _hstr_6380
+            addr.near @t0, _hstr_6383
             a2 := t0
-            addr.near @t0, _hstr_6381
+            addr.near @t0, _hstr_6384
             a3 := t0
-            addr.near @t0, _hstr_6382
+            addr.near @t0, _hstr_6385
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6388
+            addr.near @t0, _hstr_6391
             a2 := t0
-            addr.near @t0, _hstr_6389
+            addr.near @t0, _hstr_6392
             a3 := t0
-            addr.near @t0, _hstr_6390
+            addr.near @t0, _hstr_6393
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
@@ -7270,39 +7271,39 @@ open_text_context_menu:
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l15]
-            addr.near @t0, _hstr_6407
+            addr.near @t0, _hstr_6410
             a2 := t0
-            addr.near @t0, _hstr_6408
+            addr.near @t0, _hstr_6411
             a3 := t0
-            addr.near @t0, _hstr_6409
+            addr.near @t0, _hstr_6412
             a4 := t0
             invoke add_builtin_menu_item
             else
             a0 := r_s0
             a1 := r_s4
-            addr.near @t0, _hstr_6416
+            addr.near @t0, _hstr_6419
             a2 := t0
-            addr.near @t0, _hstr_6417
+            addr.near @t0, _hstr_6420
             a3 := t0
-            addr.near @t0, _hstr_6418
+            addr.near @t0, _hstr_6421
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
-            addr.near @t0, _hstr_6424
+            addr.near @t0, _hstr_6427
             a2 := t0
-            addr.near @t0, _hstr_6425
+            addr.near @t0, _hstr_6428
             a3 := t0
-            addr.near @t0, _hstr_6426
+            addr.near @t0, _hstr_6429
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6432
+            addr.near @t0, _hstr_6435
             a2 := t0
-            addr.near @t0, _hstr_6433
+            addr.near @t0, _hstr_6436
             a3 := t0
-            addr.near @t0, _hstr_6434
+            addr.near @t0, _hstr_6437
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
@@ -7315,11 +7316,11 @@ open_text_context_menu:
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l15]
-            addr.near @t0, _hstr_6451
+            addr.near @t0, _hstr_6454
             a2 := t0
-            addr.near @t0, _hstr_6452
+            addr.near @t0, _hstr_6455
             a3 := t0
-            addr.near @t0, _hstr_6453
+            addr.near @t0, _hstr_6456
             a4 := t0
             invoke add_builtin_menu_item
             end
@@ -7695,7 +7696,7 @@ activate_menu_item:
             a1 := r_s2
             a2 = mem64[stack + frame.l8]
             a3 = mem64[stack + frame.l9]
-            addr.near @t0, _hstr_6872
+            addr.near @t0, _hstr_6875
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -10018,15 +10019,15 @@ detect_resize_edge:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, e0: u64), align 16
-            r_s1 := a0
-            r_s3 := a1
-            r_s4 := a2
-            t0 = smem32[r_s1 + 32]
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l5: u64, l8: u64, l9: u64, e0: u64), align 16
+            r_s2 := a0
+            r_s4 := a1
+            mem64[stack + frame.l2] = a2
+            t0 = smem32[r_s2 + 32]
             if t0 <s 0 then
                 goto .L285
             end
-            t0 = mem32[r_s1 + 120]
+            t0 = mem32[r_s2 + 120]
             if t0 == 0 then
                 goto .L284
             end
@@ -10035,8 +10036,8 @@ detect_resize_edge:
             r0 := t0
             goto .ret
             .L284:
-            a0 := r_s1
-            t0 = smem32[r_s1 + 32]
+            a0 := r_s2
+            t0 = smem32[r_s2 + 32]
             a1 := t0
             invoke types.node_const
             t0 := r0
@@ -10050,9 +10051,9 @@ detect_resize_edge:
             r0 := t0
             goto .ret
             end
-            t0 = smem32[r_s1 + 108]
+            t0 = smem32[r_s2 + 108]
             mem64[stack + frame.l4] = t0
-            t0 = smem32[r_s1 + 112]
+            t0 = smem32[r_s2 + 112]
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l4]
             if t0 <=s 0 then
@@ -10067,18 +10068,20 @@ detect_resize_edge:
             r0 := t0
             goto .ret
             .L286:
-            if r_s3 <s 0 then
-                goto .L289
-            end
             if r_s4 <s 0 then
                 goto .L289
             end
-            t0 = mem64[stack + frame.l4]
-            if r_s3 >=s t0 then
+            t0 = mem64[stack + frame.l2]
+            if t0 <s 0 then
                 goto .L289
             end
-            t0 = mem64[stack + frame.l5]
-            if r_s4 <s t0 then
+            t0 = mem64[stack + frame.l4]
+            if r_s4 >=s t0 then
+                goto .L289
+            end
+            t0 = mem64[stack + frame.l2]
+            t1 = mem64[stack + frame.l5]
+            if t0 <s t1 then
                 goto .L288
             end
             .L289:
@@ -10086,42 +10089,126 @@ detect_resize_edge:
             r0 := t0
             goto .ret
             .L288:
-            r_s2 = 6
-            t0 := r_s1
+            r_s3 = 6
+            t0 := r_s2
             t1 = 9426
             t0 += t1
             t0 = mem8[t0 + 2]
             if t0 >u 0 then
-            t0 := r_s1
+            t0 := r_s2
             t1 = 9426
             t0 += t1
             t0 = mem8[t0 + 2]
             t0 = sext32(t0)
-            r_s2 := t0
+            r_s3 := t0
+            end
+            r_s1 = 16
+            t0 := r_s3
+            t1 = 2
+            t0 *= t1
+            t0 = sext32(t0)
+            t0 += 4
+            t0 = sext32(t0)
+            if t0 >s r_s1 then
+            t0 := r_s3
+            t1 = 2
+            t0 *= t1
+            t0 = sext32(t0)
+            t0 += 4
+            t0 = sext32(t0)
+            r_s1 := t0
+            end
+            t0 = mem64[stack + frame.l4]
+            t0 >>>= 2
+            mem64[stack + frame.l8] = t0
+            t0 = mem64[stack + frame.l5]
+            t0 >>>= 2
+            mem64[stack + frame.l9] = t0
+            t0 = mem64[stack + frame.l8]
+            if r_s1 >s t0 then
+            r_s1 = mem64[stack + frame.l8]
+            end
+            t0 = mem64[stack + frame.l9]
+            if r_s1 >s t0 then
+            r_s1 = mem64[stack + frame.l9]
             end
             r_s0 = 0
-            if r_s3 <s r_s2 then
+            if r_s4 <s r_s3 then
             t0 = 4
             r_s0 |= t0
             else
             t0 = mem64[stack + frame.l4]
-            t0 -= r_s2
+            t0 -= r_s3
             t0 = sext32(t0)
-            if r_s3 >=s t0 then
+            if r_s4 >=s t0 then
             t0 = 8
             r_s0 |= t0
             end
             end
-            if r_s4 <s r_s2 then
+            t0 = mem64[stack + frame.l2]
+            if t0 <s r_s3 then
             t0 = 1
             r_s0 |= t0
             else
+            t0 = mem64[stack + frame.l2]
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
-            t0 -= r_s2
+            t0 -= r_s3
             t0 = sext32(t0)
-            if r_s4 >=s t0 then
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=s t1 then
             t0 = 2
             r_s0 |= t0
+            end
+            end
+            t0 := r_s0
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = 8
+            t0 |= t1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 &= t1
+            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l2]
+            if t0 <s r_s1 then
+            t0 = 1
+            r_s0 |= t0
+            else
+            t0 = mem64[stack + frame.l2]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l5]
+            t0 -= r_s1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=s t1 then
+            t0 = 2
+            r_s0 |= t0
+            end
+            end
+            end
+            t0 := r_s0
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t1 = 2
+            t0 |= t1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 &= t1
+            if t0 ~= 0 then
+            if r_s4 <s r_s1 then
+            t0 = 4
+            r_s0 |= t0
+            else
+            t0 = mem64[stack + frame.l4]
+            t0 -= r_s1
+            t0 = sext32(t0)
+            if r_s4 >=s t0 then
+            t0 = 8
+            r_s0 |= t0
+            end
             end
             end
             t0 := r_s0
@@ -13629,7 +13716,7 @@ text_backspace:
             a1 := r_s2
             a2 := r_s3
             a3 := r_s4
-            addr.near @t0, _hstr_12656
+            addr.near @t0, _hstr_12766
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -13655,7 +13742,7 @@ text_backspace:
             a2 = mem64[stack + frame.l5]
             t0 = mem32[r_s0 + 156]
             a3 := t0
-            addr.near @t0, _hstr_12687
+            addr.near @t0, _hstr_12797
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -18578,7 +18665,7 @@ on_key:
             a1 = mem64[stack + frame.l15]
             a2 = mem64[stack + frame.l22]
             a3 = mem64[stack + frame.l23]
-            addr.near @t0, _hstr_18160
+            addr.near @t0, _hstr_18270
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -18944,7 +19031,7 @@ on_key:
             a1 = mem64[stack + frame.l15]
             a2 = mem64[stack + frame.l27]
             a3 = mem64[stack + frame.l28]
-            addr.near @t0, _hstr_18560
+            addr.near @t0, _hstr_18670
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -19292,87 +19379,87 @@ on_key:
 end
 
 region rodata
-_hstr_2818:
+_hstr_2821:
     byte "hidden", 0
-_hstr_5270:
+_hstr_5273:
     byte "hidden", 0
-_hstr_6128:
+_hstr_6131:
     byte "Restore", 0
-_hstr_6129:
+_hstr_6132:
     byte "window-restore-symbolic", 0
-_hstr_6140:
+_hstr_6143:
     byte "Maximize", 0
-_hstr_6141:
+_hstr_6144:
     byte "window-maximize-symbolic", 0
-_hstr_6152:
+_hstr_6155:
     byte "Minimize", 0
-_hstr_6153:
+_hstr_6156:
     byte "window-minimize-symbolic", 0
-_hstr_6170:
+_hstr_6173:
     byte "Alt+F4", 0
-_hstr_6182:
+_hstr_6185:
     byte "Cmd+W", 0
-_hstr_6198:
+_hstr_6201:
     byte "Close", 0
-_hstr_6199:
+_hstr_6202:
     byte "window-close-symbolic", 0
-_hstr_6372:
+_hstr_6375:
     byte "Cut", 0
-_hstr_6373:
+_hstr_6376:
     byte "edit-cut-symbolic", 0
-_hstr_6374:
+_hstr_6377:
     byte "Cmd+X", 0
-_hstr_6380:
+_hstr_6383:
     byte "Copy", 0
-_hstr_6381:
+_hstr_6384:
     byte "edit-copy-symbolic", 0
-_hstr_6382:
+_hstr_6385:
     byte "Cmd+C", 0
-_hstr_6388:
+_hstr_6391:
     byte "Paste", 0
-_hstr_6389:
+_hstr_6392:
     byte "edit-paste-symbolic", 0
-_hstr_6390:
+_hstr_6393:
     byte "Cmd+V", 0
-_hstr_6407:
+_hstr_6410:
     byte "Select All", 0
-_hstr_6408:
+_hstr_6411:
     byte "edit-select-all-symbolic", 0
-_hstr_6409:
+_hstr_6412:
     byte "Cmd+A", 0
-_hstr_6416:
+_hstr_6419:
     byte "Cut", 0
-_hstr_6417:
+_hstr_6420:
     byte "edit-cut-symbolic", 0
-_hstr_6418:
+_hstr_6421:
     byte "Ctrl+X", 0
-_hstr_6424:
+_hstr_6427:
     byte "Copy", 0
-_hstr_6425:
+_hstr_6428:
     byte "edit-copy-symbolic", 0
-_hstr_6426:
+_hstr_6429:
     byte "Ctrl+C", 0
-_hstr_6432:
+_hstr_6435:
     byte "Paste", 0
-_hstr_6433:
+_hstr_6436:
     byte "edit-paste-symbolic", 0
-_hstr_6434:
+_hstr_6437:
     byte "Ctrl+V", 0
-_hstr_6451:
+_hstr_6454:
     byte "Select All", 0
-_hstr_6452:
+_hstr_6455:
     byte "edit-select-all-symbolic", 0
-_hstr_6453:
+_hstr_6456:
     byte "Ctrl+A", 0
-_hstr_6872:
+_hstr_6875:
     byte 0
-_hstr_12656:
+_hstr_12766:
     byte 0
-_hstr_12687:
+_hstr_12797:
     byte 0
-_hstr_18160:
+_hstr_18270:
     byte 0
-_hstr_18560:
+_hstr_18670:
     byte 0
 end
 // @hydro-provenance v1
@@ -19380,7 +19467,7 @@ end
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=35906b1ccd07d7cd66866868a10ff091e3a672c758bcf305bebdf0af6427cab8
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=4a2bf27ebf10583944cef691e1af3152c8503db1bfe1cb5253c120755b30a935
 // @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=70b7208d52aaab993f924caf33a3f8e36992185f573c26665720c6b2c8653ec8
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
