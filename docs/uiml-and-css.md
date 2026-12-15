@@ -96,7 +96,7 @@ Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNO
 | `<switch>` | Pill toggle switch (`44pt × 24pt`) | `checked` (`"true"`), `on-toggle` |
 | `<check-box>` | Checkbox (text leaf) | `label`, `checked` (`"true"`), `mixed` (`"true"`), `on-toggle` |
 | `<radio-button>` | Radio button (text leaf) | `label`, `group` (radio group name; defaults to sibling scope), `checked` (`"true"`), `on-toggle` |
-| `<text-field>` | Single-line UTF-8 editable text entry | `value`, `placeholder`, `on-input`, `on-submit` |
+| `<text-field>` | Single-line UTF-8 editable text entry | `value`, `placeholder`, `password` (`"true"`\|`"false"`, masks rendered glyphs with `*` and blocks copy/cut), `on-input`, `on-submit` |
 | `<search-field>` | Search entry with search and clear icons | `value`, `placeholder`, `on-input`, `on-submit` |
 | `<slider>` | Continuous/stepped range slider | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 | `<spin-button>` | Numeric stepper field | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
@@ -198,7 +198,7 @@ state         = "hover" | "active" | "focus" | "checked" | "disabled"
 
 ---
 
-## 5. Frozen CSS Property Allowlist (26 Properties)
+## 5. Frozen CSS Property Allowlist (27 Properties)
 
 Every element uses **`box-sizing: border-box`** unconditionally. All lengths are logical points (`<int>pt`) or percentages (`<int>%`); bare `0` is accepted without a unit, while web units (`px`, `em`, `rem`, `vh`, `vw`) are rejected (`ERR_CSS_BAD_VALUE`). Margins **never collapse**. Unknown properties fail with `ERR_CSS_UNKNOWN_PROP`.
 
@@ -219,11 +219,12 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | `padding`, `margin` | `1`..`4` `<pt>` values (CSS top/right/bottom/left shorthand; margins never collapse) |
 | `overflow` | `visible` \| `clip` \| `scroll` |
 
-### 5.2 Visual & Typography Properties (14 Properties)
+### 5.2 Visual & Typography Properties (15 Properties)
 
 | Property | Allowed Values |
 | :--- | :--- |
 | `background` | `none` \| `<color>` \| `linear-gradient(vertical\|horizontal, <color>, <color>)` |
+| `skin` | `none` \| `<id>` (1-based index `1..65535` into caller-registered `SkinFrame` table for 9-slice / 3-slice / stretch atlas chrome; replaces flat fill/border while keeping text, caret & widget indicators on top) |
 | `color` | `<color>` |
 | `border` | `none` \| `<pt> <color>` (also per-side: `border-top`, `border-right`, `border-bottom`, `border-left`) |
 | `border-radius` | `1`..`4` `<pt>` values |

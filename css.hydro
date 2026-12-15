@@ -1009,6 +1009,7 @@ region text
         elseif b0 == 's' then
             if types.bytes_equal(ptr, len, "shrink", 6) then return types.PROP_SHRINK end
             if types.bytes_equal(ptr, len, "shadow", 6) then return types.PROP_SHADOW end
+            if types.bytes_equal(ptr, len, "skin", 4) then return types.PROP_SKIN end
         elseif b0 == 't' then
             if types.bytes_equal(ptr, len, "text-align", 10) then return types.PROP_TEXT_ALIGN end
             if types.bytes_equal(ptr, len, "text-overflow", 13) then return types.PROP_TEXT_OVERFLOW end
@@ -1546,6 +1547,18 @@ region text
             elseif types.bytes_equal(vp, ln, "zoom-out", 8) then d.flags = types.CURSOR_ZOOM_OUT as u16
             elseif ln >= 7 and types.bytes_equal(vp, 7, "resize-", 7) then d.flags = types.CURSOR_RESIZE_EW as u16
             else ok = false end
+
+        elseif prop == types.PROP_SKIN then
+            if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
+                local sv, okv = parse_signed_int(p)
+                if (not okv) or sv < 0 or sv > 65535 then ok = false
+                else d.flags = sv as u16 end
+            else
+                local st, ln = parse_ident(p)
+                local vp: *const u8 = &p.src[st]
+                if types.bytes_equal(vp, ln, "none", 4) then d.flags = 0
+                else ok = false end
+            end
         end
 
         if not ok then
@@ -1931,6 +1944,8 @@ region text
             st.text_overflow = d.flags as u8
         elseif prop == types.PROP_CURSOR then
             st.cursor = d.flags as u8
+        elseif prop == types.PROP_SKIN then
+            st.skin_id = d.flags
         end
     end
 

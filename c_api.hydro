@@ -356,6 +356,20 @@ region text
         ctx.tree.dirty_full = 1
     end
 
+    export function milotic_set_atlases(ctx: *MiloticCtx, atlases: *const types.AtlasSlot, count: u32)
+        if (ctx as u64) == 0 then return end
+        ctx.paint_ctx.atlases = atlases
+        ctx.paint_ctx.atlas_count = count
+        ctx.tree.dirty_full = 1
+    end
+
+    export function milotic_set_skins(ctx: *MiloticCtx, skins: *const types.SkinFrame, count: u32)
+        if (ctx as u64) == 0 then return end
+        ctx.paint_ctx.skins = skins
+        ctx.paint_ctx.skin_count = count
+        ctx.tree.dirty_full = 1
+    end
+
     export function milotic_compose_folder_peek_rgba(spec: *const MiloticFolderPeekSpec)
         if (spec as u64) == 0 or (spec.dst_pixels as u64) == 0 or spec.dst_w == 0 or spec.dst_h == 0 or spec.dst_stride_px < spec.dst_w then
             return

@@ -358,6 +358,7 @@ export const PROP_FONT_WEIGHT: u16     = 33
 export const PROP_TEXT_ALIGN: u16      = 34
 export const PROP_TEXT_OVERFLOW: u16   = 35
 export const PROP_CURSOR: u16          = 36
+export const PROP_SKIN: u16            = 37
 
 // UI Event Kinds emitted by interaction state machine
 export const EVENT_NONE: u32            = 0
@@ -665,6 +666,8 @@ export struct ComputedStyle
     opacity:         u8
     shadow_count:    u8
     backdrop_blur:   u16
+    skin_id:         u16
+    _pad_cs0:        u16
     gap_row:         i32
     gap_col:         i32
     width:           Length
@@ -931,6 +934,42 @@ export struct UiQuadBatch
 end
 const assert(sizeof(UiQuadBatch) == 1096)
 
+export const ATLAS_FMT_ARGB8: u32 = 0
+export const ATLAS_FMT_RGBA8: u32 = 1
+
+export struct AtlasSlot
+    pixels:    *const u32
+    width:     u32
+    height:    u32
+    stride_px: u32
+    fmt:       u32
+end
+const assert(sizeof(AtlasSlot) == 24)
+
+export const SKIN_NONE: u8     = 0
+export const SKIN_STRETCH: u8  = 1
+export const SKIN_SLICE_3H: u8 = 2
+export const SKIN_SLICE_9: u8  = 3
+
+export struct SkinFrame
+    atlas_idx: u16
+    mode:      u8
+    alpha:     u8
+    sx:        u16
+    sy:        u16
+    sw:        u16
+    sh:        u16
+    inset_l:   u16
+    inset_t:   u16
+    inset_r:   u16
+    inset_b:   u16
+    dst_inset: u16
+    _pad0:     u16
+    tint_argb: u32
+    _pad1:     u32
+end
+const assert(sizeof(SkinFrame) == 32)
+
 export struct PaintContext
     surface:          *blit.BlitSurface
     fonts:            *font.Service
@@ -950,12 +989,16 @@ export struct PaintContext
     media_slot_count: u32
     backend_kind:     u32
     quad_batch:       *UiQuadBatch
+    atlases:          *const AtlasSlot
+    skins:            *const SkinFrame
+    atlas_count:      u32
+    skin_count:       u32
     preserve_bg:      u8
     _pad_pc0:         u8
     _pad_pc1:         u16
     _pad_pc2:         u32
 end
-const assert(sizeof(PaintContext) == 128)
+const assert(sizeof(PaintContext) == 152)
 
 export struct MenuItem
     kind:         u8
@@ -2013,6 +2056,7 @@ region text
         st.opacity = 255
         st.shadow_count = 0
         st.backdrop_blur = 0
+        st.skin_id = 0
         st.gap_row = 0
         st.gap_col = 0
         st.width.kind = LEN_AUTO

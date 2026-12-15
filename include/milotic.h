@@ -367,6 +367,47 @@ typedef struct milotic_folder_peek_spec {
     uint32_t        img2_h;
 } milotic_folder_peek_spec_t;
 
+/* ---- First-Class Atlas Table & Declarative CSS `skin: <id>;` Skinning ---- */
+enum {
+    MILOTIC_ATLAS_FMT_ARGB8 = 0,
+    MILOTIC_ATLAS_FMT_RGBA8 = 1
+};
+
+enum {
+    MILOTIC_SKIN_NONE     = 0,
+    MILOTIC_SKIN_STRETCH  = 1,
+    MILOTIC_SKIN_SLICE_3H = 2,
+    MILOTIC_SKIN_SLICE_9  = 3
+};
+
+/* 24-byte atlas texture slot descriptor (matches types.AtlasSlot byte-for-byte) */
+typedef struct milotic_atlas_slot {
+    const uint32_t *pixels;    /* +0x00 ARGB8888 or RGBA8888 pixel buffer */
+    uint32_t        width;     /* +0x08 atlas width in px */
+    uint32_t        height;    /* +0x0C atlas height in px */
+    uint32_t        stride_px; /* +0x10 row stride in px (>= width) */
+    uint32_t        fmt;       /* +0x14 MILOTIC_ATLAS_FMT_* */
+} milotic_atlas_slot_t;
+
+/* 32-byte 9-slice / 3-slice / stretch skin descriptor (matches types.SkinFrame byte-for-byte) */
+typedef struct milotic_skin_frame {
+    uint16_t atlas_idx; /* +0x00 index into caller's atlases[] */
+    uint8_t  mode;      /* +0x02 MILOTIC_SKIN_* */
+    uint8_t  alpha;     /* +0x03 0 or 255 = opaque; 1..254 = partial alpha */
+    uint16_t sx;        /* +0x04 source sub-rect X in px */
+    uint16_t sy;        /* +0x06 source sub-rect Y in px */
+    uint16_t sw;        /* +0x08 source sub-rect width in px */
+    uint16_t sh;        /* +0x0A source sub-rect height in px */
+    uint16_t inset_l;   /* +0x0C source left slice inset in px */
+    uint16_t inset_t;   /* +0x0E source top slice inset in px */
+    uint16_t inset_r;   /* +0x10 source right slice inset in px */
+    uint16_t inset_b;   /* +0x12 source bottom slice inset in px */
+    uint16_t dst_inset; /* +0x14 0 = use source insets; >0 = override destination inset px */
+    uint16_t _pad0;     /* +0x16 */
+    uint32_t tint_argb; /* +0x18 optional scrim ARGB8888 drawn over skin if alpha > 0 */
+    uint32_t _pad1;     /* +0x1C */
+} milotic_skin_frame_t;
+
 /* ---- GPU Quad-Batch Primitive Kinds & Flags (matches types.QUAD_*) ---- */
 enum {
     MILOTIC_QUAD_SOLID       = 0,
@@ -429,6 +470,8 @@ MILOTIC_ABI void     milotic_get_host_policy(const milotic_ctx_t *ctx, milotic_h
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
+MILOTIC_ABI void     milotic_set_atlases(milotic_ctx_t *ctx, const milotic_atlas_slot_t *atlases, uint32_t count);
+MILOTIC_ABI void     milotic_set_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count);
 MILOTIC_ABI void     milotic_compose_folder_peek_rgba(const milotic_folder_peek_spec_t *spec);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);
 MILOTIC_ABI void     milotic_set_scale(milotic_ctx_t *ctx, uint32_t scale_q16, uint32_t text_scale);

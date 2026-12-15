@@ -913,6 +913,212 @@ region text
         return false
     end
 
+    function div255_u32(v: u32): u32
+        local t: u32 = v + 128
+        return (t + (t >> 8)) >> 8
+    end
+
+    // Blit a scaled atlas sub-rect into CPU BlitSurface with clip-rect, RGBA/ARGB format & Porter-Duff src-over blending
+    function blit_skin_patch(s: *blit.BlitSurface, at: *const types.AtlasSlot, src_r: *const types.Rect, dst_r: *const types.Rect, alpha: u8)
+        if src_r.w <= 0 or src_r.h <= 0 or dst_r.w <= 0 or dst_r.h <= 0 or alpha == 0 then return end
+        local cx0: i32 = i32_max(i32_max(0, s.clip_x0), dst_r.x)
+        local cy0: i32 = i32_max(i32_max(0, s.clip_y0), dst_r.y)
+        local cx1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), dst_r.x + dst_r.w)
+        local cy1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), dst_r.y + dst_r.h)
+        if cx0 >= cx1 or cy0 >= cy1 then return end
+
+        local at_w: i32 = at.width as i32
+        local at_h: i32 = at.height as i32
+        if at_w <= 0 or at_h <= 0 then return end
+        local at_stride: u64 = at.stride_px as u64
+        if at_stride < (at.width as u64) then at_stride = at.width as u64 end
+        local src_px: *const u32 = at.pixels
+        local dst_px: *u32 = s.pixels as *u32
+        local dst_stride: u64 = s.stride_px as u64
+        local is_rgba: bool = (at.fmt == types.ATLAS_FMT_RGBA8)
+
+        local u_step: i64 = math.divide_signed_64((src_r.w as i64) << 16, dst_r.w as i64)
+        local v_step: i64 = math.divide_signed_64((src_r.h as i64) << 16, dst_r.h as i64)
+        local u_init: i64 = ((cx0 - dst_r.x) as i64) * u_step
+        local v_cur: i64 = ((cy0 - dst_r.y) as i64) * v_step
+
+        local py: i32 = cy0
+        while py < cy1 do
+            local sy_i: i32 = src_r.y + ((v_cur >> 16) as i32)
+            if sy_i < 0 then sy_i = 0 elseif sy_i >= at_h then sy_i = at_h - 1 end
+            local srow: u64 = (sy_i as u64) * at_stride
+            local drow: u64 = (py as u64) * dst_stride
+            local u_cur: i64 = u_init
+            local px: i32 = cx0
+            while px < cx1 do
+                local sx_i: i32 = src_r.x + ((u_cur >> 16) as i32)
+                if sx_i < 0 then sx_i = 0 elseif sx_i >= at_w then sx_i = at_w - 1 end
+                local sp: u32 = src_px[srow + (sx_i as u64)]
+                if is_rgba then
+                    sp = (sp & 0xFF00FF00) | ((sp & 0xFF) << 16) | ((sp >> 16) & 0xFF)
+                end
+                local sa: u32 = (sp >> 24) & 0xFF
+                if alpha < 255 then
+                    sa = div255_u32(sa * (alpha as u32))
+                end
+                if sa == 255 then
+                    dst_px[drow + (px as u64)] = 0xFF000000 | (sp & 0x00FFFFFF)
+                elseif sa > 0 then
+                    local dp: u32 = dst_px[drow + (px as u64)]
+                    local da: u32 = (dp >> 24) & 0xFF
+                    local inv: u32 = 255 - sa
+                    local sr: u32 = (sp >> 16) & 0xFF
+                    local sg: u32 = (sp >> 8) & 0xFF
+                    local sb: u32 = sp & 0xFF
+                    local dr: u32 = (dp >> 16) & 0xFF
+                    local dg: u32 = (dp >> 8) & 0xFF
+                    local db: u32 = dp & 0xFF
+                    local out_r: u32 = div255_u32(sr * sa + dr * inv)
+                    local out_g: u32 = div255_u32(sg * sa + dg * inv)
+                    local out_b: u32 = div255_u32(sb * sa + db * inv)
+                    local out_a: u32 = sa + div255_u32(da * inv)
+                    if out_a > 255 then out_a = 255 end
+                    dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                end
+                u_cur += u_step
+                px += 1
+            end
+            v_cur += v_step
+            py += 1
+        end
+    end
+
+    // Paint a registered SkinFrame (STRETCH, SLICE_3H, or SLICE_9) from ctx.atlases[] into dst
+    function paint_skin_frame(ctx: *const types.PaintContext, skin_id: u16, dst: *const types.Rect, op: u8): bool
+        if skin_id == 0 or (ctx.skins as u64) == 0 or (ctx.atlases as u64) == 0 then return false end
+        local idx: u32 = (skin_id - 1) as u32
+        if idx >= ctx.skin_count then return false end
+        local sf: *const types.SkinFrame = &ctx.skins[idx as u64]
+        if sf.mode == types.SKIN_NONE or (sf.atlas_idx as u32) >= ctx.atlas_count then return false end
+        local at: *const types.AtlasSlot = &ctx.atlases[sf.atlas_idx as u64]
+        if (at.pixels as u64) == 0 or at.width == 0 or at.height == 0 or sf.sw == 0 or sf.sh == 0 then return false end
+        if sink.is_gpu(ctx) then return false end
+        local s: *blit.BlitSurface = ctx.surface
+        if (s as u64) == 0 or (s.pixels as u64) == 0 then return false end
+
+        local sf_a: u32 = sf.alpha as u32
+        if sf_a == 0 then sf_a = 255 end
+        local eff_a: u8 = div255_u32(sf_a * (op as u32)) as u8
+        if eff_a == 0 then return true end
+
+        local sx: i32 = sf.sx as i32
+        local sy: i32 = sf.sy as i32
+        local sw: i32 = sf.sw as i32
+        local sh: i32 = sf.sh as i32
+        local dx: i32 = dst.x
+        local dy: i32 = dst.y
+        local dw: i32 = dst.w
+        local dh: i32 = dst.h
+        local sr_r: types.Rect
+        local dr_r: types.Rect
+
+        if sf.mode == types.SKIN_STRETCH then
+            make_rect(sx, sy, sw, sh, &sr_r)
+            make_rect(dx, dy, dw, dh, &dr_r)
+            blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+        elseif sf.mode == types.SKIN_SLICE_3H then
+            local sl: i32 = i32_min(sf.inset_l as i32, sw)
+            local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
+            local sm: i32 = sw - sl - sr_w
+            local dl: i32 = sl
+            local dr_w: i32 = sr_w
+            if sf.dst_inset > 0 then
+                local di: i32 = sf.dst_inset as i32
+                if sl > 0 then dl = di else dl = 0 end
+                if sr_w > 0 then dr_w = di else dr_w = 0 end
+            end
+            if dl + dr_w > dw then
+                dl = math.divide_signed_64((dl as i64) * (dw as i64), (dl + dr_w) as i64) as i32
+                dr_w = dw - dl
+            end
+            local dm: i32 = dw - dl - dr_w
+            if sl > 0 and dl > 0 then
+                make_rect(sx, sy, sl, sh, &sr_r)
+                make_rect(dx, dy, dl, dh, &dr_r)
+                blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+            end
+            if sm > 0 and dm > 0 then
+                make_rect(sx + sl, sy, sm, sh, &sr_r)
+                make_rect(dx + dl, dy, dm, dh, &dr_r)
+                blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+            end
+            if sr_w > 0 and dr_w > 0 then
+                make_rect(sx + sl + sm, sy, sr_w, sh, &sr_r)
+                make_rect(dx + dl + dm, dy, dr_w, dh, &dr_r)
+                blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+            end
+        elseif sf.mode == types.SKIN_SLICE_9 then
+            local sl: i32 = i32_min(sf.inset_l as i32, sw)
+            local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
+            local smw: i32 = sw - sl - sr_w
+            local st_i: i32 = i32_min(sf.inset_t as i32, sh)
+            local sb: i32 = i32_min(sf.inset_b as i32, sh - st_i)
+            local smh: i32 = sh - st_i - sb
+            local dl: i32 = sl
+            local dr_w: i32 = sr_w
+            local dt: i32 = st_i
+            local db: i32 = sb
+            if sf.dst_inset > 0 then
+                local di: i32 = sf.dst_inset as i32
+                if sl > 0 then dl = di else dl = 0 end
+                if sr_w > 0 then dr_w = di else dr_w = 0 end
+                if st_i > 0 then dt = di else dt = 0 end
+                if sb > 0 then db = di else db = 0 end
+            end
+            if dl + dr_w > dw then
+                dl = math.divide_signed_64((dl as i64) * (dw as i64), (dl + dr_w) as i64) as i32
+                dr_w = dw - dl
+            end
+            if dt + db > dh then
+                dt = math.divide_signed_64((dt as i64) * (dh as i64), (dt + db) as i64) as i32
+                db = dh - dt
+            end
+            local dmw: i32 = dw - dl - dr_w
+            local dmh: i32 = dh - dt - db
+
+            local sxs: [3]i32
+            local sws: [3]i32
+            local sys: [3]i32
+            local shs: [3]i32
+            local dxs: [3]i32
+            local dws: [3]i32
+            local dys: [3]i32
+            local dhs: [3]i32
+            sxs[0] = sx;           sxs[1] = sx + sl;       sxs[2] = sx + sl + smw
+            sws[0] = sl;           sws[1] = smw;           sws[2] = sr_w
+            sys[0] = sy;           sys[1] = sy + st_i;     sys[2] = sy + st_i + smh
+            shs[0] = st_i;         shs[1] = smh;           shs[2] = sb
+            dxs[0] = dx;           dxs[1] = dx + dl;       dxs[2] = dx + dl + dmw
+            dws[0] = dl;           dws[1] = dmw;           dws[2] = dr_w
+            dys[0] = dy;           dys[1] = dy + dt;       dys[2] = dy + dt + dmh
+            dhs[0] = dt;           dhs[1] = dmh;           dhs[2] = db
+
+            for ry in 0 ..< 3 do
+                if shs[ry] > 0 and dhs[ry] > 0 then
+                    for rx in 0 ..< 3 do
+                        if sws[rx] > 0 and dws[rx] > 0 then
+                            make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &sr_r)
+                            make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &dr_r)
+                            blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+                        end
+                    end
+                end
+            end
+        else
+            return false
+        end
+
+        if ((sf.tint_argb >> 24) & 0xFF) > 0 then
+            fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
+        end
+        return true
+    end
+
     // Paint elevation shadows, background (solid or linear-gradient), per-corner radii, multi-pixel borders, and inner highlight
     function paint_box_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
         local st: *const types.ComputedStyle = &n.style
@@ -1006,6 +1212,15 @@ region text
                 make_rect(px, py, pw, ph, &box_r)
                 local sigma_px: i32 = math.scale_q16_min1(st.backdrop_blur as i32, sc)
                 sink.draw_backdrop_blur(ctx, &box_r, sink.pack_radii(r_tl, r_tr, r_br, r_bl), sigma_px)
+            end
+        end
+
+        // 1c. Declarative CSS `skin: <id>;` (STRETCH / SLICE_3H / SLICE_9) replaces flat CSS fill/border
+        if (not suppress_box) and st.skin_id > 0 then
+            local sk_r: types.Rect
+            make_rect(px, py, pw, ph, &sk_r)
+            if paint_skin_frame(ctx, st.skin_id, &sk_r, op) then
+                return
             end
         end
 
