@@ -331,80 +331,80 @@ region text
             return color.contrast_ink(color.accent_shade(accent, color.SHADE_500 as u32))
         elseif tok_id == TOK_WINDOW_BG then
             if dark then return 0xFF333333 end
-            return 0xFFEAEEF5
+            return 0xFFEDEDEF
         elseif tok_id == TOK_WINDOW_BG_TOP then
             if dark then return 0xFF363636 end
-            return 0xFFF2F4F8
+            return 0xFFF4F4F6
         elseif tok_id == TOK_WINDOW_BG_BOTTOM then
             if dark then return 0xFF2E2E2E end
-            return 0xFFE2E6EE
+            return 0xFFE6E6EA
         elseif tok_id == TOK_VIEW_BG then
             if dark then return 0xFF282828 end
             return 0xFFFFFFFF
         elseif tok_id == TOK_SIDEBAR_BG then
             if dark then return 0xFF2D2D2D end
-            return 0xFFE4E8F0
+            return 0xFFDBDDE0
         elseif tok_id == TOK_SIDEBAR_BG_TOP then
             if dark then return 0xFF303030 end
-            return 0xFFECEFF5
+            return 0xFFE2E3E6
         elseif tok_id == TOK_SIDEBAR_BG_BOTTOM then
             if dark then return 0xFF2A2A2A end
-            return 0xFFDDE2EC
+            return 0xFFD4D6DA
         elseif tok_id == TOK_CARD_BG_TOP then
             if dark then return 0xFF3A3A3A end
             return 0xFFFFFFFF
         elseif tok_id == TOK_CARD_BG_BOTTOM then
             if dark then return 0xFF343434 end
-            return 0xFFF4F6FA
+            return 0xFFF6F6F8
         elseif tok_id == TOK_HEADER_BG then
             if dark then return 0xFF2C2C2C end
-            return 0xFFE4E8F0
+            return 0xFFD6D8DC
         elseif tok_id == TOK_HEADER_BG_TOP then
             if dark then return 0xFF333333 end
-            return 0xFFF7F9FC
+            return 0xFFE8E9EC
         elseif tok_id == TOK_HEADER_BG_BOTTOM then
             if dark then return 0xFF2A2A2A end
-            return 0xFFE0E5EE
+            return 0xFFC8CACF
         elseif tok_id == TOK_HEADER_BACKDROP then
             if dark then return 0xFF333333 end
-            return 0xFFF1F2F5
+            return 0xFFE5E6E9
         elseif tok_id == TOK_BUTTON_BG_TOP then
             if dark then return 0xFF454545 end
             return 0xFFFFFFFF
         elseif tok_id == TOK_BUTTON_BG_BOTTOM then
             if dark then return 0xFF3B3B3B end
-            return 0xFFE4E8F0
+            return 0xFFD9DBE0
         elseif tok_id == TOK_BUTTON_HOVER_TOP then
             if dark then return 0xFF4F4F4F end
-            return 0xFFF2F5FA
+            return 0xFFF3F4F6
         elseif tok_id == TOK_BUTTON_HOVER_BOT then
             if dark then return 0xFF434343 end
-            return 0xFFD7DCE7
+            return 0xFFC8CBD2
         elseif tok_id == TOK_BUTTON_ACTIVE_BG then
             if dark then return 0xFF292929 end
-            return 0xFFD8DCE3
+            return 0xFFBFC2CA
         elseif tok_id == TOK_BORDER_SUBTLE then
             if dark then return 0x8C000000 end
-            return 0x78000000
+            return 0x7A000000
         elseif tok_id == TOK_BORDER_STRONG then
             if dark then return 0xB8000000 end
-            return 0x9E000000
+            return 0xA6000000
         elseif tok_id == TOK_INNER_HIGHLIGHT then
             // Light: crisp white specular over Light surfaces; Dark: mid-high luminance avoids 8-bit linear-white blowout
             if dark then return 0x12B0B0B0 end
-            return 0xCCFFFFFF
+            return 0xE0FFFFFF
         elseif tok_id == TOK_TEXT_PRIMARY then
             if dark then return 0xFFF0F0F0 end
-            return 0xFF1E2025
+            return 0xFF16181D
         elseif tok_id == TOK_TEXT_SECONDARY then
             if dark then return 0xFFB0B0B0 end
-            return 0xFF545861
+            return 0xFF4A4E57
         elseif tok_id == TOK_TEXT_BACKDROP then
             if dark then return 0xFF8F8F8F end
-            return 0xFF646973
+            return 0xFF5C606A
         elseif tok_id == TOK_TEXT_DISABLED then
             if dark then return 0xFF6B6B6B end
-            return 0xFF8C919C
+            return 0xFF7E838E
         elseif tok_id == TOK_HOVER_TINT then
             if dark then return 0x14B0B0B0 end
             return 0x3E000000
@@ -413,7 +413,7 @@ region text
             return 0x5C000000
         elseif tok_id == TOK_TROUGH_BG then
             if dark then return 0xFF1E1E1E end
-            return 0xFFCDD0D7
+            return 0xFFB8BCC4
         elseif tok_id == TOK_DESTRUCTIVE then
             return color.accent_shade(color.ACCENT_RED as u32, color.SHADE_500 as u32)
         elseif tok_id == TOK_DESTRUCTIVE_TEXT then
@@ -459,10 +459,10 @@ region text
             return 0xB0FFFFFF
         elseif tok_id == TOK_TAB_WELL_BG then
             if dark then return 0xFF262626 end
-            return 0xFFE3E5EA
+            return 0xFFD6D8DD
         elseif tok_id == TOK_TAB_HOVER_BG then
             if dark then return 0xFF2E2E2E end
-            return 0xFFD6D9E0
+            return 0xFFC7CAD1
         elseif tok_id == TOK_FILL_HIGHLIGHT then
             return color.fill_highlight(theme)
         elseif tok_id == TOK_SUGGESTED_HOV_TOP then

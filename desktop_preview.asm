@@ -5521,52 +5521,52 @@ paint_csd_window:
             .L95:
             mem64[stack + frame.l3] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:620
-            movi @t0, 4294112245
+            movi @t0, 4294243574
             mem64[stack + frame.l4] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:621
-            movi @t0, 4294243832
+            movi @t0, 4293191145
             mem64[stack + frame.l5] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:622
-            movi @t0, 4293191404
+            movi @t0, 4291349199
             mem64[stack + frame.l6] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:623
-            movi @t0, 4293388782
+            movi @t0, 4292599264
             mem64[stack + frame.l7] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:624
-            movi @t0, 2013265920
+            movi @t0, 2046820352
             mem64[stack + frame.l8] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:625
             movi @t0, 1677721600
             mem64[stack + frame.l9] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:626
-            movi @t0, 4280164389
+            movi @t0, 4279638045
             mem64[stack + frame.l10] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:627
-            movi @t0, 4292665059
+            movi @t0, 4292138716
             mem64[stack + frame.l11] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:628
-            movi @t0, 4293322988
+            movi @t0, 4293059817
             mem64[stack + frame.l12] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:629
-            movi @t0, 4291810265
+            movi @t0, 4291086544
             mem64[stack + frame.l13] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:630
             t0 = mem8[r_s1 + 28]
             if t0 == 0 then
         // @loc user/lib/milotic/desktop_preview.hydro:631
-            movi @t0, 4294112245
+            movi @t0, 4294243574
             mem64[stack + frame.l4] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:632
-            movi @t0, 4294046453
+            movi @t0, 4293256937
             mem64[stack + frame.l5] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:633
-            movi @t0, 4294046453
+            movi @t0, 4293256937
             mem64[stack + frame.l6] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:634
-            movi @t0, 4293388782
+            movi @t0, 4292599264
             mem64[stack + frame.l7] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:635
-            movi @t0, 4284770675
+            movi @t0, 4284244074
             mem64[stack + frame.l10] = t0
             end
         // @loc user/lib/milotic/desktop_preview.hydro:637
@@ -15671,8 +15671,8 @@ _hstr_9022:
     byte "Documents", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=64ed5b7d66cdfdefcba19731f70d4ca7559f0a6f5c009ce5bfe1850316ab23cf target=portable
-// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=f12c99a28416e7190b4f6c2fb6da8ffb001609f82b8acc19bb0d37f52b75ce29
+// @hydro-tool ver=0.1.0 commit=dev blake3=a947b1f04a42a215dcd65a093832166e4e73f7254a1c6d88a5f4c55e09aba440 target=portable
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=eebae9cb32a62cea6f9266ca7ff20e738d14d7732e734f2f22ed12f6039bf658
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=1aac9a547765fdfbc207c3cbe20439e86bd9f697f4217e73dfcd6d4cdb53edeb
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
@@ -15684,7 +15684,7 @@ end
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
-// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=423d09494609b7090e512f72e70562e1321e199fa2592fd04e11ac883d181250
+// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=ca076531d2a65f4cbca9cb89cca9a0c21caaa7617e7de05265335a2aa6ed5d4b
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3
 // @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7
