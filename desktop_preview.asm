@@ -5521,25 +5521,25 @@ paint_csd_window:
             .L95:
             mem64[stack + frame.l3] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:620
-            movi @t0, 4294243574
+            movi @t0, 4293519851
             mem64[stack + frame.l4] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:621
-            movi @t0, 4293191145
+            movi @t0, 4293125093
             mem64[stack + frame.l5] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:622
-            movi @t0, 4291349199
+            movi @t0, 4291085512
             mem64[stack + frame.l6] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:623
-            movi @t0, 4292599264
+            movi @t0, 4292270043
             mem64[stack + frame.l7] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:624
-            movi @t0, 2046820352
+            movi @t0, 1644167168
             mem64[stack + frame.l8] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:625
-            movi @t0, 1677721600
+            movi @t0, 1644167168
             mem64[stack + frame.l9] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:626
-            movi @t0, 4279638045
+            movi @t0, 4280164130
             mem64[stack + frame.l10] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:627
             movi @t0, 4292138716
@@ -5554,19 +5554,19 @@ paint_csd_window:
             t0 = mem8[r_s1 + 28]
             if t0 == 0 then
         // @loc user/lib/milotic/desktop_preview.hydro:631
-            movi @t0, 4294243574
+            movi @t0, 4293519851
             mem64[stack + frame.l4] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:632
-            movi @t0, 4293256937
+            movi @t0, 4293717230
             mem64[stack + frame.l5] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:633
-            movi @t0, 4293256937
+            movi @t0, 4293717230
             mem64[stack + frame.l6] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:634
-            movi @t0, 4292599264
+            movi @t0, 4292270043
             mem64[stack + frame.l7] = t0
         // @loc user/lib/milotic/desktop_preview.hydro:635
-            movi @t0, 4284244074
+            movi @t0, 4284704108
             mem64[stack + frame.l10] = t0
             end
         // @loc user/lib/milotic/desktop_preview.hydro:637
@@ -15672,7 +15672,7 @@ _hstr_9022:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=a947b1f04a42a215dcd65a093832166e4e73f7254a1c6d88a5f4c55e09aba440 target=portable
-// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=eebae9cb32a62cea6f9266ca7ff20e738d14d7732e734f2f22ed12f6039bf658
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=1aac9a547765fdfbc207c3cbe20439e86bd9f697f4217e73dfcd6d4cdb53edeb
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f

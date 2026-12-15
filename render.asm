@@ -1992,19 +1992,19 @@ paint_toggle_box:
             addr_stack @t0, frame.l14
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4290757322
+            movi @t0, 4290559685
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4290757322
+            movi @t0, 4290559685
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @t0, 2785017856
+            movi @t0, 2415919104
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
@@ -2042,25 +2042,25 @@ paint_toggle_box:
             addr_stack @t0, frame.l14
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294178038
+            movi @t0, 4293848560
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4291349458
+            movi @t0, 4291349200
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @t0, 2785017856
+            movi @t0, 2415919104
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 52
             mem64[stack + frame.e0] = t0
-            movi @t0, 3774873599
+            movi @t0, 2801795071
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
@@ -2068,25 +2068,25 @@ paint_toggle_box:
             addr_stack @t0, frame.l14
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294967295
+            movi @t0, 4294704123
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4292467680
+            movi @t0, 4292533472
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @t0, 2214592512
+            movi @t0, 1644167168
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 52
             mem64[stack + frame.e0] = t0
-            movi @t0, 3774873599
+            movi @t0, 2801795071
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2602,7 +2602,7 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
-            movi @t0, 4290757322
+            movi @t0, 4290559685
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2635,13 +2635,13 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294178038
+            movi @t0, 4293848560
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
-            movi @t0, 4291349458
+            movi @t0, 4291349200
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2664,13 +2664,13 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294967295
+            movi @t0, 4294704123
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
-            movi @t0, 4292467680
+            movi @t0, 4292533472
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2697,14 +2697,14 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 2046820352
+            movi @t0, 1644167168
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
             addr_stack @t0, frame.l6
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 2785017856
+            movi @t0, 2415919104
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2712,7 +2712,7 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 3774873599
+            movi @t0, 2801795071
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -25109,13 +25109,13 @@ paint_widget_content:
             t0 = mem64[stack + frame.l23]
             mem64[stack + frame.l162] = t0
         // @loc user/lib/milotic/render.hydro:3455
-            movi @t0, 4290033856
+            movi @t0, 4289770168
             mem64[stack + frame.l163] = t0
         // @loc user/lib/milotic/render.hydro:3456
-            movi @t0, 4291086544
+            movi @t0, 4290822856
             mem64[stack + frame.l164] = t0
         // @loc user/lib/milotic/render.hydro:3457
-            movi @t0, 2046820352
+            movi @t0, 1644167168
             mem64[stack + frame.l165] = t0
         // @loc user/lib/milotic/render.hydro:3458
             movi @t0, 1207959552
@@ -25168,26 +25168,26 @@ paint_widget_content:
             t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
         // @loc user/lib/milotic/render.hydro:3474
-            movi @t0, 4288586411
+            movi @t0, 4288191138
             mem64[stack + frame.l163] = t0
         // @loc user/lib/milotic/render.hydro:3475
-            movi @t0, 4289639099
+            movi @t0, 4289243826
             mem64[stack + frame.l164] = t0
         // @loc user/lib/milotic/render.hydro:3476
-            movi @t0, 2785017856
+            movi @t0, 2415919104
             mem64[stack + frame.l165] = t0
             else
         // @loc user/lib/milotic/render.hydro:3477
             t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
         // @loc user/lib/milotic/render.hydro:3478
-            movi @t0, 4289244341
+            movi @t0, 4288980653
             mem64[stack + frame.l163] = t0
         // @loc user/lib/milotic/render.hydro:3479
-            movi @t0, 4290297028
+            movi @t0, 4290033341
             mem64[stack + frame.l164] = t0
         // @loc user/lib/milotic/render.hydro:3480
-            movi @t0, 2483027968
+            movi @t0, 2415919104
             mem64[stack + frame.l165] = t0
             end
             end
@@ -25899,7 +25899,7 @@ paint_widget_content:
             addr_stack @t0, frame.l177
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @a0, 4294967295
+            movi @a0, 4294704123
             a1 = mem64[stack + frame.l148]
             invoke apply_opacity
             t0 := r0
@@ -25910,7 +25910,7 @@ paint_widget_content:
             addr_stack @t0, frame.l177
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @a0, 4293322988
+            movi @a0, 4293059559
             a1 = mem64[stack + frame.l148]
             invoke apply_opacity
             t0 := r0
@@ -25923,7 +25923,7 @@ paint_widget_content:
             addr_stack @t0, frame.l177
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @a0, 2785017856
+            movi @a0, 2415919104
             a1 = mem64[stack + frame.l148]
             invoke apply_opacity
             t0 := r0
@@ -25934,7 +25934,7 @@ paint_widget_content:
             addr_stack @t0, frame.l177
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @a0, 2214592512
+            movi @a0, 1644167168
             a1 = mem64[stack + frame.l148]
             invoke apply_opacity
             t0 := r0
@@ -28573,7 +28573,7 @@ paint_widget_content:
             addr_stack @t0, frame.l268
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @a0, 2785017856
+            movi @a0, 2415919104
             a1 = mem64[stack + frame.l245]
             invoke apply_opacity
             t0 := r0
@@ -28656,7 +28656,7 @@ paint_widget_content:
             addr_stack @t0, frame.l268
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @a0, 4294967295
+            movi @a0, 4294704123
             a1 = mem64[stack + frame.l245]
             invoke apply_opacity
             t0 := r0
@@ -28667,7 +28667,7 @@ paint_widget_content:
             addr_stack @t0, frame.l268
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @a0, 4292928231
+            movi @a0, 4292664802
             a1 = mem64[stack + frame.l245]
             invoke apply_opacity
             t0 := r0
@@ -28678,7 +28678,7 @@ paint_widget_content:
             addr_stack @t0, frame.l268
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @a0, 2348810240
+            movi @a0, 1644167168
             a1 = mem64[stack + frame.l245]
             invoke apply_opacity
             t0 := r0
@@ -31545,28 +31545,28 @@ paint_overlay_menu:
             addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4244109304
+            movi @t0, 4243780340
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4310
             addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4242728168
+            movi @t0, 4242464483
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4311
             addr_stack @t0, frame.l17
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @t0, 2181038080
+            movi @t0, 1644167168
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4312
             addr_stack @t0, frame.l17
             t0 += 52
             mem64[stack + frame.e0] = t0
-            movi @t0, 3774873599
+            movi @t0, 2801795071
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -32884,28 +32884,28 @@ paint_overlay_dialog:
             addr_stack @t0, frame.l21
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294506746
+            movi @t0, 4294243574
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4491
             addr_stack @t0, frame.l21
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4293454317
+            movi @t0, 4293125352
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4492
             addr_stack @t0, frame.l21
             t0 += 40
             mem64[stack + frame.e0] = t0
-            movi @t0, 2214592512
+            movi @t0, 1644167168
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4493
             addr_stack @t0, frame.l21
             t0 += 52
             mem64[stack + frame.e0] = t0
-            movi @t0, 3774873599
+            movi @t0, 2801795071
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -34210,28 +34210,28 @@ paint_overlay_chooser:
             addr_stack @t0, frame.l17
             t0 += 24
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294506746
+            movi @t0, 4294243574
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4660
             addr_stack @t0, frame.l17
             t0 += 28
             mem64[stack + frame.e0] = t0
-            movi @t0, 4293454317
+            movi @t0, 4293125352
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4661
             addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 2214592512
+            movi @t0, 1644167168
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4662
             addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 3774873599
+            movi @t0, 2801795071
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -38453,9 +38453,9 @@ _hstr_27071:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=a947b1f04a42a215dcd65a093832166e4e73f7254a1c6d88a5f4c55e09aba440 target=portable
-// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=eebae9cb32a62cea6f9266ca7ff20e738d14d7732e734f2f22ed12f6039bf658
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=5f990d1012aba3c18dcc9e1f237a088b42975bcf32c64e81402bab24549b97cc
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=71edff41ace206355cbfbd9c8c7f23de0685f9f8321a26842bb9bb8d956920a0
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=1aac9a547765fdfbc207c3cbe20439e86bd9f697f4217e73dfcd6d4cdb53edeb
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f

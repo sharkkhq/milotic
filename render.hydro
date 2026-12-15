@@ -270,10 +270,10 @@ region text
             else cb.fill_top_argb = 0xFF424242; cb.fill_bottom_argb = 0xFF383838; cb.border_argb = 0x98000000; cb.inner_highlight_argb = 0x12B0B0B0 end
         else
             if active then
-                cb.fill_top_argb = 0xFFBFC2CA; cb.fill_bottom_argb = 0xFFBFC2CA; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0x48000000
+                cb.fill_top_argb = 0xFFBCBEC5; cb.fill_bottom_argb = 0xFFBCBEC5; cb.border_argb = 0x90000000; cb.inner_highlight_argb = 0x48000000
                 cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
-            elseif hovered then cb.fill_top_argb = 0xFFF3F4F6; cb.fill_bottom_argb = 0xFFC8CBD2; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0xE0FFFFFF
-            else cb.fill_top_argb = 0xFFFFFFFF; cb.fill_bottom_argb = 0xFFD9DBE0; cb.border_argb = 0x84000000; cb.inner_highlight_argb = 0xE0FFFFFF end
+            elseif hovered then cb.fill_top_argb = 0xFFEEEDF0; cb.fill_bottom_argb = 0xFFC8CAD0; cb.border_argb = 0x90000000; cb.inner_highlight_argb = 0xA6FFFFFF
+            else cb.fill_top_argb = 0xFFFBFBFB; cb.fill_bottom_argb = 0xFFDADCE0; cb.border_argb = 0x62000000; cb.inner_highlight_argb = 0xA6FFFFFF end
         end
         scale_corner_box(&cb, op as u32)
         sink.draw_bordered_box_ex(ctx, &cb)
@@ -330,18 +330,18 @@ region text
     function paint_neutral_btn(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, dark: bool, state: u8, alpha_u8: u32)
         local b: surf.RoundedBoxSpec = { x = r.x, y = r.y, width = r.w, height = r.h, radius_px = rad, ..0 }
         if state == 2 then
-            if dark then b.fill_top = 0xFF282828 else b.fill_top = 0xFFBFC2CA end
+            if dark then b.fill_top = 0xFF282828 else b.fill_top = 0xFFBCBEC5 end
             b.fill_bottom = b.fill_top
         elseif state == 1 then
-            if dark then b.fill_top = 0xFF4F4F4F; b.fill_bottom = 0xFF424242 else b.fill_top = 0xFFF3F4F6; b.fill_bottom = 0xFFC8CBD2 end
+            if dark then b.fill_top = 0xFF4F4F4F; b.fill_bottom = 0xFF424242 else b.fill_top = 0xFFEEEDF0; b.fill_bottom = 0xFFC8CAD0 end
         else
-            if dark then b.fill_top = 0xFF454545; b.fill_bottom = 0xFF3B3B3B else b.fill_top = 0xFFFFFFFF; b.fill_bottom = 0xFFD9DBE0 end
+            if dark then b.fill_top = 0xFF454545; b.fill_bottom = 0xFF3B3B3B else b.fill_top = 0xFFFBFBFB; b.fill_bottom = 0xFFDADCE0 end
         end
         if dark then
             b.border_color = 0x8C000000; b.highlight_color = 0x12B0B0B0
         else
-            if state == 0 then b.border_color = 0x7A000000 else b.border_color = 0xA6000000 end
-            b.highlight_color = 0xE0FFFFFF
+            if state == 0 then b.border_color = 0x62000000 else b.border_color = 0x90000000 end
+            b.highlight_color = 0xA6FFFFFF
         end
         scale_rounded_box(&b, alpha_u8)
         sink.draw_bordered_box(ctx, &b)
@@ -3452,9 +3452,9 @@ region text
                 end
                 local on_bdr: u32 = eff_acc700
 
-                local off_top: u32 = 0xFFB4B8C0
-                local off_bot: u32 = 0xFFC4C8D0
-                local off_bdr: u32 = 0x7A000000
+                local off_top: u32 = 0xFFB0B2B8
+                local off_bot: u32 = 0xFFC0C2C8
+                local off_bdr: u32 = 0x62000000
                 local off_hi: u32 = 0x48000000
                 if dark then
                     if active then
@@ -3471,13 +3471,13 @@ region text
                     off_hi = 0x70000000
                 else
                     if active then
-                        off_top = 0xFF9EA2AB
-                        off_bot = 0xFFAEB2BB
-                        off_bdr = 0xA6000000
+                        off_top = 0xFF989AA2
+                        off_bot = 0xFFA8AAB2
+                        off_bdr = 0x90000000
                     elseif hovered then
-                        off_top = 0xFFA8ACB5
-                        off_bot = 0xFFB8BCC4
-                        off_bdr = 0x94000000
+                        off_top = 0xFFA4A6AD
+                        off_bot = 0xFFB4B6BD
+                        off_bdr = 0x90000000
                     end
                 end
 
@@ -3570,9 +3570,9 @@ region text
                         knob.fill_bottom_argb = apply_opacity(0xFFEEEEEE, op)
                         if hovered then knob.border_argb = apply_opacity(0x7C000000, op) else knob.border_argb = apply_opacity(0x64000000, op) end
                     else
-                        knob.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
-                        knob.fill_bottom_argb = apply_opacity(0xFFE6E8EC, op)
-                        if hovered then knob.border_argb = apply_opacity(0xA6000000, op) else knob.border_argb = apply_opacity(0x84000000, op) end
+                        knob.fill_top_argb = apply_opacity(0xFFFBFBFB, op)
+                        knob.fill_bottom_argb = apply_opacity(0xFFE2E3E7, op)
+                        if hovered then knob.border_argb = apply_opacity(0x90000000, op) else knob.border_argb = apply_opacity(0x62000000, op) end
                     end
                     knob.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                     knob.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
@@ -3929,7 +3929,7 @@ region text
                     else
                         kn.fill_top_argb = apply_opacity(0xFFF5F6F9, op)
                         kn.fill_bottom_argb = apply_opacity(0xFFE3E6EC, op)
-                        kn.border_argb = apply_opacity(0xA6000000, op)
+                        kn.border_argb = apply_opacity(0x90000000, op)
                     end
                     kn.inner_highlight_argb = apply_opacity(0xDDFFFFFF, op)
                     kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
@@ -3939,9 +3939,9 @@ region text
                         kn.fill_bottom_argb = apply_opacity(0xFFEDEDED, op)
                         kn.border_argb = apply_opacity(0x64000000, op)
                     else
-                        kn.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
-                        kn.fill_bottom_argb = apply_opacity(0xFFE0E2E7, op)
-                        kn.border_argb = apply_opacity(0x8C000000, op)
+                        kn.fill_top_argb = apply_opacity(0xFFFBFBFB, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFDCDDE2, op)
+                        kn.border_argb = apply_opacity(0x62000000, op)
                     end
                     kn.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                     kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
@@ -4306,10 +4306,10 @@ region text
             card.border_argb = 0xB8000000
             card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top_argb = 0xFCF7F7F8
-            card.fill_bottom_argb = 0xFCE2E4E8
-            card.border_argb = 0x82000000
-            card.inner_highlight_argb = 0xE0FFFFFF
+            card.fill_top_argb = 0xFCF2F2F4
+            card.fill_bottom_argb = 0xFCDEDEE3
+            card.border_argb = 0x62000000
+            card.inner_highlight_argb = 0xA6FFFFFF
         end
         scale_corner_box(&card, alpha_u8)
         sink.draw_bordered_box_ex(ctx, &card)
@@ -4487,10 +4487,10 @@ region text
             card.border_argb = 0xCC000000
             card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top_argb = 0xFFF8F8FA
-            card.fill_bottom_argb = 0xFFE8E9ED
-            card.border_argb = 0x84000000
-            card.inner_highlight_argb = 0xE0FFFFFF
+            card.fill_top_argb = 0xFFF4F4F6
+            card.fill_bottom_argb = 0xFFE3E4E8
+            card.border_argb = 0x62000000
+            card.inner_highlight_argb = 0xA6FFFFFF
         end
         scale_corner_box(&card, alpha_u8)
         sink.draw_bordered_box_ex(ctx, &card)
@@ -4656,10 +4656,10 @@ region text
             card.border_color = 0xCC000000
             card.highlight_color = 0x16B0B0B0
         else
-            card.fill_top = 0xFFF8F8FA
-            card.fill_bottom = 0xFFE8E9ED
-            card.border_color = 0x84000000
-            card.highlight_color = 0xE0FFFFFF
+            card.fill_top = 0xFFF4F4F6
+            card.fill_bottom = 0xFFE3E4E8
+            card.border_color = 0x62000000
+            card.highlight_color = 0xA6FFFFFF
         end
         scale_rounded_box(&card, alpha_u8)
         sink.draw_bordered_box(ctx, &card)

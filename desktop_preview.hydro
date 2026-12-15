@@ -617,22 +617,22 @@ region text
         local s: *const types.PaintContext = pc.pctx
         local dark: bool = (w.force_lt == 0) and (pc.theme == (color.THEME_DARK as u32))
 
-        local body_c: u32 = 0xFFF4F4F6
-        local hdr_top: u32 = 0xFFE4E5E9
-        local hdr_bot: u32 = 0xFFC8CACF
-        local side_c: u32 = 0xFFDBDDE0
-        local bdr_c: u32 = 0x7A000000
-        local div_c: u32 = 0x64000000
-        local title_c: u32 = 0xFF16181D
+        local body_c: u32 = 0xFFE9E9EB
+        local hdr_top: u32 = 0xFFE3E3E5
+        local hdr_bot: u32 = 0xFFC4C4C8
+        local side_c: u32 = 0xFFD6D7DB
+        local bdr_c: u32 = 0x62000000
+        local div_c: u32 = 0x62000000
+        local title_c: u32 = 0xFF1E1F22
         local skel_c: u32 = 0xFFD4D6DC
         local skel2_c: u32 = 0xFFE2E4E9
         local ctrl_c: u32 = 0xFFC4C8D0
         if w.focused == 0 then
-            body_c = 0xFFF4F4F6
-            hdr_top = 0xFFE5E6E9
-            hdr_bot = 0xFFE5E6E9
-            side_c = 0xFFDBDDE0
-            title_c = 0xFF5C606A
+            body_c = 0xFFE9E9EB
+            hdr_top = 0xFFECECEE
+            hdr_bot = 0xFFECECEE
+            side_c = 0xFFD6D7DB
+            title_c = 0xFF63656C
         end
         if dark then
             if w.focused ~= 0 then

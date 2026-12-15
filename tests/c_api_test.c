@@ -375,23 +375,23 @@ static void test_header_centering_and_surface_gradients(void) {
 
     uint32_t hdr_top_r = (fb[3 * 900 + 760] >> 16) & 0xFFu;
     uint32_t hdr_bot_r = (fb[40 * 900 + 760] >> 16) & 0xFFu;
-    CHECK(hdr_top_r > hdr_bot_r && hdr_top_r >= 0xE2u && hdr_bot_r <= 0xD0u,
-          "light header vertical gradient 0xE8E9EC -> 0xC8CACF");
+    CHECK(hdr_top_r > hdr_bot_r && hdr_top_r >= 0xDDu && hdr_bot_r <= 0xCCu,
+          "light header vertical gradient 0xE3E3E5 -> 0xC4C4C8");
 
     uint32_t win_top_r = (fb[50 * 900 + 885] >> 16) & 0xFFu;
     uint32_t win_bot_r = (fb[390 * 900 + 885] >> 16) & 0xFFu;
-    CHECK(win_top_r > win_bot_r && win_top_r >= 0xF0u && win_bot_r <= 0xE9u,
-          "light window vertical gradient 0xF4F4F6 -> 0xE6E6EA");
+    CHECK(win_top_r > win_bot_r && win_top_r >= 0xE5u && win_bot_r <= 0xE0u,
+          "light window vertical gradient 0xE9E9EB -> 0xDCDCE0");
 
     uint32_t side_top_r = (fb[55 * 900 + 80] >> 16) & 0xFFu;
     uint32_t side_bot_r = (fb[385 * 900 + 80] >> 16) & 0xFFu;
-    CHECK(side_top_r > side_bot_r && side_top_r >= 0xDFu && side_bot_r <= 0xD8u,
-          "light sidebar vertical gradient 0xE2E3E6 -> 0xD4D6DA");
+    CHECK(side_top_r > side_bot_r && side_top_r >= 0xD9u && side_bot_r <= 0xD3u,
+          "light sidebar vertical gradient 0xDCDDE0 -> 0xCFD1D6");
 
     uint32_t card_top_r = (fb[68 * 900 + 400] >> 16) & 0xFFu;
     uint32_t card_bot_r = (fb[175 * 900 + 400] >> 16) & 0xFFu;
-    CHECK(card_top_r > card_bot_r && card_top_r >= 0xFDu && card_bot_r >= 0xF5u && card_bot_r > win_top_r,
-          "light card vertical gradient 0xFFFFFF -> 0xF6F6F8 (no elevation inversion)");
+    CHECK(card_top_r > card_bot_r && card_top_r >= 0xF3u && card_bot_r >= 0xEBu && card_bot_r > win_top_r,
+          "light card vertical gradient 0xF5F5F6 -> 0xECECEE (no elevation inversion)");
 
     milotic_set_appearance(ctx, MILOTIC_THEME_DARK, MILOTIC_ACCENT_BLUE, 0);
     milotic_tick(ctx, 900, 400, 1080000000ULL);
