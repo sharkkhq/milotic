@@ -840,6 +840,17 @@ region text
             end
         end
 
+        // 1b. W3C CSS backdrop-filter: blur(sigma) — blur already-painted backdrop behind non-root elements
+        if st.backdrop_blur > 0 then
+            local is_root: bool = (tree.root >= 0) and ((n as u64) == (types.node_const(tree, tree.root) as u64))
+            if not is_root then
+                local box_r: types.Rect
+                make_rect(px, py, pw, ph, &box_r)
+                local sigma_px: i32 = math.scale_q16_min1(st.backdrop_blur as i32, sc)
+                sink.draw_backdrop_blur(ctx, &box_r, sink.pack_radii(r_tl, r_tr, r_br, r_bl), sigma_px)
+            end
+        end
+
         // 2. Background + per-corner rounded + multi-pixel border + 1px inner top highlight via draw_bordered_box_ex
         if eff_bg_kind == types.BG_GRAD_H then
             // Horizontal linear gradient: single GPU quad on GPU backend, linear-light strips on CPU

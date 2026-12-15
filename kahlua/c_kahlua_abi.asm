@@ -376,3 +376,7 @@ milotic_kahlua_init:
     emit mbridge.text
     emit kapi.text
 end
+
+region bss, alloc, write, nobits, align=16
+    emit msink.bss
+end

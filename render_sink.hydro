@@ -54,7 +54,54 @@ export struct LineSpec
 end
 const assert(sizeof(LineSpec) == 24)
 
+extern "asm" function blur_scratch_ptr(): *u32
+extern "asm" function corner_save_ptr(): *u32
+
+asm [=[
+contract blur_scratch_ptr
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.ret0
+    stack_max 0
+    stack_net 0
+end
+
+contract corner_save_ptr
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.ret0
+    stack_max 0
+    stack_net 0
+end
+
+region bss, nobits
+    align 16
+    blur_scratch:
+        reserve u32[4096]
+    corner_save:
+        reserve u32[4 * 48 * 48]
+end
+]=]
+
 region text
+
+    asm [=[
+    align 4
+    blur_scratch_ptr:
+        do
+            let r0 @ abi.ret0
+            addr @r0, blur_scratch
+            ret
+        end
+
+    align 4
+    corner_save_ptr:
+        do
+            let r0 @ abi.ret0
+            addr @r0, corner_save
+            ret
+        end
+    ]=]
 
     function i32_max(a: i32, b: i32): i32
         if a > b then return a end
@@ -914,6 +961,93 @@ region text
             ..0,
         }
         types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    // Save (restore=0) or restore (restore=1) outer corner pixels outside a rounded corner arc.
+    // Exact integer pixel-center SDF: (2*(rad - u) - 1)^2 + (2*(rad - v) - 1)^2 > (2*rad)^2.
+    // mode = corner_idx (0=TL,1=TR,2=BR,3=BL) | (restore ? 0x100 : 0).
+    function copy_corner_arc(base_ptr: *u32, stride: u64, bw: i32, bh: i32, rad: i32, mode: u32)
+        if rad <= 0 then return end
+        local corner_idx: u32 = mode & 3
+        local restore: bool = ((mode & 0x100) ~= 0)
+        local csave: *u32 = corner_save_ptr()
+        local r2: i32 = (2 * rad) * (2 * rad)
+        local csave_base: u64 = (corner_idx as u64) * 2304
+        local is_right: bool = (corner_idx == 1 or corner_idx == 2)
+        local is_bottom: bool = (corner_idx == 2 or corner_idx == 3)
+        local v: i32 = 0
+        while v < rad do
+            local dy: i32 = (2 * (rad - v)) - 1
+            local dy2: i32 = dy * dy
+            local py: i32 = v
+            if is_bottom then py = bh - 1 - v end
+            local row_off: u64 = (py as u64) * stride
+            local save_row: u64 = csave_base + ((v as u64) * 48)
+            local u: i32 = 0
+            while u < rad do
+                local dx: i32 = (2 * (rad - u)) - 1
+                if ((dx * dx) + dy2) > r2 then
+                    local px: i32 = u
+                    if is_right then px = bw - 1 - u end
+                    local p_idx: u64 = row_off + (px as u64)
+                    local s_idx: u64 = save_row + (u as u64)
+                    if restore then
+                        base_ptr[p_idx] = csave[s_idx]
+                    else
+                        csave[s_idx] = base_ptr[p_idx]
+                    end
+                end
+                u += 1
+            end
+            v += 1
+        end
+    end
+
+    // W3C CSS backdrop-filter: blur(sigma) on CPU BlitSurface with exact border-radius corner clipping.
+    // radii_packed uses pack_radii(tl, tr, br, bl).
+    export function draw_backdrop_blur(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32)
+        if not valid(ctx) or (rect as u64) == 0 then return end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then return end
+        if sigma_px <= 0 or rect.w <= 0 or rect.h <= 0 then return end
+
+        local s: *blit.BlitSurface = ctx.surface
+        if (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 or s.stride_px == 0 then return end
+
+        local x0: i32 = i32_max(i32_max(0, s.clip_x0), rect.x)
+        local y0: i32 = i32_max(i32_max(0, s.clip_y0), rect.y)
+        local x1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), rect.x + rect.w)
+        local y1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), rect.y + rect.h)
+        if x0 >= x1 or y0 >= y1 then return end
+
+        local bw: i32 = x1 - x0
+        local bh: i32 = y1 - y0
+        if bw <= 0 or bh <= 0 or bw > 4096 or bh > 4096 then return end
+
+        local sig: i32 = sigma_px
+        if sig < 1 then sig = 1 end
+        if sig > 48 then sig = 48 end
+
+        local pixels: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local base_ptr: *u32 = &pixels[((y0 as u64) * stride) + (x0 as u64)]
+
+        local max_r: i32 = i32_min(i32_min(bw >> 1, bh >> 1), 48)
+        local ctl: i32 = i32_max(0, i32_min((radii_packed & 0xFF) as i32, max_r))
+        local ctr: i32 = i32_max(0, i32_min(((radii_packed >> 8) & 0xFF) as i32, max_r))
+        local cbr: i32 = i32_max(0, i32_min(((radii_packed >> 16) & 0xFF) as i32, max_r))
+        local cbl: i32 = i32_max(0, i32_min(((radii_packed >> 24) & 0xFF) as i32, max_r))
+
+        if ctl > 0 then copy_corner_arc(base_ptr, stride, bw, bh, ctl, 0) end
+        if ctr > 0 then copy_corner_arc(base_ptr, stride, bw, bh, ctr, 1) end
+        if cbr > 0 then copy_corner_arc(base_ptr, stride, bw, bh, cbr, 2) end
+        if cbl > 0 then copy_corner_arc(base_ptr, stride, bw, bh, cbl, 3) end
+
+        effects.blur_gaussian_css(base_ptr, bw as u32, bh as u32, s.stride_px, sig as u32, blur_scratch_ptr())
+
+        if ctl > 0 then copy_corner_arc(base_ptr, stride, bw, bh, ctl, 0x100 | 0) end
+        if ctr > 0 then copy_corner_arc(base_ptr, stride, bw, bh, ctr, 0x100 | 1) end
+        if cbr > 0 then copy_corner_arc(base_ptr, stride, bw, bh, cbr, 0x100 | 2) end
+        if cbl > 0 then copy_corner_arc(base_ptr, stride, bw, bh, cbl, 0x100 | 3) end
     end
 
 end

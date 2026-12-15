@@ -79,6 +79,31 @@ assert LineSpec.y1 == 12
 assert LineSpec.width == 16
 assert LineSpec.color_argb == 20
 
+
+contract blur_scratch_ptr
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.ret0
+    stack_max 0
+    stack_net 0
+end
+
+contract corner_save_ptr
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.ret0
+    stack_max 0
+    stack_net 0
+end
+
+region bss, nobits
+    align 16
+    blur_scratch:
+        reserve u32[4096]
+    corner_save:
+        reserve u32[4 * 48 * 48]
+end
+
 if_abi win64_x64
     contract i32_max
         inputs    abi.arg0, abi.arg1
@@ -453,10 +478,49 @@ contract draw_viewport_3d
     stack_net 0
 end
 end
+if_abi win64_x64
+    contract copy_corner_arc
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
+contract copy_corner_arc
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+end
+// hydro: function draw_backdrop_blur(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32)
+contract draw_backdrop_blur
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
 region text
-// @hydro-local i32_max a i32 user/lib/milotic/render_sink.hydro 59 1 0 0 4 7
-// @hydro-local i32_max b i32 user/lib/milotic/render_sink.hydro 59 1 1 0 4 7
-// @loc user/lib/milotic/render_sink.hydro:59
+
+    align 4
+    blur_scratch_ptr:
+        do
+            let r0 @ abi.ret0
+            addr @r0, blur_scratch
+            ret
+        end
+
+    align 4
+    corner_save_ptr:
+        do
+            let r0 @ abi.ret0
+            addr @r0, corner_save
+            ret
+        end
+    
+// @hydro-local i32_max a i32 render_sink.hydro 106 1 0 0 4 7
+// @hydro-local i32_max b i32 render_sink.hydro 106 1 1 0 4 7
+// @loc render_sink.hydro:106
 align 4
 i32_max:
     do
@@ -469,13 +533,13 @@ i32_max:
             r_s0 = sext32(r_s0)
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc user/lib/milotic/render_sink.hydro:60
+        // @loc render_sink.hydro:107
             if r_s0 >s r_s1 then
             t0 := r_s0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:61
+        // @loc render_sink.hydro:108
             t0 := r_s1
             r0 := t0
         .ret:
@@ -483,9 +547,9 @@ i32_max:
         ret
     end
 
-// @hydro-local i32_min a i32 user/lib/milotic/render_sink.hydro 64 1 0 0 4 7
-// @hydro-local i32_min b i32 user/lib/milotic/render_sink.hydro 64 1 1 0 4 7
-// @loc user/lib/milotic/render_sink.hydro:64
+// @hydro-local i32_min a i32 render_sink.hydro 111 1 0 0 4 7
+// @hydro-local i32_min b i32 render_sink.hydro 111 1 1 0 4 7
+// @loc render_sink.hydro:111
 align 4
 i32_min:
     do
@@ -498,13 +562,13 @@ i32_min:
             r_s0 = sext32(r_s0)
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc user/lib/milotic/render_sink.hydro:65
+        // @loc render_sink.hydro:112
             if r_s0 <s r_s1 then
             t0 := r_s0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:66
+        // @loc render_sink.hydro:113
             t0 := r_s1
             r0 := t0
         .ret:
@@ -512,8 +576,8 @@ i32_min:
         ret
     end
 
-// @hydro-local clamp_u8 v i32 user/lib/milotic/render_sink.hydro 69 1 0 0 4 7
-// @loc user/lib/milotic/render_sink.hydro:69
+// @hydro-local clamp_u8 v i32 render_sink.hydro 116 1 0 0 4 7
+// @loc render_sink.hydro:116
 align 4
 clamp_u8:
     do
@@ -524,19 +588,19 @@ clamp_u8:
         frame save abi.s0, align 16
             r_s0 := a0
             r_s0 = sext32(r_s0)
-        // @loc user/lib/milotic/render_sink.hydro:70
+        // @loc render_sink.hydro:117
             if r_s0 <=s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:71
+        // @loc render_sink.hydro:118
             if r_s0 >=s 255 then
             t0 = 255
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:72
+        // @loc render_sink.hydro:119
             t0 := r_s0
             t0:32 := t0:32
             r0 := t0
@@ -545,8 +609,8 @@ clamp_u8:
         ret
     end
 
-// @hydro-local clamp_u16 v i32 user/lib/milotic/render_sink.hydro 75 1 0 0 4 7
-// @loc user/lib/milotic/render_sink.hydro:75
+// @hydro-local clamp_u16 v i32 render_sink.hydro 122 1 0 0 4 7
+// @loc render_sink.hydro:122
 align 4
 clamp_u16:
     do
@@ -557,20 +621,20 @@ clamp_u16:
         frame save abi.s0, align 16
             r_s0 := a0
             r_s0 = sext32(r_s0)
-        // @loc user/lib/milotic/render_sink.hydro:76
+        // @loc render_sink.hydro:123
             if r_s0 <=s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:77
+        // @loc render_sink.hydro:124
             t0 = 65535
             if r_s0 >=s t0 then
             t0 = 65535
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:78
+        // @loc render_sink.hydro:125
             t0 := r_s0
             t0 = zext16(t0)
             r0 := t0
@@ -579,8 +643,8 @@ clamp_u16:
         ret
     end
 
-// @hydro-local clamp_i16 v i32 user/lib/milotic/render_sink.hydro 81 1 0 0 4 7
-// @loc user/lib/milotic/render_sink.hydro:81
+// @hydro-local clamp_i16 v i32 render_sink.hydro 128 1 0 0 4 7
+// @loc render_sink.hydro:128
 align 4
 clamp_i16:
     do
@@ -591,7 +655,7 @@ clamp_i16:
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
             r_s0 = sext32(r_s0)
-        // @loc user/lib/milotic/render_sink.hydro:82
+        // @loc render_sink.hydro:129
             t0 = 32768
             t0 = -t0
             t0 = sext32(t0)
@@ -602,14 +666,14 @@ clamp_i16:
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:83
+        // @loc render_sink.hydro:130
             t0 = 32767
             if r_s0 >s t0 then
             t0 = 32767
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:84
+        // @loc render_sink.hydro:131
             t0 := r_s0
             t0 = sext16(t0)
             r0 := t0
@@ -618,11 +682,11 @@ clamp_i16:
         ret
     end
 
-// @hydro-local pack_radii tl i32 user/lib/milotic/render_sink.hydro 87 1 0 0 4 7
-// @hydro-local pack_radii tr i32 user/lib/milotic/render_sink.hydro 87 1 1 0 4 7
-// @hydro-local pack_radii br i32 user/lib/milotic/render_sink.hydro 87 1 2 0 4 7
-// @hydro-local pack_radii bl i32 user/lib/milotic/render_sink.hydro 87 1 3 0 4 7
-// @loc user/lib/milotic/render_sink.hydro:87
+// @hydro-local pack_radii tl i32 render_sink.hydro 134 1 0 0 4 7
+// @hydro-local pack_radii tr i32 render_sink.hydro 134 1 1 0 4 7
+// @hydro-local pack_radii br i32 render_sink.hydro 134 1 2 0 4 7
+// @hydro-local pack_radii bl i32 render_sink.hydro 134 1 3 0 4 7
+// @loc render_sink.hydro:134
 align 4
 pack_radii:
     do
@@ -639,7 +703,7 @@ pack_radii:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc user/lib/milotic/render_sink.hydro:88
+        // @loc render_sink.hydro:135
             a0 := r_s0
             invoke clamp_u8
             t0 := r0
@@ -680,8 +744,8 @@ pack_radii:
         ret
     end
 
-// @hydro-local is_gpu ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 91 1 0 0 8 7
-// @loc user/lib/milotic/render_sink.hydro:91
+// @hydro-local is_gpu ctx const*types.PaintContext render_sink.hydro 138 1 0 0 8 7
+// @loc render_sink.hydro:138
 align 4
 is_gpu:
     do
@@ -691,7 +755,7 @@ is_gpu:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc user/lib/milotic/render_sink.hydro:92
+        // @loc render_sink.hydro:139
             t0 := r_s0
             t1 = 0
             if t0 ~= t1 then
@@ -716,8 +780,8 @@ is_gpu:
         ret
     end
 
-// @hydro-local valid ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 95 1 0 0 8 7
-// @loc user/lib/milotic/render_sink.hydro:95
+// @hydro-local valid ctx const*types.PaintContext render_sink.hydro 142 1 0 0 8 7
+// @loc render_sink.hydro:142
 align 4
 valid:
     do
@@ -727,18 +791,18 @@ valid:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc user/lib/milotic/render_sink.hydro:96
+        // @loc render_sink.hydro:143
             t0 := r_s0
             if t0 == 0 then
-        // @loc user/lib/milotic/render_sink.hydro:97
+        // @loc render_sink.hydro:144
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:99
+        // @loc render_sink.hydro:146
             t0 = mem32[r_s0 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:100
+        // @loc render_sink.hydro:147
             t0 = mem64[r_s0 + 112]
             t1 = 0
             if t0 ~= t1 then
@@ -749,7 +813,7 @@ valid:
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:102
+        // @loc render_sink.hydro:149
             t0 = mem64[r_s0]
             t1 = 0
             if t0 ~= t1 then
@@ -763,8 +827,8 @@ valid:
         ret
     end
 
-// @hydro-local viewport_w ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 105 1 0 0 8 7
-// @loc user/lib/milotic/render_sink.hydro:105
+// @hydro-local viewport_w ctx const*types.PaintContext render_sink.hydro 152 1 0 0 8 7
+// @loc render_sink.hydro:152
 align 4
 viewport_w:
     do
@@ -774,37 +838,37 @@ viewport_w:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc user/lib/milotic/render_sink.hydro:106
+        // @loc render_sink.hydro:153
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:107
+        // @loc render_sink.hydro:154
             t0 = mem32[r_s0 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:108
+        // @loc render_sink.hydro:155
             t0 = mem64[r_s0 + 112]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:109
+        // @loc render_sink.hydro:156
             t0 = mem64[r_s0 + 112]
             t0 = smem32[t0 + 20]
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:111
+        // @loc render_sink.hydro:158
             t0 = mem64[r_s0]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:112
+        // @loc render_sink.hydro:159
             t0 = mem64[r_s0]
             t0 = mem32[t0 + 8]
             t0 = sext32(t0)
@@ -814,8 +878,8 @@ viewport_w:
         ret
     end
 
-// @hydro-local viewport_h ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 115 1 0 0 8 7
-// @loc user/lib/milotic/render_sink.hydro:115
+// @hydro-local viewport_h ctx const*types.PaintContext render_sink.hydro 162 1 0 0 8 7
+// @loc render_sink.hydro:162
 align 4
 viewport_h:
     do
@@ -825,37 +889,37 @@ viewport_h:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc user/lib/milotic/render_sink.hydro:116
+        // @loc render_sink.hydro:163
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:117
+        // @loc render_sink.hydro:164
             t0 = mem32[r_s0 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:118
+        // @loc render_sink.hydro:165
             t0 = mem64[r_s0 + 112]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:119
+        // @loc render_sink.hydro:166
             t0 = mem64[r_s0 + 112]
             t0 = smem32[t0 + 24]
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:121
+        // @loc render_sink.hydro:168
             t0 = mem64[r_s0]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:122
+        // @loc render_sink.hydro:169
             t0 = mem64[r_s0]
             t0 = mem32[t0 + 12]
             t0 = sext32(t0)
@@ -865,11 +929,11 @@ viewport_h:
         ret
     end
 
-// @hydro-local get_clip ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 125 1 1 0 8 7
-// @hydro-local get_clip out_clip *types.ClipRect user/lib/milotic/render_sink.hydro 125 1 0 0 8 7
-// @hydro-local get_clip b const*types.UiQuadBatch user/lib/milotic/render_sink.hydro 136 1 2 0 8 6
-// @hydro-local get_clip s const*blit.BlitSurface user/lib/milotic/render_sink.hydro 146 1 3 0 8 6
-// @loc user/lib/milotic/render_sink.hydro:125
+// @hydro-local get_clip ctx const*types.PaintContext render_sink.hydro 172 1 1 0 8 7
+// @hydro-local get_clip out_clip *types.ClipRect render_sink.hydro 172 1 0 0 8 7
+// @hydro-local get_clip b const*types.UiQuadBatch render_sink.hydro 183 1 2 0 8 6
+// @hydro-local get_clip s const*blit.BlitSurface render_sink.hydro 193 1 3 0 8 6
+// @loc render_sink.hydro:172
 align 4
 get_clip:
     do
@@ -880,15 +944,15 @@ get_clip:
         frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:126
+        // @loc render_sink.hydro:173
             t0 := r_s0
             if t0 == 0 then
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:127
+        // @loc render_sink.hydro:174
             t0 := r_s1
             if t0 == 0 then
-        // @loc user/lib/milotic/render_sink.hydro:128
+        // @loc render_sink.hydro:175
             t0 = 0
             mem32[r_s0] = t0
             t0 = 0
@@ -897,16 +961,16 @@ get_clip:
             mem32[r_s0 + 8] = t0
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:129
+        // @loc render_sink.hydro:176
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:131
+        // @loc render_sink.hydro:178
             t0 = mem32[r_s1 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:132
+        // @loc render_sink.hydro:179
             t0 = mem64[r_s1 + 112]
             if t0 == 0 then
-        // @loc user/lib/milotic/render_sink.hydro:133
+        // @loc render_sink.hydro:180
             t0 = 0
             mem32[r_s0] = t0
             t0 = 0
@@ -915,29 +979,29 @@ get_clip:
             mem32[r_s0 + 8] = t0
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:134
+        // @loc render_sink.hydro:181
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:136
+        // @loc render_sink.hydro:183
             t0 = mem64[r_s1 + 112]
             r_s2 := t0
-        // @loc user/lib/milotic/render_sink.hydro:137
+        // @loc render_sink.hydro:184
             t0 = smem32[r_s2 + 28]
             mem32[r_s0] = t0
-        // @loc user/lib/milotic/render_sink.hydro:138
+        // @loc render_sink.hydro:185
             t0 = smem32[r_s2 + 32]
             mem32[r_s0 + 4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:139
+        // @loc render_sink.hydro:186
             t0 = smem32[r_s2 + 36]
             mem32[r_s0 + 8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:140
+        // @loc render_sink.hydro:187
             t0 = smem32[r_s2 + 40]
             mem32[r_s0 + 12] = t0
             else
-        // @loc user/lib/milotic/render_sink.hydro:142
+        // @loc render_sink.hydro:189
             t0 = mem64[r_s1]
             if t0 == 0 then
-        // @loc user/lib/milotic/render_sink.hydro:143
+        // @loc render_sink.hydro:190
             t0 = 0
             mem32[r_s0] = t0
             t0 = 0
@@ -946,22 +1010,22 @@ get_clip:
             mem32[r_s0 + 8] = t0
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:144
+        // @loc render_sink.hydro:191
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:146
+        // @loc render_sink.hydro:193
             t0 = mem64[r_s1]
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:147
+        // @loc render_sink.hydro:194
             t0 = smem32[r_s3 + 24]
             mem32[r_s0] = t0
-        // @loc user/lib/milotic/render_sink.hydro:148
+        // @loc render_sink.hydro:195
             t0 = smem32[r_s3 + 28]
             mem32[r_s0 + 4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:149
+        // @loc render_sink.hydro:196
             t0 = smem32[r_s3 + 32]
             mem32[r_s0 + 8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:150
+        // @loc render_sink.hydro:197
             t0 = smem32[r_s3 + 36]
             mem32[r_s0 + 12] = t0
             end
@@ -970,17 +1034,17 @@ get_clip:
         ret
     end
 
-// @hydro-local set_clip ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 154 1 1 0 8 7
-// @hydro-local set_clip x0 i32 user/lib/milotic/render_sink.hydro 154 0 0 0 4 3
-// @hydro-local set_clip y0 i32 user/lib/milotic/render_sink.hydro 154 0 0 8 4 3
-// @hydro-local set_clip x1 i32 user/lib/milotic/render_sink.hydro 154 0 0 16 4 3
-// @hydro-local set_clip y1 i32 user/lib/milotic/render_sink.hydro 154 0 0 24 4 3
-// @hydro-local set_clip b *types.UiQuadBatch user/lib/milotic/render_sink.hydro 157 1 0 0 8 6
-// @hydro-local set_clip cx0 i32 user/lib/milotic/render_sink.hydro 159 1 2 0 4 6
-// @hydro-local set_clip cy0 i32 user/lib/milotic/render_sink.hydro 160 1 3 0 4 6
-// @hydro-local set_clip cx1 i32 user/lib/milotic/render_sink.hydro 161 1 4 0 4 6
-// @hydro-local set_clip cy1 i32 user/lib/milotic/render_sink.hydro 162 0 0 32 4 2
-// @loc user/lib/milotic/render_sink.hydro:154
+// @hydro-local set_clip ctx const*types.PaintContext render_sink.hydro 201 1 1 0 8 7
+// @hydro-local set_clip x0 i32 render_sink.hydro 201 0 0 0 4 3
+// @hydro-local set_clip y0 i32 render_sink.hydro 201 0 0 8 4 3
+// @hydro-local set_clip x1 i32 render_sink.hydro 201 0 0 16 4 3
+// @hydro-local set_clip y1 i32 render_sink.hydro 201 0 0 24 4 3
+// @hydro-local set_clip b *types.UiQuadBatch render_sink.hydro 204 1 0 0 8 6
+// @hydro-local set_clip cx0 i32 render_sink.hydro 206 1 2 0 4 6
+// @hydro-local set_clip cy0 i32 render_sink.hydro 207 1 3 0 4 6
+// @hydro-local set_clip cx1 i32 render_sink.hydro 208 1 4 0 4 6
+// @hydro-local set_clip cy1 i32 render_sink.hydro 209 0 0 32 4 2
+// @loc render_sink.hydro:201
 align 4
 set_clip:
     do
@@ -1008,37 +1072,37 @@ set_clip:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc user/lib/milotic/render_sink.hydro:155
+        // @loc render_sink.hydro:202
             t0 := r_s1
             if t0 == 0 then
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:156
+        // @loc render_sink.hydro:203
             t0 = mem32[r_s1 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:157
+        // @loc render_sink.hydro:204
             t0 = mem64[r_s1 + 112]
             r_s0 := t0
-        // @loc user/lib/milotic/render_sink.hydro:158
+        // @loc render_sink.hydro:205
             t0 := r_s0
             if t0 == 0 then
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:159
+        // @loc render_sink.hydro:206
             a0 = 0
             a1 = mem64[stack + frame.l1]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc user/lib/milotic/render_sink.hydro:160
+        // @loc render_sink.hydro:207
             a0 = 0
             a1 = mem64[stack + frame.l2]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:161
+        // @loc render_sink.hydro:208
             t0 = smem32[r_s0 + 20]
             a0 := t0
             a1 = mem64[stack + frame.l3]
@@ -1046,7 +1110,7 @@ set_clip:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:162
+        // @loc render_sink.hydro:209
             t0 = smem32[r_s0 + 24]
             a0 := t0
             a1 = mem64[stack + frame.l4]
@@ -1054,33 +1118,33 @@ set_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc user/lib/milotic/render_sink.hydro:163
+        // @loc render_sink.hydro:210
             if r_s4 <s r_s2 then
             r_s4 := r_s2
             end
-        // @loc user/lib/milotic/render_sink.hydro:164
+        // @loc render_sink.hydro:211
             t0 = mem64[stack + frame.l9]
             if t0 <s r_s3 then
             t0 := r_s3
             mem64[stack + frame.l9] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:165
+        // @loc render_sink.hydro:212
             t0 := r_s2
             mem32[r_s0 + 28] = t0
-        // @loc user/lib/milotic/render_sink.hydro:166
+        // @loc render_sink.hydro:213
             t0 := r_s3
             mem32[r_s0 + 32] = t0
-        // @loc user/lib/milotic/render_sink.hydro:167
+        // @loc render_sink.hydro:214
             t0 := r_s4
             mem32[r_s0 + 36] = t0
-        // @loc user/lib/milotic/render_sink.hydro:168
+        // @loc render_sink.hydro:215
             t0 = mem64[stack + frame.l9]
             mem32[r_s0 + 40] = t0
             else
-        // @loc user/lib/milotic/render_sink.hydro:169
+        // @loc render_sink.hydro:216
             t0 = mem64[r_s1]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:170
+        // @loc render_sink.hydro:217
             t0 = mem64[r_s1]
             a0 := t0
             a1 = mem64[stack + frame.l1]
@@ -1102,23 +1166,23 @@ set_clip:
         ret
     end
 
-// @hydro-local push_clip ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 175 1 1 0 8 7
-// @hydro-local push_clip x0 i32 user/lib/milotic/render_sink.hydro 175 0 0 0 4 3
-// @hydro-local push_clip y0 i32 user/lib/milotic/render_sink.hydro 175 0 0 8 4 3
-// @hydro-local push_clip x1 i32 user/lib/milotic/render_sink.hydro 175 0 0 16 4 3
-// @hydro-local push_clip y1 i32 user/lib/milotic/render_sink.hydro 175 0 0 24 4 3
-// @hydro-local push_clip out_prev *types.ClipRect user/lib/milotic/render_sink.hydro 175 1 2 0 8 7
-// @hydro-local push_clip prev types.ClipRect user/lib/milotic/render_sink.hydro 177 0 0 32 16 2
-// @hydro-local push_clip nx0 i32 user/lib/milotic/render_sink.hydro 185 1 3 0 4 6
-// @hydro-local push_clip ny0 i32 user/lib/milotic/render_sink.hydro 186 1 4 0 4 6
-// @hydro-local push_clip nx1 i32 user/lib/milotic/render_sink.hydro 187 0 0 48 4 2
-// @hydro-local push_clip ny1 i32 user/lib/milotic/render_sink.hydro 188 0 0 56 4 2
-// @hydro-local push_clip b *types.UiQuadBatch user/lib/milotic/render_sink.hydro 194 1 0 0 8 6
-// @hydro-local push_clip slot_idx u32 user/lib/milotic/render_sink.hydro 195 0 0 64 4 2
-// @hydro-local push_clip slot *types.ClipRect user/lib/milotic/render_sink.hydro 197 0 0 72 8 2
-// @hydro-local push_clip bit u64 user/lib/milotic/render_sink.hydro 210 0 0 80 8 2
-// @hydro-local push_clip q types.UiQuadInstance user/lib/milotic/render_sink.hydro 211 0 0 88 64 2
-// @loc user/lib/milotic/render_sink.hydro:175
+// @hydro-local push_clip ctx const*types.PaintContext render_sink.hydro 222 1 1 0 8 7
+// @hydro-local push_clip x0 i32 render_sink.hydro 222 0 0 0 4 3
+// @hydro-local push_clip y0 i32 render_sink.hydro 222 0 0 8 4 3
+// @hydro-local push_clip x1 i32 render_sink.hydro 222 0 0 16 4 3
+// @hydro-local push_clip y1 i32 render_sink.hydro 222 0 0 24 4 3
+// @hydro-local push_clip out_prev *types.ClipRect render_sink.hydro 222 1 2 0 8 7
+// @hydro-local push_clip prev types.ClipRect render_sink.hydro 224 0 0 32 16 2
+// @hydro-local push_clip nx0 i32 render_sink.hydro 232 1 3 0 4 6
+// @hydro-local push_clip ny0 i32 render_sink.hydro 233 1 4 0 4 6
+// @hydro-local push_clip nx1 i32 render_sink.hydro 234 0 0 48 4 2
+// @hydro-local push_clip ny1 i32 render_sink.hydro 235 0 0 56 4 2
+// @hydro-local push_clip b *types.UiQuadBatch render_sink.hydro 241 1 0 0 8 6
+// @hydro-local push_clip slot_idx u32 render_sink.hydro 242 0 0 64 4 2
+// @hydro-local push_clip slot *types.ClipRect render_sink.hydro 244 0 0 72 8 2
+// @hydro-local push_clip bit u64 render_sink.hydro 257 0 0 80 8 2
+// @hydro-local push_clip q types.UiQuadInstance render_sink.hydro 258 0 0 88 64 2
+// @loc render_sink.hydro:222
 align 4
 push_clip:
     do
@@ -1151,7 +1215,7 @@ push_clip:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc user/lib/milotic/render_sink.hydro:176
+        // @loc render_sink.hydro:223
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -1162,33 +1226,33 @@ push_clip:
             r0 := t0
             goto .ret
             .L1:
-        // @loc user/lib/milotic/render_sink.hydro:177
-        // @loc user/lib/milotic/render_sink.hydro:178
+        // @loc render_sink.hydro:224
+        // @loc render_sink.hydro:225
             a0 := r_s1
             addr_stack @t0, frame.l6
             a1 := t0
             invoke get_clip
-        // @loc user/lib/milotic/render_sink.hydro:179
+        // @loc render_sink.hydro:226
             t0 := r_s2
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:180
+        // @loc render_sink.hydro:227
             addr_stack @t0, frame.l6
             t0 = smem32[t0]
             mem32[r_s2] = t0
-        // @loc user/lib/milotic/render_sink.hydro:181
+        // @loc render_sink.hydro:228
             addr_stack @t0, frame.l6
             t0 = smem32[t0 + 4]
             mem32[r_s2 + 4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:182
+        // @loc render_sink.hydro:229
             addr_stack @t0, frame.l6
             t0 = smem32[t0 + 8]
             mem32[r_s2 + 8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:183
+        // @loc render_sink.hydro:230
             addr_stack @t0, frame.l6
             t0 = smem32[t0 + 12]
             mem32[r_s2 + 12] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:185
+        // @loc render_sink.hydro:232
             addr_stack @t0, frame.l6
             t0 = smem32[t0]
             a0 := t0
@@ -1197,7 +1261,7 @@ push_clip:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:186
+        // @loc render_sink.hydro:233
             addr_stack @t0, frame.l6
             t0 = smem32[t0 + 4]
             a0 := t0
@@ -1206,7 +1270,7 @@ push_clip:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:187
+        // @loc render_sink.hydro:234
             addr_stack @t0, frame.l6
             t0 = smem32[t0 + 8]
             a0 := t0
@@ -1215,7 +1279,7 @@ push_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc user/lib/milotic/render_sink.hydro:188
+        // @loc render_sink.hydro:235
             addr_stack @t0, frame.l6
             t0 = smem32[t0 + 12]
             a0 := t0
@@ -1224,7 +1288,7 @@ push_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc user/lib/milotic/render_sink.hydro:189
+        // @loc render_sink.hydro:236
             t0 = mem64[stack + frame.l9]
             if r_s3 >=s t0 then
                 goto .L3
@@ -1234,24 +1298,24 @@ push_clip:
                 goto .L2
             end
             .L3:
-        // @loc user/lib/milotic/render_sink.hydro:190
+        // @loc render_sink.hydro:237
             t0 = 0
             r0 := t0
             goto .ret
             .L2:
-        // @loc user/lib/milotic/render_sink.hydro:193
+        // @loc render_sink.hydro:240
             t0 = mem32[r_s1 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:194
+        // @loc render_sink.hydro:241
             t0 = mem64[r_s1 + 112]
             r_s0 := t0
-        // @loc user/lib/milotic/render_sink.hydro:195
+        // @loc render_sink.hydro:242
             t0 = mem32[r_s0 + 44]
             mem64[stack + frame.l12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:196
+        // @loc render_sink.hydro:243
             t0 = mem64[stack + frame.l12]
             if t0 <u 64 then
-        // @loc user/lib/milotic/render_sink.hydro:197
+        // @loc render_sink.hydro:244
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1261,14 +1325,14 @@ push_clip:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l13] = t0
-        // @loc user/lib/milotic/render_sink.hydro:198
+        // @loc render_sink.hydro:245
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l6
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:199
+        // @loc render_sink.hydro:246
             t0 = mem64[stack + frame.l13]
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -1276,7 +1340,7 @@ push_clip:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:200
+        // @loc render_sink.hydro:247
             t0 = mem64[stack + frame.l13]
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -1284,7 +1348,7 @@ push_clip:
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:201
+        // @loc render_sink.hydro:248
             t0 = mem64[stack + frame.l13]
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -1293,27 +1357,27 @@ push_clip:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:203
+        // @loc render_sink.hydro:250
             t0 = mem64[stack + frame.l12]
             t0 += 1
             t0:32 := t0:32
             mem32[r_s0 + 44] = t0
-        // @loc user/lib/milotic/render_sink.hydro:204
+        // @loc render_sink.hydro:251
             t0 := r_s3
             mem32[r_s0 + 28] = t0
-        // @loc user/lib/milotic/render_sink.hydro:205
+        // @loc render_sink.hydro:252
             t0 := r_s4
             mem32[r_s0 + 32] = t0
-        // @loc user/lib/milotic/render_sink.hydro:206
+        // @loc render_sink.hydro:253
             t0 = mem64[stack + frame.l9]
             mem32[r_s0 + 36] = t0
-        // @loc user/lib/milotic/render_sink.hydro:207
+        // @loc render_sink.hydro:254
             t0 = mem64[stack + frame.l10]
             mem32[r_s0 + 40] = t0
-        // @loc user/lib/milotic/render_sink.hydro:209
+        // @loc render_sink.hydro:256
             t0 = mem64[stack + frame.l12]
             if t0 <u 64 then
-        // @loc user/lib/milotic/render_sink.hydro:210
+        // @loc render_sink.hydro:257
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
@@ -1344,7 +1408,7 @@ push_clip:
                 t0 <<= 1
             end
             mem64[stack + frame.l14] = t0
-        // @loc user/lib/milotic/render_sink.hydro:211
+        // @loc render_sink.hydro:258
             addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1384,14 +1448,14 @@ push_clip:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:220
+        // @loc render_sink.hydro:267
             a0 := r_s0
             addr_stack @t0, frame.l15
             a1 := t0
             invoke types.quad_batch_push
             t0 := r0
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:221
+        // @loc render_sink.hydro:268
             t0 := r_s0
             t0 += 64
             mem64[stack + frame.e0] = t0
@@ -1401,7 +1465,7 @@ push_clip:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             else
-        // @loc user/lib/milotic/render_sink.hydro:223
+        // @loc render_sink.hydro:270
             t0 := r_s0
             t0 += 64
             mem64[stack + frame.e0] = t0
@@ -1416,7 +1480,7 @@ push_clip:
             mem64[t1] = t0
             end
             else
-        // @loc user/lib/milotic/render_sink.hydro:226
+        // @loc render_sink.hydro:273
             t0 := r_s0
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -1427,7 +1491,7 @@ push_clip:
             mem32[t1] = t0
             end
             else
-        // @loc user/lib/milotic/render_sink.hydro:229
+        // @loc render_sink.hydro:276
             t0 = mem64[r_s1]
             a0 := t0
             a1 := r_s3
@@ -1443,7 +1507,7 @@ push_clip:
             end
             invoke blit.set_clip
             end
-        // @loc user/lib/milotic/render_sink.hydro:231
+        // @loc render_sink.hydro:278
             t0 = 1
             r0 := t0
         .ret:
@@ -1451,16 +1515,16 @@ push_clip:
         ret
     end
 
-// @hydro-local pop_clip ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 234 1 2 0 8 7
-// @hydro-local pop_clip prev const*types.ClipRect user/lib/milotic/render_sink.hydro 234 1 1 0 8 7
-// @hydro-local pop_clip b *types.UiQuadBatch user/lib/milotic/render_sink.hydro 237 1 0 0 8 6
-// @hydro-local pop_clip had_depth bool user/lib/milotic/render_sink.hydro 238 0 0 0 1 2
-// @hydro-local pop_clip emitted_push bool user/lib/milotic/render_sink.hydro 239 0 0 8 1 2
-// @hydro-local pop_clip slot_idx u32 user/lib/milotic/render_sink.hydro 242 1 4 0 4 6
-// @hydro-local pop_clip slot const*types.ClipRect user/lib/milotic/render_sink.hydro 244 1 3 0 8 6
-// @hydro-local pop_clip bit u64 user/lib/milotic/render_sink.hydro 249 0 0 16 8 2
-// @hydro-local pop_clip q types.UiQuadInstance user/lib/milotic/render_sink.hydro 268 0 0 24 64 2
-// @loc user/lib/milotic/render_sink.hydro:234
+// @hydro-local pop_clip ctx const*types.PaintContext render_sink.hydro 281 1 2 0 8 7
+// @hydro-local pop_clip prev const*types.ClipRect render_sink.hydro 281 1 1 0 8 7
+// @hydro-local pop_clip b *types.UiQuadBatch render_sink.hydro 284 1 0 0 8 6
+// @hydro-local pop_clip had_depth bool render_sink.hydro 285 0 0 0 1 2
+// @hydro-local pop_clip emitted_push bool render_sink.hydro 286 0 0 8 1 2
+// @hydro-local pop_clip slot_idx u32 render_sink.hydro 289 1 4 0 4 6
+// @hydro-local pop_clip slot const*types.ClipRect render_sink.hydro 291 1 3 0 8 6
+// @hydro-local pop_clip bit u64 render_sink.hydro 296 0 0 16 8 2
+// @hydro-local pop_clip q types.UiQuadInstance render_sink.hydro 315 0 0 24 64 2
+// @loc render_sink.hydro:281
 align 4
 pop_clip:
     do
@@ -1471,7 +1535,7 @@ pop_clip:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l7: u64, l8: u8[64], e0: u64, e1: u64), outargs 48, align 16
             r_s2 := a0
             r_s1 := a1
-        // @loc user/lib/milotic/render_sink.hydro:235
+        // @loc render_sink.hydro:282
             a0 := r_s2
             invoke valid
             t0 := r0
@@ -1480,13 +1544,13 @@ pop_clip:
             end
             goto .ret
             .L4:
-        // @loc user/lib/milotic/render_sink.hydro:236
+        // @loc render_sink.hydro:283
             t0 = mem32[r_s2 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:237
+        // @loc render_sink.hydro:284
             t0 = mem64[r_s2 + 112]
             r_s0 := t0
-        // @loc user/lib/milotic/render_sink.hydro:238
+        // @loc render_sink.hydro:285
             t0 = mem32[r_s0 + 44]
             t1 = 0
             if t0 >u t1 then
@@ -1495,13 +1559,13 @@ pop_clip:
                 t0 = 0
             end
             mem64[stack + frame.l3] = t0
-        // @loc user/lib/milotic/render_sink.hydro:239
+        // @loc render_sink.hydro:286
             t0 = 0
             mem64[stack + frame.l4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:240
+        // @loc render_sink.hydro:287
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:241
+        // @loc render_sink.hydro:288
             t0 := r_s0
             t0 += 44
             mem64[stack + frame.e0] = t0
@@ -1510,12 +1574,12 @@ pop_clip:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:242
+        // @loc render_sink.hydro:289
             t0 = mem32[r_s0 + 44]
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:243
+        // @loc render_sink.hydro:290
             if r_s4 <u 64 then
-        // @loc user/lib/milotic/render_sink.hydro:244
+        // @loc render_sink.hydro:291
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1525,19 +1589,19 @@ pop_clip:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:245
+        // @loc render_sink.hydro:292
             t0 = smem32[r_s3]
             mem32[r_s0 + 28] = t0
-        // @loc user/lib/milotic/render_sink.hydro:246
+        // @loc render_sink.hydro:293
             t0 = smem32[r_s3 + 4]
             mem32[r_s0 + 32] = t0
-        // @loc user/lib/milotic/render_sink.hydro:247
+        // @loc render_sink.hydro:294
             t0 = smem32[r_s3 + 8]
             mem32[r_s0 + 36] = t0
-        // @loc user/lib/milotic/render_sink.hydro:248
+        // @loc render_sink.hydro:295
             t0 = smem32[r_s3 + 12]
             mem32[r_s0 + 40] = t0
-        // @loc user/lib/milotic/render_sink.hydro:249
+        // @loc render_sink.hydro:296
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -1568,15 +1632,15 @@ pop_clip:
                 t0 <<= 1
             end
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:250
+        // @loc render_sink.hydro:297
             t0 = mem64[r_s0 + 64]
             t1 = mem64[stack + frame.l7]
             t0 &= t1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:251
+        // @loc render_sink.hydro:298
             t0 = 1
             mem64[stack + frame.l4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:252
+        // @loc render_sink.hydro:299
             t0 := r_s0
             t0 += 64
             mem64[stack + frame.e0] = t0
@@ -1591,45 +1655,45 @@ pop_clip:
             mem64[t1] = t0
             end
             else
-        // @loc user/lib/milotic/render_sink.hydro:254
+        // @loc render_sink.hydro:301
             t0 := r_s1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:255
+        // @loc render_sink.hydro:302
             t0 = smem32[r_s1]
             mem32[r_s0 + 28] = t0
-        // @loc user/lib/milotic/render_sink.hydro:256
+        // @loc render_sink.hydro:303
             t0 = smem32[r_s1 + 4]
             mem32[r_s0 + 32] = t0
-        // @loc user/lib/milotic/render_sink.hydro:257
+        // @loc render_sink.hydro:304
             t0 = smem32[r_s1 + 8]
             mem32[r_s0 + 36] = t0
-        // @loc user/lib/milotic/render_sink.hydro:258
+        // @loc render_sink.hydro:305
             t0 = smem32[r_s1 + 12]
             mem32[r_s0 + 40] = t0
             end
             end
             else
-        // @loc user/lib/milotic/render_sink.hydro:260
+        // @loc render_sink.hydro:307
             t0 := r_s1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:261
+        // @loc render_sink.hydro:308
             t0 = smem32[r_s1]
             mem32[r_s0 + 28] = t0
-        // @loc user/lib/milotic/render_sink.hydro:262
+        // @loc render_sink.hydro:309
             t0 = smem32[r_s1 + 4]
             mem32[r_s0 + 32] = t0
-        // @loc user/lib/milotic/render_sink.hydro:263
+        // @loc render_sink.hydro:310
             t0 = smem32[r_s1 + 8]
             mem32[r_s0 + 36] = t0
-        // @loc user/lib/milotic/render_sink.hydro:264
+        // @loc render_sink.hydro:311
             t0 = smem32[r_s1 + 12]
             mem32[r_s0 + 40] = t0
             end
             end
-        // @loc user/lib/milotic/render_sink.hydro:267
+        // @loc render_sink.hydro:314
             t0 = mem64[stack + frame.l4]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:268
+        // @loc render_sink.hydro:315
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1677,17 +1741,17 @@ pop_clip:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:277
+        // @loc render_sink.hydro:324
             a0 := r_s0
             addr_stack @t0, frame.l8
             a1 := t0
             invoke types.quad_batch_push
             t0 := r0
             else
-        // @loc user/lib/milotic/render_sink.hydro:278
+        // @loc render_sink.hydro:325
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:279
+        // @loc render_sink.hydro:326
             t0 := r_s0
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -1699,10 +1763,10 @@ pop_clip:
             end
             end
             else
-        // @loc user/lib/milotic/render_sink.hydro:281
+        // @loc render_sink.hydro:328
             t0 := r_s1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:282
+        // @loc render_sink.hydro:329
             t0 = mem64[r_s2]
             a0 := t0
             t0 = smem32[r_s1]
@@ -1727,10 +1791,10 @@ pop_clip:
         ret
     end
 
-// @hydro-local draw_rounded_box ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 286 1 1 0 8 7
-// @hydro-local draw_rounded_box spec const*surf.RoundedBoxSpec user/lib/milotic/render_sink.hydro 286 1 0 0 8 7
-// @hydro-local draw_rounded_box q types.UiQuadInstance user/lib/milotic/render_sink.hydro 296 0 0 0 64 2
-// @loc user/lib/milotic/render_sink.hydro:286
+// @hydro-local draw_rounded_box ctx const*types.PaintContext render_sink.hydro 333 1 1 0 8 7
+// @hydro-local draw_rounded_box spec const*surf.RoundedBoxSpec render_sink.hydro 333 1 0 0 8 7
+// @hydro-local draw_rounded_box q types.UiQuadInstance render_sink.hydro 343 0 0 0 64 2
+// @loc render_sink.hydro:333
 align 4
 draw_rounded_box:
     do
@@ -1741,7 +1805,7 @@ draw_rounded_box:
         frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[64], e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:287
+        // @loc render_sink.hydro:334
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -1755,18 +1819,18 @@ draw_rounded_box:
             .L6:
             goto .ret
             .L5:
-        // @loc user/lib/milotic/render_sink.hydro:288
+        // @loc render_sink.hydro:335
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:289
+        // @loc render_sink.hydro:336
             t0 = mem64[r_s1]
             a0 := t0
             a1 := r_s0
             invoke surf.draw_rounded_box
-        // @loc user/lib/milotic/render_sink.hydro:290
+        // @loc render_sink.hydro:337
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:292
+        // @loc render_sink.hydro:339
             t0 = smem32[r_s0 + 8]
             if t0 <=s 0 then
                 goto .L8
@@ -1778,7 +1842,7 @@ draw_rounded_box:
             .L8:
             goto .ret
             .L7:
-        // @loc user/lib/milotic/render_sink.hydro:293
+        // @loc render_sink.hydro:340
             t0 = mem32[r_s0 + 24]
             t0 >>= 24
             t1 = 255
@@ -1793,10 +1857,10 @@ draw_rounded_box:
             if t0 ~= 0 then
                 goto .L9
             end
-        // @loc user/lib/milotic/render_sink.hydro:294
+        // @loc render_sink.hydro:341
             goto .ret
             .L9:
-        // @loc user/lib/milotic/render_sink.hydro:296
+        // @loc render_sink.hydro:343
             addr_stack @t0, frame.l2
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1850,7 +1914,7 @@ draw_rounded_box:
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:307
+        // @loc render_sink.hydro:354
             t0 = smem32[r_s0 + 16]
             if t0 >s 0 then
                 goto .L10
@@ -1863,13 +1927,13 @@ draw_rounded_box:
             if t0 ~= t1 then
                 goto .L10
             end
-        // @loc user/lib/milotic/render_sink.hydro:308
+        // @loc render_sink.hydro:355
             addr_stack @t0, frame.l2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:309
+        // @loc render_sink.hydro:356
             addr_stack @t0, frame.l2
             t0 += 44
             mem64[stack + frame.e0] = t0
@@ -1877,7 +1941,7 @@ draw_rounded_box:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             .L10:
-        // @loc user/lib/milotic/render_sink.hydro:311
+        // @loc render_sink.hydro:358
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l2
@@ -1889,13 +1953,13 @@ draw_rounded_box:
         ret
     end
 
-// @hydro-local draw_bordered_box ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 314 1 1 0 8 7
-// @hydro-local draw_bordered_box spec const*surf.RoundedBoxSpec user/lib/milotic/render_sink.hydro 314 1 0 0 8 7
-// @hydro-local draw_bordered_box has_fill bool user/lib/milotic/render_sink.hydro 321 1 4 0 1 6
-// @hydro-local draw_bordered_box has_bdr bool user/lib/milotic/render_sink.hydro 322 1 2 0 1 6
-// @hydro-local draw_bordered_box has_hi bool user/lib/milotic/render_sink.hydro 323 1 3 0 1 6
-// @hydro-local draw_bordered_box q types.UiQuadInstance user/lib/milotic/render_sink.hydro 328 0 0 0 64 2
-// @loc user/lib/milotic/render_sink.hydro:314
+// @hydro-local draw_bordered_box ctx const*types.PaintContext render_sink.hydro 361 1 1 0 8 7
+// @hydro-local draw_bordered_box spec const*surf.RoundedBoxSpec render_sink.hydro 361 1 0 0 8 7
+// @hydro-local draw_bordered_box has_fill bool render_sink.hydro 368 1 4 0 1 6
+// @hydro-local draw_bordered_box has_bdr bool render_sink.hydro 369 1 2 0 1 6
+// @hydro-local draw_bordered_box has_hi bool render_sink.hydro 370 1 3 0 1 6
+// @hydro-local draw_bordered_box q types.UiQuadInstance render_sink.hydro 375 0 0 0 64 2
+// @loc render_sink.hydro:361
 align 4
 draw_bordered_box:
     do
@@ -1906,7 +1970,7 @@ draw_bordered_box:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[64], e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:315
+        // @loc render_sink.hydro:362
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -1920,18 +1984,18 @@ draw_bordered_box:
             .L12:
             goto .ret
             .L11:
-        // @loc user/lib/milotic/render_sink.hydro:316
+        // @loc render_sink.hydro:363
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:317
+        // @loc render_sink.hydro:364
             t0 = mem64[r_s1]
             a0 := t0
             a1 := r_s0
             invoke surf.draw_bordered_box
-        // @loc user/lib/milotic/render_sink.hydro:318
+        // @loc render_sink.hydro:365
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:320
+        // @loc render_sink.hydro:367
             t0 = smem32[r_s0 + 8]
             if t0 <=s 0 then
                 goto .L14
@@ -1943,7 +2007,7 @@ draw_bordered_box:
             .L14:
             goto .ret
             .L13:
-        // @loc user/lib/milotic/render_sink.hydro:321
+        // @loc render_sink.hydro:368
             t0 = mem32[r_s0 + 24]
             t0 >>= 24
             t1 = 255
@@ -1969,7 +2033,7 @@ draw_bordered_box:
             end
             .L15:
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:322
+        // @loc render_sink.hydro:369
             t0 = mem32[r_s0 + 32]
             t0 >>= 24
             t1 = 255
@@ -1981,7 +2045,7 @@ draw_bordered_box:
                 t0 = 0
             end
             r_s2 := t0
-        // @loc user/lib/milotic/render_sink.hydro:323
+        // @loc render_sink.hydro:370
             t0 = mem32[r_s0 + 36]
             t0 >>= 24
             t1 = 255
@@ -1993,7 +2057,7 @@ draw_bordered_box:
                 t0 = 0
             end
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:324
+        // @loc render_sink.hydro:371
             if r_s4 ~= 0 then
                 goto .L16
             end
@@ -2003,10 +2067,10 @@ draw_bordered_box:
             if r_s3 ~= 0 then
                 goto .L16
             end
-        // @loc user/lib/milotic/render_sink.hydro:325
+        // @loc render_sink.hydro:372
             goto .ret
             .L16:
-        // @loc user/lib/milotic/render_sink.hydro:328
+        // @loc render_sink.hydro:375
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2060,9 +2124,9 @@ draw_bordered_box:
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:339
+        // @loc render_sink.hydro:386
             if r_s2 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:340
+        // @loc render_sink.hydro:387
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -2071,21 +2135,21 @@ draw_bordered_box:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:341
+        // @loc render_sink.hydro:388
             addr_stack @t0, frame.l5
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:342
+        // @loc render_sink.hydro:389
             addr_stack @t0, frame.l5
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s0 + 32]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:343
+        // @loc render_sink.hydro:390
             addr_stack @t0, frame.l5
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -2093,9 +2157,9 @@ draw_bordered_box:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:345
+        // @loc render_sink.hydro:392
             if r_s3 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:346
+        // @loc render_sink.hydro:393
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -2104,11 +2168,11 @@ draw_bordered_box:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:347
+        // @loc render_sink.hydro:394
             if r_s2 ~= 0 then
                 goto .L17
             end
-        // @loc user/lib/milotic/render_sink.hydro:348
+        // @loc render_sink.hydro:395
             addr_stack @t0, frame.l5
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -2117,7 +2181,7 @@ draw_bordered_box:
             mem32[t1] = t0
             .L17:
             end
-        // @loc user/lib/milotic/render_sink.hydro:351
+        // @loc render_sink.hydro:398
             addr_stack @t0, frame.l5
             t0 = mem32[t0 + 44]
             if t0 ~= 0 then
@@ -2136,14 +2200,14 @@ draw_bordered_box:
             if t0 ~= t1 then
                 goto .L18
             end
-        // @loc user/lib/milotic/render_sink.hydro:352
+        // @loc render_sink.hydro:399
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             .L18:
-        // @loc user/lib/milotic/render_sink.hydro:354
+        // @loc render_sink.hydro:401
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l5
@@ -2155,15 +2219,15 @@ draw_bordered_box:
         ret
     end
 
-// @hydro-local draw_bordered_box_ex ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 357 1 1 0 8 7
-// @hydro-local draw_bordered_box_ex spec const*surf.CornerBoxSpec user/lib/milotic/render_sink.hydro 357 1 0 0 8 7
-// @hydro-local draw_bordered_box_ex has_fill bool user/lib/milotic/render_sink.hydro 364 0 0 0 1 2
-// @hydro-local draw_bordered_box_ex has_bdr bool user/lib/milotic/render_sink.hydro 365 1 2 0 1 6
-// @hydro-local draw_bordered_box_ex has_hi bool user/lib/milotic/render_sink.hydro 366 1 3 0 1 6
-// @hydro-local draw_bordered_box_ex r_packed u32 user/lib/milotic/render_sink.hydro 371 1 4 0 4 6
-// @hydro-local draw_bordered_box_ex q types.UiQuadInstance user/lib/milotic/render_sink.hydro 372 0 0 8 64 2
-// @hydro-local draw_bordered_box_ex bevel_mask u32 user/lib/milotic/render_sink.hydro 389 0 0 72 4 2
-// @loc user/lib/milotic/render_sink.hydro:357
+// @hydro-local draw_bordered_box_ex ctx const*types.PaintContext render_sink.hydro 404 1 1 0 8 7
+// @hydro-local draw_bordered_box_ex spec const*surf.CornerBoxSpec render_sink.hydro 404 1 0 0 8 7
+// @hydro-local draw_bordered_box_ex has_fill bool render_sink.hydro 411 0 0 0 1 2
+// @hydro-local draw_bordered_box_ex has_bdr bool render_sink.hydro 412 1 2 0 1 6
+// @hydro-local draw_bordered_box_ex has_hi bool render_sink.hydro 413 1 3 0 1 6
+// @hydro-local draw_bordered_box_ex r_packed u32 render_sink.hydro 418 1 4 0 4 6
+// @hydro-local draw_bordered_box_ex q types.UiQuadInstance render_sink.hydro 419 0 0 8 64 2
+// @hydro-local draw_bordered_box_ex bevel_mask u32 render_sink.hydro 436 0 0 72 4 2
+// @loc render_sink.hydro:404
 align 4
 draw_bordered_box_ex:
     do
@@ -2174,7 +2238,7 @@ draw_bordered_box_ex:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l6: u8[64], l7: u64, e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:358
+        // @loc render_sink.hydro:405
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -2188,18 +2252,18 @@ draw_bordered_box_ex:
             .L20:
             goto .ret
             .L19:
-        // @loc user/lib/milotic/render_sink.hydro:359
+        // @loc render_sink.hydro:406
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:360
+        // @loc render_sink.hydro:407
             t0 = mem64[r_s1]
             a0 := t0
             a1 := r_s0
             invoke surf.draw_bordered_box_ex
-        // @loc user/lib/milotic/render_sink.hydro:361
+        // @loc render_sink.hydro:408
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:363
+        // @loc render_sink.hydro:410
             t0 = smem32[r_s0 + 8]
             if t0 <=s 0 then
                 goto .L22
@@ -2211,7 +2275,7 @@ draw_bordered_box_ex:
             .L22:
             goto .ret
             .L21:
-        // @loc user/lib/milotic/render_sink.hydro:364
+        // @loc render_sink.hydro:411
             t0 = mem32[r_s0 + 32]
             t0 >>= 24
             t1 = 255
@@ -2237,7 +2301,7 @@ draw_bordered_box_ex:
             end
             .L23:
             mem64[stack + frame.l2] = t0
-        // @loc user/lib/milotic/render_sink.hydro:365
+        // @loc render_sink.hydro:412
             t0 = mem32[r_s0 + 40]
             t0 >>= 24
             t1 = 255
@@ -2260,7 +2324,7 @@ draw_bordered_box_ex:
             end
             .L24:
             r_s2 := t0
-        // @loc user/lib/milotic/render_sink.hydro:366
+        // @loc render_sink.hydro:413
             t0 = mem32[r_s0 + 52]
             t0 >>= 24
             t1 = 255
@@ -2272,7 +2336,7 @@ draw_bordered_box_ex:
                 t0 = 0
             end
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:367
+        // @loc render_sink.hydro:414
             t0 = mem64[stack + frame.l2]
             if t0 ~= 0 then
                 goto .L25
@@ -2283,10 +2347,10 @@ draw_bordered_box_ex:
             if r_s3 ~= 0 then
                 goto .L25
             end
-        // @loc user/lib/milotic/render_sink.hydro:368
+        // @loc render_sink.hydro:415
             goto .ret
             .L25:
-        // @loc user/lib/milotic/render_sink.hydro:371
+        // @loc render_sink.hydro:418
             t0 = smem32[r_s0 + 16]
             a0 := t0
             t0 = smem32[r_s0 + 20]
@@ -2299,7 +2363,7 @@ draw_bordered_box_ex:
             t0 := r0
             t0:32 := t0:32
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:372
+        // @loc render_sink.hydro:419
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2343,9 +2407,9 @@ draw_bordered_box_ex:
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:383
+        // @loc render_sink.hydro:430
             if r_s2 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:384
+        // @loc render_sink.hydro:431
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -2354,7 +2418,7 @@ draw_bordered_box_ex:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:385
+        // @loc render_sink.hydro:432
             addr_stack @t0, frame.l6
             t0 += 48
             mem64[stack + frame.e0] = t0
@@ -2366,14 +2430,14 @@ draw_bordered_box_ex:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:386
+        // @loc render_sink.hydro:433
             addr_stack @t0, frame.l6
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s0 + 40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:387
+        // @loc render_sink.hydro:434
             addr_stack @t0, frame.l6
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -2381,13 +2445,13 @@ draw_bordered_box_ex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:389
+        // @loc render_sink.hydro:436
             t0 = 16
             t1 = 32
             t0 |= t1
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:390
+        // @loc render_sink.hydro:437
             if r_s3 ~= 0 then
                 goto .L27
             end
@@ -2398,7 +2462,7 @@ draw_bordered_box_ex:
                 goto .L26
             end
             .L27:
-        // @loc user/lib/milotic/render_sink.hydro:391
+        // @loc render_sink.hydro:438
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -2407,11 +2471,11 @@ draw_bordered_box_ex:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:392
+        // @loc render_sink.hydro:439
             if r_s2 ~= 0 then
                 goto .L28
             end
-        // @loc user/lib/milotic/render_sink.hydro:393
+        // @loc render_sink.hydro:440
             addr_stack @t0, frame.l6
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -2420,7 +2484,7 @@ draw_bordered_box_ex:
             mem32[t1] = t0
             .L28:
             .L26:
-        // @loc user/lib/milotic/render_sink.hydro:396
+        // @loc render_sink.hydro:443
             if r_s4 ~= 0 then
                 goto .L29
             end
@@ -2437,14 +2501,14 @@ draw_bordered_box_ex:
             if t0 ~= t1 then
                 goto .L29
             end
-        // @loc user/lib/milotic/render_sink.hydro:397
+        // @loc render_sink.hydro:444
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             .L29:
-        // @loc user/lib/milotic/render_sink.hydro:399
+        // @loc render_sink.hydro:446
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l6
@@ -2456,11 +2520,11 @@ draw_bordered_box_ex:
         ret
     end
 
-// @hydro-local draw_nine_slice ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 402 1 1 0 8 7
-// @hydro-local draw_nine_slice spec const*NineSliceSpec user/lib/milotic/render_sink.hydro 402 1 0 0 8 7
-// @hydro-local draw_nine_slice box surf.RoundedBoxSpec user/lib/milotic/render_sink.hydro 407 0 0 0 40 2
-// @hydro-local draw_nine_slice q types.UiQuadInstance user/lib/milotic/render_sink.hydro 416 0 0 40 64 2
-// @loc user/lib/milotic/render_sink.hydro:402
+// @hydro-local draw_nine_slice ctx const*types.PaintContext render_sink.hydro 449 1 1 0 8 7
+// @hydro-local draw_nine_slice spec const*NineSliceSpec render_sink.hydro 449 1 0 0 8 7
+// @hydro-local draw_nine_slice box surf.RoundedBoxSpec render_sink.hydro 454 0 0 0 40 2
+// @hydro-local draw_nine_slice q types.UiQuadInstance render_sink.hydro 463 0 0 40 64 2
+// @loc render_sink.hydro:449
 align 4
 draw_nine_slice:
     do
@@ -2471,7 +2535,7 @@ draw_nine_slice:
         frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[40], l3: u8[64], e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:403
+        // @loc render_sink.hydro:450
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -2485,7 +2549,7 @@ draw_nine_slice:
             .L31:
             goto .ret
             .L30:
-        // @loc user/lib/milotic/render_sink.hydro:404
+        // @loc render_sink.hydro:451
             t0 = smem32[r_s0 + 8]
             if t0 <=s 0 then
                 goto .L33
@@ -2497,16 +2561,16 @@ draw_nine_slice:
             .L33:
             goto .ret
             .L32:
-        // @loc user/lib/milotic/render_sink.hydro:405
+        // @loc render_sink.hydro:452
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:406
+        // @loc render_sink.hydro:453
             t0 = mem32[r_s0 + 20]
             t0 >>= 24
             t1 = 255
             t0 &= t1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:407
+        // @loc render_sink.hydro:454
             addr_stack @t0, frame.l2
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2539,17 +2603,17 @@ draw_nine_slice:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:412
+        // @loc render_sink.hydro:459
             t0 = mem64[r_s1]
             a0 := t0
             addr_stack @t0, frame.l2
             a1 := t0
             invoke surf.draw_rounded_box
             end
-        // @loc user/lib/milotic/render_sink.hydro:414
+        // @loc render_sink.hydro:461
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:416
+        // @loc render_sink.hydro:463
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2611,7 +2675,7 @@ draw_nine_slice:
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:431
+        // @loc render_sink.hydro:478
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l3
@@ -2623,12 +2687,12 @@ draw_nine_slice:
         ret
     end
 
-// @hydro-local draw_shadow ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 434 1 1 0 8 7
-// @hydro-local draw_shadow spec const*effects.ShadowSpec user/lib/milotic/render_sink.hydro 434 1 0 0 8 7
-// @hydro-local draw_shadow a u32 user/lib/milotic/render_sink.hydro 441 1 2 0 4 6
-// @hydro-local draw_shadow oy u32 user/lib/milotic/render_sink.hydro 443 1 3 0 4 6
-// @hydro-local draw_shadow q types.UiQuadInstance user/lib/milotic/render_sink.hydro 444 0 0 0 64 2
-// @loc user/lib/milotic/render_sink.hydro:434
+// @hydro-local draw_shadow ctx const*types.PaintContext render_sink.hydro 481 1 1 0 8 7
+// @hydro-local draw_shadow spec const*effects.ShadowSpec render_sink.hydro 481 1 0 0 8 7
+// @hydro-local draw_shadow a u32 render_sink.hydro 488 1 2 0 4 6
+// @hydro-local draw_shadow oy u32 render_sink.hydro 490 1 3 0 4 6
+// @hydro-local draw_shadow q types.UiQuadInstance render_sink.hydro 491 0 0 0 64 2
+// @loc render_sink.hydro:481
 align 4
 draw_shadow:
     do
@@ -2639,7 +2703,7 @@ draw_shadow:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l4: u8[64], e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:435
+        // @loc render_sink.hydro:482
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -2653,18 +2717,18 @@ draw_shadow:
             .L35:
             goto .ret
             .L34:
-        // @loc user/lib/milotic/render_sink.hydro:436
+        // @loc render_sink.hydro:483
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:437
+        // @loc render_sink.hydro:484
             t0 = mem64[r_s1]
             a0 := t0
             a1 := r_s0
             invoke effects.draw_elevation_shadow
-        // @loc user/lib/milotic/render_sink.hydro:438
+        // @loc render_sink.hydro:485
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:440
+        // @loc render_sink.hydro:487
             t0 = mem32[r_s0 + 28]
             if t0 == 0 then
                 goto .L37
@@ -2680,14 +2744,14 @@ draw_shadow:
             .L37:
             goto .ret
             .L36:
-        // @loc user/lib/milotic/render_sink.hydro:441
+        // @loc render_sink.hydro:488
             t0 = mem32[r_s0 + 28]
             r_s2 := t0
-        // @loc user/lib/milotic/render_sink.hydro:442
+        // @loc render_sink.hydro:489
             if r_s2 >u 255 then
             r_s2 = 255
             end
-        // @loc user/lib/milotic/render_sink.hydro:443
+        // @loc render_sink.hydro:490
             t0 = smem32[r_s0 + 20]
             a0 := t0
             invoke clamp_i16
@@ -2696,7 +2760,7 @@ draw_shadow:
             t0 = zext16(t0)
             t0:32 := t0:32
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:444
+        // @loc render_sink.hydro:491
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2762,7 +2826,7 @@ draw_shadow:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:456
+        // @loc render_sink.hydro:503
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l4
@@ -2774,11 +2838,11 @@ draw_shadow:
         ret
     end
 
-// @hydro-local draw_elevation_tier ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 459 1 0 0 8 7
-// @hydro-local draw_elevation_tier spec const*effects.ElevationSpec user/lib/milotic/render_sink.hydro 459 1 1 0 8 7
-// @hydro-local draw_elevation_tier amb effects.ShadowSpec user/lib/milotic/render_sink.hydro 461 0 0 0 32 2
-// @hydro-local draw_elevation_tier con effects.ShadowSpec user/lib/milotic/render_sink.hydro 462 0 0 32 32 2
-// @loc user/lib/milotic/render_sink.hydro:459
+// @hydro-local draw_elevation_tier ctx const*types.PaintContext render_sink.hydro 506 1 0 0 8 7
+// @hydro-local draw_elevation_tier spec const*effects.ElevationSpec render_sink.hydro 506 1 1 0 8 7
+// @hydro-local draw_elevation_tier amb effects.ShadowSpec render_sink.hydro 508 0 0 0 32 2
+// @hydro-local draw_elevation_tier con effects.ShadowSpec render_sink.hydro 509 0 0 32 32 2
+// @loc render_sink.hydro:506
 align 4
 draw_elevation_tier:
     do
@@ -2789,7 +2853,7 @@ draw_elevation_tier:
         frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[32], l3: u8[32]), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc user/lib/milotic/render_sink.hydro:460
+        // @loc render_sink.hydro:507
             a0 := r_s0
             invoke valid
             t0 := r0
@@ -2803,30 +2867,30 @@ draw_elevation_tier:
             .L39:
             goto .ret
             .L38:
-        // @loc user/lib/milotic/render_sink.hydro:461
-        // @loc user/lib/milotic/render_sink.hydro:462
-        // @loc user/lib/milotic/render_sink.hydro:463
+        // @loc render_sink.hydro:508
+        // @loc render_sink.hydro:509
+        // @loc render_sink.hydro:510
             a0 := r_s1
             addr_stack @t0, frame.l2
             a1 := t0
             addr_stack @t0, frame.l3
             a2 := t0
             invoke effects.resolve_elevation_layers
-        // @loc user/lib/milotic/render_sink.hydro:464
+        // @loc render_sink.hydro:511
             addr_stack @t0, frame.l2
             t0 = mem32[t0 + 28]
             if t0 >u 0 then
-        // @loc user/lib/milotic/render_sink.hydro:465
+        // @loc render_sink.hydro:512
             a0 := r_s0
             addr_stack @t0, frame.l2
             a1 := t0
             invoke draw_shadow
             end
-        // @loc user/lib/milotic/render_sink.hydro:467
+        // @loc render_sink.hydro:514
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 28]
             if t0 >u 0 then
-        // @loc user/lib/milotic/render_sink.hydro:468
+        // @loc render_sink.hydro:515
             a0 := r_s0
             addr_stack @t0, frame.l3
             a1 := t0
@@ -2837,14 +2901,14 @@ draw_elevation_tier:
         ret
     end
 
-// @hydro-local draw_shadow_ex ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 472 1 1 0 8 7
-// @hydro-local draw_shadow_ex spec const*effects.ShadowSpecEx user/lib/milotic/render_sink.hydro 472 1 0 0 8 7
-// @hydro-local draw_shadow_ex a u32 user/lib/milotic/render_sink.hydro 479 1 2 0 4 6
-// @hydro-local draw_shadow_ex ox u32 user/lib/milotic/render_sink.hydro 481 1 4 0 4 6
-// @hydro-local draw_shadow_ex oy u32 user/lib/milotic/render_sink.hydro 482 0 0 0 4 2
-// @hydro-local draw_shadow_ex fl u32 user/lib/milotic/render_sink.hydro 483 1 3 0 4 6
-// @hydro-local draw_shadow_ex q types.UiQuadInstance user/lib/milotic/render_sink.hydro 487 0 0 8 64 2
-// @loc user/lib/milotic/render_sink.hydro:472
+// @hydro-local draw_shadow_ex ctx const*types.PaintContext render_sink.hydro 519 1 1 0 8 7
+// @hydro-local draw_shadow_ex spec const*effects.ShadowSpecEx render_sink.hydro 519 1 0 0 8 7
+// @hydro-local draw_shadow_ex a u32 render_sink.hydro 526 1 2 0 4 6
+// @hydro-local draw_shadow_ex ox u32 render_sink.hydro 528 1 4 0 4 6
+// @hydro-local draw_shadow_ex oy u32 render_sink.hydro 529 0 0 0 4 2
+// @hydro-local draw_shadow_ex fl u32 render_sink.hydro 530 1 3 0 4 6
+// @hydro-local draw_shadow_ex q types.UiQuadInstance render_sink.hydro 534 0 0 8 64 2
+// @loc render_sink.hydro:519
 align 4
 draw_shadow_ex:
     do
@@ -2855,7 +2919,7 @@ draw_shadow_ex:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u8[64], e0: u64, e1: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:473
+        // @loc render_sink.hydro:520
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -2869,18 +2933,18 @@ draw_shadow_ex:
             .L41:
             goto .ret
             .L40:
-        // @loc user/lib/milotic/render_sink.hydro:474
+        // @loc render_sink.hydro:521
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:475
+        // @loc render_sink.hydro:522
             t0 = mem64[r_s1]
             a0 := t0
             a1 := r_s0
             invoke effects.draw_elevation_shadow_ex
-        // @loc user/lib/milotic/render_sink.hydro:476
+        // @loc render_sink.hydro:523
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:478
+        // @loc render_sink.hydro:525
             t0 = mem32[r_s0 + 28]
             if t0 == 0 then
                 goto .L43
@@ -2896,14 +2960,14 @@ draw_shadow_ex:
             .L43:
             goto .ret
             .L42:
-        // @loc user/lib/milotic/render_sink.hydro:479
+        // @loc render_sink.hydro:526
             t0 = mem32[r_s0 + 28]
             r_s2 := t0
-        // @loc user/lib/milotic/render_sink.hydro:480
+        // @loc render_sink.hydro:527
             if r_s2 >u 255 then
             r_s2 = 255
             end
-        // @loc user/lib/milotic/render_sink.hydro:481
+        // @loc render_sink.hydro:528
             t0 = smem32[r_s0 + 32]
             a0 := t0
             invoke clamp_i16
@@ -2912,7 +2976,7 @@ draw_shadow_ex:
             t0 = zext16(t0)
             t0:32 := t0:32
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:482
+        // @loc render_sink.hydro:529
             t0 = smem32[r_s0 + 20]
             a0 := t0
             invoke clamp_i16
@@ -2921,9 +2985,9 @@ draw_shadow_ex:
             t0 = zext16(t0)
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:483
+        // @loc render_sink.hydro:530
             r_s3 = 0
-        // @loc user/lib/milotic/render_sink.hydro:484
+        // @loc render_sink.hydro:531
             t0 = smem32[r_s0 + 24]
             if t0 ~= 0 then
                 goto .L44
@@ -2934,11 +2998,11 @@ draw_shadow_ex:
             if t0 == 0 then
                 goto .L44
             end
-        // @loc user/lib/milotic/render_sink.hydro:485
+        // @loc render_sink.hydro:532
             t0 = 16
             r_s3 |= t0
             .L44:
-        // @loc user/lib/milotic/render_sink.hydro:487
+        // @loc render_sink.hydro:534
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3020,7 +3084,7 @@ draw_shadow_ex:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:500
+        // @loc render_sink.hydro:547
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l6
@@ -3032,10 +3096,10 @@ draw_shadow_ex:
         ret
     end
 
-// @hydro-local draw_textured_quad ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 503 1 1 0 8 7
-// @hydro-local draw_textured_quad spec const*TexturedQuadSpec user/lib/milotic/render_sink.hydro 503 1 0 0 8 7
-// @hydro-local draw_textured_quad q types.UiQuadInstance user/lib/milotic/render_sink.hydro 509 0 0 0 64 2
-// @loc user/lib/milotic/render_sink.hydro:503
+// @hydro-local draw_textured_quad ctx const*types.PaintContext render_sink.hydro 550 1 1 0 8 7
+// @hydro-local draw_textured_quad spec const*TexturedQuadSpec render_sink.hydro 550 1 0 0 8 7
+// @hydro-local draw_textured_quad q types.UiQuadInstance render_sink.hydro 556 0 0 0 64 2
+// @loc render_sink.hydro:550
 align 4
 draw_textured_quad:
     do
@@ -3046,7 +3110,7 @@ draw_textured_quad:
         frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[64], e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:504
+        // @loc render_sink.hydro:551
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -3060,13 +3124,13 @@ draw_textured_quad:
             .L46:
             goto .ret
             .L45:
-        // @loc user/lib/milotic/render_sink.hydro:505
+        // @loc render_sink.hydro:552
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:506
+        // @loc render_sink.hydro:553
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:508
+        // @loc render_sink.hydro:555
             t0 = smem32[r_s0 + 8]
             if t0 <=s 0 then
                 goto .L48
@@ -3078,7 +3142,7 @@ draw_textured_quad:
             .L48:
             goto .ret
             .L47:
-        // @loc user/lib/milotic/render_sink.hydro:509
+        // @loc render_sink.hydro:556
             addr_stack @t0, frame.l2
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3146,7 +3210,7 @@ draw_textured_quad:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:526
+        // @loc render_sink.hydro:573
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l2
@@ -3158,15 +3222,15 @@ draw_textured_quad:
         ret
     end
 
-// @hydro-local draw_traffic_light_glyph ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 529 1 0 0 8 7
-// @hydro-local draw_traffic_light_glyph dx i32 user/lib/milotic/render_sink.hydro 529 1 4 0 4 7
-// @hydro-local draw_traffic_light_glyph dy i32 user/lib/milotic/render_sink.hydro 529 0 0 0 4 3
-// @hydro-local draw_traffic_light_glyph dot_px i32 user/lib/milotic/render_sink.hydro 529 1 1 0 4 7
-// @hydro-local draw_traffic_light_glyph kind u32 user/lib/milotic/render_sink.hydro 529 1 2 0 4 7
-// @hydro-local draw_traffic_light_glyph glyph_argb u32 user/lib/milotic/render_sink.hydro 529 0 0 8 4 3
-// @hydro-local draw_traffic_light_glyph icon_hash u32 user/lib/milotic/render_sink.hydro 535 1 3 0 4 6
-// @hydro-local draw_traffic_light_glyph q types.UiQuadInstance user/lib/milotic/render_sink.hydro 543 0 0 16 64 2
-// @loc user/lib/milotic/render_sink.hydro:529
+// @hydro-local draw_traffic_light_glyph ctx const*types.PaintContext render_sink.hydro 576 1 0 0 8 7
+// @hydro-local draw_traffic_light_glyph dx i32 render_sink.hydro 576 1 4 0 4 7
+// @hydro-local draw_traffic_light_glyph dy i32 render_sink.hydro 576 0 0 0 4 3
+// @hydro-local draw_traffic_light_glyph dot_px i32 render_sink.hydro 576 1 1 0 4 7
+// @hydro-local draw_traffic_light_glyph kind u32 render_sink.hydro 576 1 2 0 4 7
+// @hydro-local draw_traffic_light_glyph glyph_argb u32 render_sink.hydro 576 0 0 8 4 3
+// @hydro-local draw_traffic_light_glyph icon_hash u32 render_sink.hydro 582 1 3 0 4 6
+// @hydro-local draw_traffic_light_glyph q types.UiQuadInstance render_sink.hydro 590 0 0 16 64 2
+// @loc render_sink.hydro:576
 align 4
 draw_traffic_light_glyph:
     do
@@ -3198,7 +3262,7 @@ draw_traffic_light_glyph:
             mem64[stack + frame.l2] = t0
             r_s1 := a3
             r_s1 = sext32(r_s1)
-        // @loc user/lib/milotic/render_sink.hydro:530
+        // @loc render_sink.hydro:577
             a0 := r_s0
             invoke valid
             t0 := r0
@@ -3211,10 +3275,10 @@ draw_traffic_light_glyph:
             .L50:
             goto .ret
             .L49:
-        // @loc user/lib/milotic/render_sink.hydro:531
+        // @loc render_sink.hydro:578
             t0 = mem32[r_s0 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:532
+        // @loc render_sink.hydro:579
             t0 = mem64[r_s0]
             a0 := t0
             a1 := r_s4
@@ -3237,23 +3301,23 @@ draw_traffic_light_glyph:
                 mov x5, @t0
             end
             invoke surf.draw_traffic_light_glyph
-        // @loc user/lib/milotic/render_sink.hydro:533
+        // @loc render_sink.hydro:580
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:535
-            addr.near @t0, _hstr_2353
+        // @loc render_sink.hydro:582
+            addr.near @t0, _hstr_2361
             a0 := t0
             a1 = 24
             invoke types.hash_bytes
             t0 := r0
             t0:32 := t0:32
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:536
+        // @loc render_sink.hydro:583
             t0 = 0
             t0:32 := t0:32
             if r_s2 == t0 then
-        // @loc user/lib/milotic/render_sink.hydro:537
-            addr.near @t0, _hstr_2367
+        // @loc render_sink.hydro:584
+            addr.near @t0, _hstr_2375
             a0 := t0
             a1 = 21
             invoke types.hash_bytes
@@ -3261,12 +3325,12 @@ draw_traffic_light_glyph:
             t0:32 := t0:32
             r_s3 := t0
             else
-        // @loc user/lib/milotic/render_sink.hydro:538
+        // @loc render_sink.hydro:585
             t0 = 1
             t0:32 := t0:32
             if r_s2 == t0 then
-        // @loc user/lib/milotic/render_sink.hydro:539
-            addr.near @t0, _hstr_2381
+        // @loc render_sink.hydro:586
+            addr.near @t0, _hstr_2389
             a0 := t0
             a1 = 24
             invoke types.hash_bytes
@@ -3274,12 +3338,12 @@ draw_traffic_light_glyph:
             t0:32 := t0:32
             r_s3 := t0
             else
-        // @loc user/lib/milotic/render_sink.hydro:540
+        // @loc render_sink.hydro:587
             t0 = 3
             t0:32 := t0:32
             if r_s2 == t0 then
-        // @loc user/lib/milotic/render_sink.hydro:541
-            addr.near @t0, _hstr_2395
+        // @loc render_sink.hydro:588
+            addr.near @t0, _hstr_2403
             a0 := t0
             a1 = 23
             invoke types.hash_bytes
@@ -3289,7 +3353,7 @@ draw_traffic_light_glyph:
             end
             end
             end
-        // @loc user/lib/milotic/render_sink.hydro:543
+        // @loc render_sink.hydro:590
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3356,7 +3420,7 @@ draw_traffic_light_glyph:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:559
+        // @loc render_sink.hydro:606
             t0 = mem64[r_s0 + 112]
             a0 := t0
             addr_stack @t0, frame.l7
@@ -3368,21 +3432,21 @@ draw_traffic_light_glyph:
         ret
     end
 
-// @hydro-local decode_utf8 ptr const*u8 user/lib/milotic/render_sink.hydro 564 1 2 0 8 7
-// @hydro-local decode_utf8 len u64 user/lib/milotic/render_sink.hydro 564 0 0 0 8 3
-// @hydro-local decode_utf8 pos u64 user/lib/milotic/render_sink.hydro 564 1 0 0 8 7
-// @hydro-local decode_utf8 b0 u32 user/lib/milotic/render_sink.hydro 565 1 1 0 4 6
-// @hydro-local decode_utf8 rem u64 user/lib/milotic/render_sink.hydro 566 1 4 0 8 6
-// @hydro-local decode_utf8 b1 u32 user/lib/milotic/render_sink.hydro 570 0 0 8 4 2
-// @hydro-local decode_utf8 cp u32 user/lib/milotic/render_sink.hydro 572 0 0 16 4 2
-// @hydro-local decode_utf8 b1 u32 user/lib/milotic/render_sink.hydro 578 0 0 24 4 2
-// @hydro-local decode_utf8 b2 u32 user/lib/milotic/render_sink.hydro 579 0 0 32 4 2
-// @hydro-local decode_utf8 cp u32 user/lib/milotic/render_sink.hydro 581 1 3 0 4 6
-// @hydro-local decode_utf8 b1 u32 user/lib/milotic/render_sink.hydro 587 0 0 40 4 2
-// @hydro-local decode_utf8 b2 u32 user/lib/milotic/render_sink.hydro 588 0 0 48 4 2
-// @hydro-local decode_utf8 b3 u32 user/lib/milotic/render_sink.hydro 589 0 0 56 4 2
-// @hydro-local decode_utf8 cp u32 user/lib/milotic/render_sink.hydro 591 0 0 64 4 2
-// @loc user/lib/milotic/render_sink.hydro:564
+// @hydro-local decode_utf8 ptr const*u8 render_sink.hydro 611 1 2 0 8 7
+// @hydro-local decode_utf8 len u64 render_sink.hydro 611 0 0 0 8 3
+// @hydro-local decode_utf8 pos u64 render_sink.hydro 611 1 0 0 8 7
+// @hydro-local decode_utf8 b0 u32 render_sink.hydro 612 1 1 0 4 6
+// @hydro-local decode_utf8 rem u64 render_sink.hydro 613 1 4 0 8 6
+// @hydro-local decode_utf8 b1 u32 render_sink.hydro 617 0 0 8 4 2
+// @hydro-local decode_utf8 cp u32 render_sink.hydro 619 0 0 16 4 2
+// @hydro-local decode_utf8 b1 u32 render_sink.hydro 625 0 0 24 4 2
+// @hydro-local decode_utf8 b2 u32 render_sink.hydro 626 0 0 32 4 2
+// @hydro-local decode_utf8 cp u32 render_sink.hydro 628 1 3 0 4 6
+// @hydro-local decode_utf8 b1 u32 render_sink.hydro 634 0 0 40 4 2
+// @hydro-local decode_utf8 b2 u32 render_sink.hydro 635 0 0 48 4 2
+// @hydro-local decode_utf8 b3 u32 render_sink.hydro 636 0 0 56 4 2
+// @hydro-local decode_utf8 cp u32 render_sink.hydro 638 0 0 64 4 2
+// @loc render_sink.hydro:611
 align 4
 decode_utf8:
     do
@@ -3394,17 +3458,17 @@ decode_utf8:
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s0 := a2
-        // @loc user/lib/milotic/render_sink.hydro:565
+        // @loc render_sink.hydro:612
             t0 = mem8[r_s2 + r_s0]
             t0:32 := t0:32
             r_s1 := t0
-        // @loc user/lib/milotic/render_sink.hydro:566
+        // @loc render_sink.hydro:613
             t0 = mem64[stack + frame.l1]
             t0 -= r_s0
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:567
+        // @loc render_sink.hydro:614
             if r_s1 <u 128 then
-        // @loc user/lib/milotic/render_sink.hydro:568
+        // @loc render_sink.hydro:615
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -3412,7 +3476,7 @@ decode_utf8:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc user/lib/milotic/render_sink.hydro:569
+        // @loc render_sink.hydro:616
             t0 := r_s1
             t1 = 224
             t0 &= t1
@@ -3422,18 +3486,18 @@ decode_utf8:
             if r_s4 <u 2 then
                 goto .L51
             end
-        // @loc user/lib/milotic/render_sink.hydro:570
+        // @loc render_sink.hydro:617
             t0 := r_s0
             t0 += 1
             t0 = mem8[r_s2 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
-        // @loc user/lib/milotic/render_sink.hydro:571
+        // @loc render_sink.hydro:618
             t0 = mem64[stack + frame.l5]
             t1 = 192
             t0 &= t1
             if t0 == 128 then
-        // @loc user/lib/milotic/render_sink.hydro:572
+        // @loc render_sink.hydro:619
             t0 := r_s1
             t1 = 31
             t0 &= t1
@@ -3447,10 +3511,10 @@ decode_utf8:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l6] = t0
-        // @loc user/lib/milotic/render_sink.hydro:573
+        // @loc render_sink.hydro:620
             t0 = mem64[stack + frame.l6]
             if t0 >=u 128 then
-        // @loc user/lib/milotic/render_sink.hydro:574
+        // @loc render_sink.hydro:621
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -3461,7 +3525,7 @@ decode_utf8:
             end
             goto .L52
             .L51:
-        // @loc user/lib/milotic/render_sink.hydro:577
+        // @loc render_sink.hydro:624
             t0 := r_s1
             t1 = 240
             t0 &= t1
@@ -3471,19 +3535,19 @@ decode_utf8:
             if r_s4 <u 3 then
                 goto .L53
             end
-        // @loc user/lib/milotic/render_sink.hydro:578
+        // @loc render_sink.hydro:625
             t0 := r_s0
             t0 += 1
             t0 = mem8[r_s2 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:579
+        // @loc render_sink.hydro:626
             t0 := r_s0
             t0 += 2
             t0 = mem8[r_s2 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:580
+        // @loc render_sink.hydro:627
             t0 = mem64[stack + frame.l7]
             t1 = 192
             t0 &= t1
@@ -3496,7 +3560,7 @@ decode_utf8:
             if t0 ~= 128 then
                 goto .L54
             end
-        // @loc user/lib/milotic/render_sink.hydro:581
+        // @loc render_sink.hydro:628
             t0 := r_s1
             t1 = 15
             t0 &= t1
@@ -3519,7 +3583,7 @@ decode_utf8:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:582
+        // @loc render_sink.hydro:629
             if r_s3 <u 2048 then
                 goto .L55
             end
@@ -3532,7 +3596,7 @@ decode_utf8:
                 goto .L55
             end
             .L56:
-        // @loc user/lib/milotic/render_sink.hydro:583
+        // @loc render_sink.hydro:630
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = 3
@@ -3543,7 +3607,7 @@ decode_utf8:
             .L54:
             goto .L57
             .L53:
-        // @loc user/lib/milotic/render_sink.hydro:586
+        // @loc render_sink.hydro:633
             t0 := r_s1
             t1 = 248
             t0 &= t1
@@ -3553,25 +3617,25 @@ decode_utf8:
             if r_s4 <u 4 then
                 goto .L58
             end
-        // @loc user/lib/milotic/render_sink.hydro:587
+        // @loc render_sink.hydro:634
             t0 := r_s0
             t0 += 1
             t0 = mem8[r_s2 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l10] = t0
-        // @loc user/lib/milotic/render_sink.hydro:588
+        // @loc render_sink.hydro:635
             t0 := r_s0
             t0 += 2
             t0 = mem8[r_s2 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-        // @loc user/lib/milotic/render_sink.hydro:589
+        // @loc render_sink.hydro:636
             t0 := r_s0
             t0 += 3
             t0 = mem8[r_s2 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:590
+        // @loc render_sink.hydro:637
             t0 = mem64[stack + frame.l10]
             t1 = 192
             t0 &= t1
@@ -3590,7 +3654,7 @@ decode_utf8:
             if t0 ~= 128 then
                 goto .L59
             end
-        // @loc user/lib/milotic/render_sink.hydro:591
+        // @loc render_sink.hydro:638
             t0 := r_s1
             t1 = 7
             t0 &= t1
@@ -3622,7 +3686,7 @@ decode_utf8:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l13] = t0
-        // @loc user/lib/milotic/render_sink.hydro:592
+        // @loc render_sink.hydro:639
             t0 = mem64[stack + frame.l13]
             movi @t1, 65536
             if t0 <u t1 then
@@ -3633,7 +3697,7 @@ decode_utf8:
             if t0 >u t1 then
                 goto .L60
             end
-        // @loc user/lib/milotic/render_sink.hydro:593
+        // @loc render_sink.hydro:640
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -3646,7 +3710,7 @@ decode_utf8:
             .L57:
             .L52:
             end
-        // @loc user/lib/milotic/render_sink.hydro:597
+        // @loc render_sink.hydro:644
             t0 = 65533
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -3657,30 +3721,30 @@ decode_utf8:
         ret
     end
 
-// @hydro-local draw_text ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 601 1 4 0 8 7
-// @hydro-local draw_text params const*font.DrawParams user/lib/milotic/render_sink.hydro 601 1 0 0 8 7
-// @hydro-local draw_text ptr const*u8 user/lib/milotic/render_sink.hydro 601 0 0 0 8 3
-// @hydro-local draw_text len u64 user/lib/milotic/render_sink.hydro 601 0 0 8 8 3
-// @hydro-local draw_text b *types.UiQuadBatch user/lib/milotic/render_sink.hydro 613 0 0 16 8 2
-// @hydro-local draw_text has_fonts bool user/lib/milotic/render_sink.hydro 614 0 0 24 1 2
-// @hydro-local draw_text ppem_clamped u32 user/lib/milotic/render_sink.hydro 615 0 0 32 4 2
-// @hydro-local draw_text ppem_px i32 user/lib/milotic/render_sink.hydro 619 0 0 40 4 2
-// @hydro-local draw_text asc i32 user/lib/milotic/render_sink.hydro 621 0 0 48 4 2
-// @hydro-local draw_text glyph_h i32 user/lib/milotic/render_sink.hydro 622 0 0 56 4 2
-// @hydro-local draw_text lm font.LineMetrics user/lib/milotic/render_sink.hydro 624 0 0 64 24 2
-// @hydro-local draw_text top_y i32 user/lib/milotic/render_sink.hydro 630 0 0 88 4 2
-// @hydro-local draw_text fallback_adv_q6 i32 user/lib/milotic/render_sink.hydro 635 0 0 96 4 2
-// @hydro-local draw_text face_packed u32 user/lib/milotic/render_sink.hydro 637 0 0 104 4 2
-// @hydro-local draw_text face_ppem_meta u32 user/lib/milotic/render_sink.hydro 641 0 0 112 4 2
-// @hydro-local draw_text pen_x_q6 i32 user/lib/milotic/render_sink.hydro 643 0 0 120 4 2
-// @hydro-local draw_text pos u64 user/lib/milotic/render_sink.hydro 644 1 2 0 8 6
-// @hydro-local draw_text cp u32 user/lib/milotic/render_sink.hydro 646 0 0 128 4 2
-// @hydro-local draw_text step u64 user/lib/milotic/render_sink.hydro 646 0 0 136 8 2
-// @hydro-local draw_text adv_q6 i32 user/lib/milotic/render_sink.hydro 647 1 1 0 4 6
-// @hydro-local draw_text gx i32 user/lib/milotic/render_sink.hydro 653 0 0 144 4 2
-// @hydro-local draw_text gw i32 user/lib/milotic/render_sink.hydro 654 1 3 0 4 6
-// @hydro-local draw_text q types.UiQuadInstance user/lib/milotic/render_sink.hydro 656 0 0 152 64 2
-// @loc user/lib/milotic/render_sink.hydro:601
+// @hydro-local draw_text ctx const*types.PaintContext render_sink.hydro 648 1 4 0 8 7
+// @hydro-local draw_text params const*font.DrawParams render_sink.hydro 648 1 0 0 8 7
+// @hydro-local draw_text ptr const*u8 render_sink.hydro 648 0 0 0 8 3
+// @hydro-local draw_text len u64 render_sink.hydro 648 0 0 8 8 3
+// @hydro-local draw_text b *types.UiQuadBatch render_sink.hydro 660 0 0 16 8 2
+// @hydro-local draw_text has_fonts bool render_sink.hydro 661 0 0 24 1 2
+// @hydro-local draw_text ppem_clamped u32 render_sink.hydro 662 0 0 32 4 2
+// @hydro-local draw_text ppem_px i32 render_sink.hydro 666 0 0 40 4 2
+// @hydro-local draw_text asc i32 render_sink.hydro 668 0 0 48 4 2
+// @hydro-local draw_text glyph_h i32 render_sink.hydro 669 0 0 56 4 2
+// @hydro-local draw_text lm font.LineMetrics render_sink.hydro 671 0 0 64 24 2
+// @hydro-local draw_text top_y i32 render_sink.hydro 677 0 0 88 4 2
+// @hydro-local draw_text fallback_adv_q6 i32 render_sink.hydro 682 0 0 96 4 2
+// @hydro-local draw_text face_packed u32 render_sink.hydro 684 0 0 104 4 2
+// @hydro-local draw_text face_ppem_meta u32 render_sink.hydro 688 0 0 112 4 2
+// @hydro-local draw_text pen_x_q6 i32 render_sink.hydro 690 0 0 120 4 2
+// @hydro-local draw_text pos u64 render_sink.hydro 691 1 2 0 8 6
+// @hydro-local draw_text cp u32 render_sink.hydro 693 0 0 128 4 2
+// @hydro-local draw_text step u64 render_sink.hydro 693 0 0 136 8 2
+// @hydro-local draw_text adv_q6 i32 render_sink.hydro 694 1 1 0 4 6
+// @hydro-local draw_text gx i32 render_sink.hydro 700 0 0 144 4 2
+// @hydro-local draw_text gw i32 render_sink.hydro 701 1 3 0 4 6
+// @hydro-local draw_text q types.UiQuadInstance render_sink.hydro 703 0 0 152 64 2
+// @loc render_sink.hydro:648
 align 4
 draw_text:
     do
@@ -3693,14 +3757,14 @@ draw_text:
             r_s0 := a1
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-        // @loc user/lib/milotic/render_sink.hydro:602
+        // @loc render_sink.hydro:649
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:603
+        // @loc render_sink.hydro:650
             a0 := r_s4
             invoke valid
             t0 := r0
@@ -3716,23 +3780,23 @@ draw_text:
                 goto .L61
             end
             .L62:
-        // @loc user/lib/milotic/render_sink.hydro:604
+        // @loc render_sink.hydro:651
             t0 = smem32[r_s0 + 8]
             r0 := t0
             goto .ret
             .L61:
-        // @loc user/lib/milotic/render_sink.hydro:606
+        // @loc render_sink.hydro:653
             t0 = mem32[r_s4 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:607
+        // @loc render_sink.hydro:654
             t0 = mem64[r_s4 + 8]
             if t0 == 0 then
-        // @loc user/lib/milotic/render_sink.hydro:608
+        // @loc render_sink.hydro:655
             t0 = smem32[r_s0 + 8]
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:610
+        // @loc render_sink.hydro:657
             t0 = mem64[r_s4 + 8]
             a0 := t0
             t0 = mem64[r_s4]
@@ -3750,10 +3814,10 @@ draw_text:
             invoke font.draw_text
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:613
+        // @loc render_sink.hydro:660
             t0 = mem64[r_s4 + 112]
             mem64[stack + frame.l4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:614
+        // @loc render_sink.hydro:661
             t0 = mem64[r_s4 + 8]
             t1 = 0
             if t0 ~= t1 then
@@ -3762,43 +3826,43 @@ draw_text:
                 t0 = 0
             end
             mem64[stack + frame.l5] = t0
-        // @loc user/lib/milotic/render_sink.hydro:615
+        // @loc render_sink.hydro:662
             t0 = mem32[r_s0 + 4]
             mem64[stack + frame.l6] = t0
-        // @loc user/lib/milotic/render_sink.hydro:616
+        // @loc render_sink.hydro:663
             t0 = mem64[stack + frame.l6]
             t1 = 65535
             if t0 >u t1 then
-        // @loc user/lib/milotic/render_sink.hydro:617
+        // @loc render_sink.hydro:664
             t0 = 65535
             mem64[stack + frame.l6] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:619
+        // @loc render_sink.hydro:666
             t0 = mem64[stack + frame.l6]
             t0 += 32
             t0:32 := t0:32
             t0 >>= 6
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:620
+        // @loc render_sink.hydro:667
             t0 = mem64[stack + frame.l7]
             if t0 <s 1 then
             t0 = 1
             mem64[stack + frame.l7] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:621
+        // @loc render_sink.hydro:668
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:622
+        // @loc render_sink.hydro:669
             t0 = mem64[stack + frame.l7]
             t0 += 2
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc user/lib/milotic/render_sink.hydro:623
+        // @loc render_sink.hydro:670
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:624
-        // @loc user/lib/milotic/render_sink.hydro:625
+        // @loc render_sink.hydro:671
+        // @loc render_sink.hydro:672
             t0 = mem64[r_s4 + 8]
             a0 := t0
             t0 = mem32[r_s0]
@@ -3810,11 +3874,11 @@ draw_text:
             invoke font.line_metrics
             t0 := r0
             if t0 == 0 then
-        // @loc user/lib/milotic/render_sink.hydro:626
+        // @loc render_sink.hydro:673
             addr_stack @t0, frame.l10
             t0 = smem32[t0]
             mem64[stack + frame.l8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:627
+        // @loc render_sink.hydro:674
             addr_stack @t0, frame.l10
             t0 = smem32[t0 + 8]
             if t0 >s 0 then
@@ -3824,13 +3888,13 @@ draw_text:
             end
             end
             end
-        // @loc user/lib/milotic/render_sink.hydro:630
+        // @loc render_sink.hydro:677
             t0 = smem32[r_s0 + 12]
             t1 = mem64[stack + frame.l8]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc user/lib/milotic/render_sink.hydro:631
+        // @loc render_sink.hydro:678
             t0 = mem32[r_s0 + 20]
             mem64[stack + frame.e0] = t0
             t0 = 32
@@ -3839,11 +3903,11 @@ draw_text:
             t0 = mem64[stack + frame.e0]
             t0 &= t1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:632
+        // @loc render_sink.hydro:679
             t0 = smem32[r_s0 + 12]
             mem64[stack + frame.l11] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:635
+        // @loc render_sink.hydro:682
             t0 = mem64[stack + frame.l6]
             t1 = 3
             t0 *= t1
@@ -3851,24 +3915,24 @@ draw_text:
             t0 >>= 2
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:636
+        // @loc render_sink.hydro:683
             t0 = mem64[stack + frame.l12]
             if t0 <s 64 then
             t0 = 64
             mem64[stack + frame.l12] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:637
+        // @loc render_sink.hydro:684
             t0 = mem32[r_s0]
             mem64[stack + frame.l13] = t0
-        // @loc user/lib/milotic/render_sink.hydro:638
+        // @loc render_sink.hydro:685
             t0 = mem64[stack + frame.l13]
             t1 = 65535
             if t0 >u t1 then
-        // @loc user/lib/milotic/render_sink.hydro:639
+        // @loc render_sink.hydro:686
             t0 = 65535
             mem64[stack + frame.l13] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:641
+        // @loc render_sink.hydro:688
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
@@ -3878,18 +3942,18 @@ draw_text:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l14] = t0
-        // @loc user/lib/milotic/render_sink.hydro:643
+        // @loc render_sink.hydro:690
             t0 = smem32[r_s0 + 8]
             mem64[stack + frame.l15] = t0
-        // @loc user/lib/milotic/render_sink.hydro:644
+        // @loc render_sink.hydro:691
             r_s2 = 0
-        // @loc user/lib/milotic/render_sink.hydro:645
+        // @loc render_sink.hydro:692
             .L63:
             t0 = mem64[stack + frame.l3]
             if r_s2 >=u t0 then
                 goto .L64
             end
-        // @loc user/lib/milotic/render_sink.hydro:646
+        // @loc render_sink.hydro:693
             a0 = mem64[stack + frame.l2]
             a1 = mem64[stack + frame.l3]
             a2 := r_s2
@@ -3898,12 +3962,12 @@ draw_text:
             t0:32 := t0:32
             mem64[stack + frame.l17] = t0
             mem64[stack + frame.l18] = r1
-        // @loc user/lib/milotic/render_sink.hydro:647
+        // @loc render_sink.hydro:694
             r_s1 = mem64[stack + frame.l12]
-        // @loc user/lib/milotic/render_sink.hydro:648
+        // @loc render_sink.hydro:695
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:649
+        // @loc render_sink.hydro:696
             t0 = mem64[r_s4 + 8]
             a0 := t0
             a1 := r_s0
@@ -3918,12 +3982,12 @@ draw_text:
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc user/lib/milotic/render_sink.hydro:650
+        // @loc render_sink.hydro:697
             if r_s1 <=s 0 then
             r_s1 = mem64[stack + frame.l12]
             end
             end
-        // @loc user/lib/milotic/render_sink.hydro:652
+        // @loc render_sink.hydro:699
             t0 = mem64[stack + frame.l17]
             if t0 <=u 32 then
                 goto .L65
@@ -3935,23 +3999,23 @@ draw_text:
             if t0 == 0 then
                 goto .L65
             end
-        // @loc user/lib/milotic/render_sink.hydro:653
+        // @loc render_sink.hydro:700
             t0 = mem64[stack + frame.l15]
             t0 += 32
             t0 = sext32(t0)
             t0 >>>= 6
             mem64[stack + frame.l20] = t0
-        // @loc user/lib/milotic/render_sink.hydro:654
+        // @loc render_sink.hydro:701
             t0 := r_s1
             t0 += 63
             t0 = sext32(t0)
             t0 >>>= 6
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:655
+        // @loc render_sink.hydro:702
             if r_s3 <s 1 then
             r_s3 = 1
             end
-        // @loc user/lib/milotic/render_sink.hydro:656
+        // @loc render_sink.hydro:703
             addr_stack @t0, frame.l22
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4022,28 +4086,28 @@ draw_text:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:673
+        // @loc render_sink.hydro:720
             a0 = mem64[stack + frame.l4]
             addr_stack @t0, frame.l22
             a1 := t0
             invoke types.quad_batch_push
             t0 := r0
             .L65:
-        // @loc user/lib/milotic/render_sink.hydro:675
+        // @loc render_sink.hydro:722
             t0 = mem64[stack + frame.l15]
             t1 := r_s1
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc user/lib/milotic/render_sink.hydro:676
+        // @loc render_sink.hydro:723
             t0 = mem64[stack + frame.l18]
             r_s2 += t0
             goto .L63
             .L64:
-        // @loc user/lib/milotic/render_sink.hydro:679
+        // @loc render_sink.hydro:726
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:680
+        // @loc render_sink.hydro:727
             t0 = smem32[r_s0 + 8]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s4 + 8]
@@ -4061,7 +4125,7 @@ draw_text:
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:682
+        // @loc render_sink.hydro:729
             t0 = mem64[stack + frame.l15]
             r0 := t0
         .ret:
@@ -4069,16 +4133,16 @@ draw_text:
         ret
     end
 
-// @hydro-local draw_icon ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 685 1 0 0 8 7
-// @hydro-local draw_icon name_ptr const*u8 user/lib/milotic/render_sink.hydro 685 1 2 0 8 7
-// @hydro-local draw_icon name_len u64 user/lib/milotic/render_sink.hydro 685 1 3 0 8 7
-// @hydro-local draw_icon dst const*types.Rect user/lib/milotic/render_sink.hydro 685 1 1 0 8 7
-// @hydro-local draw_icon color_argb u32 user/lib/milotic/render_sink.hydro 685 1 4 0 4 7
-// @hydro-local draw_icon b *types.UiQuadBatch user/lib/milotic/render_sink.hydro 693 0 0 0 8 2
-// @hydro-local draw_icon q types.UiQuadInstance user/lib/milotic/render_sink.hydro 694 0 0 8 64 2
-// @hydro-local draw_icon entry vec.PackEntry user/lib/milotic/render_sink.hydro 717 0 0 72 24 2
-// @hydro-local draw_icon rspec vec.RenderSpec user/lib/milotic/render_sink.hydro 721 0 0 96 64 2
-// @loc user/lib/milotic/render_sink.hydro:685
+// @hydro-local draw_icon ctx const*types.PaintContext render_sink.hydro 732 1 0 0 8 7
+// @hydro-local draw_icon name_ptr const*u8 render_sink.hydro 732 1 2 0 8 7
+// @hydro-local draw_icon name_len u64 render_sink.hydro 732 1 3 0 8 7
+// @hydro-local draw_icon dst const*types.Rect render_sink.hydro 732 1 1 0 8 7
+// @hydro-local draw_icon color_argb u32 render_sink.hydro 732 1 4 0 4 7
+// @hydro-local draw_icon b *types.UiQuadBatch render_sink.hydro 740 0 0 0 8 2
+// @hydro-local draw_icon q types.UiQuadInstance render_sink.hydro 741 0 0 8 64 2
+// @hydro-local draw_icon entry vec.PackEntry render_sink.hydro 764 0 0 72 24 2
+// @hydro-local draw_icon rspec vec.RenderSpec render_sink.hydro 768 0 0 96 64 2
+// @loc render_sink.hydro:732
 align 4
 draw_icon:
     do
@@ -4100,7 +4164,7 @@ draw_icon:
             r_s2 := a1
             r_s3 := a2
             r_s1 := a3
-        // @loc user/lib/milotic/render_sink.hydro:686
+        // @loc render_sink.hydro:733
             a0 := r_s0
             invoke valid
             t0 := r0
@@ -4119,12 +4183,12 @@ draw_icon:
                 goto .L66
             end
             .L67:
-        // @loc user/lib/milotic/render_sink.hydro:687
+        // @loc render_sink.hydro:734
             t0 = 0
             r0 := t0
             goto .ret
             .L66:
-        // @loc user/lib/milotic/render_sink.hydro:689
+        // @loc render_sink.hydro:736
             t0 = smem32[r_s1 + 8]
             if t0 <=s 0 then
                 goto .L69
@@ -4134,18 +4198,18 @@ draw_icon:
                 goto .L68
             end
             .L69:
-        // @loc user/lib/milotic/render_sink.hydro:690
+        // @loc render_sink.hydro:737
             t0 = 0
             r0 := t0
             goto .ret
             .L68:
-        // @loc user/lib/milotic/render_sink.hydro:692
+        // @loc render_sink.hydro:739
             t0 = mem32[r_s0 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:693
+        // @loc render_sink.hydro:740
             t0 = mem64[r_s0 + 112]
             mem64[stack + frame.l5] = t0
-        // @loc user/lib/milotic/render_sink.hydro:694
+        // @loc render_sink.hydro:741
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4216,18 +4280,18 @@ draw_icon:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:710
+        // @loc render_sink.hydro:757
             a0 = mem64[stack + frame.l5]
             addr_stack @t0, frame.l6
             a1 := t0
             invoke types.quad_batch_push
             t0 := r0
-        // @loc user/lib/milotic/render_sink.hydro:711
+        // @loc render_sink.hydro:758
             t0 = 1
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:714
+        // @loc render_sink.hydro:761
             t0 = mem64[r_s0 + 16]
             if t0 == 0 then
                 goto .L71
@@ -4245,13 +4309,13 @@ draw_icon:
                 goto .L70
             end
             .L71:
-        // @loc user/lib/milotic/render_sink.hydro:715
+        // @loc render_sink.hydro:762
             t0 = 0
             r0 := t0
             goto .ret
             .L70:
-        // @loc user/lib/milotic/render_sink.hydro:717
-        // @loc user/lib/milotic/render_sink.hydro:718
+        // @loc render_sink.hydro:764
+        // @loc render_sink.hydro:765
             t0 = mem64[r_s0 + 16]
             a0 := t0
             t0 = mem64[r_s0 + 24]
@@ -4269,12 +4333,12 @@ draw_icon:
             invoke vec.pack_find
             t0 := r0
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:719
+        // @loc render_sink.hydro:766
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:721
+        // @loc render_sink.hydro:768
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4320,7 +4384,7 @@ draw_icon:
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:729
+        // @loc render_sink.hydro:776
             addr_stack @t0, frame.l7
             t0 = mem8[t0 + 17]
             t0:32 := t0:32
@@ -4331,7 +4395,7 @@ draw_icon:
             t0 = mem64[stack + frame.e0]
             t0 &= t1
             if t0 ~= 0 then
-        // @loc user/lib/milotic/render_sink.hydro:730
+        // @loc render_sink.hydro:777
             addr_stack @t0, frame.l8
             t0 += 48
             mem64[stack + frame.e0] = t0
@@ -4339,7 +4403,7 @@ draw_icon:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:732
+        // @loc render_sink.hydro:779
             addr_stack @t0, frame.l7
             t0 = mem8[t0 + 16]
             t0:32 := t0:32
@@ -4349,7 +4413,7 @@ draw_icon:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-        // @loc user/lib/milotic/render_sink.hydro:733
+        // @loc render_sink.hydro:780
             addr_stack @t0, frame.l8
             t0 += 52
             mem64[stack + frame.e0] = t0
@@ -4358,7 +4422,7 @@ draw_icon:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc user/lib/milotic/render_sink.hydro:735
+        // @loc render_sink.hydro:782
             t0 = mem64[r_s0]
             a0 := t0
             addr_stack @t0, frame.l8
@@ -4377,16 +4441,16 @@ draw_icon:
         ret
     end
 
-// @hydro-local draw_line ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 738 1 2 0 8 7
-// @hydro-local draw_line spec const*LineSpec user/lib/milotic/render_sink.hydro 738 1 0 0 8 7
-// @hydro-local draw_line w i32 user/lib/milotic/render_sink.hydro 741 1 1 0 4 6
-// @hydro-local draw_line q types.UiQuadInstance user/lib/milotic/render_sink.hydro 744 0 0 0 64 2
-// @hydro-local draw_line bx0 i32 user/lib/milotic/render_sink.hydro 758 1 3 0 4 6
-// @hydro-local draw_line by0 i32 user/lib/milotic/render_sink.hydro 759 1 4 0 4 6
-// @hydro-local draw_line bw i32 user/lib/milotic/render_sink.hydro 760 0 0 64 4 2
-// @hydro-local draw_line bh i32 user/lib/milotic/render_sink.hydro 761 0 0 72 4 2
-// @hydro-local draw_line box surf.RoundedBoxSpec user/lib/milotic/render_sink.hydro 762 0 0 80 40 2
-// @loc user/lib/milotic/render_sink.hydro:738
+// @hydro-local draw_line ctx const*types.PaintContext render_sink.hydro 785 1 2 0 8 7
+// @hydro-local draw_line spec const*LineSpec render_sink.hydro 785 1 0 0 8 7
+// @hydro-local draw_line w i32 render_sink.hydro 788 1 1 0 4 6
+// @hydro-local draw_line q types.UiQuadInstance render_sink.hydro 791 0 0 0 64 2
+// @hydro-local draw_line bx0 i32 render_sink.hydro 805 1 3 0 4 6
+// @hydro-local draw_line by0 i32 render_sink.hydro 806 1 4 0 4 6
+// @hydro-local draw_line bw i32 render_sink.hydro 807 0 0 64 4 2
+// @hydro-local draw_line bh i32 render_sink.hydro 808 0 0 72 4 2
+// @hydro-local draw_line box surf.RoundedBoxSpec render_sink.hydro 809 0 0 80 40 2
+// @loc render_sink.hydro:785
 align 4
 draw_line:
     do
@@ -4397,7 +4461,7 @@ draw_line:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u8[64], l6: u64, l7: u64, l8: u8[40], e0: u64, e1: u64), align 16
             r_s2 := a0
             r_s0 := a1
-        // @loc user/lib/milotic/render_sink.hydro:739
+        // @loc render_sink.hydro:786
             a0 := r_s2
             invoke valid
             t0 := r0
@@ -4411,7 +4475,7 @@ draw_line:
             .L73:
             goto .ret
             .L72:
-        // @loc user/lib/milotic/render_sink.hydro:740
+        // @loc render_sink.hydro:787
             t0 = mem32[r_s0 + 20]
             t0 >>= 24
             t1 = 255
@@ -4419,17 +4483,17 @@ draw_line:
             if t0 == 0 then
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:741
+        // @loc render_sink.hydro:788
             t0 = smem32[r_s0 + 16]
             r_s1 := t0
-        // @loc user/lib/milotic/render_sink.hydro:742
+        // @loc render_sink.hydro:789
             if r_s1 <s 1 then
             r_s1 = 1
             end
-        // @loc user/lib/milotic/render_sink.hydro:743
+        // @loc render_sink.hydro:790
             t0 = mem32[r_s2 + 108]
             if t0 == 1 then
-        // @loc user/lib/milotic/render_sink.hydro:744
+        // @loc render_sink.hydro:791
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4484,17 +4548,17 @@ draw_line:
             t1 = mem64[stack + frame.e0]
             t1 += 50
             mem16[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:754
+        // @loc render_sink.hydro:801
             t0 = mem64[r_s2 + 112]
             a0 := t0
             addr_stack @t0, frame.l3
             a1 := t0
             invoke types.quad_batch_push
             t0 := r0
-        // @loc user/lib/milotic/render_sink.hydro:755
+        // @loc render_sink.hydro:802
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:758
+        // @loc render_sink.hydro:805
             t0 = smem32[r_s0]
             a0 := t0
             t0 = smem32[r_s0 + 8]
@@ -4503,7 +4567,7 @@ draw_line:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:759
+        // @loc render_sink.hydro:806
             t0 = smem32[r_s0 + 4]
             a0 := t0
             t0 = smem32[r_s0 + 12]
@@ -4512,7 +4576,7 @@ draw_line:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:760
+        // @loc render_sink.hydro:807
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0]
@@ -4530,7 +4594,7 @@ draw_line:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc user/lib/milotic/render_sink.hydro:761
+        // @loc render_sink.hydro:808
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 4]
@@ -4548,7 +4612,7 @@ draw_line:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:762
+        // @loc render_sink.hydro:809
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4581,7 +4645,7 @@ draw_line:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:767
+        // @loc render_sink.hydro:814
             t0 = mem64[r_s2]
             a0 := t0
             addr_stack @t0, frame.l8
@@ -4592,14 +4656,14 @@ draw_line:
         ret
     end
 
-// @hydro-local draw_gradient_h ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 771 1 1 0 8 7
-// @hydro-local draw_gradient_h dst const*types.Rect user/lib/milotic/render_sink.hydro 771 1 0 0 8 7
-// @hydro-local draw_gradient_h c0 u32 user/lib/milotic/render_sink.hydro 771 1 2 0 4 7
-// @hydro-local draw_gradient_h c1 u32 user/lib/milotic/render_sink.hydro 771 1 3 0 4 7
-// @hydro-local draw_gradient_h radius_px u32 user/lib/milotic/render_sink.hydro 771 1 4 0 4 7
-// @hydro-local draw_gradient_h box surf.RoundedBoxSpec user/lib/milotic/render_sink.hydro 774 0 0 0 40 2
-// @hydro-local draw_gradient_h q types.UiQuadInstance user/lib/milotic/render_sink.hydro 783 0 0 40 64 2
-// @loc user/lib/milotic/render_sink.hydro:771
+// @hydro-local draw_gradient_h ctx const*types.PaintContext render_sink.hydro 818 1 1 0 8 7
+// @hydro-local draw_gradient_h dst const*types.Rect render_sink.hydro 818 1 0 0 8 7
+// @hydro-local draw_gradient_h c0 u32 render_sink.hydro 818 1 2 0 4 7
+// @hydro-local draw_gradient_h c1 u32 render_sink.hydro 818 1 3 0 4 7
+// @hydro-local draw_gradient_h radius_px u32 render_sink.hydro 818 1 4 0 4 7
+// @hydro-local draw_gradient_h box surf.RoundedBoxSpec render_sink.hydro 821 0 0 0 40 2
+// @hydro-local draw_gradient_h q types.UiQuadInstance render_sink.hydro 830 0 0 40 64 2
+// @loc render_sink.hydro:818
 align 4
 draw_gradient_h:
     do
@@ -4623,7 +4687,7 @@ draw_gradient_h:
             r_s2:32 := r_s2:32
             r_s3 := a3
             r_s3:32 := r_s3:32
-        // @loc user/lib/milotic/render_sink.hydro:772
+        // @loc render_sink.hydro:819
             a0 := r_s1
             invoke valid
             t0 := r0
@@ -4645,10 +4709,10 @@ draw_gradient_h:
             .L75:
             goto .ret
             .L74:
-        // @loc user/lib/milotic/render_sink.hydro:773
+        // @loc render_sink.hydro:820
             t0 = mem32[r_s1 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:774
+        // @loc render_sink.hydro:821
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4688,16 +4752,16 @@ draw_gradient_h:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:780
+        // @loc render_sink.hydro:827
             t0 = mem64[r_s1]
             a0 := t0
             addr_stack @t0, frame.l5
             a1 := t0
             invoke surf.draw_rounded_box
-        // @loc user/lib/milotic/render_sink.hydro:781
+        // @loc render_sink.hydro:828
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:783
+        // @loc render_sink.hydro:830
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4741,7 +4805,7 @@ draw_gradient_h:
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:794
+        // @loc render_sink.hydro:841
             t0 = mem64[r_s1 + 112]
             a0 := t0
             addr_stack @t0, frame.l6
@@ -4753,26 +4817,26 @@ draw_gradient_h:
         ret
     end
 
-// @hydro-local punch_corner_pixel pixels *u32 user/lib/milotic/render_sink.hydro 797 1 1 0 8 7
-// @hydro-local punch_corner_pixel idx u64 user/lib/milotic/render_sink.hydro 797 1 2 0 8 7
-// @hydro-local punch_corner_pixel dx i32 user/lib/milotic/render_sink.hydro 797 0 0 0 4 3
-// @hydro-local punch_corner_pixel dy i32 user/lib/milotic/render_sink.hydro 797 0 0 8 4 3
-// @hydro-local punch_corner_pixel cr i32 user/lib/milotic/render_sink.hydro 797 0 0 16 4 3
-// @hydro-local punch_corner_pixel r_q8 i64 user/lib/milotic/render_sink.hydro 798 0 0 24 8 2
-// @hydro-local punch_corner_pixel dx_q8 i64 user/lib/milotic/render_sink.hydro 799 0 0 32 8 2
-// @hydro-local punch_corner_pixel dy_q8 i64 user/lib/milotic/render_sink.hydro 800 0 0 40 8 2
-// @hydro-local punch_corner_pixel d2 i64 user/lib/milotic/render_sink.hydro 801 0 0 48 8 2
-// @hydro-local punch_corner_pixel inner_q8 i64 user/lib/milotic/render_sink.hydro 802 1 0 0 8 6
-// @hydro-local punch_corner_pixel outer_q8 i64 user/lib/milotic/render_sink.hydro 808 0 0 56 8 2
-// @hydro-local punch_corner_pixel dist_q8 i64 user/lib/milotic/render_sink.hydro 810 0 0 64 8 2
-// @hydro-local punch_corner_pixel keep_q8 i64 user/lib/milotic/render_sink.hydro 811 0 0 72 8 2
-// @hydro-local punch_corner_pixel p u32 user/lib/milotic/render_sink.hydro 815 1 3 0 4 6
-// @hydro-local punch_corner_pixel k u32 user/lib/milotic/render_sink.hydro 816 1 4 0 4 6
-// @hydro-local punch_corner_pixel na u32 user/lib/milotic/render_sink.hydro 817 0 0 80 4 2
-// @hydro-local punch_corner_pixel nr u32 user/lib/milotic/render_sink.hydro 818 0 0 88 4 2
-// @hydro-local punch_corner_pixel ng u32 user/lib/milotic/render_sink.hydro 819 0 0 96 4 2
-// @hydro-local punch_corner_pixel nb u32 user/lib/milotic/render_sink.hydro 820 0 0 104 4 2
-// @loc user/lib/milotic/render_sink.hydro:797
+// @hydro-local punch_corner_pixel pixels *u32 render_sink.hydro 844 1 1 0 8 7
+// @hydro-local punch_corner_pixel idx u64 render_sink.hydro 844 1 2 0 8 7
+// @hydro-local punch_corner_pixel dx i32 render_sink.hydro 844 0 0 0 4 3
+// @hydro-local punch_corner_pixel dy i32 render_sink.hydro 844 0 0 8 4 3
+// @hydro-local punch_corner_pixel cr i32 render_sink.hydro 844 0 0 16 4 3
+// @hydro-local punch_corner_pixel r_q8 i64 render_sink.hydro 845 0 0 24 8 2
+// @hydro-local punch_corner_pixel dx_q8 i64 render_sink.hydro 846 0 0 32 8 2
+// @hydro-local punch_corner_pixel dy_q8 i64 render_sink.hydro 847 0 0 40 8 2
+// @hydro-local punch_corner_pixel d2 i64 render_sink.hydro 848 0 0 48 8 2
+// @hydro-local punch_corner_pixel inner_q8 i64 render_sink.hydro 849 1 0 0 8 6
+// @hydro-local punch_corner_pixel outer_q8 i64 render_sink.hydro 855 0 0 56 8 2
+// @hydro-local punch_corner_pixel dist_q8 i64 render_sink.hydro 857 0 0 64 8 2
+// @hydro-local punch_corner_pixel keep_q8 i64 render_sink.hydro 858 0 0 72 8 2
+// @hydro-local punch_corner_pixel p u32 render_sink.hydro 862 1 3 0 4 6
+// @hydro-local punch_corner_pixel k u32 render_sink.hydro 863 1 4 0 4 6
+// @hydro-local punch_corner_pixel na u32 render_sink.hydro 864 0 0 80 4 2
+// @hydro-local punch_corner_pixel nr u32 render_sink.hydro 865 0 0 88 4 2
+// @hydro-local punch_corner_pixel ng u32 render_sink.hydro 866 0 0 96 4 2
+// @hydro-local punch_corner_pixel nb u32 render_sink.hydro 867 0 0 104 4 2
+// @loc render_sink.hydro:844
 align 4
 punch_corner_pixel:
     do
@@ -4798,21 +4862,21 @@ punch_corner_pixel:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc user/lib/milotic/render_sink.hydro:798
+        // @loc render_sink.hydro:845
             t0 = mem64[stack + frame.l4]
             t0 <<= 8
             mem64[stack + frame.l5] = t0
-        // @loc user/lib/milotic/render_sink.hydro:799
+        // @loc render_sink.hydro:846
             t0 = mem64[stack + frame.l2]
             t0 <<= 8
             t0 += 128
             mem64[stack + frame.l6] = t0
-        // @loc user/lib/milotic/render_sink.hydro:800
+        // @loc render_sink.hydro:847
             t0 = mem64[stack + frame.l3]
             t0 <<= 8
             t0 += 128
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:801
+        // @loc render_sink.hydro:848
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.l6]
             t0 *= t1
@@ -4824,15 +4888,15 @@ punch_corner_pixel:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:802
+        // @loc render_sink.hydro:849
             t0 = mem64[stack + frame.l5]
             t0 -= 128
             r_s0 := t0
-        // @loc user/lib/milotic/render_sink.hydro:803
+        // @loc render_sink.hydro:850
             if r_s0 <s 0 then
             r_s0 = 0
             end
-        // @loc user/lib/milotic/render_sink.hydro:804
+        // @loc render_sink.hydro:851
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -4840,17 +4904,17 @@ punch_corner_pixel:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <=s t1 then
-        // @loc user/lib/milotic/render_sink.hydro:805
+        // @loc render_sink.hydro:852
             t0 = 0
             mem32[r_s1 + r_s2 * 4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:806
+        // @loc render_sink.hydro:853
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:808
+        // @loc render_sink.hydro:855
             t0 = mem64[stack + frame.l5]
             t0 += 128
             mem64[stack + frame.l10] = t0
-        // @loc user/lib/milotic/render_sink.hydro:809
+        // @loc render_sink.hydro:856
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
@@ -4859,34 +4923,34 @@ punch_corner_pixel:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <s t1 then
-        // @loc user/lib/milotic/render_sink.hydro:810
+        // @loc render_sink.hydro:857
             t0 = mem64[stack + frame.l8]
             a0 := t0
             invoke math.isqrt_64
             t0 := r0
             mem64[stack + frame.l11] = t0
-        // @loc user/lib/milotic/render_sink.hydro:811
+        // @loc render_sink.hydro:858
             t0 = mem64[stack + frame.l11]
             t0 -= r_s0
             mem64[stack + frame.l12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:812
+        // @loc render_sink.hydro:859
             t0 = mem64[stack + frame.l12]
             if t0 <=s 0 then
-        // @loc user/lib/milotic/render_sink.hydro:813
+        // @loc render_sink.hydro:860
             t0 = 0
             mem32[r_s1 + r_s2 * 4] = t0
             else
-        // @loc user/lib/milotic/render_sink.hydro:814
+        // @loc render_sink.hydro:861
             t0 = mem64[stack + frame.l12]
             if t0 <s 256 then
-        // @loc user/lib/milotic/render_sink.hydro:815
+        // @loc render_sink.hydro:862
             t0 = mem32[r_s1 + r_s2 * 4]
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:816
+        // @loc render_sink.hydro:863
             t0 = mem64[stack + frame.l12]
             t0:32 := t0:32
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:817
+        // @loc render_sink.hydro:864
             t0 := r_s3
             t0 >>= 24
             t1 = 255
@@ -4899,7 +4963,7 @@ punch_corner_pixel:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l15] = t0
-        // @loc user/lib/milotic/render_sink.hydro:818
+        // @loc render_sink.hydro:865
             t0 := r_s3
             t0 >>= 16
             t1 = 255
@@ -4912,7 +4976,7 @@ punch_corner_pixel:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l16] = t0
-        // @loc user/lib/milotic/render_sink.hydro:819
+        // @loc render_sink.hydro:866
             t0 := r_s3
             t0 >>= 8
             t1 = 255
@@ -4925,7 +4989,7 @@ punch_corner_pixel:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l17] = t0
-        // @loc user/lib/milotic/render_sink.hydro:820
+        // @loc render_sink.hydro:867
             t0 := r_s3
             t1 = 255
             t0 &= t1
@@ -4935,7 +4999,7 @@ punch_corner_pixel:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l18] = t0
-        // @loc user/lib/milotic/render_sink.hydro:821
+        // @loc render_sink.hydro:868
             t0 = mem64[stack + frame.l15]
             t0 <<= 24
             t0:32 := t0:32
@@ -4964,39 +5028,39 @@ punch_corner_pixel:
         ret
     end
 
-// @hydro-local draw_viewport_3d ctx const*types.PaintContext user/lib/milotic/render_sink.hydro 826 0 0 0 8 3
-// @hydro-local draw_viewport_3d dst const*types.Rect user/lib/milotic/render_sink.hydro 826 1 2 0 8 7
-// @hydro-local draw_viewport_3d radius_px u32 user/lib/milotic/render_sink.hydro 826 0 0 8 4 3
-// @hydro-local draw_viewport_3d viewport_id u32 user/lib/milotic/render_sink.hydro 826 0 0 16 4 3
-// @hydro-local draw_viewport_3d present_mode u32 user/lib/milotic/render_sink.hydro 826 0 0 24 4 3
-// @hydro-local draw_viewport_3d s *blit.BlitSurface user/lib/milotic/render_sink.hydro 832 0 0 32 8 2
-// @hydro-local draw_viewport_3d cx0 i32 user/lib/milotic/render_sink.hydro 834 0 0 40 4 2
-// @hydro-local draw_viewport_3d cy0 i32 user/lib/milotic/render_sink.hydro 835 0 0 48 4 2
-// @hydro-local draw_viewport_3d cx1 i32 user/lib/milotic/render_sink.hydro 836 0 0 56 4 2
-// @hydro-local draw_viewport_3d cy1 i32 user/lib/milotic/render_sink.hydro 837 0 0 64 4 2
-// @hydro-local draw_viewport_3d max_r i32 user/lib/milotic/render_sink.hydro 840 0 0 72 4 2
-// @hydro-local draw_viewport_3d r_tl i32 user/lib/milotic/render_sink.hydro 841 1 4 0 4 6
-// @hydro-local draw_viewport_3d r_tr i32 user/lib/milotic/render_sink.hydro 842 0 0 80 4 2
-// @hydro-local draw_viewport_3d r_br i32 user/lib/milotic/render_sink.hydro 843 0 0 88 4 2
-// @hydro-local draw_viewport_3d r_bl i32 user/lib/milotic/render_sink.hydro 844 0 0 96 4 2
-// @hydro-local draw_viewport_3d pixels *u32 user/lib/milotic/render_sink.hydro 845 1 3 0 8 6
-// @hydro-local draw_viewport_3d stride u64 user/lib/milotic/render_sink.hydro 846 0 0 104 8 2
-// @hydro-local draw_viewport_3d py i32 user/lib/milotic/render_sink.hydro 849 0 0 112 4 2
-// @hydro-local draw_viewport_3d row_off u64 user/lib/milotic/render_sink.hydro 851 0 0 120 8 2
-// @hydro-local draw_viewport_3d px i32 user/lib/milotic/render_sink.hydro 852 0 0 128 4 2
-// @hydro-local draw_viewport_3d r_top i32 user/lib/milotic/render_sink.hydro 862 0 0 136 4 2
-// @hydro-local draw_viewport_3d r_bot i32 user/lib/milotic/render_sink.hydro 863 0 0 144 4 2
-// @hydro-local draw_viewport_3d x_end i32 user/lib/milotic/render_sink.hydro 864 0 0 152 4 2
-// @hydro-local draw_viewport_3d y_end i32 user/lib/milotic/render_sink.hydro 865 0 0 160 4 2
-// @hydro-local draw_viewport_3d py i32 user/lib/milotic/render_sink.hydro 866 1 1 0 4 6
-// @hydro-local draw_viewport_3d row_off u64 user/lib/milotic/render_sink.hydro 868 0 0 168 8 2
-// @hydro-local draw_viewport_3d in_top bool user/lib/milotic/render_sink.hydro 869 0 0 176 1 2
-// @hydro-local draw_viewport_3d in_bot bool user/lib/milotic/render_sink.hydro 870 0 0 184 1 2
-// @hydro-local draw_viewport_3d px i32 user/lib/milotic/render_sink.hydro 872 0 0 192 4 2
-// @hydro-local draw_viewport_3d px i32 user/lib/milotic/render_sink.hydro 878 1 0 0 4 6
-// @hydro-local draw_viewport_3d idx u64 user/lib/milotic/render_sink.hydro 880 0 0 200 8 2
-// @hydro-local draw_viewport_3d q types.UiQuadInstance user/lib/milotic/render_sink.hydro 899 0 0 208 64 2
-// @loc user/lib/milotic/render_sink.hydro:826
+// @hydro-local draw_viewport_3d ctx const*types.PaintContext render_sink.hydro 873 0 0 0 8 3
+// @hydro-local draw_viewport_3d dst const*types.Rect render_sink.hydro 873 1 2 0 8 7
+// @hydro-local draw_viewport_3d radius_px u32 render_sink.hydro 873 0 0 8 4 3
+// @hydro-local draw_viewport_3d viewport_id u32 render_sink.hydro 873 0 0 16 4 3
+// @hydro-local draw_viewport_3d present_mode u32 render_sink.hydro 873 0 0 24 4 3
+// @hydro-local draw_viewport_3d s *blit.BlitSurface render_sink.hydro 879 0 0 32 8 2
+// @hydro-local draw_viewport_3d cx0 i32 render_sink.hydro 881 0 0 40 4 2
+// @hydro-local draw_viewport_3d cy0 i32 render_sink.hydro 882 0 0 48 4 2
+// @hydro-local draw_viewport_3d cx1 i32 render_sink.hydro 883 0 0 56 4 2
+// @hydro-local draw_viewport_3d cy1 i32 render_sink.hydro 884 0 0 64 4 2
+// @hydro-local draw_viewport_3d max_r i32 render_sink.hydro 887 0 0 72 4 2
+// @hydro-local draw_viewport_3d r_tl i32 render_sink.hydro 888 1 4 0 4 6
+// @hydro-local draw_viewport_3d r_tr i32 render_sink.hydro 889 0 0 80 4 2
+// @hydro-local draw_viewport_3d r_br i32 render_sink.hydro 890 0 0 88 4 2
+// @hydro-local draw_viewport_3d r_bl i32 render_sink.hydro 891 0 0 96 4 2
+// @hydro-local draw_viewport_3d pixels *u32 render_sink.hydro 892 1 3 0 8 6
+// @hydro-local draw_viewport_3d stride u64 render_sink.hydro 893 0 0 104 8 2
+// @hydro-local draw_viewport_3d py i32 render_sink.hydro 896 0 0 112 4 2
+// @hydro-local draw_viewport_3d row_off u64 render_sink.hydro 898 0 0 120 8 2
+// @hydro-local draw_viewport_3d px i32 render_sink.hydro 899 0 0 128 4 2
+// @hydro-local draw_viewport_3d r_top i32 render_sink.hydro 909 0 0 136 4 2
+// @hydro-local draw_viewport_3d r_bot i32 render_sink.hydro 910 0 0 144 4 2
+// @hydro-local draw_viewport_3d x_end i32 render_sink.hydro 911 0 0 152 4 2
+// @hydro-local draw_viewport_3d y_end i32 render_sink.hydro 912 0 0 160 4 2
+// @hydro-local draw_viewport_3d py i32 render_sink.hydro 913 1 1 0 4 6
+// @hydro-local draw_viewport_3d row_off u64 render_sink.hydro 915 0 0 168 8 2
+// @hydro-local draw_viewport_3d in_top bool render_sink.hydro 916 0 0 176 1 2
+// @hydro-local draw_viewport_3d in_bot bool render_sink.hydro 917 0 0 184 1 2
+// @hydro-local draw_viewport_3d px i32 render_sink.hydro 919 0 0 192 4 2
+// @hydro-local draw_viewport_3d px i32 render_sink.hydro 925 1 0 0 4 6
+// @hydro-local draw_viewport_3d idx u64 render_sink.hydro 927 0 0 200 8 2
+// @hydro-local draw_viewport_3d q types.UiQuadInstance render_sink.hydro 946 0 0 208 64 2
+// @loc render_sink.hydro:873
 align 4
 draw_viewport_3d:
     do
@@ -5022,7 +5086,7 @@ draw_viewport_3d:
             t0 := a3
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc user/lib/milotic/render_sink.hydro:827
+        // @loc render_sink.hydro:874
             a0 = mem64[stack + frame.l0]
             invoke valid
             t0 := r0
@@ -5044,15 +5108,15 @@ draw_viewport_3d:
             .L77:
             goto .ret
             .L76:
-        // @loc user/lib/milotic/render_sink.hydro:828
+        // @loc render_sink.hydro:875
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 108]
             if t0 ~= 1 then
-        // @loc user/lib/milotic/render_sink.hydro:832
+        // @loc render_sink.hydro:879
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             mem64[stack + frame.l5] = t0
-        // @loc user/lib/milotic/render_sink.hydro:833
+        // @loc render_sink.hydro:880
             t0 = mem64[stack + frame.l5]
             t0 = mem64[t0]
             if t0 == 0 then
@@ -5071,7 +5135,7 @@ draw_viewport_3d:
             .L79:
             goto .ret
             .L78:
-        // @loc user/lib/milotic/render_sink.hydro:834
+        // @loc render_sink.hydro:881
             a0 = 0
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 24]
@@ -5087,7 +5151,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc user/lib/milotic/render_sink.hydro:835
+        // @loc render_sink.hydro:882
             a0 = 0
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 28]
@@ -5103,7 +5167,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc user/lib/milotic/render_sink.hydro:836
+        // @loc render_sink.hydro:883
             t0 = mem64[stack + frame.l5]
             t0 = mem32[t0 + 8]
             t0 = sext32(t0)
@@ -5128,7 +5192,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc user/lib/milotic/render_sink.hydro:837
+        // @loc render_sink.hydro:884
             t0 = mem64[stack + frame.l5]
             t0 = mem32[t0 + 12]
             t0 = sext32(t0)
@@ -5153,7 +5217,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc user/lib/milotic/render_sink.hydro:838
+        // @loc render_sink.hydro:885
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.l8]
             if t0 >=s t1 then
@@ -5167,7 +5231,7 @@ draw_viewport_3d:
             .L81:
             goto .ret
             .L80:
-        // @loc user/lib/milotic/render_sink.hydro:840
+        // @loc render_sink.hydro:887
             t0 = smem32[r_s2 + 8]
             t0 >>>= 1
             mem64[stack + frame.e0] = t0
@@ -5179,7 +5243,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc user/lib/milotic/render_sink.hydro:841
+        // @loc render_sink.hydro:888
             t0 = mem64[stack + frame.l2]
             t1 = 255
             t0 &= t1
@@ -5190,7 +5254,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc user/lib/milotic/render_sink.hydro:842
+        // @loc render_sink.hydro:889
             t0 = mem64[stack + frame.l2]
             t0 >>= 8
             t1 = 255
@@ -5204,7 +5268,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc user/lib/milotic/render_sink.hydro:843
+        // @loc render_sink.hydro:890
             t0 = mem64[stack + frame.l2]
             t0 >>= 16
             t1 = 255
@@ -5218,7 +5282,7 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc user/lib/milotic/render_sink.hydro:844
+        // @loc render_sink.hydro:891
             t0 = mem64[stack + frame.l2]
             t0 >>= 24
             t1 = 255
@@ -5232,15 +5296,15 @@ draw_viewport_3d:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc user/lib/milotic/render_sink.hydro:845
+        // @loc render_sink.hydro:892
             t0 = mem64[stack + frame.l5]
             t0 = mem64[t0]
             r_s3 := t0
-        // @loc user/lib/milotic/render_sink.hydro:846
+        // @loc render_sink.hydro:893
             t0 = mem64[stack + frame.l5]
             t0 = mem32[t0 + 16]
             mem64[stack + frame.l16] = t0
-        // @loc user/lib/milotic/render_sink.hydro:848
+        // @loc render_sink.hydro:895
             if r_s4 >s 0 then
                 goto .L82
             end
@@ -5256,32 +5320,32 @@ draw_viewport_3d:
             if t0 >s 0 then
                 goto .L82
             end
-        // @loc user/lib/milotic/render_sink.hydro:849
+        // @loc render_sink.hydro:896
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l17] = t0
-        // @loc user/lib/milotic/render_sink.hydro:850
+        // @loc render_sink.hydro:897
             .L83:
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.l9]
             if t0 >=s t1 then
                 goto .L84
             end
-        // @loc user/lib/milotic/render_sink.hydro:851
+        // @loc render_sink.hydro:898
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.l16]
             t0 *= t1
             mem64[stack + frame.l18] = t0
-        // @loc user/lib/milotic/render_sink.hydro:852
+        // @loc render_sink.hydro:899
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.l19] = t0
-        // @loc user/lib/milotic/render_sink.hydro:853
+        // @loc render_sink.hydro:900
             .L85:
             t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.l8]
             if t0 >=s t1 then
                 goto .L86
             end
-        // @loc user/lib/milotic/render_sink.hydro:854
+        // @loc render_sink.hydro:901
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
@@ -5291,38 +5355,38 @@ draw_viewport_3d:
             t1 := t0
             t0 = 0
             mem32[r_s3 + t1 * 4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:855
+        // @loc render_sink.hydro:902
             t0 = mem64[stack + frame.l19]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
             goto .L85
             .L86:
-        // @loc user/lib/milotic/render_sink.hydro:857
+        // @loc render_sink.hydro:904
             t0 = mem64[stack + frame.l17]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             goto .L83
             .L84:
-        // @loc user/lib/milotic/render_sink.hydro:859
+        // @loc render_sink.hydro:906
             goto .ret
             .L82:
-        // @loc user/lib/milotic/render_sink.hydro:862
+        // @loc render_sink.hydro:909
             a0 := r_s4
             a1 = mem64[stack + frame.l12]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
-        // @loc user/lib/milotic/render_sink.hydro:863
+        // @loc render_sink.hydro:910
             a0 = mem64[stack + frame.l14]
             a1 = mem64[stack + frame.l13]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
-        // @loc user/lib/milotic/render_sink.hydro:864
+        // @loc render_sink.hydro:911
             t0 = smem32[r_s2]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s2 + 8]
@@ -5331,7 +5395,7 @@ draw_viewport_3d:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
-        // @loc user/lib/milotic/render_sink.hydro:865
+        // @loc render_sink.hydro:912
             t0 = smem32[r_s2 + 4]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s2 + 12]
@@ -5340,20 +5404,20 @@ draw_viewport_3d:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
-        // @loc user/lib/milotic/render_sink.hydro:866
+        // @loc render_sink.hydro:913
             r_s1 = mem64[stack + frame.l7]
-        // @loc user/lib/milotic/render_sink.hydro:867
+        // @loc render_sink.hydro:914
             .L87:
             t0 = mem64[stack + frame.l9]
             if r_s1 >=s t0 then
                 goto .L88
             end
-        // @loc user/lib/milotic/render_sink.hydro:868
+        // @loc render_sink.hydro:915
             t0 := r_s1
             t1 = mem64[stack + frame.l16]
             t0 *= t1
             mem64[stack + frame.l25] = t0
-        // @loc user/lib/milotic/render_sink.hydro:869
+        // @loc render_sink.hydro:916
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s2 + 4]
@@ -5368,7 +5432,7 @@ draw_viewport_3d:
                 t0 = 0
             end
             mem64[stack + frame.l26] = t0
-        // @loc user/lib/milotic/render_sink.hydro:870
+        // @loc render_sink.hydro:917
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l23]
@@ -5383,7 +5447,7 @@ draw_viewport_3d:
                 t0 = 0
             end
             mem64[stack + frame.l27] = t0
-        // @loc user/lib/milotic/render_sink.hydro:871
+        // @loc render_sink.hydro:918
             t0 = mem64[stack + frame.l26]
             if t0 ~= 0 then
                 goto .L89
@@ -5392,17 +5456,17 @@ draw_viewport_3d:
             if t0 ~= 0 then
                 goto .L89
             end
-        // @loc user/lib/milotic/render_sink.hydro:872
+        // @loc render_sink.hydro:919
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.l28] = t0
-        // @loc user/lib/milotic/render_sink.hydro:873
+        // @loc render_sink.hydro:920
             .L90:
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.l8]
             if t0 >=s t1 then
                 goto .L91
             end
-        // @loc user/lib/milotic/render_sink.hydro:874
+        // @loc render_sink.hydro:921
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l28]
@@ -5412,7 +5476,7 @@ draw_viewport_3d:
             t1 := t0
             t0 = 0
             mem32[r_s3 + t1 * 4] = t0
-        // @loc user/lib/milotic/render_sink.hydro:875
+        // @loc render_sink.hydro:922
             t0 = mem64[stack + frame.l28]
             t0 += 1
             t0 = sext32(t0)
@@ -5421,15 +5485,15 @@ draw_viewport_3d:
             .L91:
             goto .L92
             .L89:
-        // @loc user/lib/milotic/render_sink.hydro:878
+        // @loc render_sink.hydro:925
             r_s0 = mem64[stack + frame.l6]
-        // @loc user/lib/milotic/render_sink.hydro:879
+        // @loc render_sink.hydro:926
             .L93:
             t0 = mem64[stack + frame.l8]
             if r_s0 >=s t0 then
                 goto .L94
             end
-        // @loc user/lib/milotic/render_sink.hydro:880
+        // @loc render_sink.hydro:927
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -5437,7 +5501,7 @@ draw_viewport_3d:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l30] = t0
-        // @loc user/lib/milotic/render_sink.hydro:881
+        // @loc render_sink.hydro:928
             if r_s4 <=s 0 then
                 goto .L95
             end
@@ -5453,7 +5517,7 @@ draw_viewport_3d:
             if r_s1 >=s t0 then
                 goto .L95
             end
-        // @loc user/lib/milotic/render_sink.hydro:882
+        // @loc render_sink.hydro:929
             a0 := r_s3
             a1 = mem64[stack + frame.l30]
             t0 := r_s0
@@ -5487,7 +5551,7 @@ draw_viewport_3d:
             invoke punch_corner_pixel
             goto .L96
             .L95:
-        // @loc user/lib/milotic/render_sink.hydro:883
+        // @loc render_sink.hydro:930
             t0 = mem64[stack + frame.l12]
             if t0 <=s 0 then
                 goto .L97
@@ -5506,7 +5570,7 @@ draw_viewport_3d:
             if r_s1 >=s t0 then
                 goto .L97
             end
-        // @loc user/lib/milotic/render_sink.hydro:884
+        // @loc render_sink.hydro:931
             a0 := r_s3
             a1 = mem64[stack + frame.l30]
             t0 := r_s0
@@ -5542,7 +5606,7 @@ draw_viewport_3d:
             invoke punch_corner_pixel
             goto .L98
             .L97:
-        // @loc user/lib/milotic/render_sink.hydro:885
+        // @loc render_sink.hydro:932
             t0 = mem64[stack + frame.l14]
             if t0 <=s 0 then
                 goto .L99
@@ -5561,7 +5625,7 @@ draw_viewport_3d:
             if r_s1 <s t0 then
                 goto .L99
             end
-        // @loc user/lib/milotic/render_sink.hydro:886
+        // @loc render_sink.hydro:933
             a0 := r_s3
             a1 = mem64[stack + frame.l30]
             t0 := r_s0
@@ -5597,7 +5661,7 @@ draw_viewport_3d:
             invoke punch_corner_pixel
             goto .L100
             .L99:
-        // @loc user/lib/milotic/render_sink.hydro:887
+        // @loc render_sink.hydro:934
             t0 = mem64[stack + frame.l13]
             if t0 <=s 0 then
                 goto .L101
@@ -5616,7 +5680,7 @@ draw_viewport_3d:
             if r_s1 <s t0 then
                 goto .L101
             end
-        // @loc user/lib/milotic/render_sink.hydro:888
+        // @loc render_sink.hydro:935
             a0 := r_s3
             a1 = mem64[stack + frame.l30]
             t0 := r_s0
@@ -5652,7 +5716,7 @@ draw_viewport_3d:
             invoke punch_corner_pixel
             goto .L102
             .L101:
-        // @loc user/lib/milotic/render_sink.hydro:890
+        // @loc render_sink.hydro:937
             t0 = mem64[stack + frame.l30]
             t1 := t0
             t0 = 0
@@ -5661,21 +5725,21 @@ draw_viewport_3d:
             .L100:
             .L98:
             .L96:
-        // @loc user/lib/milotic/render_sink.hydro:892
+        // @loc render_sink.hydro:939
             r_s0 += 1
             r_s0 = sext32(r_s0)
             goto .L93
             .L94:
             .L92:
-        // @loc user/lib/milotic/render_sink.hydro:895
+        // @loc render_sink.hydro:942
             r_s1 += 1
             r_s1 = sext32(r_s1)
             goto .L87
             .L88:
-        // @loc user/lib/milotic/render_sink.hydro:897
+        // @loc render_sink.hydro:944
             goto .ret
             end
-        // @loc user/lib/milotic/render_sink.hydro:899
+        // @loc render_sink.hydro:946
             addr_stack @t0, frame.l31
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5745,7 +5809,7 @@ draw_viewport_3d:
             t1 = mem64[stack + frame.e0]
             t1 += 60
             mem32[t1] = t0
-        // @loc user/lib/milotic/render_sink.hydro:916
+        // @loc render_sink.hydro:963
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0 + 112]
             a0 := t0
@@ -5758,27 +5822,908 @@ draw_viewport_3d:
         ret
     end
 
+// @hydro-local copy_corner_arc base_ptr *u32 render_sink.hydro 969 0 0 0 8 3
+// @hydro-local copy_corner_arc stride u64 render_sink.hydro 969 0 0 8 8 3
+// @hydro-local copy_corner_arc bw i32 render_sink.hydro 969 0 0 16 4 3
+// @hydro-local copy_corner_arc bh i32 render_sink.hydro 969 0 0 24 4 3
+// @hydro-local copy_corner_arc rad i32 render_sink.hydro 969 0 0 32 4 3
+// @hydro-local copy_corner_arc mode u32 render_sink.hydro 969 0 0 40 4 3
+// @hydro-local copy_corner_arc corner_idx u32 render_sink.hydro 971 0 0 48 4 2
+// @hydro-local copy_corner_arc restore bool render_sink.hydro 972 0 0 56 1 2
+// @hydro-local copy_corner_arc csave *u32 render_sink.hydro 973 0 0 64 8 2
+// @hydro-local copy_corner_arc r2 i32 render_sink.hydro 974 0 0 72 4 2
+// @hydro-local copy_corner_arc csave_base u64 render_sink.hydro 975 0 0 80 8 2
+// @hydro-local copy_corner_arc is_right bool render_sink.hydro 976 0 0 88 1 2
+// @hydro-local copy_corner_arc is_bottom bool render_sink.hydro 977 0 0 96 1 2
+// @hydro-local copy_corner_arc v i32 render_sink.hydro 978 0 0 104 4 2
+// @hydro-local copy_corner_arc dy i32 render_sink.hydro 980 0 0 112 4 2
+// @hydro-local copy_corner_arc dy2 i32 render_sink.hydro 981 0 0 120 4 2
+// @hydro-local copy_corner_arc py i32 render_sink.hydro 982 0 0 128 4 2
+// @hydro-local copy_corner_arc row_off u64 render_sink.hydro 984 0 0 136 8 2
+// @hydro-local copy_corner_arc save_row u64 render_sink.hydro 985 0 0 144 8 2
+// @hydro-local copy_corner_arc u i32 render_sink.hydro 986 1 0 0 4 6
+// @hydro-local copy_corner_arc dx i32 render_sink.hydro 988 1 1 0 4 6
+// @hydro-local copy_corner_arc px i32 render_sink.hydro 990 1 2 0 4 6
+// @hydro-local copy_corner_arc p_idx u64 render_sink.hydro 992 1 3 0 8 6
+// @hydro-local copy_corner_arc s_idx u64 render_sink.hydro 993 1 4 0 8 6
+// @loc render_sink.hydro:969
+align 4
+copy_corner_arc:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, e0: u64), align 16
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := t1
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
+            mem64[stack + frame.l0] = a0
+            mem64[stack + frame.l1] = a1
+            t0 := a2
+            t0 = sext32(t0)
+            mem64[stack + frame.l2] = t0
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
+        // @loc render_sink.hydro:970
+            t0 = mem64[stack + frame.l4]
+            if t0 <=s 0 then
+            goto .ret
+            end
+        // @loc render_sink.hydro:971
+            t0 = mem64[stack + frame.l5]
+            t1 = 3
+            t0 &= t1
+            mem64[stack + frame.l6] = t0
+        // @loc render_sink.hydro:972
+            t0 = mem64[stack + frame.l5]
+            t1 = 256
+            t0 &= t1
+            t1 = 0
+            if t0 ~= t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            mem64[stack + frame.l7] = t0
+        // @loc render_sink.hydro:973
+            invoke corner_save_ptr
+            t0 := r0
+            mem64[stack + frame.l8] = t0
+        // @loc render_sink.hydro:974
+            t0 = mem64[stack + frame.l4]
+            t0 <<= 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l4]
+            t0 <<= 1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 *= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l9] = t0
+        // @loc render_sink.hydro:975
+            t0 = mem64[stack + frame.l6]
+            t1 = 2304
+            t0 *= t1
+            mem64[stack + frame.l10] = t0
+        // @loc render_sink.hydro:976
+            t0 = mem64[stack + frame.l6]
+            t1 = 1
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 ~= 0 then
+                goto .L103
+            end
+            t0 = mem64[stack + frame.l6]
+            t1 = 2
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L103:
+            mem64[stack + frame.l11] = t0
+        // @loc render_sink.hydro:977
+            t0 = mem64[stack + frame.l6]
+            t1 = 2
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 ~= 0 then
+                goto .L104
+            end
+            t0 = mem64[stack + frame.l6]
+            t1 = 3
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L104:
+            mem64[stack + frame.l12] = t0
+        // @loc render_sink.hydro:978
+            t0 = 0
+            mem64[stack + frame.l13] = t0
+        // @loc render_sink.hydro:979
+            .L105:
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l4]
+            if t0 >=s t1 then
+                goto .L106
+            end
+        // @loc render_sink.hydro:980
+            t0 = mem64[stack + frame.l4]
+            t1 = mem64[stack + frame.l13]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            mem64[stack + frame.l14] = t0
+        // @loc render_sink.hydro:981
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l14]
+            t0 *= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l15] = t0
+        // @loc render_sink.hydro:982
+            t0 = mem64[stack + frame.l13]
+            mem64[stack + frame.l16] = t0
+        // @loc render_sink.hydro:983
+            t0 = mem64[stack + frame.l12]
+            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l3]
+            t0 -= 1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l13]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l16] = t0
+            end
+        // @loc render_sink.hydro:984
+            t0 = mem64[stack + frame.l16]
+            t1 = mem64[stack + frame.l1]
+            t0 *= t1
+            mem64[stack + frame.l17] = t0
+        // @loc render_sink.hydro:985
+            t0 = mem64[stack + frame.l10]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l13]
+            t1 = 48
+            t0 *= t1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            mem64[stack + frame.l18] = t0
+        // @loc render_sink.hydro:986
+            r_s0 = 0
+        // @loc render_sink.hydro:987
+            .L107:
+            t0 = mem64[stack + frame.l4]
+            if r_s0 >=s t0 then
+                goto .L108
+            end
+        // @loc render_sink.hydro:988
+            t0 = mem64[stack + frame.l4]
+            t0 -= r_s0
+            t0 = sext32(t0)
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            r_s1 := t0
+        // @loc render_sink.hydro:989
+            t0 := r_s1
+            t0 *= r_s1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l15]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l9]
+            if t0 >s t1 then
+        // @loc render_sink.hydro:990
+            r_s2 := r_s0
+        // @loc render_sink.hydro:991
+            t0 = mem64[stack + frame.l11]
+            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l2]
+            t0 -= 1
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            r_s2 := t0
+            end
+        // @loc render_sink.hydro:992
+            t0 = mem64[stack + frame.l17]
+            mem64[stack + frame.e0] = t0
+            t0 := r_s2
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            r_s3 := t0
+        // @loc render_sink.hydro:993
+            t0 = mem64[stack + frame.l18]
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            r_s4 := t0
+        // @loc render_sink.hydro:994
+            t0 = mem64[stack + frame.l7]
+            if t0 ~= 0 then
+        // @loc render_sink.hydro:995
+            t1 = mem64[stack + frame.l8]
+            t0 = mem32[t1 + r_s4 * 4]
+            t1 = mem64[stack + frame.l0]
+            mem32[t1 + r_s3 * 4] = t0
+            else
+        // @loc render_sink.hydro:997
+            t1 = mem64[stack + frame.l0]
+            t0 = mem32[t1 + r_s3 * 4]
+            t1 = mem64[stack + frame.l8]
+            mem32[t1 + r_s4 * 4] = t0
+            end
+            end
+        // @loc render_sink.hydro:1000
+            r_s0 += 1
+            r_s0 = sext32(r_s0)
+            goto .L107
+            .L108:
+        // @loc render_sink.hydro:1002
+            t0 = mem64[stack + frame.l13]
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.l13] = t0
+            goto .L105
+            .L106:
+        .ret:
+        end
+        ret
+    end
+
+// @hydro-local draw_backdrop_blur ctx const*types.PaintContext render_sink.hydro 1008 0 0 0 8 3
+// @hydro-local draw_backdrop_blur rect const*types.Rect render_sink.hydro 1008 1 3 0 8 7
+// @hydro-local draw_backdrop_blur radii_packed u32 render_sink.hydro 1008 0 0 8 4 3
+// @hydro-local draw_backdrop_blur sigma_px i32 render_sink.hydro 1008 0 0 16 4 3
+// @hydro-local draw_backdrop_blur s *blit.BlitSurface render_sink.hydro 1013 1 0 0 8 6
+// @hydro-local draw_backdrop_blur x0 i32 render_sink.hydro 1016 0 0 24 4 2
+// @hydro-local draw_backdrop_blur y0 i32 render_sink.hydro 1017 0 0 32 4 2
+// @hydro-local draw_backdrop_blur x1 i32 render_sink.hydro 1018 0 0 40 4 2
+// @hydro-local draw_backdrop_blur y1 i32 render_sink.hydro 1019 0 0 48 4 2
+// @hydro-local draw_backdrop_blur bw i32 render_sink.hydro 1022 1 1 0 4 6
+// @hydro-local draw_backdrop_blur bh i32 render_sink.hydro 1023 1 2 0 4 6
+// @hydro-local draw_backdrop_blur sig i32 render_sink.hydro 1026 0 0 56 4 2
+// @hydro-local draw_backdrop_blur pixels *u32 render_sink.hydro 1030 0 0 64 8 2
+// @hydro-local draw_backdrop_blur stride u64 render_sink.hydro 1031 1 4 0 8 6
+// @hydro-local draw_backdrop_blur base_ptr *u32 render_sink.hydro 1032 0 0 72 8 2
+// @hydro-local draw_backdrop_blur max_r i32 render_sink.hydro 1034 0 0 80 4 2
+// @hydro-local draw_backdrop_blur ctl i32 render_sink.hydro 1035 0 0 88 4 2
+// @hydro-local draw_backdrop_blur ctr i32 render_sink.hydro 1036 0 0 96 4 2
+// @hydro-local draw_backdrop_blur cbr i32 render_sink.hydro 1037 0 0 104 4 2
+// @hydro-local draw_backdrop_blur cbl i32 render_sink.hydro 1038 0 0 112 4 2
+// @loc render_sink.hydro:1008
+align 4
+draw_backdrop_blur:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l11: u64, l12: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+            mem64[stack + frame.l0] = a0
+            r_s3 := a1
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
+            t0 := a3
+            t0 = sext32(t0)
+            mem64[stack + frame.l3] = t0
+        // @loc render_sink.hydro:1009
+            a0 = mem64[stack + frame.l0]
+            invoke valid
+            t0 := r0
+            if t0 == 0 then
+                goto .L110
+            end
+            t0 := r_s3
+            if t0 ~= 0 then
+                goto .L109
+            end
+            .L110:
+            goto .ret
+            .L109:
+        // @loc render_sink.hydro:1010
+            t0 = mem64[stack + frame.l0]
+            t0 = mem32[t0 + 108]
+            if t0 == 1 then
+            goto .ret
+            end
+        // @loc render_sink.hydro:1011
+            t0 = mem64[stack + frame.l3]
+            if t0 <=s 0 then
+                goto .L112
+            end
+            t0 = smem32[r_s3 + 8]
+            if t0 <=s 0 then
+                goto .L112
+            end
+            t0 = smem32[r_s3 + 12]
+            if t0 >s 0 then
+                goto .L111
+            end
+            .L112:
+            goto .ret
+            .L111:
+        // @loc render_sink.hydro:1013
+            t0 = mem64[stack + frame.l0]
+            t0 = mem64[t0]
+            r_s0 := t0
+        // @loc render_sink.hydro:1014
+            t0 = mem64[r_s0]
+            if t0 == 0 then
+                goto .L114
+            end
+            t0 = mem32[r_s0 + 8]
+            if t0 == 0 then
+                goto .L114
+            end
+            t0 = mem32[r_s0 + 12]
+            if t0 == 0 then
+                goto .L114
+            end
+            t0 = mem32[r_s0 + 16]
+            if t0 ~= 0 then
+                goto .L113
+            end
+            .L114:
+            goto .ret
+            .L113:
+        // @loc render_sink.hydro:1016
+            a0 = 0
+            t0 = smem32[r_s0 + 24]
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s3]
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
+        // @loc render_sink.hydro:1017
+            a0 = 0
+            t0 = smem32[r_s0 + 28]
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s3 + 4]
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l6] = t0
+        // @loc render_sink.hydro:1018
+            t0 = mem32[r_s0 + 8]
+            t0 = sext32(t0)
+            a0 := t0
+            t0 = smem32[r_s0 + 32]
+            a1 := t0
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s3]
+            mem64[stack + frame.e1] = t0
+            t0 = smem32[r_s3 + 8]
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
+        // @loc render_sink.hydro:1019
+            t0 = mem32[r_s0 + 12]
+            t0 = sext32(t0)
+            a0 := t0
+            t0 = smem32[r_s0 + 36]
+            a1 := t0
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s3 + 4]
+            mem64[stack + frame.e1] = t0
+            t0 = smem32[r_s3 + 12]
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l8] = t0
+        // @loc render_sink.hydro:1020
+            t0 = mem64[stack + frame.l5]
+            t1 = mem64[stack + frame.l7]
+            if t0 >=s t1 then
+                goto .L116
+            end
+            t0 = mem64[stack + frame.l6]
+            t1 = mem64[stack + frame.l8]
+            if t0 <s t1 then
+                goto .L115
+            end
+            .L116:
+            goto .ret
+            .L115:
+        // @loc render_sink.hydro:1022
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l5]
+            t0 -= t1
+            t0 = sext32(t0)
+            r_s1 := t0
+        // @loc render_sink.hydro:1023
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l6]
+            t0 -= t1
+            t0 = sext32(t0)
+            r_s2 := t0
+        // @loc render_sink.hydro:1024
+            if r_s1 <=s 0 then
+                goto .L118
+            end
+            if r_s2 <=s 0 then
+                goto .L118
+            end
+            t0 = 4096
+            if r_s1 >s t0 then
+                goto .L118
+            end
+            t0 = 4096
+            if r_s2 <=s t0 then
+                goto .L117
+            end
+            .L118:
+            goto .ret
+            .L117:
+        // @loc render_sink.hydro:1026
+            t0 = mem64[stack + frame.l3]
+            mem64[stack + frame.l11] = t0
+        // @loc render_sink.hydro:1027
+            t0 = mem64[stack + frame.l11]
+            if t0 <s 1 then
+            t0 = 1
+            mem64[stack + frame.l11] = t0
+            end
+        // @loc render_sink.hydro:1028
+            t0 = mem64[stack + frame.l11]
+            if t0 >s 48 then
+            t0 = 48
+            mem64[stack + frame.l11] = t0
+            end
+        // @loc render_sink.hydro:1030
+            t0 = mem64[r_s0]
+            mem64[stack + frame.l12] = t0
+        // @loc render_sink.hydro:1031
+            t0 = mem32[r_s0 + 16]
+            r_s4 := t0
+        // @loc render_sink.hydro:1032
+            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l6]
+            t0 *= r_s4
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l5]
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 <<= 2
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            mem64[stack + frame.l14] = t0
+        // @loc render_sink.hydro:1034
+            t0 := r_s1
+            t0 >>>= 1
+            mem64[stack + frame.e0] = t0
+            t0 := r_s2
+            t0 >>>= 1
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            a1 = 48
+            a0 = mem64[stack + frame.e0]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l15] = t0
+        // @loc render_sink.hydro:1035
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l2]
+            t1 = 255
+            t0 &= t1
+            t0 = sext32(t0)
+            a0 := t0
+            a1 = mem64[stack + frame.l15]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l16] = t0
+        // @loc render_sink.hydro:1036
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l2]
+            t0 >>= 8
+            t1 = 255
+            t0 &= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l15]
+            a1 := t0
+            a0 = mem64[stack + frame.e1]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l17] = t0
+        // @loc render_sink.hydro:1037
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l2]
+            t0 >>= 16
+            t1 = 255
+            t0 &= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l15]
+            a1 := t0
+            a0 = mem64[stack + frame.e1]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l18] = t0
+        // @loc render_sink.hydro:1038
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l2]
+            t0 >>= 24
+            t1 = 255
+            t0 &= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l15]
+            a1 := t0
+            a0 = mem64[stack + frame.e1]
+            invoke i32_min
+            t0 := r0
+            t0 = sext32(t0)
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l19] = t0
+        // @loc render_sink.hydro:1040
+            t0 = mem64[stack + frame.l16]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l16]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1041
+            t0 = mem64[stack + frame.l17]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l17]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 1
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1042
+            t0 = mem64[stack + frame.l18]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l18]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 2
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1043
+            t0 = mem64[stack + frame.l19]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l19]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 3
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1045
+            t0 = mem64[stack + frame.l14]
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t0:32 := t0:32
+            mem64[stack + frame.e1] = t0
+            t0 := r_s2
+            t0:32 := t0:32
+            mem64[stack + frame.e2] = t0
+            t0 = mem32[r_s0 + 16]
+            mem64[stack + frame.e3] = t0
+            t0 = mem64[stack + frame.l11]
+            t0:32 := t0:32
+            mem64[stack + frame.e4] = t0
+            invoke blur_scratch_ptr
+            t0 := r0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
+            a2 = mem64[stack + frame.e2]
+            a3 = mem64[stack + frame.e3]
+            t0 = mem64[stack + frame.e4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke effects.blur_gaussian_css
+        // @loc render_sink.hydro:1047
+            t0 = mem64[stack + frame.l16]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l16]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 256
+            t1 = 0
+            t0 |= t1
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1048
+            t0 = mem64[stack + frame.l17]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l17]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 256
+            t1 = 1
+            t0 |= t1
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1049
+            t0 = mem64[stack + frame.l18]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l18]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 256
+            t1 = 2
+            t0 |= t1
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        // @loc render_sink.hydro:1050
+            t0 = mem64[stack + frame.l19]
+            if t0 >s 0 then
+            a0 = mem64[stack + frame.l14]
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s2
+            t0 = mem64[stack + frame.l19]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 256
+            t1 = 3
+            t0 |= t1
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke copy_corner_arc
+            end
+        .ret:
+        end
+        ret
+    end
+
 end
 
 region rodata
-_hstr_2353:
+_hstr_2361:
     byte "window-maximize-symbolic", 0
-_hstr_2367:
+_hstr_2375:
     byte "window-close-symbolic", 0
-_hstr_2381:
+_hstr_2389:
     byte "window-minimize-symbolic", 0
-_hstr_2395:
+_hstr_2403:
     byte "window-restore-symbolic", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=64ed5b7d66cdfdefcba19731f70d4ca7559f0a6f5c009ce5bfe1850316ab23cf target=portable
-// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=1aac9a547765fdfbc207c3cbe20439e86bd9f697f4217e73dfcd6d4cdb53edeb
+// @hydro-tool ver=0.1.0 commit=dev blake3=702470a316c5c4676ed0b07d088053cc210bb7a4cee25d6ba7bc04b3d2c888a2 target=portable
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=e29338860df664f9beb87e254357a379bf9d0ba16e977867fd6ea0b5ee3ed910
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=6f61b7213cadf08324d7528f7dccb2f6890e6073d404ab337167286b9874c9c7
-// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=57da419e327f032877c5e4f2c8d7660c6f3205158df816af51deaaa5ab6426f1
+// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=9c323d7488dfe4370b21f3efff15f03ce4d238e38a4b2fbe96670e741c8c7995
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3

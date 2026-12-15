@@ -270,3 +270,7 @@ milotic_paint_quads:
     emit milotic.text
     emit capi.text
 end
+
+region bss, alloc, write, nobits, align=16
+    emit msink.bss
+end
