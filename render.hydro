@@ -5487,11 +5487,9 @@ region text
         return x1 > cl.x0 and x0 < cl.x1 and y1 > cl.y0 and y0 < cl.y1
     end
 
-    // Public API: Paint the entire retained Styled Box Tree into ctx (CPU BlitSurface or GPU UiQuadBatch)
-    export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
-        if (tree as u64) == 0 or (not sink.valid(ctx)) or tree.root < 0 then
-            return
-        end
+    // Internal helper: DFS tree paint with caller-provided stack corner-clip scratch pool
+    // (kept in a separate frame from rc_pool so each frame stays well within AArch64's 4080B imm12 stack limit)
+    function paint_with_rc_pool(tree: *const types.Tree, ctx: *const types.PaintContext, rc_pool_ptr: u64, rc_pool_cap: u64)
         local sc: u32 = tree.scale_q16
         if sc == 0 then sc = math.SCALE_ONE as u32 end
 
@@ -5514,6 +5512,10 @@ region text
         // O(depth) ancestor clip & animation transform stacks (MAX_DEPTH = 32 -> 40 slots handles unlimited siblings!)
         local clip_prev: [40]types.ClipRect
         local clip_pushed: [40]u8
+        local rc_active: [40]u8
+        local rc_spec: [40]surf.CornerClipSpec
+        local rc_off: [40]u32
+        local rc_used: u64 = 0
         local xf_dx: [40]i32
         local xf_dy: [40]i32
         local xf_alpha: [40]u8
@@ -5581,7 +5583,35 @@ region text
                             local cx1_c: i32 = n.box_px.x + cur_xf.dx_px + n.box_px.w - cbr
                             local cy1_c: i32 = n.box_px.y + cur_xf.dy_px + n.box_px.h - cbb
                             if sink.push_clip(ctx, cx0_c, cy0_c, cx1_c, cy1_c, &clip_prev[depth as u64]) then
-                                clip_pushed[depth as u64] = 1
+                                local d: u64 = depth as u64
+                                clip_pushed[d] = 1
+                                rc_active[d] = 0
+                                if (not sink.is_gpu(ctx)) and (ctx.surface as u64) ~= 0 and cur ~= tree.root then
+                                    local rtl: i32 = i32_max(0, math.scale_q16(n.style.radius.top, sc) - i32_max(cbl, cbt))
+                                    local rtr: i32 = i32_max(0, math.scale_q16(n.style.radius.right, sc) - i32_max(cbr, cbt))
+                                    local rbr: i32 = i32_max(0, math.scale_q16(n.style.radius.bottom, sc) - i32_max(cbr, cbb))
+                                    local rbl: i32 = i32_max(0, math.scale_q16(n.style.radius.left, sc) - i32_max(cbl, cbb))
+                                    if (rtl | rtr | rbr | rbl) ~= 0 then
+                                        local sp: *surf.CornerClipSpec = &rc_spec[d]
+                                        sp.x = cx0_c
+                                        sp.y = cy0_c
+                                        sp.width = cx1_c - cx0_c
+                                        sp.height = cy1_c - cy0_c
+                                        sp.radius_tl = rtl as u32
+                                        sp.radius_tr = rtr as u32
+                                        sp.radius_br = rbr as u32
+                                        sp.radius_bl = rbl as u32
+                                        sp.buf = 0
+                                        local need: u64 = surf.corner_clip_bytes(sp)
+                                        if need > 0 and (rc_used + need) <= rc_pool_cap then
+                                            sp.buf = rc_pool_ptr + rc_used
+                                            rc_off[d] = rc_used as u32
+                                            rc_used += need
+                                            rc_active[d] = 1
+                                            surf.corner_clip_save(ctx.surface, sp)
+                                        end
+                                    end
+                                end
                                 depth += 1
                                 xf_dx[depth as u64] = cur_xf.dx_px
                                 xf_dy[depth as u64] = cur_xf.dy_px
@@ -5591,6 +5621,7 @@ region text
                             end
                         else
                             clip_pushed[depth as u64] = 0
+                            rc_active[depth as u64] = 0
                             depth += 1
                             xf_dx[depth as u64] = cur_xf.dx_px
                             xf_dy[depth as u64] = cur_xf.dy_px
@@ -5633,6 +5664,11 @@ region text
                             paint_scrollbar(tree, ctx, cur, sc, &p_xf)
                         end
                     end
+                    if sb_depth > 0 and rc_active[depth as u64] ~= 0 then
+                        surf.corner_clip_restore(ctx.surface, &rc_spec[depth as u64])
+                        rc_used = rc_off[depth as u64] as u64
+                        rc_active[depth as u64] = 0
+                    end
                 end
             end
         end
@@ -5647,6 +5683,15 @@ region text
         if (not sink.is_gpu(ctx)) and tree.host.window_radius_pt > 0 and tree.maximized == 0 then
             mask_window_corners(ctx.surface, math.scale_q16(tree.host.window_radius_pt as i32, sc))
         end
+    end
+
+    // Public API: Paint the entire retained Styled Box Tree into ctx (CPU BlitSurface or GPU UiQuadBatch)
+    export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
+        if (tree as u64) == 0 or (not sink.valid(ctx)) or tree.root < 0 then
+            return
+        end
+        local rc_pool: [960]u32
+        paint_with_rc_pool(tree, ctx, &rc_pool[0] as u64, 3840)
     end
 
 end

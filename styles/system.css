@@ -71,7 +71,7 @@
 @color success-bg               rgba(104, 183, 35, 0.239);
 @color success-text             #206B00;
 @color success-border           rgba(58, 145, 4, 0.651);
-@color glass-bg                 rgba(244, 245, 248, 0.741);
+@color glass-bg                 rgba(244, 245, 248, 0.44);
 @color glass-border             rgba(0, 0, 0, 0.161);
 @color glass-highlight          rgba(255, 255, 255, 0.161);
 @color glass-control-bg         rgba(0, 0, 0, 0.063);
@@ -158,7 +158,7 @@ box {
 }
 
 .glass {
-    backdrop-filter: blur(14pt) saturate(160%);
+    backdrop-filter: blur(22pt) saturate(190%);
     background: @glass-bg;
     border: 1pt @glass-border;
     border-radius: 6pt;

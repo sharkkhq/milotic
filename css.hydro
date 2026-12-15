@@ -518,8 +518,8 @@ region text
         elseif tok_id == TOK_DESTRUCTIVE_700 then
             return 0xFFA10705
         elseif tok_id == TOK_GLASS_BG then
-            if dark then return 0xAE26282E end
-            return 0xBDF4F5F8
+            if dark then return 0x881E2026 end
+            return 0x70F4F5F8
         elseif tok_id == TOK_GLASS_BORDER then
             if dark then return 0x70000000 end
             return 0x29000000
