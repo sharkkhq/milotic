@@ -1037,6 +1037,202 @@ static void test_viewport_3d(void) {
     report_suite("C7. <viewport-3d> Layout, get_viewport_rect, CPU Underlay Punch-Through, Overlay Compositing & GPU QUAD_VIEWPORT_3D");
 }
 
+static void test_game_ui_features(const unsigned char *fonts, size_t flen) {
+    CHECK(sizeof(milotic_atlas_slot_t) == 24, "c8 milotic_atlas_slot_t ABI size == 24 bytes");
+    CHECK(sizeof(milotic_skin_frame_t) == 32, "c8 milotic_skin_frame_t ABI size == 32 bytes");
+
+    static const char *GAME_UIML =
+        "<window title=\"Game HUD\" width=\"320\" height=\"200\" frameless=\"true\">\n"
+        "  <box id=\"hud-root\" class=\"spaced padded\">\n"
+        "    <text-field id=\"pw\" password=\"true\" value=\"Secret\" placeholder=\"Password\"/>\n"
+        "    <text-field id=\"plain\" value=\"******\"/>\n"
+        "    <button id=\"skin-btn\" label=\"Play\"/>\n"
+        "    <button id=\"dis-btn\" label=\"Locked\" disabled=\"true\"/>\n"
+        "    <box id=\"red-badge\"/>\n"
+        "  </box>\n"
+        "</window>\n";
+
+    static const char *GAME_CSS =
+        "window { background: transparent; }\n"
+        "#hud-root { background: transparent; padding: 10pt; gap: 8pt; }\n"
+        "#pw { width: 160pt; height: 28pt; }\n"
+        "#plain { width: 160pt; height: 28pt; }\n"
+        "#skin-btn { width: 120pt; height: 32pt; skin: 1; }\n"
+        "#skin-btn:hover { skin: 2; }\n"
+        "#skin-btn:focus { skin: 3; }\n"
+        "#red-badge { width: 40pt; height: 20pt; background: #E62040; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c8 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c8 init ctx");
+    if (fonts && flen > 0) {
+        CHECK(milotic_load_fonts_glyf(ctx, fonts, flen) == MILOTIC_OK, "c8 load fonts");
+    }
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c8 load default css");
+    CHECK(milotic_append_css(ctx, GAME_CSS, 0, NULL) == MILOTIC_OK, "c8 append game css");
+
+    milotic_diagnostic_t diag = {0};
+    CHECK(milotic_load_uiml(ctx, GAME_UIML, 0, &diag) == MILOTIC_OK, "c8 load game UIML");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_tick(ctx, 320, 200, 1000000000ULL);
+
+    int32_t pw_id = milotic_find(ctx, "pw", 0);
+    int32_t plain_id = milotic_find(ctx, "plain", 0);
+    int32_t skin_btn_id = milotic_find(ctx, "skin-btn", 0);
+    int32_t dis_btn_id = milotic_find(ctx, "dis-btn", 0);
+    int32_t badge_id = milotic_find(ctx, "red-badge", 0);
+    CHECK(pw_id >= 0 && plain_id >= 0 && skin_btn_id >= 0 && dis_btn_id >= 0 && badge_id >= 0, "c8 find all nodes");
+
+    /* 1. milotic_focus + milotic_get_node_rect */
+    milotic_rect_t r = {0};
+    CHECK(milotic_get_node_rect(ctx, -1, &r) == 0, "c8 get_node_rect(-1) returns 0");
+    CHECK(milotic_get_node_rect(ctx, pw_id, NULL) == 0, "c8 get_node_rect(NULL) returns 0");
+    CHECK(milotic_get_node_rect(ctx, pw_id, &r) == 1, "c8 get_node_rect(#pw) returns 1");
+    CHECK(r.w == 160 && r.h == 28 && r.x >= 10 && r.y >= 10, "c8 #pw rect matches CSS 160x28");
+
+    CHECK(milotic_focus(ctx, -1) == 0, "c8 milotic_focus(-1) returns 0");
+    CHECK(milotic_focus(ctx, 9999) == 0, "c8 milotic_focus(9999) returns 0");
+    CHECK(milotic_focus(ctx, dis_btn_id) == 0, "c8 milotic_focus(disabled) returns 0");
+    CHECK(milotic_focus(ctx, pw_id) == 1, "c8 milotic_focus(#pw) returns 1");
+
+    /* 2. Password field: Ctrl+C / Ctrl+X blocked, raw value preserved, typing/backspace work */
+    uint32_t vlen = 0;
+    const char *vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr != NULL && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 initial password raw value == Secret");
+
+    CHECK(milotic_key(ctx, MILOTIC_HID_A, 1, MILOTIC_MOD_CTRL, 1) == MILOTIC_EVENT_NONE, "c8 Ctrl+A select all");
+    CHECK(milotic_key(ctx, MILOTIC_HID_C, 3, MILOTIC_MOD_CTRL, 1) == MILOTIC_EVENT_NONE, "c8 Ctrl+C blocked on password");
+    milotic_event_t ev = {0};
+    CHECK(milotic_poll_event(ctx, &ev) == 0, "c8 no clipboard copy event queued after Ctrl+C");
+    CHECK(milotic_key(ctx, MILOTIC_HID_X, 24, MILOTIC_MOD_CTRL, 1) == MILOTIC_EVENT_NONE, "c8 Ctrl+X blocked on password");
+    CHECK(milotic_poll_event(ctx, &ev) == 0, "c8 no clipboard copy event queued after Ctrl+X");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr != NULL && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 Ctrl+X did not erase password value");
+
+    /* Plain typing & backspace still work on password field (collapse selection to end first) */
+    CHECK(milotic_key(ctx, MILOTIC_HID_END, 0, 0, 1) == MILOTIC_EVENT_NONE, "c8 End collapses selection");
+    CHECK(milotic_key(ctx, 0, '!', 0, 1) == MILOTIC_EVENT_INPUT, "c8 typing appends to password");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr != NULL && vlen == 7 && memcmp(vptr, "Secret!", 7) == 0, "c8 password raw value == Secret!");
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1) == MILOTIC_EVENT_INPUT, "c8 backspace works on password");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr != NULL && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 password raw value back to Secret");
+
+    /* Unfocus #pw so #pw ("Secret" masked -> "******") and #plain ("******") render identically */
+    milotic_focus(ctx, -1);
+
+    /* 3. Build 2 atlases (ARGB8 9-slice + RGBA8 3-slice) & 3 SkinFrames */
+    uint32_t atlas0[24 * 24]; /* ARGB8: corners=0xFF1020D0, edges=0xFF20B030, center=0xFF804020 */
+    for (int y = 0; y < 24; y++) {
+        for (int x = 0; x < 24; x++) {
+            int cx = (x < 4 || x >= 20);
+            int cy = (y < 4 || y >= 20);
+            if (cx && cy)      atlas0[y * 24 + x] = 0xFF1020D0u; /* ARGB blue corner */
+            else if (cx || cy) atlas0[y * 24 + x] = 0xFF20B030u; /* ARGB green edge */
+            else               atlas0[y * 24 + x] = 0xFF804020u; /* ARGB brown center */
+        }
+    }
+    uint32_t atlas1[24 * 12]; /* RGBA8 (0xAABBGGRR): left=R(0xFF0000E0), mid=G(0xFF00E000), right=B(0xFFE00000) */
+    for (int y = 0; y < 12; y++) {
+        for (int x = 0; x < 24; x++) {
+            if (x < 4)       atlas1[y * 24 + x] = 0xFF0000E0u; /* RGBA red -> ARGB 0xFFE00000 */
+            else if (x < 20) atlas1[y * 24 + x] = 0xFF00E000u; /* RGBA green -> ARGB 0xFF00E000 */
+            else             atlas1[y * 24 + x] = 0xFFE00000u; /* RGBA blue -> ARGB 0xFF0000E0 */
+        }
+    }
+
+    milotic_atlas_slot_t atlases[2];
+    memset(atlases, 0, sizeof(atlases));
+    atlases[0].pixels = atlas0; atlases[0].width = 24; atlases[0].height = 24; atlases[0].stride_px = 24; atlases[0].fmt = MILOTIC_ATLAS_FMT_ARGB8;
+    atlases[1].pixels = atlas1; atlases[1].width = 24; atlases[1].height = 12; atlases[1].stride_px = 24; atlases[1].fmt = MILOTIC_ATLAS_FMT_RGBA8;
+    milotic_set_atlases(ctx, atlases, 2);
+
+    milotic_skin_frame_t skins[3];
+    memset(skins, 0, sizeof(skins));
+    /* Skin 1: 9-slice from atlas0 */
+    skins[0].atlas_idx = 0; skins[0].mode = MILOTIC_SKIN_SLICE_9; skins[0].alpha = 255;
+    skins[0].sx = 0; skins[0].sy = 0; skins[0].sw = 24; skins[0].sh = 24;
+    skins[0].inset_l = 4; skins[0].inset_t = 4; skins[0].inset_r = 4; skins[0].inset_b = 4;
+    /* Skin 2: 3-slice horizontal from atlas1 (RGBA8) */
+    skins[1].atlas_idx = 1; skins[1].mode = MILOTIC_SKIN_SLICE_3H; skins[1].alpha = 255;
+    skins[1].sx = 0; skins[1].sy = 0; skins[1].sw = 24; skins[1].sh = 12;
+    skins[1].inset_l = 4; skins[1].inset_r = 4;
+    /* Skin 3: stretch from atlas0 center with golden tint */
+    skins[2].atlas_idx = 0; skins[2].mode = MILOTIC_SKIN_STRETCH; skins[2].alpha = 255;
+    skins[2].sx = 8; skins[2].sy = 8; skins[2].sw = 8; skins[2].sh = 8;
+    skins[2].tint_argb = 0x80FFD000u;
+    milotic_set_skins(ctx, skins, 3);
+
+    /* 4. Paint-over ARGB preserves 3D backdrop outside widgets + renders 9-slice skin 1 + masked password */
+    uint32_t *fb = (uint32_t *)malloc(320u * 200u * sizeof(uint32_t));
+    CHECK(fb != NULL, "c8 alloc fb");
+    for (int i = 0; i < 320 * 200; i++) fb[i] = 0xFF112233u;
+
+    milotic_tick(ctx, 320, 200, 1016000000ULL);
+    CHECK(milotic_paint_over(ctx, fb, 320, 200, 320) >= 1, "c8 milotic_paint_over ARGB");
+
+    /* Bottom-right corner outside widgets MUST remain untouched 0xFF112233 */
+    CHECK(fb[199 * 320 + 319] == 0xFF112233u, "c8 paint_over preserves 3D backdrop pixel (319,199)");
+    CHECK(fb[195 * 320 + 300] == 0xFF112233u, "c8 paint_over preserves 3D backdrop pixel (300,195)");
+
+    /* Compare rendered #pw ("Secret" masked) vs #plain ("******") rows pixel-for-pixel */
+    milotic_rect_t r_pw = {0}, r_pl = {0};
+    CHECK(milotic_get_node_rect(ctx, pw_id, &r_pw) == 1 && milotic_get_node_rect(ctx, plain_id, &r_pl) == 1, "c8 rects for #pw & #plain");
+    int pw_diff = 0;
+    for (int dy = 2; dy < r_pw.h - 2; dy++) {
+        for (int dx = 2; dx < r_pw.w - 2; dx++) {
+            if (fb[(r_pw.y + dy) * 320 + (r_pw.x + dx)] != fb[(r_pl.y + dy) * 320 + (r_pl.x + dx)]) {
+                pw_diff++;
+            }
+        }
+    }
+    CHECK(pw_diff == 0, "c8 password field renders identical glyphs to '******'");
+
+    /* Verify #skin-btn normal state renders 9-slice skin 1 */
+    milotic_rect_t r_btn = {0};
+    CHECK(milotic_get_node_rect(ctx, skin_btn_id, &r_btn) == 1 && r_btn.w == 120 && r_btn.h == 32, "c8 #skin-btn rect == 120x32");
+    CHECK(fb[(r_btn.y + 1) * 320 + (r_btn.x + 1)] == 0xFF1020D0u, "c8 skin 1 9-slice TL corner == 0xFF1020D0");
+    CHECK(fb[(r_btn.y + 1) * 320 + (r_btn.x + 60)] == 0xFF20B030u, "c8 skin 1 9-slice top edge == 0xFF20B030");
+    CHECK(fb[(r_btn.y + 16) * 320 + (r_btn.x + 10)] == 0xFF804020u, "c8 skin 1 9-slice center == 0xFF804020");
+
+    /* Hover #skin-btn -> CSS :hover { skin: 2; } (3-slice RGBA8) */
+    milotic_pointer_move(ctx, r_btn.x + 60, r_btn.y + 16);
+    milotic_tick(ctx, 320, 200, 1032000000ULL);
+    for (int i = 0; i < 320 * 200; i++) fb[i] = 0xFF112233u;
+    CHECK(milotic_paint_over(ctx, fb, 320, 200, 320) >= 1, "c8 paint_over hover skin 2");
+    CHECK(fb[(r_btn.y + 16) * 320 + (r_btn.x + 1)] == 0xFFE00000u, "c8 skin 2 3-slice RGBA8 left cap swizzled to ARGB red");
+    CHECK(fb[(r_btn.y + 16) * 320 + (r_btn.x + 10)] == 0xFF00E000u, "c8 skin 2 3-slice RGBA8 middle == ARGB green");
+    CHECK(fb[(r_btn.y + 16) * 320 + (r_btn.x + r_btn.w - 2)] == 0xFF0000E0u, "c8 skin 2 3-slice RGBA8 right cap swizzled to ARGB blue");
+
+    /* Pointer leave (verify clean EVENT_NONE) + Focus #skin-btn -> CSS :focus { skin: 3; } */
+    CHECK(milotic_pointer_leave(ctx) == MILOTIC_EVENT_NONE, "c8 milotic_pointer_leave returns EVENT_NONE cleanly");
+    CHECK(milotic_focus(ctx, skin_btn_id) == 1, "c8 focus #skin-btn");
+    milotic_tick(ctx, 320, 200, 1048000000ULL);
+    for (int i = 0; i < 320 * 200; i++) fb[i] = 0xFF112233u;
+    CHECK(milotic_paint_over(ctx, fb, 320, 200, 320) >= 1, "c8 paint_over focus skin 3");
+    uint32_t fpx = fb[(r_btn.y + 16) * 320 + (r_btn.x + 10)];
+    /* Skin 3 = brown (0x80,0x40,0x20) + 50% golden tint (0xFF,0xD0,0x00) -> R >= 0xB0, G >= 0x80, B <= 0x20 */
+    CHECK(((fpx >> 16) & 0xFFu) >= 0xB0u && ((fpx >> 8) & 0xFFu) >= 0x80u && (fpx & 0xFFu) <= 0x20u,
+          "c8 skin 3 stretch + tint_argb scrim applied on :focus");
+
+    /* 5. Paint-over RGBA preserves RGBA backdrop and swizzles painted widgets to RGBA */
+    for (int i = 0; i < 320 * 200; i++) fb[i] = 0xFF332211u; /* RGBA: R=0x11, G=0x22, B=0x33, A=0xFF */
+    CHECK(milotic_paint_over_rgba(ctx, fb, 320, 200, 320) >= 1, "c8 milotic_paint_over_rgba");
+    CHECK(fb[199 * 320 + 319] == 0xFF332211u, "c8 paint_over_rgba preserves RGBA backdrop exactly");
+    milotic_rect_t r_badge = {0};
+    CHECK(milotic_get_node_rect(ctx, badge_id, &r_badge) == 1, "c8 get_node_rect(#red-badge)");
+    uint32_t bpx = fb[(r_badge.y + 10) * 320 + (r_badge.x + 20)];
+    /* #E62040 in RGBA (0xAABBGGRR): R (low byte) == 0xE6, G == 0x20, B == 0x40, A == 0xFF */
+    CHECK((bpx >> 24) == 0xFFu && (bpx & 0xFFu) == 0xE6u && ((bpx >> 8) & 0xFFu) == 0x20u && ((bpx >> 16) & 0xFFu) == 0x40u,
+          "c8 paint_over_rgba swizzles #E62040 widget to exact RGBA 0xFF4020E6");
+
+    free(fb);
+    free(arena);
+    report_suite("C8. Password Masking, Focus/Rect Query, Direct Paint-Over & Declarative CSS Atlas Skinning");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -1049,6 +1245,7 @@ int main(int argc, char **argv) {
     test_framed_tilted_media_slots();
     test_gpu_quad_batch_emission(fonts, flen);
     test_viewport_3d();
+    test_game_ui_features(fonts, flen);
 
     free(icons);
     free(fonts);
