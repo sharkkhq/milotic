@@ -847,6 +847,11 @@ label {
     inner-highlight: 1pt @entry-inset-shadow;
 }
 
+.card > .tab-bar {
+    border: 1pt @border-subtle;
+    border-radius: 4pt;
+}
+
 .tab {
     display: flex;
     direction: row;

@@ -2970,7 +2970,7 @@ end
 // @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
 // @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
 // @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=3e60cf721e8b9226b03c5fae105432a87454eeddff6030e3da045ce85b02a164
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=e126a03e4cd99ed501c8e3d6850907786997362cdafb281568cd0d65f8c2e3aa
+// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=c37d3b98cc1e31bc861df3bccf682ac4b39ab3b93a5bbde6b2b547640a0c6620
 // @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=a26522445e2efd4f9bbf1c6c5931741a9517494df5469ba604a5bdfda797aa75
 // @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=da24280080c7b634793026c326b352b919cec345654972f4aed01d3641e231f2
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=bc1dad0d6b56e8633f6bf662d9cf78b0c92f86189dff1f9cb31d6a49f126bec5

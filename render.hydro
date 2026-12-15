@@ -5055,6 +5055,7 @@ region text
                     end
 
                     if n.first_child >= 0 and depth < 39 then
+                        local child_alpha: u8 = eff_opacity(cur_xf.alpha_u8, n.style.opacity)
                         local is_clipping: bool = (n.style.overflow == types.OVERFLOW_CLIP or n.style.overflow == types.OVERFLOW_SCROLL or n.tag == types.Tag.ScrollView)
                         if is_clipping then
                             // Inset child clip rect by container border widths so scrolled/clipped children never overwrite borders
@@ -5075,7 +5076,7 @@ region text
                                 depth += 1
                                 xf_dx[depth as u64] = cur_xf.dx_px
                                 xf_dy[depth as u64] = cur_xf.dy_px
-                                xf_alpha[depth as u64] = cur_xf.alpha_u8
+                                xf_alpha[depth as u64] = child_alpha
                                 cur = n.first_child
                                 continue
                             end
@@ -5084,7 +5085,7 @@ region text
                             depth += 1
                             xf_dx[depth as u64] = cur_xf.dx_px
                             xf_dy[depth as u64] = cur_xf.dy_px
-                            xf_alpha[depth as u64] = cur_xf.alpha_u8
+                            xf_alpha[depth as u64] = child_alpha
                             cur = n.first_child
                             continue
                         end
