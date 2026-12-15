@@ -2959,7 +2959,7 @@ end
 // @hydro-input kind=asm path=kahlua/vm.asm ver=0.0.0 blake3=2486d2c4b752d940a1ed59b48ec89b314fb6f4eddb55f8f45c6b89ce53a6863f
 // @hydro-input kind=asm path=kahlua/vm_loop.asm ver=0.0.0 blake3=57156f2cfa91a866174a5eca335533f1271f5386badea69680e07b0d710fb28b
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=c3df080024f4a2f9c516e17b2474acc4d53fb6b2f8168a33585a91d626478a82
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=aff4fb31329e3a1a647ca9ce4194fafe1e331ce4ac246f55113e448c5a7ea294
 // @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=2bb55be456d8e98d9d42baa0e5f3e51683ed55a395ab1f8dcc5853c990e2b8d0
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=a26522445e2efd4f9bbf1c6c5931741a9517494df5469ba604a5bdfda797aa75
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af

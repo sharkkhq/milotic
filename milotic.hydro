@@ -2390,14 +2390,23 @@ region text
             ..0,
         }
         local vptr: *const u8 = types.span_ptr(tree, &n.value)
+        local is_pwd: bool = (n.widget_flags & types.WFLAG_PASSWORD) ~= 0
+        local mask_buf: [256]u8
+        local mptr: *const u8 = vptr
+        local mlen: u32 = n.value.len
+        if is_pwd then
+            if mlen > 256 then mlen = 256 end
+            for mi in 0 ..< (mlen as u64) do mask_buf[mi] = 42 end
+            mptr = &mask_buf[0] as *const u8
+        end
         local caret_pad: i32 = math.scale_q16_min1(types.ENTRY_CARET_PAD_PT, sc)
         local text_x0: i32 = tx
         if st.text_align == types.TEXT_END then
-            text_x0 = tx + tw - caret_pad - ((font.measure_text(tree.fonts, &dp, vptr, n.value.len as u64) + 63) >> 6)
+            text_x0 = tx + tw - caret_pad - ((font.measure_text(tree.fonts, &dp, mptr, mlen as u64) + 63) >> 6)
         elseif n.caret_pos > 0 and tw > caret_pad then
             local cp: u32 = n.caret_pos
-            if cp > n.value.len then cp = n.value.len end
-            local cpx: i32 = (font.measure_text(tree.fonts, &dp, vptr, cp as u64) + 63) >> 6
+            if cp > mlen then cp = mlen end
+            local cpx: i32 = (font.measure_text(tree.fonts, &dp, mptr, cp as u64) + 63) >> 6
             if cpx > tw - caret_pad then text_x0 = tx - (cpx - (tw - caret_pad)) end
         end
 
@@ -2407,12 +2416,14 @@ region text
         local prev_pos: u32 = 0
         local prev_w: i32 = 0
         local pos: u32 = 0
-        while pos < n.value.len do
+        while pos < mlen do
             local next_pos: u32 = pos + 1
-            while next_pos < n.value.len and (vptr[next_pos as u64] & 0xC0) == 0x80 do
-                next_pos += 1
+            if not is_pwd then
+                while next_pos < mlen and (vptr[next_pos as u64] & 0xC0) == 0x80 do
+                    next_pos += 1
+                end
             end
-            local w: i32 = (font.measure_text(tree.fonts, &dp, vptr, next_pos as u64) + 63) >> 6
+            local w: i32 = (font.measure_text(tree.fonts, &dp, mptr, next_pos as u64) + 63) >> 6
             if w >= rel_px then
                 if rel_px < ((prev_w + w) >> 1) then return prev_pos end
                 return next_pos
@@ -3686,11 +3697,17 @@ region text
 
             if pn.tag == types.Tag.TextField or pn.tag == types.Tag.SearchField then
                 if tree.click_count == 2 then
-                    // Double-click selects word boundaries around clicked char
-                    local cpos: u32 = caret_pos_from_click_x(tree, pid, x_pt)
-                    local wlo, whi = word_bounds_at(types.span_ptr(tree, &pn.value), pn.value.len, cpos)
-                    pn.sel_anchor = wlo as i32
-                    pn.caret_pos = whi
+                    if (pn.widget_flags & types.WFLAG_PASSWORD) ~= 0 then
+                        // Never expose plaintext word boundaries on password fields: select all
+                        pn.sel_anchor = 0
+                        pn.caret_pos = pn.value.len
+                    else
+                        // Double-click selects word boundaries around clicked char
+                        local cpos: u32 = caret_pos_from_click_x(tree, pid, x_pt)
+                        local wlo, whi = word_bounds_at(types.span_ptr(tree, &pn.value), pn.value.len, cpos)
+                        pn.sel_anchor = wlo as i32
+                        pn.caret_pos = whi
+                    end
                     types.mark_dirty(tree, pid)
                     return emit_event(tree, types.EVENT_DOUBLE_CLICK, pid, 1, 0)
                 elseif tree.click_count == 3 then
