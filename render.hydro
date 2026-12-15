@@ -388,7 +388,7 @@ region text
     end
 
     function paint_accent_btn(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, sc: u32, mode_state: u32, alpha_u8: u32): u32
-        local rad: i32 = math.scale_q16(4, sc)
+        local rad: i32 = math.scale_q16(5, sc)
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
         local fb_hi: u32 = css.token_color(tree, css.TOK_FILL_HIGHLIGHT)
         local fb_ins: u32 = css.token_color(tree, css.TOK_ENTRY_INSET_SHADOW)
@@ -452,7 +452,7 @@ region text
     end
 
     function paint_neutral_btn(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, sc: u32, state: u8, alpha_u8: u32)
-        local rad: i32 = math.scale_q16(4, sc)
+        local rad: i32 = math.scale_q16(5, sc)
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
         if state == 2 then
             paint_catch_light(tree, ctx, r, rad, sc, alpha_u8 as u8)
@@ -4000,29 +4000,21 @@ region text
                 track.radius_tr = tr_rad
                 track.radius_br = tr_rad
                 track.radius_bl = tr_rad
-                track.border_width_px = bdr_px
+                track.border_width_px = 0
+                track.border_argb = 0
+                track.border_sides_mask = 0
                 if sw_q16 >= 65536 then
                     track.fill_top_argb = apply_opacity(on_top, op)
                     track.fill_bottom_argb = apply_opacity(on_bot, op)
-                    track.border_argb = apply_opacity(on_bdr, op)
                     track.inner_highlight_argb = apply_opacity(on_hi, op)
-                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 elseif sw_q16 == 0 then
                     track.fill_top_argb = apply_opacity(off_top, op)
                     track.fill_bottom_argb = apply_opacity(off_bot, op)
-                    track.border_argb = apply_opacity(off_bdr, op)
                     track.inner_highlight_argb = apply_opacity(off_hi, op)
-                    track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                 else
                     track.fill_top_argb = apply_opacity(color.lerp_linear_rgb(off_top, on_top, sw_q16), op)
                     track.fill_bottom_argb = apply_opacity(color.lerp_linear_rgb(off_bot, on_bot, sw_q16), op)
-                    track.border_argb = apply_opacity(color.lerp_linear_rgb(off_bdr, on_bdr, sw_q16), op)
                     track.inner_highlight_argb = apply_opacity(color.lerp_linear_rgb(off_hi, on_hi, sw_q16), op)
-                    if sw_q16 >= 32768 then
-                        track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
-                    else
-                        track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
-                    end
                 end
                 sink.draw_bordered_box_ex(ctx, &track)
 
@@ -4639,8 +4631,8 @@ region text
             radius_px = rad,
             fill_top = tip_bg,
             fill_bottom = tip_bg,
-            border_color = color.scale_alpha(0xA6000000, alpha_u8),
-            highlight_color = color.scale_alpha(0x14B0B0B0, alpha_u8),
+            border_color = 0,
+            highlight_color = 0,
             ..0,
         }
         sink.draw_bordered_box(ctx, &pill)
@@ -4671,9 +4663,16 @@ region text
         local my: i32 = math.scale_q16(tree.menu.box_pt.y, sc) + sdy
         local mw: i32 = math.scale_q16(tree.menu.box_pt.w, sc)
         local mh: i32 = math.scale_q16(tree.menu.box_pt.h, sc)
-        local rad: i32 = math.scale_q16(6, sc)
+        local rad: i32 = math.scale_q16(8, sc)
 
-        // Elevated popover shadow
+        // 1. Borderless Yosemite frosted glass backdrop blur FIRST (before shadow so shadow never bleeds into glass)
+        local mbox_r: types.Rect
+        make_rect(mx, my, mw, mh, &mbox_r)
+        local menu_bri_q8: u32 = 276
+        if dark then menu_bri_q8 = 200 end
+        sink.draw_backdrop_filter(ctx, &mbox_r, sink.pack_radii(rad, rad, rad, rad), math.scale_q16_min1(18, sc), 486, menu_bri_q8)
+
+        // 2. Elevated popover shadow strictly outside the rounded cutout
         local elev: effects.ElevationSpec = {
             x = mx, y = my, width = mw, height = mh,
             corner_radius = rad,
@@ -4684,7 +4683,7 @@ region text
         }
         sink.draw_elevation_tier(ctx, &elev)
 
-        local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
+        local glass_bg: u32 = css.token_color(tree, css.TOK_GLASS_BG)
         local card: surf.CornerBoxSpec
         card.x = mx
         card.y = my
@@ -4694,12 +4693,12 @@ region text
         card.radius_tr = rad
         card.radius_br = rad
         card.radius_bl = rad
-        card.border_width_px = bdr_px
-        card.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
-        card.fill_top_argb = css.token_color(tree, css.TOK_CARD_BG_TOP)
-        card.fill_bottom_argb = css.token_color(tree, css.TOK_CARD_BG_BOTTOM)
-        card.border_argb = css.token_color(tree, css.TOK_BORDER_SUBTLE)
-        card.inner_highlight_argb = css.token_color(tree, css.TOK_INNER_HIGHLIGHT)
+        card.border_width_px = 0
+        card.border_sides_mask = 0
+        card.fill_top_argb = glass_bg
+        card.fill_bottom_argb = glass_bg
+        card.border_argb = 0
+        card.inner_highlight_argb = 0
         scale_corner_box(&card, alpha_u8)
         sink.draw_bordered_box_ex(ctx, &card)
 
@@ -4745,16 +4744,26 @@ region text
 
             local is_hov: bool = ((i as i32) == (tree.menu.hovered as i32)) and (it.disabled == 0)
             if is_hov then
-                local hcol: u32 = css.token_color(tree, css.TOK_ACCENT_500)
+                local hcol: u32 = 0
                 if it.destructive ~= 0 then
-                    hcol = css.token_color(tree, css.TOK_DESTRUCTIVE)
+                    local da: u32 = 0xC8000000
+                    if dark then da = 0xB8000000 end
+                    hcol = (css.token_color(tree, css.TOK_DESTRUCTIVE) & 0x00FFFFFF) | da
+                else
+                    local a500: u32 = css.token_color(tree, css.TOK_ACCENT_500)
+                    if dark then
+                        hcol = (a500 & 0x00FFFFFF) | 0xB0000000
+                    else
+                        local a700: u32 = css.token_color(tree, css.TOK_ACCENT_700)
+                        hcol = (color.suggested_hover_bottom(a500, a700) & 0x00FFFFFF) | 0xC8000000
+                    end
                 end
                 local hbox: surf.RoundedBoxSpec
                 hbox.x = rx
                 hbox.y = ry
                 hbox.width = rw
                 hbox.height = rh
-                hbox.radius_px = math.scale_q16(4, sc)
+                hbox.radius_px = math.scale_q16(5, sc)
                 hbox._pad = 0
                 hbox.fill_top = hcol
                 hbox.fill_bottom = hcol

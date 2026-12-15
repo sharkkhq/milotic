@@ -20,24 +20,24 @@
 @color accent-on-fill           #FFFFFF;
 @color suggested-hover-top      #3689E6;
 @color suggested-hover-bottom   #1E6AD1;
-@color window-bg                #E3E3E6;
-@color window-bg-top            #E9E9EB;
-@color window-bg-bottom         #DCDCE0;
-@color view-bg                  #FAFAFB;
-@color sidebar-bg               #D6D7DB;
-@color sidebar-bg-top           #DCDDE0;
-@color sidebar-bg-bottom        #CFD1D6;
-@color card-bg-top              #F5F5F6;
-@color card-bg-bottom           #ECECEE;
-@color header-bg                #D4D4D7;
-@color header-bg-top            #E3E3E5;
-@color header-bg-bottom         #C4C4C8;
-@color header-backdrop-bg       #ECECEE;
-@color button-bg-top            #FBFBFB;
-@color button-bg-bottom         #DADCE0;
-@color button-hover-top         #EEEDF0;
-@color button-hover-bottom      #C8CAD0;
-@color button-active-bg         #BCBEC5;
+@color window-bg                #E8E8EC;
+@color window-bg-top            #ECECEF;
+@color window-bg-bottom         #E4E4E8;
+@color view-bg                  #FFFFFF;
+@color sidebar-bg               #DCDDE2;
+@color sidebar-bg-top           #E2E3E7;
+@color sidebar-bg-bottom        #D8D9DF;
+@color card-bg-top              #FAFAFC;
+@color card-bg-bottom           #F2F2F5;
+@color header-bg                #E2E2E6;
+@color header-bg-top            #ECECEF;
+@color header-bg-bottom         #DCDCE1;
+@color header-backdrop-bg       #F3F3F5;
+@color button-bg-top            #FFFFFF;
+@color button-bg-bottom         #EFEFF2;
+@color button-hover-top         #F7F7F9;
+@color button-hover-bottom      #E4E5EA;
+@color button-active-bg         #DCDDE2;
 @color border-subtle            rgba(0, 0, 0, 0.220);
 @color border-strong            rgba(0, 0, 0, 0.337);
 @color hover-tint               rgba(0, 0, 0, 0.243);
@@ -48,14 +48,14 @@
 @color fill-highlight           rgba(255, 255, 255, 0.094);
 @color entry-inset-shadow       rgba(0, 0, 0, 0.149);
 @color catch-light              rgba(255, 255, 255, 0.439);
-@color tab-well-bg              #CECFD4;
-@color tab-hover-bg             #C0C2C8;
+@color tab-well-bg              #D4D5DB;
+@color tab-hover-bg             #C9CBD2;
 @color text-primary             #1E1F22;
 @color text-secondary           #4E5056;
 @color text-backdrop            #63656C;
 @color text-disabled            #7B7E86;
-@color trough-bg                #B4B5BA;
-@color toast-bg                 rgba(34, 34, 34, 0.92);
+@color trough-bg                #C4C6CE;
+@color toast-bg                 rgba(30, 32, 38, 0.91);
 @color toast-text               #FFFFFF;
 @color destructive              #C6262E;
 @color destructive-700          #A10705;
@@ -150,7 +150,7 @@ box {
 .card {
     background: linear-gradient(vertical, @card-bg-top, @card-bg-bottom);
     border: 1pt @border-subtle;
-    border-radius: 6pt;
+    border-radius: 8pt;
     inner-highlight: 1pt @inner-highlight;
     padding: 12pt;
     gap: 8pt;
@@ -160,7 +160,7 @@ box {
 .glass {
     backdrop-filter: blur(22pt) saturate(190%);
     background: @glass-bg;
-    border-radius: 6pt;
+    border-radius: 8pt;
     shadow: 0pt 6pt 18pt @shadow-elevated;
 }
 
@@ -295,7 +295,7 @@ button {
     background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 5pt;
     inner-highlight: 1pt @inner-highlight;
     shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 13pt;
@@ -347,11 +347,11 @@ button.icon-btn {
     padding: 0pt;
 }
 
-/* elementary OS HIG: Suggested action uses WCAG-AA Aqua 500->700 gradient + subtle linear-light bevel & in-family hover lift */
+/* Aqua-Pantheon Suggested action: clean Aqua vertical sheen + soft translucent border */
 button.suggested, button.suggested-action {
     background: linear-gradient(vertical, @accent-500, @accent-700);
     color: @accent-on-fill;
-    border: 1pt @accent-700;
+    border: 1pt @accent-border;
     inner-highlight: 1pt @fill-highlight;
     font-weight: semibold;
 }
@@ -359,14 +359,14 @@ button.suggested, button.suggested-action {
 button.suggested:hover, button.suggested-action:hover {
     background: linear-gradient(vertical, @suggested-hover-top, @suggested-hover-bottom);
     color: @accent-on-fill;
-    border: 1pt @accent-900;
+    border: 1pt @accent-border;
     inner-highlight: 1pt @fill-highlight;
 }
 
 button.suggested:active, button.suggested-action:active {
     background: @accent-700;
     color: @accent-on-fill;
-    border: 1pt @accent-900;
+    border: 1pt @accent-border;
     inner-highlight: 1pt @entry-inset-shadow;
     shadow: 0pt 1pt 0pt @catch-light;
 }
@@ -379,11 +379,11 @@ button.suggested:backdrop, button.suggested-action:backdrop {
     shadow: none;
 }
 
-/* Destructive action uses WCAG-AA Ruby Red 500->700 gradient + subtle in-family ruby hover lift (zero salmon washout) */
+/* Destructive action: clean Ruby vertical sheen + soft translucent border */
 button.destructive, button.destructive-action {
     background: linear-gradient(vertical, @destructive, @destructive-700);
     color: #FFFFFF;
-    border: 1pt @destructive-700;
+    border: 1pt @destructive-border;
     inner-highlight: 1pt @fill-highlight;
     font-weight: semibold;
 }
@@ -391,14 +391,14 @@ button.destructive, button.destructive-action {
 button.destructive:hover, button.destructive-action:hover {
     background: linear-gradient(vertical, @destructive-hover-top, @destructive-hover-bottom);
     color: #FFFFFF;
-    border: 1pt @destructive-strong;
+    border: 1pt @destructive-border;
     inner-highlight: 1pt @fill-highlight;
 }
 
 button.destructive:active, button.destructive-action:active {
     background: @destructive-700;
     color: #FFFFFF;
-    border: 1pt @destructive-strong;
+    border: 1pt @destructive-border;
     inner-highlight: 1pt @entry-inset-shadow;
     shadow: 0pt 1pt 0pt @catch-light;
 }
@@ -423,15 +423,15 @@ button.destructive:backdrop, button.destructive-action:backdrop {
 }
 
 .linked > button:first {
-    border-radius: 4pt 0pt 0pt 4pt;
+    border-radius: 5pt 0pt 0pt 5pt;
 }
 
 .linked > button:last {
-    border-radius: 0pt 4pt 4pt 0pt;
+    border-radius: 0pt 5pt 5pt 0pt;
 }
 
 .linked > button:first:last {
-    border-radius: 4pt;
+    border-radius: 5pt;
 }
 
 .linked > button:checked {
@@ -460,7 +460,7 @@ back-button {
     background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 5pt;
     inner-highlight: 1pt @inner-highlight;
     shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 13pt;
@@ -497,7 +497,7 @@ mode-buttons {
     background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 5pt;
     inner-highlight: 1pt @inner-highlight;
     shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 13pt;
@@ -560,7 +560,7 @@ text-field, search-field {
     background: @view-bg;
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 5pt;
     inner-highlight: 1pt @entry-inset-shadow;
     shadow: 0pt 1pt 0pt @catch-light;
     font-size: 13pt;
@@ -611,7 +611,7 @@ spin-button {
     background: @view-bg;
     color: @text-primary;
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 5pt;
     inner-highlight: 1pt @entry-inset-shadow;
     shadow: 0pt 1pt 0pt @catch-light;
     font-size: 13pt;
@@ -648,7 +648,7 @@ list-box > box {
     padding: 6pt 10pt;
     gap: 8pt;
     border: 1pt transparent;
-    border-radius: 4pt;
+    border-radius: 5pt;
     color: @text-primary;
     cursor: pointer;
 }
@@ -664,13 +664,13 @@ list-box > box:active {
 list-box > box:checked {
     background: @accent-bg;
     color: @accent-text;
-    border: 1pt @accent-border;
+    border: 1pt transparent;
 }
 
 list-box > box:checked:backdrop {
     background: @hover-tint;
     color: @text-backdrop;
-    border: 1pt @border-subtle;
+    border: 1pt transparent;
 }
 
 list-box > box:disabled {
@@ -692,8 +692,8 @@ list-box > box:disabled {
     gap: 10pt;
     background: @toast-bg;
     color: @toast-text;
-    border: 1pt rgba(0, 0, 0, 0.65);
-    inner-highlight: 1pt rgba(176, 176, 176, 0.14);
+    border: none;
+    inner-highlight: none;
     border-radius: 18pt;
     shadow: 0pt 2pt 6pt @shadow-subtle, 0pt 6pt 18pt @shadow-elevated;
     font-size: 13pt;
@@ -861,7 +861,7 @@ label {
 
 .card > .tab-bar {
     border: 1pt @border-subtle;
-    border-radius: 4pt;
+    border-radius: 5pt;
 }
 
 .tab {
@@ -875,7 +875,7 @@ label {
     background: transparent;
     color: @text-secondary;
     border: 1pt transparent;
-    border-radius: 4pt;
+    border-radius: 5pt;
     font-size: 13pt;
     font-weight: medium;
     cursor: pointer;
