@@ -1293,7 +1293,19 @@ region text
         local r_bl: i32 = math.scale_q16(st.radius.left, sc)
         local rad_px: i32 = i32_max(i32_max(r_tl, r_tr), i32_max(r_br, r_bl))
 
-        // 1. Elevation drop shadow / crisp catch-light layers (up to 2, true 12-bit linear-light)
+        // 1a. W3C CSS backdrop-filter: blur(sigma) [saturate(...)] [brightness(...)] FIRST —
+        // runs BEFORE box elevation shadows so the element's own shadow never bleeds into its blurred glass backdrop.
+        if st.backdrop_blur > 0 then
+            local is_root: bool = (tree.root >= 0) and ((n as u64) == (types.node_const(tree, tree.root) as u64))
+            if not is_root then
+                local box_r: types.Rect
+                make_rect(px, py, pw, ph, &box_r)
+                local sigma_px: i32 = math.scale_q16_min1(st.backdrop_blur as i32, sc)
+                sink.draw_backdrop_filter(ctx, &box_r, sink.pack_radii(r_tl, r_tr, r_br, r_bl), sigma_px, st.backdrop_sat_q8 as u32, st.backdrop_bri_q8 as u32)
+            end
+        end
+
+        // 1b. Elevation drop shadow / crisp catch-light layers (strictly outside caster rounded cutout)
         local is_text_shadow_only: bool = (st.shadow0_blur == 0) and (
             n.tag == types.Tag.Label
             or n.tag == types.Tag.CheckBox
@@ -1363,17 +1375,6 @@ region text
                 else
                     sides_mask |= (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                 end
-            end
-        end
-
-        // 1b. W3C CSS backdrop-filter: blur(sigma) [saturate(...)] [brightness(...)] — filter already-painted backdrop behind non-root elements
-        if st.backdrop_blur > 0 then
-            local is_root: bool = (tree.root >= 0) and ((n as u64) == (types.node_const(tree, tree.root) as u64))
-            if not is_root then
-                local box_r: types.Rect
-                make_rect(px, py, pw, ph, &box_r)
-                local sigma_px: i32 = math.scale_q16_min1(st.backdrop_blur as i32, sc)
-                sink.draw_backdrop_filter(ctx, &box_r, sink.pack_radii(r_tl, r_tr, r_br, r_bl), sigma_px, st.backdrop_sat_q8 as u32, st.backdrop_bri_q8 as u32)
             end
         end
 

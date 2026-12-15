@@ -521,11 +521,9 @@ region text
             if dark then return 0x881E2026 end
             return 0x70F4F5F8
         elseif tok_id == TOK_GLASS_BORDER then
-            if dark then return 0x4A000000 end
-            return 0x22000000
+            return 0x00000000
         elseif tok_id == TOK_GLASS_HIGHLIGHT then
-            if dark then return 0x14FFFFFF end
-            return 0x26FFFFFF
+            return 0x00000000
         elseif tok_id == TOK_GLASS_CTRL_BG then
             if dark then return 0x17FFFFFF end
             return 0x10000000
