@@ -130,65 +130,146 @@ assert BridgeState.clip_in_len == 352
 assert BridgeState.clip_out_buf == 356
 assert BridgeState.clip_in_buf == 1380
 
+if_abi win64_x64
+    contract copy_bytes
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract copy_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function buf_append(dst: *u8, pos: u64, cap: u64, src: *const u8, len: u64): u64
+if_abi win64_x64
+    contract buf_append
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract buf_append
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function buf_append_byte(dst: *u8, pos: u64, cap: u64, b: u8): u64
+if_abi win64_x64
+    contract buf_append_byte
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract buf_append_byte
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function buf_append_i64(dst: *u8, pos: u64, cap: u64, val: i64): u64
+if_abi win64_x64
+    contract buf_append_i64
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract buf_append_i64
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract is_ident_start
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_ident_start
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract is_ident_cont
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_ident_cont
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function is_valid_lua_ident(ptr: *const u8, len: u64): bool
+if_abi win64_x64
+    contract is_valid_lua_ident
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_valid_lua_ident
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function buf_append_lua_escaped(dst: *u8, pos: u64, cap: u64, src: *const u8, len: u64): u64
+if_abi win64_x64
+    contract buf_append_lua_escaped
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract buf_append_lua_escaped
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function init_bridge(b: *BridgeState, tree: *mtypes.Tree)
+if_abi win64_x64
+    contract init_bridge
+        inputs    abi.arg0, abi.arg1
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract init_bridge
     inputs    abi.arg0, abi.arg1
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 // hydro: function register_ui_globals(vm_ptr: *u8)
 contract register_ui_globals
@@ -233,11 +314,20 @@ contract extract_bool
     stack_net 0
 end
 // hydro: function extract_str_arg(vm_ptr: *u8, nargs: u32, arg_idx: u32, out_buf: *u8, out_cap: u64): u64
+if_abi win64_x64
+    contract extract_str_arg
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract extract_str_arg
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 // hydro: function extract_str_span(vm_ptr: *u8, nargs: u32, arg_idx: u32): (*const u8, u64)
 contract extract_str_span
@@ -282,32 +372,68 @@ contract push_str_result
     stack_net 0
 end
 // hydro: function set_table_str_field(vm_ptr: *u8, tbl: *u8, k_ptr: *const u8, k_len: u64, v_ptr: *const u8, v_len: u64)
+if_abi win64_x64
+    contract set_table_str_field
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract set_table_str_field
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   none
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
 // hydro: function set_table_int_field(vm_ptr: *u8, tbl: *u8, k_ptr: *const u8, k_len: u64, val: i64)
+if_abi win64_x64
+    contract set_table_int_field
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract set_table_int_field
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   none
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
 // hydro: function set_table_bool_field(vm_ptr: *u8, tbl: *u8, k_ptr: *const u8, k_len: u64, val: u32)
+if_abi win64_x64
+    contract set_table_bool_field
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract set_table_bool_field
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   none
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
 // hydro: function set_vm_global_bytes(vm_ptr: *u8, name: *const u8, nlen: u64, ptr: *const u8, len: u64)
+if_abi win64_x64
+    contract set_vm_global_bytes
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract set_vm_global_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   none
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 // hydro: function set_vm_global_int(vm_ptr: *u8, name: *const u8, nlen: u64, val: i64)
 contract set_vm_global_int
@@ -317,11 +443,20 @@ contract set_vm_global_int
     stack_net 0
 end
 // hydro: function copy_vm_global_bytes(vm_ptr: *u8, name: *const u8, nlen: u64, dst: *u8, cap: u64): u64
+if_abi win64_x64
+    contract copy_vm_global_bytes
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract copy_vm_global_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 contract resolve_node_arg
     inputs    abi.arg0, abi.arg1
@@ -365,53 +500,116 @@ contract paint_toast_fallback
     stack_net 0
 end
 // hydro: function hid_key_name(hid: u32, out_buf: *u8): u64
+if_abi win64_x64
+    contract hid_key_name
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract hid_key_name
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function store_clipboard_data(b: *BridgeState, ptr: *const u8, len: u64)
+if_abi win64_x64
+    contract store_clipboard_data
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract store_clipboard_data
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function format_clipboard_callback(b: *const BridgeState, out_buf: *u8, out_cap: u64): u64
+if_abi win64_x64
+    contract format_clipboard_callback
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract format_clipboard_callback
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function format_appearance_callback(theme: u32, accent: u32, scale_q16: u32, out_buf: *u8, out_cap: u64): u64
+if_abi win64_x64
+    contract format_appearance_callback
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract format_appearance_callback
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function format_resize_callback(log_w: i32, log_h: i32, out_buf: *u8, out_cap: u64): u64
+if_abi win64_x64
+    contract format_resize_callback
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract format_resize_callback
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function format_font_changed_callback(out_buf: *u8, out_cap: u64): u64
+if_abi win64_x64
+    contract format_font_changed_callback
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract format_font_changed_callback
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function format_interval_callback(b: *const BridgeState, out_buf: *u8, out_cap: u64): u64
+if_abi win64_x64
+    contract format_interval_callback
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract format_interval_callback
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 // hydro: function format_event_callback(tree: *const mtypes.Tree, out_buf: *u8, out_cap: u64): u64
 contract format_event_callback
@@ -432,11 +630,20 @@ contract apply_table_node_props
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract parse_hex_nibble
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract parse_hex_nibble
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 contract parse_graph_color
     inputs    abi.arg0, abi.arg1
@@ -450,23 +657,50 @@ contract extract_graph_series
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract init_place_spec
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract init_place_spec
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract get_viewport
+        inputs    abi.arg0
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract get_viewport
     inputs    abi.arg0
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract get_cursor
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract get_cursor
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 contract resolve_anchor_val
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
@@ -474,11 +708,20 @@ contract resolve_anchor_val
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract apply_place_opts
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract apply_place_opts
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0, abi.ret1
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 contract is_anchor_rect_table
     inputs    abi.arg0
@@ -525,17 +768,31 @@ contract open_file_chooser_from_lua
     stack_net 0
 end
 // hydro: function handle_ui_native(b: *BridgeState, fonts: *const font.Service, vm_ptr: *u8, nat_id: u32, nargs: u32): (i64, bool)
+if_abi win64_x64
+    contract handle_ui_native
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract handle_ui_native
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0, abi.ret1
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
 region text
+// @hydro-local copy_bytes dst *u8 user/lib/milotic/kahlua/bridge.hydro 117 1 1 0 8 7
+// @hydro-local copy_bytes src const*u8 user/lib/milotic/kahlua/bridge.hydro 117 1 2 0 8 7
+// @hydro-local copy_bytes len u64 user/lib/milotic/kahlua/bridge.hydro 117 1 3 0 8 7
+// @hydro-local copy_bytes i u64 user/lib/milotic/kahlua/bridge.hydro 118 1 0 0 8 4
+// @loc user/lib/milotic/kahlua/bridge.hydro:117
 align 4
 copy_bytes:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -543,6 +800,7 @@ copy_bytes:
             r_s1 := a0
             r_s2 := a1
             r_s3 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:118
             t0 = 0
             r_s0 := t0
             t0 := r_s3
@@ -552,6 +810,7 @@ copy_bytes:
             if r_s0 >=u t1 then
                 goto .L2
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:119
             t0 = mem8[r_s2 + r_s0]
             mem8[r_s1 + r_s0] = t0
             .L1:
@@ -563,20 +822,37 @@ copy_bytes:
         ret
     end
 
+// @hydro-local buf_append dst *u8 user/lib/milotic/kahlua/bridge.hydro 123 1 2 0 8 7
+// @hydro-local buf_append pos u64 user/lib/milotic/kahlua/bridge.hydro 123 0 0 0 8 3
+// @hydro-local buf_append cap u64 user/lib/milotic/kahlua/bridge.hydro 123 1 3 0 8 7
+// @hydro-local buf_append src const*u8 user/lib/milotic/kahlua/bridge.hydro 123 1 4 0 8 7
+// @hydro-local buf_append len u64 user/lib/milotic/kahlua/bridge.hydro 123 0 0 8 8 3
+// @hydro-local buf_append p u64 user/lib/milotic/kahlua/bridge.hydro 124 1 0 0 8 6
+// @hydro-local buf_append i u64 user/lib/milotic/kahlua/bridge.hydro 125 1 1 0 8 4
+// @loc user/lib/milotic/kahlua/bridge.hydro:123
 align 4
 buf_append:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l4: u64, e0: u64), align 16
+            mem64[stack + frame.l4] = t0
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s3 := a2
             r_s4 := a3
-            mem64[stack + frame.l4] = a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:124
             r_s0 = mem64[stack + frame.l1]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:125
             t0 = 0
             r_s1 := t0
             t0 = mem64[stack + frame.l4]
@@ -586,18 +862,22 @@ buf_append:
             if r_s1 >=u t1 then
                 goto .L5
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:126
             if r_s0 >=u r_s3 then
             t0 := r_s0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:127
             t0 = mem8[r_s4 + r_s1]
             mem8[r_s2 + r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:128
             r_s0 += 1
             .L4:
             r_s1 += 1
             goto .L3
             .L5:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:130
             t0 := r_s0
             r0 := t0
         .ret:
@@ -605,10 +885,15 @@ buf_append:
         ret
     end
 
+// @hydro-local buf_append_byte dst *u8 user/lib/milotic/kahlua/bridge.hydro 133 1 1 0 8 7
+// @hydro-local buf_append_byte pos u64 user/lib/milotic/kahlua/bridge.hydro 133 1 0 0 8 7
+// @hydro-local buf_append_byte cap u64 user/lib/milotic/kahlua/bridge.hydro 133 1 2 0 8 7
+// @hydro-local buf_append_byte b u8 user/lib/milotic/kahlua/bridge.hydro 133 1 3 0 1 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:133
 align 4
 buf_append_byte:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -618,13 +903,16 @@ buf_append_byte:
             r_s2 := a2
             r_s3 := a3
             r_s3 = zext8(r_s3)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:134
             if r_s0 >=u r_s2 then
             t0 := r_s0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:135
             t0 := r_s3
             mem8[r_s1 + r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:136
             t0 := r_s0
             t0 += 1
             r0 := t0
@@ -633,10 +921,21 @@ buf_append_byte:
         ret
     end
 
+// @hydro-local buf_append_i64 dst *u8 user/lib/milotic/kahlua/bridge.hydro 139 0 0 0 8 3
+// @hydro-local buf_append_i64 pos u64 user/lib/milotic/kahlua/bridge.hydro 139 0 0 8 8 3
+// @hydro-local buf_append_i64 cap u64 user/lib/milotic/kahlua/bridge.hydro 139 0 0 16 8 3
+// @hydro-local buf_append_i64 val i64 user/lib/milotic/kahlua/bridge.hydro 139 0 0 24 8 3
+// @hydro-local buf_append_i64 p u64 user/lib/milotic/kahlua/bridge.hydro 140 1 2 0 8 6
+// @hydro-local buf_append_i64 v i64 user/lib/milotic/kahlua/bridge.hydro 141 1 1 0 8 6
+// @hydro-local buf_append_i64 tmp [24]u8 user/lib/milotic/kahlua/bridge.hydro 146 0 0 32 24 2
+// @hydro-local buf_append_i64 n u64 user/lib/milotic/kahlua/bridge.hydro 147 1 0 0 8 6
+// @hydro-local buf_append_i64 q i64 user/lib/milotic/kahlua/bridge.hydro 153 1 3 0 8 6
+// @hydro-local buf_append_i64 rem i64 user/lib/milotic/kahlua/bridge.hydro 154 1 4 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:139
 align 4
 buf_append_i64:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -645,9 +944,13 @@ buf_append_i64:
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:140
             r_s2 = mem64[stack + frame.l1]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:141
             r_s1 = mem64[stack + frame.l3]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:142
             if r_s1 <s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:143
             a0 = mem64[stack + frame.l0]
             a1 := r_s2
             a2 = mem64[stack + frame.l2]
@@ -655,12 +958,17 @@ buf_append_i64:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:144
             t0 := r_s1
             t0 = -t0
             r_s1 := t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:146
+        // @loc user/lib/milotic/kahlua/bridge.hydro:147
             r_s0 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:148
             if r_s1 == 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:149
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -670,8 +978,10 @@ buf_append_i64:
             t0 = 48
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:150
             r_s0 = 1
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:152
             .L6:
             if r_s1 <=s 0 then
                 goto .L7
@@ -679,11 +989,13 @@ buf_append_i64:
             if r_s0 >=u 24 then
                 goto .L7
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:153
             a0 := r_s1
             a1 = 10
             invoke math.divide_signed_64
             t0 := r0
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:154
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -693,6 +1005,7 @@ buf_append_i64:
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:155
             t0 = 48
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -703,16 +1016,21 @@ buf_append_i64:
             t0 = zext8(t0)
             addr_stack @t1, frame.l6
             mem8[t1 + r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:156
             r_s0 += 1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:157
             r_s1 := r_s3
             goto .L6
             .L7:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:160
             .L8:
             if r_s0 <=u 0 then
                 goto .L9
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:161
             r_s0 -= 1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:162
             a0 = mem64[stack + frame.l0]
             a1 := r_s2
             a2 = mem64[stack + frame.l2]
@@ -724,6 +1042,7 @@ buf_append_i64:
             r_s2 := t0
             goto .L8
             .L9:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:164
             t0 := r_s2
             r0 := t0
         .ret:
@@ -731,16 +1050,19 @@ buf_append_i64:
         ret
     end
 
+// @hydro-local is_ident_start c u8 user/lib/milotic/kahlua/bridge.hydro 167 1 0 0 1 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:167
 align 4
 is_ident_start:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
             r_s0 = zext8(r_s0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:168
             t0 := r_s0
             t1 = 97
             if t0 >=u t1 then
@@ -798,16 +1120,19 @@ is_ident_start:
         ret
     end
 
+// @hydro-local is_ident_cont c u8 user/lib/milotic/kahlua/bridge.hydro 171 1 0 0 1 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:171
 align 4
 is_ident_cont:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
             r_s0 = zext8(r_s0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:172
             t0 := r_s0
             t1 = 97
             if t0 >=u t1 then
@@ -887,16 +1212,21 @@ is_ident_cont:
         ret
     end
 
+// @hydro-local is_valid_lua_ident ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 175 1 1 0 8 7
+// @hydro-local is_valid_lua_ident len u64 user/lib/milotic/kahlua/bridge.hydro 175 1 2 0 8 7
+// @hydro-local is_valid_lua_ident i u64 user/lib/milotic/kahlua/bridge.hydro 182 1 0 0 8 4
+// @loc user/lib/milotic/kahlua/bridge.hydro:175
 align 4
 is_valid_lua_ident:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:176
             t0 := r_s1
             if t0 == 0 then
                 goto .L21
@@ -908,10 +1238,12 @@ is_valid_lua_ident:
                 goto .L20
             end
             .L21:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:177
             t0 = 0
             r0 := t0
             goto .ret
             .L20:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:179
             t0 = mem8[r_s1]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
@@ -936,10 +1268,12 @@ is_valid_lua_ident:
             if t0 == 95 then
                 goto .L22
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:180
             t0 = 0
             r0 := t0
             goto .ret
             .L22:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:182
             t0 = 1
             r_s0 := t0
             t0 := r_s2
@@ -949,6 +1283,7 @@ is_valid_lua_ident:
             if r_s0 >=u t1 then
                 goto .L27
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:183
             t0 = mem8[r_s1 + r_s0]
             a0 := t0
             invoke is_ident_cont
@@ -956,6 +1291,7 @@ is_valid_lua_ident:
             if t0 ~= 0 then
                 goto .L28
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:184
             t0 = 0
             r0 := t0
             goto .ret
@@ -964,6 +1300,7 @@ is_valid_lua_ident:
             r_s0 += 1
             goto .L25
             .L27:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:187
             t0 = 1
             r0 := t0
         .ret:
@@ -971,20 +1308,38 @@ is_valid_lua_ident:
         ret
     end
 
+// @hydro-local buf_append_lua_escaped dst *u8 user/lib/milotic/kahlua/bridge.hydro 190 1 2 0 8 7
+// @hydro-local buf_append_lua_escaped pos u64 user/lib/milotic/kahlua/bridge.hydro 190 0 0 0 8 3
+// @hydro-local buf_append_lua_escaped cap u64 user/lib/milotic/kahlua/bridge.hydro 190 1 3 0 8 7
+// @hydro-local buf_append_lua_escaped src const*u8 user/lib/milotic/kahlua/bridge.hydro 190 0 0 8 8 3
+// @hydro-local buf_append_lua_escaped len u64 user/lib/milotic/kahlua/bridge.hydro 190 0 0 16 8 3
+// @hydro-local buf_append_lua_escaped p u64 user/lib/milotic/kahlua/bridge.hydro 191 1 1 0 8 6
+// @hydro-local buf_append_lua_escaped i u64 user/lib/milotic/kahlua/bridge.hydro 192 1 4 0 8 4
+// @hydro-local buf_append_lua_escaped c u8 user/lib/milotic/kahlua/bridge.hydro 193 1 0 0 1 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:190
 align 4
 buf_append_lua_escaped:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, e0: u64), align 16
+            mem64[stack + frame.l4] = t0
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s3 := a2
             mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:191
             r_s1 = mem64[stack + frame.l1]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:192
             t0 = 0
             r_s4 := t0
             t0 = mem64[stack + frame.l4]
@@ -994,9 +1349,11 @@ buf_append_lua_escaped:
             if r_s4 >=u t1 then
                 goto .L31
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:193
             t1 = mem64[stack + frame.l3]
             t0 = mem8[t1 + r_s4]
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:194
             if r_s0 == 34 then
                 goto .L33
             end
@@ -1004,6 +1361,7 @@ buf_append_lua_escaped:
                 goto .L32
             end
             .L33:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:195
             a0 := r_s2
             a1 := r_s1
             a2 := r_s3
@@ -1011,6 +1369,7 @@ buf_append_lua_escaped:
             invoke buf_append_byte
             t0 := r0
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:196
             a0 := r_s2
             a1 := r_s1
             a2 := r_s3
@@ -1020,6 +1379,7 @@ buf_append_lua_escaped:
             r_s1 := t0
             goto .L34
             .L32:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:197
             if r_s0 <u 32 then
                 goto .L37
             end
@@ -1031,6 +1391,7 @@ buf_append_lua_escaped:
                 goto .L35
             end
             .L36:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:198
             a0 := r_s2
             a1 := r_s1
             a2 := r_s3
@@ -1044,6 +1405,7 @@ buf_append_lua_escaped:
             r_s4 += 1
             goto .L29
             .L31:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:201
             t0 := r_s1
             r0 := t0
         .ret:
@@ -1051,18 +1413,25 @@ buf_append_lua_escaped:
         ret
     end
 
+// @hydro-local init_bridge b *BridgeState user/lib/milotic/kahlua/bridge.hydro 208 1 1 0 8 7
+// @hydro-local init_bridge tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 208 1 3 0 8 7
+// @hydro-local init_bridge raw *u8 user/lib/milotic/kahlua/bridge.hydro 209 1 2 0 8 6
+// @hydro-local init_bridge i u64 user/lib/milotic/kahlua/bridge.hydro 210 1 0 0 8 4
+// @loc user/lib/milotic/kahlua/bridge.hydro:208
 align 4
 init_bridge:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
         frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s1 := a0
             r_s3 := a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:209
             t0 := r_s1
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:210
             t0 = 0
             r_s0 := t0
             t0 = 2408
@@ -1072,33 +1441,42 @@ init_bridge:
             if r_s0 >=u t1 then
                 goto .L40
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:211
             t0 = 0
             mem8[r_s2 + r_s0] = t0
             .L39:
             r_s0 += 1
             goto .L38
             .L40:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:213
             t0 := r_s3
             mem64[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:214
             t0 = 0
             t0:32 := t0:32
             mem32[r_s1 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:215
             t0 = 0
             t0:32 := t0:32
             mem32[r_s1 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:216
             movi @t0, 65536
             t0:32 := t0:32
             mem32[r_s1 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:217
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s1 + 40] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:218
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s1 + 44] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:219
             movi @t0, 4294967295
             mem32[r_s1 + 260] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:220
             movi @t0, 4294967295
             mem32[r_s1 + 264] = t0
         .ret:
@@ -1106,19 +1484,23 @@ init_bridge:
         ret
     end
 
+// @hydro-local register_ui_globals vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 223 1 0 0 8 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:223
 align 4
 register_ui_globals:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:224
             t0 := r_s0
             if t0 == 0 then
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:225
             a0 := r_s0
             addr.near @t0, _hstr_710
             a1 := t0
@@ -1126,6 +1508,7 @@ register_ui_globals:
             t0 = 1
             a3 := t0
             invoke set_vm_global_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:226
             a0 := r_s0
             addr.near @t0, _hstr_720
             a1 := t0
@@ -1133,6 +1516,7 @@ register_ui_globals:
             t0 = 4
             a3 := t0
             invoke set_vm_global_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:227
             a0 := r_s0
             addr.near @t0, _hstr_730
             a1 := t0
@@ -1140,6 +1524,7 @@ register_ui_globals:
             t0 = 8
             a3 := t0
             invoke set_vm_global_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:228
             a0 := r_s0
             addr.near @t0, _hstr_740
             a1 := t0
@@ -1152,19 +1537,23 @@ register_ui_globals:
         ret
     end
 
+// @hydro-local register_ui_natives vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 232 1 0 0 8 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:232
 align 4
 register_ui_natives:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:233
             t0 := r_s0
             if t0 == 0 then
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:234
             a0 := r_s0
             addr.near @t0, _hstr_764
             a1 := t0
@@ -1173,6 +1562,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:235
             a0 := r_s0
             addr.near @t0, _hstr_772
             a1 := t0
@@ -1181,6 +1571,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:236
             a0 := r_s0
             addr.near @t0, _hstr_780
             a1 := t0
@@ -1189,6 +1580,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:237
             a0 := r_s0
             addr.near @t0, _hstr_788
             a1 := t0
@@ -1197,6 +1589,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:238
             a0 := r_s0
             addr.near @t0, _hstr_796
             a1 := t0
@@ -1205,6 +1598,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:239
             a0 := r_s0
             addr.near @t0, _hstr_804
             a1 := t0
@@ -1213,6 +1607,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:240
             a0 := r_s0
             addr.near @t0, _hstr_812
             a1 := t0
@@ -1221,6 +1616,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:241
             a0 := r_s0
             addr.near @t0, _hstr_820
             a1 := t0
@@ -1229,6 +1625,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:242
             a0 := r_s0
             addr.near @t0, _hstr_828
             a1 := t0
@@ -1237,6 +1634,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:243
             a0 := r_s0
             addr.near @t0, _hstr_836
             a1 := t0
@@ -1245,6 +1643,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:244
             a0 := r_s0
             addr.near @t0, _hstr_844
             a1 := t0
@@ -1253,6 +1652,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:245
             a0 := r_s0
             addr.near @t0, _hstr_852
             a1 := t0
@@ -1261,6 +1661,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:246
             a0 := r_s0
             addr.near @t0, _hstr_860
             a1 := t0
@@ -1269,6 +1670,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:247
             a0 := r_s0
             addr.near @t0, _hstr_868
             a1 := t0
@@ -1277,6 +1679,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:248
             a0 := r_s0
             addr.near @t0, _hstr_876
             a1 := t0
@@ -1285,6 +1688,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:249
             a0 := r_s0
             addr.near @t0, _hstr_884
             a1 := t0
@@ -1293,6 +1697,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:250
             a0 := r_s0
             addr.near @t0, _hstr_892
             a1 := t0
@@ -1301,6 +1706,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:251
             a0 := r_s0
             addr.near @t0, _hstr_900
             a1 := t0
@@ -1309,6 +1715,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:252
             a0 := r_s0
             addr.near @t0, _hstr_908
             a1 := t0
@@ -1317,6 +1724,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:253
             a0 := r_s0
             addr.near @t0, _hstr_916
             a1 := t0
@@ -1325,6 +1733,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:254
             a0 := r_s0
             addr.near @t0, _hstr_924
             a1 := t0
@@ -1333,6 +1742,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:255
             a0 := r_s0
             addr.near @t0, _hstr_932
             a1 := t0
@@ -1341,6 +1751,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:256
             a0 := r_s0
             addr.near @t0, _hstr_940
             a1 := t0
@@ -1349,6 +1760,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:257
             a0 := r_s0
             addr.near @t0, _hstr_948
             a1 := t0
@@ -1357,6 +1769,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:258
             a0 := r_s0
             addr.near @t0, _hstr_956
             a1 := t0
@@ -1365,6 +1778,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:259
             a0 := r_s0
             addr.near @t0, _hstr_964
             a1 := t0
@@ -1373,6 +1787,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:260
             a0 := r_s0
             addr.near @t0, _hstr_972
             a1 := t0
@@ -1381,6 +1796,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:261
             a0 := r_s0
             addr.near @t0, _hstr_980
             a1 := t0
@@ -1389,6 +1805,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:262
             a0 := r_s0
             addr.near @t0, _hstr_988
             a1 := t0
@@ -1397,6 +1814,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:263
             a0 := r_s0
             addr.near @t0, _hstr_996
             a1 := t0
@@ -1405,6 +1823,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:264
             a0 := r_s0
             addr.near @t0, _hstr_1004
             a1 := t0
@@ -1413,6 +1832,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:265
             a0 := r_s0
             addr.near @t0, _hstr_1012
             a1 := t0
@@ -1421,6 +1841,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:266
             a0 := r_s0
             addr.near @t0, _hstr_1020
             a1 := t0
@@ -1429,6 +1850,7 @@ register_ui_natives:
             invoke klua.kahlua_register_native
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:267
             a0 := r_s0
             invoke register_ui_globals
         .ret:
@@ -1436,10 +1858,16 @@ register_ui_natives:
         ret
     end
 
+// @hydro-local arg_slot_ptr vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 274 1 0 0 8 7
+// @hydro-local arg_slot_ptr nargs u32 user/lib/milotic/kahlua/bridge.hydro 274 1 1 0 4 7
+// @hydro-local arg_slot_ptr idx u32 user/lib/milotic/kahlua/bridge.hydro 274 1 2 0 4 7
+// @hydro-local arg_slot_ptr st_ptr const*u32 user/lib/milotic/kahlua/bridge.hydro 275 1 3 0 8 6
+// @hydro-local arg_slot_ptr base u32 user/lib/milotic/kahlua/bridge.hydro 276 1 4 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:274
 align 4
 arg_slot_ptr:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -1449,13 +1877,16 @@ arg_slot_ptr:
             r_s1:32 := r_s1:32
             r_s2 := a2
             r_s2:32 := r_s2:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:275
             t0 := r_s0
             t0 += 136
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:276
             t0 = mem32[r_s3]
             t0 -= r_s1
             t0:32 := t0:32
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:277
             a0 := r_s0
             t0 := r_s4
             t0 += r_s2
@@ -1467,15 +1898,20 @@ arg_slot_ptr:
         ret
     end
 
+// @hydro-local extract_str v const*u8 user/lib/milotic/kahlua/bridge.hydro 280 1 0 0 8 7
+// @hydro-local extract_str p const*u8 user/lib/milotic/kahlua/bridge.hydro 284 1 1 0 8 6
+// @hydro-local extract_str l u64 user/lib/milotic/kahlua/bridge.hydro 284 1 2 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:280
 align 4
 extract_str:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:281
             a0 := r_s0
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -1486,6 +1922,7 @@ extract_str:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:282
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1493,10 +1930,12 @@ extract_str:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:284
             a0 := r_s0
             invoke klua.kahlua_val_as_str
             r_s1 := r0
             r_s2 := r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:285
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -1507,23 +1946,29 @@ extract_str:
         ret
     end
 
+// @hydro-local extract_int v const*u8 user/lib/milotic/kahlua/bridge.hydro 288 1 0 0 8 7
+// @hydro-local extract_int tag u32 user/lib/milotic/kahlua/bridge.hydro 289 1 1 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:288
 align 4
 extract_int:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:289
             a0 := r_s0
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:290
             t0 = 2
             t0:32 := t0:32
             if r_s1 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:291
             a0 := r_s0
             invoke klua.kahlua_val_as_int
             t0 := r0
@@ -1533,9 +1978,11 @@ extract_int:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:292
             t0 = 3
             t0:32 := t0:32
             if r_s1 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:293
             a0 := r_s0
             invoke klua.kahlua_val_as_float
             t0 := r0
@@ -1549,6 +1996,7 @@ extract_int:
             goto .ret
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:295
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1559,23 +2007,29 @@ extract_int:
         ret
     end
 
+// @hydro-local extract_bool v const*u8 user/lib/milotic/kahlua/bridge.hydro 298 1 0 0 8 7
+// @hydro-local extract_bool tag u32 user/lib/milotic/kahlua/bridge.hydro 299 1 1 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:298
 align 4
 extract_bool:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:299
             a0 := r_s0
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:300
             t0 = 1
             t0:32 := t0:32
             if r_s1 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:301
             a0 := r_s0
             invoke klua.kahlua_val_as_bool
             t0 := r0
@@ -1584,13 +2038,16 @@ extract_bool:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:302
             t0 = 0
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:303
             t0 = 2
             t0:32 := t0:32
             if r_s1 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:304
             a0 := r_s0
             invoke klua.kahlua_val_as_int
             t0 := r0
@@ -1599,11 +2056,13 @@ extract_bool:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:305
             t0 = 0
             r0 := t0
             goto .ret
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:307
             t0 = 0
             r0 := t0
         .ret:
@@ -1611,21 +2070,38 @@ extract_bool:
         ret
     end
 
+// @hydro-local extract_str_arg vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 310 0 0 0 8 3
+// @hydro-local extract_str_arg nargs u32 user/lib/milotic/kahlua/bridge.hydro 310 1 2 0 4 7
+// @hydro-local extract_str_arg arg_idx u32 user/lib/milotic/kahlua/bridge.hydro 310 1 3 0 4 7
+// @hydro-local extract_str_arg out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 310 0 0 8 8 3
+// @hydro-local extract_str_arg out_cap u64 user/lib/milotic/kahlua/bridge.hydro 310 1 1 0 8 7
+// @hydro-local extract_str_arg sp const*u8 user/lib/milotic/kahlua/bridge.hydro 312 1 4 0 8 6
+// @hydro-local extract_str_arg sl u64 user/lib/milotic/kahlua/bridge.hydro 312 0 0 16 8 2
+// @hydro-local extract_str_arg n u64 user/lib/milotic/kahlua/bridge.hydro 314 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:310
 align 4
 extract_str_arg:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l6: u64), align 16
+            r_s1 := t0
             mem64[stack + frame.l0] = a0
             r_s2 := a1
             r_s2:32 := r_s2:32
             r_s3 := a2
             r_s3:32 := r_s3:32
             mem64[stack + frame.l3] = a3
-            r_s1 := a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:311
             if r_s2 <=u r_s3 then
                 goto .L42
             end
@@ -1637,6 +2113,7 @@ extract_str_arg:
             r0 := t0
             goto .ret
             .L41:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:312
             a0 = mem64[stack + frame.l0]
             a1 := r_s2
             a2 := r_s3
@@ -1646,6 +2123,7 @@ extract_str_arg:
             invoke extract_str
             r_s4 := r0
             mem64[stack + frame.l6] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:313
             t0 := r_s4
             if t0 == 0 then
                 goto .L44
@@ -1659,14 +2137,18 @@ extract_str_arg:
             r0 := t0
             goto .ret
             .L43:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:314
             r_s0 = mem64[stack + frame.l6]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:315
             if r_s0 >u r_s1 then
             r_s0 := r_s1
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:316
             a0 = mem64[stack + frame.l3]
             a1 := r_s4
             a2 := r_s0
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:317
             t0 := r_s0
             r0 := t0
         .ret:
@@ -1674,10 +2156,16 @@ extract_str_arg:
         ret
     end
 
+// @hydro-local extract_str_span vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 320 1 2 0 8 7
+// @hydro-local extract_str_span nargs u32 user/lib/milotic/kahlua/bridge.hydro 320 1 0 0 4 7
+// @hydro-local extract_str_span arg_idx u32 user/lib/milotic/kahlua/bridge.hydro 320 1 1 0 4 7
+// @hydro-local extract_str_span p const*u8 user/lib/milotic/kahlua/bridge.hydro 322 1 3 0 8 6
+// @hydro-local extract_str_span l u64 user/lib/milotic/kahlua/bridge.hydro 322 1 4 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:320
 align 4
 extract_str_span:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -1687,6 +2175,7 @@ extract_str_span:
             r_s0:32 := r_s0:32
             r_s1 := a2
             r_s1:32 := r_s1:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:321
             if r_s0 <=u r_s1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -1695,6 +2184,7 @@ extract_str_span:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:322
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -1704,6 +2194,7 @@ extract_str_span:
             invoke extract_str
             r_s3 := r0
             r_s4 := r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:323
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -1714,10 +2205,17 @@ extract_str_span:
         ret
     end
 
+// @hydro-local extract_int_arg vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 326 1 3 0 8 7
+// @hydro-local extract_int_arg nargs u32 user/lib/milotic/kahlua/bridge.hydro 326 1 0 0 4 7
+// @hydro-local extract_int_arg arg_idx u32 user/lib/milotic/kahlua/bridge.hydro 326 1 1 0 4 7
+// @hydro-local extract_int_arg default_val i64 user/lib/milotic/kahlua/bridge.hydro 326 1 2 0 8 7
+// @hydro-local extract_int_arg v i64 user/lib/milotic/kahlua/bridge.hydro 328 1 4 0 8 6
+// @hydro-local extract_int_arg ok bool user/lib/milotic/kahlua/bridge.hydro 328 0 0 0 1 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:326
 align 4
 extract_int_arg:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -1728,11 +2226,13 @@ extract_int_arg:
             r_s1 := a2
             r_s1:32 := r_s1:32
             r_s2 := a3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:327
             if r_s0 <=u r_s1 then
             t0 := r_s2
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:328
             a0 := r_s3
             a1 := r_s0
             a2 := r_s1
@@ -1742,12 +2242,14 @@ extract_int_arg:
             invoke extract_int
             r_s4 := r0
             mem64[stack + frame.l5] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:329
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
             t0 := r_s4
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:330
             t0 := r_s2
             r0 := t0
         .ret:
@@ -1755,10 +2257,13 @@ extract_int_arg:
         ret
     end
 
+// @hydro-local push_nil_result vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 333 1 0 0 8 7
+// @hydro-local push_nil_result nargs u32 user/lib/milotic/kahlua/bridge.hydro 333 1 1 0 4 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:333
 align 4
 push_nil_result:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
@@ -1766,6 +2271,7 @@ push_nil_result:
             r_s0 := a0
             r_s1 := a1
             r_s1:32 := r_s1:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:334
             a0 := r_s0
             a1 := r_s1
             a2 = 0
@@ -1773,6 +2279,7 @@ push_nil_result:
             t0 := r0
             a0 := t0
             invoke klua.kahlua_val_set_nil
+        // @loc user/lib/milotic/kahlua/bridge.hydro:335
             t0 = 1
             r0 := t0
         .ret:
@@ -1780,10 +2287,14 @@ push_nil_result:
         ret
     end
 
+// @hydro-local push_bool_result vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 338 1 0 0 8 7
+// @hydro-local push_bool_result nargs u32 user/lib/milotic/kahlua/bridge.hydro 338 1 1 0 4 7
+// @hydro-local push_bool_result ok u32 user/lib/milotic/kahlua/bridge.hydro 338 1 2 0 4 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:338
 align 4
 push_bool_result:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -1793,6 +2304,7 @@ push_bool_result:
             r_s1:32 := r_s1:32
             r_s2 := a2
             r_s2:32 := r_s2:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:339
             a0 := r_s0
             a1 := r_s1
             a2 = 0
@@ -1803,6 +2315,7 @@ push_bool_result:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke klua.kahlua_val_set_bool
+        // @loc user/lib/milotic/kahlua/bridge.hydro:340
             t0 = 1
             r0 := t0
         .ret:
@@ -1810,10 +2323,14 @@ push_bool_result:
         ret
     end
 
+// @hydro-local push_int_result vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 343 1 0 0 8 7
+// @hydro-local push_int_result nargs u32 user/lib/milotic/kahlua/bridge.hydro 343 1 1 0 4 7
+// @hydro-local push_int_result val i64 user/lib/milotic/kahlua/bridge.hydro 343 1 2 0 8 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:343
 align 4
 push_int_result:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -1822,6 +2339,7 @@ push_int_result:
             r_s1 := a1
             r_s1:32 := r_s1:32
             r_s2 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:344
             a0 := r_s0
             a1 := r_s1
             a2 = 0
@@ -1832,6 +2350,7 @@ push_int_result:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke klua.kahlua_val_set_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:345
             t0 = 1
             r0 := t0
         .ret:
@@ -1839,10 +2358,16 @@ push_int_result:
         ret
     end
 
+// @hydro-local push_str_result vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 348 1 1 0 8 7
+// @hydro-local push_str_result nargs u32 user/lib/milotic/kahlua/bridge.hydro 348 1 3 0 4 7
+// @hydro-local push_str_result ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 348 1 2 0 8 7
+// @hydro-local push_str_result len u64 user/lib/milotic/kahlua/bridge.hydro 348 1 4 0 8 7
+// @hydro-local push_str_result dst *u8 user/lib/milotic/kahlua/bridge.hydro 349 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:348
 align 4
 push_str_result:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -1852,20 +2377,25 @@ push_str_result:
             r_s3:32 := r_s3:32
             r_s2 := a2
             r_s4 := a3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:349
             a0 := r_s1
             a1 := r_s3
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:350
             t0 := r_s2
             if t0 == 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:351
             a0 := r_s0
             invoke klua.kahlua_val_set_nil
+        // @loc user/lib/milotic/kahlua/bridge.hydro:352
             t0 = 1
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:354
             a0 := r_s1
             a1 := r_s0
             a2 := r_s2
@@ -1875,9 +2405,11 @@ push_str_result:
             if t0 ~= 0 then
                 goto .L45
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:355
             a0 := r_s0
             invoke klua.kahlua_val_set_nil
             .L45:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:357
             t0 = 1
             r0 := t0
         .ret:
@@ -1885,20 +2417,41 @@ push_str_result:
         ret
     end
 
+// @hydro-local set_table_str_field vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 360 1 0 0 8 7
+// @hydro-local set_table_str_field tbl *u8 user/lib/milotic/kahlua/bridge.hydro 360 1 1 0 8 7
+// @hydro-local set_table_str_field k_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 360 1 2 0 8 7
+// @hydro-local set_table_str_field k_len u64 user/lib/milotic/kahlua/bridge.hydro 360 1 3 0 8 7
+// @hydro-local set_table_str_field v_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 360 1 4 0 8 7
+// @hydro-local set_table_str_field v_len u64 user/lib/milotic/kahlua/bridge.hydro 360 0 0 0 8 3
+// @hydro-local set_table_str_field kv [16]u8 user/lib/milotic/kahlua/bridge.hydro 361 0 0 8 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:360
 align 4
 set_table_str_field:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u8[16], e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u8[16], e0: u64), outargs 48, align 16
+            r_s4 := t0
+            t0 := t1
+            mem64[stack + frame.l5] = t0
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-            r_s4 := a4
-            mem64[stack + frame.l5] = a5
+        // @loc user/lib/milotic/kahlua/bridge.hydro:361
+        // @loc user/lib/milotic/kahlua/bridge.hydro:362
             a0 := r_s0
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
@@ -1915,6 +2468,7 @@ set_table_str_field:
             end
             goto .ret
             .L46:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:363
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -1924,7 +2478,13 @@ set_table_str_field:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke klua.kahlua_table_set_cstr
             t0 := r0
             t0 = sext32(t0)
@@ -1933,19 +2493,35 @@ set_table_str_field:
         ret
     end
 
+// @hydro-local set_table_int_field vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 366 1 0 0 8 7
+// @hydro-local set_table_int_field tbl *u8 user/lib/milotic/kahlua/bridge.hydro 366 1 1 0 8 7
+// @hydro-local set_table_int_field k_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 366 1 2 0 8 7
+// @hydro-local set_table_int_field k_len u64 user/lib/milotic/kahlua/bridge.hydro 366 1 3 0 8 7
+// @hydro-local set_table_int_field val i64 user/lib/milotic/kahlua/bridge.hydro 366 1 4 0 8 7
+// @hydro-local set_table_int_field kv [16]u8 user/lib/milotic/kahlua/bridge.hydro 367 0 0 0 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:366
 align 4
 set_table_int_field:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[16], e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[16], e0: u64), outargs 48, align 16
+            r_s4 := t0
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-            r_s4 := a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:367
+        // @loc user/lib/milotic/kahlua/bridge.hydro:368
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1954,6 +2530,7 @@ set_table_int_field:
             a0 := t0
             a1 := r_s4
             invoke klua.kahlua_val_set_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:369
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -1963,7 +2540,13 @@ set_table_int_field:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke klua.kahlua_table_set_cstr
             t0 := r0
             t0 = sext32(t0)
@@ -1972,20 +2555,36 @@ set_table_int_field:
         ret
     end
 
+// @hydro-local set_table_bool_field vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 372 1 0 0 8 7
+// @hydro-local set_table_bool_field tbl *u8 user/lib/milotic/kahlua/bridge.hydro 372 1 1 0 8 7
+// @hydro-local set_table_bool_field k_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 372 1 2 0 8 7
+// @hydro-local set_table_bool_field k_len u64 user/lib/milotic/kahlua/bridge.hydro 372 1 3 0 8 7
+// @hydro-local set_table_bool_field val u32 user/lib/milotic/kahlua/bridge.hydro 372 1 4 0 4 7
+// @hydro-local set_table_bool_field kv [16]u8 user/lib/milotic/kahlua/bridge.hydro 373 0 0 0 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:372
 align 4
 set_table_bool_field:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[16], e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[16], e0: u64), outargs 48, align 16
+            t0:32 := t0:32
+            r_s4 := t0
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-            r_s4 := a4
-            r_s4:32 := r_s4:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:373
+        // @loc user/lib/milotic/kahlua/bridge.hydro:374
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1994,6 +2593,7 @@ set_table_bool_field:
             a0 := t0
             a1 := r_s4
             invoke klua.kahlua_val_set_bool
+        // @loc user/lib/milotic/kahlua/bridge.hydro:375
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -2003,7 +2603,13 @@ set_table_bool_field:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke klua.kahlua_table_set_cstr
             t0 := r0
             t0 = sext32(t0)
@@ -2012,19 +2618,35 @@ set_table_bool_field:
         ret
     end
 
+// @hydro-local set_vm_global_bytes vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 378 1 0 0 8 7
+// @hydro-local set_vm_global_bytes name const*u8 user/lib/milotic/kahlua/bridge.hydro 378 1 1 0 8 7
+// @hydro-local set_vm_global_bytes nlen u64 user/lib/milotic/kahlua/bridge.hydro 378 1 2 0 8 7
+// @hydro-local set_vm_global_bytes ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 378 1 3 0 8 7
+// @hydro-local set_vm_global_bytes len u64 user/lib/milotic/kahlua/bridge.hydro 378 1 4 0 8 7
+// @hydro-local set_vm_global_bytes kv [16]u8 user/lib/milotic/kahlua/bridge.hydro 379 0 0 0 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:378
 align 4
 set_vm_global_bytes:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[16], e0: u64), align 16
+            r_s4 := t0
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-            r_s4 := a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:379
+        // @loc user/lib/milotic/kahlua/bridge.hydro:380
             a0 := r_s0
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
@@ -2041,6 +2663,7 @@ set_vm_global_bytes:
             end
             goto .ret
             .L47:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:381
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -2058,10 +2681,16 @@ set_vm_global_bytes:
         ret
     end
 
+// @hydro-local set_vm_global_int vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 384 1 0 0 8 7
+// @hydro-local set_vm_global_int name const*u8 user/lib/milotic/kahlua/bridge.hydro 384 1 1 0 8 7
+// @hydro-local set_vm_global_int nlen u64 user/lib/milotic/kahlua/bridge.hydro 384 1 2 0 8 7
+// @hydro-local set_vm_global_int val i64 user/lib/milotic/kahlua/bridge.hydro 384 1 3 0 8 7
+// @hydro-local set_vm_global_int kv [16]u8 user/lib/milotic/kahlua/bridge.hydro 385 0 0 0 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:384
 align 4
 set_vm_global_int:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -2070,6 +2699,8 @@ set_vm_global_int:
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:385
+        // @loc user/lib/milotic/kahlua/bridge.hydro:386
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2078,6 +2709,7 @@ set_vm_global_int:
             a0 := t0
             a1 := r_s3
             invoke klua.kahlua_val_set_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:387
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -2095,19 +2727,37 @@ set_vm_global_int:
         ret
     end
 
+// @hydro-local copy_vm_global_bytes vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 390 1 2 0 8 7
+// @hydro-local copy_vm_global_bytes name const*u8 user/lib/milotic/kahlua/bridge.hydro 390 1 3 0 8 7
+// @hydro-local copy_vm_global_bytes nlen u64 user/lib/milotic/kahlua/bridge.hydro 390 1 4 0 8 7
+// @hydro-local copy_vm_global_bytes dst *u8 user/lib/milotic/kahlua/bridge.hydro 390 0 0 0 8 3
+// @hydro-local copy_vm_global_bytes cap u64 user/lib/milotic/kahlua/bridge.hydro 390 0 0 8 8 3
+// @hydro-local copy_vm_global_bytes kv [16]u8 user/lib/milotic/kahlua/bridge.hydro 391 0 0 16 16 2
+// @hydro-local copy_vm_global_bytes sp const*u8 user/lib/milotic/kahlua/bridge.hydro 393 1 1 0 8 6
+// @hydro-local copy_vm_global_bytes sl u64 user/lib/milotic/kahlua/bridge.hydro 393 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:390
 align 4
 copy_vm_global_bytes:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u8[16], e0: u64), align 16
+            mem64[stack + frame.l4] = t0
             r_s2 := a0
             r_s3 := a1
             r_s4 := a2
             mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:391
+        // @loc user/lib/milotic/kahlua/bridge.hydro:392
             a0 := r_s2
             a1 := r_s3
             a2 := r_s4
@@ -2126,6 +2776,7 @@ copy_vm_global_bytes:
             r0 := t0
             goto .ret
             .L48:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:393
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2135,6 +2786,7 @@ copy_vm_global_bytes:
             invoke extract_str
             r_s1 := r0
             r_s0 := r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:394
             t0 := r_s1
             if t0 == 0 then
                 goto .L50
@@ -2151,10 +2803,12 @@ copy_vm_global_bytes:
             r0 := t0
             goto .ret
             .L49:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:395
             a0 = mem64[stack + frame.l3]
             a1 := r_s1
             a2 := r_s0
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:396
             t0 := r_s0
             r0 := t0
         .ret:
@@ -2162,28 +2816,39 @@ copy_vm_global_bytes:
         ret
     end
 
+// @hydro-local resolve_node_arg tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 399 1 1 0 8 7
+// @hydro-local resolve_node_arg v const*u8 user/lib/milotic/kahlua/bridge.hydro 399 1 2 0 8 7
+// @hydro-local resolve_node_arg tag u32 user/lib/milotic/kahlua/bridge.hydro 400 1 3 0 4 6
+// @hydro-local resolve_node_arg id_p const*u8 user/lib/milotic/kahlua/bridge.hydro 402 1 4 0 8 6
+// @hydro-local resolve_node_arg id_l u64 user/lib/milotic/kahlua/bridge.hydro 402 0 0 0 8 2
+// @hydro-local resolve_node_arg id i64 user/lib/milotic/kahlua/bridge.hydro 406 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:399
 align 4
 resolve_node_arg:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:400
             a0 := r_s2
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:401
             t0 = 4
             t0:32 := t0:32
             if r_s3 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:402
             a0 := r_s2
             invoke klua.kahlua_val_as_str
             r_s4 := r0
             mem64[stack + frame.l4] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:403
             t0 := r_s4
             if t0 == 0 then
             t0 = 1
@@ -2192,19 +2857,23 @@ resolve_node_arg:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:404
             a0 := r_s1
             a1 := r_s4
             a2 = mem64[stack + frame.l4]
             invoke milotic.find_by_id
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:405
             t0 = 2
             t0:32 := t0:32
             if r_s3 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:406
             a0 := r_s2
             invoke klua.kahlua_val_as_int
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:407
             if r_s0 <s 0 then
                 goto .L51
             end
@@ -2216,6 +2885,7 @@ resolve_node_arg:
             if t0 >=u t1 then
                 goto .L51
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:408
             a0 := r_s1
             t0 := r_s0
             t0 = sext32(t0)
@@ -2224,6 +2894,7 @@ resolve_node_arg:
             t0 := r0
             t0 = mem8[t0 + 24]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:409
             t0 := r_s0
             t0 = sext32(t0)
             r0 := t0
@@ -2232,6 +2903,7 @@ resolve_node_arg:
             .L51:
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:413
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -2241,21 +2913,27 @@ resolve_node_arg:
         ret
     end
 
+// @hydro-local dismiss_toast b *BridgeState user/lib/milotic/kahlua/bridge.hydro 420 1 0 0 8 7
+// @hydro-local dismiss_toast tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 422 1 1 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:420
 align 4
 dismiss_toast:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:421
             t0 = mem8[r_s0 + 48]
             if t0 == 0 then
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:422
             t0 = mem64[r_s0]
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:423
             a0 := r_s1
             t0 := r_s1
             t1 = 9496
@@ -2265,16 +2943,22 @@ dismiss_toast:
             invoke mtypes.overlay_anim_start_close
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:424
             t0 = 1
             mem32[r_s1 + 200] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:425
             t0 = 1
             mem8[r_s0 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:426
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:428
             t0 = 0
             mem8[r_s0 + 48] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:429
             t0 = smem32[r_s0 + 40]
             if t0 >=s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:430
             a0 := r_s1
             t0 = smem32[r_s0 + 40]
             a1 := t0
@@ -2284,13 +2968,17 @@ dismiss_toast:
             invoke milotic.add_class
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:431
             t0 = 1
             mem8[r_s0 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:432
             t0 = 1
             mem8[r_s0 + 33] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:434
             t0 = 1
             mem32[r_s1 + 200] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:435
             t0 = 1
             mem8[r_s0 + 34] = t0
         .ret:
@@ -2298,17 +2986,22 @@ dismiss_toast:
         ret
     end
 
+// @hydro-local tick_toast_close b *BridgeState user/lib/milotic/kahlua/bridge.hydro 438 1 0 0 8 7
+// @hydro-local tick_toast_close tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 439 1 1 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:438
 align 4
 tick_toast_close:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:439
             t0 = mem64[r_s0]
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:440
             t0 = mem8[r_s0 + 48]
             if t0 == 0 then
                 goto .L52
@@ -2327,10 +3020,13 @@ tick_toast_close:
             if t0 ~= 0 then
                 goto .L52
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:441
             t0 = 0
             mem8[r_s0 + 48] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:442
             t0 = smem32[r_s0 + 40]
             if t0 >=s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:443
             a0 := r_s1
             t0 = smem32[r_s0 + 40]
             a1 := t0
@@ -2341,18 +3037,24 @@ tick_toast_close:
             t0 := r0
             t0:32 := t0:32
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:445
             t0 = 1
             mem8[r_s0 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:446
             t0 = 1
             mem8[r_s0 + 33] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:447
             t0 = 1
             mem32[r_s1 + 200] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:448
             t0 = 1
             mem8[r_s0 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:449
             t0 = 1
             r0 := t0
             goto .ret
             .L52:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:451
             t0 = 0
             r0 := t0
         .ret:
@@ -2360,22 +3062,37 @@ tick_toast_close:
         ret
     end
 
+// @hydro-local show_eval_error b *BridgeState user/lib/milotic/kahlua/bridge.hydro 454 1 1 0 8 7
+// @hydro-local show_eval_error err_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 454 1 3 0 8 7
+// @hydro-local show_eval_error err_len u64 user/lib/milotic/kahlua/bridge.hydro 454 0 0 0 8 3
+// @hydro-local show_eval_error err_code i32 user/lib/milotic/kahlua/bridge.hydro 454 0 0 8 4 3
+// @hydro-local show_eval_error tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 455 0 0 16 8 2
+// @hydro-local show_eval_error pos u64 user/lib/milotic/kahlua/bridge.hydro 456 1 0 0 8 6
+// @hydro-local show_eval_error end_i u64 user/lib/milotic/kahlua/bridge.hydro 459 1 2 0 8 6
+// @hydro-local show_eval_error start_i u64 user/lib/milotic/kahlua/bridge.hydro 463 0 0 24 8 2
+// @hydro-local show_eval_error i u64 user/lib/milotic/kahlua/bridge.hydro 467 0 0 32 8 0
+// @hydro-local show_eval_error ch u8 user/lib/milotic/kahlua/bridge.hydro 469 1 4 0 1 6
+// @hydro-local show_eval_error vw i32 user/lib/milotic/kahlua/bridge.hydro 497 0 0 40 4 2
+// @hydro-local show_eval_error vh i32 user/lib/milotic/kahlua/bridge.hydro 497 0 0 48 4 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:454
 align 4
 show_eval_error:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l7: u64, l8: u64, l10: u64, l11: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l7: u64, l8: u64, l10: u64, l11: u64, e0: u64, e1: u64), outargs 48, align 16
             r_s1 := a0
             r_s3 := a1
             mem64[stack + frame.l2] = a2
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:455
             t0 = mem64[r_s1]
             mem64[stack + frame.l4] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:456
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2387,10 +3104,18 @@ show_eval_error:
             a2 = 127
             addr.near @t0, _hstr_1992
             a3 := t0
-            a4 = 14
+            t0 = 14
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:458
             t0 := r_s3
             if t0 == 0 then
                 goto .L53
@@ -2399,7 +3124,9 @@ show_eval_error:
             if t0 <=u 0 then
                 goto .L53
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:459
             r_s2 = mem64[stack + frame.l2]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:460
             .L54:
             if r_s2 <=u 0 then
                 goto .L55
@@ -2423,11 +3150,14 @@ show_eval_error:
                 goto .L55
             end
             .L56:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:461
             r_s2 -= 1
             goto .L54
             .L55:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:463
             t0 := r_s2
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:464
             .L57:
             t0 = mem64[stack + frame.l7]
             if t0 <=u 0 then
@@ -2445,11 +3175,13 @@ show_eval_error:
             if t0 == 13 then
                 goto .L58
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:465
             t0 = mem64[stack + frame.l7]
             t0 -= 1
             mem64[stack + frame.l7] = t0
             goto .L57
             .L58:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:467
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l8] = t0
             t0 := r_s2
@@ -2460,21 +3192,26 @@ show_eval_error:
             if t0 >=u t1 then
                 goto .L61
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:468
             if r_s0 >=u 127 then
             goto .L61
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:469
             t0 = mem64[stack + frame.l8]
             t0 = mem8[r_s3 + t0]
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:470
             if r_s4 == 9 then
             r_s4 = 32
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:471
             if r_s4 <u 32 then
                 goto .L62
             end
             if r_s4 >=u 127 then
                 goto .L62
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:472
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e1] = t0
@@ -2485,6 +3222,7 @@ show_eval_error:
             t0 := r_s4
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:473
             r_s0 += 1
             .L62:
             .L60:
@@ -2494,9 +3232,12 @@ show_eval_error:
             goto .L59
             .L61:
             .L53:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:478
             if r_s0 == 14 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:479
             t0 = mem64[stack + frame.l3]
             if t0 == 1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:480
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2508,13 +3249,22 @@ show_eval_error:
             a2 = 127
             addr.near @t0, _hstr_2127
             a3 := t0
-            a4 = 15
+            t0 = 15
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:481
             t0 = mem64[stack + frame.l3]
             if t0 == 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:482
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2526,13 +3276,22 @@ show_eval_error:
             a2 = 127
             addr.near @t0, _hstr_2144
             a3 := t0
-            a4 = 15
+            t0 = 15
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:483
             t0 = mem64[stack + frame.l3]
             if t0 == 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:484
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2544,13 +3303,22 @@ show_eval_error:
             a2 = 127
             addr.near @t0, _hstr_2161
             a3 := t0
-            a4 = 14
+            t0 = 14
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:485
             t0 = mem64[stack + frame.l3]
             if t0 == 4 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:486
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2562,11 +3330,19 @@ show_eval_error:
             a2 = 127
             addr.near @t0, _hstr_2178
             a3 := t0
-            a4 = 13
+            t0 = 13
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:488
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2578,7 +3354,14 @@ show_eval_error:
             a2 = 127
             addr.near @t0, _hstr_2192
             a3 := t0
-            a4 = 13
+            t0 = 13
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
@@ -2587,6 +3370,7 @@ show_eval_error:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:492
             t0 := r_s1
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -2597,15 +3381,20 @@ show_eval_error:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:493
             t0 := r_s0
             t0:32 := t0:32
             mem32[r_s1 + 56] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:494
             t0 = 1
             mem8[r_s1 + 48] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:495
             t0 = 0
             mem32[r_s1 + 52] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:496
             t0 = 0
             mem8[r_s1 + 49] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:497
             a0 := r_s1
             invoke get_viewport
             t0 := r0
@@ -2614,15 +3403,31 @@ show_eval_error:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:498
             t0 := r_s1
             t0 += 64
             a0 := t0
             a1 = 3
             a2 = 3
             a3 = 18
-            a4 = mem64[stack + frame.l10]
-            a5 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l10]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l11]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke init_place_spec
+        // @loc user/lib/milotic/kahlua/bridge.hydro:499
             a0 = mem64[stack + frame.l4]
             t0 = mem64[stack + frame.l4]
             t1 = 9496
@@ -2630,6 +3435,7 @@ show_eval_error:
             a1 := t0
             movi @a2, 120000000
             invoke mtypes.overlay_anim_start_open
+        // @loc user/lib/milotic/kahlua/bridge.hydro:500
             t0 = smem32[r_s1 + 40]
             if t0 <s 0 then
                 goto .L63
@@ -2638,6 +3444,7 @@ show_eval_error:
             if t0 <s 0 then
                 goto .L63
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:501
             a0 = mem64[stack + frame.l4]
             t0 = smem32[r_s1 + 44]
             a1 := t0
@@ -2652,6 +3459,7 @@ show_eval_error:
             invoke milotic.set_text
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:502
             a0 = mem64[stack + frame.l4]
             t0 = smem32[r_s1 + 40]
             a1 := t0
@@ -2661,17 +3469,21 @@ show_eval_error:
             invoke milotic.remove_class
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:503
             t0 = 1
             mem8[r_s1 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:504
             t0 = 1
             mem8[r_s1 + 33] = t0
             .L63:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:506
             t0 = mem64[stack + frame.l4]
             t0 += 200
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:507
             t0 = 1
             mem8[r_s1 + 34] = t0
         .ret:
@@ -2679,19 +3491,36 @@ show_eval_error:
         ret
     end
 
+// @hydro-local solve_toast_rect b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 510 1 2 0 8 7
+// @hydro-local solve_toast_rect fonts *font.Service user/lib/milotic/kahlua/bridge.hydro 510 0 0 0 8 3
+// @hydro-local solve_toast_rect out_rect *mtypes.Rect user/lib/milotic/kahlua/bridge.hydro 510 0 0 8 8 3
+// @hydro-local solve_toast_rect tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 511 1 4 0 8 6
+// @hydro-local solve_toast_rect vw i32 user/lib/milotic/kahlua/bridge.hydro 512 0 0 16 4 2
+// @hydro-local solve_toast_rect vh i32 user/lib/milotic/kahlua/bridge.hydro 512 0 0 24 4 2
+// @hydro-local solve_toast_rect ts_1x u32 user/lib/milotic/kahlua/bridge.hydro 514 0 0 32 4 2
+// @hydro-local solve_toast_rect dp font.DrawParams user/lib/milotic/kahlua/bridge.hydro 515 0 0 40 32 2
+// @hydro-local solve_toast_rect text_w_pt i32 user/lib/milotic/kahlua/bridge.hydro 521 0 0 72 4 2
+// @hydro-local solve_toast_rect tw_q6 i32 user/lib/milotic/kahlua/bridge.hydro 523 0 0 80 4 2
+// @hydro-local solve_toast_rect sp const*mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 529 1 1 0 8 6
+// @hydro-local solve_toast_rect pill_w_pt i32 user/lib/milotic/kahlua/bridge.hydro 530 1 0 0 4 6
+// @hydro-local solve_toast_rect max_vw i32 user/lib/milotic/kahlua/bridge.hydro 541 1 3 0 4 6
+// @hydro-local solve_toast_rect pill_h_pt i32 user/lib/milotic/kahlua/bridge.hydro 545 0 0 88 4 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:510
 align 4
 solve_toast_rect:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u8[32], l8: u64, l9: u64, l13: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u8[32], l8: u64, l9: u64, l13: u64, e0: u64, e1: u64), outargs 48, align 16
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:511
             t0 = mem64[r_s2]
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:512
             a0 := r_s2
             invoke get_viewport
             t0 := r0
@@ -2700,6 +3529,7 @@ solve_toast_rect:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:514
             movi @t0, 65536
             t0:32 := t0:32
             a0 := t0
@@ -2713,6 +3543,7 @@ solve_toast_rect:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:515
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2737,6 +3568,7 @@ solve_toast_rect:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:521
             t0 = mem32[r_s2 + 56]
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -2756,6 +3588,7 @@ solve_toast_rect:
             t0 *= t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:522
             t0 = mem64[stack + frame.l1]
             if t0 == 0 then
                 goto .L64
@@ -2764,6 +3597,7 @@ solve_toast_rect:
             if t0 <=u 0 then
                 goto .L64
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:523
             a0 = mem64[stack + frame.l1]
             addr_stack @t0, frame.l7
             a1 := t0
@@ -2780,8 +3614,10 @@ solve_toast_rect:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:524
             t0 = mem64[stack + frame.l9]
             if t0 >s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:525
             t0 = mem64[stack + frame.l9]
             t0 += 63
             t0 = sext32(t0)
@@ -2789,13 +3625,16 @@ solve_toast_rect:
             mem64[stack + frame.l8] = t0
             end
             .L64:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:529
             t0 := r_s2
             t0 += 64
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:530
             t0 = mem64[stack + frame.l8]
             t0 += 32
             t0 = sext32(t0)
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:531
             t0 = mem8[r_s1 + 2]
             t1 = 4
             t0 &= t1
@@ -2806,9 +3645,11 @@ solve_toast_rect:
             if t0 <=s r_s0 then
                 goto .L65
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:532
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
             .L65:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:534
             t0 = smem32[r_s1 + 36]
             if t0 <=s 0 then
                 goto .L66
@@ -2817,12 +3658,15 @@ solve_toast_rect:
             if r_s0 >=s t0 then
                 goto .L66
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:535
             t0 = smem32[r_s1 + 36]
             r_s0 := t0
             .L66:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:537
             if r_s0 <s 80 then
             r_s0 = 80
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:538
             t0 = smem32[r_s1 + 40]
             if t0 <=s 0 then
                 goto .L67
@@ -2831,19 +3675,24 @@ solve_toast_rect:
             if r_s0 <=s t0 then
                 goto .L67
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:539
             t0 = smem32[r_s1 + 40]
             r_s0 := t0
             .L67:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:541
             t0 = mem64[stack + frame.l4]
             t0 -= 16
             t0 = sext32(t0)
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:542
             if r_s3 <s 80 then
             r_s3 = 80
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:543
             if r_s0 >s r_s3 then
             r_s0 := r_s3
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:545
             t0 = 36
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -2858,28 +3707,78 @@ solve_toast_rect:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:546
             a0 := r_s1
             a1 := r_s0
             a2 = mem64[stack + frame.l13]
             a3 = mem64[stack + frame.l4]
-            a4 = mem64[stack + frame.l5]
-            a5 = mem64[stack + frame.l2]
+            t0 = mem64[stack + frame.l5]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l2]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke mtypes.solve_anchored_rect
         .ret:
         end
         ret
     end
 
+// @hydro-local paint_toast_fallback b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 549 1 1 0 8 7
+// @hydro-local paint_toast_fallback ctx const*mtypes.PaintContext user/lib/milotic/kahlua/bridge.hydro 549 1 0 0 8 7
+// @hydro-local paint_toast_fallback tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 553 0 0 0 8 2
+// @hydro-local paint_toast_fallback q16 u32 user/lib/milotic/kahlua/bridge.hydro 554 0 0 8 4 2
+// @hydro-local paint_toast_fallback alpha_u8 u32 user/lib/milotic/kahlua/bridge.hydro 555 1 2 0 4 6
+// @hydro-local paint_toast_fallback sc u32 user/lib/milotic/kahlua/bridge.hydro 562 1 3 0 4 6
+// @hydro-local paint_toast_fallback tsc u32 user/lib/milotic/kahlua/bridge.hydro 564 0 0 16 4 2
+// @hydro-local paint_toast_fallback pad_x i32 user/lib/milotic/kahlua/bridge.hydro 565 0 0 24 4 2
+// @hydro-local paint_toast_fallback ppem_q6 u32 user/lib/milotic/kahlua/bridge.hydro 566 0 0 32 4 2
+// @hydro-local paint_toast_fallback face u32 user/lib/milotic/kahlua/bridge.hydro 567 0 0 40 4 2
+// @hydro-local paint_toast_fallback r_pt mtypes.Rect user/lib/milotic/kahlua/bridge.hydro 569 0 0 48 16 2
+// @hydro-local paint_toast_fallback rpl u8 user/lib/milotic/kahlua/bridge.hydro 570 0 0 64 1 2
+// @hydro-local paint_toast_fallback max_slide i32 user/lib/milotic/kahlua/bridge.hydro 571 0 0 72 4 2
+// @hydro-local paint_toast_fallback slide_px i32 user/lib/milotic/kahlua/bridge.hydro 573 0 0 80 4 2
+// @hydro-local paint_toast_fallback dy_slide i32 user/lib/milotic/kahlua/bridge.hydro 574 0 0 88 4 2
+// @hydro-local paint_toast_fallback px i32 user/lib/milotic/kahlua/bridge.hydro 577 0 0 96 4 2
+// @hydro-local paint_toast_fallback py i32 user/lib/milotic/kahlua/bridge.hydro 578 1 4 0 4 6
+// @hydro-local paint_toast_fallback pill_w i32 user/lib/milotic/kahlua/bridge.hydro 579 0 0 104 4 2
+// @hydro-local paint_toast_fallback pill_h i32 user/lib/milotic/kahlua/bridge.hydro 580 0 0 112 4 2
+// @hydro-local paint_toast_fallback dp font.DrawParams user/lib/milotic/kahlua/bridge.hydro 582 0 0 120 32 2
+// @hydro-local paint_toast_fallback text_w i32 user/lib/milotic/kahlua/bridge.hydro 588 0 0 152 4 2
+// @hydro-local paint_toast_fallback tw_q6 i32 user/lib/milotic/kahlua/bridge.hydro 590 0 0 160 4 2
+// @hydro-local paint_toast_fallback rad i32 user/lib/milotic/kahlua/bridge.hydro 594 0 0 168 4 2
+// @hydro-local paint_toast_fallback elev effects.ElevationSpec user/lib/milotic/kahlua/bridge.hydro 595 0 0 176 36 2
+// @hydro-local paint_toast_fallback box surf.RoundedBoxSpec user/lib/milotic/kahlua/bridge.hydro 605 0 0 216 40 2
+// @hydro-local paint_toast_fallback lm font.LineMetrics user/lib/milotic/kahlua/bridge.hydro 617 0 0 256 24 2
+// @hydro-local paint_toast_fallback asc i32 user/lib/milotic/kahlua/bridge.hydro 618 0 0 280 4 2
+// @hydro-local paint_toast_fallback lh i32 user/lib/milotic/kahlua/bridge.hydro 619 0 0 288 4 2
+// @hydro-local paint_toast_fallback cap_h i32 user/lib/milotic/kahlua/bridge.hydro 620 0 0 296 4 2
+// @hydro-local paint_toast_fallback base_y i32 user/lib/milotic/kahlua/bridge.hydro 626 0 0 304 4 2
+// @hydro-local paint_toast_fallback draw_x i32 user/lib/milotic/kahlua/bridge.hydro 632 0 0 312 4 2
+// @hydro-local paint_toast_fallback avail_w i32 user/lib/milotic/kahlua/bridge.hydro 633 0 0 320 4 2
+// @hydro-local paint_toast_fallback prev_clip mtypes.ClipRect user/lib/milotic/kahlua/bridge.hydro 639 0 0 328 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:549
 align 4
 paint_toast_fallback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u8[16], l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l17: u64, l18: u64, l19: u8[32], l20: u64, l21: u64, l22: u64, l23: u8[32], l24: u8[40], l25: u8[24], l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u8[16], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u8[16], l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l17: u64, l18: u64, l19: u8[32], l20: u64, l21: u64, l22: u64, l23: u8[40], l24: u8[40], l25: u8[24], l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u8[16], e0: u64), outargs 48, align 16
             r_s1 := a0
             r_s0 := a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:550
             t0 = mem8[r_s1 + 48]
             if t0 == 0 then
                 goto .L69
@@ -2891,6 +3790,7 @@ paint_toast_fallback:
             .L69:
             goto .ret
             .L68:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:551
             t0 = smem32[r_s1 + 40]
             if t0 <s 0 then
                 goto .L70
@@ -2901,6 +3801,7 @@ paint_toast_fallback:
             end
             goto .ret
             .L70:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:552
             a0 := r_s0
             invoke sink.valid
             t0 := r0
@@ -2909,17 +3810,22 @@ paint_toast_fallback:
             end
             goto .ret
             .L71:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:553
             t0 = mem64[r_s1]
             mem64[stack + frame.l2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:554
             t0 = mem64[stack + frame.l2]
             t1 = 9496
             t0 += t1
             t0 = mem32[t0]
             mem64[stack + frame.l3] = t0
-            r_s3 = 255
+        // @loc user/lib/milotic/kahlua/bridge.hydro:555
+            r_s2 = 255
+        // @loc user/lib/milotic/kahlua/bridge.hydro:556
             t0 = mem64[stack + frame.l3]
             movi @t1, 65536
             if t0 <u t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:557
             t0 = mem64[stack + frame.l3]
             t1 = 255
             t0 *= t1
@@ -2928,22 +3834,27 @@ paint_toast_fallback:
             t0 += t1
             t0:32 := t0:32
             t0 >>= 16
-            r_s3 := t0
-            if r_s3 >u 255 then
-            r_s3 = 255
+            r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:558
+            if r_s2 >u 255 then
+            r_s2 = 255
             end
             end
-            if r_s3 == 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:560
+            if r_s2 == 0 then
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:562
             t0 = mem32[r_s1 + 16]
-            r_s2 := t0
-            if r_s2 == 0 then
+            r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:563
+            if r_s3 == 0 then
             movi @t0, 65536
             t0:32 := t0:32
-            r_s2 := t0
+            r_s3 := t0
             end
-            a0 := r_s2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:564
+            a0 := r_s3
             t0 = mem64[stack + frame.l2]
             t1 = 9425
             t0 += t1
@@ -2954,21 +3865,26 @@ paint_toast_fallback:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:565
             a0 = 16
-            a1 := r_s2
+            a1 := r_s3
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:566
             a0 = 13
             a1 = mem64[stack + frame.l6]
             invoke math.pt_to_ppem_q6
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:567
             t0 = 1
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:569
+        // @loc user/lib/milotic/kahlua/bridge.hydro:570
             a0 := r_s1
             t0 = mem64[r_s0 + 8]
             a1 := t0
@@ -2978,8 +3894,10 @@ paint_toast_fallback:
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:571
             t0 = 6
             mem64[stack + frame.l12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:572
             t0 = mem64[stack + frame.l2]
             t1 = 9496
             t0 += t1
@@ -2988,6 +3906,7 @@ paint_toast_fallback:
             t0 = 4
             mem64[stack + frame.l12] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:573
             a0 = mem64[stack + frame.l12]
             a1 = 0
             a2 = mem64[stack + frame.l3]
@@ -2995,15 +3914,17 @@ paint_toast_fallback:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s3
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:574
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:575
             t0 = mem64[stack + frame.l11]
             if t0 <=u 2 then
             t0 = mem64[stack + frame.l13]
@@ -3011,18 +3932,20 @@ paint_toast_fallback:
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:577
             addr_stack @t0, frame.l10
             t0 = smem32[t0]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s3
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:578
             addr_stack @t0, frame.l10
             t0 = smem32[t0 + 4]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s3
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -3030,22 +3953,25 @@ paint_toast_fallback:
             t0 += t1
             t0 = sext32(t0)
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:579
             addr_stack @t0, frame.l10
             t0 = smem32[t0 + 8]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s3
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:580
             addr_stack @t0, frame.l10
             t0 = smem32[t0 + 12]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s3
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:582
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3062,13 +3988,14 @@ paint_toast_fallback:
             t1 += 4
             mem32[t1] = t0
             movi @a0, 4294967295
-            a1 := r_s3
+            a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:588
             t0 = mem32[r_s1 + 56]
             t0 = sext32(t0)
             t1 = 7
@@ -3080,8 +4007,10 @@ paint_toast_fallback:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:589
             t0 = mem64[r_s0 + 8]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:590
             t0 = mem64[r_s0 + 8]
             a0 := t0
             addr_stack @t0, frame.l19
@@ -3099,6 +4028,7 @@ paint_toast_fallback:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:591
             t0 = mem64[stack + frame.l21]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l21]
@@ -3108,9 +4038,11 @@ paint_toast_fallback:
             mem64[stack + frame.l20] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:594
             t0 = mem64[stack + frame.l18]
             t0 >>>= 1
             mem64[stack + frame.l22] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:595
             addr_stack @t0, frame.l23
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l15]
@@ -3132,38 +4064,29 @@ paint_toast_fallback:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            a0 = 4
-            a1 := r_s2
-            invoke math.scale_q16_min1
-            t0 := r0
-            t0 = sext32(t0)
+            t0 = 2
+            t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 20
             mem32[t1] = t0
-            a0 = 12
-            a1 := r_s2
-            invoke math.scale_q16_min1
-            t0 := r0
-            t0 = sext32(t0)
+            t0 := r_s3
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            a0 = 96
-            a1 := r_s3
-            invoke blit.mul255
-            t0 := r0
-            t0:32 := t0:32
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            addr_stack @t0, frame.l23
-            t0 = mem32[t0 + 28]
-            if t0 >u 0 then
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            t1 += 32
+            mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:603
             a0 := r_s0
             addr_stack @t0, frame.l23
             a1 := t0
-            invoke sink.draw_shadow
-            end
+            invoke sink.draw_elevation_tier
+        // @loc user/lib/milotic/kahlua/bridge.hydro:605
             addr_stack @t0, frame.l24
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3193,7 +4116,7 @@ paint_toast_fallback:
             t1 += 16
             mem32[t1] = t0
             movi @a0, 3944882722
-            a1 := r_s3
+            a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
@@ -3201,7 +4124,7 @@ paint_toast_fallback:
             t1 += 24
             mem32[t1] = t0
             movi @a0, 3944356378
-            a1 := r_s3
+            a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
@@ -3209,7 +4132,7 @@ paint_toast_fallback:
             t1 += 28
             mem32[t1] = t0
             movi @a0, 620756991
-            a1 := r_s3
+            a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
@@ -3217,17 +4140,19 @@ paint_toast_fallback:
             t1 += 32
             mem32[t1] = t0
             movi @a0, 419430399
-            a1 := r_s3
+            a1 := r_s2
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:614
             a0 := r_s0
             addr_stack @t0, frame.l24
             a1 := t0
             invoke sink.draw_bordered_box
+        // @loc user/lib/milotic/kahlua/bridge.hydro:616
             t0 = mem64[r_s0 + 8]
             if t0 ~= 0 then
                 goto .L73
@@ -3239,16 +4164,21 @@ paint_toast_fallback:
                 goto .L72
             end
             .L73:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:617
+        // @loc user/lib/milotic/kahlua/bridge.hydro:618
             t0 = mem64[stack + frame.l8]
             t0 >>= 6
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:619
             t0 = mem64[stack + frame.l26]
             t0 += 4
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:620
             t0 = 0
             mem64[stack + frame.l28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:621
             t0 = mem64[r_s0 + 8]
             if t0 == 0 then
                 goto .L74
@@ -3264,9 +4194,11 @@ paint_toast_fallback:
             if t0 ~= 0 then
                 goto .L74
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:622
             addr_stack @t0, frame.l25
             t0 = smem32[t0]
             mem64[stack + frame.l26] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:623
             addr_stack @t0, frame.l25
             t0 = smem32[t0 + 8]
             if t0 >s 0 then
@@ -3274,6 +4206,7 @@ paint_toast_fallback:
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l27] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:624
             addr_stack @t0, frame.l25
             t0 = smem32[t0 + 16]
             if t0 >s 0 then
@@ -3282,6 +4215,7 @@ paint_toast_fallback:
             mem64[stack + frame.l28] = t0
             end
             .L74:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:626
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
@@ -3297,8 +4231,10 @@ paint_toast_fallback:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:627
             t0 = mem64[stack + frame.l28]
             if t0 >s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:628
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
@@ -3311,6 +4247,7 @@ paint_toast_fallback:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:629
             t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -3326,6 +4263,7 @@ paint_toast_fallback:
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:630
             t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -3342,11 +4280,13 @@ paint_toast_fallback:
             mem64[stack + frame.l29] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:632
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l7]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:633
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
@@ -3357,9 +4297,11 @@ paint_toast_fallback:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l31] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:634
             t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.l31]
             if t0 <s t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:635
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l7]
             t0 += t1
@@ -3376,6 +4318,7 @@ paint_toast_fallback:
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:637
             addr_stack @t0, frame.l19
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -3384,12 +4327,15 @@ paint_toast_fallback:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:638
             addr_stack @t0, frame.l19
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:639
+        // @loc user/lib/milotic/kahlua/bridge.hydro:640
             a0 := r_s0
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l7]
@@ -3409,12 +4355,25 @@ paint_toast_fallback:
             t1 = mem64[stack + frame.l18]
             t0 += t1
             t0 = sext32(t0)
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             addr_stack @t0, frame.l32
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke sink.push_clip
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:641
             a0 := r_s0
             addr_stack @t0, frame.l19
             a1 := t0
@@ -3430,6 +4389,7 @@ paint_toast_fallback:
             invoke sink.draw_text
             t0 := r0
             t0 = sext32(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:642
             a0 := r_s0
             addr_stack @t0, frame.l32
             a1 := t0
@@ -3441,10 +4401,14 @@ paint_toast_fallback:
         ret
     end
 
+// @hydro-local hid_key_name hid u32 user/lib/milotic/kahlua/bridge.hydro 651 1 0 0 4 7
+// @hydro-local hid_key_name out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 651 1 1 0 8 7
+// @hydro-local hid_key_name n u32 user/lib/milotic/kahlua/bridge.hydro 701 1 2 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:651
 align 4
 hid_key_name:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -3452,12 +4416,14 @@ hid_key_name:
             r_s0 := a0
             r_s0:32 := r_s0:32
             r_s1 := a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:652
             if r_s0 <u 4 then
                 goto .L75
             end
             if r_s0 >u 29 then
                 goto .L75
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:653
             t0 = 97
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -3469,17 +4435,20 @@ hid_key_name:
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:654
             t0 = 1
             r0 := t0
             goto .ret
             goto .L76
             .L75:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:655
             if r_s0 <u 30 then
                 goto .L77
             end
             if r_s0 >u 38 then
                 goto .L77
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:656
             t0 = 49
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -3491,18 +4460,23 @@ hid_key_name:
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:657
             t0 = 1
             r0 := t0
             goto .ret
             goto .L78
             .L77:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:658
             if r_s0 == 39 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:659
             t0 = 48
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:660
             t0 = 1
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:661
             if r_s0 == 40 then
                 goto .L80
             end
@@ -3510,56 +4484,71 @@ hid_key_name:
                 goto .L79
             end
             .L80:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:662
             a0 := r_s1
-            addr.near @t0, _hstr_3170
+            addr.near @t0, _hstr_3157
             a1 := t0
             a2 = 5
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:663
             t0 = 5
             r0 := t0
             goto .ret
             goto .L81
             .L79:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:664
             if r_s0 == 41 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:665
             a0 := r_s1
-            addr.near @t0, _hstr_3182
+            addr.near @t0, _hstr_3169
             a1 := t0
             a2 = 6
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:666
             t0 = 6
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:667
             if r_s0 == 42 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:668
             a0 := r_s1
-            addr.near @t0, _hstr_3194
+            addr.near @t0, _hstr_3181
             a1 := t0
             a2 = 9
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:669
             t0 = 9
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:670
             if r_s0 == 43 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:671
             a0 := r_s1
-            addr.near @t0, _hstr_3206
+            addr.near @t0, _hstr_3193
             a1 := t0
             a2 = 3
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:672
             t0 = 3
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:673
             if r_s0 == 44 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:674
             a0 := r_s1
-            addr.near @t0, _hstr_3218
+            addr.near @t0, _hstr_3205
             a1 := t0
             a2 = 5
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:675
             t0 = 5
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:676
             if r_s0 == 45 then
                 goto .L83
             end
@@ -3567,20 +4556,26 @@ hid_key_name:
                 goto .L82
             end
             .L83:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:677
             t0 = 45
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:678
             t0 = 1
             r0 := t0
             goto .ret
             goto .L84
             .L82:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:679
             if r_s0 == 46 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:680
             t0 = 61
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:681
             t0 = 1
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:682
             if r_s0 == 55 then
                 goto .L86
             end
@@ -3588,13 +4583,16 @@ hid_key_name:
                 goto .L85
             end
             .L86:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:683
             t0 = 46
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:684
             t0 = 1
             r0 := t0
             goto .ret
             goto .L87
             .L85:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:685
             if r_s0 == 56 then
                 goto .L89
             end
@@ -3602,33 +4600,43 @@ hid_key_name:
                 goto .L88
             end
             .L89:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:686
             t0 = 47
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:687
             t0 = 1
             r0 := t0
             goto .ret
             goto .L90
             .L88:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:688
             if r_s0 == 85 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:689
             t0 = 42
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:690
             t0 = 1
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:691
             if r_s0 == 87 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:692
             t0 = 43
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:693
             t0 = 1
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:694
             if r_s0 <u 89 then
                 goto .L91
             end
             if r_s0 >u 97 then
                 goto .L91
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:695
             t0 = 49
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -3640,33 +4648,42 @@ hid_key_name:
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:696
             t0 = 1
             r0 := t0
             goto .ret
             goto .L92
             .L91:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:697
             if r_s0 == 98 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:698
             t0 = 48
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:699
             t0 = 1
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:700
             if r_s0 <u 58 then
                 goto .L93
             end
             if r_s0 >u 69 then
                 goto .L93
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:701
             t0 := r_s0
             t0 -= 58
             t0:32 := t0:32
             t0 += 1
             t0:32 := t0:32
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:702
             t0 = 102
             mem8[r_s1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:703
             if r_s2 <u 10 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:704
             t0 = 48
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -3676,12 +4693,15 @@ hid_key_name:
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1 + 1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:705
             t0 = 2
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:707
             t0 = 49
             mem8[r_s1 + 1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:708
             t0 = 48
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -3693,98 +4713,126 @@ hid_key_name:
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1 + 2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:709
             t0 = 3
             r0 := t0
             goto .ret
             end
             goto .L94
             .L93:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:711
             if r_s0 == 74 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:712
             a0 := r_s1
-            addr.near @t0, _hstr_3395
+            addr.near @t0, _hstr_3382
             a1 := t0
             a2 = 4
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:713
             t0 = 4
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:714
             if r_s0 == 75 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:715
             a0 := r_s1
-            addr.near @t0, _hstr_3407
+            addr.near @t0, _hstr_3394
             a1 := t0
             a2 = 7
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:716
             t0 = 7
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:717
             if r_s0 == 76 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:718
             a0 := r_s1
-            addr.near @t0, _hstr_3419
+            addr.near @t0, _hstr_3406
             a1 := t0
             a2 = 6
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:719
             t0 = 6
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:720
             if r_s0 == 77 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:721
             a0 := r_s1
-            addr.near @t0, _hstr_3431
+            addr.near @t0, _hstr_3418
             a1 := t0
             a2 = 3
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:722
             t0 = 3
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:723
             if r_s0 == 78 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:724
             a0 := r_s1
-            addr.near @t0, _hstr_3443
+            addr.near @t0, _hstr_3430
             a1 := t0
             a2 = 9
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:725
             t0 = 9
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:726
             if r_s0 == 79 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:727
             a0 := r_s1
-            addr.near @t0, _hstr_3455
+            addr.near @t0, _hstr_3442
             a1 := t0
             a2 = 5
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:728
             t0 = 5
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:729
             if r_s0 == 80 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:730
             a0 := r_s1
-            addr.near @t0, _hstr_3467
+            addr.near @t0, _hstr_3454
             a1 := t0
             a2 = 4
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:731
             t0 = 4
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:732
             if r_s0 == 81 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:733
             a0 := r_s1
-            addr.near @t0, _hstr_3479
+            addr.near @t0, _hstr_3466
             a1 := t0
             a2 = 4
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:734
             t0 = 4
             r0 := t0
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:735
             if r_s0 == 82 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:736
             a0 := r_s1
-            addr.near @t0, _hstr_3491
+            addr.near @t0, _hstr_3478
             a1 := t0
             a2 = 2
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:737
             t0 = 2
             r0 := t0
             goto .ret
@@ -3814,6 +4862,7 @@ hid_key_name:
             end
             .L78:
             .L76:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:739
             t0 = 0
             r0 := t0
         .ret:
@@ -3821,10 +4870,15 @@ hid_key_name:
         ret
     end
 
+// @hydro-local store_clipboard_data b *BridgeState user/lib/milotic/kahlua/bridge.hydro 742 1 1 0 8 7
+// @hydro-local store_clipboard_data ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 742 1 2 0 8 7
+// @hydro-local store_clipboard_data len u64 user/lib/milotic/kahlua/bridge.hydro 742 1 3 0 8 7
+// @hydro-local store_clipboard_data c u64 user/lib/milotic/kahlua/bridge.hydro 743 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:742
 align 4
 store_clipboard_data:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -3832,10 +4886,13 @@ store_clipboard_data:
             r_s1 := a0
             r_s2 := a1
             r_s3 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:743
             r_s0 := r_s3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:744
             if r_s0 >u 1024 then
             r_s0 = 1024
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:745
             t0 := r_s2
             if t0 == 0 then
                 goto .L95
@@ -3843,6 +4900,7 @@ store_clipboard_data:
             if r_s0 <=u 0 then
                 goto .L95
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:746
             t0 := r_s1
             t0 += 1380
             mem64[stack + frame.e0] = t0
@@ -3853,11 +4911,13 @@ store_clipboard_data:
             a1 := r_s2
             a2 := r_s0
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:747
             t0 := r_s0
             t0:32 := t0:32
             mem32[r_s1 + 352] = t0
             goto .L96
             .L95:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:749
             t0 = 0
             mem32[r_s1 + 352] = t0
             .L96:
@@ -3866,27 +4926,42 @@ store_clipboard_data:
         ret
     end
 
+// @hydro-local format_clipboard_callback b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 753 1 3 0 8 7
+// @hydro-local format_clipboard_callback out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 753 1 2 0 8 7
+// @hydro-local format_clipboard_callback out_cap u64 user/lib/milotic/kahlua/bridge.hydro 753 1 1 0 8 7
+// @hydro-local format_clipboard_callback p u64 user/lib/milotic/kahlua/bridge.hydro 754 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:753
 align 4
 format_clipboard_callback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), outargs 48, align 16
             r_s3 := a0
             r_s2 := a1
             r_s1 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:754
             r_s0 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:755
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
-            addr.near @t0, _hstr_3597
+            addr.near @t0, _hstr_3584
             a3 := t0
-            a4 = 65
+            t0 = 65
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:756
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -3898,24 +4973,40 @@ format_clipboard_callback:
             t0 += t1
             a3 := t0
             t0 = mem32[r_s3 + 352]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append_lua_escaped
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:757
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
-            addr.near @t0, _hstr_3622
+            addr.near @t0, _hstr_3609
             a3 := t0
-            a4 = 6
+            t0 = 6
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:758
             if r_s0 >=u r_s1 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:759
             t0 := r_s0
             r0 := t0
         .ret:
@@ -3923,14 +5014,29 @@ format_clipboard_callback:
         ret
     end
 
+// @hydro-local format_appearance_callback theme u32 user/lib/milotic/kahlua/bridge.hydro 762 1 3 0 4 7
+// @hydro-local format_appearance_callback accent u32 user/lib/milotic/kahlua/bridge.hydro 762 1 4 0 4 7
+// @hydro-local format_appearance_callback scale_q16 u32 user/lib/milotic/kahlua/bridge.hydro 762 0 0 0 4 3
+// @hydro-local format_appearance_callback out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 762 1 2 0 8 7
+// @hydro-local format_appearance_callback out_cap u64 user/lib/milotic/kahlua/bridge.hydro 762 1 1 0 8 7
+// @hydro-local format_appearance_callback p u64 user/lib/milotic/kahlua/bridge.hydro 763 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:762
 align 4
 format_appearance_callback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64), outargs 48, align 16
+            r_s1 := t0
             r_s3 := a0
             r_s3:32 := r_s3:32
             r_s4 := a1
@@ -3939,17 +5045,26 @@ format_appearance_callback:
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
             r_s2 := a3
-            r_s1 := a4
+        // @loc user/lib/milotic/kahlua/bridge.hydro:763
             r_s0 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:764
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
-            addr.near @t0, _hstr_3657
+            addr.near @t0, _hstr_3644
             a3 := t0
-            a4 = 72
+            t0 = 72
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:765
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -3958,6 +5073,7 @@ format_appearance_callback:
             invoke buf_append_i64
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:766
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -3965,6 +5081,7 @@ format_appearance_callback:
             invoke buf_append_byte
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:767
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -3973,6 +5090,7 @@ format_appearance_callback:
             invoke buf_append_i64
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:768
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -3980,6 +5098,7 @@ format_appearance_callback:
             invoke buf_append_byte
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:769
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -3988,20 +5107,30 @@ format_appearance_callback:
             invoke buf_append_i64
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:770
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
-            addr.near @t0, _hstr_3712
+            addr.near @t0, _hstr_3699
             a3 := t0
-            a4 = 5
+            t0 = 5
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:771
             if r_s0 >=u r_s1 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:772
             t0 := r_s0
             r0 := t0
         .ret:
@@ -4009,30 +5138,46 @@ format_appearance_callback:
         ret
     end
 
+// @hydro-local format_resize_callback log_w i32 user/lib/milotic/kahlua/bridge.hydro 775 1 3 0 4 7
+// @hydro-local format_resize_callback log_h i32 user/lib/milotic/kahlua/bridge.hydro 775 1 4 0 4 7
+// @hydro-local format_resize_callback out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 775 1 2 0 8 7
+// @hydro-local format_resize_callback out_cap u64 user/lib/milotic/kahlua/bridge.hydro 775 1 1 0 8 7
+// @hydro-local format_resize_callback p u64 user/lib/milotic/kahlua/bridge.hydro 776 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:775
 align 4
 format_resize_callback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, outargs 48, align 16
             r_s3 := a0
             r_s3 = sext32(r_s3)
             r_s4 := a1
             r_s4 = sext32(r_s4)
             r_s2 := a2
             r_s1 := a3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:776
             r_s0 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:777
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
-            addr.near @t0, _hstr_3745
+            addr.near @t0, _hstr_3732
             a3 := t0
-            a4 = 48
+            t0 = 48
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:778
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -4041,6 +5186,7 @@ format_resize_callback:
             invoke buf_append_i64
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:779
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -4048,6 +5194,7 @@ format_resize_callback:
             invoke buf_append_byte
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:780
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
@@ -4056,20 +5203,30 @@ format_resize_callback:
             invoke buf_append_i64
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:781
             a0 := r_s2
             a1 := r_s0
             a2 := r_s1
-            addr.near @t0, _hstr_3782
+            addr.near @t0, _hstr_3769
             a3 := t0
-            a4 = 5
+            t0 = 5
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:782
             if r_s0 >=u r_s1 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:783
             t0 := r_s0
             r0 := t0
         .ret:
@@ -4077,39 +5234,56 @@ format_resize_callback:
         ret
     end
 
+// @hydro-local format_font_changed_callback out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 786 1 0 0 8 7
+// @hydro-local format_font_changed_callback out_cap u64 user/lib/milotic/kahlua/bridge.hydro 786 1 1 0 8 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:786
 align 4
 format_font_changed_callback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
-        frame save abi.lr, abi.s0, abi.s1, align 16
+        frame save abi.lr, abi.s0, abi.s1, outargs 48, align 16
             r_s0 := a0
             r_s1 := a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:787
             a0 := r_s0
             a1 = 0
             a2 := r_s1
-            addr.near @t0, _hstr_3807
+            addr.near @t0, _hstr_3794
             a3 := t0
-            a4 = 65
+            t0 = 65
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
         .ret:
         end
         ret
     end
 
+// @hydro-local format_interval_callback b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 790 1 1 0 8 7
+// @hydro-local format_interval_callback out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 790 1 2 0 8 7
+// @hydro-local format_interval_callback out_cap u64 user/lib/milotic/kahlua/bridge.hydro 790 1 3 0 8 7
+// @hydro-local format_interval_callback p u64 user/lib/milotic/kahlua/bridge.hydro 794 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:790
 align 4
 format_interval_callback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), outargs 48, align 16
             r_s1 := a0
             r_s2 := a1
             r_s3 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:791
             t0 = mem32[r_s1 + 276]
             if t0 == 0 then
                 goto .L98
@@ -4129,44 +5303,31 @@ format_interval_callback:
                 goto .L97
             end
             .L98:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:792
             t0 = 0
             r0 := t0
             goto .ret
             .L97:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:794
             r_s0 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:795
             a0 := r_s2
             a1 := r_s0
             a2 := r_s3
-            addr.near @t0, _hstr_3851
+            addr.near @t0, _hstr_3838
             a3 := t0
-            a4 = 8
+            t0 = 8
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
-            a0 := r_s2
-            a1 := r_s0
-            a2 := r_s3
-            t0 := r_s1
-            t0 += 284
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            a3 := t0
-            t0 = mem32[r_s1 + 276]
-            a4 := t0
-            invoke buf_append
-            t0 := r0
-            r_s0 := t0
-            a0 := r_s2
-            a1 := r_s0
-            a2 := r_s3
-            addr.near @t0, _hstr_3876
-            a3 := t0
-            a4 = 21
-            invoke buf_append
-            t0 := r0
-            r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:796
             a0 := r_s2
             a1 := r_s0
             a2 := r_s3
@@ -4178,19 +5339,73 @@ format_interval_callback:
             t0 += t1
             a3 := t0
             t0 = mem32[r_s1 + 276]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:797
             a0 := r_s2
             a1 := r_s0
             a2 := r_s3
-            addr.near @t0, _hstr_3901
+            addr.near @t0, _hstr_3863
             a3 := t0
-            a4 = 6
+            t0 = 21
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:798
+            a0 := r_s2
+            a1 := r_s0
+            a2 := r_s3
+            t0 := r_s1
+            t0 += 284
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            a3 := t0
+            t0 = mem32[r_s1 + 276]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke buf_append
+            t0 := r0
+            r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:799
+            a0 := r_s2
+            a1 := r_s0
+            a2 := r_s3
+            addr.near @t0, _hstr_3888
+            a3 := t0
+            t0 = 6
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke buf_append
+            t0 := r0
+            r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:800
             t0 := r_s0
             r0 := t0
         .ret:
@@ -4198,28 +5413,53 @@ format_interval_callback:
         ret
     end
 
+// @hydro-local format_event_callback tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 803 1 4 0 8 7
+// @hydro-local format_event_callback out_buf *u8 user/lib/milotic/kahlua/bridge.hydro 803 1 1 0 8 7
+// @hydro-local format_event_callback out_cap u64 user/lib/milotic/kahlua/bridge.hydro 803 1 0 0 8 7
+// @hydro-local format_event_callback ev const*mtypes.UiEvent user/lib/milotic/kahlua/bridge.hydro 804 1 3 0 8 6
+// @hydro-local format_event_callback it const*mtypes.MenuItem user/lib/milotic/kahlua/bridge.hydro 809 0 0 0 8 2
+// @hydro-local format_event_callback p u64 user/lib/milotic/kahlua/bridge.hydro 811 0 0 8 8 2
+// @hydro-local format_event_callback p u64 user/lib/milotic/kahlua/bridge.hydro 831 0 0 16 8 2
+// @hydro-local format_event_callback p u64 user/lib/milotic/kahlua/bridge.hydro 842 0 0 24 8 2
+// @hydro-local format_event_callback p u64 user/lib/milotic/kahlua/bridge.hydro 855 0 0 32 8 2
+// @hydro-local format_event_callback kbuf [16]u8 user/lib/milotic/kahlua/bridge.hydro 865 0 0 40 16 2
+// @hydro-local format_event_callback klen u64 user/lib/milotic/kahlua/bridge.hydro 866 0 0 56 8 2
+// @hydro-local format_event_callback p u64 user/lib/milotic/kahlua/bridge.hydro 868 0 0 64 8 2
+// @hydro-local format_event_callback hptr const*u8 user/lib/milotic/kahlua/bridge.hydro 878 0 0 72 8 2
+// @hydro-local format_event_callback hlen u64 user/lib/milotic/kahlua/bridge.hydro 879 0 0 80 8 2
+// @hydro-local format_event_callback id_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 882 0 0 88 8 2
+// @hydro-local format_event_callback id_len u64 user/lib/milotic/kahlua/bridge.hydro 883 0 0 96 8 2
+// @hydro-local format_event_callback val_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 884 0 0 104 8 2
+// @hydro-local format_event_callback val_len u64 user/lib/milotic/kahlua/bridge.hydro 885 0 0 112 8 2
+// @hydro-local format_event_callback n const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 887 0 0 120 8 2
+// @hydro-local format_event_callback p u64 user/lib/milotic/kahlua/bridge.hydro 898 1 2 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:803
 align 4
 format_event_callback:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u8[16], l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u8[16], l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, e0: u64), outargs 48, align 16
             r_s4 := a0
             r_s1 := a1
             r_s0 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:804
             t0 := r_s4
             t0 += 464
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:805
             t0 = mem32[r_s3]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:807
             t0 = mem32[r_s3]
             if t0 == 12 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:808
             t0 = smem32[r_s3 + 8]
             if t0 <s 0 then
                 goto .L100
@@ -4241,6 +5481,7 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L99:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:809
             t0 := r_s4
             t0 += 496
             t0 += 72
@@ -4251,6 +5492,7 @@ format_event_callback:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l4] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:810
             t0 = mem64[stack + frame.l4]
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4270,17 +5512,27 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L101:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:811
             t0 = 0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:812
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
-            addr.near @t0, _hstr_3997
+            addr.near @t0, _hstr_3984
             a3 := t0
-            a4 = 8
+            t0 = 8
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:813
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4293,19 +5545,34 @@ format_event_callback:
             a3 := t0
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 6]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:814
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
-            addr.near @t0, _hstr_4022
+            addr.near @t0, _hstr_4009
             a3 := t0
-            a4 = 21
+            t0 = 21
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:815
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4318,10 +5585,17 @@ format_event_callback:
             a3 := t0
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 6]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:816
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4329,9 +5603,11 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:817
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 7]
             if t0 >u 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:818
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4339,6 +5615,7 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:819
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4351,19 +5628,34 @@ format_event_callback:
             a3 := t0
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 7]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append_lua_escaped
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:820
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
-            addr.near @t0, _hstr_4084
+            addr.near @t0, _hstr_4071
             a3 := t0
-            a4 = 3
+            t0 = 3
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:821
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4375,6 +5667,7 @@ format_event_callback:
             t0 := r0
             mem64[stack + frame.l5] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:823
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
@@ -4386,21 +5679,32 @@ format_event_callback:
             t0 := r0
             mem64[stack + frame.l5] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:825
             a0 := r_s1
             a1 = mem64[stack + frame.l5]
             a2 := r_s0
-            addr.near @t0, _hstr_4121
+            addr.near @t0, _hstr_4108
             a3 := t0
-            a4 = 5
+            t0 = 5
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:826
             t0 = mem64[stack + frame.l5]
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:829
             t0 = mem32[r_s3]
             if t0 == 13 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:830
             t0 := r_s4
             t0 += 3776
             t0 += 448
@@ -4422,17 +5726,27 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L102:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:831
             t0 = 0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:832
             a0 := r_s1
             a1 = mem64[stack + frame.l6]
             a2 := r_s0
-            addr.near @t0, _hstr_4160
+            addr.near @t0, _hstr_4147
             a3 := t0
-            a4 = 8
+            t0 = 8
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:833
             a0 := r_s1
             a1 = mem64[stack + frame.l6]
             a2 := r_s0
@@ -4447,19 +5761,34 @@ format_event_callback:
             t0 := r_s4
             t0 += 3776
             t0 = mem8[t0 + 9]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:834
             a0 := r_s1
             a1 = mem64[stack + frame.l6]
             a2 := r_s0
-            addr.near @t0, _hstr_4187
+            addr.near @t0, _hstr_4174
             a3 := t0
-            a4 = 21
+            t0 = 21
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:835
             a0 := r_s1
             a1 = mem64[stack + frame.l6]
             a2 := r_s0
@@ -4474,25 +5803,42 @@ format_event_callback:
             t0 := r_s4
             t0 += 3776
             t0 = mem8[t0 + 9]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:836
             a0 := r_s1
             a1 = mem64[stack + frame.l6]
             a2 := r_s0
-            addr.near @t0, _hstr_4214
+            addr.near @t0, _hstr_4201
             a3 := t0
-            a4 = 6
+            t0 = 6
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:837
             t0 = mem64[stack + frame.l6]
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:840
             t0 = mem32[r_s3]
             if t0 == 19 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:841
             t0 := r_s4
             t1 = 4304
             t0 += t1
@@ -4516,17 +5862,27 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L103:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:842
             t0 = 0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:843
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
-            addr.near @t0, _hstr_4253
+            addr.near @t0, _hstr_4240
             a3 := t0
-            a4 = 8
+            t0 = 8
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:844
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
@@ -4543,19 +5899,34 @@ format_event_callback:
             t1 = 4304
             t0 += t1
             t0 = mem8[t0 + 10]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:845
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
-            addr.near @t0, _hstr_4280
+            addr.near @t0, _hstr_4267
             a3 := t0
-            a4 = 21
+            t0 = 21
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:846
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
@@ -4572,19 +5943,34 @@ format_event_callback:
             t1 = 4304
             t0 += t1
             t0 = mem8[t0 + 10]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:847
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
-            addr.near @t0, _hstr_4307
+            addr.near @t0, _hstr_4294
             a3 := t0
-            a4 = 2
+            t0 = 2
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:848
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
@@ -4601,25 +5987,42 @@ format_event_callback:
             t1 = 4304
             t0 += t1
             t0 = mem16[t0 + 8]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append_lua_escaped
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:849
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             a2 := r_s0
-            addr.near @t0, _hstr_4334
+            addr.near @t0, _hstr_4321
             a3 := t0
-            a4 = 6
+            t0 = 6
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:850
             t0 = mem64[stack + frame.l7]
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:853
             t0 = mem32[r_s3]
             if t0 == 20 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:854
             t0 := r_s4
             t1 = 4304
             t0 += t1
@@ -4643,17 +6046,27 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L104:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:855
             t0 = 0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:856
             a0 := r_s1
             a1 = mem64[stack + frame.l8]
             a2 := r_s0
-            addr.near @t0, _hstr_4373
+            addr.near @t0, _hstr_4360
             a3 := t0
-            a4 = 8
+            t0 = 8
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:857
             a0 := r_s1
             a1 = mem64[stack + frame.l8]
             a2 := r_s0
@@ -4670,19 +6083,34 @@ format_event_callback:
             t1 = 4304
             t0 += t1
             t0 = mem8[t0 + 10]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:858
             a0 := r_s1
             a1 = mem64[stack + frame.l8]
             a2 := r_s0
-            addr.near @t0, _hstr_4400
+            addr.near @t0, _hstr_4387
             a3 := t0
-            a4 = 21
+            t0 = 21
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:859
             a0 := r_s1
             a1 = mem64[stack + frame.l8]
             a2 := r_s0
@@ -4699,25 +6127,43 @@ format_event_callback:
             t1 = 4304
             t0 += t1
             t0 = mem8[t0 + 10]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:860
             a0 := r_s1
             a1 = mem64[stack + frame.l8]
             a2 := r_s0
-            addr.near @t0, _hstr_4427
+            addr.near @t0, _hstr_4414
             a3 := t0
-            a4 = 9
+            t0 = 9
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:861
             t0 = mem64[stack + frame.l8]
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:864
             t0 = mem32[r_s3]
             if t0 == 17 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:865
+        // @loc user/lib/milotic/kahlua/bridge.hydro:866
             t0 = smem32[r_s3 + 8]
             t0:32 := t0:32
             a0 := t0
@@ -4730,23 +6176,34 @@ format_event_callback:
             invoke hid_key_name
             t0 := r0
             mem64[stack + frame.l10] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:867
             t0 = mem64[stack + frame.l10]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:868
             t0 = 0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:869
             a0 := r_s1
             a1 = mem64[stack + frame.l11]
             a2 := r_s0
-            addr.near @t0, _hstr_4471
+            addr.near @t0, _hstr_4458
             a3 := t0
-            a4 = 43
+            t0 = 43
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:870
             a0 := r_s1
             a1 = mem64[stack + frame.l11]
             a2 := r_s0
@@ -4756,19 +6213,35 @@ format_event_callback:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a3 := t0
-            a4 = mem64[stack + frame.l10]
+            t0 = mem64[stack + frame.l10]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:871
             a0 := r_s1
             a1 = mem64[stack + frame.l11]
             a2 := r_s0
-            addr.near @t0, _hstr_4492
+            addr.near @t0, _hstr_4479
             a3 := t0
-            a4 = 3
+            t0 = 3
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:872
             a0 := r_s1
             a1 = mem64[stack + frame.l11]
             a2 := r_s0
@@ -4777,19 +6250,29 @@ format_event_callback:
             invoke buf_append_i64
             t0 := r0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:873
             a0 := r_s1
             a1 = mem64[stack + frame.l11]
             a2 := r_s0
-            addr.near @t0, _hstr_4512
+            addr.near @t0, _hstr_4499
             a3 := t0
-            a4 = 5
+            t0 = 5
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:874
             t0 = mem64[stack + frame.l11]
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:877
             t0 := r_s3
             t0 += 16
             t0 = mem32[t0 + 4]
@@ -4807,6 +6290,7 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L105:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:878
             a0 := r_s4
             t0 := r_s3
             t0 += 16
@@ -4814,10 +6298,12 @@ format_event_callback:
             invoke mtypes.span_ptr
             t0 := r0
             mem64[stack + frame.l12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:879
             t0 := r_s3
             t0 += 16
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:880
             a0 = mem64[stack + frame.l12]
             a1 = mem64[stack + frame.l13]
             invoke is_valid_lua_ident
@@ -4829,14 +6315,19 @@ format_event_callback:
             r0 := t0
             goto .ret
             .L107:
-            addr.near @t0, _hstr_4562
+        // @loc user/lib/milotic/kahlua/bridge.hydro:882
+            addr.near @t0, _hstr_4549
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:883
             t0 = 0
             mem64[stack + frame.l15] = t0
-            addr.near @t0, _hstr_4569
+        // @loc user/lib/milotic/kahlua/bridge.hydro:884
+            addr.near @t0, _hstr_4556
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:885
             t0 = 0
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:886
             t0 = smem32[r_s3 + 4]
             if t0 <s 0 then
                 goto .L108
@@ -4850,16 +6341,19 @@ format_event_callback:
             if t0 >=u t1 then
                 goto .L108
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:887
             a0 := r_s4
             t0 = smem32[r_s3 + 4]
             a1 := t0
             invoke mtypes.node_const
             t0 := r0
             mem64[stack + frame.l18] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:888
             t0 = mem64[stack + frame.l18]
             t0 += 64
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:889
             a0 := r_s4
             t0 = mem64[stack + frame.l18]
             t0 += 64
@@ -4867,15 +6361,18 @@ format_event_callback:
             invoke mtypes.span_ptr
             t0 := r0
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:890
             t0 = mem64[stack + frame.l18]
             t0 += 64
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l15] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:892
             t0 = mem64[stack + frame.l18]
             t0 += 80
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:893
             a0 := r_s4
             t0 = mem64[stack + frame.l18]
             t0 += 80
@@ -4883,47 +6380,82 @@ format_event_callback:
             invoke mtypes.span_ptr
             t0 := r0
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:894
             t0 = mem64[stack + frame.l18]
             t0 += 80
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l17] = t0
             end
             .L108:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:898
             r_s2 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:899
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4652
+            addr.near @t0, _hstr_4639
             a3 := t0
-            a4 = 8
+            t0 = 8
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:900
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l12]
-            a4 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l13]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:901
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4670
+            addr.near @t0, _hstr_4657
             a3 := t0
-            a4 = 21
+            t0 = 21
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:902
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l12]
-            a4 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l13]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:903
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -4931,6 +6463,7 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:905
             t0 = mem32[r_s3]
             if t0 == 1 then
                 goto .L110
@@ -4940,6 +6473,7 @@ format_event_callback:
                 goto .L109
             end
             .L110:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:906
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -4947,14 +6481,23 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:907
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l14]
-            a4 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l15]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:908
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -4964,8 +6507,10 @@ format_event_callback:
             r_s2 := t0
             goto .L111
             .L109:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:909
             t0 = mem32[r_s3]
             if t0 == 11 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:910
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -4973,23 +6518,40 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:911
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l14]
-            a4 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l15]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:912
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4756
+            addr.near @t0, _hstr_4743
             a3 := t0
-            a4 = 3
+            t0 = 3
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:913
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -4998,15 +6560,24 @@ format_event_callback:
             invoke buf_append_i64
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:914
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4776
+            addr.near @t0, _hstr_4763
             a3 := t0
-            a4 = 2
+            t0 = 2
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:915
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5017,47 +6588,82 @@ format_event_callback:
             t0 := r0
             r_s2 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:916
             t0 = mem32[r_s3]
             if t0 == 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:917
             t0 = smem32[r_s3 + 8]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:918
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4809
+            addr.near @t0, _hstr_4796
             a3 := t0
-            a4 = 4
+            t0 = 4
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:920
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4819
+            addr.near @t0, _hstr_4806
             a3 := t0
-            a4 = 5
+            t0 = 5
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:922
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4829
+            addr.near @t0, _hstr_4816
             a3 := t0
-            a4 = 3
+            t0 = 3
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:923
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l14]
-            a4 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l15]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:924
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5066,8 +6672,10 @@ format_event_callback:
             t0 := r0
             r_s2 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:925
             t0 = mem32[r_s3]
             if t0 == 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:926
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5076,23 +6684,40 @@ format_event_callback:
             invoke buf_append_i64
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:927
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4872
+            addr.near @t0, _hstr_4859
             a3 := t0
-            a4 = 3
+            t0 = 3
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:928
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l14]
-            a4 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l15]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:929
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5101,6 +6726,7 @@ format_event_callback:
             t0 := r0
             r_s2 := t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:930
             t0 = mem32[r_s3]
             if t0 == 4 then
                 goto .L113
@@ -5118,6 +6744,7 @@ format_event_callback:
                 goto .L112
             end
             .L113:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:931
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5125,31 +6752,56 @@ format_event_callback:
             invoke buf_append_byte
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:932
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l16]
-            a4 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l17]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append_lua_escaped
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:933
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4938
+            addr.near @t0, _hstr_4925
             a3 := t0
-            a4 = 4
+            t0 = 4
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:934
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
             a3 = mem64[stack + frame.l14]
-            a4 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l15]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:935
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
@@ -5162,20 +6814,30 @@ format_event_callback:
             end
             end
             .L111:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:938
             a0 := r_s1
             a1 := r_s2
             a2 := r_s0
-            addr.near @t0, _hstr_4969
+            addr.near @t0, _hstr_4956
             a3 := t0
-            a4 = 5
+            t0 = 5
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke buf_append
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:939
             if r_s2 >=u r_s0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:940
             t0 := r_s2
             r0 := t0
         .ret:
@@ -5183,10 +6845,15 @@ format_event_callback:
         ret
     end
 
+// @hydro-local tbl_get tbl *u8 user/lib/milotic/kahlua/bridge.hydro 947 1 1 0 8 7
+// @hydro-local tbl_get k_ptr const*u8 user/lib/milotic/kahlua/bridge.hydro 947 1 2 0 8 7
+// @hydro-local tbl_get k_len u64 user/lib/milotic/kahlua/bridge.hydro 947 1 3 0 8 7
+// @hydro-local tbl_get out_v *u8 user/lib/milotic/kahlua/bridge.hydro 947 1 0 0 8 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:947
 align 4
 tbl_get:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -5195,8 +6862,10 @@ tbl_get:
             r_s2 := a1
             r_s3 := a2
             r_s0 := a3
+        // @loc user/lib/milotic/kahlua/bridge.hydro:948
             a0 := r_s0
             invoke klua.kahlua_val_set_nil
+        // @loc user/lib/milotic/kahlua/bridge.hydro:949
             a0 := r_s1
             a1 := r_s2
             a2 := r_s3
@@ -5208,23 +6877,76 @@ tbl_get:
         ret
     end
 
+// @hydro-local apply_table_node_props b *BridgeState user/lib/milotic/kahlua/bridge.hydro 952 0 0 0 8 3
+// @hydro-local apply_table_node_props tbl *u8 user/lib/milotic/kahlua/bridge.hydro 952 1 0 0 8 7
+// @hydro-local apply_table_node_props nid i32 user/lib/milotic/kahlua/bridge.hydro 952 1 2 0 4 7
+// @hydro-local apply_table_node_props tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 953 1 1 0 8 6
+// @hydro-local apply_table_node_props v [16]u8 user/lib/milotic/kahlua/bridge.hydro 954 0 0 8 16 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 958 0 0 24 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 958 0 0 32 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 964 0 0 40 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 964 0 0 48 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 972 0 0 56 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 972 0 0 64 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 980 0 0 72 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 980 0 0 80 8 2
+// @hydro-local apply_table_node_props sz i64 user/lib/milotic/kahlua/bridge.hydro 985 1 3 0 8 6
+// @hydro-local apply_table_node_props ok_sz bool user/lib/milotic/kahlua/bridge.hydro 985 0 0 88 1 2
+// @hydro-local apply_table_node_props aw i64 user/lib/milotic/kahlua/bridge.hydro 991 0 0 96 8 2
+// @hydro-local apply_table_node_props ok_aw bool user/lib/milotic/kahlua/bridge.hydro 991 0 0 104 1 2
+// @hydro-local apply_table_node_props ah i64 user/lib/milotic/kahlua/bridge.hydro 998 0 0 112 8 2
+// @hydro-local apply_table_node_props ok_ah bool user/lib/milotic/kahlua/bridge.hydro 998 0 0 120 1 2
+// @hydro-local apply_table_node_props vid i64 user/lib/milotic/kahlua/bridge.hydro 1005 0 0 128 8 2
+// @hydro-local apply_table_node_props ok_vid bool user/lib/milotic/kahlua/bridge.hydro 1005 0 0 136 1 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1012 0 0 144 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1012 0 0 152 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1032 0 0 160 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1032 0 0 168 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1038 0 0 176 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1038 0 0 184 8 2
+// @hydro-local apply_table_node_props tpl u8 user/lib/milotic/kahlua/bridge.hydro 1039 0 0 192 1 2
+// @hydro-local apply_table_node_props tok bool user/lib/milotic/kahlua/bridge.hydro 1039 0 0 200 1 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1045 0 0 208 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1045 0 0 216 8 2
+// @hydro-local apply_table_node_props vtag u32 user/lib/milotic/kahlua/bridge.hydro 1050 1 4 0 4 6
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1052 0 0 224 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1052 0 0 232 8 2
+// @hydro-local apply_table_node_props node const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 1057 0 0 240 8 2
+// @hydro-local apply_table_node_props fbits u64 user/lib/milotic/kahlua/bridge.hydro 1058 0 0 248 8 2
+// @hydro-local apply_table_node_props f1000 u64 user/lib/milotic/kahlua/bridge.hydro 1060 0 0 256 8 2
+// @hydro-local apply_table_node_props permille i32 user/lib/milotic/kahlua/bridge.hydro 1061 0 0 264 4 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1070 0 0 272 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1070 0 0 280 8 2
+// @hydro-local apply_table_node_props nd *mtypes.Node user/lib/milotic/kahlua/bridge.hydro 1071 0 0 288 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1082 0 0 296 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1082 0 0 304 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1088 0 0 312 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1088 0 0 320 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1094 0 0 328 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1094 0 0 336 8 2
+// @hydro-local apply_table_node_props p const*u8 user/lib/milotic/kahlua/bridge.hydro 1100 0 0 344 8 2
+// @hydro-local apply_table_node_props l u64 user/lib/milotic/kahlua/bridge.hydro 1100 0 0 352 8 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:952
 align 4
 apply_table_node_props:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u8[16], l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, e0: u64, e1: u64, e2: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u8[16], l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
             mem64[stack + frame.l0] = a0
             r_s0 := a1
             r_s2 := a2
             r_s2 = sext32(r_s2)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:953
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:954
+        // @loc user/lib/milotic/kahlua/bridge.hydro:956
             a0 := r_s0
-            addr.near @t0, _hstr_5030
+            addr.near @t0, _hstr_5017
             a1 := t0
             a2 = 2
             addr_stack @t0, frame.l4
@@ -5234,6 +6956,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:957
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5249,6 +6972,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:958
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5258,6 +6982,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l5] = r0
             mem64[stack + frame.l6] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:959
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5269,8 +6994,9 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:962
             a0 := r_s0
-            addr.near @t0, _hstr_5078
+            addr.near @t0, _hstr_5065
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l4
@@ -5280,6 +7006,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:963
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5295,6 +7022,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:964
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5304,6 +7032,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l7] = r0
             mem64[stack + frame.l8] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:965
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5315,8 +7044,9 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:968
             a0 := r_s0
-            addr.near @t0, _hstr_5126
+            addr.near @t0, _hstr_5113
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l4
@@ -5326,6 +7056,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:969
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5342,7 +7073,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_5149
+            addr.near @t0, _hstr_5136
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l4
@@ -5353,6 +7084,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:970
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5369,7 +7101,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_5173
+            addr.near @t0, _hstr_5160
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l4
@@ -5380,6 +7112,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:971
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5395,6 +7128,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:972
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5404,6 +7138,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l9] = r0
             mem64[stack + frame.l10] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:973
             t0 = mem64[stack + frame.l9]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5415,8 +7150,9 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:976
             a0 := r_s0
-            addr.near @t0, _hstr_5222
+            addr.near @t0, _hstr_5209
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l4
@@ -5426,6 +7162,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:977
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5442,7 +7179,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_5245
+            addr.near @t0, _hstr_5232
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l4
@@ -5453,6 +7190,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:978
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5469,7 +7207,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_5269
+            addr.near @t0, _hstr_5256
             a1 := t0
             a2 = 3
             addr_stack @t0, frame.l4
@@ -5480,6 +7218,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:979
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5495,6 +7234,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:980
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5504,6 +7244,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l11] = r0
             mem64[stack + frame.l12] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:981
             t0 = mem64[stack + frame.l11]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5515,8 +7256,9 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:984
             a0 := r_s0
-            addr.near @t0, _hstr_5318
+            addr.near @t0, _hstr_5305
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l4
@@ -5526,6 +7268,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:985
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5535,6 +7278,7 @@ apply_table_node_props:
             invoke extract_int
             r_s3 := r0
             mem64[stack + frame.l14] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:986
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
                 goto .L114
@@ -5545,6 +7289,7 @@ apply_table_node_props:
             if r_s3 >s 256 then
                 goto .L114
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:987
             a0 := r_s1
             a1 := r_s2
             t0 := r_s3
@@ -5552,8 +7297,9 @@ apply_table_node_props:
             a2 := t0
             invoke milotic.set_icon_size
             .L114:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:990
             a0 := r_s0
-            addr.near @t0, _hstr_5356
+            addr.near @t0, _hstr_5343
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l4
@@ -5563,6 +7309,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:991
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5572,6 +7319,7 @@ apply_table_node_props:
             invoke extract_int
             mem64[stack + frame.l15] = r0
             mem64[stack + frame.l16] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:992
             t0 = mem64[stack + frame.l16]
             if t0 == 0 then
                 goto .L115
@@ -5580,6 +7328,7 @@ apply_table_node_props:
             if t0 <=s 0 then
                 goto .L115
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:993
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_ptr
@@ -5590,11 +7339,13 @@ apply_table_node_props:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:994
             t0 = 1
             mem8[r_s1 + 129] = t0
             .L115:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:997
             a0 := r_s0
-            addr.near @t0, _hstr_5395
+            addr.near @t0, _hstr_5382
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l4
@@ -5604,6 +7355,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:998
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5613,6 +7365,7 @@ apply_table_node_props:
             invoke extract_int
             mem64[stack + frame.l17] = r0
             mem64[stack + frame.l18] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:999
             t0 = mem64[stack + frame.l18]
             if t0 == 0 then
                 goto .L116
@@ -5621,6 +7374,7 @@ apply_table_node_props:
             if t0 <=s 0 then
                 goto .L116
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1000
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_ptr
@@ -5631,11 +7385,13 @@ apply_table_node_props:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1001
             t0 = 1
             mem8[r_s1 + 129] = t0
             .L116:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1004
             a0 := r_s0
-            addr.near @t0, _hstr_5434
+            addr.near @t0, _hstr_5421
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l4
@@ -5645,6 +7401,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1005
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5654,6 +7411,7 @@ apply_table_node_props:
             invoke extract_int
             mem64[stack + frame.l19] = r0
             mem64[stack + frame.l20] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1006
             t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L117
@@ -5662,6 +7420,7 @@ apply_table_node_props:
             if t0 <s 0 then
                 goto .L117
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1007
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_ptr
@@ -5673,8 +7432,9 @@ apply_table_node_props:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             .L117:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1010
             a0 := r_s0
-            addr.near @t0, _hstr_5469
+            addr.near @t0, _hstr_5456
             a1 := t0
             a2 = 12
             addr_stack @t0, frame.l4
@@ -5684,6 +7444,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1011
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5699,6 +7460,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1012
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5708,14 +7470,16 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l21] = r0
             mem64[stack + frame.l22] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1013
             a0 = mem64[stack + frame.l21]
             a1 = mem64[stack + frame.l22]
-            addr.near @t0, _hstr_5503
+            addr.near @t0, _hstr_5490
             a2 := t0
             a3 = 7
             invoke mtypes.bytes_equal
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1014
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_ptr
@@ -5727,14 +7491,16 @@ apply_table_node_props:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1015
             a0 = mem64[stack + frame.l21]
             a1 = mem64[stack + frame.l22]
-            addr.near @t0, _hstr_5522
+            addr.near @t0, _hstr_5509
             a2 := t0
             a3 = 5
             invoke mtypes.bytes_equal
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1016
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_ptr
@@ -5748,8 +7514,9 @@ apply_table_node_props:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1020
             a0 := r_s0
-            addr.near @t0, _hstr_5542
+            addr.near @t0, _hstr_5529
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l4
@@ -5759,6 +7526,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1021
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5774,6 +7542,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1022
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5792,8 +7561,9 @@ apply_table_node_props:
             a1 = mem64[stack + frame.e1]
             invoke milotic.set_checked
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1025
             a0 := r_s0
-            addr.near @t0, _hstr_5578
+            addr.near @t0, _hstr_5565
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l4
@@ -5803,6 +7573,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1026
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5818,6 +7589,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1027
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5836,8 +7608,9 @@ apply_table_node_props:
             a1 = mem64[stack + frame.e1]
             invoke milotic.set_disabled
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1030
             a0 := r_s0
-            addr.near @t0, _hstr_5614
+            addr.near @t0, _hstr_5601
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l4
@@ -5847,6 +7620,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1031
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5862,6 +7636,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1032
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5871,6 +7646,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l23] = r0
             mem64[stack + frame.l24] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1033
             t0 = mem64[stack + frame.l23]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5882,8 +7658,9 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1036
             a0 := r_s0
-            addr.near @t0, _hstr_5662
+            addr.near @t0, _hstr_5649
             a1 := t0
             a2 = 17
             addr_stack @t0, frame.l4
@@ -5893,6 +7670,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1037
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5908,6 +7686,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1038
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5917,6 +7696,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l25] = r0
             mem64[stack + frame.l26] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1039
             a0 = mem64[stack + frame.l25]
             a1 = mem64[stack + frame.l26]
             invoke mtypes.parse_placement
@@ -5924,6 +7704,7 @@ apply_table_node_props:
             t0 = zext8(t0)
             mem64[stack + frame.l27] = t0
             mem64[stack + frame.l28] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1040
             t0 = mem64[stack + frame.l28]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5937,8 +7718,9 @@ apply_table_node_props:
             mem8[t1] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1043
             a0 := r_s0
-            addr.near @t0, _hstr_5713
+            addr.near @t0, _hstr_5700
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l4
@@ -5948,6 +7730,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1044
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5963,6 +7746,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1045
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5972,6 +7756,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l29] = r0
             mem64[stack + frame.l30] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1046
             t0 = mem64[stack + frame.l29]
             if t0 ~= 0 then
             a0 := r_s1
@@ -5983,8 +7768,9 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1049
             a0 := r_s0
-            addr.near @t0, _hstr_5761
+            addr.near @t0, _hstr_5748
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l4
@@ -5994,6 +7780,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1050
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6004,9 +7791,11 @@ apply_table_node_props:
             t0 := r0
             t0:32 := t0:32
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1051
             t0 = 4
             t0:32 := t0:32
             if r_s4 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1052
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6016,6 +7805,7 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l32] = r0
             mem64[stack + frame.l33] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1053
             t0 = mem64[stack + frame.l32]
             if t0 ~= 0 then
             a0 := r_s1
@@ -6027,9 +7817,11 @@ apply_table_node_props:
             t0:32 := t0:32
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1054
             t0 = 2
             t0:32 := t0:32
             if r_s4 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1055
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -6048,14 +7840,17 @@ apply_table_node_props:
             a1 = mem64[stack + frame.e1]
             invoke milotic.set_value
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1056
             t0 = 3
             t0:32 := t0:32
             if r_s4 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1057
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_const
             t0 := r0
             mem64[stack + frame.l34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1058
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6065,11 +7860,14 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_float
             t0 := r0
             mem64[stack + frame.l35] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1059
             t0 = mem64[stack + frame.l34]
             t0 = mem8[t0 + 24]
             if t0 == 21 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1060
             movi @t0, 4652007308841189376
             mem64[stack + frame.l36] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1061
             a0 = mem64[stack + frame.l35]
             a1 = mem64[stack + frame.l36]
             invoke krt.rt_f64_mul
@@ -6079,11 +7877,13 @@ apply_table_node_props:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1062
             a0 := r_s1
             a1 := r_s2
             a2 = mem64[stack + frame.l37]
             invoke milotic.set_value
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1064
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -6100,8 +7900,9 @@ apply_table_node_props:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1068
             a0 := r_s0
-            addr.near @t0, _hstr_5904
+            addr.near @t0, _hstr_5891
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l4
@@ -6111,6 +7912,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1069
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6126,6 +7928,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1070
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6135,14 +7938,16 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l38] = r0
             mem64[stack + frame.l39] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1071
             a0 := r_s1
             a1 := r_s2
             invoke mtypes.node_ptr
             t0 := r0
             mem64[stack + frame.l40] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1072
             a0 = mem64[stack + frame.l38]
             a1 = mem64[stack + frame.l39]
-            addr.near @t0, _hstr_5947
+            addr.near @t0, _hstr_5934
             a2 := t0
             a3 = 5
             invoke mtypes.bytes_equal
@@ -6155,9 +7960,10 @@ apply_table_node_props:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1073
             a0 = mem64[stack + frame.l38]
             a1 = mem64[stack + frame.l39]
-            addr.near @t0, _hstr_5960
+            addr.near @t0, _hstr_5947
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -6170,9 +7976,10 @@ apply_table_node_props:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1074
             a0 = mem64[stack + frame.l38]
             a1 = mem64[stack + frame.l39]
-            addr.near @t0, _hstr_5973
+            addr.near @t0, _hstr_5960
             a2 := t0
             a3 = 3
             invoke mtypes.bytes_equal
@@ -6188,8 +7995,9 @@ apply_table_node_props:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1077
             a0 := r_s0
-            addr.near @t0, _hstr_5988
+            addr.near @t0, _hstr_5975
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l4
@@ -6199,6 +8007,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1078
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6215,7 +8024,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_6011
+            addr.near @t0, _hstr_5998
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l4
@@ -6226,6 +8035,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1079
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6242,7 +8052,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_6035
+            addr.near @t0, _hstr_6022
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l4
@@ -6253,6 +8063,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1080
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6269,7 +8080,7 @@ apply_table_node_props:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_6059
+            addr.near @t0, _hstr_6046
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l4
@@ -6280,6 +8091,7 @@ apply_table_node_props:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1081
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6295,6 +8107,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1082
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6304,20 +8117,29 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l41] = r0
             mem64[stack + frame.l42] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1083
             t0 = mem64[stack + frame.l41]
             if t0 ~= 0 then
             a0 := r_s1
             a1 := r_s2
             a2 = 0
             a3 = mem64[stack + frame.l41]
-            a4 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l42]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.set_handler
             t0 := r0
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1086
             a0 := r_s0
-            addr.near @t0, _hstr_6110
+            addr.near @t0, _hstr_6097
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l4
@@ -6327,6 +8149,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1087
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6342,6 +8165,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1088
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6351,20 +8175,29 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l43] = r0
             mem64[stack + frame.l44] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1089
             t0 = mem64[stack + frame.l43]
             if t0 ~= 0 then
             a0 := r_s1
             a1 := r_s2
             a2 = 1
             a3 = mem64[stack + frame.l43]
-            a4 = mem64[stack + frame.l44]
+            t0 = mem64[stack + frame.l44]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.set_handler
             t0 := r0
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1092
             a0 := r_s0
-            addr.near @t0, _hstr_6160
+            addr.near @t0, _hstr_6147
             a1 := t0
             a2 = 15
             addr_stack @t0, frame.l4
@@ -6374,6 +8207,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1093
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6389,6 +8223,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1094
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6398,20 +8233,29 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l45] = r0
             mem64[stack + frame.l46] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1095
             t0 = mem64[stack + frame.l45]
             if t0 ~= 0 then
             a0 := r_s1
             a1 := r_s2
             a2 = 2
             a3 = mem64[stack + frame.l45]
-            a4 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l46]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.set_handler
             t0 := r0
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1098
             a0 := r_s0
-            addr.near @t0, _hstr_6210
+            addr.near @t0, _hstr_6197
             a1 := t0
             a2 = 15
             addr_stack @t0, frame.l4
@@ -6421,6 +8265,7 @@ apply_table_node_props:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1099
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6436,6 +8281,7 @@ apply_table_node_props:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1100
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6445,13 +8291,21 @@ apply_table_node_props:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l47] = r0
             mem64[stack + frame.l48] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1101
             t0 = mem64[stack + frame.l47]
             if t0 ~= 0 then
             a0 := r_s1
             a1 := r_s2
             a2 = 3
             a3 = mem64[stack + frame.l47]
-            a4 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l48]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.set_handler
             t0 := r0
             t0:32 := t0:32
@@ -6462,16 +8316,19 @@ apply_table_node_props:
         ret
     end
 
+// @hydro-local parse_hex_nibble c u8 user/lib/milotic/kahlua/bridge.hydro 1105 1 0 0 1 7
+// @loc user/lib/milotic/kahlua/bridge.hydro:1105
 align 4
 parse_hex_nibble:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
             r_s0 = zext8(r_s0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1106
             if r_s0 <u 48 then
                 goto .L118
             end
@@ -6485,6 +8342,7 @@ parse_hex_nibble:
             r0 := t0
             goto .ret
             .L118:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1107
             if r_s0 <u 97 then
                 goto .L119
             end
@@ -6500,6 +8358,7 @@ parse_hex_nibble:
             r0 := t0
             goto .ret
             .L119:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1108
             if r_s0 <u 65 then
                 goto .L120
             end
@@ -6515,6 +8374,7 @@ parse_hex_nibble:
             r0 := t0
             goto .ret
             .L120:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1109
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -6524,10 +8384,23 @@ parse_hex_nibble:
         ret
     end
 
+// @hydro-local parse_graph_color v const*u8 user/lib/milotic/kahlua/bridge.hydro 1112 0 0 0 8 3
+// @hydro-local parse_graph_color default_argb u32 user/lib/milotic/kahlua/bridge.hydro 1112 0 0 8 4 3
+// @hydro-local parse_graph_color tag u32 user/lib/milotic/kahlua/bridge.hydro 1113 0 0 16 4 2
+// @hydro-local parse_graph_color iv i64 user/lib/milotic/kahlua/bridge.hydro 1115 0 0 24 8 2
+// @hydro-local parse_graph_color ok bool user/lib/milotic/kahlua/bridge.hydro 1115 0 0 32 1 2
+// @hydro-local parse_graph_color col u32 user/lib/milotic/kahlua/bridge.hydro 1117 0 0 40 4 2
+// @hydro-local parse_graph_color sp const*u8 user/lib/milotic/kahlua/bridge.hydro 1121 1 0 0 8 6
+// @hydro-local parse_graph_color sl u64 user/lib/milotic/kahlua/bridge.hydro 1121 1 1 0 8 6
+// @hydro-local parse_graph_color acc u32 user/lib/milotic/kahlua/bridge.hydro 1134 1 2 0 4 6
+// @hydro-local parse_graph_color ok_hex bool user/lib/milotic/kahlua/bridge.hydro 1135 0 0 48 1 2
+// @hydro-local parse_graph_color i u64 user/lib/milotic/kahlua/bridge.hydro 1136 1 3 0 8 4
+// @hydro-local parse_graph_color nib i32 user/lib/milotic/kahlua/bridge.hydro 1137 1 4 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:1112
 align 4
 parse_graph_color:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -6536,11 +8409,13 @@ parse_graph_color:
             t0 := a1
             t0:32 := t0:32
             mem64[stack + frame.l1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1113
             a0 = mem64[stack + frame.l0]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1114
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -6560,10 +8435,12 @@ parse_graph_color:
                 goto .L121
             end
             .L122:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1115
             a0 = mem64[stack + frame.l0]
             invoke extract_int
             mem64[stack + frame.l3] = r0
             mem64[stack + frame.l4] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1116
             t0 = mem64[stack + frame.l4]
             if t0 ~= 0 then
                 goto .L123
@@ -6572,9 +8449,11 @@ parse_graph_color:
             r0 := t0
             goto .ret
             .L123:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1117
             t0 = mem64[stack + frame.l3]
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1118
             t0 = mem64[stack + frame.l5]
             if t0 == 0 then
                 goto .L124
@@ -6590,11 +8469,13 @@ parse_graph_color:
             t0 |= t1
             mem64[stack + frame.l5] = t0
             .L124:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1119
             t0 = mem64[stack + frame.l5]
             r0 := t0
             goto .ret
             goto .L125
             .L121:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1120
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -6602,10 +8483,12 @@ parse_graph_color:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1121
             a0 = mem64[stack + frame.l0]
             invoke klua.kahlua_val_as_str
             r_s0 := r0
             r_s1 := r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1122
             t0 := r_s0
             if t0 == 0 then
                 goto .L127
@@ -6618,9 +8501,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             .L126:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1123
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6405
+            addr.near @t0, _hstr_6392
             a2 := t0
             a3 = 4
             invoke mtypes.bytes_equal
@@ -6630,9 +8514,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1124
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6416
+            addr.near @t0, _hstr_6403
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -6642,9 +8527,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1125
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6427
+            addr.near @t0, _hstr_6414
             a2 := t0
             a3 = 5
             invoke mtypes.bytes_equal
@@ -6654,9 +8540,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1126
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6438
+            addr.near @t0, _hstr_6425
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -6666,9 +8553,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1127
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6449
+            addr.near @t0, _hstr_6436
             a2 := t0
             a3 = 4
             invoke mtypes.bytes_equal
@@ -6678,9 +8566,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1128
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6460
+            addr.near @t0, _hstr_6447
             a2 := t0
             a3 = 3
             invoke mtypes.bytes_equal
@@ -6690,9 +8579,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1129
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6471
+            addr.near @t0, _hstr_6458
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -6702,9 +8592,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1130
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6482
+            addr.near @t0, _hstr_6469
             a2 := t0
             a3 = 4
             invoke mtypes.bytes_equal
@@ -6714,9 +8605,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1131
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6493
+            addr.near @t0, _hstr_6480
             a2 := t0
             a3 = 8
             invoke mtypes.bytes_equal
@@ -6726,9 +8618,10 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1132
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_6504
+            addr.near @t0, _hstr_6491
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -6738,6 +8631,7 @@ parse_graph_color:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1133
             t0 = mem8[r_s0]
             if t0 ~= 35 then
                 goto .L128
@@ -6749,9 +8643,12 @@ parse_graph_color:
                 goto .L128
             end
             .L129:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1134
             r_s2 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1135
             t0 = 1
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1136
             t0 = 1
             r_s3 := t0
             t0 := r_s1
@@ -6761,17 +8658,20 @@ parse_graph_color:
             if r_s3 >=u t1 then
                 goto .L132
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1137
             t0 = mem8[r_s0 + r_s3]
             a0 := t0
             invoke parse_hex_nibble
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1138
             if r_s4 <s 0 then
             t0 = 0
             mem64[stack + frame.l9] = t0
             goto .L132
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1139
             t0 := r_s2
             t0 <<= 4
             t0:32 := t0:32
@@ -6786,12 +8686,15 @@ parse_graph_color:
             r_s3 += 1
             goto .L130
             .L132:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1141
             t0 = mem64[stack + frame.l9]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1142
             if r_s1 == 7 then
             movi @t0, 4278190080
             r_s2 |= t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1143
             t0 := r_s2
             r0 := t0
             goto .ret
@@ -6799,6 +8702,7 @@ parse_graph_color:
             .L128:
             end
             .L125:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1147
             t0 = mem64[stack + frame.l1]
             r0 := t0
         .ret:
@@ -6806,36 +8710,52 @@ parse_graph_color:
         ret
     end
 
+// @hydro-local extract_graph_series arr *u8 user/lib/milotic/kahlua/bridge.hydro 1150 1 3 0 8 7
+// @hydro-local extract_graph_series dst *u16 user/lib/milotic/kahlua/bridge.hydro 1150 0 0 0 8 3
+// @hydro-local extract_graph_series len i64 user/lib/milotic/kahlua/bridge.hydro 1151 0 0 8 8 2
+// @hydro-local extract_graph_series start_i i64 user/lib/milotic/kahlua/bridge.hydro 1153 1 4 0 8 6
+// @hydro-local extract_graph_series cnt u32 user/lib/milotic/kahlua/bridge.hydro 1154 0 0 16 4 2
+// @hydro-local extract_graph_series i u32 user/lib/milotic/kahlua/bridge.hydro 1159 1 1 0 4 4
+// @hydro-local extract_graph_series ev [16]u8 user/lib/milotic/kahlua/bridge.hydro 1160 0 0 24 16 2
+// @hydro-local extract_graph_series iv i64 user/lib/milotic/kahlua/bridge.hydro 1162 1 0 0 8 6
+// @hydro-local extract_graph_series ok bool user/lib/milotic/kahlua/bridge.hydro 1162 1 2 0 1 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:1150
 align 4
 extract_graph_series:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l6: u8[16], e0: u64, e1: u64), align 16
             r_s3 := a0
             mem64[stack + frame.l1] = a1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1151
             a0 := r_s3
             invoke klua.kahlua_table_len
             t0 := r0
             mem64[stack + frame.l2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1152
             t0 = mem64[stack + frame.l2]
             if t0 <=s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1153
             r_s4 = 1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1154
             t0 = mem64[stack + frame.l2]
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1155
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = 60
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1156
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = 60
@@ -6844,9 +8764,11 @@ extract_graph_series:
             t0 -= t1
             t0 += 1
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1157
             t0 = 60
             mem64[stack + frame.l4] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1159
             t0 = 0
             r_s1 := t0
             t0 = mem64[stack + frame.l4]
@@ -6856,6 +8778,8 @@ extract_graph_series:
             if r_s1 >=u t1 then
                 goto .L135
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1160
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1161
             a0 := r_s3
             t0 := r_s4
             mem64[stack + frame.e1] = t0
@@ -6871,6 +8795,7 @@ extract_graph_series:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1162
             addr_stack @t0, frame.l6
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -6880,6 +8805,7 @@ extract_graph_series:
             invoke extract_int
             r_s0 := r0
             r_s2 := r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1163
             if r_s2 == 0 then
                 goto .L137
             end
@@ -6889,9 +8815,11 @@ extract_graph_series:
             .L137:
             r_s0 = 0
             .L136:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1164
             if r_s0 >s 1000 then
             r_s0 = 1000
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1165
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.e1] = t0
             t0 := r_s1
@@ -6908,6 +8836,7 @@ extract_graph_series:
             r_s1:32 := r_s1:32
             goto .L133
             .L135:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1167
             t0 = mem64[stack + frame.l4]
             r0 := t0
         .ret:
@@ -6915,14 +8844,36 @@ extract_graph_series:
         ret
     end
 
+// @hydro-local init_place_spec spec *mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 1170 1 0 0 8 7
+// @hydro-local init_place_spec mode u8 user/lib/milotic/kahlua/bridge.hydro 1170 1 2 0 1 7
+// @hydro-local init_place_spec placement u8 user/lib/milotic/kahlua/bridge.hydro 1170 1 1 0 1 7
+// @hydro-local init_place_spec pad i32 user/lib/milotic/kahlua/bridge.hydro 1170 1 3 0 4 7
+// @hydro-local init_place_spec vw i32 user/lib/milotic/kahlua/bridge.hydro 1170 1 4 0 4 7
+// @hydro-local init_place_spec vh i32 user/lib/milotic/kahlua/bridge.hydro 1170 0 0 0 4 3
+// @loc user/lib/milotic/kahlua/bridge.hydro:1170
 align 4
 init_place_spec:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
+            t0 = sext32(t0)
+            r_s4 := t0
+            t0 := t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
             r_s0 := a0
             r_s2 := a1
             r_s2 = zext8(r_s2)
@@ -6930,21 +8881,21 @@ init_place_spec:
             r_s1 = zext8(r_s1)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-            r_s4 := a4
-            r_s4 = sext32(r_s4)
-            t0 := a5
-            t0 = sext32(t0)
-            mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1171
             t0 := r_s2
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1172
             t0 := r_s1
             mem8[r_s0 + 1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1173
             t0 = 1
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1174
             t0 = 0
             mem8[r_s0 + 3] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1175
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -6955,6 +8906,7 @@ init_place_spec:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1176
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -6965,6 +8917,7 @@ init_place_spec:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1177
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -6975,6 +8928,7 @@ init_place_spec:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1178
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -6985,29 +8939,41 @@ init_place_spec:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1179
             t0 = 0
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1180
             t0 = 0
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1181
             if r_s2 == 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1182
             t0 := r_s4
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1183
             t0 = mem64[stack + frame.l5]
             mem32[r_s0 + 20] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1185
             t0 = 0
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1186
             t0 = 0
             mem32[r_s0 + 20] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1188
             t0 = 0
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1189
             t0 = 0
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1190
             t0 := r_s3
             mem32[r_s0 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1191
             t0 = 0
             mem32[r_s0 + 36] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1192
             t0 = 0
             mem32[r_s0 + 40] = t0
         .ret:
@@ -7015,35 +8981,48 @@ init_place_spec:
         ret
     end
 
+// @hydro-local get_viewport b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 1195 1 2 0 8 7
+// @hydro-local get_viewport tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1196 1 3 0 8 6
+// @hydro-local get_viewport vw i32 user/lib/milotic/kahlua/bridge.hydro 1197 1 0 0 4 6
+// @hydro-local get_viewport vh i32 user/lib/milotic/kahlua/bridge.hydro 1198 1 1 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:1195
 align 4
 get_viewport:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
         frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s2 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1196
             t0 = mem64[r_s2]
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1197
             t0 = smem32[r_s3 + 108]
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1198
             t0 = smem32[r_s3 + 112]
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1199
             if r_s0 <=s 0 then
             t0 = smem32[r_s2 + 20]
             r_s0 := t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1200
             if r_s1 <=s 0 then
             t0 = smem32[r_s2 + 24]
             r_s1 := t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1201
             if r_s0 <=s 0 then
             r_s0 = 800
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1202
             if r_s1 <=s 0 then
             r_s1 = 540
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1203
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -7054,10 +9033,15 @@ get_viewport:
         ret
     end
 
+// @hydro-local get_cursor b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 1206 1 1 0 8 7
+// @hydro-local get_cursor vw i32 user/lib/milotic/kahlua/bridge.hydro 1206 1 2 0 4 7
+// @hydro-local get_cursor vh i32 user/lib/milotic/kahlua/bridge.hydro 1206 1 3 0 4 7
+// @hydro-local get_cursor tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1207 1 0 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:1206
 align 4
 get_cursor:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -7067,10 +9051,13 @@ get_cursor:
             r_s2 = sext32(r_s2)
             r_s3 := a2
             r_s3 = sext32(r_s3)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1207
             t0 = mem64[r_s1]
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1208
             t0 = mem8[r_s0 + 137]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1209
             t0 = smem32[r_s0 + 88]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 92]
@@ -7078,6 +9065,7 @@ get_cursor:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1211
             t0 := r_s2
             t0 >>>= 1
             mem64[stack + frame.e0] = t0
@@ -7090,10 +9078,41 @@ get_cursor:
         ret
     end
 
+// @hydro-local resolve_anchor_val b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 1214 0 0 0 8 3
+// @hydro-local resolve_anchor_val av const*u8 user/lib/milotic/kahlua/bridge.hydro 1214 1 4 0 8 7
+// @hydro-local resolve_anchor_val spec *mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 1214 1 0 0 8 7
+// @hydro-local resolve_anchor_val default_dist i32 user/lib/milotic/kahlua/bridge.hydro 1214 0 0 8 4 3
+// @hydro-local resolve_anchor_val tree const*mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1215 0 0 16 8 2
+// @hydro-local resolve_anchor_val vw i32 user/lib/milotic/kahlua/bridge.hydro 1216 0 0 24 4 2
+// @hydro-local resolve_anchor_val vh i32 user/lib/milotic/kahlua/bridge.hydro 1216 0 0 32 4 2
+// @hydro-local resolve_anchor_val ptr_x i32 user/lib/milotic/kahlua/bridge.hydro 1217 0 0 40 4 2
+// @hydro-local resolve_anchor_val ptr_y i32 user/lib/milotic/kahlua/bridge.hydro 1217 0 0 48 4 2
+// @hydro-local resolve_anchor_val tag u32 user/lib/milotic/kahlua/bridge.hydro 1218 0 0 56 4 2
+// @hydro-local resolve_anchor_val ap const*u8 user/lib/milotic/kahlua/bridge.hydro 1220 0 0 64 8 2
+// @hydro-local resolve_anchor_val al u64 user/lib/milotic/kahlua/bridge.hydro 1220 0 0 72 8 2
+// @hydro-local resolve_anchor_val aid i32 user/lib/milotic/kahlua/bridge.hydro 1247 0 0 80 4 2
+// @hydro-local resolve_anchor_val an const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 1249 1 2 0 8 6
+// @hydro-local resolve_anchor_val aid i32 user/lib/milotic/kahlua/bridge.hydro 1269 0 0 88 4 2
+// @hydro-local resolve_anchor_val an const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 1271 1 3 0 8 6
+// @hydro-local resolve_anchor_val atbl *u8 user/lib/milotic/kahlua/bridge.hydro 1291 1 1 0 8 6
+// @hydro-local resolve_anchor_val tv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1293 0 0 96 16 2
+// @hydro-local resolve_anchor_val ax i32 user/lib/milotic/kahlua/bridge.hydro 1294 0 0 112 4 2
+// @hydro-local resolve_anchor_val ay i32 user/lib/milotic/kahlua/bridge.hydro 1295 0 0 120 4 2
+// @hydro-local resolve_anchor_val aw i32 user/lib/milotic/kahlua/bridge.hydro 1296 0 0 128 4 2
+// @hydro-local resolve_anchor_val ah i32 user/lib/milotic/kahlua/bridge.hydro 1297 0 0 136 4 2
+// @hydro-local resolve_anchor_val xv i64 user/lib/milotic/kahlua/bridge.hydro 1301 0 0 144 8 2
+// @hydro-local resolve_anchor_val ok_x bool user/lib/milotic/kahlua/bridge.hydro 1301 0 0 152 1 2
+// @hydro-local resolve_anchor_val yv i64 user/lib/milotic/kahlua/bridge.hydro 1306 0 0 160 8 2
+// @hydro-local resolve_anchor_val ok_y bool user/lib/milotic/kahlua/bridge.hydro 1306 0 0 168 1 2
+// @hydro-local resolve_anchor_val wv i64 user/lib/milotic/kahlua/bridge.hydro 1312 0 0 176 8 2
+// @hydro-local resolve_anchor_val ok_w bool user/lib/milotic/kahlua/bridge.hydro 1312 0 0 184 1 2
+// @hydro-local resolve_anchor_val hv i64 user/lib/milotic/kahlua/bridge.hydro 1318 0 0 192 8 2
+// @hydro-local resolve_anchor_val ok_h bool user/lib/milotic/kahlua/bridge.hydro 1318 0 0 200 1 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1214
 align 4
 resolve_anchor_val:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -7104,9 +9123,11 @@ resolve_anchor_val:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1215
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             mem64[stack + frame.l4] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1216
             a0 = mem64[stack + frame.l0]
             invoke get_viewport
             t0 := r0
@@ -7115,6 +9136,7 @@ resolve_anchor_val:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1217
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l5]
             a2 = mem64[stack + frame.l6]
@@ -7125,11 +9147,13 @@ resolve_anchor_val:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1218
             a0 := r_s4
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1219
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -7137,10 +9161,12 @@ resolve_anchor_val:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1220
             a0 := r_s4
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l10] = r0
             mem64[stack + frame.l11] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1221
             t0 = mem64[stack + frame.l10]
             if t0 == 0 then
                 goto .L139
@@ -7159,40 +9185,53 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L138:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1222
             a0 = mem64[stack + frame.l10]
             a1 = mem64[stack + frame.l11]
-            addr.near @t0, _hstr_6966
+            addr.near @t0, _hstr_6953
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1223
             t0 = 0
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1224
             t0 = mem64[stack + frame.l7]
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1225
             t0 = mem64[stack + frame.l8]
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1226
             t0 = 0
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1227
             t0 = 0
             mem32[r_s0 + 20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1228
             t0 = mem64[stack + frame.l3]
             if t0 >s 4 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1229
             t0 = 0
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1230
             t0 = mem64[stack + frame.l3]
             mem32[r_s0 + 28] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1232
             t0 = 2
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1233
             t0 = 2
             mem32[r_s0 + 28] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1235
             t0 = 1
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1236
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7202,28 +9241,37 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1237
             a0 = mem64[stack + frame.l10]
             a1 = mem64[stack + frame.l11]
-            addr.near @t0, _hstr_7029
+            addr.near @t0, _hstr_7016
             a2 := t0
             a3 = 8
             invoke mtypes.bytes_equal
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1238
             t0 = 3
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1239
             t0 = 0
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1240
             t0 = 0
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1241
             t0 = mem64[stack + frame.l5]
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1242
             t0 = mem64[stack + frame.l6]
             mem32[r_s0 + 20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1243
             t0 = 0
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1244
             t0 = 0
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1245
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7234,21 +9282,26 @@ resolve_anchor_val:
             goto .ret
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1247
             a0 = mem64[stack + frame.l4]
             a1 := r_s4
             invoke resolve_node_arg
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1248
             t0 = mem64[stack + frame.l12]
             if t0 >=s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1249
             a0 = mem64[stack + frame.l4]
             a1 = mem64[stack + frame.l12]
             invoke mtypes.node_const
             t0 := r0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1250
             t0 = 1
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1251
             t0 := r_s2
             t0 += 240
             t0 = smem32[t0 + 8]
@@ -7261,41 +9314,53 @@ resolve_anchor_val:
             if t0 <=s 0 then
                 goto .L140
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1252
             t0 := r_s2
             t0 += 240
             t0 = smem32[t0]
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1253
             t0 := r_s2
             t0 += 240
             t0 = smem32[t0 + 4]
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1254
             t0 := r_s2
             t0 += 240
             t0 = smem32[t0 + 8]
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1255
             t0 := r_s2
             t0 += 240
             t0 = smem32[t0 + 12]
             mem32[r_s0 + 20] = t0
             goto .L141
             .L140:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1257
             t0 = mem64[stack + frame.l7]
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1258
             t0 = mem64[stack + frame.l8]
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1259
             t0 = 0
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1260
             t0 = 0
             mem32[r_s0 + 20] = t0
             .L141:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1262
             t0 = 0
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1263
             t0 = mem64[stack + frame.l3]
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1264
             t0 = 1
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1265
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
@@ -7303,6 +9368,7 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1267
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7312,6 +9378,7 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1268
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -7319,21 +9386,26 @@ resolve_anchor_val:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1269
             a0 = mem64[stack + frame.l4]
             a1 := r_s4
             invoke resolve_node_arg
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1270
             t0 = mem64[stack + frame.l14]
             if t0 >=s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1271
             a0 = mem64[stack + frame.l4]
             a1 = mem64[stack + frame.l14]
             invoke mtypes.node_const
             t0 := r0
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1272
             t0 = 1
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1273
             t0 := r_s3
             t0 += 240
             t0 = smem32[t0 + 8]
@@ -7346,41 +9418,53 @@ resolve_anchor_val:
             if t0 <=s 0 then
                 goto .L142
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1274
             t0 := r_s3
             t0 += 240
             t0 = smem32[t0]
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1275
             t0 := r_s3
             t0 += 240
             t0 = smem32[t0 + 4]
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1276
             t0 := r_s3
             t0 += 240
             t0 = smem32[t0 + 8]
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1277
             t0 := r_s3
             t0 += 240
             t0 = smem32[t0 + 12]
             mem32[r_s0 + 20] = t0
             goto .L143
             .L142:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1279
             t0 = mem64[stack + frame.l7]
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1280
             t0 = mem64[stack + frame.l8]
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1281
             t0 = 0
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1282
             t0 = 0
             mem32[r_s0 + 20] = t0
             .L143:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1284
             t0 = 0
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1285
             t0 = mem64[stack + frame.l3]
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1286
             t0 = 1
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1287
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
@@ -7388,6 +9472,7 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1289
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7397,6 +9482,7 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1290
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -7404,10 +9490,12 @@ resolve_anchor_val:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1291
             a0 := r_s4
             invoke klua.kahlua_val_as_table
             t0 := r0
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1292
             t0 := r_s1
             if t0 == 0 then
             t0 = 0
@@ -7419,16 +9507,22 @@ resolve_anchor_val:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1293
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1294
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l18] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1295
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l19] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1296
             t0 = 0
             mem64[stack + frame.l20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1297
             t0 = 0
             mem64[stack + frame.l21] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1299
             a0 := r_s1
-            addr.near @t0, _hstr_7322
+            addr.near @t0, _hstr_7309
             a1 := t0
             a2 = 1
             addr_stack @t0, frame.l17
@@ -7438,6 +9532,7 @@ resolve_anchor_val:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1300
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7463,6 +9558,7 @@ resolve_anchor_val:
             a2 := t0
             invoke klua.kahlua_table_get_int
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1301
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7472,14 +9568,16 @@ resolve_anchor_val:
             invoke extract_int
             mem64[stack + frame.l22] = r0
             mem64[stack + frame.l23] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1302
             t0 = mem64[stack + frame.l23]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l22]
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1304
             a0 := r_s1
-            addr.near @t0, _hstr_7372
+            addr.near @t0, _hstr_7359
             a1 := t0
             a2 = 1
             addr_stack @t0, frame.l17
@@ -7489,6 +9587,7 @@ resolve_anchor_val:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1305
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7514,6 +9613,7 @@ resolve_anchor_val:
             a2 := t0
             invoke klua.kahlua_table_get_int
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1306
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7523,14 +9623,16 @@ resolve_anchor_val:
             invoke extract_int
             mem64[stack + frame.l24] = r0
             mem64[stack + frame.l25] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1307
             t0 = mem64[stack + frame.l25]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l24]
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1309
             a0 := r_s1
-            addr.near @t0, _hstr_7422
+            addr.near @t0, _hstr_7409
             a1 := t0
             a2 = 1
             addr_stack @t0, frame.l17
@@ -7540,6 +9642,7 @@ resolve_anchor_val:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1310
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7556,7 +9659,7 @@ resolve_anchor_val:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s1
-            addr.near @t0, _hstr_7445
+            addr.near @t0, _hstr_7432
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l17
@@ -7567,6 +9670,7 @@ resolve_anchor_val:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1311
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7592,6 +9696,7 @@ resolve_anchor_val:
             a2 := t0
             invoke klua.kahlua_table_get_int
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1312
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7601,6 +9706,7 @@ resolve_anchor_val:
             invoke extract_int
             mem64[stack + frame.l26] = r0
             mem64[stack + frame.l27] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1313
             t0 = mem64[stack + frame.l27]
             if t0 == 0 then
                 goto .L144
@@ -7613,8 +9719,9 @@ resolve_anchor_val:
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
             .L144:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1315
             a0 := r_s1
-            addr.near @t0, _hstr_7500
+            addr.near @t0, _hstr_7487
             a1 := t0
             a2 = 1
             addr_stack @t0, frame.l17
@@ -7624,6 +9731,7 @@ resolve_anchor_val:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1316
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7640,7 +9748,7 @@ resolve_anchor_val:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 := r_s1
-            addr.near @t0, _hstr_7523
+            addr.near @t0, _hstr_7510
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l17
@@ -7651,6 +9759,7 @@ resolve_anchor_val:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1317
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7676,6 +9785,7 @@ resolve_anchor_val:
             a2 := t0
             invoke klua.kahlua_table_get_int
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1318
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7685,6 +9795,7 @@ resolve_anchor_val:
             invoke extract_int
             mem64[stack + frame.l28] = r0
             mem64[stack + frame.l29] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1319
             t0 = mem64[stack + frame.l29]
             if t0 == 0 then
                 goto .L145
@@ -7697,14 +9808,19 @@ resolve_anchor_val:
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
             .L145:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1321
             t0 = mem64[stack + frame.l18]
             mem32[r_s0 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1322
             t0 = mem64[stack + frame.l19]
             mem32[r_s0 + 12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1323
             t0 = mem64[stack + frame.l20]
             mem32[r_s0 + 16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1324
             t0 = mem64[stack + frame.l21]
             mem32[r_s0 + 20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1325
             t0 = mem64[stack + frame.l20]
             if t0 >s 0 then
                 goto .L147
@@ -7714,29 +9830,38 @@ resolve_anchor_val:
                 goto .L146
             end
             .L147:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1326
             t0 = 2
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1327
             t0 = 0
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1328
             t0 = mem64[stack + frame.l3]
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1329
             t0 = 1
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
             goto .L148
             .L146:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1331
             t0 = 0
             mem8[r_s0] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1332
             t0 = 2
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1333
             t0 = 2
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1334
             t0 = 1
             t1 = 2
             t0 |= t1
             mem8[r_s0 + 2] = t0
             .L148:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1336
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7748,6 +9873,7 @@ resolve_anchor_val:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1338
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7760,23 +9886,71 @@ resolve_anchor_val:
         ret
     end
 
+// @hydro-local apply_place_opts b const*BridgeState user/lib/milotic/kahlua/bridge.hydro 1341 0 0 0 8 3
+// @hydro-local apply_place_opts opts_tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1341 1 2 0 8 7
+// @hydro-local apply_place_opts spec *mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 1341 1 0 0 8 7
+// @hydro-local apply_place_opts default_dist i32 user/lib/milotic/kahlua/bridge.hydro 1341 0 0 8 4 3
+// @hydro-local apply_place_opts anchor_cfg u32 user/lib/milotic/kahlua/bridge.hydro 1341 0 0 16 4 3
+// @hydro-local apply_place_opts any_set bool user/lib/milotic/kahlua/bridge.hydro 1343 1 1 0 1 6
+// @hydro-local apply_place_opts anchor_nid i32 user/lib/milotic/kahlua/bridge.hydro 1344 0 0 24 4 2
+// @hydro-local apply_place_opts anchor_default_pl u8 user/lib/milotic/kahlua/bridge.hydro 1345 0 0 32 1 2
+// @hydro-local apply_place_opts anchor_pad_raw u32 user/lib/milotic/kahlua/bridge.hydro 1346 0 0 40 4 2
+// @hydro-local apply_place_opts fv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1347 0 0 48 16 2
+// @hydro-local apply_place_opts aok bool user/lib/milotic/kahlua/bridge.hydro 1351 0 0 64 1 2
+// @hydro-local apply_place_opts aid i32 user/lib/milotic/kahlua/bridge.hydro 1351 0 0 72 4 2
+// @hydro-local apply_place_opts p const*u8 user/lib/milotic/kahlua/bridge.hydro 1364 0 0 80 8 2
+// @hydro-local apply_place_opts l u64 user/lib/milotic/kahlua/bridge.hydro 1364 0 0 88 8 2
+// @hydro-local apply_place_opts pl u8 user/lib/milotic/kahlua/bridge.hydro 1365 0 0 96 1 2
+// @hydro-local apply_place_opts ok bool user/lib/milotic/kahlua/bridge.hydro 1365 0 0 104 1 2
+// @hydro-local apply_place_opts farr *u8 user/lib/milotic/kahlua/bridge.hydro 1371 0 0 112 8 2
+// @hydro-local apply_place_opts flen i64 user/lib/milotic/kahlua/bridge.hydro 1373 0 0 120 8 2
+// @hydro-local apply_place_opts max_i i64 user/lib/milotic/kahlua/bridge.hydro 1376 0 0 128 8 2
+// @hydro-local apply_place_opts fi i64 user/lib/milotic/kahlua/bridge.hydro 1378 1 3 0 8 4
+// @hydro-local apply_place_opts ev [16]u8 user/lib/milotic/kahlua/bridge.hydro 1380 0 0 136 16 2
+// @hydro-local apply_place_opts ep const*u8 user/lib/milotic/kahlua/bridge.hydro 1383 1 4 0 8 6
+// @hydro-local apply_place_opts el u64 user/lib/milotic/kahlua/bridge.hydro 1383 0 0 152 8 2
+// @hydro-local apply_place_opts fpl u8 user/lib/milotic/kahlua/bridge.hydro 1384 0 0 160 1 2
+// @hydro-local apply_place_opts fok bool user/lib/milotic/kahlua/bridge.hydro 1384 0 0 168 1 2
+// @hydro-local apply_place_opts otag u32 user/lib/milotic/kahlua/bridge.hydro 1397 0 0 176 4 2
+// @hydro-local apply_place_opts oarr *u8 user/lib/milotic/kahlua/bridge.hydro 1399 0 0 184 8 2
+// @hydro-local apply_place_opts ov [16]u8 user/lib/milotic/kahlua/bridge.hydro 1401 0 0 192 16 2
+// @hydro-local apply_place_opts sv i64 user/lib/milotic/kahlua/bridge.hydro 1403 0 0 208 8 2
+// @hydro-local apply_place_opts ok_s bool user/lib/milotic/kahlua/bridge.hydro 1403 0 0 216 1 2
+// @hydro-local apply_place_opts dv i64 user/lib/milotic/kahlua/bridge.hydro 1411 0 0 224 8 2
+// @hydro-local apply_place_opts ok_d bool user/lib/milotic/kahlua/bridge.hydro 1411 0 0 232 1 2
+// @hydro-local apply_place_opts dv i64 user/lib/milotic/kahlua/bridge.hydro 1420 0 0 240 8 2
+// @hydro-local apply_place_opts ok_d bool user/lib/milotic/kahlua/bridge.hydro 1420 0 0 248 1 2
+// @hydro-local apply_place_opts pv i64 user/lib/milotic/kahlua/bridge.hydro 1445 0 0 256 8 2
+// @hydro-local apply_place_opts ok_p bool user/lib/milotic/kahlua/bridge.hydro 1445 0 0 264 1 2
+// @hydro-local apply_place_opts mv i64 user/lib/milotic/kahlua/bridge.hydro 1456 0 0 272 8 2
+// @hydro-local apply_place_opts ok_m bool user/lib/milotic/kahlua/bridge.hydro 1456 0 0 280 1 2
+// @hydro-local apply_place_opts mv i64 user/lib/milotic/kahlua/bridge.hydro 1467 0 0 288 8 2
+// @hydro-local apply_place_opts ok_m bool user/lib/milotic/kahlua/bridge.hydro 1467 0 0 296 1 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1341
 align 4
 apply_place_opts:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u8[16], l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l20: u8[16], l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u8[16], l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, e0: u64, e1: u64), align 16
+            t0:32 := t0:32
+            mem64[stack + frame.l4] = t0
             mem64[stack + frame.l0] = a0
             r_s2 := a1
             r_s0 := a2
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-            t0 := a4
-            t0:32 := t0:32
-            mem64[stack + frame.l4] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1342
             t0 := r_s2
             if t0 == 0 then
             t0 = 0
@@ -7788,23 +9962,29 @@ apply_place_opts:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1343
             r_s1 = 0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1344
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1345
             t0 = mem64[stack + frame.l4]
             t1 = 255
             t0 &= t1
             t0 = zext8(t0)
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1346
             t0 = mem64[stack + frame.l4]
             t0 >>= 8
             t1 = 255
             t0 &= t1
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1347
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1349
             a0 := r_s2
-            addr.near @t0, _hstr_7711
+            addr.near @t0, _hstr_7698
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l9
@@ -7814,6 +9994,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1350
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7829,6 +10010,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1351
             a0 = mem64[stack + frame.l0]
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
@@ -7843,19 +10025,25 @@ apply_place_opts:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1352
             t0 = mem64[stack + frame.l10]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1353
             r_s1 = 1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1354
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1355
             t0 = mem8[r_s0]
             if t0 ~= 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1356
             t0 = mem64[stack + frame.l8]
             if t0 ~= 255 then
             t0 = mem64[stack + frame.l8]
             t0 = sext32(t0)
             mem32[r_s0 + 32] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1357
             t0 = mem64[stack + frame.l7]
             if t0 <=u 15 then
             t0 = mem64[stack + frame.l7]
@@ -7864,8 +10052,9 @@ apply_place_opts:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1362
             a0 := r_s2
-            addr.near @t0, _hstr_7783
+            addr.near @t0, _hstr_7770
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l9
@@ -7875,6 +10064,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1363
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7890,6 +10080,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1364
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7899,6 +10090,7 @@ apply_place_opts:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l12] = r0
             mem64[stack + frame.l13] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1365
             a0 = mem64[stack + frame.l12]
             a1 = mem64[stack + frame.l13]
             invoke mtypes.parse_placement
@@ -7906,6 +10098,7 @@ apply_place_opts:
             t0 = zext8(t0)
             mem64[stack + frame.l14] = t0
             mem64[stack + frame.l15] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1366
             t0 = mem64[stack + frame.l15]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l14]
@@ -7913,8 +10106,9 @@ apply_place_opts:
             r_s1 = 1
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1369
             a0 := r_s2
-            addr.near @t0, _hstr_7833
+            addr.near @t0, _hstr_7820
             a1 := t0
             a2 = 19
             addr_stack @t0, frame.l9
@@ -7924,6 +10118,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1370
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7939,6 +10134,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1371
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7948,23 +10144,30 @@ apply_place_opts:
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1372
             t0 = mem64[stack + frame.l16]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1373
             a0 = mem64[stack + frame.l16]
             invoke klua.kahlua_table_len
             t0 := r0
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1374
             t0 = mem64[stack + frame.l17]
             if t0 >s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1375
             t0 = 0
             mem8[r_s0 + 3] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1376
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.l18] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1377
             t0 = mem64[stack + frame.l18]
             if t0 >s 8 then
             t0 = 8
             mem64[stack + frame.l18] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1378
             t0 = 1
             r_s3 := t0
             t0 = mem64[stack + frame.l18]
@@ -7975,10 +10178,13 @@ apply_place_opts:
             if r_s3 >=s t1 then
                 goto .L151
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1379
             t0 = mem8[r_s0 + 3]
             if t0 >=u 4 then
             goto .L151
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1380
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1381
             a0 = mem64[stack + frame.l16]
             a1 := r_s3
             addr_stack @t0, frame.l20
@@ -7988,6 +10194,7 @@ apply_place_opts:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1382
             addr_stack @t0, frame.l20
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -8003,6 +10210,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1383
             addr_stack @t0, frame.l20
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -8012,6 +10220,7 @@ apply_place_opts:
             invoke klua.kahlua_val_as_str
             r_s4 := r0
             mem64[stack + frame.l22] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1384
             a0 := r_s4
             a1 = mem64[stack + frame.l22]
             invoke mtypes.parse_placement
@@ -8019,8 +10228,10 @@ apply_place_opts:
             t0 = zext8(t0)
             mem64[stack + frame.l23] = t0
             mem64[stack + frame.l24] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1385
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1386
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e1] = t0
@@ -8031,6 +10242,7 @@ apply_place_opts:
             t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1387
             t0 := r_s0
             t0 += 3
             mem64[stack + frame.e1] = t0
@@ -8039,6 +10251,7 @@ apply_place_opts:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1388
             r_s1 = 1
             end
             end
@@ -8049,8 +10262,9 @@ apply_place_opts:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1396
             a0 := r_s2
-            addr.near @t0, _hstr_7976
+            addr.near @t0, _hstr_7963
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l9
@@ -8060,6 +10274,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1397
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8070,6 +10285,7 @@ apply_place_opts:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l25] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1398
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -8077,6 +10293,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1399
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8086,8 +10303,11 @@ apply_place_opts:
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l26] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1400
             t0 = mem64[stack + frame.l26]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1401
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1402
             a0 = mem64[stack + frame.l26]
             a1 = 1
             addr_stack @t0, frame.l27
@@ -8097,6 +10317,7 @@ apply_place_opts:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1403
             addr_stack @t0, frame.l27
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8106,8 +10327,10 @@ apply_place_opts:
             invoke extract_int
             mem64[stack + frame.l28] = r0
             mem64[stack + frame.l29] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1404
             t0 = mem64[stack + frame.l29]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1405
             t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e0] = t0
             t0 = 2048
@@ -8119,16 +10342,20 @@ apply_place_opts:
             t0 = -t0
             mem64[stack + frame.l28] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1406
             t0 = mem64[stack + frame.l28]
             if t0 >s 2048 then
             t0 = 2048
             mem64[stack + frame.l28] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1407
             t0 = mem64[stack + frame.l28]
             t0 = sext32(t0)
             mem32[r_s0 + 24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1408
             r_s1 = 1
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1410
             a0 = mem64[stack + frame.l26]
             a1 = 2
             addr_stack @t0, frame.l27
@@ -8138,6 +10365,7 @@ apply_place_opts:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1411
             addr_stack @t0, frame.l27
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8147,8 +10375,10 @@ apply_place_opts:
             invoke extract_int
             mem64[stack + frame.l30] = r0
             mem64[stack + frame.l31] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1412
             t0 = mem64[stack + frame.l31]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1413
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
             t0 = 2048
@@ -8160,18 +10390,22 @@ apply_place_opts:
             t0 = -t0
             mem64[stack + frame.l30] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1414
             t0 = mem64[stack + frame.l30]
             if t0 >s 2048 then
             t0 = 2048
             mem64[stack + frame.l30] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1415
             t0 = mem64[stack + frame.l30]
             t0 = sext32(t0)
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1416
             r_s1 = 1
             end
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1419
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -8191,6 +10425,7 @@ apply_place_opts:
                 goto .L152
             end
             .L153:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1420
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8200,8 +10435,10 @@ apply_place_opts:
             invoke extract_int
             mem64[stack + frame.l32] = r0
             mem64[stack + frame.l33] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1421
             t0 = mem64[stack + frame.l33]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1422
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.e0] = t0
             t0 = 2048
@@ -8213,20 +10450,24 @@ apply_place_opts:
             t0 = -t0
             mem64[stack + frame.l32] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1423
             t0 = mem64[stack + frame.l32]
             if t0 >s 2048 then
             t0 = 2048
             mem64[stack + frame.l32] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1424
             t0 = mem64[stack + frame.l32]
             t0 = sext32(t0)
             mem32[r_s0 + 28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1425
             r_s1 = 1
             end
             .L152:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1429
             a0 := r_s2
-            addr.near @t0, _hstr_8173
+            addr.near @t0, _hstr_8160
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l9
@@ -8236,6 +10477,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1430
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8251,6 +10493,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1431
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8270,6 +10513,7 @@ apply_place_opts:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1432
             t0 := r_s0
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -8284,10 +10528,12 @@ apply_place_opts:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1433
             r_s1 = 1
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1436
             a0 := r_s2
-            addr.near @t0, _hstr_8222
+            addr.near @t0, _hstr_8209
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l9
@@ -8297,6 +10543,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1437
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8312,6 +10559,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1438
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8331,6 +10579,7 @@ apply_place_opts:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1439
             t0 := r_s0
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -8345,10 +10594,12 @@ apply_place_opts:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1440
             r_s1 = 1
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1443
             a0 := r_s2
-            addr.near @t0, _hstr_8271
+            addr.near @t0, _hstr_8258
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l9
@@ -8358,6 +10609,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1444
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8373,6 +10625,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1445
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8382,26 +10635,32 @@ apply_place_opts:
             invoke extract_int
             mem64[stack + frame.l34] = r0
             mem64[stack + frame.l35] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1446
             t0 = mem64[stack + frame.l35]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1447
             t0 = mem64[stack + frame.l34]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l34] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1448
             t0 = mem64[stack + frame.l34]
             if t0 >s 64 then
             t0 = 64
             mem64[stack + frame.l34] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1449
             t0 = mem64[stack + frame.l34]
             t0 = sext32(t0)
             mem32[r_s0 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1450
             r_s1 = 1
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1454
             a0 := r_s2
-            addr.near @t0, _hstr_8331
+            addr.near @t0, _hstr_8318
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l9
@@ -8411,6 +10670,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1455
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8426,6 +10686,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1456
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8435,26 +10696,32 @@ apply_place_opts:
             invoke extract_int
             mem64[stack + frame.l36] = r0
             mem64[stack + frame.l37] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1457
             t0 = mem64[stack + frame.l37]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1458
             t0 = mem64[stack + frame.l36]
             if t0 <s 40 then
             t0 = 40
             mem64[stack + frame.l36] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1459
             t0 = mem64[stack + frame.l36]
             if t0 >s 640 then
             t0 = 640
             mem64[stack + frame.l36] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1460
             t0 = mem64[stack + frame.l36]
             t0 = sext32(t0)
             mem32[r_s0 + 36] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1461
             r_s1 = 1
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1465
             a0 := r_s2
-            addr.near @t0, _hstr_8391
+            addr.near @t0, _hstr_8378
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l9
@@ -8464,6 +10731,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1466
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8479,6 +10747,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1467
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8488,26 +10757,32 @@ apply_place_opts:
             invoke extract_int
             mem64[stack + frame.l38] = r0
             mem64[stack + frame.l39] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1468
             t0 = mem64[stack + frame.l39]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1469
             t0 = mem64[stack + frame.l38]
             if t0 <s 40 then
             t0 = 40
             mem64[stack + frame.l38] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1470
             t0 = mem64[stack + frame.l38]
             if t0 >s 640 then
             t0 = 640
             mem64[stack + frame.l38] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1471
             t0 = mem64[stack + frame.l38]
             t0 = sext32(t0)
             mem32[r_s0 + 40] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1472
             r_s1 = 1
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1476
             a0 := r_s2
-            addr.near @t0, _hstr_8451
+            addr.near @t0, _hstr_8438
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l9
@@ -8517,6 +10792,7 @@ apply_place_opts:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1477
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8532,6 +10808,7 @@ apply_place_opts:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1478
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8551,6 +10828,7 @@ apply_place_opts:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1479
             t0 := r_s0
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -8565,8 +10843,10 @@ apply_place_opts:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1480
             r_s1 = 1
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1483
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
@@ -8577,17 +10857,23 @@ apply_place_opts:
         ret
     end
 
+// @hydro-local is_anchor_rect_table tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1486 1 1 0 8 7
+// @hydro-local is_anchor_rect_table fv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1487 0 0 0 16 2
+// @hydro-local is_anchor_rect_table t u32 user/lib/milotic/kahlua/bridge.hydro 1489 1 0 0 4 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:1486
 align 4
 is_anchor_rect_table:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(l1: u8[16], e0: u64), align 16
             r_s1 := a0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1487
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1488
             a0 := r_s1
-            addr.near @t0, _hstr_8513
+            addr.near @t0, _hstr_8500
             a1 := t0
             a2 = 1
             addr_stack @t0, frame.l1
@@ -8597,6 +10883,7 @@ is_anchor_rect_table:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1489
             addr_stack @t0, frame.l1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8607,6 +10894,7 @@ is_anchor_rect_table:
             t0 := r0
             t0:32 := t0:32
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1490
             t0 = 2
             t0:32 := t0:32
             if r_s0 == t0 then
@@ -8622,8 +10910,9 @@ is_anchor_rect_table:
             r0 := t0
             goto .ret
             .L154:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1491
             a0 := r_s1
-            addr.near @t0, _hstr_8549
+            addr.near @t0, _hstr_8536
             a1 := t0
             a2 = 1
             addr_stack @t0, frame.l1
@@ -8633,6 +10922,7 @@ is_anchor_rect_table:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1492
             addr_stack @t0, frame.l1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8643,6 +10933,7 @@ is_anchor_rect_table:
             t0 := r0
             t0:32 := t0:32
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1493
             t0 = 2
             t0:32 := t0:32
             if r_s0 == t0 then
@@ -8658,6 +10949,7 @@ is_anchor_rect_table:
             r0 := t0
             goto .ret
             .L156:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1494
             a0 := r_s1
             a1 = 1
             addr_stack @t0, frame.l1
@@ -8667,6 +10959,7 @@ is_anchor_rect_table:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1495
             addr_stack @t0, frame.l1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8677,6 +10970,7 @@ is_anchor_rect_table:
             t0 := r0
             t0:32 := t0:32
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1496
             t0 = 2
             t0:32 := t0:32
             if r_s0 == t0 then
@@ -8692,6 +10986,7 @@ is_anchor_rect_table:
             r0 := t0
             goto .ret
             .L158:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1497
             t0 = 0
             r0 := t0
         .ret:
@@ -8699,26 +10994,84 @@ is_anchor_rect_table:
         ret
     end
 
+// @hydro-local handle_show_menu b *BridgeState user/lib/milotic/kahlua/bridge.hydro 1500 0 0 0 8 3
+// @hydro-local handle_show_menu vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1500 0 0 8 8 3
+// @hydro-local handle_show_menu nargs u32 user/lib/milotic/kahlua/bridge.hydro 1500 1 2 0 4 7
+// @hydro-local handle_show_menu tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1502 1 1 0 8 6
+// @hydro-local handle_show_menu vw i32 user/lib/milotic/kahlua/bridge.hydro 1503 0 0 16 4 2
+// @hydro-local handle_show_menu vh i32 user/lib/milotic/kahlua/bridge.hydro 1503 0 0 24 4 2
+// @hydro-local handle_show_menu ptr_x i32 user/lib/milotic/kahlua/bridge.hydro 1504 0 0 32 4 2
+// @hydro-local handle_show_menu ptr_y i32 user/lib/milotic/kahlua/bridge.hydro 1504 0 0 40 4 2
+// @hydro-local handle_show_menu spec mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 1506 0 0 48 44 2
+// @hydro-local handle_show_menu items_tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1513 0 0 96 8 2
+// @hydro-local handle_show_menu opts_tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1514 0 0 104 8 2
+// @hydro-local handle_show_menu def_cb_p const*u8 user/lib/milotic/kahlua/bridge.hydro 1515 0 0 112 8 2
+// @hydro-local handle_show_menu def_cb_l u64 user/lib/milotic/kahlua/bridge.hydro 1516 0 0 120 8 2
+// @hydro-local handle_show_menu trail_idx u32 user/lib/milotic/kahlua/bridge.hydro 1517 0 0 128 4 2
+// @hydro-local handle_show_menu parse_trail bool user/lib/milotic/kahlua/bridge.hydro 1518 0 0 136 1 2
+// @hydro-local handle_show_menu a0 const*u8 user/lib/milotic/kahlua/bridge.hydro 1520 0 0 144 8 2
+// @hydro-local handle_show_menu a0_tag u32 user/lib/milotic/kahlua/bridge.hydro 1521 0 0 152 4 2
+// @hydro-local handle_show_menu t0 *u8 user/lib/milotic/kahlua/bridge.hydro 1523 0 0 160 8 2
+// @hydro-local handle_show_menu iv_chk [16]u8 user/lib/milotic/kahlua/bridge.hydro 1525 0 0 168 16 2
+// @hydro-local handle_show_menu cbv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1530 0 0 184 16 2
+// @hydro-local handle_show_menu cp const*u8 user/lib/milotic/kahlua/bridge.hydro 1536 0 0 200 8 2
+// @hydro-local handle_show_menu cl u64 user/lib/milotic/kahlua/bridge.hydro 1536 0 0 208 8 2
+// @hydro-local handle_show_menu ia const*u8 user/lib/milotic/kahlua/bridge.hydro 1546 0 0 216 8 2
+// @hydro-local handle_show_menu xv i64 user/lib/milotic/kahlua/bridge.hydro 1555 0 0 224 8 2
+// @hydro-local handle_show_menu ok_x bool user/lib/milotic/kahlua/bridge.hydro 1555 0 0 232 1 2
+// @hydro-local handle_show_menu a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 1559 0 0 240 8 2
+// @hydro-local handle_show_menu yv i64 user/lib/milotic/kahlua/bridge.hydro 1561 0 0 248 8 2
+// @hydro-local handle_show_menu ok_y bool user/lib/milotic/kahlua/bridge.hydro 1561 0 0 256 1 2
+// @hydro-local handle_show_menu ia const*u8 user/lib/milotic/kahlua/bridge.hydro 1565 0 0 264 8 2
+// @hydro-local handle_show_menu t_arg const*u8 user/lib/milotic/kahlua/bridge.hydro 1573 0 0 272 8 2
+// @hydro-local handle_show_menu tt u32 user/lib/milotic/kahlua/bridge.hydro 1574 0 0 280 4 2
+// @hydro-local handle_show_menu cp const*u8 user/lib/milotic/kahlua/bridge.hydro 1576 0 0 288 8 2
+// @hydro-local handle_show_menu cl u64 user/lib/milotic/kahlua/bridge.hydro 1576 0 0 296 8 2
+// @hydro-local handle_show_menu oa const*u8 user/lib/milotic/kahlua/bridge.hydro 1579 0 0 304 8 2
+// @hydro-local handle_show_menu oa const*u8 user/lib/milotic/kahlua/bridge.hydro 1585 0 0 312 8 2
+// @hydro-local handle_show_menu cnt i64 user/lib/milotic/kahlua/bridge.hydro 1595 0 0 320 8 2
+// @hydro-local handle_show_menu i i64 user/lib/milotic/kahlua/bridge.hydro 1600 1 3 0 8 4
+// @hydro-local handle_show_menu iv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1601 0 0 328 16 2
+// @hydro-local handle_show_menu sp mtypes.MenuItemSpec user/lib/milotic/kahlua/bridge.hydro 1603 0 0 344 88 2
+// @hydro-local handle_show_menu itag u32 user/lib/milotic/kahlua/bridge.hydro 1609 1 4 0 4 6
+// @hydro-local handle_show_menu s_p const*u8 user/lib/milotic/kahlua/bridge.hydro 1611 0 0 432 8 2
+// @hydro-local handle_show_menu s_l u64 user/lib/milotic/kahlua/bridge.hydro 1611 0 0 440 8 2
+// @hydro-local handle_show_menu itbl *u8 user/lib/milotic/kahlua/bridge.hydro 1617 1 0 0 8 6
+// @hydro-local handle_show_menu fv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1619 0 0 448 16 2
+// @hydro-local handle_show_menu p const*u8 user/lib/milotic/kahlua/bridge.hydro 1628 0 0 464 8 2
+// @hydro-local handle_show_menu l u64 user/lib/milotic/kahlua/bridge.hydro 1628 0 0 472 8 2
+// @hydro-local handle_show_menu p const*u8 user/lib/milotic/kahlua/bridge.hydro 1632 0 0 480 8 2
+// @hydro-local handle_show_menu l u64 user/lib/milotic/kahlua/bridge.hydro 1632 0 0 488 8 2
+// @hydro-local handle_show_menu p const*u8 user/lib/milotic/kahlua/bridge.hydro 1636 0 0 496 8 2
+// @hydro-local handle_show_menu l u64 user/lib/milotic/kahlua/bridge.hydro 1636 0 0 504 8 2
+// @hydro-local handle_show_menu p const*u8 user/lib/milotic/kahlua/bridge.hydro 1641 0 0 512 8 2
+// @hydro-local handle_show_menu l u64 user/lib/milotic/kahlua/bridge.hydro 1641 0 0 520 8 2
+// @hydro-local handle_show_menu p const*u8 user/lib/milotic/kahlua/bridge.hydro 1646 0 0 528 8 2
+// @hydro-local handle_show_menu l u64 user/lib/milotic/kahlua/bridge.hydro 1646 0 0 536 8 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1500
 align 4
 handle_show_menu:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u8[48], l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u8[16], l19: u8[16], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l37: u8[16], l38: u8[88], l40: u64, l41: u64, l43: u8[16], l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u8[48], l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u8[16], l19: u8[16], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l37: u8[16], l38: u8[88], l40: u64, l41: u64, l43: u8[16], l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, e0: u64, e1: u64), outargs 48, align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
             r_s2 := a2
             r_s2:32 := r_s2:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1501
             if r_s2 <u 1 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1502
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1503
             a0 = mem64[stack + frame.l0]
             invoke get_viewport
             t0 := r0
@@ -8727,6 +11080,7 @@ handle_show_menu:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1504
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l4]
             a2 = mem64[stack + frame.l5]
@@ -8737,61 +11091,90 @@ handle_show_menu:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1506
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1507
             addr_stack @t0, frame.l8
             a0 := t0
             a1 = 0
             a2 = 4
             a3 = 6
-            a4 = mem64[stack + frame.l4]
-            a5 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l5]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke init_place_spec
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1508
             addr_stack @t0, frame.l8
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1509
             addr_stack @t0, frame.l8
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1510
             addr_stack @t0, frame.l8
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1511
             addr_stack @t0, frame.l8
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1513
             t0 = 0
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1514
             t0 = 0
             mem64[stack + frame.l10] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1515
             t0 = 0
             mem64[stack + frame.l11] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1516
             t0 = 0
             mem64[stack + frame.l12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1517
             t0 = 0
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1518
             t0 = 0
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1520
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l15] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1521
             a0 = mem64[stack + frame.l15]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1522
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -8799,18 +11182,22 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1523
             a0 = mem64[stack + frame.l15]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1524
             t0 = mem64[stack + frame.l17]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1525
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1526
             a0 = mem64[stack + frame.l17]
-            addr.near @t0, _hstr_8761
+            addr.near @t0, _hstr_8748
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l18
@@ -8820,6 +11207,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1527
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8835,6 +11223,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1528
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8844,10 +11233,13 @@ handle_show_menu:
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1529
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.l10] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1530
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1531
             a0 = mem64[stack + frame.l17]
-            addr.near @t0, _hstr_8800
+            addr.near @t0, _hstr_8787
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l19
@@ -8857,6 +11249,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1532
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8872,8 +11265,9 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1533
             a0 = mem64[stack + frame.l17]
-            addr.near @t0, _hstr_8823
+            addr.near @t0, _hstr_8810
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l19
@@ -8884,6 +11278,7 @@ handle_show_menu:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1535
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8899,6 +11294,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1536
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8908,6 +11304,7 @@ handle_show_menu:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l20] = r0
             mem64[stack + frame.l21] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1537
             t0 = mem64[stack + frame.l20]
             if t0 == 0 then
                 goto .L160
@@ -8923,14 +11320,18 @@ handle_show_menu:
             .L160:
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1540
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1541
             t0 = 1
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1542
             t0 = 1
             mem64[stack + frame.l14] = t0
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1544
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -8938,17 +11339,20 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1545
             if r_s2 <u 2 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1546
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l22] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1547
             a0 = mem64[stack + frame.l22]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -8963,10 +11367,12 @@ handle_show_menu:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1548
             a0 = mem64[stack + frame.l22]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1549
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l15]
             addr_stack @t0, frame.l8
@@ -8974,16 +11380,20 @@ handle_show_menu:
             a3 = 4
             invoke resolve_anchor_val
             t0 := r0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1550
             t0 = 2
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1551
             t0 = 1
             mem64[stack + frame.l14] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1553
             if r_s2 <u 3 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1554
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8991,10 +11401,12 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1555
             a0 = mem64[stack + frame.l15]
             invoke extract_int
             mem64[stack + frame.l23] = r0
             mem64[stack + frame.l24] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1556
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
                 goto .L161
@@ -9003,6 +11415,7 @@ handle_show_menu:
             r0 := t0
             goto .ret
             .L161:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1557
             addr_stack @t0, frame.l8
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -9011,12 +11424,14 @@ handle_show_menu:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1559
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l25] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1560
             a0 = mem64[stack + frame.l25]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -9027,10 +11442,12 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1561
             a0 = mem64[stack + frame.l25]
             invoke extract_int
             mem64[stack + frame.l26] = r0
             mem64[stack + frame.l27] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1562
             t0 = mem64[stack + frame.l27]
             if t0 ~= 0 then
                 goto .L162
@@ -9039,6 +11456,7 @@ handle_show_menu:
             r0 := t0
             goto .ret
             .L162:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1563
             addr_stack @t0, frame.l8
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -9047,12 +11465,14 @@ handle_show_menu:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1565
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             a2 = 2
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1566
             a0 = mem64[stack + frame.l28]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -9067,16 +11487,20 @@ handle_show_menu:
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1567
             a0 = mem64[stack + frame.l28]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1568
             t0 = 3
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1569
             t0 = 1
             mem64[stack + frame.l14] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1572
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
                 goto .L163
@@ -9085,17 +11509,20 @@ handle_show_menu:
             if r_s2 <=u t0 then
                 goto .L163
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1573
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             a2 = mem64[stack + frame.l13]
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l29] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1574
             a0 = mem64[stack + frame.l29]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l30] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1575
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -9103,10 +11530,12 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1576
             a0 = mem64[stack + frame.l29]
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l31] = r0
             mem64[stack + frame.l32] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1577
             t0 = mem64[stack + frame.l31]
             if t0 == 0 then
                 goto .L164
@@ -9120,10 +11549,12 @@ handle_show_menu:
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.l12] = t0
             .L164:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1578
             t0 = mem64[stack + frame.l13]
             t0 += 1
             t0:32 := t0:32
             if r_s2 >u t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1579
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             t0 = mem64[stack + frame.l13]
@@ -9133,6 +11564,7 @@ handle_show_menu:
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l33] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1580
             a0 = mem64[stack + frame.l33]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -9150,6 +11582,7 @@ handle_show_menu:
             end
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1582
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -9157,11 +11590,13 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1583
             a0 = mem64[stack + frame.l29]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l10] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1584
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9177,6 +11612,7 @@ handle_show_menu:
             if r_s2 <=u t0 then
                 goto .L165
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1585
             a0 = mem64[stack + frame.l1]
             a1 := r_s2
             t0 = mem64[stack + frame.l13]
@@ -9186,6 +11622,7 @@ handle_show_menu:
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1586
             a0 = mem64[stack + frame.l34]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -9205,33 +11642,46 @@ handle_show_menu:
             end
             end
             .L163:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1590
             t0 = mem64[stack + frame.l9]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1591
             t0 = mem64[stack + frame.l10]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1592
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l10]
             addr_stack @t0, frame.l8
             a2 := t0
             a3 = 4
-            a4 = 65535
+            t0 = 65535
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke apply_place_opts
             t0 := r0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1595
             a0 = mem64[stack + frame.l9]
             invoke klua.kahlua_table_len
             t0 := r0
             mem64[stack + frame.l35] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1596
             t0 = mem64[stack + frame.l35]
             if t0 <=s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1597
             t0 = mem64[stack + frame.l35]
             mem64[stack + frame.e0] = t0
             t0 = 16
@@ -9241,10 +11691,12 @@ handle_show_menu:
             t0 = 16
             mem64[stack + frame.l35] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1599
             a0 := r_s1
             addr_stack @t0, frame.l8
             a1 := t0
             invoke milotic.menu_begin_placed
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1600
             t0 = 1
             r_s3 := t0
             t0 = mem64[stack + frame.l35]
@@ -9255,6 +11707,8 @@ handle_show_menu:
             if r_s3 >=s t1 then
                 goto .L168
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1601
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1602
             a0 = mem64[stack + frame.l9]
             a1 := r_s3
             addr_stack @t0, frame.l37
@@ -9264,6 +11718,7 @@ handle_show_menu:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1603
             addr_stack @t0, frame.l38
             mem64[stack + frame.e1] = t0
             a0 = 0
@@ -9287,6 +11742,7 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             t1 += 64
             mem64[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1609
             addr_stack @t0, frame.l37
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9297,9 +11753,11 @@ handle_show_menu:
             t0 := r0
             t0:32 := t0:32
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1610
             t0 = 4
             t0:32 := t0:32
             if r_s4 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1611
             addr_stack @t0, frame.l37
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9309,19 +11767,22 @@ handle_show_menu:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l40] = r0
             mem64[stack + frame.l41] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1612
             a0 = mem64[stack + frame.l40]
             a1 = mem64[stack + frame.l41]
-            addr.near @t0, _hstr_9301
+            addr.near @t0, _hstr_9288
             a2 := t0
             a3 = 1
             invoke mtypes.bytes_equal
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1613
             addr_stack @t0, frame.l38
             mem64[stack + frame.e1] = t0
             t0 = 1
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1614
             a0 := r_s1
             addr_stack @t0, frame.l38
             a1 := t0
@@ -9329,9 +11790,11 @@ handle_show_menu:
             t0 := r0
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1616
             t0 = 5
             t0:32 := t0:32
             if r_s4 == t0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1617
             addr_stack @t0, frame.l37
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9341,12 +11804,15 @@ handle_show_menu:
             invoke klua.kahlua_val_as_table
             t0 := r0
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1618
             t0 := r_s0
             if t0 == 0 then
             goto .L167
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1619
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1620
             a0 := r_s0
-            addr.near @t0, _hstr_9349
+            addr.near @t0, _hstr_9336
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l43
@@ -9356,6 +11822,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1621
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9366,20 +11833,24 @@ handle_show_menu:
             t0 := r0
             t0:32 := t0:32
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1622
             addr_stack @t0, frame.l38
             mem64[stack + frame.e1] = t0
             t0 = 1
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1623
             a0 := r_s1
             addr_stack @t0, frame.l38
             a1 := t0
             invoke milotic.menu_add_item
             t0 := r0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1624
             goto .L167
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1626
             a0 := r_s0
-            addr.near @t0, _hstr_9382
+            addr.near @t0, _hstr_9369
             a1 := t0
             a2 = 2
             addr_stack @t0, frame.l43
@@ -9389,6 +11860,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1627
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9404,6 +11876,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1628
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9426,8 +11899,9 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1630
             a0 := r_s0
-            addr.near @t0, _hstr_9423
+            addr.near @t0, _hstr_9410
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l43
@@ -9437,6 +11911,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1631
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9452,6 +11927,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1632
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9474,8 +11950,9 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1634
             a0 := r_s0
-            addr.near @t0, _hstr_9464
+            addr.near @t0, _hstr_9451
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l43
@@ -9485,6 +11962,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1635
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9500,6 +11978,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1636
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9522,8 +12001,9 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1638
             a0 := r_s0
-            addr.near @t0, _hstr_9505
+            addr.near @t0, _hstr_9492
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l43
@@ -9533,6 +12013,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1639
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9549,7 +12030,7 @@ handle_show_menu:
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_9528
+            addr.near @t0, _hstr_9515
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l43
@@ -9560,6 +12041,7 @@ handle_show_menu:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1640
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9575,6 +12057,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1641
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9597,8 +12080,9 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1643
             a0 := r_s0
-            addr.near @t0, _hstr_9570
+            addr.near @t0, _hstr_9557
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l43
@@ -9608,6 +12092,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1644
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9624,7 +12109,7 @@ handle_show_menu:
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
             a0 := r_s0
-            addr.near @t0, _hstr_9593
+            addr.near @t0, _hstr_9580
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l43
@@ -9635,6 +12120,7 @@ handle_show_menu:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1645
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9650,6 +12136,7 @@ handle_show_menu:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1646
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9672,8 +12159,9 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1648
             a0 := r_s0
-            addr.near @t0, _hstr_9635
+            addr.near @t0, _hstr_9622
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l43
@@ -9683,6 +12171,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1649
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9702,8 +12191,9 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1650
             a0 := r_s0
-            addr.near @t0, _hstr_9660
+            addr.near @t0, _hstr_9647
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l43
@@ -9713,6 +12203,7 @@ handle_show_menu:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1651
             addr_stack @t0, frame.l43
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -9732,6 +12223,7 @@ handle_show_menu:
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1652
             a0 := r_s1
             addr_stack @t0, frame.l38
             a1 := t0
@@ -9743,14 +12235,17 @@ handle_show_menu:
             r_s3 += 1
             goto .L166
             .L168:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1655
             a0 := r_s1
             invoke milotic.menu_finish
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1656
             t0 = mem64[stack + frame.l0]
             t0 += 34
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1657
             t0 = 0
             r0 := t0
         .ret:
@@ -9758,25 +12253,55 @@ handle_show_menu:
         ret
     end
 
+// @hydro-local handle_show_popover b *BridgeState user/lib/milotic/kahlua/bridge.hydro 1660 1 1 0 8 7
+// @hydro-local handle_show_popover vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1660 1 3 0 8 7
+// @hydro-local handle_show_popover nargs u32 user/lib/milotic/kahlua/bridge.hydro 1660 1 0 0 4 7
+// @hydro-local handle_show_popover tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1662 0 0 0 8 2
+// @hydro-local handle_show_popover vw i32 user/lib/milotic/kahlua/bridge.hydro 1663 0 0 8 4 2
+// @hydro-local handle_show_popover vh i32 user/lib/milotic/kahlua/bridge.hydro 1663 0 0 16 4 2
+// @hydro-local handle_show_popover ptr_x i32 user/lib/milotic/kahlua/bridge.hydro 1664 0 0 24 4 2
+// @hydro-local handle_show_popover ptr_y i32 user/lib/milotic/kahlua/bridge.hydro 1664 0 0 32 4 2
+// @hydro-local handle_show_popover spec mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 1666 0 0 40 44 2
+// @hydro-local handle_show_popover panel_nid i32 user/lib/milotic/kahlua/bridge.hydro 1673 1 4 0 4 6
+// @hydro-local handle_show_popover anchor_nid i32 user/lib/milotic/kahlua/bridge.hydro 1674 0 0 88 4 2
+// @hydro-local handle_show_popover opts_tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1675 1 2 0 8 6
+// @hydro-local handle_show_popover dismiss_out u8 user/lib/milotic/kahlua/bridge.hydro 1676 0 0 96 1 2
+// @hydro-local handle_show_popover a0 const*u8 user/lib/milotic/kahlua/bridge.hydro 1678 0 0 104 8 2
+// @hydro-local handle_show_popover t0 *u8 user/lib/milotic/kahlua/bridge.hydro 1680 0 0 112 8 2
+// @hydro-local handle_show_popover pv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1682 0 0 120 16 2
+// @hydro-local handle_show_popover a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 1690 0 0 136 8 2
+// @hydro-local handle_show_popover a1_tag u32 user/lib/milotic/kahlua/bridge.hydro 1691 0 0 144 4 2
+// @hydro-local handle_show_popover t1 *u8 user/lib/milotic/kahlua/bridge.hydro 1693 0 0 152 8 2
+// @hydro-local handle_show_popover aid i32 user/lib/milotic/kahlua/bridge.hydro 1695 0 0 160 4 2
+// @hydro-local handle_show_popover a2 const*u8 user/lib/milotic/kahlua/bridge.hydro 1698 0 0 168 8 2
+// @hydro-local handle_show_popover aid i32 user/lib/milotic/kahlua/bridge.hydro 1705 0 0 176 4 2
+// @hydro-local handle_show_popover a2 const*u8 user/lib/milotic/kahlua/bridge.hydro 1708 0 0 184 8 2
+// @hydro-local handle_show_popover a2 const*u8 user/lib/milotic/kahlua/bridge.hydro 1712 0 0 192 8 2
+// @hydro-local handle_show_popover aid2 i32 user/lib/milotic/kahlua/bridge.hydro 1720 0 0 200 4 2
+// @hydro-local handle_show_popover dv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1722 0 0 208 16 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1660
 align 4
 handle_show_popover:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u8[48], l10: u64, l12: u64, l13: u64, l14: u64, l15: u8[16], l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u8[16], e0: u64, e1: u64, e2: u64, e3: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u8[48], l10: u64, l12: u64, l13: u64, l14: u64, l15: u8[16], l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u8[16], e0: u64, e1: u64, e2: u64, e3: u64), outargs 48, align 16
             r_s1 := a0
             r_s3 := a1
             r_s0 := a2
             r_s0:32 := r_s0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1661
             if r_s0 <u 1 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1662
             t0 = mem64[r_s1]
             mem64[stack + frame.l3] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1663
             a0 := r_s1
             invoke get_viewport
             t0 := r0
@@ -9785,6 +12310,7 @@ handle_show_popover:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1664
             a0 := r_s1
             a1 = mem64[stack + frame.l4]
             a2 = mem64[stack + frame.l5]
@@ -9795,56 +12321,82 @@ handle_show_popover:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1666
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1667
             addr_stack @t0, frame.l8
             a0 := t0
             a1 = 0
             a2 = 4
             a3 = 6
-            a4 = mem64[stack + frame.l4]
-            a5 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l5]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke init_place_spec
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1668
             addr_stack @t0, frame.l8
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1669
             addr_stack @t0, frame.l8
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1670
             addr_stack @t0, frame.l8
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1671
             addr_stack @t0, frame.l8
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 6
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1673
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1674
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1675
             t0 = 0
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1676
             t0 = 1
             mem64[stack + frame.l12] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1678
             a0 := r_s3
             a1 := r_s0
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l13] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1679
             a0 = mem64[stack + frame.l13]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -9855,18 +12407,22 @@ handle_show_popover:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1680
             a0 = mem64[stack + frame.l13]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1681
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1682
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1683
             a0 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_9829
+            addr.near @t0, _hstr_9816
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l15
@@ -9876,6 +12432,7 @@ handle_show_popover:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1684
             addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9892,7 +12449,7 @@ handle_show_popover:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_9852
+            addr.near @t0, _hstr_9839
             a1 := t0
             a2 = 2
             addr_stack @t0, frame.l15
@@ -9903,6 +12460,7 @@ handle_show_popover:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1685
             a0 = mem64[stack + frame.l3]
             addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
@@ -9914,26 +12472,32 @@ handle_show_popover:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1686
             r_s2 = mem64[stack + frame.l14]
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1688
             a0 = mem64[stack + frame.l3]
             a1 = mem64[stack + frame.l13]
             invoke resolve_node_arg
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1689
             if r_s0 >=u 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1690
             a0 := r_s3
             a1 := r_s0
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1691
             a0 = mem64[stack + frame.l16]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1692
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -9941,10 +12505,12 @@ handle_show_popover:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1693
             a0 = mem64[stack + frame.l16]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l18] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1694
             t0 = mem64[stack + frame.l18]
             if t0 == 0 then
                 goto .L170
@@ -9955,6 +12521,7 @@ handle_show_popover:
             if t0 == 0 then
                 goto .L170
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1695
             a0 := r_s1
             a1 = mem64[stack + frame.l16]
             addr_stack @t0, frame.l8
@@ -9964,15 +12531,19 @@ handle_show_popover:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1696
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.l10] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1697
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1698
             a0 := r_s3
             a1 := r_s0
             a2 = 2
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1699
             a0 = mem64[stack + frame.l20]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -9991,9 +12562,11 @@ handle_show_popover:
             end
             goto .L171
             .L170:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1702
             r_s2 = mem64[stack + frame.l18]
             .L171:
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1704
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10001,6 +12574,7 @@ handle_show_popover:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1705
             a0 := r_s1
             a1 = mem64[stack + frame.l16]
             addr_stack @t0, frame.l8
@@ -10010,15 +12584,19 @@ handle_show_popover:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1706
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.l10] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1707
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1708
             a0 := r_s3
             a1 := r_s0
             a2 = 2
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l22] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1709
             a0 = mem64[stack + frame.l22]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -10036,13 +12614,16 @@ handle_show_popover:
             end
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1711
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1712
             a0 := r_s3
             a1 := r_s0
             a2 = 2
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l23] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1713
             a0 = mem64[stack + frame.l23]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -10063,13 +12644,16 @@ handle_show_popover:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1718
             if r_s4 <s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1719
             t0 := r_s2
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1720
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -10083,7 +12667,13 @@ handle_show_popover:
             t0:32 := t0:32
             t1 = 255
             t0 |= t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
             a2 = mem64[stack + frame.e2]
@@ -10092,13 +12682,16 @@ handle_show_popover:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1721
             t0 = mem64[stack + frame.l24]
             if t0 >=s 0 then
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.l10] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1722
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1723
             a0 := r_s2
-            addr.near @t0, _hstr_10093
+            addr.near @t0, _hstr_10080
             a1 := t0
             a2 = 15
             addr_stack @t0, frame.l25
@@ -10108,6 +12701,7 @@ handle_show_popover:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1724
             addr_stack @t0, frame.l25
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10123,6 +12717,7 @@ handle_show_popover:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1725
             addr_stack @t0, frame.l25
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10141,19 +12736,31 @@ handle_show_popover:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1729
             a0 = mem64[stack + frame.l3]
             a1 := r_s4
             a2 = mem64[stack + frame.l10]
             addr_stack @t0, frame.l8
             a3 := t0
-            a4 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l12]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.popover_show
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1730
             t0 = 1
             mem8[r_s1 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1731
             t0 = 1
             mem8[r_s1 + 33] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1732
             t0 = 1
             mem8[r_s1 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1733
             t0 = 0
             r0 := t0
         .ret:
@@ -10161,28 +12768,67 @@ handle_show_popover:
         ret
     end
 
+// @hydro-local handle_set_tooltip b *BridgeState user/lib/milotic/kahlua/bridge.hydro 1736 0 0 0 8 3
+// @hydro-local handle_set_tooltip vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1736 0 0 8 8 3
+// @hydro-local handle_set_tooltip nargs u32 user/lib/milotic/kahlua/bridge.hydro 1736 0 0 16 4 3
+// @hydro-local handle_set_tooltip tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1738 1 2 0 8 6
+// @hydro-local handle_set_tooltip nid i32 user/lib/milotic/kahlua/bridge.hydro 1739 1 3 0 4 6
+// @hydro-local handle_set_tooltip tp const*u8 user/lib/milotic/kahlua/bridge.hydro 1742 0 0 24 8 2
+// @hydro-local handle_set_tooltip tl u64 user/lib/milotic/kahlua/bridge.hydro 1742 0 0 32 8 2
+// @hydro-local handle_set_tooltip a2 const*u8 user/lib/milotic/kahlua/bridge.hydro 1747 0 0 40 8 2
+// @hydro-local handle_set_tooltip a2_tag u32 user/lib/milotic/kahlua/bridge.hydro 1748 0 0 48 4 2
+// @hydro-local handle_set_tooltip cur_n const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 1749 1 1 0 8 6
+// @hydro-local handle_set_tooltip pp const*u8 user/lib/milotic/kahlua/bridge.hydro 1751 0 0 56 8 2
+// @hydro-local handle_set_tooltip pl_len u64 user/lib/milotic/kahlua/bridge.hydro 1751 0 0 64 8 2
+// @hydro-local handle_set_tooltip tpl u8 user/lib/milotic/kahlua/bridge.hydro 1752 0 0 72 1 2
+// @hydro-local handle_set_tooltip tok bool user/lib/milotic/kahlua/bridge.hydro 1752 0 0 80 1 2
+// @hydro-local handle_set_tooltip otbl *u8 user/lib/milotic/kahlua/bridge.hydro 1757 1 4 0 8 6
+// @hydro-local handle_set_tooltip pl u8 user/lib/milotic/kahlua/bridge.hydro 1759 0 0 88 1 2
+// @hydro-local handle_set_tooltip dist i32 user/lib/milotic/kahlua/bridge.hydro 1760 0 0 96 4 2
+// @hydro-local handle_set_tooltip skid i32 user/lib/milotic/kahlua/bridge.hydro 1761 0 0 104 4 2
+// @hydro-local handle_set_tooltip topts u8 user/lib/milotic/kahlua/bridge.hydro 1762 1 0 0 1 6
+// @hydro-local handle_set_tooltip fv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1769 0 0 112 16 2
+// @hydro-local handle_set_tooltip ap const*u8 user/lib/milotic/kahlua/bridge.hydro 1772 0 0 128 8 2
+// @hydro-local handle_set_tooltip al u64 user/lib/milotic/kahlua/bridge.hydro 1772 0 0 136 8 2
+// @hydro-local handle_set_tooltip pp const*u8 user/lib/milotic/kahlua/bridge.hydro 1779 0 0 144 8 2
+// @hydro-local handle_set_tooltip pl_len u64 user/lib/milotic/kahlua/bridge.hydro 1779 0 0 152 8 2
+// @hydro-local handle_set_tooltip tpl u8 user/lib/milotic/kahlua/bridge.hydro 1780 0 0 160 1 2
+// @hydro-local handle_set_tooltip tok bool user/lib/milotic/kahlua/bridge.hydro 1780 0 0 168 1 2
+// @hydro-local handle_set_tooltip otag u32 user/lib/milotic/kahlua/bridge.hydro 1785 0 0 176 4 2
+// @hydro-local handle_set_tooltip oarr *u8 user/lib/milotic/kahlua/bridge.hydro 1787 0 0 184 8 2
+// @hydro-local handle_set_tooltip ov [16]u8 user/lib/milotic/kahlua/bridge.hydro 1789 0 0 192 16 2
+// @hydro-local handle_set_tooltip sv i64 user/lib/milotic/kahlua/bridge.hydro 1791 0 0 208 8 2
+// @hydro-local handle_set_tooltip ok_s bool user/lib/milotic/kahlua/bridge.hydro 1791 0 0 216 1 2
+// @hydro-local handle_set_tooltip dv i64 user/lib/milotic/kahlua/bridge.hydro 1798 0 0 224 8 2
+// @hydro-local handle_set_tooltip ok_d bool user/lib/milotic/kahlua/bridge.hydro 1798 0 0 232 1 2
+// @hydro-local handle_set_tooltip dv i64 user/lib/milotic/kahlua/bridge.hydro 1806 0 0 240 8 2
+// @hydro-local handle_set_tooltip ok_d bool user/lib/milotic/kahlua/bridge.hydro 1806 0 0 248 1 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1736
 align 4
 handle_set_tooltip:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l5: u64, l6: u64, l7: u64, l8: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l19: u8[16], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u8[16], l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l5: u64, l6: u64, l7: u64, l8: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l19: u8[16], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u8[16], l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, e0: u64), outargs 48, align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
             t0 := a2
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1737
             t0 = mem64[stack + frame.l2]
             if t0 <u 2 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1738
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1739
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             a0 = mem64[stack + frame.l1]
@@ -10196,11 +12842,13 @@ handle_set_tooltip:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1740
             if r_s3 <s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1742
             a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l2]
             a2 = 1
@@ -10210,6 +12858,7 @@ handle_set_tooltip:
             invoke extract_str
             mem64[stack + frame.l5] = r0
             mem64[stack + frame.l6] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1743
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
             a0 := r_s2
@@ -10220,33 +12869,39 @@ handle_set_tooltip:
             t0 := r0
             t0:32 := t0:32
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1744
             a0 := r_s2
             a1 := r_s3
-            addr.near @t0, _hstr_10226
+            addr.near @t0, _hstr_10213
             a2 := t0
             a3 = 0
             invoke milotic.set_tooltip
             t0 := r0
             t0:32 := t0:32
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1746
             t0 = mem64[stack + frame.l2]
             if t0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1747
             a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l2]
             a2 = 2
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1748
             a0 = mem64[stack + frame.l7]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1749
             a0 := r_s2
             a1 := r_s3
             invoke mtypes.node_const
             t0 := r0
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1750
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -10254,10 +12909,12 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1751
             a0 = mem64[stack + frame.l7]
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l10] = r0
             mem64[stack + frame.l11] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1752
             a0 = mem64[stack + frame.l10]
             a1 = mem64[stack + frame.l11]
             invoke mtypes.parse_placement
@@ -10265,20 +12922,35 @@ handle_set_tooltip:
             t0 = zext8(t0)
             mem64[stack + frame.l12] = t0
             mem64[stack + frame.l13] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1753
             t0 = mem64[stack + frame.l13]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1754
             a0 := r_s2
             a1 := r_s3
             a2 = mem64[stack + frame.l12]
             t0 = smem8[r_s1 + 153]
             a3 := t0
             t0 = smem8[r_s1 + 154]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = mem8[r_s1 + 155]
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke milotic.set_tooltip_placement
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1756
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -10286,43 +12958,55 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1757
             a0 = mem64[stack + frame.l7]
             invoke klua.kahlua_val_as_table
             t0 := r0
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1758
             t0 := r_s4
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1759
             t0 = mem8[r_s1 + 152]
             mem64[stack + frame.l15] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1760
             t0 = 6
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1761
             t0 = 0
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1762
             t0 = 128
             t1 = 1
             t0 |= t1
             t1 = 2
             t0 |= t1
             r_s0 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1763
             t0 = mem8[r_s1 + 155]
             t1 = 128
             t0 &= t1
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1764
             t0 = smem8[r_s1 + 153]
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1765
             t0 = smem8[r_s1 + 154]
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1766
             t0 = mem8[r_s1 + 155]
             r_s0 := t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1769
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1770
             a0 := r_s4
-            addr.near @t0, _hstr_10368
+            addr.near @t0, _hstr_10355
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l19
@@ -10332,6 +13016,7 @@ handle_set_tooltip:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1771
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10347,6 +13032,7 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1772
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10356,9 +13042,10 @@ handle_set_tooltip:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l20] = r0
             mem64[stack + frame.l21] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1773
             a0 = mem64[stack + frame.l20]
             a1 = mem64[stack + frame.l21]
-            addr.near @t0, _hstr_10402
+            addr.near @t0, _hstr_10389
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -10367,9 +13054,10 @@ handle_set_tooltip:
             t0 = 4
             r_s0 |= t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1774
             a0 = mem64[stack + frame.l20]
             a1 = mem64[stack + frame.l21]
-            addr.near @t0, _hstr_10414
+            addr.near @t0, _hstr_10401
             a2 := t0
             a3 = 6
             invoke mtypes.bytes_equal
@@ -10382,8 +13070,9 @@ handle_set_tooltip:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1777
             a0 := r_s4
-            addr.near @t0, _hstr_10428
+            addr.near @t0, _hstr_10415
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l19
@@ -10393,6 +13082,7 @@ handle_set_tooltip:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1778
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10408,6 +13098,7 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1779
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10417,6 +13108,7 @@ handle_set_tooltip:
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l22] = r0
             mem64[stack + frame.l23] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1780
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l23]
             invoke mtypes.parse_placement
@@ -10424,14 +13116,16 @@ handle_set_tooltip:
             t0 = zext8(t0)
             mem64[stack + frame.l24] = t0
             mem64[stack + frame.l25] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1781
             t0 = mem64[stack + frame.l25]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.l15] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1784
             a0 := r_s4
-            addr.near @t0, _hstr_10474
+            addr.near @t0, _hstr_10461
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l19
@@ -10441,6 +13135,7 @@ handle_set_tooltip:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1785
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10451,6 +13146,7 @@ handle_set_tooltip:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l26] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1786
             t0 = mem64[stack + frame.l26]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -10458,6 +13154,7 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1787
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10467,8 +13164,11 @@ handle_set_tooltip:
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l27] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1788
             t0 = mem64[stack + frame.l27]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1789
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1790
             a0 = mem64[stack + frame.l27]
             a1 = 1
             addr_stack @t0, frame.l28
@@ -10478,6 +13178,7 @@ handle_set_tooltip:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1791
             addr_stack @t0, frame.l28
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10487,8 +13188,10 @@ handle_set_tooltip:
             invoke extract_int
             mem64[stack + frame.l29] = r0
             mem64[stack + frame.l30] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1792
             t0 = mem64[stack + frame.l30]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1793
             t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
             t0 = 127
@@ -10500,15 +13203,18 @@ handle_set_tooltip:
             t0 = -t0
             mem64[stack + frame.l29] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1794
             t0 = mem64[stack + frame.l29]
             if t0 >s 127 then
             t0 = 127
             mem64[stack + frame.l29] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1795
             t0 = mem64[stack + frame.l29]
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1797
             a0 = mem64[stack + frame.l27]
             a1 = 2
             addr_stack @t0, frame.l28
@@ -10518,6 +13224,7 @@ handle_set_tooltip:
             t0 += t1
             a2 := t0
             invoke klua.kahlua_table_get_int
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1798
             addr_stack @t0, frame.l28
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10527,8 +13234,10 @@ handle_set_tooltip:
             invoke extract_int
             mem64[stack + frame.l31] = r0
             mem64[stack + frame.l32] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1799
             t0 = mem64[stack + frame.l32]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1800
             t0 = mem64[stack + frame.l31]
             mem64[stack + frame.e0] = t0
             t0 = 127
@@ -10540,17 +13249,20 @@ handle_set_tooltip:
             t0 = -t0
             mem64[stack + frame.l31] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1801
             t0 = mem64[stack + frame.l31]
             if t0 >s 127 then
             t0 = 127
             mem64[stack + frame.l31] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1802
             t0 = mem64[stack + frame.l31]
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
             end
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1805
             t0 = mem64[stack + frame.l26]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -10570,6 +13282,7 @@ handle_set_tooltip:
                 goto .L172
             end
             .L173:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1806
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10579,8 +13292,10 @@ handle_set_tooltip:
             invoke extract_int
             mem64[stack + frame.l33] = r0
             mem64[stack + frame.l34] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1807
             t0 = mem64[stack + frame.l34]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1808
             t0 = mem64[stack + frame.l33]
             mem64[stack + frame.e0] = t0
             t0 = 127
@@ -10592,19 +13307,22 @@ handle_set_tooltip:
             t0 = -t0
             mem64[stack + frame.l33] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1809
             t0 = mem64[stack + frame.l33]
             if t0 >s 127 then
             t0 = 127
             mem64[stack + frame.l33] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1810
             t0 = mem64[stack + frame.l33]
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
             end
             .L172:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1814
             a0 := r_s4
-            addr.near @t0, _hstr_10659
+            addr.near @t0, _hstr_10646
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l19
@@ -10614,6 +13332,7 @@ handle_set_tooltip:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1815
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10629,6 +13348,7 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1816
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10642,14 +13362,16 @@ handle_set_tooltip:
             t0 = 1
             r_s0 |= t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1817
             t0 = 1
             t0 = ~t0
             t0 = zext8(t0)
             r_s0 &= t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1820
             a0 := r_s4
-            addr.near @t0, _hstr_10703
+            addr.near @t0, _hstr_10690
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l19
@@ -10659,6 +13381,7 @@ handle_set_tooltip:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1821
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10674,6 +13397,7 @@ handle_set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1822
             addr_stack @t0, frame.l19
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10687,12 +13411,14 @@ handle_set_tooltip:
             t0 = 2
             r_s0 |= t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1823
             t0 = 2
             t0 = ~t0
             t0 = zext8(t0)
             r_s0 &= t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1826
             a0 := r_s2
             a1 := r_s3
             a2 = mem64[stack + frame.l15]
@@ -10701,12 +13427,26 @@ handle_set_tooltip:
             a3 := t0
             t0 = mem64[stack + frame.l17]
             t0 = sext8(t0)
-            a4 := t0
-            a5 := r_s0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke milotic.set_tooltip_placement
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1829
             t0 = 0
             r0 := t0
         .ret:
@@ -10714,27 +13454,52 @@ handle_set_tooltip:
         ret
     end
 
+// @hydro-local handle_show_toast b *BridgeState user/lib/milotic/kahlua/bridge.hydro 1832 1 0 0 8 7
+// @hydro-local handle_show_toast vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1832 0 0 0 8 3
+// @hydro-local handle_show_toast nargs u32 user/lib/milotic/kahlua/bridge.hydro 1832 0 0 8 4 3
+// @hydro-local handle_show_toast tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1834 1 2 0 8 6
+// @hydro-local handle_show_toast vw i32 user/lib/milotic/kahlua/bridge.hydro 1835 0 0 16 4 2
+// @hydro-local handle_show_toast vh i32 user/lib/milotic/kahlua/bridge.hydro 1835 0 0 24 4 2
+// @hydro-local handle_show_toast mp const*u8 user/lib/milotic/kahlua/bridge.hydro 1836 0 0 32 8 2
+// @hydro-local handle_show_toast ml u64 user/lib/milotic/kahlua/bridge.hydro 1837 0 0 40 8 2
+// @hydro-local handle_show_toast opts_tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1838 1 1 0 8 6
+// @hydro-local handle_show_toast a0 const*u8 user/lib/milotic/kahlua/bridge.hydro 1840 0 0 48 8 2
+// @hydro-local handle_show_toast mv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1844 0 0 56 16 2
+// @hydro-local handle_show_toast p const*u8 user/lib/milotic/kahlua/bridge.hydro 1849 0 0 72 8 2
+// @hydro-local handle_show_toast l u64 user/lib/milotic/kahlua/bridge.hydro 1849 0 0 80 8 2
+// @hydro-local handle_show_toast p const*u8 user/lib/milotic/kahlua/bridge.hydro 1852 0 0 88 8 2
+// @hydro-local handle_show_toast l u64 user/lib/milotic/kahlua/bridge.hydro 1852 0 0 96 8 2
+// @hydro-local handle_show_toast a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 1855 0 0 104 8 2
+// @hydro-local handle_show_toast c u64 user/lib/milotic/kahlua/bridge.hydro 1861 1 3 0 8 6
+// @hydro-local handle_show_toast dv [16]u8 user/lib/milotic/kahlua/bridge.hydro 1872 0 0 112 16 2
+// @hydro-local handle_show_toast dms i64 user/lib/milotic/kahlua/bridge.hydro 1875 1 4 0 8 6
+// @hydro-local handle_show_toast ok_d bool user/lib/milotic/kahlua/bridge.hydro 1875 0 0 128 1 2
+// @hydro-local handle_show_toast any_place bool user/lib/milotic/kahlua/bridge.hydro 1886 0 0 136 1 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1832
 align 4
 handle_show_toast:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l9: u64, l10: u8[16], l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l17: u8[16], l19: u64, l20: u64, e0: u64, e1: u64, e2: u64, e3: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l9: u64, l10: u8[16], l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l17: u8[16], l19: u64, l20: u64, e0: u64, e1: u64, e2: u64, e3: u64), outargs 48, align 16
             r_s0 := a0
             mem64[stack + frame.l1] = a1
             t0 := a2
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1833
             t0 = mem64[stack + frame.l2]
             if t0 <u 1 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1834
             t0 = mem64[r_s0]
             r_s2 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1835
             a0 := r_s0
             invoke get_viewport
             t0 := r0
@@ -10743,18 +13508,23 @@ handle_show_toast:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1836
             t0 = 0
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1837
             t0 = 0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1838
             t0 = 0
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1840
             a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l2]
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1841
             a0 = mem64[stack + frame.l9]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -10765,18 +13535,22 @@ handle_show_toast:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1842
             a0 = mem64[stack + frame.l9]
             invoke klua.kahlua_val_as_table
             t0 := r0
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1843
             t0 := r_s1
             if t0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1844
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1845
             a0 := r_s1
-            addr.near @t0, _hstr_10849
+            addr.near @t0, _hstr_10836
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l10
@@ -10786,6 +13560,7 @@ handle_show_toast:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1846
             addr_stack @t0, frame.l10
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10801,8 +13576,9 @@ handle_show_toast:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1847
             a0 := r_s1
-            addr.near @t0, _hstr_10872
+            addr.near @t0, _hstr_10859
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l10
@@ -10813,6 +13589,7 @@ handle_show_toast:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1849
             addr_stack @t0, frame.l10
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10822,27 +13599,33 @@ handle_show_toast:
             invoke extract_str
             mem64[stack + frame.l11] = r0
             mem64[stack + frame.l12] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1850
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.l7] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1852
             a0 = mem64[stack + frame.l9]
             invoke extract_str
             mem64[stack + frame.l13] = r0
             mem64[stack + frame.l14] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1853
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.l6] = t0
             t0 = mem64[stack + frame.l14]
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1854
             t0 = mem64[stack + frame.l2]
             if t0 >=u 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1855
             a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l2]
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l15] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1856
             a0 = mem64[stack + frame.l15]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -10860,6 +13643,7 @@ handle_show_toast:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1860
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
                 goto .L175
@@ -10873,10 +13657,13 @@ handle_show_toast:
             r0 := t0
             goto .ret
             .L174:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1861
             r_s3 = mem64[stack + frame.l7]
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1862
             if r_s3 >u 127 then
             r_s3 = 127
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1863
             t0 := r_s0
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -10887,6 +13674,7 @@ handle_show_toast:
             a1 = mem64[stack + frame.l6]
             a2 := r_s3
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1864
             t0 := r_s0
             t0 += 124
             mem64[stack + frame.e0] = t0
@@ -10897,26 +13685,47 @@ handle_show_toast:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1865
             t0 := r_s3
             t0:32 := t0:32
             mem32[r_s0 + 56] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1867
             t0 := r_s0
             t0 += 64
             a0 := t0
             a1 = 3
             a2 = 3
             a3 = 18
-            a4 = mem64[stack + frame.l4]
-            a5 = mem64[stack + frame.l5]
+            t0 = mem64[stack + frame.l4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l5]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke init_place_spec
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1868
             t0 = 3000
             mem32[r_s0 + 52] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1869
             t0 = 0
             mem8[r_s0 + 49] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1871
             t0 := r_s1
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1872
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1873
             a0 := r_s1
-            addr.near @t0, _hstr_11017
+            addr.near @t0, _hstr_11004
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l17
@@ -10926,6 +13735,7 @@ handle_show_toast:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1874
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10941,6 +13751,7 @@ handle_show_toast:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1875
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10950,25 +13761,32 @@ handle_show_toast:
             invoke extract_int
             r_s4 := r0
             mem64[stack + frame.l19] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1876
             t0 = mem64[stack + frame.l19]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1877
             if r_s4 <=s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1878
             t0 = 0
             mem32[r_s0 + 52] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1880
             if r_s4 <s 100 then
             r_s4 = 100
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1881
             movi @t0, 600000
             if r_s4 >s t0 then
             movi @r_s4, 600000
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1882
             t0 := r_s4
             t0:32 := t0:32
             mem32[r_s0 + 52] = t0
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1886
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -10983,19 +13801,27 @@ handle_show_toast:
             t0:32 := t0:32
             t1 = 255
             t0 |= t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
             a2 = mem64[stack + frame.e2]
             a3 = mem64[stack + frame.e3]
             invoke apply_place_opts
             mem64[stack + frame.l20] = r0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1887
             t0 = mem64[stack + frame.l20]
             if t0 ~= 0 then
             t0 = 1
             mem8[r_s0 + 49] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1890
             a0 := r_s0
             t0 = mem64[r_s2 + 144]
             a1 := t0
@@ -11005,8 +13831,10 @@ handle_show_toast:
             invoke solve_toast_rect
             t0 := r0
             t0 = zext8(t0)
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1891
             t0 = 1
             mem8[r_s0 + 48] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1892
             t0 := r_s0
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -11015,6 +13843,7 @@ handle_show_toast:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1893
             a0 := r_s2
             t0 := r_s2
             t1 = 9496
@@ -11022,6 +13851,7 @@ handle_show_toast:
             a1 := t0
             movi @a2, 120000000
             invoke mtypes.overlay_anim_start_open
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1895
             t0 = smem32[r_s0 + 40]
             if t0 <s 0 then
                 goto .L176
@@ -11030,8 +13860,10 @@ handle_show_toast:
             if t0 <s 0 then
                 goto .L176
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1896
             t0 = mem8[r_s0 + 49]
             if t0 == 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1897
             a0 := r_s2
             t0 = smem32[r_s0 + 44]
             a1 := t0
@@ -11046,35 +13878,42 @@ handle_show_toast:
             invoke milotic.set_text
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1898
             a0 := r_s2
             t0 = smem32[r_s0 + 40]
             a1 := t0
-            addr.near @t0, _hstr_11165
+            addr.near @t0, _hstr_11152
             a2 := t0
             a3 = 6
             invoke milotic.remove_class
             t0 := r0
             t0:32 := t0:32
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1900
             a0 := r_s2
             t0 = smem32[r_s0 + 40]
             a1 := t0
-            addr.near @t0, _hstr_11175
+            addr.near @t0, _hstr_11162
             a2 := t0
             a3 = 6
             invoke milotic.add_class
             t0 := r0
             t0:32 := t0:32
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1902
             t0 = 1
             mem8[r_s0 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1903
             t0 = 1
             mem8[r_s0 + 33] = t0
             .L176:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1905
             t0 = 1
             mem32[r_s2 + 200] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1906
             t0 = 1
             mem8[r_s0 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1907
             t0 = 0
             r0 := t0
         .ret:
@@ -11082,18 +13921,25 @@ handle_show_toast:
         ret
     end
 
+// @hydro-local push_font_info_result vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1910 1 0 0 8 7
+// @hydro-local push_font_info_result nargs u32 user/lib/milotic/kahlua/bridge.hydro 1910 1 2 0 4 7
+// @hydro-local push_font_info_result svc const*font.Service user/lib/milotic/kahlua/bridge.hydro 1910 1 3 0 8 7
+// @hydro-local push_font_info_result finfo font.FaceInfo user/lib/milotic/kahlua/bridge.hydro 1914 0 0 0 72 2
+// @hydro-local push_font_info_result tbl *u8 user/lib/milotic/kahlua/bridge.hydro 1918 1 1 0 8 6
+// @loc user/lib/milotic/kahlua/bridge.hydro:1910
 align 4
 push_font_info_result:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l3: u8[72], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l3: u8[72], e0: u64), outargs 48, align 16
             r_s0 := a0
             r_s2 := a1
             r_s2:32 := r_s2:32
             r_s3 := a2
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1911
             t0 := r_s3
             if t0 == 0 then
                 goto .L178
@@ -11103,11 +13949,14 @@ push_font_info_result:
                 goto .L177
             end
             .L178:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1912
             a0 := r_s0
             a1 := r_s2
             invoke push_nil_result
             goto .ret
             .L177:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1914
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1915
             a0 := r_s3
             a1 = 0
             addr_stack @t0, frame.l3
@@ -11119,17 +13968,20 @@ push_font_info_result:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1916
             a0 := r_s0
             a1 := r_s2
             invoke push_nil_result
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1918
             a0 := r_s0
             a1 = 0
             a2 = 8
             invoke klua.kahlua_table_new
             t0 := r0
             r_s1 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1919
             t0 := r_s1
             if t0 == 0 then
             a0 := r_s0
@@ -11137,9 +13989,11 @@ push_font_info_result:
             invoke push_nil_result
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1920
             a0 := r_s0
             a1 := r_s1
             invoke klua.kahlua_gc_push_root
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1921
             addr_stack @t0, frame.l3
             t0 = mem64[t0]
             if t0 == 0 then
@@ -11150,30 +14004,58 @@ push_font_info_result:
             if t0 <=u 0 then
                 goto .L179
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1922
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11290
+            addr.near @t0, _hstr_11277
             a2 := t0
             a3 = 6
             addr_stack @t0, frame.l3
             t0 = mem64[t0]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 8]
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke set_table_str_field
             goto .L180
             .L179:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1924
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11307
+            addr.near @t0, _hstr_11294
             a2 := t0
             a3 = 6
-            addr.near @t0, _hstr_11309
-            a4 := t0
-            a5 = 0
+            addr.near @t0, _hstr_11296
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke set_table_str_field
             .L180:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1926
             addr_stack @t0, frame.l3
             t0 = mem64[t0 + 16]
             if t0 == 0 then
@@ -11184,56 +14066,105 @@ push_font_info_result:
             if t0 <=u 0 then
                 goto .L181
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1927
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11327
+            addr.near @t0, _hstr_11314
             a2 := t0
             a3 = 5
             addr_stack @t0, frame.l3
             t0 = mem64[t0 + 16]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 12]
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke set_table_str_field
             goto .L182
             .L181:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1929
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11344
+            addr.near @t0, _hstr_11331
             a2 := t0
             a3 = 5
-            addr.near @t0, _hstr_11346
-            a4 := t0
-            a5 = 0
+            addr.near @t0, _hstr_11333
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke set_table_str_field
             .L182:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1931
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11354
+            addr.near @t0, _hstr_11341
             a2 := t0
             a3 = 6
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 44]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1932
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11365
+            addr.near @t0, _hstr_11352
             a2 := t0
             a3 = 5
             t0 = mem32[r_s3 + 332]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1933
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_11376
+            addr.near @t0, _hstr_11363
             a2 := t0
             a3 = 4
             addr_stack @t0, frame.l3
             t0 = mem32[t0 + 64]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1934
             a0 := r_s0
             a1 := r_s2
             a2 = 0
@@ -11244,9 +14175,11 @@ push_font_info_result:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke klua.kahlua_val_set_table
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1935
             a0 := r_s0
             a1 = 1
             invoke klua.kahlua_gc_pop_roots
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1936
             t0 = 1
             r0 := t0
         .ret:
@@ -11254,10 +14187,27 @@ push_font_info_result:
         ret
     end
 
+// @hydro-local open_file_chooser_from_lua b *BridgeState user/lib/milotic/kahlua/bridge.hydro 1939 1 2 0 8 7
+// @hydro-local open_file_chooser_from_lua vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1939 1 1 0 8 7
+// @hydro-local open_file_chooser_from_lua nargs u32 user/lib/milotic/kahlua/bridge.hydro 1939 1 0 0 4 7
+// @hydro-local open_file_chooser_from_lua tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1940 0 0 0 8 2
+// @hydro-local open_file_chooser_from_lua sp mtypes.FileChooserSpec user/lib/milotic/kahlua/bridge.hydro 1941 0 0 8 56 2
+// @hydro-local open_file_chooser_from_lua a0 const*u8 user/lib/milotic/kahlua/bridge.hydro 1948 1 3 0 8 6
+// @hydro-local open_file_chooser_from_lua mp const*u8 user/lib/milotic/kahlua/bridge.hydro 1950 0 0 64 8 2
+// @hydro-local open_file_chooser_from_lua ml u64 user/lib/milotic/kahlua/bridge.hydro 1950 0 0 72 8 2
+// @hydro-local open_file_chooser_from_lua mv i64 user/lib/milotic/kahlua/bridge.hydro 1953 0 0 80 8 2
+// @hydro-local open_file_chooser_from_lua ok_m bool user/lib/milotic/kahlua/bridge.hydro 1953 0 0 88 1 2
+// @hydro-local open_file_chooser_from_lua dp const*u8 user/lib/milotic/kahlua/bridge.hydro 1958 1 4 0 8 6
+// @hydro-local open_file_chooser_from_lua dl u64 user/lib/milotic/kahlua/bridge.hydro 1958 0 0 96 8 2
+// @hydro-local open_file_chooser_from_lua np const*u8 user/lib/milotic/kahlua/bridge.hydro 1962 0 0 104 8 2
+// @hydro-local open_file_chooser_from_lua nl u64 user/lib/milotic/kahlua/bridge.hydro 1962 0 0 112 8 2
+// @hydro-local open_file_chooser_from_lua cp const*u8 user/lib/milotic/kahlua/bridge.hydro 1966 0 0 120 8 2
+// @hydro-local open_file_chooser_from_lua cl u64 user/lib/milotic/kahlua/bridge.hydro 1966 0 0 128 8 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1939
 align 4
 open_file_chooser_from_lua:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -11266,8 +14216,10 @@ open_file_chooser_from_lua:
             r_s1 := a1
             r_s0 := a2
             r_s0:32 := r_s0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1940
             t0 = mem64[r_s2]
             mem64[stack + frame.l3] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1941
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11283,7 +14235,7 @@ open_file_chooser_from_lua:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr.near @t0, _hstr_11426
+            addr.near @t0, _hstr_11413
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem64[t1] = t0
@@ -11291,13 +14243,16 @@ open_file_chooser_from_lua:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem64[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1947
             if r_s0 >=u 1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1948
             a0 := r_s1
             a1 := r_s0
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1949
             a0 := r_s3
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -11308,13 +14263,15 @@ open_file_chooser_from_lua:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1950
             a0 := r_s3
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l6] = r0
             mem64[stack + frame.l7] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1951
             a0 = mem64[stack + frame.l6]
             a1 = mem64[stack + frame.l7]
-            addr.near @t0, _hstr_11464
+            addr.near @t0, _hstr_11451
             a2 := t0
             a3 = 4
             invoke mtypes.bytes_equal
@@ -11328,10 +14285,12 @@ open_file_chooser_from_lua:
             mem32[t1] = t0
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1953
             a0 := r_s3
             invoke extract_int
             mem64[stack + frame.l8] = r0
             mem64[stack + frame.l9] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1954
             t0 = mem64[stack + frame.l9]
             if t0 == 0 then
                 goto .L183
@@ -11349,7 +14308,9 @@ open_file_chooser_from_lua:
             .L183:
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1957
             if r_s0 >=u 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1958
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -11359,6 +14320,7 @@ open_file_chooser_from_lua:
             invoke extract_str
             r_s4 := r0
             mem64[stack + frame.l11] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1959
             t0 := r_s4
             if t0 == 0 then
                 goto .L184
@@ -11381,7 +14343,9 @@ open_file_chooser_from_lua:
             mem64[t1] = t0
             .L184:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1961
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1962
             a0 := r_s1
             a1 := r_s0
             a2 = 2
@@ -11391,6 +14355,7 @@ open_file_chooser_from_lua:
             invoke extract_str
             mem64[stack + frame.l12] = r0
             mem64[stack + frame.l13] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1963
             t0 = mem64[stack + frame.l12]
             if t0 == 0 then
                 goto .L185
@@ -11413,7 +14378,9 @@ open_file_chooser_from_lua:
             mem64[t1] = t0
             .L185:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1965
             if r_s0 >=u 4 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1966
             a0 := r_s1
             a1 := r_s0
             a2 = 3
@@ -11423,6 +14390,7 @@ open_file_chooser_from_lua:
             invoke extract_str
             mem64[stack + frame.l14] = r0
             mem64[stack + frame.l15] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1967
             t0 = mem64[stack + frame.l14]
             if t0 == 0 then
                 goto .L186
@@ -11445,10 +14413,12 @@ open_file_chooser_from_lua:
             mem64[t1] = t0
             .L186:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1969
             a0 = mem64[stack + frame.l3]
             addr_stack @t0, frame.l4
             a1 := t0
             invoke milotic.file_chooser_open
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1970
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -11457,8 +14427,10 @@ open_file_chooser_from_lua:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1971
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1972
             t0 = 1
             r0 := t0
         .ret:
@@ -11466,24 +14438,219 @@ open_file_chooser_from_lua:
         ret
     end
 
+// @hydro-local handle_ui_native b *BridgeState user/lib/milotic/kahlua/bridge.hydro 1980 1 2 0 8 7
+// @hydro-local handle_ui_native fonts const*font.Service user/lib/milotic/kahlua/bridge.hydro 1980 0 0 0 8 3
+// @hydro-local handle_ui_native vm_ptr *u8 user/lib/milotic/kahlua/bridge.hydro 1980 1 1 0 8 7
+// @hydro-local handle_ui_native nat_id u32 user/lib/milotic/kahlua/bridge.hydro 1980 0 0 8 4 3
+// @hydro-local handle_ui_native nargs u32 user/lib/milotic/kahlua/bridge.hydro 1980 1 0 0 4 7
+// @hydro-local handle_ui_native tree *mtypes.Tree user/lib/milotic/kahlua/bridge.hydro 1981 1 3 0 8 6
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 1986 0 0 16 4 2
+// @hydro-local handle_ui_native changed bool user/lib/milotic/kahlua/bridge.hydro 1988 0 0 24 1 2
+// @hydro-local handle_ui_native a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 1989 0 0 32 8 2
+// @hydro-local handle_ui_native t1 u32 user/lib/milotic/kahlua/bridge.hydro 1990 0 0 40 4 2
+// @hydro-local handle_ui_native tp const*u8 user/lib/milotic/kahlua/bridge.hydro 1992 0 0 48 8 2
+// @hydro-local handle_ui_native tl u64 user/lib/milotic/kahlua/bridge.hydro 1992 0 0 56 8 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 1994 0 0 64 1 2
+// @hydro-local handle_ui_native nbuf [32]u8 user/lib/milotic/kahlua/bridge.hydro 1998 0 0 72 32 2
+// @hydro-local handle_ui_native nlen u64 user/lib/milotic/kahlua/bridge.hydro 1999 0 0 104 8 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 2000 0 0 112 1 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 2004 0 0 120 1 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 2006 0 0 128 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2018 0 0 136 4 2
+// @hydro-local handle_ui_native node const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 2020 0 0 144 8 2
+// @hydro-local handle_ui_native a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 2021 0 0 152 8 2
+// @hydro-local handle_ui_native t1 u32 user/lib/milotic/kahlua/bridge.hydro 2022 0 0 160 4 2
+// @hydro-local handle_ui_native vp const*u8 user/lib/milotic/kahlua/bridge.hydro 2024 0 0 168 8 2
+// @hydro-local handle_ui_native vl u64 user/lib/milotic/kahlua/bridge.hydro 2024 0 0 176 8 2
+// @hydro-local handle_ui_native fbits u64 user/lib/milotic/kahlua/bridge.hydro 2030 0 0 184 8 2
+// @hydro-local handle_ui_native f1000 u64 user/lib/milotic/kahlua/bridge.hydro 2032 0 0 192 8 2
+// @hydro-local handle_ui_native permille i32 user/lib/milotic/kahlua/bridge.hydro 2033 0 0 200 4 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2046 0 0 208 4 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2055 0 0 216 4 2
+// @hydro-local handle_ui_native cl_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2056 0 0 224 8 2
+// @hydro-local handle_ui_native cl_l u64 user/lib/milotic/kahlua/bridge.hydro 2056 0 0 232 8 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 2058 0 0 240 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2064 0 0 248 4 2
+// @hydro-local handle_ui_native cl_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2065 0 0 256 8 2
+// @hydro-local handle_ui_native cl_l u64 user/lib/milotic/kahlua/bridge.hydro 2065 0 0 264 8 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 2067 0 0 272 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2073 0 0 280 4 2
+// @hydro-local handle_ui_native cl_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2074 0 0 288 8 2
+// @hydro-local handle_ui_native cl_l u64 user/lib/milotic/kahlua/bridge.hydro 2074 0 0 296 8 2
+// @hydro-local handle_ui_native en_v const*u8 user/lib/milotic/kahlua/bridge.hydro 2076 0 0 304 8 2
+// @hydro-local handle_ui_native etag u32 user/lib/milotic/kahlua/bridge.hydro 2077 0 0 312 4 2
+// @hydro-local handle_ui_native enabled bool user/lib/milotic/kahlua/bridge.hydro 2078 0 0 320 1 2
+// @hydro-local handle_ui_native ch bool user/lib/milotic/kahlua/bridge.hydro 2084 0 0 328 1 2
+// @hydro-local handle_ui_native c bool user/lib/milotic/kahlua/bridge.hydro 2086 0 0 336 1 2
+// @hydro-local handle_ui_native c bool user/lib/milotic/kahlua/bridge.hydro 2088 0 0 344 1 2
+// @hydro-local handle_ui_native sid i32 user/lib/milotic/kahlua/bridge.hydro 2095 0 0 352 4 2
+// @hydro-local handle_ui_native cid_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2096 0 0 360 8 2
+// @hydro-local handle_ui_native cid_l u64 user/lib/milotic/kahlua/bridge.hydro 2096 0 0 368 8 2
+// @hydro-local handle_ui_native req_theme u32 user/lib/milotic/kahlua/bridge.hydro 2106 0 0 376 4 2
+// @hydro-local handle_ui_native req_accent u32 user/lib/milotic/kahlua/bridge.hydro 2107 0 0 384 4 2
+// @hydro-local handle_ui_native req_scale u32 user/lib/milotic/kahlua/bridge.hydro 2108 0 0 392 4 2
+// @hydro-local handle_ui_native next_theme u32 user/lib/milotic/kahlua/bridge.hydro 2109 0 0 400 4 2
+// @hydro-local handle_ui_native next_accent u32 user/lib/milotic/kahlua/bridge.hydro 2110 0 0 408 4 2
+// @hydro-local handle_ui_native tv i64 user/lib/milotic/kahlua/bridge.hydro 2112 0 0 416 8 2
+// @hydro-local handle_ui_native ok_t bool user/lib/milotic/kahlua/bridge.hydro 2112 0 0 424 1 2
+// @hydro-local handle_ui_native av i64 user/lib/milotic/kahlua/bridge.hydro 2118 0 0 432 8 2
+// @hydro-local handle_ui_native ok_a bool user/lib/milotic/kahlua/bridge.hydro 2118 0 0 440 1 2
+// @hydro-local handle_ui_native sv i64 user/lib/milotic/kahlua/bridge.hydro 2124 0 0 448 8 2
+// @hydro-local handle_ui_native ok_s bool user/lib/milotic/kahlua/bridge.hydro 2124 0 0 456 1 2
+// @hydro-local handle_ui_native pid i32 user/lib/milotic/kahlua/bridge.hydro 2145 0 0 464 4 2
+// @hydro-local handle_ui_native pid i32 user/lib/milotic/kahlua/bridge.hydro 2153 0 0 472 4 2
+// @hydro-local handle_ui_native a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 2155 0 0 480 8 2
+// @hydro-local handle_ui_native a1_tag u32 user/lib/milotic/kahlua/bridge.hydro 2156 0 0 488 4 2
+// @hydro-local handle_ui_native tbl *u8 user/lib/milotic/kahlua/bridge.hydro 2158 0 0 496 8 2
+// @hydro-local handle_ui_native tv [16]u8 user/lib/milotic/kahlua/bridge.hydro 2160 0 0 504 16 2
+// @hydro-local handle_ui_native tp const*u8 user/lib/milotic/kahlua/bridge.hydro 2162 0 0 520 8 2
+// @hydro-local handle_ui_native tl u64 user/lib/milotic/kahlua/bridge.hydro 2162 0 0 528 8 2
+// @hydro-local handle_ui_native tag mtypes.Tag user/lib/milotic/kahlua/bridge.hydro 2164 0 0 536 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2166 0 0 544 4 2
+// @hydro-local handle_ui_native tp const*u8 user/lib/milotic/kahlua/bridge.hydro 2172 0 0 552 8 2
+// @hydro-local handle_ui_native tl u64 user/lib/milotic/kahlua/bridge.hydro 2172 0 0 560 8 2
+// @hydro-local handle_ui_native tag mtypes.Tag user/lib/milotic/kahlua/bridge.hydro 2173 0 0 568 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2175 0 0 576 4 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2178 0 0 584 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2178 0 0 592 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2182 0 0 600 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2182 0 0 608 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2186 0 0 616 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2186 0 0 624 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2190 0 0 632 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2190 0 0 640 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2194 0 0 648 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2194 0 0 656 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2198 0 0 664 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2198 0 0 672 8 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2208 0 0 680 4 2
+// @hydro-local handle_ui_native ip const*u8 user/lib/milotic/kahlua/bridge.hydro 2209 0 0 688 8 2
+// @hydro-local handle_ui_native il u64 user/lib/milotic/kahlua/bridge.hydro 2209 0 0 696 8 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2217 0 0 704 4 2
+// @hydro-local handle_ui_native open u32 user/lib/milotic/kahlua/bridge.hydro 2238 0 0 712 4 2
+// @hydro-local handle_ui_native ds mtypes.DialogSpec user/lib/milotic/kahlua/bridge.hydro 2244 0 0 720 104 2
+// @hydro-local handle_ui_native vw i32 user/lib/milotic/kahlua/bridge.hydro 2245 0 0 824 4 2
+// @hydro-local handle_ui_native vh i32 user/lib/milotic/kahlua/bridge.hydro 2245 0 0 832 4 2
+// @hydro-local handle_ui_native dplace mtypes.MenuPlaceSpec user/lib/milotic/kahlua/bridge.hydro 2246 0 0 840 44 2
+// @hydro-local handle_ui_native use_placed bool user/lib/milotic/kahlua/bridge.hydro 2248 0 0 888 1 2
+// @hydro-local handle_ui_native a0 const*u8 user/lib/milotic/kahlua/bridge.hydro 2250 0 0 896 8 2
+// @hydro-local handle_ui_native dtbl *u8 user/lib/milotic/kahlua/bridge.hydro 2252 0 0 904 8 2
+// @hydro-local handle_ui_native fv [16]u8 user/lib/milotic/kahlua/bridge.hydro 2254 0 0 912 16 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2256 0 0 928 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2256 0 0 936 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2258 0 0 944 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2258 0 0 952 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2260 0 0 960 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2260 0 0 968 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2262 0 0 976 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2262 0 0 984 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2264 0 0 992 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2264 0 0 1000 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2269 0 0 1008 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2269 0 0 1016 8 2
+// @hydro-local handle_ui_native any_p bool user/lib/milotic/kahlua/bridge.hydro 2270 0 0 1024 1 2
+// @hydro-local handle_ui_native p0 const*u8 user/lib/milotic/kahlua/bridge.hydro 2275 0 0 1032 8 2
+// @hydro-local handle_ui_native l0 u64 user/lib/milotic/kahlua/bridge.hydro 2275 0 0 1040 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2276 0 0 1048 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2276 0 0 1056 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2277 0 0 1064 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2277 0 0 1072 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2278 0 0 1080 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2278 0 0 1088 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2279 0 0 1096 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2279 0 0 1104 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2281 0 0 1112 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2281 0 0 1120 8 2
+// @hydro-local handle_ui_native cp const*u8 user/lib/milotic/kahlua/bridge.hydro 2291 0 0 1128 8 2
+// @hydro-local handle_ui_native cl u64 user/lib/milotic/kahlua/bridge.hydro 2291 0 0 1136 8 2
+// @hydro-local handle_ui_native n u64 user/lib/milotic/kahlua/bridge.hydro 2293 0 0 1144 8 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2309 0 0 1152 4 2
+// @hydro-local handle_ui_native a0 const*u8 user/lib/milotic/kahlua/bridge.hydro 2311 0 0 1160 8 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2323 0 0 1168 4 2
+// @hydro-local handle_ui_native yv i64 user/lib/milotic/kahlua/bridge.hydro 2325 0 0 1176 8 2
+// @hydro-local handle_ui_native ok_y bool user/lib/milotic/kahlua/bridge.hydro 2325 0 0 1184 1 2
+// @hydro-local handle_ui_native xv i64 user/lib/milotic/kahlua/bridge.hydro 2328 0 0 1192 8 2
+// @hydro-local handle_ui_native ok_x bool user/lib/milotic/kahlua/bridge.hydro 2328 0 0 1200 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2336 0 0 1208 4 2
+// @hydro-local handle_ui_native sp const*u8 user/lib/milotic/kahlua/bridge.hydro 2338 0 0 1216 8 2
+// @hydro-local handle_ui_native sl u64 user/lib/milotic/kahlua/bridge.hydro 2338 0 0 1224 8 2
+// @hydro-local handle_ui_native fn const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 2342 0 0 1232 8 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2347 0 0 1240 4 2
+// @hydro-local handle_ui_native pp const*u8 user/lib/milotic/kahlua/bridge.hydro 2349 0 0 1248 8 2
+// @hydro-local handle_ui_native pl u64 user/lib/milotic/kahlua/bridge.hydro 2349 0 0 1256 8 2
+// @hydro-local handle_ui_native sp const*u8 user/lib/milotic/kahlua/bridge.hydro 2350 0 0 1264 8 2
+// @hydro-local handle_ui_native sl u64 user/lib/milotic/kahlua/bridge.hydro 2351 0 0 1272 8 2
+// @hydro-local handle_ui_native s_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2352 0 0 1280 8 2
+// @hydro-local handle_ui_native s_l u64 user/lib/milotic/kahlua/bridge.hydro 2352 0 0 1288 8 2
+// @hydro-local handle_ui_native fn const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 2356 0 0 1296 8 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2361 0 0 1304 4 2
+// @hydro-local handle_ui_native fn const*mtypes.Node user/lib/milotic/kahlua/bridge.hydro 2366 0 0 1312 8 2
+// @hydro-local handle_ui_native wv i64 user/lib/milotic/kahlua/bridge.hydro 2371 0 0 1320 8 2
+// @hydro-local handle_ui_native ok_w bool user/lib/milotic/kahlua/bridge.hydro 2371 0 0 1328 1 2
+// @hydro-local handle_ui_native hv i64 user/lib/milotic/kahlua/bridge.hydro 2372 0 0 1336 8 2
+// @hydro-local handle_ui_native ok_h bool user/lib/milotic/kahlua/bridge.hydro 2372 0 0 1344 1 2
+// @hydro-local handle_ui_native nid i32 user/lib/milotic/kahlua/bridge.hydro 2387 0 0 1352 4 2
+// @hydro-local handle_ui_native a1 const*u8 user/lib/milotic/kahlua/bridge.hydro 2389 0 0 1360 8 2
+// @hydro-local handle_ui_native tbl *u8 user/lib/milotic/kahlua/bridge.hydro 2391 0 0 1368 8 2
+// @hydro-local handle_ui_native g *mtypes.GraphData user/lib/milotic/kahlua/bridge.hydro 2393 1 4 0 8 6
+// @hydro-local handle_ui_native fv [16]u8 user/lib/milotic/kahlua/bridge.hydro 2395 0 0 1376 16 2
+// @hydro-local handle_ui_native arr *u8 user/lib/milotic/kahlua/bridge.hydro 2399 0 0 1392 8 2
+// @hydro-local handle_ui_native arr2 *u8 user/lib/milotic/kahlua/bridge.hydro 2407 0 0 1400 8 2
+// @hydro-local handle_ui_native gc_v i64 user/lib/milotic/kahlua/bridge.hydro 2433 0 0 1408 8 2
+// @hydro-local handle_ui_native ok_gc bool user/lib/milotic/kahlua/bridge.hydro 2433 0 0 1416 1 2
+// @hydro-local handle_ui_native gr_v i64 user/lib/milotic/kahlua/bridge.hydro 2437 0 0 1424 8 2
+// @hydro-local handle_ui_native ok_gr bool user/lib/milotic/kahlua/bridge.hydro 2437 0 0 1432 1 2
+// @hydro-local handle_ui_native gp_v i64 user/lib/milotic/kahlua/bridge.hydro 2447 0 0 1440 8 2
+// @hydro-local handle_ui_native ok_gp bool user/lib/milotic/kahlua/bridge.hydro 2447 0 0 1448 1 2
+// @hydro-local handle_ui_native gp_mod i64 user/lib/milotic/kahlua/bridge.hydro 2449 0 0 1456 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2455 0 0 1464 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2455 0 0 1472 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2457 0 0 1480 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2457 0 0 1488 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2459 0 0 1496 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2459 0 0 1504 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2461 0 0 1512 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2461 0 0 1520 8 2
+// @hydro-local handle_ui_native ms i64 user/lib/milotic/kahlua/bridge.hydro 2468 0 0 1528 8 2
+// @hydro-local handle_ui_native mv i64 user/lib/milotic/kahlua/bridge.hydro 2470 0 0 1536 8 2
+// @hydro-local handle_ui_native ok_m bool user/lib/milotic/kahlua/bridge.hydro 2470 0 0 1544 1 2
+// @hydro-local handle_ui_native cb_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2482 0 0 1552 8 2
+// @hydro-local handle_ui_native cb_l u64 user/lib/milotic/kahlua/bridge.hydro 2483 0 0 1560 8 2
+// @hydro-local handle_ui_native p const*u8 user/lib/milotic/kahlua/bridge.hydro 2485 0 0 1568 8 2
+// @hydro-local handle_ui_native l u64 user/lib/milotic/kahlua/bridge.hydro 2485 0 0 1576 8 2
+// @hydro-local handle_ui_native c u64 user/lib/milotic/kahlua/bridge.hydro 2495 0 0 1584 8 2
+// @hydro-local handle_ui_native id_p const*u8 user/lib/milotic/kahlua/bridge.hydro 2506 0 0 1592 8 2
+// @hydro-local handle_ui_native id_l u64 user/lib/milotic/kahlua/bridge.hydro 2506 0 0 1600 8 2
+// @hydro-local handle_ui_native vr mtypes.Viewport3DRect user/lib/milotic/kahlua/bridge.hydro 2510 0 0 1608 32 2
+// @hydro-local handle_ui_native tbl *u8 user/lib/milotic/kahlua/bridge.hydro 2514 0 0 1640 8 2
+// @loc user/lib/milotic/kahlua/bridge.hydro:1980
 align 4
 handle_ui_native:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u8[32], l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u8[16], l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u8[104], l91: u64, l92: u64, l93: u8[48], l94: u64, l95: u64, l96: u64, l97: u8[16], l98: u64, l99: u64, l100: u64, l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u64, l111: u64, l112: u64, l113: u64, l114: u64, l115: u64, l116: u64, l117: u64, l118: u64, l119: u64, l120: u64, l121: u64, l122: u64, l123: u64, l124: u64, l125: u64, l126: u64, l127: u64, l128: u64, l129: u64, l130: u64, l131: u64, l132: u64, l133: u64, l134: u64, l135: u64, l136: u64, l137: u64, l138: u64, l139: u64, l140: u64, l141: u64, l142: u64, l143: u64, l144: u64, l145: u64, l146: u64, l147: u64, l148: u64, l149: u64, l150: u64, l151: u64, l152: u64, l153: u64, l155: u8[16], l156: u64, l157: u64, l158: u64, l159: u64, l160: u64, l161: u64, l162: u64, l163: u64, l164: u64, l165: u64, l166: u64, l167: u64, l168: u64, l169: u64, l170: u64, l171: u64, l172: u64, l173: u64, l174: u64, l175: u64, l176: u64, l177: u64, l178: u64, l179: u64, l180: u64, l181: u64, l182: u64, l183: u8[32], l184: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u8[32], l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u8[16], l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u8[104], l91: u64, l92: u64, l93: u8[48], l94: u64, l95: u64, l96: u64, l97: u8[16], l98: u64, l99: u64, l100: u64, l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u64, l111: u64, l112: u64, l113: u64, l114: u64, l115: u64, l116: u64, l117: u64, l118: u64, l119: u64, l120: u64, l121: u64, l122: u64, l123: u64, l124: u64, l125: u64, l126: u64, l127: u64, l128: u64, l129: u64, l130: u64, l131: u64, l132: u64, l133: u64, l134: u64, l135: u64, l136: u64, l137: u64, l138: u64, l139: u64, l140: u64, l141: u64, l142: u64, l143: u64, l144: u64, l145: u64, l146: u64, l147: u64, l148: u64, l149: u64, l150: u64, l151: u64, l152: u64, l153: u64, l155: u8[16], l156: u64, l157: u64, l158: u64, l159: u64, l160: u64, l161: u64, l162: u64, l163: u64, l164: u64, l165: u64, l166: u64, l167: u64, l168: u64, l169: u64, l170: u64, l171: u64, l172: u64, l173: u64, l174: u64, l175: u64, l176: u64, l177: u64, l178: u64, l179: u64, l180: u64, l181: u64, l182: u64, l183: u8[32], l184: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+            t0:32 := t0:32
+            r_s0 := t0
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s1 := a2
             t0 := a3
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-            r_s0 := a4
-            r_s0:32 := r_s0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1981
             t0 = mem64[r_s2]
             r_s3 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1983
             t0 = mem64[stack + frame.l3]
             match t0
             when 100 goto .L187
@@ -11522,6 +14689,7 @@ handle_ui_native:
             else goto .L220
             end
             .L187:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1985
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11530,6 +14698,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1986
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -11543,6 +14712,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1987
             t0 = mem64[stack + frame.l6]
             if t0 <s 0 then
             t0 = 0
@@ -11552,19 +14722,23 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1988
             t0 = 0
             mem64[stack + frame.l7] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1989
             a0 := r_s1
             a1 := r_s0
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1990
             a0 = mem64[stack + frame.l8]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1991
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -11572,22 +14746,27 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1992
             a0 = mem64[stack + frame.l8]
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l10] = r0
             mem64[stack + frame.l11] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1993
             t0 = mem64[stack + frame.l10]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1994
             a0 := r_s3
             a1 = mem64[stack + frame.l6]
             a2 = mem64[stack + frame.l10]
             a3 = mem64[stack + frame.l11]
             invoke mtypes.set_text_changed
             mem64[stack + frame.l12] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1995
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.l7] = t0
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1997
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -11595,6 +14774,8 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1998
+        // @loc user/lib/milotic/kahlua/bridge.hydro:1999
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11615,6 +14796,7 @@ handle_ui_native:
             invoke buf_append_i64
             t0 := r0
             mem64[stack + frame.l14] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2000
             a0 := r_s3
             a1 = mem64[stack + frame.l6]
             addr_stack @t0, frame.l13
@@ -11626,9 +14808,11 @@ handle_ui_native:
             a3 = mem64[stack + frame.l14]
             invoke mtypes.set_text_changed
             mem64[stack + frame.l15] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2001
             t0 = mem64[stack + frame.l15]
             mem64[stack + frame.l7] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2002
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11636,13 +14820,15 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2003
             a0 = mem64[stack + frame.l8]
             invoke klua.kahlua_val_as_bool
             t0 := r0
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2004
             a0 := r_s3
             a1 = mem64[stack + frame.l6]
-            addr.near @t0, _hstr_11772
+            addr.near @t0, _hstr_11759
             a2 := t0
             a3 = 4
             invoke mtypes.set_text_changed
@@ -11650,9 +14836,10 @@ handle_ui_native:
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.l7] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2006
             a0 := r_s3
             a1 = mem64[stack + frame.l6]
-            addr.near @t0, _hstr_11785
+            addr.near @t0, _hstr_11772
             a2 := t0
             a3 = 5
             invoke mtypes.set_text_changed
@@ -11663,8 +14850,10 @@ handle_ui_native:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2009
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2010
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s3 + 32]
@@ -11674,11 +14863,14 @@ handle_ui_native:
             t0 = 1
             mem8[r_s2 + 35] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2011
             t0 = 1
             mem8[r_s2 + 33] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2012
             t0 = 1
             mem8[r_s2 + 34] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2014
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11687,6 +14879,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L188:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2017
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11695,6 +14888,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2018
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -11708,6 +14902,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2019
             t0 = mem64[stack + frame.l18]
             if t0 <s 0 then
             t0 = 0
@@ -11717,22 +14912,26 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2020
             a0 := r_s3
             a1 = mem64[stack + frame.l18]
             invoke mtypes.node_const
             t0 := r0
             mem64[stack + frame.l19] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2021
             a0 := r_s1
             a1 := r_s0
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l20] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2022
             a0 = mem64[stack + frame.l20]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l21] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2023
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -11740,12 +14939,15 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2024
             a0 = mem64[stack + frame.l20]
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l22] = r0
             mem64[stack + frame.l23] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2025
             t0 = mem64[stack + frame.l22]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2026
             a0 := r_s3
             a1 = mem64[stack + frame.l18]
             a2 = mem64[stack + frame.l22]
@@ -11753,6 +14955,7 @@ handle_ui_native:
             invoke mtypes.set_text_value
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2027
             t0 = mem64[stack + frame.l19]
             t0 = mem8[t0 + 24]
             if t0 == 7 then
@@ -11761,6 +14964,7 @@ handle_ui_native:
             end
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2029
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e0] = t0
             t0 = 3
@@ -11768,15 +14972,19 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2030
             a0 = mem64[stack + frame.l20]
             invoke klua.kahlua_val_as_float
             t0 := r0
             mem64[stack + frame.l24] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2031
             t0 = mem64[stack + frame.l19]
             t0 = mem8[t0 + 24]
             if t0 == 21 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2032
             movi @t0, 4652007308841189376
             mem64[stack + frame.l25] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2033
             a0 = mem64[stack + frame.l24]
             a1 = mem64[stack + frame.l25]
             invoke krt.rt_f64_mul
@@ -11786,11 +14994,13 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2034
             a0 := r_s3
             a1 = mem64[stack + frame.l18]
             a2 = mem64[stack + frame.l26]
             invoke milotic.set_value
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2036
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
@@ -11805,6 +15015,7 @@ handle_ui_native:
             invoke milotic.set_value
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2038
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -11812,6 +15023,7 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2039
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
@@ -11827,8 +15039,10 @@ handle_ui_native:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2041
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2042
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11837,6 +15051,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L189:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2045
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11845,6 +15060,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2046
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -11858,6 +15074,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2047
             t0 = mem64[stack + frame.l27]
             if t0 <s 0 then
             t0 = 0
@@ -11867,6 +15084,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2048
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l27]
@@ -11884,10 +15102,13 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
             invoke milotic.set_checked
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2049
             t0 = 1
             mem8[r_s2 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2050
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2051
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11896,6 +15117,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L190:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2054
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11904,6 +15126,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2055
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -11917,6 +15140,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2056
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -11926,6 +15150,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l29] = r0
             mem64[stack + frame.l30] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2057
             t0 = mem64[stack + frame.l28]
             if t0 <s 0 then
                 goto .L222
@@ -11942,12 +15167,14 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L221:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2058
             a0 := r_s3
             a1 = mem64[stack + frame.l28]
             a2 = mem64[stack + frame.l29]
             a3 = mem64[stack + frame.l30]
             invoke mtypes.add_class_changed
             mem64[stack + frame.l31] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2059
             t0 = mem64[stack + frame.l31]
             if t0 ~= 0 then
             t0 = 1
@@ -11957,6 +15184,7 @@ handle_ui_native:
             t0 = 1
             mem8[r_s2 + 34] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2060
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11965,6 +15193,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L191:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2063
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -11973,6 +15202,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2064
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -11986,6 +15216,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2065
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -11995,6 +15226,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l33] = r0
             mem64[stack + frame.l34] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2066
             t0 = mem64[stack + frame.l32]
             if t0 <s 0 then
                 goto .L224
@@ -12011,12 +15243,14 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L223:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2067
             a0 := r_s3
             a1 = mem64[stack + frame.l32]
             a2 = mem64[stack + frame.l33]
             a3 = mem64[stack + frame.l34]
             invoke mtypes.remove_class_changed
             mem64[stack + frame.l35] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2068
             t0 = mem64[stack + frame.l35]
             if t0 ~= 0 then
             t0 = 1
@@ -12026,6 +15260,7 @@ handle_ui_native:
             t0 = 1
             mem8[r_s2 + 34] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2069
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12034,6 +15269,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L192:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2072
             if r_s0 <u 3 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12042,6 +15278,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2073
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -12055,6 +15292,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2074
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -12064,6 +15302,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l37] = r0
             mem64[stack + frame.l38] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2075
             t0 = mem64[stack + frame.l36]
             if t0 <s 0 then
                 goto .L226
@@ -12080,19 +15319,23 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L225:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2076
             a0 := r_s1
             a1 := r_s0
             a2 = 2
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l39] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2077
             a0 = mem64[stack + frame.l39]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l40] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2078
             t0 = 0
             mem64[stack + frame.l41] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2079
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -12103,6 +15346,7 @@ handle_ui_native:
             t0 = 0
             mem64[stack + frame.l41] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2080
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12115,6 +15359,7 @@ handle_ui_native:
             t0 := r0
             mem64[stack + frame.l41] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2081
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -12133,6 +15378,7 @@ handle_ui_native:
             end
             mem64[stack + frame.l41] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2082
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
             t0 = 3
@@ -12153,16 +15399,20 @@ handle_ui_native:
             end
             mem64[stack + frame.l41] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2083
             t0 = 1
             mem64[stack + frame.l41] = t0
             end
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2084
             t0 = 0
             mem64[stack + frame.l42] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2085
             t0 = mem64[stack + frame.l41]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2086
             a0 := r_s3
             a1 = mem64[stack + frame.l36]
             a2 = mem64[stack + frame.l37]
@@ -12172,6 +15422,7 @@ handle_ui_native:
             t0 = mem64[stack + frame.l43]
             mem64[stack + frame.l42] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2088
             a0 := r_s3
             a1 = mem64[stack + frame.l36]
             a2 = mem64[stack + frame.l37]
@@ -12181,6 +15432,7 @@ handle_ui_native:
             t0 = mem64[stack + frame.l44]
             mem64[stack + frame.l42] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2090
             t0 = mem64[stack + frame.l42]
             if t0 ~= 0 then
             t0 = 1
@@ -12190,6 +15442,7 @@ handle_ui_native:
             t0 = 1
             mem8[r_s2 + 34] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2091
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12198,6 +15451,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L193:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2094
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12206,6 +15460,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2095
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -12219,6 +15474,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2096
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -12228,6 +15484,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l46] = r0
             mem64[stack + frame.l47] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2097
             t0 = mem64[stack + frame.l45]
             if t0 <s 0 then
                 goto .L228
@@ -12244,6 +15501,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L227:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2098
             a0 := r_s3
             a1 = mem64[stack + frame.l45]
             a2 = mem64[stack + frame.l46]
@@ -12251,12 +15509,14 @@ handle_ui_native:
             invoke milotic.set_active_child
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2099
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 33] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2100
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12265,6 +15525,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L194:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2103
             a0 := r_s2
             a1 := r_s1
             a2 := r_s0
@@ -12277,17 +15538,24 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L195:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2106
             movi @t0, 4294967295
             mem64[stack + frame.l48] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2107
             movi @t0, 4294967295
             mem64[stack + frame.l49] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2108
             t0 = 0
             mem64[stack + frame.l50] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2109
             t0 = mem32[r_s2 + 8]
             mem64[stack + frame.l51] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2110
             t0 = mem32[r_s2 + 12]
             mem64[stack + frame.l52] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2111
             if r_s0 >=u 1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2112
             a0 := r_s1
             a1 := r_s0
             a2 = 0
@@ -12297,6 +15565,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l53] = r0
             mem64[stack + frame.l54] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2113
             t0 = mem64[stack + frame.l54]
             if t0 == 0 then
                 goto .L229
@@ -12313,6 +15582,7 @@ handle_ui_native:
             if t0 >s t1 then
                 goto .L229
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2114
             t0 = mem64[stack + frame.l53]
             t0:32 := t0:32
             mem64[stack + frame.l48] = t0
@@ -12320,7 +15590,9 @@ handle_ui_native:
             mem64[stack + frame.l51] = t0
             .L229:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2117
             if r_s0 >=u 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2118
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -12330,6 +15602,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l55] = r0
             mem64[stack + frame.l56] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2119
             t0 = mem64[stack + frame.l56]
             if t0 == 0 then
                 goto .L230
@@ -12346,6 +15619,7 @@ handle_ui_native:
             if t0 >=s t1 then
                 goto .L230
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2120
             t0 = mem64[stack + frame.l55]
             t0:32 := t0:32
             mem64[stack + frame.l49] = t0
@@ -12353,7 +15627,9 @@ handle_ui_native:
             mem64[stack + frame.l52] = t0
             .L230:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2123
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2124
             a0 := r_s1
             a1 := r_s0
             a2 = 2
@@ -12363,6 +15639,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l57] = r0
             mem64[stack + frame.l58] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2125
             t0 = mem64[stack + frame.l58]
             if t0 == 0 then
                 goto .L231
@@ -12382,6 +15659,7 @@ handle_ui_native:
             mem64[stack + frame.l50] = t0
             .L231:
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2127
             t0 = mem32[r_s2 + 28]
             if t0 == 0 then
                 goto .L232
@@ -12403,6 +15681,7 @@ handle_ui_native:
                 goto .L232
             end
             .L233:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2128
             a0 := r_s3
             a1 = mem64[stack + frame.l51]
             a2 = mem64[stack + frame.l52]
@@ -12410,20 +15689,24 @@ handle_ui_native:
             a3 := t0
             invoke milotic.start_appearance_morph
             .L232:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2130
             t0 = mem64[stack + frame.l51]
             mem32[r_s2 + 8] = t0
             t0 = mem64[stack + frame.l51]
             mem32[r_s3 + 96] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2131
             t0 = mem64[stack + frame.l52]
             mem32[r_s2 + 12] = t0
             t0 = mem64[stack + frame.l52]
             mem32[r_s3 + 100] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2132
             t0 = mem64[stack + frame.l48]
             mem32[r_s2 + 260] = t0
             t0 = mem64[stack + frame.l49]
             mem32[r_s2 + 264] = t0
             t0 = mem64[stack + frame.l50]
             mem32[r_s2 + 268] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2133
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -12432,12 +15715,16 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2134
             t0 = 1
             mem8[r_s2 + 32] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2135
             t0 = 1
             mem32[r_s3 + 200] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2136
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2137
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12446,6 +15733,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L196:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2140
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -12454,6 +15742,7 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2141
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12462,6 +15751,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L197:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2144
             if r_s0 <u 1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12470,6 +15760,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2145
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -12483,6 +15774,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l59] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2146
             t0 = mem64[stack + frame.l59]
             if t0 <s 0 then
             t0 = 0
@@ -12492,15 +15784,18 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2147
             a0 := r_s3
             a1 = mem64[stack + frame.l59]
             invoke milotic.clear_children
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2148
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 33] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2149
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12509,6 +15804,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L198:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2152
             if r_s0 <u 2 then
             a0 := r_s1
             a1 := r_s0
@@ -12520,6 +15816,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2153
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -12533,6 +15830,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l60] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2154
             t0 = mem64[stack + frame.l60]
             if t0 <s 0 then
             a0 := r_s1
@@ -12545,17 +15843,20 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2155
             a0 := r_s1
             a1 := r_s0
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l61] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2156
             a0 = mem64[stack + frame.l61]
             invoke klua.kahlua_val_tag
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l62] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2157
             t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -12563,10 +15864,12 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2158
             a0 = mem64[stack + frame.l61]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l63] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2159
             t0 = mem64[stack + frame.l63]
             if t0 == 0 then
             a0 := r_s1
@@ -12579,8 +15882,10 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2160
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2161
             a0 = mem64[stack + frame.l63]
-            addr.near @t0, _hstr_12779
+            addr.near @t0, _hstr_12766
             a1 := t0
             a2 = 3
             addr_stack @t0, frame.l64
@@ -12590,6 +15895,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2162
             addr_stack @t0, frame.l64
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -12599,6 +15905,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l65] = r0
             mem64[stack + frame.l66] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2163
             t0 = mem64[stack + frame.l65]
             if t0 == 0 then
             a0 := r_s1
@@ -12611,12 +15918,14 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2164
             a0 = mem64[stack + frame.l65]
             a1 = mem64[stack + frame.l66]
             invoke mtypes.lookup_tag
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l67] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2165
             t0 = mem64[stack + frame.l67]
             if t0 == 0 then
             a0 := r_s1
@@ -12629,6 +15938,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2166
             a0 := r_s3
             a1 = mem64[stack + frame.l60]
             a2 = mem64[stack + frame.l67]
@@ -12636,6 +15946,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l68] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2167
             t0 = mem64[stack + frame.l68]
             if t0 <s 0 then
             a0 := r_s1
@@ -12648,16 +15959,19 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2168
             a0 := r_s2
             a1 = mem64[stack + frame.l63]
             a2 = mem64[stack + frame.l68]
             invoke apply_table_node_props
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2169
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 33] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2170
             a0 := r_s1
             a1 := r_s0
             t0 = mem64[stack + frame.l68]
@@ -12670,6 +15984,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2171
             t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -12677,16 +15992,19 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2172
             a0 = mem64[stack + frame.l61]
             invoke klua.kahlua_val_as_str
             mem64[stack + frame.l69] = r0
             mem64[stack + frame.l70] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2173
             a0 = mem64[stack + frame.l69]
             a1 = mem64[stack + frame.l70]
             invoke mtypes.lookup_tag
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l71] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2174
             t0 = mem64[stack + frame.l71]
             if t0 == 0 then
             a0 := r_s1
@@ -12699,6 +16017,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2175
             a0 := r_s3
             a1 = mem64[stack + frame.l60]
             a2 = mem64[stack + frame.l71]
@@ -12706,6 +16025,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l72] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2176
             t0 = mem64[stack + frame.l72]
             if t0 <s 0 then
             a0 := r_s1
@@ -12718,7 +16038,9 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2177
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2178
             a0 := r_s1
             a1 := r_s0
             a2 = 2
@@ -12728,6 +16050,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l73] = r0
             mem64[stack + frame.l74] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2179
             t0 = mem64[stack + frame.l73]
             if t0 ~= 0 then
             a0 := r_s3
@@ -12739,7 +16062,9 @@ handle_ui_native:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2181
             if r_s0 >=u 4 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2182
             a0 := r_s1
             a1 := r_s0
             a2 = 3
@@ -12749,6 +16074,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l75] = r0
             mem64[stack + frame.l76] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2183
             t0 = mem64[stack + frame.l75]
             if t0 ~= 0 then
             a0 := r_s3
@@ -12760,7 +16086,9 @@ handle_ui_native:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2185
             if r_s0 >=u 5 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2186
             a0 := r_s1
             a1 := r_s0
             a2 = 4
@@ -12770,6 +16098,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l77] = r0
             mem64[stack + frame.l78] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2187
             t0 = mem64[stack + frame.l77]
             if t0 ~= 0 then
             a0 := r_s3
@@ -12781,7 +16110,9 @@ handle_ui_native:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2189
             if r_s0 >=u 6 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2190
             a0 := r_s1
             a1 := r_s0
             a2 = 5
@@ -12791,6 +16122,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l79] = r0
             mem64[stack + frame.l80] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2191
             t0 = mem64[stack + frame.l79]
             if t0 ~= 0 then
             a0 := r_s3
@@ -12802,7 +16134,9 @@ handle_ui_native:
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2193
             if r_s0 >=u 7 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2194
             a0 := r_s1
             a1 := r_s0
             a2 = 6
@@ -12812,19 +16146,29 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l81] = r0
             mem64[stack + frame.l82] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2195
             t0 = mem64[stack + frame.l81]
             if t0 ~= 0 then
             a0 := r_s3
             a1 = mem64[stack + frame.l72]
             a2 = 0
             a3 = mem64[stack + frame.l81]
-            a4 = mem64[stack + frame.l82]
+            t0 = mem64[stack + frame.l82]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.set_handler
             t0 := r0
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2197
             if r_s0 >=u 8 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2198
             a0 := r_s1
             a1 := r_s0
             a2 = 7
@@ -12834,24 +16178,34 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l83] = r0
             mem64[stack + frame.l84] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2199
             t0 = mem64[stack + frame.l83]
             if t0 ~= 0 then
             a0 := r_s3
             a1 = mem64[stack + frame.l72]
             a2 = 2
             a3 = mem64[stack + frame.l83]
-            a4 = mem64[stack + frame.l84]
+            t0 = mem64[stack + frame.l84]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke milotic.set_handler
             t0 := r0
             t0:32 := t0:32
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2201
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 33] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2202
             a0 := r_s1
             a1 := r_s0
             t0 = mem64[stack + frame.l72]
@@ -12865,6 +16219,7 @@ handle_ui_native:
             goto .ret
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2204
             a0 := r_s1
             a1 := r_s0
             invoke push_nil_result
@@ -12876,6 +16231,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L199:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2207
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12884,6 +16240,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2208
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -12897,6 +16254,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l85] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2209
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -12906,6 +16264,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l86] = r0
             mem64[stack + frame.l87] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2210
             t0 = mem64[stack + frame.l85]
             if t0 <s 0 then
                 goto .L235
@@ -12922,6 +16281,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L234:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2211
             a0 := r_s3
             a1 = mem64[stack + frame.l85]
             a2 = mem64[stack + frame.l86]
@@ -12929,8 +16289,10 @@ handle_ui_native:
             invoke milotic.set_icon
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2212
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2213
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12939,6 +16301,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L200:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2216
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -12947,6 +16310,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2217
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -12960,6 +16324,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l88] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2218
             t0 = mem64[stack + frame.l88]
             if t0 <s 0 then
             t0 = 0
@@ -12969,6 +16334,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2219
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l88]
@@ -12986,10 +16352,12 @@ handle_ui_native:
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
             invoke milotic.set_disabled
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2220
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2221
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -12998,6 +16366,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L201:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2224
             a0 := r_s2
             a1 := r_s1
             a2 := r_s0
@@ -13010,6 +16379,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L202:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2227
             a0 := r_s2
             a1 := r_s1
             a2 := r_s0
@@ -13022,6 +16392,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L203:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2230
             a0 := r_s2
             a1 := r_s1
             a2 := r_s0
@@ -13034,14 +16405,17 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L204:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2233
             a0 := r_s3
             invoke milotic.popover_dismiss
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2234
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 33] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2235
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13050,8 +16424,10 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L205:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2238
             t0 = 0
             mem64[stack + frame.l89] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2239
             t0 := r_s3
             t0 += 3672
             t0 = mem8[t0]
@@ -13068,6 +16444,7 @@ handle_ui_native:
             t0 = 1
             mem64[stack + frame.l89] = t0
             .L236:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2240
             a0 := r_s1
             a1 := r_s0
             a2 = mem64[stack + frame.l89]
@@ -13080,6 +16457,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L206:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2243
             if r_s0 <u 1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13088,6 +16466,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2244
             addr_stack @t0, frame.l90
             mem64[stack + frame.e0] = t0
             a0 = 0
@@ -13100,6 +16479,7 @@ handle_ui_native:
             if t1 >=u 8 then
                 goto .L237
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2245
             a0 := r_s2
             invoke get_viewport
             t0 := r0
@@ -13108,22 +16488,41 @@ handle_ui_native:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l92] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2246
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2247
             addr_stack @t0, frame.l93
             a0 := t0
             a1 = 3
             a2 = 15
             a3 = 8
-            a4 = mem64[stack + frame.l91]
-            a5 = mem64[stack + frame.l92]
+            t0 = mem64[stack + frame.l91]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l92]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke init_place_spec
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2248
             t0 = 0
             mem64[stack + frame.l94] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2250
             a0 := r_s1
             a1 := r_s0
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l95] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2251
             a0 = mem64[stack + frame.l95]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -13134,10 +16533,12 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2252
             a0 = mem64[stack + frame.l95]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l96] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2253
             t0 = mem64[stack + frame.l96]
             if t0 == 0 then
             t0 = 0
@@ -13147,8 +16548,10 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2254
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2255
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13409
+            addr.near @t0, _hstr_13396
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l97
@@ -13158,6 +16561,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2256
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13194,8 +16598,9 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2257
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13450
+            addr.near @t0, _hstr_13437
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l97
@@ -13205,6 +16610,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2258
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13242,8 +16648,9 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2259
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13491
+            addr.near @t0, _hstr_13478
             a1 := t0
             a2 = 4
             addr_stack @t0, frame.l97
@@ -13253,6 +16660,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2260
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13290,8 +16698,9 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2261
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13532
+            addr.near @t0, _hstr_13519
             a1 := t0
             a2 = 12
             addr_stack @t0, frame.l97
@@ -13301,6 +16710,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2262
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13338,8 +16748,9 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2263
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13573
+            addr.near @t0, _hstr_13560
             a1 := t0
             a2 = 13
             addr_stack @t0, frame.l97
@@ -13349,6 +16760,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2264
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13386,8 +16798,9 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2265
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13614
+            addr.near @t0, _hstr_13601
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l97
@@ -13397,6 +16810,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2266
             addr_stack @t0, frame.l90
             t0 += 96
             mem64[stack + frame.e0] = t0
@@ -13411,8 +16825,9 @@ handle_ui_native:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2267
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13633
+            addr.near @t0, _hstr_13620
             a1 := t0
             a2 = 10
             addr_stack @t0, frame.l97
@@ -13422,6 +16837,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2268
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13438,7 +16854,7 @@ handle_ui_native:
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
             a0 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_13656
+            addr.near @t0, _hstr_13643
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l97
@@ -13449,6 +16865,7 @@ handle_ui_native:
             a3 := t0
             invoke tbl_get
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2269
             addr_stack @t0, frame.l97
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13486,6 +16903,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2270
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l96]
@@ -13503,13 +16921,20 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e4]
             t0 |= t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             a0 = mem64[stack + frame.e0]
             a1 = mem64[stack + frame.e1]
             a2 = mem64[stack + frame.e2]
             a3 = mem64[stack + frame.e3]
             invoke apply_place_opts
             mem64[stack + frame.l110] = r0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2271
             t0 = mem64[stack + frame.l110]
             if t0 == 0 then
                 goto .L238
@@ -13550,10 +16975,12 @@ handle_ui_native:
                 goto .L238
             end
             .L239:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2272
             t0 = 1
             mem64[stack + frame.l94] = t0
             .L238:
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2275
             a0 = mem64[stack + frame.l95]
             invoke extract_str
             mem64[stack + frame.l111] = r0
@@ -13569,6 +16996,7 @@ handle_ui_native:
             t0 = mem64[stack + frame.l112]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2276
             if r_s0 >=u 2 then
             a0 := r_s1
             a1 := r_s0
@@ -13592,6 +17020,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2277
             if r_s0 >=u 3 then
             a0 := r_s1
             a1 := r_s0
@@ -13615,6 +17044,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2278
             if r_s0 >=u 4 then
             a0 := r_s1
             a1 := r_s0
@@ -13638,6 +17068,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2279
             if r_s0 >=u 5 then
             a0 := r_s1
             a1 := r_s0
@@ -13661,6 +17092,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2280
             if r_s0 >=u 6 then
             addr_stack @t0, frame.l90
             t0 += 96
@@ -13677,6 +17109,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2281
             if r_s0 >=u 7 then
             a0 := r_s1
             a1 := r_s0
@@ -13701,6 +17134,7 @@ handle_ui_native:
             mem64[t1] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2284
             t0 = mem64[stack + frame.l94]
             if t0 ~= 0 then
             a0 := r_s3
@@ -13710,13 +17144,16 @@ handle_ui_native:
             a2 := t0
             invoke milotic.dialog_show_placed
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2285
             a0 := r_s3
             addr_stack @t0, frame.l90
             a1 := t0
             invoke milotic.dialog_show
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2286
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2287
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13725,6 +17162,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L207:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2290
             if r_s0 <u 1 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13733,6 +17171,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2291
             a0 := r_s1
             a1 := r_s0
             a2 = 0
@@ -13742,6 +17181,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l123] = r0
             mem64[stack + frame.l124] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2292
             t0 = mem64[stack + frame.l123]
             if t0 == 0 then
             t0 = 0
@@ -13751,13 +17191,16 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2293
             t0 = mem64[stack + frame.l124]
             mem64[stack + frame.l125] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2294
             t0 = mem64[stack + frame.l125]
             if t0 >u 1024 then
             t0 = 1024
             mem64[stack + frame.l125] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2295
             t0 := r_s2
             t0 += 356
             mem64[stack + frame.e0] = t0
@@ -13768,9 +17211,11 @@ handle_ui_native:
             a1 = mem64[stack + frame.l123]
             a2 = mem64[stack + frame.l125]
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2296
             t0 = mem64[stack + frame.l125]
             t0:32 := t0:32
             mem32[r_s2 + 348] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2297
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -13779,6 +17224,7 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2298
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13787,6 +17233,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L208:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2301
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -13795,6 +17242,7 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2302
             a0 := r_s1
             a1 := r_s0
             t0 := r_s2
@@ -13815,12 +17263,14 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L209:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2305
             a0 := r_s2
             a1 := r_s1
             a2 := r_s0
             invoke open_file_chooser_from_lua
             t0 := r0
             t0:32 := t0:32
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2306
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13829,17 +17279,21 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L210:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2309
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l126] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2310
             if r_s0 >=u 1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2311
             a0 := r_s1
             a1 := r_s0
             a2 = 0
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l127] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2312
             a0 = mem64[stack + frame.l127]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -13850,12 +17304,14 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2313
             a0 := r_s3
             a1 = mem64[stack + frame.l127]
             invoke resolve_node_arg
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l126] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2314
             t0 = mem64[stack + frame.l126]
             if t0 <s 0 then
             t0 = 0
@@ -13867,13 +17323,16 @@ handle_ui_native:
             end
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2317
             a0 := r_s3
             a1 = mem64[stack + frame.l126]
             invoke milotic.set_focus
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2318
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2319
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13882,6 +17341,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L211:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2322
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -13890,6 +17350,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2323
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -13903,6 +17364,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l128] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2324
             t0 = mem64[stack + frame.l128]
             if t0 <s 0 then
             t0 = 0
@@ -13912,6 +17374,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2325
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -13921,6 +17384,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l129] = r0
             mem64[stack + frame.l130] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2326
             t0 = mem64[stack + frame.l130]
             if t0 ~= 0 then
             a0 := r_s3
@@ -13930,7 +17394,9 @@ handle_ui_native:
             a2 := t0
             invoke milotic.scroll_to
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2327
             if r_s0 >=u 3 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2328
             a0 := r_s1
             a1 := r_s0
             a2 = 2
@@ -13940,6 +17406,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l131] = r0
             mem64[stack + frame.l132] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2329
             t0 = mem64[stack + frame.l132]
             if t0 ~= 0 then
             a0 := r_s3
@@ -13950,10 +17417,12 @@ handle_ui_native:
             invoke milotic.scroll_to_x
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2331
             t0 = 1
             mem8[r_s2 + 33] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2332
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -13962,6 +17431,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L212:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2335
             if r_s0 <u 2 then
             a0 := r_s1
             a1 := r_s0
@@ -13973,6 +17443,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2336
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -13986,6 +17457,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l133] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2337
             t0 = mem64[stack + frame.l133]
             if t0 <s 0 then
             a0 := r_s1
@@ -13998,6 +17470,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2338
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -14007,6 +17480,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l134] = r0
             mem64[stack + frame.l135] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2339
             t0 = mem64[stack + frame.l134]
             if t0 == 0 then
                 goto .L240
@@ -14022,18 +17496,22 @@ handle_ui_native:
             invoke milotic.text_insert
             t0 := r0
             .L240:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2340
             a0 := r_s3
             a1 = mem64[stack + frame.l133]
             invoke milotic.focus_keep_caret
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2341
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2342
             a0 := r_s3
             a1 = mem64[stack + frame.l133]
             invoke mtypes.node_const
             t0 := r0
             mem64[stack + frame.l136] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2343
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -14061,6 +17539,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L213:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2346
             if r_s0 <u 2 then
             a0 := r_s1
             a1 := r_s0
@@ -14072,6 +17551,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2347
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -14085,6 +17565,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l137] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2348
             t0 = mem64[stack + frame.l137]
             if t0 <s 0 then
             a0 := r_s1
@@ -14097,6 +17578,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2349
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -14106,10 +17588,13 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l138] = r0
             mem64[stack + frame.l139] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2350
             t0 = 0
             mem64[stack + frame.l140] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2351
             t0 = 0
             mem64[stack + frame.l141] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2352
             if r_s0 >=u 3 then
             a0 := r_s1
             a1 := r_s0
@@ -14125,26 +17610,45 @@ handle_ui_native:
             t0 = mem64[stack + frame.l143]
             mem64[stack + frame.l141] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2353
             a0 := r_s3
             a1 = mem64[stack + frame.l137]
             a2 = mem64[stack + frame.l138]
             a3 = mem64[stack + frame.l139]
-            a4 = mem64[stack + frame.l140]
-            a5 = mem64[stack + frame.l141]
+            t0 = mem64[stack + frame.l140]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l141]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke milotic.text_wrap
             t0 := r0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2354
             a0 := r_s3
             a1 = mem64[stack + frame.l137]
             invoke milotic.focus_keep_caret
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2355
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2356
             a0 := r_s3
             a1 = mem64[stack + frame.l137]
             invoke mtypes.node_const
             t0 := r0
             mem64[stack + frame.l144] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2357
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -14172,6 +17676,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L214:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2360
             if r_s0 <u 1 then
             a0 := r_s1
             a1 := r_s0
@@ -14183,6 +17688,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2361
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -14196,6 +17702,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l145] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2362
             t0 = mem64[stack + frame.l145]
             if t0 <s 0 then
             a0 := r_s1
@@ -14208,22 +17715,27 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2363
             a0 := r_s3
             a1 = mem64[stack + frame.l145]
             invoke milotic.text_backspace
             t0 := r0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2364
             a0 := r_s3
             a1 = mem64[stack + frame.l145]
             invoke milotic.focus_keep_caret
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2365
             t0 = 1
             mem8[r_s2 + 32] = t0
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2366
             a0 := r_s3
             a1 = mem64[stack + frame.l145]
             invoke mtypes.node_const
             t0 := r0
             mem64[stack + frame.l146] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2367
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -14251,6 +17763,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L215:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2370
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -14259,6 +17772,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2371
             a0 := r_s1
             a1 := r_s0
             a2 = 0
@@ -14268,6 +17782,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l147] = r0
             mem64[stack + frame.l148] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2372
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -14277,6 +17792,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l149] = r0
             mem64[stack + frame.l150] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2373
             t0 = mem64[stack + frame.l148]
             if t0 == 0 then
                 goto .L241
@@ -14293,24 +17809,29 @@ handle_ui_native:
             if t0 <=s 0 then
                 goto .L241
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2374
             t0 = mem64[stack + frame.l147]
             t1 = 65535
             if t0 >s t1 then
             t0 = 65535
             mem64[stack + frame.l147] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2375
             t0 = mem64[stack + frame.l149]
             t1 = 65535
             if t0 >s t1 then
             t0 = 65535
             mem64[stack + frame.l149] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2376
             t0 = mem64[stack + frame.l147]
             t0:32 := t0:32
             mem32[r_s2 + 252] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2377
             t0 = mem64[stack + frame.l149]
             t0:32 := t0:32
             mem32[r_s2 + 256] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2378
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -14320,6 +17841,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             .L241:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2380
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -14328,6 +17850,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L216:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2383
             a0 := r_s1
             a1 := r_s0
             a2 = mem64[stack + frame.l1]
@@ -14340,6 +17863,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L217:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2386
             if r_s0 <u 2 then
             t0 = 0
             mem64[stack + frame.e0] = t0
@@ -14348,6 +17872,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2387
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s1
@@ -14361,6 +17886,7 @@ handle_ui_native:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l151] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2388
             t0 = mem64[stack + frame.l151]
             if t0 <s 0 then
             t0 = 0
@@ -14370,12 +17896,14 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2389
             a0 := r_s1
             a1 := r_s0
             a2 = 1
             invoke arg_slot_ptr
             t0 := r0
             mem64[stack + frame.l152] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2390
             a0 = mem64[stack + frame.l152]
             invoke klua.kahlua_val_tag
             t0 := r0
@@ -14393,10 +17921,12 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2391
             a0 = mem64[stack + frame.l152]
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l153] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2392
             t0 = mem64[stack + frame.l153]
             if t0 == 0 then
             t0 = 0
@@ -14406,11 +17936,13 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2393
             a0 := r_s3
             a1 = mem64[stack + frame.l151]
             invoke milotic.graph_acquire
             t0 := r0
             r_s4 := t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2394
             t0 := r_s4
             if t0 == 0 then
             t0 = 0
@@ -14420,8 +17952,10 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2395
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2397
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14661
+            addr.near @t0, _hstr_14648
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l155
@@ -14431,6 +17965,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2398
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14446,6 +17981,7 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2399
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14455,6 +17991,7 @@ handle_ui_native:
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l156] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2400
             t0 = mem64[stack + frame.l156]
             if t0 ~= 0 then
             a0 = mem64[stack + frame.l156]
@@ -14472,6 +18009,7 @@ handle_ui_native:
             mem32[r_s4 + 4] = t0
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2401
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14487,12 +18025,14 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2402
             t0 = 0
             mem32[r_s4 + 4] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2405
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14731
+            addr.near @t0, _hstr_14718
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l155
@@ -14502,6 +18042,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2406
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14517,6 +18058,7 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2407
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14526,8 +18068,10 @@ handle_ui_native:
             invoke klua.kahlua_val_as_table
             t0 := r0
             mem64[stack + frame.l157] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2408
             t0 = mem64[stack + frame.l157]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2409
             a0 = mem64[stack + frame.l157]
             t0 := r_s4
             t0 += 156
@@ -14541,6 +18085,7 @@ handle_ui_native:
             t0 := r0
             t0:32 := t0:32
             mem32[r_s4 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2410
             t0 := r_s4
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -14551,8 +18096,10 @@ handle_ui_native:
             mem32[t1] = t0
             end
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2413
             t0 = 0
             mem32[r_s4 + 8] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2414
             t0 := r_s4
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -14567,8 +18114,9 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2417
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14799
+            addr.near @t0, _hstr_14786
             a1 := t0
             a2 = 5
             addr_stack @t0, frame.l155
@@ -14578,6 +18126,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2418
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14606,8 +18155,9 @@ handle_ui_native:
             t0:32 := t0:32
             mem32[r_s4 + 16] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2420
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14834
+            addr.near @t0, _hstr_14821
             a1 := t0
             a2 = 6
             addr_stack @t0, frame.l155
@@ -14617,6 +18167,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2421
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14645,8 +18196,9 @@ handle_ui_native:
             t0:32 := t0:32
             mem32[r_s4 + 20] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2423
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14869
+            addr.near @t0, _hstr_14856
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l155
@@ -14656,6 +18208,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2424
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14671,6 +18224,7 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2425
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14681,6 +18235,7 @@ handle_ui_native:
             t0 := r0
             t0:32 := t0:32
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2426
             t0 := r_s4
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -14694,6 +18249,7 @@ handle_ui_native:
             t0 = 2
             mem32[r_s4 + 32] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2428
             t0 := r_s4
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -14713,8 +18269,9 @@ handle_ui_native:
             mem32[r_s4 + 32] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2432
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14931
+            addr.near @t0, _hstr_14918
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l155
@@ -14724,6 +18281,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2433
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14733,6 +18291,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l158] = r0
             mem64[stack + frame.l159] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2434
             t0 = mem64[stack + frame.l159]
             if t0 == 0 then
                 goto .L242
@@ -14749,8 +18308,9 @@ handle_ui_native:
             t0:32 := t0:32
             mem32[r_s4 + 28] = t0
             .L242:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2436
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_14966
+            addr.near @t0, _hstr_14953
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l155
@@ -14760,6 +18320,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2437
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14769,6 +18330,7 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l160] = r0
             mem64[stack + frame.l161] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2438
             t0 = mem64[stack + frame.l161]
             if t0 == 0 then
                 goto .L243
@@ -14785,8 +18347,9 @@ handle_ui_native:
             t0:32 := t0:32
             mem32[r_s4 + 32] = t0
             .L243:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2440
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_15001
+            addr.near @t0, _hstr_14988
             a1 := t0
             a2 = 7
             addr_stack @t0, frame.l155
@@ -14796,6 +18359,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2441
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14811,6 +18375,7 @@ handle_ui_native:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2442
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14830,6 +18395,7 @@ handle_ui_native:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2443
             t0 := r_s4
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -14845,8 +18411,9 @@ handle_ui_native:
             mem32[t1] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2446
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_15047
+            addr.near @t0, _hstr_15034
             a1 := t0
             a2 = 10
             addr_stack @t0, frame.l155
@@ -14856,6 +18423,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2447
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14865,8 +18433,10 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l162] = r0
             mem64[stack + frame.l163] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2448
             t0 = mem64[stack + frame.l163]
             if t0 ~= 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2449
             t0 = mem64[stack + frame.l162]
             mem64[stack + frame.e0] = t0
             a0 = mem64[stack + frame.l162]
@@ -14879,18 +18449,21 @@ handle_ui_native:
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             mem64[stack + frame.l164] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2450
             t0 = mem64[stack + frame.l164]
             if t0 <s 0 then
             t0 = mem64[stack + frame.l164]
             t0 += 10
             mem64[stack + frame.l164] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2451
             t0 = mem64[stack + frame.l164]
             t0:32 := t0:32
             mem32[r_s4 + 12] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2454
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_15093
+            addr.near @t0, _hstr_15080
             a1 := t0
             a2 = 8
             addr_stack @t0, frame.l155
@@ -14900,6 +18473,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2455
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14930,8 +18504,9 @@ handle_ui_native:
             a3 = mem64[stack + frame.l166]
             invoke milotic.graph_set_label
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2456
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_15134
+            addr.near @t0, _hstr_15121
             a1 := t0
             a2 = 9
             addr_stack @t0, frame.l155
@@ -14941,6 +18516,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2457
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14971,8 +18547,9 @@ handle_ui_native:
             a3 = mem64[stack + frame.l168]
             invoke milotic.graph_set_label
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2458
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_15175
+            addr.near @t0, _hstr_15162
             a1 := t0
             a2 = 11
             addr_stack @t0, frame.l155
@@ -14982,6 +18559,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2459
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -15012,8 +18590,9 @@ handle_ui_native:
             a3 = mem64[stack + frame.l170]
             invoke milotic.graph_set_label
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2460
             a0 = mem64[stack + frame.l153]
-            addr.near @t0, _hstr_15216
+            addr.near @t0, _hstr_15203
             a1 := t0
             a2 = 12
             addr_stack @t0, frame.l155
@@ -15023,6 +18602,7 @@ handle_ui_native:
             t0 += t1
             a3 := t0
             invoke tbl_get
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2461
             addr_stack @t0, frame.l155
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -15053,11 +18633,14 @@ handle_ui_native:
             a3 = mem64[stack + frame.l172]
             invoke milotic.graph_set_label
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2463
             a0 := r_s3
             a1 = mem64[stack + frame.l151]
             invoke mtypes.mark_dirty
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2464
             t0 = 1
             mem8[r_s2 + 34] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2465
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -15066,9 +18649,12 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L218:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2468
             t0 = 0
             mem64[stack + frame.l173] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2469
             if r_s0 >=u 1 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2470
             a0 := r_s1
             a1 := r_s0
             a2 = 0
@@ -15078,18 +18664,23 @@ handle_ui_native:
             invoke extract_int
             mem64[stack + frame.l174] = r0
             mem64[stack + frame.l175] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2471
             t0 = mem64[stack + frame.l175]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l174]
             mem64[stack + frame.l173] = t0
             end
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2473
             t0 = mem64[stack + frame.l173]
             if t0 <=s 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2474
             t0 = 0
             mem32[r_s2 + 272] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2475
             t0 = 0
             mem32[r_s2 + 276] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2476
             t0 := r_s2
             t0 += 284
             mem64[stack + frame.e0] = t0
@@ -15100,6 +18691,7 @@ handle_ui_native:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2477
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -15108,6 +18700,7 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2478
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -15115,22 +18708,28 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2480
             t0 = mem64[stack + frame.l173]
             if t0 <s 100 then
             t0 = 100
             mem64[stack + frame.l173] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2481
             t0 = mem64[stack + frame.l173]
             t1 = 60000
             if t0 >s t1 then
             t0 = 60000
             mem64[stack + frame.l173] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2482
             t0 = 0
             mem64[stack + frame.l176] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2483
             t0 = 0
             mem64[stack + frame.l177] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2484
             if r_s0 >=u 2 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2485
             a0 := r_s1
             a1 := r_s0
             a2 = 1
@@ -15140,11 +18739,13 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l178] = r0
             mem64[stack + frame.l179] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2486
             t0 = mem64[stack + frame.l178]
             mem64[stack + frame.l176] = t0
             t0 = mem64[stack + frame.l179]
             mem64[stack + frame.l177] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2488
             a0 = mem64[stack + frame.l176]
             a1 = mem64[stack + frame.l177]
             invoke is_valid_lua_ident
@@ -15152,10 +18753,13 @@ handle_ui_native:
             if t0 ~= 0 then
                 goto .L244
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2489
             t0 = 0
             mem32[r_s2 + 272] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2490
             t0 = 0
             mem32[r_s2 + 276] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2491
             t0 := r_s2
             t0 += 284
             mem64[stack + frame.e0] = t0
@@ -15166,6 +18770,7 @@ handle_ui_native:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2492
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -15174,6 +18779,7 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2493
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -15181,13 +18787,16 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L244:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2495
             t0 = mem64[stack + frame.l177]
             mem64[stack + frame.l180] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2496
             t0 = mem64[stack + frame.l180]
             if t0 >u 63 then
             t0 = 63
             mem64[stack + frame.l180] = t0
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2497
             t0 := r_s2
             t0 += 284
             mem64[stack + frame.e0] = t0
@@ -15198,6 +18807,7 @@ handle_ui_native:
             a1 = mem64[stack + frame.l176]
             a2 = mem64[stack + frame.l180]
             invoke copy_bytes
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2498
             t0 := r_s2
             t0 += 284
             mem64[stack + frame.e0] = t0
@@ -15208,12 +18818,15 @@ handle_ui_native:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2499
             t0 = mem64[stack + frame.l180]
             t0:32 := t0:32
             mem32[r_s2 + 276] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2500
             t0 = mem64[stack + frame.l173]
             t0:32 := t0:32
             mem32[r_s2 + 272] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2501
             t0 := r_s2
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -15222,6 +18835,7 @@ handle_ui_native:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2502
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -15230,6 +18844,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L219:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2505
             if r_s0 <u 1 then
             a0 := r_s1
             a1 := r_s0
@@ -15241,6 +18856,7 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2506
             a0 := r_s1
             a1 := r_s0
             a2 = 0
@@ -15250,6 +18866,7 @@ handle_ui_native:
             invoke extract_str
             mem64[stack + frame.l181] = r0
             mem64[stack + frame.l182] = r1
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2507
             t0 = mem64[stack + frame.l181]
             if t0 == 0 then
                 goto .L246
@@ -15259,6 +18876,7 @@ handle_ui_native:
                 goto .L245
             end
             .L246:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2508
             a0 := r_s1
             a1 := r_s0
             invoke push_nil_result
@@ -15269,6 +18887,8 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L245:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2510
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2511
             a0 := r_s3
             a1 = mem64[stack + frame.l181]
             a2 = mem64[stack + frame.l182]
@@ -15278,6 +18898,7 @@ handle_ui_native:
             t0 := r0
             t0:32 := t0:32
             if t0 == 0 then
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2512
             a0 := r_s1
             a1 := r_s0
             invoke push_nil_result
@@ -15288,12 +18909,14 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2514
             a0 := r_s1
             a1 = 0
             a2 = 8
             invoke klua.kahlua_table_new
             t0 := r0
             mem64[stack + frame.l184] = t0
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2515
             t0 = mem64[stack + frame.l184]
             if t0 == 0 then
             a0 := r_s1
@@ -15306,81 +18929,139 @@ handle_ui_native:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2516
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
             invoke klua.kahlua_gc_push_root
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2517
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15532
+            addr.near @t0, _hstr_15519
             a2 := t0
             a3 = 1
             addr_stack @t0, frame.l183
             t0 = smem32[t0]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2518
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15543
+            addr.near @t0, _hstr_15530
             a2 := t0
             a3 = 1
             addr_stack @t0, frame.l183
             t0 = smem32[t0 + 4]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2519
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15554
+            addr.near @t0, _hstr_15541
             a2 := t0
             a3 = 1
             addr_stack @t0, frame.l183
             t0 = smem32[t0 + 8]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2520
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15565
+            addr.near @t0, _hstr_15552
             a2 := t0
             a3 = 1
             addr_stack @t0, frame.l183
             t0 = smem32[t0 + 12]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2521
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15576
+            addr.near @t0, _hstr_15563
             a2 := t0
             a3 = 11
             addr_stack @t0, frame.l183
             t0 = mem32[t0 + 16]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2522
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15587
+            addr.near @t0, _hstr_15574
             a2 := t0
             a3 = 12
             addr_stack @t0, frame.l183
             t0 = mem32[t0 + 20]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2523
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15598
+            addr.near @t0, _hstr_15585
             a2 := t0
             a3 = 7
             addr_stack @t0, frame.l183
             t0 = mem32[t0 + 24]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_bool_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2524
             a0 := r_s1
             a1 = mem64[stack + frame.l184]
-            addr.near @t0, _hstr_15607
+            addr.near @t0, _hstr_15594
             a2 := t0
             a3 = 9
             addr_stack @t0, frame.l183
             t0 = mem32[t0 + 28]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke set_table_int_field
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2525
             a0 := r_s1
             a1 := r_s0
             a2 = 0
@@ -15391,9 +19072,11 @@ handle_ui_native:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke klua.kahlua_val_set_table
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2526
             a0 := r_s1
             a1 = 1
             invoke klua.kahlua_gc_pop_roots
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2527
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -15402,6 +19085,7 @@ handle_ui_native:
             goto .ret
             goto .L220
             .L220:
+        // @loc user/lib/milotic/kahlua/bridge.hydro:2530
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -15507,386 +19191,386 @@ _hstr_2192:
     byte "unknown error", 0
 _hstr_2281:
     byte "hidden", 0
-_hstr_3170:
+_hstr_3157:
     byte "enter", 0
-_hstr_3182:
+_hstr_3169:
     byte "escape", 0
-_hstr_3194:
+_hstr_3181:
     byte "backspace", 0
-_hstr_3206:
+_hstr_3193:
     byte "tab", 0
-_hstr_3218:
+_hstr_3205:
     byte "space", 0
-_hstr_3395:
+_hstr_3382:
     byte "home", 0
-_hstr_3407:
+_hstr_3394:
     byte "page_up", 0
-_hstr_3419:
+_hstr_3406:
     byte "delete", 0
-_hstr_3431:
+_hstr_3418:
     byte "end", 0
-_hstr_3443:
+_hstr_3430:
     byte "page_down", 0
-_hstr_3455:
+_hstr_3442:
     byte "right", 0
-_hstr_3467:
+_hstr_3454:
     byte "left", 0
-_hstr_3479:
+_hstr_3466:
     byte "down", 0
-_hstr_3491:
+_hstr_3478:
     byte "up", 0
-_hstr_3597:
+_hstr_3584:
     byte "if type(on_clipboard_data) == ", 34, "function", 34, " then on_clipboard_data(", 34, 0
-_hstr_3622:
+_hstr_3609:
     byte 34, ") end", 0
-_hstr_3657:
+_hstr_3644:
     byte "if type(on_appearance_changed) == ", 34, "function", 34, " then on_appearance_changed(", 0
-_hstr_3712:
+_hstr_3699:
     byte ") end", 0
-_hstr_3745:
+_hstr_3732:
     byte "if type(on_resize) == ", 34, "function", 34, " then on_resize(", 0
-_hstr_3782:
+_hstr_3769:
     byte ") end", 0
-_hstr_3807:
+_hstr_3794:
     byte "if type(on_font_changed) == ", 34, "function", 34, " then on_font_changed() end", 0
-_hstr_3851:
+_hstr_3838:
     byte "if type(", 0
-_hstr_3876:
+_hstr_3863:
     byte ") == ", 34, "function", 34, " then ", 0
-_hstr_3901:
+_hstr_3888:
     byte "() end", 0
-_hstr_3997:
+_hstr_3984:
     byte "if type(", 0
-_hstr_4022:
+_hstr_4009:
     byte ") == ", 34, "function", 34, " then ", 0
-_hstr_4084:
+_hstr_4071:
     byte 34, ", ", 0
-_hstr_4121:
+_hstr_4108:
     byte ") end", 0
-_hstr_4160:
+_hstr_4147:
     byte "if type(", 0
-_hstr_4187:
+_hstr_4174:
     byte ") == ", 34, "function", 34, " then ", 0
-_hstr_4214:
+_hstr_4201:
     byte "() end", 0
-_hstr_4253:
+_hstr_4240:
     byte "if type(", 0
-_hstr_4280:
+_hstr_4267:
     byte ") == ", 34, "function", 34, " then ", 0
-_hstr_4307:
+_hstr_4294:
     byte "(", 34, 0
-_hstr_4334:
+_hstr_4321:
     byte 34, ") end", 0
-_hstr_4373:
+_hstr_4360:
     byte "if type(", 0
-_hstr_4400:
+_hstr_4387:
     byte ") == ", 34, "function", 34, " then ", 0
-_hstr_4427:
+_hstr_4414:
     byte "(nil) end", 0
-_hstr_4471:
+_hstr_4458:
     byte "if type(on_key) == ", 34, "function", 34, " then on_key(", 34, 0
-_hstr_4492:
+_hstr_4479:
     byte 34, ", ", 0
-_hstr_4512:
+_hstr_4499:
     byte ") end", 0
-_hstr_4562:
+_hstr_4549:
     byte 0
-_hstr_4569:
+_hstr_4556:
     byte 0
-_hstr_4652:
+_hstr_4639:
     byte "if type(", 0
-_hstr_4670:
+_hstr_4657:
     byte ") == ", 34, "function", 34, " then ", 0
-_hstr_4756:
+_hstr_4743:
     byte 34, ", ", 0
-_hstr_4776:
+_hstr_4763:
     byte ", ", 0
-_hstr_4809:
+_hstr_4796:
     byte "true", 0
-_hstr_4819:
+_hstr_4806:
     byte "false", 0
-_hstr_4829:
+_hstr_4816:
     byte ", ", 34, 0
-_hstr_4872:
+_hstr_4859:
     byte ", ", 34, 0
-_hstr_4938:
+_hstr_4925:
     byte 34, ", ", 34, 0
-_hstr_4969:
+_hstr_4956:
     byte ") end", 0
-_hstr_5030:
+_hstr_5017:
     byte "id", 0
-_hstr_5078:
+_hstr_5065:
     byte "class", 0
-_hstr_5126:
+_hstr_5113:
     byte "text", 0
-_hstr_5149:
+_hstr_5136:
     byte "label", 0
-_hstr_5173:
+_hstr_5160:
     byte "title", 0
-_hstr_5222:
+_hstr_5209:
     byte "icon", 0
-_hstr_5245:
+_hstr_5232:
     byte "name", 0
-_hstr_5269:
+_hstr_5256:
     byte "src", 0
-_hstr_5318:
+_hstr_5305:
     byte "size", 0
-_hstr_5356:
+_hstr_5343:
     byte "width", 0
-_hstr_5395:
+_hstr_5382:
     byte "height", 0
-_hstr_5434:
+_hstr_5421:
     byte "viewport_id", 0
-_hstr_5469:
+_hstr_5456:
     byte "present_mode", 0
-_hstr_5503:
+_hstr_5490:
     byte "mailbox", 0
-_hstr_5522:
+_hstr_5509:
     byte "vsync", 0
-_hstr_5542:
+_hstr_5529:
     byte "checked", 0
-_hstr_5578:
+_hstr_5565:
     byte "disabled", 0
-_hstr_5614:
+_hstr_5601:
     byte "tooltip", 0
-_hstr_5662:
+_hstr_5649:
     byte "tooltip_placement", 0
-_hstr_5713:
+_hstr_5700:
     byte "placeholder", 0
-_hstr_5761:
+_hstr_5748:
     byte "value", 0
-_hstr_5904:
+_hstr_5891:
     byte "slot", 0
-_hstr_5947:
+_hstr_5934:
     byte "start", 0
-_hstr_5960:
+_hstr_5947:
     byte "center", 0
-_hstr_5973:
+_hstr_5960:
     byte "end", 0
-_hstr_5988:
+_hstr_5975:
     byte "on_click", 0
-_hstr_6011:
+_hstr_5998:
     byte "on_change", 0
-_hstr_6035:
+_hstr_6022:
     byte "on_toggle", 0
-_hstr_6059:
+_hstr_6046:
     byte "on_input", 0
-_hstr_6110:
+_hstr_6097:
     byte "on_submit", 0
-_hstr_6160:
+_hstr_6147:
     byte "on_double_click", 0
-_hstr_6210:
+_hstr_6197:
     byte "on_context_menu", 0
-_hstr_6405:
+_hstr_6392:
     byte "blue", 0
-_hstr_6416:
+_hstr_6403:
     byte "purple", 0
-_hstr_6427:
+_hstr_6414:
     byte "green", 0
-_hstr_6438:
+_hstr_6425:
     byte "orange", 0
-_hstr_6449:
+_hstr_6436:
     byte "teal", 0
-_hstr_6460:
+_hstr_6447:
     byte "red", 0
-_hstr_6471:
+_hstr_6458:
     byte "yellow", 0
-_hstr_6482:
+_hstr_6469:
     byte "pink", 0
-_hstr_6493:
+_hstr_6480:
     byte "graphite", 0
-_hstr_6504:
+_hstr_6491:
     byte "accent", 0
-_hstr_6966:
+_hstr_6953:
     byte "cursor", 0
-_hstr_7029:
+_hstr_7016:
     byte "viewport", 0
-_hstr_7322:
+_hstr_7309:
     byte "x", 0
-_hstr_7372:
+_hstr_7359:
     byte "y", 0
-_hstr_7422:
+_hstr_7409:
     byte "w", 0
-_hstr_7445:
+_hstr_7432:
     byte "width", 0
-_hstr_7500:
+_hstr_7487:
     byte "h", 0
-_hstr_7523:
+_hstr_7510:
     byte "height", 0
-_hstr_7711:
+_hstr_7698:
     byte "anchor", 0
-_hstr_7783:
+_hstr_7770:
     byte "placement", 0
-_hstr_7833:
+_hstr_7820:
     byte "fallback_placements", 0
-_hstr_7976:
+_hstr_7963:
     byte "offset", 0
-_hstr_8173:
+_hstr_8160:
     byte "flip", 0
-_hstr_8222:
+_hstr_8209:
     byte "shift", 0
-_hstr_8271:
+_hstr_8258:
     byte "padding", 0
-_hstr_8331:
+_hstr_8318:
     byte "min_width", 0
-_hstr_8391:
+_hstr_8378:
     byte "max_width", 0
-_hstr_8451:
+_hstr_8438:
     byte "match_width", 0
-_hstr_8513:
+_hstr_8500:
     byte "x", 0
-_hstr_8549:
+_hstr_8536:
     byte "y", 0
-_hstr_8761:
+_hstr_8748:
     byte "items", 0
-_hstr_8800:
+_hstr_8787:
     byte "on_select", 0
-_hstr_8823:
+_hstr_8810:
     byte "callback", 0
-_hstr_9301:
+_hstr_9288:
     byte "-", 0
-_hstr_9349:
+_hstr_9336:
     byte "separator", 0
-_hstr_9382:
+_hstr_9369:
     byte "id", 0
-_hstr_9423:
+_hstr_9410:
     byte "label", 0
-_hstr_9464:
+_hstr_9451:
     byte "icon", 0
-_hstr_9505:
+_hstr_9492:
     byte "accel", 0
-_hstr_9528:
+_hstr_9515:
     byte "shortcut", 0
-_hstr_9570:
+_hstr_9557:
     byte "callback", 0
-_hstr_9593:
+_hstr_9580:
     byte "on_click", 0
-_hstr_9635:
+_hstr_9622:
     byte "disabled", 0
-_hstr_9660:
+_hstr_9647:
     byte "destructive", 0
-_hstr_9829:
+_hstr_9816:
     byte "panel", 0
-_hstr_9852:
+_hstr_9839:
     byte "id", 0
-_hstr_10093:
+_hstr_10080:
     byte "dismiss_outside", 0
-_hstr_10226:
+_hstr_10213:
     byte 0
-_hstr_10368:
+_hstr_10355:
     byte "anchor", 0
-_hstr_10402:
+_hstr_10389:
     byte "cursor", 0
-_hstr_10414:
+_hstr_10401:
     byte "widget", 0
-_hstr_10428:
+_hstr_10415:
     byte "placement", 0
-_hstr_10474:
+_hstr_10461:
     byte "offset", 0
-_hstr_10659:
+_hstr_10646:
     byte "flip", 0
-_hstr_10703:
+_hstr_10690:
     byte "shift", 0
-_hstr_10849:
+_hstr_10836:
     byte "text", 0
-_hstr_10872:
+_hstr_10859:
     byte "message", 0
-_hstr_11017:
+_hstr_11004:
     byte "duration_ms", 0
-_hstr_11165:
+_hstr_11152:
     byte "hidden", 0
-_hstr_11175:
+_hstr_11162:
     byte "hidden", 0
-_hstr_11290:
+_hstr_11277:
     byte "family", 0
-_hstr_11307:
+_hstr_11294:
     byte "family", 0
-_hstr_11309:
+_hstr_11296:
     byte 0
-_hstr_11327:
+_hstr_11314:
     byte "style", 0
-_hstr_11344:
+_hstr_11331:
     byte "style", 0
-_hstr_11346:
+_hstr_11333:
     byte 0
-_hstr_11354:
+_hstr_11341:
     byte "weight", 0
-_hstr_11365:
+_hstr_11352:
     byte "faces", 0
-_hstr_11376:
+_hstr_11363:
     byte "upem", 0
-_hstr_11426:
+_hstr_11413:
     byte "/", 0
-_hstr_11464:
+_hstr_11451:
     byte "save", 0
-_hstr_11772:
+_hstr_11759:
     byte "true", 0
-_hstr_11785:
+_hstr_11772:
     byte "false", 0
-_hstr_12779:
+_hstr_12766:
     byte "tag", 0
-_hstr_13409:
+_hstr_13396:
     byte "title", 0
-_hstr_13450:
+_hstr_13437:
     byte "body", 0
-_hstr_13491:
+_hstr_13478:
     byte "icon", 0
-_hstr_13532:
+_hstr_13519:
     byte "cancel_label", 0
-_hstr_13573:
+_hstr_13560:
     byte "confirm_label", 0
-_hstr_13614:
+_hstr_13601:
     byte "destructive", 0
-_hstr_13633:
+_hstr_13620:
     byte "on_confirm", 0
-_hstr_13656:
+_hstr_13643:
     byte "callback", 0
-_hstr_14661:
+_hstr_14648:
     byte "values", 0
-_hstr_14731:
+_hstr_14718:
     byte "values2", 0
-_hstr_14799:
+_hstr_14786:
     byte "color", 0
-_hstr_14834:
+_hstr_14821:
     byte "color2", 0
-_hstr_14869:
+_hstr_14856:
     byte "compact", 0
-_hstr_14931:
+_hstr_14918:
     byte "grid_cols", 0
-_hstr_14966:
+_hstr_14953:
     byte "grid_rows", 0
-_hstr_15001:
+_hstr_14988:
     byte "dashed2", 0
-_hstr_15047:
+_hstr_15034:
     byte "grid_phase", 0
-_hstr_15093:
+_hstr_15080:
     byte "top_left", 0
-_hstr_15134:
+_hstr_15121:
     byte "top_right", 0
-_hstr_15175:
+_hstr_15162:
     byte "bottom_left", 0
-_hstr_15216:
+_hstr_15203:
     byte "bottom_right", 0
-_hstr_15532:
+_hstr_15519:
     byte "x", 0
-_hstr_15543:
+_hstr_15530:
     byte "y", 0
-_hstr_15554:
+_hstr_15541:
     byte "w", 0
-_hstr_15565:
+_hstr_15552:
     byte "h", 0
-_hstr_15576:
+_hstr_15563:
     byte "viewport_id", 0
-_hstr_15587:
+_hstr_15574:
     byte "present_mode", 0
-_hstr_15598:
+_hstr_15585:
     byte "visible", 0
-_hstr_15607:
+_hstr_15594:
     byte "radius_px", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=45a017bd0603e800f146b9c6170423da863959fc0b9df90770bb87f3f770a6eb target=portable
-// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=8db78d2f69e8058485cf8ca13ed81d41379284187787780b8358d792c777dc44
+// @hydro-tool ver=0.1.0 commit=dev blake3=64ed5b7d66cdfdefcba19731f70d4ca7559f0a6f5c009ce5bfe1850316ab23cf target=portable
+// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=032294ae4864b043d7c766825a7fdd0fdb82422997f636da5f2a60d4bf7a3a3b
 // @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=6a1c18e47b80a43d0836a5ab0fa61634aab14d4c1f18e5118505201f4835407c
 // @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=e6741f5842db46f8642e43f60222ca930d48eb3b9f6e45dd085e540b3cf69445
 // @hydro-input kind=asm path=kahlua/jit_rt.asm ver=0.0.0 blake3=8abee69d5482d2ba19fd70dca885ebfc4ceff0960052e3d898228e05a9d34750
@@ -15900,7 +19584,7 @@ end
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
-// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=2eb9bb42c428fee5727a0d53a4617cf72f134d6226c847fdc27272ac9fb88d21
+// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=57da419e327f032877c5e4f2c8d7660c6f3205158df816af51deaaa5ab6426f1
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
@@ -15910,8 +19594,8 @@ end
 // @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=f12c99a28416e7190b4f6c2fb6da8ffb001609f82b8acc19bb0d37f52b75ce29
 // @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
 // @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=727f029d413dba4837f9fb1b852f3bb6e7debf87695ad354a9f84c3c3d5ab099
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=3c34d9f50c8a08431474b3dc2240997f7866f4e1a82a83571ce1d57738f42cc0
-// @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=a059687314098c39318f5f05e056642c380f7e889b0b8ddebc467a826bf06b2b
+// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=a0c0471f1add7aaad4790bcb05c4a5a3ad7783b044d6c42108aaaed5ae589768
+// @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=1aac9a547765fdfbc207c3cbe20439e86bd9f697f4217e73dfcd6d4cdb53edeb
 // @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=6f61b7213cadf08324d7528f7dccb2f6890e6073d404ab337167286b9874c9c7
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=bc1dad0d6b56e8633f6bf662d9cf78b0c92f86189dff1f9cb31d6a49f126bec5
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec

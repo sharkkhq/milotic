@@ -4228,16 +4228,15 @@ region text
         local ph: i32 = math.scale_q16(ph_pt, sc)
         local rad: i32 = math.scale_q16(5, sc)
 
-        local sh: effects.ShadowSpec = {
+        local elev: effects.ElevationSpec = {
             x = px, y = py, width = pw, height = ph,
             corner_radius = rad,
-            offset_y = math.scale_q16_min1(2, sc),
-            spread = math.scale_q16_min1(8, sc),
-            alpha = blit.mul255(44, alpha_u8),
+            tier = effects.SHADOW_TIER_TOOLTIP as u32,
+            scale_q16 = sc,
+            alpha_u8 = alpha_u8,
+            focus_q16 = 0,
         }
-        if sh.alpha > 0 then
-            sink.draw_shadow(ctx, &sh)
-        end
+        sink.draw_elevation_tier(ctx, &elev)
 
         local pill: surf.RoundedBoxSpec = {
             x = px, y = py, width = pw, height = ph,
@@ -4279,18 +4278,15 @@ region text
         local rad: i32 = math.scale_q16(6, sc)
 
         // Elevated popover shadow
-        local sh: effects.ShadowSpec
-        sh.x = mx
-        sh.y = my
-        sh.width = mw
-        sh.height = mh
-        sh.corner_radius = rad
-        sh.offset_y = math.scale_q16_min1(4, sc)
-        sh.spread = math.scale_q16_min1(14, sc)
-        if dark then sh.alpha = blit.mul255(96, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
-        if sh.alpha > 0 then
-            sink.draw_shadow(ctx, &sh)
-        end
+        local elev: effects.ElevationSpec = {
+            x = mx, y = my, width = mw, height = mh,
+            corner_radius = rad,
+            tier = effects.SHADOW_TIER_POPOVER as u32,
+            scale_q16 = sc,
+            alpha_u8 = alpha_u8,
+            focus_q16 = 0,
+        }
+        sink.draw_elevation_tier(ctx, &elev)
 
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
         local card: surf.CornerBoxSpec
@@ -4463,18 +4459,15 @@ region text
         local rad: i32 = math.scale_q16(8, sc)
 
         // 2. Dialog drop shadow & card
-        local sh: effects.ShadowSpec
-        sh.x = dx
-        sh.y = dy
-        sh.width = dw
-        sh.height = dh
-        sh.corner_radius = rad
-        sh.offset_y = math.scale_q16_min1(8, sc)
-        sh.spread = math.scale_q16_min1(22, sc)
-        if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
-        if sh.alpha > 0 then
-            sink.draw_shadow(ctx, &sh)
-        end
+        local elev: effects.ElevationSpec = {
+            x = dx, y = dy, width = dw, height = dh,
+            corner_radius = rad,
+            tier = effects.SHADOW_TIER_DIALOG as u32,
+            scale_q16 = sc,
+            alpha_u8 = alpha_u8,
+            focus_q16 = 0,
+        }
+        sink.draw_elevation_tier(ctx, &elev)
 
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
         local card: surf.CornerBoxSpec
@@ -4640,18 +4633,15 @@ region text
         local rad: i32 = math.scale_q16(8, sc)
 
         // 2. Sheet elevation shadow & card
-        local sh: effects.ShadowSpec
-        sh.x = bx
-        sh.y = by
-        sh.width = bw
-        sh.height = bh
-        sh.corner_radius = rad
-        sh.offset_y = math.scale_q16_min1(8, sc)
-        sh.spread = math.scale_q16_min1(22, sc)
-        if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
-        if sh.alpha > 0 then
-            sink.draw_shadow(ctx, &sh)
-        end
+        local elev: effects.ElevationSpec = {
+            x = bx, y = by, width = bw, height = bh,
+            corner_radius = rad,
+            tier = effects.SHADOW_TIER_DIALOG as u32,
+            scale_q16 = sc,
+            alpha_u8 = alpha_u8,
+            focus_q16 = 0,
+        }
+        sink.draw_elevation_tier(ctx, &elev)
 
         local card: surf.RoundedBoxSpec
         card.x = bx

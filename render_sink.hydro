@@ -456,6 +456,19 @@ region text
         types.quad_batch_push(ctx.quad_batch, &q)
     end
 
+    export function draw_elevation_tier(ctx: *const types.PaintContext, spec: *const effects.ElevationSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        local amb: effects.ShadowSpec
+        local con: effects.ShadowSpec
+        effects.resolve_elevation_layers(spec, &amb, &con)
+        if amb.alpha > 0 then
+            draw_shadow(ctx, &amb)
+        end
+        if con.alpha > 0 then
+            draw_shadow(ctx, &con)
+        end
+    end
+
     export function draw_shadow_ex(ctx: *const types.PaintContext, spec: *const effects.ShadowSpecEx)
         if not valid(ctx) or (spec as u64) == 0 then return end
         if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then

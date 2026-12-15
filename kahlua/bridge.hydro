@@ -592,16 +592,15 @@ region text
         end
 
         local rad: i32 = pill_h >> 1
-        local sh: effects.ShadowSpec = {
+        local elev: effects.ElevationSpec = {
             x = px, y = py, width = pill_w, height = pill_h,
             corner_radius = rad,
-            offset_y = math.scale_q16_min1(4, sc),
-            spread = math.scale_q16_min1(12, sc),
-            alpha = blit.mul255(96, alpha_u8),
+            tier = effects.SHADOW_TIER_POPOVER as u32,
+            scale_q16 = sc,
+            alpha_u8 = alpha_u8,
+            focus_q16 = 0,
         }
-        if sh.alpha > 0 then
-            sink.draw_shadow(ctx, &sh)
-        end
+        sink.draw_elevation_tier(ctx, &elev)
 
         local box: surf.RoundedBoxSpec = {
             x = px, y = py, width = pill_w, height = pill_h,
