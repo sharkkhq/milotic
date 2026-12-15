@@ -26,6 +26,16 @@ local function _w_load(self, path)
     return false
 end
 local function _w_active(self, id) ui_set_active(self.id, id); return self end
+local function _w_viewport_rect(self)
+    if ui_get_viewport_rect then return ui_get_viewport_rect(self.id) end
+    return nil
+end
+
+local function _ui_get_viewport_rect(a, b)
+    if not ui_get_viewport_rect then return nil end
+    if type(a) == "table" then return ui_get_viewport_rect(b) end
+    return ui_get_viewport_rect(a)
+end
 
 ui = {
     get = function(self, id)
@@ -49,10 +59,12 @@ ui = {
             graph = _w_graph,
             load = _w_load,
             active = _w_active,
+            viewport_rect = _w_viewport_rect,
         }
         _ui_cache[id] = p
         return p
     end,
+    get_viewport_rect = _ui_get_viewport_rect,
 }
 
 -- ---- Portable Application, Window & Fallback Clipboard Facades ----

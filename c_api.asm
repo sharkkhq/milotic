@@ -456,6 +456,13 @@ contract milotic_find
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+// hydro: function milotic_get_viewport_rect(ctx: *const MiloticCtx, id: *const u8, out: *types.Viewport3DRect): u32
+contract milotic_get_viewport_rect
+    inputs    abi.arg0, abi.arg1, abi.arg2
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
 // hydro: function milotic_add_node(ctx: *MiloticCtx, parent_id: i32, tag: u32): i32
 contract milotic_add_node
     inputs    abi.arg0, abi.arg1, abi.arg2
@@ -3137,7 +3144,7 @@ milotic_paint_quads_impl:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
-        frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[640], l3: u8[120], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[1096], l3: u8[120], e0: u64), align 16
             r_s1 := a0
             t0 := r_s1
             if t0 == 0 then
@@ -4069,6 +4076,54 @@ milotic_find:
     end
 
 align 4
+milotic_get_viewport_rect:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, align 16
+            r_s1 := a0
+            r_s0 := a1
+            r_s2 := a2
+            t0 := r_s1
+            if t0 == 0 then
+                goto .L56
+            end
+            t0 := r_s0
+            if t0 == 0 then
+                goto .L56
+            end
+            t0 := r_s2
+            if t0 ~= 0 then
+                goto .L55
+            end
+            .L56:
+            t0 = 0
+            r0 := t0
+            goto .ret
+            .L55:
+            a0 := r_s0
+            invoke cstr_len
+            t0 := r0
+            r_s3 := t0
+            if r_s3 == 0 then
+            t0 = 0
+            r0 := t0
+            goto .ret
+            end
+            t0 := r_s1
+            a0 := t0
+            a1 := r_s0
+            a2 := r_s3
+            a3 := r_s2
+            invoke milotic.get_viewport_rect
+        .ret:
+        end
+        ret
+    end
+
+align 4
 milotic_add_node:
     do
         let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
@@ -4140,10 +4195,10 @@ milotic_clear_children:
             r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
-                goto .L56
+                goto .L58
             end
             if r_s1 <s 0 then
-                goto .L56
+                goto .L58
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -4153,13 +4208,13 @@ milotic_clear_children:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L55
+                goto .L57
             end
-            .L56:
+            .L58:
             t0 = 1
             r0 := t0
             goto .ret
-            .L55:
+            .L57:
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -4338,10 +4393,10 @@ milotic_get_text:
             r_s1 := a2
             t0 := r_s0
             if t0 == 0 then
-                goto .L58
+                goto .L60
             end
             if r_s2 <s 0 then
-                goto .L58
+                goto .L60
             end
             t0 := r_s2
             t0:32 := t0:32
@@ -4351,9 +4406,9 @@ milotic_get_text:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L57
+                goto .L59
             end
-            .L58:
+            .L60:
             t0 := r_s1
             if t0 ~= 0 then
             t0 = 0
@@ -4362,7 +4417,7 @@ milotic_get_text:
             t0 = 0
             r0 := t0
             goto .ret
-            .L57:
+            .L59:
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -4409,10 +4464,10 @@ milotic_get_text_value:
             r_s1 := a2
             t0 := r_s0
             if t0 == 0 then
-                goto .L60
+                goto .L62
             end
             if r_s2 <s 0 then
-                goto .L60
+                goto .L62
             end
             t0 := r_s2
             t0:32 := t0:32
@@ -4422,9 +4477,9 @@ milotic_get_text_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L59
+                goto .L61
             end
-            .L60:
+            .L62:
             t0 := r_s1
             if t0 ~= 0 then
             t0 = 0
@@ -4433,7 +4488,7 @@ milotic_get_text_value:
             t0 = 0
             r0 := t0
             goto .ret
-            .L59:
+            .L61:
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -4481,10 +4536,10 @@ milotic_set_value:
             r_s2 = sext32(r_s2)
             t0 := r_s0
             if t0 == 0 then
-                goto .L62
+                goto .L64
             end
             if r_s1 <s 0 then
-                goto .L62
+                goto .L64
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -4494,13 +4549,13 @@ milotic_set_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L61
+                goto .L63
             end
-            .L62:
+            .L64:
             t0 = 1
             r0 := t0
             goto .ret
-            .L61:
+            .L63:
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -4526,10 +4581,10 @@ milotic_get_value:
             r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
-                goto .L64
+                goto .L66
             end
             if r_s1 <s 0 then
-                goto .L64
+                goto .L66
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -4539,13 +4594,13 @@ milotic_get_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L63
+                goto .L65
             end
-            .L64:
+            .L66:
             t0 = 0
             r0 := t0
             goto .ret
-            .L63:
+            .L65:
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -4573,10 +4628,10 @@ milotic_set_checked:
             r_s2:32 := r_s2:32
             t0 := r_s0
             if t0 == 0 then
-                goto .L66
+                goto .L68
             end
             if r_s1 <s 0 then
-                goto .L66
+                goto .L68
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -4586,13 +4641,13 @@ milotic_set_checked:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L65
+                goto .L67
             end
-            .L66:
+            .L68:
             t0 = 1
             r0 := t0
             goto .ret
-            .L65:
+            .L67:
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -4625,10 +4680,10 @@ milotic_get_checked:
             r_s1 = sext32(r_s1)
             t0 := r_s0
             if t0 == 0 then
-                goto .L68
+                goto .L70
             end
             if r_s1 <s 0 then
-                goto .L68
+                goto .L70
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -4638,13 +4693,13 @@ milotic_get_checked:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L67
+                goto .L69
             end
-            .L68:
+            .L70:
             t0 = 0
             r0 := t0
             goto .ret
-            .L67:
+            .L69:
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -4794,10 +4849,10 @@ milotic_set_disabled:
             r_s2:32 := r_s2:32
             t0 := r_s0
             if t0 == 0 then
-                goto .L70
+                goto .L72
             end
             if r_s1 <s 0 then
-                goto .L70
+                goto .L72
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -4807,13 +4862,13 @@ milotic_set_disabled:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L69
+                goto .L71
             end
-            .L70:
+            .L72:
             t0 = 1
             r0 := t0
             goto .ret
-            .L69:
+            .L71:
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -5067,28 +5122,28 @@ milotic_menu_add_item:
             t0 = 0
             mem64[stack + frame.l8] = t0
             if r_s4 ~= 0 then
-                goto .L71
+                goto .L73
             end
             t0 := r_s3
             t1 = 32768
             t0 &= t1
             if t0 == 0 then
-                goto .L71
+                goto .L73
             end
             t0 = 1
             mem64[stack + frame.l8] = t0
-            .L71:
+            .L73:
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             a0 = 0
             t0 = mem64[stack + frame.e0]
             t1 = 88
-            .L72:
+            .L74:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L72
+                goto .L74
             end
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
@@ -5283,12 +5338,12 @@ milotic_dialog_open:
             a0 = 0
             t0 = mem64[stack + frame.e0]
             t1 = 104
-            .L73:
+            .L75:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L73
+                goto .L75
             end
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
@@ -5497,19 +5552,19 @@ end
 
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=45a017bd0603e800f146b9c6170423da863959fc0b9df90770bb87f3f770a6eb target=portable
-// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=5d2b5536e5a19a1c498b9921cff37a2b298416bc5cccec038066ca28e57d7b16
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=75fbf4dba5aaec3e9d5506ed97e171211aaac5263ebbbdb79f2c728521fc7569
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=7a49fc2b95efd9086658e4e22432b2fc6021c5cdb3f54b9c0bb3a0bafe3543c1
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=f12c99a28416e7190b4f6c2fb6da8ffb001609f82b8acc19bb0d37f52b75ce29
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=dedaa3bf955ee112b5935abf3c93f28645ac1afe44127045e997fcd1e662cdf4
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=e1a99876b461bc7fb0e2ec0ff16fe93c0553c52261fad74503783df8b676da93
-// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=e8d7aabd4294d53649625c7da59cbf05acf0b85e101418cfbc24e05f1193dd6c
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=727f029d413dba4837f9fb1b852f3bb6e7debf87695ad354a9f84c3c3d5ab099
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=3c34d9f50c8a08431474b3dc2240997f7866f4e1a82a83571ce1d57738f42cc0
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=a059687314098c39318f5f05e056642c380f7e889b0b8ddebc467a826bf06b2b
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=3e070e67d0254faee8330fc22bb4922c0946075c3c4b027d587d25fb7ce7ede4
-// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=6f61b7213cadf08324d7528f7dccb2f6890e6073d404ab337167286b9874c9c7
+// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=bc1dad0d6b56e8633f6bf662d9cf78b0c92f86189dff1f9cb31d6a49f126bec5
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=2eb9bb42c428fee5727a0d53a4617cf72f134d6226c847fdc27272ac9fb88d21
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200

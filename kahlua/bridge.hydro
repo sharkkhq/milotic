@@ -48,6 +48,7 @@ export const NAT_UI_SHOW_POPOVER: u32      = 143
 export const NAT_UI_HIDE_POPOVER: u32      = 144
 export const NAT_UI_SET_CLASS: u32         = 145
 export const NAT_UI_IS_POPOVER_OPEN: u32   = 163
+export const NAT_UI_GET_VIEWPORT_RECT: u32 = 181
 
 // Portable pending host-action bitmask (drained by Ruby IPC or C/Rust/other-OS hosts)
 export const ACT_CLOSE: u32       = 1 << 0
@@ -262,6 +263,7 @@ region text
         klua.kahlua_register_native(vm_ptr, "ui_font_info", 12, NAT_UI_FONT_INFO)
         klua.kahlua_register_native(vm_ptr, "ui_set_graph", 12, NAT_UI_SET_GRAPH)
         klua.kahlua_register_native(vm_ptr, "ui_set_interval", 15, NAT_UI_SET_INTERVAL)
+        klua.kahlua_register_native(vm_ptr, "ui_get_viewport_rect", 20, NAT_UI_GET_VIEWPORT_RECT)
         register_ui_globals(vm_ptr)
     end
 
@@ -998,6 +1000,22 @@ region text
         if ok_ah and ah > 0 then
             mtypes.node_ptr(tree, nid).attr_h = ah as i32
             tree.need_relayout = 1
+        end
+
+        tbl_get(tbl, "viewport_id", 11, &v[0])
+        local vid, ok_vid = extract_int(&v[0])
+        if ok_vid and vid >= 0 then
+            mtypes.node_ptr(tree, nid).num_val = vid as i32
+        end
+
+        tbl_get(tbl, "present_mode", 12, &v[0])
+        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
+            local p, l = klua.kahlua_val_as_str(&v[0])
+            if mtypes.bytes_equal(p, l, "mailbox", 7) then
+                mtypes.node_ptr(tree, nid).step_val = mtypes.PRESENT_MODE_MAILBOX as i32
+            elseif mtypes.bytes_equal(p, l, "vsync", 5) then
+                mtypes.node_ptr(tree, nid).step_val = mtypes.PRESENT_MODE_VSYNC as i32
+            end
         end
 
         tbl_get(tbl, "checked", 7, &v[0])
@@ -2483,6 +2501,31 @@ region text
             b.interval_ms = ms as u32
             b.pending_actions |= ACT_INTERVAL
             return 0, true
+
+        when NAT_UI_GET_VIEWPORT_RECT then
+            if nargs < 1 then return push_nil_result(vm_ptr, nargs), true end
+            local id_p, id_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
+            if (id_p as u64) == 0 or id_l == 0 then
+                return push_nil_result(vm_ptr, nargs), true
+            end
+            local vr: mtypes.Viewport3DRect
+            if milotic.get_viewport_rect(tree, id_p, id_l, &vr) == 0 then
+                return push_nil_result(vm_ptr, nargs), true
+            end
+            local tbl: *u8 = klua.kahlua_table_new(vm_ptr, 0, 8)
+            if (tbl as u64) == 0 then return push_nil_result(vm_ptr, nargs), true end
+            klua.kahlua_gc_push_root(vm_ptr, tbl)
+            set_table_int_field(vm_ptr, tbl, "x", 1, vr.x as i64)
+            set_table_int_field(vm_ptr, tbl, "y", 1, vr.y as i64)
+            set_table_int_field(vm_ptr, tbl, "w", 1, vr.w as i64)
+            set_table_int_field(vm_ptr, tbl, "h", 1, vr.h as i64)
+            set_table_int_field(vm_ptr, tbl, "viewport_id", 11, vr.viewport_id as i64)
+            set_table_int_field(vm_ptr, tbl, "present_mode", 12, vr.present_mode as i64)
+            set_table_bool_field(vm_ptr, tbl, "visible", 7, vr.visible)
+            set_table_int_field(vm_ptr, tbl, "radius_px", 9, vr.radius_px as i64)
+            klua.kahlua_val_set_table(arg_slot_ptr(vm_ptr, nargs, 0), tbl)
+            klua.kahlua_gc_pop_roots(vm_ptr, 1)
+            return 1, true
         end
 
         return 0, false

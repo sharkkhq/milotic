@@ -3148,6 +3148,87 @@ region text
                 paint_canvas_graph(tree, ctx, node_id, sc, xf)
             end
 
+        when .Viewport3D then
+            if iw > 0 and ih > 0 and base_op > 0 then
+                local r_tl: i32 = math.scale_q16(st.radius.top, sc)
+                local r_tr: i32 = math.scale_q16(st.radius.right, sc)
+                local r_br: i32 = math.scale_q16(st.radius.bottom, sc)
+                local r_bl: i32 = math.scale_q16(st.radius.left, sc)
+                local bdr_pt: i32 = i32_max(i32_max(st.border_w.top, st.border_w.bottom), i32_max(st.border_w.left, st.border_w.right))
+                local bdr_px: i32 = 0
+                if bdr_pt > 0 then
+                    bdr_px = math.scale_q16_min1(bdr_pt, sc)
+                end
+                local ir_tl: i32 = i32_max(0, r_tl - bdr_px)
+                local ir_tr: i32 = i32_max(0, r_tr - bdr_px)
+                local ir_br: i32 = i32_max(0, r_br - bdr_px)
+                local ir_bl: i32 = i32_max(0, r_bl - bdr_px)
+                local rad_px: i32 = i32_max(i32_max(ir_tl, ir_tr), i32_max(ir_br, ir_bl))
+                local vp_id: u32 = n.num_val as u32
+                local pmode: u32 = types.PRESENT_MODE_VSYNC as u32
+                if n.step_val == (types.PRESENT_MODE_MAILBOX as i32) then
+                    pmode = types.PRESENT_MODE_MAILBOX as u32
+                end
+
+                if sink.is_gpu(ctx) then
+                    local vrect: types.Rect
+                    make_rect(ix, iy, iw, ih, &vrect)
+                    sink.draw_viewport_3d(ctx, &vrect, sink.pack_radii(ir_tl, ir_tr, ir_br, ir_bl), vp_id, pmode)
+                else
+                    // CPU backend: blit bound RGBA MediaSlot (matched by node_id first, then viewport_id)
+                    local bound_slot: *const types.MediaSlot = 0 as *const types.MediaSlot
+                    if (ctx.media_slots as u64) ~= 0 and ctx.media_slot_count > 0 then
+                        for si in 0 ..< (ctx.media_slot_count as u64) do
+                            local sl: *const types.MediaSlot = &ctx.media_slots[si]
+                            if sl.kind == types.MEDIA_SLOT_RGBA and (sl.data as u64) ~= 0 and sl.w > 0 and sl.h > 0 and sl.node_id == node_id then
+                                bound_slot = sl
+                                break
+                            end
+                        end
+                        if (bound_slot as u64) == 0 and vp_id > 0 then
+                            local allow_vid: bool = true
+                            if vp_id < tree.node_count and types.node_const(tree, vp_id as i32).tag == types.Tag.Vector then
+                                allow_vid = false
+                            end
+                            if allow_vid then
+                                for si in 0 ..< (ctx.media_slot_count as u64) do
+                                    local sl: *const types.MediaSlot = &ctx.media_slots[si]
+                                    if sl.kind == types.MEDIA_SLOT_RGBA and (sl.data as u64) ~= 0 and sl.w > 0 and sl.h > 0 and sl.node_id == (vp_id as i32) then
+                                        bound_slot = sl
+                                        break
+                                    end
+                                end
+                            end
+                        end
+                    end
+
+                    if (bound_slot as u64) ~= 0 then
+                        local bflags: u32 = (surf.BLIT_FLAG_PREMUL as u32) | (surf.BLIT_FLAG_BILINEAR as u32)
+                        if base_op < 255 then
+                            bflags |= (surf.BLIT_FLAG_GLOBAL_ALPHA as u32) | ((base_op as u32) << (surf.BLIT_ALPHA_SHIFT as u32))
+                        end
+                        local bspec: surf.RetinaBlitSpec = {
+                            src_pixels = bound_slot.data as u64,
+                            src_width = bound_slot.w,
+                            src_height = bound_slot.h,
+                            src_stride_px = bound_slot.w,
+                            dst_x = ix,
+                            dst_y = iy,
+                            dst_width = iw,
+                            dst_height = ih,
+                            corner_radius = rad_px,
+                            flags = bflags,
+                            _pad = 0,
+                        }
+                        surf.blit_retina(ctx.surface, &bspec)
+                    else
+                        local vrect: types.Rect
+                        make_rect(ix, iy, iw, ih, &vrect)
+                        sink.draw_viewport_3d(ctx, &vrect, sink.pack_radii(ir_tl, ir_tr, ir_br, ir_bl), vp_id, pmode)
+                    end
+                end
+            end
+
         when .Button, .BackButton then
             if n.first_child < 0 then
                 local tx: i32 = ix

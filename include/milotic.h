@@ -2,7 +2,7 @@
  * milotic.h — Portable, Zero-Malloc, OS-Agnostic C ABI for Milotic UI Toolkit
  *
  * Milotic provides:
- *   - Strict single-pass UIML v1 parser (24 frozen widgets, zero HTML5 quirks)
+ *   - Strict single-pass UIML v1 parser (25 frozen widgets, zero HTML5 quirks)
  *   - Scoped Flex/Grid CSS v1 engine + 12-bit linear-light Pantheon tokens
  *   - Embedded canonical Pantheon default stylesheet (milotic_load_default_css)
  *   - Deterministic 2-phase (4 linear O(N) sweeps) height-for-width layout
@@ -174,7 +174,7 @@ enum {
     MILOTIC_CURSOR_ZOOM_OUT      = 23
 };
 
-/* ---- 24 Frozen UIML Widget Tags (for milotic_add_node) ---- */
+/* ---- 25 Frozen UIML Widget Tags (for milotic_add_node) ---- */
 enum {
     MILOTIC_TAG_NONE         = 0,
     MILOTIC_TAG_WINDOW       = 1,
@@ -200,7 +200,14 @@ enum {
     MILOTIC_TAG_PROGRESS_BAR = 21,
     MILOTIC_TAG_ICON         = 22,
     MILOTIC_TAG_VECTOR       = 23,
-    MILOTIC_TAG_CANVAS       = 24
+    MILOTIC_TAG_CANVAS       = 24,
+    MILOTIC_TAG_VIEWPORT_3D  = 25
+};
+
+/* ---- <viewport-3d> Present Modes (matches types.PRESENT_MODE_*) ---- */
+enum {
+    MILOTIC_PRESENT_MODE_VSYNC   = 0,
+    MILOTIC_PRESENT_MODE_MAILBOX = 1
 };
 
 /* ---- Event Kinds (returned by input calls & milotic_poll_event) ---- */
@@ -279,6 +286,18 @@ typedef struct milotic_rect {
     int32_t w;
     int32_t h;
 } milotic_rect_t;
+
+/* 32-byte native pixel rect & swapchain metadata for <viewport-3d> (matches types.Viewport3DRect) */
+typedef struct milotic_viewport_rect {
+    int32_t  x;            /* +0x00 native pixel content left */
+    int32_t  y;            /* +0x04 native pixel content top */
+    int32_t  w;            /* +0x08 native pixel content width */
+    int32_t  h;            /* +0x0C native pixel content height */
+    uint32_t viewport_id;  /* +0x10 swapchain / viewport identifier */
+    uint32_t present_mode; /* +0x14 MILOTIC_PRESENT_MODE_* */
+    uint32_t visible;      /* +0x18 1 if visible & non-empty, 0 if hidden */
+    uint32_t radius_px;    /* +0x1C inner corner radius in physical px */
+} milotic_viewport_rect_t;
 
 typedef struct milotic_diagnostic {
     uint32_t error_code;
@@ -443,6 +462,7 @@ MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out
 
 /* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
 MILOTIC_ABI int32_t     milotic_find(const milotic_ctx_t *ctx, const char *id_ptr, size_t id_len);
+MILOTIC_ABI uint32_t    milotic_get_viewport_rect(const milotic_ctx_t *ctx, const char *id, milotic_viewport_rect_t *out);
 MILOTIC_ABI int32_t     milotic_add_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
 MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);

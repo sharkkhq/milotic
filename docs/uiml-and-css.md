@@ -48,7 +48,7 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
 ---
 
-## 3. Frozen UIML Tag Set (24 Tags)
+## 3. Frozen UIML Tag Set (25 Tags)
 
 Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNOWN_TAG`.
 
@@ -101,7 +101,7 @@ Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNO
 | `<slider>` | Continuous/stepped range slider | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 | `<spin-button>` | Numeric stepper field | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 
-### 3.5 Display & Media (5 Tags)
+### 3.5 Display & Media (6 Tags)
 
 | Tag | Role | Tag-Specific Attributes |
 | :--- | :--- | :--- |
@@ -110,6 +110,7 @@ Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNO
 | `<icon>` | Symbolic or full-color icon from icon pack or procedural fallback | `name` (or `icon`), `size` (`1..256` pt, default `16`) |
 | `<vector>` | Vector or raster artwork asset | `src` (or `name`), `width`, `height` |
 | `<canvas>` | Custom drawing / chart / pixel-buffer surface | `width`, `height` |
+| `<viewport-3d>` | Zero-copy native `std/gfx` 3D GPU swapchain surface (Porygon underlay punch-through / `QUAD_VIEWPORT_3D` / bound RGBA `MediaSlot`) | `viewport-id` (`u32`), `present-mode` (`"vsync"`\|`"mailbox"`), `aspect-ratio` (`"W:H"`\|`"W/H"`\|decimal), `width`, `height`, `min-width`, `min-height`, `style`, `data` |
 
 *Transient surfaces (context/dropdown menus, anchored popovers, toasts, modal dialogs, and file choosers) are managed by Milotic's overlay layer either around nodes inside `<overlay>` or via runtime API calls (`menu_begin*`, `popover_show`, `dialog_show*`, `file_chooser_open`) without requiring extra UIML tags.*
 
@@ -243,7 +244,7 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 
 ### 5.3 Default Stylesheet (`styles/system.css`)
 
-Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles all 24 tags and provides standard utility classes:
+Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles all 25 tags and provides standard utility classes:
 
 - **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
 - **Buttons:** `.flat`, `.suggested` / `.suggested-action`, `.destructive` / `.destructive-action`, `.linked`
@@ -279,3 +280,4 @@ Milotic deliberately refuses the following web-engine features to preserve deter
 1. **No HTML5 / Web DOM:** No `innerHTML`, `document`, tag-soup recovery, `<script>`, `<iframe>`, `<form>` submission, or `<table>` layout.
 2. **No CSS Box-Model Quirks:** No `content-box`, no collapsing margins, no floats/clearfix, no inline-vs-block flow interleaving, no `z-index` stacking-context trees, no `@keyframes` / CSS animation engine (motion lives in explicit bounded transitions), no `@font-face` network loads, and no `calc()` expression parser.
 3. **No Ambient Resource Loading:** `.uiml` and `.css` never open files or URLs directly. All icon packs, fonts, vectors, and media buffers are explicitly supplied by the host application through `PaintContext`.
+4. **Amendment Justification — `<viewport-3d>` (Tag #25):** Admitted as a strict replaced leaf element solely to embed zero-copy native `std/gfx` 3D GPU swapchain surfaces via Porygon underlay punch-through (clearing the interior rect to `0x00000000` on CPU `BlitSurface` so Milotic overlays and CSS borders composite on top, or emitting `QUAD_VIEWPORT_3D` on the GPU quad-batch backend). It adds zero WebGL/DOM/browser canvas scripting APIs or child elements.

@@ -121,6 +121,139 @@ region text
         sink.draw_viewport_3d(ctx, dst, radius_px, viewport_id, present_mode)
     end
 
+    // Look up a <viewport-3d id="..."> node and return its native pixel content rect & swapchain metadata.
+    // Returns 1 on success, 0 if not found or node is not a <viewport-3d>.
+    export function get_viewport_rect(tree: *const types.Tree, id_ptr: *const u8, id_len: u64, out: *types.Viewport3DRect): u32
+        if (tree as u64) == 0 or (id_ptr as u64) == 0 or id_len == 0 or (out as u64) == 0 then
+            return 0
+        end
+        local nid: i32 = types.find_by_id(tree, id_ptr, id_len)
+        if nid < 0 then
+            return 0
+        end
+        local n: *const types.Node = types.node_const(tree, nid)
+        if n.tag ~= types.Tag.Viewport3D then
+            return 0
+        end
+
+        local st: *const types.ComputedStyle = &n.style
+        local sc: u32 = tree.scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
+
+        local pad_l: i32 = math.scale_q16(st.padding.left + st.border_w.left, sc)
+        local pad_r: i32 = math.scale_q16(st.padding.right + st.border_w.right, sc)
+        local pad_t: i32 = math.scale_q16(st.padding.top + st.border_w.top, sc)
+        local pad_b: i32 = math.scale_q16(st.padding.bottom + st.border_w.bottom, sc)
+        local ix: i32 = n.box_px.x + pad_l
+        local iy: i32 = n.box_px.y + pad_t
+        local iw: i32 = n.box_px.w - pad_l - pad_r
+        local ih: i32 = n.box_px.h - pad_t - pad_b
+        if iw < 0 then iw = 0 end
+        if ih < 0 then ih = 0 end
+
+        local r_tl: i32 = math.scale_q16(st.radius.top, sc)
+        local r_tr: i32 = math.scale_q16(st.radius.right, sc)
+        local r_br: i32 = math.scale_q16(st.radius.bottom, sc)
+        local r_bl: i32 = math.scale_q16(st.radius.left, sc)
+        local outer_rad: i32 = r_tl
+        if r_tr > outer_rad then outer_rad = r_tr end
+        if r_br > outer_rad then outer_rad = r_br end
+        if r_bl > outer_rad then outer_rad = r_bl end
+
+        local bdr_pt: i32 = st.border_w.top
+        if st.border_w.bottom > bdr_pt then bdr_pt = st.border_w.bottom end
+        if st.border_w.left > bdr_pt then bdr_pt = st.border_w.left end
+        if st.border_w.right > bdr_pt then bdr_pt = st.border_w.right end
+        local bdr_px: i32 = 0
+        if bdr_pt > 0 then
+            bdr_px = math.scale_q16_min1(bdr_pt, sc)
+        end
+        local rad_px: i32 = outer_rad - bdr_px
+        if rad_px < 0 then rad_px = 0 end
+
+        local vis: u32 = 0
+        if st.display ~= types.DISPLAY_NONE and st.opacity ~= 0 and (n.widget_flags & types.WFLAG_HIDDEN) == 0 and iw > 0 and ih > 0 then
+            vis = 1
+        end
+
+        local ix0: i32 = ix
+        local iy0: i32 = iy
+        local ix1: i32 = ix + iw
+        local iy1: i32 = iy + ih
+
+        // Intersect against native window viewport [0, 0, win_w_px, win_h_px)
+        local win_w_px: i32 = math.scale_q16(tree.viewport_w, sc)
+        local win_h_px: i32 = math.scale_q16(tree.viewport_h, sc)
+        if win_w_px < 0 then win_w_px = 0 end
+        if win_h_px < 0 then win_h_px = 0 end
+        if ix0 < 0 then ix0 = 0 end
+        if iy0 < 0 then iy0 = 0 end
+        if ix1 > win_w_px then ix1 = win_w_px end
+        if iy1 > win_h_px then iy1 = win_h_px end
+
+        // Walk all ancestors (cycle-guarded by tree.node_count): check visibility, opacity & overflow/scroll clipping
+        local anc_id: i32 = n.parent
+        local depth: u32 = 0
+        while anc_id >= 0 and (anc_id as u32) < tree.node_count and depth < tree.node_count do
+            local anc: *const types.Node = types.node_const(tree, anc_id)
+            if anc.style.display == types.DISPLAY_NONE or anc.style.opacity == 0 or (anc.widget_flags & types.WFLAG_HIDDEN) ~= 0 then
+                vis = 0
+                break
+            end
+            if anc.tag == types.Tag.ScrollView or anc.style.overflow == types.OVERFLOW_CLIP or anc.style.overflow == types.OVERFLOW_SCROLL then
+                local cbl: i32 = 0
+                local cbr: i32 = 0
+                local cbt: i32 = 0
+                local cbb: i32 = 0
+                if anc.style.border_w.left > 0 then cbl = math.scale_q16_min1(anc.style.border_w.left, sc) end
+                if anc.style.border_w.right > 0 then cbr = math.scale_q16_min1(anc.style.border_w.right, sc) end
+                if anc.style.border_w.top > 0 then cbt = math.scale_q16_min1(anc.style.border_w.top, sc) end
+                if anc.style.border_w.bottom > 0 then cbb = math.scale_q16_min1(anc.style.border_w.bottom, sc) end
+                local cx0: i32 = anc.box_px.x + cbl
+                local cy0: i32 = anc.box_px.y + cbt
+                local cx1: i32 = anc.box_px.x + anc.box_px.w - cbr
+                local cy1: i32 = anc.box_px.y + anc.box_px.h - cbb
+                if ix0 < cx0 then ix0 = cx0 end
+                if iy0 < cy0 then iy0 = cy0 end
+                if ix1 > cx1 then ix1 = cx1 end
+                if iy1 > cy1 then iy1 = cy1 end
+            end
+            anc_id = anc.parent
+            depth += 1
+        end
+        if vis ~= 0 and anc_id >= 0 and depth >= tree.node_count then
+            vis = 0
+        end
+
+        if ix1 <= ix0 or iy1 <= iy0 then
+            vis = 0
+            ix = ix0
+            iy = iy0
+            iw = 0
+            ih = 0
+        else
+            ix = ix0
+            iy = iy0
+            iw = ix1 - ix0
+            ih = iy1 - iy0
+        end
+
+        local pm: u32 = types.PRESENT_MODE_VSYNC as u32
+        if n.step_val == (types.PRESENT_MODE_MAILBOX as i32) then
+            pm = types.PRESENT_MODE_MAILBOX as u32
+        end
+
+        out.x = ix
+        out.y = iy
+        out.w = iw
+        out.h = ih
+        out.viewport_id = n.num_val as u32
+        out.present_mode = pm
+        out.visible = vis
+        out.radius_px = rad_px as u32
+        return 1
+    end
+
     export function compose_folder_peek_rgba(spec: *const ren.FolderPeekSpec)
         ren.compose_folder_peek_rgba(spec)
     end

@@ -774,3 +774,7 @@ icon {
 vector {
     shrink: 0;
 }
+
+viewport-3d {
+    shrink: 0;
+}

@@ -781,6 +781,13 @@ region text
         return milotic.find_by_id(&ctx.tree, id_ptr, slen)
     end
 
+    export function milotic_get_viewport_rect(ctx: *const MiloticCtx, id: *const u8, out: *types.Viewport3DRect): u32
+        if (ctx as u64) == 0 or (id as u64) == 0 or (out as u64) == 0 then return 0 end
+        local slen: u64 = cstr_len(id)
+        if slen == 0 then return 0 end
+        return milotic.get_viewport_rect(&ctx.tree, id, slen, out)
+    end
+
     export function milotic_add_node(ctx: *MiloticCtx, parent_id: i32, tag: u32): i32
         if (ctx as u64) == 0 then return -1 end
         local id: i32 = types.add_node(&ctx.tree, parent_id, tag as types.Tag)

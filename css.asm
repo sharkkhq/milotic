@@ -10753,6 +10753,41 @@ apply_tag_defaults:
             end
             end
             t0 = mem8[r_s0 + 24]
+            if t0 == 25 then
+            t0 = smem32[r_s0 + 180]
+            if t0 >s 0 then
+            t0 := r_s1
+            t0 += 28
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+            t0 := r_s1
+            t0 += 28
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s0 + 180]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            end
+            t0 = smem32[r_s0 + 184]
+            if t0 >s 0 then
+            t0 := r_s1
+            t0 += 36
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+            t0 := r_s1
+            t0 += 36
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s0 + 184]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            end
+            end
+            t0 = mem8[r_s0 + 24]
             if t0 == 8 then
             t0 = 2
             mem8[r_s1 + 7] = t0
@@ -10774,6 +10809,10 @@ apply_tag_defaults:
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 24 then
+                goto .L312
+            end
+            t0 = mem8[r_s0 + 24]
+            if t0 == 25 then
                 goto .L312
             end
             t0 = mem8[r_s0 + 24]
@@ -11359,7 +11398,7 @@ resolve_tree:
             mem32[r_s2 + 96] = t0
             t0 = mem64[stack + frame.l3]
             mem32[r_s2 + 100] = t0
-            addr.near @t0, _hstr_11255
+            addr.near @t0, _hstr_11306
             a0 := t0
             a1 = 6
             invoke types.hash_bytes
@@ -11769,15 +11808,15 @@ _hstr_8377:
     byte "zoom-out", 0
 _hstr_8395:
     byte "resize-", 0
-_hstr_11255:
+_hstr_11306:
     byte "hidden", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=45a017bd0603e800f146b9c6170423da863959fc0b9df90770bb87f3f770a6eb target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=7a49fc2b95efd9086658e4e22432b2fc6021c5cdb3f54b9c0bb3a0bafe3543c1
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=3e070e67d0254faee8330fc22bb4922c0946075c3c4b027d587d25fb7ce7ede4
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=6f61b7213cadf08324d7528f7dccb2f6890e6073d404ab337167286b9874c9c7
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3

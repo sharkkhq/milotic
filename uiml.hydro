@@ -157,6 +157,86 @@ region text
         return 0, false
     end
 
+    // Parse unsigned 32-bit decimal integer strictly (rejects empty, sign, non-digit, overflow)
+    function parse_u32_strict(ptr: *const u8, len: u64): (u32, bool)
+        if len == 0 or len > 10 then
+            return 0, false
+        end
+        local acc: u64 = 0
+        for i in 0 ..< len do
+            local c: u8 = ptr[i]
+            if not is_digit(c) then
+                return 0, false
+            end
+            acc = (acc * 10) + ((c - '0') as u64)
+            if acc > 0xFFFFFFFF then
+                return 0, false
+            end
+        end
+        return acc as u32, true
+    end
+
+    // Parse aspect-ratio attribute ("16:9", "4/3", "1.777", "2") into positive integer (num, den); returns (0, 0) on error
+    function parse_aspect_ratio(ptr: *const u8, len: u64): (i32, i32)
+        if len == 0 then
+            return 0, 0
+        end
+        local i: u64 = 0
+        local a: u64 = 0
+        local a_digits: u32 = 0
+        while i < len and is_digit(ptr[i]) do
+            a = (a * 10) + ((ptr[i] - '0') as u64)
+            if a > 1000000 then return 0, 0 end
+            a_digits += 1
+            i += 1
+        end
+        if a_digits == 0 then
+            return 0, 0
+        end
+        if i == len then
+            if a == 0 then return 0, 0 end
+            return a as i32, 1
+        end
+        local sep: u8 = ptr[i]
+        if sep == ':' or sep == '/' then
+            i += 1
+            local b: u64 = 0
+            local b_digits: u32 = 0
+            while i < len and is_digit(ptr[i]) do
+                b = (b * 10) + ((ptr[i] - '0') as u64)
+                if b > 1000000 then return 0, 0 end
+                b_digits += 1
+                i += 1
+            end
+            if b_digits == 0 or i ~= len or a == 0 or b == 0 then
+                return 0, 0
+            end
+            return a as i32, b as i32
+        elseif sep == '.' then
+            i += 1
+            local frac: u64 = 0
+            local den: u64 = 1
+            local f_digits: u32 = 0
+            while i < len and is_digit(ptr[i]) do
+                if den < 1000 then
+                    frac = (frac * 10) + ((ptr[i] - '0') as u64)
+                    den *= 10
+                end
+                f_digits += 1
+                i += 1
+            end
+            if f_digits == 0 or i ~= len then
+                return 0, 0
+            end
+            local num: u64 = (a * den) + frac
+            if num == 0 or num > 1000000 then
+                return 0, 0
+            end
+            return num as i32, den as i32
+        end
+        return 0, 0
+    end
+
     // Parse signed integer from a byte slice
     function parse_i32(ptr: *const u8, len: u64): i32
         if len == 0 then
@@ -267,6 +347,97 @@ region text
         local n: *types.Node = types.node_ptr(tree, node_id)
         local vptr: *const u8 = ((tree.strings as u64) + (val_off as u64)) as *const u8
         local vlen: u64 = val_len as u64
+
+        // Strict attribute allowlist for replaced <viewport-3d> leaf element
+        if n.tag == types.Tag.Viewport3D then
+            if types.bytes_equal(name_ptr, name_len, "id", 2) then
+                n.id.off = val_off
+                n.id.len = val_len
+                if val_len > 0 then n.id_hash = types.hash_bytes(vptr, vlen) end
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "class", 5) then
+                local cerr: u32 = types.set_class(tree, node_id, vptr, vlen)
+                if cerr ~= types.OK then p.err = cerr; return false end
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "viewport-id", 11) then
+                local vid, ok = parse_u32_strict(vptr, vlen)
+                if not ok then p.err = types.ERR_SYNTAX; return false end
+                n.num_val = vid as i32
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "present-mode", 12) then
+                if types.bytes_equal(vptr, vlen, "vsync", 5) then
+                    n.step_val = types.PRESENT_MODE_VSYNC as i32
+                    return true
+                elseif types.bytes_equal(vptr, vlen, "mailbox", 7) then
+                    n.step_val = types.PRESENT_MODE_MAILBOX as i32
+                    return true
+                end
+                p.err = types.ERR_SYNTAX
+                return false
+            elseif types.bytes_equal(name_ptr, name_len, "aspect-ratio", 12) then
+                local anum, aden = parse_aspect_ratio(vptr, vlen)
+                if anum <= 0 or aden <= 0 then p.err = types.ERR_SYNTAX; return false end
+                n.min_val = anum
+                n.max_val = aden
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "width", 5) then
+                n.attr_w = parse_i32(vptr, vlen)
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "height", 6) then
+                n.attr_h = parse_i32(vptr, vlen)
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "min-width", 9) then
+                n.attr_min_w = parse_i32(vptr, vlen)
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "min-height", 10) then
+                n.attr_min_h = parse_i32(vptr, vlen)
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "style", 5) then
+                n.placeholder.off = val_off
+                n.placeholder.len = val_len
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "data", 4) then
+                n.value.off = val_off
+                n.value.len = val_len
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "tooltip", 7) then
+                n.tooltip.off = val_off
+                n.tooltip.len = val_len
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "tooltip-placement", 17) then
+                local tpl, tok = types.parse_placement(vptr, vlen)
+                if tok then n.tooltip_place = tpl end
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "disabled", 8) then
+                if types.bytes_equal(vptr, vlen, "true", 4) then
+                    n.state_flags |= types.STATE_DISABLED
+                end
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "slot", 4) then
+                if types.bytes_equal(vptr, vlen, "start", 5) then n.slot = types.SLOT_START
+                elseif types.bytes_equal(vptr, vlen, "center", 6) then n.slot = types.SLOT_CENTER
+                elseif types.bytes_equal(vptr, vlen, "end", 3) then n.slot = types.SLOT_END end
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "on-click", 8) or types.bytes_equal(name_ptr, name_len, "on-change", 9) or types.bytes_equal(name_ptr, name_len, "on-toggle", 9) or types.bytes_equal(name_ptr, name_len, "on-input", 8) or types.bytes_equal(name_ptr, name_len, "on-close", 8) then
+                n.on_primary.off = val_off
+                n.on_primary.len = val_len
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "on-submit", 9) or types.bytes_equal(name_ptr, name_len, "on-drop", 7) then
+                n.on_secondary.off = val_off
+                n.on_secondary.len = val_len
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "on-double-click", 15) then
+                n.on_dblclick.off = val_off
+                n.on_dblclick.len = val_len
+                return true
+            elseif types.bytes_equal(name_ptr, name_len, "on-context-menu", 15) then
+                n.on_context.off = val_off
+                n.on_context.len = val_len
+                return true
+            end
+            p.err = types.ERR_SYNTAX
+            return false
+        end
 
         if types.bytes_equal(name_ptr, name_len, "id", 2) then
             n.id.off = val_off
@@ -742,6 +913,10 @@ region text
                 end
                 // Nested child element `<tag ...>`
                 local cur_parent: i32 = open_nodes[(depth - 1) as u64]
+                if open_tags[(depth - 1) as u64] == types.Tag.Viewport3D then
+                    p.err = types.ERR_SYNTAX
+                    break
+                end
                 if depth >= types.MAX_DEPTH then
                     p.err = types.ERR_MAX_DEPTH
                     break

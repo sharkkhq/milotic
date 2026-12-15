@@ -5,6 +5,7 @@
 //   - RENDER_BACKEND_GPU_QUADS -> caller-owned UiQuadBatch (zero heap allocations, ctx.surface may be NULL)
 
 import "std/gfx/blit.asm" as blit
+import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
@@ -191,29 +192,39 @@ region text
 
         if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
             local b: *types.UiQuadBatch = ctx.quad_batch
-            if b.clip_depth < types.QUAD_CLIP_STACK_CAP then
-                local slot: *types.ClipRect = &b.clip_stack[b.clip_depth as u64]
+            local slot_idx: u32 = b.clip_depth
+            if slot_idx < types.QUAD_CLIP_STACK_CAP then
+                local slot: *types.ClipRect = &b.clip_stack[slot_idx as u64]
                 slot.x0 = prev.x0
                 slot.y0 = prev.y0
                 slot.x1 = prev.x1
                 slot.y1 = prev.y1
             end
-            b.clip_depth += 1
+            b.clip_depth = slot_idx + 1
             b.clip_x0 = nx0
             b.clip_y0 = ny0
             b.clip_x1 = nx1
             b.clip_y1 = ny1
 
-            local q: types.UiQuadInstance = {
-                kind = types.QUAD_CLIP_PUSH,
-                dst_x = nx0,
-                dst_y = ny0,
-                dst_w = nx1 - nx0,
-                dst_h = ny1 - ny0,
-                aux = b.clip_depth,
-                ..0,
-            }
-            types.quad_batch_push(b, &q)
+            if slot_idx < types.QUAD_CLIP_STACK_CAP then
+                local bit: u64 = (1 as u64) << (slot_idx as u64)
+                local q: types.UiQuadInstance = {
+                    kind = types.QUAD_CLIP_PUSH,
+                    dst_x = nx0,
+                    dst_y = ny0,
+                    dst_w = nx1 - nx0,
+                    dst_h = ny1 - ny0,
+                    aux = b.clip_depth,
+                    ..0,
+                }
+                if types.quad_batch_push(b, &q) then
+                    b.clip_emitted_mask |= bit
+                else
+                    b.clip_emitted_mask &= (~bit)
+                end
+            else
+                b.overflow_count += 1
+            end
         else
             blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
         end
@@ -224,14 +235,22 @@ region text
         if not valid(ctx) then return end
         if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
             local b: *types.UiQuadBatch = ctx.quad_batch
-            if b.clip_depth > 0 then
+            local had_depth: bool = (b.clip_depth > 0)
+            local emitted_push: bool = false
+            if had_depth then
                 b.clip_depth -= 1
-                if b.clip_depth < types.QUAD_CLIP_STACK_CAP then
-                    local slot: *const types.ClipRect = &b.clip_stack[b.clip_depth as u64]
+                local slot_idx: u32 = b.clip_depth
+                if slot_idx < types.QUAD_CLIP_STACK_CAP then
+                    local slot: *const types.ClipRect = &b.clip_stack[slot_idx as u64]
                     b.clip_x0 = slot.x0
                     b.clip_y0 = slot.y0
                     b.clip_x1 = slot.x1
                     b.clip_y1 = slot.y1
+                    local bit: u64 = (1 as u64) << (slot_idx as u64)
+                    if (b.clip_emitted_mask & bit) ~= 0 then
+                        emitted_push = true
+                        b.clip_emitted_mask &= (~bit)
+                    end
                 elseif (prev as u64) ~= 0 then
                     b.clip_x0 = prev.x0
                     b.clip_y0 = prev.y0
@@ -245,16 +264,20 @@ region text
                 b.clip_y1 = prev.y1
             end
 
-            local q: types.UiQuadInstance = {
-                kind = types.QUAD_CLIP_POP,
-                dst_x = b.clip_x0,
-                dst_y = b.clip_y0,
-                dst_w = b.clip_x1 - b.clip_x0,
-                dst_h = b.clip_y1 - b.clip_y0,
-                aux = b.clip_depth,
-                ..0,
-            }
-            types.quad_batch_push(b, &q)
+            if emitted_push then
+                local q: types.UiQuadInstance = {
+                    kind = types.QUAD_CLIP_POP,
+                    dst_x = b.clip_x0,
+                    dst_y = b.clip_y0,
+                    dst_w = b.clip_x1 - b.clip_x0,
+                    dst_h = b.clip_y1 - b.clip_y0,
+                    aux = b.clip_depth,
+                    ..0,
+                }
+                types.quad_batch_push(b, &q)
+            elseif had_depth then
+                b.overflow_count += 1
+            end
         elseif (prev as u64) ~= 0 then
             blit.set_clip(ctx.surface, prev.x0, prev.y0, prev.x1, prev.y1)
         end
@@ -523,28 +546,39 @@ region text
         types.quad_batch_push(ctx.quad_batch, &q)
     end
 
-    // Decode next UTF-8 codepoint at ptr[pos ..< len]; always advances >= 1 byte.
+    // Strict RFC 3629 UTF-8 decoder at ptr[pos ..< len]; rejects overlongs, surrogates & >U+10FFFF.
+    // Always advances >= 1 byte; emits U+FFFD on any malformed byte sequence.
     function decode_utf8(ptr: *const u8, len: u64, pos: u64): (u32, u64)
         local b0: u32 = ptr[pos] as u32
+        local rem: u64 = len - pos
         if b0 < 0x80 then
             return b0, 1
-        elseif (b0 & 0xE0) == 0xC0 and (pos + 1) < len then
+        elseif (b0 & 0xE0) == 0xC0 and rem >= 2 then
             local b1: u32 = ptr[pos + 1] as u32
             if (b1 & 0xC0) == 0x80 then
-                return ((b0 & 0x1F) << 6) | (b1 & 0x3F), 2
+                local cp: u32 = ((b0 & 0x1F) << 6) | (b1 & 0x3F)
+                if cp >= 0x80 then
+                    return cp, 2
+                end
             end
-        elseif (b0 & 0xF0) == 0xE0 and (pos + 2) < len then
+        elseif (b0 & 0xF0) == 0xE0 and rem >= 3 then
             local b1: u32 = ptr[pos + 1] as u32
             local b2: u32 = ptr[pos + 2] as u32
             if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 then
-                return ((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F), 3
+                local cp: u32 = ((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F)
+                if cp >= 0x800 and (cp < 0xD800 or cp > 0xDFFF) then
+                    return cp, 3
+                end
             end
-        elseif (b0 & 0xF8) == 0xF0 and (pos + 3) < len then
+        elseif (b0 & 0xF8) == 0xF0 and rem >= 4 then
             local b1: u32 = ptr[pos + 1] as u32
             local b2: u32 = ptr[pos + 2] as u32
             local b3: u32 = ptr[pos + 3] as u32
             if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 and (b3 & 0xC0) == 0x80 then
-                return ((b0 & 0x07) << 18) | ((b1 & 0x3F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F), 4
+                local cp: u32 = ((b0 & 0x07) << 18) | ((b1 & 0x3F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F)
+                if cp >= 0x10000 and cp <= 0x10FFFF then
+                    return cp, 4
+                end
             end
         end
         return 0xFFFD, 1
@@ -565,7 +599,11 @@ region text
 
         local b: *types.UiQuadBatch = ctx.quad_batch
         local has_fonts: bool = ((ctx.fonts as u64) ~= 0)
-        local ppem_px: i32 = ((params.ppem_q6 + 32) >> 6) as i32
+        local ppem_clamped: u32 = params.ppem_q6
+        if ppem_clamped > 0xFFFF then
+            ppem_clamped = 0xFFFF
+        end
+        local ppem_px: i32 = ((ppem_clamped + 32) >> 6) as i32
         if ppem_px < 1 then ppem_px = 1 end
         local asc: i32 = ppem_px
         local glyph_h: i32 = ppem_px + 2
@@ -581,9 +619,13 @@ region text
             top_y = params.base_y
         end
 
-        local fallback_adv_q6: i32 = ((params.ppem_q6 * 3) >> 2) as i32
+        local fallback_adv_q6: i32 = ((ppem_clamped * 3) >> 2) as i32
         if fallback_adv_q6 < 64 then fallback_adv_q6 = 64 end
-        local face_ppem_meta: u32 = (params.face & 0xFFFF) | ((params.ppem_q6 & 0xFFFF) << 16)
+        local face_packed: u32 = params.face
+        if face_packed > 0xFFFF then
+            face_packed = 0xFFFF
+        end
+        local face_ppem_meta: u32 = face_packed | (ppem_clamped << 16)
 
         local pen_x_q6: i32 = params.x_q6
         local pos: u64 = 0
@@ -739,16 +781,106 @@ region text
         types.quad_batch_push(ctx.quad_batch, &q)
     end
 
+    function punch_corner_pixel(pixels: *u32, idx: u64, dx: i32, dy: i32, cr: i32)
+        local r_q8: i64 = (cr as i64) << 8
+        local dx_q8: i64 = ((dx as i64) << 8) + 128
+        local dy_q8: i64 = ((dy as i64) << 8) + 128
+        local d2: i64 = (dx_q8 * dx_q8) + (dy_q8 * dy_q8)
+        local inner_q8: i64 = r_q8 - 128
+        if inner_q8 < 0 then inner_q8 = 0 end
+        if d2 <= (inner_q8 * inner_q8) then
+            pixels[idx] = 0
+            return
+        end
+        local outer_q8: i64 = r_q8 + 128
+        if d2 < (outer_q8 * outer_q8) then
+            local dist_q8: i64 = math.isqrt_64(d2 as u64) as i64
+            local keep_q8: i64 = dist_q8 - inner_q8
+            if keep_q8 <= 0 then
+                pixels[idx] = 0
+            elseif keep_q8 < 256 then
+                local p: u32 = pixels[idx]
+                local k: u32 = keep_q8 as u32
+                local na: u32 = blit.mul255((p >> 24) & 0xFF, k)
+                local nr: u32 = blit.mul255((p >> 16) & 0xFF, k)
+                local ng: u32 = blit.mul255((p >> 8) & 0xFF, k)
+                local nb: u32 = blit.mul255(p & 0xFF, k)
+                pixels[idx] = (na << 24) | (nr << 16) | (ng << 8) | nb
+            end
+        end
+    end
+
     export function draw_viewport_3d(ctx: *const types.PaintContext, dst: *const types.Rect, radius_px: u32, viewport_id: u32, present_mode: u32)
         if not valid(ctx) or (dst as u64) == 0 or dst.w <= 0 or dst.h <= 0 then return end
         if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
-            local box: surf.RoundedBoxSpec = {
-                x = dst.x, y = dst.y, width = dst.w, height = dst.h,
-                radius_px = (radius_px & 0xFF) as i32,
-                fill_top = 0xFF10141C, fill_bottom = 0xFF10141C,
-                ..0,
-            }
-            surf.draw_rounded_box(ctx.surface, &box)
+            // Premultiplied ARGB8888 underlay punch-through: clear rounded interior rect to 0x00000000
+            // so Porygon's zero-copy 3D swapchain underlay shows straight through while Milotic overlays
+            // (popovers, menus, dialogs, borders) composite cleanly ON TOP.
+            local s: *blit.BlitSurface = ctx.surface
+            if (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 then return end
+            local cx0: i32 = i32_max(i32_max(0, s.clip_x0), dst.x)
+            local cy0: i32 = i32_max(i32_max(0, s.clip_y0), dst.y)
+            local cx1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), dst.x + dst.w)
+            local cy1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), dst.y + dst.h)
+            if cx0 >= cx1 or cy0 >= cy1 then return end
+
+            local max_r: i32 = i32_min(dst.w >> 1, dst.h >> 1)
+            local r_tl: i32 = i32_min((radius_px & 0xFF) as i32, max_r)
+            local r_tr: i32 = i32_min(((radius_px >> 8) & 0xFF) as i32, max_r)
+            local r_br: i32 = i32_min(((radius_px >> 16) & 0xFF) as i32, max_r)
+            local r_bl: i32 = i32_min(((radius_px >> 24) & 0xFF) as i32, max_r)
+            local pixels: *u32 = s.pixels as *u32
+            local stride: u64 = s.stride_px as u64
+
+            if r_tl <= 0 and r_tr <= 0 and r_br <= 0 and r_bl <= 0 then
+                local py: i32 = cy0
+                while py < cy1 do
+                    local row_off: u64 = (py as u64) * stride
+                    local px: i32 = cx0
+                    while px < cx1 do
+                        pixels[row_off + (px as u64)] = 0
+                        px += 1
+                    end
+                    py += 1
+                end
+                return
+            end
+
+            local r_top: i32 = i32_max(r_tl, r_tr)
+            local r_bot: i32 = i32_max(r_bl, r_br)
+            local x_end: i32 = dst.x + dst.w
+            local y_end: i32 = dst.y + dst.h
+            local py: i32 = cy0
+            while py < cy1 do
+                local row_off: u64 = (py as u64) * stride
+                local in_top: bool = (py < dst.y + r_top)
+                local in_bot: bool = (py >= y_end - r_bot)
+                if (not in_top) and (not in_bot) then
+                    local px: i32 = cx0
+                    while px < cx1 do
+                        pixels[row_off + (px as u64)] = 0
+                        px += 1
+                    end
+                else
+                    local px: i32 = cx0
+                    while px < cx1 do
+                        local idx: u64 = row_off + (px as u64)
+                        if r_tl > 0 and px < dst.x + r_tl and py < dst.y + r_tl then
+                            punch_corner_pixel(pixels, idx, px - (dst.x + r_tl), py - (dst.y + r_tl), r_tl)
+                        elseif r_tr > 0 and px >= x_end - r_tr and py < dst.y + r_tr then
+                            punch_corner_pixel(pixels, idx, px - (x_end - r_tr), py - (dst.y + r_tr), r_tr)
+                        elseif r_bl > 0 and px < dst.x + r_bl and py >= y_end - r_bl then
+                            punch_corner_pixel(pixels, idx, px - (dst.x + r_bl), py - (y_end - r_bl), r_bl)
+                        elseif r_br > 0 and px >= x_end - r_br and py >= y_end - r_br then
+                            punch_corner_pixel(pixels, idx, px - (x_end - r_br), py - (y_end - r_br), r_br)
+                        else
+                            pixels[idx] = 0
+                        end
+                        px += 1
+                    end
+                end
+                py += 1
+            end
             return
         end
         local q: types.UiQuadInstance = {
@@ -765,7 +897,7 @@ region text
             color_argb = 0xFFFFFFFF,
             tex_id = viewport_id,
             radius_px = radius_px,
-            aux = (viewport_id & 0xFFFF) | ((present_mode & 0xFFFF) << 16),
+            aux = present_mode,
             ..0,
         }
         types.quad_batch_push(ctx.quad_batch, &q)

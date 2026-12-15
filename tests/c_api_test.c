@@ -756,6 +756,35 @@ static void test_gpu_quad_batch_emission(const unsigned char *fonts, size_t font
           small_batch.canary[2] == 0x1337C0DEu && small_batch.canary[3] == 0xA5A55A5Au,
           "c6 zero out-of-bounds writes on quad batch overflow");
 
+    /* Sweep overflow capacities 1..48: every truncated batch MUST keep QUAD_CLIP_PUSH == QUAD_CLIP_POP */
+    struct {
+        milotic_quad_instance_t buf[64];
+        uint32_t canary[4];
+    } sweep_batch;
+    for (uint32_t cap = 1; cap <= 48 && cap < count; cap++) {
+        memset(&sweep_batch, 0, sizeof(sweep_batch));
+        sweep_batch.canary[0] = 0xDEADBEEFu;
+        sweep_batch.canary[1] = 0xCAFEBABEu;
+        sweep_batch.canary[2] = 0x1337C0DEu;
+        sweep_batch.canary[3] = 0xA5A55A5Au;
+        uint32_t scnt = 0, sovf = 0;
+        CHECK(milotic_paint_quads(ctx, 1280, 800, sweep_batch.buf, cap, &scnt, &sovf) == 1,
+              "c6 overflow sweep call succeeds");
+        CHECK(scnt <= cap && scnt + sovf == count, "c6 overflow sweep exact count + overflow == total");
+        uint32_t spush = 0, spop = 0;
+        for (uint32_t i = 0; i < scnt; i++) {
+            if (sweep_batch.buf[i].kind == MILOTIC_QUAD_CLIP_PUSH) spush++;
+            else if (sweep_batch.buf[i].kind == MILOTIC_QUAD_CLIP_POP) {
+                spop++;
+                CHECK(spop <= spush, "c6 overflow sweep never pops more clips than pushed");
+            }
+        }
+        CHECK(spush == spop, "c6 overflow sweep guarantees balanced QUAD_CLIP_PUSH == QUAD_CLIP_POP");
+        CHECK(sweep_batch.canary[0] == 0xDEADBEEFu && sweep_batch.canary[1] == 0xCAFEBABEu &&
+              sweep_batch.canary[2] == 0x1337C0DEu && sweep_batch.canary[3] == 0xA5A55A5Au,
+              "c6 overflow sweep zero OOB writes");
+    }
+
     /* Defensive >32767 viewport clamping test */
     uint32_t huge_cnt = 0, huge_ovf = 0;
     CHECK(milotic_paint_quads(ctx, 40000, 40000, quads, 1024, &huge_cnt, &huge_ovf) == 1,
@@ -765,6 +794,247 @@ static void test_gpu_quad_batch_emission(const unsigned char *fonts, size_t font
 
     free(arena);
     report_suite("C6. GPU Quad-Batch Emission (NULL Surface, Single-Quad GradH, Clips, >32767px Culling/Clamp & Overflow)");
+}
+
+static void test_viewport_3d(void) {
+    CHECK(sizeof(milotic_viewport_rect_t) == 32, "c7 milotic_viewport_rect_t ABI size == 32 bytes");
+
+    static const char *VP_UIML =
+        "<window title=\"3D Viewport\" width=\"640\" height=\"400\" resizable=\"true\">\n"
+        "  <header-bar id=\"hb\"><label slot=\"center\">3D Scene</label></header-bar>\n"
+        "  <overlay>\n"
+        "    <box id=\"vp-wrap\" class=\"content-area spaced\">\n"
+        "      <viewport-3d id=\"vp-main\" viewport-id=\"42\" present-mode=\"mailbox\" aspect-ratio=\"16:9\" width=\"320\" tooltip=\"3D Viewport\" data=\"scene0\"/>\n"
+        "      <viewport-3d id=\"vp-flex\" viewport-id=\"7\" present-mode=\"vsync\"/>\n"
+        "    </box>\n"
+        "    <box id=\"vp-pop\" class=\"card hidden\">\n"
+        "      <label>Overlay HUD</label>\n"
+        "    </box>\n"
+        "  </overlay>\n"
+        "</window>\n";
+
+    static const char *VP_CSS =
+        "#vp-main { border: 2pt #3689E6; border-radius: 10pt; }\n"
+        "#vp-flex { grow: 1; min-width: 100pt; min-height: 60pt; }\n"
+        "#vp-pop { width: 140pt; height: 50pt; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c7 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c7 init ctx");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c7 load default css");
+    CHECK(milotic_append_css(ctx, VP_CSS, 0, NULL) == MILOTIC_OK, "c7 append vp css");
+
+    /* Strict UIML rejections on <viewport-3d> */
+    milotic_diagnostic_t diag = {0};
+    CHECK(milotic_load_uiml(ctx, "<window><viewport-3d bad-attr=\"1\"/></window>", 0, &diag) == MILOTIC_ERR_SYNTAX,
+          "c7 reject unknown attribute on <viewport-3d>");
+    CHECK(milotic_load_uiml(ctx, "<window><viewport-3d present-mode=\"triple\"/></window>", 0, &diag) == MILOTIC_ERR_SYNTAX,
+          "c7 reject invalid present-mode");
+    CHECK(milotic_load_uiml(ctx, "<window><viewport-3d viewport-id=\"abc\"/></window>", 0, &diag) == MILOTIC_ERR_SYNTAX,
+          "c7 reject non-numeric viewport-id");
+    CHECK(milotic_load_uiml(ctx, "<window><viewport-3d><label>no</label></viewport-3d></window>", 0, &diag) == MILOTIC_ERR_SYNTAX,
+          "c7 reject child element inside <viewport-3d>");
+    CHECK(milotic_load_uiml(ctx, "<window><viewport-3d>no text</viewport-3d></window>", 0, &diag) == MILOTIC_ERR_UNEXPECTED_TXT,
+          "c7 reject text content inside <viewport-3d>");
+
+    /* Load valid <viewport-3d> scene */
+    CHECK(milotic_load_uiml(ctx, VP_UIML, 0, &diag) == MILOTIC_OK, "c7 load valid <viewport-3d> UIML");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+
+    /* Query milotic_get_viewport_rect at 1.0x */
+    milotic_viewport_rect_t vr = {0};
+    CHECK(milotic_get_viewport_rect(ctx, "missing", &vr) == 0, "c7 missing id returns 0");
+    CHECK(milotic_get_viewport_rect(ctx, "vp-pop", &vr) == 0, "c7 non-viewport node returns 0");
+    CHECK(milotic_get_viewport_rect(ctx, "vp-main", &vr) == 1, "c7 get_viewport_rect(#vp-main) ok");
+    CHECK(vr.viewport_id == 42u, "c7 viewport_id == 42");
+    CHECK(vr.present_mode == MILOTIC_PRESENT_MODE_MAILBOX, "c7 present_mode == MAILBOX");
+    CHECK(vr.visible == 1u, "c7 visible == 1");
+    /* width=320 with 2pt border on each side -> content width = 316px; 16:9 aspect-ratio -> 180pt outer, 176px content */
+    CHECK(vr.w == 316 && vr.h == 176, "c7 aspect-ratio 16:9 + border-box content rect == 316x176");
+    CHECK(vr.radius_px == 8u, "c7 inner radius_px == 10 - 2 == 8");
+
+    milotic_viewport_rect_t vflex = {0};
+    CHECK(milotic_get_viewport_rect(ctx, "vp-flex", &vflex) == 1, "c7 get_viewport_rect(#vp-flex) ok");
+    CHECK(vflex.viewport_id == 7u && vflex.present_mode == MILOTIC_PRESENT_MODE_VSYNC, "c7 vp-flex metadata");
+    CHECK(vflex.visible == 1u && vflex.w >= 100 && vflex.h >= 60, "c7 vp-flex flex-grow & min-size respected");
+
+    /* Verify 2.0x Retina scaling */
+    milotic_set_scale(ctx, MILOTIC_SCALE_2X, 0);
+    milotic_tick(ctx, 640, 400, 1016000000ULL);
+    milotic_viewport_rect_t vr2 = {0};
+    CHECK(milotic_get_viewport_rect(ctx, "vp-main", &vr2) == 1, "c7 get_viewport_rect at 2x");
+    CHECK(vr2.w == 632 && vr2.h == 352 && vr2.radius_px == 16u, "c7 2x Retina scales rect & radius cleanly");
+
+    /* Verify hidden class reports visible == 0 */
+    int32_t vp_main_id = milotic_find(ctx, "vp-main", 0);
+    CHECK(vp_main_id >= 0, "c7 find #vp-main");
+    milotic_add_class(ctx, vp_main_id, "hidden", 0);
+    milotic_tick(ctx, 640, 400, 1032000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-main", &vr2) == 1 && vr2.visible == 0u, "c7 hidden viewport reports visible=0");
+    milotic_remove_class(ctx, vp_main_id, "hidden", 0);
+
+    /* Back to 1.0x for CPU underlay punch-through + overlay compositing tests */
+    milotic_set_scale(ctx, MILOTIC_SCALE_1X, 0);
+    milotic_tick(ctx, 640, 400, 1048000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-main", &vr) == 1 && vr.visible == 1u, "c7 restored 1x visible=1");
+
+    uint32_t *fb = (uint32_t *)malloc(640u * 400u * sizeof(uint32_t));
+    CHECK(fb != NULL, "c7 alloc fb");
+    memset(fb, 0xFF, 640u * 400u * sizeof(uint32_t));
+
+    CHECK(milotic_paint(ctx, fb, 640, 400, 640) >= 1, "c7 CPU paint punch-through");
+    /* Interior center pixel MUST be transparent 0x00000000 (underlay punch-through) */
+    int32_t cx = vr.x + vr.w / 2;
+    int32_t cy = vr.y + vr.h / 2;
+    CHECK(fb[cy * 640 + cx] == 0x00000000u, "c7 CPU underlay interior punched to 0x00000000");
+    CHECK(fb[(vr.y + 20) * 640 + (vr.x + 20)] == 0x00000000u, "c7 CPU underlay inner-TL punched to 0x00000000");
+    /* CSS border pixel just left of content rect MUST remain opaque blue (#3689E6) */
+    uint32_t bdr_px = fb[cy * 640 + (vr.x - 1)];
+    CHECK((bdr_px >> 24) == 0xFFu && (bdr_px & 0xFFu) > ((bdr_px >> 16) & 0xFFu),
+          "c7 CSS border around <viewport-3d> remains intact & opaque");
+    /* Rounded corner outer corner pixel at (vr.x, vr.y) should NOT be 0x00000000 (preserved outside radius=8) */
+    CHECK((fb[vr.y * 640 + vr.x] >> 24) > 0u, "c7 rounded corner outside radius preserves non-zero alpha");
+
+    /* Overlay Popover compositing ON TOP of punched-through <viewport-3d> */
+    int32_t pop_id = milotic_find(ctx, "vp-pop", 0);
+    CHECK(pop_id >= 0, "c7 find #vp-pop");
+    milotic_popover_show(ctx, pop_id, vp_main_id, MILOTIC_PLACE_CENTER);
+    milotic_tick(ctx, 640, 400, 1064000000ULL);
+    CHECK(milotic_paint(ctx, fb, 640, 400, 640) >= 1, "c7 paint popover over <viewport-3d>");
+    /* Center pixel covered by popover card MUST be opaque; far-left interior pixel MUST still be 0x00000000 */
+    CHECK((fb[cy * 640 + cx] >> 24) == 0xFFu, "c7 popover composites opaque ON TOP of <viewport-3d>");
+    CHECK(fb[(vr.y + 12) * 640 + (vr.x + 12)] == 0x00000000u, "c7 uncovered <viewport-3d> stays transparent around popover");
+    milotic_popover_dismiss(ctx);
+
+    /* Modal Dialog compositing ON TOP of punched-through <viewport-3d> */
+    milotic_dialog_open(ctx, "Render Settings", "Apply 3D MSAA?", "Apply", "Cancel", 0);
+    milotic_tick(ctx, 640, 400, 1080000000ULL);
+    CHECK(milotic_paint(ctx, fb, 640, 400, 640) >= 1, "c7 paint modal dialog over <viewport-3d>");
+    CHECK((fb[200 * 640 + 320] >> 24) == 0xFFu, "c7 modal dialog card composites opaque ON TOP of <viewport-3d>");
+    CHECK((fb[cy * 640 + cx] >> 24) > 0u, "c7 modal dialog scrim/card covers <viewport-3d>");
+    milotic_dialog_dismiss(ctx);
+
+    /* CPU bound RGBA MediaSlot blit (matched by viewport_id == 42) */
+    uint32_t frame3d[16 * 16];
+    for (int i = 0; i < 256; i++) frame3d[i] = 0xFF20C840u;
+    milotic_media_slot_t vp_slot;
+    memset(&vp_slot, 0, sizeof(vp_slot));
+    vp_slot.node_id = 42; /* bound by viewport_id */
+    vp_slot.kind    = MILOTIC_MEDIA_SLOT_RGBA;
+    vp_slot.w       = 16;
+    vp_slot.h       = 16;
+    vp_slot.data    = (const uint8_t *)frame3d;
+    vp_slot.len     = sizeof(frame3d);
+    milotic_set_media_slots(ctx, &vp_slot, 1);
+    milotic_tick(ctx, 640, 400, 1096000000ULL);
+    CHECK(milotic_paint(ctx, fb, 640, 400, 640) >= 1, "c7 CPU paint bound RGBA MediaSlot");
+    uint32_t bound_px = fb[cy * 640 + cx];
+    CHECK((bound_px >> 24) == 0xFFu && ((bound_px >> 8) & 0xFFu) >= 0xB0u && ((bound_px >> 16) & 0xFFu) <= 0x40u,
+          "c7 bound RGBA MediaSlot blits green 3D frame into <viewport-3d>");
+    milotic_set_media_slots(ctx, NULL, 0);
+
+    /* GPU Quad-Batch QUAD_VIEWPORT_3D emission */
+    milotic_quad_instance_t quads[1024];
+    memset(quads, 0, sizeof(quads));
+    uint32_t qcnt = 0, qovf = 0;
+    CHECK(milotic_paint_quads(ctx, 640, 400, quads, 1024, &qcnt, &qovf) == 1, "c7 milotic_paint_quads ok");
+    CHECK(qcnt > 0 && qovf == 0, "c7 GPU quad batch non-empty with zero overflow");
+
+    int saw_main = 0, saw_flex = 0;
+    for (uint32_t i = 0; i < qcnt; i++) {
+        const milotic_quad_instance_t *q = &quads[i];
+        if (q->kind == MILOTIC_QUAD_VIEWPORT_3D) {
+            if (q->tex_id == 42u) {
+                CHECK(q->dst_x == vr.x && q->dst_y == vr.y && q->dst_w == vr.w && q->dst_h == vr.h,
+                      "c7 QUAD_VIEWPORT_3D #vp-main rect matches get_viewport_rect");
+                CHECK(q->radius_px == 0x08080808u, "c7 QUAD_VIEWPORT_3D #vp-main packed radius_px == 0x08080808");
+                CHECK(q->aux == MILOTIC_PRESENT_MODE_MAILBOX, "c7 QUAD_VIEWPORT_3D #vp-main aux == MAILBOX");
+                CHECK(q->clip_x0 >= 0 && q->clip_x1 <= 640 && q->clip_y0 >= 0 && q->clip_y1 <= 400,
+                      "c7 QUAD_VIEWPORT_3D #vp-main clip valid");
+                saw_main = 1;
+            } else if (q->tex_id == 7u) {
+                CHECK(q->dst_x == vflex.x && q->dst_y == vflex.y && q->dst_w == vflex.w && q->dst_h == vflex.h,
+                      "c7 QUAD_VIEWPORT_3D #vp-flex rect matches get_viewport_rect");
+                CHECK(q->aux == MILOTIC_PRESENT_MODE_VSYNC, "c7 QUAD_VIEWPORT_3D #vp-flex aux == VSYNC");
+                saw_flex = 1;
+            }
+        }
+    }
+    CHECK(saw_main == 1 && saw_flex == 1, "c7 emitted both QUAD_VIEWPORT_3D quads");
+
+    /* Adversarial visibility & clipping checks: opacity: 0 (self & ancestor) + scrolled-off-screen clipping */
+    static const char *VP_ADV_UIML =
+        "<window title=\"3D Clip\" width=\"640\" height=\"400\">\n"
+        "  <box id=\"adv-anc\">\n"
+        "    <viewport-3d id=\"vp-op\" viewport-id=\"11\" width=\"120\" height=\"80\"/>\n"
+        "  </box>\n"
+        "  <scroll-view id=\"adv-sv\">\n"
+        "    <box id=\"adv-sv-inner\">\n"
+        "      <box id=\"adv-spacer\"/>\n"
+        "      <viewport-3d id=\"vp-sc\" viewport-id=\"12\" width=\"120\" height=\"80\"/>\n"
+        "    </box>\n"
+        "  </scroll-view>\n"
+        "</window>\n";
+    static const char *VP_ADV_CSS =
+        ".op0 { opacity: 0; }\n"
+        "#adv-sv { height: 100pt; grow: 0; }\n"
+        "#adv-spacer { height: 220pt; }\n";
+
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c7 adv default css");
+    CHECK(milotic_append_css(ctx, VP_ADV_CSS, 0, NULL) == MILOTIC_OK, "c7 adv css");
+    CHECK(milotic_load_uiml(ctx, VP_ADV_UIML, 0, NULL) == MILOTIC_OK, "c7 adv uiml");
+    milotic_set_scale(ctx, MILOTIC_SCALE_1X, 0);
+    milotic_tick(ctx, 640, 400, 1112000000ULL);
+
+    int32_t vp_op_id = milotic_find(ctx, "vp-op", 0);
+    int32_t adv_anc_id = milotic_find(ctx, "adv-anc", 0);
+    int32_t adv_sv_id = milotic_find(ctx, "adv-sv", 0);
+    CHECK(vp_op_id >= 0 && adv_anc_id >= 0 && adv_sv_id >= 0, "c7 adv find nodes");
+
+    /* Baseline #vp-op is visible */
+    milotic_viewport_rect_t vadv = {0};
+    CHECK(milotic_get_viewport_rect(ctx, "vp-op", &vadv) == 1 && vadv.visible == 1u && vadv.w == 120 && vadv.h == 80,
+          "c7 adv #vp-op visible baseline");
+
+    /* opacity: 0 on <viewport-3d> itself -> visible == 0 */
+    milotic_add_class(ctx, vp_op_id, "op0", 0);
+    milotic_tick(ctx, 640, 400, 1128000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-op", &vadv) == 1 && vadv.visible == 0u,
+          "c7 opacity: 0 on <viewport-3d> returns visible == 0");
+    milotic_remove_class(ctx, vp_op_id, "op0", 0);
+
+    /* opacity: 0 on ancestor -> visible == 0 */
+    milotic_add_class(ctx, adv_anc_id, "op0", 0);
+    milotic_tick(ctx, 640, 400, 1144000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-op", &vadv) == 1 && vadv.visible == 0u,
+          "c7 opacity: 0 on ancestor returns visible == 0");
+    milotic_remove_class(ctx, adv_anc_id, "op0", 0);
+    milotic_tick(ctx, 640, 400, 1160000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-op", &vadv) == 1 && vadv.visible == 1u,
+          "c7 removing ancestor opacity: 0 restores visible == 1");
+
+    /* Scrolled completely off-screen below #adv-sv (scroll_y == 0) -> visible == 0, w == 0, h == 0 */
+    CHECK(milotic_get_viewport_rect(ctx, "vp-sc", &vadv) == 1 && vadv.visible == 0u && vadv.w == 0 && vadv.h == 0,
+          "c7 scrolled-off-screen <viewport-3d> clipped to visible=0, w=0, h=0");
+
+    /* Partially scrolled into #adv-sv (scroll_y == 160 -> top 40px visible inside 100px scroll-view) */
+    milotic_scroll_to(ctx, adv_sv_id, 160);
+    milotic_tick(ctx, 640, 400, 1176000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-sc", &vadv) == 1 && vadv.visible == 1u && vadv.w == 120 && vadv.h == 40,
+          "c7 partially scrolled <viewport-3d> clipped to scroll-view bounds (h == 40)");
+
+    /* Fully scrolled into #adv-sv (scroll_y == 220 -> full 120x80 visible) */
+    milotic_scroll_to(ctx, adv_sv_id, 220);
+    milotic_tick(ctx, 640, 400, 1192000000ULL);
+    CHECK(milotic_get_viewport_rect(ctx, "vp-sc", &vadv) == 1 && vadv.visible == 1u && vadv.w == 120 && vadv.h == 80,
+          "c7 fully scrolled <viewport-3d> visible with full 120x80 rect");
+
+    free(fb);
+    free(arena);
+    report_suite("C7. <viewport-3d> Layout, get_viewport_rect, CPU Underlay Punch-Through, Overlay Compositing & GPU QUAD_VIEWPORT_3D");
 }
 
 int main(int argc, char **argv) {
@@ -778,6 +1048,7 @@ int main(int argc, char **argv) {
     test_header_centering_and_surface_gradients();
     test_framed_tilted_media_slots();
     test_gpu_quad_batch_emission(fonts, flen);
+    test_viewport_3d();
 
     free(icons);
     free(fonts);

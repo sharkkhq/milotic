@@ -563,6 +563,33 @@ region text
             if content_h <= 0 then content_h = types.MEDIA_DEFAULT_PT end
             min_cw = content_w
 
+        when .Viewport3D then
+            local box_w: i32 = n.attr_w
+            local box_h: i32 = n.attr_h
+            if box_w <= 0 and st.width.kind == types.LEN_PT and st.width.val > 0 then
+                box_w = st.width.val
+            end
+            if box_h <= 0 and st.height.kind == types.LEN_PT and st.height.val > 0 then
+                box_h = st.height.val
+            end
+            if box_w > 0 and box_h <= 0 and n.min_val > 0 and n.max_val > 0 then
+                box_h = i32_max(1, math.divide_signed_64(((box_w as i64) * (n.max_val as i64)) + ((n.min_val as i64) >> 1), n.min_val as i64) as i32)
+            elseif box_h > 0 and box_w <= 0 and n.min_val > 0 and n.max_val > 0 then
+                box_w = i32_max(1, math.divide_signed_64(((box_h as i64) * (n.min_val as i64)) + ((n.max_val as i64) >> 1), n.max_val as i64) as i32)
+            else
+                if box_w <= 0 then box_w = types.MEDIA_DEFAULT_PT + inset_x end
+                if box_h <= 0 then
+                    if n.min_val > 0 and n.max_val > 0 then
+                        box_h = i32_max(1, math.divide_signed_64(((box_w as i64) * (n.max_val as i64)) + ((n.min_val as i64) >> 1), n.min_val as i64) as i32)
+                    else
+                        box_h = types.MEDIA_DEFAULT_PT + inset_y
+                    end
+                end
+            end
+            content_w = i32_max(0, box_w - inset_x)
+            content_h = i32_max(0, box_h - inset_y)
+            min_cw = content_w
+
         when .Switch then
             content_w = types.SWITCH_W_PT
             content_h = types.SWITCH_H_PT
@@ -1777,6 +1804,14 @@ region text
                 local ptr: *const u8 = types.span_ptr(tree, &n.text)
                 local h_px: i32 = measure_wrapped_text_h_px(fonts, st, ptr, n.text.len as u64, avail_w_px, tsc)
                 content_h = px_to_pt_ceil(h_px, sc)
+            else
+                content_h = i32_max(0, n.pref_h - inset_y)
+            end
+            min_ch = content_h
+        elseif n.tag == types.Tag.Viewport3D then
+            if st.height.kind == types.LEN_AUTO and n.attr_h <= 0 and n.min_val > 0 and n.max_val > 0 then
+                local box_h: i32 = i32_max(1, math.divide_signed_64(((n.box_pt.w as i64) * (n.max_val as i64)) + ((n.min_val as i64) >> 1), n.min_val as i64) as i32)
+                content_h = i32_max(0, box_h - inset_y)
             else
                 content_h = i32_max(0, n.pref_h - inset_y)
             end

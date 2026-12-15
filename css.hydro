@@ -1935,6 +1935,16 @@ region text
                 st.min_height.val = n.attr_min_h
             end
         end
+        if n.tag == types.Tag.Viewport3D then
+            if n.attr_w > 0 then
+                st.width.kind = types.LEN_PT
+                st.width.val = n.attr_w
+            end
+            if n.attr_h > 0 then
+                st.height.kind = types.LEN_PT
+                st.height.val = n.attr_h
+            end
+        end
         if n.tag == types.Tag.ScrollView then
             st.overflow = types.OVERFLOW_SCROLL
         end
@@ -1942,7 +1952,7 @@ region text
             st.align = types.ALIGN_CENTER
             st.justify = types.JUSTIFY_CENTER
         end
-        if n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Canvas or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.Button or n.tag == types.Tag.BackButton or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.SpinButton then
+        if n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Canvas or n.tag == types.Tag.Viewport3D or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.Button or n.tag == types.Tag.BackButton or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.SpinButton then
             st.shrink = 0
         end
         if n.tag == types.Tag.Window then

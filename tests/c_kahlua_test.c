@@ -42,6 +42,7 @@ static const char *APP_UIML =
     "  <box class=\"content-area\">\n"
     "    <label id=\"lbl-count\" class=\"title-2\">0</label>\n"
     "    <box id=\"dyn-list\" class=\"spaced\"/>\n"
+    "    <viewport-3d id=\"vp-3d\" viewport-id=\"17\" present-mode=\"mailbox\" width=\"240\" height=\"135\"/>\n"
     "    <switch id=\"sw-mode\" on-toggle=\"on_mode\"/>\n"
     "  </box>\n"
     "</window>\n";
@@ -161,7 +162,12 @@ static void test_kahlua_app_lifecycle_and_actions(void) {
     milotic_kahlua_dismiss_toast(kctx);
 
     /* Close action via app:close() */
-    CHECK(milotic_kahlua_eval(kctx, "app:close()", 0, 0) == MILOTIC_KAHLUA_OK, "eval app:close()");
+    CHECK(milotic_kahlua_eval(kctx,
+          "local r = ui.get_viewport_rect('vp-3d')\n"
+          "local m = ui.get_viewport_rect('no-such-vp')\n"
+          "assert(r ~= nil and r.w == 240 and r.h == 135 and r.viewport_id == 17 and r.present_mode == 1 and r.visible == true and r.radius_px == 0)\n"
+          "assert(m == nil)\n"
+          "app:close()", 0, 0) == MILOTIC_KAHLUA_OK, "eval ui.get_viewport_rect + app:close()");
     CHECK(milotic_kahlua_poll_action(kctx, &act) == 1 && act.kind == MILOTIC_ACTION_CLOSE, "drained CLOSE action");
 
     free(fb);
