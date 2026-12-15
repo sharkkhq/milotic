@@ -963,6 +963,12 @@ region text
         return types.set_tooltip(&ctx.tree, node_id, tip_ptr, slen)
     end
 
+    export function milotic_set_handler(ctx: *MiloticCtx, node_id: i32, which: u32, handler_ptr: *const u8, handler_len: u64): u32
+        if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
+        local slen: u64 = resolve_len_or_cstr(handler_ptr, handler_len)
+        return types.set_handler(&ctx.tree, node_id, which, handler_ptr, slen)
+    end
+
     export function milotic_set_active_child(ctx: *MiloticCtx, stack_id: i32, child_id_ptr: *const u8, child_id_len: u64): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         local slen: u64 = resolve_len_or_cstr(child_id_ptr, child_id_len)

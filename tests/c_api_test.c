@@ -1233,6 +1233,93 @@ static void test_game_ui_features(const unsigned char *fonts, size_t flen) {
     report_suite("C8. Password Masking, Focus/Rect Query, Direct Paint-Over & Declarative CSS Atlas Skinning");
 }
 
+static void test_non_button_event_handlers(void) {
+    static const char *EV_UIML =
+        "<window title=\"Events\" width=\"400\" height=\"240\" frameless=\"true\">\n"
+        "  <box id=\"stage\">\n"
+        "    <box id=\"card-a\">\n"
+        "      <label id=\"card-a-lbl\">Clickable Box</label>\n"
+        "    </box>\n"
+        "    <box id=\"card-b\" on-click=\"decl_click\">\n"
+        "      <label id=\"card-b-lbl\">Declarative Box</label>\n"
+        "    </box>\n"
+        "  </box>\n"
+        "</window>\n";
+
+    static const char *EV_CSS =
+        "#stage { width: 400pt; height: 240pt; padding: 12pt; gap: 10pt; }\n"
+        "#card-a { width: 200pt; height: 60pt; background: #223344; }\n"
+        "#card-b { width: 200pt; height: 60pt; background: #334455; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c9 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c9 init");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c9 default css");
+    CHECK(milotic_append_css(ctx, EV_CSS, 0, NULL) == MILOTIC_OK, "c9 ev css");
+    CHECK(milotic_load_uiml(ctx, EV_UIML, 0, NULL) == MILOTIC_OK, "c9 uiml");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_tick(ctx, 400, 240, 1000000000ULL);
+
+    int32_t card_a = milotic_find(ctx, "card-a", 0);
+    int32_t card_b = milotic_find(ctx, "card-b", 0);
+    CHECK(card_a >= 0 && card_b >= 0, "c9 find #card-a and #card-b");
+
+    milotic_rect_t ra = {0}, rb = {0};
+    CHECK(milotic_get_node_rect(ctx, card_a, &ra) == 1, "c9 rect #card-a");
+    CHECK(milotic_get_node_rect(ctx, card_b, &rb) == 1, "c9 rect #card-b");
+    int32_t ax = ra.x + ra.w / 2, ay = ra.y + ra.h / 2;
+    int32_t bx = rb.x + rb.w / 2, by = rb.y + rb.h / 2;
+
+    /* 1. Declarative <box on-click="decl_click"> fires MILOTIC_EVENT_CLICK without a <button> */
+    milotic_event_t ev;
+    milotic_pointer_button(ctx, bx, by, MILOTIC_BTN_PRIMARY, 1);
+    uint32_t k = milotic_pointer_button(ctx, bx, by, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(k == MILOTIC_EVENT_CLICK, "c9 declarative <box on-click> emits EVENT_CLICK");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.kind == MILOTIC_EVENT_CLICK &&
+          ev.node_id == card_b && ev.handler_len == 10 && memcmp(ev.handler_ptr, "decl_click", 10) == 0,
+          "c9 declarative <box on-click> delivers handler 'decl_click'");
+
+    /* 2. Plain <box> with no handler does NOT emit click */
+    milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_PRIMARY, 1);
+    k = milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(k == MILOTIC_EVENT_NONE, "c9 plain <box> ignores click before registration");
+
+    /* 3. Dynamic registration via milotic_set_handler on <box> (including child-label hit bubbling!) */
+    CHECK(milotic_set_handler(ctx, card_a, MILOTIC_HANDLER_PRIMARY, "on_card_a", 0) == MILOTIC_OK,
+          "c9 milotic_set_handler PRIMARY on #card-a");
+    milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_PRIMARY, 1);
+    k = milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(k == MILOTIC_EVENT_CLICK, "c9 dynamically bound <box> emits EVENT_CLICK");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.node_id == card_a &&
+          ev.handler_len == 9 && memcmp(ev.handler_ptr, "on_card_a", 9) == 0,
+          "c9 dynamically bound <box> delivers handler 'on_card_a'");
+
+    /* 4. Right-click context handler via MILOTIC_HANDLER_CONTEXT */
+    CHECK(milotic_set_handler(ctx, card_a, MILOTIC_HANDLER_CONTEXT, "on_card_ctx", 0) == MILOTIC_OK,
+          "c9 milotic_set_handler CONTEXT on #card-a");
+    k = milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_SECONDARY, 1);
+    CHECK(k == MILOTIC_EVENT_CONTEXT_MENU, "c9 right-click on bound <box> emits EVENT_CONTEXT_MENU");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.node_id == card_a &&
+          ev.handler_len == 11 && memcmp(ev.handler_ptr, "on_card_ctx", 11) == 0,
+          "c9 context handler delivers 'on_card_ctx'");
+
+    /* 5. Clearing handler with NULL, 0 cleanly unregisters click without touching string arena */
+    CHECK(milotic_set_handler(ctx, card_a, MILOTIC_HANDLER_PRIMARY, NULL, 0) == MILOTIC_OK,
+          "c9 milotic_set_handler NULL clears handler");
+    milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_PRIMARY, 1);
+    k = milotic_pointer_button(ctx, ax, ay, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(k == MILOTIC_EVENT_NONE, "c9 cleared <box> no longer fires EVENT_CLICK");
+
+    /* 6. Invalid slot rejected */
+    CHECK(milotic_set_handler(ctx, card_a, 99u, "bad", 3) == MILOTIC_ERR_INVALID_ARG,
+          "c9 invalid handler slot returns ERR_INVALID_ARG");
+
+    free(arena);
+    report_suite("C9. Buttonless Event Handler Registration (milotic_set_handler & bubbling)");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -1246,6 +1333,7 @@ int main(int argc, char **argv) {
     test_gpu_quad_batch_emission(fonts, flen);
     test_viewport_3d();
     test_game_ui_features(fonts, flen);
+    test_non_button_event_handlers();
 
     free(icons);
     free(fonts);

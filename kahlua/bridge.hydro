@@ -49,6 +49,7 @@ export const NAT_UI_HIDE_POPOVER: u32      = 144
 export const NAT_UI_SET_CLASS: u32         = 145
 export const NAT_UI_IS_POPOVER_OPEN: u32   = 163
 export const NAT_UI_GET_VIEWPORT_RECT: u32 = 181
+export const NAT_UI_SET_HANDLER: u32       = 182
 
 // Portable pending host-action bitmask (drained by Ruby IPC or C/Rust/other-OS hosts)
 export const ACT_CLOSE: u32       = 1 << 0
@@ -264,6 +265,7 @@ region text
         klua.kahlua_register_native(vm_ptr, "ui_set_graph", 12, NAT_UI_SET_GRAPH)
         klua.kahlua_register_native(vm_ptr, "ui_set_interval", 15, NAT_UI_SET_INTERVAL)
         klua.kahlua_register_native(vm_ptr, "ui_get_viewport_rect", 20, NAT_UI_GET_VIEWPORT_RECT)
+        klua.kahlua_register_native(vm_ptr, "ui_set_handler", 14, NAT_UI_SET_HANDLER)
         register_ui_globals(vm_ptr)
     end
 
@@ -2537,6 +2539,43 @@ region text
             klua.kahlua_val_set_table(arg_slot_ptr(vm_ptr, nargs, 0), tbl)
             klua.kahlua_gc_pop_roots(vm_ptr, 1)
             return 1, true
+
+        when NAT_UI_SET_HANDLER then
+            if nargs < 2 then return 0, true end
+            local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
+            if nid < 0 then return 0, true end
+            local slot: u32 = 0xFFFFFFFF
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            local ev_i, ok_i = extract_int(a1)
+            if ok_i and ev_i >= 0 and ev_i <= (mtypes.HANDLER_CONTEXT as i64) then
+                slot = ev_i as u32
+            else
+                local ep, el = extract_str(a1)
+                if (ep as u64) ~= 0 and el > 0 then
+                    if mtypes.bytes_equal(ep, el, "click", 5) or mtypes.bytes_equal(ep, el, "on-click", 8) or mtypes.bytes_equal(ep, el, "on_click", 8) or mtypes.bytes_equal(ep, el, "primary", 7) or mtypes.bytes_equal(ep, el, "change", 6) or mtypes.bytes_equal(ep, el, "toggle", 6) or mtypes.bytes_equal(ep, el, "input", 5) or mtypes.bytes_equal(ep, el, "close", 5) then
+                        slot = mtypes.HANDLER_PRIMARY
+                    elseif mtypes.bytes_equal(ep, el, "submit", 6) or mtypes.bytes_equal(ep, el, "drop", 4) or mtypes.bytes_equal(ep, el, "secondary", 9) or mtypes.bytes_equal(ep, el, "on-submit", 9) or mtypes.bytes_equal(ep, el, "on_submit", 9) then
+                        slot = mtypes.HANDLER_SECONDARY
+                    elseif mtypes.bytes_equal(ep, el, "dblclick", 8) or mtypes.bytes_equal(ep, el, "double-click", 12) or mtypes.bytes_equal(ep, el, "double_click", 12) or mtypes.bytes_equal(ep, el, "on-double-click", 15) or mtypes.bytes_equal(ep, el, "on_double_click", 15) then
+                        slot = mtypes.HANDLER_DBLCLICK
+                    elseif mtypes.bytes_equal(ep, el, "context", 7) or mtypes.bytes_equal(ep, el, "context-menu", 12) or mtypes.bytes_equal(ep, el, "context_menu", 12) or mtypes.bytes_equal(ep, el, "on-context-menu", 15) or mtypes.bytes_equal(ep, el, "on_context_menu", 15) then
+                        slot = mtypes.HANDLER_CONTEXT
+                    end
+                end
+            end
+            if slot == 0xFFFFFFFF then return 0, true end
+            if nargs < 3 then
+                milotic.set_handler(tree, nid, slot, 0 as *const u8, 0)
+                return 0, true
+            end
+            local a2: *const u8 = arg_slot_ptr(vm_ptr, nargs, 2)
+            local hp, hl = extract_str(a2)
+            if (hp as u64) == 0 or hl == 0 then
+                milotic.set_handler(tree, nid, slot, 0 as *const u8, 0)
+            else
+                milotic.set_handler(tree, nid, slot, hp, hl)
+            end
+            return 0, true
         end
 
         return 0, false

@@ -247,6 +247,14 @@ enum {
     MILOTIC_CHOOSER_SAVE = 1
 };
 
+/* ---- Event Handler Slots (for milotic_set_handler; matches types.HANDLER_*) ---- */
+enum {
+    MILOTIC_HANDLER_PRIMARY   = 0, /* on-click / on-change / on-toggle / on-input / on-close */
+    MILOTIC_HANDLER_SECONDARY = 1, /* on-submit / on-drop */
+    MILOTIC_HANDLER_DBLCLICK  = 2, /* on-double-click */
+    MILOTIC_HANDLER_CONTEXT   = 3  /* on-context-menu */
+};
+
 /* ---- Placement Constants (for milotic_popover_show; matches types.PLACE_*) ---- */
 enum {
     MILOTIC_PLACE_TOP          = 0,
@@ -525,6 +533,7 @@ MILOTIC_ABI uint32_t    milotic_remove_class(milotic_ctx_t *ctx, int32_t node_id
 MILOTIC_ABI uint32_t    milotic_set_disabled(milotic_ctx_t *ctx, int32_t node_id, uint32_t disabled);
 MILOTIC_ABI uint32_t    milotic_set_icon(milotic_ctx_t *ctx, int32_t node_id, const char *icon_ptr, size_t icon_len);
 MILOTIC_ABI uint32_t    milotic_set_tooltip(milotic_ctx_t *ctx, int32_t node_id, const char *tip_ptr, size_t tip_len);
+MILOTIC_ABI uint32_t    milotic_set_handler(milotic_ctx_t *ctx, int32_t node_id, uint32_t which, const char *handler_ptr, size_t handler_len);
 MILOTIC_ABI uint32_t    milotic_set_active_child(milotic_ctx_t *ctx, int32_t stack_id, const char *child_id_ptr, size_t child_id_len);
 MILOTIC_ABI uint32_t    milotic_focus(milotic_ctx_t *ctx, int32_t node_id);
 MILOTIC_ABI void        milotic_scroll_to(milotic_ctx_t *ctx, int32_t node_id, int32_t scroll_y_pt);

@@ -161,6 +161,29 @@ static void test_kahlua_app_lifecycle_and_actions(void) {
     CHECK(milotic_kahlua_paint_rgba(kctx, fb, 640, 400, 640) >= 1, "paint RGBA with toast");
     milotic_kahlua_dismiss_toast(kctx);
 
+    /* Buttonless dynamic event registration from Lua: ui:get('lbl-count'):on('click', 'on_lbl_click') & :off('click') */
+    CHECK(milotic_kahlua_eval(kctx,
+          "function on_lbl_click(id)\n"
+          "  ui:get('lbl-count'):text('BoxClicked')\n"
+          "end\n"
+          "ui:get('lbl-count'):on('click', 'on_lbl_click')\n", 0, 0) == MILOTIC_KAHLUA_OK,
+          "Lua ui:get('lbl-count'):on('click', 'on_lbl_click')");
+    milotic_rect_t r_lbl = {0};
+    CHECK(milotic_get_node_rect(ui, lbl, &r_lbl) == 1 && r_lbl.w > 0 && r_lbl.h > 0, "rect for #lbl-count");
+    milotic_pointer_button(ui, r_lbl.x + 8, r_lbl.y + 8, MILOTIC_BTN_PRIMARY, 1);
+    evk = milotic_pointer_button(ui, r_lbl.x + 8, r_lbl.y + 8, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_CLICK, "clicked non-button #lbl-count after :on('click', ...)");
+    CHECK(milotic_kahlua_pump(kctx) == MILOTIC_KAHLUA_OK, "milotic_kahlua_pump dispatched on_lbl_click");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 10 && memcmp(tptr, "BoxClicked", 10) == 0, "on_lbl_click updated #lbl-count");
+
+    /* Unregister via :off('click') and confirm click no longer fires */
+    CHECK(milotic_kahlua_eval(kctx, "ui:get('lbl-count'):off('click')", 0, 0) == MILOTIC_KAHLUA_OK,
+          "Lua ui:get('lbl-count'):off('click')");
+    milotic_pointer_button(ui, r_lbl.x + 8, r_lbl.y + 8, MILOTIC_BTN_PRIMARY, 1);
+    evk = milotic_pointer_button(ui, r_lbl.x + 8, r_lbl.y + 8, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_NONE, "unregistered #lbl-count ignores click");
+
     /* Close action via app:close() */
     CHECK(milotic_kahlua_eval(kctx,
           "local r = ui.get_viewport_rect('vp-3d')\n"

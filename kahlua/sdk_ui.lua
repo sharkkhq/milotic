@@ -30,6 +30,9 @@ local function _w_viewport_rect(self)
     if ui_get_viewport_rect then return ui_get_viewport_rect(self.id) end
     return nil
 end
+local function _w_on(self, ev, handler) ui_set_handler(self.id, ev, handler); return self end
+local function _w_off(self, ev) ui_set_handler(self.id, ev, nil); return self end
+local function _w_on_click(self, handler) ui_set_handler(self.id, "click", handler); return self end
 
 local function _ui_get_viewport_rect(a, b)
     if not ui_get_viewport_rect then return nil end
@@ -60,6 +63,9 @@ ui = {
             load = _w_load,
             active = _w_active,
             viewport_rect = _w_viewport_rect,
+            on = _w_on,
+            off = _w_off,
+            on_click = _w_on_click,
         }
         _ui_cache[id] = p
         return p

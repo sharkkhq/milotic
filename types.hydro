@@ -2802,23 +2802,32 @@ region text
         if node_id < 0 or (node_id as u32) >= tree.node_count then
             return ERR_NOT_FOUND
         end
-        local off, ok = arena_push_str(tree, ptr, len)
-        if not ok then
-            return ERR_OUT_OF_STRINGS
+        if which > HANDLER_CONTEXT then
+            return ERR_INVALID_ARG
+        end
+        local off: u32 = 0
+        local slen: u32 = 0
+        if (ptr as u64) ~= 0 and len > 0 then
+            local pushed_off, ok = arena_push_str(tree, ptr, len)
+            if not ok then
+                return ERR_OUT_OF_STRINGS
+            end
+            off = pushed_off
+            slen = len as u32
         end
         local n: *Node = node_ptr(tree, node_id)
         if which == HANDLER_PRIMARY then
             n.on_primary.off = off
-            n.on_primary.len = len as u32
+            n.on_primary.len = slen
         elseif which == HANDLER_SECONDARY then
             n.on_secondary.off = off
-            n.on_secondary.len = len as u32
+            n.on_secondary.len = slen
         elseif which == HANDLER_DBLCLICK then
             n.on_dblclick.off = off
-            n.on_dblclick.len = len as u32
+            n.on_dblclick.len = slen
         elseif which == HANDLER_CONTEXT then
             n.on_context.off = off
-            n.on_context.len = len as u32
+            n.on_context.len = slen
         end
         return OK
     end
