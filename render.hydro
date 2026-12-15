@@ -737,18 +737,57 @@ region text
 
     // Draw single-line or aligned text clipped to spec.rect using FontService (or GPU glyph quads)
     function draw_text_with_shadow(ctx: *const types.PaintContext, st: *const types.ComputedStyle, dp: *font.DrawParams, ptr: *const u8, len: u64, scale_q16: u32): i32
-        if st.shadow_count >= 1 and st.shadow0_blur == 0 and ((st.shadow0_color >> 24) & 0xFF) > 0 then
-            local dx_px: i32 = math.scale_q16(st.shadow0_dx, scale_q16)
-            local dy_px: i32 = math.scale_q16(st.shadow0_dy, scale_q16)
-            local sdp: font.DrawParams = {
-                face = dp.face,
-                ppem_q6 = dp.ppem_q6,
-                x_q6 = dp.x_q6 + (dx_px << 6),
-                base_y = dp.base_y + dy_px,
-                fg_argb = st.shadow0_color,
-                ..0,
-            }
-            local _sr: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+        local is_box_catchlight: bool = (st.skin_id == 0) and (st.bg_kind ~= types.BG_NONE) and (st.border_w.top > 0) and (st.highlight_w > 0)
+        if (not is_box_catchlight) and st.shadow_count >= 1 and st.shadow0_blur == 0 then
+            local fg_op: u8 = ((dp.fg_argb >> 24) & 0xFF) as u8
+            local sh0_c: u32 = apply_opacity(st.shadow0_color, fg_op)
+            if ((sh0_c >> 24) & 0xFF) > 0 then
+                local dx_px: i32 = math.scale_q16(st.shadow0_dx, scale_q16)
+                local dy_px: i32 = math.scale_q16(st.shadow0_dy, scale_q16)
+                local sdp: font.DrawParams = {
+                    face = dp.face,
+                    ppem_q6 = dp.ppem_q6,
+                    x_q6 = dp.x_q6,
+                    base_y = dp.base_y,
+                    fg_argb = sh0_c,
+                    flags = dp.flags | font.FLAG_NO_DARKEN,
+                    ..0,
+                }
+                if dx_px == 0 and dy_px == 0 then
+                    // Crisp 4-neighbor 1px outline (e.g. EQ2 ShadowStyles.Chat.Outline1 / Outline)
+                    sdp.x_q6 = dp.x_q6 - 64
+                    sdp.base_y = dp.base_y
+                    local _o0: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+                    sdp.x_q6 = dp.x_q6 + 64
+                    local _o1: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+                    sdp.x_q6 = dp.x_q6
+                    sdp.base_y = dp.base_y - 1
+                    local _o2: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+                    sdp.base_y = dp.base_y + 1
+                    local _o3: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+                else
+                    sdp.x_q6 = dp.x_q6 + (dx_px << 6)
+                    sdp.base_y = dp.base_y + dy_px
+                    local _sr: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+                end
+            end
+            if st.shadow_count >= 2 and st.shadow1_blur == 0 then
+                local sh1_c: u32 = apply_opacity(st.shadow1_color, fg_op)
+                if ((sh1_c >> 24) & 0xFF) > 0 then
+                    local dx1: i32 = math.scale_q16(st.shadow1_dx, scale_q16)
+                    local dy1: i32 = math.scale_q16(st.shadow1_dy, scale_q16)
+                    local sdp1: font.DrawParams = {
+                        face = dp.face,
+                        ppem_q6 = dp.ppem_q6,
+                        x_q6 = dp.x_q6 + (dx1 << 6),
+                        base_y = dp.base_y + dy1,
+                        fg_argb = sh1_c,
+                        flags = dp.flags | font.FLAG_NO_DARKEN,
+                        ..0,
+                    }
+                    local _sr1: i32 = sink.draw_text(ctx, &sdp1, ptr, len)
+                end
+            end
         end
         return sink.draw_text(ctx, dp, ptr, len)
     end
@@ -766,9 +805,37 @@ region text
             return
         end
 
-        // Clip strictly to text box BEFORE querying font metrics or measuring text
+        // Expand clip box slightly for negative-LSB overhangs and 0-blur text shadows/outlines
+        // (push_clip still intersects with the parent container's clip rect)
+        local bleed_l: i32 = 1
+        local bleed_r: i32 = 1
+        local bleed_t: i32 = 0
+        local bleed_b: i32 = 1
+        if st.shadow_count >= 1 and st.shadow0_blur == 0 then
+            local sdx: i32 = math.scale_q16(st.shadow0_dx, scale_q16)
+            local sdy: i32 = math.scale_q16(st.shadow0_dy, scale_q16)
+            if sdx == 0 and sdy == 0 then
+                bleed_l += 1
+                bleed_r += 1
+                bleed_t += 1
+                bleed_b += 1
+            else
+                if sdx < 0 then bleed_l -= sdx else bleed_r += sdx end
+                if sdy < 0 then bleed_t -= sdy else bleed_b += sdy end
+            end
+            if st.shadow_count >= 2 and st.shadow1_blur == 0 then
+                local sdx1: i32 = math.scale_q16(st.shadow1_dx, scale_q16)
+                local sdy1: i32 = math.scale_q16(st.shadow1_dy, scale_q16)
+                if sdx1 < 0 and (-sdx1) > bleed_l then bleed_l = -sdx1 end
+                if sdx1 > bleed_r then bleed_r = sdx1 end
+                if sdy1 < 0 and (-sdy1) > bleed_t then bleed_t = -sdy1 end
+                if sdy1 > bleed_b then bleed_b = sdy1 end
+            end
+        end
+
+        // Clip to text box (+ bleed) BEFORE querying font metrics or measuring text
         local prev_clip: types.ClipRect
-        if not sink.push_clip(ctx, rx, ry, rx + rw, ry + rh, &prev_clip) then
+        if not sink.push_clip(ctx, rx - bleed_l, ry - bleed_t, rx + rw + bleed_r, ry + rh + bleed_b, &prev_clip) then
             return
         end
 
@@ -1237,7 +1304,12 @@ region text
         local rad_px: i32 = i32_max(i32_max(r_tl, r_tr), i32_max(r_br, r_bl))
 
         // 1. Elevation drop shadow / crisp catch-light layers (up to 2, true 12-bit linear-light)
-        local is_text_shadow_only: bool = (st.shadow0_blur == 0) and (n.tag == types.Tag.Label or (n.tag == types.Tag.Button and st.skin_id > 0))
+        local is_text_shadow_only: bool = (st.shadow0_blur == 0) and (
+            n.tag == types.Tag.Label
+            or n.tag == types.Tag.CheckBox
+            or n.tag == types.Tag.RadioButton
+            or (n.tag == types.Tag.Button and (st.skin_id > 0 or st.bg_kind == types.BG_NONE))
+        )
         if st.shadow_count >= 1 and (not is_text_shadow_only) then
             local sc0: u32 = apply_opacity(st.shadow0_color, op)
             local sh: effects.ShadowSpecEx = {
@@ -1254,7 +1326,7 @@ region text
                 sink.draw_shadow_ex(ctx, &sh)
             end
         end
-        if st.shadow_count >= 2 then
+        if st.shadow_count >= 2 and not (is_text_shadow_only and st.shadow1_blur == 0) then
             local sc1: u32 = apply_opacity(st.shadow1_color, op)
             local sh2: effects.ShadowSpecEx = {
                 x = px,
