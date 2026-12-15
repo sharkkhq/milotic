@@ -4,6 +4,7 @@
 //   - Zero libc calls, zero OS syscalls, zero global mutable state
 //   - Strictly STB_GLOBAL `milotic_*` & `milotic_kahlua_*` symbols (all internals STB_LOCAL)
 
+import "std/mem.asm" as mem
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
 import "std/gfx/png.asm" as png
@@ -352,6 +353,7 @@ milotic_kahlua_init:
         ret
     end
 
+    emit mem.text
     emit blit.text
     emit deflate.text
     emit codec.text
@@ -375,8 +377,4 @@ milotic_kahlua_init:
     emit klua.text
     emit mbridge.text
     emit kapi.text
-end
-
-region bss, alloc, write, nobits, align=16
-    emit msink.bss
 end

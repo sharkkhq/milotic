@@ -493,6 +493,8 @@ region text
             ctx.tree.need_relayout = 0
         end
 
+        types.expand_backdrop_blur_dirty(&ctx.tree)
+
         if ctx.tree.dirty_full ~= 0 or ctx.tree.dirty_count > 0 then
             flags |= FRAME_REDRAW
         end
@@ -566,6 +568,8 @@ region text
         else
             ctx.paint_ctx.fonts = 0 as *font.Service
         end
+
+        types.expand_backdrop_blur_dirty(&ctx.tree)
 
         local painted: u32 = 0
         if ctx.tree.dirty_full ~= 0 or ctx.tree.dirty_count == 0 then

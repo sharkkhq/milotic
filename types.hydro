@@ -1293,7 +1293,7 @@ export struct Tree
     chrome_cluster_hover:   u8
     chrome_order:           u8
     chrome_style:           u8
-    _pad_ch:                u8
+    has_backdrop_blur:      u8
 end
 
 // ============================================================================
@@ -1535,7 +1535,7 @@ region text
         tree.chrome_cluster_hover = 0
         tree.chrome_order = WINCTRL_ORDER_CMM
         tree.chrome_style = CHROME_STYLE_SYMBOLIC
-        tree._pad_ch = 0
+        tree.has_backdrop_blur = 0
         tree.reduce_motion = 0
         tree.prev_theme = color.THEME_LIGHT as u32
         tree.prev_accent = color.ACCENT_BLUE as u32
@@ -2140,6 +2140,74 @@ region text
     export function clear_dirty(tree: *Tree)
         tree.dirty_full = 0
         tree.dirty_count = 0
+    end
+
+    // Expand partial dirty rects to completely cover any intersecting visible non-root
+    // backdrop-filter: blur() box, preventing partial-clip blur seams on hover/click.
+    export function expand_backdrop_blur_dirty(tree: *Tree)
+        if (tree as u64) == 0 or tree.has_backdrop_blur == 0 or tree.dirty_full ~= 0 or tree.dirty_count == 0 then
+            return
+        end
+        local cnt: u32 = tree.dirty_count
+        if cnt > MAX_DIRTY_RECTS then cnt = MAX_DIRTY_RECTS end
+        local ncnt: u32 = tree.node_count
+        local changed: bool = true
+        local passes: u32 = 0
+        while changed and passes < 16 do
+            changed = false
+            passes += 1
+            for ni in 0 ..< ncnt do
+                local nid: i32 = ni as i32
+                if nid == tree.root then continue end
+                local n: *const Node = node_const(tree, nid)
+                if n.style.backdrop_blur == 0 then continue end
+                if n.style.display == DISPLAY_NONE or (n.widget_flags & WFLAG_HIDDEN) ~= 0 then continue end
+                if n.box_px.w <= 0 or n.box_px.h <= 0 then continue end
+
+                local anc_hidden: bool = false
+                local anc_id: i32 = n.parent
+                local depth: u32 = 0
+                while anc_id >= 0 and (anc_id as u32) < ncnt and depth < MAX_DEPTH do
+                    local anc: *const Node = node_const(tree, anc_id)
+                    if anc.style.display == DISPLAY_NONE or (anc.widget_flags & WFLAG_HIDDEN) ~= 0 then
+                        anc_hidden = true
+                        break
+                    end
+                    anc_id = anc.parent
+                    depth += 1
+                end
+                if anc_hidden then continue end
+
+                local bx0: i32 = n.box_px.x
+                local by0: i32 = n.box_px.y
+                local bx1: i32 = bx0 + n.box_px.w
+                local by1: i32 = by0 + n.box_px.h
+                if bx0 < 0 then bx0 = 0 end
+                if by0 < 0 then by0 = 0 end
+                if bx1 <= bx0 or by1 <= by0 then continue end
+
+                for di in 0 ..< cnt do
+                    local r: *Rect = &tree.dirty_rects[di as u64]
+                    local ex0: i32 = r.x
+                    local ey0: i32 = r.y
+                    local ex1: i32 = ex0 + r.w
+                    local ey1: i32 = ey0 + r.h
+                    if bx0 < ex1 and bx1 > ex0 and by0 < ey1 and by1 > ey0 then
+                        if bx0 < ex0 or by0 < ey0 or bx1 > ex1 or by1 > ey1 then
+                            if bx0 < ex0 then ex0 = bx0 end
+                            if by0 < ey0 then ey0 = by0 end
+                            if bx1 > ex1 then ex1 = bx1 end
+                            if by1 > ey1 then ey1 = by1 end
+                            r.x = ex0
+                            r.y = ey0
+                            r.w = ex1 - ex0
+                            r.h = ey1 - ey0
+                            changed = true
+                        end
+                    end
+                end
+            end
+        end
     end
 
     // ========================================================================

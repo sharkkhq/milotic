@@ -2071,6 +2071,9 @@ region text
         if is_hidden then
             n.style.display = types.DISPLAY_NONE
         end
+        if node_id ~= tree.root and n.style.backdrop_blur > 0 then
+            tree.has_backdrop_blur = 1
+        end
     end
 
     // Resolve the entire Tree in pre-order (O(1) stack sibling-pointer traversal, handles unlimited siblings)
@@ -2080,6 +2083,7 @@ region text
         end
         tree.theme = theme
         tree.accent = accent
+        tree.has_backdrop_blur = 0
 
         local hidden_h: u32 = types.hash_bytes("hidden", 6)
         local cur: i32 = tree.root
