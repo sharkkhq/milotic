@@ -58,6 +58,8 @@ alias milotic_next_anim_delay_ns  = capi.milotic_next_anim_delay_ns
 alias milotic_dirty_rects         = capi.milotic_dirty_rects
 alias milotic_paint               = capi.milotic_paint
 alias milotic_paint_rgba          = capi.milotic_paint_rgba
+alias milotic_paint_over          = capi.milotic_paint_over
+alias milotic_paint_over_rgba     = capi.milotic_paint_over_rgba
 alias milotic_pointer_move        = capi.milotic_pointer_move
 alias milotic_pointer_leave       = capi.milotic_pointer_leave
 alias milotic_pointer_button      = capi.milotic_pointer_button
@@ -148,6 +150,8 @@ export milotic_next_anim_delay_ns, function
 export milotic_dirty_rects, function
 export milotic_paint, function
 export milotic_paint_rgba, function
+export milotic_paint_over, function
+export milotic_paint_over_rgba, function
 export milotic_pointer_move, function
 export milotic_pointer_leave, function
 export milotic_pointer_button, function

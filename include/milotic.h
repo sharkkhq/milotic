@@ -445,6 +445,8 @@ MILOTIC_ABI uint64_t milotic_next_anim_delay_ns(const milotic_ctx_t *ctx, uint64
 MILOTIC_ABI uint32_t milotic_dirty_rects(const milotic_ctx_t *ctx, milotic_rect_t *out_rects, uint32_t cap, uint32_t *out_full);
 MILOTIC_ABI uint32_t milotic_paint(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+MILOTIC_ABI uint32_t milotic_paint_over(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+MILOTIC_ABI uint32_t milotic_paint_over_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h, milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow);
 
 /* ---- 5. Input & Event Dispatch ---- */

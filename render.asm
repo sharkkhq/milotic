@@ -39261,6 +39261,11 @@ paint:
             if t0 ~= 0 then
                 goto .L451
             end
+            t0 = mem64[stack + frame.l1]
+            t0 = mem8[t0 + 120]
+            if t0 ~= 0 then
+                goto .L451
+            end
         // @loc render.hydro:5186
             a0 := r_s1
             t0 = smem32[r_s1 + 32]
@@ -40439,14 +40444,14 @@ end
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=f125280551c2c4ab73f81db9002d54f79228f5a113d3904998dc7332f802c72a
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=b3601738af60cfb98728442df2ceedaf8f4e34c9149dcfd6d99b25299b66491d
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=98b6d12f4d1f83ec38e0d578e52a2936eb3a7d8ee48db5035be59980529bec3c
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=a26522445e2efd4f9bbf1c6c5931741a9517494df5469ba604a5bdfda797aa75
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
-// @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
+// @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b375e91af35da4f0775e42e045112fa8c110bb4cb4d2f68ad2b532ed41f60a89
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=2b6721b8d9f275622247486229a0ab721ec2746e41eeec52d6874c16b5e59432
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=90ab9d65af546356bd67808bedc0a1be3fccca75d461a1d570c319ac4f8d7a5b
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=06ec7e96295bd105b5487da9c46f256827eb9d55b546c13355992a3e30bdf0a3

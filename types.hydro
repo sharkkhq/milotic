@@ -950,8 +950,12 @@ export struct PaintContext
     media_slot_count: u32
     backend_kind:     u32
     quad_batch:       *UiQuadBatch
+    preserve_bg:      u8
+    _pad_pc0:         u8
+    _pad_pc1:         u16
+    _pad_pc2:         u32
 end
-const assert(sizeof(PaintContext) == 120)
+const assert(sizeof(PaintContext) == 128)
 
 export struct MenuItem
     kind:         u8

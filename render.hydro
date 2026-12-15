@@ -5182,7 +5182,7 @@ region text
 
         // Translucent or borderless-empty root <window>: clear clipped region to transparent 0x00000000
         // so root chrome alpha-blends cleanly instead of ghosting stale pixels from reused SHM back-buffers.
-        if not sink.is_gpu(ctx) then
+        if (not sink.is_gpu(ctx)) and ctx.preserve_bg == 0 then
             local rn: *const types.Node = types.node_const(tree, tree.root)
             local rst: *const types.ComputedStyle = &rn.style
             local need_clear: bool = (rst.bg_kind == types.BG_NONE) or (rst.opacity < 255) or (((rst.bg_color0 >> 24) & 0xFF) < 255)

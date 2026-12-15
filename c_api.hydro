@@ -552,10 +552,12 @@ region text
         end
     end
 
-    function paint_impl(ctx: *MiloticCtx, pixels: *u32, width_px: i32, height_px: i32, stride_px: i32, to_rgba: bool): u32
+    function paint_impl(ctx: *MiloticCtx, pixels: *u32, width_px: i32, height_px: i32, stride_px: i32, flags: u32): u32
         if (ctx as u64) == 0 or (pixels as u64) == 0 or width_px <= 0 or height_px <= 0 then
             return 0
         end
+        local to_rgba: bool = (flags & 1) ~= 0
+        local preserve_bg: bool = (flags & 2) ~= 0
         local st_px: i32 = stride_px
         if st_px < width_px then st_px = width_px end
 
@@ -563,6 +565,11 @@ region text
         ctx.paint_ctx.surface = &ctx.surface
         ctx.paint_ctx.backend_kind = types.RENDER_BACKEND_CPU
         ctx.paint_ctx.quad_batch = 0 as *types.UiQuadBatch
+        if preserve_bg then
+            ctx.paint_ctx.preserve_bg = 1
+        else
+            ctx.paint_ctx.preserve_bg = 0
+        end
         if ctx.fonts_loaded ~= 0 then
             ctx.paint_ctx.fonts = &ctx.fonts
         else
@@ -572,8 +579,11 @@ region text
         types.expand_backdrop_blur_dirty(&ctx.tree)
 
         local painted: u32 = 0
-        if ctx.tree.dirty_full ~= 0 or ctx.tree.dirty_count == 0 then
+        if preserve_bg or ctx.tree.dirty_full ~= 0 or ctx.tree.dirty_count == 0 then
             blit.set_clip(&ctx.surface, 0, 0, width_px, height_px)
+            if preserve_bg and to_rgba then
+                swizzle_argb_to_rgba_rect(pixels, st_px as u64, 0, 0, width_px, height_px)
+            end
             milotic.paint(&ctx.tree, &ctx.paint_ctx)
             if to_rgba then
                 swizzle_argb_to_rgba_rect(pixels, st_px as u64, 0, 0, width_px, height_px)
@@ -606,11 +616,19 @@ region text
     end
 
     export function milotic_paint(ctx: *MiloticCtx, argb_pixels: *u32, width_px: i32, height_px: i32, stride_px: i32): u32
-        return paint_impl(ctx, argb_pixels, width_px, height_px, stride_px, false)
+        return paint_impl(ctx, argb_pixels, width_px, height_px, stride_px, 0)
     end
 
     export function milotic_paint_rgba(ctx: *MiloticCtx, rgba_pixels: *u32, width_px: i32, height_px: i32, stride_px: i32): u32
-        return paint_impl(ctx, rgba_pixels, width_px, height_px, stride_px, true)
+        return paint_impl(ctx, rgba_pixels, width_px, height_px, stride_px, 1)
+    end
+
+    export function milotic_paint_over(ctx: *MiloticCtx, argb_pixels: *u32, width_px: i32, height_px: i32, stride_px: i32): u32
+        return paint_impl(ctx, argb_pixels, width_px, height_px, stride_px, 2)
+    end
+
+    export function milotic_paint_over_rgba(ctx: *MiloticCtx, rgba_pixels: *u32, width_px: i32, height_px: i32, stride_px: i32): u32
+        return paint_impl(ctx, rgba_pixels, width_px, height_px, stride_px, 3)
     end
 
     export function milotic_paint_quads_impl(args: *const PaintQuadsArgs): u32
@@ -644,6 +662,7 @@ region text
             media_slot_count = ctx.paint_ctx.media_slot_count,
             backend_kind = types.RENDER_BACKEND_GPU_QUADS,
             quad_batch = &batch,
+            ..0,
         }
         if ctx.fonts_loaded ~= 0 then
             pctx.fonts = &ctx.fonts
