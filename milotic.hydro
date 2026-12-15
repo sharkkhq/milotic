@@ -106,6 +106,112 @@ region text
         ren.paint(tree, ctx)
     end
 
+    export function paint_tree(tree: *const types.Tree, ctx: *const types.PaintContext)
+        ren.paint_tree(tree, ctx)
+    end
+
+    export function paint_overlays(tree: *const types.Tree, ctx: *const types.PaintContext)
+        ren.paint_overlays(tree, ctx)
+    end
+
+    // Returns 1 if any floating Milotic overlay (tooltip, menu, popover, modal dialog, file chooser) is visible.
+    export function has_visible_overlay(tree: *const types.Tree): u32
+        if (tree as u64) == 0 then return 0 end
+        if tree.menu.visible ~= 0 or tree.dialog.visible ~= 0 or tree.chooser.visible ~= 0 or tree.popover.visible ~= 0 then
+            return 1
+        end
+        if tree.tooltip_node_id >= 0 and (tree.tooltip_anim.active ~= 0 or tree.tooltip_anim.anim_q16 > 0) then
+            return 1
+        end
+        return 0
+    end
+
+    // Returns 1 if keyboard input should route to Milotic (active modal/overlay or focused TextField/SearchField).
+    // Native hot-path apps (Terminal, Code) route keys to their viewport whenever this returns 0.
+    export function has_text_or_modal_focus(tree: *const types.Tree): u32
+        if (tree as u64) == 0 then return 0 end
+        if tree.menu.visible ~= 0 or tree.dialog.visible ~= 0 or tree.chooser.visible ~= 0 or tree.popover.visible ~= 0 then
+            return 1
+        end
+        if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
+            local n: *const types.Node = types.node_const(tree, tree.focused_id)
+            if n.tag == types.Tag.TextField or n.tag == types.Tag.SearchField then
+                return 1
+            end
+        end
+        return 0
+    end
+
+    // Returns 1 if the root <window> has transparent or translucent background (requires premul_clip for Porygon).
+    export function root_is_translucent(tree: *const types.Tree): u32
+        if (tree as u64) == 0 or tree.root < 0 then return 0 end
+        local rn: *const types.Node = types.node_const(tree, tree.root)
+        local rst: *const types.ComputedStyle = &rn.style
+        if rst.bg_kind == types.BG_NONE or rst.opacity < 255 or (((rst.bg_color0 >> 24) & 0xFF) < 255) then
+            return 1
+        end
+        if (rst.bg_kind == types.BG_GRAD_V or rst.bg_kind == types.BG_GRAD_H) and (((rst.bg_color1 >> 24) & 0xFF) < 255) then
+            return 1
+        end
+        return 0
+    end
+
+    // Returns packed Porygon OpenRequest.header.aux backdrop-filter bits from <window> (0 if no backdrop-filter).
+    export function window_blur_aux(tree: *const types.Tree): u32
+        if (tree as u64) == 0 or tree.root < 0 then return 0 end
+        local rn: *const types.Node = types.node_const(tree, tree.root)
+        if rn.style.backdrop_blur == 0 then return 0 end
+        local aux: u32 = (rn.style.backdrop_blur as u32) & 0xFF
+        if rn.style.backdrop_sat_q8 ~= 256 or rn.style.backdrop_bri_q8 ~= 256 then
+            aux |= (((rn.style.backdrop_sat_q8 as u32) & 0xFFF) << 8)
+            aux |= (((rn.style.backdrop_bri_q8 as u32) & 0xFFF) << 20)
+        end
+        return aux
+    end
+
+    // Queries exact HiDPI physical pixel rect of node_id (for native hot-path canvas painting). Returns 1 on success.
+    export function node_rect_px(tree: *const types.Tree, node_id: i32, out: *types.Rect): u32
+        if (tree as u64) == 0 or (out as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then
+            return 0
+        end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        out.x = n.box_px.x
+        out.y = n.box_px.y
+        out.w = n.box_px.w
+        out.h = n.box_px.h
+        return 1
+    end
+
+    // Queries logical point rect of node_id. Returns 1 on success.
+    export function node_rect_pt(tree: *const types.Tree, node_id: i32, out: *types.Rect): u32
+        if (tree as u64) == 0 or (out as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then
+            return 0
+        end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        out.x = n.box_pt.x
+        out.y = n.box_pt.y
+        out.w = n.box_pt.w
+        out.h = n.box_pt.h
+        return 1
+    end
+
+    // Clears widget keyboard focus cleanly so toolbar buttons never trap native viewport keys.
+    export function clear_focus(tree: *types.Tree)
+        if (tree as u64) == 0 then return end
+        if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
+            local prev: *types.Node = types.node_ptr(tree, tree.focused_id)
+            prev.state_flags &= (~types.STATE_FOCUS)
+            types.mark_dirty(tree, tree.focused_id)
+        end
+        tree.focused_id = -1
+    end
+
+    // Merges a native canvas physical-pixel dirty rect into tree.dirty_rects.
+    export function add_dirty_px(tree: *types.Tree, x: i32, y: i32, w: i32, h: i32)
+        if (tree as u64) == 0 or w <= 0 or h <= 0 then return end
+        types.mark_dirty_rect(tree, x, y, w, h)
+    end
+
     export function expand_backdrop_blur_dirty(tree: *types.Tree)
         types.expand_backdrop_blur_dirty(tree)
     end

@@ -170,6 +170,14 @@ box {
     gap: 2pt;
 }
 
+.sidebar.glass {
+    background: @glass-bg;
+    border: none;
+    inner-highlight: none;
+    shadow: none;
+    border-radius: 0pt;
+}
+
 .separator {
     height: 1pt;
     background: @border-subtle;

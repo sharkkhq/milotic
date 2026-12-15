@@ -5748,8 +5748,16 @@ region text
                 end
             end
         end
+    end
 
-        // Paint floating overlay layer (tooltips, context/popover menu, modal MessageDialog, modal FileChooser)
+    // Paint floating overlay layer (tooltips, context/popover menu, modal MessageDialog, modal FileChooser)
+    // and optional frameless CSD window corner alpha mask.
+    export function paint_overlays(tree: *const types.Tree, ctx: *const types.PaintContext)
+        if (tree as u64) == 0 or (not sink.valid(ctx)) or tree.root < 0 then
+            return
+        end
+        local sc: u32 = tree.scale_q16
+        if sc == 0 then sc = math.SCALE_ONE as u32 end
         paint_tooltip(tree, ctx, sc)
         paint_overlay_menu(tree, ctx, sc)
         paint_overlay_dialog(tree, ctx, sc)
@@ -5761,13 +5769,23 @@ region text
         end
     end
 
-    // Public API: Paint the entire retained Styled Box Tree into ctx (CPU BlitSurface or GPU UiQuadBatch)
-    export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
+    // Paint ONLY the retained Styled Box Tree (omits floating overlays & corner mask so native hot-path
+    // canvases like Terminal VT500 or Code editor can paint cleanly under Milotic overlays).
+    export function paint_tree(tree: *const types.Tree, ctx: *const types.PaintContext)
         if (tree as u64) == 0 or (not sink.valid(ctx)) or tree.root < 0 then
             return
         end
         local rc_pool: [960]u32
         paint_with_rc_pool(tree, ctx, &rc_pool[0] as u64, 3840)
+    end
+
+    // Public API: Paint the entire retained Styled Box Tree + floating overlays into ctx (CPU or GPU)
+    export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
+        if (tree as u64) == 0 or (not sink.valid(ctx)) or tree.root < 0 then
+            return
+        end
+        paint_tree(tree, ctx)
+        paint_overlays(tree, ctx)
     end
 
 end

@@ -1052,6 +1052,20 @@ contract paint_with_rc_pool
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+// hydro: function paint_overlays(tree: *const types.Tree, ctx: *const types.PaintContext)
+contract paint_overlays
+    inputs    abi.arg0, abi.arg1
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+// hydro: function paint_tree(tree: *const types.Tree, ctx: *const types.PaintContext)
+contract paint_tree
+    inputs    abi.arg0, abi.arg1
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
 // hydro: function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
 contract paint
     inputs    abi.arg0, abi.arg1
@@ -43038,23 +43052,23 @@ node_intersects_clip:
     end
 
 // @hydro-local paint_with_rc_pool tree const*types.Tree render.hydro 5568 1 2 0 8 7
-// @hydro-local paint_with_rc_pool ctx const*types.PaintContext render.hydro 5568 1 4 0 8 7
-// @hydro-local paint_with_rc_pool rc_pool_ptr u64 render.hydro 5568 0 0 0 8 3
-// @hydro-local paint_with_rc_pool rc_pool_cap u64 render.hydro 5568 0 0 8 8 3
+// @hydro-local paint_with_rc_pool ctx const*types.PaintContext render.hydro 5568 0 0 0 8 3
+// @hydro-local paint_with_rc_pool rc_pool_ptr u64 render.hydro 5568 0 0 8 8 3
+// @hydro-local paint_with_rc_pool rc_pool_cap u64 render.hydro 5568 0 0 16 8 3
 // @hydro-local paint_with_rc_pool sc u32 render.hydro 5569 1 3 0 4 6
-// @hydro-local paint_with_rc_pool rn const*types.Node render.hydro 5575 0 0 16 8 2
-// @hydro-local paint_with_rc_pool rst const*types.ComputedStyle render.hydro 5576 0 0 24 8 2
-// @hydro-local paint_with_rc_pool need_clear bool render.hydro 5577 0 0 32 1 2
-// @hydro-local paint_with_rc_pool clip_prev [40]types.ClipRect render.hydro 5589 0 0 40 640 2
-// @hydro-local paint_with_rc_pool clip_pushed [40]u8 render.hydro 5590 0 0 680 40 2
-// @hydro-local paint_with_rc_pool rc_active [40]u8 render.hydro 5591 0 0 720 40 2
-// @hydro-local paint_with_rc_pool rc_spec [40]surf.CornerClipSpec render.hydro 5592 0 0 760 1600 2
-// @hydro-local paint_with_rc_pool rc_off [40]u32 render.hydro 5593 0 0 2360 160 2
-// @hydro-local paint_with_rc_pool rc_used u64 render.hydro 5594 0 0 2520 8 2
-// @hydro-local paint_with_rc_pool xf_dx [40]i32 render.hydro 5595 0 0 2528 160 2
-// @hydro-local paint_with_rc_pool xf_dy [40]i32 render.hydro 5596 0 0 2688 160 2
-// @hydro-local paint_with_rc_pool xf_alpha [40]u8 render.hydro 5597 0 0 2848 40 2
-// @hydro-local paint_with_rc_pool cur i32 render.hydro 5602 0 0 2888 4 2
+// @hydro-local paint_with_rc_pool rn const*types.Node render.hydro 5575 0 0 24 8 2
+// @hydro-local paint_with_rc_pool rst const*types.ComputedStyle render.hydro 5576 0 0 32 8 2
+// @hydro-local paint_with_rc_pool need_clear bool render.hydro 5577 0 0 40 1 2
+// @hydro-local paint_with_rc_pool clip_prev [40]types.ClipRect render.hydro 5589 0 0 48 640 2
+// @hydro-local paint_with_rc_pool clip_pushed [40]u8 render.hydro 5590 0 0 688 40 2
+// @hydro-local paint_with_rc_pool rc_active [40]u8 render.hydro 5591 0 0 728 40 2
+// @hydro-local paint_with_rc_pool rc_spec [40]surf.CornerClipSpec render.hydro 5592 0 0 768 1600 2
+// @hydro-local paint_with_rc_pool rc_off [40]u32 render.hydro 5593 0 0 2368 160 2
+// @hydro-local paint_with_rc_pool rc_used u64 render.hydro 5594 0 0 2528 8 2
+// @hydro-local paint_with_rc_pool xf_dx [40]i32 render.hydro 5595 0 0 2536 160 2
+// @hydro-local paint_with_rc_pool xf_dy [40]i32 render.hydro 5596 0 0 2696 160 2
+// @hydro-local paint_with_rc_pool xf_alpha [40]u8 render.hydro 5597 0 0 2856 40 2
+// @hydro-local paint_with_rc_pool cur i32 render.hydro 5602 1 4 0 4 6
 // @hydro-local paint_with_rc_pool depth u32 render.hydro 5603 1 1 0 4 6
 // @hydro-local paint_with_rc_pool descending bool render.hydro 5604 0 0 2896 1 2
 // @hydro-local paint_with_rc_pool n const*types.Node render.hydro 5607 1 0 0 8 6
@@ -43096,9 +43110,9 @@ paint_with_rc_pool:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u8[640], l9: u8[40], l10: u8[40], l11: u8[1600], l12: u8[160], l13: u64, l14: u8[160], l15: u8[160], l16: u8[40], l17: u64, l19: u64, l21: u8[16], l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u8[16], l50: u64, e0: u64, e1: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u8[640], l9: u8[40], l10: u8[40], l11: u8[1600], l12: u8[160], l13: u64, l14: u8[160], l15: u8[160], l16: u8[40], l19: u64, l21: u8[16], l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u8[16], l50: u64, e0: u64, e1: u64), outargs 48, align 16
             r_s2 := a0
-            r_s4 := a1
+            mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
         // @loc render.hydro:5569
@@ -43111,13 +43125,14 @@ paint_with_rc_pool:
             r_s3 := t0
             end
         // @loc render.hydro:5574
-            a0 := r_s4
+            a0 = mem64[stack + frame.l1]
             invoke sink.is_gpu
             t0 := r0
             if t0 ~= 0 then
                 goto .L507
             end
-            t0 = mem8[r_s4 + 144]
+            t0 = mem64[stack + frame.l1]
+            t0 = mem8[t0 + 144]
             if t0 ~= 0 then
                 goto .L507
             end
@@ -43201,7 +43216,7 @@ paint_with_rc_pool:
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
         // @loc render.hydro:5584
-            a0 := r_s4
+            a0 = mem64[stack + frame.l1]
             invoke sink.clear_clip_transparent
             end
             .L507:
@@ -43250,7 +43265,7 @@ paint_with_rc_pool:
             mem8[t1] = t0
         // @loc render.hydro:5602
             t0 = smem32[r_s2 + 32]
-            mem64[stack + frame.l17] = t0
+            r_s4 := t0
         // @loc render.hydro:5603
             r_s1 = 0
         // @loc render.hydro:5604
@@ -43258,13 +43273,12 @@ paint_with_rc_pool:
             mem64[stack + frame.l19] = t0
         // @loc render.hydro:5606
             .L512:
-            t0 = mem64[stack + frame.l17]
-            if t0 <s 0 then
+            if r_s4 <s 0 then
                 goto .L513
             end
         // @loc render.hydro:5607
             a0 := r_s2
-            a1 = mem64[stack + frame.l17]
+            a1 := r_s4
             invoke types.node_const
             t0 := r0
             r_s0 := t0
@@ -43319,14 +43333,10 @@ paint_with_rc_pool:
             if t0 == 0 then
                 goto .L514
             end
-            t0 = mem64[stack + frame.l17]
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 += 3672
             t0 = smem32[t0 + 4]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 ~= t1 then
+            if r_s4 ~= t0 then
                 goto .L514
             end
             t0 := r_s2
@@ -43413,12 +43423,8 @@ paint_with_rc_pool:
             if t0 <s 0 then
                 goto .L516
             end
-            t0 = mem64[stack + frame.l17]
-            mem64[stack + frame.e0] = t0
             t0 = smem32[r_s2 + 9428]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 ~= t1 then
+            if r_s4 ~= t0 then
                 goto .L516
             end
             t0 := r_s2
@@ -43577,7 +43583,7 @@ paint_with_rc_pool:
             if t0 ~= 0 then
         // @loc render.hydro:5634
             a0 := r_s0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l1]
             a2 := r_s3
             addr_stack @t0, frame.l21
             a3 := t0
@@ -43589,7 +43595,7 @@ paint_with_rc_pool:
             if t0 ~= 0 then
         // @loc render.hydro:5636
             a0 := r_s2
-            a1 := r_s4
+            a1 = mem64[stack + frame.l1]
             a2 := r_s0
             a3 := r_s3
             addr_stack @t0, frame.l21
@@ -43608,14 +43614,10 @@ paint_with_rc_pool:
             if t0 == 0 then
                 goto .L522
             end
-            t0 = mem64[stack + frame.l17]
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 += 3672
             t0 = smem32[t0 + 4]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 ~= t1 then
+            if r_s4 ~= t0 then
                 goto .L522
             end
             t0 := r_s2
@@ -43626,7 +43628,7 @@ paint_with_rc_pool:
             end
         // @loc render.hydro:5638
             a0 := r_s2
-            a1 := r_s4
+            a1 = mem64[stack + frame.l1]
             a2 := r_s0
             a3 := r_s3
             addr_stack @t0, frame.l21
@@ -43641,8 +43643,8 @@ paint_with_rc_pool:
             .L522:
         // @loc render.hydro:5640
             a0 := r_s2
-            a1 := r_s4
-            a2 = mem64[stack + frame.l17]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s4
             a3 := r_s3
             addr_stack @t0, frame.l21
             if_abi win64_x64
@@ -43655,7 +43657,7 @@ paint_with_rc_pool:
             invoke paint_widget_content
         // @loc render.hydro:5641
             a0 := r_s2
-            a1 := r_s4
+            a1 = mem64[stack + frame.l1]
             a2 := r_s0
             a3 := r_s3
             addr_stack @t0, frame.l21
@@ -43883,7 +43885,7 @@ paint_with_rc_pool:
             t0 = sext32(t0)
             mem64[stack + frame.l40] = t0
         // @loc render.hydro:5661
-            a0 := r_s4
+            a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l37]
             a2 = mem64[stack + frame.l38]
             a3 = mem64[stack + frame.l39]
@@ -43936,22 +43938,19 @@ paint_with_rc_pool:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc render.hydro:5665
-            a0 := r_s4
+            a0 = mem64[stack + frame.l1]
             invoke sink.is_gpu
             t0 := r0
             if t0 ~= 0 then
                 goto .L526
             end
-            t0 = mem64[r_s4]
+            t0 = mem64[stack + frame.l1]
+            t0 = mem64[t0]
             if t0 == 0 then
                 goto .L526
             end
-            t0 = mem64[stack + frame.l17]
-            mem64[stack + frame.e0] = t0
             t0 = smem32[r_s2 + 32]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
+            if r_s4 == t0 then
                 goto .L526
             end
         // @loc render.hydro:5666
@@ -44210,7 +44209,8 @@ paint_with_rc_pool:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc render.hydro:5687
-            t0 = mem64[r_s4]
+            t0 = mem64[stack + frame.l1]
+            t0 = mem64[t0]
             a0 := t0
             a1 = mem64[stack + frame.l46]
             invoke surf.corner_clip_save
@@ -44256,7 +44256,7 @@ paint_with_rc_pool:
             mem8[t1] = t0
         // @loc render.hydro:5695
             t0 = smem32[r_s0 + 4]
-            mem64[stack + frame.l17] = t0
+            r_s4 := t0
         // @loc render.hydro:5696
             goto .L512
             end
@@ -44320,7 +44320,7 @@ paint_with_rc_pool:
             mem8[t1] = t0
         // @loc render.hydro:5705
             t0 = smem32[r_s0 + 4]
-            mem64[stack + frame.l17] = t0
+            r_s4 := t0
         // @loc render.hydro:5706
             goto .L512
             end
@@ -44330,8 +44330,8 @@ paint_with_rc_pool:
             if t0 ~= 0 then
         // @loc render.hydro:5710
             a0 := r_s2
-            a1 := r_s4
-            a2 = mem64[stack + frame.l17]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s4
             a3 := r_s3
             addr_stack @t0, frame.l21
             if_abi win64_x64
@@ -44349,12 +44349,8 @@ paint_with_rc_pool:
             mem64[stack + frame.l19] = t0
             else
         // @loc render.hydro:5715
-            t0 = mem64[stack + frame.l17]
-            mem64[stack + frame.e0] = t0
             t0 = smem32[r_s2 + 32]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
+            if r_s4 == t0 then
         // @loc render.hydro:5716
             goto .L513
             end
@@ -44363,14 +44359,14 @@ paint_with_rc_pool:
             if t0 >=s 0 then
         // @loc render.hydro:5719
             t0 = smem32[r_s0 + 16]
-            mem64[stack + frame.l17] = t0
+            r_s4 := t0
         // @loc render.hydro:5720
             t0 = 1
             mem64[stack + frame.l19] = t0
             else
         // @loc render.hydro:5722
             t0 = smem32[r_s0]
-            mem64[stack + frame.l17] = t0
+            r_s4 := t0
         // @loc render.hydro:5723
             t0 := r_s1
             mem64[stack + frame.l48] = t0
@@ -44385,7 +44381,7 @@ paint_with_rc_pool:
             t0 = mem8[t1 + t0]
             if t0 ~= 0 then
         // @loc render.hydro:5727
-            a0 := r_s4
+            a0 = mem64[stack + frame.l1]
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -44408,8 +44404,7 @@ paint_with_rc_pool:
             end
             end
         // @loc render.hydro:5731
-            t0 = mem64[stack + frame.l17]
-            if t0 >=s 0 then
+            if r_s4 >=s 0 then
         // @loc render.hydro:5732
         // @loc render.hydro:5733
             addr_stack @t0, frame.l49
@@ -44453,13 +44448,13 @@ paint_with_rc_pool:
             mem16[t1] = t0
         // @loc render.hydro:5738
             a0 := r_s2
-            a1 = mem64[stack + frame.l17]
+            a1 := r_s4
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l50] = t0
         // @loc render.hydro:5739
             a0 = mem64[stack + frame.l50]
-            a1 := r_s4
+            a1 = mem64[stack + frame.l1]
             a2 := r_s3
             addr_stack @t0, frame.l49
             a3 := t0
@@ -44468,8 +44463,8 @@ paint_with_rc_pool:
             if t0 ~= 0 then
         // @loc render.hydro:5740
             a0 := r_s2
-            a1 := r_s4
-            a2 = mem64[stack + frame.l17]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s4
             a3 := r_s3
             addr_stack @t0, frame.l49
             if_abi win64_x64
@@ -44494,7 +44489,8 @@ paint_with_rc_pool:
                 goto .L528
             end
         // @loc render.hydro:5744
-            t0 = mem64[r_s4]
+            t0 = mem64[stack + frame.l1]
+            t0 = mem64[t0]
             a0 := t0
             addr_stack @t0, frame.l11
             mem64[stack + frame.e0] = t0
@@ -44525,72 +44521,119 @@ paint_with_rc_pool:
             end
             goto .L512
             .L513:
-        // @loc render.hydro:5753
-            a0 := r_s2
-            a1 := r_s4
-            a2 := r_s3
-            invoke paint_tooltip
-        // @loc render.hydro:5754
-            a0 := r_s2
-            a1 := r_s4
-            a2 := r_s3
-            invoke paint_overlay_menu
-        // @loc render.hydro:5755
-            a0 := r_s2
-            a1 := r_s4
-            a2 := r_s3
-            invoke paint_overlay_dialog
+        .ret:
+        end
+        ret
+    end
+
+// @hydro-local paint_overlays tree const*types.Tree render.hydro 5755 1 0 0 8 7
+// @hydro-local paint_overlays ctx const*types.PaintContext render.hydro 5755 1 1 0 8 7
+// @hydro-local paint_overlays sc u32 render.hydro 5759 1 2 0 4 6
+// @loc render.hydro:5755
+align 4
+paint_overlays:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
+            r_s0 := a0
+            r_s1 := a1
         // @loc render.hydro:5756
-            a0 := r_s2
-            a1 := r_s4
-            a2 := r_s3
-            invoke paint_overlay_chooser
+            t0 := r_s0
+            if t0 == 0 then
+                goto .L530
+            end
+            a0 := r_s1
+            invoke sink.valid
+            t0 := r0
+            if t0 == 0 then
+                goto .L530
+            end
+            t0 = smem32[r_s0 + 32]
+            if t0 >=s 0 then
+                goto .L529
+            end
+            .L530:
+        // @loc render.hydro:5757
+            goto .ret
+            .L529:
         // @loc render.hydro:5759
-            a0 := r_s4
+            t0 = mem32[r_s0 + 104]
+            r_s2 := t0
+        // @loc render.hydro:5760
+            if r_s2 == 0 then
+            movi @t0, 65536
+            t0:32 := t0:32
+            r_s2 := t0
+            end
+        // @loc render.hydro:5761
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            invoke paint_tooltip
+        // @loc render.hydro:5762
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            invoke paint_overlay_menu
+        // @loc render.hydro:5763
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            invoke paint_overlay_dialog
+        // @loc render.hydro:5764
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            invoke paint_overlay_chooser
+        // @loc render.hydro:5767
+            a0 := r_s1
             invoke sink.is_gpu
             t0 := r0
             if t0 ~= 0 then
-                goto .L529
+                goto .L531
             end
-            t0 := r_s2
+            t0 := r_s0
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 3]
             if t0 <=u 0 then
-                goto .L529
+                goto .L531
             end
-            t0 = mem32[r_s2 + 120]
+            t0 = mem32[r_s0 + 120]
             if t0 ~= 0 then
-                goto .L529
+                goto .L531
             end
-        // @loc render.hydro:5760
-            t0 = mem64[r_s4]
+        // @loc render.hydro:5768
+            t0 = mem64[r_s1]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s0
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 3]
             t0 = sext32(t0)
             a0 := t0
-            a1 := r_s3
+            a1 := r_s2
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke mask_window_corners
-            .L529:
+            .L531:
         .ret:
         end
         ret
     end
 
-// @hydro-local paint tree const*types.Tree render.hydro 5765 1 0 0 8 7
-// @hydro-local paint ctx const*types.PaintContext render.hydro 5765 1 1 0 8 7
-// @hydro-local paint rc_pool [960]u32 render.hydro 5769 0 0 0 3840 2
-// @loc render.hydro:5765
+// @hydro-local paint_tree tree const*types.Tree render.hydro 5774 1 0 0 8 7
+// @hydro-local paint_tree ctx const*types.PaintContext render.hydro 5774 1 1 0 8 7
+// @hydro-local paint_tree rc_pool [960]u32 render.hydro 5778 0 0 0 3840 2
+// @loc render.hydro:5774
 align 4
-paint:
+paint_tree:
     do
         let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
@@ -44599,27 +44642,27 @@ paint:
         frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[3840], e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc render.hydro:5766
+        // @loc render.hydro:5775
             t0 := r_s0
             if t0 == 0 then
-                goto .L531
+                goto .L533
             end
             a0 := r_s1
             invoke sink.valid
             t0 := r0
             if t0 == 0 then
-                goto .L531
+                goto .L533
             end
             t0 = smem32[r_s0 + 32]
             if t0 >=s 0 then
-                goto .L530
+                goto .L532
             end
-            .L531:
-        // @loc render.hydro:5767
+            .L533:
+        // @loc render.hydro:5776
             goto .ret
-            .L530:
-        // @loc render.hydro:5769
-        // @loc render.hydro:5770
+            .L532:
+        // @loc render.hydro:5778
+        // @loc render.hydro:5779
             a0 := r_s0
             a1 := r_s1
             addr_stack @t0, frame.l2
@@ -44631,6 +44674,51 @@ paint:
             a2 := t0
             a3 = 3840
             invoke paint_with_rc_pool
+        .ret:
+        end
+        ret
+    end
+
+// @hydro-local paint tree const*types.Tree render.hydro 5783 1 0 0 8 7
+// @hydro-local paint ctx const*types.PaintContext render.hydro 5783 1 1 0 8 7
+// @loc render.hydro:5783
+align 4
+paint:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1
+        frame save abi.lr, abi.s0, abi.s1, align 16
+            r_s0 := a0
+            r_s1 := a1
+        // @loc render.hydro:5784
+            t0 := r_s0
+            if t0 == 0 then
+                goto .L535
+            end
+            a0 := r_s1
+            invoke sink.valid
+            t0 := r0
+            if t0 == 0 then
+                goto .L535
+            end
+            t0 = smem32[r_s0 + 32]
+            if t0 >=s 0 then
+                goto .L534
+            end
+            .L535:
+        // @loc render.hydro:5785
+            goto .ret
+            .L534:
+        // @loc render.hydro:5787
+            a0 := r_s0
+            a1 := r_s1
+            invoke paint_tree
+        // @loc render.hydro:5788
+            a0 := r_s0
+            a1 := r_s1
+            invoke paint_overlays
         .ret:
         end
         ret
@@ -44717,7 +44805,7 @@ end
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=93b5fb928fa99ee4aae29c95157f7a89225390e61dec815f13a49d3cb7b8bd6d
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7f9220017a2b471a699335a83f743f899b043ab54f4dcab4a36777e96f999f96
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=29658918ea718f6e6375a5e71c9e3dae6bc2bfbfde4cb1c09670b097d1a8ea0d
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=511c075339de5706fd3f39bbaf7d011eb848697f01f23e661a7c8cee350f547c
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
