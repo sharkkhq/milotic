@@ -3786,8 +3786,22 @@ region text
                 end
             end
 
+            local mask_buf: [256]u8
+            local is_pw: bool = (n.widget_flags & types.WFLAG_PASSWORD) ~= 0
+            local disp_ptr: *const u8 = types.span_ptr(tree, &n.value)
+            local disp_len: u32 = n.value.len
+            if is_pw and disp_len > 0 then
+                if disp_len > 256 then disp_len = 256 end
+                local mi: u32 = 0
+                while mi < disp_len do
+                    mask_buf[mi as u64] = 42 // '*'
+                    mi += 1
+                end
+                disp_ptr = &mask_buf[0]
+            end
+
             local caret: u32 = n.caret_pos
-            if caret > n.value.len then caret = n.value.len end
+            if caret > disp_len then caret = disp_len end
             local focused: bool = (n.state_flags & types.STATE_FOCUS) ~= 0
 
             // Prepare font DrawParams once for horizontal scroll, selection & caret measurement
@@ -3799,15 +3813,15 @@ region text
             }
 
             local caret_px: i32 = 0
-            if (ctx.fonts as u64) ~= 0 and n.value.len > 0 and caret > 0 then
-                caret_px = (font.measure_text(ctx.fonts, &dp, types.span_ptr(tree, &n.value), caret as u64) + 63) >> 6
+            if (ctx.fonts as u64) ~= 0 and disp_len > 0 and caret > 0 then
+                caret_px = (font.measure_text(ctx.fonts, &dp, disp_ptr, caret as u64) + 63) >> 6
             end
             local caret_pad: i32 = math.scale_q16_min1(types.ENTRY_CARET_PAD_PT, sc)
             local text_x0: i32 = tx
             if st.text_align == types.TEXT_END then
                 local total_px: i32 = 0
-                if (ctx.fonts as u64) ~= 0 and n.value.len > 0 then
-                    total_px = (font.measure_text(ctx.fonts, &dp, types.span_ptr(tree, &n.value), n.value.len as u64) + 63) >> 6
+                if (ctx.fonts as u64) ~= 0 and disp_len > 0 then
+                    total_px = (font.measure_text(ctx.fonts, &dp, disp_ptr, disp_len as u64) + 63) >> 6
                 end
                 text_x0 = tx + tw - caret_pad - total_px
                 if focused then
@@ -3826,9 +3840,9 @@ region text
             end
 
             // Draw selection highlight behind text when focused & selection active
-            if focused and (ctx.fonts as u64) ~= 0 and n.value.len > 0 and n.sel_anchor >= 0 then
+            if focused and (ctx.fonts as u64) ~= 0 and disp_len > 0 and n.sel_anchor >= 0 then
                 local sa: u32 = n.sel_anchor as u32
-                if sa > n.value.len then sa = n.value.len end
+                if sa > disp_len then sa = disp_len end
                 if sa ~= caret then
                     local lo: u32 = sa
                     local hi: u32 = caret
@@ -3836,12 +3850,11 @@ region text
                         lo = caret
                         hi = sa
                     end
-                    local vptr0: *const u8 = types.span_ptr(tree, &n.value)
                     local x_lo: i32 = 0
                     if lo > 0 then
-                        x_lo = (font.measure_text(ctx.fonts, &dp, vptr0, lo as u64) + 63) >> 6
+                        x_lo = (font.measure_text(ctx.fonts, &dp, disp_ptr, lo as u64) + 63) >> 6
                     end
-                    local x_hi: i32 = (font.measure_text(ctx.fonts, &dp, vptr0, hi as u64) + 63) >> 6
+                    local x_hi: i32 = (font.measure_text(ctx.fonts, &dp, disp_ptr, hi as u64) + 63) >> 6
                     local sx0: i32 = i32_max(tx, i32_min(tx + tw, text_x0 + x_lo))
                     local sx1: i32 = i32_max(tx, i32_min(tx + tw, text_x0 + x_hi))
                     if sx1 > sx0 then
@@ -3863,14 +3876,13 @@ region text
                 end
             end
 
-            if n.value.len > 0 then
-                local vptr: *const u8 = types.span_ptr(tree, &n.value)
+            if disp_len > 0 then
                 local tf_prev: types.ClipRect
                 if sink.push_clip(ctx, tx, iy, tx + tw, iy + ih, &tf_prev) then
                     local ts: TextDrawSpec
                     make_text_spec(&ts, text_x0, iy, i32_max(tw, (tx + tw) - text_x0), ih, fg)
                     ts.scale_q16 = tsc
-                    draw_text_in_rect(ctx, st, vptr, n.value.len as u64, &ts)
+                    draw_text_in_rect(ctx, st, disp_ptr, disp_len as u64, &ts)
                     sink.pop_clip(ctx, &tf_prev)
                 end
             elseif n.placeholder.len > 0 then

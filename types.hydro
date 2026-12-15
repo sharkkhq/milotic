@@ -153,6 +153,7 @@ export const WFLAG_CUSTOM_SPLIT: u16 = 0x0020
 export const WFLAG_ROW_DIR: u16      = 0x0040
 export const WFLAG_LINE_BREAK: u16   = 0x0080
 export const WFLAG_FIRST_CLICK: u16  = 1 << 9
+export const WFLAG_PASSWORD: u16     = 1 << 10
 
 // Pointer event flags (matches Emerald protocol.asm POINTER_FLAG_*)
 export const POINTER_FLAG_ACTIVATING: u32 = 1

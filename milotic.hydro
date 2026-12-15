@@ -1474,10 +1474,11 @@ region text
 
         local nilp: *const u8 = 0 as *const u8
         local dflag: u32 = (types.MENU_FLAG_DISABLED as u32) << 8
+        local is_pw: bool = (n.widget_flags & types.WFLAG_PASSWORD) ~= 0
         local f_cut: u32 = types.MENU_ITEM_TEXT_CUT as u32
-        if (not has_sel) or is_dis then f_cut |= dflag end
+        if (not has_sel) or is_dis or is_pw then f_cut |= dflag end
         local f_cpy: u32 = types.MENU_ITEM_TEXT_COPY as u32
-        if not has_sel then f_cpy |= dflag end
+        if (not has_sel) or is_pw then f_cpy |= dflag end
         local f_pst: u32 = types.MENU_ITEM_TEXT_PASTE as u32
         if is_dis then f_pst |= dflag end
         local f_all: u32 = types.MENU_ITEM_TEXT_SELALL as u32
@@ -1561,6 +1562,9 @@ region text
             elseif kind == types.MENU_ITEM_TEXT_PASTE then
                 return emit_event(tree, types.EVENT_CLIPBOARD_PASTE, target, 0, 0)
             elseif kind == types.MENU_ITEM_TEXT_COPY then
+                if (fn.widget_flags & types.WFLAG_PASSWORD) ~= 0 then
+                    return types.EVENT_NONE
+                end
                 local lo, hi = text_selection_range(fn)
                 if hi > lo then
                     tree.clip_span.off = fn.value.off + lo
@@ -1569,7 +1573,7 @@ region text
                 end
                 return types.EVENT_NONE
             elseif kind == types.MENU_ITEM_TEXT_CUT then
-                if (fn.state_flags & types.STATE_DISABLED) ~= 0 then
+                if (fn.state_flags & types.STATE_DISABLED) ~= 0 or (fn.widget_flags & types.WFLAG_PASSWORD) ~= 0 then
                     return types.EVENT_NONE
                 end
                 local lo, hi = text_selection_range(fn)
@@ -4133,6 +4137,9 @@ region text
                         types.mark_dirty(tree, fid)
                         return types.EVENT_NONE
                     elseif ctrl and (hid_code == HID_C or utf32 == 3) then
+                        if (fn.widget_flags & types.WFLAG_PASSWORD) ~= 0 then
+                            return types.EVENT_NONE
+                        end
                         local lo, hi = text_selection_range(fn)
                         if hi > lo then
                             tree.clip_span.off = fn.value.off + lo
@@ -4143,7 +4150,7 @@ region text
                         end
                         return emit_event(tree, types.EVENT_CLIPBOARD_COPY, fid, tree.clip_span.len as i32, 0)
                     elseif ctrl and (hid_code == HID_X or utf32 == 24) then
-                        if (fn.state_flags & types.STATE_DISABLED) ~= 0 then
+                        if (fn.state_flags & types.STATE_DISABLED) ~= 0 or (fn.widget_flags & types.WFLAG_PASSWORD) ~= 0 then
                             return types.EVENT_NONE
                         end
                         local lo, hi = text_selection_range(fn)
