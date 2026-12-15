@@ -6,64 +6,71 @@ import "user/lib/gfx/color.asm" as color
 import "./types.hydro" as types
 
 // Built-in dynamic semantic token IDs (stored in ColorRef._p0)
-const TOK_ACCENT: u8             = 1
-const TOK_ACCENT_100: u8         = 2
-const TOK_ACCENT_300: u8         = 3
-const TOK_ACCENT_500: u8         = 4
-const TOK_ACCENT_700: u8         = 5
-const TOK_ACCENT_900: u8         = 6
-const TOK_ACCENT_TEXT: u8        = 7
-const TOK_ACCENT_BG: u8          = 8
-const TOK_ACCENT_BORDER: u8      = 9
-const TOK_ACCENT_FOCUS: u8       = 10
-const TOK_WINDOW_BG: u8          = 11
-const TOK_VIEW_BG: u8            = 12
-const TOK_SIDEBAR_BG: u8         = 13
-const TOK_HEADER_BG: u8          = 14
-const TOK_HEADER_BG_TOP: u8      = 15
-const TOK_HEADER_BG_BOTTOM: u8   = 16
-const TOK_HEADER_BACKDROP: u8    = 17
-const TOK_BUTTON_BG_TOP: u8      = 18
-const TOK_BUTTON_BG_BOTTOM: u8   = 19
-const TOK_BUTTON_HOVER_TOP: u8   = 20
-const TOK_BUTTON_HOVER_BOT: u8   = 21
-const TOK_BUTTON_ACTIVE_BG: u8   = 22
-const TOK_BORDER_SUBTLE: u8      = 23
-const TOK_BORDER_STRONG: u8      = 24
-const TOK_INNER_HIGHLIGHT: u8    = 25
-const TOK_TEXT_PRIMARY: u8       = 26
-const TOK_TEXT_SECONDARY: u8     = 27
-const TOK_TEXT_BACKDROP: u8      = 28
-const TOK_TEXT_DISABLED: u8      = 29
-const TOK_HOVER_TINT: u8         = 30
-const TOK_ACTIVE_TINT: u8        = 31
-const TOK_TROUGH_BG: u8          = 32
-const TOK_DESTRUCTIVE: u8        = 33
-const TOK_DESTRUCTIVE_TEXT: u8   = 34
-const TOK_DESTRUCTIVE_BG: u8     = 35
-const TOK_DESTRUCTIVE_BDR: u8    = 36
-const TOK_TOAST_BG: u8           = 37
-const TOK_TOAST_TEXT: u8         = 38
-const TOK_SHADOW_SUBTLE: u8      = 39
-const TOK_SHADOW_ELEVATED: u8    = 40
-const TOK_ACCENT_ON_FILL: u8     = 41
-const TOK_ENTRY_INSET_SHADOW: u8 = 42
-const TOK_WARNING_BG: u8         = 43
-const TOK_WARNING_TEXT: u8       = 44
-const TOK_WARNING_BORDER: u8     = 45
-const TOK_CATCH_LIGHT: u8        = 46
-const TOK_TAB_WELL_BG: u8        = 47
-const TOK_TAB_HOVER_BG: u8       = 48
-const TOK_FILL_HIGHLIGHT: u8     = 49
-const TOK_SUGGESTED_HOV_TOP: u8  = 50
-const TOK_SUGGESTED_HOV_BOT: u8  = 51
-const TOK_ACCENT_STRONG: u8      = 52
-const TOK_WINDOW_BG_TOP: u8      = 53
-const TOK_WINDOW_BG_BOTTOM: u8   = 54
-const TOK_SIDEBAR_BG_TOP: u8     = 55
-const TOK_SIDEBAR_BG_BOTTOM: u8  = 56
-const TOK_CARD_BG_TOP: u8        = 57
-const TOK_CARD_BG_BOTTOM: u8     = 58
+export const TOK_ACCENT: u8              = 1
+export const TOK_ACCENT_100: u8          = 2
+export const TOK_ACCENT_300: u8          = 3
+export const TOK_ACCENT_500: u8          = 4
+export const TOK_ACCENT_700: u8          = 5
+export const TOK_ACCENT_900: u8          = 6
+export const TOK_ACCENT_TEXT: u8         = 7
+export const TOK_ACCENT_BG: u8           = 8
+export const TOK_ACCENT_BORDER: u8       = 9
+export const TOK_ACCENT_FOCUS: u8        = 10
+export const TOK_WINDOW_BG: u8           = 11
+export const TOK_VIEW_BG: u8             = 12
+export const TOK_SIDEBAR_BG: u8          = 13
+export const TOK_HEADER_BG: u8           = 14
+export const TOK_HEADER_BG_TOP: u8       = 15
+export const TOK_HEADER_BG_BOTTOM: u8    = 16
+export const TOK_HEADER_BACKDROP: u8     = 17
+export const TOK_BUTTON_BG_TOP: u8       = 18
+export const TOK_BUTTON_BG_BOTTOM: u8    = 19
+export const TOK_BUTTON_HOVER_TOP: u8    = 20
+export const TOK_BUTTON_HOVER_BOT: u8    = 21
+export const TOK_BUTTON_ACTIVE_BG: u8    = 22
+export const TOK_BORDER_SUBTLE: u8       = 23
+export const TOK_BORDER_STRONG: u8       = 24
+export const TOK_INNER_HIGHLIGHT: u8     = 25
+export const TOK_TEXT_PRIMARY: u8        = 26
+export const TOK_TEXT_SECONDARY: u8      = 27
+export const TOK_TEXT_BACKDROP: u8       = 28
+export const TOK_TEXT_DISABLED: u8       = 29
+export const TOK_HOVER_TINT: u8          = 30
+export const TOK_ACTIVE_TINT: u8         = 31
+export const TOK_TROUGH_BG: u8           = 32
+export const TOK_DESTRUCTIVE: u8         = 33
+export const TOK_DESTRUCTIVE_TEXT: u8    = 34
+export const TOK_DESTRUCTIVE_BG: u8      = 35
+export const TOK_DESTRUCTIVE_BDR: u8     = 36
+export const TOK_TOAST_BG: u8            = 37
+export const TOK_TOAST_TEXT: u8          = 38
+export const TOK_SHADOW_SUBTLE: u8       = 39
+export const TOK_SHADOW_ELEVATED: u8     = 40
+export const TOK_ACCENT_ON_FILL: u8      = 41
+export const TOK_ENTRY_INSET_SHADOW: u8  = 42
+export const TOK_WARNING_BG: u8          = 43
+export const TOK_WARNING_TEXT: u8        = 44
+export const TOK_WARNING_BORDER: u8      = 45
+export const TOK_CATCH_LIGHT: u8         = 46
+export const TOK_TAB_WELL_BG: u8         = 47
+export const TOK_TAB_HOVER_BG: u8        = 48
+export const TOK_FILL_HIGHLIGHT: u8      = 49
+export const TOK_SUGGESTED_HOV_TOP: u8   = 50
+export const TOK_SUGGESTED_HOV_BOT: u8   = 51
+export const TOK_ACCENT_STRONG: u8       = 52
+export const TOK_WINDOW_BG_TOP: u8       = 53
+export const TOK_WINDOW_BG_BOTTOM: u8    = 54
+export const TOK_SIDEBAR_BG_TOP: u8      = 55
+export const TOK_SIDEBAR_BG_BOTTOM: u8   = 56
+export const TOK_CARD_BG_TOP: u8         = 57
+export const TOK_CARD_BG_BOTTOM: u8      = 58
+export const TOK_SUCCESS_BG: u8          = 59
+export const TOK_SUCCESS_TEXT: u8        = 60
+export const TOK_SUCCESS_BORDER: u8      = 61
+export const TOK_DESTRUCTIVE_HOV_TOP: u8 = 62
+export const TOK_DESTRUCTIVE_HOV_BOT: u8 = 63
+export const TOK_DESTRUCTIVE_STRONG: u8  = 64
+export const TOK_DESTRUCTIVE_700: u8     = 65
 
 struct CssParser
     src:      *const u8
@@ -229,8 +236,12 @@ region text
         elseif b0 == 'd' then
             if types.bytes_equal(ptr, len, "destructive", 11) then return TOK_DESTRUCTIVE end
             if types.bytes_equal(ptr, len, "destructive-bg", 14) then return TOK_DESTRUCTIVE_BG end
+            if types.bytes_equal(ptr, len, "destructive-700", 15) then return TOK_DESTRUCTIVE_700 end
             if types.bytes_equal(ptr, len, "destructive-text", 16) then return TOK_DESTRUCTIVE_TEXT end
             if types.bytes_equal(ptr, len, "destructive-border", 18) then return TOK_DESTRUCTIVE_BDR end
+            if types.bytes_equal(ptr, len, "destructive-strong", 18) then return TOK_DESTRUCTIVE_STRONG end
+            if types.bytes_equal(ptr, len, "destructive-hover-top", 21) then return TOK_DESTRUCTIVE_HOV_TOP end
+            if types.bytes_equal(ptr, len, "destructive-hover-bottom", 24) then return TOK_DESTRUCTIVE_HOV_BOT end
         elseif b0 == 'e' then
             if types.bytes_equal(ptr, len, "entry-inset-shadow", 18) then return TOK_ENTRY_INSET_SHADOW end
         elseif b0 == 'f' then
@@ -251,6 +262,9 @@ region text
             if types.bytes_equal(ptr, len, "shadow-elevated", 15) then return TOK_SHADOW_ELEVATED end
             if types.bytes_equal(ptr, len, "suggested-hover-top", 19) then return TOK_SUGGESTED_HOV_TOP end
             if types.bytes_equal(ptr, len, "suggested-hover-bottom", 22) then return TOK_SUGGESTED_HOV_BOT end
+            if types.bytes_equal(ptr, len, "success-bg", 10) then return TOK_SUCCESS_BG end
+            if types.bytes_equal(ptr, len, "success-text", 12) then return TOK_SUCCESS_TEXT end
+            if types.bytes_equal(ptr, len, "success-border", 14) then return TOK_SUCCESS_BORDER end
         elseif b0 == 't' then
             if types.bytes_equal(ptr, len, "text-primary", 12) then return TOK_TEXT_PRIMARY end
             if types.bytes_equal(ptr, len, "text-secondary", 14) then return TOK_TEXT_SECONDARY end
@@ -472,11 +486,28 @@ region text
             local c500: u32 = color.accent_shade(accent, color.SHADE_500 as u32)
             local c700: u32 = color.accent_shade(accent, color.SHADE_700 as u32)
             return color.suggested_hover_bottom(c500, c700)
+        elseif tok_id == TOK_SUCCESS_BG then
+            if dark then return 0x3368B723 end
+            return 0x3D68B723
+        elseif tok_id == TOK_SUCCESS_TEXT then
+            if dark then return 0xFFD1FF82 end
+            return 0xFF206B00
+        elseif tok_id == TOK_SUCCESS_BORDER then
+            if dark then return 0x999BDB4D end
+            return 0xA63A9104
+        elseif tok_id == TOK_DESTRUCTIVE_HOV_TOP then
+            return 0xFFCE2F37
+        elseif tok_id == TOK_DESTRUCTIVE_HOV_BOT then
+            return 0xFFAF1315
+        elseif tok_id == TOK_DESTRUCTIVE_STRONG then
+            return 0xFF7A0000
+        elseif tok_id == TOK_DESTRUCTIVE_700 then
+            return 0xFFA10705
         end
         return 0
     end
 
-    function resolve_builtin_token_blended(tree: *const types.Tree, tok_id: u8, theme: u32, accent: u32): u32
+    export function resolve_builtin_token_blended(tree: *const types.Tree, tok_id: u8, theme: u32, accent: u32): u32
         if (tree as u64) ~= 0 and tree.appear_active ~= 0 and tree.appear_anim_q16 < 65536 then
             local c0: u32 = resolve_builtin_token(tok_id, tree.prev_theme, tree.prev_accent)
             local c1: u32 = resolve_builtin_token(tok_id, theme, accent)
@@ -486,6 +517,10 @@ region text
             return color.lerp_linear_rgb(c0, c1, tree.appear_anim_q16)
         end
         return resolve_builtin_token(tok_id, theme, accent)
+    end
+
+    export function token_color(tree: *const types.Tree, tok_id: u8): u32
+        return resolve_builtin_token_blended(tree, tok_id, tree.theme, tree.accent)
     end
 
     function resolve_color_tree(tree: *const types.Tree, sheet: *const types.Stylesheet, cref: *const types.ColorRef, theme: u32, accent: u32): u32
@@ -1956,12 +1991,12 @@ region text
             st.shrink = 0
         end
         if n.tag == types.Tag.Window then
-            local c_end: u32 = 0xFF262626
+            local c_end: u32 = 0xFF1E1F22
             if theme == (color.THEME_DARK as u32) then
                 c_end = 0xFFF0F0F0
             end
             if (tree as u64) ~= 0 and tree.appear_active ~= 0 and tree.appear_anim_q16 < 65536 and tree.prev_theme ~= theme then
-                local c_start: u32 = 0xFF262626
+                local c_start: u32 = 0xFF1E1F22
                 if tree.prev_theme == (color.THEME_DARK as u32) then
                     c_start = 0xFFF0F0F0
                 end

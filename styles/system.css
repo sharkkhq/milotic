@@ -4,52 +4,73 @@
  * Strictly conforms to docs/uiml-and-css.md (finite v1 scope)
  * ============================================================================ */
 
-/* Semantic Tokens — 12-bit linear-light Light defaults (exact mirror of css.hydro;
- * resolved dynamically at runtime for Dark mode & all 8 Aqua accents) */
-@color accent             #3689E6;
-@color accent-100         #8CD5FF;
-@color accent-300         #64BAFF;
-@color accent-500         #3689E6;
-@color accent-700         #0D52BF;
-@color accent-900         #002E99;
-@color accent-on-fill     #FFFFFF;
-@color window-bg          #E3E3E6;
-@color window-bg-top      #E9E9EB;
-@color window-bg-bottom   #DCDCE0;
-@color view-bg            #FAFAFB;
-@color sidebar-bg         #D6D7DB;
-@color sidebar-bg-top     #DCDDE0;
-@color sidebar-bg-bottom  #CFD1D6;
-@color card-bg-top        #F5F5F6;
-@color card-bg-bottom     #ECECEE;
-@color header-bg          #D4D4D7;
-@color header-bg-top      #E3E3E5;
-@color header-bg-bottom   #C4C4C8;
-@color header-backdrop-bg #ECECEE;
-@color button-bg-top      #FBFBFB;
-@color button-bg-bottom   #DADCE0;
-@color button-hover-top   #EEEDF0;
-@color button-hover-bottom #C8CAD0;
-@color button-active-bg   #BCBEC5;
-@color border-subtle      rgba(0, 0, 0, 0.384);
-@color border-strong      rgba(0, 0, 0, 0.565);
-@color hover-tint         rgba(0, 0, 0, 0.243);
-@color active-tint        rgba(0, 0, 0, 0.361);
-@color shadow-subtle      rgba(0, 0, 0, 0.259);
-@color shadow-elevated    rgba(0, 0, 0, 0.392);
-@color inner-highlight    rgba(255, 255, 255, 0.65);
-@color fill-highlight     rgba(255, 255, 255, 0.094);
-@color entry-inset-shadow rgba(0, 0, 0, 0.282);
-@color catch-light        rgba(255, 255, 255, 0.69);
-@color tab-well-bg        #CECFD4;
-@color tab-hover-bg       #C0C2C8;
-@color text-primary       #1E1F22;
-@color text-secondary     #4E5056;
-@color text-backdrop      #63656C;
-@color text-disabled      #7B7E86;
-@color trough-bg          #B4B5BA;
-@color toast-bg           rgba(34, 34, 34, 0.92);
-@color toast-text         #FFFFFF;
+/* Semantic Tokens — 12-bit linear-light Light defaults (exact 1:1 mirror of css.hydro;
+ * all 65 built-in tokens resolved dynamically at runtime for Dark mode & all 8 Aqua accents) */
+@color accent                   #3689E6;
+@color accent-100               #8CD5FF;
+@color accent-300               #64BAFF;
+@color accent-500               #3689E6;
+@color accent-700               #0D52BF;
+@color accent-900               #002E99;
+@color accent-text              #0D52BF;
+@color accent-bg                rgba(54, 137, 230, 0.278);
+@color accent-border            rgba(13, 82, 191, 0.784);
+@color accent-focus             rgba(54, 137, 230, 0.722);
+@color accent-strong            #0D52BF;
+@color accent-on-fill           #FFFFFF;
+@color suggested-hover-top      #3689E6;
+@color suggested-hover-bottom   #1E6AD1;
+@color window-bg                #E3E3E6;
+@color window-bg-top            #E9E9EB;
+@color window-bg-bottom         #DCDCE0;
+@color view-bg                  #FAFAFB;
+@color sidebar-bg               #D6D7DB;
+@color sidebar-bg-top           #DCDDE0;
+@color sidebar-bg-bottom        #CFD1D6;
+@color card-bg-top              #F5F5F6;
+@color card-bg-bottom           #ECECEE;
+@color header-bg                #D4D4D7;
+@color header-bg-top            #E3E3E5;
+@color header-bg-bottom         #C4C4C8;
+@color header-backdrop-bg       #ECECEE;
+@color button-bg-top            #FBFBFB;
+@color button-bg-bottom         #DADCE0;
+@color button-hover-top         #EEEDF0;
+@color button-hover-bottom      #C8CAD0;
+@color button-active-bg         #BCBEC5;
+@color border-subtle            rgba(0, 0, 0, 0.384);
+@color border-strong            rgba(0, 0, 0, 0.565);
+@color hover-tint               rgba(0, 0, 0, 0.243);
+@color active-tint              rgba(0, 0, 0, 0.361);
+@color shadow-subtle            rgba(0, 0, 0, 0.259);
+@color shadow-elevated          rgba(0, 0, 0, 0.392);
+@color inner-highlight          rgba(255, 255, 255, 0.65);
+@color fill-highlight           rgba(255, 255, 255, 0.094);
+@color entry-inset-shadow       rgba(0, 0, 0, 0.282);
+@color catch-light              rgba(255, 255, 255, 0.69);
+@color tab-well-bg              #CECFD4;
+@color tab-hover-bg             #C0C2C8;
+@color text-primary             #1E1F22;
+@color text-secondary           #4E5056;
+@color text-backdrop            #63656C;
+@color text-disabled            #7B7E86;
+@color trough-bg                #B4B5BA;
+@color toast-bg                 rgba(34, 34, 34, 0.92);
+@color toast-text               #FFFFFF;
+@color destructive              #C6262E;
+@color destructive-700          #A10705;
+@color destructive-strong       #7A0000;
+@color destructive-hover-top    #CE2F37;
+@color destructive-hover-bottom #AF1315;
+@color destructive-text         #A10705;
+@color destructive-bg           rgba(198, 38, 46, 0.259);
+@color destructive-border       rgba(198, 38, 46, 0.753);
+@color warning-bg               rgba(249, 196, 64, 0.302);
+@color warning-text             #7A4E00;
+@color warning-border           rgba(212, 142, 21, 0.651);
+@color success-bg               rgba(104, 183, 35, 0.239);
+@color success-text             #206B00;
+@color success-border           rgba(58, 145, 4, 0.651);
 
 /* ---- Root Window & Containers ---- */
 
@@ -98,6 +119,22 @@ box {
     padding: 18pt;
     gap: 12pt;
     grow: 1;
+}
+
+.between {
+    justify: between;
+}
+
+.grow-col {
+    grow: 1;
+}
+
+.wrap-row {
+    wrap: wrap;
+}
+
+.wrap-text {
+    text-overflow: wrap;
 }
 
 .view {
@@ -187,6 +224,11 @@ header-bar > button:backdrop {
     shadow: none;
 }
 
+header-bar > back-button:backdrop, header-bar > mode-buttons:backdrop {
+    opacity: 0.65;
+    shadow: none;
+}
+
 header-bar > button:disabled {
     opacity: 0.45;
     shadow: none;
@@ -197,6 +239,11 @@ header-bar > button:disabled:backdrop {
     opacity: 0.45;
     shadow: none;
     cursor: default;
+}
+
+header-bar.compact {
+    min-height: 38pt;
+    padding: 0pt 8pt;
 }
 
 header-bar.flat {
@@ -280,6 +327,14 @@ button.flat:active {
     border: none;
 }
 
+button.icon-btn {
+    width: 28pt;
+    height: 28pt;
+    min-width: 28pt;
+    min-height: 28pt;
+    padding: 0pt;
+}
+
 /* elementary OS HIG: Suggested action uses WCAG-AA Aqua 500->700 gradient + subtle linear-light bevel & in-family hover lift */
 button.suggested, button.suggested-action {
     background: linear-gradient(vertical, @accent-500, @accent-700);
@@ -314,24 +369,24 @@ button.suggested:backdrop, button.suggested-action:backdrop {
 
 /* Destructive action uses WCAG-AA Ruby Red 500->700 gradient + subtle in-family ruby hover lift (zero salmon washout) */
 button.destructive, button.destructive-action {
-    background: linear-gradient(vertical, @destructive, #A10705);
+    background: linear-gradient(vertical, @destructive, @destructive-700);
     color: #FFFFFF;
-    border: 1pt #A10705;
+    border: 1pt @destructive-700;
     inner-highlight: 1pt @fill-highlight;
     font-weight: semibold;
 }
 
 button.destructive:hover, button.destructive-action:hover {
-    background: linear-gradient(vertical, #CE2F37, #AF1315);
+    background: linear-gradient(vertical, @destructive-hover-top, @destructive-hover-bottom);
     color: #FFFFFF;
-    border: 1pt #7A0000;
+    border: 1pt @destructive-strong;
     inner-highlight: 1pt @fill-highlight;
 }
 
 button.destructive:active, button.destructive-action:active {
-    background: #A10705;
+    background: @destructive-700;
     color: #FFFFFF;
-    border: 1pt #7A0000;
+    border: 1pt @destructive-strong;
     inner-highlight: 1pt @entry-inset-shadow;
     shadow: 0pt 1pt 0pt @catch-light;
 }
@@ -367,13 +422,27 @@ button.destructive:backdrop, button.destructive-action:backdrop {
     border-radius: 4pt;
 }
 
+.linked > button:checked {
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+    inner-highlight: none;
+    shadow: none;
+}
+
+.linked > button:checked:backdrop {
+    background: @hover-tint;
+    color: @text-backdrop;
+    border: 1pt @border-subtle;
+}
+
 /* Pantheon BackButton */
 back-button {
     display: flex;
     direction: row;
     align: center;
     shrink: 0;
-    min-height: 26pt;
+    min-height: 28pt;
     padding: 3pt 10pt 3pt 6pt;
     gap: 4pt;
     background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
@@ -382,7 +451,7 @@ back-button {
     border-radius: 4pt;
     inner-highlight: 1pt @inner-highlight;
     shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
-    font-size: 12pt;
+    font-size: 13pt;
     font-weight: medium;
     cursor: pointer;
 }
@@ -419,13 +488,18 @@ mode-buttons {
     border-radius: 4pt;
     inner-highlight: 1pt @inner-highlight;
     shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
-    font-size: 12pt;
+    font-size: 13pt;
     font-weight: medium;
     cursor: pointer;
 }
 
+mode-buttons:hover {
+    border: 1pt @border-strong;
+}
+
 mode-buttons:disabled {
     opacity: 0.45;
+    shadow: none;
     cursor: default;
 }
 
@@ -452,7 +526,7 @@ check-box, radio-button {
     align: center;
     shrink: 0;
     min-height: 22pt;
-    padding: 2pt 0pt;
+    padding: 2pt 4pt;
     color: @text-primary;
     font-size: 13pt;
     cursor: pointer;
@@ -469,7 +543,7 @@ text-field, search-field {
     display: flex;
     direction: row;
     align: center;
-    min-height: 30pt;
+    min-height: 28pt;
     padding: 4pt 10pt;
     background: @view-bg;
     color: @text-primary;
@@ -492,11 +566,6 @@ text-field:focus, search-field:focus {
 text-field:disabled, search-field:disabled {
     opacity: 0.45;
     cursor: default;
-}
-
-search-field {
-    border-radius: 5pt;
-    padding: 4pt 12pt;
 }
 
 /* ---- Range & Numeric Controls: Slider, ProgressBar, SpinButton ---- */
@@ -537,6 +606,14 @@ spin-button {
     cursor: pointer;
 }
 
+spin-button:hover {
+    border: 1pt @border-strong;
+}
+
+spin-button:focus {
+    border: 1pt @accent;
+}
+
 spin-button:disabled {
     opacity: 0.45;
     cursor: default;
@@ -566,6 +643,10 @@ list-box > box {
 
 list-box > box:hover {
     background: @hover-tint;
+}
+
+list-box > box:active {
+    background: @active-tint;
 }
 
 list-box > box:checked {
@@ -661,6 +742,19 @@ label {
     font-size: 12pt;
 }
 
+.keycap {
+    padding: 2pt 6pt;
+    border-radius: 3pt;
+    background: @view-bg;
+    color: @text-primary;
+    border: 1pt @border-subtle;
+    inner-highlight: 1pt @inner-highlight;
+    shadow: 0pt 1pt 0pt @shadow-subtle;
+    font-family: mono;
+    font-size: 12pt;
+    font-weight: medium;
+}
+
 .badge {
     padding: 2pt 8pt;
     border-radius: 10pt;
@@ -669,6 +763,30 @@ label {
     border: 1pt @accent-border;
     font-size: 11pt;
     font-weight: semibold;
+}
+
+.badge.neutral {
+    background: @sidebar-bg;
+    color: @text-secondary;
+    border: 1pt @border-subtle;
+}
+
+.badge.success {
+    background: @success-bg;
+    color: @success-text;
+    border: 1pt @success-border;
+}
+
+.badge.warning {
+    background: @warning-bg;
+    color: @warning-text;
+    border: 1pt @warning-border;
+}
+
+.badge.destructive {
+    background: @destructive-bg;
+    color: @destructive-text;
+    border: 1pt @destructive-border;
 }
 
 /* ---- Granite 7 InfoBar & Empty-State Placeholder ---- */
@@ -691,10 +809,28 @@ label {
     border-bottom: 1pt @accent-border;
 }
 
+.info-bar.success {
+    background: @success-bg;
+    color: @success-text;
+    border-bottom: 1pt @success-border;
+}
+
 .info-bar.warning {
     background: @warning-bg;
     color: @warning-text;
     border-bottom: 1pt @warning-border;
+}
+
+.info-bar.error {
+    background: @destructive-bg;
+    color: @destructive-text;
+    border-bottom: 1pt @destructive-border;
+}
+
+.info-bar.question {
+    background: @accent-bg;
+    color: @accent-text;
+    border-bottom: 1pt @accent-border;
 }
 
 /* ---- Canonical Pantheon TabBar & Tabs (Recessed Well + Lifted Active Tab) ---- */
@@ -723,8 +859,8 @@ label {
     color: @text-secondary;
     border: 1pt transparent;
     border-radius: 4pt;
-    font-size: 12pt;
-    font-weight: regular;
+    font-size: 13pt;
+    font-weight: medium;
     cursor: pointer;
 }
 
@@ -733,25 +869,26 @@ label {
     color: @text-primary;
 }
 
+.tab:active {
+    background: @active-tint;
+}
+
+.tab:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 .tab.active {
     background: @view-bg;
     color: @text-primary;
     border: 1pt @border-subtle;
     inner-highlight: 1pt @inner-highlight;
     shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
-    font-weight: semibold;
 }
 
-.info-bar.error {
-    background: @destructive-bg;
-    color: @destructive-text;
-    border-bottom: 1pt @destructive-border;
-}
-
-.info-bar.question {
-    background: @accent-bg;
-    color: @accent-text;
-    border-bottom: 1pt @accent-border;
+.tab.active:backdrop {
+    color: @text-backdrop;
+    shadow: none;
 }
 
 .placeholder {
