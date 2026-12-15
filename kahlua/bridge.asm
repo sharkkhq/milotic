@@ -19594,8 +19594,8 @@ end
 // @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
 // @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
 // @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=727f029d413dba4837f9fb1b852f3bb6e7debf87695ad354a9f84c3c3d5ab099
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=caa1fd6f280d55b94ca410c91b55169447fd505393dd4f5374c25257d5ff3c87
-// @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=e29338860df664f9beb87e254357a379bf9d0ba16e977867fd6ea0b5ee3ed910
+// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=55ebd6589d9d020e1bbc23c4ee04351fb9a3577db8dafa1c3495ad4b555b3bcd
+// @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=f7c9377cac26ed7335f6767ae314eab0696a8a8f8ca598fc86c9ab3a8740ee63
 // @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=6f61b7213cadf08324d7528f7dccb2f6890e6073d404ab337167286b9874c9c7
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=bc1dad0d6b56e8633f6bf662d9cf78b0c92f86189dff1f9cb31d6a49f126bec5
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec

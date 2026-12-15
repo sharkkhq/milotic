@@ -782,6 +782,68 @@ region text
         return vec.render(ctx.surface, &rspec) == 0
     end
 
+    // Zeroes the currently clipped region of a CPU BlitSurface to 0x00000000 (transparent)
+    // before painting a translucent root <window>, preventing stale back-buffer ghosting.
+    export function clear_clip_transparent(ctx: *const types.PaintContext)
+        if not valid(ctx) or ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            return
+        end
+        local s: *blit.BlitSurface = ctx.surface
+        if (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 then
+            return
+        end
+        local x0: i32 = i32_max(0, s.clip_x0)
+        local y0: i32 = i32_max(0, s.clip_y0)
+        local x1: i32 = i32_min(s.width as i32, s.clip_x1)
+        local y1: i32 = i32_min(s.height as i32, s.clip_y1)
+        if x1 <= x0 or y1 <= y0 then
+            return
+        end
+        local pix: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local y: i32 = y0
+        while y < y1 do
+            local row_off: u64 = (y as u64) * stride
+            local x: i32 = x0
+            while x < x1 do
+                pix[row_off + (x as u64)] = 0
+                x += 1
+            end
+            y += 1
+        end
+    end
+
+    // Converts straight-ARGB pixels strictly inside the clipped region to premultiplied ARGB8888
+    // for FLAG_PREMUL_ALPHA translucent windows without touching pixels outside dirty rects.
+    export function premul_clip(ctx: *const types.PaintContext)
+        if not valid(ctx) or ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            return
+        end
+        local s: *blit.BlitSurface = ctx.surface
+        if (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 then
+            return
+        end
+        local x0: i32 = i32_max(0, s.clip_x0)
+        local y0: i32 = i32_max(0, s.clip_y0)
+        local x1: i32 = i32_min(s.width as i32, s.clip_x1)
+        local y1: i32 = i32_min(s.height as i32, s.clip_y1)
+        if x1 <= x0 or y1 <= y0 then
+            return
+        end
+        local pix: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local rw: u64 = (x1 - x0) as u64
+        if x0 == 0 and rw == stride then
+            blit.premul_buffer(&pix[(y0 as u64) * stride], rw * ((y1 - y0) as u64))
+            return
+        end
+        local y: i32 = y0
+        while y < y1 do
+            blit.premul_buffer(&pix[(y as u64) * stride + (x0 as u64)], rw)
+            y += 1
+        end
+    end
+
     export function draw_line(ctx: *const types.PaintContext, spec: *const LineSpec)
         if not valid(ctx) or (spec as u64) == 0 then return end
         if ((spec.color_argb >> 24) & 0xFF) == 0 then return end

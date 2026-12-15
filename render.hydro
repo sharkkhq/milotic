@@ -5022,6 +5022,22 @@ region text
         local sc: u32 = tree.scale_q16
         if sc == 0 then sc = math.SCALE_ONE as u32 end
 
+        // Translucent or borderless-empty root <window>: clear clipped region to transparent 0x00000000
+        // so root chrome alpha-blends cleanly instead of ghosting stale pixels from reused SHM back-buffers.
+        if not sink.is_gpu(ctx) then
+            local rn: *const types.Node = types.node_const(tree, tree.root)
+            local rst: *const types.ComputedStyle = &rn.style
+            local need_clear: bool = (rst.bg_kind == types.BG_NONE) or (rst.opacity < 255) or (((rst.bg_color0 >> 24) & 0xFF) < 255)
+            if (not need_clear) and (rst.bg_kind == types.BG_GRAD_V or rst.bg_kind == types.BG_GRAD_H) then
+                if ((rst.bg_color1 >> 24) & 0xFF) < 255 then
+                    need_clear = true
+                end
+            end
+            if need_clear then
+                sink.clear_clip_transparent(ctx)
+            end
+        end
+
         // O(depth) ancestor clip & animation transform stacks (MAX_DEPTH = 32 -> 40 slots handles unlimited siblings!)
         local clip_prev: [40]types.ClipRect
         local clip_pushed: [40]u8
