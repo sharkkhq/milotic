@@ -672,7 +672,8 @@ region text
 
     export function milotic_pointer_leave(ctx: *MiloticCtx): u32
         if (ctx as u64) == 0 then return types.EVENT_NONE end
-        return note_event(ctx, milotic.on_pointer_leave(&ctx.tree))
+        milotic.on_pointer_leave(&ctx.tree)
+        return note_event(ctx, types.EVENT_NONE)
     end
 
     export function milotic_pointer_button(ctx: *MiloticCtx, x_pt: i32, y_pt: i32, button: u32, is_down: u32): u32
