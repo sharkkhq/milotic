@@ -359,64 +359,64 @@ region text
             return color.contrast_ink(color.accent_shade(accent, color.SHADE_500 as u32))
         elseif tok_id == TOK_WINDOW_BG then
             if dark then return 0xFF2E3035 end
-            return 0xFFE8E8EC
+            return 0xFFE4E5EA
         elseif tok_id == TOK_WINDOW_BG_TOP then
             if dark then return 0xFF313338 end
-            return 0xFFECECEF
+            return 0xFFE8E9ED
         elseif tok_id == TOK_WINDOW_BG_BOTTOM then
             if dark then return 0xFF2A2C31 end
-            return 0xFFE4E4E8
+            return 0xFFDFDFE5
         elseif tok_id == TOK_VIEW_BG then
             if dark then return 0xFF232529 end
             return 0xFFFFFFFF
         elseif tok_id == TOK_SIDEBAR_BG then
             if dark then return 0xFF27292E end
-            return 0xFFDCDDE2
+            return 0xFFD4D6DD
         elseif tok_id == TOK_SIDEBAR_BG_TOP then
             if dark then return 0xFF292B30 end
-            return 0xFFE2E3E7
+            return 0xFFDADCE2
         elseif tok_id == TOK_SIDEBAR_BG_BOTTOM then
             if dark then return 0xFF25272C end
-            return 0xFFD8D9DF
+            return 0xFFCFD2DA
         elseif tok_id == TOK_CARD_BG_TOP then
             if dark then return 0xFF37393F end
-            return 0xFFFAFAFC
+            return 0xFFFCFCFD
         elseif tok_id == TOK_CARD_BG_BOTTOM then
             if dark then return 0xFF32343A end
-            return 0xFFF2F2F5
+            return 0xFFF4F4F7
         elseif tok_id == TOK_HEADER_BG then
             if dark then return 0xFF303237 end
-            return 0xFFE2E2E6
+            return 0xFFDFDFE6
         elseif tok_id == TOK_HEADER_BG_TOP then
             if dark then return 0xFF35373C end
-            return 0xFFECECEF
+            return 0xFFEAEBF0
         elseif tok_id == TOK_HEADER_BG_BOTTOM then
             if dark then return 0xFF2C2E33 end
-            return 0xFFDCDCE1
+            return 0xFFD5D7DE
         elseif tok_id == TOK_HEADER_BACKDROP then
             if dark then return 0xFF323439 end
-            return 0xFFF3F3F5
+            return 0xFFEFEFF3
         elseif tok_id == TOK_BUTTON_BG_TOP then
             if dark then return 0xFF46484E end
             return 0xFFFFFFFF
         elseif tok_id == TOK_BUTTON_BG_BOTTOM then
             if dark then return 0xFF3C3E44 end
-            return 0xFFEFEFF2
+            return 0xFFE9EAEE
         elseif tok_id == TOK_BUTTON_HOVER_TOP then
             if dark then return 0xFF505259 end
-            return 0xFFF7F7F9
+            return 0xFFF4F5F8
         elseif tok_id == TOK_BUTTON_HOVER_BOT then
             if dark then return 0xFF45474E end
-            return 0xFFE4E5EA
+            return 0xFFDDE0E6
         elseif tok_id == TOK_BUTTON_ACTIVE_BG then
             if dark then return 0xFF303238 end
-            return 0xFFDCDDE2
+            return 0xFFD0D3DB
         elseif tok_id == TOK_BORDER_SUBTLE then
             if dark then return 0x54000000 end
-            return 0x38000000
+            return 0x4E000000
         elseif tok_id == TOK_BORDER_STRONG then
             if dark then return 0x78000000 end
-            return 0x56000000
+            return 0x70000000
         elseif tok_id == TOK_INNER_HIGHLIGHT then
             // Yosemite satin top edge: calm 50% white in Light; subtle mid-luminance in Dark
             if dark then return 0x10B0B0B0 end
@@ -441,7 +441,7 @@ region text
             return 0x5C000000
         elseif tok_id == TOK_TROUGH_BG then
             if dark then return 0xFF1E2024 end
-            return 0xFFC4C6CE
+            return 0xFFAEB1BC
         elseif tok_id == TOK_DESTRUCTIVE then
             return color.accent_shade(color.ACCENT_RED as u32, color.SHADE_500 as u32)
         elseif tok_id == TOK_DESTRUCTIVE_TEXT then
@@ -463,15 +463,15 @@ region text
         elseif tok_id == TOK_SHADOW_SUBTLE then
             // Yosemite 12-bit linear-light whisper contact shadow (controls & cards)
             if dark then return 0x24000000 end
-            return 0x1C000000
+            return 0x26000000
         elseif tok_id == TOK_SHADOW_ELEVATED then
             // Yosemite 12-bit linear-light airy elevation shadow (Toasts & glass panels)
             if dark then return 0x44000000 end
-            return 0x38000000
+            return 0x3A000000
         elseif tok_id == TOK_ENTRY_INSET_SHADOW then
-            // Yosemite 12-bit linear-light delicate recessed inner rim
+            // Yosemite 12-bit linear-light crisp recessed inner rim
             if dark then return 0x38000000 end
-            return 0x26000000
+            return 0x3C000000
         elseif tok_id == TOK_WARNING_BG then
             if dark then return 0x33F9C440 end
             return 0x4DF9C440
@@ -487,10 +487,10 @@ region text
             return 0x70FFFFFF
         elseif tok_id == TOK_TAB_WELL_BG then
             if dark then return 0xFF222429 end
-            return 0xFFD4D5DB
+            return 0xFFC9CBD3
         elseif tok_id == TOK_TAB_HOVER_BG then
             if dark then return 0xFF2B2D33 end
-            return 0xFFC9CBD2
+            return 0xFFBDBFC9
         elseif tok_id == TOK_FILL_HIGHLIGHT then
             return color.fill_highlight(theme)
         elseif tok_id == TOK_SUGGESTED_HOV_TOP then
@@ -519,20 +519,20 @@ region text
             return 0xFFA10705
         elseif tok_id == TOK_GLASS_BG then
             if dark then return 0x881E2026 end
-            return 0x70F4F5F8
+            return 0x7AF4F5F8
         elseif tok_id == TOK_GLASS_BORDER then
             return 0x00000000
         elseif tok_id == TOK_GLASS_HIGHLIGHT then
             return 0x00000000
         elseif tok_id == TOK_GLASS_CTRL_BG then
             if dark then return 0x17FFFFFF end
-            return 0x10000000
+            return 0x1C000000
         elseif tok_id == TOK_GLASS_CTRL_HOV then
             if dark then return 0x29FFFFFF end
-            return 0x1F000000
+            return 0x2E000000
         elseif tok_id == TOK_GLASS_CTRL_ACT then
             if dark then return 0x3DFFFFFF end
-            return 0x2E000000
+            return 0x42000000
         end
         return 0
     end

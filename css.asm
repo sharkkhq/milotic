@@ -2793,7 +2793,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:362
-            movi @t0, 4293454060
+            movi @t0, 4293191146
             r0 := t0
             goto .ret
             else
@@ -2806,7 +2806,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:365
-            movi @t0, 4293717231
+            movi @t0, 4293454317
             r0 := t0
             goto .ret
             else
@@ -2819,7 +2819,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:368
-            movi @t0, 4293190888
+            movi @t0, 4292861925
             r0 := t0
             goto .ret
             else
@@ -2845,7 +2845,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:374
-            movi @t0, 4292664802
+            movi @t0, 4292138717
             r0 := t0
             goto .ret
             else
@@ -2858,7 +2858,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:377
-            movi @t0, 4293059559
+            movi @t0, 4292533474
             r0 := t0
             goto .ret
             else
@@ -2871,7 +2871,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:380
-            movi @t0, 4292401631
+            movi @t0, 4291810010
             r0 := t0
             goto .ret
             else
@@ -2884,7 +2884,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:383
-            movi @t0, 4294638332
+            movi @t0, 4294769917
             r0 := t0
             goto .ret
             else
@@ -2897,7 +2897,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:386
-            movi @t0, 4294111989
+            movi @t0, 4294243575
             r0 := t0
             goto .ret
             else
@@ -2910,7 +2910,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:389
-            movi @t0, 4293059302
+            movi @t0, 4292861926
             r0 := t0
             goto .ret
             else
@@ -2923,7 +2923,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:392
-            movi @t0, 4293717231
+            movi @t0, 4293585904
             r0 := t0
             goto .ret
             else
@@ -2936,7 +2936,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:395
-            movi @t0, 4292664545
+            movi @t0, 4292204510
             r0 := t0
             goto .ret
             else
@@ -2949,7 +2949,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:398
-            movi @t0, 4294177781
+            movi @t0, 4293914611
             r0 := t0
             goto .ret
             else
@@ -2975,7 +2975,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:404
-            movi @t0, 4293914610
+            movi @t0, 4293520110
             r0 := t0
             goto .ret
             else
@@ -2988,7 +2988,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:407
-            movi @t0, 4294440953
+            movi @t0, 4294243832
             r0 := t0
             goto .ret
             else
@@ -3001,7 +3001,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:410
-            movi @t0, 4293191146
+            movi @t0, 4292731110
             r0 := t0
             goto .ret
             else
@@ -3014,7 +3014,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:413
-            movi @t0, 4292664802
+            movi @t0, 4291875803
             r0 := t0
             goto .ret
             else
@@ -3027,7 +3027,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:416
-            movi @t0, 939524096
+            movi @t0, 1308622848
             r0 := t0
             goto .ret
             else
@@ -3040,7 +3040,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:419
-            movi @t0, 1442840576
+            movi @t0, 1879048192
             r0 := t0
             goto .ret
             else
@@ -3144,7 +3144,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:444
-            movi @t0, 4291086030
+            movi @t0, 4289638844
             r0 := t0
             goto .ret
             else
@@ -3239,7 +3239,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:466
-            movi @t0, 469762048
+            movi @t0, 637534208
             r0 := t0
             goto .ret
             else
@@ -3252,7 +3252,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:470
-            movi @t0, 939524096
+            movi @t0, 973078528
             r0 := t0
             goto .ret
             else
@@ -3265,7 +3265,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:474
-            movi @t0, 637534208
+            movi @t0, 1006632960
             r0 := t0
             goto .ret
             else
@@ -3330,7 +3330,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:490
-            movi @t0, 4292138459
+            movi @t0, 4291414995
             r0 := t0
             goto .ret
             else
@@ -3343,7 +3343,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:493
-            movi @t0, 4291414994
+            movi @t0, 4290625481
             r0 := t0
             goto .ret
             else
@@ -3466,7 +3466,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:522
-            movi @t0, 1895101944
+            movi @t0, 2062874104
             r0 := t0
             goto .ret
             else
@@ -3493,7 +3493,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:529
-            movi @t0, 268435456
+            movi @t0, 469762048
             r0 := t0
             goto .ret
             else
@@ -3506,7 +3506,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:532
-            movi @t0, 520093696
+            movi @t0, 771751936
             r0 := t0
             goto .ret
             else
@@ -3519,7 +3519,7 @@ resolve_builtin_token:
             goto .ret
             end
         // @loc css.hydro:535
-            movi @t0, 771751936
+            movi @t0, 1107296256
             r0 := t0
             goto .ret
             end
@@ -15707,7 +15707,7 @@ _hstr_12531:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=c141c488d59a622b1c955dfb40ebc190ae20d25c5add96686074c96f95116efe
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=36dcdb263b17783fec7d6620360ab634954421f91be9805130b40d02381ff601
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1caf2dda1a05cf76793ceb6941bda1263f1b1f7a3f7f92179b8f433fa628d4d3
