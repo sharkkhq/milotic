@@ -462,6 +462,7 @@ MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out
 
 /* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
 MILOTIC_ABI int32_t     milotic_find(const milotic_ctx_t *ctx, const char *id_ptr, size_t id_len);
+MILOTIC_ABI uint32_t    milotic_get_node_rect(const milotic_ctx_t *ctx, int32_t node_id, milotic_rect_t *out_rect);
 MILOTIC_ABI uint32_t    milotic_get_viewport_rect(const milotic_ctx_t *ctx, const char *id, milotic_viewport_rect_t *out);
 MILOTIC_ABI int32_t     milotic_add_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
@@ -480,7 +481,7 @@ MILOTIC_ABI uint32_t    milotic_set_disabled(milotic_ctx_t *ctx, int32_t node_id
 MILOTIC_ABI uint32_t    milotic_set_icon(milotic_ctx_t *ctx, int32_t node_id, const char *icon_ptr, size_t icon_len);
 MILOTIC_ABI uint32_t    milotic_set_tooltip(milotic_ctx_t *ctx, int32_t node_id, const char *tip_ptr, size_t tip_len);
 MILOTIC_ABI uint32_t    milotic_set_active_child(milotic_ctx_t *ctx, int32_t stack_id, const char *child_id_ptr, size_t child_id_len);
-MILOTIC_ABI void        milotic_focus(milotic_ctx_t *ctx, int32_t node_id);
+MILOTIC_ABI uint32_t    milotic_focus(milotic_ctx_t *ctx, int32_t node_id);
 MILOTIC_ABI void        milotic_scroll_to(milotic_ctx_t *ctx, int32_t node_id, int32_t scroll_y_pt);
 
 /* ---- 7. Overlays (Menu, Popover, Dialog, File Chooser) ---- */

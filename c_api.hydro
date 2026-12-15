@@ -941,9 +941,30 @@ region text
         return rc
     end
 
-    export function milotic_focus(ctx: *MiloticCtx, node_id: i32)
-        if (ctx as u64) == 0 then return end
+    export function milotic_focus(ctx: *MiloticCtx, node_id: i32): u32
+        if (ctx as u64) == 0 then return 0 end
+        if node_id < 0 or (node_id as u32) >= ctx.tree.node_count then
+            milotic.set_focus(&ctx.tree, -1)
+            return 0
+        end
+        local n: *const types.Node = types.node_const(&ctx.tree, node_id)
+        if n.tag == types.Tag.None or (n.state_flags & types.STATE_DISABLED) ~= 0 then
+            return 0
+        end
         milotic.set_focus(&ctx.tree, node_id)
+        return 1
+    end
+
+    export function milotic_get_node_rect(ctx: *const MiloticCtx, node_id: i32, out_rect: *MiloticRect): u32
+        if (ctx as u64) == 0 or (out_rect as u64) == 0 then return 0 end
+        if node_id < 0 or (node_id as u32) >= ctx.tree.node_count then return 0 end
+        local n: *const types.Node = types.node_const(&ctx.tree, node_id)
+        if n.tag == types.Tag.None then return 0 end
+        out_rect.x = n.box_px.x
+        out_rect.y = n.box_px.y
+        out_rect.w = n.box_px.w
+        out_rect.h = n.box_px.h
+        return 1
     end
 
     export function milotic_scroll_to(ctx: *MiloticCtx, node_id: i32, scroll_y_pt: i32)

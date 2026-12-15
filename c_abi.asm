@@ -66,6 +66,7 @@ alias milotic_cursor              = capi.milotic_cursor
 alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
 alias milotic_poll_event          = capi.milotic_poll_event
 alias milotic_find                = capi.milotic_find
+alias milotic_get_node_rect       = capi.milotic_get_node_rect
 alias milotic_get_viewport_rect   = capi.milotic_get_viewport_rect
 alias milotic_add_node            = capi.milotic_add_node
 alias milotic_clear_children      = capi.milotic_clear_children
@@ -129,6 +130,7 @@ export milotic_cursor, function
 export milotic_has_pointer_capture, function
 export milotic_poll_event, function
 export milotic_find, function
+export milotic_get_node_rect, function
 export milotic_get_viewport_rect, function
 export milotic_add_node, function
 export milotic_clear_children, function
