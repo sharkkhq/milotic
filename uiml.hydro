@@ -505,6 +505,13 @@ region text
                 n.widget_flags |= types.WFLAG_FRAMELESS
             end
             return true
+        elseif types.bytes_equal(name_ptr, name_len, "first-click", 11) then
+            if types.bytes_equal(vptr, vlen, "true", 4) then
+                n.widget_flags |= types.WFLAG_FIRST_CLICK
+            else
+                n.widget_flags &= (~types.WFLAG_FIRST_CLICK)
+            end
+            return true
         elseif types.bytes_equal(name_ptr, name_len, "direction", 9) then
             if types.bytes_equal(vptr, vlen, "row", 3) or types.bytes_equal(vptr, vlen, "horizontal", 10) then
                 n.widget_flags |= types.WFLAG_ROW_DIR

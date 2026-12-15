@@ -11084,7 +11084,7 @@ paint_scene_hot_corners:
             mem64[stack + frame.l13] = t0
         // @loc desktop_preview.hydro:1104
             t0 = mem64[r_s0]
-            t0 = mem32[t0 + 9396]
+            t0 = mem32[t0 + 9404]
             if t0 ~= 0 then
         // @loc desktop_preview.hydro:1105
             movi @t0, 65536
@@ -13383,7 +13383,7 @@ paint:
             mem64[stack + frame.l6] = t0
         // @loc desktop_preview.hydro:1283
             t0 = mem64[stack + frame.l6]
-            t0 += 272
+            t0 += 276
             mem64[stack + frame.l7] = t0
         // @loc desktop_preview.hydro:1284
             t0 = mem64[stack + frame.l7]
@@ -13475,7 +13475,7 @@ paint:
             mem64[stack + frame.l12] = t0
         // @loc desktop_preview.hydro:1291
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
@@ -13490,7 +13490,7 @@ paint:
             mem64[stack + frame.l13] = t0
         // @loc desktop_preview.hydro:1292
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
@@ -13506,7 +13506,7 @@ paint:
         // @loc desktop_preview.hydro:1293
             a0 = 0
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.l9]
             t0 -= t1
@@ -13522,7 +13522,7 @@ paint:
         // @loc desktop_preview.hydro:1294
             a0 = 0
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 = mem64[stack + frame.l11]
             t0 -= t1
@@ -14732,7 +14732,7 @@ paint:
         // @loc desktop_preview.hydro:1417
             a0 := r_s1
             t0 = mem64[stack + frame.l0]
-            t0 = mem32[t0 + 9396]
+            t0 = mem32[t0 + 9404]
             a1 := t0
             invoke dock_expand_q16
             t0 := r0
@@ -15679,7 +15679,7 @@ end
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=da24280080c7b634793026c326b352b919cec345654972f4aed01d3641e231f2
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=f6161e98aa3d48ac96de86d446e8b5cf6cdaf052b07365a9939b682e4dd7dc78
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=90ab9d65af546356bd67808bedc0a1be3fccca75d461a1d570c319ac4f8d7a5b
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200

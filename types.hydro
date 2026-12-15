@@ -144,14 +144,18 @@ export const STATE_FIRST: u8    = 0x40
 export const STATE_LAST: u8     = 0x80
 
 // Node auxiliary widget flags
-export const WFLAG_MIXED: u8         = 0x01
-export const WFLAG_RESIZABLE: u8     = 0x02
-export const WFLAG_FRAMELESS: u8     = 0x04
-export const WFLAG_HIDDEN: u8        = 0x08
-export const WFLAG_DIRTY: u8         = 0x10
-export const WFLAG_CUSTOM_SPLIT: u8  = 0x20
-export const WFLAG_ROW_DIR: u8       = 0x40
-export const WFLAG_LINE_BREAK: u8    = 0x80
+export const WFLAG_MIXED: u16        = 0x0001
+export const WFLAG_RESIZABLE: u16    = 0x0002
+export const WFLAG_FRAMELESS: u16    = 0x0004
+export const WFLAG_HIDDEN: u16       = 0x0008
+export const WFLAG_DIRTY: u16        = 0x0010
+export const WFLAG_CUSTOM_SPLIT: u16 = 0x0020
+export const WFLAG_ROW_DIR: u16      = 0x0040
+export const WFLAG_LINE_BREAK: u16   = 0x0080
+export const WFLAG_FIRST_CLICK: u16  = 1 << 9
+
+// Pointer event flags (matches Emerald protocol.asm POINTER_FLAG_*)
+export const POINTER_FLAG_ACTIVATING: u32 = 1
 
 // Canonical Widget Chrome Geometry Constants (logical pt; shared across layout, render & hit-test)
 export const ICON_DEFAULT_PT: i32          = 16
@@ -376,6 +380,12 @@ export const EVENT_KEY_ACCEL: u32       = 17
 export const EVENT_CHOOSER_NAV: u32     = 18
 export const EVENT_CHOOSER_CONFIRM: u32 = 19
 export const EVENT_CHOOSER_CANCEL: u32  = 20
+export const EVENT_DIALOG_CANCEL: u32   = 21
+
+// Dialog scope (Window-scoped sheet vs App/System centered modal)
+export const DIALOG_SCOPE_WINDOW: u8    = 0
+export const DIALOG_SCOPE_APP: u8       = 1
+export const DIALOG_SCOPE_SYSTEM: u8    = 2
 
 // Active pointer drag modes
 export const DRAG_NONE: u8        = 0
@@ -394,9 +404,11 @@ export const MENU_ITEM_TEXT_CUT: u8     = 5
 export const MENU_ITEM_TEXT_COPY: u8    = 6
 export const MENU_ITEM_TEXT_PASTE: u8   = 7
 export const MENU_ITEM_TEXT_SELALL: u8  = 8
+export const MENU_ITEM_TEXT_UNDO: u8    = 9
 
 export const MENU_FLAG_DISABLED: u8     = 0x01
 export const MENU_FLAG_DESTRUCTIVE: u8  = 0x02
+export const MENU_FLAG_CHECKED: u8      = 1 << 2
 
 // Floating anchor modes (shared across Menus, Tooltips, Popovers, Toasts & Dialogs)
 export const ANCHOR_CURSOR: u8          = 0
@@ -509,6 +521,7 @@ export const HID_C: u32         = 0x06
 export const HID_V: u32         = 0x19
 export const HID_W: u32         = 0x1A
 export const HID_X: u32         = 0x1B
+export const HID_Z: u32         = 0x1D
 export const HID_ENTER: u32     = 0x28
 export const HID_ESC: u32       = 0x29
 export const HID_BACKSPACE: u32 = 0x2A
@@ -698,10 +711,12 @@ export struct Node
     tag:           Tag
     slot:          u8
     state_flags:   u8
-    widget_flags:  u8
     class_count:   u8
-    text_cap:      u8
+    widget_flags:  u16
     icon_size:     u16
+    text_cap:      u8
+    _pad_n0:       u8
+    _pad_n1:       u16
     class_hashes:  [8]u32
     id:            Span
     text:          Span
@@ -950,7 +965,8 @@ export struct MenuItem
     icon:         [48]u8
     shortcut:     [16]u8
     callback:     [48]u8
-    item_id:      [32]u8
+    item_id:      [31]u8
+    checked:      u8
 end
 const assert(sizeof(MenuItem) == 192)
 
@@ -1058,9 +1074,13 @@ export struct OverlayDialog
     cancel_len:         u8
     confirm_len:        u8
     cb_len:             u8
-    has_place:          u8
-    resolved_placement: u8
-    place:              MenuPlaceSpec
+    has_place:            u8
+    resolved_placement:   u8
+    scope:                u8
+    focused_btn:          u8
+    confirm_user_focused: u8
+    _pad_dlg:             u8
+    place:                MenuPlaceSpec
     box_pt:             Rect
     cancel_rect_pt:     Rect
     confirm_rect_pt:    Rect
@@ -1210,6 +1230,19 @@ export struct PreviewSpec
 end
 const assert(sizeof(PreviewSpec) == 72)
 
+export const TEXT_UNDO_CAP: u32 = 8
+export const TEXT_UNDO_MAX_LEN: u32 = 128
+
+export struct TextUndoEntry
+    node_id:    i32
+    caret:      u32
+    sel_anchor: i32
+    len:        u16
+    _pad:       u16
+    text:       [128]u8
+end
+const assert(sizeof(TextUndoEntry) == 144)
+
 export struct Tree
     nodes:           *Node
     node_cap:        u32
@@ -1294,6 +1327,12 @@ export struct Tree
     chrome_order:           u8
     chrome_style:           u8
     has_backdrop_blur:      u8
+    undo_head:              u16
+    undo_count:             u16
+    redo_count:             u16
+    click_count:            u8
+    _pad_undo:              u8
+    undo_ring:              [8]TextUndoEntry
 end
 
 // ============================================================================
@@ -1488,6 +1527,10 @@ region text
         tree.dialog.pressed_btn = 0
         tree.dialog.has_place = 0
         tree.dialog.resolved_placement = PLACE_CENTER
+        tree.dialog.scope = DIALOG_SCOPE_WINDOW
+        tree.dialog.focused_btn = 2
+        tree.dialog.confirm_user_focused = 0
+        tree.dialog._pad_dlg = 0
         tree.dialog.place.anchor_mode = ANCHOR_VIEWPORT
         tree.dialog.place.placement = PLACE_CENTER
         tree.dialog.place.opts = PLACE_OPT_SHIFT
@@ -1536,6 +1579,11 @@ region text
         tree.chrome_order = WINCTRL_ORDER_CMM
         tree.chrome_style = CHROME_STYLE_SYMBOLIC
         tree.has_backdrop_blur = 0
+        tree.undo_head = 0
+        tree.undo_count = 0
+        tree.redo_count = 0
+        tree.click_count = 0
+        tree._pad_undo = 0
         tree.reduce_motion = 0
         tree.prev_theme = color.THEME_LIGHT as u32
         tree.prev_accent = color.ACCENT_BLUE as u32
@@ -3285,11 +3333,12 @@ region text
         it.kind = spec.kind
         if (spec.flags & MENU_FLAG_DISABLED) ~= 0 then it.disabled = 1 else it.disabled = 0 end
         if (spec.flags & MENU_FLAG_DESTRUCTIVE) ~= 0 then it.destructive = 1 else it.destructive = 0 end
+        if (spec.flags & MENU_FLAG_CHECKED) ~= 0 then it.checked = 1 else it.checked = 0 end
         it.label_len = copy_clamped(&it.label[0], 40, spec.label_ptr, spec.label_len)
         it.icon_len = copy_clamped(&it.icon[0], 48, spec.icon_ptr, spec.icon_len)
         it.shortcut_len = copy_clamped(&it.shortcut[0], 16, spec.shortcut_ptr, spec.shortcut_len)
         it.cb_len = copy_clamped(&it.callback[0], 48, spec.cb_ptr, spec.cb_len)
-        it.id_len = copy_clamped(&it.item_id[0], 32, spec.id_ptr, spec.id_len)
+        it.id_len = copy_clamped(&it.item_id[0], 31, spec.id_ptr, spec.id_len)
         tree.menu.item_count = (idx + 1) as u8
         return true
     end
@@ -3301,14 +3350,18 @@ region text
             return
         end
         local has_icons: bool = false
+        local has_checks: bool = false
         for i in 0 ..< cnt do
             if tree.menu.items[i as u64].icon_len > 0 then
                 has_icons = true
-                break
+            end
+            if tree.menu.items[i as u64].checked ~= 0 then
+                has_checks = true
             end
         end
         local icon_pad: i32 = 0
-        if has_icons then icon_pad = 24 end
+        if has_icons then icon_pad += 24 end
+        if has_checks then icon_pad += 18 end
 
         local sp: *const MenuPlaceSpec = &tree.menu.place
         local max_w: i32 = sp.max_width
@@ -3433,6 +3486,38 @@ region text
         return true
     end
 
+    export function dialog_is_sheet(tree: *const Tree): bool
+        local d: *const OverlayDialog = &tree.dialog
+        if d.scope ~= DIALOG_SCOPE_WINDOW then
+            return false
+        end
+        if d.place.anchor_mode ~= ANCHOR_VIEWPORT then
+            return false
+        end
+        if d.has_place ~= 0 and d.place.placement ~= PLACE_CENTER then
+            return false
+        end
+        if tree.header_id < 0 or (tree.header_id as u32) >= tree.node_count then
+            return false
+        end
+        return tree.nodes[tree.header_id as u64].box_pt.h > 0
+    end
+
+    export function chooser_is_sheet(tree: *const Tree): bool
+        if tree.header_id < 0 or (tree.header_id as u32) >= tree.node_count then
+            return false
+        end
+        return tree.nodes[tree.header_id as u64].box_pt.h > 0
+    end
+
+    export function dialog_set_scope(tree: *Tree, scope: u8)
+        tree.dialog.scope = scope
+        if tree.dialog.visible ~= 0 then
+            dialog_layout(tree)
+            tree.dirty_full = 1
+        end
+    end
+
     export function dialog_layout(tree: *Tree)
         local d: *OverlayDialog = &tree.dialog
         local vw: i32 = tree.viewport_w
@@ -3504,6 +3589,21 @@ region text
         local dx: i32 = solved.x
         local dy: i32 = solved.y
 
+        if dialog_is_sheet(tree) then
+            local hdr: *const Node = &tree.nodes[tree.header_id as u64]
+            local hdr_bot: i32 = hdr.box_pt.y + hdr.box_pt.h
+            if dh < 164 then dh = 164 end
+            dx = (vw - dw) >> 1
+            if dx < 8 then dx = 8 end
+            dy = hdr_bot
+            if dy + dh > vh - 8 then
+                local avail_h: i32 = (vh - 8) - dy
+                if avail_h >= 140 then
+                    dh = avail_h
+                end
+            end
+        end
+
         d.box_pt.x = dx
         d.box_pt.y = dy
         d.box_pt.w = dw
@@ -3546,7 +3646,17 @@ region text
             d.confirm_len = copy_clamped(&d.confirm_label[0], 24, "OK", 2)
         end
         d.cb_len = copy_clamped(&d.confirm_cb[0], 48, spec.cb_ptr, spec.cb_len)
-        if spec.destructive ~= 0 then d.destructive = 1 else d.destructive = 0 end
+        if spec.destructive ~= 0 then
+            d.destructive = 1
+            d.focused_btn = 1
+            d.confirm_user_focused = 0
+        else
+            d.destructive = 0
+            d.focused_btn = 2
+            d.confirm_user_focused = 1
+        end
+        d.scope = DIALOG_SCOPE_WINDOW
+        d._pad_dlg = 0
 
         local use_place: bool = ((place as u64) ~= 0)
         if use_place then
@@ -3639,6 +3749,16 @@ region text
         local cy: i32 = (vh - ch) >> 1
         if cx < 8 then cx = 8 end
         if cy < 8 then cy = 8 end
+
+        if chooser_is_sheet(tree) then
+            local hdr: *const Node = &tree.nodes[tree.header_id as u64]
+            local hdr_bot: i32 = hdr.box_pt.y + hdr.box_pt.h
+            local avail_h: i32 = (vh - 12) - hdr_bot
+            if avail_h >= 220 then
+                if ch > avail_h then ch = avail_h end
+                cy = hdr_bot
+            end
+        end
 
         fc.box_pt.x = cx
         fc.box_pt.y = cy
@@ -3910,7 +4030,7 @@ region text
         end
         local n: *Node = node_ptr(tree, node_id)
         local old_sf: u8 = n.state_flags
-        local old_wf: u8 = n.widget_flags
+        local old_wf: u16 = n.widget_flags
         n.widget_flags &= (~WFLAG_MIXED)
         if checked ~= 0 then
             n.state_flags |= STATE_CHECKED

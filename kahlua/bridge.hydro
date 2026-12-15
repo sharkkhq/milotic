@@ -1649,6 +1649,8 @@ region text
                 if extract_bool(&fv[0]) ~= 0 then sp.flags |= mtypes.MENU_FLAG_DISABLED end
                 tbl_get(itbl, "destructive", 11, &fv[0])
                 if extract_bool(&fv[0]) ~= 0 then sp.flags |= mtypes.MENU_FLAG_DESTRUCTIVE end
+                tbl_get(itbl, "checked", 7, &fv[0])
+                if extract_bool(&fv[0]) ~= 0 then sp.flags |= mtypes.MENU_FLAG_CHECKED end
                 milotic.menu_add_item(tree, &sp)
             end
         end
@@ -2246,6 +2248,7 @@ region text
             local dplace: mtypes.MenuPlaceSpec
             init_place_spec(&dplace, mtypes.ANCHOR_VIEWPORT, mtypes.PLACE_CENTER, 8, vw, vh)
             local use_placed: bool = false
+            local dscope: u8 = mtypes.DIALOG_SCOPE_WINDOW
 
             local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
             if klua.kahlua_val_tag(a0) == (klua.KAHLUA_TAG_TABLE as u32) then
@@ -2264,6 +2267,12 @@ region text
                 if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.confirm_ptr = p; ds.confirm_len = l end
                 tbl_get(dtbl, "destructive", 11, &fv[0])
                 ds.destructive = extract_bool(&fv[0])
+                tbl_get(dtbl, "scope", 5, &fv[0])
+                if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then
+                    local sp_p, sp_l = klua.kahlua_val_as_str(&fv[0])
+                    if mtypes.bytes_equal(sp_p, sp_l, "app", 3) then dscope = mtypes.DIALOG_SCOPE_APP
+                    elseif mtypes.bytes_equal(sp_p, sp_l, "system", 6) then dscope = mtypes.DIALOG_SCOPE_SYSTEM end
+                end
                 tbl_get(dtbl, "on_confirm", 10, &fv[0])
                 if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(dtbl, "callback", 8, &fv[0]) end
                 if klua.kahlua_val_tag(&fv[0]) == (klua.KAHLUA_TAG_STR as u32) then local p, l = klua.kahlua_val_as_str(&fv[0]); ds.cb_ptr = p; ds.cb_len = l end
@@ -2283,6 +2292,9 @@ region text
 
             if use_placed then milotic.dialog_show_placed(tree, &ds, &dplace)
             else milotic.dialog_show(tree, &ds) end
+            if dscope ~= mtypes.DIALOG_SCOPE_WINDOW then
+                milotic.dialog_set_scope(tree, dscope)
+            end
             b.need_paint = 1
             return 0, true
 

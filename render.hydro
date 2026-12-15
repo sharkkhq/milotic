@@ -4326,10 +4326,13 @@ region text
 
         local cnt: u32 = tree.menu.item_count as u32
         local has_icons: bool = false
+        local has_checks: bool = false
         for k in 0 ..< cnt do
             if tree.menu.items[k as u64].icon_len > 0 then
                 has_icons = true
-                break
+            end
+            if tree.menu.items[k as u64].checked ~= 0 then
+                has_checks = true
             end
         end
 
@@ -4352,7 +4355,10 @@ region text
 
             local is_hov: bool = ((i as i32) == (tree.menu.hovered as i32)) and (it.disabled == 0)
             if is_hov then
-                local hcol: u32 = css.token_color(tree, css.TOK_HOVER_TINT)
+                local hcol: u32 = css.token_color(tree, css.TOK_ACCENT_500)
+                if it.destructive ~= 0 then
+                    hcol = css.token_color(tree, css.TOK_DESTRUCTIVE)
+                end
                 local hbox: surf.RoundedBoxSpec
                 hbox.x = rx
                 hbox.y = ry
@@ -4371,6 +4377,12 @@ region text
             local fg: u32 = css.token_color(tree, css.TOK_TEXT_PRIMARY)
             if it.disabled ~= 0 then
                 fg = css.token_color(tree, css.TOK_TEXT_DISABLED)
+            elseif is_hov then
+                if it.destructive ~= 0 then
+                    fg = 0xFFFFFFFF
+                else
+                    fg = css.token_color(tree, css.TOK_ACCENT_ON_FILL)
+                end
             elseif it.destructive ~= 0 then
                 fg = css.token_color(tree, css.TOK_DESTRUCTIVE_TEXT)
             end
@@ -4379,6 +4391,27 @@ region text
             local pad_l: i32 = math.scale_q16(8, sc)
             local isz: i32 = math.scale_q16(16, sc)
             local text_x: i32 = rx + pad_l
+            if has_checks then
+                local chk_w: i32 = math.scale_q16(14, sc)
+                if it.checked ~= 0 then
+                    local ckr: types.Rect
+                    make_rect(text_x, ry + ((rh - chk_w) >> 1), chk_w, chk_w, &ckr)
+                    if not draw_icon_exact(ctx, "object-select-symbolic", 22, &ckr, fg) then
+                        local stroke_px: i32 = math.scale_q16_min1(2, sc)
+                        local x0: i32 = ckr.x + math.scale_q16(2, sc)
+                        local y0: i32 = ckr.y + (chk_w >> 1)
+                        local xm: i32 = ckr.x + math.scale_q16(5, sc)
+                        local ym: i32 = ckr.y + chk_w - math.scale_q16(3, sc)
+                        local x1: i32 = ckr.x + chk_w - math.scale_q16(2, sc)
+                        local y1: i32 = ckr.y + math.scale_q16(3, sc)
+                        local ls1: sink.LineSpec = { x0 = x0, y0 = y0, x1 = xm, y1 = ym, width = stroke_px, color_argb = fg }
+                        local ls2: sink.LineSpec = { x0 = xm, y0 = ym, x1 = x1, y1 = y1, width = stroke_px, color_argb = fg }
+                        sink.draw_line(ctx, &ls1)
+                        sink.draw_line(ctx, &ls2)
+                    end
+                end
+                text_x += math.scale_q16(18, sc)
+            end
             if has_icons then
                 if it.icon_len > 0 then
                     local icr: types.Rect
@@ -4400,6 +4433,12 @@ region text
                 local sc_fg: u32 = css.token_color(tree, css.TOK_TEXT_SECONDARY)
                 if it.disabled ~= 0 then
                     sc_fg = css.token_color(tree, css.TOK_TEXT_DISABLED)
+                elseif is_hov then
+                    if it.destructive ~= 0 then
+                        sc_fg = color.scale_alpha(0xFFFFFFFF, 215)
+                    else
+                        sc_fg = color.scale_alpha(css.token_color(tree, css.TOK_ACCENT_ON_FILL), 215)
+                    end
                 end
                 local sts: TextDrawSpec
                 make_text_spec(&sts, rx + rw - sc_reserve - pad_l, ry, sc_reserve, rh, color.scale_alpha(sc_fg, alpha_u8))
@@ -4432,19 +4471,39 @@ region text
         local accent500: u32 = css.token_color(tree, css.TOK_ACCENT_500)
         local red500: u32 = css.token_color(tree, css.TOK_DESTRUCTIVE)
 
-        // 1. Modal dim scrim over entire surface (ultra-subtle dim when anchored to widget/cursor)
+        local is_sheet: bool = types.dialog_is_sheet(tree)
+        local scrim_y: i32 = 0
+        if is_sheet then
+            local hdr: *const types.Node = types.node_const(tree, tree.header_id)
+            scrim_y = hdr.box_px.y + hdr.box_px.h
+        end
+        local vpw: i32 = sink.viewport_w(ctx)
+        local vph: i32 = sink.viewport_h(ctx)
+
+        // 1. Modal dim scrim (content area below <header-bar> for window-scoped sheets; full viewport for app/system modals)
         local scrim_c: u32 = 0x66000000
         if d.has_place ~= 0 and d.place.anchor_mode ~= types.ANCHOR_VIEWPORT then
             scrim_c = 0x18000000
         end
-        fill_solid_rect(ctx, 0, 0, sink.viewport_w(ctx), sink.viewport_h(ctx), color.scale_alpha(scrim_c, alpha_u8))
+        fill_solid_rect(ctx, 0, scrim_y, vpw, i32_max(0, vph - scrim_y), color.scale_alpha(scrim_c, alpha_u8))
+
+        local sheet_clip: types.ClipRect
+        local pushed_sheet_clip: bool = false
+        if is_sheet then
+            pushed_sheet_clip = sink.push_clip(ctx, 0, scrim_y, vpw, vph, &sheet_clip)
+        end
 
         local rise_px: i32 = math.scale_q16(motion.lerp_i32(6, 0, q16), sc)
+        if is_sheet then
+            rise_px = math.scale_q16(motion.lerp_i32(-10, 0, q16), sc)
+        end
         local dx: i32 = math.scale_q16(d.box_pt.x, sc)
         local dy: i32 = math.scale_q16(d.box_pt.y, sc) + rise_px
         local dw: i32 = math.scale_q16(d.box_pt.w, sc)
         local dh: i32 = math.scale_q16(d.box_pt.h, sc)
         local rad: i32 = math.scale_q16(8, sc)
+        local rad_top: i32 = rad
+        if is_sheet then rad_top = 0 end
 
         // 2. Dialog drop shadow & card
         local elev: effects.ElevationSpec = {
@@ -4463,8 +4522,8 @@ region text
         card.y = dy
         card.width = dw
         card.height = dh
-        card.radius_tl = rad
-        card.radius_tr = rad
+        card.radius_tl = rad_top
+        card.radius_tr = rad_top
         card.radius_br = rad
         card.radius_bl = rad
         card.border_width_px = bdr_px
@@ -4579,6 +4638,22 @@ region text
         fts.scale_q16 = tsc
         fts.align = types.TEXT_CENTER
         draw_text_in_rect(ctx, &st_btn, &d.confirm_label[0], d.confirm_len as u64, &fts)
+
+        // 6. Keyboard focus ring around the active dialog button (Cancel or Confirm)
+        local btn_rad: types.Edges
+        btn_rad.top = 4
+        btn_rad.right = 4
+        btn_rad.bottom = 4
+        btn_rad.left = 4
+        if d.focused_btn == 1 then
+            paint_focus_ring_rect(tree, ctx, &cr, &btn_rad, sc, alpha_u8 as u8)
+        elseif d.focused_btn == 2 then
+            paint_focus_ring_rect(tree, ctx, &fr, &btn_rad, sc, alpha_u8 as u8)
+        end
+
+        if pushed_sheet_clip then
+            sink.pop_clip(ctx, &sheet_clip)
+        end
     end
 
     // Paint centered elementary native File Chooser modal sheet
@@ -4597,15 +4672,35 @@ region text
         local accent500: u32 = render_accent_shade(tree, color.SHADE_500 as u32)
         local accent700: u32 = render_accent_shade(tree, color.SHADE_700 as u32)
 
-        // 1. Modal dim backdrop scrim
-        fill_solid_rect(ctx, 0, 0, sink.viewport_w(ctx), sink.viewport_h(ctx), color.scale_alpha(0x66000000, alpha_u8))
+        local is_sheet: bool = types.chooser_is_sheet(tree)
+        local scrim_y: i32 = 0
+        if is_sheet then
+            local hdr: *const types.Node = types.node_const(tree, tree.header_id)
+            scrim_y = hdr.box_px.y + hdr.box_px.h
+        end
+        local vpw: i32 = sink.viewport_w(ctx)
+        local vph: i32 = sink.viewport_h(ctx)
+
+        // 1. Modal dim backdrop scrim (un-scrimmed header bar when attached as window sheet)
+        fill_solid_rect(ctx, 0, scrim_y, vpw, i32_max(0, vph - scrim_y), color.scale_alpha(0x66000000, alpha_u8))
+
+        local sheet_clip: types.ClipRect
+        local pushed_sheet_clip: bool = false
+        if is_sheet then
+            pushed_sheet_clip = sink.push_clip(ctx, 0, scrim_y, vpw, vph, &sheet_clip)
+        end
 
         local rise_px: i32 = math.scale_q16(motion.lerp_i32(6, 0, q16), sc)
+        if is_sheet then
+            rise_px = math.scale_q16(motion.lerp_i32(-10, 0, q16), sc)
+        end
         local bx: i32 = math.scale_q16(fc.box_pt.x, sc)
         local by: i32 = math.scale_q16(fc.box_pt.y, sc) + rise_px
         local bw: i32 = math.scale_q16(fc.box_pt.w, sc)
         local bh: i32 = math.scale_q16(fc.box_pt.h, sc)
         local rad: i32 = math.scale_q16(8, sc)
+        local rad_top: i32 = rad
+        if is_sheet then rad_top = 0 end
 
         // 2. Sheet elevation shadow & card
         local elev: effects.ElevationSpec = {
@@ -4622,7 +4717,7 @@ region text
         local rad4: i32 = math.scale_q16(4, sc)
         local card: surf.CornerBoxSpec = {
             x = bx, y = by, width = bw, height = bh,
-            radius_tl = rad, radius_tr = rad, radius_br = rad, radius_bl = rad,
+            radius_tl = rad_top, radius_tr = rad_top, radius_br = rad, radius_bl = rad,
             fill_top_argb = css.token_color(tree, css.TOK_CARD_BG_TOP),
             fill_bottom_argb = css.token_color(tree, css.TOK_CARD_BG_BOTTOM),
             border_argb = css.token_color(tree, css.TOK_BORDER_SUBTLE),
@@ -4946,6 +5041,90 @@ region text
         else
             draw_text_in_rect(ctx, &st_btn, "Open", 4, &ots)
         end
+
+        if pushed_sheet_clip then
+            sink.pop_clip(ctx, &sheet_clip)
+        end
+    end
+
+    // Paint crisp 10x5pt triangular caret on an anchored popover pointing toward anchor_node_id
+    function paint_popover_caret(tree: *const types.Tree, ctx: *const types.PaintContext, pop: *const types.Node, sc: u32, xf: *const types.PaintXform)
+        local anc_id: i32 = tree.popover.anchor_node_id
+        if anc_id < 0 or (anc_id as u32) >= tree.node_count then
+            return
+        end
+        local anc: *const types.Node = types.node_const(tree, anc_id)
+        if anc.box_px.w <= 0 or anc.box_px.h <= 0 then
+            return
+        end
+        local px: i32 = pop.box_px.x + xf.dx_px
+        local py: i32 = pop.box_px.y + xf.dy_px
+        local pw: i32 = pop.box_px.w
+        local ph: i32 = pop.box_px.h
+        local h_px: i32 = math.scale_q16_min1(5, sc)
+        local bdr_px: i32 = math.scale_q16_min1(1, sc)
+        local pad_px: i32 = math.scale_q16(12, sc)
+
+        local fill_c: u32 = pop.style.bg_color0
+        if pop.style.bg_kind == types.BG_NONE then
+            fill_c = css.token_color(tree, css.TOK_CARD_BG_TOP)
+        end
+        local bdr_c: u32 = pop.style.border_c_top
+        if bdr_c == 0 then
+            bdr_c = css.token_color(tree, css.TOK_BORDER_SUBTLE)
+        end
+        fill_c = color.scale_alpha(fill_c, xf.alpha_u8 as u32)
+        bdr_c = color.scale_alpha(bdr_c, xf.alpha_u8 as u32)
+
+        local pl: u8 = tree.popover.resolved_placement
+        local is_bottom: bool = (pl == types.PLACE_BOTTOM or pl == types.PLACE_BOTTOM_START or pl == types.PLACE_BOTTOM_END)
+        local is_top: bool = (pl == types.PLACE_TOP or pl == types.PLACE_TOP_START or pl == types.PLACE_TOP_END)
+        local is_right: bool = (pl == types.PLACE_RIGHT or pl == types.PLACE_RIGHT_START or pl == types.PLACE_RIGHT_END)
+        local is_left: bool = (pl == types.PLACE_LEFT or pl == types.PLACE_LEFT_START or pl == types.PLACE_LEFT_END)
+
+        if is_bottom or is_top then
+            local cx: i32 = anc.box_px.x + (anc.box_px.w >> 1)
+            if cx < px + pad_px then cx = px + pad_px end
+            if cx > px + pw - pad_px then cx = px + pw - pad_px end
+            for row in 0 ..< h_px do
+                local half_w: i32 = row
+                local rw: i32 = (half_w << 1) + 1
+                local ry: i32 = py - h_px + row
+                if is_top then
+                    ry = py + ph + h_px - 1 - row
+                end
+                // Fill triangle interior + border on angled edges
+                fill_solid_rect(ctx, cx - half_w, ry, rw, 1, fill_c)
+                fill_solid_rect(ctx, cx - half_w - bdr_px, ry, bdr_px, 1, bdr_c)
+                fill_solid_rect(ctx, cx + half_w + 1, ry, bdr_px, 1, bdr_c)
+            end
+            // Erase base seam on popover border
+            if is_bottom then
+                fill_solid_rect(ctx, cx - h_px + 1, py, (h_px << 1) - 1, bdr_px, fill_c)
+            else
+                fill_solid_rect(ctx, cx - h_px + 1, py + ph - bdr_px, (h_px << 1) - 1, bdr_px, fill_c)
+            end
+        elseif is_right or is_left then
+            local cy: i32 = anc.box_px.y + (anc.box_px.h >> 1)
+            if cy < py + pad_px then cy = py + pad_px end
+            if cy > py + ph - pad_px then cy = py + ph - pad_px end
+            for col in 0 ..< h_px do
+                local half_h: i32 = col
+                local rh: i32 = (half_h << 1) + 1
+                local rx: i32 = px - h_px + col
+                if is_left then
+                    rx = px + pw + h_px - 1 - col
+                end
+                fill_solid_rect(ctx, rx, cy - half_h, 1, rh, fill_c)
+                fill_solid_rect(ctx, rx, cy - half_h - bdr_px, 1, bdr_px, bdr_c)
+                fill_solid_rect(ctx, rx, cy + half_h + 1, 1, bdr_px, bdr_c)
+            end
+            if is_right then
+                fill_solid_rect(ctx, px, cy - h_px + 1, bdr_px, (h_px << 1) - 1, fill_c)
+            else
+                fill_solid_rect(ctx, px + pw - bdr_px, cy - h_px + 1, bdr_px, (h_px << 1) - 1, fill_c)
+            end
+        end
     end
 
     // Conservative visual bounding box intersection with active sink clip rect (accounts for focus rings, shadows & PaintXform)
@@ -5050,6 +5229,9 @@ region text
                     local in_clip: bool = node_intersects_clip(n, ctx, sc, &cur_xf)
                     if in_clip then
                         paint_box_chrome(tree, ctx, n, sc, &cur_xf)
+                        if tree.popover.visible ~= 0 and cur == tree.popover.panel_node_id and tree.popover.anchor_node_id >= 0 then
+                            paint_popover_caret(tree, ctx, n, sc, &cur_xf)
+                        end
                         paint_widget_content(tree, ctx, cur, sc, &cur_xf)
                         paint_focus_ring(tree, ctx, n, sc, &cur_xf)
                     end

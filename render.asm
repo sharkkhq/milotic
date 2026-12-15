@@ -959,6 +959,21 @@ contract paint_overlay_chooser
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract paint_popover_caret
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
+contract paint_popover_caret
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+end
 contract node_intersects_clip
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0
@@ -1276,22 +1291,22 @@ render_accent_shade:
             r_s1 := a1
             r_s1:32 := r_s1:32
         // @loc render.hydro:182
-            t0 = mem32[r_s0 + 9412]
+            t0 = mem32[r_s0 + 9420]
             if t0 == 0 then
                 goto .L2
             end
-            t0 = mem32[r_s0 + 9408]
+            t0 = mem32[r_s0 + 9416]
             movi @t1, 65536
             if t0 >=u t1 then
                 goto .L2
             end
         // @loc render.hydro:183
-            t0 = mem32[r_s0 + 9404]
+            t0 = mem32[r_s0 + 9412]
             a0 := t0
             t0 = mem32[r_s0 + 100]
             a1 := t0
             a2 := r_s1
-            t0 = mem32[r_s0 + 9408]
+            t0 = mem32[r_s0 + 9416]
             a3 := t0
             invoke color.lerp_accent_shade
             goto .ret
@@ -7185,7 +7200,7 @@ is_linked_tail_child:
             r_s4 := t0
         // @loc render.hydro:899
             t0 := r_s4
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 1]
             if t0 ~= 1 then
         // @loc render.hydro:900
@@ -7230,12 +7245,12 @@ is_linked_tail_child:
             r_s0 := t0
         // @loc render.hydro:908
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0]
             if t0 == 2 then
                 goto .L104
             end
-            t0 = mem8[r_s0 + 27]
+            t0 = mem16[r_s0 + 28]
             t1 = 8
             t0 &= t1
             if t0 ~= 0 then
@@ -7365,11 +7380,11 @@ paint_box_chrome:
             mem64[stack + frame.l3] = t0
         // @loc render.hydro:918
             t0 = mem64[stack + frame.l2]
-            t0 += 272
+            t0 += 276
             r_s3 := t0
         // @loc render.hydro:919
             t0 = mem64[stack + frame.l2]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -7381,7 +7396,7 @@ paint_box_chrome:
             mem64[stack + frame.l6] = t0
         // @loc render.hydro:920
             t0 = mem64[stack + frame.l2]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -7393,12 +7408,12 @@ paint_box_chrome:
             mem64[stack + frame.l7] = t0
         // @loc render.hydro:921
             t0 = mem64[stack + frame.l2]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l8] = t0
         // @loc render.hydro:922
             t0 = mem64[stack + frame.l2]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             mem64[stack + frame.l9] = t0
         // @loc render.hydro:923
@@ -9594,7 +9609,7 @@ paint_traffic_light_dot:
             a1 := t0
             invoke types.node_const
             t0 := r0
-            t0 = mem8[t0 + 27]
+            t0 = mem16[t0 + 28]
             t1 = 2
             t0 &= t1
             t1 = 0
@@ -9697,7 +9712,7 @@ paint_traffic_light_dot:
             mem64[stack + frame.l14] = t0
         // @loc render.hydro:1221
             t0 := r_s1
-            t1 = 10440
+            t1 = 10448
             t0 += t1
             t0 = mem8[t0]
             t1 = 0
@@ -10183,7 +10198,7 @@ paint_header_chrome:
         // @loc render.hydro:1309
             a0 := r_s4
             t0 := r_s0
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -10200,11 +10215,11 @@ paint_header_chrome:
             r_s2 := t0
         // @loc render.hydro:1311
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem32[t0 + 116]
             a0 := t0
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 16]
             a1 := t0
             invoke apply_opacity
@@ -10234,14 +10249,14 @@ paint_header_chrome:
                 goto .L152
             end
             t0 := r_s0
-            t1 = 10442
+            t1 = 10450
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 1 then
                 goto .L152
             end
             t0 := r_s0
-            t1 = 10424
+            t1 = 10432
             t0 += t1
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
@@ -10267,7 +10282,7 @@ paint_header_chrome:
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             t0 := r_s0
-            t1 = 10408
+            t1 = 10416
             t0 += t1
             a2 := t0
             a3 = 3
@@ -10501,7 +10516,7 @@ paint_header_chrome:
         // @loc render.hydro:1332
             a0 = mem64[stack + frame.l1]
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             a1 := t0
             addr.near @t0, _hstr_6836
             a2 := t0
@@ -10760,7 +10775,7 @@ paint_header_chrome:
             r_s3 := t0
         // @loc render.hydro:1367
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             t1 = mem64[stack + frame.l19]
             t0 += t1
@@ -10768,11 +10783,11 @@ paint_header_chrome:
             mem64[stack + frame.l21] = t0
         // @loc render.hydro:1368
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -10784,11 +10799,11 @@ paint_header_chrome:
             mem64[stack + frame.l22] = t0
         // @loc render.hydro:1370
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t0 >>>= 1
             t1 := t0
@@ -10878,7 +10893,7 @@ paint_header_chrome:
                 goto .L158
             end
             t0 := r_s0
-            t1 = 10408
+            t1 = 10416
             t0 += t1
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
@@ -10886,7 +10901,7 @@ paint_header_chrome:
             end
         // @loc render.hydro:1381
             t0 := r_s0
-            t1 = 10408
+            t1 = 10416
             t0 += t1
             t0 = smem32[t0]
             a0 := t0
@@ -10897,12 +10912,12 @@ paint_header_chrome:
             mem64[stack + frame.l26] = t0
         // @loc render.hydro:1382
             t0 := r_s0
-            t1 = 10408
+            t1 = 10416
             t0 += t1
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 10408
+            t1 = 10416
             t0 += t1
             t0 = smem32[t0 + 8]
             t1 := t0
@@ -11026,7 +11041,7 @@ paint_header_chrome:
                 goto .L160
             end
             t0 := r_s0
-            t1 = 10424
+            t1 = 10432
             t0 += t1
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
@@ -11034,7 +11049,7 @@ paint_header_chrome:
             end
         // @loc render.hydro:1399
             t0 := r_s0
-            t1 = 10424
+            t1 = 10432
             t0 += t1
             t0 = smem32[t0]
             a0 := t0
@@ -11045,12 +11060,12 @@ paint_header_chrome:
             mem64[stack + frame.l30] = t0
         // @loc render.hydro:1400
             t0 := r_s0
-            t1 = 10424
+            t1 = 10432
             t0 += t1
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 = 10424
+            t1 = 10432
             t0 += t1
             t0 = smem32[t0 + 8]
             t1 := t0
@@ -11109,12 +11124,12 @@ paint_header_chrome:
             r_s1 := t0
         // @loc render.hydro:1410
             t0 := r_s1
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0]
             if t0 == 2 then
                 goto .L163
             end
-            t0 = mem8[r_s1 + 27]
+            t0 = mem16[r_s1 + 28]
             t1 = 8
             t0 &= t1
             if t0 ~= 0 then
@@ -11142,11 +11157,11 @@ paint_header_chrome:
             if t0 == 1 then
         // @loc render.hydro:1415
             t0 := r_s1
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -11168,7 +11183,7 @@ paint_header_chrome:
             if t0 == 3 then
         // @loc render.hydro:1418
             t0 := r_s1
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -11207,7 +11222,7 @@ paint_header_chrome:
             mem64[stack + frame.l36] = t0
         // @loc render.hydro:1426
             t0 = mem64[stack + frame.l36]
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:1427
@@ -11220,7 +11235,7 @@ paint_header_chrome:
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 10]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
@@ -11229,7 +11244,7 @@ paint_header_chrome:
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 12]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
@@ -11250,7 +11265,7 @@ paint_header_chrome:
         // @loc render.hydro:1433
             a0 := r_s0
             t0 = mem64[stack + frame.l36]
-            t0 += 72
+            t0 += 76
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -11295,7 +11310,7 @@ paint_header_chrome:
             a1 := t0
             a2 = mem64[stack + frame.l38]
             t0 = mem64[stack + frame.l36]
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             invoke font.measure_text
@@ -11311,7 +11326,7 @@ paint_header_chrome:
             mem64[stack + frame.l41] = t0
         // @loc render.hydro:1444
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 4]
             if t0 == 0 then
         // @loc render.hydro:1445
@@ -11320,11 +11335,11 @@ paint_header_chrome:
             end
         // @loc render.hydro:1447
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             a1 := t0
             a2 = mem64[stack + frame.l21]
@@ -11338,7 +11353,7 @@ paint_header_chrome:
                 mov x4, @t0
             end
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 4]
             if_abi win64_x64
                 mov [rsp + 40], @t0
@@ -11356,7 +11371,7 @@ paint_header_chrome:
             mem64[stack + frame.l43] = t0
         // @loc render.hydro:1448
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:1450
@@ -11375,11 +11390,11 @@ paint_header_chrome:
             mem64[stack + frame.l45] = t0
         // @loc render.hydro:1452
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l44]
@@ -11440,7 +11455,7 @@ paint_header_chrome:
             a1 := t0
             a2 = mem64[stack + frame.l38]
             t0 = mem64[stack + frame.l36]
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l47
@@ -11462,7 +11477,7 @@ paint_header_chrome:
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 10]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
@@ -11508,7 +11523,7 @@ paint_header_chrome:
         // @loc render.hydro:1469
             a0 = mem64[stack + frame.l49]
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 16]
             a1 := t0
             invoke apply_opacity
@@ -11518,7 +11533,7 @@ paint_header_chrome:
         // @loc render.hydro:1470
             a0 := r_s0
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -11563,7 +11578,7 @@ paint_header_chrome:
             a1 := t0
             a2 = mem64[stack + frame.l50]
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             t0 = mem32[t0 + 4]
             a3 := t0
             invoke font.measure_text
@@ -11576,11 +11591,11 @@ paint_header_chrome:
             end
         // @loc render.hydro:1480
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             a0 := t0
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             a1 := t0
             a2 = mem64[stack + frame.l21]
@@ -11594,7 +11609,7 @@ paint_header_chrome:
                 mov x4, @t0
             end
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 4]
             if_abi win64_x64
                 mov [rsp + 40], @t0
@@ -11658,7 +11673,7 @@ paint_header_chrome:
             a1 := t0
             a2 = mem64[stack + frame.l50]
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l55
@@ -11677,12 +11692,12 @@ paint_header_chrome:
             a0 := t0
             a1 = mem64[stack + frame.l42]
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             a2 := t0
             a3 = mem64[stack + frame.l43]
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             if_abi win64_x64
                 mov [rsp + 32], @t0
@@ -11720,7 +11735,7 @@ paint_header_chrome:
             a1 := t0
             a2 = mem64[stack + frame.l38]
             t0 = mem64[stack + frame.l36]
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l56
@@ -12004,7 +12019,7 @@ paint_focus_ring:
             .L175:
         // @loc render.hydro:1528
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             r_s2 := t0
         // @loc render.hydro:1529
             t0 = mem8[r_s2 + 16]
@@ -12022,13 +12037,13 @@ paint_focus_ring:
                 goto .L177
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
                 goto .L177
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             if t0 >s 0 then
                 goto .L176
@@ -12088,7 +12103,7 @@ paint_focus_ring:
             if t0 == 13 then
         // @loc render.hydro:1540
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t0 >>>= 1
             r_s3 := t0
@@ -12180,7 +12195,7 @@ paint_focus_ring:
         // @loc render.hydro:1552
         // @loc render.hydro:1553
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -12191,7 +12206,7 @@ paint_focus_ring:
             t0 = sext32(t0)
             a0 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -12202,11 +12217,11 @@ paint_focus_ring:
             t0 = sext32(t0)
             a1 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             a2 := t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             a3 := t0
             addr_stack @t0, frame.l12
@@ -14283,7 +14298,7 @@ paint_canvas_graph:
         // @loc render.hydro:1829
             a0 = mem64[stack + frame.l3]
             t0 = mem64[stack + frame.l0]
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -14300,7 +14315,7 @@ paint_canvas_graph:
             mem64[stack + frame.l6] = t0
         // @loc render.hydro:1831
             t0 = mem64[stack + frame.l6]
-            t0 += 272
+            t0 += 276
             mem64[stack + frame.l7] = t0
         // @loc render.hydro:1832
             t0 = mem64[stack + frame.l7]
@@ -14391,7 +14406,7 @@ paint_canvas_graph:
             mem64[stack + frame.l12] = t0
         // @loc render.hydro:1839
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -14406,7 +14421,7 @@ paint_canvas_graph:
             mem64[stack + frame.l13] = t0
         // @loc render.hydro:1840
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -14422,7 +14437,7 @@ paint_canvas_graph:
         // @loc render.hydro:1841
             a0 = 0
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.l9]
             t0 -= t1
@@ -14438,7 +14453,7 @@ paint_canvas_graph:
         // @loc render.hydro:1842
             a0 = 0
             t0 = mem64[stack + frame.l6]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 = mem64[stack + frame.l11]
             t0 -= t1
@@ -21950,7 +21965,7 @@ paint_widget_content:
         // @loc render.hydro:2982
             a0 := r_s3
             t0 := r_s1
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -21967,11 +21982,11 @@ paint_widget_content:
             r_s2 := t0
         // @loc render.hydro:2984
             t0 := r_s2
-            t0 += 272
+            t0 += 276
             r_s4 := t0
         // @loc render.hydro:2985
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -21983,7 +21998,7 @@ paint_widget_content:
             mem64[stack + frame.l8] = t0
         // @loc render.hydro:2986
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -21995,12 +22010,12 @@ paint_widget_content:
             mem64[stack + frame.l9] = t0
         // @loc render.hydro:2987
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l10] = t0
         // @loc render.hydro:2988
             t0 := r_s2
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             mem64[stack + frame.l11] = t0
         // @loc render.hydro:2989
@@ -22273,13 +22288,13 @@ paint_widget_content:
             .L300:
         // @loc render.hydro:3021
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3022
             a0 := r_s1
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -22327,7 +22342,7 @@ paint_widget_content:
             a1 := r_s4
             a2 = mem64[stack + frame.l32]
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l33
@@ -22344,13 +22359,13 @@ paint_widget_content:
             .L301:
         // @loc render.hydro:3031
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3032
             a0 := r_s1
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -22409,7 +22424,7 @@ paint_widget_content:
             a0 := r_s0
             a1 = mem64[stack + frame.l34]
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             t0 = mem32[t0 + 4]
             a2 := t0
             addr_stack @t0, frame.l36
@@ -24214,7 +24229,7 @@ paint_widget_content:
             t0 = sext32(t0)
             mem64[stack + frame.l100] = t0
         // @loc render.hydro:3327
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             t0:32 := t0:32
             mem64[stack + frame.l101] = t0
         // @loc render.hydro:3328
@@ -24222,7 +24237,7 @@ paint_widget_content:
             t0:32 := t0:32
             mem64[stack + frame.l102] = t0
         // @loc render.hydro:3329
-            t0 = smem32[r_s2 + 172]
+            t0 = smem32[r_s2 + 176]
             mem64[stack + frame.e0] = t0
             t0 = 1
             t0 = sext32(t0)
@@ -24859,7 +24874,7 @@ paint_widget_content:
             else
         // @loc render.hydro:3425
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3426
@@ -24885,7 +24900,7 @@ paint_widget_content:
         // @loc render.hydro:3428
             a0 := r_s1
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -24893,7 +24908,7 @@ paint_widget_content:
         // @loc render.hydro:3429
         // @loc render.hydro:3430
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             if t0 == 0 then
         // @loc render.hydro:3431
@@ -24932,7 +24947,7 @@ paint_widget_content:
             a0 := r_s0
             a1 = mem64[stack + frame.l123]
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             t0 = mem32[t0 + 4]
             a2 := t0
             addr_stack @t0, frame.l124
@@ -25003,13 +25018,13 @@ paint_widget_content:
             mem64[stack + frame.e1] = t0
             a0 := r_s1
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             a1 := t0
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.e2] = t0
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             a0 = mem64[stack + frame.e0]
@@ -25065,7 +25080,7 @@ paint_widget_content:
             a0 := r_s0
             a1 = mem64[stack + frame.l123]
             t0 := r_s2
-            t0 += 96
+            t0 += 100
             t0 = mem32[t0 + 4]
             a2 := t0
             addr_stack @t0, frame.l124
@@ -25108,13 +25123,13 @@ paint_widget_content:
             end
         // @loc render.hydro:3456
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3457
             a0 := r_s1
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -25162,7 +25177,7 @@ paint_widget_content:
             a1 := r_s4
             a2 = mem64[stack + frame.l131]
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l132
@@ -25303,7 +25318,7 @@ paint_widget_content:
         // @loc render.hydro:3482
             t0 = mem64[stack + frame.l140]
             mem64[stack + frame.e1] = t0
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
@@ -25775,7 +25790,7 @@ paint_widget_content:
             end
             t0 = mem64[stack + frame.l140]
             mem64[stack + frame.e1] = t0
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
@@ -25785,7 +25800,7 @@ paint_widget_content:
             t0 -= 1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
@@ -25866,7 +25881,7 @@ paint_widget_content:
         // @loc render.hydro:3553
             t0 = mem64[stack + frame.l140]
             mem64[stack + frame.e1] = t0
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
@@ -26718,7 +26733,7 @@ paint_widget_content:
             end
             mem64[stack + frame.l183] = t0
         // @loc render.hydro:3671
-            t0 = mem8[r_s2 + 27]
+            t0 = mem16[r_s2 + 28]
             t1 = 1
             t0 &= t1
             t1 = 0
@@ -27044,7 +27059,7 @@ paint_widget_content:
             end
         // @loc render.hydro:3701
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3702
@@ -27057,7 +27072,7 @@ paint_widget_content:
         // @loc render.hydro:3703
             a0 := r_s1
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -27127,7 +27142,7 @@ paint_widget_content:
             a1 := r_s4
             a2 = mem64[stack + frame.l198]
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l200
@@ -27419,7 +27434,7 @@ paint_widget_content:
             end
         // @loc render.hydro:3752
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3753
@@ -27432,7 +27447,7 @@ paint_widget_content:
         // @loc render.hydro:3754
             a0 := r_s1
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -27502,7 +27517,7 @@ paint_widget_content:
             a1 := r_s4
             a2 = mem64[stack + frame.l213]
             t0 := r_s2
-            t0 += 72
+            t0 += 76
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l215
@@ -27640,7 +27655,7 @@ paint_widget_content:
             mem64[stack + frame.l217] = t0
         // @loc render.hydro:3779
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3780
@@ -27723,19 +27738,19 @@ paint_widget_content:
             end
             end
         // @loc render.hydro:3789
-            t0 = mem32[r_s2 + 156]
+            t0 = mem32[r_s2 + 160]
             mem64[stack + frame.l223] = t0
         // @loc render.hydro:3790
             t0 = mem64[stack + frame.l223]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l223] = t0
             end
@@ -27786,7 +27801,7 @@ paint_widget_content:
                 goto .L370
             end
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             if t0 <=u 0 then
                 goto .L370
@@ -27802,7 +27817,7 @@ paint_widget_content:
             mem64[stack + frame.e1] = t0
             a0 := r_s1
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -27842,7 +27857,7 @@ paint_widget_content:
                 goto .L371
             end
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             if t0 <=u 0 then
                 goto .L371
@@ -27854,13 +27869,13 @@ paint_widget_content:
             mem64[stack + frame.e1] = t0
             a0 := r_s1
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             a1 := t0
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.e2] = t0
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             a3 := t0
             a0 = mem64[stack + frame.e0]
@@ -27989,30 +28004,30 @@ paint_widget_content:
                 goto .L373
             end
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             if t0 <=u 0 then
                 goto .L373
             end
-            t0 = smem32[r_s2 + 160]
+            t0 = smem32[r_s2 + 164]
             if t0 <s 0 then
                 goto .L373
             end
         // @loc render.hydro:3830
-            t0 = smem32[r_s2 + 160]
+            t0 = smem32[r_s2 + 164]
             t0:32 := t0:32
             mem64[stack + frame.l231] = t0
         // @loc render.hydro:3831
             t0 = mem64[stack + frame.l231]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l231] = t0
             end
@@ -28040,7 +28055,7 @@ paint_widget_content:
         // @loc render.hydro:3839
             a0 := r_s1
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -28226,13 +28241,13 @@ paint_widget_content:
             .L373:
         // @loc render.hydro:3866
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3867
             a0 := r_s1
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -28325,7 +28340,7 @@ paint_widget_content:
             a1 := r_s4
             a2 = mem64[stack + frame.l243]
             t0 := r_s2
-            t0 += 80
+            t0 += 84
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l245
@@ -28346,13 +28361,13 @@ paint_widget_content:
             else
         // @loc render.hydro:3876
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
         // @loc render.hydro:3877
             a0 := r_s1
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             a1 := t0
             invoke types.span_ptr
             t0 := r0
@@ -28400,7 +28415,7 @@ paint_widget_content:
             a1 := r_s4
             a2 = mem64[stack + frame.l246]
             t0 := r_s2
-            t0 += 88
+            t0 += 92
             t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l247
@@ -28741,9 +28756,9 @@ paint_widget_content:
             a1 := t0
             invoke sink.draw_bordered_box_ex
         // @loc render.hydro:3922
-            t0 = smem32[r_s2 + 168]
+            t0 = smem32[r_s2 + 172]
             mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s2 + 164]
+            t0 = smem32[r_s2 + 168]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 -= t1
@@ -28756,9 +28771,9 @@ paint_widget_content:
             t0 = mem64[stack + frame.l262]
             if t0 >s 0 then
         // @loc render.hydro:3925
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s2 + 164]
+            t0 = smem32[r_s2 + 168]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 -= t1
@@ -29209,7 +29224,7 @@ paint_widget_content:
             t0 = 0
             mem64[stack + frame.l283] = t0
         // @loc render.hydro:3984
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             if t0 <s 0 then
         // @loc render.hydro:3985
             t0 = mem64[stack + frame.l280]
@@ -29247,7 +29262,7 @@ paint_widget_content:
             mem64[stack + frame.l282] = t0
             else
         // @loc render.hydro:3989
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             mem64[stack + frame.l284] = t0
         // @loc render.hydro:3990
             t0 = mem64[stack + frame.l284]
@@ -29475,7 +29490,7 @@ paint_widget_content:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = smem32[r_s2 + 176]
+            t0 = smem32[r_s2 + 180]
             a1 := t0
             invoke format_i32
             t0 := r0
@@ -30170,13 +30185,13 @@ paint_widget_content:
                 goto .L380
             end
             t0 = mem64[stack + frame.l302]
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0]
             if t0 == 2 then
                 goto .L380
             end
             t0 = mem64[stack + frame.l302]
-            t0 = mem8[t0 + 27]
+            t0 = mem16[t0 + 28]
             t1 = 8
             t0 &= t1
             if t0 ~= 0 then
@@ -30190,13 +30205,13 @@ paint_widget_content:
             mem64[stack + frame.l304] = t0
         // @loc render.hydro:4084
             t0 = mem64[stack + frame.l304]
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0]
             if t0 == 2 then
                 goto .L381
             end
             t0 = mem64[stack + frame.l304]
-            t0 = mem8[t0 + 27]
+            t0 = mem16[t0 + 28]
             t1 = 8
             t0 &= t1
             if t0 ~= 0 then
@@ -30223,11 +30238,11 @@ paint_widget_content:
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l302]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l302]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e1]
@@ -30272,11 +30287,11 @@ paint_widget_content:
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l302]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e2] = t0
             t0 = mem64[stack + frame.l302]
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 := t0
             t0 = mem64[stack + frame.e2]
@@ -31005,7 +31020,7 @@ paint_tooltip:
         // @loc render.hydro:4194
             a0 := r_s1
             t0 := r_s0
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -31028,7 +31043,7 @@ paint_tooltip:
                 goto .L391
             end
             t0 := r_s0
-            t1 = 4304
+            t1 = 4312
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
@@ -31060,7 +31075,7 @@ paint_tooltip:
             .L392:
         // @loc render.hydro:4202
             t0 := r_s0
-            t1 = 9464
+            t1 = 9472
             t0 += t1
             t0 = mem32[t0]
             mem64[stack + frame.l5] = t0
@@ -31088,7 +31103,7 @@ paint_tooltip:
                 goto .L395
             end
             t0 = mem64[stack + frame.l7]
-            t0 += 144
+            t0 += 148
             t0 = mem32[t0 + 4]
             if t0 ~= 0 then
                 goto .L394
@@ -31100,14 +31115,14 @@ paint_tooltip:
         // @loc render.hydro:4211
             a0 := r_s0
             t0 = mem64[stack + frame.l7]
-            t0 += 144
+            t0 += 148
             a1 := t0
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.l8] = t0
         // @loc render.hydro:4212
             t0 = mem64[stack + frame.l7]
-            t0 += 144
+            t0 += 148
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l9] = t0
         // @loc render.hydro:4214
@@ -31141,7 +31156,7 @@ paint_tooltip:
             t0:32 := t0:32
             a0 := t0
             t0 := r_s0
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -31490,9 +31505,9 @@ paint_tooltip:
         ret
     end
 
-// @hydro-local paint_overlay_menu tree const*types.Tree render.hydro 4266 1 1 0 8 7
-// @hydro-local paint_overlay_menu ctx const*types.PaintContext render.hydro 4266 1 3 0 8 7
-// @hydro-local paint_overlay_menu sc u32 render.hydro 4266 1 2 0 4 7
+// @hydro-local paint_overlay_menu tree const*types.Tree render.hydro 4266 1 2 0 8 7
+// @hydro-local paint_overlay_menu ctx const*types.PaintContext render.hydro 4266 1 4 0 8 7
+// @hydro-local paint_overlay_menu sc u32 render.hydro 4266 1 0 0 4 7
 // @hydro-local paint_overlay_menu tsc u32 render.hydro 4267 0 0 0 4 2
 // @hydro-local paint_overlay_menu q16 u32 render.hydro 4271 0 0 8 4 2
 // @hydro-local paint_overlay_menu alpha_u8 u32 render.hydro 4272 0 0 16 4 2
@@ -31512,30 +31527,42 @@ paint_tooltip:
 // @hydro-local paint_overlay_menu st_sc types.ComputedStyle render.hydro 4322 0 0 544 340 2
 // @hydro-local paint_overlay_menu cnt u32 render.hydro 4327 0 0 888 4 2
 // @hydro-local paint_overlay_menu has_icons bool render.hydro 4328 0 0 896 1 2
-// @hydro-local paint_overlay_menu k u32 render.hydro 4329 0 0 904 4 0
-// @hydro-local paint_overlay_menu i u32 render.hydro 4336 0 0 912 4 0
-// @hydro-local paint_overlay_menu it const*types.MenuItem render.hydro 4337 1 0 0 8 6
-// @hydro-local paint_overlay_menu ir types.Rect render.hydro 4338 0 0 920 16 2
-// @hydro-local paint_overlay_menu rx i32 render.hydro 4342 0 0 936 4 2
-// @hydro-local paint_overlay_menu ry i32 render.hydro 4343 0 0 944 4 2
-// @hydro-local paint_overlay_menu rw i32 render.hydro 4344 0 0 952 4 2
-// @hydro-local paint_overlay_menu rh i32 render.hydro 4345 0 0 960 4 2
-// @hydro-local paint_overlay_menu div_c u32 render.hydro 4348 0 0 968 4 2
-// @hydro-local paint_overlay_menu is_hov bool render.hydro 4353 0 0 976 1 2
-// @hydro-local paint_overlay_menu hcol u32 render.hydro 4355 0 0 984 4 2
-// @hydro-local paint_overlay_menu hbox surf.RoundedBoxSpec render.hydro 4356 0 0 992 40 2
-// @hydro-local paint_overlay_menu fg u32 render.hydro 4371 1 4 0 4 6
-// @hydro-local paint_overlay_menu pad_l i32 render.hydro 4379 0 0 1032 4 2
-// @hydro-local paint_overlay_menu isz i32 render.hydro 4380 0 0 1040 4 2
-// @hydro-local paint_overlay_menu text_x i32 render.hydro 4381 0 0 1048 4 2
-// @hydro-local paint_overlay_menu icr types.Rect render.hydro 4384 0 0 1056 16 2
-// @hydro-local paint_overlay_menu sc_reserve i32 render.hydro 4391 0 0 1072 4 2
-// @hydro-local paint_overlay_menu ts_1x u32 render.hydro 4393 0 0 1080 4 2
-// @hydro-local paint_overlay_menu sc_pt i32 render.hydro 4394 0 0 1088 4 2
-// @hydro-local paint_overlay_menu sw_pt i32 render.hydro 4396 0 0 1096 4 2
-// @hydro-local paint_overlay_menu sc_fg u32 render.hydro 4400 0 0 1104 4 2
-// @hydro-local paint_overlay_menu sts TextDrawSpec render.hydro 4404 0 0 1112 28 2
-// @hydro-local paint_overlay_menu lts TextDrawSpec render.hydro 4412 0 0 1144 28 2
+// @hydro-local paint_overlay_menu has_checks bool render.hydro 4329 0 0 904 1 2
+// @hydro-local paint_overlay_menu k u32 render.hydro 4330 0 0 912 4 0
+// @hydro-local paint_overlay_menu i u32 render.hydro 4339 0 0 920 4 0
+// @hydro-local paint_overlay_menu it const*types.MenuItem render.hydro 4340 1 1 0 8 6
+// @hydro-local paint_overlay_menu ir types.Rect render.hydro 4341 0 0 928 16 2
+// @hydro-local paint_overlay_menu rx i32 render.hydro 4345 0 0 944 4 2
+// @hydro-local paint_overlay_menu ry i32 render.hydro 4346 0 0 952 4 2
+// @hydro-local paint_overlay_menu rw i32 render.hydro 4347 0 0 960 4 2
+// @hydro-local paint_overlay_menu rh i32 render.hydro 4348 0 0 968 4 2
+// @hydro-local paint_overlay_menu div_c u32 render.hydro 4351 0 0 976 4 2
+// @hydro-local paint_overlay_menu is_hov bool render.hydro 4356 0 0 984 1 2
+// @hydro-local paint_overlay_menu hcol u32 render.hydro 4358 0 0 992 4 2
+// @hydro-local paint_overlay_menu hbox surf.RoundedBoxSpec render.hydro 4362 0 0 1000 40 2
+// @hydro-local paint_overlay_menu fg u32 render.hydro 4377 1 3 0 4 6
+// @hydro-local paint_overlay_menu pad_l i32 render.hydro 4391 0 0 1040 4 2
+// @hydro-local paint_overlay_menu isz i32 render.hydro 4392 0 0 1048 4 2
+// @hydro-local paint_overlay_menu text_x i32 render.hydro 4393 0 0 1056 4 2
+// @hydro-local paint_overlay_menu chk_w i32 render.hydro 4395 0 0 1064 4 2
+// @hydro-local paint_overlay_menu ckr types.Rect render.hydro 4397 0 0 1072 16 2
+// @hydro-local paint_overlay_menu stroke_px i32 render.hydro 4400 0 0 1088 4 2
+// @hydro-local paint_overlay_menu x0 i32 render.hydro 4401 0 0 1096 4 2
+// @hydro-local paint_overlay_menu y0 i32 render.hydro 4402 0 0 1104 4 2
+// @hydro-local paint_overlay_menu xm i32 render.hydro 4403 0 0 1112 4 2
+// @hydro-local paint_overlay_menu ym i32 render.hydro 4404 0 0 1120 4 2
+// @hydro-local paint_overlay_menu x1 i32 render.hydro 4405 0 0 1128 4 2
+// @hydro-local paint_overlay_menu y1 i32 render.hydro 4406 0 0 1136 4 2
+// @hydro-local paint_overlay_menu ls1 sink.LineSpec render.hydro 4407 0 0 1144 24 2
+// @hydro-local paint_overlay_menu ls2 sink.LineSpec render.hydro 4408 0 0 1168 24 2
+// @hydro-local paint_overlay_menu icr types.Rect render.hydro 4417 0 0 1192 16 2
+// @hydro-local paint_overlay_menu sc_reserve i32 render.hydro 4424 0 0 1208 4 2
+// @hydro-local paint_overlay_menu ts_1x u32 render.hydro 4426 0 0 1216 4 2
+// @hydro-local paint_overlay_menu sc_pt i32 render.hydro 4427 0 0 1224 4 2
+// @hydro-local paint_overlay_menu sw_pt i32 render.hydro 4429 0 0 1232 4 2
+// @hydro-local paint_overlay_menu sc_fg u32 render.hydro 4433 0 0 1240 4 2
+// @hydro-local paint_overlay_menu sts TextDrawSpec render.hydro 4443 0 0 1248 28 2
+// @hydro-local paint_overlay_menu lts TextDrawSpec render.hydro 4451 0 0 1280 28 2
 // @loc render.hydro:4266
 align 4
 paint_overlay_menu:
@@ -31544,15 +31571,15 @@ paint_overlay_menu:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u8[40], l16: u64, l17: u8[56], l18: u8[344], l19: u8[344], l20: u64, l21: u64, l22: u64, l23: u64, l25: u8[16], l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u8[40], l35: u64, l36: u64, l37: u64, l38: u8[16], l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u8[32], l45: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), outargs 48, align 16
-            r_s1 := a0
-            r_s3 := a1
-            r_s2 := a2
-            r_s2:32 := r_s2:32
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u8[40], l16: u64, l17: u8[56], l18: u8[344], l19: u8[344], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l26: u8[16], l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u8[40], l36: u64, l37: u64, l38: u64, l39: u64, l40: u8[16], l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u8[24], l49: u8[24], l50: u8[16], l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u8[32], l57: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), outargs 48, align 16
+            r_s2 := a0
+            r_s4 := a1
+            r_s0 := a2
+            r_s0:32 := r_s0:32
         // @loc render.hydro:4267
-            a0 := r_s2
-            t0 := r_s1
-            t1 = 9425
+            a0 := r_s0
+            t0 := r_s2
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -31562,13 +31589,13 @@ paint_overlay_menu:
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
         // @loc render.hydro:4268
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 = mem8[t0]
             if t0 == 0 then
                 goto .L397
             end
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 = mem8[t0 + 3]
             if t0 ~= 0 then
@@ -31579,7 +31606,7 @@ paint_overlay_menu:
             goto .ret
             .L396:
         // @loc render.hydro:4271
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 += 3144
             t0 = mem32[t0]
@@ -31597,7 +31624,7 @@ paint_overlay_menu:
             goto .ret
             end
         // @loc render.hydro:4276
-            t0 = mem32[r_s1 + 96]
+            t0 = mem32[r_s2 + 96]
             mem64[stack + frame.e0] = t0
             t0 = 1
             t0:32 := t0:32
@@ -31618,12 +31645,12 @@ paint_overlay_menu:
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
         // @loc render.hydro:4278
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 = mem8[t0 + 4]
             a0 := t0
             a1 = mem64[stack + frame.l7]
-            a2 := r_s2
+            a2 := r_s0
             invoke slide_offset_px
             t0 := r0
             t0 = sext32(t0)
@@ -31632,12 +31659,12 @@ paint_overlay_menu:
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
         // @loc render.hydro:4280
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 += 56
             t0 = smem32[t0]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -31646,12 +31673,12 @@ paint_overlay_menu:
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
         // @loc render.hydro:4281
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 += 56
             t0 = smem32[t0 + 4]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -31660,30 +31687,30 @@ paint_overlay_menu:
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
         // @loc render.hydro:4282
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 += 56
             t0 = smem32[t0 + 8]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
         // @loc render.hydro:4283
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 += 56
             t0 = smem32[t0 + 12]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
         // @loc render.hydro:4284
             a0 = 6
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -31715,7 +31742,7 @@ paint_overlay_menu:
             t1 = mem64[stack + frame.e0]
             t1 += 20
             mem32[t1] = t0
-            t0 := r_s2
+            t0 := r_s0
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
@@ -31728,13 +31755,13 @@ paint_overlay_menu:
             t1 += 32
             mem32[t1] = t0
         // @loc render.hydro:4295
-            a0 := r_s3
+            a0 := r_s4
             addr_stack @t0, frame.l15
             a1 := t0
             invoke sink.draw_elevation_tier
         // @loc render.hydro:4297
             a0 = 1
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16_min1
             t0 := r0
             t0 = sext32(t0)
@@ -31816,7 +31843,7 @@ paint_overlay_menu:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            a0 := r_s2
+            a0 := r_s0
             invoke bevel_width_bits
             t0 := r0
             t0:32 := t0:32
@@ -31829,7 +31856,7 @@ paint_overlay_menu:
             addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
-            a0 := r_s1
+            a0 := r_s2
             a1 = 57
             invoke css.token_color
             t0 := r0
@@ -31840,7 +31867,7 @@ paint_overlay_menu:
             addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
-            a0 := r_s1
+            a0 := r_s2
             a1 = 58
             invoke css.token_color
             t0 := r0
@@ -31851,7 +31878,7 @@ paint_overlay_menu:
             addr_stack @t0, frame.l17
             t0 += 40
             mem64[stack + frame.e0] = t0
-            a0 := r_s1
+            a0 := r_s2
             a1 = 23
             invoke css.token_color
             t0 := r0
@@ -31862,7 +31889,7 @@ paint_overlay_menu:
             addr_stack @t0, frame.l17
             t0 += 52
             mem64[stack + frame.e0] = t0
-            a0 := r_s1
+            a0 := r_s2
             a1 = 25
             invoke css.token_color
             t0 := r0
@@ -31875,7 +31902,7 @@ paint_overlay_menu:
             a1 = mem64[stack + frame.l5]
             invoke scale_corner_box
         // @loc render.hydro:4314
-            a0 := r_s3
+            a0 := r_s4
             addr_stack @t0, frame.l17
             a1 := t0
             invoke sink.draw_bordered_box_ex
@@ -31925,7 +31952,7 @@ paint_overlay_menu:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc render.hydro:4327
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 = mem8[t0 + 3]
             t0:32 := t0:32
@@ -31936,52 +31963,35 @@ paint_overlay_menu:
         // @loc render.hydro:4329
             t0 = 0
             mem64[stack + frame.l22] = t0
+        // @loc render.hydro:4330
+            t0 = 0
+            mem64[stack + frame.l23] = t0
             t0 = mem64[stack + frame.l20]
             mem64[stack + frame.e0] = t0
             .L398:
             t1 = mem64[stack + frame.e0]
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             if t0 >=u t1 then
                 goto .L400
             end
-        // @loc render.hydro:4330
-            t0 := r_s1
+        // @loc render.hydro:4331
+            t0 := r_s2
             t0 += 496
             t0 += 72
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l23]
             t1 = 192
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 = mem8[t0 + 4]
             if t0 >u 0 then
-        // @loc render.hydro:4331
+        // @loc render.hydro:4332
             t0 = 1
             mem64[stack + frame.l21] = t0
-        // @loc render.hydro:4332
-            goto .L400
             end
-            .L399:
-            t0 = mem64[stack + frame.l22]
-            t0 += 1
-            t0:32 := t0:32
-            mem64[stack + frame.l22] = t0
-            goto .L398
-            .L400:
-        // @loc render.hydro:4336
-            t0 = 0
-            mem64[stack + frame.l23] = t0
-            t0 = mem64[stack + frame.l20]
-            mem64[stack + frame.e0] = t0
-            .L401:
-            t1 = mem64[stack + frame.e0]
-            t0 = mem64[stack + frame.l23]
-            if t0 >=u t1 then
-                goto .L403
-            end
-        // @loc render.hydro:4337
-            t0 := r_s1
+        // @loc render.hydro:4334
+            t0 := r_s2
             t0 += 496
             t0 += 72
             mem64[stack + frame.e1] = t0
@@ -31990,82 +32000,116 @@ paint_overlay_menu:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            r_s0 := t0
-        // @loc render.hydro:4338
-        // @loc render.hydro:4339
-            a0 := r_s1
+            t0 = mem8[t0 + 191]
+            if t0 ~= 0 then
+        // @loc render.hydro:4335
+            t0 = 1
+            mem64[stack + frame.l22] = t0
+            end
+            .L399:
             t0 = mem64[stack + frame.l23]
+            t0 += 1
+            t0:32 := t0:32
+            mem64[stack + frame.l23] = t0
+            goto .L398
+            .L400:
+        // @loc render.hydro:4339
+            t0 = 0
+            mem64[stack + frame.l24] = t0
+            t0 = mem64[stack + frame.l20]
+            mem64[stack + frame.e0] = t0
+            .L401:
+            t1 = mem64[stack + frame.e0]
+            t0 = mem64[stack + frame.l24]
+            if t0 >=u t1 then
+                goto .L403
+            end
+        // @loc render.hydro:4340
+            t0 := r_s2
+            t0 += 496
+            t0 += 72
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l24]
+            t1 = 192
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            r_s1 := t0
+        // @loc render.hydro:4341
+        // @loc render.hydro:4342
+            a0 := r_s2
+            t0 = mem64[stack + frame.l24]
             t0 = sext32(t0)
             a1 := t0
-            addr_stack @t0, frame.l25
+            addr_stack @t0, frame.l26
             a2 := t0
             invoke types.menu_item_rect
             t0 := r0
             if t0 ~= 0 then
                 goto .L404
             end
-        // @loc render.hydro:4340
+        // @loc render.hydro:4343
             goto .L402
             .L404:
-        // @loc render.hydro:4342
-            addr_stack @t0, frame.l25
+        // @loc render.hydro:4345
+            addr_stack @t0, frame.l26
             t0 = smem32[t0]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l8]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l26] = t0
-        // @loc render.hydro:4343
-            addr_stack @t0, frame.l25
+            mem64[stack + frame.l27] = t0
+        // @loc render.hydro:4346
+            addr_stack @t0, frame.l26
             t0 = smem32[t0 + 4]
             a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l9]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l27] = t0
-        // @loc render.hydro:4344
-            addr_stack @t0, frame.l25
+            mem64[stack + frame.l28] = t0
+        // @loc render.hydro:4347
+            addr_stack @t0, frame.l26
             t0 = smem32[t0 + 8]
             a0 := t0
-            a1 := r_s2
-            invoke math.scale_q16
-            t0 := r0
-            t0 = sext32(t0)
-            mem64[stack + frame.l28] = t0
-        // @loc render.hydro:4345
-            addr_stack @t0, frame.l25
-            t0 = smem32[t0 + 12]
-            a0 := t0
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
-        // @loc render.hydro:4347
-            t0 = mem8[r_s0]
-            if t0 == 1 then
         // @loc render.hydro:4348
-            a0 := r_s1
+            addr_stack @t0, frame.l26
+            t0 = smem32[t0 + 12]
+            a0 := t0
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l30] = t0
+        // @loc render.hydro:4350
+            t0 = mem8[r_s1]
+            if t0 == 1 then
+        // @loc render.hydro:4351
+            a0 := r_s2
             a1 = 23
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l30] = t0
-        // @loc render.hydro:4349
-            t0 := r_s3
+            mem64[stack + frame.l31] = t0
+        // @loc render.hydro:4352
+            t0 := r_s4
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e2] = t0
             a0 = 6
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -32074,9 +32118,9 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             t0 >>>= 1
             t1 := t0
             t0 = mem64[stack + frame.e3]
@@ -32085,10 +32129,10 @@ paint_overlay_menu:
             mem64[stack + frame.e3] = t0
             t0 = 0
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e5] = t0
             a0 = 12
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -32103,12 +32147,12 @@ paint_overlay_menu:
             t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
             a0 = 1
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16_min1
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e5] = t0
-            a0 = mem64[stack + frame.l30]
+            a0 = mem64[stack + frame.l31]
             a1 = mem64[stack + frame.l5]
             invoke color.scale_alpha
             t0 := r0
@@ -32133,14 +32177,14 @@ paint_overlay_menu:
                 mov x4, @t0
             end
             invoke fill_solid_rect
-        // @loc render.hydro:4350
+        // @loc render.hydro:4353
             goto .L402
             end
-        // @loc render.hydro:4353
-            t0 = mem64[stack + frame.l23]
+        // @loc render.hydro:4356
+            t0 = mem64[stack + frame.l24]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 := r_s1
+            t0 := r_s2
             t0 += 496
             t0 = smem8[t0 + 1]
             t0 = sext32(t0)
@@ -32154,7 +32198,7 @@ paint_overlay_menu:
             if t0 == 0 then
                 goto .L405
             end
-            t0 = mem8[r_s0 + 1]
+            t0 = mem8[r_s1 + 1]
             t1 = 0
             if t0 == t1 then
                 t0 = 1
@@ -32162,173 +32206,210 @@ paint_overlay_menu:
                 t0 = 0
             end
             .L405:
-            mem64[stack + frame.l31] = t0
-        // @loc render.hydro:4354
-            t0 = mem64[stack + frame.l31]
+            mem64[stack + frame.l32] = t0
+        // @loc render.hydro:4357
+            t0 = mem64[stack + frame.l32]
             if t0 ~= 0 then
-        // @loc render.hydro:4355
-            a0 := r_s1
-            a1 = 30
+        // @loc render.hydro:4358
+            a0 := r_s2
+            a1 = 4
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l32] = t0
-        // @loc render.hydro:4356
-        // @loc render.hydro:4357
-            addr_stack @t0, frame.l33
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l26]
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc render.hydro:4358
-            addr_stack @t0, frame.l33
-            t0 += 4
+            mem64[stack + frame.l33] = t0
+        // @loc render.hydro:4359
+            t0 = mem8[r_s1 + 2]
+            if t0 ~= 0 then
+        // @loc render.hydro:4360
+            a0 := r_s2
+            a1 = 33
+            invoke css.token_color
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l33] = t0
+            end
+        // @loc render.hydro:4362
+        // @loc render.hydro:4363
+            addr_stack @t0, frame.l34
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4359
-            addr_stack @t0, frame.l33
-            t0 += 8
+        // @loc render.hydro:4364
+            addr_stack @t0, frame.l34
+            t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4360
-            addr_stack @t0, frame.l33
-            t0 += 12
+        // @loc render.hydro:4365
+            addr_stack @t0, frame.l34
+            t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4361
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4366
+            addr_stack @t0, frame.l34
+            t0 += 12
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l30]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc render.hydro:4367
+            addr_stack @t0, frame.l34
             t0 += 16
             mem64[stack + frame.e1] = t0
             a0 = 4
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4362
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4368
+            addr_stack @t0, frame.l34
             t0 += 20
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4363
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4369
+            addr_stack @t0, frame.l34
             t0 += 24
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4364
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4370
+            addr_stack @t0, frame.l34
             t0 += 28
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l33]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4365
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4371
+            addr_stack @t0, frame.l34
             t0 += 32
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4366
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4372
+            addr_stack @t0, frame.l34
             t0 += 36
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4367
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4373
+            addr_stack @t0, frame.l34
             a0 := t0
             a1 = mem64[stack + frame.l5]
             invoke scale_rounded_box
-        // @loc render.hydro:4368
-            a0 := r_s3
-            addr_stack @t0, frame.l33
+        // @loc render.hydro:4374
+            a0 := r_s4
+            addr_stack @t0, frame.l34
             a1 := t0
             invoke sink.draw_rounded_box
             end
-        // @loc render.hydro:4371
-            a0 := r_s1
+        // @loc render.hydro:4377
+            a0 := r_s2
             a1 = 26
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            r_s4 := t0
-        // @loc render.hydro:4372
-            t0 = mem8[r_s0 + 1]
+            r_s3 := t0
+        // @loc render.hydro:4378
+            t0 = mem8[r_s1 + 1]
             if t0 ~= 0 then
-        // @loc render.hydro:4373
-            a0 := r_s1
+        // @loc render.hydro:4379
+            a0 := r_s2
             a1 = 29
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            r_s4 := t0
+            r_s3 := t0
             else
-        // @loc render.hydro:4374
-            t0 = mem8[r_s0 + 2]
+        // @loc render.hydro:4380
+            t0 = mem64[stack + frame.l32]
             if t0 ~= 0 then
-        // @loc render.hydro:4375
-            a0 := r_s1
+        // @loc render.hydro:4381
+            t0 = mem8[r_s1 + 2]
+            if t0 ~= 0 then
+        // @loc render.hydro:4382
+            movi @r_s3, 4294967295
+            else
+        // @loc render.hydro:4384
+            a0 := r_s2
+            a1 = 41
+            invoke css.token_color
+            t0 := r0
+            t0:32 := t0:32
+            r_s3 := t0
+            end
+            else
+        // @loc render.hydro:4386
+            t0 = mem8[r_s1 + 2]
+            if t0 ~= 0 then
+        // @loc render.hydro:4387
+            a0 := r_s2
             a1 = 34
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            r_s4 := t0
+            r_s3 := t0
             end
             end
-        // @loc render.hydro:4377
-            a0 := r_s4
+            end
+        // @loc render.hydro:4389
+            a0 := r_s3
             a1 = mem64[stack + frame.l5]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            r_s4 := t0
-        // @loc render.hydro:4379
+            r_s3 := t0
+        // @loc render.hydro:4391
             a0 = 8
-            a1 := r_s2
-            invoke math.scale_q16
-            t0 := r0
-            t0 = sext32(t0)
-            mem64[stack + frame.l35] = t0
-        // @loc render.hydro:4380
-            a0 = 16
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
-        // @loc render.hydro:4381
-            t0 = mem64[stack + frame.l26]
-            t1 = mem64[stack + frame.l35]
-            t0 += t1
+        // @loc render.hydro:4392
+            a0 = 16
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
-        // @loc render.hydro:4382
-            t0 = mem64[stack + frame.l21]
-            if t0 ~= 0 then
-        // @loc render.hydro:4383
-            t0 = mem8[r_s0 + 4]
-            if t0 >u 0 then
-        // @loc render.hydro:4384
-        // @loc render.hydro:4385
-            t0 = mem64[stack + frame.l37]
-            mem64[stack + frame.e1] = t0
+        // @loc render.hydro:4393
             t0 = mem64[stack + frame.l27]
-            mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.l36]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l38] = t0
+        // @loc render.hydro:4394
+            t0 = mem64[stack + frame.l22]
+            if t0 ~= 0 then
+        // @loc render.hydro:4395
+            a0 = 14
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l39] = t0
+        // @loc render.hydro:4396
+            t0 = mem8[r_s1 + 191]
+            if t0 ~= 0 then
+        // @loc render.hydro:4397
+        // @loc render.hydro:4398
+            t0 = mem64[stack + frame.l38]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l30]
+            t1 = mem64[stack + frame.l39]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -32337,11 +32418,11 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l39]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l39]
             mem64[stack + frame.e4] = t0
-            addr_stack @t0, frame.l38
+            addr_stack @t0, frame.l40
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -32354,20 +32435,249 @@ paint_overlay_menu:
             a2 = mem64[stack + frame.e3]
             a3 = mem64[stack + frame.e4]
             invoke make_rect
-        // @loc render.hydro:4386
-            a0 := r_s3
-            t0 := r_s0
+        // @loc render.hydro:4399
+            a0 := r_s4
+            addr.near @t0, _hstr_23938
+            a1 := t0
+            a2 = 22
+            addr_stack @t0, frame.l40
+            a3 := t0
+            t0 := r_s3
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke draw_icon_exact
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L406
+            end
+        // @loc render.hydro:4400
+            a0 = 2
+            a1 := r_s0
+            invoke math.scale_q16_min1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l41] = t0
+        // @loc render.hydro:4401
+            addr_stack @t0, frame.l40
+            t0 = smem32[t0]
+            mem64[stack + frame.e1] = t0
+            a0 = 2
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l42] = t0
+        // @loc render.hydro:4402
+            addr_stack @t0, frame.l40
+            t0 = smem32[t0 + 4]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l39]
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l43] = t0
+        // @loc render.hydro:4403
+            addr_stack @t0, frame.l40
+            t0 = smem32[t0]
+            mem64[stack + frame.e1] = t0
+            a0 = 5
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l44] = t0
+        // @loc render.hydro:4404
+            addr_stack @t0, frame.l40
+            t0 = smem32[t0 + 4]
+            t1 = mem64[stack + frame.l39]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            a0 = 3
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l45] = t0
+        // @loc render.hydro:4405
+            addr_stack @t0, frame.l40
+            t0 = smem32[t0]
+            t1 = mem64[stack + frame.l39]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            a0 = 2
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l46] = t0
+        // @loc render.hydro:4406
+            addr_stack @t0, frame.l40
+            t0 = smem32[t0 + 4]
+            mem64[stack + frame.e1] = t0
+            a0 = 3
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l47] = t0
+        // @loc render.hydro:4407
+            addr_stack @t0, frame.l48
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l42]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l43]
+            t1 = mem64[stack + frame.e1]
+            t1 += 4
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l44]
+            t1 = mem64[stack + frame.e1]
+            t1 += 8
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l45]
+            t1 = mem64[stack + frame.e1]
+            t1 += 12
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l41]
+            t1 = mem64[stack + frame.e1]
+            t1 += 16
+            mem32[t1] = t0
+            t0 := r_s3
+            t1 = mem64[stack + frame.e1]
+            t1 += 20
+            mem32[t1] = t0
+        // @loc render.hydro:4408
+            addr_stack @t0, frame.l49
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l44]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l45]
+            t1 = mem64[stack + frame.e1]
+            t1 += 4
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l46]
+            t1 = mem64[stack + frame.e1]
+            t1 += 8
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l47]
+            t1 = mem64[stack + frame.e1]
+            t1 += 12
+            mem32[t1] = t0
+            t0 = mem64[stack + frame.l41]
+            t1 = mem64[stack + frame.e1]
+            t1 += 16
+            mem32[t1] = t0
+            t0 := r_s3
+            t1 = mem64[stack + frame.e1]
+            t1 += 20
+            mem32[t1] = t0
+        // @loc render.hydro:4409
+            a0 := r_s4
+            addr_stack @t0, frame.l48
+            a1 := t0
+            invoke sink.draw_line
+        // @loc render.hydro:4410
+            a0 := r_s4
+            addr_stack @t0, frame.l49
+            a1 := t0
+            invoke sink.draw_line
+            .L406:
+            end
+        // @loc render.hydro:4413
+            a0 = 18
+            a1 := r_s0
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.l38]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l38] = t0
+            end
+        // @loc render.hydro:4415
+            t0 = mem64[stack + frame.l21]
+            if t0 ~= 0 then
+        // @loc render.hydro:4416
+            t0 = mem8[r_s1 + 4]
+            if t0 >u 0 then
+        // @loc render.hydro:4417
+        // @loc render.hydro:4418
+            t0 = mem64[stack + frame.l38]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l30]
+            t1 = mem64[stack + frame.l37]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e2]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l37]
+            mem64[stack + frame.e3] = t0
+            t0 = mem64[stack + frame.l37]
+            mem64[stack + frame.e4] = t0
+            addr_stack @t0, frame.l50
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            a0 = mem64[stack + frame.e1]
+            a1 = mem64[stack + frame.e2]
+            a2 = mem64[stack + frame.e3]
+            a3 = mem64[stack + frame.e4]
+            invoke make_rect
+        // @loc render.hydro:4419
+            a0 := r_s4
+            t0 := r_s1
             t0 += 48
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             t0 += t1
             a1 := t0
-            t0 = mem8[r_s0 + 4]
+            t0 = mem8[r_s1 + 4]
             a2 := t0
-            addr_stack @t0, frame.l38
+            addr_stack @t0, frame.l50
             a3 := t0
-            t0 := r_s4
+            t0 := r_s3
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -32378,11 +32688,11 @@ paint_overlay_menu:
             invoke draw_icon_named
             t0 := r0
             end
-        // @loc render.hydro:4388
-            t0 = mem64[stack + frame.l36]
+        // @loc render.hydro:4421
+            t0 = mem64[stack + frame.l37]
             mem64[stack + frame.e1] = t0
             a0 = 8
-            a1 := r_s2
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
@@ -32391,23 +32701,23 @@ paint_overlay_menu:
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
-            t0 = mem64[stack + frame.l37]
+            t0 = mem64[stack + frame.l38]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l37] = t0
+            mem64[stack + frame.l38] = t0
             end
-        // @loc render.hydro:4391
+        // @loc render.hydro:4424
             t0 = 0
-            mem64[stack + frame.l39] = t0
-        // @loc render.hydro:4392
-            t0 = mem8[r_s0 + 5]
+            mem64[stack + frame.l51] = t0
+        // @loc render.hydro:4425
+            t0 = mem8[r_s1 + 5]
             if t0 >u 0 then
-        // @loc render.hydro:4393
+        // @loc render.hydro:4426
             movi @t0, 65536
             t0:32 := t0:32
             a0 := t0
-            t0 := r_s1
-            t1 = 9425
+            t0 := r_s2
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -32415,16 +32725,16 @@ paint_overlay_menu:
             invoke math.text_scale_q16
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l40] = t0
-        // @loc render.hydro:4394
+            mem64[stack + frame.l52] = t0
+        // @loc render.hydro:4427
             a0 = 54
-            t0 = mem8[r_s0 + 5]
+            t0 = mem8[r_s1 + 5]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
             t0 = 7
             mem64[stack + frame.e2] = t0
-            t0 := r_s1
-            t1 = 9425
+            t0 := r_s2
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
@@ -32442,25 +32752,25 @@ paint_overlay_menu:
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l41] = t0
-        // @loc render.hydro:4395
-            t0 = mem64[r_s3 + 8]
+            mem64[stack + frame.l53] = t0
+        // @loc render.hydro:4428
+            t0 = mem64[r_s4 + 8]
             if t0 ~= 0 then
-        // @loc render.hydro:4396
-            t0 = mem64[r_s3 + 8]
+        // @loc render.hydro:4429
+            t0 = mem64[r_s4 + 8]
             a0 := t0
             addr_stack @t0, frame.l19
             a1 := t0
-            t0 := r_s0
+            t0 := r_s1
             t0 += 96
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             t0 += t1
             a2 := t0
-            t0 = mem8[r_s0 + 5]
+            t0 = mem8[r_s1 + 5]
             a3 := t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l52]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -32471,65 +32781,95 @@ paint_overlay_menu:
             invoke layout.measure_text_px
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l42] = t0
-        // @loc render.hydro:4397
+            mem64[stack + frame.l54] = t0
+        // @loc render.hydro:4430
             a0 = 54
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l54]
             t0 += 10
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l41] = t0
+            mem64[stack + frame.l53] = t0
             end
-        // @loc render.hydro:4399
-            a0 = mem64[stack + frame.l41]
-            a1 := r_s2
+        // @loc render.hydro:4432
+            a0 = mem64[stack + frame.l53]
+            a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l39] = t0
-        // @loc render.hydro:4400
-            a0 := r_s1
+            mem64[stack + frame.l51] = t0
+        // @loc render.hydro:4433
+            a0 := r_s2
             a1 = 27
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l43] = t0
-        // @loc render.hydro:4401
-            t0 = mem8[r_s0 + 1]
+            mem64[stack + frame.l55] = t0
+        // @loc render.hydro:4434
+            t0 = mem8[r_s1 + 1]
             if t0 ~= 0 then
-        // @loc render.hydro:4402
-            a0 := r_s1
+        // @loc render.hydro:4435
+            a0 := r_s2
             a1 = 29
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l43] = t0
-            end
-        // @loc render.hydro:4404
-        // @loc render.hydro:4405
-            addr_stack @t0, frame.l44
+            mem64[stack + frame.l55] = t0
+            else
+        // @loc render.hydro:4436
+            t0 = mem64[stack + frame.l32]
+            if t0 ~= 0 then
+        // @loc render.hydro:4437
+            t0 = mem8[r_s1 + 2]
+            if t0 ~= 0 then
+        // @loc render.hydro:4438
+            movi @a0, 4294967295
+            a1 = 215
+            invoke color.scale_alpha
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l55] = t0
+            else
+        // @loc render.hydro:4440
+            a0 := r_s2
+            a1 = 41
+            invoke css.token_color
+            t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l26]
-            t1 = mem64[stack + frame.l28]
+            a1 = 215
+            a0 = mem64[stack + frame.e1]
+            invoke color.scale_alpha
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l55] = t0
+            end
+            end
+            end
+        // @loc render.hydro:4443
+        // @loc render.hydro:4444
+            addr_stack @t0, frame.l56
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l27]
+            t1 = mem64[stack + frame.l29]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l39]
+            t1 = mem64[stack + frame.l51]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l35]
+            t1 = mem64[stack + frame.l36]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l51]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e5] = t0
-            a0 = mem64[stack + frame.l43]
+            a0 = mem64[stack + frame.l55]
             a1 = mem64[stack + frame.l5]
             invoke color.scale_alpha
             t0 := r0
@@ -32554,34 +32894,34 @@ paint_overlay_menu:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4406
-            addr_stack @t0, frame.l44
+        // @loc render.hydro:4445
+            addr_stack @t0, frame.l56
             t0 += 20
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4407
-            addr_stack @t0, frame.l44
+        // @loc render.hydro:4446
+            addr_stack @t0, frame.l56
             t0 += 24
             mem64[stack + frame.e1] = t0
             t0 = 2
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc render.hydro:4408
-            a0 := r_s3
+        // @loc render.hydro:4447
+            a0 := r_s4
             addr_stack @t0, frame.l19
             a1 := t0
-            t0 := r_s0
+            t0 := r_s1
             t0 += 96
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             t0 += t1
             a2 := t0
-            t0 = mem8[r_s0 + 5]
+            t0 = mem8[r_s1 + 5]
             a3 := t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l56
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -32591,29 +32931,29 @@ paint_overlay_menu:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4411
-            t0 = mem8[r_s0 + 3]
+        // @loc render.hydro:4450
+            t0 = mem8[r_s1 + 3]
             if t0 >u 0 then
-        // @loc render.hydro:4412
-        // @loc render.hydro:4413
-            addr_stack @t0, frame.l45
+        // @loc render.hydro:4451
+        // @loc render.hydro:4452
+            addr_stack @t0, frame.l57
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l37]
+            t0 = mem64[stack + frame.l38]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l27]
+            t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e3] = t0
             a0 = 0
-            t0 = mem64[stack + frame.l26]
-            t1 = mem64[stack + frame.l28]
+            t0 = mem64[stack + frame.l27]
+            t1 = mem64[stack + frame.l29]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l35]
+            t1 = mem64[stack + frame.l36]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l39]
+            t1 = mem64[stack + frame.l51]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l37]
+            t1 = mem64[stack + frame.l38]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
@@ -32621,9 +32961,9 @@ paint_overlay_menu:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e5] = t0
-            t0 := r_s4
+            t0 := r_s3
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -32644,27 +32984,27 @@ paint_overlay_menu:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4414
-            addr_stack @t0, frame.l45
+        // @loc render.hydro:4453
+            addr_stack @t0, frame.l57
             t0 += 20
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc render.hydro:4415
-            a0 := r_s3
+        // @loc render.hydro:4454
+            a0 := r_s4
             addr_stack @t0, frame.l18
             a1 := t0
-            t0 := r_s0
+            t0 := r_s1
             t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             t0 += t1
             a2 := t0
-            t0 = mem8[r_s0 + 3]
+            t0 = mem8[r_s1 + 3]
             a3 := t0
-            addr_stack @t0, frame.l45
+            addr_stack @t0, frame.l57
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -32675,10 +33015,10 @@ paint_overlay_menu:
             invoke draw_text_in_rect
             end
             .L402:
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l24]
             t0 += 1
             t0:32 := t0:32
-            mem64[stack + frame.l23] = t0
+            mem64[stack + frame.l24] = t0
             goto .L401
             .L403:
         .ret:
@@ -32686,59 +33026,68 @@ paint_overlay_menu:
         ret
     end
 
-// @hydro-local paint_overlay_dialog tree const*types.Tree render.hydro 4421 1 3 0 8 7
-// @hydro-local paint_overlay_dialog ctx const*types.PaintContext render.hydro 4421 1 2 0 8 7
-// @hydro-local paint_overlay_dialog sc u32 render.hydro 4421 1 1 0 4 7
-// @hydro-local paint_overlay_dialog tsc u32 render.hydro 4422 0 0 0 4 2
-// @hydro-local paint_overlay_dialog d const*types.OverlayDialog render.hydro 4426 1 0 0 8 6
-// @hydro-local paint_overlay_dialog q16 u32 render.hydro 4427 0 0 8 4 2
-// @hydro-local paint_overlay_dialog alpha_u8 u32 render.hydro 4428 1 4 0 4 6
-// @hydro-local paint_overlay_dialog accent500 u32 render.hydro 4432 0 0 16 4 2
-// @hydro-local paint_overlay_dialog red500 u32 render.hydro 4433 0 0 24 4 2
-// @hydro-local paint_overlay_dialog scrim_c u32 render.hydro 4436 0 0 32 4 2
-// @hydro-local paint_overlay_dialog rise_px i32 render.hydro 4442 0 0 40 4 2
-// @hydro-local paint_overlay_dialog dx i32 render.hydro 4443 0 0 48 4 2
-// @hydro-local paint_overlay_dialog dy i32 render.hydro 4444 0 0 56 4 2
-// @hydro-local paint_overlay_dialog dw i32 render.hydro 4445 0 0 64 4 2
-// @hydro-local paint_overlay_dialog dh i32 render.hydro 4446 0 0 72 4 2
-// @hydro-local paint_overlay_dialog rad i32 render.hydro 4447 0 0 80 4 2
-// @hydro-local paint_overlay_dialog elev effects.ElevationSpec render.hydro 4450 0 0 88 36 2
-// @hydro-local paint_overlay_dialog bdr_px u32 render.hydro 4460 0 0 128 4 2
-// @hydro-local paint_overlay_dialog card surf.CornerBoxSpec render.hydro 4461 0 0 136 56 2
-// @hydro-local paint_overlay_dialog pad i32 render.hydro 4480 0 0 192 4 2
-// @hydro-local paint_overlay_dialog isz i32 render.hydro 4481 0 0 200 4 2
-// @hydro-local paint_overlay_dialog icr types.Rect render.hydro 4482 0 0 208 16 2
-// @hydro-local paint_overlay_dialog ic_tint u32 render.hydro 4484 0 0 224 4 2
-// @hydro-local paint_overlay_dialog tx i32 render.hydro 4501 0 0 232 4 2
-// @hydro-local paint_overlay_dialog tw i32 render.hydro 4502 0 0 240 4 2
-// @hydro-local paint_overlay_dialog fg_pri u32 render.hydro 4503 0 0 248 4 2
-// @hydro-local paint_overlay_dialog fg_sec u32 render.hydro 4504 0 0 256 4 2
-// @hydro-local paint_overlay_dialog st_title types.ComputedStyle render.hydro 4506 0 0 264 340 2
-// @hydro-local paint_overlay_dialog title_h_pt i32 render.hydro 4512 0 0 608 4 2
-// @hydro-local paint_overlay_dialog body_off_pt i32 render.hydro 4513 0 0 616 4 2
-// @hydro-local paint_overlay_dialog ts TextDrawSpec render.hydro 4520 0 0 624 28 2
-// @hydro-local paint_overlay_dialog st_body types.ComputedStyle render.hydro 4526 0 0 656 340 2
-// @hydro-local paint_overlay_dialog body_y i32 render.hydro 4532 0 0 1000 4 2
-// @hydro-local paint_overlay_dialog btn_top_px i32 render.hydro 4533 0 0 1008 4 2
-// @hydro-local paint_overlay_dialog body_h_px i32 render.hydro 4534 0 0 1016 4 2
-// @hydro-local paint_overlay_dialog bs TextDrawSpec render.hydro 4536 0 0 1024 28 2
-// @hydro-local paint_overlay_dialog st_btn types.ComputedStyle render.hydro 4543 0 0 1056 340 2
-// @hydro-local paint_overlay_dialog cx i32 render.hydro 4548 0 0 1400 4 2
-// @hydro-local paint_overlay_dialog cy i32 render.hydro 4549 0 0 1408 4 2
-// @hydro-local paint_overlay_dialog cw i32 render.hydro 4550 0 0 1416 4 2
-// @hydro-local paint_overlay_dialog ch i32 render.hydro 4551 0 0 1424 4 2
-// @hydro-local paint_overlay_dialog cr types.Rect render.hydro 4552 0 0 1432 16 2
-// @hydro-local paint_overlay_dialog c_st u8 render.hydro 4554 0 0 1448 1 2
-// @hydro-local paint_overlay_dialog cts TextDrawSpec render.hydro 4558 0 0 1456 28 2
-// @hydro-local paint_overlay_dialog fx i32 render.hydro 4566 0 0 1488 4 2
-// @hydro-local paint_overlay_dialog fy i32 render.hydro 4567 0 0 1496 4 2
-// @hydro-local paint_overlay_dialog fw i32 render.hydro 4568 0 0 1504 4 2
-// @hydro-local paint_overlay_dialog fh i32 render.hydro 4569 0 0 1512 4 2
-// @hydro-local paint_overlay_dialog fr types.Rect render.hydro 4570 0 0 1520 16 2
-// @hydro-local paint_overlay_dialog f_ms u32 render.hydro 4572 0 0 1536 4 2
-// @hydro-local paint_overlay_dialog f_fg u32 render.hydro 4575 0 0 1544 4 2
-// @hydro-local paint_overlay_dialog fts TextDrawSpec render.hydro 4577 0 0 1552 28 2
-// @loc render.hydro:4421
+// @hydro-local paint_overlay_dialog tree const*types.Tree render.hydro 4460 1 3 0 8 7
+// @hydro-local paint_overlay_dialog ctx const*types.PaintContext render.hydro 4460 1 2 0 8 7
+// @hydro-local paint_overlay_dialog sc u32 render.hydro 4460 1 1 0 4 7
+// @hydro-local paint_overlay_dialog tsc u32 render.hydro 4461 0 0 0 4 2
+// @hydro-local paint_overlay_dialog d const*types.OverlayDialog render.hydro 4465 1 0 0 8 6
+// @hydro-local paint_overlay_dialog q16 u32 render.hydro 4466 0 0 8 4 2
+// @hydro-local paint_overlay_dialog alpha_u8 u32 render.hydro 4467 1 4 0 4 6
+// @hydro-local paint_overlay_dialog accent500 u32 render.hydro 4471 0 0 16 4 2
+// @hydro-local paint_overlay_dialog red500 u32 render.hydro 4472 0 0 24 4 2
+// @hydro-local paint_overlay_dialog is_sheet bool render.hydro 4474 0 0 32 1 2
+// @hydro-local paint_overlay_dialog scrim_y i32 render.hydro 4475 0 0 40 4 2
+// @hydro-local paint_overlay_dialog hdr const*types.Node render.hydro 4477 0 0 48 8 2
+// @hydro-local paint_overlay_dialog vpw i32 render.hydro 4480 0 0 56 4 2
+// @hydro-local paint_overlay_dialog vph i32 render.hydro 4481 0 0 64 4 2
+// @hydro-local paint_overlay_dialog scrim_c u32 render.hydro 4484 0 0 72 4 2
+// @hydro-local paint_overlay_dialog sheet_clip types.ClipRect render.hydro 4490 0 0 80 16 2
+// @hydro-local paint_overlay_dialog pushed_sheet_clip bool render.hydro 4491 0 0 96 1 2
+// @hydro-local paint_overlay_dialog rise_px i32 render.hydro 4496 0 0 104 4 2
+// @hydro-local paint_overlay_dialog dx i32 render.hydro 4500 0 0 112 4 2
+// @hydro-local paint_overlay_dialog dy i32 render.hydro 4501 0 0 120 4 2
+// @hydro-local paint_overlay_dialog dw i32 render.hydro 4502 0 0 128 4 2
+// @hydro-local paint_overlay_dialog dh i32 render.hydro 4503 0 0 136 4 2
+// @hydro-local paint_overlay_dialog rad i32 render.hydro 4504 0 0 144 4 2
+// @hydro-local paint_overlay_dialog rad_top i32 render.hydro 4505 0 0 152 4 2
+// @hydro-local paint_overlay_dialog elev effects.ElevationSpec render.hydro 4509 0 0 160 36 2
+// @hydro-local paint_overlay_dialog bdr_px u32 render.hydro 4519 0 0 200 4 2
+// @hydro-local paint_overlay_dialog card surf.CornerBoxSpec render.hydro 4520 0 0 208 56 2
+// @hydro-local paint_overlay_dialog pad i32 render.hydro 4539 0 0 264 4 2
+// @hydro-local paint_overlay_dialog isz i32 render.hydro 4540 0 0 272 4 2
+// @hydro-local paint_overlay_dialog icr types.Rect render.hydro 4541 0 0 280 16 2
+// @hydro-local paint_overlay_dialog ic_tint u32 render.hydro 4543 0 0 296 4 2
+// @hydro-local paint_overlay_dialog tx i32 render.hydro 4560 0 0 304 4 2
+// @hydro-local paint_overlay_dialog tw i32 render.hydro 4561 0 0 312 4 2
+// @hydro-local paint_overlay_dialog fg_pri u32 render.hydro 4562 0 0 320 4 2
+// @hydro-local paint_overlay_dialog fg_sec u32 render.hydro 4563 0 0 328 4 2
+// @hydro-local paint_overlay_dialog st_title types.ComputedStyle render.hydro 4565 0 0 336 340 2
+// @hydro-local paint_overlay_dialog title_h_pt i32 render.hydro 4571 0 0 680 4 2
+// @hydro-local paint_overlay_dialog body_off_pt i32 render.hydro 4572 0 0 688 4 2
+// @hydro-local paint_overlay_dialog ts TextDrawSpec render.hydro 4579 0 0 696 28 2
+// @hydro-local paint_overlay_dialog st_body types.ComputedStyle render.hydro 4585 0 0 728 340 2
+// @hydro-local paint_overlay_dialog body_y i32 render.hydro 4591 0 0 1072 4 2
+// @hydro-local paint_overlay_dialog btn_top_px i32 render.hydro 4592 0 0 1080 4 2
+// @hydro-local paint_overlay_dialog body_h_px i32 render.hydro 4593 0 0 1088 4 2
+// @hydro-local paint_overlay_dialog bs TextDrawSpec render.hydro 4595 0 0 1096 28 2
+// @hydro-local paint_overlay_dialog st_btn types.ComputedStyle render.hydro 4602 0 0 1128 340 2
+// @hydro-local paint_overlay_dialog cx i32 render.hydro 4607 0 0 1472 4 2
+// @hydro-local paint_overlay_dialog cy i32 render.hydro 4608 0 0 1480 4 2
+// @hydro-local paint_overlay_dialog cw i32 render.hydro 4609 0 0 1488 4 2
+// @hydro-local paint_overlay_dialog ch i32 render.hydro 4610 0 0 1496 4 2
+// @hydro-local paint_overlay_dialog cr types.Rect render.hydro 4611 0 0 1504 16 2
+// @hydro-local paint_overlay_dialog c_st u8 render.hydro 4613 0 0 1520 1 2
+// @hydro-local paint_overlay_dialog cts TextDrawSpec render.hydro 4617 0 0 1528 28 2
+// @hydro-local paint_overlay_dialog fx i32 render.hydro 4625 0 0 1560 4 2
+// @hydro-local paint_overlay_dialog fy i32 render.hydro 4626 0 0 1568 4 2
+// @hydro-local paint_overlay_dialog fw i32 render.hydro 4627 0 0 1576 4 2
+// @hydro-local paint_overlay_dialog fh i32 render.hydro 4628 0 0 1584 4 2
+// @hydro-local paint_overlay_dialog fr types.Rect render.hydro 4629 0 0 1592 16 2
+// @hydro-local paint_overlay_dialog f_ms u32 render.hydro 4631 0 0 1608 4 2
+// @hydro-local paint_overlay_dialog f_fg u32 render.hydro 4634 0 0 1616 4 2
+// @hydro-local paint_overlay_dialog fts TextDrawSpec render.hydro 4636 0 0 1624 28 2
+// @hydro-local paint_overlay_dialog btn_rad types.Edges render.hydro 4643 0 0 1656 16 2
+// @loc render.hydro:4460
 align 4
 paint_overlay_dialog:
     do
@@ -32746,15 +33095,15 @@ paint_overlay_dialog:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u8[40], l17: u64, l18: u8[56], l19: u64, l20: u64, l21: u8[16], l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u8[344], l28: u64, l29: u64, l30: u8[32], l31: u8[344], l32: u64, l33: u64, l34: u64, l35: u8[32], l36: u8[344], l37: u64, l38: u64, l39: u64, l40: u64, l41: u8[16], l42: u64, l43: u8[32], l44: u64, l45: u64, l46: u64, l47: u64, l48: u8[16], l49: u64, l50: u64, l51: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u8[16], l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u8[40], l25: u64, l26: u8[56], l27: u64, l28: u64, l29: u8[16], l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u8[344], l36: u64, l37: u64, l38: u8[32], l39: u8[344], l40: u64, l41: u64, l42: u64, l43: u8[32], l44: u8[344], l45: u64, l46: u64, l47: u64, l48: u64, l49: u8[16], l50: u64, l51: u8[32], l52: u64, l53: u64, l54: u64, l55: u64, l56: u8[16], l57: u64, l58: u64, l59: u8[32], l60: u8[16], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
             r_s3 := a0
             r_s2 := a1
             r_s1 := a2
             r_s1:32 := r_s1:32
-        // @loc render.hydro:4422
+        // @loc render.hydro:4461
             a0 := r_s1
             t0 := r_s3
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -32763,84 +33112,130 @@ paint_overlay_dialog:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc render.hydro:4423
+        // @loc render.hydro:4462
             t0 := r_s3
             t0 += 3776
             t0 = mem8[t0]
             if t0 == 0 then
-        // @loc render.hydro:4424
+        // @loc render.hydro:4463
             goto .ret
             end
-        // @loc render.hydro:4426
+        // @loc render.hydro:4465
             t0 := r_s3
             t0 += 3776
             r_s0 := t0
-        // @loc render.hydro:4427
+        // @loc render.hydro:4466
             t0 := r_s0
-            t0 += 496
+            t0 += 504
             t0 = mem32[t0]
             mem64[stack + frame.l5] = t0
-        // @loc render.hydro:4428
+        // @loc render.hydro:4467
             a0 = mem64[stack + frame.l5]
             invoke q16_to_alpha_u8
             t0 := r0
             t0:32 := t0:32
             r_s4 := t0
-        // @loc render.hydro:4429
+        // @loc render.hydro:4468
             if r_s4 == 0 then
-        // @loc render.hydro:4430
+        // @loc render.hydro:4469
             goto .ret
             end
-        // @loc render.hydro:4432
+        // @loc render.hydro:4471
             a0 := r_s3
             a1 = 4
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-        // @loc render.hydro:4433
+        // @loc render.hydro:4472
             a0 := r_s3
             a1 = 33
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
-        // @loc render.hydro:4436
-            movi @t0, 1711276032
+        // @loc render.hydro:4474
+            a0 := r_s3
+            invoke types.dialog_is_sheet
+            t0 := r0
             mem64[stack + frame.l9] = t0
-        // @loc render.hydro:4437
-            t0 = mem8[r_s0 + 10]
-            if t0 == 0 then
-                goto .L406
-            end
-            t0 := r_s0
-            t0 += 12
-            t0 = mem8[t0]
-            if t0 == 3 then
-                goto .L406
-            end
-        // @loc render.hydro:4438
-            movi @t0, 402653184
-            mem64[stack + frame.l9] = t0
-            .L406:
-        // @loc render.hydro:4440
-            t0 := r_s2
+        // @loc render.hydro:4475
+            t0 = 0
+            mem64[stack + frame.l10] = t0
+        // @loc render.hydro:4476
+            t0 = mem64[stack + frame.l9]
+            if t0 ~= 0 then
+        // @loc render.hydro:4477
+            a0 := r_s3
+            t0 = smem32[r_s3 + 48]
+            a1 := t0
+            invoke types.node_const
+            t0 := r0
+            mem64[stack + frame.l11] = t0
+        // @loc render.hydro:4478
+            t0 = mem64[stack + frame.l11]
+            t0 += 260
+            t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
-            t0 = 0
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l11]
+            t0 += 260
+            t0 = smem32[t0 + 12]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
+            end
+        // @loc render.hydro:4480
             a0 := r_s2
             invoke sink.viewport_w
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.e3] = t0
+            mem64[stack + frame.l12] = t0
+        // @loc render.hydro:4481
             a0 := r_s2
             invoke sink.viewport_h
             t0 := r0
             t0 = sext32(t0)
+            mem64[stack + frame.l13] = t0
+        // @loc render.hydro:4484
+            movi @t0, 1711276032
+            mem64[stack + frame.l14] = t0
+        // @loc render.hydro:4485
+            t0 = mem8[r_s0 + 10]
+            if t0 == 0 then
+                goto .L407
+            end
+            t0 := r_s0
+            t0 += 16
+            t0 = mem8[t0]
+            if t0 == 3 then
+                goto .L407
+            end
+        // @loc render.hydro:4486
+            movi @t0, 402653184
+            mem64[stack + frame.l14] = t0
+            .L407:
+        // @loc render.hydro:4488
+            t0 := r_s2
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l10]
+            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.e3] = t0
+            a0 = 0
+            t0 = mem64[stack + frame.l13]
+            t1 = mem64[stack + frame.l10]
+            t0 -= t1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
-            a0 = mem64[stack + frame.l9]
+            a0 = mem64[stack + frame.l14]
             a1 := r_s4
             invoke color.scale_alpha
             t0 := r0
@@ -32865,7 +33260,39 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke fill_solid_rect
-        // @loc render.hydro:4442
+        // @loc render.hydro:4490
+        // @loc render.hydro:4491
+            t0 = 0
+            mem64[stack + frame.l16] = t0
+        // @loc render.hydro:4492
+            t0 = mem64[stack + frame.l9]
+            if t0 ~= 0 then
+        // @loc render.hydro:4493
+            a0 := r_s2
+            a1 = 0
+            a2 = mem64[stack + frame.l10]
+            a3 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l13]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            addr_stack @t0, frame.l15
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke sink.push_clip
+            t0 := r0
+            mem64[stack + frame.l16] = t0
+            end
+        // @loc render.hydro:4496
             a0 = 6
             a1 = 0
             a2 = mem64[stack + frame.l5]
@@ -32879,76 +33306,107 @@ paint_overlay_dialog:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l10] = t0
-        // @loc render.hydro:4443
+            mem64[stack + frame.l17] = t0
+        // @loc render.hydro:4497
+            t0 = mem64[stack + frame.l9]
+            if t0 ~= 0 then
+        // @loc render.hydro:4498
+            t0 = 10
+            t0 = -t0
+            t0 = sext32(t0)
+            a0 := t0
+            a1 = 0
+            a2 = mem64[stack + frame.l5]
+            invoke motion.lerp_i32
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l17] = t0
+            end
+        // @loc render.hydro:4500
             t0 := r_s0
-            t0 += 56
+            t0 += 60
             t0 = smem32[t0]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l11] = t0
-        // @loc render.hydro:4444
+            mem64[stack + frame.l18] = t0
+        // @loc render.hydro:4501
             t0 := r_s0
-            t0 += 56
+            t0 += 60
             t0 = smem32[t0 + 4]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l12] = t0
-        // @loc render.hydro:4445
+            mem64[stack + frame.l19] = t0
+        // @loc render.hydro:4502
             t0 := r_s0
-            t0 += 56
+            t0 += 60
             t0 = smem32[t0 + 8]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l13] = t0
-        // @loc render.hydro:4446
+            mem64[stack + frame.l20] = t0
+        // @loc render.hydro:4503
             t0 := r_s0
-            t0 += 56
+            t0 += 60
             t0 = smem32[t0 + 12]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l14] = t0
-        // @loc render.hydro:4447
+            mem64[stack + frame.l21] = t0
+        // @loc render.hydro:4504
             a0 = 8
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l15] = t0
-        // @loc render.hydro:4450
-            addr_stack @t0, frame.l16
+            mem64[stack + frame.l22] = t0
+        // @loc render.hydro:4505
+            t0 = mem64[stack + frame.l22]
+            mem64[stack + frame.l23] = t0
+        // @loc render.hydro:4506
+            t0 = mem64[stack + frame.l9]
+            if t0 ~= 0 then
+            t0 = 0
+            mem64[stack + frame.l23] = t0
+            end
+        // @loc render.hydro:4509
+            addr_stack @t0, frame.l24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
@@ -32969,84 +33427,84 @@ paint_overlay_dialog:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-        // @loc render.hydro:4458
+        // @loc render.hydro:4517
             a0 := r_s2
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l24
             a1 := t0
             invoke sink.draw_elevation_tier
-        // @loc render.hydro:4460
+        // @loc render.hydro:4519
             a0 = 1
             a1 := r_s1
             invoke math.scale_q16_min1
             t0 := r0
             t0 = sext32(t0)
             t0:32 := t0:32
-            mem64[stack + frame.l17] = t0
-        // @loc render.hydro:4461
-        // @loc render.hydro:4462
-            addr_stack @t0, frame.l18
+            mem64[stack + frame.l25] = t0
+        // @loc render.hydro:4520
+        // @loc render.hydro:4521
+            addr_stack @t0, frame.l26
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4463
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4522
+            addr_stack @t0, frame.l26
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4464
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4523
+            addr_stack @t0, frame.l26
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4465
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4524
+            addr_stack @t0, frame.l26
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4466
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4525
+            addr_stack @t0, frame.l26
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4467
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4526
+            addr_stack @t0, frame.l26
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4468
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4527
+            addr_stack @t0, frame.l26
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4469
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4528
+            addr_stack @t0, frame.l26
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4470
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4529
+            addr_stack @t0, frame.l26
             t0 += 44
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4471
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4530
+            addr_stack @t0, frame.l26
             t0 += 48
             mem64[stack + frame.e0] = t0
             t0 = 15
@@ -33067,8 +33525,8 @@ paint_overlay_dialog:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4472
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4531
+            addr_stack @t0, frame.l26
             t0 += 32
             mem64[stack + frame.e0] = t0
             a0 := r_s3
@@ -33078,8 +33536,8 @@ paint_overlay_dialog:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4473
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4532
+            addr_stack @t0, frame.l26
             t0 += 36
             mem64[stack + frame.e0] = t0
             a0 := r_s3
@@ -33089,8 +33547,8 @@ paint_overlay_dialog:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4474
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4533
+            addr_stack @t0, frame.l26
             t0 += 40
             mem64[stack + frame.e0] = t0
             a0 := r_s3
@@ -33100,8 +33558,8 @@ paint_overlay_dialog:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4475
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4534
+            addr_stack @t0, frame.l26
             t0 += 52
             mem64[stack + frame.e0] = t0
             a0 := r_s3
@@ -33111,45 +33569,45 @@ paint_overlay_dialog:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4476
-            addr_stack @t0, frame.l18
+        // @loc render.hydro:4535
+            addr_stack @t0, frame.l26
             a0 := t0
             a1 := r_s4
             invoke scale_corner_box
-        // @loc render.hydro:4477
+        // @loc render.hydro:4536
             a0 := r_s2
-            addr_stack @t0, frame.l18
+            addr_stack @t0, frame.l26
             a1 := t0
             invoke sink.draw_bordered_box_ex
-        // @loc render.hydro:4480
+        // @loc render.hydro:4539
             a0 = 18
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l19] = t0
-        // @loc render.hydro:4481
+            mem64[stack + frame.l27] = t0
+        // @loc render.hydro:4540
             a0 = 48
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l20] = t0
-        // @loc render.hydro:4482
-        // @loc render.hydro:4483
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l19]
+            mem64[stack + frame.l28] = t0
+        // @loc render.hydro:4541
+        // @loc render.hydro:4542
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.l27]
             t0 += t1
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l19]
+            t1 = mem64[stack + frame.l27]
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
-            a2 = mem64[stack + frame.l20]
-            a3 = mem64[stack + frame.l20]
-            addr_stack @t0, frame.l21
+            a2 = mem64[stack + frame.l28]
+            a3 = mem64[stack + frame.l28]
+            addr_stack @t0, frame.l29
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33158,29 +33616,29 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4484
+        // @loc render.hydro:4543
             t0 = mem64[stack + frame.l7]
-            mem64[stack + frame.l22] = t0
-        // @loc render.hydro:4485
+            mem64[stack + frame.l30] = t0
+        // @loc render.hydro:4544
             t0 = mem8[r_s0 + 1]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l8]
-            mem64[stack + frame.l22] = t0
+            mem64[stack + frame.l30] = t0
             end
-        // @loc render.hydro:4486
-            a0 = mem64[stack + frame.l22]
+        // @loc render.hydro:4545
+            a0 = mem64[stack + frame.l30]
             a1 := r_s4
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l22] = t0
-        // @loc render.hydro:4487
+            mem64[stack + frame.l30] = t0
+        // @loc render.hydro:4546
             t0 = mem8[r_s0 + 6]
             if t0 >u 0 then
-        // @loc render.hydro:4488
+        // @loc render.hydro:4547
             a0 := r_s2
             t0 := r_s0
-            t0 += 360
+            t0 += 364
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -33188,48 +33646,9 @@ paint_overlay_dialog:
             a1 := t0
             t0 = mem8[r_s0 + 6]
             a2 := t0
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l29
             a3 := t0
-            t0 = mem64[stack + frame.l22]
-            if_abi win64_x64
-                mov [rsp + 32], @t0
-            elseif_arch x86_64
-                mov r8, @t0
-            elseif_arch aarch64
-                mov x4, @t0
-            end
-            invoke draw_icon_exact
-            t0 := r0
-            if t0 ~= 0 then
-                goto .L407
-            end
-        // @loc render.hydro:4489
-            a0 := r_s2
-            addr_stack @t0, frame.l21
-            a1 := t0
-            a2 = mem64[stack + frame.l22]
-            t0 = mem8[r_s0 + 1]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            a3 := t0
-            invoke draw_fallback_dialog_badge
-            .L407:
-            else
-        // @loc render.hydro:4491
-            t0 = mem8[r_s0 + 1]
-            if t0 ~= 0 then
-        // @loc render.hydro:4492
-            a0 := r_s2
-            addr.near @t0, _hstr_24506
-            a1 := t0
-            a2 = 23
-            addr_stack @t0, frame.l21
-            a3 := t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l30]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33242,23 +33661,33 @@ paint_overlay_dialog:
             if t0 ~= 0 then
                 goto .L408
             end
-        // @loc render.hydro:4493
+        // @loc render.hydro:4548
             a0 := r_s2
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l29
             a1 := t0
-            a2 = mem64[stack + frame.l22]
-            a3 = 1
+            a2 = mem64[stack + frame.l30]
+            t0 = mem8[r_s0 + 1]
+            t1 = 0
+            if t0 ~= t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            a3 := t0
             invoke draw_fallback_dialog_badge
             .L408:
             else
-        // @loc render.hydro:4496
+        // @loc render.hydro:4550
+            t0 = mem8[r_s0 + 1]
+            if t0 ~= 0 then
+        // @loc render.hydro:4551
             a0 := r_s2
-            addr.near @t0, _hstr_24526
+            addr.near @t0, _hstr_24842
             a1 := t0
-            a2 = 27
-            addr_stack @t0, frame.l21
+            a2 = 23
+            addr_stack @t0, frame.l29
             a3 := t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l30]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33271,22 +33700,51 @@ paint_overlay_dialog:
             if t0 ~= 0 then
                 goto .L409
             end
-        // @loc render.hydro:4497
+        // @loc render.hydro:4552
             a0 := r_s2
-            addr_stack @t0, frame.l21
+            addr_stack @t0, frame.l29
             a1 := t0
-            a2 = mem64[stack + frame.l22]
-            a3 = 0
+            a2 = mem64[stack + frame.l30]
+            a3 = 1
             invoke draw_fallback_dialog_badge
             .L409:
+            else
+        // @loc render.hydro:4555
+            a0 := r_s2
+            addr.near @t0, _hstr_24862
+            a1 := t0
+            a2 = 27
+            addr_stack @t0, frame.l29
+            a3 := t0
+            t0 = mem64[stack + frame.l30]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke draw_icon_exact
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L410
+            end
+        // @loc render.hydro:4556
+            a0 := r_s2
+            addr_stack @t0, frame.l29
+            a1 := t0
+            a2 = mem64[stack + frame.l30]
+            a3 = 0
+            invoke draw_fallback_dialog_badge
+            .L410:
             end
             end
-        // @loc render.hydro:4501
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l19]
+        // @loc render.hydro:4560
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.l27]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l20]
+            t1 = mem64[stack + frame.l28]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -33299,25 +33757,25 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l23] = t0
-        // @loc render.hydro:4502
+            mem64[stack + frame.l31] = t0
+        // @loc render.hydro:4561
             a0 = 0
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.l20]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l19]
+            t1 = mem64[stack + frame.l27]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l23]
+            t1 = mem64[stack + frame.l31]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l24] = t0
-        // @loc render.hydro:4503
+            mem64[stack + frame.l32] = t0
+        // @loc render.hydro:4562
             a0 := r_s3
             a1 = 26
             invoke css.token_color
@@ -33330,8 +33788,8 @@ paint_overlay_dialog:
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l25] = t0
-        // @loc render.hydro:4504
+            mem64[stack + frame.l33] = t0
+        // @loc render.hydro:4563
             a0 := r_s3
             a1 = 27
             invoke css.token_color
@@ -33344,75 +33802,75 @@ paint_overlay_dialog:
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l26] = t0
-        // @loc render.hydro:4506
-        // @loc render.hydro:4507
-            addr_stack @t0, frame.l27
+            mem64[stack + frame.l34] = t0
+        // @loc render.hydro:4565
+        // @loc render.hydro:4566
+            addr_stack @t0, frame.l35
             a0 := t0
             invoke types.reset_style
-        // @loc render.hydro:4508
-            addr_stack @t0, frame.l27
+        // @loc render.hydro:4567
+            addr_stack @t0, frame.l35
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4509
-            addr_stack @t0, frame.l27
+        // @loc render.hydro:4568
+            addr_stack @t0, frame.l35
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4510
-            addr_stack @t0, frame.l27
+        // @loc render.hydro:4569
+            addr_stack @t0, frame.l35
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4512
+        // @loc render.hydro:4571
             t0 = 24
-            mem64[stack + frame.l28] = t0
-        // @loc render.hydro:4513
+            mem64[stack + frame.l36] = t0
+        // @loc render.hydro:4572
             t0 = 28
-            mem64[stack + frame.l29] = t0
-        // @loc render.hydro:4514
+            mem64[stack + frame.l37] = t0
+        // @loc render.hydro:4573
             t0 := r_s3
-            t1 = 9425
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             if t0 >u 0 then
-        // @loc render.hydro:4515
+        // @loc render.hydro:4574
             t0 = 28
-            mem64[stack + frame.l28] = t0
-        // @loc render.hydro:4516
+            mem64[stack + frame.l36] = t0
+        // @loc render.hydro:4575
             t0 = 32
-            mem64[stack + frame.l29] = t0
+            mem64[stack + frame.l37] = t0
             end
-        // @loc render.hydro:4519
+        // @loc render.hydro:4578
             t0 = mem8[r_s0 + 4]
             if t0 >u 0 then
-        // @loc render.hydro:4520
-        // @loc render.hydro:4521
-            addr_stack @t0, frame.l30
+        // @loc render.hydro:4579
+        // @loc render.hydro:4580
+            addr_stack @t0, frame.l38
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l19]
+            t0 = mem64[stack + frame.l19]
+            t1 = mem64[stack + frame.l27]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l32]
             mem64[stack + frame.e3] = t0
-            a0 = mem64[stack + frame.l28]
+            a0 = mem64[stack + frame.l36]
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l33]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -33433,19 +33891,19 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4522
-            addr_stack @t0, frame.l30
+        // @loc render.hydro:4581
+            addr_stack @t0, frame.l38
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4523
+        // @loc render.hydro:4582
             a0 := r_s2
-            addr_stack @t0, frame.l27
+            addr_stack @t0, frame.l35
             a1 := t0
             t0 := r_s0
-            t0 += 104
+            t0 += 108
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -33453,7 +33911,7 @@ paint_overlay_dialog:
             a2 := t0
             t0 = mem8[r_s0 + 4]
             a3 := t0
-            addr_stack @t0, frame.l30
+            addr_stack @t0, frame.l38
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33463,39 +33921,39 @@ paint_overlay_dialog:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4526
-        // @loc render.hydro:4527
-            addr_stack @t0, frame.l31
+        // @loc render.hydro:4585
+        // @loc render.hydro:4586
+            addr_stack @t0, frame.l39
             a0 := t0
             invoke types.reset_style
-        // @loc render.hydro:4528
-            addr_stack @t0, frame.l31
+        // @loc render.hydro:4587
+            addr_stack @t0, frame.l39
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4529
-            addr_stack @t0, frame.l31
+        // @loc render.hydro:4588
+            addr_stack @t0, frame.l39
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4530
-            addr_stack @t0, frame.l31
+        // @loc render.hydro:4589
+            addr_stack @t0, frame.l39
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4532
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l19]
+        // @loc render.hydro:4591
+            t0 = mem64[stack + frame.l19]
+            t1 = mem64[stack + frame.l27]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            a0 = mem64[stack + frame.l29]
+            a0 = mem64[stack + frame.l37]
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
@@ -33504,29 +33962,29 @@ paint_overlay_dialog:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l32] = t0
-        // @loc render.hydro:4533
+            mem64[stack + frame.l40] = t0
+        // @loc render.hydro:4592
             t0 := r_s0
-            t0 += 72
+            t0 += 76
             t0 = smem32[t0 + 4]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l33] = t0
-        // @loc render.hydro:4534
+            mem64[stack + frame.l41] = t0
+        // @loc render.hydro:4593
             a0 = 36
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l33]
-            t1 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l41]
+            t1 = mem64[stack + frame.l40]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -33544,18 +34002,18 @@ paint_overlay_dialog:
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l34] = t0
-        // @loc render.hydro:4535
+            mem64[stack + frame.l42] = t0
+        // @loc render.hydro:4594
             t0 = mem8[r_s0 + 5]
             if t0 >u 0 then
-        // @loc render.hydro:4536
-        // @loc render.hydro:4537
-            addr_stack @t0, frame.l35
+        // @loc render.hydro:4595
+        // @loc render.hydro:4596
+            addr_stack @t0, frame.l43
             a0 := t0
-            a1 = mem64[stack + frame.l23]
-            a2 = mem64[stack + frame.l32]
-            a3 = mem64[stack + frame.l24]
-            t0 = mem64[stack + frame.l34]
+            a1 = mem64[stack + frame.l31]
+            a2 = mem64[stack + frame.l40]
+            a3 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l42]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33563,7 +34021,7 @@ paint_overlay_dialog:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l34]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -33572,19 +34030,19 @@ paint_overlay_dialog:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4538
-            addr_stack @t0, frame.l35
+        // @loc render.hydro:4597
+            addr_stack @t0, frame.l43
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4539
+        // @loc render.hydro:4598
             a0 := r_s2
-            addr_stack @t0, frame.l31
+            addr_stack @t0, frame.l39
             a1 := t0
             t0 := r_s0
-            t0 += 168
+            t0 += 172
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -33592,7 +34050,7 @@ paint_overlay_dialog:
             a2 := t0
             t0 = mem8[r_s0 + 5]
             a3 := t0
-            addr_stack @t0, frame.l35
+            addr_stack @t0, frame.l43
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33602,75 +34060,75 @@ paint_overlay_dialog:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4543
-        // @loc render.hydro:4544
-            addr_stack @t0, frame.l36
+        // @loc render.hydro:4602
+        // @loc render.hydro:4603
+            addr_stack @t0, frame.l44
             a0 := t0
             invoke types.reset_style
-        // @loc render.hydro:4545
-            addr_stack @t0, frame.l36
+        // @loc render.hydro:4604
+            addr_stack @t0, frame.l44
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4546
-            addr_stack @t0, frame.l36
+        // @loc render.hydro:4605
+            addr_stack @t0, frame.l44
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4548
+        // @loc render.hydro:4607
             t0 := r_s0
-            t0 += 72
+            t0 += 76
             t0 = smem32[t0]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l37] = t0
-        // @loc render.hydro:4549
+            mem64[stack + frame.l45] = t0
+        // @loc render.hydro:4608
             t0 := r_s0
-            t0 += 72
+            t0 += 76
             t0 = smem32[t0 + 4]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l38] = t0
-        // @loc render.hydro:4550
+            mem64[stack + frame.l46] = t0
+        // @loc render.hydro:4609
             t0 := r_s0
-            t0 += 72
+            t0 += 76
             t0 = smem32[t0 + 8]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l39] = t0
-        // @loc render.hydro:4551
+            mem64[stack + frame.l47] = t0
+        // @loc render.hydro:4610
             t0 := r_s0
-            t0 += 72
+            t0 += 76
             t0 = smem32[t0 + 12]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l40] = t0
-        // @loc render.hydro:4552
-        // @loc render.hydro:4553
-            a0 = mem64[stack + frame.l37]
-            a1 = mem64[stack + frame.l38]
-            a2 = mem64[stack + frame.l39]
-            a3 = mem64[stack + frame.l40]
-            addr_stack @t0, frame.l41
+            mem64[stack + frame.l48] = t0
+        // @loc render.hydro:4611
+        // @loc render.hydro:4612
+            a0 = mem64[stack + frame.l45]
+            a1 = mem64[stack + frame.l46]
+            a2 = mem64[stack + frame.l47]
+            a3 = mem64[stack + frame.l48]
+            addr_stack @t0, frame.l49
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33679,28 +34137,28 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4554
+        // @loc render.hydro:4613
             t0 = 0
-            mem64[stack + frame.l42] = t0
-        // @loc render.hydro:4555
+            mem64[stack + frame.l50] = t0
+        // @loc render.hydro:4614
             t0 = mem8[r_s0 + 3]
             if t0 == 1 then
             t0 = 2
-            mem64[stack + frame.l42] = t0
+            mem64[stack + frame.l50] = t0
             else
             t0 = mem8[r_s0 + 2]
             if t0 == 1 then
             t0 = 1
-            mem64[stack + frame.l42] = t0
+            mem64[stack + frame.l50] = t0
             end
             end
-        // @loc render.hydro:4556
+        // @loc render.hydro:4615
             a0 := r_s3
             a1 := r_s2
-            addr_stack @t0, frame.l41
+            addr_stack @t0, frame.l49
             a2 := t0
             a3 := r_s1
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l50]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33717,14 +34175,14 @@ paint_overlay_dialog:
                 mov x5, @t0
             end
             invoke paint_neutral_btn
-        // @loc render.hydro:4558
-        // @loc render.hydro:4559
-            addr_stack @t0, frame.l43
+        // @loc render.hydro:4617
+        // @loc render.hydro:4618
+            addr_stack @t0, frame.l51
             a0 := t0
-            a1 = mem64[stack + frame.l37]
-            a2 = mem64[stack + frame.l38]
-            a3 = mem64[stack + frame.l39]
-            t0 = mem64[stack + frame.l40]
+            a1 = mem64[stack + frame.l45]
+            a2 = mem64[stack + frame.l46]
+            a3 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l48]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33732,7 +34190,7 @@ paint_overlay_dialog:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l33]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -33741,26 +34199,26 @@ paint_overlay_dialog:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4560
-            addr_stack @t0, frame.l43
+        // @loc render.hydro:4619
+            addr_stack @t0, frame.l51
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4561
-            addr_stack @t0, frame.l43
+        // @loc render.hydro:4620
+            addr_stack @t0, frame.l51
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4562
+        // @loc render.hydro:4621
             a0 := r_s2
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l44
             a1 := t0
             t0 := r_s0
-            t0 += 400
+            t0 += 404
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -33768,7 +34226,7 @@ paint_overlay_dialog:
             a2 := t0
             t0 = mem8[r_s0 + 7]
             a3 := t0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l51
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33777,63 +34235,63 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke draw_text_in_rect
-        // @loc render.hydro:4565
-            addr_stack @t0, frame.l36
+        // @loc render.hydro:4624
+            addr_stack @t0, frame.l44
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4566
+        // @loc render.hydro:4625
             t0 := r_s0
-            t0 += 88
+            t0 += 92
             t0 = smem32[t0]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l44] = t0
-        // @loc render.hydro:4567
+            mem64[stack + frame.l52] = t0
+        // @loc render.hydro:4626
             t0 := r_s0
-            t0 += 88
+            t0 += 92
             t0 = smem32[t0 + 4]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l45] = t0
-        // @loc render.hydro:4568
+            mem64[stack + frame.l53] = t0
+        // @loc render.hydro:4627
             t0 := r_s0
-            t0 += 88
+            t0 += 92
             t0 = smem32[t0 + 8]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l46] = t0
-        // @loc render.hydro:4569
+            mem64[stack + frame.l54] = t0
+        // @loc render.hydro:4628
             t0 := r_s0
-            t0 += 88
+            t0 += 92
             t0 = smem32[t0 + 12]
             a0 := t0
             a1 := r_s1
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l47] = t0
-        // @loc render.hydro:4570
-        // @loc render.hydro:4571
-            a0 = mem64[stack + frame.l44]
-            a1 = mem64[stack + frame.l45]
-            a2 = mem64[stack + frame.l46]
-            a3 = mem64[stack + frame.l47]
-            addr_stack @t0, frame.l48
+            mem64[stack + frame.l55] = t0
+        // @loc render.hydro:4629
+        // @loc render.hydro:4630
+            a0 = mem64[stack + frame.l52]
+            a1 = mem64[stack + frame.l53]
+            a2 = mem64[stack + frame.l54]
+            a3 = mem64[stack + frame.l55]
+            addr_stack @t0, frame.l56
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33842,36 +34300,36 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4572
+        // @loc render.hydro:4631
             t0 = 0
-            mem64[stack + frame.l49] = t0
-        // @loc render.hydro:4573
+            mem64[stack + frame.l57] = t0
+        // @loc render.hydro:4632
             t0 = mem8[r_s0 + 3]
             if t0 == 2 then
             t0 = 2
-            mem64[stack + frame.l49] = t0
+            mem64[stack + frame.l57] = t0
             else
             t0 = mem8[r_s0 + 2]
             if t0 == 2 then
             t0 = 1
-            mem64[stack + frame.l49] = t0
+            mem64[stack + frame.l57] = t0
             end
             end
-        // @loc render.hydro:4574
+        // @loc render.hydro:4633
             t0 = mem8[r_s0 + 1]
             if t0 ~= 0 then
-            t0 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l57]
             t1 = 4
             t0 |= t1
-            mem64[stack + frame.l49] = t0
+            mem64[stack + frame.l57] = t0
             end
-        // @loc render.hydro:4575
+        // @loc render.hydro:4634
             a0 := r_s3
             a1 := r_s2
-            addr_stack @t0, frame.l48
+            addr_stack @t0, frame.l56
             a2 := t0
             a3 := r_s1
-            t0 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l57]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33890,20 +34348,20 @@ paint_overlay_dialog:
             invoke paint_accent_btn
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l50] = t0
-        // @loc render.hydro:4577
-        // @loc render.hydro:4578
-            addr_stack @t0, frame.l51
+            mem64[stack + frame.l58] = t0
+        // @loc render.hydro:4636
+        // @loc render.hydro:4637
+            addr_stack @t0, frame.l59
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l44]
+            t0 = mem64[stack + frame.l52]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l45]
+            t0 = mem64[stack + frame.l53]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l54]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l55]
             mem64[stack + frame.e4] = t0
-            a0 = mem64[stack + frame.l50]
+            a0 = mem64[stack + frame.l58]
             a1 := r_s4
             invoke color.scale_alpha
             t0 := r0
@@ -33928,26 +34386,26 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4579
-            addr_stack @t0, frame.l51
+        // @loc render.hydro:4638
+            addr_stack @t0, frame.l59
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4580
-            addr_stack @t0, frame.l51
+        // @loc render.hydro:4639
+            addr_stack @t0, frame.l59
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4581
+        // @loc render.hydro:4640
             a0 := r_s2
-            addr_stack @t0, frame.l36
+            addr_stack @t0, frame.l44
             a1 := t0
             t0 := r_s0
-            t0 += 424
+            t0 += 428
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -33955,7 +34413,7 @@ paint_overlay_dialog:
             a2 := t0
             t0 = mem8[r_s0 + 8]
             a3 := t0
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l59
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -33964,125 +34422,229 @@ paint_overlay_dialog:
                 mov x4, @t0
             end
             invoke draw_text_in_rect
+        // @loc render.hydro:4643
+        // @loc render.hydro:4644
+            addr_stack @t0, frame.l60
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc render.hydro:4645
+            addr_stack @t0, frame.l60
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc render.hydro:4646
+            addr_stack @t0, frame.l60
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc render.hydro:4647
+            addr_stack @t0, frame.l60
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc render.hydro:4648
+            t0 = mem8[r_s0 + 13]
+            if t0 == 1 then
+        // @loc render.hydro:4649
+            a0 := r_s3
+            a1 := r_s2
+            addr_stack @t0, frame.l49
+            a2 := t0
+            addr_stack @t0, frame.l60
+            a3 := t0
+            t0 := r_s1
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s4
+            t0 = zext8(t0)
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke paint_focus_ring_rect
+            else
+        // @loc render.hydro:4650
+            t0 = mem8[r_s0 + 13]
+            if t0 == 2 then
+        // @loc render.hydro:4651
+            a0 := r_s3
+            a1 := r_s2
+            addr_stack @t0, frame.l56
+            a2 := t0
+            addr_stack @t0, frame.l60
+            a3 := t0
+            t0 := r_s1
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s4
+            t0 = zext8(t0)
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke paint_focus_ring_rect
+            end
+            end
+        // @loc render.hydro:4654
+            t0 = mem64[stack + frame.l16]
+            if t0 ~= 0 then
+        // @loc render.hydro:4655
+            a0 := r_s2
+            addr_stack @t0, frame.l15
+            a1 := t0
+            invoke sink.pop_clip
+            end
         .ret:
         end
         ret
     end
 
-// @hydro-local paint_overlay_chooser tree const*types.Tree render.hydro 4585 0 0 0 8 3
-// @hydro-local paint_overlay_chooser ctx const*types.PaintContext render.hydro 4585 1 2 0 8 7
-// @hydro-local paint_overlay_chooser sc u32 render.hydro 4585 1 0 0 4 7
-// @hydro-local paint_overlay_chooser tsc u32 render.hydro 4586 0 0 8 4 2
-// @hydro-local paint_overlay_chooser fc const*types.OverlayFileChooser render.hydro 4590 1 1 0 8 6
-// @hydro-local paint_overlay_chooser q16 u32 render.hydro 4591 0 0 16 4 2
-// @hydro-local paint_overlay_chooser alpha_u8 u32 render.hydro 4592 1 4 0 4 6
-// @hydro-local paint_overlay_chooser dark bool render.hydro 4596 0 0 24 1 2
-// @hydro-local paint_overlay_chooser accent500 u32 render.hydro 4597 0 0 32 4 2
-// @hydro-local paint_overlay_chooser accent700 u32 render.hydro 4598 0 0 40 4 2
-// @hydro-local paint_overlay_chooser rise_px i32 render.hydro 4603 0 0 48 4 2
-// @hydro-local paint_overlay_chooser bx i32 render.hydro 4604 0 0 56 4 2
-// @hydro-local paint_overlay_chooser by i32 render.hydro 4605 0 0 64 4 2
-// @hydro-local paint_overlay_chooser bw i32 render.hydro 4606 0 0 72 4 2
-// @hydro-local paint_overlay_chooser bh i32 render.hydro 4607 0 0 80 4 2
-// @hydro-local paint_overlay_chooser rad i32 render.hydro 4608 0 0 88 4 2
-// @hydro-local paint_overlay_chooser elev effects.ElevationSpec render.hydro 4611 0 0 96 36 2
-// @hydro-local paint_overlay_chooser bdr_px u32 render.hydro 4621 0 0 136 4 2
-// @hydro-local paint_overlay_chooser rad4 i32 render.hydro 4622 1 3 0 4 6
-// @hydro-local paint_overlay_chooser card surf.CornerBoxSpec render.hydro 4623 0 0 144 56 2
-// @hydro-local paint_overlay_chooser fg_pri u32 render.hydro 4636 0 0 200 4 2
-// @hydro-local paint_overlay_chooser fg_sec u32 render.hydro 4637 0 0 208 4 2
-// @hydro-local paint_overlay_chooser div_c u32 render.hydro 4638 0 0 216 4 2
-// @hydro-local paint_overlay_chooser view_bg u32 render.hydro 4639 0 0 224 4 2
-// @hydro-local paint_overlay_chooser bdr_sub u32 render.hydro 4640 0 0 232 4 2
-// @hydro-local paint_overlay_chooser inset_sh u32 render.hydro 4641 0 0 240 4 2
-// @hydro-local paint_overlay_chooser hdr_h i32 render.hydro 4644 0 0 248 4 2
-// @hydro-local paint_overlay_chooser st_title types.ComputedStyle render.hydro 4645 0 0 256 340 2
-// @hydro-local paint_overlay_chooser tts TextDrawSpec render.hydro 4649 0 0 600 28 2
-// @hydro-local paint_overlay_chooser ux i32 render.hydro 4661 0 0 632 4 2
-// @hydro-local paint_overlay_chooser uy i32 render.hydro 4662 0 0 640 4 2
-// @hydro-local paint_overlay_chooser uw i32 render.hydro 4663 0 0 648 4 2
-// @hydro-local paint_overlay_chooser uh i32 render.hydro 4664 0 0 656 4 2
-// @hydro-local paint_overlay_chooser at_root bool render.hydro 4665 0 0 664 1 2
-// @hydro-local paint_overlay_chooser ur types.Rect render.hydro 4667 0 0 672 16 2
-// @hydro-local paint_overlay_chooser u_st u8 render.hydro 4669 0 0 688 1 2
-// @hydro-local paint_overlay_chooser isz i32 render.hydro 4674 0 0 696 4 2
-// @hydro-local paint_overlay_chooser up_fg u32 render.hydro 4675 0 0 704 4 2
-// @hydro-local paint_overlay_chooser uir types.Rect render.hydro 4679 0 0 712 16 2
-// @hydro-local paint_overlay_chooser uts TextDrawSpec render.hydro 4682 0 0 728 28 2
-// @hydro-local paint_overlay_chooser px_well i32 render.hydro 4690 0 0 760 4 2
-// @hydro-local paint_overlay_chooser pw_well i32 render.hydro 4691 0 0 768 4 2
-// @hydro-local paint_overlay_chooser pr types.Rect render.hydro 4692 0 0 776 16 2
-// @hydro-local paint_overlay_chooser pbox surf.CornerBoxSpec render.hydro 4695 0 0 792 56 2
-// @hydro-local paint_overlay_chooser st_row types.ComputedStyle render.hydro 4707 0 0 848 340 2
-// @hydro-local paint_overlay_chooser pts TextDrawSpec render.hydro 4714 0 0 1192 28 2
-// @hydro-local paint_overlay_chooser lx i32 render.hydro 4721 0 0 1224 4 2
-// @hydro-local paint_overlay_chooser ly i32 render.hydro 4722 0 0 1232 4 2
-// @hydro-local paint_overlay_chooser lw i32 render.hydro 4723 0 0 1240 4 2
-// @hydro-local paint_overlay_chooser lh i32 render.hydro 4724 0 0 1248 4 2
-// @hydro-local paint_overlay_chooser lr types.Rect render.hydro 4726 0 0 1256 16 2
-// @hydro-local paint_overlay_chooser lbox surf.CornerBoxSpec render.hydro 4729 0 0 1272 56 2
-// @hydro-local paint_overlay_chooser fc_prev types.ClipRect render.hydro 4742 0 0 1328 16 2
-// @hydro-local paint_overlay_chooser ets TextDrawSpec render.hydro 4746 0 0 1344 28 2
-// @hydro-local paint_overlay_chooser row_h i32 render.hydro 4752 0 0 1376 4 2
-// @hydro-local paint_overlay_chooser pad_x i32 render.hydro 4753 0 0 1384 4 2
-// @hydro-local paint_overlay_chooser vis_rows i32 render.hydro 4754 0 0 1392 4 2
-// @hydro-local paint_overlay_chooser start_r i32 render.hydro 4755 0 0 1400 4 2
-// @hydro-local paint_overlay_chooser idx i32 render.hydro 4757 0 0 1408 4 2
-// @hydro-local paint_overlay_chooser drawn i32 render.hydro 4758 0 0 1416 4 2
-// @hydro-local paint_overlay_chooser sel_bg_c u32 render.hydro 4759 0 0 1424 4 2
-// @hydro-local paint_overlay_chooser sel_bdr_c u32 render.hydro 4760 0 0 1432 4 2
-// @hydro-local paint_overlay_chooser sel_txt_c u32 render.hydro 4761 0 0 1440 4 2
-// @hydro-local paint_overlay_chooser hov_c u32 render.hydro 4762 0 0 1448 4 2
-// @hydro-local paint_overlay_chooser ry i32 render.hydro 4764 0 0 1456 4 2
-// @hydro-local paint_overlay_chooser ent const*types.FileChooserEntry render.hydro 4766 0 0 1464 8 2
-// @hydro-local paint_overlay_chooser is_sel bool render.hydro 4767 0 0 1472 1 2
-// @hydro-local paint_overlay_chooser is_hov bool render.hydro 4768 0 0 1480 1 2
-// @hydro-local paint_overlay_chooser rbox surf.CornerBoxSpec render.hydro 4771 0 0 1488 56 2
-// @hydro-local paint_overlay_chooser rfg u32 render.hydro 4789 0 0 1544 4 2
-// @hydro-local paint_overlay_chooser ic_fg u32 render.hydro 4790 0 0 1552 4 2
-// @hydro-local paint_overlay_chooser ir types.Rect render.hydro 4797 0 0 1560 16 2
-// @hydro-local paint_overlay_chooser tx_r i32 render.hydro 4809 0 0 1576 4 2
-// @hydro-local paint_overlay_chooser rts TextDrawSpec render.hydro 4811 0 0 1584 28 2
-// @hydro-local paint_overlay_chooser vrows_exact i32 render.hydro 4821 0 0 1616 4 2
-// @hydro-local paint_overlay_chooser sb_w i32 render.hydro 4823 0 0 1624 4 2
-// @hydro-local paint_overlay_chooser track_h i32 render.hydro 4824 0 0 1632 4 2
-// @hydro-local paint_overlay_chooser thumb_h i32 render.hydro 4825 0 0 1640 4 2
-// @hydro-local paint_overlay_chooser max_sr i32 render.hydro 4828 0 0 1648 4 2
-// @hydro-local paint_overlay_chooser travel i32 render.hydro 4829 0 0 1656 4 2
-// @hydro-local paint_overlay_chooser thumb_y i32 render.hydro 4830 0 0 1664 4 2
-// @hydro-local paint_overlay_chooser sb surf.RoundedBoxSpec render.hydro 4831 0 0 1672 40 2
-// @hydro-local paint_overlay_chooser ix i32 render.hydro 4851 0 0 1712 4 2
-// @hydro-local paint_overlay_chooser iy i32 render.hydro 4852 0 0 1720 4 2
-// @hydro-local paint_overlay_chooser iw i32 render.hydro 4853 0 0 1728 4 2
-// @hydro-local paint_overlay_chooser ih i32 render.hydro 4854 0 0 1736 4 2
-// @hydro-local paint_overlay_chooser ir_box types.Rect render.hydro 4856 0 0 1744 16 2
-// @hydro-local paint_overlay_chooser ibox surf.CornerBoxSpec render.hydro 4859 0 0 1760 56 2
-// @hydro-local paint_overlay_chooser fc_rad types.Edges render.hydro 4870 0 0 1816 16 2
-// @hydro-local paint_overlay_chooser itx i32 render.hydro 4873 0 0 1832 4 2
-// @hydro-local paint_overlay_chooser itw i32 render.hydro 4874 0 0 1840 4 2
-// @hydro-local paint_overlay_chooser fts TextDrawSpec render.hydro 4876 0 0 1848 28 2
-// @hydro-local paint_overlay_chooser fts TextDrawSpec render.hydro 4881 0 0 1880 28 2
-// @hydro-local paint_overlay_chooser dp font.DrawParams render.hydro 4889 0 0 1912 32 2
-// @hydro-local paint_overlay_chooser cw_px i32 render.hydro 4895 0 0 1944 4 2
-// @hydro-local paint_overlay_chooser caret_x i32 render.hydro 4899 0 0 1952 4 2
-// @hydro-local paint_overlay_chooser caret_h i32 render.hydro 4900 0 0 1960 4 2
-// @hydro-local paint_overlay_chooser st_btn types.ComputedStyle render.hydro 4905 0 0 1968 340 2
-// @hydro-local paint_overlay_chooser cx i32 render.hydro 4910 0 0 2312 4 2
-// @hydro-local paint_overlay_chooser cy i32 render.hydro 4911 0 0 2320 4 2
-// @hydro-local paint_overlay_chooser cw i32 render.hydro 4912 0 0 2328 4 2
-// @hydro-local paint_overlay_chooser ch i32 render.hydro 4913 0 0 2336 4 2
-// @hydro-local paint_overlay_chooser cr types.Rect render.hydro 4914 0 0 2344 16 2
-// @hydro-local paint_overlay_chooser c_st u8 render.hydro 4916 0 0 2360 1 2
-// @hydro-local paint_overlay_chooser cts TextDrawSpec render.hydro 4921 0 0 2368 28 2
-// @hydro-local paint_overlay_chooser fx i32 render.hydro 4929 0 0 2400 4 2
-// @hydro-local paint_overlay_chooser fy i32 render.hydro 4930 0 0 2408 4 2
-// @hydro-local paint_overlay_chooser fw i32 render.hydro 4931 0 0 2416 4 2
-// @hydro-local paint_overlay_chooser fh i32 render.hydro 4932 0 0 2424 4 2
-// @hydro-local paint_overlay_chooser fr types.Rect render.hydro 4933 0 0 2432 16 2
-// @hydro-local paint_overlay_chooser f_ms u32 render.hydro 4935 0 0 2448 4 2
-// @hydro-local paint_overlay_chooser o_fg u32 render.hydro 4938 0 0 2456 4 2
-// @hydro-local paint_overlay_chooser ots TextDrawSpec render.hydro 4940 0 0 2464 28 2
-// @loc render.hydro:4585
+// @hydro-local paint_overlay_chooser tree const*types.Tree render.hydro 4660 1 4 0 8 7
+// @hydro-local paint_overlay_chooser ctx const*types.PaintContext render.hydro 4660 1 2 0 8 7
+// @hydro-local paint_overlay_chooser sc u32 render.hydro 4660 1 0 0 4 7
+// @hydro-local paint_overlay_chooser tsc u32 render.hydro 4661 0 0 0 4 2
+// @hydro-local paint_overlay_chooser fc const*types.OverlayFileChooser render.hydro 4665 1 1 0 8 6
+// @hydro-local paint_overlay_chooser q16 u32 render.hydro 4666 0 0 8 4 2
+// @hydro-local paint_overlay_chooser alpha_u8 u32 render.hydro 4667 0 0 16 4 2
+// @hydro-local paint_overlay_chooser dark bool render.hydro 4671 0 0 24 1 2
+// @hydro-local paint_overlay_chooser accent500 u32 render.hydro 4672 0 0 32 4 2
+// @hydro-local paint_overlay_chooser accent700 u32 render.hydro 4673 0 0 40 4 2
+// @hydro-local paint_overlay_chooser is_sheet bool render.hydro 4675 0 0 48 1 2
+// @hydro-local paint_overlay_chooser scrim_y i32 render.hydro 4676 0 0 56 4 2
+// @hydro-local paint_overlay_chooser hdr const*types.Node render.hydro 4678 0 0 64 8 2
+// @hydro-local paint_overlay_chooser vpw i32 render.hydro 4681 0 0 72 4 2
+// @hydro-local paint_overlay_chooser vph i32 render.hydro 4682 0 0 80 4 2
+// @hydro-local paint_overlay_chooser sheet_clip types.ClipRect render.hydro 4687 0 0 88 16 2
+// @hydro-local paint_overlay_chooser pushed_sheet_clip bool render.hydro 4688 0 0 104 1 2
+// @hydro-local paint_overlay_chooser rise_px i32 render.hydro 4693 0 0 112 4 2
+// @hydro-local paint_overlay_chooser bx i32 render.hydro 4697 0 0 120 4 2
+// @hydro-local paint_overlay_chooser by i32 render.hydro 4698 0 0 128 4 2
+// @hydro-local paint_overlay_chooser bw i32 render.hydro 4699 0 0 136 4 2
+// @hydro-local paint_overlay_chooser bh i32 render.hydro 4700 0 0 144 4 2
+// @hydro-local paint_overlay_chooser rad i32 render.hydro 4701 0 0 152 4 2
+// @hydro-local paint_overlay_chooser rad_top i32 render.hydro 4702 0 0 160 4 2
+// @hydro-local paint_overlay_chooser elev effects.ElevationSpec render.hydro 4706 0 0 168 36 2
+// @hydro-local paint_overlay_chooser bdr_px u32 render.hydro 4716 0 0 208 4 2
+// @hydro-local paint_overlay_chooser rad4 i32 render.hydro 4717 1 3 0 4 6
+// @hydro-local paint_overlay_chooser card surf.CornerBoxSpec render.hydro 4718 0 0 216 56 2
+// @hydro-local paint_overlay_chooser fg_pri u32 render.hydro 4731 0 0 272 4 2
+// @hydro-local paint_overlay_chooser fg_sec u32 render.hydro 4732 0 0 280 4 2
+// @hydro-local paint_overlay_chooser div_c u32 render.hydro 4733 0 0 288 4 2
+// @hydro-local paint_overlay_chooser view_bg u32 render.hydro 4734 0 0 296 4 2
+// @hydro-local paint_overlay_chooser bdr_sub u32 render.hydro 4735 0 0 304 4 2
+// @hydro-local paint_overlay_chooser inset_sh u32 render.hydro 4736 0 0 312 4 2
+// @hydro-local paint_overlay_chooser hdr_h i32 render.hydro 4739 0 0 320 4 2
+// @hydro-local paint_overlay_chooser st_title types.ComputedStyle render.hydro 4740 0 0 328 340 2
+// @hydro-local paint_overlay_chooser tts TextDrawSpec render.hydro 4744 0 0 672 28 2
+// @hydro-local paint_overlay_chooser ux i32 render.hydro 4756 0 0 704 4 2
+// @hydro-local paint_overlay_chooser uy i32 render.hydro 4757 0 0 712 4 2
+// @hydro-local paint_overlay_chooser uw i32 render.hydro 4758 0 0 720 4 2
+// @hydro-local paint_overlay_chooser uh i32 render.hydro 4759 0 0 728 4 2
+// @hydro-local paint_overlay_chooser at_root bool render.hydro 4760 0 0 736 1 2
+// @hydro-local paint_overlay_chooser ur types.Rect render.hydro 4762 0 0 744 16 2
+// @hydro-local paint_overlay_chooser u_st u8 render.hydro 4764 0 0 760 1 2
+// @hydro-local paint_overlay_chooser isz i32 render.hydro 4769 0 0 768 4 2
+// @hydro-local paint_overlay_chooser up_fg u32 render.hydro 4770 0 0 776 4 2
+// @hydro-local paint_overlay_chooser uir types.Rect render.hydro 4774 0 0 784 16 2
+// @hydro-local paint_overlay_chooser uts TextDrawSpec render.hydro 4777 0 0 800 28 2
+// @hydro-local paint_overlay_chooser px_well i32 render.hydro 4785 0 0 832 4 2
+// @hydro-local paint_overlay_chooser pw_well i32 render.hydro 4786 0 0 840 4 2
+// @hydro-local paint_overlay_chooser pr types.Rect render.hydro 4787 0 0 848 16 2
+// @hydro-local paint_overlay_chooser pbox surf.CornerBoxSpec render.hydro 4790 0 0 864 56 2
+// @hydro-local paint_overlay_chooser st_row types.ComputedStyle render.hydro 4802 0 0 920 340 2
+// @hydro-local paint_overlay_chooser pts TextDrawSpec render.hydro 4809 0 0 1264 28 2
+// @hydro-local paint_overlay_chooser lx i32 render.hydro 4816 0 0 1296 4 2
+// @hydro-local paint_overlay_chooser ly i32 render.hydro 4817 0 0 1304 4 2
+// @hydro-local paint_overlay_chooser lw i32 render.hydro 4818 0 0 1312 4 2
+// @hydro-local paint_overlay_chooser lh i32 render.hydro 4819 0 0 1320 4 2
+// @hydro-local paint_overlay_chooser lr types.Rect render.hydro 4821 0 0 1328 16 2
+// @hydro-local paint_overlay_chooser lbox surf.CornerBoxSpec render.hydro 4824 0 0 1344 56 2
+// @hydro-local paint_overlay_chooser fc_prev types.ClipRect render.hydro 4837 0 0 1400 16 2
+// @hydro-local paint_overlay_chooser ets TextDrawSpec render.hydro 4841 0 0 1416 28 2
+// @hydro-local paint_overlay_chooser row_h i32 render.hydro 4847 0 0 1448 4 2
+// @hydro-local paint_overlay_chooser pad_x i32 render.hydro 4848 0 0 1456 4 2
+// @hydro-local paint_overlay_chooser vis_rows i32 render.hydro 4849 0 0 1464 4 2
+// @hydro-local paint_overlay_chooser start_r i32 render.hydro 4850 0 0 1472 4 2
+// @hydro-local paint_overlay_chooser idx i32 render.hydro 4852 0 0 1480 4 2
+// @hydro-local paint_overlay_chooser drawn i32 render.hydro 4853 0 0 1488 4 2
+// @hydro-local paint_overlay_chooser sel_bg_c u32 render.hydro 4854 0 0 1496 4 2
+// @hydro-local paint_overlay_chooser sel_bdr_c u32 render.hydro 4855 0 0 1504 4 2
+// @hydro-local paint_overlay_chooser sel_txt_c u32 render.hydro 4856 0 0 1512 4 2
+// @hydro-local paint_overlay_chooser hov_c u32 render.hydro 4857 0 0 1520 4 2
+// @hydro-local paint_overlay_chooser ry i32 render.hydro 4859 0 0 1528 4 2
+// @hydro-local paint_overlay_chooser ent const*types.FileChooserEntry render.hydro 4861 0 0 1536 8 2
+// @hydro-local paint_overlay_chooser is_sel bool render.hydro 4862 0 0 1544 1 2
+// @hydro-local paint_overlay_chooser is_hov bool render.hydro 4863 0 0 1552 1 2
+// @hydro-local paint_overlay_chooser rbox surf.CornerBoxSpec render.hydro 4866 0 0 1560 56 2
+// @hydro-local paint_overlay_chooser rfg u32 render.hydro 4884 0 0 1616 4 2
+// @hydro-local paint_overlay_chooser ic_fg u32 render.hydro 4885 0 0 1624 4 2
+// @hydro-local paint_overlay_chooser ir types.Rect render.hydro 4892 0 0 1632 16 2
+// @hydro-local paint_overlay_chooser tx_r i32 render.hydro 4904 0 0 1648 4 2
+// @hydro-local paint_overlay_chooser rts TextDrawSpec render.hydro 4906 0 0 1656 28 2
+// @hydro-local paint_overlay_chooser vrows_exact i32 render.hydro 4916 0 0 1688 4 2
+// @hydro-local paint_overlay_chooser sb_w i32 render.hydro 4918 0 0 1696 4 2
+// @hydro-local paint_overlay_chooser track_h i32 render.hydro 4919 0 0 1704 4 2
+// @hydro-local paint_overlay_chooser thumb_h i32 render.hydro 4920 0 0 1712 4 2
+// @hydro-local paint_overlay_chooser max_sr i32 render.hydro 4923 0 0 1720 4 2
+// @hydro-local paint_overlay_chooser travel i32 render.hydro 4924 0 0 1728 4 2
+// @hydro-local paint_overlay_chooser thumb_y i32 render.hydro 4925 0 0 1736 4 2
+// @hydro-local paint_overlay_chooser sb surf.RoundedBoxSpec render.hydro 4926 0 0 1744 40 2
+// @hydro-local paint_overlay_chooser ix i32 render.hydro 4946 0 0 1784 4 2
+// @hydro-local paint_overlay_chooser iy i32 render.hydro 4947 0 0 1792 4 2
+// @hydro-local paint_overlay_chooser iw i32 render.hydro 4948 0 0 1800 4 2
+// @hydro-local paint_overlay_chooser ih i32 render.hydro 4949 0 0 1808 4 2
+// @hydro-local paint_overlay_chooser ir_box types.Rect render.hydro 4951 0 0 1816 16 2
+// @hydro-local paint_overlay_chooser ibox surf.CornerBoxSpec render.hydro 4954 0 0 1832 56 2
+// @hydro-local paint_overlay_chooser fc_rad types.Edges render.hydro 4965 0 0 1888 16 2
+// @hydro-local paint_overlay_chooser itx i32 render.hydro 4968 0 0 1904 4 2
+// @hydro-local paint_overlay_chooser itw i32 render.hydro 4969 0 0 1912 4 2
+// @hydro-local paint_overlay_chooser fts TextDrawSpec render.hydro 4971 0 0 1920 28 2
+// @hydro-local paint_overlay_chooser fts TextDrawSpec render.hydro 4976 0 0 1952 28 2
+// @hydro-local paint_overlay_chooser dp font.DrawParams render.hydro 4984 0 0 1984 32 2
+// @hydro-local paint_overlay_chooser cw_px i32 render.hydro 4990 0 0 2016 4 2
+// @hydro-local paint_overlay_chooser caret_x i32 render.hydro 4994 0 0 2024 4 2
+// @hydro-local paint_overlay_chooser caret_h i32 render.hydro 4995 0 0 2032 4 2
+// @hydro-local paint_overlay_chooser st_btn types.ComputedStyle render.hydro 5000 0 0 2040 340 2
+// @hydro-local paint_overlay_chooser cx i32 render.hydro 5005 0 0 2384 4 2
+// @hydro-local paint_overlay_chooser cy i32 render.hydro 5006 0 0 2392 4 2
+// @hydro-local paint_overlay_chooser cw i32 render.hydro 5007 0 0 2400 4 2
+// @hydro-local paint_overlay_chooser ch i32 render.hydro 5008 0 0 2408 4 2
+// @hydro-local paint_overlay_chooser cr types.Rect render.hydro 5009 0 0 2416 16 2
+// @hydro-local paint_overlay_chooser c_st u8 render.hydro 5011 0 0 2432 1 2
+// @hydro-local paint_overlay_chooser cts TextDrawSpec render.hydro 5016 0 0 2440 28 2
+// @hydro-local paint_overlay_chooser fx i32 render.hydro 5024 0 0 2472 4 2
+// @hydro-local paint_overlay_chooser fy i32 render.hydro 5025 0 0 2480 4 2
+// @hydro-local paint_overlay_chooser fw i32 render.hydro 5026 0 0 2488 4 2
+// @hydro-local paint_overlay_chooser fh i32 render.hydro 5027 0 0 2496 4 2
+// @hydro-local paint_overlay_chooser fr types.Rect render.hydro 5028 0 0 2504 16 2
+// @hydro-local paint_overlay_chooser f_ms u32 render.hydro 5030 0 0 2520 4 2
+// @hydro-local paint_overlay_chooser o_fg u32 render.hydro 5033 0 0 2528 4 2
+// @hydro-local paint_overlay_chooser ots TextDrawSpec render.hydro 5035 0 0 2536 28 2
+// @loc render.hydro:4660
 align 4
 paint_overlay_chooser:
     do
@@ -34090,15 +34652,15 @@ paint_overlay_chooser:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u8[40], l17: u64, l19: u8[56], l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u8[344], l28: u8[32], l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u8[16], l35: u64, l36: u64, l37: u64, l38: u8[16], l39: u8[32], l40: u64, l41: u64, l42: u8[16], l43: u8[56], l44: u8[344], l45: u8[32], l46: u64, l47: u64, l48: u64, l49: u64, l50: u8[16], l51: u8[56], l52: u8[16], l53: u8[32], l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u8[56], l69: u64, l70: u64, l71: u8[16], l72: u64, l73: u8[32], l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u8[40], l82: u64, l83: u64, l84: u64, l85: u64, l86: u8[16], l87: u8[56], l88: u8[16], l89: u64, l90: u64, l91: u8[32], l92: u8[32], l93: u8[32], l94: u64, l95: u64, l96: u64, l97: u8[344], l98: u64, l99: u64, l100: u64, l101: u64, l102: u8[16], l103: u64, l104: u8[32], l105: u64, l106: u64, l107: u64, l108: u64, l109: u8[16], l110: u64, l111: u64, l112: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
-            mem64[stack + frame.l0] = a0
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u8[16], l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u8[40], l25: u64, l27: u8[56], l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u8[344], l36: u8[32], l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u8[16], l43: u64, l44: u64, l45: u64, l46: u8[16], l47: u8[32], l48: u64, l49: u64, l50: u8[16], l51: u8[56], l52: u8[344], l53: u8[32], l54: u64, l55: u64, l56: u64, l57: u64, l58: u8[16], l59: u8[56], l60: u8[16], l61: u8[32], l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u8[56], l77: u64, l78: u64, l79: u8[16], l80: u64, l81: u8[32], l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u8[40], l90: u64, l91: u64, l92: u64, l93: u64, l94: u8[16], l95: u8[56], l96: u8[16], l97: u64, l98: u64, l99: u8[32], l100: u8[32], l101: u8[32], l102: u64, l103: u64, l104: u64, l105: u8[344], l106: u64, l107: u64, l108: u64, l109: u64, l110: u8[16], l111: u64, l112: u8[32], l113: u64, l114: u64, l115: u64, l116: u64, l117: u8[16], l118: u64, l119: u64, l120: u8[32], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+            r_s4 := a0
             r_s2 := a1
             r_s0 := a2
             r_s0:32 := r_s0:32
-        // @loc render.hydro:4586
+        // @loc render.hydro:4661
             a0 := r_s0
-            t0 = mem64[stack + frame.l0]
-            t1 = 9425
+            t0 := r_s4
+            t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0:32 := t0:32
@@ -34107,40 +34669,40 @@ paint_overlay_chooser:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc render.hydro:4587
-            t0 = mem64[stack + frame.l0]
-            t1 = 4304
+        // @loc render.hydro:4662
+            t0 := r_s4
+            t1 = 4312
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
-        // @loc render.hydro:4588
+        // @loc render.hydro:4663
             goto .ret
             end
-        // @loc render.hydro:4590
-            t0 = mem64[stack + frame.l0]
-            t1 = 4304
+        // @loc render.hydro:4665
+            t0 := r_s4
+            t1 = 4312
             t0 += t1
             r_s1 := t0
-        // @loc render.hydro:4591
+        // @loc render.hydro:4666
             t0 := r_s1
             t1 = 5048
             t0 += t1
             t0 = mem32[t0]
             mem64[stack + frame.l5] = t0
-        // @loc render.hydro:4592
+        // @loc render.hydro:4667
             a0 = mem64[stack + frame.l5]
             invoke q16_to_alpha_u8
             t0 := r0
             t0:32 := t0:32
-            r_s4 := t0
-        // @loc render.hydro:4593
-            if r_s4 == 0 then
-        // @loc render.hydro:4594
+            mem64[stack + frame.l6] = t0
+        // @loc render.hydro:4668
+            t0 = mem64[stack + frame.l6]
+            if t0 == 0 then
+        // @loc render.hydro:4669
             goto .ret
             end
-        // @loc render.hydro:4596
-            t0 = mem64[stack + frame.l0]
-            t0 = mem32[t0 + 96]
+        // @loc render.hydro:4671
+            t0 = mem32[r_s4 + 96]
             mem64[stack + frame.e0] = t0
             t0 = 1
             t0:32 := t0:32
@@ -34152,8 +34714,8 @@ paint_overlay_chooser:
                 t0 = 0
             end
             mem64[stack + frame.l7] = t0
-        // @loc render.hydro:4597
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4672
+            a0 := r_s4
             t0 = 2
             t0:32 := t0:32
             a1 := t0
@@ -34161,8 +34723,8 @@ paint_overlay_chooser:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
-        // @loc render.hydro:4598
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4673
+            a0 := r_s4
             t0 = 3
             t0:32 := t0:32
             a1 := t0
@@ -34170,25 +34732,71 @@ paint_overlay_chooser:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
-        // @loc render.hydro:4601
-            t0 := r_s2
+        // @loc render.hydro:4675
+            a0 := r_s4
+            invoke types.chooser_is_sheet
+            t0 := r0
+            mem64[stack + frame.l10] = t0
+        // @loc render.hydro:4676
+            t0 = 0
+            mem64[stack + frame.l11] = t0
+        // @loc render.hydro:4677
+            t0 = mem64[stack + frame.l10]
+            if t0 ~= 0 then
+        // @loc render.hydro:4678
+            a0 := r_s4
+            t0 = smem32[r_s4 + 48]
+            a1 := t0
+            invoke types.node_const
+            t0 := r0
+            mem64[stack + frame.l12] = t0
+        // @loc render.hydro:4679
+            t0 = mem64[stack + frame.l12]
+            t0 += 260
+            t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
-            t0 = 0
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l12]
+            t0 += 260
+            t0 = smem32[t0 + 12]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l11] = t0
+            end
+        // @loc render.hydro:4681
             a0 := r_s2
             invoke sink.viewport_w
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.e3] = t0
+            mem64[stack + frame.l13] = t0
+        // @loc render.hydro:4682
             a0 := r_s2
             invoke sink.viewport_h
             t0 := r0
             t0 = sext32(t0)
+            mem64[stack + frame.l14] = t0
+        // @loc render.hydro:4685
+            t0 := r_s2
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l11]
+            mem64[stack + frame.e2] = t0
+            t0 = mem64[stack + frame.l13]
+            mem64[stack + frame.e3] = t0
+            a0 = 0
+            t0 = mem64[stack + frame.l14]
+            t1 = mem64[stack + frame.l11]
+            t0 -= t1
+            t0 = sext32(t0)
+            a1 := t0
+            invoke i32_max
+            t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
             movi @a0, 1711276032
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
@@ -34212,7 +34820,39 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke fill_solid_rect
-        // @loc render.hydro:4603
+        // @loc render.hydro:4687
+        // @loc render.hydro:4688
+            t0 = 0
+            mem64[stack + frame.l16] = t0
+        // @loc render.hydro:4689
+            t0 = mem64[stack + frame.l10]
+            if t0 ~= 0 then
+        // @loc render.hydro:4690
+            a0 := r_s2
+            a1 = 0
+            a2 = mem64[stack + frame.l11]
+            a3 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            addr_stack @t0, frame.l15
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke sink.push_clip
+            t0 := r0
+            mem64[stack + frame.l16] = t0
+            end
+        // @loc render.hydro:4693
             a0 = 6
             a1 = 0
             a2 = mem64[stack + frame.l5]
@@ -34226,8 +34866,30 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l10] = t0
-        // @loc render.hydro:4604
+            mem64[stack + frame.l17] = t0
+        // @loc render.hydro:4694
+            t0 = mem64[stack + frame.l10]
+            if t0 ~= 0 then
+        // @loc render.hydro:4695
+            t0 = 10
+            t0 = -t0
+            t0 = sext32(t0)
+            a0 := t0
+            a1 = 0
+            a2 = mem64[stack + frame.l5]
+            invoke motion.lerp_i32
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l17] = t0
+            end
+        // @loc render.hydro:4697
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0]
@@ -34236,8 +34898,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l11] = t0
-        // @loc render.hydro:4605
+            mem64[stack + frame.l18] = t0
+        // @loc render.hydro:4698
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0 + 4]
@@ -34246,11 +34908,11 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l12] = t0
-        // @loc render.hydro:4606
+            mem64[stack + frame.l19] = t0
+        // @loc render.hydro:4699
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0 + 8]
@@ -34259,8 +34921,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l13] = t0
-        // @loc render.hydro:4607
+            mem64[stack + frame.l20] = t0
+        // @loc render.hydro:4700
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0 + 12]
@@ -34269,33 +34931,42 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l14] = t0
-        // @loc render.hydro:4608
+            mem64[stack + frame.l21] = t0
+        // @loc render.hydro:4701
             a0 = 8
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l15] = t0
-        // @loc render.hydro:4611
-            addr_stack @t0, frame.l16
+            mem64[stack + frame.l22] = t0
+        // @loc render.hydro:4702
+            t0 = mem64[stack + frame.l22]
+            mem64[stack + frame.l23] = t0
+        // @loc render.hydro:4703
+            t0 = mem64[stack + frame.l10]
+            if t0 ~= 0 then
+            t0 = 0
+            mem64[stack + frame.l23] = t0
+            end
+        // @loc render.hydro:4706
+            addr_stack @t0, frame.l24
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
@@ -34308,7 +34979,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
@@ -34316,61 +34987,61 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-        // @loc render.hydro:4619
+        // @loc render.hydro:4714
             a0 := r_s2
-            addr_stack @t0, frame.l16
+            addr_stack @t0, frame.l24
             a1 := t0
             invoke sink.draw_elevation_tier
-        // @loc render.hydro:4621
+        // @loc render.hydro:4716
             a0 = 1
             a1 := r_s0
             invoke math.scale_q16_min1
             t0 := r0
             t0 = sext32(t0)
             t0:32 := t0:32
-            mem64[stack + frame.l17] = t0
-        // @loc render.hydro:4622
+            mem64[stack + frame.l25] = t0
+        // @loc render.hydro:4717
             a0 = 4
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc render.hydro:4623
-            addr_stack @t0, frame.l19
+        // @loc render.hydro:4718
+            addr_stack @t0, frame.l27
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             t1 += 20
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             t1 += 24
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            a0 = mem64[stack + frame.l0]
+            a0 := r_s4
             a1 = 57
             invoke css.token_color
             t0 := r0
@@ -34378,7 +35049,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            a0 = mem64[stack + frame.l0]
+            a0 := r_s4
             a1 = 58
             invoke css.token_color
             t0 := r0
@@ -34386,7 +35057,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            a0 = mem64[stack + frame.l0]
+            a0 := r_s4
             a1 = 23
             invoke css.token_color
             t0 := r0
@@ -34394,7 +35065,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
@@ -34417,7 +35088,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem32[t1] = t0
-            a0 = mem64[stack + frame.l0]
+            a0 := r_s4
             a1 = 25
             invoke css.token_color
             t0 := r0
@@ -34425,110 +35096,110 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 52
             mem32[t1] = t0
-        // @loc render.hydro:4633
-            addr_stack @t0, frame.l19
+        // @loc render.hydro:4728
+            addr_stack @t0, frame.l27
             a0 := t0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke scale_corner_box
-        // @loc render.hydro:4634
+        // @loc render.hydro:4729
             a0 := r_s2
-            addr_stack @t0, frame.l19
+            addr_stack @t0, frame.l27
             a1 := t0
             invoke sink.draw_bordered_box_ex
-        // @loc render.hydro:4636
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4731
+            a0 := r_s4
             a1 = 26
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l20] = t0
-        // @loc render.hydro:4637
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l28] = t0
+        // @loc render.hydro:4732
+            a0 := r_s4
             a1 = 27
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l21] = t0
-        // @loc render.hydro:4638
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l29] = t0
+        // @loc render.hydro:4733
+            a0 := r_s4
             a1 = 23
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l22] = t0
-        // @loc render.hydro:4639
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l30] = t0
+        // @loc render.hydro:4734
+            a0 := r_s4
             a1 = 12
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l23] = t0
-        // @loc render.hydro:4640
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l31] = t0
+        // @loc render.hydro:4735
+            a0 := r_s4
             a1 = 23
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l24] = t0
-        // @loc render.hydro:4641
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l32] = t0
+        // @loc render.hydro:4736
+            a0 := r_s4
             a1 = 42
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l25] = t0
-        // @loc render.hydro:4644
+            mem64[stack + frame.l33] = t0
+        // @loc render.hydro:4739
             a0 = 34
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l26] = t0
-        // @loc render.hydro:4645
-        // @loc render.hydro:4646
-            addr_stack @t0, frame.l27
+            mem64[stack + frame.l34] = t0
+        // @loc render.hydro:4740
+        // @loc render.hydro:4741
+            addr_stack @t0, frame.l35
             a0 := t0
             invoke types.reset_style
-        // @loc render.hydro:4647
-            addr_stack @t0, frame.l27
+        // @loc render.hydro:4742
+            addr_stack @t0, frame.l35
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4648
-            addr_stack @t0, frame.l27
+        // @loc render.hydro:4743
+            addr_stack @t0, frame.l35
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4649
-        // @loc render.hydro:4650
-            addr_stack @t0, frame.l28
+        // @loc render.hydro:4744
+        // @loc render.hydro:4745
+            addr_stack @t0, frame.l36
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e1] = t0
             a0 = 14
             a1 := r_s0
@@ -34540,11 +35211,11 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 = mem64[stack + frame.l19]
             mem64[stack + frame.e2] = t0
             t0 = 0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l20]
             mem64[stack + frame.e4] = t0
             a0 = 28
             a1 := r_s0
@@ -34561,9 +35232,9 @@ paint_overlay_chooser:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l34]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l28]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -34584,31 +35255,31 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4651
-            addr_stack @t0, frame.l28
+        // @loc render.hydro:4746
+            addr_stack @t0, frame.l36
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4652
-            addr_stack @t0, frame.l28
+        // @loc render.hydro:4747
+            addr_stack @t0, frame.l36
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4653
+        // @loc render.hydro:4748
             t0 = mem8[r_s1 + 1]
             if t0 == 1 then
-        // @loc render.hydro:4654
+        // @loc render.hydro:4749
             a0 := r_s2
-            addr_stack @t0, frame.l27
+            addr_stack @t0, frame.l35
             a1 := t0
-            addr.near @t0, _hstr_25469
+            addr.near @t0, _hstr_25960
             a2 := t0
             a3 = 12
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l36
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34618,14 +35289,14 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             else
-        // @loc render.hydro:4656
+        // @loc render.hydro:4751
             a0 := r_s2
-            addr_stack @t0, frame.l27
+            addr_stack @t0, frame.l35
             a1 := t0
-            addr.near @t0, _hstr_25480
+            addr.near @t0, _hstr_25971
             a2 := t0
             a3 = 9
-            addr_stack @t0, frame.l28
+            addr_stack @t0, frame.l36
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34635,20 +35306,20 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4658
+        // @loc render.hydro:4753
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
+            t0 = mem64[stack + frame.l18]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l26]
+            t0 = mem64[stack + frame.l19]
+            t1 = mem64[stack + frame.l34]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e2] = t0
             a0 = 0
-            t0 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l20]
             t0 -= 2
             t0 = sext32(t0)
             a1 := t0
@@ -34656,10 +35327,10 @@ paint_overlay_chooser:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t0 = sext32(t0)
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l22]
+            t0 = mem64[stack + frame.l30]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -34680,7 +35351,7 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke fill_solid_rect
-        // @loc render.hydro:4661
+        // @loc render.hydro:4756
             t0 := r_s1
             t0 += 56
             t0 = smem32[t0]
@@ -34689,8 +35360,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l29] = t0
-        // @loc render.hydro:4662
+            mem64[stack + frame.l37] = t0
+        // @loc render.hydro:4757
             t0 := r_s1
             t0 += 56
             t0 = smem32[t0 + 4]
@@ -34699,11 +35370,11 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l30] = t0
-        // @loc render.hydro:4663
+            mem64[stack + frame.l38] = t0
+        // @loc render.hydro:4758
             t0 := r_s1
             t0 += 56
             t0 = smem32[t0 + 8]
@@ -34712,8 +35383,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l31] = t0
-        // @loc render.hydro:4664
+            mem64[stack + frame.l39] = t0
+        // @loc render.hydro:4759
             t0 := r_s1
             t0 += 56
             t0 = smem32[t0 + 12]
@@ -34722,8 +35393,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l32] = t0
-        // @loc render.hydro:4665
+            mem64[stack + frame.l40] = t0
+        // @loc render.hydro:4760
             t0 = mem16[r_s1 + 4]
             t1 = 1
             if t0 <=u t1 then
@@ -34731,14 +35402,14 @@ paint_overlay_chooser:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l33] = t0
-        // @loc render.hydro:4667
-        // @loc render.hydro:4668
-            a0 = mem64[stack + frame.l29]
-            a1 = mem64[stack + frame.l30]
-            a2 = mem64[stack + frame.l31]
-            a3 = mem64[stack + frame.l32]
-            addr_stack @t0, frame.l34
+            mem64[stack + frame.l41] = t0
+        // @loc render.hydro:4762
+        // @loc render.hydro:4763
+            a0 = mem64[stack + frame.l37]
+            a1 = mem64[stack + frame.l38]
+            a2 = mem64[stack + frame.l39]
+            a3 = mem64[stack + frame.l40]
+            addr_stack @t0, frame.l42
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34747,42 +35418,42 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4669
+        // @loc render.hydro:4764
             t0 = 0
-            mem64[stack + frame.l35] = t0
-        // @loc render.hydro:4670
-            t0 = mem64[stack + frame.l33]
+            mem64[stack + frame.l43] = t0
+        // @loc render.hydro:4765
+            t0 = mem64[stack + frame.l41]
             if t0 ~= 0 then
-                goto .L410
+                goto .L411
             end
             t0 = mem8[r_s1 + 3]
             if t0 ~= 1 then
-                goto .L410
+                goto .L411
             end
             t0 = 2
-            mem64[stack + frame.l35] = t0
-            goto .L411
-            .L410:
-        // @loc render.hydro:4671
-            t0 = mem64[stack + frame.l33]
+            mem64[stack + frame.l43] = t0
+            goto .L412
+            .L411:
+        // @loc render.hydro:4766
+            t0 = mem64[stack + frame.l41]
             if t0 ~= 0 then
-                goto .L412
+                goto .L413
             end
             t0 = mem8[r_s1 + 2]
             if t0 ~= 1 then
-                goto .L412
+                goto .L413
             end
             t0 = 1
-            mem64[stack + frame.l35] = t0
+            mem64[stack + frame.l43] = t0
+            .L413:
             .L412:
-            .L411:
-        // @loc render.hydro:4672
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4767
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l34
+            addr_stack @t0, frame.l42
             a2 := t0
             a3 := r_s0
-            t0 = mem64[stack + frame.l35]
+            t0 = mem64[stack + frame.l43]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34790,7 +35461,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -34799,40 +35470,40 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke paint_neutral_btn
-        // @loc render.hydro:4674
+        // @loc render.hydro:4769
             a0 = 16
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l36] = t0
-        // @loc render.hydro:4675
-            t0 = mem64[stack + frame.l20]
-            mem64[stack + frame.l37] = t0
-        // @loc render.hydro:4676
-            t0 = mem64[stack + frame.l33]
+            mem64[stack + frame.l44] = t0
+        // @loc render.hydro:4770
+            t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.l45] = t0
+        // @loc render.hydro:4771
+            t0 = mem64[stack + frame.l41]
             if t0 ~= 0 then
-        // @loc render.hydro:4677
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4772
+            a0 := r_s4
             a1 = 29
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l37] = t0
+            mem64[stack + frame.l45] = t0
             end
-        // @loc render.hydro:4679
-        // @loc render.hydro:4680
-            t0 = mem64[stack + frame.l29]
+        // @loc render.hydro:4774
+        // @loc render.hydro:4775
+            t0 = mem64[stack + frame.l37]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l31]
-            t1 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l39]
+            t1 = mem64[stack + frame.l44]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -34841,10 +35512,10 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l38]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l32]
-            t1 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l40]
+            t1 = mem64[stack + frame.l44]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -34853,11 +35524,11 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l44]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l44]
             mem64[stack + frame.e3] = t0
-            addr_stack @t0, frame.l38
+            addr_stack @t0, frame.l46
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34870,14 +35541,14 @@ paint_overlay_chooser:
             a2 = mem64[stack + frame.e2]
             a3 = mem64[stack + frame.e3]
             invoke make_rect
-        // @loc render.hydro:4681
+        // @loc render.hydro:4776
             a0 := r_s2
-            addr.near @t0, _hstr_25653
+            addr.near @t0, _hstr_26144
             a1 := t0
             a2 = 14
-            addr_stack @t0, frame.l38
+            addr_stack @t0, frame.l46
             a3 := t0
-            t0 = mem64[stack + frame.l37]
+            t0 = mem64[stack + frame.l45]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34888,16 +35559,16 @@ paint_overlay_chooser:
             invoke draw_icon_exact
             t0 := r0
             if t0 ~= 0 then
-                goto .L413
+                goto .L414
             end
-        // @loc render.hydro:4682
-        // @loc render.hydro:4683
-            addr_stack @t0, frame.l39
+        // @loc render.hydro:4777
+        // @loc render.hydro:4778
+            addr_stack @t0, frame.l47
             a0 := t0
-            a1 = mem64[stack + frame.l29]
-            a2 = mem64[stack + frame.l30]
-            a3 = mem64[stack + frame.l31]
-            t0 = mem64[stack + frame.l32]
+            a1 = mem64[stack + frame.l37]
+            a2 = mem64[stack + frame.l38]
+            a3 = mem64[stack + frame.l39]
+            t0 = mem64[stack + frame.l40]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34905,7 +35576,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l37]
+            t0 = mem64[stack + frame.l45]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -34914,28 +35585,28 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4684
-            addr_stack @t0, frame.l39
+        // @loc render.hydro:4779
+            addr_stack @t0, frame.l47
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4685
-            addr_stack @t0, frame.l39
+        // @loc render.hydro:4780
+            addr_stack @t0, frame.l47
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4686
+        // @loc render.hydro:4781
             a0 := r_s2
-            addr_stack @t0, frame.l27
+            addr_stack @t0, frame.l35
             a1 := t0
-            addr.near @t0, _hstr_25686
+            addr.near @t0, _hstr_26177
             a2 := t0
             a3 = 1
-            addr_stack @t0, frame.l39
+            addr_stack @t0, frame.l47
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -34944,10 +35615,10 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke draw_text_in_rect
-            .L413:
-        // @loc render.hydro:4690
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l31]
+            .L414:
+        // @loc render.hydro:4785
+            t0 = mem64[stack + frame.l37]
+            t1 = mem64[stack + frame.l39]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -34960,12 +35631,12 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l40] = t0
-        // @loc render.hydro:4691
+            mem64[stack + frame.l48] = t0
+        // @loc render.hydro:4786
             t0 = 0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l13]
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.l20]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -34978,7 +35649,7 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e1]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l40]
+            t1 = mem64[stack + frame.l48]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
@@ -34986,14 +35657,14 @@ paint_overlay_chooser:
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l41] = t0
-        // @loc render.hydro:4692
-        // @loc render.hydro:4693
-            a0 = mem64[stack + frame.l40]
-            a1 = mem64[stack + frame.l30]
-            a2 = mem64[stack + frame.l41]
-            a3 = mem64[stack + frame.l32]
-            addr_stack @t0, frame.l42
+            mem64[stack + frame.l49] = t0
+        // @loc render.hydro:4787
+        // @loc render.hydro:4788
+            a0 = mem64[stack + frame.l48]
+            a1 = mem64[stack + frame.l38]
+            a2 = mem64[stack + frame.l49]
+            a3 = mem64[stack + frame.l40]
+            addr_stack @t0, frame.l50
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35002,10 +35673,10 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4694
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4789
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l42
+            addr_stack @t0, frame.l50
             a2 := t0
             a3 := r_s3
             t0 := r_s0
@@ -35016,7 +35687,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             t0 = zext8(t0)
             if_abi win64_x64
                 mov [rsp + 40], @t0
@@ -35026,21 +35697,21 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke paint_catch_light
-        // @loc render.hydro:4695
-            addr_stack @t0, frame.l43
+        // @loc render.hydro:4790
+            addr_stack @t0, frame.l51
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l48]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l38]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l49]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
@@ -35060,19 +35731,19 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l32]
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
@@ -35095,54 +35766,54 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l33]
             t1 = mem64[stack + frame.e0]
             t1 += 52
             mem32[t1] = t0
-        // @loc render.hydro:4704
-            addr_stack @t0, frame.l43
+        // @loc render.hydro:4799
+            addr_stack @t0, frame.l51
             a0 := t0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke scale_corner_box
-        // @loc render.hydro:4705
+        // @loc render.hydro:4800
             a0 := r_s2
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l51
             a1 := t0
             invoke sink.draw_bordered_box_ex
-        // @loc render.hydro:4707
-        // @loc render.hydro:4708
-            addr_stack @t0, frame.l44
+        // @loc render.hydro:4802
+        // @loc render.hydro:4803
+            addr_stack @t0, frame.l52
             a0 := t0
             invoke types.reset_style
-        // @loc render.hydro:4709
-            addr_stack @t0, frame.l44
+        // @loc render.hydro:4804
+            addr_stack @t0, frame.l52
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4710
-            addr_stack @t0, frame.l44
+        // @loc render.hydro:4805
+            addr_stack @t0, frame.l52
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4711
-            addr_stack @t0, frame.l44
+        // @loc render.hydro:4806
+            addr_stack @t0, frame.l52
             t0 += 14
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4713
+        // @loc render.hydro:4808
             t0 = mem16[r_s1 + 4]
             if t0 >u 0 then
-        // @loc render.hydro:4714
-        // @loc render.hydro:4715
-            addr_stack @t0, frame.l45
+        // @loc render.hydro:4809
+        // @loc render.hydro:4810
+            addr_stack @t0, frame.l53
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l48]
             mem64[stack + frame.e1] = t0
             a0 = 8
             a1 := r_s0
@@ -35154,11 +35825,11 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l38]
             mem64[stack + frame.e2] = t0
             t0 = 0
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l41]
+            t0 = mem64[stack + frame.l49]
             mem64[stack + frame.e4] = t0
             a0 = 16
             a1 := r_s0
@@ -35175,9 +35846,9 @@ paint_overlay_chooser:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l32]
+            t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l29]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -35198,16 +35869,16 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4716
-            addr_stack @t0, frame.l45
+        // @loc render.hydro:4811
+            addr_stack @t0, frame.l53
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4717
+        // @loc render.hydro:4812
             a0 := r_s2
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l52
             a1 := t0
             t0 := r_s1
             t0 += 136
@@ -35218,7 +35889,7 @@ paint_overlay_chooser:
             a2 := t0
             t0 = mem16[r_s1 + 4]
             a3 := t0
-            addr_stack @t0, frame.l45
+            addr_stack @t0, frame.l53
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35228,7 +35899,7 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4721
+        // @loc render.hydro:4816
             t0 := r_s1
             t0 += 72
             t0 = smem32[t0]
@@ -35237,8 +35908,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l46] = t0
-        // @loc render.hydro:4722
+            mem64[stack + frame.l54] = t0
+        // @loc render.hydro:4817
             t0 := r_s1
             t0 += 72
             t0 = smem32[t0 + 4]
@@ -35247,11 +35918,11 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l47] = t0
-        // @loc render.hydro:4723
+            mem64[stack + frame.l55] = t0
+        // @loc render.hydro:4818
             t0 := r_s1
             t0 += 72
             t0 = smem32[t0 + 8]
@@ -35260,8 +35931,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l48] = t0
-        // @loc render.hydro:4724
+            mem64[stack + frame.l56] = t0
+        // @loc render.hydro:4819
             t0 := r_s1
             t0 += 72
             t0 = smem32[t0 + 12]
@@ -35270,14 +35941,14 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l49] = t0
-        // @loc render.hydro:4726
-        // @loc render.hydro:4727
-            a0 = mem64[stack + frame.l46]
-            a1 = mem64[stack + frame.l47]
-            a2 = mem64[stack + frame.l48]
-            a3 = mem64[stack + frame.l49]
-            addr_stack @t0, frame.l50
+            mem64[stack + frame.l57] = t0
+        // @loc render.hydro:4821
+        // @loc render.hydro:4822
+            a0 = mem64[stack + frame.l54]
+            a1 = mem64[stack + frame.l55]
+            a2 = mem64[stack + frame.l56]
+            a3 = mem64[stack + frame.l57]
+            addr_stack @t0, frame.l58
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35286,10 +35957,10 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4728
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4823
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l50
+            addr_stack @t0, frame.l58
             a2 := t0
             a3 := r_s3
             t0 := r_s0
@@ -35300,7 +35971,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             t0 = zext8(t0)
             if_abi win64_x64
                 mov [rsp + 40], @t0
@@ -35310,21 +35981,21 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke paint_catch_light
-        // @loc render.hydro:4729
-            addr_stack @t0, frame.l51
+        // @loc render.hydro:4824
+            addr_stack @t0, frame.l59
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l54]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l55]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l56]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l57]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
@@ -35344,19 +36015,19 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l24]
+            t0 = mem64[stack + frame.l32]
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
@@ -35379,40 +36050,40 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l33]
             t1 = mem64[stack + frame.e0]
             t1 += 52
             mem32[t1] = t0
-        // @loc render.hydro:4738
-            addr_stack @t0, frame.l51
+        // @loc render.hydro:4833
+            addr_stack @t0, frame.l59
             a0 := t0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke scale_corner_box
-        // @loc render.hydro:4739
+        // @loc render.hydro:4834
             a0 := r_s2
-            addr_stack @t0, frame.l51
+            addr_stack @t0, frame.l59
             a1 := t0
             invoke sink.draw_bordered_box_ex
-        // @loc render.hydro:4742
-        // @loc render.hydro:4743
+        // @loc render.hydro:4837
+        // @loc render.hydro:4838
             a0 := r_s2
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l54]
             t0 += 1
             t0 = sext32(t0)
             a1 := t0
-            t0 = mem64[stack + frame.l47]
+            t0 = mem64[stack + frame.l55]
             t0 += 1
             t0 = sext32(t0)
             a2 := t0
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l54]
+            t1 = mem64[stack + frame.l56]
             t0 += t1
             t0 = sext32(t0)
             t0 -= 1
             t0 = sext32(t0)
             a3 := t0
-            t0 = mem64[stack + frame.l47]
-            t1 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l55]
+            t1 = mem64[stack + frame.l57]
             t0 += t1
             t0 = sext32(t0)
             t0 -= 1
@@ -35424,7 +36095,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            addr_stack @t0, frame.l52
+            addr_stack @t0, frame.l60
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -35435,17 +36106,17 @@ paint_overlay_chooser:
             invoke sink.push_clip
             t0 := r0
             if t0 ~= 0 then
-        // @loc render.hydro:4745
+        // @loc render.hydro:4840
             t0 = mem32[r_s1 + 12]
             if t0 == 0 then
-        // @loc render.hydro:4746
-        // @loc render.hydro:4747
-            addr_stack @t0, frame.l53
+        // @loc render.hydro:4841
+        // @loc render.hydro:4842
+            addr_stack @t0, frame.l61
             a0 := t0
-            a1 = mem64[stack + frame.l46]
-            a2 = mem64[stack + frame.l47]
-            a3 = mem64[stack + frame.l48]
-            t0 = mem64[stack + frame.l49]
+            a1 = mem64[stack + frame.l54]
+            a2 = mem64[stack + frame.l55]
+            a3 = mem64[stack + frame.l56]
+            t0 = mem64[stack + frame.l57]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35453,7 +36124,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l29]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -35462,28 +36133,28 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4748
-            addr_stack @t0, frame.l53
+        // @loc render.hydro:4843
+            addr_stack @t0, frame.l61
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4749
-            addr_stack @t0, frame.l53
+        // @loc render.hydro:4844
+            addr_stack @t0, frame.l61
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4750
+        // @loc render.hydro:4845
             a0 := r_s2
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l52
             a1 := t0
-            addr.near @t0, _hstr_26053
+            addr.near @t0, _hstr_26544
             a2 := t0
             a3 = 12
-            addr_stack @t0, frame.l53
+            addr_stack @t0, frame.l61
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35493,137 +36164,137 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             else
-        // @loc render.hydro:4752
+        // @loc render.hydro:4847
             a0 = 28
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l54] = t0
-        // @loc render.hydro:4753
+            mem64[stack + frame.l62] = t0
+        // @loc render.hydro:4848
             a0 = 8
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l55] = t0
-        // @loc render.hydro:4754
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l63] = t0
+        // @loc render.hydro:4849
+            a0 := r_s4
             invoke types.file_chooser_visible_rows
             t0 := r0
             t0 = sext32(t0)
             t0 += 1
             t0 = sext32(t0)
-            mem64[stack + frame.l56] = t0
-        // @loc render.hydro:4755
+            mem64[stack + frame.l64] = t0
+        // @loc render.hydro:4850
             t0 = smem32[r_s1 + 24]
-            mem64[stack + frame.l57] = t0
-        // @loc render.hydro:4756
-            t0 = mem64[stack + frame.l57]
+            mem64[stack + frame.l65] = t0
+        // @loc render.hydro:4851
+            t0 = mem64[stack + frame.l65]
             if t0 <s 0 then
             t0 = 0
-            mem64[stack + frame.l57] = t0
+            mem64[stack + frame.l65] = t0
             end
-        // @loc render.hydro:4757
-            t0 = mem64[stack + frame.l57]
-            mem64[stack + frame.l58] = t0
-        // @loc render.hydro:4758
+        // @loc render.hydro:4852
+            t0 = mem64[stack + frame.l65]
+            mem64[stack + frame.l66] = t0
+        // @loc render.hydro:4853
             t0 = 0
-            mem64[stack + frame.l59] = t0
-        // @loc render.hydro:4759
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l67] = t0
+        // @loc render.hydro:4854
+            a0 := r_s4
             a1 = 8
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l60] = t0
-        // @loc render.hydro:4760
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l68] = t0
+        // @loc render.hydro:4855
+            a0 := r_s4
             a1 = 9
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l61] = t0
-        // @loc render.hydro:4761
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l69] = t0
+        // @loc render.hydro:4856
+            a0 := r_s4
             a1 = 7
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l62] = t0
-        // @loc render.hydro:4762
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l70] = t0
+        // @loc render.hydro:4857
+            a0 := r_s4
             a1 = 30
             invoke css.token_color
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l63] = t0
-        // @loc render.hydro:4763
-            .L414:
-            t0 = mem64[stack + frame.l58]
+            mem64[stack + frame.l71] = t0
+        // @loc render.hydro:4858
+            .L415:
+            t0 = mem64[stack + frame.l66]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s1 + 12]
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=s t1 then
-                goto .L415
+                goto .L416
             end
-            t0 = mem64[stack + frame.l59]
-            t1 = mem64[stack + frame.l56]
+            t0 = mem64[stack + frame.l67]
+            t1 = mem64[stack + frame.l64]
             if t0 >=s t1 then
-                goto .L415
+                goto .L416
             end
-        // @loc render.hydro:4764
-            t0 = mem64[stack + frame.l47]
+        // @loc render.hydro:4859
+            t0 = mem64[stack + frame.l55]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l59]
-            t1 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l67]
+            t1 = mem64[stack + frame.l62]
             t0 *= t1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l64] = t0
-        // @loc render.hydro:4765
-            t0 = mem64[stack + frame.l64]
+            mem64[stack + frame.l72] = t0
+        // @loc render.hydro:4860
+            t0 = mem64[stack + frame.l72]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l47]
-            t1 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l55]
+            t1 = mem64[stack + frame.l57]
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=s t1 then
-            goto .L415
+            goto .L416
             end
-        // @loc render.hydro:4766
+        // @loc render.hydro:4861
             t0 := r_s1
             t0 += 952
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l66]
             t1 = 64
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l65] = t0
-        // @loc render.hydro:4767
-            t0 = mem64[stack + frame.l58]
+            mem64[stack + frame.l73] = t0
+        // @loc render.hydro:4862
+            t0 = mem64[stack + frame.l66]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 16]
             t1 := t0
@@ -35633,9 +36304,9 @@ paint_overlay_chooser:
             else
                 t0 = 0
             end
-            mem64[stack + frame.l66] = t0
-        // @loc render.hydro:4768
-            t0 = mem64[stack + frame.l58]
+            mem64[stack + frame.l74] = t0
+        // @loc render.hydro:4863
+            t0 = mem64[stack + frame.l66]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 20]
             t1 := t0
@@ -35646,23 +36317,23 @@ paint_overlay_chooser:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L416
+                goto .L417
             end
-            t0 = mem64[stack + frame.l66]
+            t0 = mem64[stack + frame.l74]
             if t0 == 0 then
                 t0 = 1
             else
                 t0 = 0
             end
-            .L416:
-            mem64[stack + frame.l67] = t0
-        // @loc render.hydro:4770
-            t0 = mem64[stack + frame.l66]
+            .L417:
+            mem64[stack + frame.l75] = t0
+        // @loc render.hydro:4865
+            t0 = mem64[stack + frame.l74]
             if t0 ~= 0 then
-        // @loc render.hydro:4771
-            addr_stack @t0, frame.l68
+        // @loc render.hydro:4866
+            addr_stack @t0, frame.l76
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l54]
             mem64[stack + frame.e1] = t0
             a0 = 3
             a1 := r_s0
@@ -35675,7 +36346,7 @@ paint_overlay_chooser:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l72]
             mem64[stack + frame.e1] = t0
             a0 = 1
             a1 := r_s0
@@ -35691,7 +36362,7 @@ paint_overlay_chooser:
             mem32[t1] = t0
             t0 = 0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l56]
             mem64[stack + frame.e2] = t0
             a0 = 6
             a1 := r_s0
@@ -35712,7 +36383,7 @@ paint_overlay_chooser:
             mem32[t1] = t0
             t0 = 0
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e2] = t0
             a0 = 2
             a1 := r_s0
@@ -35747,19 +36418,19 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l60]
+            t0 = mem64[stack + frame.l68]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l60]
+            t0 = mem64[stack + frame.l68]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l61]
+            t0 = mem64[stack + frame.l69]
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
@@ -35772,31 +36443,31 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 52
             mem32[t1] = t0
-        // @loc render.hydro:4783
-            addr_stack @t0, frame.l68
+        // @loc render.hydro:4878
+            addr_stack @t0, frame.l76
             a0 := t0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke scale_corner_box
-        // @loc render.hydro:4784
+        // @loc render.hydro:4879
             a0 := r_s2
-            addr_stack @t0, frame.l68
+            addr_stack @t0, frame.l76
             a1 := t0
             invoke sink.draw_bordered_box_ex
             else
-        // @loc render.hydro:4785
-            t0 = mem64[stack + frame.l67]
+        // @loc render.hydro:4880
+            t0 = mem64[stack + frame.l75]
             if t0 ~= 0 then
-        // @loc render.hydro:4786
+        // @loc render.hydro:4881
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l46]
+            t0 = mem64[stack + frame.l54]
             t0 += 2
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l72]
             mem64[stack + frame.e2] = t0
             a0 = 0
-            t0 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l56]
             t0 -= 4
             t0 = sext32(t0)
             a1 := t0
@@ -35804,9 +36475,9 @@ paint_overlay_chooser:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l63]
+            t0 = mem64[stack + frame.l71]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -35829,44 +36500,44 @@ paint_overlay_chooser:
             invoke fill_solid_rect
             end
             end
-        // @loc render.hydro:4789
-            t0 = mem64[stack + frame.l20]
-            mem64[stack + frame.l69] = t0
-        // @loc render.hydro:4790
-            t0 = mem64[stack + frame.l21]
-            mem64[stack + frame.l70] = t0
-        // @loc render.hydro:4791
-            t0 = mem64[stack + frame.l65]
+        // @loc render.hydro:4884
+            t0 = mem64[stack + frame.l28]
+            mem64[stack + frame.l77] = t0
+        // @loc render.hydro:4885
+            t0 = mem64[stack + frame.l29]
+            mem64[stack + frame.l78] = t0
+        // @loc render.hydro:4886
+            t0 = mem64[stack + frame.l73]
             t0 = mem8[t0]
             if t0 ~= 0 then
             a0 = mem64[stack + frame.l8]
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l70] = t0
+            mem64[stack + frame.l78] = t0
             end
-        // @loc render.hydro:4792
-            t0 = mem64[stack + frame.l66]
+        // @loc render.hydro:4887
+            t0 = mem64[stack + frame.l74]
             if t0 ~= 0 then
-        // @loc render.hydro:4793
-            t0 = mem64[stack + frame.l62]
-            mem64[stack + frame.l69] = t0
-        // @loc render.hydro:4794
-            t0 = mem64[stack + frame.l62]
-            mem64[stack + frame.l70] = t0
+        // @loc render.hydro:4888
+            t0 = mem64[stack + frame.l70]
+            mem64[stack + frame.l77] = t0
+        // @loc render.hydro:4889
+            t0 = mem64[stack + frame.l70]
+            mem64[stack + frame.l78] = t0
             end
-        // @loc render.hydro:4797
-        // @loc render.hydro:4798
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l55]
+        // @loc render.hydro:4892
+        // @loc render.hydro:4893
+            t0 = mem64[stack + frame.l54]
+            t1 = mem64[stack + frame.l63]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l72]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l54]
-            t1 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l62]
+            t1 = mem64[stack + frame.l44]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -35875,11 +36546,11 @@ paint_overlay_chooser:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l44]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l36]
+            t0 = mem64[stack + frame.l44]
             mem64[stack + frame.e3] = t0
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l79
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35892,46 +36563,18 @@ paint_overlay_chooser:
             a2 = mem64[stack + frame.e2]
             a3 = mem64[stack + frame.e3]
             invoke make_rect
-        // @loc render.hydro:4799
-            t0 = mem64[stack + frame.l65]
+        // @loc render.hydro:4894
+            t0 = mem64[stack + frame.l73]
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc render.hydro:4800
+        // @loc render.hydro:4895
             a0 := r_s2
-            addr.near @t0, _hstr_26348
+            addr.near @t0, _hstr_26839
             a1 := t0
             a2 = 15
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l79
             a3 := t0
-            t0 = mem64[stack + frame.l70]
-            if_abi win64_x64
-                mov [rsp + 32], @t0
-            elseif_arch x86_64
-                mov r8, @t0
-            elseif_arch aarch64
-                mov x4, @t0
-            end
-            invoke draw_icon_exact
-            t0 := r0
-            if t0 ~= 0 then
-                goto .L417
-            end
-        // @loc render.hydro:4801
-            a0 := r_s2
-            addr_stack @t0, frame.l71
-            a1 := t0
-            a2 = mem64[stack + frame.l70]
-            invoke draw_fallback_folder
-            .L417:
-            else
-        // @loc render.hydro:4804
-            a0 := r_s2
-            addr.near @t0, _hstr_26367
-            a1 := t0
-            a2 = 23
-            addr_stack @t0, frame.l71
-            a3 := t0
-            t0 = mem64[stack + frame.l70]
+            t0 = mem64[stack + frame.l78]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -35944,20 +36587,48 @@ paint_overlay_chooser:
             if t0 ~= 0 then
                 goto .L418
             end
-        // @loc render.hydro:4805
+        // @loc render.hydro:4896
             a0 := r_s2
-            addr_stack @t0, frame.l71
+            addr_stack @t0, frame.l79
             a1 := t0
-            a2 = mem64[stack + frame.l70]
-            invoke draw_fallback_file
+            a2 = mem64[stack + frame.l78]
+            invoke draw_fallback_folder
             .L418:
+            else
+        // @loc render.hydro:4899
+            a0 := r_s2
+            addr.near @t0, _hstr_26858
+            a1 := t0
+            a2 = 23
+            addr_stack @t0, frame.l79
+            a3 := t0
+            t0 = mem64[stack + frame.l78]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
             end
-        // @loc render.hydro:4809
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l55]
+            invoke draw_icon_exact
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L419
+            end
+        // @loc render.hydro:4900
+            a0 := r_s2
+            addr_stack @t0, frame.l79
+            a1 := t0
+            a2 = mem64[stack + frame.l78]
+            invoke draw_fallback_file
+            .L419:
+            end
+        // @loc render.hydro:4904
+            t0 = mem64[stack + frame.l54]
+            t1 = mem64[stack + frame.l63]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l36]
+            t1 = mem64[stack + frame.l44]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -35970,28 +36641,28 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l72] = t0
-        // @loc render.hydro:4810
-            t0 = mem64[stack + frame.l65]
+            mem64[stack + frame.l80] = t0
+        // @loc render.hydro:4905
+            t0 = mem64[stack + frame.l73]
             t0 = mem8[t0 + 1]
             if t0 >u 0 then
-        // @loc render.hydro:4811
-        // @loc render.hydro:4812
-            addr_stack @t0, frame.l73
+        // @loc render.hydro:4906
+        // @loc render.hydro:4907
+            addr_stack @t0, frame.l81
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l72]
+            t0 = mem64[stack + frame.l80]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l72]
             mem64[stack + frame.e2] = t0
             a0 = 0
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l54]
+            t1 = mem64[stack + frame.l56]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l55]
+            t1 = mem64[stack + frame.l63]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l72]
+            t1 = mem64[stack + frame.l80]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
@@ -35999,9 +36670,9 @@ paint_overlay_chooser:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l54]
+            t0 = mem64[stack + frame.l62]
             mem64[stack + frame.e4] = t0
-            t0 = mem64[stack + frame.l69]
+            t0 = mem64[stack + frame.l77]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -36022,28 +36693,28 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4813
-            addr_stack @t0, frame.l73
+        // @loc render.hydro:4908
+            addr_stack @t0, frame.l81
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4814
+        // @loc render.hydro:4909
             a0 := r_s2
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l52
             a1 := t0
-            t0 = mem64[stack + frame.l65]
+            t0 = mem64[stack + frame.l73]
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 = mem64[stack + frame.l65]
+            t0 = mem64[stack + frame.l73]
             t0 = mem8[t0 + 1]
             a3 := t0
-            addr_stack @t0, frame.l73
+            addr_stack @t0, frame.l81
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36053,40 +36724,40 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4816
-            t0 = mem64[stack + frame.l58]
+        // @loc render.hydro:4911
+            t0 = mem64[stack + frame.l66]
             t0 += 1
             t0 = sext32(t0)
-            mem64[stack + frame.l58] = t0
-        // @loc render.hydro:4817
-            t0 = mem64[stack + frame.l59]
+            mem64[stack + frame.l66] = t0
+        // @loc render.hydro:4912
+            t0 = mem64[stack + frame.l67]
             t0 += 1
             t0 = sext32(t0)
-            mem64[stack + frame.l59] = t0
-            goto .L414
-            .L415:
-        // @loc render.hydro:4821
-            a0 = mem64[stack + frame.l0]
+            mem64[stack + frame.l67] = t0
+            goto .L415
+            .L416:
+        // @loc render.hydro:4916
+            a0 := r_s4
             invoke types.file_chooser_visible_rows
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l74] = t0
-        // @loc render.hydro:4822
+            mem64[stack + frame.l82] = t0
+        // @loc render.hydro:4917
             t0 = mem32[r_s1 + 12]
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l74]
+            t1 = mem64[stack + frame.l82]
             if t0 >s t1 then
-        // @loc render.hydro:4823
+        // @loc render.hydro:4918
             a0 = 4
             a1 := r_s0
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l75] = t0
-        // @loc render.hydro:4824
+            mem64[stack + frame.l83] = t0
+        // @loc render.hydro:4919
             t0 = 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l49]
+            t0 = mem64[stack + frame.l57]
             mem64[stack + frame.e1] = t0
             a0 = 8
             a1 := r_s0
@@ -36102,11 +36773,11 @@ paint_overlay_chooser:
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l76] = t0
-        // @loc render.hydro:4825
-            t0 = mem64[stack + frame.l76]
+            mem64[stack + frame.l84] = t0
+        // @loc render.hydro:4920
+            t0 = mem64[stack + frame.l84]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l74]
+            t0 = mem64[stack + frame.l82]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 *= t1
@@ -36116,9 +36787,9 @@ paint_overlay_chooser:
             invoke math.divide_signed_64
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l77] = t0
-        // @loc render.hydro:4826
-            t0 = mem64[stack + frame.l77]
+            mem64[stack + frame.l85] = t0
+        // @loc render.hydro:4921
+            t0 = mem64[stack + frame.l85]
             mem64[stack + frame.e0] = t0
             a0 = 20
             a1 := r_s0
@@ -36133,40 +36804,40 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l77] = t0
+            mem64[stack + frame.l85] = t0
             end
-        // @loc render.hydro:4827
-            t0 = mem64[stack + frame.l77]
-            t1 = mem64[stack + frame.l76]
+        // @loc render.hydro:4922
+            t0 = mem64[stack + frame.l85]
+            t1 = mem64[stack + frame.l84]
             if t0 >s t1 then
-            t0 = mem64[stack + frame.l76]
-            mem64[stack + frame.l77] = t0
+            t0 = mem64[stack + frame.l84]
+            mem64[stack + frame.l85] = t0
             end
-        // @loc render.hydro:4828
+        // @loc render.hydro:4923
             a0 = 1
             t0 = mem32[r_s1 + 12]
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l74]
+            t1 = mem64[stack + frame.l82]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l78] = t0
-        // @loc render.hydro:4829
+            mem64[stack + frame.l86] = t0
+        // @loc render.hydro:4924
             a0 = 0
-            t0 = mem64[stack + frame.l76]
-            t1 = mem64[stack + frame.l77]
+            t0 = mem64[stack + frame.l84]
+            t1 = mem64[stack + frame.l85]
             t0 -= t1
             t0 = sext32(t0)
             a1 := t0
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l79] = t0
-        // @loc render.hydro:4830
-            t0 = mem64[stack + frame.l47]
+            mem64[stack + frame.l87] = t0
+        // @loc render.hydro:4925
+            t0 = mem64[stack + frame.l55]
             mem64[stack + frame.e0] = t0
             a0 = 4
             a1 := r_s0
@@ -36180,12 +36851,12 @@ paint_overlay_chooser:
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 24]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l79]
+            t0 = mem64[stack + frame.l87]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 *= t1
             a0 := t0
-            t0 = mem64[stack + frame.l78]
+            t0 = mem64[stack + frame.l86]
             a1 := t0
             invoke math.divide_signed_64
             t0 := r0
@@ -36194,16 +36865,16 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l80] = t0
-        // @loc render.hydro:4831
-        // @loc render.hydro:4832
-            addr_stack @t0, frame.l81
+            mem64[stack + frame.l88] = t0
+        // @loc render.hydro:4926
+        // @loc render.hydro:4927
+            addr_stack @t0, frame.l89
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l46]
-            t1 = mem64[stack + frame.l48]
+            t0 = mem64[stack + frame.l54]
+            t1 = mem64[stack + frame.l56]
             t0 += t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l75]
+            t1 = mem64[stack + frame.l83]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -36218,108 +36889,108 @@ paint_overlay_chooser:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4833
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4928
+            addr_stack @t0, frame.l89
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l80]
+            t0 = mem64[stack + frame.l88]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4834
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4929
+            addr_stack @t0, frame.l89
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l83]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4835
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4930
+            addr_stack @t0, frame.l89
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l77]
+            t0 = mem64[stack + frame.l85]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4836
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4931
+            addr_stack @t0, frame.l89
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l83]
             t0 >>>= 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4837
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4932
+            addr_stack @t0, frame.l89
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4838
+        // @loc render.hydro:4933
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-            addr_stack @t0, frame.l81
+            addr_stack @t0, frame.l89
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 716222640
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            addr_stack @t0, frame.l81
+            addr_stack @t0, frame.l89
             t0 += 24
             mem64[stack + frame.e0] = t0
             movi @t0, 1979711488
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc render.hydro:4839
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4934
+            addr_stack @t0, frame.l89
             t0 += 24
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l81
+            addr_stack @t0, frame.l89
             t0 = mem32[t0 + 24]
             a0 := t0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4840
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4935
+            addr_stack @t0, frame.l89
             t0 += 28
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l81
+            addr_stack @t0, frame.l89
             t0 = mem32[t0 + 24]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4841
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4936
+            addr_stack @t0, frame.l89
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4842
-            addr_stack @t0, frame.l81
+        // @loc render.hydro:4937
+            addr_stack @t0, frame.l89
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4843
+        // @loc render.hydro:4938
             a0 := r_s2
-            addr_stack @t0, frame.l81
+            addr_stack @t0, frame.l89
             a1 := t0
             invoke sink.draw_rounded_box
             end
             end
-        // @loc render.hydro:4847
+        // @loc render.hydro:4942
             a0 := r_s2
-            addr_stack @t0, frame.l52
+            addr_stack @t0, frame.l60
             a1 := t0
             invoke sink.pop_clip
             end
-        // @loc render.hydro:4851
+        // @loc render.hydro:4946
             t0 := r_s1
             t0 += 88
             t0 = smem32[t0]
@@ -36328,8 +36999,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l82] = t0
-        // @loc render.hydro:4852
+            mem64[stack + frame.l90] = t0
+        // @loc render.hydro:4947
             t0 := r_s1
             t0 += 88
             t0 = smem32[t0 + 4]
@@ -36338,11 +37009,11 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l83] = t0
-        // @loc render.hydro:4853
+            mem64[stack + frame.l91] = t0
+        // @loc render.hydro:4948
             t0 := r_s1
             t0 += 88
             t0 = smem32[t0 + 8]
@@ -36351,8 +37022,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l84] = t0
-        // @loc render.hydro:4854
+            mem64[stack + frame.l92] = t0
+        // @loc render.hydro:4949
             t0 := r_s1
             t0 += 88
             t0 = smem32[t0 + 12]
@@ -36361,14 +37032,14 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l85] = t0
-        // @loc render.hydro:4856
-        // @loc render.hydro:4857
-            a0 = mem64[stack + frame.l82]
-            a1 = mem64[stack + frame.l83]
-            a2 = mem64[stack + frame.l84]
-            a3 = mem64[stack + frame.l85]
-            addr_stack @t0, frame.l86
+            mem64[stack + frame.l93] = t0
+        // @loc render.hydro:4951
+        // @loc render.hydro:4952
+            a0 = mem64[stack + frame.l90]
+            a1 = mem64[stack + frame.l91]
+            a2 = mem64[stack + frame.l92]
+            a3 = mem64[stack + frame.l93]
+            addr_stack @t0, frame.l94
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36377,10 +37048,10 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4858
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4953
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l86
+            addr_stack @t0, frame.l94
             a2 := t0
             a3 := r_s3
             t0 := r_s0
@@ -36391,7 +37062,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             t0 = zext8(t0)
             if_abi win64_x64
                 mov [rsp + 40], @t0
@@ -36401,21 +37072,21 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke paint_catch_light
-        // @loc render.hydro:4859
-            addr_stack @t0, frame.l87
+        // @loc render.hydro:4954
+            addr_stack @t0, frame.l95
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l82]
+            t0 = mem64[stack + frame.l90]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l91]
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l84]
+            t0 = mem64[stack + frame.l92]
             t1 = mem64[stack + frame.e0]
             t1 += 8
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l85]
+            t0 = mem64[stack + frame.l93]
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
@@ -36435,11 +37106,11 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 28
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l23]
+            t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
@@ -36447,7 +37118,7 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l17]
+            t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             t1 += 44
             mem32[t1] = t0
@@ -36470,22 +37141,22 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l33]
             t1 = mem64[stack + frame.e0]
             t1 += 52
             mem32[t1] = t0
-        // @loc render.hydro:4868
-            addr_stack @t0, frame.l87
+        // @loc render.hydro:4963
+            addr_stack @t0, frame.l95
             a0 := t0
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke scale_corner_box
-        // @loc render.hydro:4869
+        // @loc render.hydro:4964
             a0 := r_s2
-            addr_stack @t0, frame.l87
+            addr_stack @t0, frame.l95
             a1 := t0
             invoke sink.draw_bordered_box_ex
-        // @loc render.hydro:4870
-            addr_stack @t0, frame.l88
+        // @loc render.hydro:4965
+            addr_stack @t0, frame.l96
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
@@ -36502,12 +37173,12 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 12
             mem32[t1] = t0
-        // @loc render.hydro:4871
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:4966
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l86
+            addr_stack @t0, frame.l94
             a2 := t0
-            addr_stack @t0, frame.l88
+            addr_stack @t0, frame.l96
             a3 := t0
             t0 := r_s0
             if_abi win64_x64
@@ -36517,7 +37188,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             t0 = zext8(t0)
             if_abi win64_x64
                 mov [rsp + 40], @t0
@@ -36527,8 +37198,8 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke paint_focus_ring_rect
-        // @loc render.hydro:4873
-            t0 = mem64[stack + frame.l82]
+        // @loc render.hydro:4968
+            t0 = mem64[stack + frame.l90]
             mem64[stack + frame.e0] = t0
             a0 = 8
             a1 := r_s0
@@ -36539,11 +37210,11 @@ paint_overlay_chooser:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l89] = t0
-        // @loc render.hydro:4874
+            mem64[stack + frame.l97] = t0
+        // @loc render.hydro:4969
             t0 = 0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l84]
+            t0 = mem64[stack + frame.l92]
             mem64[stack + frame.e1] = t0
             a0 = 16
             a1 := r_s0
@@ -36559,18 +37230,18 @@ paint_overlay_chooser:
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l90] = t0
-        // @loc render.hydro:4875
+            mem64[stack + frame.l98] = t0
+        // @loc render.hydro:4970
             t0 = mem16[r_s1 + 6]
             if t0 >u 0 then
-        // @loc render.hydro:4876
-        // @loc render.hydro:4877
-            addr_stack @t0, frame.l91
+        // @loc render.hydro:4971
+        // @loc render.hydro:4972
+            addr_stack @t0, frame.l99
             a0 := t0
-            a1 = mem64[stack + frame.l89]
-            a2 = mem64[stack + frame.l83]
-            a3 = mem64[stack + frame.l90]
-            t0 = mem64[stack + frame.l85]
+            a1 = mem64[stack + frame.l97]
+            a2 = mem64[stack + frame.l91]
+            a3 = mem64[stack + frame.l98]
+            t0 = mem64[stack + frame.l93]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36578,7 +37249,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l28]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -36587,16 +37258,16 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4878
-            addr_stack @t0, frame.l91
+        // @loc render.hydro:4973
+            addr_stack @t0, frame.l99
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4879
+        // @loc render.hydro:4974
             a0 := r_s2
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l52
             a1 := t0
             t0 := r_s1
             t0 += 392
@@ -36607,7 +37278,7 @@ paint_overlay_chooser:
             a2 := t0
             t0 = mem16[r_s1 + 6]
             a3 := t0
-            addr_stack @t0, frame.l91
+            addr_stack @t0, frame.l99
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36617,14 +37288,14 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             else
-        // @loc render.hydro:4881
-        // @loc render.hydro:4882
-            addr_stack @t0, frame.l92
+        // @loc render.hydro:4976
+        // @loc render.hydro:4977
+            addr_stack @t0, frame.l100
             a0 := t0
-            a1 = mem64[stack + frame.l89]
-            a2 = mem64[stack + frame.l83]
-            a3 = mem64[stack + frame.l90]
-            t0 = mem64[stack + frame.l85]
+            a1 = mem64[stack + frame.l97]
+            a2 = mem64[stack + frame.l91]
+            a3 = mem64[stack + frame.l98]
+            t0 = mem64[stack + frame.l93]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36632,7 +37303,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l21]
+            t0 = mem64[stack + frame.l29]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -36641,21 +37312,21 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4883
-            addr_stack @t0, frame.l92
+        // @loc render.hydro:4978
+            addr_stack @t0, frame.l100
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4884
+        // @loc render.hydro:4979
             a0 := r_s2
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l52
             a1 := t0
-            addr.near @t0, _hstr_26885
+            addr.near @t0, _hstr_27376
             a2 := t0
             a3 = 11
-            addr_stack @t0, frame.l92
+            addr_stack @t0, frame.l100
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36665,11 +37336,11 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             end
-        // @loc render.hydro:4888
+        // @loc render.hydro:4983
             t0 = mem64[r_s2 + 8]
             if t0 ~= 0 then
-        // @loc render.hydro:4889
-            addr_stack @t0, frame.l93
+        // @loc render.hydro:4984
+            addr_stack @t0, frame.l101
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -36681,7 +37352,7 @@ paint_overlay_chooser:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            addr_stack @t0, frame.l44
+            addr_stack @t0, frame.l52
             a0 := t0
             a1 = mem64[stack + frame.l3]
             invoke layout.style_ppem_q6
@@ -36690,20 +37361,20 @@ paint_overlay_chooser:
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-        // @loc render.hydro:4895
+        // @loc render.hydro:4990
             t0 = 0
-            mem64[stack + frame.l94] = t0
-        // @loc render.hydro:4896
+            mem64[stack + frame.l102] = t0
+        // @loc render.hydro:4991
             t0 = mem16[r_s1 + 6]
             if t0 >u 0 then
-        // @loc render.hydro:4897
+        // @loc render.hydro:4992
             t0 = mem64[r_s2 + 8]
             a0 := t0
-            addr_stack @t0, frame.l93
+            addr_stack @t0, frame.l101
             a1 := t0
             t0 := r_s1
             t0 += 392
@@ -36720,18 +37391,18 @@ paint_overlay_chooser:
             t0 += 63
             t0 = sext32(t0)
             t0 >>>= 6
-            mem64[stack + frame.l94] = t0
+            mem64[stack + frame.l102] = t0
             end
-        // @loc render.hydro:4899
-            t0 = mem64[stack + frame.l89]
-            t1 = mem64[stack + frame.l90]
+        // @loc render.hydro:4994
+            t0 = mem64[stack + frame.l97]
+            t1 = mem64[stack + frame.l98]
             t0 += t1
             t0 = sext32(t0)
             t0 -= 2
             t0 = sext32(t0)
             a0 := t0
-            t0 = mem64[stack + frame.l89]
-            t1 = mem64[stack + frame.l94]
+            t0 = mem64[stack + frame.l97]
+            t1 = mem64[stack + frame.l102]
             t0 += t1
             t0 = sext32(t0)
             t0 += 1
@@ -36740,11 +37411,11 @@ paint_overlay_chooser:
             invoke i32_min
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l95] = t0
-        // @loc render.hydro:4900
+            mem64[stack + frame.l103] = t0
+        // @loc render.hydro:4995
             t0 = 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l85]
+            t0 = mem64[stack + frame.l93]
             mem64[stack + frame.e1] = t0
             a0 = 10
             a1 := r_s0
@@ -36760,16 +37431,16 @@ paint_overlay_chooser:
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l96] = t0
-        // @loc render.hydro:4901
+            mem64[stack + frame.l104] = t0
+        // @loc render.hydro:4996
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l95]
+            t0 = mem64[stack + frame.l103]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l83]
+            t0 = mem64[stack + frame.l91]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l85]
-            t1 = mem64[stack + frame.l96]
+            t0 = mem64[stack + frame.l93]
+            t1 = mem64[stack + frame.l104]
             t0 -= t1
             t0 = sext32(t0)
             t0 >>>= 1
@@ -36784,10 +37455,10 @@ paint_overlay_chooser:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l96]
+            t0 = mem64[stack + frame.l104]
             mem64[stack + frame.e4] = t0
             a0 = mem64[stack + frame.l8]
-            a1 := r_s4
+            a1 = mem64[stack + frame.l6]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
@@ -36812,26 +37483,26 @@ paint_overlay_chooser:
             end
             invoke fill_solid_rect
             end
-        // @loc render.hydro:4905
-        // @loc render.hydro:4906
-            addr_stack @t0, frame.l97
+        // @loc render.hydro:5000
+        // @loc render.hydro:5001
+            addr_stack @t0, frame.l105
             a0 := t0
             invoke types.reset_style
-        // @loc render.hydro:4907
-            addr_stack @t0, frame.l97
+        // @loc render.hydro:5002
+            addr_stack @t0, frame.l105
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 13
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4908
-            addr_stack @t0, frame.l97
+        // @loc render.hydro:5003
+            addr_stack @t0, frame.l105
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4910
+        // @loc render.hydro:5005
             t0 := r_s1
             t0 += 104
             t0 = smem32[t0]
@@ -36840,8 +37511,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l98] = t0
-        // @loc render.hydro:4911
+            mem64[stack + frame.l106] = t0
+        // @loc render.hydro:5006
             t0 := r_s1
             t0 += 104
             t0 = smem32[t0 + 4]
@@ -36850,11 +37521,11 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l99] = t0
-        // @loc render.hydro:4912
+            mem64[stack + frame.l107] = t0
+        // @loc render.hydro:5007
             t0 := r_s1
             t0 += 104
             t0 = smem32[t0 + 8]
@@ -36863,8 +37534,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l100] = t0
-        // @loc render.hydro:4913
+            mem64[stack + frame.l108] = t0
+        // @loc render.hydro:5008
             t0 := r_s1
             t0 += 104
             t0 = smem32[t0 + 12]
@@ -36873,14 +37544,14 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l101] = t0
-        // @loc render.hydro:4914
-        // @loc render.hydro:4915
-            a0 = mem64[stack + frame.l98]
-            a1 = mem64[stack + frame.l99]
-            a2 = mem64[stack + frame.l100]
-            a3 = mem64[stack + frame.l101]
-            addr_stack @t0, frame.l102
+            mem64[stack + frame.l109] = t0
+        // @loc render.hydro:5009
+        // @loc render.hydro:5010
+            a0 = mem64[stack + frame.l106]
+            a1 = mem64[stack + frame.l107]
+            a2 = mem64[stack + frame.l108]
+            a3 = mem64[stack + frame.l109]
+            addr_stack @t0, frame.l110
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36889,29 +37560,29 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4916
+        // @loc render.hydro:5011
             t0 = 0
-            mem64[stack + frame.l103] = t0
-        // @loc render.hydro:4917
+            mem64[stack + frame.l111] = t0
+        // @loc render.hydro:5012
             t0 = mem8[r_s1 + 3]
             if t0 == 2 then
             t0 = 2
-            mem64[stack + frame.l103] = t0
+            mem64[stack + frame.l111] = t0
             else
-        // @loc render.hydro:4918
+        // @loc render.hydro:5013
             t0 = mem8[r_s1 + 2]
             if t0 == 2 then
             t0 = 1
-            mem64[stack + frame.l103] = t0
+            mem64[stack + frame.l111] = t0
             end
             end
-        // @loc render.hydro:4919
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:5014
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l102
+            addr_stack @t0, frame.l110
             a2 := t0
             a3 := r_s0
-            t0 = mem64[stack + frame.l103]
+            t0 = mem64[stack + frame.l111]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36919,7 +37590,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -36928,14 +37599,14 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke paint_neutral_btn
-        // @loc render.hydro:4921
-        // @loc render.hydro:4922
-            addr_stack @t0, frame.l104
+        // @loc render.hydro:5016
+        // @loc render.hydro:5017
+            addr_stack @t0, frame.l112
             a0 := t0
-            a1 = mem64[stack + frame.l98]
-            a2 = mem64[stack + frame.l99]
-            a3 = mem64[stack + frame.l100]
-            t0 = mem64[stack + frame.l101]
+            a1 = mem64[stack + frame.l106]
+            a2 = mem64[stack + frame.l107]
+            a3 = mem64[stack + frame.l108]
+            t0 = mem64[stack + frame.l109]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36943,7 +37614,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l20]
+            t0 = mem64[stack + frame.l28]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -36952,28 +37623,28 @@ paint_overlay_chooser:
                 mov x5, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4923
-            addr_stack @t0, frame.l104
+        // @loc render.hydro:5018
+            addr_stack @t0, frame.l112
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4924
-            addr_stack @t0, frame.l104
+        // @loc render.hydro:5019
+            addr_stack @t0, frame.l112
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4925
+        // @loc render.hydro:5020
             a0 := r_s2
-            addr_stack @t0, frame.l97
+            addr_stack @t0, frame.l105
             a1 := t0
-            addr.near @t0, _hstr_27124
+            addr.near @t0, _hstr_27615
             a2 := t0
             a3 = 6
-            addr_stack @t0, frame.l104
+            addr_stack @t0, frame.l112
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -36982,14 +37653,14 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke draw_text_in_rect
-        // @loc render.hydro:4928
-            addr_stack @t0, frame.l97
+        // @loc render.hydro:5023
+            addr_stack @t0, frame.l105
             t0 += 11
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4929
+        // @loc render.hydro:5024
             t0 := r_s1
             t0 += 120
             t0 = smem32[t0]
@@ -36998,8 +37669,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l105] = t0
-        // @loc render.hydro:4930
+            mem64[stack + frame.l113] = t0
+        // @loc render.hydro:5025
             t0 := r_s1
             t0 += 120
             t0 = smem32[t0 + 4]
@@ -37008,11 +37679,11 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.l10]
+            t1 = mem64[stack + frame.l17]
             t0 += t1
             t0 = sext32(t0)
-            mem64[stack + frame.l106] = t0
-        // @loc render.hydro:4931
+            mem64[stack + frame.l114] = t0
+        // @loc render.hydro:5026
             t0 := r_s1
             t0 += 120
             t0 = smem32[t0 + 8]
@@ -37021,8 +37692,8 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l107] = t0
-        // @loc render.hydro:4932
+            mem64[stack + frame.l115] = t0
+        // @loc render.hydro:5027
             t0 := r_s1
             t0 += 120
             t0 = smem32[t0 + 12]
@@ -37031,14 +37702,14 @@ paint_overlay_chooser:
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l108] = t0
-        // @loc render.hydro:4933
-        // @loc render.hydro:4934
-            a0 = mem64[stack + frame.l105]
-            a1 = mem64[stack + frame.l106]
-            a2 = mem64[stack + frame.l107]
-            a3 = mem64[stack + frame.l108]
-            addr_stack @t0, frame.l109
+            mem64[stack + frame.l116] = t0
+        // @loc render.hydro:5028
+        // @loc render.hydro:5029
+            a0 = mem64[stack + frame.l113]
+            a1 = mem64[stack + frame.l114]
+            a2 = mem64[stack + frame.l115]
+            a3 = mem64[stack + frame.l116]
+            addr_stack @t0, frame.l117
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -37047,29 +37718,29 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_rect
-        // @loc render.hydro:4935
+        // @loc render.hydro:5030
             t0 = 0
-            mem64[stack + frame.l110] = t0
-        // @loc render.hydro:4936
+            mem64[stack + frame.l118] = t0
+        // @loc render.hydro:5031
             t0 = mem8[r_s1 + 3]
             if t0 == 3 then
             t0 = 2
-            mem64[stack + frame.l110] = t0
+            mem64[stack + frame.l118] = t0
             else
-        // @loc render.hydro:4937
+        // @loc render.hydro:5032
             t0 = mem8[r_s1 + 2]
             if t0 == 3 then
             t0 = 1
-            mem64[stack + frame.l110] = t0
+            mem64[stack + frame.l118] = t0
             end
             end
-        // @loc render.hydro:4938
-            a0 = mem64[stack + frame.l0]
+        // @loc render.hydro:5033
+            a0 := r_s4
             a1 := r_s2
-            addr_stack @t0, frame.l109
+            addr_stack @t0, frame.l117
             a2 := t0
             a3 := r_s0
-            t0 = mem64[stack + frame.l110]
+            t0 = mem64[stack + frame.l118]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -37077,7 +37748,7 @@ paint_overlay_chooser:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 := r_s4
+            t0 = mem64[stack + frame.l6]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -37088,21 +37759,21 @@ paint_overlay_chooser:
             invoke paint_accent_btn
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l111] = t0
-        // @loc render.hydro:4940
-        // @loc render.hydro:4941
-            addr_stack @t0, frame.l112
+            mem64[stack + frame.l119] = t0
+        // @loc render.hydro:5035
+        // @loc render.hydro:5036
+            addr_stack @t0, frame.l120
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l105]
+            t0 = mem64[stack + frame.l113]
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l106]
+            t0 = mem64[stack + frame.l114]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l107]
+            t0 = mem64[stack + frame.l115]
             mem64[stack + frame.e3] = t0
-            t0 = mem64[stack + frame.l108]
+            t0 = mem64[stack + frame.l116]
             mem64[stack + frame.e4] = t0
-            a0 = mem64[stack + frame.l111]
-            a1 := r_s4
+            a0 = mem64[stack + frame.l119]
+            a1 = mem64[stack + frame.l6]
             invoke color.scale_alpha
             t0 := r0
             t0:32 := t0:32
@@ -37126,31 +37797,31 @@ paint_overlay_chooser:
                 mov x4, @t0
             end
             invoke make_text_spec
-        // @loc render.hydro:4942
-            addr_stack @t0, frame.l112
+        // @loc render.hydro:5037
+            addr_stack @t0, frame.l120
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:4943
-            addr_stack @t0, frame.l112
+        // @loc render.hydro:5038
+            addr_stack @t0, frame.l120
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:4944
+        // @loc render.hydro:5039
             t0 = mem8[r_s1 + 1]
             if t0 == 1 then
-        // @loc render.hydro:4945
+        // @loc render.hydro:5040
             a0 := r_s2
-            addr_stack @t0, frame.l97
+            addr_stack @t0, frame.l105
             a1 := t0
-            addr.near @t0, _hstr_27254
+            addr.near @t0, _hstr_27745
             a2 := t0
             a3 = 4
-            addr_stack @t0, frame.l112
+            addr_stack @t0, frame.l120
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -37160,14 +37831,14 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             else
-        // @loc render.hydro:4947
+        // @loc render.hydro:5042
             a0 := r_s2
-            addr_stack @t0, frame.l97
+            addr_stack @t0, frame.l105
             a1 := t0
-            addr.near @t0, _hstr_27265
+            addr.near @t0, _hstr_27756
             a2 := t0
             a3 = 4
-            addr_stack @t0, frame.l112
+            addr_stack @t0, frame.l120
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -37177,31 +37848,956 @@ paint_overlay_chooser:
             end
             invoke draw_text_in_rect
             end
+        // @loc render.hydro:5045
+            t0 = mem64[stack + frame.l16]
+            if t0 ~= 0 then
+        // @loc render.hydro:5046
+            a0 := r_s2
+            addr_stack @t0, frame.l15
+            a1 := t0
+            invoke sink.pop_clip
+            end
         .ret:
         end
         ret
     end
 
-// @hydro-local node_intersects_clip n const*types.Node render.hydro 4952 1 0 0 8 7
-// @hydro-local node_intersects_clip ctx const*types.PaintContext render.hydro 4952 0 0 0 8 3
-// @hydro-local node_intersects_clip sc u32 render.hydro 4952 1 2 0 4 7
-// @hydro-local node_intersects_clip xf const*types.PaintXform render.hydro 4952 0 0 8 8 3
-// @hydro-local node_intersects_clip pad i32 render.hydro 4953 0 0 16 4 2
-// @hydro-local node_intersects_clip bx i32 render.hydro 4954 1 3 0 4 6
-// @hydro-local node_intersects_clip by i32 render.hydro 4955 1 4 0 4 6
-// @hydro-local node_intersects_clip x0 i32 render.hydro 4956 0 0 24 4 2
-// @hydro-local node_intersects_clip y0 i32 render.hydro 4957 0 0 32 4 2
-// @hydro-local node_intersects_clip x1 i32 render.hydro 4958 0 0 40 4 2
-// @hydro-local node_intersects_clip y1 i32 render.hydro 4959 0 0 48 4 2
-// @hydro-local node_intersects_clip st const*types.ComputedStyle render.hydro 4960 1 1 0 8 6
-// @hydro-local node_intersects_clip dx0 i32 render.hydro 4962 0 0 56 4 2
-// @hydro-local node_intersects_clip dy0 i32 render.hydro 4963 0 0 64 4 2
-// @hydro-local node_intersects_clip sp0 i32 render.hydro 4964 0 0 72 4 2
-// @hydro-local node_intersects_clip dx1 i32 render.hydro 4971 0 0 80 4 2
-// @hydro-local node_intersects_clip dy1 i32 render.hydro 4972 0 0 88 4 2
-// @hydro-local node_intersects_clip sp1 i32 render.hydro 4973 0 0 96 4 2
-// @hydro-local node_intersects_clip cl types.ClipRect render.hydro 4979 0 0 104 16 2
-// @loc render.hydro:4952
+// @hydro-local paint_popover_caret tree const*types.Tree render.hydro 5051 0 0 0 8 3
+// @hydro-local paint_popover_caret ctx const*types.PaintContext render.hydro 5051 1 1 0 8 7
+// @hydro-local paint_popover_caret pop const*types.Node render.hydro 5051 0 0 8 8 3
+// @hydro-local paint_popover_caret sc u32 render.hydro 5051 0 0 16 4 3
+// @hydro-local paint_popover_caret xf const*types.PaintXform render.hydro 5051 0 0 24 8 3
+// @hydro-local paint_popover_caret anc_id i32 render.hydro 5052 0 0 32 4 2
+// @hydro-local paint_popover_caret anc const*types.Node render.hydro 5056 0 0 40 8 2
+// @hydro-local paint_popover_caret px i32 render.hydro 5060 0 0 48 4 2
+// @hydro-local paint_popover_caret py i32 render.hydro 5061 0 0 56 4 2
+// @hydro-local paint_popover_caret pw i32 render.hydro 5062 0 0 64 4 2
+// @hydro-local paint_popover_caret ph i32 render.hydro 5063 0 0 72 4 2
+// @hydro-local paint_popover_caret h_px i32 render.hydro 5064 1 2 0 4 6
+// @hydro-local paint_popover_caret bdr_px i32 render.hydro 5065 1 0 0 4 6
+// @hydro-local paint_popover_caret pad_px i32 render.hydro 5066 0 0 80 4 2
+// @hydro-local paint_popover_caret fill_c u32 render.hydro 5068 0 0 88 4 2
+// @hydro-local paint_popover_caret bdr_c u32 render.hydro 5072 1 3 0 4 6
+// @hydro-local paint_popover_caret pl u8 render.hydro 5079 0 0 96 1 2
+// @hydro-local paint_popover_caret is_bottom bool render.hydro 5080 0 0 104 1 2
+// @hydro-local paint_popover_caret is_top bool render.hydro 5081 0 0 112 1 2
+// @hydro-local paint_popover_caret is_right bool render.hydro 5082 0 0 120 1 2
+// @hydro-local paint_popover_caret is_left bool render.hydro 5083 0 0 128 1 2
+// @hydro-local paint_popover_caret cx i32 render.hydro 5086 0 0 136 4 2
+// @hydro-local paint_popover_caret row i32 render.hydro 5089 1 4 0 4 4
+// @hydro-local paint_popover_caret half_w i32 render.hydro 5090 0 0 144 4 2
+// @hydro-local paint_popover_caret rw i32 render.hydro 5091 0 0 152 4 2
+// @hydro-local paint_popover_caret ry i32 render.hydro 5092 0 0 160 4 2
+// @hydro-local paint_popover_caret cy i32 render.hydro 5108 0 0 168 4 2
+// @hydro-local paint_popover_caret col i32 render.hydro 5111 0 0 176 4 0
+// @hydro-local paint_popover_caret half_h i32 render.hydro 5112 0 0 184 4 2
+// @hydro-local paint_popover_caret rh i32 render.hydro 5113 0 0 192 4 2
+// @hydro-local paint_popover_caret rx i32 render.hydro 5114 0 0 200 4 2
+// @loc render.hydro:5051
+align 4
+paint_popover_caret:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l13: u64, l14: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+            mem64[stack + frame.l4] = t0
+            mem64[stack + frame.l0] = a0
+            r_s1 := a1
+            mem64[stack + frame.l2] = a2
+            t0 := a3
+            t0:32 := t0:32
+            mem64[stack + frame.l3] = t0
+        // @loc render.hydro:5052
+            t0 = mem64[stack + frame.l0]
+            t0 += 3672
+            t0 = smem32[t0 + 8]
+            mem64[stack + frame.l5] = t0
+        // @loc render.hydro:5053
+            t0 = mem64[stack + frame.l5]
+            if t0 <s 0 then
+                goto .L421
+            end
+            t0 = mem64[stack + frame.l5]
+            t0:32 := t0:32
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l0]
+            t0 = mem32[t0 + 12]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 <u t1 then
+                goto .L420
+            end
+            .L421:
+        // @loc render.hydro:5054
+            goto .ret
+            .L420:
+        // @loc render.hydro:5056
+            a0 = mem64[stack + frame.l0]
+            a1 = mem64[stack + frame.l5]
+            invoke types.node_const
+            t0 := r0
+            mem64[stack + frame.l6] = t0
+        // @loc render.hydro:5057
+            t0 = mem64[stack + frame.l6]
+            t0 += 260
+            t0 = smem32[t0 + 8]
+            if t0 <=s 0 then
+                goto .L423
+            end
+            t0 = mem64[stack + frame.l6]
+            t0 += 260
+            t0 = smem32[t0 + 12]
+            if t0 >s 0 then
+                goto .L422
+            end
+            .L423:
+        // @loc render.hydro:5058
+            goto .ret
+            .L422:
+        // @loc render.hydro:5060
+            t0 = mem64[stack + frame.l2]
+            t0 += 260
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l4]
+            t0 = smem32[t0]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
+        // @loc render.hydro:5061
+            t0 = mem64[stack + frame.l2]
+            t0 += 260
+            t0 = smem32[t0 + 4]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l4]
+            t0 = smem32[t0 + 4]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l8] = t0
+        // @loc render.hydro:5062
+            t0 = mem64[stack + frame.l2]
+            t0 += 260
+            t0 = smem32[t0 + 8]
+            mem64[stack + frame.l9] = t0
+        // @loc render.hydro:5063
+            t0 = mem64[stack + frame.l2]
+            t0 += 260
+            t0 = smem32[t0 + 12]
+            mem64[stack + frame.l10] = t0
+        // @loc render.hydro:5064
+            a0 = 5
+            a1 = mem64[stack + frame.l3]
+            invoke math.scale_q16_min1
+            t0 := r0
+            t0 = sext32(t0)
+            r_s2 := t0
+        // @loc render.hydro:5065
+            a0 = 1
+            a1 = mem64[stack + frame.l3]
+            invoke math.scale_q16_min1
+            t0 := r0
+            t0 = sext32(t0)
+            r_s0 := t0
+        // @loc render.hydro:5066
+            a0 = 12
+            a1 = mem64[stack + frame.l3]
+            invoke math.scale_q16
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l13] = t0
+        // @loc render.hydro:5068
+            t0 = mem64[stack + frame.l2]
+            t0 += 276
+            t0 = mem32[t0 + 108]
+            mem64[stack + frame.l14] = t0
+        // @loc render.hydro:5069
+            t0 = mem64[stack + frame.l2]
+            t0 += 276
+            t0 = mem8[t0 + 9]
+            if t0 == 0 then
+        // @loc render.hydro:5070
+            a0 = mem64[stack + frame.l0]
+            a1 = 57
+            invoke css.token_color
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l14] = t0
+            end
+        // @loc render.hydro:5072
+            t0 = mem64[stack + frame.l2]
+            t0 += 276
+            t0 = mem32[t0 + 144]
+            r_s3 := t0
+        // @loc render.hydro:5073
+            if r_s3 == 0 then
+        // @loc render.hydro:5074
+            a0 = mem64[stack + frame.l0]
+            a1 = 23
+            invoke css.token_color
+            t0 := r0
+            t0:32 := t0:32
+            r_s3 := t0
+            end
+        // @loc render.hydro:5076
+            a0 = mem64[stack + frame.l14]
+            t0 = mem64[stack + frame.l4]
+            t0 = mem8[t0 + 8]
+            t0:32 := t0:32
+            a1 := t0
+            invoke color.scale_alpha
+            t0 := r0
+            t0:32 := t0:32
+            mem64[stack + frame.l14] = t0
+        // @loc render.hydro:5077
+            a0 := r_s3
+            t0 = mem64[stack + frame.l4]
+            t0 = mem8[t0 + 8]
+            t0:32 := t0:32
+            a1 := t0
+            invoke color.scale_alpha
+            t0 := r0
+            t0:32 := t0:32
+            r_s3 := t0
+        // @loc render.hydro:5079
+            t0 = mem64[stack + frame.l0]
+            t0 += 3672
+            t0 = mem8[t0 + 1]
+            mem64[stack + frame.l16] = t0
+        // @loc render.hydro:5080
+            t0 = mem64[stack + frame.l16]
+            t1 = 3
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 ~= 0 then
+                goto .L425
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 4
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L425:
+            if t0 ~= 0 then
+                goto .L424
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 5
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L424:
+            mem64[stack + frame.l17] = t0
+        // @loc render.hydro:5081
+            t0 = mem64[stack + frame.l16]
+            t1 = 0
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 ~= 0 then
+                goto .L427
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 1
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L427:
+            if t0 ~= 0 then
+                goto .L426
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 2
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L426:
+            mem64[stack + frame.l18] = t0
+        // @loc render.hydro:5082
+            t0 = mem64[stack + frame.l16]
+            t1 = 9
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 ~= 0 then
+                goto .L429
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 10
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L429:
+            if t0 ~= 0 then
+                goto .L428
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 11
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L428:
+            mem64[stack + frame.l19] = t0
+        // @loc render.hydro:5083
+            t0 = mem64[stack + frame.l16]
+            t1 = 6
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            if t0 ~= 0 then
+                goto .L431
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 7
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L431:
+            if t0 ~= 0 then
+                goto .L430
+            end
+            t0 = mem64[stack + frame.l16]
+            t1 = 8
+            if t0 == t1 then
+                t0 = 1
+            else
+                t0 = 0
+            end
+            .L430:
+            mem64[stack + frame.l20] = t0
+        // @loc render.hydro:5085
+            t0 = mem64[stack + frame.l17]
+            if t0 ~= 0 then
+                goto .L433
+            end
+            t0 = mem64[stack + frame.l18]
+            if t0 == 0 then
+                goto .L432
+            end
+            .L433:
+        // @loc render.hydro:5086
+            t0 = mem64[stack + frame.l6]
+            t0 += 260
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l6]
+            t0 += 260
+            t0 = smem32[t0 + 8]
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l21] = t0
+        // @loc render.hydro:5087
+            t0 = mem64[stack + frame.l21]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 <s t1 then
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l21] = t0
+            end
+        // @loc render.hydro:5088
+            t0 = mem64[stack + frame.l21]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l13]
+            t0 -= t1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >s t1 then
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l13]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l21] = t0
+            end
+        // @loc render.hydro:5089
+            t0 = 0
+            r_s4 := t0
+            t0 := r_s2
+            mem64[stack + frame.e0] = t0
+            .L434:
+            t1 = mem64[stack + frame.e0]
+            if r_s4 >=s t1 then
+                goto .L436
+            end
+        // @loc render.hydro:5090
+            t0 := r_s4
+            mem64[stack + frame.l23] = t0
+        // @loc render.hydro:5091
+            t0 = mem64[stack + frame.l23]
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.l24] = t0
+        // @loc render.hydro:5092
+            t0 = mem64[stack + frame.l8]
+            t0 -= r_s2
+            t0 = sext32(t0)
+            t0 += r_s4
+            t0 = sext32(t0)
+            mem64[stack + frame.l25] = t0
+        // @loc render.hydro:5093
+            t0 = mem64[stack + frame.l18]
+            if t0 ~= 0 then
+        // @loc render.hydro:5094
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s2
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            t0 -= r_s4
+            t0 = sext32(t0)
+            mem64[stack + frame.l25] = t0
+            end
+        // @loc render.hydro:5097
+            a0 := r_s1
+            t0 = mem64[stack + frame.l21]
+            t1 = mem64[stack + frame.l23]
+            t0 -= t1
+            t0 = sext32(t0)
+            a1 := t0
+            a2 = mem64[stack + frame.l25]
+            a3 = mem64[stack + frame.l24]
+            t0 = 1
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke fill_solid_rect
+        // @loc render.hydro:5098
+            a0 := r_s1
+            t0 = mem64[stack + frame.l21]
+            t1 = mem64[stack + frame.l23]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            a1 := t0
+            a2 = mem64[stack + frame.l25]
+            a3 := r_s0
+            t0 = 1
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s3
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke fill_solid_rect
+        // @loc render.hydro:5099
+            a0 := r_s1
+            t0 = mem64[stack + frame.l21]
+            t1 = mem64[stack + frame.l23]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            a1 := t0
+            a2 = mem64[stack + frame.l25]
+            a3 := r_s0
+            t0 = 1
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s3
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke fill_solid_rect
+            .L435:
+            r_s4 += 1
+            r_s4 = sext32(r_s4)
+            goto .L434
+            .L436:
+        // @loc render.hydro:5102
+            t0 = mem64[stack + frame.l17]
+            if t0 ~= 0 then
+        // @loc render.hydro:5103
+            t0 := r_s1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l21]
+            t0 -= r_s2
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l8]
+            mem64[stack + frame.e2] = t0
+            t0 := r_s2
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e3] = t0
+            t0 := r_s0
+            mem64[stack + frame.e4] = t0
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
+            a2 = mem64[stack + frame.e2]
+            a3 = mem64[stack + frame.e3]
+            t0 = mem64[stack + frame.e4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke fill_solid_rect
+            else
+        // @loc render.hydro:5105
+            t0 := r_s1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l21]
+            t0 -= r_s2
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            mem64[stack + frame.e2] = t0
+            t0 := r_s2
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e3] = t0
+            t0 := r_s0
+            mem64[stack + frame.e4] = t0
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
+            a2 = mem64[stack + frame.e2]
+            a3 = mem64[stack + frame.e3]
+            t0 = mem64[stack + frame.e4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke fill_solid_rect
+            end
+            goto .L437
+            .L432:
+        // @loc render.hydro:5107
+            t0 = mem64[stack + frame.l19]
+            if t0 ~= 0 then
+                goto .L439
+            end
+            t0 = mem64[stack + frame.l20]
+            if t0 == 0 then
+                goto .L438
+            end
+            .L439:
+        // @loc render.hydro:5108
+            t0 = mem64[stack + frame.l6]
+            t0 += 260
+            t0 = smem32[t0 + 4]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l6]
+            t0 += 260
+            t0 = smem32[t0 + 12]
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l26] = t0
+        // @loc render.hydro:5109
+            t0 = mem64[stack + frame.l26]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 <s t1 then
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l26] = t0
+            end
+        // @loc render.hydro:5110
+            t0 = mem64[stack + frame.l26]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l13]
+            t0 -= t1
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >s t1 then
+            t0 = mem64[stack + frame.l8]
+            t1 = mem64[stack + frame.l10]
+            t0 += t1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l13]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l26] = t0
+            end
+        // @loc render.hydro:5111
+            t0 = 0
+            mem64[stack + frame.l27] = t0
+            t0 := r_s2
+            mem64[stack + frame.e0] = t0
+            .L440:
+            t1 = mem64[stack + frame.e0]
+            t0 = mem64[stack + frame.l27]
+            if t0 >=s t1 then
+                goto .L442
+            end
+        // @loc render.hydro:5112
+            t0 = mem64[stack + frame.l27]
+            mem64[stack + frame.l28] = t0
+        // @loc render.hydro:5113
+            t0 = mem64[stack + frame.l28]
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.l29] = t0
+        // @loc render.hydro:5114
+            t0 = mem64[stack + frame.l7]
+            t0 -= r_s2
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l27]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l30] = t0
+        // @loc render.hydro:5115
+            t0 = mem64[stack + frame.l20]
+            if t0 ~= 0 then
+        // @loc render.hydro:5116
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s2
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l27]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l30] = t0
+            end
+        // @loc render.hydro:5118
+            a0 := r_s1
+            a1 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l28]
+            t0 -= t1
+            t0 = sext32(t0)
+            a2 := t0
+            a3 = 1
+            t0 = mem64[stack + frame.l29]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke fill_solid_rect
+        // @loc render.hydro:5119
+            a0 := r_s1
+            a1 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l28]
+            t0 -= t1
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            a2 := t0
+            a3 = 1
+            t0 := r_s0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s3
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke fill_solid_rect
+        // @loc render.hydro:5120
+            a0 := r_s1
+            a1 = mem64[stack + frame.l30]
+            t0 = mem64[stack + frame.l26]
+            t1 = mem64[stack + frame.l28]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            a2 := t0
+            a3 = 1
+            t0 := r_s0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 := r_s3
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke fill_solid_rect
+            .L441:
+            t0 = mem64[stack + frame.l27]
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.l27] = t0
+            goto .L440
+            .L442:
+        // @loc render.hydro:5122
+            t0 = mem64[stack + frame.l19]
+            if t0 ~= 0 then
+        // @loc render.hydro:5123
+            t0 := r_s1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l7]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l26]
+            t0 -= r_s2
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e2] = t0
+            t0 := r_s0
+            mem64[stack + frame.e3] = t0
+            t0 := r_s2
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e4] = t0
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
+            a2 = mem64[stack + frame.e2]
+            a3 = mem64[stack + frame.e3]
+            t0 = mem64[stack + frame.e4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke fill_solid_rect
+            else
+        // @loc render.hydro:5125
+            t0 := r_s1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l7]
+            t1 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l26]
+            t0 -= r_s2
+            t0 = sext32(t0)
+            t0 += 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e2] = t0
+            t0 := r_s0
+            mem64[stack + frame.e3] = t0
+            t0 := r_s2
+            t0 <<= 1
+            t0 = sext32(t0)
+            t0 -= 1
+            t0 = sext32(t0)
+            mem64[stack + frame.e4] = t0
+            t0 = mem64[stack + frame.l14]
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
+            a2 = mem64[stack + frame.e2]
+            a3 = mem64[stack + frame.e3]
+            t0 = mem64[stack + frame.e4]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke fill_solid_rect
+            end
+            .L438:
+            .L437:
+        .ret:
+        end
+        ret
+    end
+
+// @hydro-local node_intersects_clip n const*types.Node render.hydro 5131 1 0 0 8 7
+// @hydro-local node_intersects_clip ctx const*types.PaintContext render.hydro 5131 0 0 0 8 3
+// @hydro-local node_intersects_clip sc u32 render.hydro 5131 1 2 0 4 7
+// @hydro-local node_intersects_clip xf const*types.PaintXform render.hydro 5131 0 0 8 8 3
+// @hydro-local node_intersects_clip pad i32 render.hydro 5132 0 0 16 4 2
+// @hydro-local node_intersects_clip bx i32 render.hydro 5133 1 3 0 4 6
+// @hydro-local node_intersects_clip by i32 render.hydro 5134 1 4 0 4 6
+// @hydro-local node_intersects_clip x0 i32 render.hydro 5135 0 0 24 4 2
+// @hydro-local node_intersects_clip y0 i32 render.hydro 5136 0 0 32 4 2
+// @hydro-local node_intersects_clip x1 i32 render.hydro 5137 0 0 40 4 2
+// @hydro-local node_intersects_clip y1 i32 render.hydro 5138 0 0 48 4 2
+// @hydro-local node_intersects_clip st const*types.ComputedStyle render.hydro 5139 1 1 0 8 6
+// @hydro-local node_intersects_clip dx0 i32 render.hydro 5141 0 0 56 4 2
+// @hydro-local node_intersects_clip dy0 i32 render.hydro 5142 0 0 64 4 2
+// @hydro-local node_intersects_clip sp0 i32 render.hydro 5143 0 0 72 4 2
+// @hydro-local node_intersects_clip dx1 i32 render.hydro 5150 0 0 80 4 2
+// @hydro-local node_intersects_clip dy1 i32 render.hydro 5151 0 0 88 4 2
+// @hydro-local node_intersects_clip sp1 i32 render.hydro 5152 0 0 96 4 2
+// @hydro-local node_intersects_clip cl types.ClipRect render.hydro 5158 0 0 104 16 2
+// @loc render.hydro:5131
 align 4
 node_intersects_clip:
     do
@@ -37215,16 +38811,16 @@ node_intersects_clip:
             r_s2 := a2
             r_s2:32 := r_s2:32
             mem64[stack + frame.l3] = a3
-        // @loc render.hydro:4953
+        // @loc render.hydro:5132
             a0 = 4
             a1 := r_s2
             invoke math.scale_q16_min1
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
-        // @loc render.hydro:4954
+        // @loc render.hydro:5133
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
@@ -37234,9 +38830,9 @@ node_intersects_clip:
             t0 += t1
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc render.hydro:4955
+        // @loc render.hydro:5134
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
@@ -37246,23 +38842,23 @@ node_intersects_clip:
             t0 += t1
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc render.hydro:4956
+        // @loc render.hydro:5135
             t0 := r_s3
             t1 = mem64[stack + frame.l4]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc render.hydro:4957
+        // @loc render.hydro:5136
             t0 := r_s4
             t1 = mem64[stack + frame.l4]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc render.hydro:4958
+        // @loc render.hydro:5137
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -37272,11 +38868,11 @@ node_intersects_clip:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc render.hydro:4959
+        // @loc render.hydro:5138
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -37286,14 +38882,14 @@ node_intersects_clip:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc render.hydro:4960
+        // @loc render.hydro:5139
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             r_s1 := t0
-        // @loc render.hydro:4961
+        // @loc render.hydro:5140
             t0 = mem8[r_s1 + 17]
             if t0 >=u 1 then
-        // @loc render.hydro:4962
+        // @loc render.hydro:5141
             t0 = smem32[r_s1 + 176]
             a0 := t0
             a1 := r_s2
@@ -37301,7 +38897,7 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc render.hydro:4963
+        // @loc render.hydro:5142
             t0 = smem32[r_s1 + 180]
             a0 := t0
             a1 := r_s2
@@ -37309,7 +38905,7 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc render.hydro:4964
+        // @loc render.hydro:5143
             t0 = smem32[r_s1 + 184]
             a0 := t0
             a1 := r_s2
@@ -37319,7 +38915,7 @@ node_intersects_clip:
             t0 += 2
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc render.hydro:4965
+        // @loc render.hydro:5144
             a0 = mem64[stack + frame.l7]
             t0 := r_s3
             t1 = mem64[stack + frame.l12]
@@ -37333,7 +38929,7 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc render.hydro:4966
+        // @loc render.hydro:5145
             a0 = mem64[stack + frame.l8]
             t0 := r_s4
             t1 = mem64[stack + frame.l13]
@@ -37347,12 +38943,12 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc render.hydro:4967
+        // @loc render.hydro:5146
             a0 = mem64[stack + frame.l9]
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -37369,12 +38965,12 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc render.hydro:4968
+        // @loc render.hydro:5147
             a0 = mem64[stack + frame.l10]
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -37392,10 +38988,10 @@ node_intersects_clip:
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
             end
-        // @loc render.hydro:4970
+        // @loc render.hydro:5149
             t0 = mem8[r_s1 + 17]
             if t0 >=u 2 then
-        // @loc render.hydro:4971
+        // @loc render.hydro:5150
             t0 = smem32[r_s1 + 192]
             a0 := t0
             a1 := r_s2
@@ -37403,7 +38999,7 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc render.hydro:4972
+        // @loc render.hydro:5151
             t0 = smem32[r_s1 + 196]
             a0 := t0
             a1 := r_s2
@@ -37411,7 +39007,7 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc render.hydro:4973
+        // @loc render.hydro:5152
             t0 = smem32[r_s1 + 200]
             a0 := t0
             a1 := r_s2
@@ -37421,7 +39017,7 @@ node_intersects_clip:
             t0 += 2
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc render.hydro:4974
+        // @loc render.hydro:5153
             a0 = mem64[stack + frame.l7]
             t0 := r_s3
             t1 = mem64[stack + frame.l15]
@@ -37435,7 +39031,7 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc render.hydro:4975
+        // @loc render.hydro:5154
             a0 = mem64[stack + frame.l8]
             t0 := r_s4
             t1 = mem64[stack + frame.l16]
@@ -37449,12 +39045,12 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc render.hydro:4976
+        // @loc render.hydro:5155
             a0 = mem64[stack + frame.l9]
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -37471,12 +39067,12 @@ node_intersects_clip:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc render.hydro:4977
+        // @loc render.hydro:5156
             a0 = mem64[stack + frame.l10]
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -37494,13 +39090,13 @@ node_intersects_clip:
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
             end
-        // @loc render.hydro:4979
-        // @loc render.hydro:4980
+        // @loc render.hydro:5158
+        // @loc render.hydro:5159
             a0 = mem64[stack + frame.l1]
             addr_stack @t0, frame.l18
             a1 := t0
             invoke sink.get_clip
-        // @loc render.hydro:4981
+        // @loc render.hydro:5160
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l18
@@ -37513,7 +39109,7 @@ node_intersects_clip:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L421
+                goto .L445
             end
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
@@ -37526,9 +39122,9 @@ node_intersects_clip:
             else
                 t0 = 0
             end
-            .L421:
+            .L445:
             if t0 == 0 then
-                goto .L420
+                goto .L444
             end
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
@@ -37541,9 +39137,9 @@ node_intersects_clip:
             else
                 t0 = 0
             end
-            .L420:
+            .L444:
             if t0 == 0 then
-                goto .L419
+                goto .L443
             end
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
@@ -37556,52 +39152,52 @@ node_intersects_clip:
             else
                 t0 = 0
             end
-            .L419:
+            .L443:
             r0 := t0
         .ret:
         end
         ret
     end
 
-// @hydro-local paint tree const*types.Tree render.hydro 4985 1 2 0 8 7
-// @hydro-local paint ctx const*types.PaintContext render.hydro 4985 0 0 0 8 3
-// @hydro-local paint sc u32 render.hydro 4989 1 3 0 4 6
-// @hydro-local paint rn const*types.Node render.hydro 4995 0 0 8 8 2
-// @hydro-local paint rst const*types.ComputedStyle render.hydro 4996 0 0 16 8 2
-// @hydro-local paint need_clear bool render.hydro 4997 0 0 24 1 2
-// @hydro-local paint clip_prev [40]types.ClipRect render.hydro 5009 0 0 32 640 2
-// @hydro-local paint clip_pushed [40]u8 render.hydro 5010 0 0 672 40 2
-// @hydro-local paint xf_dx [40]i32 render.hydro 5011 0 0 712 160 2
-// @hydro-local paint xf_dy [40]i32 render.hydro 5012 0 0 872 160 2
-// @hydro-local paint xf_alpha [40]u8 render.hydro 5013 0 0 1032 40 2
-// @hydro-local paint cur i32 render.hydro 5018 1 4 0 4 6
-// @hydro-local paint depth u32 render.hydro 5019 1 1 0 4 6
-// @hydro-local paint descending bool render.hydro 5020 0 0 1072 1 2
-// @hydro-local paint n const*types.Node render.hydro 5023 1 0 0 8 6
-// @hydro-local paint cur_xf types.PaintXform render.hydro 5026 0 0 1080 12 2
-// @hydro-local paint pq16 u32 render.hydro 5033 0 0 1096 4 2
-// @hydro-local paint pa u32 render.hydro 5034 0 0 1104 4 2
-// @hydro-local paint sdx i32 render.hydro 5036 0 0 1112 4 2
-// @hydro-local paint sdy i32 render.hydro 5036 0 0 1120 4 2
-// @hydro-local paint tq16 u32 render.hydro 5040 0 0 1128 4 2
-// @hydro-local paint ta u32 render.hydro 5041 0 0 1136 4 2
-// @hydro-local paint max_slide i32 render.hydro 5043 0 0 1144 4 2
-// @hydro-local paint visible bool render.hydro 5048 0 0 1152 1 2
-// @hydro-local paint in_clip bool render.hydro 5050 0 0 1160 1 2
-// @hydro-local paint child_alpha u8 render.hydro 5058 0 0 1168 1 2
-// @hydro-local paint is_clipping bool render.hydro 5059 0 0 1176 1 2
-// @hydro-local paint cbl i32 render.hydro 5062 0 0 1184 4 2
-// @hydro-local paint cbr i32 render.hydro 5063 0 0 1192 4 2
-// @hydro-local paint cbt i32 render.hydro 5064 0 0 1200 4 2
-// @hydro-local paint cbb i32 render.hydro 5065 0 0 1208 4 2
-// @hydro-local paint cx0_c i32 render.hydro 5070 0 0 1216 4 2
-// @hydro-local paint cy0_c i32 render.hydro 5071 0 0 1224 4 2
-// @hydro-local paint cx1_c i32 render.hydro 5072 0 0 1232 4 2
-// @hydro-local paint cy1_c i32 render.hydro 5073 0 0 1240 4 2
-// @hydro-local paint sb_depth u32 render.hydro 5107 0 0 1248 4 2
-// @hydro-local paint p_xf types.PaintXform render.hydro 5116 0 0 1256 12 2
-// @hydro-local paint pn const*types.Node render.hydro 5122 0 0 1272 8 2
-// @loc render.hydro:4985
+// @hydro-local paint tree const*types.Tree render.hydro 5164 1 1 0 8 7
+// @hydro-local paint ctx const*types.PaintContext render.hydro 5164 0 0 0 8 3
+// @hydro-local paint sc u32 render.hydro 5168 1 3 0 4 6
+// @hydro-local paint rn const*types.Node render.hydro 5174 0 0 8 8 2
+// @hydro-local paint rst const*types.ComputedStyle render.hydro 5175 0 0 16 8 2
+// @hydro-local paint need_clear bool render.hydro 5176 0 0 24 1 2
+// @hydro-local paint clip_prev [40]types.ClipRect render.hydro 5188 0 0 32 640 2
+// @hydro-local paint clip_pushed [40]u8 render.hydro 5189 0 0 672 40 2
+// @hydro-local paint xf_dx [40]i32 render.hydro 5190 0 0 712 160 2
+// @hydro-local paint xf_dy [40]i32 render.hydro 5191 0 0 872 160 2
+// @hydro-local paint xf_alpha [40]u8 render.hydro 5192 0 0 1032 40 2
+// @hydro-local paint cur i32 render.hydro 5197 1 4 0 4 6
+// @hydro-local paint depth u32 render.hydro 5198 1 2 0 4 6
+// @hydro-local paint descending bool render.hydro 5199 0 0 1072 1 2
+// @hydro-local paint n const*types.Node render.hydro 5202 1 0 0 8 6
+// @hydro-local paint cur_xf types.PaintXform render.hydro 5205 0 0 1080 12 2
+// @hydro-local paint pq16 u32 render.hydro 5212 0 0 1096 4 2
+// @hydro-local paint pa u32 render.hydro 5213 0 0 1104 4 2
+// @hydro-local paint sdx i32 render.hydro 5215 0 0 1112 4 2
+// @hydro-local paint sdy i32 render.hydro 5215 0 0 1120 4 2
+// @hydro-local paint tq16 u32 render.hydro 5219 0 0 1128 4 2
+// @hydro-local paint ta u32 render.hydro 5220 0 0 1136 4 2
+// @hydro-local paint max_slide i32 render.hydro 5222 0 0 1144 4 2
+// @hydro-local paint visible bool render.hydro 5227 0 0 1152 1 2
+// @hydro-local paint in_clip bool render.hydro 5229 0 0 1160 1 2
+// @hydro-local paint child_alpha u8 render.hydro 5240 0 0 1168 1 2
+// @hydro-local paint is_clipping bool render.hydro 5241 0 0 1176 1 2
+// @hydro-local paint cbl i32 render.hydro 5244 0 0 1184 4 2
+// @hydro-local paint cbr i32 render.hydro 5245 0 0 1192 4 2
+// @hydro-local paint cbt i32 render.hydro 5246 0 0 1200 4 2
+// @hydro-local paint cbb i32 render.hydro 5247 0 0 1208 4 2
+// @hydro-local paint cx0_c i32 render.hydro 5252 0 0 1216 4 2
+// @hydro-local paint cy0_c i32 render.hydro 5253 0 0 1224 4 2
+// @hydro-local paint cx1_c i32 render.hydro 5254 0 0 1232 4 2
+// @hydro-local paint cy1_c i32 render.hydro 5255 0 0 1240 4 2
+// @hydro-local paint sb_depth u32 render.hydro 5289 0 0 1248 4 2
+// @hydro-local paint p_xf types.PaintXform render.hydro 5298 0 0 1256 12 2
+// @hydro-local paint pn const*types.Node render.hydro 5304 0 0 1272 8 2
+// @loc render.hydro:5164
 align 4
 paint:
     do
@@ -37610,55 +39206,55 @@ paint:
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l5: u64, l6: u8[640], l7: u8[40], l8: u8[160], l9: u8[160], l10: u8[40], l13: u64, l15: u8[16], l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u8[16], l37: u64, e0: u64, e1: u64), outargs 48, align 16
-            r_s2 := a0
+            r_s1 := a0
             mem64[stack + frame.l1] = a1
-        // @loc render.hydro:4986
-            t0 := r_s2
+        // @loc render.hydro:5165
+            t0 := r_s1
             if t0 == 0 then
-                goto .L423
+                goto .L447
             end
             a0 = mem64[stack + frame.l1]
             invoke sink.valid
             t0 := r0
             if t0 == 0 then
-                goto .L423
+                goto .L447
             end
-            t0 = smem32[r_s2 + 32]
+            t0 = smem32[r_s1 + 32]
             if t0 >=s 0 then
-                goto .L422
+                goto .L446
             end
-            .L423:
-        // @loc render.hydro:4987
+            .L447:
+        // @loc render.hydro:5166
             goto .ret
-            .L422:
-        // @loc render.hydro:4989
-            t0 = mem32[r_s2 + 104]
+            .L446:
+        // @loc render.hydro:5168
+            t0 = mem32[r_s1 + 104]
             r_s3 := t0
-        // @loc render.hydro:4990
+        // @loc render.hydro:5169
             if r_s3 == 0 then
             movi @t0, 65536
             t0:32 := t0:32
             r_s3 := t0
             end
-        // @loc render.hydro:4994
+        // @loc render.hydro:5173
             a0 = mem64[stack + frame.l1]
             invoke sink.is_gpu
             t0 := r0
             if t0 ~= 0 then
-                goto .L424
+                goto .L448
             end
-        // @loc render.hydro:4995
-            a0 := r_s2
-            t0 = smem32[r_s2 + 32]
+        // @loc render.hydro:5174
+            a0 := r_s1
+            t0 = smem32[r_s1 + 32]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l3] = t0
-        // @loc render.hydro:4996
+        // @loc render.hydro:5175
             t0 = mem64[stack + frame.l3]
-            t0 += 272
+            t0 += 276
             mem64[stack + frame.l4] = t0
-        // @loc render.hydro:4997
+        // @loc render.hydro:5176
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 9]
             t1 = 0
@@ -37668,7 +39264,7 @@ paint:
                 t0 = 0
             end
             if t0 ~= 0 then
-                goto .L426
+                goto .L450
             end
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 16]
@@ -37678,9 +39274,9 @@ paint:
             else
                 t0 = 0
             end
-            .L426:
+            .L450:
             if t0 ~= 0 then
-                goto .L425
+                goto .L449
             end
             t0 = mem64[stack + frame.l4]
             t0 = mem32[t0 + 108]
@@ -37693,50 +39289,50 @@ paint:
             else
                 t0 = 0
             end
-            .L425:
+            .L449:
             mem64[stack + frame.l5] = t0
-        // @loc render.hydro:4998
+        // @loc render.hydro:5177
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-                goto .L427
+                goto .L451
             end
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 9]
             if t0 == 2 then
-                goto .L428
+                goto .L452
             end
             t0 = mem64[stack + frame.l4]
             t0 = mem8[t0 + 9]
             if t0 ~= 3 then
-                goto .L427
+                goto .L451
             end
-            .L428:
-        // @loc render.hydro:4999
+            .L452:
+        // @loc render.hydro:5178
             t0 = mem64[stack + frame.l4]
             t0 = mem32[t0 + 112]
             t0 >>= 24
             t1 = 255
             t0 &= t1
             if t0 <u 255 then
-        // @loc render.hydro:5000
+        // @loc render.hydro:5179
             t0 = 1
             mem64[stack + frame.l5] = t0
             end
-            .L427:
-        // @loc render.hydro:5003
+            .L451:
+        // @loc render.hydro:5182
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-        // @loc render.hydro:5004
+        // @loc render.hydro:5183
             a0 = mem64[stack + frame.l1]
             invoke sink.clear_clip_transparent
             end
-            .L424:
-        // @loc render.hydro:5009
-        // @loc render.hydro:5010
-        // @loc render.hydro:5011
-        // @loc render.hydro:5012
-        // @loc render.hydro:5013
-        // @loc render.hydro:5014
+            .L448:
+        // @loc render.hydro:5188
+        // @loc render.hydro:5189
+        // @loc render.hydro:5190
+        // @loc render.hydro:5191
+        // @loc render.hydro:5192
+        // @loc render.hydro:5193
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -37747,7 +39343,7 @@ paint:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5015
+        // @loc render.hydro:5194
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -37758,7 +39354,7 @@ paint:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5016
+        // @loc render.hydro:5195
             addr_stack @t0, frame.l10
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -37768,103 +39364,103 @@ paint:
             t0 = 255
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5018
-            t0 = smem32[r_s2 + 32]
+        // @loc render.hydro:5197
+            t0 = smem32[r_s1 + 32]
             r_s4 := t0
-        // @loc render.hydro:5019
-            r_s1 = 0
-        // @loc render.hydro:5020
+        // @loc render.hydro:5198
+            r_s2 = 0
+        // @loc render.hydro:5199
             t0 = 1
             mem64[stack + frame.l13] = t0
-        // @loc render.hydro:5022
-            .L429:
+        // @loc render.hydro:5201
+            .L453:
             if r_s4 <s 0 then
-                goto .L430
+                goto .L454
             end
-        // @loc render.hydro:5023
-            a0 := r_s2
+        // @loc render.hydro:5202
+            a0 := r_s1
             a1 := r_s4
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc render.hydro:5024
+        // @loc render.hydro:5203
             t0 = mem64[stack + frame.l13]
             if t0 ~= 0 then
-        // @loc render.hydro:5026
-        // @loc render.hydro:5027
+        // @loc render.hydro:5205
+        // @loc render.hydro:5206
             addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             addr_stack @t1, frame.l8
             t0 = smem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5028
+        // @loc render.hydro:5207
             addr_stack @t0, frame.l15
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             addr_stack @t1, frame.l9
             t0 = smem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5029
+        // @loc render.hydro:5208
             addr_stack @t0, frame.l15
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             addr_stack @t1, frame.l10
             t0 = mem8[t1 + t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5030
+        // @loc render.hydro:5209
             addr_stack @t0, frame.l15
             t0 += 9
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5031
+        // @loc render.hydro:5210
             addr_stack @t0, frame.l15
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc render.hydro:5032
-            t0 := r_s2
+        // @loc render.hydro:5211
+            t0 := r_s1
             t0 += 3672
             t0 = mem8[t0]
             if t0 == 0 then
-                goto .L431
+                goto .L455
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 3672
             t0 = smem32[t0 + 4]
             if r_s4 ~= t0 then
-                goto .L431
+                goto .L455
             end
-            t0 := r_s2
+            t0 := r_s1
             t0 += 3672
             t0 += 72
             t0 = mem32[t0]
             movi @t1, 65536
             if t0 >=u t1 then
-                goto .L431
+                goto .L455
             end
-        // @loc render.hydro:5033
-            t0 := r_s2
+        // @loc render.hydro:5212
+            t0 := r_s1
             t0 += 3672
             t0 += 72
             t0 = mem32[t0]
             mem64[stack + frame.l16] = t0
-        // @loc render.hydro:5034
+        // @loc render.hydro:5213
             a0 = mem64[stack + frame.l16]
             invoke q16_to_alpha_u8
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l17] = t0
-        // @loc render.hydro:5035
+        // @loc render.hydro:5214
             addr_stack @t0, frame.l15
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -37879,8 +39475,8 @@ paint:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5036
-            t0 := r_s2
+        // @loc render.hydro:5215
+            t0 := r_s1
             t0 += 3672
             t0 = mem8[t0 + 1]
             mem64[stack + frame.e0] = t0
@@ -37902,7 +39498,7 @@ paint:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
-        // @loc render.hydro:5037
+        // @loc render.hydro:5216
             addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
             t0 = smem32[t0]
@@ -37911,7 +39507,7 @@ paint:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5038
+        // @loc render.hydro:5217
             addr_stack @t0, frame.l15
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -37921,53 +39517,53 @@ paint:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L432
-            .L431:
-        // @loc render.hydro:5039
-            t0 = smem32[r_s2 + 9420]
+            goto .L456
+            .L455:
+        // @loc render.hydro:5218
+            t0 = smem32[r_s1 + 9428]
             if t0 <s 0 then
-                goto .L433
+                goto .L457
             end
-            t0 = smem32[r_s2 + 9420]
+            t0 = smem32[r_s1 + 9428]
             if r_s4 ~= t0 then
-                goto .L433
+                goto .L457
             end
-            t0 := r_s2
-            t1 = 9496
+            t0 := r_s1
+            t1 = 9504
             t0 += t1
             t0 = mem8[t0 + 13]
             if t0 ~= 0 then
-                goto .L434
+                goto .L458
             end
-            t0 := r_s2
-            t1 = 9496
+            t0 := r_s1
+            t1 = 9504
             t0 += t1
             t0 = mem8[t0 + 12]
             if t0 == 0 then
-                goto .L433
+                goto .L457
             end
-            .L434:
-            t0 := r_s2
-            t1 = 9496
+            .L458:
+            t0 := r_s1
+            t1 = 9504
             t0 += t1
             t0 = mem32[t0]
             movi @t1, 65536
             if t0 >=u t1 then
-                goto .L433
+                goto .L457
             end
-        // @loc render.hydro:5040
-            t0 := r_s2
-            t1 = 9496
+        // @loc render.hydro:5219
+            t0 := r_s1
+            t1 = 9504
             t0 += t1
             t0 = mem32[t0]
             mem64[stack + frame.l20] = t0
-        // @loc render.hydro:5041
+        // @loc render.hydro:5220
             a0 = mem64[stack + frame.l20]
             invoke q16_to_alpha_u8
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l21] = t0
-        // @loc render.hydro:5042
+        // @loc render.hydro:5221
             addr_stack @t0, frame.l15
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -37982,19 +39578,19 @@ paint:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5043
+        // @loc render.hydro:5222
             t0 = 6
             mem64[stack + frame.l22] = t0
-        // @loc render.hydro:5044
-            t0 := r_s2
-            t1 = 9496
+        // @loc render.hydro:5223
+            t0 := r_s1
+            t1 = 9504
             t0 += t1
             t0 = mem8[t0 + 12]
             if t0 ~= 0 then
             t0 = 4
             mem64[stack + frame.l22] = t0
             end
-        // @loc render.hydro:5045
+        // @loc render.hydro:5224
             addr_stack @t0, frame.l15
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -38019,9 +39615,9 @@ paint:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L433:
-            .L432:
-        // @loc render.hydro:5048
+            .L457:
+            .L456:
+        // @loc render.hydro:5227
             addr_stack @t0, frame.l15
             t0 = mem8[t0 + 8]
             t1 = 0
@@ -38031,10 +39627,10 @@ paint:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L438
+                goto .L462
             end
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0]
             t1 = 2
             if t0 ~= t1 then
@@ -38042,11 +39638,11 @@ paint:
             else
                 t0 = 0
             end
-            .L438:
+            .L462:
             if t0 == 0 then
-                goto .L437
+                goto .L461
             end
-            t0 = mem8[r_s0 + 27]
+            t0 = mem16[r_s0 + 28]
             t1 = 8
             t0 &= t1
             t1 = 0
@@ -38055,12 +39651,12 @@ paint:
             else
                 t0 = 0
             end
-            .L437:
+            .L461:
             if t0 == 0 then
-                goto .L436
+                goto .L460
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 = 0
             if t0 >s t1 then
@@ -38068,12 +39664,12 @@ paint:
             else
                 t0 = 0
             end
-            .L436:
+            .L460:
             if t0 == 0 then
-                goto .L435
+                goto .L459
             end
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 = 0
             if t0 >s t1 then
@@ -38081,12 +39677,12 @@ paint:
             else
                 t0 = 0
             end
-            .L435:
+            .L459:
             mem64[stack + frame.l23] = t0
-        // @loc render.hydro:5049
+        // @loc render.hydro:5228
             t0 = mem64[stack + frame.l23]
             if t0 ~= 0 then
-        // @loc render.hydro:5050
+        // @loc render.hydro:5229
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 := r_s3
@@ -38095,11 +39691,11 @@ paint:
             invoke node_intersects_clip
             t0 := r0
             mem64[stack + frame.l24] = t0
-        // @loc render.hydro:5051
+        // @loc render.hydro:5230
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
-        // @loc render.hydro:5052
-            a0 := r_s2
+        // @loc render.hydro:5231
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s0
             a3 := r_s3
@@ -38112,8 +39708,42 @@ paint:
                 mov x4, @t0
             end
             invoke paint_box_chrome
-        // @loc render.hydro:5053
-            a0 := r_s2
+        // @loc render.hydro:5232
+            t0 := r_s1
+            t0 += 3672
+            t0 = mem8[t0]
+            if t0 == 0 then
+                goto .L463
+            end
+            t0 := r_s1
+            t0 += 3672
+            t0 = smem32[t0 + 4]
+            if r_s4 ~= t0 then
+                goto .L463
+            end
+            t0 := r_s1
+            t0 += 3672
+            t0 = smem32[t0 + 8]
+            if t0 <s 0 then
+                goto .L463
+            end
+        // @loc render.hydro:5233
+            a0 := r_s1
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s0
+            a3 := r_s3
+            addr_stack @t0, frame.l15
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke paint_popover_caret
+            .L463:
+        // @loc render.hydro:5235
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s4
             a3 := r_s3
@@ -38126,8 +39756,8 @@ paint:
                 mov x4, @t0
             end
             invoke paint_widget_content
-        // @loc render.hydro:5054
-            a0 := r_s2
+        // @loc render.hydro:5236
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s0
             a3 := r_s3
@@ -38141,29 +39771,29 @@ paint:
             end
             invoke paint_focus_ring
             end
-        // @loc render.hydro:5057
+        // @loc render.hydro:5239
             t0 = smem32[r_s0 + 4]
             if t0 <s 0 then
-                goto .L439
+                goto .L464
             end
-            if r_s1 >=u 39 then
-                goto .L439
+            if r_s2 >=u 39 then
+                goto .L464
             end
-        // @loc render.hydro:5058
+        // @loc render.hydro:5240
             addr_stack @t0, frame.l15
             t0 = mem8[t0 + 8]
             a0 := t0
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 16]
             a1 := t0
             invoke eff_opacity
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l25] = t0
-        // @loc render.hydro:5059
+        // @loc render.hydro:5241
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 7]
             t1 = 1
             if t0 == t1 then
@@ -38172,10 +39802,10 @@ paint:
                 t0 = 0
             end
             if t0 ~= 0 then
-                goto .L441
+                goto .L466
             end
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 = mem8[t0 + 7]
             t1 = 2
             if t0 == t1 then
@@ -38183,9 +39813,9 @@ paint:
             else
                 t0 = 0
             end
-            .L441:
+            .L466:
             if t0 ~= 0 then
-                goto .L440
+                goto .L465
             end
             t0 = mem8[r_s0 + 24]
             t1 = 8
@@ -38194,31 +39824,31 @@ paint:
             else
                 t0 = 0
             end
-            .L440:
+            .L465:
             mem64[stack + frame.l26] = t0
-        // @loc render.hydro:5060
+        // @loc render.hydro:5242
             t0 = mem64[stack + frame.l26]
             if t0 ~= 0 then
-        // @loc render.hydro:5062
+        // @loc render.hydro:5244
             t0 = 0
             mem64[stack + frame.l27] = t0
-        // @loc render.hydro:5063
+        // @loc render.hydro:5245
             t0 = 0
             mem64[stack + frame.l28] = t0
-        // @loc render.hydro:5064
+        // @loc render.hydro:5246
             t0 = 0
             mem64[stack + frame.l29] = t0
-        // @loc render.hydro:5065
+        // @loc render.hydro:5247
             t0 = 0
             mem64[stack + frame.l30] = t0
-        // @loc render.hydro:5066
+        // @loc render.hydro:5248
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0 + 12]
             if t0 >s 0 then
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0 + 12]
             a0 := t0
@@ -38228,14 +39858,14 @@ paint:
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
             end
-        // @loc render.hydro:5067
+        // @loc render.hydro:5249
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0 + 4]
             if t0 >s 0 then
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0 + 4]
             a0 := t0
@@ -38245,14 +39875,14 @@ paint:
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             end
-        // @loc render.hydro:5068
+        // @loc render.hydro:5250
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0]
             if t0 >s 0 then
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0]
             a0 := t0
@@ -38262,14 +39892,14 @@ paint:
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
             end
-        // @loc render.hydro:5069
+        // @loc render.hydro:5251
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0 + 8]
             if t0 >s 0 then
             t0 := r_s0
-            t0 += 272
+            t0 += 276
             t0 += 128
             t0 = smem32[t0 + 8]
             a0 := t0
@@ -38279,9 +39909,9 @@ paint:
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
             end
-        // @loc render.hydro:5070
+        // @loc render.hydro:5252
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l15
@@ -38294,9 +39924,9 @@ paint:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l31] = t0
-        // @loc render.hydro:5071
+        // @loc render.hydro:5253
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l15
@@ -38309,9 +39939,9 @@ paint:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l32] = t0
-        // @loc render.hydro:5072
+        // @loc render.hydro:5254
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l15
@@ -38322,7 +39952,7 @@ paint:
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -38332,9 +39962,9 @@ paint:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l33] = t0
-        // @loc render.hydro:5073
+        // @loc render.hydro:5255
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l15
@@ -38345,7 +39975,7 @@ paint:
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t0 += 256
+            t0 += 260
             t0 = smem32[t0 + 12]
             t1 := t0
             t0 = mem64[stack + frame.e0]
@@ -38355,7 +39985,7 @@ paint:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc render.hydro:5074
+        // @loc render.hydro:5256
             a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l31]
             a2 = mem64[stack + frame.l32]
@@ -38370,7 +40000,7 @@ paint:
             end
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = 16
             t0 *= t1
             t1 = mem64[stack + frame.e0]
@@ -38385,23 +40015,23 @@ paint:
             invoke sink.push_clip
             t0 := r0
             if t0 ~= 0 then
-        // @loc render.hydro:5075
+        // @loc render.hydro:5257
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5076
-            r_s1 += 1
-            r_s1:32 := r_s1:32
-        // @loc render.hydro:5077
+        // @loc render.hydro:5258
+            r_s2 += 1
+            r_s2:32 := r_s2:32
+        // @loc render.hydro:5259
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t0 <<= 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -38410,10 +40040,10 @@ paint:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5078
+        // @loc render.hydro:5260
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t0 <<= 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -38422,40 +40052,40 @@ paint:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5079
+        // @loc render.hydro:5261
             addr_stack @t0, frame.l10
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5080
+        // @loc render.hydro:5262
             t0 = smem32[r_s0 + 4]
             r_s4 := t0
-        // @loc render.hydro:5081
-            goto .L429
+        // @loc render.hydro:5263
+            goto .L453
             end
             else
-        // @loc render.hydro:5084
+        // @loc render.hydro:5266
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5085
-            r_s1 += 1
-            r_s1:32 := r_s1:32
-        // @loc render.hydro:5086
+        // @loc render.hydro:5267
+            r_s2 += 1
+            r_s2:32 := r_s2:32
+        // @loc render.hydro:5268
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t0 <<= 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -38464,10 +40094,10 @@ paint:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5087
+        // @loc render.hydro:5269
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t0 <<= 2
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -38476,28 +40106,28 @@ paint:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5088
+        // @loc render.hydro:5270
             addr_stack @t0, frame.l10
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5089
+        // @loc render.hydro:5271
             t0 = smem32[r_s0 + 4]
             r_s4 := t0
-        // @loc render.hydro:5090
-            goto .L429
+        // @loc render.hydro:5272
+            goto .L453
             end
-            .L439:
-        // @loc render.hydro:5093
+            .L464:
+        // @loc render.hydro:5275
             t0 = mem64[stack + frame.l24]
             if t0 ~= 0 then
-        // @loc render.hydro:5094
-            a0 := r_s2
+        // @loc render.hydro:5276
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s4
             a3 := r_s3
@@ -38512,57 +40142,57 @@ paint:
             invoke paint_scrollbar
             end
             end
-        // @loc render.hydro:5097
+        // @loc render.hydro:5279
             t0 = 0
             mem64[stack + frame.l13] = t0
             else
-        // @loc render.hydro:5099
-            t0 = smem32[r_s2 + 32]
+        // @loc render.hydro:5281
+            t0 = smem32[r_s1 + 32]
             if r_s4 == t0 then
-        // @loc render.hydro:5100
-            goto .L430
+        // @loc render.hydro:5282
+            goto .L454
             end
-        // @loc render.hydro:5102
+        // @loc render.hydro:5284
             t0 = smem32[r_s0 + 16]
             if t0 >=s 0 then
-        // @loc render.hydro:5103
+        // @loc render.hydro:5285
             t0 = smem32[r_s0 + 16]
             r_s4 := t0
-        // @loc render.hydro:5104
+        // @loc render.hydro:5286
             t0 = 1
             mem64[stack + frame.l13] = t0
             else
-        // @loc render.hydro:5106
+        // @loc render.hydro:5288
             t0 = smem32[r_s0]
             r_s4 := t0
-        // @loc render.hydro:5107
-            t0 := r_s1
+        // @loc render.hydro:5289
+            t0 := r_s2
             mem64[stack + frame.l35] = t0
-        // @loc render.hydro:5108
-            if r_s1 >u 0 then
-        // @loc render.hydro:5109
-            r_s1 -= 1
-            r_s1:32 := r_s1:32
-        // @loc render.hydro:5110
-            t0 := r_s1
+        // @loc render.hydro:5290
+            if r_s2 >u 0 then
+        // @loc render.hydro:5291
+            r_s2 -= 1
+            r_s2:32 := r_s2:32
+        // @loc render.hydro:5292
+            t0 := r_s2
             addr_stack @t1, frame.l7
             t0 = mem8[t1 + t0]
             if t0 ~= 0 then
-        // @loc render.hydro:5111
+        // @loc render.hydro:5293
             a0 = mem64[stack + frame.l1]
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = 16
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
             invoke sink.pop_clip
-        // @loc render.hydro:5112
+        // @loc render.hydro:5294
             addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s2
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -38571,10 +40201,10 @@ paint:
             mem8[t1] = t0
             end
             end
-        // @loc render.hydro:5115
+        // @loc render.hydro:5297
             if r_s4 >=s 0 then
-        // @loc render.hydro:5116
-        // @loc render.hydro:5117
+        // @loc render.hydro:5298
+        // @loc render.hydro:5299
             addr_stack @t0, frame.l36
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l35]
@@ -38582,7 +40212,7 @@ paint:
             t0 = smem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5118
+        // @loc render.hydro:5300
             addr_stack @t0, frame.l36
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -38591,7 +40221,7 @@ paint:
             t0 = smem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc render.hydro:5119
+        // @loc render.hydro:5301
             addr_stack @t0, frame.l36
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -38600,27 +40230,27 @@ paint:
             t0 = mem8[t1 + t0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5120
+        // @loc render.hydro:5302
             addr_stack @t0, frame.l36
             t0 += 9
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc render.hydro:5121
+        // @loc render.hydro:5303
             addr_stack @t0, frame.l36
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc render.hydro:5122
-            a0 := r_s2
+        // @loc render.hydro:5304
+            a0 := r_s1
             a1 := r_s4
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l37] = t0
-        // @loc render.hydro:5123
+        // @loc render.hydro:5305
             a0 = mem64[stack + frame.l37]
             a1 = mem64[stack + frame.l1]
             a2 := r_s3
@@ -38629,8 +40259,8 @@ paint:
             invoke node_intersects_clip
             t0 := r0
             if t0 ~= 0 then
-        // @loc render.hydro:5124
-            a0 := r_s2
+        // @loc render.hydro:5306
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s4
             a3 := r_s3
@@ -38647,52 +40277,52 @@ paint:
             end
             end
             end
-            goto .L429
-            .L430:
-        // @loc render.hydro:5132
-            a0 := r_s2
+            goto .L453
+            .L454:
+        // @loc render.hydro:5314
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s3
             invoke paint_tooltip
-        // @loc render.hydro:5133
-            a0 := r_s2
+        // @loc render.hydro:5315
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s3
             invoke paint_overlay_menu
-        // @loc render.hydro:5134
-            a0 := r_s2
+        // @loc render.hydro:5316
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s3
             invoke paint_overlay_dialog
-        // @loc render.hydro:5135
-            a0 := r_s2
+        // @loc render.hydro:5317
+            a0 := r_s1
             a1 = mem64[stack + frame.l1]
             a2 := r_s3
             invoke paint_overlay_chooser
-        // @loc render.hydro:5138
+        // @loc render.hydro:5320
             a0 = mem64[stack + frame.l1]
             invoke sink.is_gpu
             t0 := r0
             if t0 ~= 0 then
-                goto .L442
+                goto .L467
             end
-            t0 := r_s2
-            t1 = 9426
+            t0 := r_s1
+            t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 3]
             if t0 <=u 0 then
-                goto .L442
+                goto .L467
             end
-            t0 = mem32[r_s2 + 120]
+            t0 = mem32[r_s1 + 120]
             if t0 ~= 0 then
-                goto .L442
+                goto .L467
             end
-        // @loc render.hydro:5139
+        // @loc render.hydro:5321
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t1 = 9426
+            t0 := r_s1
+            t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 3]
             t0 = sext32(t0)
@@ -38704,7 +40334,7 @@ paint:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke mask_window_corners
-            .L442:
+            .L467:
         .ret:
         end
         ret
@@ -38757,31 +40387,33 @@ _hstr_22210:
     byte "list-add-symbolic", 0
 _hstr_22240:
     byte "+", 0
-_hstr_24506:
+_hstr_23938:
+    byte "object-select-symbolic", 0
+_hstr_24842:
     byte "dialog-warning-symbolic", 0
-_hstr_24526:
+_hstr_24862:
     byte "dialog-information-symbolic", 0
-_hstr_25469:
+_hstr_25960:
     byte "Save File As", 0
-_hstr_25480:
+_hstr_25971:
     byte "Open File", 0
-_hstr_25653:
+_hstr_26144:
     byte "go-up-symbolic", 0
-_hstr_25686:
+_hstr_26177:
     byte "^", 0
-_hstr_26053:
+_hstr_26544:
     byte "Empty folder", 0
-_hstr_26348:
+_hstr_26839:
     byte "folder-symbolic", 0
-_hstr_26367:
+_hstr_26858:
     byte "text-x-generic-symbolic", 0
-_hstr_26885:
+_hstr_27376:
     byte "Filename...", 0
-_hstr_27124:
+_hstr_27615:
     byte "Cancel", 0
-_hstr_27254:
+_hstr_27745:
     byte "Save", 0
-_hstr_27265:
+_hstr_27756:
     byte "Open", 0
 end
 // @hydro-provenance v1
@@ -38789,14 +40421,14 @@ end
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=f125280551c2c4ab73f81db9002d54f79228f5a113d3904998dc7332f802c72a
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=c37d3b98cc1e31bc861df3bccf682ac4b39ab3b93a5bbde6b2b547640a0c6620
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=5ba2cdb64d6117c5a7aeb5453b71807bcc73ea6bccf9c8b744730a0f729829fb
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=a26522445e2efd4f9bbf1c6c5931741a9517494df5469ba604a5bdfda797aa75
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=da24280080c7b634793026c326b352b919cec345654972f4aed01d3641e231f2
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=f6161e98aa3d48ac96de86d446e8b5cf6cdaf052b07365a9939b682e4dd7dc78
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=90ab9d65af546356bd67808bedc0a1be3fccca75d461a1d570c319ac4f8d7a5b
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=34faa10490a8e286482044c35e29e247234a54261602f4d6b5c58bd9727f6200
