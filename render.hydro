@@ -11,6 +11,7 @@ import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
 import "./types.hydro" as types
+import "./render_sink.hydro" as sink
 import "./layout.hydro" as layout
 import "./desktop_preview.hydro" as desktop_preview
 
@@ -65,6 +66,8 @@ struct FramedMediaSpec
     framed:    u8
     fit_mode:  u8
     _pad0:     u8
+    slot_idx:  u32
+    _pad1:     u32
     src_data:  *const u8
 end
 
@@ -221,7 +224,7 @@ region text
         return r
     end
 
-    function paint_toggle_box(tree: *const types.Tree, s: *blit.BlitSurface, r: *const types.Rect, cr: i32, flags: u32, sc: u32)
+    function paint_toggle_box(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, cr: i32, flags: u32, sc: u32)
         local checked: bool = (flags & 1) ~= 0
         local hovered: bool = (flags & 2) ~= 0
         local active: bool = (flags & 4) ~= 0
@@ -237,7 +240,7 @@ region text
                 offset_y = math.scale_q16_min1(1, sc), spread = math.scale_q16_min1(1, sc),
                 alpha = blit.mul255(sha, op as u32),
             }
-            if sh.alpha > 0 then effects.draw_elevation_shadow(s, &sh) end
+            if sh.alpha > 0 then sink.draw_shadow(ctx, &sh) end
         end
         local cb: surf.CornerBoxSpec = {
             x = r.x, y = r.y, width = r.w, height = r.h,
@@ -273,10 +276,10 @@ region text
             else cb.fill_top_argb = 0xFFFFFFFF; cb.fill_bottom_argb = 0xFFECEEF2; cb.border_argb = 0x84000000; cb.inner_highlight_argb = 0xCCFFFFFF end
         end
         scale_corner_box(&cb, op as u32)
-        surf.draw_bordered_box_ex(s, &cb)
+        sink.draw_bordered_box_ex(ctx, &cb)
     end
 
-    function paint_accent_btn(tree: *const types.Tree, s: *blit.BlitSurface, r: *const types.Rect, sc: u32, mode_state: u32, alpha_u8: u32): u32
+    function paint_accent_btn(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, sc: u32, mode_state: u32, alpha_u8: u32): u32
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
         local rad: i32 = math.scale_q16(4, sc)
         local fb_hi: u32 = color.fill_highlight(tree.theme)
@@ -320,11 +323,11 @@ region text
             fbtn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         end
         scale_corner_box(&fbtn, alpha_u8)
-        surf.draw_bordered_box_ex(s, &fbtn)
+        sink.draw_bordered_box_ex(ctx, &fbtn)
         return f_fg
     end
 
-    function paint_neutral_btn(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, dark: bool, state: u8, alpha_u8: u32)
+    function paint_neutral_btn(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, dark: bool, state: u8, alpha_u8: u32)
         local b: surf.RoundedBoxSpec = { x = r.x, y = r.y, width = r.w, height = r.h, radius_px = rad, ..0 }
         if state == 2 then
             if dark then b.fill_top = 0xFF282828 else b.fill_top = 0xFFD8DCE3 end
@@ -341,20 +344,20 @@ region text
             b.highlight_color = 0xCCFFFFFF
         end
         scale_rounded_box(&b, alpha_u8)
-        surf.draw_bordered_box(s, &b)
+        sink.draw_bordered_box(ctx, &b)
     end
 
-    function draw_bordered_solid(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, fill: u32, bdr: u32, hi: u32)
+    function draw_bordered_solid(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, fill: u32, bdr: u32, hi: u32)
         local spec: surf.RoundedBoxSpec = {
             x = r.x, y = r.y, width = r.w, height = r.h,
             radius_px = rad, fill_top = fill, fill_bottom = fill,
             border_color = bdr, highlight_color = hi,
             ..0,
         }
-        surf.draw_bordered_box(s, &spec)
+        sink.draw_bordered_box(ctx, &spec)
     end
 
-    function fill_solid_rect(s: *blit.BlitSurface, x: i32, y: i32, w: i32, h: i32, argb: u32)
+    function fill_solid_rect(ctx: *const types.PaintContext, x: i32, y: i32, w: i32, h: i32, argb: u32)
         if w <= 0 or h <= 0 or ((argb >> 24) & 0xFF) == 0 then
             return
         end
@@ -363,7 +366,7 @@ region text
             fill_top = argb, fill_bottom = argb,
             ..0,
         }
-        surf.draw_rounded_box(s, &spec)
+        sink.draw_rounded_box(ctx, &spec)
     end
 
     function make_rect(x: i32, y: i32, w: i32, h: i32, out: *types.Rect)
@@ -386,31 +389,7 @@ region text
     end
 
     function draw_icon_exact(ctx: *const types.PaintContext, name_ptr: *const u8, name_len: u64, dst: *const types.Rect, tint_argb: u32): bool
-        if (ctx.icons_pack as u64) == 0 or ctx.icons_len == 0 or name_len == 0 or dst.w <= 0 or dst.h <= 0 then
-            return false
-        end
-        if (ctx.scratch as u64) == 0 or ctx.scratch_len == 0 then
-            return false
-        end
-        local entry: vec.PackEntry
-        if vec.pack_find(ctx.icons_pack, ctx.icons_len, name_ptr, name_len, &entry) ~= 0 then
-            return false
-        end
-        local rspec: vec.RenderSpec = {
-            src_ptr = entry.payload_ptr,
-            src_len = entry.payload_len as u64,
-            scratch_ptr = ctx.scratch as u64,
-            scratch_len = ctx.scratch_len,
-            dst_x = dst.x, dst_y = dst.y, dst_width = dst.w, dst_height = dst.h,
-            ..0,
-        }
-        if ((entry.flags as u32) & (vec.PACK_FLAG_SYMBOLIC as u32)) ~= 0 then
-            rspec.tint_argb = tint_argb
-        end
-        if (entry.kind as u32) == (vec.PACK_KIND_DEFLATE as u32) then
-            rspec.flags = vec.RENDER_DEFLATE as u32
-        end
-        return vec.render(ctx.surface, &rspec) == 0
+        return sink.draw_icon(ctx, name_ptr, name_len, dst, tint_argb)
     end
 
     function draw_icon_named(ctx: *const types.PaintContext, name_ptr: *const u8, name_len: u64, dst: *const types.Rect, tint_argb: u32): bool
@@ -424,7 +403,7 @@ region text
     end
 
     // Procedural MIT-licensed fallbacks when no VPK2 icon pack is loaded (ctx.icons_pack == nil)
-    function draw_fallback_search(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+    function draw_fallback_search(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32)
         local sz: i32 = i32_min(r.w, r.h)
         if sz < 6 then return end
         local d: i32 = (sz * 2) / 3
@@ -434,17 +413,17 @@ region text
             radius_px = d >> 1, border_color = fg,
             ..0,
         }
-        surf.draw_bordered_box(s, &ring)
+        sink.draw_bordered_box(ctx, &ring)
         local h0: i32 = (d * 3) / 4
         local hlen: i32 = sz - h0 - 1
         if hlen < 2 then hlen = 2 end
         local thick: i32 = i32_max(1, sz >> 4)
         for i in 0 ..< (hlen as u64) do
-            fill_solid_rect(s, r.x + h0 + (i as i32), r.y + h0 + (i as i32), thick, thick, fg)
+            fill_solid_rect(ctx, r.x + h0 + (i as i32), r.y + h0 + (i as i32), thick, thick, fg)
         end
     end
 
-    function draw_fallback_clear(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+    function draw_fallback_clear(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32)
         local sz: i32 = i32_min(r.w, r.h)
         if sz < 6 then return end
         local pad: i32 = i32_max(2, sz >> 2)
@@ -455,12 +434,12 @@ region text
         local oy: i32 = r.y + ((r.h - span) >> 1)
         for i in 0 ..< (span as u64) do
             local k: i32 = i as i32
-            fill_solid_rect(s, ox + k, oy + k, thick, thick, fg)
-            fill_solid_rect(s, ox + (span - 1 - k), oy + k, thick, thick, fg)
+            fill_solid_rect(ctx, ox + k, oy + k, thick, thick, fg)
+            fill_solid_rect(ctx, ox + (span - 1 - k), oy + k, thick, thick, fg)
         end
     end
 
-    function draw_fallback_dialog_badge(s: *blit.BlitSurface, r: *const types.Rect, fg: u32, is_warn: bool)
+    function draw_fallback_dialog_badge(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32, is_warn: bool)
         local sz: i32 = i32_min(r.w, r.h)
         if sz < 12 then return end
         local pad: i32 = i32_max(2, sz >> 4)
@@ -474,19 +453,19 @@ region text
             border_color = fg,
             ..0,
         }
-        surf.draw_bordered_box(s, &ring)
+        sink.draw_bordered_box(ctx, &ring)
         local bar_w: i32 = i32_max(2, d / 9)
         local cx: i32 = ox + ((d - bar_w) >> 1)
         if is_warn then
-            fill_solid_rect(s, cx, oy + (d / 4), bar_w, (d * 3) / 8, fg)
-            fill_solid_rect(s, cx, oy + ((d * 11) / 16), bar_w, bar_w, fg)
+            fill_solid_rect(ctx, cx, oy + (d / 4), bar_w, (d * 3) / 8, fg)
+            fill_solid_rect(ctx, cx, oy + ((d * 11) / 16), bar_w, bar_w, fg)
         else
-            fill_solid_rect(s, cx, oy + (d / 4), bar_w, bar_w, fg)
-            fill_solid_rect(s, cx, oy + ((d * 7) / 16), bar_w, (d * 5) / 16, fg)
+            fill_solid_rect(ctx, cx, oy + (d / 4), bar_w, bar_w, fg)
+            fill_solid_rect(ctx, cx, oy + ((d * 7) / 16), bar_w, (d * 5) / 16, fg)
         end
     end
 
-    function draw_fallback_folder(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+    function draw_fallback_folder(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32)
         local sz: i32 = i32_min(r.w, r.h)
         if sz < 8 then return end
         local pad: i32 = i32_max(1, sz >> 4)
@@ -495,17 +474,17 @@ region text
         local ox: i32 = r.x + ((r.w - fw) >> 1)
         local oy: i32 = r.y + ((r.h - fh) >> 1)
         local tab_h: i32 = i32_max(2, fh / 5)
-        fill_solid_rect(s, ox, oy, (fw * 5) / 12, tab_h, fg)
+        fill_solid_rect(ctx, ox, oy, (fw * 5) / 12, tab_h, fg)
         local body: surf.RoundedBoxSpec = {
             x = ox, y = oy + tab_h - 1, width = fw, height = i32_max(4, fh - tab_h + 1),
             radius_px = 2, fill_top = color.scale_alpha(fg, 48), fill_bottom = color.scale_alpha(fg, 48),
             border_color = fg,
             ..0,
         }
-        surf.draw_bordered_box(s, &body)
+        sink.draw_bordered_box(ctx, &body)
     end
 
-    function draw_fallback_file(s: *blit.BlitSurface, r: *const types.Rect, fg: u32)
+    function draw_fallback_file(ctx: *const types.PaintContext, r: *const types.Rect, fg: u32)
         local sz: i32 = i32_min(r.w, r.h)
         if sz < 8 then return end
         local pad: i32 = i32_max(1, sz >> 4)
@@ -518,12 +497,12 @@ region text
             radius_px = 1, border_color = fg,
             ..0,
         }
-        surf.draw_bordered_box(s, &doc)
+        sink.draw_bordered_box(ctx, &doc)
         local lx: i32 = ox + i32_max(2, fw / 5)
         local lw: i32 = i32_max(2, fw - ((lx - ox) << 1))
         local lh: i32 = i32_max(1, fh >> 4)
-        fill_solid_rect(s, lx, oy + (fh / 3), lw, lh, fg)
-        fill_solid_rect(s, lx, oy + ((fh * 3) / 5), (lw * 3) / 4, lh, fg)
+        fill_solid_rect(ctx, lx, oy + (fh / 3), lw, lh, fg)
+        fill_solid_rect(ctx, lx, oy + ((fh * 3) / 5), (lw * 3) / 4, lh, fg)
     end
 
     // Fast anti-aliased SDF corner alpha mask for frameless/Wayland CSD rounded window surfaces
@@ -598,7 +577,7 @@ region text
         end
     end
 
-    // Draw single-line or aligned text clipped to spec.rect using FontService
+    // Draw single-line or aligned text clipped to spec.rect using FontService (or GPU glyph quads)
     function draw_text_in_rect(ctx: *const types.PaintContext, st: *const types.ComputedStyle, ptr: *const u8, len: u64, spec: *const TextDrawSpec)
         local rx: i32 = spec.rect.x
         local ry: i32 = spec.rect.y
@@ -607,20 +586,14 @@ region text
         local fg: u32 = spec.fg
         local scale_q16: u32 = spec.scale_q16
         local align: u8 = spec.align
-        if (ctx.fonts as u64) == 0 or len == 0 or rw <= 0 or rh <= 0 then
+        local has_fonts: bool = ((ctx.fonts as u64) ~= 0)
+        if ((not has_fonts) and (not sink.is_gpu(ctx))) or len == 0 or rw <= 0 or rh <= 0 then
             return
         end
 
         // Clip strictly to text box BEFORE querying font metrics or measuring text
-        local old_x0: i32 = ctx.surface.clip_x0
-        local old_y0: i32 = ctx.surface.clip_y0
-        local old_x1: i32 = ctx.surface.clip_x1
-        local old_y1: i32 = ctx.surface.clip_y1
-        local nx0: i32 = i32_max(old_x0, rx)
-        local ny0: i32 = i32_max(old_y0, ry)
-        local nx1: i32 = i32_min(old_x1, rx + rw)
-        local ny1: i32 = i32_min(old_y1, ry + rh)
-        if nx0 >= nx1 or ny0 >= ny1 then
+        local prev_clip: types.ClipRect
+        if not sink.push_clip(ctx, rx, ry, rx + rw, ry + rh, &prev_clip) then
             return
         end
 
@@ -631,7 +604,7 @@ region text
         local asc: i32 = (ppem_q6 >> 6) as i32
         local lh: i32 = asc + 4
         local cap_h: i32 = 0
-        if font.line_metrics(ctx.fonts, face, ppem_q6, &lm) == 0 then
+        if has_fonts and font.line_metrics(ctx.fonts, face, ppem_q6, &lm) == 0 then
             asc = lm.ascent_px
             if lm.line_h_px > 0 then lh = lm.line_h_px end
             if lm.cap_height > 0 then cap_h = lm.cap_height end
@@ -653,16 +626,17 @@ region text
             ..0,
         }
 
-        blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
-
         // Fast path: start-aligned clipped text needs zero upfront measurement
         if st.text_overflow == types.TEXT_CLIP and align == types.TEXT_START then
-            font.draw_text(ctx.fonts, ctx.surface, &dp, ptr, len)
-            blit.set_clip(ctx.surface, old_x0, old_y0, old_x1, old_y1)
+            sink.draw_text(ctx, &dp, ptr, len)
+            sink.pop_clip(ctx, &prev_clip)
             return
         end
 
-        local tw_q6: i32 = font.measure_text(ctx.fonts, &dp, ptr, len)
+        local tw_q6: i32 = (len as i32) * (((ppem_q6 * 3) >> 2) as i32)
+        if has_fonts then
+            tw_q6 = font.measure_text(ctx.fonts, &dp, ptr, len)
+        end
         local tw: i32 = (tw_q6 + 63) >> 6
 
         local has_nl: bool = false
@@ -675,7 +649,7 @@ region text
             end
         end
 
-        if st.text_overflow == types.TEXT_WRAP and (tw > rw or has_nl) then
+        if has_fonts and st.text_overflow == types.TEXT_WRAP and (tw > rw or has_nl) then
             // Multi-line UTF-8-safe word wrap via canonical layout.next_wrap_line (1:1 parity with Sweep 3)
             local cur_y: i32 = ry + asc
             local line_start: u64 = 0
@@ -695,7 +669,7 @@ region text
                     end
                     dp.x_q6 = draw_x << 6
                     dp.base_y = cur_y
-                    font.draw_text(ctx.fonts, ctx.surface, &dp, line_ptr, line_len)
+                    sink.draw_text(ctx, &dp, line_ptr, line_len)
                 end
                 if next_pos <= line_start then break end
                 line_start = next_pos
@@ -710,19 +684,19 @@ region text
             end
             dp.x_q6 = draw_x << 6
 
-            if st.text_overflow == types.TEXT_ELLIPSIS and tw > rw then
+            if has_fonts and st.text_overflow == types.TEXT_ELLIPSIS and tw > rw then
                 local dots_w: i32 = (font.measure_text(ctx.fonts, &dp, "...", 3) + 63) >> 6
                 local avail: i32 = i32_max(0, rw - dots_w)
                 local fit: u64 = layout.fit_text_prefix(ctx.fonts, &dp, ptr, len, avail)
-                local end_x_q6: i32 = font.draw_text(ctx.fonts, ctx.surface, &dp, ptr, fit)
+                local end_x_q6: i32 = sink.draw_text(ctx, &dp, ptr, fit)
                 dp.x_q6 = end_x_q6
-                font.draw_text(ctx.fonts, ctx.surface, &dp, "...", 3)
+                sink.draw_text(ctx, &dp, "...", 3)
             else
-                font.draw_text(ctx.fonts, ctx.surface, &dp, ptr, len)
+                sink.draw_text(ctx, &dp, ptr, len)
             end
         end
 
-        blit.set_clip(ctx.surface, old_x0, old_y0, old_x1, old_y1)
+        sink.pop_clip(ctx, &prev_clip)
     end
 
     // Format signed i32 as decimal string into caller buffer; returns byte length
@@ -813,7 +787,7 @@ region text
                 color_rgb = sc0 & 0x00FFFFFF,
             }
             if sh.alpha > 0 then
-                effects.draw_elevation_shadow_ex(ctx.surface, &sh)
+                sink.draw_shadow_ex(ctx, &sh)
             end
         end
         if st.shadow_count >= 2 then
@@ -829,7 +803,7 @@ region text
                 color_rgb = sc1 & 0x00FFFFFF,
             }
             if sh2.alpha > 0 then
-                effects.draw_elevation_shadow_ex(ctx.surface, &sh2)
+                sink.draw_shadow_ex(ctx, &sh2)
             end
         end
 
@@ -868,49 +842,55 @@ region text
 
         // 2. Background + per-corner rounded + multi-pixel border + 1px inner top highlight via draw_bordered_box_ex
         if eff_bg_kind == types.BG_GRAD_H then
-            // Horizontal linear gradient via linear-light color interpolation, clipped to clamped corner radii
+            // Horizontal linear gradient: single GPU quad on GPU backend, linear-light strips on CPU
             local max_r: i32 = i32_min(pw >> 1, ph >> 1)
             local gr_tl: i32 = i32_max(0, i32_min(r_tl, max_r))
             local gr_tr: i32 = i32_max(0, i32_min(r_tr, max_r))
             local gr_br: i32 = i32_max(0, i32_min(r_br, max_r))
             local gr_bl: i32 = i32_max(0, i32_min(r_bl, max_r))
-            local gr_rad: i32 = i32_max(i32_max(gr_tl, gr_tr), i32_max(gr_br, gr_bl))
-            local max_r_l: i32 = i32_max(gr_tl, gr_bl)
-            local max_r_r: i32 = i32_max(gr_tr, gr_br)
-            local cx: i32 = 0
-            local denom: i64 = i32_max(1, pw - 1) as i64
-            while cx < pw do
-                local in_corner: bool = (gr_rad > 0) and (cx < max_r_l or cx >= (pw - max_r_r))
-                local sw: i32 = 2
-                if in_corner then
-                    sw = 1
-                elseif gr_rad > 0 and (cx + sw) > (pw - max_r_r) then
-                    sw = i32_max(1, (pw - max_r_r) - cx)
+            if sink.is_gpu(ctx) then
+                local gr_rect: types.Rect
+                make_rect(px, py, pw, ph, &gr_rect)
+                sink.draw_gradient_h(ctx, &gr_rect, bg0, bg1, sink.pack_radii(gr_tl, gr_tr, gr_br, gr_bl))
+            else
+                local gr_rad: i32 = i32_max(i32_max(gr_tl, gr_tr), i32_max(gr_br, gr_bl))
+                local max_r_l: i32 = i32_max(gr_tl, gr_bl)
+                local max_r_r: i32 = i32_max(gr_tr, gr_br)
+                local cx: i32 = 0
+                local denom: i64 = i32_max(1, pw - 1) as i64
+                while cx < pw do
+                    local in_corner: bool = (gr_rad > 0) and (cx < max_r_l or cx >= (pw - max_r_r))
+                    local sw: i32 = 2
+                    if in_corner then
+                        sw = 1
+                    elseif gr_rad > 0 and (cx + sw) > (pw - max_r_r) then
+                        sw = i32_max(1, (pw - max_r_r) - cx)
+                    end
+                    sw = i32_min(sw, pw - cx)
+                    local t16: u32 = math.divide_signed_64((cx as i64) * 65535, denom) as u32
+                    local col: u32 = color.lerp_linear_rgb(bg0, bg1, t16)
+                    local top_ins: i32 = 0
+                    local bot_ins: i32 = 0
+                    if in_corner then
+                        if cx < gr_tl then
+                            top_ins = i32_max(top_ins, corner_inset_y(gr_tl - cx, gr_tl))
+                        end
+                        if cx >= pw - gr_tr then
+                            top_ins = i32_max(top_ins, corner_inset_y((cx + 1) - (pw - gr_tr), gr_tr))
+                        end
+                        if cx < gr_bl then
+                            bot_ins = i32_max(bot_ins, corner_inset_y(gr_bl - cx, gr_bl))
+                        end
+                        if cx >= pw - gr_br then
+                            bot_ins = i32_max(bot_ins, corner_inset_y((cx + 1) - (pw - gr_br), gr_br))
+                        end
+                    end
+                    local col_h: i32 = ph - top_ins - bot_ins
+                    if col_h > 0 then
+                        fill_solid_rect(ctx, px + cx, py + top_ins, sw, col_h, col)
+                    end
+                    cx += sw
                 end
-                sw = i32_min(sw, pw - cx)
-                local t16: u32 = math.divide_signed_64((cx as i64) * 65535, denom) as u32
-                local col: u32 = color.lerp_linear_rgb(bg0, bg1, t16)
-                local top_ins: i32 = 0
-                local bot_ins: i32 = 0
-                if in_corner then
-                    if cx < gr_tl then
-                        top_ins = i32_max(top_ins, corner_inset_y(gr_tl - cx, gr_tl))
-                    end
-                    if cx >= pw - gr_tr then
-                        top_ins = i32_max(top_ins, corner_inset_y((cx + 1) - (pw - gr_tr), gr_tr))
-                    end
-                    if cx < gr_bl then
-                        bot_ins = i32_max(bot_ins, corner_inset_y(gr_bl - cx, gr_bl))
-                    end
-                    if cx >= pw - gr_br then
-                        bot_ins = i32_max(bot_ins, corner_inset_y((cx + 1) - (pw - gr_br), gr_br))
-                    end
-                end
-                local col_h: i32 = ph - top_ins - bot_ins
-                if col_h > 0 then
-                    fill_solid_rect(ctx.surface, px + cx, py + top_ins, sw, col_h, col)
-                end
-                cx += sw
             end
             if uniform_border or hi_c ~= 0 then
                 local bspec: surf.CornerBoxSpec
@@ -928,7 +908,7 @@ region text
                 bspec.border_width_px = bdr_w_px
                 bspec.border_sides_mask = sides_mask
                 bspec.inner_highlight_argb = hi_c
-                surf.draw_bordered_box_ex(ctx.surface, &bspec)
+                sink.draw_bordered_box_ex(ctx, &bspec)
             end
         elseif eff_bg_kind ~= types.BG_NONE or uniform_border or hi_c ~= 0 then
             local cspec: surf.CornerBoxSpec
@@ -951,7 +931,7 @@ region text
             cspec.border_width_px = bdr_w_px
             cspec.border_sides_mask = sides_mask
             cspec.inner_highlight_argb = hi_c
-            surf.draw_bordered_box_ex(ctx.surface, &cspec)
+            sink.draw_bordered_box_ex(ctx, &cspec)
         end
 
         // 2b. Native Retina-scaled 8x8 pt transparency checkerboard (.checkerboard-dark / .checkerboard-light)
@@ -978,17 +958,15 @@ region text
             local bw: i32 = pw - bl_px - br_px
             local bh: i32 = ph - bt_px - bb_px
             if bw > 0 and bh > 0 then
-                local ox0: i32 = ctx.surface.clip_x0
-                local oy0: i32 = ctx.surface.clip_y0
-                local ox1: i32 = ctx.surface.clip_x1
-                local oy1: i32 = ctx.surface.clip_y1
-                local nx0: i32 = i32_max(ox0, bx)
-                local ny0: i32 = i32_max(oy0, by)
-                local nx1: i32 = i32_min(ox1, bx + bw)
-                local ny1: i32 = i32_min(oy1, by + bh)
-                if nx1 > nx0 and ny1 > ny0 then
-                    blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
-                    fill_solid_rect(ctx.surface, nx0, ny0, nx1 - nx0, ny1 - ny0, cb_c0)
+                local cb_prev: types.ClipRect
+                if sink.push_clip(ctx, bx, by, bx + bw, by + bh, &cb_prev) then
+                    local cb_cur: types.ClipRect
+                    sink.get_clip(ctx, &cb_cur)
+                    local nx0: i32 = cb_cur.x0
+                    local ny0: i32 = cb_cur.y0
+                    local nx1: i32 = cb_cur.x1
+                    local ny1: i32 = cb_cur.y1
+                    fill_solid_rect(ctx, nx0, ny0, nx1 - nx0, ny1 - ny0, cb_c0)
                     local tile_px: i32 = i32_max(1, math.scale_q16(8, sc))
                     local ty: i32 = 0
                     local row_i: i32 = 0
@@ -1003,7 +981,7 @@ region text
                                     local x_pos: i32 = bx + tx
                                     local tw: i32 = i32_min(tile_px, bw - tx)
                                     if x_pos + tw > nx0 and x_pos < nx1 then
-                                        fill_solid_rect(ctx.surface, x_pos, y_pos, tw, th, cb_c1)
+                                        fill_solid_rect(ctx, x_pos, y_pos, tw, th, cb_c1)
                                     end
                                 end
                                 tx += tile_px
@@ -1013,7 +991,7 @@ region text
                         ty += tile_px
                         row_i += 1
                     end
-                    blit.set_clip(ctx.surface, ox0, oy0, ox1, oy1)
+                    sink.pop_clip(ctx, &cb_prev)
                 end
             end
         end
@@ -1022,25 +1000,25 @@ region text
         if (not uniform_border) and (not suppress_box) then
             if st.border_w.top > 0 then
                 local bt: i32 = math.scale_q16_min1(st.border_w.top, sc)
-                fill_solid_rect(ctx.surface, px, py, pw, bt, apply_opacity(st.border_c_top, op))
+                fill_solid_rect(ctx, px, py, pw, bt, apply_opacity(st.border_c_top, op))
             end
             if st.border_w.bottom > 0 then
                 local bb: i32 = math.scale_q16_min1(st.border_w.bottom, sc)
-                fill_solid_rect(ctx.surface, px, py + ph - bb, pw, bb, apply_opacity(st.border_c_bottom, op))
+                fill_solid_rect(ctx, px, py + ph - bb, pw, bb, apply_opacity(st.border_c_bottom, op))
             end
             if st.border_w.left > 0 then
                 local bl: i32 = math.scale_q16_min1(st.border_w.left, sc)
-                fill_solid_rect(ctx.surface, px, py, bl, ph, apply_opacity(st.border_c_left, op))
+                fill_solid_rect(ctx, px, py, bl, ph, apply_opacity(st.border_c_left, op))
             end
             if st.border_w.right > 0 then
                 local br: i32 = math.scale_q16_min1(st.border_w.right, sc)
-                fill_solid_rect(ctx.surface, px + pw - br, py, br, ph, apply_opacity(st.border_c_right, op))
+                fill_solid_rect(ctx, px + pw - br, py, br, ph, apply_opacity(st.border_c_right, op))
             end
         end
     end
 
     // Paint CSD Close-left & Maximize-right buttons + default window title on HeaderBar
-    function paint_chrome_pill(tree: *const types.Tree, s: *blit.BlitSurface, r: *const types.Rect, which: u8, dark: bool)
+    function paint_chrome_pill(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, which: u8, dark: bool)
         local pressed: bool = (tree.chrome_press == which and tree.chrome_inside ~= 0)
         if tree.chrome_hover ~= which and (not pressed) then return end
         local tint: u32 = 0x3E000000
@@ -1053,10 +1031,10 @@ region text
             x = r.x, y = r.y, width = r.w, height = r.h,
             radius_px = r.w >> 1, fill_top = tint, fill_bottom = tint, ..0,
         }
-        surf.draw_rounded_box(s, &pill)
+        sink.draw_rounded_box(ctx, &pill)
     end
 
-    function paint_traffic_light_dot(tree: *const types.Tree, s: *blit.BlitSurface, hit_pt: *const types.Rect, which: u8, sc: u32)
+    function paint_traffic_light_dot(tree: *const types.Tree, ctx: *const types.PaintContext, hit_pt: *const types.Rect, which: u8, sc: u32)
         if hit_pt.w <= 0 or hit_pt.h <= 0 then return end
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
         local resizable: bool = true
@@ -1126,7 +1104,7 @@ region text
             border_color = rim_c,
             highlight_color = 0,
         }
-        surf.draw_bordered_box(s, &spec)
+        sink.draw_bordered_box(ctx, &spec)
 
         if cluster_hot and (not is_disabled) and glyph_c ~= 0 then
             local gkind: u32 = surf.TRAFFIC_GLYPH_MAXIMIZE
@@ -1137,7 +1115,7 @@ region text
             elseif tree.maximized ~= 0 then
                 gkind = surf.TRAFFIC_GLYPH_RESTORE
             end
-            surf.draw_traffic_light_glyph(s, dx, dy, dot_px, gkind, glyph_c)
+            sink.draw_traffic_light_glyph(ctx, dx, dy, dot_px, gkind, glyph_c)
         end
     end
 
@@ -1167,14 +1145,14 @@ region text
         local dark: bool = (tree.theme == (color.THEME_DARK as u32))
 
         if node_id == tree.header_id and tree.chrome_style == types.CHROME_STYLE_TRAFFIC_LIGHTS and tree.chrome_cluster_rect_pt.w > 0 then
-            paint_traffic_light_dot(tree, ctx.surface, &tree.close_rect_pt, types.CHROME_CLOSE, sc)
-            paint_traffic_light_dot(tree, ctx.surface, &tree.min_rect_pt, types.CHROME_MINIMIZE, sc)
-            paint_traffic_light_dot(tree, ctx.surface, &tree.max_rect_pt, types.CHROME_MAXIMIZE, sc)
+            paint_traffic_light_dot(tree, ctx, &tree.close_rect_pt, types.CHROME_CLOSE, sc)
+            paint_traffic_light_dot(tree, ctx, &tree.min_rect_pt, types.CHROME_MINIMIZE, sc)
+            paint_traffic_light_dot(tree, ctx, &tree.max_rect_pt, types.CHROME_MAXIMIZE, sc)
         elseif node_id == tree.header_id and tree.close_rect_pt.w > 0 then
             // Close button (LEFT)
             local cr: types.Rect
             make_rect(math.scale_q16(tree.close_rect_pt.x, sc), math.scale_q16(tree.close_rect_pt.y, sc), math.scale_q16(tree.close_rect_pt.w, sc), math.scale_q16(tree.close_rect_pt.h, sc), &cr)
-            paint_chrome_pill(tree, ctx.surface, &cr, types.CHROME_CLOSE, dark)
+            paint_chrome_pill(tree, ctx, &cr, types.CHROME_CLOSE, dark)
 
             local isz: i32 = math.scale_q16(types.ICON_DEFAULT_PT, sc)
             local ir: types.Rect
@@ -1191,7 +1169,7 @@ region text
             if tree.max_rect_pt.w > 0 then
                 local mr: types.Rect
                 make_rect(math.scale_q16(tree.max_rect_pt.x, sc), math.scale_q16(tree.max_rect_pt.y, sc), math.scale_q16(tree.max_rect_pt.w, sc), math.scale_q16(tree.max_rect_pt.h, sc), &mr)
-                paint_chrome_pill(tree, ctx.surface, &mr, types.CHROME_MAXIMIZE, dark)
+                paint_chrome_pill(tree, ctx, &mr, types.CHROME_MAXIMIZE, dark)
 
                 local mix: i32 = mr.x + ((mr.w - isz) >> 1)
                 local miy: i32 = mr.y + ((mr.h - isz) >> 1)
@@ -1210,7 +1188,7 @@ region text
                         radius_px = 1, border_color = fg,
                         ..0,
                     }
-                    surf.draw_bordered_box(ctx.surface, &bsq)
+                    sink.draw_bordered_box(ctx, &bsq)
                 end
             end
         end
@@ -1408,7 +1386,7 @@ region text
         ring.border_width_px = math.scale_q16_min1(2, sc) as u32
         ring.border_sides_mask = surf.BORDER_SIDE_ALL as u32
         ring.inner_highlight_argb = 0
-        surf.draw_bordered_box_ex(ctx.surface, &ring)
+        sink.draw_bordered_box_ex(ctx, &ring)
     end
 
     // ========================================================================
@@ -1430,7 +1408,7 @@ region text
     end
 
     // Distance-field anti-aliased line segment in Q24.8 subpixels with optional Retina-scaled dashing
-    function draw_aa_segment(s: *blit.BlitSurface, seg: *const GraphStrokeSpec): i32
+    function draw_aa_segment(ctx: *const types.PaintContext, seg: *const GraphStrokeSpec): i32
         local dx: i64 = (seg.x1_q8 - seg.x0_q8) as i64
         local dy: i64 = (seg.y1_q8 - seg.y0_q8) as i64
         local len2: i64 = (dx * dx) + (dy * dy)
@@ -1442,6 +1420,26 @@ region text
             return seg.dash_phase_q8
         end
 
+        if sink.is_gpu(ctx) then
+            local ls: sink.LineSpec = {
+                x0 = (seg.x0_q8 + 128) >> 8,
+                y0 = (seg.y0_q8 + 128) >> 8,
+                x1 = (seg.x1_q8 + 128) >> 8,
+                y1 = (seg.y1_q8 + 128) >> 8,
+                width = i32_max(1, (seg.half_w_q8 + 64) >> 7),
+                color_argb = seg.stroke_argb,
+            }
+            sink.draw_line(ctx, &ls)
+            if seg.dash_per_q8 > 0 then
+                local np_g: u64 = ((seg.dash_phase_q8 as i64) + seg_len_q8) as u64
+                local dper_g: u64 = seg.dash_per_q8 as u64
+                local q_g: u64 = math.divide_unsigned_64(np_g, dper_g)
+                return (np_g - (q_g * dper_g)) as i32
+            end
+            return 0
+        end
+
+        local s: *blit.BlitSurface = ctx.surface
         local pad_px: i32 = ((seg.half_w_q8 + 256) >> 8) + 1
         local bx0: i32 = i32_max(s.clip_x0, (i32_min(seg.x0_q8, seg.x1_q8) >> 8) - pad_px)
         local bx1: i32 = i32_min(s.clip_x1 - 1, (i32_max(seg.x0_q8, seg.x1_q8) >> 8) + pad_px)
@@ -1517,15 +1515,51 @@ region text
     end
 
     // Translucent area fill beneath a right-aligned time series (smooth subtle vertical fade)
-    function draw_graph_area_fill(s: *blit.BlitSurface, vals: *const u16, cnt: u32, gs: *const GraphSeriesSpec)
+    function draw_graph_area_fill(ctx: *const types.PaintContext, vals: *const u16, cnt: u32, gs: *const GraphSeriesSpec)
         if cnt == 0 or gs.plot_w <= 0 or gs.plot_h <= 0 or gs.alpha_top == 0 then
             return
         end
+        local base_slot: i32 = 60 - (cnt as i32)
+        if sink.is_gpu(ctx) then
+            local y_bot: i32 = gs.plot_y + gs.plot_h
+            local c_top: u32 = ((gs.alpha_top & 0xFF) << 24) | (gs.fill_rgb & 0x00FFFFFF)
+            local c_bot: u32 = ((gs.alpha_bot & 0xFF) << 24) | (gs.fill_rgb & 0x00FFFFFF)
+            if cnt == 1 then
+                local x_px: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, 59) >> 8
+                local y_px: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[0]) >> 8
+                if y_bot > y_px then
+                    local bar: surf.RoundedBoxSpec = {
+                        x = x_px, y = y_px, width = 1, height = y_bot - y_px,
+                        fill_top = c_top, fill_bottom = c_bot, ..0,
+                    }
+                    sink.draw_rounded_box(ctx, &bar)
+                end
+                return
+            end
+            for k in 0 ..< (cnt - 1) do
+                local x0_px: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32)) >> 8
+                local y0_px: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[k as u64]) >> 8
+                local x1_px: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32) + 1) >> 8
+                local y1_px: i32 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[(k + 1) as u64]) >> 8
+                local ym: i32 = (y0_px + y1_px) >> 1
+                local w_seg: i32 = x1_px - x0_px
+                if k == cnt - 2 then w_seg += 1 end
+                if w_seg > 0 and y_bot > ym then
+                    local bar: surf.RoundedBoxSpec = {
+                        x = x0_px, y = ym, width = w_seg, height = y_bot - ym,
+                        fill_top = c_top, fill_bottom = c_bot, ..0,
+                    }
+                    sink.draw_rounded_box(ctx, &bar)
+                end
+            end
+            return
+        end
+
+        local s: *blit.BlitSurface = ctx.surface
         local pixels: *u32 = s.pixels as *u32
         local stride: u64 = s.stride_px as u64
         local y_bot_lim: i32 = i32_min(s.clip_y1, gs.plot_y + gs.plot_h)
         local da_q16: i64 = math.divide_signed_64(((gs.alpha_top as i64) - (gs.alpha_bot as i64)) << 16, i32_max(1, gs.plot_h) as i64)
-        local base_slot: i32 = 60 - (cnt as i32)
 
         if cnt == 1 then
             local x_px: i32 = graph_sample_x_q8(gs.plot_x, gs.plot_w, 59) >> 8
@@ -1592,7 +1626,7 @@ region text
     end
 
     // Anti-aliased polyline stroke across right-aligned time series samples
-    function draw_graph_stroke(s: *blit.BlitSurface, vals: *const u16, cnt: u32, gs: *const GraphSeriesSpec)
+    function draw_graph_stroke(ctx: *const types.PaintContext, vals: *const u16, cnt: u32, gs: *const GraphSeriesSpec)
         if cnt == 0 or gs.plot_w <= 0 or gs.plot_h <= 0 then
             return
         end
@@ -1612,7 +1646,7 @@ region text
             seg.y0_q8 = y1
             seg.x1_q8 = x1
             seg.y1_q8 = y1
-            draw_aa_segment(s, &seg)
+            draw_aa_segment(ctx, &seg)
             return
         end
 
@@ -1621,7 +1655,7 @@ region text
             seg.y0_q8 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[k as u64])
             seg.x1_q8 = graph_sample_x_q8(gs.plot_x, gs.plot_w, base_slot + (k as i32) + 1)
             seg.y1_q8 = graph_sample_y_q8(gs.plot_y, gs.plot_h, vals[(k + 1) as u64])
-            seg.dash_phase_q8 = draw_aa_segment(s, &seg)
+            seg.dash_phase_q8 = draw_aa_segment(ctx, &seg)
         end
     end
 
@@ -1732,7 +1766,7 @@ region text
         card.border_width_px = bdr_px as u32
         card.border_sides_mask = surf.BORDER_SIDE_ALL as u32
         card.inner_highlight_argb = 0
-        surf.draw_bordered_box_ex(ctx.surface, &card)
+        sink.draw_bordered_box_ex(ctx, &card)
 
         // 2. Interior plot rect clipped strictly inside the 1px outer border
         local plot_x: i32 = ix + bdr_px
@@ -1741,17 +1775,8 @@ region text
         local plot_h: i32 = card_h - (bdr_px << 1)
 
         if plot_w > 2 and plot_h > 2 then
-            local ox0: i32 = ctx.surface.clip_x0
-            local oy0: i32 = ctx.surface.clip_y0
-            local ox1: i32 = ctx.surface.clip_x1
-            local oy1: i32 = ctx.surface.clip_y1
-            local nx0: i32 = i32_max(ox0, plot_x)
-            local ny0: i32 = i32_max(oy0, plot_y)
-            local nx1: i32 = i32_min(ox1, plot_x + plot_w)
-            local ny1: i32 = i32_min(oy1, plot_y + plot_h)
-
-            if nx0 < nx1 and ny0 < ny1 then
-                blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
+            local g_prev: types.ClipRect
+            if sink.push_clip(ctx, plot_x, plot_y, plot_x + plot_w, plot_y + plot_h, &g_prev) then
 
                 // 3. Scrolling interior grid lines
                 local grid_col: u32 = apply_opacity(c1_rgb | 0x24000000, op)
@@ -1761,7 +1786,7 @@ region text
                 for r in 1 ..< (grid_rows as u32) do
                     local gy: i32 = plot_y + (math.divide_signed_64((r as i64) * (plot_h as i64), grid_rows as i64) as i32)
                     if gy > plot_y and gy < (plot_y + plot_h) then
-                        fill_solid_rect(ctx.surface, plot_x, gy, plot_w, 1, grid_col)
+                        fill_solid_rect(ctx, plot_x, gy, plot_w, 1, grid_col)
                     end
                 end
                 local denom_v: i64 = (grid_cols as i64) * 10
@@ -1770,7 +1795,7 @@ region text
                     if num > 0 and num < denom_v then
                         local gx: i32 = plot_x + (math.divide_signed_64(num * (plot_w as i64), denom_v) as i32)
                         if gx > plot_x and gx < (plot_x + plot_w) then
-                            fill_solid_rect(ctx.surface, gx, plot_y, 1, plot_h, grid_col)
+                            fill_solid_rect(ctx, gx, plot_y, 1, plot_h, grid_col)
                         end
                     end
                 end
@@ -1841,18 +1866,18 @@ region text
                     gs2._pad0 = 0
 
                     if cnt1 > 0 then
-                        draw_graph_area_fill(ctx.surface, &g.vals1[0], cnt1, &gs1)
+                        draw_graph_area_fill(ctx, &g.vals1[0], cnt1, &gs1)
                     end
                     if cnt2 > 0 then
-                        draw_graph_area_fill(ctx.surface, &g.vals2[0], cnt2, &gs2)
-                        draw_graph_stroke(ctx.surface, &g.vals2[0], cnt2, &gs2)
+                        draw_graph_area_fill(ctx, &g.vals2[0], cnt2, &gs2)
+                        draw_graph_stroke(ctx, &g.vals2[0], cnt2, &gs2)
                     end
                     if cnt1 > 0 then
-                        draw_graph_stroke(ctx.surface, &g.vals1[0], cnt1, &gs1)
+                        draw_graph_stroke(ctx, &g.vals1[0], cnt1, &gs1)
                     end
                 end
 
-                blit.set_clip(ctx.surface, ox0, oy0, ox1, oy1)
+                sink.pop_clip(ctx, &g_prev)
             end
         end
 
@@ -2231,8 +2256,13 @@ region text
         if spec.iw <= 0 or spec.ih <= 0 or spec.src_w == 0 or spec.src_h == 0 or spec.base_op == 0 or (spec.src_data as u64) == 0 then
             return
         end
-        local s: *blit.BlitSurface = ctx.surface
-        if (s as u64) == 0 or (s.pixels as u64) == 0 or s.width == 0 or s.height == 0 or s.stride_px == 0 then
+        local gpu_mode: bool = sink.is_gpu(ctx)
+        if not gpu_mode then
+            local s0: *blit.BlitSurface = ctx.surface
+            if (s0 as u64) == 0 or (s0.pixels as u64) == 0 or s0.width == 0 or s0.height == 0 or s0.stride_px == 0 then
+                return
+            end
+        elseif (ctx.quad_batch as u64) == 0 then
             return
         end
 
@@ -2330,7 +2360,53 @@ region text
             if pad_px > max_pad then pad_px = max_pad end
         end
 
-        // 4. Strict Clip-Rect Clamping
+        // 4. GPU Quad Emission (zero CPU pixel loop) OR Strict CPU Clip-Rect Clamping + Kernel
+        if gpu_mode then
+            local dark_g: bool = (tree.theme == (color.THEME_DARK as u32))
+            local card_x: i32 = spec.ix + ((spec.iw - cw) >> 1)
+            local card_y: i32 = spec.iy + (((spec.ih - sh_dy) - ch) >> 1)
+            local card_r: i32 = i32_max(1, math.scale_q16(2, sc))
+            if is_framed then
+                local sh_a_max: u32 = blit.mul255(48, spec.base_op as u32)
+                if dark_g then sh_a_max = blit.mul255(96, spec.base_op as u32) end
+                local sh_g: effects.ShadowSpec = {
+                    x = card_x, y = card_y, width = cw, height = ch,
+                    corner_radius = card_r, offset_y = sh_dy, spread = sh_blur_px,
+                    alpha = sh_a_max,
+                }
+                sink.draw_shadow(ctx, &sh_g)
+                local matte_c: u32 = 0xFFFFFFFF
+                if dark_g then matte_c = 0xFFEAE9E4 end
+                local mbox: surf.RoundedBoxSpec = {
+                    x = card_x, y = card_y, width = cw, height = ch,
+                    radius_px = card_r,
+                    fill_top = apply_opacity(matte_c, spec.base_op),
+                    fill_bottom = apply_opacity(matte_c, spec.base_op),
+                    ..0,
+                }
+                sink.draw_rounded_box(ctx, &mbox)
+            end
+            local qflags: u32 = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR
+            if eff_tilt ~= 0 then qflags |= types.QUAD_FLAG_ROTATED end
+            local inner_r: i32 = i32_max(0, card_r - pad_px)
+            local tq: sink.TexturedQuadSpec = {
+                dst_x = card_x + pad_px,
+                dst_y = card_y + pad_px,
+                dst_w = i32_max(1, cw - (pad_px << 1)),
+                dst_h = i32_max(1, ch - (pad_px << 1)),
+                tex_id = ctx.quad_batch.media_tex_base + spec.slot_idx,
+                tint_argb = ((spec.base_op as u32) << 24) | 0x00FFFFFF,
+                flags = qflags,
+                radius_px = sink.pack_radii(inner_r, inner_r, inner_r, inner_r),
+                aux = (eff_tilt as i16 as u16) as u32,
+                uv_x0 = 0, uv_y0 = 0, uv_x1 = 65535, uv_y1 = 65535,
+                _pad0 = 0,
+            }
+            sink.draw_textured_quad(ctx, &tq)
+            return
+        end
+
+        local s: *blit.BlitSurface = ctx.surface
         local c_x0: i32 = i32_max(i32_max(0, s.clip_x0), spec.ix)
         local c_y0: i32 = i32_max(i32_max(0, s.clip_y0), spec.iy)
         local c_x1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), spec.ix + spec.iw)
@@ -2811,6 +2887,7 @@ region text
                 local m_h: u32 = 0
                 local m_data: *const u8 = 0 as *const u8
                 local m_len: u64 = 0
+                local m_slot_idx: u32 = 0
 
                 if (ctx.media_slots as u64) ~= 0 and ctx.media_slot_count > 0 then
                     for i in 0 ..< (ctx.media_slot_count as u64) do
@@ -2824,6 +2901,7 @@ region text
                             m_h = sl.h
                             m_data = sl.data
                             m_len = sl.len
+                            m_slot_idx = i as u32
                             break
                         end
                     end
@@ -2837,11 +2915,11 @@ region text
                         m_h = ctx.media_h
                         m_data = ctx.media_data
                         m_len = ctx.media_len
-                    elseif ctx.media_kind == types.MEDIA_KIND_VEX and (ctx.media_data as u64) ~= 0 and ctx.media_len > 0 and (ctx.scratch as u64) ~= 0 and (ctx.media_node < 0 or ctx.media_node == node_id) then
+                    elseif ctx.media_kind == types.MEDIA_KIND_VEX and (ctx.media_data as u64) ~= 0 and ctx.media_len > 0 and ((ctx.scratch as u64) ~= 0 or sink.is_gpu(ctx)) and (ctx.media_node < 0 or ctx.media_node == node_id) then
                         m_kind = types.MEDIA_SLOT_VEX
                         m_data = ctx.media_data
                         m_len = ctx.media_len
-                    elseif (ctx.vector_src as u64) ~= 0 and ctx.vector_len > 0 and (ctx.scratch as u64) ~= 0 then
+                    elseif (ctx.vector_src as u64) ~= 0 and ctx.vector_len > 0 and ((ctx.scratch as u64) ~= 0 or sink.is_gpu(ctx)) then
                         m_kind = types.MEDIA_SLOT_VEX
                         m_data = ctx.vector_src
                         m_len = ctx.vector_len
@@ -2868,6 +2946,8 @@ region text
                         end
                         fspec.fit_mode = m_fit
                         fspec._pad0 = 0
+                        fspec.slot_idx = m_slot_idx
+                        fspec._pad1 = 0
                         fspec.src_data = m_data
                         paint_framed_tilted_rgba(tree, ctx, &fspec)
                     else
@@ -2912,21 +2992,39 @@ region text
                             sx = 0
                             sy = (mh - sh) >> 1
                         end
-                        local src_off: u64 = (((sy * mw) + sx) as u64) * 4
-                        local bspec: surf.RetinaBlitSpec = {
-                            src_pixels = (m_data as u64) + src_off,
-                            src_width = sw as u32,
-                            src_height = sh as u32,
-                            src_stride_px = m_w,
-                            dst_x = ix,
-                            dst_y = iy,
-                            dst_width = iw,
-                            dst_height = ih,
-                            corner_radius = rad_px,
-                            flags = bflags,
-                            _pad = 0,
-                        }
-                        surf.blit_retina(ctx.surface, &bspec)
+                        if sink.is_gpu(ctx) then
+                            local u0: u16 = math.divide_unsigned_64((sx as u64) * 65535, mw as u64) as u16
+                            local v0: u16 = math.divide_unsigned_64((sy as u64) * 65535, mh as u64) as u16
+                            local u1: u16 = math.divide_unsigned_64(((sx + sw) as u64) * 65535, mw as u64) as u16
+                            local v1: u16 = math.divide_unsigned_64(((sy + sh) as u64) * 65535, mh as u64) as u16
+                            local tq: sink.TexturedQuadSpec = {
+                                dst_x = ix, dst_y = iy, dst_w = iw, dst_h = ih,
+                                tex_id = ctx.quad_batch.media_tex_base + m_slot_idx,
+                                tint_argb = ((base_op as u32) << 24) | 0x00FFFFFF,
+                                flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+                                radius_px = sink.pack_radii(rad_px, rad_px, rad_px, rad_px),
+                                aux = m_slot_idx,
+                                uv_x0 = u0, uv_y0 = v0, uv_x1 = u1, uv_y1 = v1,
+                                _pad0 = 0,
+                            }
+                            sink.draw_textured_quad(ctx, &tq)
+                        else
+                            local src_off: u64 = (((sy * mw) + sx) as u64) * 4
+                            local bspec: surf.RetinaBlitSpec = {
+                                src_pixels = (m_data as u64) + src_off,
+                                src_width = sw as u32,
+                                src_height = sh as u32,
+                                src_stride_px = m_w,
+                                dst_x = ix,
+                                dst_y = iy,
+                                dst_width = iw,
+                                dst_height = ih,
+                                corner_radius = rad_px,
+                                flags = bflags,
+                                _pad = 0,
+                            }
+                            surf.blit_retina(ctx.surface, &bspec)
+                        end
                     elseif m_fit == types.MEDIA_FIT_CENTERED then
                         // Centered frame at ~65% of (iw, ih), preserving aspect ratio
                         local cw: i32 = i32_max(1, math.divide_signed_64((iw as i64) * 65, 100) as i32)
@@ -2942,20 +3040,35 @@ region text
                         end
                         local dx: i32 = ix + ((iw - dw) >> 1)
                         local dy: i32 = iy + ((ih - dh) >> 1)
-                        local bspec: surf.RetinaBlitSpec = {
-                            src_pixels = m_data as u64,
-                            src_width = m_w,
-                            src_height = m_h,
-                            src_stride_px = m_w,
-                            dst_x = dx,
-                            dst_y = dy,
-                            dst_width = dw,
-                            dst_height = dh,
-                            corner_radius = i32_min(rad_px, math.scale_q16(2, sc)),
-                            flags = bflags,
-                            _pad = 0,
-                        }
-                        surf.blit_retina(ctx.surface, &bspec)
+                        local cr_c: i32 = i32_min(rad_px, math.scale_q16(2, sc))
+                        if sink.is_gpu(ctx) then
+                            local tq: sink.TexturedQuadSpec = {
+                                dst_x = dx, dst_y = dy, dst_w = dw, dst_h = dh,
+                                tex_id = ctx.quad_batch.media_tex_base + m_slot_idx,
+                                tint_argb = ((base_op as u32) << 24) | 0x00FFFFFF,
+                                flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+                                radius_px = sink.pack_radii(cr_c, cr_c, cr_c, cr_c),
+                                aux = m_slot_idx,
+                                uv_x0 = 0, uv_y0 = 0, uv_x1 = 65535, uv_y1 = 65535,
+                                _pad0 = 0,
+                            }
+                            sink.draw_textured_quad(ctx, &tq)
+                        else
+                            local bspec: surf.RetinaBlitSpec = {
+                                src_pixels = m_data as u64,
+                                src_width = m_w,
+                                src_height = m_h,
+                                src_stride_px = m_w,
+                                dst_x = dx,
+                                dst_y = dy,
+                                dst_width = dw,
+                                dst_height = dh,
+                                corner_radius = cr_c,
+                                flags = bflags,
+                                _pad = 0,
+                            }
+                            surf.blit_retina(ctx.surface, &bspec)
+                        end
                     else
                         // MEDIA_FIT_CONTAIN: aspect-preserving centered fit inside (ix, iy, iw, ih)
                         local dw: i32 = iw
@@ -2969,31 +3082,61 @@ region text
                         end
                         local dx: i32 = ix + ((iw - dw) >> 1)
                         local dy: i32 = iy + ((ih - dh) >> 1)
-                        local bspec: surf.RetinaBlitSpec = {
-                            src_pixels = m_data as u64,
-                            src_width = m_w,
-                            src_height = m_h,
-                            src_stride_px = m_w,
-                            dst_x = dx,
-                            dst_y = dy,
-                            dst_width = dw,
-                            dst_height = dh,
-                            corner_radius = rad_px,
-                            flags = bflags,
-                            _pad = 0,
+                        if sink.is_gpu(ctx) then
+                            local tq: sink.TexturedQuadSpec = {
+                                dst_x = dx, dst_y = dy, dst_w = dw, dst_h = dh,
+                                tex_id = ctx.quad_batch.media_tex_base + m_slot_idx,
+                                tint_argb = ((base_op as u32) << 24) | 0x00FFFFFF,
+                                flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+                                radius_px = sink.pack_radii(rad_px, rad_px, rad_px, rad_px),
+                                aux = m_slot_idx,
+                                uv_x0 = 0, uv_y0 = 0, uv_x1 = 65535, uv_y1 = 65535,
+                                _pad0 = 0,
+                            }
+                            sink.draw_textured_quad(ctx, &tq)
+                        else
+                            local bspec: surf.RetinaBlitSpec = {
+                                src_pixels = m_data as u64,
+                                src_width = m_w,
+                                src_height = m_h,
+                                src_stride_px = m_w,
+                                dst_x = dx,
+                                dst_y = dy,
+                                dst_width = dw,
+                                dst_height = dh,
+                                corner_radius = rad_px,
+                                flags = bflags,
+                                _pad = 0,
+                            }
+                            surf.blit_retina(ctx.surface, &bspec)
+                        end
+                    end
+                    end
+                elseif m_kind == types.MEDIA_SLOT_VEX and (m_data as u64) ~= 0 and m_len > 0 then
+                    if sink.is_gpu(ctx) then
+                        local hlen: u64 = m_len
+                        if hlen > 64 then hlen = 64 end
+                        local tq: sink.TexturedQuadSpec = {
+                            dst_x = ix, dst_y = iy, dst_w = iw, dst_h = ih,
+                            tex_id = ctx.quad_batch.media_tex_base + m_slot_idx,
+                            tint_argb = fg,
+                            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+                            radius_px = 0,
+                            aux = types.hash_bytes(m_data, hlen),
+                            uv_x0 = 0, uv_y0 = 0, uv_x1 = 65535, uv_y1 = 65535,
+                            _pad0 = 0,
                         }
-                        surf.blit_retina(ctx.surface, &bspec)
+                        sink.draw_textured_quad(ctx, &tq)
+                    elseif (ctx.scratch as u64) ~= 0 then
+                        local vspec: vec.RenderSpec = {
+                            src_ptr = m_data as u64, src_len = m_len,
+                            scratch_ptr = ctx.scratch as u64, scratch_len = ctx.scratch_len,
+                            dst_x = ix, dst_y = iy, dst_width = iw, dst_height = ih,
+                            tint_argb = fg,
+                            ..0,
+                        }
+                        vec.render(ctx.surface, &vspec)
                     end
-                    end
-                elseif m_kind == types.MEDIA_SLOT_VEX and (m_data as u64) ~= 0 and m_len > 0 and (ctx.scratch as u64) ~= 0 then
-                    local vspec: vec.RenderSpec = {
-                        src_ptr = m_data as u64, src_len = m_len,
-                        scratch_ptr = ctx.scratch as u64, scratch_len = ctx.scratch_len,
-                        dst_x = ix, dst_y = iy, dst_width = iw, dst_height = ih,
-                        tint_argb = fg,
-                        ..0,
-                    }
-                    vec.render(ctx.surface, &vspec)
                 end
             end
 
@@ -3114,7 +3257,7 @@ region text
                         end
                         sel.border_width_px = bdr_px as u32
                         sel.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
-                        surf.draw_bordered_box_ex(ctx.surface, &sel)
+                        sink.draw_bordered_box_ex(ctx, &sel)
                     elseif k == hov_seg then
                         local hs: surf.CornerBoxSpec
                         hs.x = sx + bdr_px
@@ -3144,11 +3287,11 @@ region text
                         hs.border_width_px = 0
                         hs.border_sides_mask = 0
                         hs.inner_highlight_argb = 0
-                        surf.draw_bordered_box_ex(ctx.surface, &hs)
+                        sink.draw_bordered_box_ex(ctx, &hs)
                     end
                     // Skip dividers adjacent to the active segment so there is zero double-border seam
                     if k > 0 and k ~= n.num_val and (k - 1) ~= n.num_val then
-                        fill_solid_rect(ctx.surface, sx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_div)
+                        fill_solid_rect(ctx, sx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_div)
                     end
                     local off, slen = layout.mode_buttons_item(tree, node_id, k)
                     local sptr: *const u8 = &tree.strings[off as u64]
@@ -3211,7 +3354,7 @@ region text
                     color_rgb = cl_rgb,
                 }
                 if cl_sh.alpha > 0 then
-                    effects.draw_elevation_shadow_ex(ctx.surface, &cl_sh)
+                    sink.draw_shadow_ex(ctx, &cl_sh)
                 end
 
                 // Compute both Checked and Unchecked track palettes for linear-light transition
@@ -3290,7 +3433,7 @@ region text
                         track.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
                     end
                 end
-                surf.draw_bordered_box_ex(ctx.surface, &track)
+                sink.draw_bordered_box_ex(ctx, &track)
 
                 // Elementary crisp circular thumb with linear-light contact shadow & bevel
                 local pad_k: i32 = math.scale_q16_min1(types.SWITCH_KNOB_PAD_PT, sc)
@@ -3314,7 +3457,7 @@ region text
                     if dark then sh_a = 96 end
                     ksh.alpha = blit.mul255(sh_a, op as u32)
                     if ksh.alpha > 0 then
-                        effects.draw_elevation_shadow(ctx.surface, &ksh)
+                        sink.draw_shadow(ctx, &ksh)
                     end
                 end
 
@@ -3353,7 +3496,7 @@ region text
                     knob.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                     knob.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 end
-                surf.draw_bordered_box_ex(ctx.surface, &knob)
+                sink.draw_bordered_box_ex(ctx, &knob)
             end
 
         when .CheckBox then
@@ -3374,7 +3517,7 @@ region text
                 if hovered then tfl |= 2 end
                 if active then tfl |= 4 end
                 if is_backdrop then tfl |= 8 end
-                paint_toggle_box(tree, ctx.surface, &cbr, cr, tfl, sc)
+                paint_toggle_box(tree, ctx, &cbr, cr, tfl, sc)
 
                 local mark_c: u32 = apply_opacity(color.contrast_ink(eff_acc500), op)
                 if is_backdrop then
@@ -3383,13 +3526,13 @@ region text
                 if mixed then
                     local dw: i32 = i32_max(6, bsz - 6)
                     local dh: i32 = math.scale_q16_min1(2, sc)
-                    fill_solid_rect(ctx.surface, bx + ((bsz - dw) >> 1), by + ((bsz - dh) >> 1), dw, dh, mark_c)
+                    fill_solid_rect(ctx, bx + ((bsz - dw) >> 1), by + ((bsz - dh) >> 1), dw, dh, mark_c)
                 elseif checked then
                     local isz: i32 = i32_max(8, bsz - 4)
                     local ir: types.Rect
                     make_rect(bx + 2, by + 2, isz, isz, &ir)
                     if not draw_icon_exact(ctx, "object-select-symbolic", 22, &ir, mark_c) then
-                        fill_solid_rect(ctx.surface, bx + 4, by + 4, i32_max(4, bsz - 8), i32_max(4, bsz - 8), mark_c)
+                        fill_solid_rect(ctx, bx + 4, by + 4, i32_max(4, bsz - 8), i32_max(4, bsz - 8), mark_c)
                     end
                 end
 
@@ -3421,7 +3564,7 @@ region text
                 if hovered then tfl |= 2 end
                 if active then tfl |= 4 end
                 if is_backdrop then tfl |= 8 end
-                paint_toggle_box(tree, ctx.surface, &rbr, br, tfl, sc)
+                paint_toggle_box(tree, ctx, &rbr, br, tfl, sc)
 
                 if checked then
                     local dot_d: i32 = math.scale_q16(types.RADIO_DOT_PT, sc)
@@ -3441,7 +3584,7 @@ region text
                     end
                     dot.border_color = 0
                     dot.highlight_color = 0
-                    surf.draw_rounded_box(ctx.surface, &dot)
+                    sink.draw_rounded_box(ctx, &dot)
                 end
 
                 if n.text.len > 0 then
@@ -3467,7 +3610,7 @@ region text
                 local ir: types.Rect
                 make_rect(tx, py + ((ph - isz) >> 1), isz, isz, &ir)
                 if not draw_icon_exact(ctx, "edit-find-symbolic", 18, &ir, muted) then
-                    draw_fallback_search(ctx.surface, &ir, muted)
+                    draw_fallback_search(ctx, &ir, muted)
                 end
                 local step: i32 = isz + math.scale_q16(types.SEARCH_ICON_GAP_PT, sc)
                 tx += step
@@ -3476,7 +3619,7 @@ region text
                     local clr_r: types.Rect
                     make_rect(ix + iw - isz, py + ((ph - isz) >> 1), isz, isz, &clr_r)
                     if not draw_icon_exact(ctx, "edit-clear-symbolic", 19, &clr_r, muted) then
-                        draw_fallback_clear(ctx.surface, &clr_r, muted)
+                        draw_fallback_clear(ctx, &clr_r, muted)
                     end
                     tw = i32_max(0, tw - step)
                 end
@@ -3550,28 +3693,20 @@ region text
                             fill_top = sel_fill, fill_bottom = sel_fill,
                             ..0,
                         }
-                        surf.draw_rounded_box(ctx.surface, &sbox)
+                        sink.draw_rounded_box(ctx, &sbox)
                     end
                 end
             end
 
             if n.value.len > 0 then
                 local vptr: *const u8 = types.span_ptr(tree, &n.value)
-                local ox0: i32 = ctx.surface.clip_x0
-                local oy0: i32 = ctx.surface.clip_y0
-                local ox1: i32 = ctx.surface.clip_x1
-                local oy1: i32 = ctx.surface.clip_y1
-                local nx0: i32 = i32_max(ox0, tx)
-                local ny0: i32 = i32_max(oy0, py)
-                local nx1: i32 = i32_min(ox1, tx + tw)
-                local ny1: i32 = i32_min(oy1, py + ph)
-                if nx1 > nx0 and ny1 > ny0 then
-                    blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
+                local tf_prev: types.ClipRect
+                if sink.push_clip(ctx, tx, py, tx + tw, py + ph, &tf_prev) then
                     local ts: TextDrawSpec
                     make_text_spec(&ts, text_x0, py, i32_max(tw, (tx + tw) - text_x0), ph, fg)
                     ts.scale_q16 = tsc
                     draw_text_in_rect(ctx, st, vptr, n.value.len as u64, &ts)
-                    blit.set_clip(ctx.surface, ox0, oy0, ox1, oy1)
+                    sink.pop_clip(ctx, &tf_prev)
                 end
             elseif n.placeholder.len > 0 then
                 local pptr: *const u8 = types.span_ptr(tree, &n.placeholder)
@@ -3586,7 +3721,7 @@ region text
                 // Draw 1px accent text caret at aligned/scrolled caret_pos
                 local caret_x: i32 = i32_max(tx, i32_min(tx + tw - 2, text_x0 + caret_px + 1))
                 local caret_h: i32 = i32_max(8, ph - math.scale_q16(10, sc))
-                fill_solid_rect(ctx.surface, caret_x, py + ((ph - caret_h) >> 1), math.scale_q16_min1(1, sc), caret_h, apply_opacity(accent500, base_op))
+                fill_solid_rect(ctx, caret_x, py + ((ph - caret_h) >> 1), math.scale_q16_min1(1, sc), caret_h, apply_opacity(accent500, base_op))
             end
 
         when .Slider then
@@ -3617,7 +3752,7 @@ region text
                     color_rgb = sl_crgb,
                 }
                 if cl_sh.alpha > 0 then
-                    effects.draw_elevation_shadow_ex(ctx.surface, &cl_sh)
+                    sink.draw_shadow_ex(ctx, &cl_sh)
                 end
 
                 local tr_rad: i32 = track_h >> 1
@@ -3641,7 +3776,7 @@ region text
                 tr.border_width_px = bdr_px as u32
                 tr.border_sides_mask = surf.BORDER_SIDE_ALL as u32
                 tr.inner_highlight_argb = 0
-                surf.draw_bordered_box_ex(ctx.surface, &tr)
+                sink.draw_bordered_box_ex(ctx, &tr)
 
                 // Filled accent portion inset inside trough border so border stays crisp
                 local span_v: i32 = n.max_val - n.min_val
@@ -3662,7 +3797,7 @@ region text
                         fill_bottom = apply_opacity(eff_acc700, op),
                         ..0,
                     }
-                    surf.draw_rounded_box(ctx.surface, &fl)
+                    sink.draw_rounded_box(ctx, &fl)
                 end
 
                 // 16pt Knob thumb with linear-light contact shadow, padding-box border & 4-sided bevel
@@ -3680,7 +3815,7 @@ region text
                         alpha = blit.mul255(sh_a, op as u32),
                     }
                     if ksh.alpha > 0 then
-                        effects.draw_elevation_shadow(ctx.surface, &ksh)
+                        sink.draw_shadow(ctx, &ksh)
                     end
                 end
 
@@ -3730,7 +3865,7 @@ region text
                     kn.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
                     kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
                 end
-                surf.draw_bordered_box_ex(ctx.surface, &kn)
+                sink.draw_bordered_box_ex(ctx, &kn)
             end
 
         when .ProgressBar then
@@ -3758,7 +3893,7 @@ region text
                 tr.border_width_px = bdr_px as u32
                 tr.border_sides_mask = surf.BORDER_SIDE_ALL as u32
                 tr.inner_highlight_argb = 0
-                surf.draw_bordered_box_ex(ctx.surface, &tr)
+                sink.draw_bordered_box_ex(ctx, &tr)
 
                 local in_x: i32 = px + bdr_px
                 local in_y: i32 = py + bdr_px
@@ -3796,7 +3931,7 @@ region text
                     end
                     fl.border_color = 0
                     fl.highlight_color = apply_opacity(color.fill_highlight(tree.theme), op)
-                    surf.draw_bordered_box(ctx.surface, &fl)
+                    sink.draw_bordered_box(ctx, &fl)
                 end
             end
 
@@ -3825,14 +3960,14 @@ region text
                     if dark then htint = apply_opacity(0x24B0B0B0, base_op) else htint = apply_opacity(0x5C000000, base_op) end
                 end
                 if tree.hovered_sub_idx == 0 then
-                    fill_solid_rect(ctx.surface, mx + bdr_px, py + bdr_px, i32_max(0, btn_w - bdr_px), i32_max(0, ph - (bdr_px << 1)), htint)
+                    fill_solid_rect(ctx, mx + bdr_px, py + bdr_px, i32_max(0, btn_w - bdr_px), i32_max(0, ph - (bdr_px << 1)), htint)
                 elseif tree.hovered_sub_idx == 1 then
-                    fill_solid_rect(ctx.surface, plx + bdr_px, py + bdr_px, i32_max(0, (px + pw - bdr_px) - (plx + bdr_px)), i32_max(0, ph - (bdr_px << 1)), htint)
+                    fill_solid_rect(ctx, plx + bdr_px, py + bdr_px, i32_max(0, (px + pw - bdr_px) - (plx + bdr_px)), i32_max(0, ph - (bdr_px << 1)), htint)
                 end
             end
 
-            fill_solid_rect(ctx.surface, mx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
-            fill_solid_rect(ctx.surface, plx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
+            fill_solid_rect(ctx, mx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
+            fill_solid_rect(ctx, plx, py + bdr_px, bdr_px, i32_max(0, ph - (bdr_px << 1)), bdr_c)
 
             local isz: i32 = math.scale_q16(types.SPIN_ICON_PT, sc)
             local ir_m: types.Rect
@@ -3863,9 +3998,9 @@ region text
                         local div_c: u32 = 0x6C000000
                         if dark then div_c = 0x8C000000 end
                         if st.direction == types.DIR_ROW then
-                            fill_solid_rect(ctx.surface, ch0.box_px.x + ch0.box_px.w, py, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), ph, div_c)
+                            fill_solid_rect(ctx, ch0.box_px.x + ch0.box_px.w, py, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), ph, div_c)
                         else
-                            fill_solid_rect(ctx.surface, px, ch0.box_px.y + ch0.box_px.h, pw, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), div_c)
+                            fill_solid_rect(ctx, px, ch0.box_px.y + ch0.box_px.h, pw, math.scale_q16_min1(types.SPLIT_DIVIDER_PT, sc), div_c)
                         end
                     end
                 end
@@ -3929,7 +4064,7 @@ region text
             sb.fill_bottom = sb.fill_top
             sb.border_color = 0
             sb.highlight_color = 0
-            surf.draw_rounded_box(ctx.surface, &sb)
+            sink.draw_rounded_box(ctx, &sb)
         end
 
         local hr: types.Rect
@@ -3964,7 +4099,7 @@ region text
             sb.fill_bottom = sb.fill_top
             sb.border_color = 0
             sb.highlight_color = 0
-            surf.draw_rounded_box(ctx.surface, &sb)
+            sink.draw_rounded_box(ctx, &sb)
         end
     end
 
@@ -4020,7 +4155,7 @@ region text
             alpha = blit.mul255(44, alpha_u8),
         }
         if sh.alpha > 0 then
-            effects.draw_elevation_shadow(ctx.surface, &sh)
+            sink.draw_shadow(ctx, &sh)
         end
 
         local pill: surf.RoundedBoxSpec = {
@@ -4032,7 +4167,7 @@ region text
             highlight_color = color.scale_alpha(0x1AFFFFFF, alpha_u8),
             ..0,
         }
-        surf.draw_bordered_box(ctx.surface, &pill)
+        sink.draw_bordered_box(ctx, &pill)
 
         local ts: TextDrawSpec
         make_text_spec(&ts, px + math.scale_q16(8, sc), py, i32_max(0, pw - math.scale_q16(16, sc)), ph, color.scale_alpha(0xFFFFFFFF, alpha_u8))
@@ -4073,7 +4208,7 @@ region text
         sh.spread = math.scale_q16_min1(14, sc)
         if dark then sh.alpha = blit.mul255(96, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
         if sh.alpha > 0 then
-            effects.draw_elevation_shadow(ctx.surface, &sh)
+            sink.draw_shadow(ctx, &sh)
         end
 
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
@@ -4100,7 +4235,7 @@ region text
             card.inner_highlight_argb = 0xCCFFFFFF
         end
         scale_corner_box(&card, alpha_u8)
-        surf.draw_bordered_box_ex(ctx.surface, &card)
+        sink.draw_bordered_box_ex(ctx, &card)
 
         local st_lbl: types.ComputedStyle
         types.reset_style(&st_lbl)
@@ -4136,7 +4271,7 @@ region text
             if it.kind == types.MENU_ITEM_SEPARATOR then
                 local div_c: u32 = 0x64000000
                 if dark then div_c = 0x1CB0B0B0 end
-                fill_solid_rect(ctx.surface, rx + math.scale_q16(6, sc), ry + (rh >> 1), i32_max(0, rw - math.scale_q16(12, sc)), math.scale_q16_min1(1, sc), color.scale_alpha(div_c, alpha_u8))
+                fill_solid_rect(ctx, rx + math.scale_q16(6, sc), ry + (rh >> 1), i32_max(0, rw - math.scale_q16(12, sc)), math.scale_q16_min1(1, sc), color.scale_alpha(div_c, alpha_u8))
                 continue
             end
 
@@ -4159,7 +4294,7 @@ region text
                 hbox.border_color = 0
                 hbox.highlight_color = 0
                 scale_rounded_box(&hbox, alpha_u8)
-                surf.draw_rounded_box(ctx.surface, &hbox)
+                sink.draw_rounded_box(ctx, &hbox)
             end
 
             local fg: u32 = 0xFF1E2025
@@ -4237,7 +4372,7 @@ region text
         if d.has_place ~= 0 and d.place.anchor_mode ~= types.ANCHOR_VIEWPORT then
             scrim_c = 0x18000000
         end
-        fill_solid_rect(ctx.surface, 0, 0, ctx.surface.width as i32, ctx.surface.height as i32, color.scale_alpha(scrim_c, alpha_u8))
+        fill_solid_rect(ctx, 0, 0, sink.viewport_w(ctx), sink.viewport_h(ctx), color.scale_alpha(scrim_c, alpha_u8))
 
         local rise_px: i32 = math.scale_q16(motion.lerp_i32(6, 0, q16), sc)
         local dx: i32 = math.scale_q16(d.box_pt.x, sc)
@@ -4257,7 +4392,7 @@ region text
         sh.spread = math.scale_q16_min1(22, sc)
         if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
         if sh.alpha > 0 then
-            effects.draw_elevation_shadow(ctx.surface, &sh)
+            sink.draw_shadow(ctx, &sh)
         end
 
         local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
@@ -4284,7 +4419,7 @@ region text
             card.inner_highlight_argb = 0xCCFFFFFF
         end
         scale_corner_box(&card, alpha_u8)
-        surf.draw_bordered_box_ex(ctx.surface, &card)
+        sink.draw_bordered_box_ex(ctx, &card)
 
         // 3. Icon (Granite 7 48pt) + Title + Dynamic Wrapped Body
         local pad: i32 = math.scale_q16(18, sc)
@@ -4296,15 +4431,15 @@ region text
         ic_tint = color.scale_alpha(ic_tint, alpha_u8)
         if d.icon_len > 0 then
             if not draw_icon_exact(ctx, &d.icon[0], d.icon_len as u64, &icr, ic_tint) then
-                draw_fallback_dialog_badge(ctx.surface, &icr, ic_tint, d.destructive ~= 0)
+                draw_fallback_dialog_badge(ctx, &icr, ic_tint, d.destructive ~= 0)
             end
         elseif d.destructive ~= 0 then
             if not draw_icon_exact(ctx, "dialog-warning-symbolic", 23, &icr, ic_tint) then
-                draw_fallback_dialog_badge(ctx.surface, &icr, ic_tint, true)
+                draw_fallback_dialog_badge(ctx, &icr, ic_tint, true)
             end
         else
             if not draw_icon_exact(ctx, "dialog-information-symbolic", 27, &icr, ic_tint) then
-                draw_fallback_dialog_badge(ctx.surface, &icr, ic_tint, false)
+                draw_fallback_dialog_badge(ctx, &icr, ic_tint, false)
             end
         end
 
@@ -4369,7 +4504,7 @@ region text
         make_rect(cx, cy, cw, ch, &cr)
         local c_st: u8 = 0
         if d.pressed_btn == 1 then c_st = 2 elseif d.hovered_btn == 1 then c_st = 1 end
-        paint_neutral_btn(ctx.surface, &cr, math.scale_q16(4, sc), dark, c_st, alpha_u8)
+        paint_neutral_btn(ctx, &cr, math.scale_q16(4, sc), dark, c_st, alpha_u8)
 
         local cts: TextDrawSpec
         make_text_spec(&cts, cx, cy, cw, ch, fg_pri)
@@ -4388,7 +4523,7 @@ region text
         local f_ms: u32 = 0
         if d.pressed_btn == 2 then f_ms = 2 elseif d.hovered_btn == 2 then f_ms = 1 end
         if d.destructive ~= 0 then f_ms |= 4 end
-        local f_fg: u32 = paint_accent_btn(tree, ctx.surface, &fr, sc, f_ms, alpha_u8)
+        local f_fg: u32 = paint_accent_btn(tree, ctx, &fr, sc, f_ms, alpha_u8)
 
         local fts: TextDrawSpec
         make_text_spec(&fts, fx, fy, fw, fh, color.scale_alpha(f_fg, alpha_u8))
@@ -4414,7 +4549,7 @@ region text
         local accent700: u32 = render_accent_shade(tree, color.SHADE_700 as u32)
 
         // 1. Modal dim backdrop scrim
-        fill_solid_rect(ctx.surface, 0, 0, ctx.surface.width as i32, ctx.surface.height as i32, color.scale_alpha(0x66000000, alpha_u8))
+        fill_solid_rect(ctx, 0, 0, sink.viewport_w(ctx), sink.viewport_h(ctx), color.scale_alpha(0x66000000, alpha_u8))
 
         local rise_px: i32 = math.scale_q16(motion.lerp_i32(6, 0, q16), sc)
         local bx: i32 = math.scale_q16(fc.box_pt.x, sc)
@@ -4434,7 +4569,7 @@ region text
         sh.spread = math.scale_q16_min1(22, sc)
         if dark then sh.alpha = blit.mul255(108, alpha_u8) else sh.alpha = blit.mul255(112, alpha_u8) end
         if sh.alpha > 0 then
-            effects.draw_elevation_shadow(ctx.surface, &sh)
+            sink.draw_shadow(ctx, &sh)
         end
 
         local card: surf.RoundedBoxSpec
@@ -4456,7 +4591,7 @@ region text
             card.highlight_color = 0xCCFFFFFF
         end
         scale_rounded_box(&card, alpha_u8)
-        surf.draw_bordered_box(ctx.surface, &card)
+        sink.draw_bordered_box(ctx, &card)
 
         local fg_pri: u32 = 0xFF1E2025
         local fg_sec: u32 = 0xFF545861
@@ -4485,7 +4620,7 @@ region text
         else
             draw_text_in_rect(ctx, &st_title, "Open File", 9, &tts)
         end
-        fill_solid_rect(ctx.surface, bx + 1, by + hdr_h, i32_max(0, bw - 2), math.scale_q16_min1(1, sc), div_c)
+        fill_solid_rect(ctx, bx + 1, by + hdr_h, i32_max(0, bw - 2), math.scale_q16_min1(1, sc), div_c)
 
         // 4. Up parent folder button + Current Path bar
         local ux: i32 = math.scale_q16(fc.up_rect_pt.x, sc)
@@ -4499,7 +4634,7 @@ region text
         local u_st: u8 = 0
         if (not at_root) and fc.pressed_part == types.CHOOSER_HIT_UP then u_st = 2
         elseif (not at_root) and fc.hovered_part == types.CHOOSER_HIT_UP then u_st = 1 end
-        paint_neutral_btn(ctx.surface, &ur, math.scale_q16(4, sc), dark, u_st, alpha_u8)
+        paint_neutral_btn(ctx, &ur, math.scale_q16(4, sc), dark, u_st, alpha_u8)
 
         local isz: i32 = math.scale_q16(16, sc)
         local up_fg: u32 = fg_pri
@@ -4524,7 +4659,7 @@ region text
         local p_fill: u32 = 0xFFFFFFFF
         local p_bdr: u32 = 0x74000000
         if dark then p_fill = 0xFF242424; p_bdr = 0x60000000 end
-        draw_bordered_solid(ctx.surface, &pr, math.scale_q16(4, sc), color.scale_alpha(p_fill, alpha_u8), color.scale_alpha(p_bdr, alpha_u8), 0)
+        draw_bordered_solid(ctx, &pr, math.scale_q16(4, sc), color.scale_alpha(p_fill, alpha_u8), color.scale_alpha(p_bdr, alpha_u8), 0)
 
         local st_row: types.ComputedStyle
         types.reset_style(&st_row)
@@ -4550,19 +4685,11 @@ region text
         local l_fill: u32 = 0xFFFFFFFF
         local l_bdr: u32 = 0x78000000
         if dark then l_fill = 0xFF262626; l_bdr = 0x8C000000 end
-        draw_bordered_solid(ctx.surface, &lr, math.scale_q16(4, sc), color.scale_alpha(l_fill, alpha_u8), color.scale_alpha(l_bdr, alpha_u8), 0)
+        draw_bordered_solid(ctx, &lr, math.scale_q16(4, sc), color.scale_alpha(l_fill, alpha_u8), color.scale_alpha(l_bdr, alpha_u8), 0)
 
         // Clip entries strictly to interior of list card
-        local ox0: i32 = ctx.surface.clip_x0
-        local oy0: i32 = ctx.surface.clip_y0
-        local ox1: i32 = ctx.surface.clip_x1
-        local oy1: i32 = ctx.surface.clip_y1
-        local cx0: i32 = i32_max(ox0, lx + 1)
-        local cy0: i32 = i32_max(oy0, ly + 1)
-        local cx1: i32 = i32_min(ox1, lx + lw - 1)
-        local cy1: i32 = i32_min(oy1, ly + lh - 1)
-        if cx1 > cx0 and cy1 > cy0 then
-            blit.set_clip(ctx.surface, cx0, cy0, cx1, cy1)
+        local fc_prev: types.ClipRect
+        if sink.push_clip(ctx, lx + 1, ly + 1, lx + lw - 1, ly + lh - 1, &fc_prev) then
 
             if fc.entry_count == 0 then
                 local ets: TextDrawSpec
@@ -4597,11 +4724,11 @@ region text
                         rbox.fill_bottom = rbox.fill_top
                         rbox.border_color = 0
                         rbox.highlight_color = 0
-                        surf.draw_rounded_box(ctx.surface, &rbox)
+                        sink.draw_rounded_box(ctx, &rbox)
                     elseif is_hov then
                         local hcol: u32 = 0x3E000000
                         if dark then hcol = 0x14B0B0B0 end
-                        fill_solid_rect(ctx.surface, lx + 2, ry, i32_max(0, lw - 4), row_h, color.scale_alpha(hcol, alpha_u8))
+                        fill_solid_rect(ctx, lx + 2, ry, i32_max(0, lw - 4), row_h, color.scale_alpha(hcol, alpha_u8))
                     end
 
                     local rfg: u32 = fg_pri
@@ -4617,11 +4744,11 @@ region text
                     make_rect(lx + pad_x, ry + ((row_h - isz) >> 1), isz, isz, &ir)
                     if ent.is_dir ~= 0 then
                         if not draw_icon_exact(ctx, "folder-symbolic", 15, &ir, ic_fg) then
-                            draw_fallback_folder(ctx.surface, &ir, ic_fg)
+                            draw_fallback_folder(ctx, &ir, ic_fg)
                         end
                     else
                         if not draw_icon_exact(ctx, "text-x-generic-symbolic", 23, &ir, ic_fg) then
-                            draw_fallback_file(ctx.surface, &ir, ic_fg)
+                            draw_fallback_file(ctx, &ir, ic_fg)
                         end
                     end
 
@@ -4659,11 +4786,11 @@ region text
                     sb.fill_bottom = sb.fill_top
                     sb.border_color = 0
                     sb.highlight_color = 0
-                    surf.draw_rounded_box(ctx.surface, &sb)
+                    sink.draw_rounded_box(ctx, &sb)
                 end
             end
 
-            blit.set_clip(ctx.surface, ox0, oy0, ox1, oy1)
+            sink.pop_clip(ctx, &fc_prev)
         end
 
         // 6. Bottom bar: Filename TextField + Cancel + Open/Save Suggested button
@@ -4684,7 +4811,7 @@ region text
             end
             fc_focus = (frgb & 0x00FFFFFF) | 0xB8000000
         end
-        draw_bordered_solid(ctx.surface, &rr, math.scale_q16(6, sc), 0, color.scale_alpha(fc_focus, alpha_u8), 0)
+        draw_bordered_solid(ctx, &rr, math.scale_q16(6, sc), 0, color.scale_alpha(fc_focus, alpha_u8), 0)
 
         local ir_box: types.Rect
         make_rect(ix, iy, iw, ih, &ir_box)
@@ -4692,7 +4819,7 @@ region text
         local i_bdr: u32 = 0x78000000
         local i_hi: u32 = 0x48000000
         if dark then i_fill = 0xFF242424; i_bdr = 0x73000000; i_hi = 0x78000000 end
-        draw_bordered_solid(ctx.surface, &ir_box, math.scale_q16(4, sc), color.scale_alpha(i_fill, alpha_u8), color.scale_alpha(i_bdr, alpha_u8), color.scale_alpha(i_hi, alpha_u8))
+        draw_bordered_solid(ctx, &ir_box, math.scale_q16(4, sc), color.scale_alpha(i_fill, alpha_u8), color.scale_alpha(i_bdr, alpha_u8), color.scale_alpha(i_hi, alpha_u8))
 
         local itx: i32 = ix + math.scale_q16(8, sc)
         local itw: i32 = i32_max(0, iw - math.scale_q16(16, sc))
@@ -4722,7 +4849,7 @@ region text
             end
             local caret_x: i32 = i32_min(itx + itw - 2, itx + cw_px + 1)
             local caret_h: i32 = i32_max(8, ih - math.scale_q16(10, sc))
-            fill_solid_rect(ctx.surface, caret_x, iy + ((ih - caret_h) >> 1), math.scale_q16_min1(1, sc), caret_h, color.scale_alpha(accent500, alpha_u8))
+            fill_solid_rect(ctx, caret_x, iy + ((ih - caret_h) >> 1), math.scale_q16_min1(1, sc), caret_h, color.scale_alpha(accent500, alpha_u8))
         end
 
         // Cancel button
@@ -4740,7 +4867,7 @@ region text
         local c_st: u8 = 0
         if fc.pressed_part == types.CHOOSER_HIT_CANCEL then c_st = 2
         elseif fc.hovered_part == types.CHOOSER_HIT_CANCEL then c_st = 1 end
-        paint_neutral_btn(ctx.surface, &cr, math.scale_q16(4, sc), dark, c_st, alpha_u8)
+        paint_neutral_btn(ctx, &cr, math.scale_q16(4, sc), dark, c_st, alpha_u8)
 
         local cts: TextDrawSpec
         make_text_spec(&cts, cx, cy, cw, ch, fg_pri)
@@ -4759,7 +4886,7 @@ region text
         local f_ms: u32 = 0
         if fc.pressed_part == types.CHOOSER_HIT_CONFIRM then f_ms = 2
         elseif fc.hovered_part == types.CHOOSER_HIT_CONFIRM then f_ms = 1 end
-        local o_fg: u32 = paint_accent_btn(tree, ctx.surface, &fr, sc, f_ms, alpha_u8)
+        local o_fg: u32 = paint_accent_btn(tree, ctx, &fr, sc, f_ms, alpha_u8)
 
         local ots: TextDrawSpec
         make_text_spec(&ots, fx, fy, fw, fh, color.scale_alpha(o_fg, alpha_u8))
@@ -4772,8 +4899,8 @@ region text
         end
     end
 
-    // Conservative visual bounding box intersection with surface clip rect (accounts for focus rings, shadows & PaintXform)
-    function node_intersects_clip(n: *const types.Node, s: *const blit.BlitSurface, sc: u32, xf: *const types.PaintXform): bool
+    // Conservative visual bounding box intersection with active sink clip rect (accounts for focus rings, shadows & PaintXform)
+    function node_intersects_clip(n: *const types.Node, ctx: *const types.PaintContext, sc: u32, xf: *const types.PaintXform): bool
         local pad: i32 = math.scale_q16_min1(4, sc)
         local bx: i32 = n.box_px.x + xf.dx_px
         local by: i32 = n.box_px.y + xf.dy_px
@@ -4800,22 +4927,21 @@ region text
             x1 = i32_max(x1, bx + n.box_px.w + dx1 + sp1)
             y1 = i32_max(y1, by + n.box_px.h + dy1 + sp1)
         end
-        return x1 > s.clip_x0 and x0 < s.clip_x1 and y1 > s.clip_y0 and y0 < s.clip_y1
+        local cl: types.ClipRect
+        sink.get_clip(ctx, &cl)
+        return x1 > cl.x0 and x0 < cl.x1 and y1 > cl.y0 and y0 < cl.y1
     end
 
-    // Public API: Paint the entire retained Styled Box Tree into ctx.surface (O(depth) sibling-pointer DFS with two-tier clip culling)
+    // Public API: Paint the entire retained Styled Box Tree into ctx (CPU BlitSurface or GPU UiQuadBatch)
     export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
-        if (tree as u64) == 0 or (ctx as u64) == 0 or (ctx.surface as u64) == 0 or tree.root < 0 then
+        if (tree as u64) == 0 or (not sink.valid(ctx)) or tree.root < 0 then
             return
         end
         local sc: u32 = tree.scale_q16
         if sc == 0 then sc = math.SCALE_ONE as u32 end
 
         // O(depth) ancestor clip & animation transform stacks (MAX_DEPTH = 32 -> 40 slots handles unlimited siblings!)
-        local clip_x0: [40]i32
-        local clip_y0: [40]i32
-        local clip_x1: [40]i32
-        local clip_y1: [40]i32
+        local clip_prev: [40]types.ClipRect
         local clip_pushed: [40]u8
         local xf_dx: [40]i32
         local xf_dy: [40]i32
@@ -4856,7 +4982,7 @@ region text
 
                 local visible: bool = (cur_xf.alpha_u8 > 0) and (n.style.display ~= types.DISPLAY_NONE) and ((n.widget_flags & types.WFLAG_HIDDEN) == 0) and (n.box_px.w > 0) and (n.box_px.h > 0)
                 if visible then
-                    local in_clip: bool = node_intersects_clip(n, ctx.surface, sc, &cur_xf)
+                    local in_clip: bool = node_intersects_clip(n, ctx, sc, &cur_xf)
                     if in_clip then
                         paint_box_chrome(tree, ctx, n, sc, &cur_xf)
                         paint_widget_content(tree, ctx, cur, sc, &cur_xf)
@@ -4866,10 +4992,6 @@ region text
                     if n.first_child >= 0 and depth < 39 then
                         local is_clipping: bool = (n.style.overflow == types.OVERFLOW_CLIP or n.style.overflow == types.OVERFLOW_SCROLL or n.tag == types.Tag.ScrollView)
                         if is_clipping then
-                            local ox0: i32 = ctx.surface.clip_x0
-                            local oy0: i32 = ctx.surface.clip_y0
-                            local ox1: i32 = ctx.surface.clip_x1
-                            local oy1: i32 = ctx.surface.clip_y1
                             // Inset child clip rect by container border widths so scrolled/clipped children never overwrite borders
                             local cbl: i32 = 0
                             local cbr: i32 = 0
@@ -4879,17 +5001,12 @@ region text
                             if n.style.border_w.right > 0 then cbr = math.scale_q16_min1(n.style.border_w.right, sc) end
                             if n.style.border_w.top > 0 then cbt = math.scale_q16_min1(n.style.border_w.top, sc) end
                             if n.style.border_w.bottom > 0 then cbb = math.scale_q16_min1(n.style.border_w.bottom, sc) end
-                            local nx0: i32 = i32_max(ox0, n.box_px.x + cur_xf.dx_px + cbl)
-                            local ny0: i32 = i32_max(oy0, n.box_px.y + cur_xf.dy_px + cbt)
-                            local nx1: i32 = i32_min(ox1, n.box_px.x + cur_xf.dx_px + n.box_px.w - cbr)
-                            local ny1: i32 = i32_min(oy1, n.box_px.y + cur_xf.dy_px + n.box_px.h - cbb)
-                            if nx0 < nx1 and ny0 < ny1 then
-                                clip_x0[depth as u64] = ox0
-                                clip_y0[depth as u64] = oy0
-                                clip_x1[depth as u64] = ox1
-                                clip_y1[depth as u64] = oy1
+                            local cx0_c: i32 = n.box_px.x + cur_xf.dx_px + cbl
+                            local cy0_c: i32 = n.box_px.y + cur_xf.dy_px + cbt
+                            local cx1_c: i32 = n.box_px.x + cur_xf.dx_px + n.box_px.w - cbr
+                            local cy1_c: i32 = n.box_px.y + cur_xf.dy_px + n.box_px.h - cbb
+                            if sink.push_clip(ctx, cx0_c, cy0_c, cx1_c, cy1_c, &clip_prev[depth as u64]) then
                                 clip_pushed[depth as u64] = 1
-                                blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
                                 depth += 1
                                 xf_dx[depth as u64] = cur_xf.dx_px
                                 xf_dy[depth as u64] = cur_xf.dy_px
@@ -4925,7 +5042,7 @@ region text
                     if depth > 0 then
                         depth -= 1
                         if clip_pushed[depth as u64] ~= 0 then
-                            blit.set_clip(ctx.surface, clip_x0[depth as u64], clip_y0[depth as u64], clip_x1[depth as u64], clip_y1[depth as u64])
+                            sink.pop_clip(ctx, &clip_prev[depth as u64])
                             clip_pushed[depth as u64] = 0
                         end
                     end
@@ -4937,7 +5054,7 @@ region text
                         p_xf._p0 = 0
                         p_xf._p1 = 0
                         local pn: *const types.Node = types.node_const(tree, cur)
-                        if node_intersects_clip(pn, ctx.surface, sc, &p_xf) then
+                        if node_intersects_clip(pn, ctx, sc, &p_xf) then
                             paint_scrollbar(tree, ctx, cur, sc, &p_xf)
                         end
                     end
@@ -4951,8 +5068,8 @@ region text
         paint_overlay_dialog(tree, ctx, sc)
         paint_overlay_chooser(tree, ctx, sc)
 
-        // Optional frameless CSD window corner alpha mask (0 = no-op for Porygon / native frames)
-        if tree.host.window_radius_pt > 0 and tree.maximized == 0 then
+        // Optional frameless CSD window corner alpha mask (CPU-only; GPU compositor masks corners in shader)
+        if (not sink.is_gpu(ctx)) and tree.host.window_radius_pt > 0 and tree.maximized == 0 then
             mask_window_corners(ctx.surface, math.scale_q16(tree.host.window_radius_pt as i32, sc))
         end
     end

@@ -10,6 +10,7 @@ import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "../types.hydro" as mtypes
+import "../render_sink.hydro" as sink
 import "../milotic.hydro" as milotic
 import "kahlua/lib.asm" as klua
 import "kahlua/rt.asm" as krt
@@ -546,6 +547,7 @@ region text
     export function paint_toast_fallback(b: *const BridgeState, ctx: *const mtypes.PaintContext)
         if b.toast_visible == 0 or b.toast_len == 0 then return end
         if b.toast_box_id >= 0 and b.toast_custom_place == 0 then return end
+        if not sink.valid(ctx) then return end
         local tree: *const mtypes.Tree = b.tree
         local q16: u32 = tree.toast_anim.anim_q16
         local alpha_u8: u32 = 255
@@ -596,7 +598,7 @@ region text
             alpha = blit.mul255(96, alpha_u8),
         }
         if sh.alpha > 0 then
-            effects.draw_elevation_shadow(ctx.surface, &sh)
+            sink.draw_shadow(ctx, &sh)
         end
 
         local box: surf.RoundedBoxSpec = {
@@ -608,14 +610,14 @@ region text
             highlight_color = color.scale_alpha(0x18FFFFFF, alpha_u8),
             ..0,
         }
-        surf.draw_bordered_box(ctx.surface, &box)
+        sink.draw_bordered_box(ctx, &box)
 
-        if (ctx.fonts as u64) ~= 0 then
+        if (ctx.fonts as u64) ~= 0 or sink.is_gpu(ctx) then
             local lm: font.LineMetrics
             local asc: i32 = (ppem_q6 >> 6) as i32
             local lh: i32 = asc + 4
             local cap_h: i32 = 0
-            if font.line_metrics(ctx.fonts, face, ppem_q6, &lm) == 0 then
+            if (ctx.fonts as u64) ~= 0 and font.line_metrics(ctx.fonts, face, ppem_q6, &lm) == 0 then
                 asc = lm.ascent_px
                 if lm.line_h_px > 0 then lh = lm.line_h_px end
                 if lm.cap_height > 0 then cap_h = lm.cap_height end
@@ -633,23 +635,10 @@ region text
             end
             dp.x_q6 = draw_x << 6
             dp.base_y = base_y
-            local s: *blit.BlitSurface = ctx.surface
-            local old_x0: i32 = s.clip_x0
-            local old_y0: i32 = s.clip_y0
-            local old_x1: i32 = s.clip_x1
-            local old_y1: i32 = s.clip_y1
-            local cx0: i32 = px + pad_x
-            local cy0: i32 = py
-            local cx1: i32 = px + pill_w - pad_x
-            local cy1: i32 = py + pill_h
-            if cx0 < old_x0 then cx0 = old_x0 end
-            if cy0 < old_y0 then cy0 = old_y0 end
-            if cx1 > old_x1 then cx1 = old_x1 end
-            if cy1 > old_y1 then cy1 = old_y1 end
-            if cx0 < cx1 and cy0 < cy1 then
-                blit.set_clip(s, cx0, cy0, cx1, cy1)
-                font.draw_text(ctx.fonts, s, &dp, &b.toast_buf[0], b.toast_len as u64)
-                blit.set_clip(s, old_x0, old_y0, old_x1, old_y1)
+            local prev_clip: mtypes.ClipRect
+            if sink.push_clip(ctx, px + pad_x, py, px + pill_w - pad_x, py + pill_h, &prev_clip) then
+                sink.draw_text(ctx, &dp, &b.toast_buf[0], b.toast_len as u64)
+                sink.pop_clip(ctx, &prev_clip)
             end
         end
     end

@@ -4,6 +4,7 @@ import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/font.asm" as font
 import "user/lib/gfx/motion.asm" as motion
 import "./types.asm" as types
+import "./render_sink.asm" as sink
 import "./uiml.asm" as uiml
 import "./css.asm" as css
 import "./layout.asm" as lay
@@ -127,6 +128,34 @@ end
 // hydro: function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
 contract paint
     inputs    abi.arg0, abi.arg1
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+// hydro: function quad_batch_init(batch: *types.UiQuadBatch, buf: *types.UiQuadInstance, cap: u32, vp_w: i32, vp_h: i32)
+contract quad_batch_init
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+// hydro: function quad_batch_push(batch: *types.UiQuadBatch, q: *const types.UiQuadInstance): bool
+contract quad_batch_push
+    inputs    abi.arg0, abi.arg1
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+// hydro: function draw_nine_slice(ctx: *const types.PaintContext, spec: *const sink.NineSliceSpec)
+contract draw_nine_slice
+    inputs    abi.arg0, abi.arg1
+    outputs   none
+    clobbers  abi.volatile_gp, flags
+    stack_net 0
+end
+// hydro: function draw_viewport_3d(ctx: *const types.PaintContext, dst: *const types.Rect, radius_px: u32, viewport_id: u32, present_mode: u32)
+contract draw_viewport_3d
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   none
     clobbers  abi.volatile_gp, flags
     stack_net 0
@@ -1300,6 +1329,96 @@ paint:
             a0 := r_s0
             a1 := r_s1
             invoke ren.paint
+        .ret:
+        end
+        ret
+    end
+
+align 4
+quad_batch_init:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
+            r_s0 := a0
+            r_s1 := a1
+            r_s2 := a2
+            r_s2:32 := r_s2:32
+            r_s3 := a3
+            r_s3 = sext32(r_s3)
+            r_s4 := a4
+            r_s4 = sext32(r_s4)
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            a3 := r_s3
+            a4 := r_s4
+            invoke types.quad_batch_init
+        .ret:
+        end
+        ret
+    end
+
+align 4
+quad_batch_push:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1
+        frame save abi.lr, abi.s0, abi.s1, align 16
+            r_s0 := a0
+            r_s1 := a1
+            a0 := r_s0
+            a1 := r_s1
+            invoke types.quad_batch_push
+        .ret:
+        end
+        ret
+    end
+
+align 4
+draw_nine_slice:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1
+        frame save abi.lr, abi.s0, abi.s1, align 16
+            r_s0 := a0
+            r_s1 := a1
+            a0 := r_s0
+            a1 := r_s1
+            invoke sink.draw_nine_slice
+        .ret:
+        end
+        ret
+    end
+
+align 4
+draw_viewport_3d:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
+            r_s0 := a0
+            r_s1 := a1
+            r_s2 := a2
+            r_s2:32 := r_s2:32
+            r_s3 := a3
+            r_s3:32 := r_s3:32
+            r_s4 := a4
+            r_s4:32 := r_s4:32
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            a3 := r_s3
+            a4 := r_s4
+            invoke sink.draw_viewport_3d
         .ret:
         end
         ret
@@ -3792,7 +3911,7 @@ set_reduce_motion:
             a0 := r_s0
             t0 = smem32[r_s0 + 9420]
             a1 := t0
-            addr.near @t0, _hstr_2832
+            addr.near @t0, _hstr_2917
             a2 := t0
             a3 = 6
             invoke types.add_class
@@ -6252,7 +6371,7 @@ tick_animations:
             a0 := r_s2
             t0 = smem32[r_s2 + 9420]
             a1 := t0
-            addr.near @t0, _hstr_5284
+            addr.near @t0, _hstr_5369
             a2 := t0
             a3 = 6
             invoke types.add_class
@@ -7157,9 +7276,9 @@ open_header_context_menu:
             t0 = 2
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6142
+            addr.near @t0, _hstr_6227
             a2 := t0
-            addr.near @t0, _hstr_6143
+            addr.near @t0, _hstr_6228
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7168,9 +7287,9 @@ open_header_context_menu:
             t0 = 2
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6154
+            addr.near @t0, _hstr_6239
             a2 := t0
-            addr.near @t0, _hstr_6155
+            addr.near @t0, _hstr_6240
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7179,9 +7298,9 @@ open_header_context_menu:
             t0 = 3
             t0:32 := t0:32
             a1 := t0
-            addr.near @t0, _hstr_6166
+            addr.near @t0, _hstr_6251
             a2 := t0
-            addr.near @t0, _hstr_6167
+            addr.near @t0, _hstr_6252
             a3 := t0
             a4 := r_s1
             invoke add_builtin_menu_item
@@ -7193,7 +7312,7 @@ open_header_context_menu:
             a3 := r_s1
             a4 := r_s1
             invoke add_builtin_menu_item
-            addr.near @t0, _hstr_6184
+            addr.near @t0, _hstr_6269
             r_s2 := t0
             t0 := r_s0
             t1 = 9426
@@ -7202,7 +7321,7 @@ open_header_context_menu:
             t1 = 1
             t0 &= t1
             if t0 ~= 0 then
-            addr.near @t0, _hstr_6196
+            addr.near @t0, _hstr_6281
             r_s2 := t0
             end
             t0 := r_s0
@@ -7218,9 +7337,9 @@ open_header_context_menu:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.e1] = t0
-            addr.near @t0, _hstr_6212
+            addr.near @t0, _hstr_6297
             mem64[stack + frame.e2] = t0
-            addr.near @t0, _hstr_6213
+            addr.near @t0, _hstr_6298
             mem64[stack + frame.e3] = t0
             t0 := r_s2
             a4 := t0
@@ -7401,29 +7520,29 @@ open_text_context_menu:
             if t0 ~= 0 then
             a0 := r_s0
             a1 := r_s4
-            addr.near @t0, _hstr_6386
+            addr.near @t0, _hstr_6471
             a2 := t0
-            addr.near @t0, _hstr_6387
+            addr.near @t0, _hstr_6472
             a3 := t0
-            addr.near @t0, _hstr_6388
+            addr.near @t0, _hstr_6473
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
-            addr.near @t0, _hstr_6394
+            addr.near @t0, _hstr_6479
             a2 := t0
-            addr.near @t0, _hstr_6395
+            addr.near @t0, _hstr_6480
             a3 := t0
-            addr.near @t0, _hstr_6396
+            addr.near @t0, _hstr_6481
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6402
+            addr.near @t0, _hstr_6487
             a2 := t0
-            addr.near @t0, _hstr_6403
+            addr.near @t0, _hstr_6488
             a3 := t0
-            addr.near @t0, _hstr_6404
+            addr.near @t0, _hstr_6489
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
@@ -7436,39 +7555,39 @@ open_text_context_menu:
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l15]
-            addr.near @t0, _hstr_6421
+            addr.near @t0, _hstr_6506
             a2 := t0
-            addr.near @t0, _hstr_6422
+            addr.near @t0, _hstr_6507
             a3 := t0
-            addr.near @t0, _hstr_6423
+            addr.near @t0, _hstr_6508
             a4 := t0
             invoke add_builtin_menu_item
             else
             a0 := r_s0
             a1 := r_s4
-            addr.near @t0, _hstr_6430
+            addr.near @t0, _hstr_6515
             a2 := t0
-            addr.near @t0, _hstr_6431
+            addr.near @t0, _hstr_6516
             a3 := t0
-            addr.near @t0, _hstr_6432
+            addr.near @t0, _hstr_6517
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
-            addr.near @t0, _hstr_6438
+            addr.near @t0, _hstr_6523
             a2 := t0
-            addr.near @t0, _hstr_6439
+            addr.near @t0, _hstr_6524
             a3 := t0
-            addr.near @t0, _hstr_6440
+            addr.near @t0, _hstr_6525
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6446
+            addr.near @t0, _hstr_6531
             a2 := t0
-            addr.near @t0, _hstr_6447
+            addr.near @t0, _hstr_6532
             a3 := t0
-            addr.near @t0, _hstr_6448
+            addr.near @t0, _hstr_6533
             a4 := t0
             invoke add_builtin_menu_item
             a0 := r_s0
@@ -7481,11 +7600,11 @@ open_text_context_menu:
             invoke add_builtin_menu_item
             a0 := r_s0
             a1 = mem64[stack + frame.l15]
-            addr.near @t0, _hstr_6465
+            addr.near @t0, _hstr_6550
             a2 := t0
-            addr.near @t0, _hstr_6466
+            addr.near @t0, _hstr_6551
             a3 := t0
-            addr.near @t0, _hstr_6467
+            addr.near @t0, _hstr_6552
             a4 := t0
             invoke add_builtin_menu_item
             end
@@ -7872,7 +7991,7 @@ activate_menu_item:
             a1 := r_s2
             a2 = mem64[stack + frame.l8]
             a3 = mem64[stack + frame.l9]
-            addr.near @t0, _hstr_6886
+            addr.near @t0, _hstr_6971
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -10754,7 +10873,7 @@ is_node_visible_chain:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-            addr.near @t0, _hstr_9759
+            addr.near @t0, _hstr_9844
             a0 := t0
             a1 = 6
             invoke types.hash_bytes
@@ -13869,7 +13988,7 @@ text_backspace:
             a1 := r_s2
             a2 := r_s3
             a3 := r_s4
-            addr.near @t0, _hstr_12798
+            addr.near @t0, _hstr_12883
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -13896,7 +14015,7 @@ text_backspace:
             a2 = mem64[stack + frame.l5]
             t0 = mem32[r_s0 + 156]
             a3 := t0
-            addr.near @t0, _hstr_12829
+            addr.near @t0, _hstr_12914
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -18879,7 +18998,7 @@ on_key:
             a1 = mem64[stack + frame.l15]
             a2 = mem64[stack + frame.l22]
             a3 = mem64[stack + frame.l23]
-            addr.near @t0, _hstr_18299
+            addr.near @t0, _hstr_18384
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -19259,7 +19378,7 @@ on_key:
             a1 = mem64[stack + frame.l15]
             a2 = mem64[stack + frame.l27]
             a3 = mem64[stack + frame.l28]
-            addr.near @t0, _hstr_18699
+            addr.near @t0, _hstr_18784
             a4 := t0
             a5 = 0
             invoke text_replace_range
@@ -19613,103 +19732,104 @@ on_key:
 end
 
 region rodata
-_hstr_2832:
+_hstr_2917:
     byte "hidden", 0
-_hstr_5284:
+_hstr_5369:
     byte "hidden", 0
-_hstr_6142:
+_hstr_6227:
     byte "Restore", 0
-_hstr_6143:
+_hstr_6228:
     byte "window-restore-symbolic", 0
-_hstr_6154:
+_hstr_6239:
     byte "Maximize", 0
-_hstr_6155:
+_hstr_6240:
     byte "window-maximize-symbolic", 0
-_hstr_6166:
+_hstr_6251:
     byte "Minimize", 0
-_hstr_6167:
+_hstr_6252:
     byte "window-minimize-symbolic", 0
-_hstr_6184:
+_hstr_6269:
     byte "Alt+F4", 0
-_hstr_6196:
+_hstr_6281:
     byte "Cmd+W", 0
-_hstr_6212:
+_hstr_6297:
     byte "Close", 0
-_hstr_6213:
+_hstr_6298:
     byte "window-close-symbolic", 0
-_hstr_6386:
+_hstr_6471:
     byte "Cut", 0
-_hstr_6387:
+_hstr_6472:
     byte "edit-cut-symbolic", 0
-_hstr_6388:
+_hstr_6473:
     byte "Cmd+X", 0
-_hstr_6394:
+_hstr_6479:
     byte "Copy", 0
-_hstr_6395:
+_hstr_6480:
     byte "edit-copy-symbolic", 0
-_hstr_6396:
+_hstr_6481:
     byte "Cmd+C", 0
-_hstr_6402:
+_hstr_6487:
     byte "Paste", 0
-_hstr_6403:
+_hstr_6488:
     byte "edit-paste-symbolic", 0
-_hstr_6404:
+_hstr_6489:
     byte "Cmd+V", 0
-_hstr_6421:
+_hstr_6506:
     byte "Select All", 0
-_hstr_6422:
+_hstr_6507:
     byte "edit-select-all-symbolic", 0
-_hstr_6423:
+_hstr_6508:
     byte "Cmd+A", 0
-_hstr_6430:
+_hstr_6515:
     byte "Cut", 0
-_hstr_6431:
+_hstr_6516:
     byte "edit-cut-symbolic", 0
-_hstr_6432:
+_hstr_6517:
     byte "Ctrl+X", 0
-_hstr_6438:
+_hstr_6523:
     byte "Copy", 0
-_hstr_6439:
+_hstr_6524:
     byte "edit-copy-symbolic", 0
-_hstr_6440:
+_hstr_6525:
     byte "Ctrl+C", 0
-_hstr_6446:
+_hstr_6531:
     byte "Paste", 0
-_hstr_6447:
+_hstr_6532:
     byte "edit-paste-symbolic", 0
-_hstr_6448:
+_hstr_6533:
     byte "Ctrl+V", 0
-_hstr_6465:
+_hstr_6550:
     byte "Select All", 0
-_hstr_6466:
+_hstr_6551:
     byte "edit-select-all-symbolic", 0
-_hstr_6467:
+_hstr_6552:
     byte "Ctrl+A", 0
-_hstr_6886:
+_hstr_6971:
     byte 0
-_hstr_9759:
+_hstr_9844:
     byte "hidden", 0
-_hstr_12798:
+_hstr_12883:
     byte 0
-_hstr_12829:
+_hstr_12914:
     byte 0
-_hstr_18299:
+_hstr_18384:
     byte 0
-_hstr_18699:
+_hstr_18784:
     byte 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=b9cb463b9bf910de4fea64e7dc4ca423a353a55e4db6589c3c92c4154d1f1902 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=45a017bd0603e800f146b9c6170423da863959fc0b9df90770bb87f3f770a6eb target=portable
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=6e2137861bf61cae9d6cc845a15f15b846ec4cc40d29209cc91dca57a7001630
-// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=960af11f75c15e2aea75e59a512d9af96b4faf920fa7e7b54c1318207475e6e3
+// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=f12c99a28416e7190b4f6c2fb6da8ffb001609f82b8acc19bb0d37f52b75ce29
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1f529a7558973c778370efc4e66a6c5fcc10fef13d57ffe88693b1ae6f724af4
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=2a82340c7e80f50af3e32eb97ae4eae20099e47f090be909bbbcd183207c6b17
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=707246fa9e445b89ca4900f6c3391ede91cd6eba62ed902d2a03febc957c3ce7
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=dedaa3bf955ee112b5935abf3c93f28645ac1afe44127045e997fcd1e662cdf4
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=e1a99876b461bc7fb0e2ec0ff16fe93c0553c52261fad74503783df8b676da93
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=e8d7aabd4294d53649625c7da59cbf05acf0b85e101418cfbc24e05f1193dd6c
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=1ae2085474e6adaa3b72d65d270acd69e525884ef5a93e2cc4bfb4c55d1a55e0
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=cbd708ece9b1d6144991f440af88495b44f0e181df586cec6a6830b8e8a464c1
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=3e070e67d0254faee8330fc22bb4922c0946075c3c4b027d587d25fb7ce7ede4
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c65211dca0139f0a85332bc3a2a837c80494cd7f53128517eb0d44ef3225f000
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=2eb9bb42c428fee5727a0d53a4617cf72f134d6226c847fdc27272ac9fb88d21
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539

@@ -10,6 +10,7 @@ import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
 import "./types.hydro" as types
+import "./render_sink.hydro" as sink
 
 struct PreviewCtx
     tree:      *const types.Tree
@@ -144,7 +145,7 @@ region text
         return exp >= 27500
     end
 
-    function draw_box(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, top_c: u32, bot_c: u32, bdr_c: u32)
+    function draw_box(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, top_c: u32, bot_c: u32, bdr_c: u32)
         if r.w <= 0 or r.h <= 0 then return end
         local spec: surf.RoundedBoxSpec = {
             x = r.x, y = r.y, width = r.w, height = r.h,
@@ -156,13 +157,13 @@ region text
             highlight_color = 0,
         }
         if bdr_c ~= 0 then
-            surf.draw_bordered_box(s, &spec)
+            sink.draw_bordered_box(ctx, &spec)
         else
-            surf.draw_rounded_box(s, &spec)
+            sink.draw_rounded_box(ctx, &spec)
         end
     end
 
-    function draw_box_hi(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, fill_c: u32, bdr_c: u32, hi_c: u32)
+    function draw_box_hi(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, fill_c: u32, bdr_c: u32, hi_c: u32)
         if r.w <= 0 or r.h <= 0 then return end
         local spec: surf.RoundedBoxSpec = {
             x = r.x, y = r.y, width = r.w, height = r.h,
@@ -173,10 +174,10 @@ region text
             border_color = bdr_c,
             highlight_color = hi_c,
         }
-        surf.draw_bordered_box(s, &spec)
+        sink.draw_bordered_box(ctx, &spec)
     end
 
-    function draw_win_shadow(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, dark: bool, op: u8)
+    function draw_win_shadow(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, dark: bool, op: u8)
         local a_out: u32 = 22
         local a_in: u32 = 38
         if dark then
@@ -192,7 +193,7 @@ region text
             border_color = 0,
             highlight_color = 0,
         }
-        surf.draw_rounded_box(s, &spec)
+        sink.draw_rounded_box(ctx, &spec)
         spec.x = r.x - 1
         spec.y = r.y + 2
         spec.width = r.w + 2
@@ -200,10 +201,10 @@ region text
         spec.radius_px = rad + 1
         spec.fill_top = apply_op(a_in << 24, op)
         spec.fill_bottom = spec.fill_top
-        surf.draw_rounded_box(s, &spec)
+        sink.draw_rounded_box(ctx, &spec)
     end
 
-    function draw_dock_shadow(s: *blit.BlitSurface, r: *const types.Rect, rad: i32, dark: bool, op: u8)
+    function draw_dock_shadow(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, dark: bool, op: u8)
         local a_out: u32 = 12
         local a_in: u32 = 22
         if dark then
@@ -219,7 +220,7 @@ region text
             border_color = 0,
             highlight_color = 0,
         }
-        surf.draw_rounded_box(s, &spec)
+        sink.draw_rounded_box(ctx, &spec)
         spec.x = r.x - 1
         spec.y = r.y + 2
         spec.width = r.w + 2
@@ -227,51 +228,20 @@ region text
         spec.radius_px = rad + 1
         spec.fill_top = apply_op(a_in << 24, op)
         spec.fill_bottom = spec.fill_top
-        surf.draw_rounded_box(s, &spec)
+        sink.draw_rounded_box(ctx, &spec)
     end
 
     function draw_icon(ctx: *const types.PaintContext, name_ptr: *const u8, name_len: u64, dst: *const types.Rect, tint_argb: u32): bool
-        if (ctx.icons_pack as u64) == 0 or ctx.icons_len == 0 or name_len == 0 or dst.w <= 0 or dst.h <= 0 then
-            return false
-        end
-        if (ctx.scratch as u64) == 0 or ctx.scratch_len == 0 then
-            return false
-        end
-        local entry: vec.PackEntry
-        if vec.pack_find(ctx.icons_pack, ctx.icons_len, name_ptr, name_len, &entry) ~= 0 then
-            return false
-        end
-        local rspec: vec.RenderSpec = {
-            src_ptr = entry.payload_ptr,
-            src_len = entry.payload_len as u64,
-            scratch_ptr = ctx.scratch as u64,
-            scratch_len = ctx.scratch_len,
-            dst_x = dst.x, dst_y = dst.y, dst_width = dst.w, dst_height = dst.h,
-            ..0,
-        }
-        if ((entry.flags as u32) & (vec.PACK_FLAG_SYMBOLIC as u32)) ~= 0 then
-            rspec.tint_argb = tint_argb
-        end
-        if (entry.kind as u32) == (vec.PACK_KIND_DEFLATE as u32) then
-            rspec.flags = vec.RENDER_DEFLATE as u32
-        end
-        return vec.render(ctx.surface, &rspec) == 0
+        return sink.draw_icon(ctx, name_ptr, name_len, dst, tint_argb)
     end
 
     function draw_text_line(ctx: *const types.PaintContext, dst: *const types.Rect, ptr: *const u8, len: u64, cfg: *const MiniTextCfg)
-        if (ctx.fonts as u64) == 0 or len == 0 or dst.w <= 2 or dst.h <= 2 or ((cfg.fg >> 24) & 0xFF) == 0 then
+        local is_gpu: bool = sink.is_gpu(ctx)
+        if ((not is_gpu) and (ctx.fonts as u64) == 0) or len == 0 or dst.w <= 2 or dst.h <= 2 or ((cfg.fg >> 24) & 0xFF) == 0 then
             return
         end
-        local s: *blit.BlitSurface = ctx.surface
-        local ox0: i32 = s.clip_x0
-        local oy0: i32 = s.clip_y0
-        local ox1: i32 = s.clip_x1
-        local oy1: i32 = s.clip_y1
-        local nx0: i32 = i32_max(ox0, dst.x)
-        local ny0: i32 = i32_max(oy0, dst.y)
-        local nx1: i32 = i32_min(ox1, dst.x + dst.w)
-        local ny1: i32 = i32_min(oy1, dst.y + dst.h)
-        if nx0 >= nx1 or ny0 >= ny1 then
+        local prev_clip: types.ClipRect
+        if not sink.push_clip(ctx, dst.x, dst.y, dst.x + dst.w, dst.y + dst.h, &prev_clip) then
             return
         end
 
@@ -279,7 +249,7 @@ region text
         local asc: i32 = (cfg.ppem_q6 >> 6) as i32
         local lh: i32 = asc + 2
         local cap_h: i32 = 0
-        if font.line_metrics(ctx.fonts, cfg.face, cfg.ppem_q6, &lm) == 0 then
+        if (ctx.fonts as u64) ~= 0 and font.line_metrics(ctx.fonts, cfg.face, cfg.ppem_q6, &lm) == 0 then
             asc = lm.ascent_px
             if lm.line_h_px > 0 then lh = lm.line_h_px end
             if lm.cap_height > 0 then cap_h = lm.cap_height end
@@ -300,7 +270,10 @@ region text
             ..0,
         }
         if cfg.align ~= types.TEXT_START then
-            local tw_q6: i32 = font.measure_text(ctx.fonts, &dp, ptr, len)
+            local tw_q6: i32 = (len as i32) * (((cfg.ppem_q6 * 3) >> 2) as i32)
+            if (ctx.fonts as u64) ~= 0 then
+                tw_q6 = font.measure_text(ctx.fonts, &dp, ptr, len)
+            end
             local tw: i32 = (tw_q6 + 63) >> 6
             if cfg.align == types.TEXT_CENTER then
                 dp.x_q6 = (dst.x + ((dst.w - tw) >> 1)) << 6
@@ -309,9 +282,8 @@ region text
             end
         end
 
-        blit.set_clip(s, nx0, ny0, nx1, ny1)
-        font.draw_text(ctx.fonts, s, &dp, ptr, len)
-        blit.set_clip(s, ox0, oy0, ox1, oy1)
+        sink.draw_text(ctx, &dp, ptr, len)
+        sink.pop_clip(ctx, &prev_clip)
     end
 
     // Format Kelvin badge string "6500 K" .. "4000 K" into caller buffer (at least 8 bytes)
@@ -347,7 +319,7 @@ region text
 
     // Procedural mountain sky backdrop when no MediaSlot RGBA wallpaper is bound yet
     function paint_procedural_wallpaper(pc: *const PreviewCtx, daylight: bool)
-        local s: *blit.BlitSurface = pc.pctx.surface
+        local s: *const types.PaintContext = pc.pctx
         local dark: bool = (not daylight) and (pc.theme == (color.THEME_DARK as u32))
         local sky_top: u32 = 0xFF5DA4E8
         local sky_bot: u32 = 0xFFC5E0F5
@@ -402,7 +374,7 @@ region text
             spec.height = (pc.ry + pc.rh) - fy
             spec.fill_top = far_c
             spec.fill_bottom = far_c
-            surf.draw_rounded_box(s, &spec)
+            sink.draw_rounded_box(s, &spec)
 
             local d3: i32 = col_x - (pc.rx + ((pc.rw * 62) / 100))
             if d3 < 0 then d3 = -d3 end
@@ -416,14 +388,14 @@ region text
             spec.height = (pc.ry + pc.rh) - ny
             spec.fill_top = near_c
             spec.fill_bottom = near_c
-            surf.draw_rounded_box(s, &spec)
+            sink.draw_rounded_box(s, &spec)
 
             col_x += step
         end
     end
 
     function paint_backdrop(pc: *const PreviewCtx)
-        local s: *blit.BlitSurface = pc.pctx.surface
+        local s: *const types.PaintContext = pc.pctx
         local pv: *const types.PreviewSpec = pc.pv
         local daylight_nl: bool = (pv.scene == types.PREVIEW_SCENE_NIGHT_LIGHT)
         local rr: types.Rect
@@ -440,11 +412,13 @@ region text
             draw_box(s, &rr, pc.rad_px, fc, fc, 0)
         else
             local found_slot: *const types.MediaSlot = 0 as *const types.MediaSlot
+            local found_idx: u32 = 0
             if (pc.pctx.media_slots as u64) ~= 0 and pc.pctx.media_slot_count > 0 then
                 for i in 0 ..< pc.pctx.media_slot_count do
                     local sl: *const types.MediaSlot = &pc.pctx.media_slots[i as u64]
                     if sl.node_id == pc.node_id and (sl.data as u64) ~= 0 and sl.kind == types.MEDIA_SLOT_RGBA and sl.w > 0 and sl.h > 0 then
                         found_slot = sl
+                        found_idx = i
                         break
                     end
                 end
@@ -471,20 +445,37 @@ region text
                     else
                         dw = i32_max(1, math.divide_signed_64((ch as i64) * mw, mh) as i32)
                     end
-                    local bspec: surf.RetinaBlitSpec = {
-                        src_pixels = found_slot.data as u64,
-                        src_width = found_slot.w,
-                        src_height = found_slot.h,
-                        src_stride_px = found_slot.w,
-                        dst_x = pc.rx + ((pc.rw - dw) >> 1),
-                        dst_y = pc.ry + ((pc.rh - dh) >> 1),
-                        dst_width = dw,
-                        dst_height = dh,
-                        corner_radius = i32_min(pc.rad_px, 2),
-                        flags = bflags,
-                        _pad = 0,
-                    }
-                    surf.blit_retina(s, &bspec)
+                    if sink.is_gpu(s) then
+                        local tq: sink.TexturedQuadSpec = {
+                            dst_x = pc.rx + ((pc.rw - dw) >> 1),
+                            dst_y = pc.ry + ((pc.rh - dh) >> 1),
+                            dst_w = dw,
+                            dst_h = dh,
+                            tex_id = s.quad_batch.media_tex_base + found_idx,
+                            tint_argb = ((pc.op as u32) << 24) | 0x00FFFFFF,
+                            flags = types.QUAD_FLAG_BILINEAR,
+                            radius_px = sink.pack_radii(i32_min(pc.rad_px, 2), i32_min(pc.rad_px, 2), i32_min(pc.rad_px, 2), i32_min(pc.rad_px, 2)),
+                            aux = found_idx,
+                            uv_x0 = 0, uv_y0 = 0, uv_x1 = 65535, uv_y1 = 65535,
+                            _pad0 = 0,
+                        }
+                        sink.draw_textured_quad(s, &tq)
+                    else
+                        local bspec: surf.RetinaBlitSpec = {
+                            src_pixels = found_slot.data as u64,
+                            src_width = found_slot.w,
+                            src_height = found_slot.h,
+                            src_stride_px = found_slot.w,
+                            dst_x = pc.rx + ((pc.rw - dw) >> 1),
+                            dst_y = pc.ry + ((pc.rh - dh) >> 1),
+                            dst_width = dw,
+                            dst_height = dh,
+                            corner_radius = i32_min(pc.rad_px, 2),
+                            flags = bflags,
+                            _pad = 0,
+                        }
+                        surf.blit_retina(s.surface, &bspec)
+                    end
                 else
                     local cw: i32 = found_slot.w as i32
                     local ch: i32 = found_slot.h as i32
@@ -497,21 +488,39 @@ region text
                         ch = i32_max(1, math.divide_signed_64(mw * (pc.rh as i64), pc.rw as i64) as i32)
                         sy = ((found_slot.h as i32) - ch) >> 1
                     end
-                    local off_bytes: u64 = (((sy as u64) * (found_slot.w as u64)) + (sx as u64)) * 4
-                    local bspec: surf.RetinaBlitSpec = {
-                        src_pixels = (found_slot.data as u64) + off_bytes,
-                        src_width = cw as u32,
-                        src_height = ch as u32,
-                        src_stride_px = found_slot.w,
-                        dst_x = pc.rx,
-                        dst_y = pc.ry,
-                        dst_width = pc.rw,
-                        dst_height = pc.rh,
-                        corner_radius = pc.rad_px,
-                        flags = bflags,
-                        _pad = 0,
-                    }
-                    surf.blit_retina(s, &bspec)
+                    if sink.is_gpu(s) then
+                        local u0: u16 = math.divide_unsigned_64((sx as u64) * 65535, mw as u64) as u16
+                        local v0: u16 = math.divide_unsigned_64((sy as u64) * 65535, mh as u64) as u16
+                        local u1: u16 = math.divide_unsigned_64(((sx + cw) as u64) * 65535, mw as u64) as u16
+                        local v1: u16 = math.divide_unsigned_64(((sy + ch) as u64) * 65535, mh as u64) as u16
+                        local tq: sink.TexturedQuadSpec = {
+                            dst_x = pc.rx, dst_y = pc.ry, dst_w = pc.rw, dst_h = pc.rh,
+                            tex_id = s.quad_batch.media_tex_base + found_idx,
+                            tint_argb = ((pc.op as u32) << 24) | 0x00FFFFFF,
+                            flags = types.QUAD_FLAG_BILINEAR,
+                            radius_px = sink.pack_radii(pc.rad_px, pc.rad_px, pc.rad_px, pc.rad_px),
+                            aux = found_idx,
+                            uv_x0 = u0, uv_y0 = v0, uv_x1 = u1, uv_y1 = v1,
+                            _pad0 = 0,
+                        }
+                        sink.draw_textured_quad(s, &tq)
+                    else
+                        local off_bytes: u64 = (((sy as u64) * (found_slot.w as u64)) + (sx as u64)) * 4
+                        local bspec: surf.RetinaBlitSpec = {
+                            src_pixels = (found_slot.data as u64) + off_bytes,
+                            src_width = cw as u32,
+                            src_height = ch as u32,
+                            src_stride_px = found_slot.w,
+                            dst_x = pc.rx,
+                            dst_y = pc.ry,
+                            dst_width = pc.rw,
+                            dst_height = pc.rh,
+                            corner_radius = pc.rad_px,
+                            flags = bflags,
+                            _pad = 0,
+                        }
+                        surf.blit_retina(s.surface, &bspec)
+                    end
                 end
             else
                 paint_procedural_wallpaper(pc, daylight_nl)
@@ -527,7 +536,7 @@ region text
 
     // Paint Wingull top bar (returns bar height in px)
     function paint_wingull_bar(pc: *const PreviewCtx, ui_sc: u32): i32
-        local s: *blit.BlitSurface = pc.pctx.surface
+        local s: *const types.PaintContext = pc.pctx
         local pv: *const types.PreviewSpec = pc.pv
         local base_h: i32 = i32_clamp((pc.rh * 9) / 100, 10, 15)
         local bar_h: i32 = base_h
@@ -605,7 +614,7 @@ region text
     // Paint a genuine miniature elementary / Pantheon CSD window
     function paint_csd_window(pc: *const PreviewCtx, w: *const MiniWinSpec)
         if w.w < 24 or w.h < 20 then return end
-        local s: *blit.BlitSurface = pc.pctx.surface
+        local s: *const types.PaintContext = pc.pctx
         local dark: bool = (w.force_lt == 0) and (pc.theme == (color.THEME_DARK as u32))
 
         local body_c: u32 = 0xFFF2F3F5
@@ -899,7 +908,7 @@ region text
 
     // Paint frosted Pelipper dock with real full-color VEX icons, optional WS switcher & intellihide slide
     function paint_pelipper_dock(pc: *const PreviewCtx, ui_sc: u32)
-        local s: *blit.BlitSurface = pc.pctx.surface
+        local s: *const types.PaintContext = pc.pctx
         local pv: *const types.PreviewSpec = pc.pv
         local icon_px: i32 = 14
         local dock_h: i32 = 22
@@ -949,7 +958,7 @@ region text
             border_color = apply_op(cap_bdr, pc.op),
             highlight_color = apply_op(cap_hi, pc.op),
         }
-        surf.draw_bordered_box(s, &dspec)
+        sink.draw_bordered_box(s, &dspec)
 
         local ix: i32 = dock_x + pad_h
         local iy: i32 = dock_y + ((dock_h - icon_px) >> 1) - 1
@@ -1003,6 +1012,7 @@ region text
 
     // Porygon's exact 12-bit linear-light Night Light Kelvin post-pass over the clipped rounded preview rect
     function apply_night_light_postpass(pc: *const PreviewCtx)
+        if sink.is_gpu(pc.pctx) then return end
         local strength: u32 = (pc.pv.night_cur_q8 >> 8) as u32
         if strength == 0 then return end
         if strength > 100 then strength = 100 end
@@ -1072,7 +1082,7 @@ region text
 
     // Paint Hot Corners scene choreography (cursor glide + corner pulse + overview/apps/maximize action)
     function paint_scene_hot_corners(pc: *const PreviewCtx, bar_h: i32, wy: i32, avail_h: i32, dock_rest_y: i32)
-        local s: *blit.BlitSurface = pc.pctx.surface
+        local s: *const types.PaintContext = pc.pctx
         local pv: *const types.PreviewSpec = pc.pv
         local r: types.Rect
 
@@ -1266,7 +1276,7 @@ region text
 
     // Main portable entry point called from render.hydro when a <canvas> has an attached PreviewSpec
     export function paint(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, pv: *const types.PreviewSpec, sc: u32, xf: *const types.PaintXform)
-        if (pv as u64) == 0 or (ctx.surface as u64) == 0 then
+        if (pv as u64) == 0 or (not sink.valid(ctx)) then
             return
         end
         local n: *const types.Node = types.node_const(tree, node_id)
@@ -1297,7 +1307,7 @@ region text
         if pv.show_bezel ~= 0 then
             local bz: i32 = i32_max(3, math.scale_q16(3, sc))
             set_rect(&r, ox, oy, ow, oh)
-            draw_box_hi(ctx.surface, &r, rad_px + 2, apply_op(0xFF161920, op), apply_op(0xFF3A3F4C, op), apply_op(0x30FFFFFF, op))
+            draw_box_hi(ctx, &r, rad_px + 2, apply_op(0xFF161920, op), apply_op(0xFF3A3F4C, op), apply_op(0x30FFFFFF, op))
             rx = ox + bz
             ry = oy + bz
             rw = i32_max(32, ow - (bz * 2))
@@ -1338,17 +1348,8 @@ region text
             _pad0 = 0, _pad1 = 0,
         }
 
-        local s: *blit.BlitSurface = ctx.surface
-        local cx0: i32 = s.clip_x0
-        local cy0: i32 = s.clip_y0
-        local cx1: i32 = s.clip_x1
-        local cy1: i32 = s.clip_y1
-        local nx0: i32 = i32_max(cx0, rx)
-        local ny0: i32 = i32_max(cy0, ry)
-        local nx1: i32 = i32_min(cx1, rx + rw)
-        local ny1: i32 = i32_min(cy1, ry + rh)
-        if nx0 >= nx1 or ny0 >= ny1 then return end
-        blit.set_clip(s, nx0, ny0, nx1, ny1)
+        local prev_clip: types.ClipRect
+        if not sink.push_clip(ctx, rx, ry, rx + rw, ry + rh, &prev_clip) then return end
 
         // 1. Wallpaper backdrop (always 100% physical pixels)
         paint_backdrop(&pc)
@@ -1483,9 +1484,9 @@ region text
         local frame_c: u32 = 0x26000000
         if eff_theme == (color.THEME_DARK as u32) then frame_c = 0x38FFFFFF end
         set_rect(&r, rx, ry, rw, rh)
-        draw_box(s, &r, inner_rad, 0, 0, apply_op(frame_c, op))
+        draw_box(ctx, &r, inner_rad, 0, 0, apply_op(frame_c, op))
 
-        blit.set_clip(s, cx0, cy0, cx1, cy1)
+        sink.pop_clip(ctx, &prev_clip)
     end
 
 end

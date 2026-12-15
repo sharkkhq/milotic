@@ -52,7 +52,7 @@ INC_STAGE  := $(BUILD_DIR)/inc
 INC_FLAGS  := -I $(INC_STAGE) -I $(SAPPHIRE_ROOT)
 KINC_STAGE := $(BUILD_DIR)/inc/kahlua
 
-HYDRO_SRCS        := types.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
+HYDRO_SRCS        := types.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
 ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm)
 KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)

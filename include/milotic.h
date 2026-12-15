@@ -348,6 +348,56 @@ typedef struct milotic_folder_peek_spec {
     uint32_t        img2_h;
 } milotic_folder_peek_spec_t;
 
+/* ---- GPU Quad-Batch Primitive Kinds & Flags (matches types.QUAD_*) ---- */
+enum {
+    MILOTIC_QUAD_SOLID       = 0,
+    MILOTIC_QUAD_ROUNDED_BOX = 1,
+    MILOTIC_QUAD_TEXTURED    = 2,
+    MILOTIC_QUAD_GLYPH       = 3,
+    MILOTIC_QUAD_NINE_SLICE  = 4,
+    MILOTIC_QUAD_SHADOW      = 5,
+    MILOTIC_QUAD_CLIP_PUSH   = 6,
+    MILOTIC_QUAD_CLIP_POP    = 7,
+    MILOTIC_QUAD_VIEWPORT_3D = 8,
+    MILOTIC_QUAD_GRADIENT_H  = 9,
+    MILOTIC_QUAD_LINE        = 10
+};
+
+enum {
+    MILOTIC_QUAD_FLAG_PREMUL     = 1u << 0,
+    MILOTIC_QUAD_FLAG_BILINEAR   = 1u << 1,
+    MILOTIC_QUAD_FLAG_BORDER     = 1u << 2,
+    MILOTIC_QUAD_FLAG_BEVEL      = 1u << 3,
+    MILOTIC_QUAD_FLAG_CATCHLIGHT = 1u << 4,
+    MILOTIC_QUAD_FLAG_ROTATED    = 1u << 5
+};
+
+/* 64-byte GPU instanced quad descriptor (matches types.UiQuadInstance byte-for-byte) */
+typedef struct milotic_quad_instance {
+    uint32_t kind;        /* +0x00 MILOTIC_QUAD_* */
+    uint32_t flags;       /* +0x04 MILOTIC_QUAD_FLAG_* */
+    int32_t  dst_x;       /* +0x08 destination left (or line x0) in physical px */
+    int32_t  dst_y;       /* +0x0C destination top (or line y0) in physical px */
+    int32_t  dst_w;       /* +0x10 destination width (or line dx) in physical px */
+    int32_t  dst_h;       /* +0x14 destination height (or line dy) in physical px */
+    uint16_t uv_x0;       /* +0x18 UV 0..65535 (or 9-slice left inset) */
+    uint16_t uv_y0;       /* +0x1A UV 0..65535 (or 9-slice top inset) */
+    uint16_t uv_x1;       /* +0x1C UV 0..65535 (or 9-slice right inset) */
+    uint16_t uv_y1;       /* +0x1E UV 0..65535 (or 9-slice bottom inset) */
+    uint32_t color_argb;  /* +0x20 primary fill / tint / shadow ARGB8888 */
+    uint32_t color2_argb; /* +0x24 border / secondary gradient ARGB8888 */
+    uint32_t tex_id;      /* +0x28 0 = untextured, atlas id, media slot id, or viewport_3d id */
+    uint32_t radius_px;   /* +0x2C packed 4x u8: tl | (tr<<8) | (br<<16) | (bl<<24) */
+    uint16_t border_px;   /* +0x30 border width in px */
+    uint16_t blur_px;     /* +0x32 shadow blur/spread or line stroke width in px */
+    int16_t  clip_x0;     /* +0x34 active scissor left (saturating-clamped [0, 32767]) */
+    int16_t  clip_y0;     /* +0x36 active scissor top (saturating-clamped [0, 32767]) */
+    int16_t  clip_x1;     /* +0x38 active scissor right (saturating-clamped [0, 32767]) */
+    int16_t  clip_y1;     /* +0x3A active scissor bottom (saturating-clamped [0, 32767]) */
+    uint32_t aux;         /* +0x3C codepoint, FNV-1a icon hash, packed shadow (ox|oy<<16), or viewport_3d */
+} milotic_quad_instance_t;
+typedef milotic_quad_instance_t MiloticQuadInstance;
+
 /* ---- 1. Lifecycle & Embedded Default Stylesheet ---- */
 MILOTIC_ABI size_t         milotic_footprint(const milotic_limits_t *limits);
 MILOTIC_ABI milotic_ctx_t *milotic_init(void *arena_mem, size_t arena_bytes, const milotic_limits_t *limits);
@@ -376,6 +426,7 @@ MILOTIC_ABI uint64_t milotic_next_anim_delay_ns(const milotic_ctx_t *ctx, uint64
 MILOTIC_ABI uint32_t milotic_dirty_rects(const milotic_ctx_t *ctx, milotic_rect_t *out_rects, uint32_t cap, uint32_t *out_full);
 MILOTIC_ABI uint32_t milotic_paint(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+MILOTIC_ABI uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h, milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow);
 
 /* ---- 5. Input & Event Dispatch ---- */
 MILOTIC_ABI uint32_t milotic_pointer_move(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);

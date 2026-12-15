@@ -815,6 +815,88 @@ export struct MediaSlot
 end
 const assert(sizeof(MediaSlot) == 32)
 
+// Rendering Backend Selection (PaintContext.backend_kind)
+export const RENDER_BACKEND_CPU: u32       = 0
+export const RENDER_BACKEND_GPU_QUADS: u32 = 1
+
+// GPU Quad-Batch Primitive Kinds (UiQuadInstance.kind)
+export const QUAD_SOLID: u32       = 0
+export const QUAD_ROUNDED_BOX: u32 = 1
+export const QUAD_TEXTURED: u32    = 2
+export const QUAD_GLYPH: u32       = 3
+export const QUAD_NINE_SLICE: u32  = 4
+export const QUAD_SHADOW: u32      = 5
+export const QUAD_CLIP_PUSH: u32   = 6
+export const QUAD_CLIP_POP: u32    = 7
+export const QUAD_VIEWPORT_3D: u32 = 8
+export const QUAD_GRADIENT_H: u32  = 9
+export const QUAD_LINE: u32        = 10
+
+// GPU Quad-Batch Flags (UiQuadInstance.flags)
+export const QUAD_FLAG_PREMUL: u32     = 1 << 0
+export const QUAD_FLAG_BILINEAR: u32   = 1 << 1
+export const QUAD_FLAG_BORDER: u32     = 1 << 2
+export const QUAD_FLAG_BEVEL: u32      = 1 << 3
+export const QUAD_FLAG_CATCHLIGHT: u32 = 1 << 4
+export const QUAD_FLAG_ROTATED: u32    = 1 << 5
+
+export const QUAD_CLIP_STACK_CAP: u32  = 36
+
+export struct ClipRect
+    x0: i32
+    y0: i32
+    x1: i32
+    y1: i32
+end
+const assert(sizeof(ClipRect) == 16)
+
+// 64-byte GPU-friendly instanced UI quad descriptor (zero hidden padding)
+export struct UiQuadInstance
+    kind:        u32    // +0x00 QUAD_*
+    flags:       u32    // +0x04 QUAD_FLAG_*
+    dst_x:       i32    // +0x08 destination left (or line x0) in physical px
+    dst_y:       i32    // +0x0C destination top (or line y0) in physical px
+    dst_w:       i32    // +0x10 destination width (or line dx) in physical px
+    dst_h:       i32    // +0x14 destination height (or line dy) in physical px
+    uv_x0:       u16    // +0x18 normalized UV 0..65535 (or 9-slice left inset)
+    uv_y0:       u16    // +0x1A normalized UV 0..65535 (or 9-slice top inset)
+    uv_x1:       u16    // +0x1C normalized UV 0..65535 (or 9-slice right inset)
+    uv_y1:       u16    // +0x1E normalized UV 0..65535 (or 9-slice bottom inset)
+    color_argb:  u32    // +0x20 primary fill / tint / shadow ARGB8888
+    color2_argb: u32    // +0x24 border / secondary gradient ARGB8888
+    tex_id:      u32    // +0x28 0 = untextured, atlas id, media slot id, or viewport_3d id
+    radius_px:   u32    // +0x2C packed 4x u8 radii: tl | (tr<<8) | (br<<16) | (bl<<24)
+    border_px:   u16    // +0x30 border width in px
+    blur_px:     u16    // +0x32 shadow blur/spread or line stroke width in px
+    clip_x0:     i16    // +0x34 active scissor left (saturating-clamped to [0, 32767])
+    clip_y0:     i16    // +0x36 active scissor top (saturating-clamped to [0, 32767])
+    clip_x1:     i16    // +0x38 active scissor right (saturating-clamped to [0, 32767])
+    clip_y1:     i16    // +0x3A active scissor bottom (saturating-clamped to [0, 32767])
+    aux:         u32    // +0x3C glyph codepoint, FNV-1a icon hash, packed shadow (ox|oy<<16), or viewport_3d slot
+end
+const assert(sizeof(UiQuadInstance) == 64)
+
+// Caller-owned zero-allocation GPU quad batch & 36-deep scissor clip stack
+export struct UiQuadBatch
+    quads:              *UiQuadInstance   // +0x00 caller-owned output buffer
+    capacity:           u32               // +0x08 max UiQuadInstance entries
+    count:              u32               // +0x0C emitted quad count (<= capacity)
+    overflow_count:     u32               // +0x10 dropped quads beyond capacity (zero OOB writes)
+    viewport_w:         i32               // +0x14 physical viewport width in px
+    viewport_h:         i32               // +0x18 physical viewport height in px
+    clip_x0:            i32               // +0x1C active scissor left (full i32)
+    clip_y0:            i32               // +0x20 active scissor top (full i32)
+    clip_x1:            i32               // +0x24 active scissor right (full i32)
+    clip_y1:            i32               // +0x28 active scissor bottom (full i32)
+    clip_depth:         u32               // +0x2C active clip nesting depth
+    glyph_atlas_tex_id: u32               // +0x30 texture ID for QUAD_GLYPH
+    icon_atlas_tex_id:  u32               // +0x34 texture ID for VEX icon QUAD_TEXTURED
+    media_tex_base:     u32               // +0x38 base texture ID for MediaSlot index + offset
+    _pad0:              u32               // +0x3C explicit alignment pad
+    clip_stack:         [36]ClipRect      // +0x40 36-deep clip stack (MAX_DEPTH=32 + leaf/overlay clips)
+end
+const assert(sizeof(UiQuadBatch) == 640)
+
 export struct PaintContext
     surface:          *blit.BlitSurface
     fonts:            *font.Service
@@ -832,9 +914,10 @@ export struct PaintContext
     media_node:       i32
     media_slots:      *const MediaSlot
     media_slot_count: u32
-    _pad_ms:          u32
+    backend_kind:     u32
+    quad_batch:       *UiQuadBatch
 end
-const assert(sizeof(PaintContext) == 112)
+const assert(sizeof(PaintContext) == 120)
 
 export struct MenuItem
     kind:         u8
@@ -3922,6 +4005,142 @@ region text
             end
         end
         return 0 as *PreviewSpec
+    end
+
+    // ========================================================================
+    // Zero-Allocation GPU Quad-Batch Helpers
+    // ========================================================================
+
+    function clamp_clip_i16(v: i32): i16
+        if v < 0 then return 0 end
+        if v > 32767 then return 32767 end
+        return v as i16
+    end
+
+    export function quad_batch_init(batch: *UiQuadBatch, buf: *UiQuadInstance, cap: u32, vp_w: i32, vp_h: i32)
+        if (batch as u64) == 0 then
+            return
+        end
+        local w: i32 = vp_w
+        local h: i32 = vp_h
+        if w < 0 then w = 0 end
+        if h < 0 then h = 0 end
+        batch.quads = buf
+        if (buf as u64) == 0 then
+            batch.capacity = 0
+        else
+            batch.capacity = cap
+        end
+        batch.count = 0
+        batch.overflow_count = 0
+        batch.viewport_w = w
+        batch.viewport_h = h
+        batch.clip_x0 = 0
+        batch.clip_y0 = 0
+        batch.clip_x1 = w
+        batch.clip_y1 = h
+        batch.clip_depth = 0
+        batch.glyph_atlas_tex_id = 1
+        batch.icon_atlas_tex_id = 2
+        batch.media_tex_base = 16
+        batch._pad0 = 0
+    end
+
+    export function quad_batch_push(batch: *UiQuadBatch, q: *const UiQuadInstance): bool
+        if (batch as u64) == 0 or (q as u64) == 0 then
+            return false
+        end
+        local kind: u32 = q.kind
+        // Control commands (clip push/pop) are never geometry-culled so push/pop remain balanced
+        if kind ~= QUAD_CLIP_PUSH and kind ~= QUAD_CLIP_POP then
+            local cx0: i64 = batch.clip_x0 as i64
+            local cy0: i64 = batch.clip_y0 as i64
+            local cx1: i64 = batch.clip_x1 as i64
+            local cy1: i64 = batch.clip_y1 as i64
+            if cx0 >= cx1 or cy0 >= cy1 then
+                return false
+            end
+
+            if kind == QUAD_LINE then
+                local lx0: i64 = q.dst_x as i64
+                local ly0: i64 = q.dst_y as i64
+                local lx1: i64 = lx0 + (q.dst_w as i64)
+                local ly1: i64 = ly0 + (q.dst_h as i64)
+                local min_x: i64 = lx0
+                local max_x: i64 = lx1
+                if lx1 < lx0 then min_x = lx1; max_x = lx0 end
+                local min_y: i64 = ly0
+                local max_y: i64 = ly1
+                if ly1 < ly0 then min_y = ly1; max_y = ly0 end
+                local pad: i64 = (q.blur_px as i64) + 1
+                if (max_x + pad) <= cx0 or (min_x - pad) >= cx1 or (max_y + pad) <= cy0 or (min_y - pad) >= cy1 then
+                    return false
+                end
+            elseif kind == QUAD_SHADOW then
+                if q.dst_w <= 0 or q.dst_h <= 0 then
+                    return false
+                end
+                local ox: i64 = ((q.aux & 0xFFFF) as u16 as i16) as i64
+                local oy: i64 = (((q.aux >> 16) & 0xFFFF) as u16 as i16) as i64
+                local sp: i64 = (q.blur_px as i64) + 2
+                local sx0: i64 = (q.dst_x as i64) + ox - sp
+                local sy0: i64 = (q.dst_y as i64) + oy - sp
+                local sx1: i64 = (q.dst_x as i64) + (q.dst_w as i64) + ox + sp
+                local sy1: i64 = (q.dst_y as i64) + (q.dst_h as i64) + oy + sp
+                if sx1 <= cx0 or sx0 >= cx1 or sy1 <= cy0 or sy0 >= cy1 then
+                    return false
+                end
+            else
+                if q.dst_w <= 0 or q.dst_h <= 0 then
+                    return false
+                end
+                local qx0: i64 = q.dst_x as i64
+                local qy0: i64 = q.dst_y as i64
+                local qx1: i64 = qx0 + (q.dst_w as i64)
+                local qy1: i64 = qy0 + (q.dst_h as i64)
+                if (q.flags & QUAD_FLAG_ROTATED) ~= 0 then
+                    local rpad: i64 = ((q.dst_w as i64) + (q.dst_h as i64)) >> 1
+                    qx0 -= rpad
+                    qy0 -= rpad
+                    qx1 += rpad
+                    qy1 += rpad
+                end
+                if qx1 <= cx0 or qx0 >= cx1 or qy1 <= cy0 or qy0 >= cy1 then
+                    return false
+                end
+            end
+        end
+
+        if batch.count >= batch.capacity or (batch.quads as u64) == 0 then
+            batch.overflow_count += 1
+            return false
+        end
+
+        local idx: u64 = batch.count as u64
+        local dst: *UiQuadInstance = &batch.quads[idx]
+        dst.kind        = q.kind
+        dst.flags       = q.flags
+        dst.dst_x       = q.dst_x
+        dst.dst_y       = q.dst_y
+        dst.dst_w       = q.dst_w
+        dst.dst_h       = q.dst_h
+        dst.uv_x0       = q.uv_x0
+        dst.uv_y0       = q.uv_y0
+        dst.uv_x1       = q.uv_x1
+        dst.uv_y1       = q.uv_y1
+        dst.color_argb  = q.color_argb
+        dst.color2_argb = q.color2_argb
+        dst.tex_id      = q.tex_id
+        dst.radius_px   = q.radius_px
+        dst.border_px   = q.border_px
+        dst.blur_px     = q.blur_px
+        dst.clip_x0     = clamp_clip_i16(batch.clip_x0)
+        dst.clip_y0     = clamp_clip_i16(batch.clip_y0)
+        dst.clip_x1     = clamp_clip_i16(batch.clip_x1)
+        dst.clip_y1     = clamp_clip_i16(batch.clip_y1)
+        dst.aux         = q.aux
+        batch.count += 1
+        return true
     end
 
 end

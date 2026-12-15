@@ -17,6 +17,7 @@ import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
 import "./types.asm" as mtypes
+import "./render_sink.asm" as msink
 import "./uiml.asm" as muiml
 import "./css.asm" as mcss
 import "./layout.asm" as mlay
@@ -31,6 +32,7 @@ import "./c_api.asm" as capi
 
 export milotic_default_css, function
 export milotic_load_default_css, function
+export milotic_paint_quads, function
 
 alias milotic_footprint           = capi.milotic_footprint
 alias milotic_init                = capi.milotic_init
@@ -173,6 +175,7 @@ region rodata, alloc, align=16
     emit color.rodata
     emit vec.rodata
     emit mtypes.rodata
+    emit msink.rodata
     emit muiml.rodata
     emit mcss.rodata
     emit mlay.rodata
@@ -218,6 +221,32 @@ milotic_load_default_css:
         ret
     end
 
+// uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h,
+//     milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow)
+milotic_paint_quads:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
+        let a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let t0 @ abi.t0
+        if_arch x86_64
+            mov r10, qword [rsp + 8]
+        elseif_arch aarch64
+            mov x9, x6
+        end
+        frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
+            mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+            mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+            mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+            mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+            mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = a4:32
+            mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = a5
+            mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = t0
+            addr_stack @a0, frame.args
+            invoke capi.milotic_paint_quads_impl
+        end
+        ret
+    end
+
     emit blit.text
     emit deflate.text
     emit codec.text
@@ -230,6 +259,7 @@ milotic_load_default_css:
     emit font.text
     emit vec.text
     emit mtypes.text
+    emit msink.text
     emit muiml.text
     emit mcss.text
     emit mlay.text

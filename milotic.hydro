@@ -6,6 +6,7 @@ import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/font.asm" as font
 import "user/lib/gfx/motion.asm" as motion
 import "./types.hydro" as types
+import "./render_sink.hydro" as sink
 import "./uiml.hydro" as uiml
 import "./css.hydro" as css
 import "./layout.hydro" as lay
@@ -102,6 +103,22 @@ region text
 
     export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
         ren.paint(tree, ctx)
+    end
+
+    export function quad_batch_init(batch: *types.UiQuadBatch, buf: *types.UiQuadInstance, cap: u32, vp_w: i32, vp_h: i32)
+        types.quad_batch_init(batch, buf, cap, vp_w, vp_h)
+    end
+
+    export function quad_batch_push(batch: *types.UiQuadBatch, q: *const types.UiQuadInstance): bool
+        return types.quad_batch_push(batch, q)
+    end
+
+    export function draw_nine_slice(ctx: *const types.PaintContext, spec: *const sink.NineSliceSpec)
+        sink.draw_nine_slice(ctx, spec)
+    end
+
+    export function draw_viewport_3d(ctx: *const types.PaintContext, dst: *const types.Rect, radius_px: u32, viewport_id: u32, present_mode: u32)
+        sink.draw_viewport_3d(ctx, dst, radius_px, viewport_id, present_mode)
     end
 
     export function compose_folder_peek_rgba(spec: *const ren.FolderPeekSpec)

@@ -627,6 +627,146 @@ static void test_framed_tilted_media_slots(void) {
     report_suite("C5. MediaSlot Framed & Tilted Darkroom Prints, Smooth AA & Ajar Folder Peek");
 }
 
+static void test_gpu_quad_batch_emission(const unsigned char *fonts, size_t fonts_len) {
+    CHECK(sizeof(milotic_quad_instance_t) == 64, "c6 milotic_quad_instance_t ABI size == 64 bytes");
+
+    static const char *GPU_UIML =
+        "<window title=\"GPU Quads\" width=\"640\" height=\"400\" resizable=\"true\">\n"
+        "  <header-bar id=\"hb\">\n"
+        "    <button id=\"btn-ok\" slot=\"end\" class=\"suggested\">Apply</button>\n"
+        "  </header-bar>\n"
+        "  <box class=\"content-area spaced\">\n"
+        "    <box id=\"grad-bar\" class=\"grad-h\"/>\n"
+        "    <box class=\"row spaced\">\n"
+        "      <icon id=\"ic-home\" name=\"go-home-symbolic\" size=\"16\"/>\n"
+        "      <switch id=\"sw-gpu\"/>\n"
+        "      <label id=\"lbl-hello\">Hello GPU</label>\n"
+        "      <vector id=\"gpu-photo\"/>\n"
+        "    </box>\n"
+        "    <scroll-view id=\"sv-tall\" class=\"card\">\n"
+        "      <box id=\"tall-inner\">\n"
+        "        <label id=\"lbl-top\">Visible Top</label>\n"
+        "        <box id=\"spacer-huge\"/>\n"
+        "        <label id=\"lbl-far\">Far Offscreen Beyond 32767px</label>\n"
+        "      </box>\n"
+        "    </scroll-view>\n"
+        "  </box>\n"
+        "</window>\n";
+
+    static const char *GPU_CSS =
+        "#grad-bar { height: 24pt; border-radius: 6pt; background: linear-gradient(horizontal, #3689E6, #7A36B1); shadow: 0pt 2pt 6pt rgba(0, 0, 0, 0.25); }\n"
+        "#gpu-photo { width: 48pt; height: 36pt; }\n"
+        "#sv-tall { height: 120pt; }\n"
+        "#spacer-huge { height: 20000pt; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c6 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c6 init ctx");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c6 load default css");
+    CHECK(milotic_append_css(ctx, GPU_CSS, 0, NULL) == MILOTIC_OK, "c6 append gpu css");
+    CHECK(milotic_load_uiml(ctx, GPU_UIML, 0, NULL) == MILOTIC_OK, "c6 load gpu uiml");
+    if (fonts && fonts_len > 0) {
+        CHECK(milotic_load_fonts_glyf(ctx, fonts, fonts_len) == MILOTIC_OK, "c6 load fonts");
+    }
+
+    /* Bind a tilted framed MediaSlot to #gpu-photo to test rotated GPU quad path */
+    int32_t photo_id = milotic_find(ctx, "gpu-photo", 0);
+    CHECK(photo_id >= 0, "c6 find #gpu-photo");
+    uint32_t img[8 * 8];
+    for (int i = 0; i < 64; i++) img[i] = 0xFF3388EEu;
+    milotic_media_slot_t mslot;
+    memset(&mslot, 0, sizeof(mslot));
+    mslot.node_id = photo_id;
+    mslot.kind = MILOTIC_MEDIA_SLOT_RGBA;
+    mslot.fit_mode = MILOTIC_MEDIA_FIT_CONTAIN | MILOTIC_MEDIA_FIT_FLAG_FRAMED;
+    mslot.tilt_deg10 = -35;
+    mslot.w = 8;
+    mslot.h = 8;
+    mslot.data = (const uint8_t *)img;
+    mslot.len = sizeof(img);
+    milotic_set_media_slots(ctx, &mslot, 1);
+
+    /* 2.0x Retina scale pushes #lbl-far beyond 40,000px (> 32767 i16 max!) */
+    milotic_set_scale(ctx, MILOTIC_SCALE_2X, 0);
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+
+    milotic_quad_instance_t quads[1024];
+    memset(quads, 0, sizeof(quads));
+    uint32_t count = 0, overflow = 0;
+    uint32_t rc = milotic_paint_quads(ctx, 1280, 800, quads, 1024, &count, &overflow);
+    CHECK(rc == 1, "c6 milotic_paint_quads succeeded with NULL CPU surface");
+    CHECK(count > 20 && count < 1024 && overflow == 0, "c6 emitted healthy quad batch with zero overflow");
+
+    uint32_t n_rbox = 0, n_shadow = 0, n_glyph = 0, n_tex = 0, n_rot = 0, n_gradh = 0, n_push = 0, n_pop = 0;
+    int saw_hello_H = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        const milotic_quad_instance_t *q = &quads[i];
+        /* Every quad's scissor clip must be valid and non-negative within [0, 32767] */
+        CHECK(q->clip_x0 >= 0 && q->clip_y0 >= 0 && q->clip_x1 <= 32767 && q->clip_y1 <= 32767,
+              "c6 quad clip rect clamped to [0, 32767]");
+        CHECK(q->clip_x0 <= q->clip_x1 && q->clip_y0 <= q->clip_y1, "c6 quad clip rect ordered");
+
+        if (q->kind == MILOTIC_QUAD_ROUNDED_BOX) n_rbox++;
+        else if (q->kind == MILOTIC_QUAD_SHADOW) n_shadow++;
+        else if (q->kind == MILOTIC_QUAD_GLYPH) {
+            n_glyph++;
+            CHECK(q->tex_id != 0, "c6 glyph quad references glyph atlas tex_id");
+            if (q->aux == (uint32_t)'H') saw_hello_H = 1;
+            /* #lbl-far at y > 40000px MUST be culled, never emitted or wrapped into i16! */
+            CHECK(q->dst_y < 800 && q->dst_y > -100, "c6 offscreen >32767px glyph culled cleanly");
+        } else if (q->kind == MILOTIC_QUAD_TEXTURED) {
+            n_tex++;
+            if ((q->flags & MILOTIC_QUAD_FLAG_ROTATED) != 0) n_rot++;
+        } else if (q->kind == MILOTIC_QUAD_GRADIENT_H) {
+            n_gradh++;
+        } else if (q->kind == MILOTIC_QUAD_CLIP_PUSH) {
+            n_push++;
+        } else if (q->kind == MILOTIC_QUAD_CLIP_POP) {
+            n_pop++;
+        }
+    }
+
+    CHECK(n_rbox > 0, "c6 emitted QUAD_ROUNDED_BOX quads");
+    CHECK(n_shadow > 0, "c6 emitted QUAD_SHADOW quads");
+    CHECK(n_glyph > 0 && saw_hello_H, "c6 emitted QUAD_GLYPH quads with exact UTF-8 codepoint aux");
+    CHECK(n_tex > 0, "c6 emitted QUAD_TEXTURED quads for icons/media");
+    CHECK(n_rot >= 1, "c6 emitted rotated QUAD_TEXTURED for tilted photo without CPU pixel loop");
+    CHECK(n_gradh == 1, "c6 BG_GRAD_H emitted ONE single QUAD_GRADIENT_H (zero 1px strip slicing)");
+    CHECK(n_push > 0 && n_push == n_pop, "c6 QUAD_CLIP_PUSH and QUAD_CLIP_POP strictly balanced");
+
+    /* Bounded overflow check with canary guard words after capacity */
+    struct {
+        milotic_quad_instance_t buf[8];
+        uint32_t canary[4];
+    } small_batch;
+    memset(&small_batch, 0, sizeof(small_batch));
+    small_batch.canary[0] = 0xDEADBEEFu;
+    small_batch.canary[1] = 0xCAFEBABEu;
+    small_batch.canary[2] = 0x1337C0DEu;
+    small_batch.canary[3] = 0xA5A55A5Au;
+
+    uint32_t small_cnt = 0, small_ovf = 0;
+    CHECK(milotic_paint_quads(ctx, 1280, 800, small_batch.buf, 8, &small_cnt, &small_ovf) == 1,
+          "c6 bounded overflow call succeeds");
+    CHECK(small_cnt == 8, "c6 small batch caps count == capacity (8)");
+    CHECK(small_ovf == count - 8, "c6 overflow_count == exact dropped quad count");
+    CHECK(small_batch.canary[0] == 0xDEADBEEFu && small_batch.canary[1] == 0xCAFEBABEu &&
+          small_batch.canary[2] == 0x1337C0DEu && small_batch.canary[3] == 0xA5A55A5Au,
+          "c6 zero out-of-bounds writes on quad batch overflow");
+
+    /* Defensive >32767 viewport clamping test */
+    uint32_t huge_cnt = 0, huge_ovf = 0;
+    CHECK(milotic_paint_quads(ctx, 40000, 40000, quads, 1024, &huge_cnt, &huge_ovf) == 1,
+          "c6 >32767 viewport paint succeeds");
+    CHECK(huge_cnt > 0 && quads[0].clip_x1 == 32767 && quads[0].clip_y1 == 32767,
+          "c6 >32767 clip_x1/clip_y1 saturating-clamped to 32767 (zero i16 wrap)");
+
+    free(arena);
+    report_suite("C6. GPU Quad-Batch Emission (NULL Surface, Single-Quad GradH, Clips, >32767px Culling/Clamp & Overflow)");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -637,6 +777,7 @@ int main(int argc, char **argv) {
     test_interactions_dynamic_and_multi_instance();
     test_header_centering_and_surface_gradients();
     test_framed_tilted_media_slots();
+    test_gpu_quad_batch_emission(fonts, flen);
 
     free(icons);
     free(fonts);

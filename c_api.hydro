@@ -93,6 +93,18 @@ export struct MiloticEvent
 end
 const assert(sizeof(MiloticEvent) == 40)
 
+export struct PaintQuadsArgs
+    ctx:          *MiloticCtx
+    vp_w:         i32
+    vp_h:         i32
+    out_quads:    *types.UiQuadInstance
+    cap:          u32
+    _pad0:        u32
+    out_count:    *u32
+    out_overflow: *u32
+end
+const assert(sizeof(PaintQuadsArgs) == 48)
+
 // Opaque context laid out at the front of the caller's arena buffer
 export struct MiloticCtx
     tree:           types.Tree
@@ -264,7 +276,8 @@ region text
         ctx.paint_ctx.media_node = -1
         ctx.paint_ctx.media_slots = 0 as *const types.MediaSlot
         ctx.paint_ctx.media_slot_count = 0
-        ctx.paint_ctx._pad_ms = 0
+        ctx.paint_ctx.backend_kind = types.RENDER_BACKEND_CPU
+        ctx.paint_ctx.quad_batch = 0 as *types.UiQuadBatch
 
         return ctx
     end
@@ -546,6 +559,8 @@ region text
 
         blit.surface_init(&ctx.surface, pixels, width_px as u32, height_px as u32, st_px as u32)
         ctx.paint_ctx.surface = &ctx.surface
+        ctx.paint_ctx.backend_kind = types.RENDER_BACKEND_CPU
+        ctx.paint_ctx.quad_batch = 0 as *types.UiQuadBatch
         if ctx.fonts_loaded ~= 0 then
             ctx.paint_ctx.fonts = &ctx.fonts
         else
@@ -592,6 +607,54 @@ region text
 
     export function milotic_paint_rgba(ctx: *MiloticCtx, rgba_pixels: *u32, width_px: i32, height_px: i32, stride_px: i32): u32
         return paint_impl(ctx, rgba_pixels, width_px, height_px, stride_px, true)
+    end
+
+    export function milotic_paint_quads_impl(args: *const PaintQuadsArgs): u32
+        if (args as u64) == 0 then return 0 end
+        if (args.out_count as u64) ~= 0 then args.out_count[0] = 0 end
+        if (args.out_overflow as u64) ~= 0 then args.out_overflow[0] = 0 end
+        local ctx: *MiloticCtx = args.ctx
+        if (ctx as u64) == 0 or args.vp_w <= 0 or args.vp_h <= 0 then
+            return 0
+        end
+
+        local batch: types.UiQuadBatch
+        types.quad_batch_init(&batch, args.out_quads, args.cap, args.vp_w, args.vp_h)
+
+        local pctx: types.PaintContext = {
+            surface = 0 as *blit.BlitSurface,
+            fonts = 0 as *font.Service,
+            icons_pack = ctx.paint_ctx.icons_pack,
+            icons_len = ctx.paint_ctx.icons_len,
+            scratch = ctx.paint_ctx.scratch,
+            scratch_len = ctx.paint_ctx.scratch_len,
+            vector_src = ctx.paint_ctx.vector_src,
+            vector_len = ctx.paint_ctx.vector_len,
+            media_data = ctx.paint_ctx.media_data,
+            media_len = ctx.paint_ctx.media_len,
+            media_kind = ctx.paint_ctx.media_kind,
+            media_w = ctx.paint_ctx.media_w,
+            media_h = ctx.paint_ctx.media_h,
+            media_node = ctx.paint_ctx.media_node,
+            media_slots = ctx.paint_ctx.media_slots,
+            media_slot_count = ctx.paint_ctx.media_slot_count,
+            backend_kind = types.RENDER_BACKEND_GPU_QUADS,
+            quad_batch = &batch,
+        }
+        if ctx.fonts_loaded ~= 0 then
+            pctx.fonts = &ctx.fonts
+        end
+
+        milotic.paint(&ctx.tree, &pctx)
+        types.clear_dirty(&ctx.tree)
+
+        if (args.out_count as u64) ~= 0 then
+            args.out_count[0] = batch.count
+        end
+        if (args.out_overflow as u64) ~= 0 then
+            args.out_overflow[0] = batch.overflow_count
+        end
+        return 1
     end
 
     // ========================================================================

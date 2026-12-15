@@ -1,0 +1,774 @@
+// user/lib/milotic/render_sink.hydro — Dual-Backend Rendering Sink (CPU BlitSurface | GPU Quad-Batch)
+// Cleanly decouples Milotic's UI renderer, miniature desktop preview engine, and Kahlua toast overlay
+// from CPU pixel buffers so every widget emits identical visual intent to either:
+//   - RENDER_BACKEND_CPU       -> BlitSurface / user/lib/gfx/{surface,blur_shadow,font} / VEX
+//   - RENDER_BACKEND_GPU_QUADS -> caller-owned UiQuadBatch (zero heap allocations, ctx.surface may be NULL)
+
+import "std/gfx/blit.asm" as blit
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "user/vex/vector.asm" as vec
+import "./types.hydro" as types
+
+export struct NineSliceSpec
+    x:         i32
+    y:         i32
+    w:         i32
+    h:         i32
+    tex_id:    u32
+    tint_argb: u32
+    inset_l:   u16
+    inset_t:   u16
+    inset_r:   u16
+    inset_b:   u16
+end
+const assert(sizeof(NineSliceSpec) == 32)
+
+export struct TexturedQuadSpec
+    dst_x:     i32
+    dst_y:     i32
+    dst_w:     i32
+    dst_h:     i32
+    tex_id:    u32
+    tint_argb: u32
+    flags:     u32
+    radius_px: u32
+    aux:       u32
+    uv_x0:     u16
+    uv_y0:     u16
+    uv_x1:     u16
+    uv_y1:     u16
+    _pad0:     u32
+end
+const assert(sizeof(TexturedQuadSpec) == 48)
+
+export struct LineSpec
+    x0:         i32
+    y0:         i32
+    x1:         i32
+    y1:         i32
+    width:      i32
+    color_argb: u32
+end
+const assert(sizeof(LineSpec) == 24)
+
+region text
+
+    function i32_max(a: i32, b: i32): i32
+        if a > b then return a end
+        return b
+    end
+
+    function i32_min(a: i32, b: i32): i32
+        if a < b then return a end
+        return b
+    end
+
+    function clamp_u8(v: i32): u32
+        if v <= 0 then return 0 end
+        if v >= 255 then return 255 end
+        return v as u32
+    end
+
+    function clamp_u16(v: i32): u16
+        if v <= 0 then return 0 end
+        if v >= 65535 then return 65535 end
+        return v as u16
+    end
+
+    function clamp_i16(v: i32): i16
+        if v < -32768 then return -32768 end
+        if v > 32767 then return 32767 end
+        return v as i16
+    end
+
+    export function pack_radii(tl: i32, tr: i32, br: i32, bl: i32): u32
+        return clamp_u8(tl) | (clamp_u8(tr) << 8) | (clamp_u8(br) << 16) | (clamp_u8(bl) << 24)
+    end
+
+    export function is_gpu(ctx: *const types.PaintContext): bool
+        return (ctx as u64) ~= 0 and ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS
+    end
+
+    export function valid(ctx: *const types.PaintContext): bool
+        if (ctx as u64) == 0 then
+            return false
+        end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            return (ctx.quad_batch as u64) ~= 0
+        end
+        return (ctx.surface as u64) ~= 0
+    end
+
+    export function viewport_w(ctx: *const types.PaintContext): i32
+        if (ctx as u64) == 0 then return 0 end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            if (ctx.quad_batch as u64) == 0 then return 0 end
+            return ctx.quad_batch.viewport_w
+        end
+        if (ctx.surface as u64) == 0 then return 0 end
+        return ctx.surface.width as i32
+    end
+
+    export function viewport_h(ctx: *const types.PaintContext): i32
+        if (ctx as u64) == 0 then return 0 end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            if (ctx.quad_batch as u64) == 0 then return 0 end
+            return ctx.quad_batch.viewport_h
+        end
+        if (ctx.surface as u64) == 0 then return 0 end
+        return ctx.surface.height as i32
+    end
+
+    export function get_clip(ctx: *const types.PaintContext, out_clip: *types.ClipRect)
+        if (out_clip as u64) == 0 then return end
+        if (ctx as u64) == 0 then
+            out_clip.x0 = 0; out_clip.y0 = 0; out_clip.x1 = 0; out_clip.y1 = 0
+            return
+        end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            if (ctx.quad_batch as u64) == 0 then
+                out_clip.x0 = 0; out_clip.y0 = 0; out_clip.x1 = 0; out_clip.y1 = 0
+                return
+            end
+            local b: *const types.UiQuadBatch = ctx.quad_batch
+            out_clip.x0 = b.clip_x0
+            out_clip.y0 = b.clip_y0
+            out_clip.x1 = b.clip_x1
+            out_clip.y1 = b.clip_y1
+        else
+            if (ctx.surface as u64) == 0 then
+                out_clip.x0 = 0; out_clip.y0 = 0; out_clip.x1 = 0; out_clip.y1 = 0
+                return
+            end
+            local s: *const blit.BlitSurface = ctx.surface
+            out_clip.x0 = s.clip_x0
+            out_clip.y0 = s.clip_y0
+            out_clip.x1 = s.clip_x1
+            out_clip.y1 = s.clip_y1
+        end
+    end
+
+    export function set_clip(ctx: *const types.PaintContext, x0: i32, y0: i32, x1: i32, y1: i32)
+        if (ctx as u64) == 0 then return end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            local b: *types.UiQuadBatch = ctx.quad_batch
+            if (b as u64) == 0 then return end
+            local cx0: i32 = i32_max(0, x0)
+            local cy0: i32 = i32_max(0, y0)
+            local cx1: i32 = i32_min(b.viewport_w, x1)
+            local cy1: i32 = i32_min(b.viewport_h, y1)
+            if cx1 < cx0 then cx1 = cx0 end
+            if cy1 < cy0 then cy1 = cy0 end
+            b.clip_x0 = cx0
+            b.clip_y0 = cy0
+            b.clip_x1 = cx1
+            b.clip_y1 = cy1
+        elseif (ctx.surface as u64) ~= 0 then
+            blit.set_clip(ctx.surface, x0, y0, x1, y1)
+        end
+    end
+
+    // Intersect active clip with [x0, y0, x1, y1); returns false if empty (caller skips body & pop_clip).
+    export function push_clip(ctx: *const types.PaintContext, x0: i32, y0: i32, x1: i32, y1: i32, out_prev: *types.ClipRect): bool
+        if not valid(ctx) then return false end
+        local prev: types.ClipRect
+        get_clip(ctx, &prev)
+        if (out_prev as u64) ~= 0 then
+            out_prev.x0 = prev.x0
+            out_prev.y0 = prev.y0
+            out_prev.x1 = prev.x1
+            out_prev.y1 = prev.y1
+        end
+        local nx0: i32 = i32_max(prev.x0, x0)
+        local ny0: i32 = i32_max(prev.y0, y0)
+        local nx1: i32 = i32_min(prev.x1, x1)
+        local ny1: i32 = i32_min(prev.y1, y1)
+        if nx0 >= nx1 or ny0 >= ny1 then
+            return false
+        end
+
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            local b: *types.UiQuadBatch = ctx.quad_batch
+            if b.clip_depth < types.QUAD_CLIP_STACK_CAP then
+                local slot: *types.ClipRect = &b.clip_stack[b.clip_depth as u64]
+                slot.x0 = prev.x0
+                slot.y0 = prev.y0
+                slot.x1 = prev.x1
+                slot.y1 = prev.y1
+            end
+            b.clip_depth += 1
+            b.clip_x0 = nx0
+            b.clip_y0 = ny0
+            b.clip_x1 = nx1
+            b.clip_y1 = ny1
+
+            local q: types.UiQuadInstance = {
+                kind = types.QUAD_CLIP_PUSH,
+                dst_x = nx0,
+                dst_y = ny0,
+                dst_w = nx1 - nx0,
+                dst_h = ny1 - ny0,
+                aux = b.clip_depth,
+                ..0,
+            }
+            types.quad_batch_push(b, &q)
+        else
+            blit.set_clip(ctx.surface, nx0, ny0, nx1, ny1)
+        end
+        return true
+    end
+
+    export function pop_clip(ctx: *const types.PaintContext, prev: *const types.ClipRect)
+        if not valid(ctx) then return end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            local b: *types.UiQuadBatch = ctx.quad_batch
+            if b.clip_depth > 0 then
+                b.clip_depth -= 1
+                if b.clip_depth < types.QUAD_CLIP_STACK_CAP then
+                    local slot: *const types.ClipRect = &b.clip_stack[b.clip_depth as u64]
+                    b.clip_x0 = slot.x0
+                    b.clip_y0 = slot.y0
+                    b.clip_x1 = slot.x1
+                    b.clip_y1 = slot.y1
+                elseif (prev as u64) ~= 0 then
+                    b.clip_x0 = prev.x0
+                    b.clip_y0 = prev.y0
+                    b.clip_x1 = prev.x1
+                    b.clip_y1 = prev.y1
+                end
+            elseif (prev as u64) ~= 0 then
+                b.clip_x0 = prev.x0
+                b.clip_y0 = prev.y0
+                b.clip_x1 = prev.x1
+                b.clip_y1 = prev.y1
+            end
+
+            local q: types.UiQuadInstance = {
+                kind = types.QUAD_CLIP_POP,
+                dst_x = b.clip_x0,
+                dst_y = b.clip_y0,
+                dst_w = b.clip_x1 - b.clip_x0,
+                dst_h = b.clip_y1 - b.clip_y0,
+                aux = b.clip_depth,
+                ..0,
+            }
+            types.quad_batch_push(b, &q)
+        elseif (prev as u64) ~= 0 then
+            blit.set_clip(ctx.surface, prev.x0, prev.y0, prev.x1, prev.y1)
+        end
+    end
+
+    export function draw_rounded_box(ctx: *const types.PaintContext, spec: *const surf.RoundedBoxSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            surf.draw_rounded_box(ctx.surface, spec)
+            return
+        end
+        if spec.width <= 0 or spec.height <= 0 then return end
+        if (((spec.fill_top >> 24) & 0xFF) == 0) and (((spec.fill_bottom >> 24) & 0xFF) == 0) then
+            return
+        end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_ROUNDED_BOX,
+            dst_x = spec.x,
+            dst_y = spec.y,
+            dst_w = spec.width,
+            dst_h = spec.height,
+            color_argb = spec.fill_top,
+            color2_argb = spec.fill_bottom,
+            radius_px = pack_radii(spec.radius_px, spec.radius_px, spec.radius_px, spec.radius_px),
+            ..0,
+        }
+        if spec.radius_px <= 0 and spec.fill_top == spec.fill_bottom then
+            q.kind = types.QUAD_SOLID
+            q.radius_px = 0
+        end
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_bordered_box(ctx: *const types.PaintContext, spec: *const surf.RoundedBoxSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            surf.draw_bordered_box(ctx.surface, spec)
+            return
+        end
+        if spec.width <= 0 or spec.height <= 0 then return end
+        local has_fill: bool = (((spec.fill_top >> 24) & 0xFF) ~= 0) or (((spec.fill_bottom >> 24) & 0xFF) ~= 0)
+        local has_bdr: bool = ((spec.border_color >> 24) & 0xFF) ~= 0
+        local has_hi: bool = ((spec.highlight_color >> 24) & 0xFF) ~= 0
+        if (not has_fill) and (not has_bdr) and (not has_hi) then
+            return
+        end
+
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_ROUNDED_BOX,
+            dst_x = spec.x,
+            dst_y = spec.y,
+            dst_w = spec.width,
+            dst_h = spec.height,
+            color_argb = spec.fill_top,
+            color2_argb = spec.fill_bottom,
+            radius_px = pack_radii(spec.radius_px, spec.radius_px, spec.radius_px, spec.radius_px),
+            ..0,
+        }
+        if has_bdr then
+            q.flags |= types.QUAD_FLAG_BORDER
+            q.border_px = 1
+            q.color2_argb = spec.border_color
+            q.aux = spec.fill_bottom
+        end
+        if has_hi then
+            q.flags |= types.QUAD_FLAG_BEVEL
+            if not has_bdr then
+                q.aux = spec.highlight_color
+            end
+        end
+        if q.radius_px == 0 and q.flags == 0 and spec.fill_top == spec.fill_bottom then
+            q.kind = types.QUAD_SOLID
+        end
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_bordered_box_ex(ctx: *const types.PaintContext, spec: *const surf.CornerBoxSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            surf.draw_bordered_box_ex(ctx.surface, spec)
+            return
+        end
+        if spec.width <= 0 or spec.height <= 0 then return end
+        local has_fill: bool = (((spec.fill_top_argb >> 24) & 0xFF) ~= 0) or (((spec.fill_bottom_argb >> 24) & 0xFF) ~= 0)
+        local has_bdr: bool = (((spec.border_argb >> 24) & 0xFF) ~= 0) and (spec.border_width_px > 0)
+        local has_hi: bool = ((spec.inner_highlight_argb >> 24) & 0xFF) ~= 0
+        if (not has_fill) and (not has_bdr) and (not has_hi) then
+            return
+        end
+
+        local r_packed: u32 = pack_radii(spec.radius_tl, spec.radius_tr, spec.radius_br, spec.radius_bl)
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_ROUNDED_BOX,
+            dst_x = spec.x,
+            dst_y = spec.y,
+            dst_w = spec.width,
+            dst_h = spec.height,
+            color_argb = spec.fill_top_argb,
+            color2_argb = spec.fill_bottom_argb,
+            radius_px = r_packed,
+            ..0,
+        }
+        if has_bdr then
+            q.flags |= types.QUAD_FLAG_BORDER
+            q.border_px = clamp_u16(spec.border_width_px as i32)
+            q.color2_argb = spec.border_argb
+            q.aux = spec.fill_bottom_argb
+        end
+        local bevel_mask: u32 = (surf.BOX_FLAG_OUTSET_BEVEL | surf.BOX_FLAG_INSET_RIM) as u32
+        if has_hi or ((spec.border_sides_mask & bevel_mask) ~= 0) then
+            q.flags |= types.QUAD_FLAG_BEVEL
+            if not has_bdr then
+                q.aux = spec.inner_highlight_argb
+            end
+        end
+        if r_packed == 0 and q.flags == 0 and spec.fill_top_argb == spec.fill_bottom_argb then
+            q.kind = types.QUAD_SOLID
+        end
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_nine_slice(ctx: *const types.PaintContext, spec: *const NineSliceSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if spec.w <= 0 or spec.h <= 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            if ((spec.tint_argb >> 24) & 0xFF) ~= 0 then
+                local box: surf.RoundedBoxSpec = {
+                    x = spec.x, y = spec.y, width = spec.w, height = spec.h,
+                    fill_top = spec.tint_argb, fill_bottom = spec.tint_argb,
+                    ..0,
+                }
+                surf.draw_rounded_box(ctx.surface, &box)
+            end
+            return
+        end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_NINE_SLICE,
+            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+            dst_x = spec.x,
+            dst_y = spec.y,
+            dst_w = spec.w,
+            dst_h = spec.h,
+            uv_x0 = spec.inset_l,
+            uv_y0 = spec.inset_t,
+            uv_x1 = spec.inset_r,
+            uv_y1 = spec.inset_b,
+            color_argb = spec.tint_argb,
+            tex_id = spec.tex_id,
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_shadow(ctx: *const types.PaintContext, spec: *const effects.ShadowSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            effects.draw_elevation_shadow(ctx.surface, spec)
+            return
+        end
+        if spec.alpha == 0 or spec.width <= 0 or spec.height <= 0 then return end
+        local a: u32 = spec.alpha
+        if a > 255 then a = 255 end
+        local oy: u32 = ((clamp_i16(spec.offset_y) as u16) as u32)
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_SHADOW,
+            dst_x = spec.x,
+            dst_y = spec.y,
+            dst_w = spec.width,
+            dst_h = spec.height,
+            color_argb = a << 24,
+            radius_px = pack_radii(spec.corner_radius, spec.corner_radius, spec.corner_radius, spec.corner_radius),
+            blur_px = clamp_u16(spec.spread),
+            aux = oy << 16,
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_shadow_ex(ctx: *const types.PaintContext, spec: *const effects.ShadowSpecEx)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            effects.draw_elevation_shadow_ex(ctx.surface, spec)
+            return
+        end
+        if spec.alpha == 0 or spec.width <= 0 or spec.height <= 0 then return end
+        local a: u32 = spec.alpha
+        if a > 255 then a = 255 end
+        local ox: u32 = (clamp_i16(spec.offset_x) as u16) as u32
+        local oy: u32 = (clamp_i16(spec.offset_y) as u16) as u32
+        local fl: u32 = 0
+        if spec.spread == 0 and (spec.color_rgb & 0x00FFFFFF) ~= 0 then
+            fl |= types.QUAD_FLAG_CATCHLIGHT
+        end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_SHADOW,
+            flags = fl,
+            dst_x = spec.x,
+            dst_y = spec.y,
+            dst_w = spec.width,
+            dst_h = spec.height,
+            color_argb = (a << 24) | (spec.color_rgb & 0x00FFFFFF),
+            radius_px = pack_radii(spec.corner_radius, spec.corner_radius, spec.corner_radius, spec.corner_radius),
+            blur_px = clamp_u16(spec.spread),
+            aux = ox | (oy << 16),
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_textured_quad(ctx: *const types.PaintContext, spec: *const TexturedQuadSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            return
+        end
+        if spec.dst_w <= 0 or spec.dst_h <= 0 then return end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_TEXTURED,
+            flags = spec.flags,
+            dst_x = spec.dst_x,
+            dst_y = spec.dst_y,
+            dst_w = spec.dst_w,
+            dst_h = spec.dst_h,
+            uv_x0 = spec.uv_x0,
+            uv_y0 = spec.uv_y0,
+            uv_x1 = spec.uv_x1,
+            uv_y1 = spec.uv_y1,
+            color_argb = spec.tint_argb,
+            tex_id = spec.tex_id,
+            radius_px = spec.radius_px,
+            aux = spec.aux,
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_traffic_light_glyph(ctx: *const types.PaintContext, dx: i32, dy: i32, dot_px: i32, kind: u32, glyph_argb: u32)
+        if not valid(ctx) or dot_px <= 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            surf.draw_traffic_light_glyph(ctx.surface, dx, dy, dot_px, kind, glyph_argb)
+            return
+        end
+        local icon_hash: u32 = types.hash_bytes("window-maximize-symbolic", 24)
+        if kind == (surf.TRAFFIC_GLYPH_CLOSE as u32) then
+            icon_hash = types.hash_bytes("window-close-symbolic", 21)
+        elseif kind == (surf.TRAFFIC_GLYPH_MINIMIZE as u32) then
+            icon_hash = types.hash_bytes("window-minimize-symbolic", 24)
+        elseif kind == (surf.TRAFFIC_GLYPH_RESTORE as u32) then
+            icon_hash = types.hash_bytes("window-restore-symbolic", 23)
+        end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_TEXTURED,
+            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+            dst_x = dx,
+            dst_y = dy,
+            dst_w = dot_px,
+            dst_h = dot_px,
+            uv_x0 = 0,
+            uv_y0 = 0,
+            uv_x1 = 65535,
+            uv_y1 = 65535,
+            color_argb = glyph_argb,
+            tex_id = ctx.quad_batch.icon_atlas_tex_id,
+            aux = icon_hash,
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    // Decode next UTF-8 codepoint at ptr[pos ..< len]; always advances >= 1 byte.
+    function decode_utf8(ptr: *const u8, len: u64, pos: u64): (u32, u64)
+        local b0: u32 = ptr[pos] as u32
+        if b0 < 0x80 then
+            return b0, 1
+        elseif (b0 & 0xE0) == 0xC0 and (pos + 1) < len then
+            local b1: u32 = ptr[pos + 1] as u32
+            if (b1 & 0xC0) == 0x80 then
+                return ((b0 & 0x1F) << 6) | (b1 & 0x3F), 2
+            end
+        elseif (b0 & 0xF0) == 0xE0 and (pos + 2) < len then
+            local b1: u32 = ptr[pos + 1] as u32
+            local b2: u32 = ptr[pos + 2] as u32
+            if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 then
+                return ((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F), 3
+            end
+        elseif (b0 & 0xF8) == 0xF0 and (pos + 3) < len then
+            local b1: u32 = ptr[pos + 1] as u32
+            local b2: u32 = ptr[pos + 2] as u32
+            local b3: u32 = ptr[pos + 3] as u32
+            if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 and (b3 & 0xC0) == 0x80 then
+                return ((b0 & 0x07) << 18) | ((b1 & 0x3F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F), 4
+            end
+        end
+        return 0xFFFD, 1
+    end
+
+    // Draw UTF-8 text run; preserves exact end_x_q6 return value (critical for text-overflow: ellipsis).
+    export function draw_text(ctx: *const types.PaintContext, params: *const font.DrawParams, ptr: *const u8, len: u64): i32
+        if (params as u64) == 0 then return 0 end
+        if not valid(ctx) or (ptr as u64) == 0 or len == 0 then
+            return params.x_q6
+        end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            if (ctx.fonts as u64) == 0 then
+                return params.x_q6
+            end
+            return font.draw_text(ctx.fonts, ctx.surface, params, ptr, len)
+        end
+
+        local b: *types.UiQuadBatch = ctx.quad_batch
+        local has_fonts: bool = ((ctx.fonts as u64) ~= 0)
+        local ppem_px: i32 = ((params.ppem_q6 + 32) >> 6) as i32
+        if ppem_px < 1 then ppem_px = 1 end
+        local asc: i32 = ppem_px
+        local glyph_h: i32 = ppem_px + 2
+        if has_fonts then
+            local lm: font.LineMetrics
+            if font.line_metrics(ctx.fonts, params.face, params.ppem_q6, &lm) == 0 then
+                asc = lm.ascent_px
+                if lm.line_h_px > 0 then glyph_h = lm.line_h_px end
+            end
+        end
+        local top_y: i32 = params.base_y - asc
+        if (params.flags & (font.FLAG_TOP_Y as u32)) ~= 0 then
+            top_y = params.base_y
+        end
+
+        local fallback_adv_q6: i32 = ((params.ppem_q6 * 3) >> 2) as i32
+        if fallback_adv_q6 < 64 then fallback_adv_q6 = 64 end
+        local face_ppem_meta: u32 = (params.face & 0xFFFF) | ((params.ppem_q6 & 0xFFFF) << 16)
+
+        local pen_x_q6: i32 = params.x_q6
+        local pos: u64 = 0
+        while pos < len do
+            local cp, step = decode_utf8(ptr, len, pos)
+            local adv_q6: i32 = fallback_adv_q6
+            if has_fonts then
+                adv_q6 = font.measure_text(ctx.fonts, params, &ptr[pos], step)
+                if adv_q6 <= 0 then adv_q6 = fallback_adv_q6 end
+            end
+            if cp > 0x20 and (((params.fg_argb >> 24) & 0xFF) ~= 0) then
+                local gx: i32 = (pen_x_q6 + 32) >> 6
+                local gw: i32 = (adv_q6 + 63) >> 6
+                if gw < 1 then gw = 1 end
+                local q: types.UiQuadInstance = {
+                    kind = types.QUAD_GLYPH,
+                    flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+                    dst_x = gx,
+                    dst_y = top_y,
+                    dst_w = gw,
+                    dst_h = glyph_h,
+                    uv_x0 = 0,
+                    uv_y0 = 0,
+                    uv_x1 = 65535,
+                    uv_y1 = 65535,
+                    color_argb = params.fg_argb,
+                    color2_argb = face_ppem_meta,
+                    tex_id = b.glyph_atlas_tex_id,
+                    aux = cp,
+                    ..0,
+                }
+                types.quad_batch_push(b, &q)
+            end
+            pen_x_q6 += adv_q6
+            pos += step
+        end
+
+        if has_fonts then
+            return params.x_q6 + font.measure_text(ctx.fonts, params, ptr, len)
+        end
+        return pen_x_q6
+    end
+
+    export function draw_icon(ctx: *const types.PaintContext, name_ptr: *const u8, name_len: u64, dst: *const types.Rect, color_argb: u32): bool
+        if not valid(ctx) or (name_ptr as u64) == 0 or name_len == 0 or (dst as u64) == 0 then
+            return false
+        end
+        if dst.w <= 0 or dst.h <= 0 then
+            return false
+        end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            local b: *types.UiQuadBatch = ctx.quad_batch
+            local q: types.UiQuadInstance = {
+                kind = types.QUAD_TEXTURED,
+                flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+                dst_x = dst.x,
+                dst_y = dst.y,
+                dst_w = dst.w,
+                dst_h = dst.h,
+                uv_x0 = 0,
+                uv_y0 = 0,
+                uv_x1 = 65535,
+                uv_y1 = 65535,
+                color_argb = color_argb,
+                tex_id = b.icon_atlas_tex_id,
+                aux = types.hash_bytes(name_ptr, name_len),
+                ..0,
+            }
+            types.quad_batch_push(b, &q)
+            return true
+        end
+
+        if (ctx.icons_pack as u64) == 0 or ctx.icons_len == 0 or (ctx.scratch as u64) == 0 or ctx.scratch_len == 0 then
+            return false
+        end
+        local entry: vec.PackEntry
+        if vec.pack_find(ctx.icons_pack, ctx.icons_len, name_ptr, name_len, &entry) ~= 0 then
+            return false
+        end
+        local rspec: vec.RenderSpec = {
+            src_ptr = entry.payload_ptr,
+            src_len = entry.payload_len as u64,
+            scratch_ptr = ctx.scratch as u64,
+            scratch_len = ctx.scratch_len,
+            dst_x = dst.x, dst_y = dst.y, dst_width = dst.w, dst_height = dst.h,
+            ..0,
+        }
+        if ((entry.flags as u32) & (vec.PACK_FLAG_SYMBOLIC as u32)) ~= 0 then
+            rspec.tint_argb = color_argb
+        end
+        if (entry.kind as u32) == (vec.PACK_KIND_DEFLATE as u32) then
+            rspec.flags = vec.RENDER_DEFLATE as u32
+        end
+        return vec.render(ctx.surface, &rspec) == 0
+    end
+
+    export function draw_line(ctx: *const types.PaintContext, spec: *const LineSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if ((spec.color_argb >> 24) & 0xFF) == 0 then return end
+        local w: i32 = spec.width
+        if w < 1 then w = 1 end
+        if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then
+            local q: types.UiQuadInstance = {
+                kind = types.QUAD_LINE,
+                dst_x = spec.x0,
+                dst_y = spec.y0,
+                dst_w = spec.x1 - spec.x0,
+                dst_h = spec.y1 - spec.y0,
+                color_argb = spec.color_argb,
+                blur_px = clamp_u16(w),
+                ..0,
+            }
+            types.quad_batch_push(ctx.quad_batch, &q)
+            return
+        end
+        // Simple axis-aligned CPU fallback when called directly
+        local bx0: i32 = i32_min(spec.x0, spec.x1)
+        local by0: i32 = i32_min(spec.y0, spec.y1)
+        local bw: i32 = i32_max(w, i32_max(spec.x0, spec.x1) - bx0)
+        local bh: i32 = i32_max(w, i32_max(spec.y0, spec.y1) - by0)
+        local box: surf.RoundedBoxSpec = {
+            x = bx0, y = by0, width = bw, height = bh,
+            fill_top = spec.color_argb, fill_bottom = spec.color_argb,
+            ..0,
+        }
+        surf.draw_rounded_box(ctx.surface, &box)
+    end
+
+    // Emit ONE single horizontal gradient quad on GPU (replaces 1px vertical strips!)
+    export function draw_gradient_h(ctx: *const types.PaintContext, dst: *const types.Rect, c0: u32, c1: u32, radius_px: u32)
+        if not valid(ctx) or (dst as u64) == 0 or dst.w <= 0 or dst.h <= 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            local box: surf.RoundedBoxSpec = {
+                x = dst.x, y = dst.y, width = dst.w, height = dst.h,
+                radius_px = (radius_px & 0xFF) as i32,
+                fill_top = c0, fill_bottom = c1,
+                ..0,
+            }
+            surf.draw_rounded_box(ctx.surface, &box)
+            return
+        end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_GRADIENT_H,
+            dst_x = dst.x,
+            dst_y = dst.y,
+            dst_w = dst.w,
+            dst_h = dst.h,
+            color_argb = c0,
+            color2_argb = c1,
+            radius_px = radius_px,
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+    export function draw_viewport_3d(ctx: *const types.PaintContext, dst: *const types.Rect, radius_px: u32, viewport_id: u32, present_mode: u32)
+        if not valid(ctx) or (dst as u64) == 0 or dst.w <= 0 or dst.h <= 0 then return end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            local box: surf.RoundedBoxSpec = {
+                x = dst.x, y = dst.y, width = dst.w, height = dst.h,
+                radius_px = (radius_px & 0xFF) as i32,
+                fill_top = 0xFF10141C, fill_bottom = 0xFF10141C,
+                ..0,
+            }
+            surf.draw_rounded_box(ctx.surface, &box)
+            return
+        end
+        local q: types.UiQuadInstance = {
+            kind = types.QUAD_VIEWPORT_3D,
+            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+            dst_x = dst.x,
+            dst_y = dst.y,
+            dst_w = dst.w,
+            dst_h = dst.h,
+            uv_x0 = 0,
+            uv_y0 = 0,
+            uv_x1 = 65535,
+            uv_y1 = 65535,
+            color_argb = 0xFFFFFFFF,
+            tex_id = viewport_id,
+            radius_px = radius_px,
+            aux = (viewport_id & 0xFFFF) | ((present_mode & 0xFFFF) << 16),
+            ..0,
+        }
+        types.quad_batch_push(ctx.quad_batch, &q)
+    end
+
+end
