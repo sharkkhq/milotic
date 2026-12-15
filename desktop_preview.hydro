@@ -621,8 +621,8 @@ region text
         local hdr_top: u32 = 0xFFE3E3E5
         local hdr_bot: u32 = 0xFFC4C4C8
         local side_c: u32 = 0xFFD6D7DB
-        local bdr_c: u32 = 0x62000000
-        local div_c: u32 = 0x62000000
+        local bdr_c: u32 = 0x38000000
+        local div_c: u32 = 0x38000000
         local title_c: u32 = 0xFF1E1F22
         local skel_c: u32 = 0xFFD4D6DC
         local skel2_c: u32 = 0xFFE2E4E9

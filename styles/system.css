@@ -38,16 +38,16 @@
 @color button-hover-top         #EEEDF0;
 @color button-hover-bottom      #C8CAD0;
 @color button-active-bg         #BCBEC5;
-@color border-subtle            rgba(0, 0, 0, 0.384);
-@color border-strong            rgba(0, 0, 0, 0.565);
+@color border-subtle            rgba(0, 0, 0, 0.220);
+@color border-strong            rgba(0, 0, 0, 0.337);
 @color hover-tint               rgba(0, 0, 0, 0.243);
 @color active-tint              rgba(0, 0, 0, 0.361);
-@color shadow-subtle            rgba(0, 0, 0, 0.259);
-@color shadow-elevated          rgba(0, 0, 0, 0.392);
-@color inner-highlight          rgba(255, 255, 255, 0.65);
+@color shadow-subtle            rgba(0, 0, 0, 0.110);
+@color shadow-elevated          rgba(0, 0, 0, 0.220);
+@color inner-highlight          rgba(255, 255, 255, 0.502);
 @color fill-highlight           rgba(255, 255, 255, 0.094);
-@color entry-inset-shadow       rgba(0, 0, 0, 0.282);
-@color catch-light              rgba(255, 255, 255, 0.69);
+@color entry-inset-shadow       rgba(0, 0, 0, 0.149);
+@color catch-light              rgba(255, 255, 255, 0.439);
 @color tab-well-bg              #CECFD4;
 @color tab-hover-bg             #C0C2C8;
 @color text-primary             #1E1F22;
@@ -72,8 +72,8 @@
 @color success-text             #206B00;
 @color success-border           rgba(58, 145, 4, 0.651);
 @color glass-bg                 rgba(244, 245, 248, 0.44);
-@color glass-border             rgba(0, 0, 0, 0.161);
-@color glass-highlight          rgba(255, 255, 255, 0.161);
+@color glass-border             rgba(0, 0, 0, 0.133);
+@color glass-highlight          rgba(255, 255, 255, 0.149);
 @color glass-control-bg         rgba(0, 0, 0, 0.063);
 @color glass-control-hover      rgba(0, 0, 0, 0.122);
 @color glass-control-active     rgba(0, 0, 0, 0.180);
@@ -154,7 +154,7 @@ box {
     inner-highlight: 1pt @inner-highlight;
     padding: 12pt;
     gap: 8pt;
-    shadow: 0pt 1pt 2pt @shadow-subtle, 0pt 3pt 6pt @shadow-subtle;
+    shadow: 0pt 1pt 3pt @shadow-subtle;
 }
 
 .glass {
@@ -163,7 +163,7 @@ box {
     border: 1pt @glass-border;
     border-radius: 6pt;
     inner-highlight: 1pt @glass-highlight;
-    shadow: 0pt 4pt 16pt @shadow-subtle;
+    shadow: 0pt 6pt 18pt @shadow-elevated;
 }
 
 .sidebar {
@@ -221,7 +221,6 @@ header-bar {
     color: @text-primary;
     border-bottom: 1pt @border-subtle;
     inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 2pt @shadow-subtle;
     font-size: 13pt;
     font-weight: semibold;
     cursor: default;
@@ -300,7 +299,7 @@ button {
     border: 1pt @border-subtle;
     border-radius: 4pt;
     inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 13pt;
     font-weight: medium;
     cursor: pointer;
@@ -465,7 +464,7 @@ back-button {
     border: 1pt @border-subtle;
     border-radius: 4pt;
     inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 13pt;
     font-weight: medium;
     cursor: pointer;
@@ -502,7 +501,7 @@ mode-buttons {
     border: 1pt @border-subtle;
     border-radius: 4pt;
     inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 13pt;
     font-weight: medium;
     cursor: pointer;
@@ -903,7 +902,7 @@ label {
     color: @text-primary;
     border: 1pt @border-subtle;
     inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 1pt @shadow-subtle, 0pt 1pt 2pt @shadow-subtle;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
 }
 
 .tab.active:backdrop {

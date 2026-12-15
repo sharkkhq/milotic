@@ -403,12 +403,7 @@ region text
                     x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = rad,
                     offset_y = bdr_px as i32, spread = bdr_px as i32, alpha = sh_a,
                 }
-                local sh1: effects.ShadowSpec = {
-                    x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = rad,
-                    offset_y = bdr_px as i32, spread = math.scale_q16_min1(2, sc), alpha = sh_a,
-                }
                 sink.draw_shadow(ctx, &sh0)
-                sink.draw_shadow(ctx, &sh1)
             end
         end
         local fbtn: surf.CornerBoxSpec = {
@@ -468,12 +463,7 @@ region text
                     x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = rad,
                     offset_y = bdr_px as i32, spread = bdr_px as i32, alpha = sh_a,
                 }
-                local sh1: effects.ShadowSpec = {
-                    x = r.x, y = r.y, width = r.w, height = r.h, corner_radius = rad,
-                    offset_y = bdr_px as i32, spread = math.scale_q16_min1(2, sc), alpha = sh_a,
-                }
                 sink.draw_shadow(ctx, &sh0)
-                sink.draw_shadow(ctx, &sh1)
             end
         end
         local b: surf.CornerBoxSpec = {

@@ -3022,12 +3022,12 @@ resolve_builtin_token:
             if r_s0 == 23 then
         // @loc css.hydro:415
             if r_s1 ~= 0 then
-            movi @t0, 2348810240
+            movi @t0, 1409286144
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:416
-            movi @t0, 1644167168
+            movi @t0, 939524096
             r0 := t0
             goto .ret
             else
@@ -3035,12 +3035,12 @@ resolve_builtin_token:
             if r_s0 == 24 then
         // @loc css.hydro:418
             if r_s1 ~= 0 then
-            movi @t0, 3087007744
+            movi @t0, 2013265920
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:419
-            movi @t0, 2415919104
+            movi @t0, 1442840576
             r0 := t0
             goto .ret
             else
@@ -3048,12 +3048,12 @@ resolve_builtin_token:
             if r_s0 == 25 then
         // @loc css.hydro:422
             if r_s1 ~= 0 then
-            movi @t0, 313569456
+            movi @t0, 280015024
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:423
-            movi @t0, 2801795071
+            movi @t0, 2164260863
             r0 := t0
             goto .ret
             else
@@ -3234,12 +3234,12 @@ resolve_builtin_token:
             if r_s0 == 39 then
         // @loc css.hydro:465
             if r_s1 ~= 0 then
-            movi @t0, 1140850688
+            movi @t0, 603979776
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:466
-            movi @t0, 1107296256
+            movi @t0, 469762048
             r0 := t0
             goto .ret
             else
@@ -3247,12 +3247,12 @@ resolve_builtin_token:
             if r_s0 == 40 then
         // @loc css.hydro:469
             if r_s1 ~= 0 then
-            movi @t0, 1811939328
+            movi @t0, 1140850688
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:470
-            movi @t0, 1677721600
+            movi @t0, 939524096
             r0 := t0
             goto .ret
             else
@@ -3260,12 +3260,12 @@ resolve_builtin_token:
             if r_s0 == 42 then
         // @loc css.hydro:473
             if r_s1 ~= 0 then
-            movi @t0, 1476395008
+            movi @t0, 939524096
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:474
-            movi @t0, 1207959552
+            movi @t0, 637534208
             r0 := t0
             goto .ret
             else
@@ -3312,12 +3312,12 @@ resolve_builtin_token:
             if r_s0 == 46 then
         // @loc css.hydro:486
             if r_s1 ~= 0 then
-            movi @t0, 280015024
+            movi @t0, 196128944
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:487
-            movi @t0, 2969567231
+            movi @t0, 1895825407
             r0 := t0
             goto .ret
             else
@@ -3474,12 +3474,12 @@ resolve_builtin_token:
             if r_s0 == 67 then
         // @loc css.hydro:524
             if r_s1 ~= 0 then
-            movi @t0, 1879048192
+            movi @t0, 1241513984
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:525
-            movi @t0, 687865856
+            movi @t0, 570425344
             r0 := t0
             goto .ret
             else
@@ -3487,12 +3487,12 @@ resolve_builtin_token:
             if r_s0 == 68 then
         // @loc css.hydro:527
             if r_s1 ~= 0 then
-            movi @t0, 402653183
+            movi @t0, 352321535
             r0 := t0
             goto .ret
             end
         // @loc css.hydro:528
-            movi @t0, 704643071
+            movi @t0, 654311423
             r0 := t0
             goto .ret
             else
@@ -15719,12 +15719,12 @@ _hstr_12541:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=cede12154b7128e16c5a237ce4b1be602e615199ea4e2c530a13a0448c1523c2
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=878b95defa7f526b4e5cae1945b1954bccfff0c5293e808b69319ec414e39ca8
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1caf2dda1a05cf76793ceb6941bda1263f1b1f7a3f7f92179b8f433fa628d4d3
-// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
-// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=cc5713cf6d4b225bf7f7eddb27fe76dc5ab2d9b125d0d554b1438cbaab848911
+// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=d968bd30acff7a3c0dc7e14e8107184c9615a702db902d432a6e776aac3ed09a
+// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=06ec7e96295bd105b5487da9c46f256827eb9d55b546c13355992a3e30bdf0a3
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-provenance-end
