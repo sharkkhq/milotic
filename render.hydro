@@ -767,6 +767,8 @@ region text
             asc = lm.ascent_px
             if lm.descent_px > 0 then desc = lm.descent_px end
             if lm.line_h_px > 0 then lh = lm.line_h_px end
+            local min_lh: i32 = asc + desc + 2
+            if min_lh > lh then lh = min_lh end
             if lm.cap_height > 0 then cap_h = lm.cap_height end
         end
 
@@ -922,7 +924,15 @@ region text
         return (t + (t >> 8)) >> 8
     end
 
-    // Blit a scaled atlas sub-rect into CPU BlitSurface with clip-rect, RGBA/ARGB format & Porter-Duff src-over blending
+    function atlas_fetch_argb(src_px: *const u32, stride: u64, x: i32, y: i32, is_rgba: bool): u32
+        local sp: u32 = src_px[(y as u64) * stride + (x as u64)]
+        if is_rgba then
+            sp = (sp & 0xFF00FF00) | ((sp & 0xFF) << 16) | ((sp >> 16) & 0xFF)
+        end
+        return sp
+    end
+
+    // Blit a 1:1 or bilinear-scaled atlas sub-rect into CPU BlitSurface with clip-rect & Porter-Duff src-over blending
     function blit_skin_patch(s: *blit.BlitSurface, at: *const types.AtlasSlot, src_r: *const types.Rect, dst_r: *const types.Rect, alpha: u8)
         if src_r.w <= 0 or src_r.h <= 0 or dst_r.w <= 0 or dst_r.h <= 0 or alpha == 0 then return end
         local cx0: i32 = i32_max(i32_max(0, s.clip_x0), dst_r.x)
@@ -941,53 +951,115 @@ region text
         local dst_stride: u64 = s.stride_px as u64
         local is_rgba: bool = (at.fmt == types.ATLAS_FMT_RGBA8)
 
+        local sx_min: i32 = i32_max(0, src_r.x)
+        local sy_min: i32 = i32_max(0, src_r.y)
+        local sx_max: i32 = i32_min(at_w - 1, src_r.x + src_r.w - 1)
+        local sy_max: i32 = i32_min(at_h - 1, src_r.y + src_r.h - 1)
+        if sx_min > sx_max or sy_min > sy_max then return end
+
+        local exact_1to1: bool = (src_r.w == dst_r.w) and (src_r.h == dst_r.h)
         local u_step: i64 = math.divide_signed_64((src_r.w as i64) << 16, dst_r.w as i64)
         local v_step: i64 = math.divide_signed_64((src_r.h as i64) << 16, dst_r.h as i64)
-        local u_init: i64 = ((cx0 - dst_r.x) as i64) * u_step
-        local v_cur: i64 = ((cy0 - dst_r.y) as i64) * v_step
+        local u_init: i64 = ((cx0 - dst_r.x) as i64) * u_step + (u_step >> 1) - 32768
+        local v_cur: i64 = ((cy0 - dst_r.y) as i64) * v_step + (v_step >> 1) - 32768
 
         local py: i32 = cy0
         while py < cy1 do
-            local sy_i: i32 = src_r.y + ((v_cur >> 16) as i32)
-            if sy_i < 0 then sy_i = 0 elseif sy_i >= at_h then sy_i = at_h - 1 end
-            local srow: u64 = (sy_i as u64) * at_stride
             local drow: u64 = (py as u64) * dst_stride
-            local u_cur: i64 = u_init
-            local px: i32 = cx0
-            while px < cx1 do
-                local sx_i: i32 = src_r.x + ((u_cur >> 16) as i32)
-                if sx_i < 0 then sx_i = 0 elseif sx_i >= at_w then sx_i = at_w - 1 end
-                local sp: u32 = src_px[srow + (sx_i as u64)]
-                if is_rgba then
-                    sp = (sp & 0xFF00FF00) | ((sp & 0xFF) << 16) | ((sp >> 16) & 0xFF)
+            if exact_1to1 then
+                local sy_i: i32 = i32_max(sy_min, i32_min(sy_max, src_r.y + (py - dst_r.y)))
+                local px: i32 = cx0
+                while px < cx1 do
+                    local sx_i: i32 = i32_max(sx_min, i32_min(sx_max, src_r.x + (px - dst_r.x)))
+                    local sp: u32 = atlas_fetch_argb(src_px, at_stride, sx_i, sy_i, is_rgba)
+                    local sa: u32 = (sp >> 24) & 0xFF
+                    if alpha < 255 then sa = div255_u32(sa * (alpha as u32)) end
+                    if sa == 255 then
+                        dst_px[drow + (px as u64)] = 0xFF000000 | (sp & 0x00FFFFFF)
+                    elseif sa > 0 then
+                        local dp: u32 = dst_px[drow + (px as u64)]
+                        local da: u32 = (dp >> 24) & 0xFF
+                        local inv: u32 = 255 - sa
+                        local out_r: u32 = div255_u32(((sp >> 16) & 0xFF) * sa + ((dp >> 16) & 0xFF) * inv)
+                        local out_g: u32 = div255_u32(((sp >> 8) & 0xFF) * sa + ((dp >> 8) & 0xFF) * inv)
+                        local out_b: u32 = div255_u32((sp & 0xFF) * sa + (dp & 0xFF) * inv)
+                        local out_a: u32 = sa + div255_u32(da * inv)
+                        if out_a > 255 then out_a = 255 end
+                        dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                    end
+                    px += 1
                 end
-                local sa: u32 = (sp >> 24) & 0xFF
-                if alpha < 255 then
-                    sa = div255_u32(sa * (alpha as u32))
+            else
+                local v_clamped: i64 = v_cur
+                if v_clamped < 0 then v_clamped = 0 end
+                local sy0: i32 = src_r.y + ((v_clamped >> 16) as i32)
+                local fy: u32 = ((v_clamped >> 8) & 0xFF) as u32
+                if sy0 < sy_min then sy0 = sy_min; fy = 0 elseif sy0 >= sy_max then sy0 = sy_max; fy = 0 end
+                local sy1: i32 = i32_min(sy_max, sy0 + 1)
+                local iy: u32 = 256 - fy
+
+                local u_cur: i64 = u_init
+                local px: i32 = cx0
+                while px < cx1 do
+                    local u_clamped: i64 = u_cur
+                    if u_clamped < 0 then u_clamped = 0 end
+                    local sx0: i32 = src_r.x + ((u_clamped >> 16) as i32)
+                    local fx: u32 = ((u_clamped >> 8) & 0xFF) as u32
+                    if sx0 < sx_min then sx0 = sx_min; fx = 0 elseif sx0 >= sx_max then sx0 = sx_max; fx = 0 end
+                    local sx1: i32 = i32_min(sx_max, sx0 + 1)
+                    local ix: u32 = 256 - fx
+
+                    local p00: u32 = atlas_fetch_argb(src_px, at_stride, sx0, sy0, is_rgba)
+                    local p10: u32 = atlas_fetch_argb(src_px, at_stride, sx1, sy0, is_rgba)
+                    local p01: u32 = atlas_fetch_argb(src_px, at_stride, sx0, sy1, is_rgba)
+                    local p11: u32 = atlas_fetch_argb(src_px, at_stride, sx1, sy1, is_rgba)
+
+                    local w00: u32 = (ix * iy) >> 8
+                    local w10: u32 = (fx * iy) >> 8
+                    local w01: u32 = (ix * fy) >> 8
+                    local w11: u32 = 256 - w00 - w10 - w01
+
+                    local a00: u32 = (p00 >> 24) & 0xFF
+                    local a10: u32 = (p10 >> 24) & 0xFF
+                    local a01: u32 = (p01 >> 24) & 0xFF
+                    local a11: u32 = (p11 >> 24) & 0xFF
+                    local sa: u32 = (a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11 + 128) >> 8
+
+                    if sa > 0 then
+                        // Premultiplied-alpha bilinear filtering prevents dark/transparent halo fringes
+                        local wa00: u32 = w00 * a00
+                        local wa10: u32 = w10 * a10
+                        local wa01: u32 = w01 * a01
+                        local wa11: u32 = w11 * a11
+                        local wsum: u32 = wa00 + wa10 + wa01 + wa11
+                        local sr: u32 = 0
+                        local sg: u32 = 0
+                        local sb: u32 = 0
+                        if wsum > 0 then
+                            sr = ((((p00 >> 16) & 0xFF) * wa00 + ((p10 >> 16) & 0xFF) * wa10 + ((p01 >> 16) & 0xFF) * wa01 + ((p11 >> 16) & 0xFF) * wa11) + (wsum >> 1)) / wsum
+                            sg = ((((p00 >> 8) & 0xFF) * wa00 + ((p10 >> 8) & 0xFF) * wa10 + ((p01 >> 8) & 0xFF) * wa01 + ((p11 >> 8) & 0xFF) * wa11) + (wsum >> 1)) / wsum
+                            sb = (((p00 & 0xFF) * wa00 + (p10 & 0xFF) * wa10 + (p01 & 0xFF) * wa01 + (p11 & 0xFF) * wa11) + (wsum >> 1)) / wsum
+                        end
+                        if alpha < 255 then sa = div255_u32(sa * (alpha as u32)) end
+                        if sa == 255 then
+                            dst_px[drow + (px as u64)] = 0xFF000000 | (sr << 16) | (sg << 8) | sb
+                        elseif sa > 0 then
+                            local dp: u32 = dst_px[drow + (px as u64)]
+                            local da: u32 = (dp >> 24) & 0xFF
+                            local inv: u32 = 255 - sa
+                            local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
+                            local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
+                            local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
+                            local out_a: u32 = sa + div255_u32(da * inv)
+                            if out_a > 255 then out_a = 255 end
+                            dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                        end
+                    end
+                    u_cur += u_step
+                    px += 1
                 end
-                if sa == 255 then
-                    dst_px[drow + (px as u64)] = 0xFF000000 | (sp & 0x00FFFFFF)
-                elseif sa > 0 then
-                    local dp: u32 = dst_px[drow + (px as u64)]
-                    local da: u32 = (dp >> 24) & 0xFF
-                    local inv: u32 = 255 - sa
-                    local sr: u32 = (sp >> 16) & 0xFF
-                    local sg: u32 = (sp >> 8) & 0xFF
-                    local sb: u32 = sp & 0xFF
-                    local dr: u32 = (dp >> 16) & 0xFF
-                    local dg: u32 = (dp >> 8) & 0xFF
-                    local db: u32 = dp & 0xFF
-                    local out_r: u32 = div255_u32(sr * sa + dr * inv)
-                    local out_g: u32 = div255_u32(sg * sa + dg * inv)
-                    local out_b: u32 = div255_u32(sb * sa + db * inv)
-                    local out_a: u32 = sa + div255_u32(da * inv)
-                    if out_a > 255 then out_a = 255 end
-                    dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
-                end
-                u_cur += u_step
-                px += 1
+                v_cur += v_step
             end
-            v_cur += v_step
             py += 1
         end
     end
