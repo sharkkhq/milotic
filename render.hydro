@@ -295,22 +295,22 @@ region text
                 kn.fill_top_argb = 0xFFFFFFFF
                 kn.fill_bottom_argb = 0xFFF3F3F3
             else
-                kn.fill_top_argb = 0xFFF5F6F9
-                kn.fill_bottom_argb = 0xFFE3E6EC
+                kn.fill_top_argb = 0xFFF2F3F6
+                kn.fill_bottom_argb = 0xFFE0E2E8
             end
             kn.border_argb = bdr_str
-            kn.inner_highlight_argb = 0xDDFFFFFF
+            kn.inner_highlight_argb = 0x55FFFFFF
             kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         else
             if dark then
                 kn.fill_top_argb = 0xFFFAFAFA
                 kn.fill_bottom_argb = 0xFFEDEDED
             else
-                kn.fill_top_argb = 0xFFFBFBFB
-                kn.fill_bottom_argb = 0xFFDFDFE4
+                kn.fill_top_argb = 0xFFF6F7FA
+                kn.fill_bottom_argb = 0xFFE3E5EB
             end
             kn.border_argb = bdr_sub
-            kn.inner_highlight_argb = 0xCCFFFFFF
+            kn.inner_highlight_argb = 0x48FFFFFF
             kn.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_OUTSET_BEVEL as u32) | bevel_width_bits(sc)
         end
         scale_corner_box(&kn, op as u32)
@@ -4665,12 +4665,16 @@ region text
         local mh: i32 = math.scale_q16(tree.menu.box_pt.h, sc)
         local rad: i32 = math.scale_q16(8, sc)
 
-        // 1. Borderless Yosemite frosted glass backdrop blur FIRST (before shadow so shadow never bleeds into glass)
+        // 1. Borderless calm frosted glass backdrop blur FIRST (before shadow so shadow never bleeds into glass)
         local mbox_r: types.Rect
         make_rect(mx, my, mw, mh, &mbox_r)
-        local menu_bri_q8: u32 = 276
-        if dark then menu_bri_q8 = 200 end
-        sink.draw_backdrop_filter(ctx, &mbox_r, sink.pack_radii(rad, rad, rad, rad), math.scale_q16_min1(18, sc), 486, menu_bri_q8)
+        local menu_sat_q8: u32 = 328
+        local menu_bri_q8: u32 = 246
+        if dark then
+            menu_sat_q8 = 371
+            menu_bri_q8 = 194
+        end
+        sink.draw_backdrop_filter(ctx, &mbox_r, sink.pack_radii(rad, rad, rad, rad), math.scale_q16_min1(18, sc), menu_sat_q8, menu_bri_q8)
 
         // 2. Elevated popover shadow strictly outside the rounded cutout
         local elev: effects.ElevationSpec = {
