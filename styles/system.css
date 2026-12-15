@@ -5,7 +5,7 @@
  * ============================================================================ */
 
 /* Semantic Tokens — 12-bit linear-light Light defaults (exact 1:1 mirror of css.hydro;
- * all 65 built-in tokens resolved dynamically at runtime for Dark mode & all 8 Aqua accents) */
+ * all 71 built-in tokens resolved dynamically at runtime for Dark mode & all 8 Aqua accents) */
 @color accent                   #3689E6;
 @color accent-100               #8CD5FF;
 @color accent-300               #64BAFF;
@@ -71,6 +71,12 @@
 @color success-bg               rgba(104, 183, 35, 0.239);
 @color success-text             #206B00;
 @color success-border           rgba(58, 145, 4, 0.651);
+@color glass-bg                 rgba(244, 245, 248, 0.741);
+@color glass-border             rgba(0, 0, 0, 0.161);
+@color glass-highlight          rgba(255, 255, 255, 0.161);
+@color glass-control-bg         rgba(0, 0, 0, 0.063);
+@color glass-control-hover      rgba(0, 0, 0, 0.122);
+@color glass-control-active     rgba(0, 0, 0, 0.180);
 
 /* ---- Root Window & Containers ---- */
 
@@ -149,6 +155,15 @@ box {
     padding: 12pt;
     gap: 8pt;
     shadow: 0pt 1pt 2pt @shadow-subtle, 0pt 3pt 6pt @shadow-subtle;
+}
+
+.glass {
+    backdrop-filter: blur(14pt) saturate(160%);
+    background: @glass-bg;
+    border: 1pt @glass-border;
+    border-radius: 6pt;
+    inner-highlight: 1pt @glass-highlight;
+    shadow: 0pt 4pt 16pt @shadow-subtle;
 }
 
 .sidebar {

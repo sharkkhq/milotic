@@ -301,6 +301,7 @@ PROP_TEXT_ALIGN = 34
 PROP_TEXT_OVERFLOW = 35
 PROP_CURSOR = 36
 PROP_SKIN = 37
+PROP_BACKDROP_FILTER = 38
 EVENT_NONE = 0
 EVENT_CLICK = 1
 EVENT_TOGGLE = 2
@@ -600,7 +601,8 @@ struct ComputedStyle, layout=c
     shadow_count: u8
     backdrop_blur: u16
     skin_id: u16
-    _pad_cs0: u16
+    backdrop_sat_q8: u16
+    backdrop_bri_q8: u16
     gap_row: u32 // hydro: i32
     gap_col: u32 // hydro: i32
     width: Length
@@ -633,7 +635,7 @@ struct ComputedStyle, layout=c
     style_flags: u32
     grid_cols: GridTrack[16] // hydro: [16]GridTrack
 end
-assert ComputedStyle.SIZE == 344
+assert ComputedStyle.SIZE == 348
 assert ComputedStyle.display == 0
 assert ComputedStyle.direction == 1
 assert ComputedStyle.wrap == 2
@@ -654,38 +656,39 @@ assert ComputedStyle.opacity == 16
 assert ComputedStyle.shadow_count == 17
 assert ComputedStyle.backdrop_blur == 18
 assert ComputedStyle.skin_id == 20
-assert ComputedStyle._pad_cs0 == 22
-assert ComputedStyle.gap_row == 24
-assert ComputedStyle.gap_col == 28
-assert ComputedStyle.width == 32
-assert ComputedStyle.height == 40
-assert ComputedStyle.min_width == 48
-assert ComputedStyle.min_height == 56
-assert ComputedStyle.max_width == 64
-assert ComputedStyle.max_height == 72
-assert ComputedStyle.padding == 80
-assert ComputedStyle.margin == 96
-assert ComputedStyle.bg_color0 == 112
-assert ComputedStyle.bg_color1 == 116
-assert ComputedStyle.color == 120
-assert ComputedStyle.highlight_w == 124
-assert ComputedStyle.highlight_color == 128
-assert ComputedStyle.border_w == 132
-assert ComputedStyle.border_c_top == 148
-assert ComputedStyle.border_c_right == 152
-assert ComputedStyle.border_c_bottom == 156
-assert ComputedStyle.border_c_left == 160
-assert ComputedStyle.radius == 164
-assert ComputedStyle.shadow0_dx == 180
-assert ComputedStyle.shadow0_dy == 184
-assert ComputedStyle.shadow0_blur == 188
-assert ComputedStyle.shadow0_color == 192
-assert ComputedStyle.shadow1_dx == 196
-assert ComputedStyle.shadow1_dy == 200
-assert ComputedStyle.shadow1_blur == 204
-assert ComputedStyle.shadow1_color == 208
-assert ComputedStyle.style_flags == 212
-assert ComputedStyle.grid_cols == 216
+assert ComputedStyle.backdrop_sat_q8 == 22
+assert ComputedStyle.backdrop_bri_q8 == 24
+assert ComputedStyle.gap_row == 28
+assert ComputedStyle.gap_col == 32
+assert ComputedStyle.width == 36
+assert ComputedStyle.height == 44
+assert ComputedStyle.min_width == 52
+assert ComputedStyle.min_height == 60
+assert ComputedStyle.max_width == 68
+assert ComputedStyle.max_height == 76
+assert ComputedStyle.padding == 84
+assert ComputedStyle.margin == 100
+assert ComputedStyle.bg_color0 == 116
+assert ComputedStyle.bg_color1 == 120
+assert ComputedStyle.color == 124
+assert ComputedStyle.highlight_w == 128
+assert ComputedStyle.highlight_color == 132
+assert ComputedStyle.border_w == 136
+assert ComputedStyle.border_c_top == 152
+assert ComputedStyle.border_c_right == 156
+assert ComputedStyle.border_c_bottom == 160
+assert ComputedStyle.border_c_left == 164
+assert ComputedStyle.radius == 168
+assert ComputedStyle.shadow0_dx == 184
+assert ComputedStyle.shadow0_dy == 188
+assert ComputedStyle.shadow0_blur == 192
+assert ComputedStyle.shadow0_color == 196
+assert ComputedStyle.shadow1_dx == 200
+assert ComputedStyle.shadow1_dy == 204
+assert ComputedStyle.shadow1_blur == 208
+assert ComputedStyle.shadow1_color == 212
+assert ComputedStyle.style_flags == 216
+assert ComputedStyle.grid_cols == 220
 
 struct Node, layout=c
     parent: u32 // hydro: i32
@@ -744,7 +747,7 @@ struct Node, layout=c
     box_px: Rect
     style: ComputedStyle
 end
-assert Node.SIZE == 620
+assert Node.SIZE == 624
 assert Node.parent == 0
 assert Node.first_child == 4
 assert Node.last_child == 8
@@ -3503,11 +3506,11 @@ contract quad_batch_push
 end
 end
 region text
-// @hydro-local hash_bytes ptr const*u8 types.hydro 1393 1 2 0 8 7
-// @hydro-local hash_bytes len u64 types.hydro 1393 1 3 0 8 7
-// @hydro-local hash_bytes h u32 types.hydro 1394 1 0 0 4 6
-// @hydro-local hash_bytes i u64 types.hydro 1395 1 1 0 8 4
-// @loc types.hydro:1393
+// @hydro-local hash_bytes ptr const*u8 types.hydro 1395 1 2 0 8 7
+// @hydro-local hash_bytes len u64 types.hydro 1395 1 3 0 8 7
+// @hydro-local hash_bytes h u32 types.hydro 1396 1 0 0 4 6
+// @hydro-local hash_bytes i u64 types.hydro 1397 1 1 0 8 4
+// @loc types.hydro:1395
 align 4
 hash_bytes:
     do
@@ -3518,9 +3521,9 @@ hash_bytes:
         frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s2 := a0
             r_s3 := a1
-        // @loc types.hydro:1394
+        // @loc types.hydro:1396
             movi @r_s0, 2166136261
-        // @loc types.hydro:1395
+        // @loc types.hydro:1397
             t0 = 0
             r_s1 := t0
             t0 := r_s3
@@ -3530,11 +3533,11 @@ hash_bytes:
             if r_s1 >=u t1 then
                 goto .L2
             end
-        // @loc types.hydro:1396
+        // @loc types.hydro:1398
             t0 = mem8[r_s2 + r_s1]
             t0:32 := t0:32
             r_s0 ~= t0
-        // @loc types.hydro:1397
+        // @loc types.hydro:1399
             movi @t0, 16777619
             r_s0 *= t0
             r_s0:32 := r_s0:32
@@ -3542,14 +3545,14 @@ hash_bytes:
             r_s1 += 1
             goto .L0
             .L2:
-        // @loc types.hydro:1399
+        // @loc types.hydro:1401
             if r_s0 == 0 then
-        // @loc types.hydro:1400
+        // @loc types.hydro:1402
             t0 = 1
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1402
+        // @loc types.hydro:1404
             t0 := r_s0
             r0 := t0
         .ret:
@@ -3557,12 +3560,12 @@ hash_bytes:
         ret
     end
 
-// @hydro-local bytes_equal a const*u8 types.hydro 1405 1 1 0 8 7
-// @hydro-local bytes_equal a_len u64 types.hydro 1405 1 3 0 8 7
-// @hydro-local bytes_equal b const*u8 types.hydro 1405 1 2 0 8 7
-// @hydro-local bytes_equal b_len u64 types.hydro 1405 1 4 0 8 7
-// @hydro-local bytes_equal i u64 types.hydro 1409 1 0 0 8 4
-// @loc types.hydro:1405
+// @hydro-local bytes_equal a const*u8 types.hydro 1407 1 1 0 8 7
+// @hydro-local bytes_equal a_len u64 types.hydro 1407 1 3 0 8 7
+// @hydro-local bytes_equal b const*u8 types.hydro 1407 1 2 0 8 7
+// @hydro-local bytes_equal b_len u64 types.hydro 1407 1 4 0 8 7
+// @hydro-local bytes_equal i u64 types.hydro 1411 1 0 0 8 4
+// @loc types.hydro:1407
 align 4
 bytes_equal:
     do
@@ -3575,14 +3578,14 @@ bytes_equal:
             r_s3 := a1
             r_s2 := a2
             r_s4 := a3
-        // @loc types.hydro:1406
+        // @loc types.hydro:1408
             if r_s3 ~= r_s4 then
-        // @loc types.hydro:1407
+        // @loc types.hydro:1409
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1409
+        // @loc types.hydro:1411
             t0 = 0
             r_s0 := t0
             t0 := r_s3
@@ -3592,14 +3595,14 @@ bytes_equal:
             if r_s0 >=u t1 then
                 goto .L5
             end
-        // @loc types.hydro:1410
+        // @loc types.hydro:1412
             t0 = mem8[r_s1 + r_s0]
             mem64[stack + frame.e1] = t0
             t0 = mem8[r_s2 + r_s0]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 ~= t1 then
-        // @loc types.hydro:1411
+        // @loc types.hydro:1413
             t0 = 0
             r0 := t0
             goto .ret
@@ -3608,7 +3611,7 @@ bytes_equal:
             r_s0 += 1
             goto .L3
             .L5:
-        // @loc types.hydro:1414
+        // @loc types.hydro:1416
             t0 = 1
             r0 := t0
         .ret:
@@ -3616,11 +3619,11 @@ bytes_equal:
         ret
     end
 
-// @hydro-local span_equal tree const*Tree types.hydro 1417 1 2 0 8 7
-// @hydro-local span_equal s const*Span types.hydro 1417 1 0 0 8 7
-// @hydro-local span_equal ptr const*u8 types.hydro 1417 1 3 0 8 7
-// @hydro-local span_equal len u64 types.hydro 1417 1 1 0 8 7
-// @loc types.hydro:1417
+// @hydro-local span_equal tree const*Tree types.hydro 1419 1 2 0 8 7
+// @hydro-local span_equal s const*Span types.hydro 1419 1 0 0 8 7
+// @hydro-local span_equal ptr const*u8 types.hydro 1419 1 3 0 8 7
+// @hydro-local span_equal len u64 types.hydro 1419 1 1 0 8 7
+// @loc types.hydro:1419
 align 4
 span_equal:
     do
@@ -3633,15 +3636,15 @@ span_equal:
             r_s0 := a1
             r_s3 := a2
             r_s1 := a3
-        // @loc types.hydro:1418
+        // @loc types.hydro:1420
             t0 = mem32[r_s0 + 4]
             if t0 ~= r_s1 then
-        // @loc types.hydro:1419
+        // @loc types.hydro:1421
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1421
+        // @loc types.hydro:1423
             t0 = mem64[r_s2 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s0]
@@ -3658,9 +3661,9 @@ span_equal:
         ret
     end
 
-// @hydro-local span_ptr tree const*Tree types.hydro 1424 1 0 0 8 7
-// @hydro-local span_ptr s const*Span types.hydro 1424 1 1 0 8 7
-// @loc types.hydro:1424
+// @hydro-local span_ptr tree const*Tree types.hydro 1426 1 0 0 8 7
+// @hydro-local span_ptr s const*Span types.hydro 1426 1 1 0 8 7
+// @loc types.hydro:1426
 align 4
 span_ptr:
     do
@@ -3671,7 +3674,7 @@ span_ptr:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc types.hydro:1425
+        // @loc types.hydro:1427
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s1]
@@ -3683,9 +3686,9 @@ span_ptr:
         ret
     end
 
-// @hydro-local node_ptr tree *Tree types.hydro 1428 1 0 0 8 7
-// @hydro-local node_ptr id i32 types.hydro 1428 1 1 0 4 7
-// @loc types.hydro:1428
+// @hydro-local node_ptr tree *Tree types.hydro 1430 1 0 0 8 7
+// @hydro-local node_ptr id i32 types.hydro 1430 1 1 0 4 7
+// @loc types.hydro:1430
 align 4
 node_ptr:
     do
@@ -3697,11 +3700,11 @@ node_ptr:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc types.hydro:1429
+        // @loc types.hydro:1431
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t1 = 620
+            t1 = 624
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -3711,9 +3714,9 @@ node_ptr:
         ret
     end
 
-// @hydro-local node_const tree const*Tree types.hydro 1432 1 0 0 8 7
-// @hydro-local node_const id i32 types.hydro 1432 1 1 0 4 7
-// @loc types.hydro:1432
+// @hydro-local node_const tree const*Tree types.hydro 1434 1 0 0 8 7
+// @hydro-local node_const id i32 types.hydro 1434 1 1 0 4 7
+// @loc types.hydro:1434
 align 4
 node_const:
     do
@@ -3725,11 +3728,11 @@ node_const:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc types.hydro:1433
+        // @loc types.hydro:1435
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
-            t1 = 620
+            t1 = 624
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -3739,13 +3742,13 @@ node_const:
         ret
     end
 
-// @hydro-local arena_push_str tree *Tree types.hydro 1437 1 1 0 8 7
-// @hydro-local arena_push_str ptr const*u8 types.hydro 1437 1 2 0 8 7
-// @hydro-local arena_push_str len u64 types.hydro 1437 1 3 0 8 7
-// @hydro-local arena_push_str off u32 types.hydro 1444 0 0 0 4 2
-// @hydro-local arena_push_str dst *u8 types.hydro 1445 1 4 0 8 6
-// @hydro-local arena_push_str i u64 types.hydro 1446 1 0 0 8 4
-// @loc types.hydro:1437
+// @hydro-local arena_push_str tree *Tree types.hydro 1439 1 1 0 8 7
+// @hydro-local arena_push_str ptr const*u8 types.hydro 1439 1 2 0 8 7
+// @hydro-local arena_push_str len u64 types.hydro 1439 1 3 0 8 7
+// @hydro-local arena_push_str off u32 types.hydro 1446 0 0 0 4 2
+// @hydro-local arena_push_str dst *u8 types.hydro 1447 1 4 0 8 6
+// @hydro-local arena_push_str i u64 types.hydro 1448 1 0 0 8 4
+// @loc types.hydro:1439
 align 4
 arena_push_str:
     do
@@ -3757,9 +3760,9 @@ arena_push_str:
             r_s1 := a0
             r_s2 := a1
             r_s3 := a2
-        // @loc types.hydro:1438
+        // @loc types.hydro:1440
             if r_s3 == 0 then
-        // @loc types.hydro:1439
+        // @loc types.hydro:1441
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -3767,7 +3770,7 @@ arena_push_str:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:1441
+        // @loc types.hydro:1443
             t0 = mem32[r_s1 + 28]
             t0 += r_s3
             mem64[stack + frame.e0] = t0
@@ -3775,7 +3778,7 @@ arena_push_str:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-        // @loc types.hydro:1442
+        // @loc types.hydro:1444
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3783,17 +3786,17 @@ arena_push_str:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:1444
+        // @loc types.hydro:1446
             t0 = mem32[r_s1 + 28]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:1445
+        // @loc types.hydro:1447
             t0 = mem64[r_s1 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s4 := t0
-        // @loc types.hydro:1446
+        // @loc types.hydro:1448
             t0 = 0
             r_s0 := t0
             t0 := r_s3
@@ -3803,14 +3806,14 @@ arena_push_str:
             if r_s0 >=u t1 then
                 goto .L8
             end
-        // @loc types.hydro:1447
+        // @loc types.hydro:1449
             t0 = mem8[r_s2 + r_s0]
             mem8[r_s4 + r_s0] = t0
             .L7:
             r_s0 += 1
             goto .L6
             .L8:
-        // @loc types.hydro:1449
+        // @loc types.hydro:1451
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -3820,7 +3823,7 @@ arena_push_str:
             t0 += t1
             t0:32 := t0:32
             mem32[r_s1 + 28] = t0
-        // @loc types.hydro:1450
+        // @loc types.hydro:1452
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -3831,15 +3834,15 @@ arena_push_str:
         ret
     end
 
-// @hydro-local tree_init tree *Tree types.hydro 1454 1 0 0 8 7
-// @hydro-local tree_init nodes *Node types.hydro 1454 1 4 0 8 7
-// @hydro-local tree_init node_cap u32 types.hydro 1454 0 0 0 4 3
-// @hydro-local tree_init strings *u8 types.hydro 1454 0 0 8 8 3
-// @hydro-local tree_init str_cap u32 types.hydro 1454 0 0 16 4 3
-// @hydro-local tree_init cap u32 types.hydro 1455 1 3 0 4 6
-// @hydro-local tree_init si u32 types.hydro 1660 1 1 0 4 4
-// @hydro-local tree_init ci u32 types.hydro 1674 1 2 0 4 4
-// @loc types.hydro:1454
+// @hydro-local tree_init tree *Tree types.hydro 1456 1 0 0 8 7
+// @hydro-local tree_init nodes *Node types.hydro 1456 1 4 0 8 7
+// @hydro-local tree_init node_cap u32 types.hydro 1456 0 0 0 4 3
+// @hydro-local tree_init strings *u8 types.hydro 1456 0 0 8 8 3
+// @hydro-local tree_init str_cap u32 types.hydro 1456 0 0 16 4 3
+// @hydro-local tree_init cap u32 types.hydro 1457 1 3 0 4 6
+// @hydro-local tree_init si u32 types.hydro 1662 1 1 0 4 4
+// @hydro-local tree_init ci u32 types.hydro 1676 1 2 0 4 4
+// @loc types.hydro:1456
 align 4
 tree_init:
     do
@@ -3863,193 +3866,178 @@ tree_init:
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
             mem64[stack + frame.l3] = a3
-        // @loc types.hydro:1455
+        // @loc types.hydro:1457
             r_s3 = mem64[stack + frame.l2]
-        // @loc types.hydro:1456
+        // @loc types.hydro:1458
             t0 = 4096
             if r_s3 >u t0 then
-        // @loc types.hydro:1457
+        // @loc types.hydro:1459
             r_s3 = 4096
             end
-        // @loc types.hydro:1459
+        // @loc types.hydro:1461
             t0 := r_s4
             mem64[r_s0] = t0
-        // @loc types.hydro:1460
+        // @loc types.hydro:1462
             t0 := r_s3
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:1461
+        // @loc types.hydro:1463
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:1462
+        // @loc types.hydro:1464
             t0 = mem64[stack + frame.l3]
             mem64[r_s0 + 16] = t0
-        // @loc types.hydro:1463
+        // @loc types.hydro:1465
             t0 = mem64[stack + frame.l4]
             mem32[r_s0 + 24] = t0
-        // @loc types.hydro:1464
+        // @loc types.hydro:1466
             t0 = 0
             mem32[r_s0 + 28] = t0
-        // @loc types.hydro:1465
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            mem32[r_s0 + 32] = t0
-        // @loc types.hydro:1466
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            mem32[r_s0 + 36] = t0
         // @loc types.hydro:1467
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 40] = t0
+            mem32[r_s0 + 32] = t0
         // @loc types.hydro:1468
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 44] = t0
+            mem32[r_s0 + 36] = t0
         // @loc types.hydro:1469
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 48] = t0
+            mem32[r_s0 + 40] = t0
         // @loc types.hydro:1470
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 52] = t0
+            mem32[r_s0 + 44] = t0
         // @loc types.hydro:1471
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 56] = t0
+            mem32[r_s0 + 48] = t0
         // @loc types.hydro:1472
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 60] = t0
+            mem32[r_s0 + 52] = t0
         // @loc types.hydro:1473
-            t0 = 0
-            mem32[r_s0 + 64] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            mem32[r_s0 + 56] = t0
         // @loc types.hydro:1474
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 68] = t0
+            mem32[r_s0 + 60] = t0
         // @loc types.hydro:1475
             t0 = 0
-            mem32[r_s0 + 72] = t0
+            mem32[r_s0 + 64] = t0
         // @loc types.hydro:1476
-            t0 = 0
-            mem32[r_s0 + 76] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            mem32[r_s0 + 68] = t0
         // @loc types.hydro:1477
             t0 = 0
-            mem32[r_s0 + 80] = t0
+            mem32[r_s0 + 72] = t0
         // @loc types.hydro:1478
             t0 = 0
-            mem32[r_s0 + 84] = t0
+            mem32[r_s0 + 76] = t0
         // @loc types.hydro:1479
             t0 = 0
-            mem32[r_s0 + 88] = t0
+            mem32[r_s0 + 80] = t0
         // @loc types.hydro:1480
             t0 = 0
-            mem32[r_s0 + 92] = t0
+            mem32[r_s0 + 84] = t0
         // @loc types.hydro:1481
+            t0 = 0
+            mem32[r_s0 + 88] = t0
+        // @loc types.hydro:1482
+            t0 = 0
+            mem32[r_s0 + 92] = t0
+        // @loc types.hydro:1483
             t0 = 0
             t0:32 := t0:32
             mem32[r_s0 + 96] = t0
-        // @loc types.hydro:1482
+        // @loc types.hydro:1484
             t0 = 0
             t0:32 := t0:32
             mem32[r_s0 + 100] = t0
-        // @loc types.hydro:1483
+        // @loc types.hydro:1485
             movi @t0, 65536
             t0:32 := t0:32
             mem32[r_s0 + 104] = t0
-        // @loc types.hydro:1484
-            t0 = 0
-            mem32[r_s0 + 108] = t0
-        // @loc types.hydro:1485
-            t0 = 0
-            mem32[r_s0 + 112] = t0
         // @loc types.hydro:1486
             t0 = 0
-            mem32[r_s0 + 116] = t0
+            mem32[r_s0 + 108] = t0
         // @loc types.hydro:1487
             t0 = 0
-            mem32[r_s0 + 120] = t0
+            mem32[r_s0 + 112] = t0
         // @loc types.hydro:1488
             t0 = 0
-            mem8[r_s0 + 124] = t0
+            mem32[r_s0 + 116] = t0
         // @loc types.hydro:1489
             t0 = 0
-            mem8[r_s0 + 125] = t0
+            mem32[r_s0 + 120] = t0
         // @loc types.hydro:1490
             t0 = 0
-            mem8[r_s0 + 126] = t0
+            mem8[r_s0 + 124] = t0
         // @loc types.hydro:1491
             t0 = 0
-            mem8[r_s0 + 127] = t0
+            mem8[r_s0 + 125] = t0
         // @loc types.hydro:1492
             t0 = 0
-            mem8[r_s0 + 128] = t0
+            mem8[r_s0 + 126] = t0
         // @loc types.hydro:1493
             t0 = 0
-            mem8[r_s0 + 129] = t0
+            mem8[r_s0 + 127] = t0
         // @loc types.hydro:1494
             t0 = 0
-            mem8[r_s0 + 130] = t0
+            mem8[r_s0 + 128] = t0
         // @loc types.hydro:1495
+            t0 = 0
+            mem8[r_s0 + 129] = t0
+        // @loc types.hydro:1496
+            t0 = 0
+            mem8[r_s0 + 130] = t0
+        // @loc types.hydro:1497
             t0 = 1
             t0 = -t0
             t0 = sext8(t0)
             mem8[r_s0 + 131] = t0
-        // @loc types.hydro:1496
+        // @loc types.hydro:1498
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 132] = t0
-        // @loc types.hydro:1497
-            t0 = 0
-            mem8[r_s0 + 136] = t0
-        // @loc types.hydro:1498
-            t0 = 0
-            mem8[r_s0 + 137] = t0
         // @loc types.hydro:1499
             t0 = 0
-            mem16[r_s0 + 138] = t0
+            mem8[r_s0 + 136] = t0
         // @loc types.hydro:1500
             t0 = 0
-            mem64[r_s0 + 144] = t0
+            mem8[r_s0 + 137] = t0
         // @loc types.hydro:1501
             t0 = 0
-            mem64[r_s0 + 152] = t0
+            mem16[r_s0 + 138] = t0
         // @loc types.hydro:1502
-            t0 := r_s0
-            t0 += 160
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem64[r_s0 + 144] = t0
         // @loc types.hydro:1503
-            t0 := r_s0
-            t0 += 160
-            t0 += 4
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem64[r_s0 + 152] = t0
         // @loc types.hydro:1504
             t0 := r_s0
-            t0 += 168
+            t0 += 160
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1505
             t0 := r_s0
-            t0 += 168
+            t0 += 160
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4058,7 +4046,6 @@ tree_init:
         // @loc types.hydro:1506
             t0 := r_s0
             t0 += 168
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4066,22 +4053,23 @@ tree_init:
         // @loc types.hydro:1507
             t0 := r_s0
             t0 += 168
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1508
             t0 := r_s0
-            t0 += 184
+            t0 += 168
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1509
             t0 := r_s0
-            t0 += 184
-            t0 += 4
+            t0 += 168
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4089,7 +4077,6 @@ tree_init:
         // @loc types.hydro:1510
             t0 := r_s0
             t0 += 184
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4097,25 +4084,41 @@ tree_init:
         // @loc types.hydro:1511
             t0 := r_s0
             t0 += 184
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1512
+            t0 := r_s0
+            t0 += 184
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1513
+            t0 := r_s0
+            t0 += 184
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1514
             t0 = 1
             mem32[r_s0 + 200] = t0
-        // @loc types.hydro:1513
+        // @loc types.hydro:1515
             t0 = 0
             mem32[r_s0 + 204] = t0
-        // @loc types.hydro:1514
+        // @loc types.hydro:1516
             t0 := r_s0
             t0 += 464
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1515
+        // @loc types.hydro:1517
             t0 := r_s0
             t0 += 464
             t0 += 4
@@ -4125,7 +4128,7 @@ tree_init:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1516
+        // @loc types.hydro:1518
             t0 := r_s0
             t0 += 464
             t0 += 8
@@ -4133,7 +4136,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1517
+        // @loc types.hydro:1519
             t0 := r_s0
             t0 += 464
             t0 += 12
@@ -4141,7 +4144,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1518
+        // @loc types.hydro:1520
             t0 := r_s0
             t0 += 464
             t0 += 16
@@ -4149,7 +4152,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1519
+        // @loc types.hydro:1521
             t0 := r_s0
             t0 += 464
             t0 += 16
@@ -4158,14 +4161,14 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1520
+        // @loc types.hydro:1522
             t0 := r_s0
             t0 += 496
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1521
+        // @loc types.hydro:1523
             t0 := r_s0
             t0 += 496
             t0 += 1
@@ -4175,7 +4178,7 @@ tree_init:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1522
+        // @loc types.hydro:1524
             t0 := r_s0
             t0 += 496
             t0 += 2
@@ -4185,7 +4188,7 @@ tree_init:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1523
+        // @loc types.hydro:1525
             t0 := r_s0
             t0 += 496
             t0 += 3
@@ -4193,7 +4196,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1524
+        // @loc types.hydro:1526
             t0 := r_s0
             t0 += 496
             t0 += 4
@@ -4201,7 +4204,7 @@ tree_init:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1525
+        // @loc types.hydro:1527
             t0 := r_s0
             t0 += 496
             t0 += 5
@@ -4209,7 +4212,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1526
+        // @loc types.hydro:1528
             t0 := r_s0
             t0 += 496
             t0 += 6
@@ -4217,7 +4220,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:1527
+        // @loc types.hydro:1529
             t0 := r_s0
             t0 += 496
             t0 += 8
@@ -4227,7 +4230,7 @@ tree_init:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1528
+        // @loc types.hydro:1530
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4235,7 +4238,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1529
+        // @loc types.hydro:1531
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4244,7 +4247,7 @@ tree_init:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1530
+        // @loc types.hydro:1532
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4255,7 +4258,7 @@ tree_init:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1531
+        // @loc types.hydro:1533
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4264,39 +4267,13 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1532
-            t0 := r_s0
-            t0 += 496
-            t0 += 12
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1533
-            t0 := r_s0
-            t0 += 496
-            t0 += 12
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
         // @loc types.hydro:1534
             t0 := r_s0
             t0 += 496
             t0 += 12
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 2
+            t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -4309,7 +4286,7 @@ tree_init:
             t0 += 12
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 3
+            t0 = 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -4320,25 +4297,33 @@ tree_init:
             t0 := r_s0
             t0 += 496
             t0 += 12
-            t0 += 8
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 0
+            t0 = 2
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1537
             t0 := r_s0
             t0 += 496
             t0 += 12
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 0
+            t0 = 3
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1538
             t0 := r_s0
             t0 += 496
             t0 += 12
-            t0 += 16
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4347,7 +4332,7 @@ tree_init:
             t0 := r_s0
             t0 += 496
             t0 += 12
-            t0 += 20
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4356,12 +4341,30 @@ tree_init:
             t0 := r_s0
             t0 += 496
             t0 += 12
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1541
+            t0 := r_s0
+            t0 += 496
+            t0 += 12
+            t0 += 20
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1542
+            t0 := r_s0
+            t0 += 496
+            t0 += 12
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1541
+        // @loc types.hydro:1543
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4370,7 +4373,7 @@ tree_init:
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1542
+        // @loc types.hydro:1544
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4379,7 +4382,7 @@ tree_init:
             t0 = 6
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1543
+        // @loc types.hydro:1545
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4388,7 +4391,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1544
+        // @loc types.hydro:1546
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -4397,14 +4400,14 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1545
+        // @loc types.hydro:1547
             t0 := r_s0
             t0 += 3672
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1546
+        // @loc types.hydro:1548
             t0 := r_s0
             t0 += 3672
             t0 += 1
@@ -4412,7 +4415,7 @@ tree_init:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1547
+        // @loc types.hydro:1549
             t0 := r_s0
             t0 += 3672
             t0 += 2
@@ -4420,7 +4423,7 @@ tree_init:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1548
+        // @loc types.hydro:1550
             t0 := r_s0
             t0 += 3672
             t0 += 3
@@ -4428,7 +4431,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1549
+        // @loc types.hydro:1551
             t0 := r_s0
             t0 += 3672
             t0 += 4
@@ -4438,7 +4441,7 @@ tree_init:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1550
+        // @loc types.hydro:1552
             t0 := r_s0
             t0 += 3672
             t0 += 8
@@ -4448,7 +4451,7 @@ tree_init:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1551
+        // @loc types.hydro:1553
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4456,7 +4459,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1552
+        // @loc types.hydro:1554
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4465,7 +4468,7 @@ tree_init:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1553
+        // @loc types.hydro:1555
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4476,7 +4479,7 @@ tree_init:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1554
+        // @loc types.hydro:1556
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4485,39 +4488,13 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1555
-            t0 := r_s0
-            t0 += 3672
-            t0 += 12
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1556
-            t0 := r_s0
-            t0 += 3672
-            t0 += 12
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
         // @loc types.hydro:1557
             t0 := r_s0
             t0 += 3672
             t0 += 12
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 2
+            t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -4530,7 +4507,7 @@ tree_init:
             t0 += 12
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 3
+            t0 = 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -4541,25 +4518,33 @@ tree_init:
             t0 := r_s0
             t0 += 3672
             t0 += 12
-            t0 += 8
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 0
+            t0 = 2
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1560
             t0 := r_s0
             t0 += 3672
             t0 += 12
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 0
+            t0 = 3
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1561
             t0 := r_s0
             t0 += 3672
             t0 += 12
-            t0 += 16
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4568,7 +4553,7 @@ tree_init:
             t0 := r_s0
             t0 += 3672
             t0 += 12
-            t0 += 20
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4577,7 +4562,7 @@ tree_init:
             t0 := r_s0
             t0 += 3672
             t0 += 12
-            t0 += 24
+            t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4586,12 +4571,30 @@ tree_init:
             t0 := r_s0
             t0 += 3672
             t0 += 12
+            t0 += 20
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1565
+            t0 := r_s0
+            t0 += 3672
+            t0 += 12
+            t0 += 24
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1566
+            t0 := r_s0
+            t0 += 3672
+            t0 += 12
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 6
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1565
+        // @loc types.hydro:1567
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4600,7 +4603,7 @@ tree_init:
             t0 = 6
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1566
+        // @loc types.hydro:1568
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4609,7 +4612,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1567
+        // @loc types.hydro:1569
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -4618,28 +4621,10 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1568
-            t0 := r_s0
-            t0 += 3672
-            t0 += 56
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:1569
-            t0 := r_s0
-            t0 += 3672
-            t0 += 56
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
         // @loc types.hydro:1570
             t0 := r_s0
             t0 += 3672
             t0 += 56
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4648,30 +4633,32 @@ tree_init:
             t0 := r_s0
             t0 += 3672
             t0 += 56
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1572
             t0 := r_s0
-            t0 += 3776
+            t0 += 3672
+            t0 += 56
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem32[t1] = t0
         // @loc types.hydro:1573
             t0 := r_s0
-            t0 += 3776
-            t0 += 1
+            t0 += 3672
+            t0 += 56
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem32[t1] = t0
         // @loc types.hydro:1574
             t0 := r_s0
             t0 += 3776
-            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4679,7 +4666,7 @@ tree_init:
         // @loc types.hydro:1575
             t0 := r_s0
             t0 += 3776
-            t0 += 3
+            t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4687,7 +4674,7 @@ tree_init:
         // @loc types.hydro:1576
             t0 := r_s0
             t0 += 3776
-            t0 += 10
+            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4695,15 +4682,15 @@ tree_init:
         // @loc types.hydro:1577
             t0 := r_s0
             t0 += 3776
-            t0 += 11
+            t0 += 3
             mem64[stack + frame.e0] = t0
-            t0 = 15
+            t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:1578
             t0 := r_s0
             t0 += 3776
-            t0 += 12
+            t0 += 10
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4711,15 +4698,15 @@ tree_init:
         // @loc types.hydro:1579
             t0 := r_s0
             t0 += 3776
-            t0 += 13
+            t0 += 11
             mem64[stack + frame.e0] = t0
-            t0 = 2
+            t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:1580
             t0 := r_s0
             t0 += 3776
-            t0 += 14
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4727,12 +4714,28 @@ tree_init:
         // @loc types.hydro:1581
             t0 := r_s0
             t0 += 3776
+            t0 += 13
+            mem64[stack + frame.e0] = t0
+            t0 = 2
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:1582
+            t0 := r_s0
+            t0 += 3776
+            t0 += 14
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:1583
+            t0 := r_s0
+            t0 += 3776
             t0 += 15
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1582
+        // @loc types.hydro:1584
             t0 := r_s0
             t0 += 3776
             t0 += 16
@@ -4740,7 +4743,7 @@ tree_init:
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1583
+        // @loc types.hydro:1585
             t0 := r_s0
             t0 += 3776
             t0 += 16
@@ -4749,7 +4752,7 @@ tree_init:
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1584
+        // @loc types.hydro:1586
             t0 := r_s0
             t0 += 3776
             t0 += 16
@@ -4758,39 +4761,13 @@ tree_init:
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1585
+        // @loc types.hydro:1587
             t0 := r_s0
             t0 += 3776
             t0 += 16
             t0 += 3
             mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1586
-            t0 := r_s0
-            t0 += 3776
-            t0 += 16
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 15
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1587
-            t0 := r_s0
-            t0 += 3776
-            t0 += 16
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:1588
@@ -4799,7 +4776,7 @@ tree_init:
             t0 += 16
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 2
+            t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -4812,7 +4789,7 @@ tree_init:
             t0 += 16
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 3
+            t0 = 1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
@@ -4823,25 +4800,33 @@ tree_init:
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 8
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 0
+            t0 = 2
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = 15
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1591
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = 0
+            t0 = 3
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = 15
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1592
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 16
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4850,7 +4835,7 @@ tree_init:
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 20
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4859,7 +4844,7 @@ tree_init:
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 24
+            t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4868,7 +4853,7 @@ tree_init:
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 28
+            t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4877,16 +4862,16 @@ tree_init:
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 32
+            t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = 8
+            t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1597
             t0 := r_s0
             t0 += 3776
             t0 += 16
-            t0 += 36
+            t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4895,33 +4880,33 @@ tree_init:
             t0 := r_s0
             t0 += 3776
             t0 += 16
+            t0 += 32
+            mem64[stack + frame.e0] = t0
+            t0 = 8
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1599
+            t0 := r_s0
+            t0 += 3776
+            t0 += 16
+            t0 += 36
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1600
+            t0 := r_s0
+            t0 += 3776
+            t0 += 16
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1599
-            t0 := r_s0
-            t1 = 4312
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1600
-            t0 := r_s0
-            t1 = 4312
-            t0 += t1
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
         // @loc types.hydro:1601
             t0 := r_s0
             t1 = 4312
             t0 += t1
-            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4930,7 +4915,7 @@ tree_init:
             t0 := r_s0
             t1 = 4312
             t0 += t1
-            t0 += 3
+            t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4939,25 +4924,25 @@ tree_init:
             t0 := r_s0
             t1 = 4312
             t0 += t1
-            t0 += 4
+            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
+            mem8[t1] = t0
         // @loc types.hydro:1604
             t0 := r_s0
             t1 = 4312
             t0 += t1
-            t0 += 6
+            t0 += 3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
+            mem8[t1] = t0
         // @loc types.hydro:1605
             t0 := r_s0
             t1 = 4312
             t0 += t1
-            t0 += 8
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4966,12 +4951,30 @@ tree_init:
             t0 := r_s0
             t1 = 4312
             t0 += t1
+            t0 += 6
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem16[t1] = t0
+        // @loc types.hydro:1607
+            t0 := r_s0
+            t1 = 4312
+            t0 += t1
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem16[t1] = t0
+        // @loc types.hydro:1608
+            t0 := r_s0
+            t1 = 4312
+            t0 += t1
             t0 += 10
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1607
+        // @loc types.hydro:1609
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -4980,7 +4983,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1608
+        // @loc types.hydro:1610
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -4991,31 +4994,11 @@ tree_init:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:1609
-            t0 := r_s0
-            t1 = 4312
-            t0 += t1
-            t0 += 20
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:1610
-            t0 := r_s0
-            t1 = 4312
-            t0 += t1
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
         // @loc types.hydro:1611
             t0 := r_s0
             t1 = 4312
             t0 += t1
-            t0 += 28
+            t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 1
             t0 = -t0
@@ -5026,48 +5009,50 @@ tree_init:
             t0 := r_s0
             t1 = 4312
             t0 += t1
+            t0 += 24
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1613
+            t0 := r_s0
+            t1 = 4312
+            t0 += t1
+            t0 += 28
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1614
+            t0 := r_s0
+            t1 = 4312
+            t0 += t1
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc types.hydro:1613
-            t0 = 0
-            mem64[r_s0 + 9392] = t0
-        // @loc types.hydro:1614
-            t0 = 0
-            mem32[r_s0 + 9400] = t0
         // @loc types.hydro:1615
             t0 = 0
-            mem64[r_s0 + 10400] = t0
+            mem64[r_s0 + 9392] = t0
         // @loc types.hydro:1616
             t0 = 0
-            mem32[r_s0 + 10408] = t0
+            mem32[r_s0 + 9400] = t0
         // @loc types.hydro:1617
             t0 = 0
-            mem32[r_s0 + 10412] = t0
+            mem64[r_s0 + 10400] = t0
         // @loc types.hydro:1618
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 10408] = t0
         // @loc types.hydro:1619
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            t0 += 4
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 10412] = t0
         // @loc types.hydro:1620
             t0 := r_s0
             t1 = 10416
             t0 += t1
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5076,24 +5061,25 @@ tree_init:
             t0 := r_s0
             t1 = 10416
             t0 += t1
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1622
             t0 := r_s0
-            t1 = 10432
+            t1 = 10416
             t0 += t1
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1623
             t0 := r_s0
-            t1 = 10432
+            t1 = 10416
             t0 += t1
-            t0 += 4
+            t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5102,7 +5088,6 @@ tree_init:
             t0 := r_s0
             t1 = 10432
             t0 += t1
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5111,12 +5096,30 @@ tree_init:
             t0 := r_s0
             t1 = 10432
             t0 += t1
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:1626
+            t0 := r_s0
+            t1 = 10432
+            t0 += t1
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1627
+            t0 := r_s0
+            t1 = 10432
+            t0 += t1
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:1628
             t0 := r_s0
             t1 = 10448
             t0 += t1
@@ -5124,7 +5127,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1627
+        // @loc types.hydro:1629
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -5132,7 +5135,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1628
+        // @loc types.hydro:1630
             t0 := r_s0
             t1 = 10450
             t0 += t1
@@ -5140,7 +5143,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1629
+        // @loc types.hydro:1631
             t0 := r_s0
             t1 = 10451
             t0 += t1
@@ -5148,7 +5151,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1630
+        // @loc types.hydro:1632
             t0 := r_s0
             t1 = 10452
             t0 += t1
@@ -5156,7 +5159,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:1631
+        // @loc types.hydro:1633
             t0 := r_s0
             t1 = 10454
             t0 += t1
@@ -5164,7 +5167,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:1632
+        // @loc types.hydro:1634
             t0 := r_s0
             t1 = 10456
             t0 += t1
@@ -5172,7 +5175,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:1633
+        // @loc types.hydro:1635
             t0 := r_s0
             t1 = 10458
             t0 += t1
@@ -5180,7 +5183,7 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1634
+        // @loc types.hydro:1636
             t0 := r_s0
             t1 = 10459
             t0 += t1
@@ -5188,35 +5191,35 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1635
+        // @loc types.hydro:1637
             t0 = 0
             mem32[r_s0 + 9404] = t0
-        // @loc types.hydro:1636
+        // @loc types.hydro:1638
             t0 = 0
             t0:32 := t0:32
             mem32[r_s0 + 9408] = t0
-        // @loc types.hydro:1637
+        // @loc types.hydro:1639
             t0 = 0
             t0:32 := t0:32
             mem32[r_s0 + 9412] = t0
-        // @loc types.hydro:1638
+        // @loc types.hydro:1640
             movi @t0, 65536
             t0:32 := t0:32
             mem32[r_s0 + 9416] = t0
-        // @loc types.hydro:1639
+        // @loc types.hydro:1641
             t0 = 0
             mem32[r_s0 + 9420] = t0
-        // @loc types.hydro:1640
+        // @loc types.hydro:1642
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 9424] = t0
-        // @loc types.hydro:1641
+        // @loc types.hydro:1643
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 9428] = t0
-        // @loc types.hydro:1642
+        // @loc types.hydro:1644
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -5224,27 +5227,10 @@ tree_init:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1643
+        // @loc types.hydro:1645
             t0 := r_s0
             t1 = 9433
             t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1644
-            t0 := r_s0
-            t1 = 9434
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1645
-            t0 := r_s0
-            t1 = 9434
-            t0 += t1
-            t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5253,7 +5239,6 @@ tree_init:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5262,7 +5247,7 @@ tree_init:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 3
+            t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5271,7 +5256,7 @@ tree_init:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 4
+            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -5280,42 +5265,60 @@ tree_init:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 5
+            t0 += 3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:1650
+            t0 := r_s0
+            t1 = 9434
+            t0 += t1
+            t0 += 4
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            mem64[r_s0 + 9440] = t0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1651
+            t0 := r_s0
+            t1 = 9434
+            t0 += t1
+            t0 += 5
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            mem64[r_s0 + 9448] = t0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
         // @loc types.hydro:1652
             t0 = 0
-            mem64[r_s0 + 9456] = t0
+            mem64[r_s0 + 9440] = t0
         // @loc types.hydro:1653
             t0 = 0
-            mem64[r_s0 + 9464] = t0
+            mem64[r_s0 + 9448] = t0
         // @loc types.hydro:1654
+            t0 = 0
+            mem64[r_s0 + 9456] = t0
+        // @loc types.hydro:1655
+            t0 = 0
+            mem64[r_s0 + 9464] = t0
+        // @loc types.hydro:1656
             t0 := r_s0
             t0 += 496
             t0 += 3144
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:1655
+        // @loc types.hydro:1657
             t0 := r_s0
             t0 += 3672
             t0 += 72
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:1656
+        // @loc types.hydro:1658
             t0 := r_s0
             t0 += 3776
             t0 += 504
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:1657
+        // @loc types.hydro:1659
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -5323,19 +5326,19 @@ tree_init:
             t0 += t1
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:1658
+        // @loc types.hydro:1660
             t0 := r_s0
             t1 = 9472
             t0 += t1
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:1659
+        // @loc types.hydro:1661
             t0 := r_s0
             t1 = 9504
             t0 += t1
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:1660
+        // @loc types.hydro:1662
             t0 = 0
             r_s1 := t0
             t0 = 4
@@ -5345,37 +5348,6 @@ tree_init:
             if r_s1 >=u t1 then
                 goto .L11
             end
-        // @loc types.hydro:1661
-            t0 := r_s0
-            t1 = 9536
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s1
-            t1 = 56
-            t0 *= t1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc types.hydro:1662
-            t0 := r_s0
-            t1 = 9536
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s1
-            t1 = 56
-            t0 *= t1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 += 4
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
         // @loc types.hydro:1663
             t0 := r_s0
             t1 = 9536
@@ -5386,9 +5358,10 @@ tree_init:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 8
             mem64[stack + frame.e1] = t0
-            t0 = 0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
         // @loc types.hydro:1664
@@ -5401,7 +5374,7 @@ tree_init:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5416,11 +5389,11 @@ tree_init:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 16
+            t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
-            mem64[t1] = t0
+            mem32[t1] = t0
         // @loc types.hydro:1666
             t0 := r_s0
             t1 = 9536
@@ -5431,7 +5404,7 @@ tree_init:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 24
+            t0 += 12
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5446,12 +5419,11 @@ tree_init:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 24
-            t0 += 4
+            t0 += 16
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
+            mem64[t1] = t0
         // @loc types.hydro:1668
             t0 := r_s0
             t1 = 9536
@@ -5463,7 +5435,6 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 24
-            t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5479,7 +5450,7 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 24
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5495,7 +5466,7 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 24
-            t0 += 16
+            t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5511,12 +5482,44 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 24
-            t0 += 20
+            t0 += 12
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
         // @loc types.hydro:1672
+            t0 := r_s0
+            t1 = 9536
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 := r_s1
+            t1 = 56
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 24
+            t0 += 16
+            mem64[stack + frame.e1] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc types.hydro:1673
+            t0 := r_s0
+            t1 = 9536
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 := r_s1
+            t1 = 56
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 24
+            t0 += 20
+            mem64[stack + frame.e1] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc types.hydro:1674
             t0 := r_s0
             t1 = 9536
             t0 += t1
@@ -5537,7 +5540,7 @@ tree_init:
             r_s1:32 := r_s1:32
             goto .L9
             .L11:
-        // @loc types.hydro:1674
+        // @loc types.hydro:1676
             t0 = 0
             r_s2 := t0
             t0 = 16
@@ -5547,7 +5550,7 @@ tree_init:
             if r_s2 >=u t1 then
                 goto .L14
             end
-        // @loc types.hydro:1675
+        // @loc types.hydro:1677
             t0 := r_s0
             t1 = 9760
             t0 += t1
@@ -5563,36 +5566,6 @@ tree_init:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1676
-            t0 := r_s0
-            t1 = 9760
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s2
-            t1 = 40
-            t0 *= t1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 += 4
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc types.hydro:1677
-            t0 := r_s0
-            t1 = 9760
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s2
-            t1 = 40
-            t0 *= t1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 += 8
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
         // @loc types.hydro:1678
             t0 := r_s0
             t1 = 9760
@@ -5603,7 +5576,6 @@ tree_init:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 8
             t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -5620,7 +5592,6 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 8
-            t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5636,7 +5607,7 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 8
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -5652,12 +5623,44 @@ tree_init:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 8
+            t0 += 8
+            mem64[stack + frame.e1] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc types.hydro:1682
+            t0 := r_s0
+            t1 = 9760
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 := r_s2
+            t1 = 40
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 8
+            t0 += 12
+            mem64[stack + frame.e1] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc types.hydro:1683
+            t0 := r_s0
+            t1 = 9760
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 := r_s2
+            t1 = 40
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 8
             t0 += 16
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
-        // @loc types.hydro:1682
+        // @loc types.hydro:1684
             t0 := r_s0
             t1 = 9760
             t0 += t1
@@ -5678,7 +5681,7 @@ tree_init:
             r_s2:32 := r_s2:32
             goto .L12
             .L14:
-        // @loc types.hydro:1684
+        // @loc types.hydro:1686
             t0 = 0
             r0 := t0
         .ret:
@@ -5686,8 +5689,8 @@ tree_init:
         ret
     end
 
-// @hydro-local overlay_anim_init a *OverlayAnim types.hydro 1687 1 0 0 8 7
-// @loc types.hydro:1687
+// @hydro-local overlay_anim_init a *OverlayAnim types.hydro 1689 1 0 0 8 7
+// @loc types.hydro:1689
 align 4
 overlay_anim_init:
     do
@@ -5697,28 +5700,28 @@ overlay_anim_init:
         let r_s0 @ abi.s0
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:1688
-            t0 = 0
-            mem32[r_s0] = t0
-        // @loc types.hydro:1689
-            t0 = 0
-            mem32[r_s0 + 4] = t0
         // @loc types.hydro:1690
             t0 = 0
-            mem32[r_s0 + 8] = t0
+            mem32[r_s0] = t0
         // @loc types.hydro:1691
             t0 = 0
-            mem8[r_s0 + 12] = t0
+            mem32[r_s0 + 4] = t0
         // @loc types.hydro:1692
             t0 = 0
-            mem8[r_s0 + 13] = t0
+            mem32[r_s0 + 8] = t0
         // @loc types.hydro:1693
             t0 = 0
-            mem16[r_s0 + 14] = t0
+            mem8[r_s0 + 12] = t0
         // @loc types.hydro:1694
             t0 = 0
-            mem64[r_s0 + 16] = t0
+            mem8[r_s0 + 13] = t0
         // @loc types.hydro:1695
+            t0 = 0
+            mem16[r_s0 + 14] = t0
+        // @loc types.hydro:1696
+            t0 = 0
+            mem64[r_s0 + 16] = t0
+        // @loc types.hydro:1697
             t0 = 0
             mem64[r_s0 + 24] = t0
         .ret:
@@ -5726,10 +5729,10 @@ overlay_anim_init:
         ret
     end
 
-// @hydro-local overlay_anim_start_open tree const*Tree types.hydro 1698 1 1 0 8 7
-// @hydro-local overlay_anim_start_open a *OverlayAnim types.hydro 1698 1 0 0 8 7
-// @hydro-local overlay_anim_start_open dur_ns u64 types.hydro 1698 1 2 0 8 7
-// @loc types.hydro:1698
+// @hydro-local overlay_anim_start_open tree const*Tree types.hydro 1700 1 1 0 8 7
+// @hydro-local overlay_anim_start_open a *OverlayAnim types.hydro 1700 1 0 0 8 7
+// @hydro-local overlay_anim_start_open dur_ns u64 types.hydro 1700 1 2 0 8 7
+// @loc types.hydro:1700
 align 4
 overlay_anim_start_open:
     do
@@ -5741,10 +5744,10 @@ overlay_anim_start_open:
             r_s1 := a0
             r_s0 := a1
             r_s2 := a2
-        // @loc types.hydro:1699
+        // @loc types.hydro:1701
             t0 = 0
             mem8[r_s0 + 12] = t0
-        // @loc types.hydro:1700
+        // @loc types.hydro:1702
             t0 = mem32[r_s1 + 9404]
             if t0 ~= 0 then
                 goto .L15
@@ -5756,46 +5759,46 @@ overlay_anim_start_open:
             if r_s2 <=u 0 then
                 goto .L15
             end
-        // @loc types.hydro:1701
+        // @loc types.hydro:1703
             t0 = 0
             mem32[r_s0] = t0
-        // @loc types.hydro:1702
+        // @loc types.hydro:1704
             t0 = 0
             mem32[r_s0 + 4] = t0
-        // @loc types.hydro:1703
+        // @loc types.hydro:1705
             movi @t0, 65536
             t0:32 := t0:32
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:1704
+        // @loc types.hydro:1706
             t0 = 1
             mem8[r_s0 + 13] = t0
-        // @loc types.hydro:1705
+        // @loc types.hydro:1707
             t0 = mem64[r_s1 + 9440]
             mem64[r_s0 + 16] = t0
-        // @loc types.hydro:1706
+        // @loc types.hydro:1708
             t0 := r_s2
             mem64[r_s0 + 24] = t0
             goto .L16
             .L15:
-        // @loc types.hydro:1708
-            movi @t0, 65536
-            t0:32 := t0:32
-            mem32[r_s0] = t0
-        // @loc types.hydro:1709
-            movi @t0, 65536
-            t0:32 := t0:32
-            mem32[r_s0 + 4] = t0
         // @loc types.hydro:1710
             movi @t0, 65536
             t0:32 := t0:32
-            mem32[r_s0 + 8] = t0
+            mem32[r_s0] = t0
         // @loc types.hydro:1711
+            movi @t0, 65536
+            t0:32 := t0:32
+            mem32[r_s0 + 4] = t0
+        // @loc types.hydro:1712
+            movi @t0, 65536
+            t0:32 := t0:32
+            mem32[r_s0 + 8] = t0
+        // @loc types.hydro:1713
             t0 = 0
             mem8[r_s0 + 13] = t0
-        // @loc types.hydro:1712
+        // @loc types.hydro:1714
             t0 = 0
             mem64[r_s0 + 16] = t0
-        // @loc types.hydro:1713
+        // @loc types.hydro:1715
             t0 = 0
             mem64[r_s0 + 24] = t0
             .L16:
@@ -5804,10 +5807,10 @@ overlay_anim_start_open:
         ret
     end
 
-// @hydro-local overlay_anim_start_close tree const*Tree types.hydro 1718 1 1 0 8 7
-// @hydro-local overlay_anim_start_close a *OverlayAnim types.hydro 1718 1 0 0 8 7
-// @hydro-local overlay_anim_start_close dur_ns u64 types.hydro 1718 1 2 0 8 7
-// @loc types.hydro:1718
+// @hydro-local overlay_anim_start_close tree const*Tree types.hydro 1720 1 1 0 8 7
+// @hydro-local overlay_anim_start_close a *OverlayAnim types.hydro 1720 1 0 0 8 7
+// @hydro-local overlay_anim_start_close dur_ns u64 types.hydro 1720 1 2 0 8 7
+// @loc types.hydro:1720
 align 4
 overlay_anim_start_close:
     do
@@ -5819,7 +5822,7 @@ overlay_anim_start_close:
             r_s1 := a0
             r_s0 := a1
             r_s2 := a2
-        // @loc types.hydro:1719
+        // @loc types.hydro:1721
             t0 = mem32[r_s1 + 9404]
             if t0 ~= 0 then
                 goto .L17
@@ -5835,37 +5838,37 @@ overlay_anim_start_close:
             if t0 <=u 0 then
                 goto .L17
             end
-        // @loc types.hydro:1720
+        // @loc types.hydro:1722
             t0 = mem8[r_s0 + 12]
             if t0 == 0 then
-        // @loc types.hydro:1721
+        // @loc types.hydro:1723
             t0 = 1
             mem8[r_s0 + 12] = t0
-        // @loc types.hydro:1722
+        // @loc types.hydro:1724
             t0 = 1
             mem8[r_s0 + 13] = t0
-        // @loc types.hydro:1723
+        // @loc types.hydro:1725
             t0 = mem32[r_s0]
             mem32[r_s0 + 4] = t0
-        // @loc types.hydro:1724
+        // @loc types.hydro:1726
             t0 = 0
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:1725
+        // @loc types.hydro:1727
             t0 = mem64[r_s1 + 9440]
             mem64[r_s0 + 16] = t0
-        // @loc types.hydro:1726
+        // @loc types.hydro:1728
             t0 := r_s2
             mem64[r_s0 + 24] = t0
             end
-        // @loc types.hydro:1728
+        // @loc types.hydro:1730
             t0 = 1
             r0 := t0
             goto .ret
             .L17:
-        // @loc types.hydro:1730
+        // @loc types.hydro:1732
             a0 := r_s0
             invoke overlay_anim_init
-        // @loc types.hydro:1731
+        // @loc types.hydro:1733
             t0 = 0
             r0 := t0
         .ret:
@@ -5873,10 +5876,10 @@ overlay_anim_start_close:
         ret
     end
 
-// @hydro-local find_scroll_anim tree const*Tree types.hydro 1734 1 1 0 8 7
-// @hydro-local find_scroll_anim node_id i32 types.hydro 1734 1 2 0 4 7
-// @hydro-local find_scroll_anim si u32 types.hydro 1738 1 0 0 4 4
-// @loc types.hydro:1734
+// @hydro-local find_scroll_anim tree const*Tree types.hydro 1736 1 1 0 8 7
+// @hydro-local find_scroll_anim node_id i32 types.hydro 1736 1 2 0 4 7
+// @hydro-local find_scroll_anim si u32 types.hydro 1740 1 0 0 4 4
+// @loc types.hydro:1736
 align 4
 find_scroll_anim:
     do
@@ -5888,14 +5891,14 @@ find_scroll_anim:
             r_s1 := a0
             r_s2 := a1
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:1735
+        // @loc types.hydro:1737
             if r_s2 <s 0 then
-        // @loc types.hydro:1736
+        // @loc types.hydro:1738
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1738
+        // @loc types.hydro:1740
             t0 = 0
             r_s0 := t0
             t0 = 4
@@ -5905,7 +5908,7 @@ find_scroll_anim:
             if r_s0 >=u t1 then
                 goto .L20
             end
-        // @loc types.hydro:1739
+        // @loc types.hydro:1741
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -5917,7 +5920,7 @@ find_scroll_anim:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:1740
+        // @loc types.hydro:1742
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -5935,7 +5938,7 @@ find_scroll_anim:
             r_s0:32 := r_s0:32
             goto .L18
             .L20:
-        // @loc types.hydro:1743
+        // @loc types.hydro:1745
             t0 = 0
             r0 := t0
         .ret:
@@ -5943,10 +5946,10 @@ find_scroll_anim:
         ret
     end
 
-// @hydro-local cancel_scroll_anim_for_node tree *Tree types.hydro 1746 1 1 0 8 7
-// @hydro-local cancel_scroll_anim_for_node node_id i32 types.hydro 1746 1 2 0 4 7
-// @hydro-local cancel_scroll_anim_for_node si u32 types.hydro 1748 1 0 0 4 4
-// @loc types.hydro:1746
+// @hydro-local cancel_scroll_anim_for_node tree *Tree types.hydro 1748 1 1 0 8 7
+// @hydro-local cancel_scroll_anim_for_node node_id i32 types.hydro 1748 1 2 0 4 7
+// @hydro-local cancel_scroll_anim_for_node si u32 types.hydro 1750 1 0 0 4 4
+// @loc types.hydro:1748
 align 4
 cancel_scroll_anim_for_node:
     do
@@ -5958,11 +5961,11 @@ cancel_scroll_anim_for_node:
             r_s1 := a0
             r_s2 := a1
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:1747
+        // @loc types.hydro:1749
             if r_s2 <s 0 then
             goto .ret
             end
-        // @loc types.hydro:1748
+        // @loc types.hydro:1750
             t0 = 0
             r_s0 := t0
             t0 = 4
@@ -5972,7 +5975,7 @@ cancel_scroll_anim_for_node:
             if r_s0 >=u t1 then
                 goto .L23
             end
-        // @loc types.hydro:1749
+        // @loc types.hydro:1751
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -5984,7 +5987,7 @@ cancel_scroll_anim_for_node:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:1750
+        // @loc types.hydro:1752
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -6000,7 +6003,7 @@ cancel_scroll_anim_for_node:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1751
+        // @loc types.hydro:1753
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -6015,7 +6018,7 @@ cancel_scroll_anim_for_node:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1752
+        // @loc types.hydro:1754
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -6030,7 +6033,7 @@ cancel_scroll_anim_for_node:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1753
+        // @loc types.hydro:1755
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -6045,7 +6048,7 @@ cancel_scroll_anim_for_node:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1754
+        // @loc types.hydro:1756
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -6072,10 +6075,10 @@ cancel_scroll_anim_for_node:
         ret
     end
 
-// @hydro-local find_ctrl_anim tree const*Tree types.hydro 1759 1 1 0 8 7
-// @hydro-local find_ctrl_anim node_id i32 types.hydro 1759 1 2 0 4 7
-// @hydro-local find_ctrl_anim ci u32 types.hydro 1763 1 0 0 4 4
-// @loc types.hydro:1759
+// @hydro-local find_ctrl_anim tree const*Tree types.hydro 1761 1 1 0 8 7
+// @hydro-local find_ctrl_anim node_id i32 types.hydro 1761 1 2 0 4 7
+// @hydro-local find_ctrl_anim ci u32 types.hydro 1765 1 0 0 4 4
+// @loc types.hydro:1761
 align 4
 find_ctrl_anim:
     do
@@ -6087,9 +6090,9 @@ find_ctrl_anim:
             r_s1 := a0
             r_s2 := a1
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:1760
+        // @loc types.hydro:1762
             if r_s2 <s 0 then
-        // @loc types.hydro:1761
+        // @loc types.hydro:1763
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6097,7 +6100,7 @@ find_ctrl_anim:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:1763
+        // @loc types.hydro:1765
             t0 = 0
             r_s0 := t0
             t0 = 16
@@ -6107,7 +6110,7 @@ find_ctrl_anim:
             if r_s0 >=u t1 then
                 goto .L26
             end
-        // @loc types.hydro:1764
+        // @loc types.hydro:1766
             t0 := r_s1
             t1 = 9760
             t0 += t1
@@ -6141,7 +6144,7 @@ find_ctrl_anim:
             if t0 ~= r_s2 then
                 goto .L27
             end
-        // @loc types.hydro:1765
+        // @loc types.hydro:1767
             t0 := r_s1
             t1 = 9760
             t0 += t1
@@ -6164,7 +6167,7 @@ find_ctrl_anim:
             r_s0:32 := r_s0:32
             goto .L24
             .L26:
-        // @loc types.hydro:1768
+        // @loc types.hydro:1770
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6175,10 +6178,10 @@ find_ctrl_anim:
         ret
     end
 
-// @hydro-local cancel_ctrl_anim_for_node tree *Tree types.hydro 1771 1 1 0 8 7
-// @hydro-local cancel_ctrl_anim_for_node node_id i32 types.hydro 1771 1 2 0 4 7
-// @hydro-local cancel_ctrl_anim_for_node ci u32 types.hydro 1773 1 0 0 4 4
-// @loc types.hydro:1771
+// @hydro-local cancel_ctrl_anim_for_node tree *Tree types.hydro 1773 1 1 0 8 7
+// @hydro-local cancel_ctrl_anim_for_node node_id i32 types.hydro 1773 1 2 0 4 7
+// @hydro-local cancel_ctrl_anim_for_node ci u32 types.hydro 1775 1 0 0 4 4
+// @loc types.hydro:1773
 align 4
 cancel_ctrl_anim_for_node:
     do
@@ -6190,11 +6193,11 @@ cancel_ctrl_anim_for_node:
             r_s1 := a0
             r_s2 := a1
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:1772
+        // @loc types.hydro:1774
             if r_s2 <s 0 then
             goto .ret
             end
-        // @loc types.hydro:1773
+        // @loc types.hydro:1775
             t0 = 0
             r_s0 := t0
             t0 = 16
@@ -6204,7 +6207,7 @@ cancel_ctrl_anim_for_node:
             if r_s0 >=u t1 then
                 goto .L30
             end
-        // @loc types.hydro:1774
+        // @loc types.hydro:1776
             t0 := r_s1
             t1 = 9760
             t0 += t1
@@ -6216,7 +6219,7 @@ cancel_ctrl_anim_for_node:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:1775
+        // @loc types.hydro:1777
             t0 := r_s1
             t1 = 9760
             t0 += t1
@@ -6232,37 +6235,6 @@ cancel_ctrl_anim_for_node:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1776
-            t0 := r_s1
-            t1 = 9760
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = 40
-            t0 *= t1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 += 8
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc types.hydro:1777
-            t0 := r_s1
-            t1 = 9760
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = 40
-            t0 *= t1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 += 8
-            t0 += 4
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
         // @loc types.hydro:1778
             t0 := r_s1
             t1 = 9760
@@ -6273,7 +6245,6 @@ cancel_ctrl_anim_for_node:
             t0 *= t1
             t1 = mem64[stack + frame.e1]
             t0 += t1
-            t0 += 8
             t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -6290,7 +6261,7 @@ cancel_ctrl_anim_for_node:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 8
-            t0 += 12
+            t0 += 4
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
@@ -6306,12 +6277,44 @@ cancel_ctrl_anim_for_node:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 8
+            t0 += 8
+            mem64[stack + frame.e1] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc types.hydro:1781
+            t0 := r_s1
+            t1 = 9760
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 := r_s0
+            t1 = 40
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 8
+            t0 += 12
+            mem64[stack + frame.e1] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc types.hydro:1782
+            t0 := r_s1
+            t1 = 9760
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 := r_s0
+            t1 = 40
+            t0 *= t1
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 8
             t0 += 16
             mem64[stack + frame.e1] = t0
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem64[t1] = t0
-        // @loc types.hydro:1781
+        // @loc types.hydro:1783
             t0 := r_s1
             t1 = 9760
             t0 += t1
@@ -6338,8 +6341,8 @@ cancel_ctrl_anim_for_node:
         ret
     end
 
-// @hydro-local clear_tooltip_immediate tree *Tree types.hydro 1786 1 0 0 8 7
-// @loc types.hydro:1786
+// @hydro-local clear_tooltip_immediate tree *Tree types.hydro 1788 1 0 0 8 7
+// @loc types.hydro:1788
 align 4
 clear_tooltip_immediate:
     do
@@ -6349,7 +6352,7 @@ clear_tooltip_immediate:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:1787
+        // @loc types.hydro:1789
             t0 = smem32[r_s0 + 56]
             if t0 >=s 0 then
                 goto .L32
@@ -6362,24 +6365,24 @@ clear_tooltip_immediate:
                 goto .L31
             end
             .L32:
-        // @loc types.hydro:1788
+        // @loc types.hydro:1790
             t0 = 1
             mem32[r_s0 + 200] = t0
             .L31:
-        // @loc types.hydro:1790
+        // @loc types.hydro:1792
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 56] = t0
-        // @loc types.hydro:1791
+        // @loc types.hydro:1793
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 9424] = t0
-        // @loc types.hydro:1792
+        // @loc types.hydro:1794
             t0 = 0
             mem64[r_s0 + 9456] = t0
-        // @loc types.hydro:1793
+        // @loc types.hydro:1795
             t0 := r_s0
             t1 = 9472
             t0 += t1
@@ -6390,8 +6393,8 @@ clear_tooltip_immediate:
         ret
     end
 
-// @hydro-local host_path_sep tree const*Tree types.hydro 1796 1 0 0 8 7
-// @loc types.hydro:1796
+// @hydro-local host_path_sep tree const*Tree types.hydro 1798 1 0 0 8 7
+// @loc types.hydro:1798
 align 4
 host_path_sep:
     do
@@ -6401,18 +6404,18 @@ host_path_sep:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc types.hydro:1797
+        // @loc types.hydro:1799
             t0 := r_s0
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 4]
             if t0 == 92 then
-        // @loc types.hydro:1798
+        // @loc types.hydro:1800
             t0 = 92
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1800
+        // @loc types.hydro:1802
             t0 = 47
             r0 := t0
         .ret:
@@ -6420,9 +6423,9 @@ host_path_sep:
         ret
     end
 
-// @hydro-local winctrl_slot_btn order u8 types.hydro 1803 1 1 0 1 7
-// @hydro-local winctrl_slot_btn slot u32 types.hydro 1803 1 0 0 4 7
-// @loc types.hydro:1803
+// @hydro-local winctrl_slot_btn order u8 types.hydro 1805 1 1 0 1 7
+// @hydro-local winctrl_slot_btn slot u32 types.hydro 1805 1 0 0 4 7
+// @loc types.hydro:1805
 align 4
 winctrl_slot_btn:
     do
@@ -6435,97 +6438,97 @@ winctrl_slot_btn:
             r_s1 = zext8(r_s1)
             r_s0 := a1
             r_s0:32 := r_s0:32
-        // @loc types.hydro:1804
-            if r_s1 == 1 then
-        // @loc types.hydro:1805
-            if r_s0 == 0 then
-            t0 = 3
-            r0 := t0
-            goto .ret
-            end
         // @loc types.hydro:1806
-            if r_s0 == 1 then
-            t0 = 2
-            r0 := t0
-            goto .ret
-            end
+            if r_s1 == 1 then
         // @loc types.hydro:1807
-            t0 = 1
+            if r_s0 == 0 then
+            t0 = 3
             r0 := t0
             goto .ret
-            else
+            end
         // @loc types.hydro:1808
-            if r_s1 == 2 then
+            if r_s0 == 1 then
+            t0 = 2
+            r0 := t0
+            goto .ret
+            end
         // @loc types.hydro:1809
-            if r_s0 == 0 then
             t0 = 1
             r0 := t0
             goto .ret
-            end
+            else
         // @loc types.hydro:1810
-            if r_s0 == 1 then
-            t0 = 2
-            r0 := t0
-            goto .ret
-            end
+            if r_s1 == 2 then
         // @loc types.hydro:1811
-            t0 = 3
+            if r_s0 == 0 then
+            t0 = 1
             r0 := t0
             goto .ret
-            else
+            end
         // @loc types.hydro:1812
-            if r_s1 == 3 then
+            if r_s0 == 1 then
+            t0 = 2
+            r0 := t0
+            goto .ret
+            end
         // @loc types.hydro:1813
-            if r_s0 == 0 then
-            t0 = 2
+            t0 = 3
             r0 := t0
             goto .ret
-            end
+            else
         // @loc types.hydro:1814
-            if r_s0 == 1 then
-            t0 = 3
-            r0 := t0
-            goto .ret
-            end
+            if r_s1 == 3 then
         // @loc types.hydro:1815
-            t0 = 1
+            if r_s0 == 0 then
+            t0 = 2
             r0 := t0
             goto .ret
-            else
+            end
         // @loc types.hydro:1816
-            if r_s1 == 4 then
+            if r_s0 == 1 then
+            t0 = 3
+            r0 := t0
+            goto .ret
+            end
         // @loc types.hydro:1817
+            t0 = 1
+            r0 := t0
+            goto .ret
+            else
+        // @loc types.hydro:1818
+            if r_s1 == 4 then
+        // @loc types.hydro:1819
             if r_s0 == 0 then
             t0 = 3
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1818
+        // @loc types.hydro:1820
             if r_s0 == 1 then
             t0 = 1
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1819
+        // @loc types.hydro:1821
             t0 = 2
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1820
+        // @loc types.hydro:1822
             if r_s1 == 5 then
-        // @loc types.hydro:1821
+        // @loc types.hydro:1823
             if r_s0 == 0 then
             t0 = 2
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1822
+        // @loc types.hydro:1824
             if r_s0 == 1 then
             t0 = 1
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1823
+        // @loc types.hydro:1825
             t0 = 3
             r0 := t0
             goto .ret
@@ -6533,20 +6536,20 @@ winctrl_slot_btn:
             end
             end
             end
-            end
-        // @loc types.hydro:1826
-            if r_s0 == 0 then
-            t0 = 1
-            r0 := t0
-            goto .ret
-            end
-        // @loc types.hydro:1827
-            if r_s0 == 1 then
-            t0 = 3
-            r0 := t0
-            goto .ret
             end
         // @loc types.hydro:1828
+            if r_s0 == 0 then
+            t0 = 1
+            r0 := t0
+            goto .ret
+            end
+        // @loc types.hydro:1829
+            if r_s0 == 1 then
+            t0 = 3
+            r0 := t0
+            goto .ret
+            end
+        // @loc types.hydro:1830
             t0 = 2
             r0 := t0
         .ret:
@@ -6554,11 +6557,11 @@ winctrl_slot_btn:
         ret
     end
 
-// @hydro-local set_window_controls tree *Tree types.hydro 1831 1 0 0 8 7
-// @hydro-local set_window_controls side_right u8 types.hydro 1831 1 2 0 1 7
-// @hydro-local set_window_controls order u8 types.hydro 1831 1 1 0 1 7
-// @hydro-local set_window_controls traffic_lights u8 types.hydro 1831 1 3 0 1 7
-// @loc types.hydro:1831
+// @hydro-local set_window_controls tree *Tree types.hydro 1833 1 0 0 8 7
+// @hydro-local set_window_controls side_right u8 types.hydro 1833 1 2 0 1 7
+// @hydro-local set_window_controls order u8 types.hydro 1833 1 1 0 1 7
+// @hydro-local set_window_controls traffic_lights u8 types.hydro 1833 1 3 0 1 7
+// @loc types.hydro:1833
 align 4
 set_window_controls:
     do
@@ -6574,9 +6577,9 @@ set_window_controls:
             r_s1 = zext8(r_s1)
             r_s3 := a3
             r_s3 = zext8(r_s3)
-        // @loc types.hydro:1832
+        // @loc types.hydro:1834
             if r_s2 ~= 0 then
-        // @loc types.hydro:1833
+        // @loc types.hydro:1835
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6586,7 +6589,7 @@ set_window_controls:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:1835
+        // @loc types.hydro:1837
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6596,9 +6599,9 @@ set_window_controls:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:1837
+        // @loc types.hydro:1839
             if r_s1 <=u 5 then
-        // @loc types.hydro:1838
+        // @loc types.hydro:1840
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -6607,7 +6610,7 @@ set_window_controls:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:1840
+        // @loc types.hydro:1842
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -6616,9 +6619,9 @@ set_window_controls:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:1842
+        // @loc types.hydro:1844
             if r_s3 ~= 0 then
-        // @loc types.hydro:1843
+        // @loc types.hydro:1845
             t0 := r_s0
             t1 = 10450
             t0 += t1
@@ -6627,7 +6630,7 @@ set_window_controls:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:1845
+        // @loc types.hydro:1847
             t0 := r_s0
             t1 = 10450
             t0 += t1
@@ -6636,10 +6639,10 @@ set_window_controls:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:1847
+        // @loc types.hydro:1849
             t0 = 1
             mem8[r_s0 + 129] = t0
-        // @loc types.hydro:1848
+        // @loc types.hydro:1850
             t0 = 1
             mem32[r_s0 + 200] = t0
         .ret:
@@ -6647,9 +6650,9 @@ set_window_controls:
         ret
     end
 
-// @hydro-local set_host_policy tree *Tree types.hydro 1851 1 0 0 8 7
-// @hydro-local set_host_policy policy const*HostPolicy types.hydro 1851 1 1 0 8 7
-// @loc types.hydro:1851
+// @hydro-local set_host_policy tree *Tree types.hydro 1853 1 0 0 8 7
+// @hydro-local set_host_policy policy const*HostPolicy types.hydro 1853 1 1 0 8 7
+// @loc types.hydro:1853
 align 4
 set_host_policy:
     do
@@ -6660,31 +6663,13 @@ set_host_policy:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc types.hydro:1852
+        // @loc types.hydro:1854
             t0 := r_s1
             if t0 == 0 then
-        // @loc types.hydro:1853
-            t0 := r_s0
-            t1 = 9434
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:1854
-            t0 := r_s0
-            t1 = 9434
-            t0 += t1
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
         // @loc types.hydro:1855
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -6693,7 +6678,7 @@ set_host_policy:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 3
+            t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -6702,7 +6687,7 @@ set_host_policy:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 4
+            t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -6711,12 +6696,30 @@ set_host_policy:
             t0 := r_s0
             t1 = 9434
             t0 += t1
-            t0 += 5
+            t0 += 3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:1859
+            t0 := r_s0
+            t1 = 9434
+            t0 += t1
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:1860
+            t0 := r_s0
+            t1 = 9434
+            t0 += t1
+            t0 += 5
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:1861
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -6725,7 +6728,7 @@ set_host_policy:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:1861
+        // @loc types.hydro:1863
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6733,7 +6736,7 @@ set_host_policy:
             t0 = mem8[r_s1]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1862
+        // @loc types.hydro:1864
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6742,7 +6745,7 @@ set_host_policy:
             t0 = mem8[r_s1 + 1]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1863
+        // @loc types.hydro:1865
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6751,7 +6754,7 @@ set_host_policy:
             t0 = mem8[r_s1 + 2]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1864
+        // @loc types.hydro:1866
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6760,7 +6763,7 @@ set_host_policy:
             t0 = mem8[r_s1 + 3]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1865
+        // @loc types.hydro:1867
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6769,7 +6772,7 @@ set_host_policy:
             t0 = mem8[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1866
+        // @loc types.hydro:1868
             t0 := r_s0
             t1 = 9434
             t0 += t1
@@ -6778,10 +6781,10 @@ set_host_policy:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:1867
+        // @loc types.hydro:1869
             t0 = mem8[r_s1 + 1]
             if t0 == 2 then
-        // @loc types.hydro:1868
+        // @loc types.hydro:1870
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -6790,7 +6793,7 @@ set_host_policy:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:1870
+        // @loc types.hydro:1872
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -6800,10 +6803,10 @@ set_host_policy:
             mem8[t1] = t0
             end
             end
-        // @loc types.hydro:1873
+        // @loc types.hydro:1875
             t0 = 1
             mem8[r_s0 + 129] = t0
-        // @loc types.hydro:1874
+        // @loc types.hydro:1876
             t0 = 1
             mem32[r_s0 + 200] = t0
         .ret:
@@ -6811,9 +6814,9 @@ set_host_policy:
         ret
     end
 
-// @hydro-local get_host_policy tree const*Tree types.hydro 1877 1 1 0 8 7
-// @hydro-local get_host_policy out_policy *HostPolicy types.hydro 1877 1 0 0 8 7
-// @loc types.hydro:1877
+// @hydro-local get_host_policy tree const*Tree types.hydro 1879 1 1 0 8 7
+// @hydro-local get_host_policy out_policy *HostPolicy types.hydro 1879 1 0 0 8 7
+// @loc types.hydro:1879
 align 4
 get_host_policy:
     do
@@ -6824,42 +6827,42 @@ get_host_policy:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc types.hydro:1878
+        // @loc types.hydro:1880
             t0 := r_s0
             if t0 == 0 then
             goto .ret
             end
-        // @loc types.hydro:1879
+        // @loc types.hydro:1881
             t0 := r_s1
             t1 = 9434
             t0 += t1
             t0 = mem8[t0]
             mem8[r_s0] = t0
-        // @loc types.hydro:1880
+        // @loc types.hydro:1882
             t0 := r_s1
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 1]
             mem8[r_s0 + 1] = t0
-        // @loc types.hydro:1881
+        // @loc types.hydro:1883
             t0 := r_s1
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 2]
             mem8[r_s0 + 2] = t0
-        // @loc types.hydro:1882
+        // @loc types.hydro:1884
             t0 := r_s1
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 3]
             mem8[r_s0 + 3] = t0
-        // @loc types.hydro:1883
+        // @loc types.hydro:1885
             t0 := r_s1
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 4]
             mem8[r_s0 + 4] = t0
-        // @loc types.hydro:1884
+        // @loc types.hydro:1886
             t0 = 0
             mem8[r_s0 + 5] = t0
         .ret:
@@ -6867,12 +6870,12 @@ get_host_policy:
         ret
     end
 
-// @hydro-local tree_set_graphs tree *Tree types.hydro 1887 1 1 0 8 7
-// @hydro-local tree_set_graphs graphs *GraphData types.hydro 1887 1 3 0 8 7
-// @hydro-local tree_set_graphs cap u32 types.hydro 1887 1 4 0 4 7
-// @hydro-local tree_set_graphs gcap u32 types.hydro 1888 1 2 0 4 6
-// @hydro-local tree_set_graphs gi u32 types.hydro 1893 1 0 0 4 4
-// @loc types.hydro:1887
+// @hydro-local tree_set_graphs tree *Tree types.hydro 1889 1 1 0 8 7
+// @hydro-local tree_set_graphs graphs *GraphData types.hydro 1889 1 3 0 8 7
+// @hydro-local tree_set_graphs cap u32 types.hydro 1889 1 4 0 4 7
+// @hydro-local tree_set_graphs gcap u32 types.hydro 1890 1 2 0 4 6
+// @hydro-local tree_set_graphs gi u32 types.hydro 1895 1 0 0 4 4
+// @loc types.hydro:1889
 align 4
 tree_set_graphs:
     do
@@ -6885,24 +6888,24 @@ tree_set_graphs:
             r_s3 := a1
             r_s4 := a2
             r_s4:32 := r_s4:32
-        // @loc types.hydro:1888
+        // @loc types.hydro:1890
             r_s2 := r_s4
-        // @loc types.hydro:1889
+        // @loc types.hydro:1891
             if r_s2 >u 16 then
             r_s2 = 16
             end
-        // @loc types.hydro:1890
+        // @loc types.hydro:1892
             t0 := r_s3
             if t0 == 0 then
             r_s2 = 0
             end
-        // @loc types.hydro:1891
+        // @loc types.hydro:1893
             t0 := r_s3
             mem64[r_s1 + 9392] = t0
-        // @loc types.hydro:1892
+        // @loc types.hydro:1894
             t0 := r_s2
             mem32[r_s1 + 9400] = t0
-        // @loc types.hydro:1893
+        // @loc types.hydro:1895
             t0 = 0
             r_s0 := t0
             t0 := r_s2
@@ -6912,7 +6915,7 @@ tree_set_graphs:
             if r_s0 >=u t1 then
                 goto .L35
             end
-        // @loc types.hydro:1894
+        // @loc types.hydro:1896
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -6926,7 +6929,7 @@ tree_set_graphs:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1895
+        // @loc types.hydro:1897
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -6939,7 +6942,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1896
+        // @loc types.hydro:1898
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -6952,7 +6955,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1897
+        // @loc types.hydro:1899
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -6965,7 +6968,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1898
+        // @loc types.hydro:1900
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -6978,7 +6981,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1899
+        // @loc types.hydro:1901
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -6991,7 +6994,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1900
+        // @loc types.hydro:1902
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7004,7 +7007,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1901
+        // @loc types.hydro:1903
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7017,7 +7020,7 @@ tree_set_graphs:
             t0 = 10
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1902
+        // @loc types.hydro:1904
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7030,7 +7033,7 @@ tree_set_graphs:
             t0 = 4
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1903
+        // @loc types.hydro:1905
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7043,7 +7046,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1904
+        // @loc types.hydro:1906
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7056,7 +7059,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1905
+        // @loc types.hydro:1907
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7069,7 +7072,7 @@ tree_set_graphs:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1906
+        // @loc types.hydro:1908
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7092,12 +7095,12 @@ tree_set_graphs:
         ret
     end
 
-// @hydro-local tree_set_previews tree *Tree types.hydro 1910 1 1 0 8 7
-// @hydro-local tree_set_previews previews *PreviewSpec types.hydro 1910 1 3 0 8 7
-// @hydro-local tree_set_previews cap u32 types.hydro 1910 1 4 0 4 7
-// @hydro-local tree_set_previews pcap u32 types.hydro 1911 1 2 0 4 6
-// @hydro-local tree_set_previews pi u32 types.hydro 1916 1 0 0 4 4
-// @loc types.hydro:1910
+// @hydro-local tree_set_previews tree *Tree types.hydro 1912 1 1 0 8 7
+// @hydro-local tree_set_previews previews *PreviewSpec types.hydro 1912 1 3 0 8 7
+// @hydro-local tree_set_previews cap u32 types.hydro 1912 1 4 0 4 7
+// @hydro-local tree_set_previews pcap u32 types.hydro 1913 1 2 0 4 6
+// @hydro-local tree_set_previews pi u32 types.hydro 1918 1 0 0 4 4
+// @loc types.hydro:1912
 align 4
 tree_set_previews:
     do
@@ -7110,24 +7113,24 @@ tree_set_previews:
             r_s3 := a1
             r_s4 := a2
             r_s4:32 := r_s4:32
-        // @loc types.hydro:1911
+        // @loc types.hydro:1913
             r_s2 := r_s4
-        // @loc types.hydro:1912
+        // @loc types.hydro:1914
             if r_s2 >u 8 then
             r_s2 = 8
             end
-        // @loc types.hydro:1913
+        // @loc types.hydro:1915
             t0 := r_s3
             if t0 == 0 then
             r_s2 = 0
             end
-        // @loc types.hydro:1914
+        // @loc types.hydro:1916
             t0 := r_s3
             mem64[r_s1 + 10400] = t0
-        // @loc types.hydro:1915
+        // @loc types.hydro:1917
             t0 := r_s2
             mem32[r_s1 + 10408] = t0
-        // @loc types.hydro:1916
+        // @loc types.hydro:1918
             t0 = 0
             r_s0 := t0
             t0 := r_s2
@@ -7137,7 +7140,7 @@ tree_set_previews:
             if r_s0 >=u t1 then
                 goto .L38
             end
-        // @loc types.hydro:1917
+        // @loc types.hydro:1919
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7151,7 +7154,7 @@ tree_set_previews:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:1918
+        // @loc types.hydro:1920
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7164,7 +7167,7 @@ tree_set_previews:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1919
+        // @loc types.hydro:1921
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7177,7 +7180,7 @@ tree_set_previews:
             t0 = 2
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1920
+        // @loc types.hydro:1922
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7190,7 +7193,7 @@ tree_set_previews:
             t0 = 255
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1921
+        // @loc types.hydro:1923
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7203,7 +7206,7 @@ tree_set_previews:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:1922
+        // @loc types.hydro:1924
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -7226,13 +7229,13 @@ tree_set_previews:
         ret
     end
 
-// @hydro-local stylesheet_init sheet *Stylesheet types.hydro 1927 1 0 0 8 7
-// @hydro-local stylesheet_init rules *CssRule types.hydro 1927 1 2 0 8 7
-// @hydro-local stylesheet_init rule_cap u32 types.hydro 1927 1 3 0 4 7
-// @hydro-local stylesheet_init decls *StyleDecl types.hydro 1927 1 4 0 8 7
-// @hydro-local stylesheet_init decl_cap u32 types.hydro 1927 0 0 0 4 3
-// @hydro-local stylesheet_init rcap u32 types.hydro 1928 1 1 0 4 6
-// @loc types.hydro:1927
+// @hydro-local stylesheet_init sheet *Stylesheet types.hydro 1929 1 0 0 8 7
+// @hydro-local stylesheet_init rules *CssRule types.hydro 1929 1 2 0 8 7
+// @hydro-local stylesheet_init rule_cap u32 types.hydro 1929 1 3 0 4 7
+// @hydro-local stylesheet_init decls *StyleDecl types.hydro 1929 1 4 0 8 7
+// @hydro-local stylesheet_init decl_cap u32 types.hydro 1929 0 0 0 4 3
+// @hydro-local stylesheet_init rcap u32 types.hydro 1930 1 1 0 4 6
+// @loc types.hydro:1929
 align 4
 stylesheet_init:
     do
@@ -7255,47 +7258,47 @@ stylesheet_init:
             r_s3 := a2
             r_s3:32 := r_s3:32
             r_s4 := a3
-        // @loc types.hydro:1928
-            r_s1 := r_s3
-        // @loc types.hydro:1929
-            if r_s1 >u 1024 then
         // @loc types.hydro:1930
+            r_s1 := r_s3
+        // @loc types.hydro:1931
+            if r_s1 >u 1024 then
+        // @loc types.hydro:1932
             r_s1 = 1024
             end
-        // @loc types.hydro:1932
+        // @loc types.hydro:1934
             t0 := r_s2
             mem64[r_s0] = t0
-        // @loc types.hydro:1933
+        // @loc types.hydro:1935
             t0 := r_s1
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:1934
+        // @loc types.hydro:1936
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:1935
+        // @loc types.hydro:1937
             t0 := r_s4
             mem64[r_s0 + 16] = t0
-        // @loc types.hydro:1936
+        // @loc types.hydro:1938
             t0 = mem64[stack + frame.l4]
             mem32[r_s0 + 24] = t0
-        // @loc types.hydro:1937
-            t0 = 0
-            mem32[r_s0 + 28] = t0
-        // @loc types.hydro:1938
-            t0 = 0
-            mem64[r_s0 + 32] = t0
         // @loc types.hydro:1939
             t0 = 0
-            mem32[r_s0 + 40] = t0
+            mem32[r_s0 + 28] = t0
         // @loc types.hydro:1940
             t0 = 0
-            mem32[r_s0 + 44] = t0
+            mem64[r_s0 + 32] = t0
         // @loc types.hydro:1941
             t0 = 0
-            mem32[r_s0 + 48] = t0
+            mem32[r_s0 + 40] = t0
         // @loc types.hydro:1942
             t0 = 0
-            mem32[r_s0 + 52] = t0
+            mem32[r_s0 + 44] = t0
         // @loc types.hydro:1943
+            t0 = 0
+            mem32[r_s0 + 48] = t0
+        // @loc types.hydro:1944
+            t0 = 0
+            mem32[r_s0 + 52] = t0
+        // @loc types.hydro:1945
             t0 = 0
             r0 := t0
         .ret:
@@ -7303,10 +7306,10 @@ stylesheet_init:
         ret
     end
 
-// @hydro-local stylesheet_set_tracks sheet *Stylesheet types.hydro 1946 1 0 0 8 7
-// @hydro-local stylesheet_set_tracks tracks *GridTrack types.hydro 1946 1 1 0 8 7
-// @hydro-local stylesheet_set_tracks track_cap u32 types.hydro 1946 1 2 0 4 7
-// @loc types.hydro:1946
+// @hydro-local stylesheet_set_tracks sheet *Stylesheet types.hydro 1948 1 0 0 8 7
+// @hydro-local stylesheet_set_tracks tracks *GridTrack types.hydro 1948 1 1 0 8 7
+// @hydro-local stylesheet_set_tracks track_cap u32 types.hydro 1948 1 2 0 4 7
+// @loc types.hydro:1948
 align 4
 stylesheet_set_tracks:
     do
@@ -7319,13 +7322,13 @@ stylesheet_set_tracks:
             r_s1 := a1
             r_s2 := a2
             r_s2:32 := r_s2:32
-        // @loc types.hydro:1947
+        // @loc types.hydro:1949
             t0 := r_s1
             mem64[r_s0 + 32] = t0
-        // @loc types.hydro:1948
+        // @loc types.hydro:1950
             t0 := r_s2
             mem32[r_s0 + 40] = t0
-        // @loc types.hydro:1949
+        // @loc types.hydro:1951
             t0 = 0
             mem32[r_s0 + 44] = t0
         .ret:
@@ -7333,10 +7336,10 @@ stylesheet_set_tracks:
         ret
     end
 
-// @hydro-local lookup_tag ptr const*u8 types.hydro 1953 1 1 0 8 7
-// @hydro-local lookup_tag len u64 types.hydro 1953 1 0 0 8 7
-// @hydro-local lookup_tag b0 u8 types.hydro 1957 1 2 0 1 6
-// @loc types.hydro:1953
+// @hydro-local lookup_tag ptr const*u8 types.hydro 1955 1 1 0 8 7
+// @hydro-local lookup_tag len u64 types.hydro 1955 1 0 0 8 7
+// @hydro-local lookup_tag b0 u8 types.hydro 1959 1 2 0 1 6
+// @loc types.hydro:1955
 align 4
 lookup_tag:
     do
@@ -7347,7 +7350,7 @@ lookup_tag:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc types.hydro:1954
+        // @loc types.hydro:1956
             if r_s0 <u 3 then
                 goto .L40
             end
@@ -7355,20 +7358,20 @@ lookup_tag:
                 goto .L39
             end
             .L40:
-        // @loc types.hydro:1955
+        // @loc types.hydro:1957
             t0 = 0
             r0 := t0
             goto .ret
             .L39:
-        // @loc types.hydro:1957
+        // @loc types.hydro:1959
             t0 = mem8[r_s1]
             r_s2 := t0
-        // @loc types.hydro:1958
+        // @loc types.hydro:1960
             if r_s2 == 98 then
-        // @loc types.hydro:1959
+        // @loc types.hydro:1961
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5812
+            addr.near @t0, _hstr_5817
             a2 := t0
             a3 = 3
             invoke bytes_equal
@@ -7378,10 +7381,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1960
+        // @loc types.hydro:1962
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5823
+            addr.near @t0, _hstr_5828
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -7391,10 +7394,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1961
+        // @loc types.hydro:1963
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5834
+            addr.near @t0, _hstr_5839
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -7404,17 +7407,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1962
+        // @loc types.hydro:1964
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1963
+        // @loc types.hydro:1965
             if r_s2 == 99 then
-        // @loc types.hydro:1964
+        // @loc types.hydro:1966
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5852
+            addr.near @t0, _hstr_5857
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -7424,10 +7427,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1965
+        // @loc types.hydro:1967
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5863
+            addr.near @t0, _hstr_5868
             a2 := t0
             a3 = 9
             invoke bytes_equal
@@ -7437,17 +7440,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1966
+        // @loc types.hydro:1968
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1967
+        // @loc types.hydro:1969
             if r_s2 == 103 then
-        // @loc types.hydro:1968
+        // @loc types.hydro:1970
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5881
+            addr.near @t0, _hstr_5886
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -7457,17 +7460,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1969
+        // @loc types.hydro:1971
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1970
+        // @loc types.hydro:1972
             if r_s2 == 104 then
-        // @loc types.hydro:1971
+        // @loc types.hydro:1973
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5899
+            addr.near @t0, _hstr_5904
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -7477,17 +7480,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1972
+        // @loc types.hydro:1974
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1973
+        // @loc types.hydro:1975
             if r_s2 == 105 then
-        // @loc types.hydro:1974
+        // @loc types.hydro:1976
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5917
+            addr.near @t0, _hstr_5922
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -7497,17 +7500,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1975
+        // @loc types.hydro:1977
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1976
+        // @loc types.hydro:1978
             if r_s2 == 108 then
-        // @loc types.hydro:1977
+        // @loc types.hydro:1979
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5935
+            addr.near @t0, _hstr_5940
             a2 := t0
             a3 = 5
             invoke bytes_equal
@@ -7517,10 +7520,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1978
+        // @loc types.hydro:1980
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5946
+            addr.near @t0, _hstr_5951
             a2 := t0
             a3 = 8
             invoke bytes_equal
@@ -7530,17 +7533,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1979
+        // @loc types.hydro:1981
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1980
+        // @loc types.hydro:1982
             if r_s2 == 109 then
-        // @loc types.hydro:1981
+        // @loc types.hydro:1983
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5964
+            addr.near @t0, _hstr_5969
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -7550,17 +7553,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1982
+        // @loc types.hydro:1984
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1983
+        // @loc types.hydro:1985
             if r_s2 == 111 then
-        // @loc types.hydro:1984
+        // @loc types.hydro:1986
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5982
+            addr.near @t0, _hstr_5987
             a2 := t0
             a3 = 7
             invoke bytes_equal
@@ -7570,17 +7573,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1985
+        // @loc types.hydro:1987
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1986
+        // @loc types.hydro:1988
             if r_s2 == 112 then
-        // @loc types.hydro:1987
+        // @loc types.hydro:1989
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6000
+            addr.near @t0, _hstr_6005
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -7590,17 +7593,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1988
+        // @loc types.hydro:1990
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1989
+        // @loc types.hydro:1991
             if r_s2 == 114 then
-        // @loc types.hydro:1990
+        // @loc types.hydro:1992
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6018
+            addr.near @t0, _hstr_6023
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -7610,17 +7613,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1991
+        // @loc types.hydro:1993
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:1992
+        // @loc types.hydro:1994
             if r_s2 == 115 then
-        // @loc types.hydro:1993
+        // @loc types.hydro:1995
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6036
+            addr.near @t0, _hstr_6041
             a2 := t0
             a3 = 5
             invoke bytes_equal
@@ -7630,10 +7633,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1994
+        // @loc types.hydro:1996
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6047
+            addr.near @t0, _hstr_6052
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -7643,10 +7646,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1995
+        // @loc types.hydro:1997
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6058
+            addr.near @t0, _hstr_6063
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -7656,10 +7659,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1996
+        // @loc types.hydro:1998
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6069
+            addr.near @t0, _hstr_6074
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -7669,10 +7672,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1997
+        // @loc types.hydro:1999
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6080
+            addr.near @t0, _hstr_6085
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -7682,10 +7685,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1998
+        // @loc types.hydro:2000
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6091
+            addr.near @t0, _hstr_6096
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -7695,10 +7698,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:1999
+        // @loc types.hydro:2001
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6102
+            addr.near @t0, _hstr_6107
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -7708,17 +7711,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2000
+        // @loc types.hydro:2002
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:2001
+        // @loc types.hydro:2003
             if r_s2 == 116 then
-        // @loc types.hydro:2002
+        // @loc types.hydro:2004
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6120
+            addr.near @t0, _hstr_6125
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -7728,17 +7731,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2003
+        // @loc types.hydro:2005
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:2004
+        // @loc types.hydro:2006
             if r_s2 == 118 then
-        // @loc types.hydro:2005
+        // @loc types.hydro:2007
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6138
+            addr.near @t0, _hstr_6143
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -7748,10 +7751,10 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2006
+        // @loc types.hydro:2008
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6149
+            addr.near @t0, _hstr_6154
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -7761,17 +7764,17 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2007
+        // @loc types.hydro:2009
             t0 = 0
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:2008
+        // @loc types.hydro:2010
             if r_s2 == 119 then
-        // @loc types.hydro:2009
+        // @loc types.hydro:2011
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_6167
+            addr.near @t0, _hstr_6172
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -7781,7 +7784,7 @@ lookup_tag:
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2010
+        // @loc types.hydro:2012
             t0 = 0
             r0 := t0
             goto .ret
@@ -7799,7 +7802,7 @@ lookup_tag:
             end
             end
             end
-        // @loc types.hydro:2012
+        // @loc types.hydro:2014
             t0 = 0
             r0 := t0
         .ret:
@@ -7807,8 +7810,8 @@ lookup_tag:
         ret
     end
 
-// @hydro-local is_text_leaf_tag tag Tag types.hydro 2016 1 0 0 1 7
-// @loc types.hydro:2016
+// @hydro-local is_text_leaf_tag tag Tag types.hydro 2018 1 0 0 1 7
+// @loc types.hydro:2018
 align 4
 is_text_leaf_tag:
     do
@@ -7818,7 +7821,7 @@ is_text_leaf_tag:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc types.hydro:2017
+        // @loc types.hydro:2019
             if r_s0 == 20 then
                 goto .L42
             end
@@ -7829,12 +7832,12 @@ is_text_leaf_tag:
                 goto .L41
             end
             .L42:
-        // @loc types.hydro:2018
+        // @loc types.hydro:2020
             t0 = 1
             r0 := t0
             goto .ret
             .L41:
-        // @loc types.hydro:2020
+        // @loc types.hydro:2022
             if r_s0 == 14 then
                 goto .L44
             end
@@ -7842,12 +7845,12 @@ is_text_leaf_tag:
                 goto .L43
             end
             .L44:
-        // @loc types.hydro:2021
+        // @loc types.hydro:2023
             t0 = 1
             r0 := t0
             goto .ret
             .L43:
-        // @loc types.hydro:2023
+        // @loc types.hydro:2025
             t0 = 0
             r0 := t0
         .ret:
@@ -7855,8 +7858,8 @@ is_text_leaf_tag:
         ret
     end
 
-// @hydro-local is_interactive_tag tag Tag types.hydro 2026 1 0 0 1 7
-// @loc types.hydro:2026
+// @hydro-local is_interactive_tag tag Tag types.hydro 2028 1 0 0 1 7
+// @loc types.hydro:2028
 align 4
 is_interactive_tag:
     do
@@ -7866,7 +7869,7 @@ is_interactive_tag:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc types.hydro:2027
+        // @loc types.hydro:2029
             if r_s0 == 11 then
                 goto .L46
             end
@@ -7877,12 +7880,12 @@ is_interactive_tag:
                 goto .L45
             end
             .L46:
-        // @loc types.hydro:2028
+        // @loc types.hydro:2030
             t0 = 1
             r0 := t0
             goto .ret
             .L45:
-        // @loc types.hydro:2030
+        // @loc types.hydro:2032
             if r_s0 == 13 then
                 goto .L48
             end
@@ -7893,12 +7896,12 @@ is_interactive_tag:
                 goto .L47
             end
             .L48:
-        // @loc types.hydro:2031
+        // @loc types.hydro:2033
             t0 = 1
             r0 := t0
             goto .ret
             .L47:
-        // @loc types.hydro:2033
+        // @loc types.hydro:2035
             if r_s0 == 16 then
                 goto .L50
             end
@@ -7912,12 +7915,12 @@ is_interactive_tag:
                 goto .L49
             end
             .L50:
-        // @loc types.hydro:2034
+        // @loc types.hydro:2036
             t0 = 1
             r0 := t0
             goto .ret
             .L49:
-        // @loc types.hydro:2036
+        // @loc types.hydro:2038
             t0 = 0
             r0 := t0
         .ret:
@@ -7925,8 +7928,8 @@ is_interactive_tag:
         ret
     end
 
-// @hydro-local reset_style st *ComputedStyle types.hydro 2039 1 0 0 8 7
-// @loc types.hydro:2039
+// @hydro-local reset_style st *ComputedStyle types.hydro 2041 1 0 0 8 7
+// @loc types.hydro:2041
 align 4
 reset_style:
     do
@@ -7936,112 +7939,88 @@ reset_style:
         let r_s0 @ abi.s0
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:2040
-            t0 = 0
-            mem8[r_s0] = t0
-        // @loc types.hydro:2041
-            t0 = 0
-            mem8[r_s0 + 1] = t0
         // @loc types.hydro:2042
             t0 = 0
-            mem8[r_s0 + 2] = t0
+            mem8[r_s0] = t0
         // @loc types.hydro:2043
             t0 = 0
-            mem8[r_s0 + 3] = t0
+            mem8[r_s0 + 1] = t0
         // @loc types.hydro:2044
             t0 = 0
-            mem8[r_s0 + 4] = t0
+            mem8[r_s0 + 2] = t0
         // @loc types.hydro:2045
             t0 = 0
-            mem8[r_s0 + 5] = t0
+            mem8[r_s0 + 3] = t0
         // @loc types.hydro:2046
-            t0 = 1
-            mem8[r_s0 + 6] = t0
+            t0 = 0
+            mem8[r_s0 + 4] = t0
         // @loc types.hydro:2047
             t0 = 0
-            mem8[r_s0 + 7] = t0
+            mem8[r_s0 + 5] = t0
         // @loc types.hydro:2048
-            t0 = 0
-            mem8[r_s0 + 8] = t0
+            t0 = 1
+            mem8[r_s0 + 6] = t0
         // @loc types.hydro:2049
             t0 = 0
-            mem8[r_s0 + 9] = t0
+            mem8[r_s0 + 7] = t0
         // @loc types.hydro:2050
             t0 = 0
-            mem8[r_s0 + 10] = t0
+            mem8[r_s0 + 8] = t0
         // @loc types.hydro:2051
             t0 = 0
-            mem8[r_s0 + 11] = t0
+            mem8[r_s0 + 9] = t0
         // @loc types.hydro:2052
-            t0 = 13
-            mem8[r_s0 + 12] = t0
+            t0 = 0
+            mem8[r_s0 + 10] = t0
         // @loc types.hydro:2053
             t0 = 0
-            mem8[r_s0 + 13] = t0
+            mem8[r_s0 + 11] = t0
         // @loc types.hydro:2054
-            t0 = 0
-            mem8[r_s0 + 14] = t0
+            t0 = 13
+            mem8[r_s0 + 12] = t0
         // @loc types.hydro:2055
             t0 = 0
-            mem8[r_s0 + 15] = t0
+            mem8[r_s0 + 13] = t0
         // @loc types.hydro:2056
-            t0 = 255
-            mem8[r_s0 + 16] = t0
+            t0 = 0
+            mem8[r_s0 + 14] = t0
         // @loc types.hydro:2057
             t0 = 0
-            mem8[r_s0 + 17] = t0
+            mem8[r_s0 + 15] = t0
         // @loc types.hydro:2058
-            t0 = 0
-            mem16[r_s0 + 18] = t0
+            t0 = 255
+            mem8[r_s0 + 16] = t0
         // @loc types.hydro:2059
             t0 = 0
-            mem16[r_s0 + 20] = t0
+            mem8[r_s0 + 17] = t0
         // @loc types.hydro:2060
             t0 = 0
-            mem32[r_s0 + 24] = t0
+            mem16[r_s0 + 18] = t0
         // @loc types.hydro:2061
             t0 = 0
-            mem32[r_s0 + 28] = t0
+            mem16[r_s0 + 20] = t0
         // @loc types.hydro:2062
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            t0 = 256
+            mem16[r_s0 + 22] = t0
         // @loc types.hydro:2063
-            t0 := r_s0
-            t0 += 32
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = 256
+            mem16[r_s0 + 24] = t0
         // @loc types.hydro:2064
-            t0 := r_s0
-            t0 += 40
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem32[r_s0 + 28] = t0
         // @loc types.hydro:2065
-            t0 := r_s0
-            t0 += 40
-            t0 += 4
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 32] = t0
         // @loc types.hydro:2066
             t0 := r_s0
-            t0 += 48
+            t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:2067
             t0 := r_s0
-            t0 += 48
+            t0 += 36
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8049,14 +8028,14 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2068
             t0 := r_s0
-            t0 += 56
+            t0 += 44
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:2069
             t0 := r_s0
-            t0 += 56
+            t0 += 44
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8064,14 +8043,14 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2070
             t0 := r_s0
-            t0 += 64
+            t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:2071
             t0 := r_s0
-            t0 += 64
+            t0 += 52
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8079,14 +8058,14 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2072
             t0 := r_s0
-            t0 += 72
+            t0 += 60
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:2073
             t0 := r_s0
-            t0 += 72
+            t0 += 60
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8094,14 +8073,14 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2074
             t0 := r_s0
-            t0 += 80
+            t0 += 68
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem8[t1] = t0
         // @loc types.hydro:2075
             t0 := r_s0
-            t0 += 80
+            t0 += 68
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8109,30 +8088,29 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2076
             t0 := r_s0
-            t0 += 80
-            t0 += 8
+            t0 += 76
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem8[t1] = t0
         // @loc types.hydro:2077
             t0 := r_s0
-            t0 += 80
-            t0 += 12
+            t0 += 76
+            t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2078
             t0 := r_s0
-            t0 += 96
+            t0 += 84
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2079
             t0 := r_s0
-            t0 += 96
+            t0 += 84
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8140,7 +8118,7 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2080
             t0 := r_s0
-            t0 += 96
+            t0 += 84
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8148,150 +8126,181 @@ reset_style:
             mem32[t1] = t0
         // @loc types.hydro:2081
             t0 := r_s0
-            t0 += 96
+            t0 += 84
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2082
+            t0 := r_s0
+            t0 += 100
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            mem32[r_s0 + 112] = t0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
         // @loc types.hydro:2083
+            t0 := r_s0
+            t0 += 100
+            t0 += 4
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            mem32[r_s0 + 116] = t0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
         // @loc types.hydro:2084
-            movi @t0, 4280690214
-            mem32[r_s0 + 120] = t0
-        // @loc types.hydro:2085
+            t0 := r_s0
+            t0 += 100
+            t0 += 8
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            mem32[r_s0 + 124] = t0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2085
+            t0 := r_s0
+            t0 += 100
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
         // @loc types.hydro:2086
             t0 = 0
-            mem32[r_s0 + 128] = t0
+            mem32[r_s0 + 116] = t0
         // @loc types.hydro:2087
+            t0 = 0
+            mem32[r_s0 + 120] = t0
+        // @loc types.hydro:2088
+            movi @t0, 4280690214
+            mem32[r_s0 + 124] = t0
+        // @loc types.hydro:2089
+            t0 = 0
+            mem32[r_s0 + 128] = t0
+        // @loc types.hydro:2090
+            t0 = 0
+            mem32[r_s0 + 132] = t0
+        // @loc types.hydro:2091
             t0 := r_s0
-            t0 += 132
+            t0 += 136
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2088
+        // @loc types.hydro:2092
             t0 := r_s0
-            t0 += 132
+            t0 += 136
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2089
+        // @loc types.hydro:2093
             t0 := r_s0
-            t0 += 132
+            t0 += 136
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2090
+        // @loc types.hydro:2094
             t0 := r_s0
-            t0 += 132
+            t0 += 136
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2091
-            t0 = 0
-            mem32[r_s0 + 148] = t0
-        // @loc types.hydro:2092
+        // @loc types.hydro:2095
             t0 = 0
             mem32[r_s0 + 152] = t0
-        // @loc types.hydro:2093
+        // @loc types.hydro:2096
             t0 = 0
             mem32[r_s0 + 156] = t0
-        // @loc types.hydro:2094
+        // @loc types.hydro:2097
             t0 = 0
             mem32[r_s0 + 160] = t0
-        // @loc types.hydro:2095
+        // @loc types.hydro:2098
+            t0 = 0
+            mem32[r_s0 + 164] = t0
+        // @loc types.hydro:2099
             t0 := r_s0
-            t0 += 164
+            t0 += 168
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2096
+        // @loc types.hydro:2100
             t0 := r_s0
-            t0 += 164
+            t0 += 168
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2097
+        // @loc types.hydro:2101
             t0 := r_s0
-            t0 += 164
+            t0 += 168
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2098
+        // @loc types.hydro:2102
             t0 := r_s0
-            t0 += 164
+            t0 += 168
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2099
-            t0 = 0
-            mem32[r_s0 + 180] = t0
-        // @loc types.hydro:2100
-            t0 = 0
-            mem32[r_s0 + 184] = t0
-        // @loc types.hydro:2101
-            t0 = 0
-            mem32[r_s0 + 188] = t0
-        // @loc types.hydro:2102
-            t0 = 0
-            mem32[r_s0 + 192] = t0
         // @loc types.hydro:2103
             t0 = 0
-            mem32[r_s0 + 196] = t0
+            mem32[r_s0 + 184] = t0
         // @loc types.hydro:2104
             t0 = 0
-            mem32[r_s0 + 200] = t0
+            mem32[r_s0 + 188] = t0
         // @loc types.hydro:2105
             t0 = 0
-            mem32[r_s0 + 204] = t0
+            mem32[r_s0 + 192] = t0
         // @loc types.hydro:2106
             t0 = 0
-            mem32[r_s0 + 208] = t0
+            mem32[r_s0 + 196] = t0
         // @loc types.hydro:2107
             t0 = 0
+            mem32[r_s0 + 200] = t0
+        // @loc types.hydro:2108
+            t0 = 0
+            mem32[r_s0 + 204] = t0
+        // @loc types.hydro:2109
+            t0 = 0
+            mem32[r_s0 + 208] = t0
+        // @loc types.hydro:2110
+            t0 = 0
             mem32[r_s0 + 212] = t0
+        // @loc types.hydro:2111
+            t0 = 0
+            mem32[r_s0 + 216] = t0
         .ret:
         end
         ret
     end
 
-// @hydro-local mark_dirty_rect tree *Tree types.hydro 2111 0 0 0 8 3
-// @hydro-local mark_dirty_rect rx i32 types.hydro 2111 0 0 8 4 3
-// @hydro-local mark_dirty_rect ry i32 types.hydro 2111 0 0 16 4 3
-// @hydro-local mark_dirty_rect rw i32 types.hydro 2111 0 0 24 4 3
-// @hydro-local mark_dirty_rect rh i32 types.hydro 2111 0 0 32 4 3
-// @hydro-local mark_dirty_rect x0 i32 types.hydro 2115 0 0 40 4 2
-// @hydro-local mark_dirty_rect y0 i32 types.hydro 2116 0 0 48 4 2
-// @hydro-local mark_dirty_rect x1 i32 types.hydro 2117 0 0 56 4 2
-// @hydro-local mark_dirty_rect y1 i32 types.hydro 2118 0 0 64 4 2
-// @hydro-local mark_dirty_rect cnt u32 types.hydro 2125 0 0 72 4 2
-// @hydro-local mark_dirty_rect i u32 types.hydro 2126 0 0 80 4 0
-// @hydro-local mark_dirty_rect r *Rect types.hydro 2127 1 0 0 8 6
-// @hydro-local mark_dirty_rect ex0 i32 types.hydro 2128 1 1 0 4 6
-// @hydro-local mark_dirty_rect ey0 i32 types.hydro 2129 1 2 0 4 6
-// @hydro-local mark_dirty_rect ex1 i32 types.hydro 2130 1 3 0 4 6
-// @hydro-local mark_dirty_rect ey1 i32 types.hydro 2131 1 4 0 4 6
-// @loc types.hydro:2111
+// @hydro-local mark_dirty_rect tree *Tree types.hydro 2115 0 0 0 8 3
+// @hydro-local mark_dirty_rect rx i32 types.hydro 2115 0 0 8 4 3
+// @hydro-local mark_dirty_rect ry i32 types.hydro 2115 0 0 16 4 3
+// @hydro-local mark_dirty_rect rw i32 types.hydro 2115 0 0 24 4 3
+// @hydro-local mark_dirty_rect rh i32 types.hydro 2115 0 0 32 4 3
+// @hydro-local mark_dirty_rect x0 i32 types.hydro 2119 0 0 40 4 2
+// @hydro-local mark_dirty_rect y0 i32 types.hydro 2120 0 0 48 4 2
+// @hydro-local mark_dirty_rect x1 i32 types.hydro 2121 0 0 56 4 2
+// @hydro-local mark_dirty_rect y1 i32 types.hydro 2122 0 0 64 4 2
+// @hydro-local mark_dirty_rect cnt u32 types.hydro 2129 0 0 72 4 2
+// @hydro-local mark_dirty_rect i u32 types.hydro 2130 0 0 80 4 0
+// @hydro-local mark_dirty_rect r *Rect types.hydro 2131 1 0 0 8 6
+// @hydro-local mark_dirty_rect ex0 i32 types.hydro 2132 1 1 0 4 6
+// @hydro-local mark_dirty_rect ey0 i32 types.hydro 2133 1 2 0 4 6
+// @hydro-local mark_dirty_rect ex1 i32 types.hydro 2134 1 3 0 4 6
+// @hydro-local mark_dirty_rect ey1 i32 types.hydro 2135 1 4 0 4 6
+// @loc types.hydro:2115
 align 4
 mark_dirty_rect:
     do
@@ -8319,7 +8328,7 @@ mark_dirty_rect:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2112
+        // @loc types.hydro:2116
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 200]
             if t0 ~= 0 then
@@ -8334,40 +8343,40 @@ mark_dirty_rect:
                 goto .L51
             end
             .L52:
-        // @loc types.hydro:2113
+        // @loc types.hydro:2117
             goto .ret
             .L51:
-        // @loc types.hydro:2115
+        // @loc types.hydro:2119
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:2116
+        // @loc types.hydro:2120
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:2117
+        // @loc types.hydro:2121
             t0 = mem64[stack + frame.l1]
             t1 = mem64[stack + frame.l3]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:2118
+        // @loc types.hydro:2122
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l4]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2119
+        // @loc types.hydro:2123
             t0 = mem64[stack + frame.l5]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l5] = t0
             end
-        // @loc types.hydro:2120
+        // @loc types.hydro:2124
             t0 = mem64[stack + frame.l6]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l6] = t0
             end
-        // @loc types.hydro:2121
+        // @loc types.hydro:2125
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.l5]
             if t0 <=s t1 then
@@ -8379,14 +8388,14 @@ mark_dirty_rect:
                 goto .L53
             end
             .L54:
-        // @loc types.hydro:2122
+        // @loc types.hydro:2126
             goto .ret
             .L53:
-        // @loc types.hydro:2125
+        // @loc types.hydro:2129
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 204]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2126
+        // @loc types.hydro:2130
             t0 = 0
             mem64[stack + frame.l10] = t0
             t0 = mem64[stack + frame.l9]
@@ -8397,7 +8406,7 @@ mark_dirty_rect:
             if t0 >=u t1 then
                 goto .L57
             end
-        // @loc types.hydro:2127
+        // @loc types.hydro:2131
             t0 = mem64[stack + frame.l0]
             t0 += 208
             mem64[stack + frame.e1] = t0
@@ -8407,13 +8416,13 @@ mark_dirty_rect:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:2128
+        // @loc types.hydro:2132
             t0 = smem32[r_s0]
             r_s1 := t0
-        // @loc types.hydro:2129
+        // @loc types.hydro:2133
             t0 = smem32[r_s0 + 4]
             r_s2 := t0
-        // @loc types.hydro:2130
+        // @loc types.hydro:2134
             t0 := r_s1
             mem64[stack + frame.e1] = t0
             t0 = smem32[r_s0 + 8]
@@ -8422,7 +8431,7 @@ mark_dirty_rect:
             t0 += t1
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc types.hydro:2131
+        // @loc types.hydro:2135
             t0 := r_s2
             mem64[stack + frame.e1] = t0
             t0 = smem32[r_s0 + 12]
@@ -8431,7 +8440,7 @@ mark_dirty_rect:
             t0 += t1
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc types.hydro:2132
+        // @loc types.hydro:2136
             t0 = mem64[stack + frame.l5]
             if t0 <s r_s1 then
                 goto .L58
@@ -8448,10 +8457,10 @@ mark_dirty_rect:
             if t0 >s r_s4 then
                 goto .L58
             end
-        // @loc types.hydro:2133
+        // @loc types.hydro:2137
             goto .ret
             .L58:
-        // @loc types.hydro:2135
+        // @loc types.hydro:2139
             t0 = mem64[stack + frame.l5]
             if t0 >=s r_s3 then
                 goto .L59
@@ -8468,43 +8477,43 @@ mark_dirty_rect:
             if t0 <=s r_s2 then
                 goto .L59
             end
-        // @loc types.hydro:2136
+        // @loc types.hydro:2140
             t0 = mem64[stack + frame.l5]
             if t0 <s r_s1 then
             r_s1 = mem64[stack + frame.l5]
             end
-        // @loc types.hydro:2137
+        // @loc types.hydro:2141
             t0 = mem64[stack + frame.l6]
             if t0 <s r_s2 then
             r_s2 = mem64[stack + frame.l6]
             end
-        // @loc types.hydro:2138
+        // @loc types.hydro:2142
             t0 = mem64[stack + frame.l7]
             if t0 >s r_s3 then
             r_s3 = mem64[stack + frame.l7]
             end
-        // @loc types.hydro:2139
+        // @loc types.hydro:2143
             t0 = mem64[stack + frame.l8]
             if t0 >s r_s4 then
             r_s4 = mem64[stack + frame.l8]
             end
-        // @loc types.hydro:2140
+        // @loc types.hydro:2144
             t0 := r_s1
             mem32[r_s0] = t0
-        // @loc types.hydro:2141
+        // @loc types.hydro:2145
             t0 := r_s2
             mem32[r_s0 + 4] = t0
-        // @loc types.hydro:2142
+        // @loc types.hydro:2146
             t0 := r_s3
             t0 -= r_s1
             t0 = sext32(t0)
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:2143
+        // @loc types.hydro:2147
             t0 := r_s4
             t0 -= r_s2
             t0 = sext32(t0)
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:2144
+        // @loc types.hydro:2148
             goto .ret
             .L59:
             .L56:
@@ -8514,20 +8523,20 @@ mark_dirty_rect:
             mem64[stack + frame.l10] = t0
             goto .L55
             .L57:
-        // @loc types.hydro:2148
+        // @loc types.hydro:2152
             t0 = mem64[stack + frame.l9]
             if t0 >=u 16 then
-        // @loc types.hydro:2149
+        // @loc types.hydro:2153
             t0 = mem64[stack + frame.l0]
             t0 += 200
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2150
+        // @loc types.hydro:2154
             goto .ret
             end
-        // @loc types.hydro:2152
+        // @loc types.hydro:2156
             t0 = mem64[stack + frame.l0]
             t0 += 208
             mem64[stack + frame.e0] = t0
@@ -8540,7 +8549,7 @@ mark_dirty_rect:
             t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2153
+        // @loc types.hydro:2157
             t0 = mem64[stack + frame.l0]
             t0 += 208
             mem64[stack + frame.e0] = t0
@@ -8554,7 +8563,7 @@ mark_dirty_rect:
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2154
+        // @loc types.hydro:2158
             t0 = mem64[stack + frame.l0]
             t0 += 208
             mem64[stack + frame.e0] = t0
@@ -8571,7 +8580,7 @@ mark_dirty_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2155
+        // @loc types.hydro:2159
             t0 = mem64[stack + frame.l0]
             t0 += 208
             mem64[stack + frame.e0] = t0
@@ -8588,7 +8597,7 @@ mark_dirty_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2156
+        // @loc types.hydro:2160
             t0 = mem64[stack + frame.l0]
             t0 += 204
             mem64[stack + frame.e0] = t0
@@ -8602,32 +8611,32 @@ mark_dirty_rect:
         ret
     end
 
-// @hydro-local mark_dirty tree *Tree types.hydro 2160 0 0 0 8 3
-// @hydro-local mark_dirty node_id i32 types.hydro 2160 0 0 8 4 3
-// @hydro-local mark_dirty n *Node types.hydro 2165 1 1 0 8 6
-// @hydro-local mark_dirty sc u32 types.hydro 2175 0 0 16 4 2
-// @hydro-local mark_dirty pad_pt i32 types.hydro 2177 0 0 24 4 2
-// @hydro-local mark_dirty adx0 i32 types.hydro 2179 0 0 32 4 2
-// @hydro-local mark_dirty ady0 i32 types.hydro 2181 0 0 40 4 2
-// @hydro-local mark_dirty off0 i32 types.hydro 2183 0 0 48 4 2
-// @hydro-local mark_dirty m0 i32 types.hydro 2185 0 0 56 4 2
-// @hydro-local mark_dirty adx1 i32 types.hydro 2189 0 0 64 4 2
-// @hydro-local mark_dirty ady1 i32 types.hydro 2191 0 0 72 4 2
-// @hydro-local mark_dirty off1 i32 types.hydro 2193 0 0 80 4 2
-// @hydro-local mark_dirty m1 i32 types.hydro 2195 0 0 88 4 2
-// @hydro-local mark_dirty pad_px i32 types.hydro 2199 0 0 96 4 2
-// @hydro-local mark_dirty rx0 i32 types.hydro 2201 0 0 104 4 2
-// @hydro-local mark_dirty ry0 i32 types.hydro 2202 0 0 112 4 2
-// @hydro-local mark_dirty rx1 i32 types.hydro 2203 0 0 120 4 2
-// @hydro-local mark_dirty ry1 i32 types.hydro 2204 0 0 128 4 2
-// @hydro-local mark_dirty anc_id i32 types.hydro 2207 1 2 0 4 6
-// @hydro-local mark_dirty depth u32 types.hydro 2208 0 0 136 4 2
-// @hydro-local mark_dirty anc const*Node types.hydro 2210 1 0 0 8 6
-// @hydro-local mark_dirty cx0 i32 types.hydro 2218 1 3 0 4 6
-// @hydro-local mark_dirty cy0 i32 types.hydro 2219 1 4 0 4 6
-// @hydro-local mark_dirty cx1 i32 types.hydro 2220 0 0 144 4 2
-// @hydro-local mark_dirty cy1 i32 types.hydro 2221 0 0 152 4 2
-// @loc types.hydro:2160
+// @hydro-local mark_dirty tree *Tree types.hydro 2164 0 0 0 8 3
+// @hydro-local mark_dirty node_id i32 types.hydro 2164 0 0 8 4 3
+// @hydro-local mark_dirty n *Node types.hydro 2169 1 1 0 8 6
+// @hydro-local mark_dirty sc u32 types.hydro 2179 0 0 16 4 2
+// @hydro-local mark_dirty pad_pt i32 types.hydro 2181 0 0 24 4 2
+// @hydro-local mark_dirty adx0 i32 types.hydro 2183 0 0 32 4 2
+// @hydro-local mark_dirty ady0 i32 types.hydro 2185 0 0 40 4 2
+// @hydro-local mark_dirty off0 i32 types.hydro 2187 0 0 48 4 2
+// @hydro-local mark_dirty m0 i32 types.hydro 2189 0 0 56 4 2
+// @hydro-local mark_dirty adx1 i32 types.hydro 2193 0 0 64 4 2
+// @hydro-local mark_dirty ady1 i32 types.hydro 2195 0 0 72 4 2
+// @hydro-local mark_dirty off1 i32 types.hydro 2197 0 0 80 4 2
+// @hydro-local mark_dirty m1 i32 types.hydro 2199 0 0 88 4 2
+// @hydro-local mark_dirty pad_px i32 types.hydro 2203 0 0 96 4 2
+// @hydro-local mark_dirty rx0 i32 types.hydro 2205 0 0 104 4 2
+// @hydro-local mark_dirty ry0 i32 types.hydro 2206 0 0 112 4 2
+// @hydro-local mark_dirty rx1 i32 types.hydro 2207 0 0 120 4 2
+// @hydro-local mark_dirty ry1 i32 types.hydro 2208 0 0 128 4 2
+// @hydro-local mark_dirty anc_id i32 types.hydro 2211 1 2 0 4 6
+// @hydro-local mark_dirty depth u32 types.hydro 2212 0 0 136 4 2
+// @hydro-local mark_dirty anc const*Node types.hydro 2214 1 0 0 8 6
+// @hydro-local mark_dirty cx0 i32 types.hydro 2222 1 3 0 4 6
+// @hydro-local mark_dirty cy0 i32 types.hydro 2223 1 4 0 4 6
+// @hydro-local mark_dirty cx1 i32 types.hydro 2224 0 0 144 4 2
+// @hydro-local mark_dirty cy1 i32 types.hydro 2225 0 0 152 4 2
+// @loc types.hydro:2164
 align 4
 mark_dirty:
     do
@@ -8640,7 +8649,7 @@ mark_dirty:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc types.hydro:2161
+        // @loc types.hydro:2165
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
                 goto .L61
@@ -8656,23 +8665,23 @@ mark_dirty:
                 goto .L60
             end
             .L61:
-        // @loc types.hydro:2162
+        // @loc types.hydro:2166
             t0 = mem64[stack + frame.l0]
             t0 += 200
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2163
+        // @loc types.hydro:2167
             goto .ret
             .L60:
-        // @loc types.hydro:2165
+        // @loc types.hydro:2169
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             r_s1 := t0
-        // @loc types.hydro:2166
+        // @loc types.hydro:2170
             t0 := r_s1
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -8681,14 +8690,14 @@ mark_dirty:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:2167
+        // @loc types.hydro:2171
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 200]
             if t0 ~= 0 then
-        // @loc types.hydro:2168
+        // @loc types.hydro:2172
             goto .ret
             end
-        // @loc types.hydro:2170
+        // @loc types.hydro:2174
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
@@ -8714,47 +8723,47 @@ mark_dirty:
                 goto .L62
             end
             .L63:
-        // @loc types.hydro:2171
+        // @loc types.hydro:2175
             goto .ret
             .L62:
-        // @loc types.hydro:2175
+        // @loc types.hydro:2179
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 104]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2176
+        // @loc types.hydro:2180
             t0 = mem64[stack + frame.l3]
             if t0 == 0 then
             movi @t0, 65536
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
             end
-        // @loc types.hydro:2177
+        // @loc types.hydro:2181
             t0 = 6
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2178
+        // @loc types.hydro:2182
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 17]
             if t0 >=u 1 then
-        // @loc types.hydro:2179
-            t0 := r_s1
-            t0 += 276
-            t0 = smem32[t0 + 180]
-            mem64[stack + frame.l5] = t0
-        // @loc types.hydro:2180
-            t0 = mem64[stack + frame.l5]
-            if t0 <s 0 then
-            t0 = mem64[stack + frame.l5]
-            t0 = -t0
-            t0 = sext32(t0)
-            mem64[stack + frame.l5] = t0
-            end
-        // @loc types.hydro:2181
+        // @loc types.hydro:2183
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 184]
+            mem64[stack + frame.l5] = t0
+        // @loc types.hydro:2184
+            t0 = mem64[stack + frame.l5]
+            if t0 <s 0 then
+            t0 = mem64[stack + frame.l5]
+            t0 = -t0
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
+            end
+        // @loc types.hydro:2185
+            t0 := r_s1
+            t0 += 276
+            t0 = smem32[t0 + 188]
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:2182
+        // @loc types.hydro:2186
             t0 = mem64[stack + frame.l6]
             if t0 <s 0 then
             t0 = mem64[stack + frame.l6]
@@ -8762,27 +8771,27 @@ mark_dirty:
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
             end
-        // @loc types.hydro:2183
+        // @loc types.hydro:2187
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:2184
+        // @loc types.hydro:2188
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.l7]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.l7] = t0
             end
-        // @loc types.hydro:2185
+        // @loc types.hydro:2189
             t0 := r_s1
             t0 += 276
-            t0 = smem32[t0 + 188]
+            t0 = smem32[t0 + 192]
             t1 = mem64[stack + frame.l7]
             t0 += t1
             t0 = sext32(t0)
             t0 += 4
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2186
+        // @loc types.hydro:2190
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l4]
             if t0 >s t1 then
@@ -8790,30 +8799,30 @@ mark_dirty:
             mem64[stack + frame.l4] = t0
             end
             end
-        // @loc types.hydro:2188
+        // @loc types.hydro:2192
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 17]
             if t0 >=u 2 then
-        // @loc types.hydro:2189
-            t0 := r_s1
-            t0 += 276
-            t0 = smem32[t0 + 196]
-            mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2190
-            t0 = mem64[stack + frame.l9]
-            if t0 <s 0 then
-            t0 = mem64[stack + frame.l9]
-            t0 = -t0
-            t0 = sext32(t0)
-            mem64[stack + frame.l9] = t0
-            end
-        // @loc types.hydro:2191
+        // @loc types.hydro:2193
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 200]
+            mem64[stack + frame.l9] = t0
+        // @loc types.hydro:2194
+            t0 = mem64[stack + frame.l9]
+            if t0 <s 0 then
+            t0 = mem64[stack + frame.l9]
+            t0 = -t0
+            t0 = sext32(t0)
+            mem64[stack + frame.l9] = t0
+            end
+        // @loc types.hydro:2195
+            t0 := r_s1
+            t0 += 276
+            t0 = smem32[t0 + 204]
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:2192
+        // @loc types.hydro:2196
             t0 = mem64[stack + frame.l10]
             if t0 <s 0 then
             t0 = mem64[stack + frame.l10]
@@ -8821,27 +8830,27 @@ mark_dirty:
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
             end
-        // @loc types.hydro:2193
+        // @loc types.hydro:2197
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:2194
+        // @loc types.hydro:2198
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l11]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.l11] = t0
             end
-        // @loc types.hydro:2195
+        // @loc types.hydro:2199
             t0 := r_s1
             t0 += 276
-            t0 = smem32[t0 + 204]
+            t0 = smem32[t0 + 208]
             t1 = mem64[stack + frame.l11]
             t0 += t1
             t0 = sext32(t0)
             t0 += 4
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:2196
+        // @loc types.hydro:2200
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l4]
             if t0 >s t1 then
@@ -8849,20 +8858,20 @@ mark_dirty:
             mem64[stack + frame.l4] = t0
             end
             end
-        // @loc types.hydro:2198
+        // @loc types.hydro:2202
             t0 = mem64[stack + frame.l4]
             if t0 >s 32 then
             t0 = 32
             mem64[stack + frame.l4] = t0
             end
-        // @loc types.hydro:2199
+        // @loc types.hydro:2203
             a0 = mem64[stack + frame.l4]
             a1 = mem64[stack + frame.l3]
             invoke math.scale_q16_min1
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:2201
+        // @loc types.hydro:2205
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0]
@@ -8870,7 +8879,7 @@ mark_dirty:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:2202
+        // @loc types.hydro:2206
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0 + 4]
@@ -8878,7 +8887,7 @@ mark_dirty:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:2203
+        // @loc types.hydro:2207
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0]
@@ -8894,7 +8903,7 @@ mark_dirty:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:2204
+        // @loc types.hydro:2208
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0 + 4]
@@ -8910,13 +8919,13 @@ mark_dirty:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc types.hydro:2207
+        // @loc types.hydro:2211
             t0 = smem32[r_s1]
             r_s2 := t0
-        // @loc types.hydro:2208
+        // @loc types.hydro:2212
             t0 = 0
             mem64[stack + frame.l19] = t0
-        // @loc types.hydro:2209
+        // @loc types.hydro:2213
             .L64:
             if r_s2 <s 0 then
                 goto .L65
@@ -8935,13 +8944,13 @@ mark_dirty:
             if t0 >=u 32 then
                 goto .L65
             end
-        // @loc types.hydro:2210
+        // @loc types.hydro:2214
             a0 = mem64[stack + frame.l0]
             a1 := r_s2
             invoke node_const
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2211
+        // @loc types.hydro:2215
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
@@ -8955,10 +8964,10 @@ mark_dirty:
                 goto .L66
             end
             .L67:
-        // @loc types.hydro:2212
+        // @loc types.hydro:2216
             goto .ret
             .L66:
-        // @loc types.hydro:2214
+        // @loc types.hydro:2218
             t0 = mem8[r_s0 + 24]
             if t0 == 8 then
                 goto .L69
@@ -8976,7 +8985,7 @@ mark_dirty:
                 goto .L68
             end
             .L69:
-        // @loc types.hydro:2215
+        // @loc types.hydro:2219
             t0 := r_s0
             t0 += 260
             t0 = smem32[t0 + 8]
@@ -8990,20 +8999,20 @@ mark_dirty:
                 goto .L70
             end
             .L71:
-        // @loc types.hydro:2216
+        // @loc types.hydro:2220
             goto .ret
             .L70:
-        // @loc types.hydro:2218
+        // @loc types.hydro:2222
             t0 := r_s0
             t0 += 260
             t0 = smem32[t0]
             r_s3 := t0
-        // @loc types.hydro:2219
+        // @loc types.hydro:2223
             t0 := r_s0
             t0 += 260
             t0 = smem32[t0 + 4]
             r_s4 := t0
-        // @loc types.hydro:2220
+        // @loc types.hydro:2224
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -9014,7 +9023,7 @@ mark_dirty:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
-        // @loc types.hydro:2221
+        // @loc types.hydro:2225
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -9025,33 +9034,33 @@ mark_dirty:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
-        // @loc types.hydro:2222
+        // @loc types.hydro:2226
             t0 = mem64[stack + frame.l14]
             if t0 <s r_s3 then
             t0 := r_s3
             mem64[stack + frame.l14] = t0
             end
-        // @loc types.hydro:2223
+        // @loc types.hydro:2227
             t0 = mem64[stack + frame.l15]
             if t0 <s r_s4 then
             t0 := r_s4
             mem64[stack + frame.l15] = t0
             end
-        // @loc types.hydro:2224
+        // @loc types.hydro:2228
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.l23]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l23]
             mem64[stack + frame.l16] = t0
             end
-        // @loc types.hydro:2225
+        // @loc types.hydro:2229
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.l24]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.l17] = t0
             end
-        // @loc types.hydro:2226
+        // @loc types.hydro:2230
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.l14]
             if t0 <=s t1 then
@@ -9063,21 +9072,21 @@ mark_dirty:
                 goto .L72
             end
             .L73:
-        // @loc types.hydro:2227
+        // @loc types.hydro:2231
             goto .ret
             .L72:
             .L68:
-        // @loc types.hydro:2230
+        // @loc types.hydro:2234
             t0 = smem32[r_s0]
             r_s2 := t0
-        // @loc types.hydro:2231
+        // @loc types.hydro:2235
             t0 = mem64[stack + frame.l19]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l19] = t0
             goto .L64
             .L65:
-        // @loc types.hydro:2234
+        // @loc types.hydro:2238
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l14]
             a2 = mem64[stack + frame.l15]
@@ -9103,8 +9112,8 @@ mark_dirty:
         ret
     end
 
-// @hydro-local clear_dirty tree *Tree types.hydro 2237 1 0 0 8 7
-// @loc types.hydro:2237
+// @hydro-local clear_dirty tree *Tree types.hydro 2241 1 0 0 8 7
+// @loc types.hydro:2241
 align 4
 clear_dirty:
     do
@@ -9114,10 +9123,10 @@ clear_dirty:
         let r_s0 @ abi.s0
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:2238
+        // @loc types.hydro:2242
             t0 = 0
             mem32[r_s0 + 200] = t0
-        // @loc types.hydro:2239
+        // @loc types.hydro:2243
             t0 = 0
             mem32[r_s0 + 204] = t0
         .ret:
@@ -9125,29 +9134,29 @@ clear_dirty:
         ret
     end
 
-// @hydro-local expand_backdrop_blur_dirty tree *Tree types.hydro 2244 0 0 0 8 3
-// @hydro-local expand_backdrop_blur_dirty cnt u32 types.hydro 2248 0 0 8 4 2
-// @hydro-local expand_backdrop_blur_dirty ncnt u32 types.hydro 2250 0 0 16 4 2
-// @hydro-local expand_backdrop_blur_dirty changed bool types.hydro 2251 0 0 24 1 2
-// @hydro-local expand_backdrop_blur_dirty passes u32 types.hydro 2252 0 0 32 4 2
-// @hydro-local expand_backdrop_blur_dirty ni u32 types.hydro 2256 0 0 40 4 0
-// @hydro-local expand_backdrop_blur_dirty nid i32 types.hydro 2257 0 0 48 4 2
-// @hydro-local expand_backdrop_blur_dirty n const*Node types.hydro 2259 0 0 56 8 2
-// @hydro-local expand_backdrop_blur_dirty anc_hidden bool types.hydro 2264 0 0 64 1 2
-// @hydro-local expand_backdrop_blur_dirty anc_id i32 types.hydro 2265 0 0 72 4 2
-// @hydro-local expand_backdrop_blur_dirty depth u32 types.hydro 2266 0 0 80 4 2
-// @hydro-local expand_backdrop_blur_dirty anc const*Node types.hydro 2268 0 0 88 8 2
-// @hydro-local expand_backdrop_blur_dirty bx0 i32 types.hydro 2278 0 0 96 4 2
-// @hydro-local expand_backdrop_blur_dirty by0 i32 types.hydro 2279 0 0 104 4 2
-// @hydro-local expand_backdrop_blur_dirty bx1 i32 types.hydro 2280 0 0 112 4 2
-// @hydro-local expand_backdrop_blur_dirty by1 i32 types.hydro 2281 0 0 120 4 2
-// @hydro-local expand_backdrop_blur_dirty di u32 types.hydro 2286 0 0 128 4 0
-// @hydro-local expand_backdrop_blur_dirty r *Rect types.hydro 2287 1 0 0 8 6
-// @hydro-local expand_backdrop_blur_dirty ex0 i32 types.hydro 2288 1 1 0 4 6
-// @hydro-local expand_backdrop_blur_dirty ey0 i32 types.hydro 2289 1 2 0 4 6
-// @hydro-local expand_backdrop_blur_dirty ex1 i32 types.hydro 2290 1 3 0 4 6
-// @hydro-local expand_backdrop_blur_dirty ey1 i32 types.hydro 2291 1 4 0 4 6
-// @loc types.hydro:2244
+// @hydro-local expand_backdrop_blur_dirty tree *Tree types.hydro 2248 0 0 0 8 3
+// @hydro-local expand_backdrop_blur_dirty cnt u32 types.hydro 2252 0 0 8 4 2
+// @hydro-local expand_backdrop_blur_dirty ncnt u32 types.hydro 2254 0 0 16 4 2
+// @hydro-local expand_backdrop_blur_dirty changed bool types.hydro 2255 0 0 24 1 2
+// @hydro-local expand_backdrop_blur_dirty passes u32 types.hydro 2256 0 0 32 4 2
+// @hydro-local expand_backdrop_blur_dirty ni u32 types.hydro 2260 0 0 40 4 0
+// @hydro-local expand_backdrop_blur_dirty nid i32 types.hydro 2261 0 0 48 4 2
+// @hydro-local expand_backdrop_blur_dirty n const*Node types.hydro 2263 0 0 56 8 2
+// @hydro-local expand_backdrop_blur_dirty anc_hidden bool types.hydro 2268 0 0 64 1 2
+// @hydro-local expand_backdrop_blur_dirty anc_id i32 types.hydro 2269 0 0 72 4 2
+// @hydro-local expand_backdrop_blur_dirty depth u32 types.hydro 2270 0 0 80 4 2
+// @hydro-local expand_backdrop_blur_dirty anc const*Node types.hydro 2272 0 0 88 8 2
+// @hydro-local expand_backdrop_blur_dirty bx0 i32 types.hydro 2282 0 0 96 4 2
+// @hydro-local expand_backdrop_blur_dirty by0 i32 types.hydro 2283 0 0 104 4 2
+// @hydro-local expand_backdrop_blur_dirty bx1 i32 types.hydro 2284 0 0 112 4 2
+// @hydro-local expand_backdrop_blur_dirty by1 i32 types.hydro 2285 0 0 120 4 2
+// @hydro-local expand_backdrop_blur_dirty di u32 types.hydro 2290 0 0 128 4 0
+// @hydro-local expand_backdrop_blur_dirty r *Rect types.hydro 2291 1 0 0 8 6
+// @hydro-local expand_backdrop_blur_dirty ex0 i32 types.hydro 2292 1 1 0 4 6
+// @hydro-local expand_backdrop_blur_dirty ey0 i32 types.hydro 2293 1 2 0 4 6
+// @hydro-local expand_backdrop_blur_dirty ex1 i32 types.hydro 2294 1 3 0 4 6
+// @hydro-local expand_backdrop_blur_dirty ey1 i32 types.hydro 2295 1 4 0 4 6
+// @loc types.hydro:2248
 align 4
 expand_backdrop_blur_dirty:
     do
@@ -9157,7 +9166,7 @@ expand_backdrop_blur_dirty:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, e0: u64, e1: u64, e2: u64), align 16
             mem64[stack + frame.l0] = a0
-        // @loc types.hydro:2245
+        // @loc types.hydro:2249
             t0 = mem64[stack + frame.l0]
             if t0 == 0 then
                 goto .L75
@@ -9180,30 +9189,30 @@ expand_backdrop_blur_dirty:
                 goto .L74
             end
             .L75:
-        // @loc types.hydro:2246
+        // @loc types.hydro:2250
             goto .ret
             .L74:
-        // @loc types.hydro:2248
+        // @loc types.hydro:2252
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 204]
             mem64[stack + frame.l1] = t0
-        // @loc types.hydro:2249
+        // @loc types.hydro:2253
             t0 = mem64[stack + frame.l1]
             if t0 >u 16 then
             t0 = 16
             mem64[stack + frame.l1] = t0
             end
-        // @loc types.hydro:2250
+        // @loc types.hydro:2254
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 12]
             mem64[stack + frame.l2] = t0
-        // @loc types.hydro:2251
+        // @loc types.hydro:2255
             t0 = 1
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2252
+        // @loc types.hydro:2256
             t0 = 0
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2253
+        // @loc types.hydro:2257
             .L76:
             t0 = mem64[stack + frame.l3]
             if t0 == 0 then
@@ -9213,15 +9222,15 @@ expand_backdrop_blur_dirty:
             if t0 >=u 16 then
                 goto .L77
             end
-        // @loc types.hydro:2254
+        // @loc types.hydro:2258
             t0 = 0
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2255
+        // @loc types.hydro:2259
             t0 = mem64[stack + frame.l4]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2256
+        // @loc types.hydro:2260
             t0 = 0
             mem64[stack + frame.l5] = t0
             t0 = mem64[stack + frame.l2]
@@ -9232,11 +9241,11 @@ expand_backdrop_blur_dirty:
             if t0 >=u t1 then
                 goto .L80
             end
-        // @loc types.hydro:2257
+        // @loc types.hydro:2261
             t0 = mem64[stack + frame.l5]
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:2258
+        // @loc types.hydro:2262
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l0]
@@ -9246,132 +9255,146 @@ expand_backdrop_blur_dirty:
             if t0 == t1 then
             goto .L79
             end
-        // @loc types.hydro:2259
+        // @loc types.hydro:2263
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l6]
             invoke node_const
             t0 := r0
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:2260
+        // @loc types.hydro:2264
             t0 = mem64[stack + frame.l7]
             t0 += 276
             t0 = mem16[t0 + 18]
-            if t0 == 0 then
-            goto .L79
+            if t0 ~= 0 then
+                goto .L81
             end
-        // @loc types.hydro:2261
+            t0 = mem64[stack + frame.l7]
+            t0 += 276
+            t0 = mem16[t0 + 22]
+            if t0 ~= 256 then
+                goto .L81
+            end
+            t0 = mem64[stack + frame.l7]
+            t0 += 276
+            t0 = mem16[t0 + 24]
+            if t0 ~= 256 then
+                goto .L81
+            end
+            goto .L79
+            .L81:
+        // @loc types.hydro:2265
             t0 = mem64[stack + frame.l7]
             t0 += 276
             t0 = mem8[t0]
             if t0 == 2 then
-                goto .L82
+                goto .L83
             end
             t0 = mem64[stack + frame.l7]
             t0 = mem16[t0 + 28]
             t1 = 8
             t0 &= t1
             if t0 == 0 then
-                goto .L81
+                goto .L82
             end
-            .L82:
+            .L83:
             goto .L79
-            .L81:
-        // @loc types.hydro:2262
+            .L82:
+        // @loc types.hydro:2266
             t0 = mem64[stack + frame.l7]
             t0 += 260
             t0 = smem32[t0 + 8]
             if t0 <=s 0 then
-                goto .L84
+                goto .L85
             end
             t0 = mem64[stack + frame.l7]
             t0 += 260
             t0 = smem32[t0 + 12]
             if t0 >s 0 then
-                goto .L83
+                goto .L84
             end
-            .L84:
+            .L85:
             goto .L79
-            .L83:
-        // @loc types.hydro:2264
+            .L84:
+        // @loc types.hydro:2268
             t0 = 0
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2265
+        // @loc types.hydro:2269
             t0 = mem64[stack + frame.l7]
             t0 = smem32[t0]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2266
+        // @loc types.hydro:2270
             t0 = 0
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:2267
-            .L85:
+        // @loc types.hydro:2271
+            .L86:
             t0 = mem64[stack + frame.l9]
             if t0 <s 0 then
-                goto .L86
+                goto .L87
             end
             t0 = mem64[stack + frame.l9]
             t0:32 := t0:32
             t1 = mem64[stack + frame.l2]
             if t0 >=u t1 then
-                goto .L86
+                goto .L87
             end
             t0 = mem64[stack + frame.l10]
             if t0 >=u 32 then
-                goto .L86
+                goto .L87
             end
-        // @loc types.hydro:2268
+        // @loc types.hydro:2272
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l9]
             invoke node_const
             t0 := r0
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:2269
+        // @loc types.hydro:2273
             t0 = mem64[stack + frame.l11]
             t0 += 276
             t0 = mem8[t0]
             if t0 == 2 then
-                goto .L88
+                goto .L89
             end
             t0 = mem64[stack + frame.l11]
             t0 = mem16[t0 + 28]
             t1 = 8
             t0 &= t1
             if t0 == 0 then
-                goto .L87
+                goto .L88
             end
-            .L88:
-        // @loc types.hydro:2270
+            .L89:
+        // @loc types.hydro:2274
             t0 = 1
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2271
-            goto .L86
-            .L87:
-        // @loc types.hydro:2273
+        // @loc types.hydro:2275
+            goto .L87
+            .L88:
+        // @loc types.hydro:2277
             t0 = mem64[stack + frame.l11]
             t0 = smem32[t0]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2274
+        // @loc types.hydro:2278
             t0 = mem64[stack + frame.l10]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l10] = t0
-            goto .L85
-            .L86:
-        // @loc types.hydro:2276
+            goto .L86
+            .L87:
+        // @loc types.hydro:2280
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
             goto .L79
             end
-        // @loc types.hydro:2278
+        // @loc types.hydro:2282
             t0 = mem64[stack + frame.l7]
             t0 += 260
             t0 = smem32[t0]
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:2279
+        // @loc types.hydro:2283
             t0 = mem64[stack + frame.l7]
             t0 += 260
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:2280
+        // @loc types.hydro:2284
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l7]
@@ -9382,7 +9405,7 @@ expand_backdrop_blur_dirty:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:2281
+        // @loc types.hydro:2285
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l7]
@@ -9393,44 +9416,44 @@ expand_backdrop_blur_dirty:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:2282
+        // @loc types.hydro:2286
             t0 = mem64[stack + frame.l12]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l12] = t0
             end
-        // @loc types.hydro:2283
+        // @loc types.hydro:2287
             t0 = mem64[stack + frame.l13]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l13] = t0
             end
-        // @loc types.hydro:2284
+        // @loc types.hydro:2288
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.l12]
             if t0 <=s t1 then
-                goto .L90
+                goto .L91
             end
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l13]
             if t0 >s t1 then
-                goto .L89
+                goto .L90
             end
-            .L90:
+            .L91:
             goto .L79
-            .L89:
-        // @loc types.hydro:2286
+            .L90:
+        // @loc types.hydro:2290
             t0 = 0
             mem64[stack + frame.l16] = t0
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.e1] = t0
-            .L91:
+            .L92:
             t1 = mem64[stack + frame.e1]
             t0 = mem64[stack + frame.l16]
             if t0 >=u t1 then
-                goto .L93
+                goto .L94
             end
-        // @loc types.hydro:2287
+        // @loc types.hydro:2291
             t0 = mem64[stack + frame.l0]
             t0 += 208
             mem64[stack + frame.e2] = t0
@@ -9440,13 +9463,13 @@ expand_backdrop_blur_dirty:
             t1 = mem64[stack + frame.e2]
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:2288
+        // @loc types.hydro:2292
             t0 = smem32[r_s0]
             r_s1 := t0
-        // @loc types.hydro:2289
+        // @loc types.hydro:2293
             t0 = smem32[r_s0 + 4]
             r_s2 := t0
-        // @loc types.hydro:2290
+        // @loc types.hydro:2294
             t0 := r_s1
             mem64[stack + frame.e2] = t0
             t0 = smem32[r_s0 + 8]
@@ -9455,7 +9478,7 @@ expand_backdrop_blur_dirty:
             t0 += t1
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc types.hydro:2291
+        // @loc types.hydro:2295
             t0 := r_s2
             mem64[stack + frame.e2] = t0
             t0 = smem32[r_s0 + 12]
@@ -9464,89 +9487,89 @@ expand_backdrop_blur_dirty:
             t0 += t1
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc types.hydro:2292
+        // @loc types.hydro:2296
             t0 = mem64[stack + frame.l12]
             if t0 >=s r_s3 then
-                goto .L94
+                goto .L95
             end
             t0 = mem64[stack + frame.l14]
             if t0 <=s r_s1 then
-                goto .L94
+                goto .L95
             end
             t0 = mem64[stack + frame.l13]
             if t0 >=s r_s4 then
-                goto .L94
+                goto .L95
             end
             t0 = mem64[stack + frame.l15]
             if t0 <=s r_s2 then
-                goto .L94
+                goto .L95
             end
-        // @loc types.hydro:2293
+        // @loc types.hydro:2297
             t0 = mem64[stack + frame.l12]
             if t0 <s r_s1 then
-                goto .L96
+                goto .L97
             end
             t0 = mem64[stack + frame.l13]
             if t0 <s r_s2 then
-                goto .L96
+                goto .L97
             end
             t0 = mem64[stack + frame.l14]
             if t0 >s r_s3 then
-                goto .L96
+                goto .L97
             end
             t0 = mem64[stack + frame.l15]
             if t0 <=s r_s4 then
-                goto .L95
+                goto .L96
             end
-            .L96:
-        // @loc types.hydro:2294
+            .L97:
+        // @loc types.hydro:2298
             t0 = mem64[stack + frame.l12]
             if t0 <s r_s1 then
             r_s1 = mem64[stack + frame.l12]
             end
-        // @loc types.hydro:2295
+        // @loc types.hydro:2299
             t0 = mem64[stack + frame.l13]
             if t0 <s r_s2 then
             r_s2 = mem64[stack + frame.l13]
             end
-        // @loc types.hydro:2296
+        // @loc types.hydro:2300
             t0 = mem64[stack + frame.l14]
             if t0 >s r_s3 then
             r_s3 = mem64[stack + frame.l14]
             end
-        // @loc types.hydro:2297
+        // @loc types.hydro:2301
             t0 = mem64[stack + frame.l15]
             if t0 >s r_s4 then
             r_s4 = mem64[stack + frame.l15]
             end
-        // @loc types.hydro:2298
+        // @loc types.hydro:2302
             t0 := r_s1
             mem32[r_s0] = t0
-        // @loc types.hydro:2299
+        // @loc types.hydro:2303
             t0 := r_s2
             mem32[r_s0 + 4] = t0
-        // @loc types.hydro:2300
+        // @loc types.hydro:2304
             t0 := r_s3
             t0 -= r_s1
             t0 = sext32(t0)
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:2301
+        // @loc types.hydro:2305
             t0 := r_s4
             t0 -= r_s2
             t0 = sext32(t0)
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:2302
+        // @loc types.hydro:2306
             t0 = 1
             mem64[stack + frame.l3] = t0
+            .L96:
             .L95:
-            .L94:
-            .L92:
+            .L93:
             t0 = mem64[stack + frame.l16]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l16] = t0
-            goto .L91
-            .L93:
+            goto .L92
+            .L94:
             .L79:
             t0 = mem64[stack + frame.l5]
             t0 += 1
@@ -9561,10 +9584,10 @@ expand_backdrop_blur_dirty:
         ret
     end
 
-// @hydro-local span_max_end cur_max u32 types.hydro 2314 1 0 0 4 7
-// @hydro-local span_max_end s const*Span types.hydro 2314 1 1 0 8 7
-// @hydro-local span_max_end e u32 types.hydro 2318 1 2 0 4 6
-// @loc types.hydro:2314
+// @hydro-local span_max_end cur_max u32 types.hydro 2318 1 0 0 4 7
+// @hydro-local span_max_end s const*Span types.hydro 2318 1 1 0 8 7
+// @hydro-local span_max_end e u32 types.hydro 2322 1 2 0 4 6
+// @loc types.hydro:2318
 align 4
 span_max_end:
     do
@@ -9576,15 +9599,15 @@ span_max_end:
             r_s0 := a0
             r_s0:32 := r_s0:32
             r_s1 := a1
-        // @loc types.hydro:2315
+        // @loc types.hydro:2319
             t0 = mem32[r_s1 + 4]
             if t0 == 0 then
-        // @loc types.hydro:2316
+        // @loc types.hydro:2320
             t0 := r_s0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2318
+        // @loc types.hydro:2322
             t0 = mem32[r_s1]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s1 + 4]
@@ -9593,14 +9616,14 @@ span_max_end:
             t0 += t1
             t0:32 := t0:32
             r_s2 := t0
-        // @loc types.hydro:2319
+        // @loc types.hydro:2323
             if r_s2 >u r_s0 then
-        // @loc types.hydro:2320
+        // @loc types.hydro:2324
             t0 := r_s2
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2322
+        // @loc types.hydro:2326
             t0 := r_s0
             r0 := t0
         .ret:
@@ -9608,16 +9631,16 @@ span_max_end:
         ret
     end
 
-// @hydro-local add_node tree *Tree types.hydro 2325 1 1 0 8 7
-// @hydro-local add_node parent_id i32 types.hydro 2325 0 0 0 4 3
-// @hydro-local add_node tag Tag types.hydro 2325 1 4 0 1 7
-// @hydro-local add_node id i32 types.hydro 2326 1 2 0 4 6
-// @hydro-local add_node n *Node types.hydro 2337 1 0 0 8 6
-// @hydro-local add_node i u64 types.hydro 2354 1 3 0 8 4
-// @hydro-local add_node p *Node types.hydro 2433 0 0 8 8 2
-// @hydro-local add_node prev_id i32 types.hydro 2438 0 0 16 4 2
-// @hydro-local add_node prev *Node types.hydro 2439 0 0 24 8 2
-// @loc types.hydro:2325
+// @hydro-local add_node tree *Tree types.hydro 2329 1 1 0 8 7
+// @hydro-local add_node parent_id i32 types.hydro 2329 0 0 0 4 3
+// @hydro-local add_node tag Tag types.hydro 2329 1 4 0 1 7
+// @hydro-local add_node id i32 types.hydro 2330 1 2 0 4 6
+// @hydro-local add_node n *Node types.hydro 2341 1 0 0 8 6
+// @hydro-local add_node i u64 types.hydro 2358 1 3 0 8 4
+// @hydro-local add_node p *Node types.hydro 2437 0 0 8 8 2
+// @hydro-local add_node prev_id i32 types.hydro 2442 0 0 16 4 2
+// @hydro-local add_node prev *Node types.hydro 2443 0 0 24 8 2
+// @loc types.hydro:2329
 align 4
 add_node:
     do
@@ -9631,15 +9654,15 @@ add_node:
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
             r_s4 := a2
-        // @loc types.hydro:2326
+        // @loc types.hydro:2330
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc types.hydro:2327
+        // @loc types.hydro:2331
             t0 = smem32[r_s1 + 52]
             if t0 <s 0 then
-                goto .L97
+                goto .L98
             end
             t0 = smem32[r_s1 + 52]
             t0:32 := t0:32
@@ -9648,39 +9671,39 @@ add_node:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L97
+                goto .L98
             end
-        // @loc types.hydro:2328
+        // @loc types.hydro:2332
             t0 = smem32[r_s1 + 52]
             r_s2 := t0
-        // @loc types.hydro:2329
+        // @loc types.hydro:2333
             a0 := r_s1
             a1 := r_s2
             invoke node_ptr
             t0 := r0
             t0 = smem32[t0 + 16]
             mem32[r_s1 + 52] = t0
-            goto .L98
-            .L97:
-        // @loc types.hydro:2331
+            goto .L99
+            .L98:
+        // @loc types.hydro:2335
             t0 = mem32[r_s1 + 12]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s1 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc types.hydro:2332
+        // @loc types.hydro:2336
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2334
+        // @loc types.hydro:2338
             t0 = mem32[r_s1 + 12]
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc types.hydro:2335
+        // @loc types.hydro:2339
             t0 := r_s1
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -9689,54 +9712,54 @@ add_node:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L98:
-        // @loc types.hydro:2337
+            .L99:
+        // @loc types.hydro:2341
             a0 := r_s1
             a1 := r_s2
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2338
+        // @loc types.hydro:2342
             t0 = mem64[stack + frame.l1]
             mem32[r_s0] = t0
-        // @loc types.hydro:2339
+        // @loc types.hydro:2343
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 4] = t0
-        // @loc types.hydro:2340
+        // @loc types.hydro:2344
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:2341
+        // @loc types.hydro:2345
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:2342
+        // @loc types.hydro:2346
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 16] = t0
-        // @loc types.hydro:2343
+        // @loc types.hydro:2347
             t0 = 0
             mem32[r_s0 + 20] = t0
-        // @loc types.hydro:2344
+        // @loc types.hydro:2348
             t0 := r_s4
             mem8[r_s0 + 24] = t0
-        // @loc types.hydro:2345
+        // @loc types.hydro:2349
             t0 = 0
             mem8[r_s0 + 25] = t0
-        // @loc types.hydro:2346
+        // @loc types.hydro:2350
             t0 = 0
             mem8[r_s0 + 26] = t0
-        // @loc types.hydro:2347
+        // @loc types.hydro:2351
             t0 = 16
             mem16[r_s0 + 28] = t0
-        // @loc types.hydro:2348
+        // @loc types.hydro:2352
             if r_s4 == 1 then
-        // @loc types.hydro:2349
+        // @loc types.hydro:2353
             t0 := r_s0
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -9746,27 +9769,27 @@ add_node:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             end
-        // @loc types.hydro:2351
+        // @loc types.hydro:2355
             t0 = 0
             mem8[r_s0 + 27] = t0
-        // @loc types.hydro:2352
+        // @loc types.hydro:2356
             t0 = 0
             mem8[r_s0 + 32] = t0
-        // @loc types.hydro:2353
+        // @loc types.hydro:2357
             t0 = 16
             t0 = zext16(t0)
             mem16[r_s0 + 30] = t0
-        // @loc types.hydro:2354
+        // @loc types.hydro:2358
             t0 = 0
             r_s3 := t0
             t0 = 8
             mem64[stack + frame.e0] = t0
-            .L99:
+            .L100:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L101
+                goto .L102
             end
-        // @loc types.hydro:2355
+        // @loc types.hydro:2359
             t0 := r_s0
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -9778,50 +9801,20 @@ add_node:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            .L100:
-            r_s3 += 1
-            goto .L99
             .L101:
-        // @loc types.hydro:2357
-            t0 := r_s0
-            t0 += 68
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:2358
-            t0 := r_s0
-            t0 += 68
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:2359
-            t0 := r_s0
-            t0 += 76
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:2360
-            t0 := r_s0
-            t0 += 76
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            r_s3 += 1
+            goto .L100
+            .L102:
         // @loc types.hydro:2361
             t0 := r_s0
-            t0 += 84
+            t0 += 68
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2362
             t0 := r_s0
-            t0 += 84
+            t0 += 68
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9829,14 +9822,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2363
             t0 := r_s0
-            t0 += 92
+            t0 += 76
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2364
             t0 := r_s0
-            t0 += 92
+            t0 += 76
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9844,14 +9837,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2365
             t0 := r_s0
-            t0 += 100
+            t0 += 84
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2366
             t0 := r_s0
-            t0 += 100
+            t0 += 84
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9859,14 +9852,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2367
             t0 := r_s0
-            t0 += 108
+            t0 += 92
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2368
             t0 := r_s0
-            t0 += 108
+            t0 += 92
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9874,14 +9867,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2369
             t0 := r_s0
-            t0 += 116
+            t0 += 100
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2370
             t0 := r_s0
-            t0 += 116
+            t0 += 100
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9889,14 +9882,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2371
             t0 := r_s0
-            t0 += 124
+            t0 += 108
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2372
             t0 := r_s0
-            t0 += 124
+            t0 += 108
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9904,14 +9897,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2373
             t0 := r_s0
-            t0 += 132
+            t0 += 116
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2374
             t0 := r_s0
-            t0 += 132
+            t0 += 116
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9919,14 +9912,14 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2375
             t0 := r_s0
-            t0 += 140
+            t0 += 124
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2376
             t0 := r_s0
-            t0 += 140
+            t0 += 124
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9934,167 +9927,166 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2377
             t0 := r_s0
-            t0 += 148
+            t0 += 132
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2378
             t0 := r_s0
-            t0 += 148
+            t0 += 132
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2379
-            t0 = 255
-            mem8[r_s0 + 156] = t0
-        // @loc types.hydro:2380
-            t0 = 0
-            mem8[r_s0 + 157] = t0
-        // @loc types.hydro:2381
-            t0 = 0
-            mem8[r_s0 + 158] = t0
-        // @loc types.hydro:2382
-            t0 = 0
-            mem8[r_s0 + 159] = t0
-        // @loc types.hydro:2383
-            t0 = 0
-            mem32[r_s0 + 160] = t0
-        // @loc types.hydro:2384
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            mem32[r_s0 + 164] = t0
-        // @loc types.hydro:2385
-            t0 = 0
-            mem32[r_s0 + 168] = t0
-        // @loc types.hydro:2386
-            t0 = 100
-            mem32[r_s0 + 172] = t0
-        // @loc types.hydro:2387
-            t0 = 1
-            mem32[r_s0 + 176] = t0
-        // @loc types.hydro:2388
-            t0 = 0
-            mem32[r_s0 + 180] = t0
-        // @loc types.hydro:2389
-            if r_s4 == 21 then
-        // @loc types.hydro:2390
-            t0 = 1000
-            mem32[r_s0 + 172] = t0
-            else
-        // @loc types.hydro:2391
-            if r_s4 == 6 then
-        // @loc types.hydro:2392
-            t0 = 220
-            mem32[r_s0 + 180] = t0
-            else
-        // @loc types.hydro:2393
-            if r_s4 == 25 then
-        // @loc types.hydro:2394
-            t0 = 0
-            mem32[r_s0 + 168] = t0
-        // @loc types.hydro:2395
-            t0 = 0
-            mem32[r_s0 + 172] = t0
-        // @loc types.hydro:2396
-            t0 = 0
-            t0 = sext32(t0)
-            mem32[r_s0 + 176] = t0
-        // @loc types.hydro:2397
-            t0 = 0
-            mem32[r_s0 + 180] = t0
-            end
-            end
-            end
-        // @loc types.hydro:2399
-            t0 = 0
-            mem32[r_s0 + 184] = t0
-        // @loc types.hydro:2400
-            t0 = 0
-            mem32[r_s0 + 188] = t0
-        // @loc types.hydro:2401
-            t0 = 0
-            mem32[r_s0 + 192] = t0
-        // @loc types.hydro:2402
-            t0 = 0
-            mem32[r_s0 + 196] = t0
-        // @loc types.hydro:2403
-            t0 = 0
-            mem32[r_s0 + 200] = t0
-        // @loc types.hydro:2404
-            t0 = 0
-            mem32[r_s0 + 204] = t0
-        // @loc types.hydro:2405
-            t0 = 0
-            mem32[r_s0 + 208] = t0
-        // @loc types.hydro:2406
-            t0 = 0
-            mem32[r_s0 + 212] = t0
-        // @loc types.hydro:2407
-            t0 = 0
-            mem32[r_s0 + 216] = t0
-        // @loc types.hydro:2408
-            t0 = 0
-            mem32[r_s0 + 220] = t0
-        // @loc types.hydro:2409
-            t0 = 0
-            mem32[r_s0 + 224] = t0
-        // @loc types.hydro:2410
-            t0 = 0
-            mem32[r_s0 + 228] = t0
-        // @loc types.hydro:2411
-            t0 = 0
-            mem32[r_s0 + 232] = t0
-        // @loc types.hydro:2412
-            t0 = 0
-            mem32[r_s0 + 236] = t0
-        // @loc types.hydro:2413
-            t0 = 0
-            mem32[r_s0 + 240] = t0
-        // @loc types.hydro:2414
             t0 := r_s0
-            t0 += 244
+            t0 += 140
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2415
+        // @loc types.hydro:2380
             t0 := r_s0
-            t0 += 244
+            t0 += 140
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc types.hydro:2381
+            t0 := r_s0
+            t0 += 148
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2382
+            t0 := r_s0
+            t0 += 148
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2383
+            t0 = 255
+            mem8[r_s0 + 156] = t0
+        // @loc types.hydro:2384
+            t0 = 0
+            mem8[r_s0 + 157] = t0
+        // @loc types.hydro:2385
+            t0 = 0
+            mem8[r_s0 + 158] = t0
+        // @loc types.hydro:2386
+            t0 = 0
+            mem8[r_s0 + 159] = t0
+        // @loc types.hydro:2387
+            t0 = 0
+            mem32[r_s0 + 160] = t0
+        // @loc types.hydro:2388
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            mem32[r_s0 + 164] = t0
+        // @loc types.hydro:2389
+            t0 = 0
+            mem32[r_s0 + 168] = t0
+        // @loc types.hydro:2390
+            t0 = 100
+            mem32[r_s0 + 172] = t0
+        // @loc types.hydro:2391
+            t0 = 1
+            mem32[r_s0 + 176] = t0
+        // @loc types.hydro:2392
+            t0 = 0
+            mem32[r_s0 + 180] = t0
+        // @loc types.hydro:2393
+            if r_s4 == 21 then
+        // @loc types.hydro:2394
+            t0 = 1000
+            mem32[r_s0 + 172] = t0
+            else
+        // @loc types.hydro:2395
+            if r_s4 == 6 then
+        // @loc types.hydro:2396
+            t0 = 220
+            mem32[r_s0 + 180] = t0
+            else
+        // @loc types.hydro:2397
+            if r_s4 == 25 then
+        // @loc types.hydro:2398
+            t0 = 0
+            mem32[r_s0 + 168] = t0
+        // @loc types.hydro:2399
+            t0 = 0
+            mem32[r_s0 + 172] = t0
+        // @loc types.hydro:2400
+            t0 = 0
+            t0 = sext32(t0)
+            mem32[r_s0 + 176] = t0
+        // @loc types.hydro:2401
+            t0 = 0
+            mem32[r_s0 + 180] = t0
+            end
+            end
+            end
+        // @loc types.hydro:2403
+            t0 = 0
+            mem32[r_s0 + 184] = t0
+        // @loc types.hydro:2404
+            t0 = 0
+            mem32[r_s0 + 188] = t0
+        // @loc types.hydro:2405
+            t0 = 0
+            mem32[r_s0 + 192] = t0
+        // @loc types.hydro:2406
+            t0 = 0
+            mem32[r_s0 + 196] = t0
+        // @loc types.hydro:2407
+            t0 = 0
+            mem32[r_s0 + 200] = t0
+        // @loc types.hydro:2408
+            t0 = 0
+            mem32[r_s0 + 204] = t0
+        // @loc types.hydro:2409
+            t0 = 0
+            mem32[r_s0 + 208] = t0
+        // @loc types.hydro:2410
+            t0 = 0
+            mem32[r_s0 + 212] = t0
+        // @loc types.hydro:2411
+            t0 = 0
+            mem32[r_s0 + 216] = t0
+        // @loc types.hydro:2412
+            t0 = 0
+            mem32[r_s0 + 220] = t0
+        // @loc types.hydro:2413
+            t0 = 0
+            mem32[r_s0 + 224] = t0
+        // @loc types.hydro:2414
+            t0 = 0
+            mem32[r_s0 + 228] = t0
+        // @loc types.hydro:2415
+            t0 = 0
+            mem32[r_s0 + 232] = t0
         // @loc types.hydro:2416
-            t0 := r_s0
-            t0 += 244
-            t0 += 8
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 236] = t0
         // @loc types.hydro:2417
-            t0 := r_s0
-            t0 += 244
-            t0 += 12
-            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 240] = t0
         // @loc types.hydro:2418
             t0 := r_s0
-            t0 += 260
+            t0 += 244
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc types.hydro:2419
             t0 := r_s0
-            t0 += 260
+            t0 += 244
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10102,7 +10094,7 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2420
             t0 := r_s0
-            t0 += 260
+            t0 += 244
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10110,7 +10102,7 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2421
             t0 := r_s0
-            t0 += 260
+            t0 += 244
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10118,50 +10110,81 @@ add_node:
             mem32[t1] = t0
         // @loc types.hydro:2422
             t0 := r_s0
+            t0 += 260
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2423
+            t0 := r_s0
+            t0 += 260
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2424
+            t0 := r_s0
+            t0 += 260
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2425
+            t0 := r_s0
+            t0 += 260
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2426
+            t0 := r_s0
             t0 += 276
             a0 := t0
             invoke reset_style
-        // @loc types.hydro:2424
+        // @loc types.hydro:2428
             if r_s4 ~= 2 then
-                goto .L102
+                goto .L103
             end
             t0 = smem32[r_s1 + 48]
             if t0 >=s 0 then
-                goto .L102
+                goto .L103
             end
-        // @loc types.hydro:2425
+        // @loc types.hydro:2429
             t0 := r_s2
             mem32[r_s1 + 48] = t0
-            .L102:
-        // @loc types.hydro:2428
+            .L103:
+        // @loc types.hydro:2432
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-        // @loc types.hydro:2429
+        // @loc types.hydro:2433
             t0 = smem32[r_s1 + 32]
             if t0 <s 0 then
-        // @loc types.hydro:2430
+        // @loc types.hydro:2434
             t0 := r_s2
             mem32[r_s1 + 32] = t0
             end
             else
-        // @loc types.hydro:2433
+        // @loc types.hydro:2437
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:2434
+        // @loc types.hydro:2438
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 4]
             if t0 <s 0 then
-        // @loc types.hydro:2435
+        // @loc types.hydro:2439
             t0 = mem64[stack + frame.l6]
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2436
+        // @loc types.hydro:2440
             t0 = mem64[stack + frame.l6]
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -10169,27 +10192,27 @@ add_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:2438
+        // @loc types.hydro:2442
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:2439
+        // @loc types.hydro:2443
             a0 := r_s1
             a1 = mem64[stack + frame.l7]
             invoke node_ptr
             t0 := r0
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2440
+        // @loc types.hydro:2444
             t0 = mem64[stack + frame.l8]
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2441
+        // @loc types.hydro:2445
             t0 = mem64[stack + frame.l7]
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:2442
+        // @loc types.hydro:2446
             t0 = mem64[stack + frame.l6]
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -10198,7 +10221,7 @@ add_node:
             mem32[t1] = t0
             end
             end
-        // @loc types.hydro:2445
+        // @loc types.hydro:2449
             t0 := r_s1
             t1 = 9432
             t0 += t1
@@ -10206,10 +10229,10 @@ add_node:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2446
+        // @loc types.hydro:2450
             t0 = 1
             mem32[r_s1 + 200] = t0
-        // @loc types.hydro:2447
+        // @loc types.hydro:2451
             t0 := r_s2
             r0 := t0
         .ret:
@@ -10217,19 +10240,19 @@ add_node:
         ret
     end
 
-// @hydro-local clear_children tree *Tree types.hydro 2451 1 0 0 8 7
-// @hydro-local clear_children node_id i32 types.hydro 2451 0 0 0 4 3
-// @hydro-local clear_children n *Node types.hydro 2455 0 0 8 8 2
-// @hydro-local clear_children q_head i32 types.hydro 2461 0 0 16 4 2
-// @hydro-local clear_children q_tail i32 types.hydro 2462 0 0 24 4 2
-// @hydro-local clear_children cur i32 types.hydro 2470 1 3 0 4 6
-// @hydro-local clear_children ch *Node types.hydro 2471 1 4 0 8 6
-// @hydro-local clear_children gi u32 types.hydro 2524 1 1 0 4 4
-// @hydro-local clear_children max_end u32 types.hydro 2547 1 2 0 4 6
-// @hydro-local clear_children cnt u32 types.hydro 2548 0 0 32 4 2
-// @hydro-local clear_children i u32 types.hydro 2549 0 0 40 4 0
-// @hydro-local clear_children ln const*Node types.hydro 2550 0 0 48 8 2
-// @loc types.hydro:2451
+// @hydro-local clear_children tree *Tree types.hydro 2455 1 0 0 8 7
+// @hydro-local clear_children node_id i32 types.hydro 2455 0 0 0 4 3
+// @hydro-local clear_children n *Node types.hydro 2459 0 0 8 8 2
+// @hydro-local clear_children q_head i32 types.hydro 2465 0 0 16 4 2
+// @hydro-local clear_children q_tail i32 types.hydro 2466 0 0 24 4 2
+// @hydro-local clear_children cur i32 types.hydro 2474 1 3 0 4 6
+// @hydro-local clear_children ch *Node types.hydro 2475 1 4 0 8 6
+// @hydro-local clear_children gi u32 types.hydro 2528 1 1 0 4 4
+// @hydro-local clear_children max_end u32 types.hydro 2551 1 2 0 4 6
+// @hydro-local clear_children cnt u32 types.hydro 2552 0 0 32 4 2
+// @hydro-local clear_children i u32 types.hydro 2553 0 0 40 4 0
+// @hydro-local clear_children ln const*Node types.hydro 2554 0 0 48 8 2
+// @loc types.hydro:2455
 align 4
 clear_children:
     do
@@ -10242,10 +10265,10 @@ clear_children:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc types.hydro:2452
+        // @loc types.hydro:2456
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-                goto .L104
+                goto .L105
             end
             t0 = mem64[stack + frame.l1]
             t0:32 := t0:32
@@ -10254,59 +10277,59 @@ clear_children:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L103
+                goto .L104
             end
-            .L104:
-        // @loc types.hydro:2453
+            .L105:
+        // @loc types.hydro:2457
             goto .ret
-            .L103:
-        // @loc types.hydro:2455
+            .L104:
+        // @loc types.hydro:2459
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             mem64[stack + frame.l2] = t0
-        // @loc types.hydro:2456
+        // @loc types.hydro:2460
             t0 = mem64[stack + frame.l2]
             t0 += 208
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2457
+        // @loc types.hydro:2461
             t0 = mem64[stack + frame.l2]
             t0 += 212
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2458
+        // @loc types.hydro:2462
             t0 = mem64[stack + frame.l2]
             t0 += 216
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2459
+        // @loc types.hydro:2463
             t0 = mem64[stack + frame.l2]
             t0 += 220
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2460
+        // @loc types.hydro:2464
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke cancel_scroll_anim_for_node
-        // @loc types.hydro:2461
+        // @loc types.hydro:2465
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2462
+        // @loc types.hydro:2466
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2463
+        // @loc types.hydro:2467
             t0 = mem64[stack + frame.l2]
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -10315,7 +10338,7 @@ clear_children:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2464
+        // @loc types.hydro:2468
             t0 = mem64[stack + frame.l2]
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -10324,43 +10347,43 @@ clear_children:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2465
+        // @loc types.hydro:2469
             t0 = mem64[stack + frame.l3]
             if t0 <s 0 then
-        // @loc types.hydro:2466
+        // @loc types.hydro:2470
             goto .ret
             end
-        // @loc types.hydro:2469
-            .L105:
+        // @loc types.hydro:2473
+            .L106:
             t0 = mem64[stack + frame.l3]
             if t0 <s 0 then
-                goto .L106
+                goto .L107
             end
-        // @loc types.hydro:2470
+        // @loc types.hydro:2474
             r_s3 = mem64[stack + frame.l3]
-        // @loc types.hydro:2471
+        // @loc types.hydro:2475
             a0 := r_s0
             a1 := r_s3
             invoke node_ptr
             t0 := r0
             r_s4 := t0
-        // @loc types.hydro:2472
+        // @loc types.hydro:2476
             t0 = smem32[r_s4 + 16]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2475
+        // @loc types.hydro:2479
             t0 = smem32[r_s4 + 4]
             if t0 >=s 0 then
-        // @loc types.hydro:2476
+        // @loc types.hydro:2480
             t0 = mem64[stack + frame.l3]
             if t0 <s 0 then
-        // @loc types.hydro:2477
+        // @loc types.hydro:2481
             t0 = smem32[r_s4 + 4]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2478
+        // @loc types.hydro:2482
             t0 = smem32[r_s4 + 8]
             mem64[stack + frame.l4] = t0
             else
-        // @loc types.hydro:2480
+        // @loc types.hydro:2484
             a0 := r_s0
             a1 = mem64[stack + frame.l4]
             invoke node_ptr
@@ -10370,38 +10393,38 @@ clear_children:
             t0 = smem32[r_s4 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2481
+        // @loc types.hydro:2485
             t0 = smem32[r_s4 + 8]
             mem64[stack + frame.l4] = t0
             end
             end
-        // @loc types.hydro:2486
-            t0 = smem32[r_s0 + 36]
-            if t0 == r_s3 then
-        // @loc types.hydro:2487
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            mem32[r_s0 + 36] = t0
-        // @loc types.hydro:2488
-            t0 = 1
-            t0 = -t0
-            t0 = sext8(t0)
-            mem8[r_s0 + 131] = t0
-            end
         // @loc types.hydro:2490
-            t0 = smem32[r_s0 + 132]
+            t0 = smem32[r_s0 + 36]
             if t0 == r_s3 then
         // @loc types.hydro:2491
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
-            mem32[r_s0 + 132] = t0
+            mem32[r_s0 + 36] = t0
         // @loc types.hydro:2492
+            t0 = 1
+            t0 = -t0
+            t0 = sext8(t0)
+            mem8[r_s0 + 131] = t0
+            end
+        // @loc types.hydro:2494
+            t0 = smem32[r_s0 + 132]
+            if t0 == r_s3 then
+        // @loc types.hydro:2495
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            mem32[r_s0 + 132] = t0
+        // @loc types.hydro:2496
             t0 = 0
             mem8[r_s0 + 136] = t0
             end
-        // @loc types.hydro:2494
+        // @loc types.hydro:2498
             t0 = smem32[r_s0 + 40]
             if t0 == r_s3 then
             t0 = 1
@@ -10409,7 +10432,7 @@ clear_children:
             t0 = sext32(t0)
             mem32[r_s0 + 40] = t0
             end
-        // @loc types.hydro:2495
+        // @loc types.hydro:2499
             t0 = smem32[r_s0 + 44]
             if t0 == r_s3 then
             t0 = 1
@@ -10417,66 +10440,66 @@ clear_children:
             t0 = sext32(t0)
             mem32[r_s0 + 44] = t0
             end
-        // @loc types.hydro:2496
+        // @loc types.hydro:2500
             t0 = smem32[r_s0 + 56]
             if t0 == r_s3 then
-        // @loc types.hydro:2497
+        // @loc types.hydro:2501
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 56] = t0
-        // @loc types.hydro:2498
+        // @loc types.hydro:2502
             t0 := r_s0
             t1 = 9472
             t0 += t1
             a0 := t0
             invoke overlay_anim_init
             end
-        // @loc types.hydro:2500
+        // @loc types.hydro:2504
             t0 = smem32[r_s0 + 9424]
             if t0 == r_s3 then
-        // @loc types.hydro:2501
+        // @loc types.hydro:2505
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 9424] = t0
             end
-        // @loc types.hydro:2503
+        // @loc types.hydro:2507
             t0 = smem32[r_s0 + 9428]
             if t0 == r_s3 then
-        // @loc types.hydro:2504
+        // @loc types.hydro:2508
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 9428] = t0
-        // @loc types.hydro:2505
+        // @loc types.hydro:2509
             t0 := r_s0
             t1 = 9504
             t0 += t1
             a0 := t0
             invoke overlay_anim_init
             end
-        // @loc types.hydro:2507
+        // @loc types.hydro:2511
             a0 := r_s0
             a1 := r_s3
             invoke cancel_scroll_anim_for_node
-        // @loc types.hydro:2508
+        // @loc types.hydro:2512
             a0 := r_s0
             a1 := r_s3
             invoke cancel_ctrl_anim_for_node
-        // @loc types.hydro:2509
+        // @loc types.hydro:2513
             t0 = smem32[r_s0 + 60]
             if t0 == r_s3 then
-        // @loc types.hydro:2510
+        // @loc types.hydro:2514
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 60] = t0
-        // @loc types.hydro:2511
+        // @loc types.hydro:2515
             t0 = 0
             mem8[r_s0 + 128] = t0
             end
-        // @loc types.hydro:2513
+        // @loc types.hydro:2517
             t0 = smem32[r_s0 + 68]
             if t0 == r_s3 then
             t0 = 1
@@ -10484,7 +10507,7 @@ clear_children:
             t0 = sext32(t0)
             mem32[r_s0 + 68] = t0
             end
-        // @loc types.hydro:2514
+        // @loc types.hydro:2518
             t0 = smem32[r_s0 + 48]
             if t0 == r_s3 then
             t0 = 1
@@ -10492,19 +10515,19 @@ clear_children:
             t0 = sext32(t0)
             mem32[r_s0 + 48] = t0
             end
-        // @loc types.hydro:2515
+        // @loc types.hydro:2519
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 4]
             if t0 == r_s3 then
-        // @loc types.hydro:2516
+        // @loc types.hydro:2520
             t0 := r_s0
             t0 += 3672
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2517
+        // @loc types.hydro:2521
             t0 := r_s0
             t0 += 3672
             t0 += 4
@@ -10514,7 +10537,7 @@ clear_children:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2518
+        // @loc types.hydro:2522
             t0 := r_s0
             t0 += 3672
             t0 += 8
@@ -10524,19 +10547,19 @@ clear_children:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2519
+        // @loc types.hydro:2523
             t0 := r_s0
             t0 += 3672
             t0 += 72
             a0 := t0
             invoke overlay_anim_init
             else
-        // @loc types.hydro:2520
+        // @loc types.hydro:2524
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 8]
             if t0 == r_s3 then
-        // @loc types.hydro:2521
+        // @loc types.hydro:2525
             t0 := r_s0
             t0 += 3672
             t0 += 8
@@ -10548,20 +10571,20 @@ clear_children:
             mem32[t1] = t0
             end
             end
-        // @loc types.hydro:2523
+        // @loc types.hydro:2527
             t0 = mem64[r_s0 + 9392]
             if t0 ~= 0 then
-        // @loc types.hydro:2524
+        // @loc types.hydro:2528
             t0 = 0
             r_s1 := t0
             t0 = mem32[r_s0 + 9400]
             mem64[stack + frame.e0] = t0
-            .L107:
+            .L108:
             t1 = mem64[stack + frame.e0]
             if r_s1 >=u t1 then
-                goto .L109
+                goto .L110
             end
-        // @loc types.hydro:2525
+        // @loc types.hydro:2529
             t0 = mem64[r_s0 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s1
@@ -10571,7 +10594,7 @@ clear_children:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s3 then
-        // @loc types.hydro:2526
+        // @loc types.hydro:2530
             t0 = mem64[r_s0 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s1
@@ -10585,7 +10608,7 @@ clear_children:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:2527
+        // @loc types.hydro:2531
             t0 = mem64[r_s0 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s1
@@ -10598,7 +10621,7 @@ clear_children:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:2528
+        // @loc types.hydro:2532
             t0 = mem64[r_s0 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s1
@@ -10612,26 +10635,26 @@ clear_children:
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             end
-            .L108:
+            .L109:
             r_s1 += 1
             r_s1:32 := r_s1:32
-            goto .L107
-            .L109:
+            goto .L108
+            .L110:
             end
-        // @loc types.hydro:2534
+        // @loc types.hydro:2538
             t0 = 0
             mem8[r_s4 + 24] = t0
-        // @loc types.hydro:2535
+        // @loc types.hydro:2539
             t0 = 0
             mem32[r_s4 + 20] = t0
-        // @loc types.hydro:2536
+        // @loc types.hydro:2540
             t0 := r_s4
             t0 += 68
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2537
+        // @loc types.hydro:2541
             t0 := r_s4
             t0 += 68
             t0 += 4
@@ -10639,51 +10662,51 @@ clear_children:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2538
+        // @loc types.hydro:2542
             t0 = 2
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s4] = t0
-        // @loc types.hydro:2539
+        // @loc types.hydro:2543
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s4 + 4] = t0
-        // @loc types.hydro:2540
+        // @loc types.hydro:2544
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s4 + 8] = t0
-        // @loc types.hydro:2541
+        // @loc types.hydro:2545
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s4 + 12] = t0
-        // @loc types.hydro:2542
+        // @loc types.hydro:2546
             t0 = smem32[r_s0 + 52]
             mem32[r_s4 + 16] = t0
-        // @loc types.hydro:2543
+        // @loc types.hydro:2547
             t0 := r_s3
             mem32[r_s0 + 52] = t0
-            goto .L105
-            .L106:
-        // @loc types.hydro:2547
+            goto .L106
+            .L107:
+        // @loc types.hydro:2551
             r_s2 = 0
-        // @loc types.hydro:2548
+        // @loc types.hydro:2552
             t0 = mem32[r_s0 + 12]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2549
+        // @loc types.hydro:2553
             t0 = 0
             mem64[stack + frame.l10] = t0
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            .L110:
+            .L111:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l10]
             if t0 >=u t1 then
-                goto .L112
+                goto .L113
             end
-        // @loc types.hydro:2550
+        // @loc types.hydro:2554
             a0 := r_s0
             t0 = mem64[stack + frame.l10]
             t0 = sext32(t0)
@@ -10691,50 +10714,14 @@ clear_children:
             invoke node_const
             t0 := r0
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:2551
+        // @loc types.hydro:2555
             t0 = mem64[stack + frame.l11]
             t0 = mem8[t0 + 24]
             if t0 ~= 0 then
-        // @loc types.hydro:2552
-            a0 := r_s2
-            t0 = mem64[stack + frame.l11]
-            t0 += 68
-            a1 := t0
-            invoke span_max_end
-            t0 := r0
-            t0:32 := t0:32
-            r_s2 := t0
-        // @loc types.hydro:2553
-            a0 := r_s2
-            t0 = mem64[stack + frame.l11]
-            t0 += 76
-            a1 := t0
-            invoke span_max_end
-            t0 := r0
-            t0:32 := t0:32
-            r_s2 := t0
-        // @loc types.hydro:2554
-            a0 := r_s2
-            t0 = mem64[stack + frame.l11]
-            t0 += 84
-            a1 := t0
-            invoke span_max_end
-            t0 := r0
-            t0:32 := t0:32
-            r_s2 := t0
-        // @loc types.hydro:2555
-            a0 := r_s2
-            t0 = mem64[stack + frame.l11]
-            t0 += 92
-            a1 := t0
-            invoke span_max_end
-            t0 := r0
-            t0:32 := t0:32
-            r_s2 := t0
         // @loc types.hydro:2556
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
-            t0 += 100
+            t0 += 68
             a1 := t0
             invoke span_max_end
             t0 := r0
@@ -10743,7 +10730,7 @@ clear_children:
         // @loc types.hydro:2557
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
-            t0 += 108
+            t0 += 76
             a1 := t0
             invoke span_max_end
             t0 := r0
@@ -10752,7 +10739,7 @@ clear_children:
         // @loc types.hydro:2558
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
-            t0 += 116
+            t0 += 84
             a1 := t0
             invoke span_max_end
             t0 := r0
@@ -10761,7 +10748,7 @@ clear_children:
         // @loc types.hydro:2559
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
-            t0 += 124
+            t0 += 92
             a1 := t0
             invoke span_max_end
             t0 := r0
@@ -10770,7 +10757,7 @@ clear_children:
         // @loc types.hydro:2560
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
-            t0 += 132
+            t0 += 100
             a1 := t0
             invoke span_max_end
             t0 := r0
@@ -10779,13 +10766,49 @@ clear_children:
         // @loc types.hydro:2561
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
-            t0 += 140
+            t0 += 108
             a1 := t0
             invoke span_max_end
             t0 := r0
             t0:32 := t0:32
             r_s2 := t0
         // @loc types.hydro:2562
+            a0 := r_s2
+            t0 = mem64[stack + frame.l11]
+            t0 += 116
+            a1 := t0
+            invoke span_max_end
+            t0 := r0
+            t0:32 := t0:32
+            r_s2 := t0
+        // @loc types.hydro:2563
+            a0 := r_s2
+            t0 = mem64[stack + frame.l11]
+            t0 += 124
+            a1 := t0
+            invoke span_max_end
+            t0 := r0
+            t0:32 := t0:32
+            r_s2 := t0
+        // @loc types.hydro:2564
+            a0 := r_s2
+            t0 = mem64[stack + frame.l11]
+            t0 += 132
+            a1 := t0
+            invoke span_max_end
+            t0 := r0
+            t0:32 := t0:32
+            r_s2 := t0
+        // @loc types.hydro:2565
+            a0 := r_s2
+            t0 = mem64[stack + frame.l11]
+            t0 += 140
+            a1 := t0
+            invoke span_max_end
+            t0 := r0
+            t0:32 := t0:32
+            r_s2 := t0
+        // @loc types.hydro:2566
             a0 := r_s2
             t0 = mem64[stack + frame.l11]
             t0 += 148
@@ -10795,21 +10818,21 @@ clear_children:
             t0:32 := t0:32
             r_s2 := t0
             end
-            .L111:
+            .L112:
             t0 = mem64[stack + frame.l10]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l10] = t0
-            goto .L110
-            .L112:
-        // @loc types.hydro:2565
+            goto .L111
+            .L113:
+        // @loc types.hydro:2569
             t0 = mem32[r_s0 + 28]
             if r_s2 <u t0 then
-        // @loc types.hydro:2566
+        // @loc types.hydro:2570
             t0 := r_s2
             mem32[r_s0 + 28] = t0
             end
-        // @loc types.hydro:2569
+        // @loc types.hydro:2573
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -10817,7 +10840,7 @@ clear_children:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2570
+        // @loc types.hydro:2574
             t0 = 1
             mem32[r_s0 + 200] = t0
         .ret:
@@ -10825,14 +10848,14 @@ clear_children:
         ret
     end
 
-// @hydro-local find_by_id tree const*Tree types.hydro 2573 1 3 0 8 7
-// @hydro-local find_by_id id_ptr const*u8 types.hydro 2573 1 4 0 8 7
-// @hydro-local find_by_id id_len u64 types.hydro 2573 1 2 0 8 7
-// @hydro-local find_by_id target_hash u32 types.hydro 2577 0 0 0 4 2
-// @hydro-local find_by_id cnt u32 types.hydro 2578 0 0 8 4 2
-// @hydro-local find_by_id i u32 types.hydro 2579 1 1 0 4 4
-// @hydro-local find_by_id n const*Node types.hydro 2580 1 0 0 8 6
-// @loc types.hydro:2573
+// @hydro-local find_by_id tree const*Tree types.hydro 2577 1 3 0 8 7
+// @hydro-local find_by_id id_ptr const*u8 types.hydro 2577 1 4 0 8 7
+// @hydro-local find_by_id id_len u64 types.hydro 2577 1 2 0 8 7
+// @hydro-local find_by_id target_hash u32 types.hydro 2581 0 0 0 4 2
+// @hydro-local find_by_id cnt u32 types.hydro 2582 0 0 8 4 2
+// @hydro-local find_by_id i u32 types.hydro 2583 1 1 0 4 4
+// @hydro-local find_by_id n const*Node types.hydro 2584 1 0 0 8 6
+// @loc types.hydro:2577
 align 4
 find_by_id:
     do
@@ -10844,36 +10867,36 @@ find_by_id:
             r_s3 := a0
             r_s4 := a1
             r_s2 := a2
-        // @loc types.hydro:2574
+        // @loc types.hydro:2578
             if r_s2 == 0 then
-        // @loc types.hydro:2575
+        // @loc types.hydro:2579
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2577
+        // @loc types.hydro:2581
             a0 := r_s4
             a1 := r_s2
             invoke hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2578
+        // @loc types.hydro:2582
             t0 = mem32[r_s3 + 12]
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2579
+        // @loc types.hydro:2583
             t0 = 0
             r_s1 := t0
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            .L113:
+            .L114:
             t1 = mem64[stack + frame.e0]
             if r_s1 >=u t1 then
-                goto .L115
+                goto .L116
             end
-        // @loc types.hydro:2580
+        // @loc types.hydro:2584
             a0 := r_s3
             t0 := r_s1
             t0 = sext32(t0)
@@ -10881,15 +10904,15 @@ find_by_id:
             invoke node_const
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2581
+        // @loc types.hydro:2585
             t0 = mem8[r_s0 + 24]
             if t0 == 0 then
-                goto .L116
+                goto .L117
             end
             t0 = mem32[r_s0 + 20]
             t1 = mem64[stack + frame.l3]
             if t0 ~= t1 then
-                goto .L116
+                goto .L117
             end
             t0 := r_s0
             t0 += 68
@@ -10900,9 +10923,9 @@ find_by_id:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 ~= t1 then
-                goto .L116
+                goto .L117
             end
-        // @loc types.hydro:2582
+        // @loc types.hydro:2586
             a0 := r_s3
             t0 := r_s0
             t0 += 68
@@ -10912,19 +10935,19 @@ find_by_id:
             invoke span_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:2583
+        // @loc types.hydro:2587
             t0 := r_s1
             t0 = sext32(t0)
             r0 := t0
             goto .ret
             end
-            .L116:
-            .L114:
+            .L117:
+            .L115:
             r_s1 += 1
             r_s1:32 := r_s1:32
-            goto .L113
-            .L115:
-        // @loc types.hydro:2587
+            goto .L114
+            .L116:
+        // @loc types.hydro:2591
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
@@ -10934,14 +10957,14 @@ find_by_id:
         ret
     end
 
-// @hydro-local set_id tree *Tree types.hydro 2590 1 1 0 8 7
-// @hydro-local set_id node_id i32 types.hydro 2590 1 3 0 4 7
-// @hydro-local set_id ptr const*u8 types.hydro 2590 1 4 0 8 7
-// @hydro-local set_id len u64 types.hydro 2590 1 2 0 8 7
-// @hydro-local set_id n *Node types.hydro 2594 1 0 0 8 6
-// @hydro-local set_id off u32 types.hydro 2602 0 0 0 4 2
-// @hydro-local set_id ok bool types.hydro 2602 0 0 8 1 2
-// @loc types.hydro:2590
+// @hydro-local set_id tree *Tree types.hydro 2594 1 1 0 8 7
+// @hydro-local set_id node_id i32 types.hydro 2594 1 3 0 4 7
+// @hydro-local set_id ptr const*u8 types.hydro 2594 1 4 0 8 7
+// @hydro-local set_id len u64 types.hydro 2594 1 2 0 8 7
+// @hydro-local set_id n *Node types.hydro 2598 1 0 0 8 6
+// @hydro-local set_id off u32 types.hydro 2606 0 0 0 4 2
+// @hydro-local set_id ok bool types.hydro 2606 0 0 8 1 2
+// @loc types.hydro:2594
 align 4
 set_id:
     do
@@ -10955,9 +10978,9 @@ set_id:
             r_s3 = sext32(r_s3)
             r_s4 := a2
             r_s2 := a3
-        // @loc types.hydro:2591
+        // @loc types.hydro:2595
             if r_s3 <s 0 then
-                goto .L118
+                goto .L119
             end
             t0 := r_s3
             t0:32 := t0:32
@@ -10966,30 +10989,30 @@ set_id:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L117
+                goto .L118
             end
-            .L118:
-        // @loc types.hydro:2592
+            .L119:
+        // @loc types.hydro:2596
             t0 = 25
             r0 := t0
             goto .ret
-            .L117:
-        // @loc types.hydro:2594
+            .L118:
+        // @loc types.hydro:2598
             a0 := r_s1
             a1 := r_s3
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2595
+        // @loc types.hydro:2599
             if r_s2 == 0 then
-        // @loc types.hydro:2596
+        // @loc types.hydro:2600
             t0 := r_s0
             t0 += 68
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2597
+        // @loc types.hydro:2601
             t0 := r_s0
             t0 += 68
             t0 += 4
@@ -10997,10 +11020,10 @@ set_id:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2598
+        // @loc types.hydro:2602
             t0 = 0
             mem32[r_s0 + 20] = t0
-        // @loc types.hydro:2599
+        // @loc types.hydro:2603
             t0 := r_s1
             t1 = 9432
             t0 += t1
@@ -11008,12 +11031,12 @@ set_id:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2600
+        // @loc types.hydro:2604
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2602
+        // @loc types.hydro:2606
             a0 := r_s1
             a1 := r_s4
             a2 := r_s2
@@ -11022,24 +11045,24 @@ set_id:
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
-        // @loc types.hydro:2603
+        // @loc types.hydro:2607
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-                goto .L119
+                goto .L120
             end
-        // @loc types.hydro:2604
+        // @loc types.hydro:2608
             t0 = 17
             r0 := t0
             goto .ret
-            .L119:
-        // @loc types.hydro:2606
+            .L120:
+        // @loc types.hydro:2610
             t0 := r_s0
             t0 += 68
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2607
+        // @loc types.hydro:2611
             t0 := r_s0
             t0 += 68
             t0 += 4
@@ -11048,14 +11071,14 @@ set_id:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2608
+        // @loc types.hydro:2612
             a0 := r_s4
             a1 := r_s2
             invoke hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem32[r_s0 + 20] = t0
-        // @loc types.hydro:2609
+        // @loc types.hydro:2613
             t0 := r_s1
             t1 = 9432
             t0 += t1
@@ -11063,7 +11086,7 @@ set_id:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2610
+        // @loc types.hydro:2614
             t0 = 0
             r0 := t0
         .ret:
@@ -11071,19 +11094,19 @@ set_id:
         ret
     end
 
-// @hydro-local set_text_changed tree *Tree types.hydro 2613 1 1 0 8 7
-// @hydro-local set_text_changed node_id i32 types.hydro 2613 0 0 0 4 3
-// @hydro-local set_text_changed ptr const*u8 types.hydro 2613 0 0 8 8 3
-// @hydro-local set_text_changed len u64 types.hydro 2613 1 4 0 8 7
-// @hydro-local set_text_changed n *Node types.hydro 2617 1 0 0 8 6
-// @hydro-local set_text_changed prom_cap u32 types.hydro 2627 0 0 16 4 2
-// @hydro-local set_text_changed dst *u8 types.hydro 2636 0 0 24 8 2
-// @hydro-local set_text_changed i u64 types.hydro 2637 1 2 0 8 4
-// @hydro-local set_text_changed alloc_cap u64 types.hydro 2647 0 0 32 8 2
-// @hydro-local set_text_changed off u32 types.hydro 2659 0 0 40 4 2
-// @hydro-local set_text_changed dst *u8 types.hydro 2660 0 0 48 8 2
-// @hydro-local set_text_changed i u64 types.hydro 2661 1 3 0 8 4
-// @loc types.hydro:2613
+// @hydro-local set_text_changed tree *Tree types.hydro 2617 1 1 0 8 7
+// @hydro-local set_text_changed node_id i32 types.hydro 2617 0 0 0 4 3
+// @hydro-local set_text_changed ptr const*u8 types.hydro 2617 0 0 8 8 3
+// @hydro-local set_text_changed len u64 types.hydro 2617 1 4 0 8 7
+// @hydro-local set_text_changed n *Node types.hydro 2621 1 0 0 8 6
+// @hydro-local set_text_changed prom_cap u32 types.hydro 2631 0 0 16 4 2
+// @hydro-local set_text_changed dst *u8 types.hydro 2640 0 0 24 8 2
+// @hydro-local set_text_changed i u64 types.hydro 2641 1 2 0 8 4
+// @hydro-local set_text_changed alloc_cap u64 types.hydro 2651 0 0 32 8 2
+// @hydro-local set_text_changed off u32 types.hydro 2663 0 0 40 4 2
+// @hydro-local set_text_changed dst *u8 types.hydro 2664 0 0 48 8 2
+// @hydro-local set_text_changed i u64 types.hydro 2665 1 3 0 8 4
+// @loc types.hydro:2617
 align 4
 set_text_changed:
     do
@@ -11098,10 +11121,10 @@ set_text_changed:
             mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
             r_s4 := a3
-        // @loc types.hydro:2614
+        // @loc types.hydro:2618
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-                goto .L121
+                goto .L122
             end
             t0 = mem64[stack + frame.l1]
             t0:32 := t0:32
@@ -11110,24 +11133,24 @@ set_text_changed:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L120
+                goto .L121
             end
-            .L121:
-        // @loc types.hydro:2615
+            .L122:
+        // @loc types.hydro:2619
             t0 = 25
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L120:
-        // @loc types.hydro:2617
+            .L121:
+        // @loc types.hydro:2621
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2618
+        // @loc types.hydro:2622
             a0 := r_s1
             t0 := r_s0
             t0 += 76
@@ -11137,7 +11160,7 @@ set_text_changed:
             invoke span_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:2619
+        // @loc types.hydro:2623
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11145,9 +11168,9 @@ set_text_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2621
+        // @loc types.hydro:2625
             if r_s4 == 0 then
-        // @loc types.hydro:2622
+        // @loc types.hydro:2626
             t0 := r_s0
             t0 += 76
             t0 += 4
@@ -11155,11 +11178,11 @@ set_text_changed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2623
+        // @loc types.hydro:2627
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke mark_dirty
-        // @loc types.hydro:2624
+        // @loc types.hydro:2628
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11167,22 +11190,22 @@ set_text_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2626
+        // @loc types.hydro:2630
             t0 = mem8[r_s0 + 32]
             if t0 ~= 0 then
-                goto .L122
+                goto .L123
             end
             t0 := r_s0
             t0 += 76
             t0 = mem32[t0 + 4]
             if t0 <=u 0 then
-                goto .L122
+                goto .L123
             end
             t0 := r_s0
             t0 += 76
             t0 = mem32[t0 + 4]
             if r_s4 >u t0 then
-                goto .L122
+                goto .L123
             end
             t0 := r_s0
             t0 += 76
@@ -11199,37 +11222,37 @@ set_text_changed:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-                goto .L122
+                goto .L123
             end
-        // @loc types.hydro:2627
+        // @loc types.hydro:2631
             t0 := r_s0
             t0 += 76
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:2628
+        // @loc types.hydro:2632
             t0 = mem64[stack + frame.l5]
             if t0 >u 255 then
-        // @loc types.hydro:2629
+        // @loc types.hydro:2633
             t0 = 255
             mem64[stack + frame.l5] = t0
             end
-        // @loc types.hydro:2631
+        // @loc types.hydro:2635
             t0 = mem64[stack + frame.l5]
             if r_s4 <=u t0 then
-        // @loc types.hydro:2632
+        // @loc types.hydro:2636
             t0 = mem64[stack + frame.l5]
             t0 = zext8(t0)
             mem8[r_s0 + 32] = t0
             end
-            .L122:
-        // @loc types.hydro:2635
+            .L123:
+        // @loc types.hydro:2639
             t0 = mem8[r_s0 + 32]
             if t0 <=u 0 then
-                goto .L123
+                goto .L124
             end
             t0 = mem8[r_s0 + 32]
             if r_s4 >u t0 then
-                goto .L123
+                goto .L124
             end
             t0 := r_s0
             t0 += 76
@@ -11244,9 +11267,9 @@ set_text_changed:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-                goto .L123
+                goto .L124
             end
-        // @loc types.hydro:2636
+        // @loc types.hydro:2640
             t0 = mem64[r_s1 + 16]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -11255,26 +11278,26 @@ set_text_changed:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:2637
+        // @loc types.hydro:2641
             t0 = 0
             r_s2 := t0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            .L124:
+            .L125:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L126
+                goto .L127
             end
-        // @loc types.hydro:2638
+        // @loc types.hydro:2642
             t1 = mem64[stack + frame.l2]
             t0 = mem8[t1 + r_s2]
             t1 = mem64[stack + frame.l6]
             mem8[t1 + r_s2] = t0
-            .L125:
-            r_s2 += 1
-            goto .L124
             .L126:
-        // @loc types.hydro:2640
+            r_s2 += 1
+            goto .L125
+            .L127:
+        // @loc types.hydro:2644
             t0 := r_s0
             t0 += 76
             t0 += 4
@@ -11283,22 +11306,22 @@ set_text_changed:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2641
+        // @loc types.hydro:2645
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke mark_dirty
-        // @loc types.hydro:2642
+        // @loc types.hydro:2646
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L123:
-        // @loc types.hydro:2644
+            .L124:
+        // @loc types.hydro:2648
             t0 = mem32[r_s1 + 24]
             if r_s4 >u t0 then
-        // @loc types.hydro:2645
+        // @loc types.hydro:2649
             t0 = 17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11306,31 +11329,17 @@ set_text_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2647
+        // @loc types.hydro:2651
             t0 := r_s4
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2648
+        // @loc types.hydro:2652
             if r_s4 <=u 255 then
-        // @loc types.hydro:2649
+        // @loc types.hydro:2653
             t0 = mem64[stack + frame.l8]
             if t0 <u 24 then
-        // @loc types.hydro:2650
+        // @loc types.hydro:2654
             t0 = 24
             mem64[stack + frame.l8] = t0
-            end
-        // @loc types.hydro:2652
-            t0 = mem32[r_s1 + 28]
-            t1 = mem64[stack + frame.l8]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 24]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
-        // @loc types.hydro:2653
-            t0 := r_s4
-            mem64[stack + frame.l8] = t0
-            end
             end
         // @loc types.hydro:2656
             t0 = mem32[r_s1 + 28]
@@ -11342,6 +11351,20 @@ set_text_changed:
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
         // @loc types.hydro:2657
+            t0 := r_s4
+            mem64[stack + frame.l8] = t0
+            end
+            end
+        // @loc types.hydro:2660
+            t0 = mem32[r_s1 + 28]
+            t1 = mem64[stack + frame.l8]
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = mem32[r_s1 + 24]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >u t1 then
+        // @loc types.hydro:2661
             t0 = 17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11349,36 +11372,36 @@ set_text_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2659
+        // @loc types.hydro:2663
             t0 = mem32[r_s1 + 28]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2660
+        // @loc types.hydro:2664
             t0 = mem64[r_s1 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:2661
+        // @loc types.hydro:2665
             t0 = 0
             r_s3 := t0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            .L127:
+            .L128:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L129
+                goto .L130
             end
-        // @loc types.hydro:2662
+        // @loc types.hydro:2666
             t1 = mem64[stack + frame.l2]
             t0 = mem8[t1 + r_s3]
             t1 = mem64[stack + frame.l10]
             mem8[t1 + r_s3] = t0
-            .L128:
-            r_s3 += 1
-            goto .L127
             .L129:
-        // @loc types.hydro:2664
+            r_s3 += 1
+            goto .L128
+            .L130:
+        // @loc types.hydro:2668
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l8]
@@ -11388,14 +11411,14 @@ set_text_changed:
             t0 += t1
             t0:32 := t0:32
             mem32[r_s1 + 28] = t0
-        // @loc types.hydro:2665
+        // @loc types.hydro:2669
             t0 := r_s0
             t0 += 76
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2666
+        // @loc types.hydro:2670
             t0 := r_s0
             t0 += 76
             t0 += 4
@@ -11404,23 +11427,23 @@ set_text_changed:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2667
+        // @loc types.hydro:2671
             t0 = mem64[stack + frame.l8]
             if t0 <=u 255 then
-        // @loc types.hydro:2668
+        // @loc types.hydro:2672
             t0 = mem64[stack + frame.l8]
             t0 = zext8(t0)
             mem8[r_s0 + 32] = t0
             else
-        // @loc types.hydro:2670
+        // @loc types.hydro:2674
             t0 = 0
             mem8[r_s0 + 32] = t0
             end
-        // @loc types.hydro:2672
+        // @loc types.hydro:2676
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke mark_dirty
-        // @loc types.hydro:2673
+        // @loc types.hydro:2677
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11431,13 +11454,13 @@ set_text_changed:
         ret
     end
 
-// @hydro-local set_text tree *Tree types.hydro 2676 1 0 0 8 7
-// @hydro-local set_text node_id i32 types.hydro 2676 1 1 0 4 7
-// @hydro-local set_text ptr const*u8 types.hydro 2676 1 2 0 8 7
-// @hydro-local set_text len u64 types.hydro 2676 1 3 0 8 7
-// @hydro-local set_text err u32 types.hydro 2677 1 4 0 4 6
-// @hydro-local set_text _ch bool types.hydro 2677 0 0 0 1 2
-// @loc types.hydro:2676
+// @hydro-local set_text tree *Tree types.hydro 2680 1 0 0 8 7
+// @hydro-local set_text node_id i32 types.hydro 2680 1 1 0 4 7
+// @hydro-local set_text ptr const*u8 types.hydro 2680 1 2 0 8 7
+// @hydro-local set_text len u64 types.hydro 2680 1 3 0 8 7
+// @hydro-local set_text err u32 types.hydro 2681 1 4 0 4 6
+// @hydro-local set_text _ch bool types.hydro 2681 0 0 0 1 2
+// @loc types.hydro:2680
 align 4
 set_text:
     do
@@ -11451,7 +11474,7 @@ set_text:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s3 := a3
-        // @loc types.hydro:2677
+        // @loc types.hydro:2681
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -11461,7 +11484,7 @@ set_text:
             t0:32 := t0:32
             r_s4 := t0
             mem64[stack + frame.l5] = r1
-        // @loc types.hydro:2678
+        // @loc types.hydro:2682
             t0 := r_s4
             r0 := t0
         .ret:
@@ -11469,16 +11492,16 @@ set_text:
         ret
     end
 
-// @hydro-local set_text_value tree *Tree types.hydro 2681 1 2 0 8 7
-// @hydro-local set_text_value node_id i32 types.hydro 2681 0 0 0 4 3
-// @hydro-local set_text_value ptr const*u8 types.hydro 2681 1 3 0 8 7
-// @hydro-local set_text_value len u64 types.hydro 2681 1 4 0 8 7
-// @hydro-local set_text_value n *Node types.hydro 2685 1 1 0 8 6
-// @hydro-local set_text_value dst *u8 types.hydro 2687 0 0 8 8 2
-// @hydro-local set_text_value i u64 types.hydro 2688 1 0 0 8 4
-// @hydro-local set_text_value off u32 types.hydro 2691 0 0 16 4 2
-// @hydro-local set_text_value ok bool types.hydro 2691 0 0 24 1 2
-// @loc types.hydro:2681
+// @hydro-local set_text_value tree *Tree types.hydro 2685 1 2 0 8 7
+// @hydro-local set_text_value node_id i32 types.hydro 2685 0 0 0 4 3
+// @hydro-local set_text_value ptr const*u8 types.hydro 2685 1 3 0 8 7
+// @hydro-local set_text_value len u64 types.hydro 2685 1 4 0 8 7
+// @hydro-local set_text_value n *Node types.hydro 2689 1 1 0 8 6
+// @hydro-local set_text_value dst *u8 types.hydro 2691 0 0 8 8 2
+// @hydro-local set_text_value i u64 types.hydro 2692 1 0 0 8 4
+// @hydro-local set_text_value off u32 types.hydro 2695 0 0 16 4 2
+// @hydro-local set_text_value ok bool types.hydro 2695 0 0 24 1 2
+// @loc types.hydro:2685
 align 4
 set_text_value:
     do
@@ -11493,10 +11516,10 @@ set_text_value:
             mem64[stack + frame.l1] = t0
             r_s3 := a2
             r_s4 := a3
-        // @loc types.hydro:2682
+        // @loc types.hydro:2686
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-                goto .L131
+                goto .L132
             end
             t0 = mem64[stack + frame.l1]
             t0:32 := t0:32
@@ -11505,34 +11528,34 @@ set_text_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L130
+                goto .L131
             end
-            .L131:
-        // @loc types.hydro:2683
+            .L132:
+        // @loc types.hydro:2687
             t0 = 25
             r0 := t0
             goto .ret
-            .L130:
-        // @loc types.hydro:2685
+            .L131:
+        // @loc types.hydro:2689
             a0 := r_s2
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             r_s1 := t0
-        // @loc types.hydro:2686
+        // @loc types.hydro:2690
             t0 := r_s1
             t0 += 76
             t0 = mem32[t0 + 4]
             if t0 ~= 0 then
-                goto .L132
+                goto .L133
             end
             t0 = mem8[r_s1 + 32]
             if t0 <=u 0 then
-                goto .L132
+                goto .L133
             end
             t0 = mem8[r_s1 + 32]
             if r_s4 >u t0 then
-                goto .L132
+                goto .L133
             end
             t0 := r_s1
             t0 += 84
@@ -11547,9 +11570,9 @@ set_text_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-                goto .L132
+                goto .L133
             end
-        // @loc types.hydro:2687
+        // @loc types.hydro:2691
             t0 = mem64[r_s2 + 16]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -11558,24 +11581,24 @@ set_text_value:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:2688
+        // @loc types.hydro:2692
             t0 = 0
             r_s0 := t0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            .L133:
+            .L134:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L135
+                goto .L136
             end
             t0 = mem8[r_s3 + r_s0]
             t1 = mem64[stack + frame.l5]
             mem8[t1 + r_s0] = t0
-            .L134:
-            r_s0 += 1
-            goto .L133
             .L135:
-        // @loc types.hydro:2689
+            r_s0 += 1
+            goto .L134
+            .L136:
+        // @loc types.hydro:2693
             t0 := r_s1
             t0 += 84
             t0 += 4
@@ -11584,9 +11607,9 @@ set_text_value:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L136
-            .L132:
-        // @loc types.hydro:2691
+            goto .L137
+            .L133:
+        // @loc types.hydro:2695
             a0 := r_s2
             a1 := r_s3
             a2 := r_s4
@@ -11595,23 +11618,23 @@ set_text_value:
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
             mem64[stack + frame.l8] = r1
-        // @loc types.hydro:2692
+        // @loc types.hydro:2696
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
-                goto .L137
+                goto .L138
             end
             t0 = 17
             r0 := t0
             goto .ret
-            .L137:
-        // @loc types.hydro:2693
+            .L138:
+        // @loc types.hydro:2697
             t0 := r_s1
             t0 += 84
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2694
+        // @loc types.hydro:2698
             t0 := r_s1
             t0 += 84
             t0 += 4
@@ -11620,7 +11643,7 @@ set_text_value:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2695
+        // @loc types.hydro:2699
             t0 := r_s1
             t0 += 76
             t0 = mem32[t0 + 4]
@@ -11628,22 +11651,22 @@ set_text_value:
             t0 = 0
             mem8[r_s1 + 32] = t0
             end
-            .L136:
-        // @loc types.hydro:2697
+            .L137:
+        // @loc types.hydro:2701
             t0 := r_s1
             t0 += 84
             t0 = mem32[t0 + 4]
             mem32[r_s1 + 160] = t0
-        // @loc types.hydro:2698
+        // @loc types.hydro:2702
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s1 + 164] = t0
-        // @loc types.hydro:2699
+        // @loc types.hydro:2703
             a0 := r_s2
             a1 = mem64[stack + frame.l1]
             invoke mark_dirty
-        // @loc types.hydro:2700
+        // @loc types.hydro:2704
             t0 = 0
             r0 := t0
         .ret:
@@ -11651,14 +11674,14 @@ set_text_value:
         ret
     end
 
-// @hydro-local set_icon tree *Tree types.hydro 2703 1 0 0 8 7
-// @hydro-local set_icon node_id i32 types.hydro 2703 1 1 0 4 7
-// @hydro-local set_icon ptr const*u8 types.hydro 2703 1 4 0 8 7
-// @hydro-local set_icon len u64 types.hydro 2703 1 2 0 8 7
-// @hydro-local set_icon off u32 types.hydro 2707 0 0 0 4 2
-// @hydro-local set_icon ok bool types.hydro 2707 0 0 8 1 2
-// @hydro-local set_icon n *Node types.hydro 2711 1 3 0 8 6
-// @loc types.hydro:2703
+// @hydro-local set_icon tree *Tree types.hydro 2707 1 0 0 8 7
+// @hydro-local set_icon node_id i32 types.hydro 2707 1 1 0 4 7
+// @hydro-local set_icon ptr const*u8 types.hydro 2707 1 4 0 8 7
+// @hydro-local set_icon len u64 types.hydro 2707 1 2 0 8 7
+// @hydro-local set_icon off u32 types.hydro 2711 0 0 0 4 2
+// @hydro-local set_icon ok bool types.hydro 2711 0 0 8 1 2
+// @hydro-local set_icon n *Node types.hydro 2715 1 3 0 8 6
+// @loc types.hydro:2707
 align 4
 set_icon:
     do
@@ -11672,9 +11695,9 @@ set_icon:
             r_s1 = sext32(r_s1)
             r_s4 := a2
             r_s2 := a3
-        // @loc types.hydro:2704
+        // @loc types.hydro:2708
             if r_s1 <s 0 then
-                goto .L139
+                goto .L140
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -11683,15 +11706,15 @@ set_icon:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L138
+                goto .L139
             end
-            .L139:
-        // @loc types.hydro:2705
+            .L140:
+        // @loc types.hydro:2709
             t0 = 25
             r0 := t0
             goto .ret
-            .L138:
-        // @loc types.hydro:2707
+            .L139:
+        // @loc types.hydro:2711
             a0 := r_s0
             a1 := r_s4
             a2 := r_s2
@@ -11700,30 +11723,30 @@ set_icon:
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
             mem64[stack + frame.l5] = r1
-        // @loc types.hydro:2708
+        // @loc types.hydro:2712
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-                goto .L140
+                goto .L141
             end
-        // @loc types.hydro:2709
+        // @loc types.hydro:2713
             t0 = 17
             r0 := t0
             goto .ret
-            .L140:
-        // @loc types.hydro:2711
+            .L141:
+        // @loc types.hydro:2715
             a0 := r_s0
             a1 := r_s1
             invoke node_ptr
             t0 := r0
             r_s3 := t0
-        // @loc types.hydro:2712
+        // @loc types.hydro:2716
             t0 := r_s3
             t0 += 100
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2713
+        // @loc types.hydro:2717
             t0 := r_s3
             t0 += 100
             t0 += 4
@@ -11732,11 +11755,11 @@ set_icon:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2714
+        // @loc types.hydro:2718
             a0 := r_s0
             a1 := r_s1
             invoke mark_dirty
-        // @loc types.hydro:2715
+        // @loc types.hydro:2719
             t0 = 0
             r0 := t0
         .ret:
@@ -11744,10 +11767,10 @@ set_icon:
         ret
     end
 
-// @hydro-local set_icon_size tree *Tree types.hydro 2718 1 1 0 8 7
-// @hydro-local set_icon_size node_id i32 types.hydro 2718 1 0 0 4 7
-// @hydro-local set_icon_size sz u16 types.hydro 2718 1 2 0 2 7
-// @loc types.hydro:2718
+// @hydro-local set_icon_size tree *Tree types.hydro 2722 1 1 0 8 7
+// @hydro-local set_icon_size node_id i32 types.hydro 2722 1 0 0 4 7
+// @hydro-local set_icon_size sz u16 types.hydro 2722 1 2 0 2 7
+// @loc types.hydro:2722
 align 4
 set_icon_size:
     do
@@ -11761,9 +11784,9 @@ set_icon_size:
             r_s0 = sext32(r_s0)
             r_s2 := a2
             r_s2 = zext16(r_s2)
-        // @loc types.hydro:2719
+        // @loc types.hydro:2723
             if r_s0 <s 0 then
-                goto .L142
+                goto .L143
             end
             t0 := r_s0
             t0:32 := t0:32
@@ -11772,20 +11795,20 @@ set_icon_size:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L141
+                goto .L142
             end
-            .L142:
-        // @loc types.hydro:2720
+            .L143:
+        // @loc types.hydro:2724
             goto .ret
-            .L141:
-        // @loc types.hydro:2722
+            .L142:
+        // @loc types.hydro:2726
             if r_s2 <=u 0 then
-                goto .L143
+                goto .L144
             end
             if r_s2 >u 256 then
-                goto .L143
+                goto .L144
             end
-        // @loc types.hydro:2723
+        // @loc types.hydro:2727
             a0 := r_s1
             a1 := r_s0
             invoke node_ptr
@@ -11795,22 +11818,22 @@ set_icon_size:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:2724
+        // @loc types.hydro:2728
             a0 := r_s1
             a1 := r_s0
             invoke mark_dirty
-            .L143:
+            .L144:
         .ret:
         end
         ret
     end
 
-// @hydro-local set_disabled tree *Tree types.hydro 2728 1 0 0 8 7
-// @hydro-local set_disabled node_id i32 types.hydro 2728 1 1 0 4 7
-// @hydro-local set_disabled disabled u32 types.hydro 2728 1 3 0 4 7
-// @hydro-local set_disabled n *Node types.hydro 2732 1 2 0 8 6
-// @hydro-local set_disabled old_sf u8 types.hydro 2733 1 4 0 1 6
-// @loc types.hydro:2728
+// @hydro-local set_disabled tree *Tree types.hydro 2732 1 0 0 8 7
+// @hydro-local set_disabled node_id i32 types.hydro 2732 1 1 0 4 7
+// @hydro-local set_disabled disabled u32 types.hydro 2732 1 3 0 4 7
+// @hydro-local set_disabled n *Node types.hydro 2736 1 2 0 8 6
+// @hydro-local set_disabled old_sf u8 types.hydro 2737 1 4 0 1 6
+// @loc types.hydro:2732
 align 4
 set_disabled:
     do
@@ -11824,9 +11847,9 @@ set_disabled:
             r_s1 = sext32(r_s1)
             r_s3 := a2
             r_s3:32 := r_s3:32
-        // @loc types.hydro:2729
+        // @loc types.hydro:2733
             if r_s1 <s 0 then
-                goto .L145
+                goto .L146
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -11835,24 +11858,24 @@ set_disabled:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L144
+                goto .L145
             end
-            .L145:
-        // @loc types.hydro:2730
+            .L146:
+        // @loc types.hydro:2734
             goto .ret
-            .L144:
-        // @loc types.hydro:2732
+            .L145:
+        // @loc types.hydro:2736
             a0 := r_s0
             a1 := r_s1
             invoke node_ptr
             t0 := r0
             r_s2 := t0
-        // @loc types.hydro:2733
+        // @loc types.hydro:2737
             t0 = mem8[r_s2 + 26]
             r_s4 := t0
-        // @loc types.hydro:2734
+        // @loc types.hydro:2738
             if r_s3 ~= 0 then
-        // @loc types.hydro:2735
+        // @loc types.hydro:2739
             t0 := r_s2
             t0 += 26
             mem64[stack + frame.e0] = t0
@@ -11861,7 +11884,7 @@ set_disabled:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2736
+        // @loc types.hydro:2740
             t0 := r_s2
             t0 += 26
             mem64[stack + frame.e0] = t0
@@ -11877,7 +11900,7 @@ set_disabled:
             t0 &= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2737
+        // @loc types.hydro:2741
             t0 = smem32[r_s0 + 36]
             if t0 == r_s1 then
             t0 = 1
@@ -11885,7 +11908,7 @@ set_disabled:
             t0 = sext32(t0)
             mem32[r_s0 + 36] = t0
             end
-        // @loc types.hydro:2738
+        // @loc types.hydro:2742
             t0 = smem32[r_s0 + 40]
             if t0 == r_s1 then
             t0 = 1
@@ -11894,7 +11917,7 @@ set_disabled:
             mem32[r_s0 + 40] = t0
             end
             else
-        // @loc types.hydro:2740
+        // @loc types.hydro:2744
             t0 := r_s2
             t0 += 26
             mem64[stack + frame.e0] = t0
@@ -11909,10 +11932,10 @@ set_disabled:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:2742
+        // @loc types.hydro:2746
             t0 = mem8[r_s2 + 26]
             if t0 ~= r_s4 then
-        // @loc types.hydro:2743
+        // @loc types.hydro:2747
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -11920,7 +11943,7 @@ set_disabled:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2744
+        // @loc types.hydro:2748
             a0 := r_s0
             a1 := r_s1
             invoke mark_dirty
@@ -11930,14 +11953,14 @@ set_disabled:
         ret
     end
 
-// @hydro-local set_tooltip tree *Tree types.hydro 2748 1 0 0 8 7
-// @hydro-local set_tooltip node_id i32 types.hydro 2748 1 1 0 4 7
-// @hydro-local set_tooltip ptr const*u8 types.hydro 2748 1 4 0 8 7
-// @hydro-local set_tooltip len u64 types.hydro 2748 1 2 0 8 7
-// @hydro-local set_tooltip off u32 types.hydro 2752 0 0 0 4 2
-// @hydro-local set_tooltip ok bool types.hydro 2752 0 0 8 1 2
-// @hydro-local set_tooltip n *Node types.hydro 2756 1 3 0 8 6
-// @loc types.hydro:2748
+// @hydro-local set_tooltip tree *Tree types.hydro 2752 1 0 0 8 7
+// @hydro-local set_tooltip node_id i32 types.hydro 2752 1 1 0 4 7
+// @hydro-local set_tooltip ptr const*u8 types.hydro 2752 1 4 0 8 7
+// @hydro-local set_tooltip len u64 types.hydro 2752 1 2 0 8 7
+// @hydro-local set_tooltip off u32 types.hydro 2756 0 0 0 4 2
+// @hydro-local set_tooltip ok bool types.hydro 2756 0 0 8 1 2
+// @hydro-local set_tooltip n *Node types.hydro 2760 1 3 0 8 6
+// @loc types.hydro:2752
 align 4
 set_tooltip:
     do
@@ -11951,9 +11974,9 @@ set_tooltip:
             r_s1 = sext32(r_s1)
             r_s4 := a2
             r_s2 := a3
-        // @loc types.hydro:2749
+        // @loc types.hydro:2753
             if r_s1 <s 0 then
-                goto .L147
+                goto .L148
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -11962,15 +11985,15 @@ set_tooltip:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L146
+                goto .L147
             end
-            .L147:
-        // @loc types.hydro:2750
+            .L148:
+        // @loc types.hydro:2754
             t0 = 25
             r0 := t0
             goto .ret
-            .L146:
-        // @loc types.hydro:2752
+            .L147:
+        // @loc types.hydro:2756
             a0 := r_s0
             a1 := r_s4
             a2 := r_s2
@@ -11979,30 +12002,30 @@ set_tooltip:
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
             mem64[stack + frame.l5] = r1
-        // @loc types.hydro:2753
+        // @loc types.hydro:2757
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-                goto .L148
+                goto .L149
             end
-        // @loc types.hydro:2754
+        // @loc types.hydro:2758
             t0 = 17
             r0 := t0
             goto .ret
-            .L148:
-        // @loc types.hydro:2756
+            .L149:
+        // @loc types.hydro:2760
             a0 := r_s0
             a1 := r_s1
             invoke node_ptr
             t0 := r0
             r_s3 := t0
-        // @loc types.hydro:2757
+        // @loc types.hydro:2761
             t0 := r_s3
             t0 += 148
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2758
+        // @loc types.hydro:2762
             t0 := r_s3
             t0 += 148
             t0 += 4
@@ -12011,21 +12034,21 @@ set_tooltip:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2759
+        // @loc types.hydro:2763
             t0 = smem32[r_s0 + 56]
             if t0 == r_s1 then
-        // @loc types.hydro:2760
+        // @loc types.hydro:2764
             if r_s2 == 0 then
-        // @loc types.hydro:2761
+        // @loc types.hydro:2765
             a0 := r_s0
             invoke clear_tooltip_immediate
             else
-        // @loc types.hydro:2763
+        // @loc types.hydro:2767
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
             end
-        // @loc types.hydro:2766
+        // @loc types.hydro:2770
             t0 = 0
             r0 := t0
         .ret:
@@ -12033,14 +12056,14 @@ set_tooltip:
         ret
     end
 
-// @hydro-local set_tooltip_placement tree *Tree types.hydro 2769 1 3 0 8 7
-// @hydro-local set_tooltip_placement node_id i32 types.hydro 2769 1 1 0 4 7
-// @hydro-local set_tooltip_placement place u8 types.hydro 2769 1 2 0 1 7
-// @hydro-local set_tooltip_placement dist i8 types.hydro 2769 1 4 0 1 7
-// @hydro-local set_tooltip_placement skid i8 types.hydro 2769 0 0 0 1 3
-// @hydro-local set_tooltip_placement opts u8 types.hydro 2769 0 0 8 1 3
-// @hydro-local set_tooltip_placement n *Node types.hydro 2773 1 0 0 8 6
-// @loc types.hydro:2769
+// @hydro-local set_tooltip_placement tree *Tree types.hydro 2773 1 3 0 8 7
+// @hydro-local set_tooltip_placement node_id i32 types.hydro 2773 1 1 0 4 7
+// @hydro-local set_tooltip_placement place u8 types.hydro 2773 1 2 0 1 7
+// @hydro-local set_tooltip_placement dist i8 types.hydro 2773 1 4 0 1 7
+// @hydro-local set_tooltip_placement skid i8 types.hydro 2773 0 0 0 1 3
+// @hydro-local set_tooltip_placement opts u8 types.hydro 2773 0 0 8 1 3
+// @hydro-local set_tooltip_placement n *Node types.hydro 2777 1 0 0 8 6
+// @loc types.hydro:2773
 align 4
 set_tooltip_placement:
     do
@@ -12071,9 +12094,9 @@ set_tooltip_placement:
             r_s2 = zext8(r_s2)
             r_s4 := a3
             r_s4 = sext8(r_s4)
-        // @loc types.hydro:2770
+        // @loc types.hydro:2774
             if r_s1 <s 0 then
-                goto .L150
+                goto .L151
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -12082,37 +12105,37 @@ set_tooltip_placement:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L149
+                goto .L150
             end
-            .L150:
-        // @loc types.hydro:2771
+            .L151:
+        // @loc types.hydro:2775
             goto .ret
-            .L149:
-        // @loc types.hydro:2773
+            .L150:
+        // @loc types.hydro:2777
             a0 := r_s3
             a1 := r_s1
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2774
+        // @loc types.hydro:2778
             if r_s2 <=u 15 then
-                goto .L152
+                goto .L153
             end
             if r_s2 ~= 255 then
-                goto .L151
+                goto .L152
             end
-            .L152:
-        // @loc types.hydro:2775
+            .L153:
+        // @loc types.hydro:2779
             t0 := r_s2
             mem8[r_s0 + 156] = t0
-            .L151:
-        // @loc types.hydro:2777
+            .L152:
+        // @loc types.hydro:2781
             t0 := r_s4
             mem8[r_s0 + 157] = t0
-        // @loc types.hydro:2778
+        // @loc types.hydro:2782
             t0 = mem64[stack + frame.l4]
             mem8[r_s0 + 158] = t0
-        // @loc types.hydro:2779
+        // @loc types.hydro:2783
             t0 = mem64[stack + frame.l5]
             mem8[r_s0 + 159] = t0
         .ret:
@@ -12120,14 +12143,14 @@ set_tooltip_placement:
         ret
     end
 
-// @hydro-local set_placeholder tree *Tree types.hydro 2782 1 0 0 8 7
-// @hydro-local set_placeholder node_id i32 types.hydro 2782 1 1 0 4 7
-// @hydro-local set_placeholder ptr const*u8 types.hydro 2782 1 4 0 8 7
-// @hydro-local set_placeholder len u64 types.hydro 2782 1 2 0 8 7
-// @hydro-local set_placeholder off u32 types.hydro 2786 0 0 0 4 2
-// @hydro-local set_placeholder ok bool types.hydro 2786 0 0 8 1 2
-// @hydro-local set_placeholder n *Node types.hydro 2790 1 3 0 8 6
-// @loc types.hydro:2782
+// @hydro-local set_placeholder tree *Tree types.hydro 2786 1 0 0 8 7
+// @hydro-local set_placeholder node_id i32 types.hydro 2786 1 1 0 4 7
+// @hydro-local set_placeholder ptr const*u8 types.hydro 2786 1 4 0 8 7
+// @hydro-local set_placeholder len u64 types.hydro 2786 1 2 0 8 7
+// @hydro-local set_placeholder off u32 types.hydro 2790 0 0 0 4 2
+// @hydro-local set_placeholder ok bool types.hydro 2790 0 0 8 1 2
+// @hydro-local set_placeholder n *Node types.hydro 2794 1 3 0 8 6
+// @loc types.hydro:2786
 align 4
 set_placeholder:
     do
@@ -12141,9 +12164,9 @@ set_placeholder:
             r_s1 = sext32(r_s1)
             r_s4 := a2
             r_s2 := a3
-        // @loc types.hydro:2783
+        // @loc types.hydro:2787
             if r_s1 <s 0 then
-                goto .L154
+                goto .L155
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -12152,15 +12175,15 @@ set_placeholder:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L153
+                goto .L154
             end
-            .L154:
-        // @loc types.hydro:2784
+            .L155:
+        // @loc types.hydro:2788
             t0 = 25
             r0 := t0
             goto .ret
-            .L153:
-        // @loc types.hydro:2786
+            .L154:
+        // @loc types.hydro:2790
             a0 := r_s0
             a1 := r_s4
             a2 := r_s2
@@ -12169,30 +12192,30 @@ set_placeholder:
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
             mem64[stack + frame.l5] = r1
-        // @loc types.hydro:2787
+        // @loc types.hydro:2791
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
-                goto .L155
+                goto .L156
             end
-        // @loc types.hydro:2788
+        // @loc types.hydro:2792
             t0 = 17
             r0 := t0
             goto .ret
-            .L155:
-        // @loc types.hydro:2790
+            .L156:
+        // @loc types.hydro:2794
             a0 := r_s0
             a1 := r_s1
             invoke node_ptr
             t0 := r0
             r_s3 := t0
-        // @loc types.hydro:2791
+        // @loc types.hydro:2795
             t0 := r_s3
             t0 += 92
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2792
+        // @loc types.hydro:2796
             t0 := r_s3
             t0 += 92
             t0 += 4
@@ -12201,11 +12224,11 @@ set_placeholder:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2793
+        // @loc types.hydro:2797
             a0 := r_s0
             a1 := r_s1
             invoke mark_dirty
-        // @loc types.hydro:2794
+        // @loc types.hydro:2798
             t0 = 0
             r0 := t0
         .ret:
@@ -12213,15 +12236,15 @@ set_placeholder:
         ret
     end
 
-// @hydro-local set_handler tree *Tree types.hydro 2797 1 4 0 8 7
-// @hydro-local set_handler node_id i32 types.hydro 2797 0 0 0 4 3
-// @hydro-local set_handler which u32 types.hydro 2797 1 2 0 4 7
-// @hydro-local set_handler ptr const*u8 types.hydro 2797 0 0 8 8 3
-// @hydro-local set_handler len u64 types.hydro 2797 1 1 0 8 7
-// @hydro-local set_handler off u32 types.hydro 2801 1 3 0 4 6
-// @hydro-local set_handler ok bool types.hydro 2801 0 0 16 1 2
-// @hydro-local set_handler n *Node types.hydro 2805 1 0 0 8 6
-// @loc types.hydro:2797
+// @hydro-local set_handler tree *Tree types.hydro 2801 1 4 0 8 7
+// @hydro-local set_handler node_id i32 types.hydro 2801 0 0 0 4 3
+// @hydro-local set_handler which u32 types.hydro 2801 1 2 0 4 7
+// @hydro-local set_handler ptr const*u8 types.hydro 2801 0 0 8 8 3
+// @hydro-local set_handler len u64 types.hydro 2801 1 1 0 8 7
+// @hydro-local set_handler off u32 types.hydro 2805 1 3 0 4 6
+// @hydro-local set_handler ok bool types.hydro 2805 0 0 16 1 2
+// @hydro-local set_handler n *Node types.hydro 2809 1 0 0 8 6
+// @loc types.hydro:2801
 align 4
 set_handler:
     do
@@ -12245,10 +12268,10 @@ set_handler:
             r_s2 := a2
             r_s2:32 := r_s2:32
             mem64[stack + frame.l3] = a3
-        // @loc types.hydro:2798
+        // @loc types.hydro:2802
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-                goto .L157
+                goto .L158
             end
             t0 = mem64[stack + frame.l1]
             t0:32 := t0:32
@@ -12257,15 +12280,15 @@ set_handler:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L156
+                goto .L157
             end
-            .L157:
-        // @loc types.hydro:2799
+            .L158:
+        // @loc types.hydro:2803
             t0 = 25
             r0 := t0
             goto .ret
-            .L156:
-        // @loc types.hydro:2801
+            .L157:
+        // @loc types.hydro:2805
             a0 := r_s4
             a1 = mem64[stack + frame.l3]
             a2 := r_s1
@@ -12274,52 +12297,52 @@ set_handler:
             t0:32 := t0:32
             r_s3 := t0
             mem64[stack + frame.l6] = r1
-        // @loc types.hydro:2802
+        // @loc types.hydro:2806
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-                goto .L158
+                goto .L159
             end
-        // @loc types.hydro:2803
+        // @loc types.hydro:2807
             t0 = 17
             r0 := t0
             goto .ret
-            .L158:
-        // @loc types.hydro:2805
+            .L159:
+        // @loc types.hydro:2809
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:2806
-            if r_s2 == 0 then
-        // @loc types.hydro:2807
-            t0 := r_s0
-            t0 += 116
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:2808
-            t0 := r_s0
-            t0 += 116
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc types.hydro:2809
-            if r_s2 == 1 then
         // @loc types.hydro:2810
-            t0 := r_s0
-            t0 += 124
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            if r_s2 == 0 then
         // @loc types.hydro:2811
             t0 := r_s0
+            t0 += 116
+            mem64[stack + frame.e0] = t0
+            t0 := r_s3
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2812
+            t0 := r_s0
+            t0 += 116
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 := r_s1
+            t0:32 := t0:32
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc types.hydro:2813
+            if r_s2 == 1 then
+        // @loc types.hydro:2814
+            t0 := r_s0
+            t0 += 124
+            mem64[stack + frame.e0] = t0
+            t0 := r_s3
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2815
+            t0 := r_s0
             t0 += 124
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -12328,16 +12351,16 @@ set_handler:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:2812
+        // @loc types.hydro:2816
             if r_s2 == 2 then
-        // @loc types.hydro:2813
+        // @loc types.hydro:2817
             t0 := r_s0
             t0 += 132
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2814
+        // @loc types.hydro:2818
             t0 := r_s0
             t0 += 132
             t0 += 4
@@ -12347,16 +12370,16 @@ set_handler:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:2815
+        // @loc types.hydro:2819
             if r_s2 == 3 then
-        // @loc types.hydro:2816
+        // @loc types.hydro:2820
             t0 := r_s0
             t0 += 140
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2817
+        // @loc types.hydro:2821
             t0 := r_s0
             t0 += 140
             t0 += 4
@@ -12369,7 +12392,7 @@ set_handler:
             end
             end
             end
-        // @loc types.hydro:2819
+        // @loc types.hydro:2823
             t0 = 0
             r0 := t0
         .ret:
@@ -12377,13 +12400,13 @@ set_handler:
         ret
     end
 
-// @hydro-local copy_clamped dst *u8 types.hydro 2826 1 2 0 8 7
-// @hydro-local copy_clamped cap u64 types.hydro 2826 1 4 0 8 7
-// @hydro-local copy_clamped src const*u8 types.hydro 2826 1 1 0 8 7
-// @hydro-local copy_clamped len u64 types.hydro 2826 0 0 0 8 3
-// @hydro-local copy_clamped n u64 types.hydro 2830 1 3 0 8 6
-// @hydro-local copy_clamped i u64 types.hydro 2832 1 0 0 8 4
-// @loc types.hydro:2826
+// @hydro-local copy_clamped dst *u8 types.hydro 2830 1 2 0 8 7
+// @hydro-local copy_clamped cap u64 types.hydro 2830 1 4 0 8 7
+// @hydro-local copy_clamped src const*u8 types.hydro 2830 1 1 0 8 7
+// @hydro-local copy_clamped len u64 types.hydro 2830 0 0 0 8 3
+// @hydro-local copy_clamped n u64 types.hydro 2834 1 3 0 8 6
+// @hydro-local copy_clamped i u64 types.hydro 2836 1 0 0 8 4
+// @loc types.hydro:2830
 align 4
 copy_clamped:
     do
@@ -12396,45 +12419,45 @@ copy_clamped:
             r_s4 := a1
             r_s1 := a2
             mem64[stack + frame.l3] = a3
-        // @loc types.hydro:2827
+        // @loc types.hydro:2831
             t0 := r_s1
             if t0 == 0 then
-                goto .L160
+                goto .L161
             end
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
-                goto .L159
+                goto .L160
             end
-            .L160:
-        // @loc types.hydro:2828
+            .L161:
+        // @loc types.hydro:2832
             t0 = 0
             r0 := t0
             goto .ret
-            .L159:
-        // @loc types.hydro:2830
+            .L160:
+        // @loc types.hydro:2834
             r_s3 = mem64[stack + frame.l3]
-        // @loc types.hydro:2831
+        // @loc types.hydro:2835
             if r_s3 >u r_s4 then
             r_s3 := r_s4
             end
-        // @loc types.hydro:2832
+        // @loc types.hydro:2836
             t0 = 0
             r_s0 := t0
             t0 := r_s3
             mem64[stack + frame.e0] = t0
-            .L161:
+            .L162:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L163
+                goto .L164
             end
-        // @loc types.hydro:2833
+        // @loc types.hydro:2837
             t0 = mem8[r_s1 + r_s0]
             mem8[r_s2 + r_s0] = t0
-            .L162:
-            r_s0 += 1
-            goto .L161
             .L163:
-        // @loc types.hydro:2835
+            r_s0 += 1
+            goto .L162
+            .L164:
+        // @loc types.hydro:2839
             t0 := r_s3
             t0 = zext8(t0)
             r0 := t0
@@ -12443,10 +12466,10 @@ copy_clamped:
         ret
     end
 
-// @hydro-local parse_placement ptr const*u8 types.hydro 2839 1 0 0 8 7
-// @hydro-local parse_placement len u64 types.hydro 2839 1 1 0 8 7
-// @hydro-local parse_placement b0 u8 types.hydro 2843 1 2 0 1 6
-// @loc types.hydro:2839
+// @hydro-local parse_placement ptr const*u8 types.hydro 2843 1 0 0 8 7
+// @hydro-local parse_placement len u64 types.hydro 2843 1 1 0 8 7
+// @hydro-local parse_placement b0 u8 types.hydro 2847 1 2 0 1 6
+// @loc types.hydro:2843
 align 4
 parse_placement:
     do
@@ -12457,35 +12480,35 @@ parse_placement:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc types.hydro:2840
+        // @loc types.hydro:2844
             t0 := r_s0
             if t0 == 0 then
-                goto .L165
+                goto .L166
             end
             if r_s1 <u 3 then
-                goto .L165
+                goto .L166
             end
             if r_s1 <=u 12 then
-                goto .L164
+                goto .L165
             end
-            .L165:
-        // @loc types.hydro:2841
+            .L166:
+        // @loc types.hydro:2845
             t0 = 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L164:
-        // @loc types.hydro:2843
+            .L165:
+        // @loc types.hydro:2847
             t0 = mem8[r_s0]
             r_s2 := t0
-        // @loc types.hydro:2844
+        // @loc types.hydro:2848
             if r_s2 == 116 then
-        // @loc types.hydro:2845
+        // @loc types.hydro:2849
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10059
+            addr.near @t0, _hstr_10084
             a2 := t0
             a3 = 3
             invoke bytes_equal
@@ -12498,10 +12521,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2846
+        // @loc types.hydro:2850
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10070
+            addr.near @t0, _hstr_10095
             a2 := t0
             a3 = 9
             invoke bytes_equal
@@ -12514,10 +12537,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2847
+        // @loc types.hydro:2851
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10081
+            addr.near @t0, _hstr_10106
             a2 := t0
             a3 = 7
             invoke bytes_equal
@@ -12531,12 +12554,12 @@ parse_placement:
             goto .ret
             end
             else
-        // @loc types.hydro:2848
+        // @loc types.hydro:2852
             if r_s2 == 98 then
-        // @loc types.hydro:2849
+        // @loc types.hydro:2853
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10096
+            addr.near @t0, _hstr_10121
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -12549,10 +12572,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2850
+        // @loc types.hydro:2854
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10107
+            addr.near @t0, _hstr_10132
             a2 := t0
             a3 = 12
             invoke bytes_equal
@@ -12565,10 +12588,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2851
+        // @loc types.hydro:2855
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10118
+            addr.near @t0, _hstr_10143
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -12582,12 +12605,12 @@ parse_placement:
             goto .ret
             end
             else
-        // @loc types.hydro:2852
+        // @loc types.hydro:2856
             if r_s2 == 108 then
-        // @loc types.hydro:2853
+        // @loc types.hydro:2857
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10133
+            addr.near @t0, _hstr_10158
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -12600,10 +12623,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2854
+        // @loc types.hydro:2858
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10144
+            addr.near @t0, _hstr_10169
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -12616,10 +12639,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2855
+        // @loc types.hydro:2859
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10155
+            addr.near @t0, _hstr_10180
             a2 := t0
             a3 = 8
             invoke bytes_equal
@@ -12633,12 +12656,12 @@ parse_placement:
             goto .ret
             end
             else
-        // @loc types.hydro:2856
+        // @loc types.hydro:2860
             if r_s2 == 114 then
-        // @loc types.hydro:2857
+        // @loc types.hydro:2861
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10170
+            addr.near @t0, _hstr_10195
             a2 := t0
             a3 = 5
             invoke bytes_equal
@@ -12651,10 +12674,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2858
+        // @loc types.hydro:2862
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10181
+            addr.near @t0, _hstr_10206
             a2 := t0
             a3 = 11
             invoke bytes_equal
@@ -12667,10 +12690,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2859
+        // @loc types.hydro:2863
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10192
+            addr.near @t0, _hstr_10217
             a2 := t0
             a3 = 9
             invoke bytes_equal
@@ -12684,12 +12707,12 @@ parse_placement:
             goto .ret
             end
             else
-        // @loc types.hydro:2860
+        // @loc types.hydro:2864
             if r_s2 == 97 then
-        // @loc types.hydro:2861
+        // @loc types.hydro:2865
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10207
+            addr.near @t0, _hstr_10232
             a2 := t0
             a3 = 4
             invoke bytes_equal
@@ -12702,10 +12725,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2862
+        // @loc types.hydro:2866
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10218
+            addr.near @t0, _hstr_10243
             a2 := t0
             a3 = 10
             invoke bytes_equal
@@ -12718,10 +12741,10 @@ parse_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:2863
+        // @loc types.hydro:2867
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10229
+            addr.near @t0, _hstr_10254
             a2 := t0
             a3 = 8
             invoke bytes_equal
@@ -12735,12 +12758,12 @@ parse_placement:
             goto .ret
             end
             else
-        // @loc types.hydro:2864
+        // @loc types.hydro:2868
             if r_s2 == 99 then
-        // @loc types.hydro:2865
+        // @loc types.hydro:2869
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_10244
+            addr.near @t0, _hstr_10269
             a2 := t0
             a3 = 6
             invoke bytes_equal
@@ -12759,7 +12782,7 @@ parse_placement:
             end
             end
             end
-        // @loc types.hydro:2867
+        // @loc types.hydro:2871
             t0 = 4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -12770,18 +12793,18 @@ parse_placement:
         ret
     end
 
-// @hydro-local copy_place_spec dst *MenuPlaceSpec types.hydro 2870 1 0 0 8 7
-// @hydro-local copy_place_spec src const*MenuPlaceSpec types.hydro 2870 1 1 0 8 7
-// @hydro-local copy_place_spec default_pl u8 types.hydro 2870 1 4 0 1 7
-// @hydro-local copy_place_spec pl u8 types.hydro 2871 0 0 0 1 2
-// @hydro-local copy_place_spec am u8 types.hydro 2873 0 0 8 1 2
-// @hydro-local copy_place_spec fbc u8 types.hydro 2878 0 0 16 1 2
-// @hydro-local copy_place_spec fi u64 types.hydro 2881 1 2 0 8 4
-// @hydro-local copy_place_spec fp u8 types.hydro 2882 1 3 0 1 6
-// @hydro-local copy_place_spec aw i32 types.hydro 2888 0 0 24 4 2
-// @hydro-local copy_place_spec ah i32 types.hydro 2889 0 0 32 4 2
-// @hydro-local copy_place_spec pad i32 types.hydro 2896 0 0 40 4 2
-// @loc types.hydro:2870
+// @hydro-local copy_place_spec dst *MenuPlaceSpec types.hydro 2874 1 0 0 8 7
+// @hydro-local copy_place_spec src const*MenuPlaceSpec types.hydro 2874 1 1 0 8 7
+// @hydro-local copy_place_spec default_pl u8 types.hydro 2874 1 4 0 1 7
+// @hydro-local copy_place_spec pl u8 types.hydro 2875 0 0 0 1 2
+// @hydro-local copy_place_spec am u8 types.hydro 2877 0 0 8 1 2
+// @hydro-local copy_place_spec fbc u8 types.hydro 2882 0 0 16 1 2
+// @hydro-local copy_place_spec fi u64 types.hydro 2885 1 2 0 8 4
+// @hydro-local copy_place_spec fp u8 types.hydro 2886 1 3 0 1 6
+// @hydro-local copy_place_spec aw i32 types.hydro 2892 0 0 24 4 2
+// @hydro-local copy_place_spec ah i32 types.hydro 2893 0 0 32 4 2
+// @hydro-local copy_place_spec pad i32 types.hydro 2900 0 0 40 4 2
+// @loc types.hydro:2874
 align 4
 copy_place_spec:
     do
@@ -12794,56 +12817,56 @@ copy_place_spec:
             r_s1 := a1
             r_s4 := a2
             r_s4 = zext8(r_s4)
-        // @loc types.hydro:2871
+        // @loc types.hydro:2875
             t0 = mem8[r_s1 + 1]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2872
+        // @loc types.hydro:2876
             t0 = mem64[stack + frame.l3]
             if t0 >u 15 then
             t0 := r_s4
             mem64[stack + frame.l3] = t0
             end
-        // @loc types.hydro:2873
+        // @loc types.hydro:2877
             t0 = mem8[r_s1]
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2874
+        // @loc types.hydro:2878
             t0 = mem64[stack + frame.l4]
             if t0 >u 3 then
             t0 = 0
             mem64[stack + frame.l4] = t0
             end
-        // @loc types.hydro:2875
+        // @loc types.hydro:2879
             t0 = mem64[stack + frame.l4]
             mem8[r_s0] = t0
-        // @loc types.hydro:2876
+        // @loc types.hydro:2880
             t0 = mem64[stack + frame.l3]
             mem8[r_s0 + 1] = t0
-        // @loc types.hydro:2877
+        // @loc types.hydro:2881
             t0 = mem8[r_s1 + 2]
             mem8[r_s0 + 2] = t0
-        // @loc types.hydro:2878
+        // @loc types.hydro:2882
             t0 = mem8[r_s1 + 3]
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:2879
+        // @loc types.hydro:2883
             t0 = mem64[stack + frame.l5]
             if t0 >u 4 then
             t0 = 4
             mem64[stack + frame.l5] = t0
             end
-        // @loc types.hydro:2880
+        // @loc types.hydro:2884
             t0 = mem64[stack + frame.l5]
             mem8[r_s0 + 3] = t0
-        // @loc types.hydro:2881
+        // @loc types.hydro:2885
             t0 = 0
             r_s2 := t0
             t0 = 4
             mem64[stack + frame.e0] = t0
-            .L166:
+            .L167:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L168
+                goto .L169
             end
-        // @loc types.hydro:2882
+        // @loc types.hydro:2886
             t0 := r_s1
             t0 += 4
             mem64[stack + frame.e1] = t0
@@ -12852,11 +12875,11 @@ copy_place_spec:
             t0 += t1
             t0 = mem8[t0]
             r_s3 := t0
-        // @loc types.hydro:2883
+        // @loc types.hydro:2887
             if r_s3 >u 15 then
             r_s3 := r_s4
             end
-        // @loc types.hydro:2884
+        // @loc types.hydro:2888
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e1] = t0
@@ -12867,68 +12890,68 @@ copy_place_spec:
             t0 := r_s3
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-            .L167:
-            r_s2 += 1
-            goto .L166
             .L168:
-        // @loc types.hydro:2886
+            r_s2 += 1
+            goto .L167
+            .L169:
+        // @loc types.hydro:2890
             t0 = smem32[r_s1 + 8]
             mem32[r_s0 + 8] = t0
-        // @loc types.hydro:2887
+        // @loc types.hydro:2891
             t0 = smem32[r_s1 + 12]
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:2888
+        // @loc types.hydro:2892
             t0 = smem32[r_s1 + 16]
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2889
+        // @loc types.hydro:2893
             t0 = smem32[r_s1 + 20]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:2890
+        // @loc types.hydro:2894
             t0 = mem64[stack + frame.l8]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l8] = t0
             end
-        // @loc types.hydro:2891
+        // @loc types.hydro:2895
             t0 = mem64[stack + frame.l9]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l9] = t0
             end
-        // @loc types.hydro:2892
+        // @loc types.hydro:2896
             t0 = mem64[stack + frame.l8]
             mem32[r_s0 + 16] = t0
-        // @loc types.hydro:2893
+        // @loc types.hydro:2897
             t0 = mem64[stack + frame.l9]
             mem32[r_s0 + 20] = t0
-        // @loc types.hydro:2894
+        // @loc types.hydro:2898
             t0 = smem32[r_s1 + 24]
             mem32[r_s0 + 24] = t0
-        // @loc types.hydro:2895
+        // @loc types.hydro:2899
             t0 = smem32[r_s1 + 28]
             mem32[r_s0 + 28] = t0
-        // @loc types.hydro:2896
+        // @loc types.hydro:2900
             t0 = smem32[r_s1 + 32]
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:2897
+        // @loc types.hydro:2901
             t0 = mem64[stack + frame.l10]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l10] = t0
             end
-        // @loc types.hydro:2898
+        // @loc types.hydro:2902
             t0 = mem64[stack + frame.l10]
             if t0 >s 64 then
             t0 = 64
             mem64[stack + frame.l10] = t0
             end
-        // @loc types.hydro:2899
+        // @loc types.hydro:2903
             t0 = mem64[stack + frame.l10]
             mem32[r_s0 + 32] = t0
-        // @loc types.hydro:2900
+        // @loc types.hydro:2904
             t0 = smem32[r_s1 + 36]
             mem32[r_s0 + 36] = t0
-        // @loc types.hydro:2901
+        // @loc types.hydro:2905
             t0 = smem32[r_s1 + 40]
             mem32[r_s0 + 40] = t0
         .ret:
@@ -12936,9 +12959,9 @@ copy_place_spec:
         ret
     end
 
-// @hydro-local menu_begin_placed tree *Tree types.hydro 2904 1 0 0 8 7
-// @hydro-local menu_begin_placed spec const*MenuPlaceSpec types.hydro 2904 1 1 0 8 7
-// @loc types.hydro:2904
+// @hydro-local menu_begin_placed tree *Tree types.hydro 2908 1 0 0 8 7
+// @hydro-local menu_begin_placed spec const*MenuPlaceSpec types.hydro 2908 1 1 0 8 7
+// @loc types.hydro:2908
 align 4
 menu_begin_placed:
     do
@@ -12949,14 +12972,14 @@ menu_begin_placed:
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc types.hydro:2905
+        // @loc types.hydro:2909
             t0 := r_s0
             t0 += 496
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2906
+        // @loc types.hydro:2910
             t0 := r_s0
             t0 += 496
             t0 += 1
@@ -12966,7 +12989,7 @@ menu_begin_placed:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2907
+        // @loc types.hydro:2911
             t0 := r_s0
             t0 += 496
             t0 += 2
@@ -12976,7 +12999,7 @@ menu_begin_placed:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2908
+        // @loc types.hydro:2912
             t0 := r_s0
             t0 += 496
             t0 += 3
@@ -12984,7 +13007,7 @@ menu_begin_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2909
+        // @loc types.hydro:2913
             t0 := r_s0
             t0 += 496
             t0 += 12
@@ -12992,7 +13015,7 @@ menu_begin_placed:
             a1 := r_s1
             a2 = 4
             invoke copy_place_spec
-        // @loc types.hydro:2910
+        // @loc types.hydro:2914
             t0 := r_s0
             t0 += 496
             t0 += 4
@@ -13003,7 +13026,7 @@ menu_begin_placed:
             t0 = mem8[t0 + 1]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2911
+        // @loc types.hydro:2915
             t0 := r_s0
             t0 += 496
             t0 += 5
@@ -13011,7 +13034,7 @@ menu_begin_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2912
+        // @loc types.hydro:2916
             t0 := r_s0
             t0 += 496
             t0 += 6
@@ -13019,7 +13042,7 @@ menu_begin_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:2913
+        // @loc types.hydro:2917
             t0 := r_s0
             t0 += 496
             t0 += 8
@@ -13029,7 +13052,7 @@ menu_begin_placed:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2914
+        // @loc types.hydro:2918
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -13037,7 +13060,7 @@ menu_begin_placed:
             t0 = smem32[r_s1 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2915
+        // @loc types.hydro:2919
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -13046,7 +13069,7 @@ menu_begin_placed:
             t0 = smem32[r_s1 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2916
+        // @loc types.hydro:2920
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -13055,7 +13078,7 @@ menu_begin_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2917
+        // @loc types.hydro:2921
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -13064,7 +13087,7 @@ menu_begin_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2918
+        // @loc types.hydro:2922
             t0 := r_s0
             t0 += 496
             t0 += 3144
@@ -13075,14 +13098,14 @@ menu_begin_placed:
         ret
     end
 
-// @hydro-local menu_begin_anchored tree *Tree types.hydro 2921 1 1 0 8 7
-// @hydro-local menu_begin_anchored mode u8 types.hydro 2921 1 0 0 1 7
-// @hydro-local menu_begin_anchored ax i32 types.hydro 2921 1 2 0 4 7
-// @hydro-local menu_begin_anchored ay i32 types.hydro 2921 1 3 0 4 7
-// @hydro-local menu_begin_anchored aw i32 types.hydro 2921 1 4 0 4 7
-// @hydro-local menu_begin_anchored ah i32 types.hydro 2921 0 0 0 4 3
-// @hydro-local menu_begin_anchored spec MenuPlaceSpec types.hydro 2922 0 0 8 44 2
-// @loc types.hydro:2921
+// @hydro-local menu_begin_anchored tree *Tree types.hydro 2925 1 1 0 8 7
+// @hydro-local menu_begin_anchored mode u8 types.hydro 2925 1 0 0 1 7
+// @hydro-local menu_begin_anchored ax i32 types.hydro 2925 1 2 0 4 7
+// @hydro-local menu_begin_anchored ay i32 types.hydro 2925 1 3 0 4 7
+// @hydro-local menu_begin_anchored aw i32 types.hydro 2925 1 4 0 4 7
+// @hydro-local menu_begin_anchored ah i32 types.hydro 2925 0 0 0 4 3
+// @hydro-local menu_begin_anchored spec MenuPlaceSpec types.hydro 2926 0 0 8 44 2
+// @loc types.hydro:2925
 align 4
 menu_begin_anchored:
     do
@@ -13113,28 +13136,28 @@ menu_begin_anchored:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc types.hydro:2922
-        // @loc types.hydro:2923
+        // @loc types.hydro:2926
+        // @loc types.hydro:2927
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 := r_s0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2924
+        // @loc types.hydro:2928
             addr_stack @t0, frame.l6
             t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2925
+        // @loc types.hydro:2929
             addr_stack @t0, frame.l6
             t0 += 3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2926
+        // @loc types.hydro:2930
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -13145,7 +13168,7 @@ menu_begin_anchored:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2927
+        // @loc types.hydro:2931
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -13156,7 +13179,7 @@ menu_begin_anchored:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2928
+        // @loc types.hydro:2932
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -13167,7 +13190,7 @@ menu_begin_anchored:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2929
+        // @loc types.hydro:2933
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -13178,88 +13201,64 @@ menu_begin_anchored:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2930
+        // @loc types.hydro:2934
             addr_stack @t0, frame.l6
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2931
+        // @loc types.hydro:2935
             addr_stack @t0, frame.l6
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2932
+        // @loc types.hydro:2936
             addr_stack @t0, frame.l6
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2933
+        // @loc types.hydro:2937
             addr_stack @t0, frame.l6
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2934
+        // @loc types.hydro:2938
             addr_stack @t0, frame.l6
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 6
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2935
+        // @loc types.hydro:2939
             addr_stack @t0, frame.l6
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2936
+        // @loc types.hydro:2940
             addr_stack @t0, frame.l6
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2937
+        // @loc types.hydro:2941
             if r_s0 == 1 then
-        // @loc types.hydro:2938
+        // @loc types.hydro:2942
             addr_stack @t0, frame.l6
             t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = 2
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:2939
-            addr_stack @t0, frame.l6
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:2940
-            addr_stack @t0, frame.l6
-            t0 += 28
-            mem64[stack + frame.e0] = t0
-            t0 = 4
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc types.hydro:2941
-            if r_s0 == 2 then
-        // @loc types.hydro:2942
-            addr_stack @t0, frame.l6
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:2943
@@ -13273,11 +13272,35 @@ menu_begin_anchored:
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
+            t0 = 4
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc types.hydro:2945
+            if r_s0 == 2 then
+        // @loc types.hydro:2946
+            addr_stack @t0, frame.l6
+            t0 += 2
+            mem64[stack + frame.e0] = t0
+            t0 = 2
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:2947
+            addr_stack @t0, frame.l6
+            t0 += 24
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:2948
+            addr_stack @t0, frame.l6
+            t0 += 28
+            mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:2946
+        // @loc types.hydro:2950
             addr_stack @t0, frame.l6
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -13286,14 +13309,14 @@ menu_begin_anchored:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:2947
+        // @loc types.hydro:2951
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:2948
+        // @loc types.hydro:2952
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -13302,7 +13325,7 @@ menu_begin_anchored:
             mem32[t1] = t0
             end
             end
-        // @loc types.hydro:2950
+        // @loc types.hydro:2954
             a0 := r_s1
             addr_stack @t0, frame.l6
             a1 := t0
@@ -13312,10 +13335,10 @@ menu_begin_anchored:
         ret
     end
 
-// @hydro-local menu_begin tree *Tree types.hydro 2953 1 0 0 8 7
-// @hydro-local menu_begin x_pt i32 types.hydro 2953 1 1 0 4 7
-// @hydro-local menu_begin y_pt i32 types.hydro 2953 1 2 0 4 7
-// @loc types.hydro:2953
+// @hydro-local menu_begin tree *Tree types.hydro 2957 1 0 0 8 7
+// @hydro-local menu_begin x_pt i32 types.hydro 2957 1 1 0 4 7
+// @hydro-local menu_begin y_pt i32 types.hydro 2957 1 2 0 4 7
+// @loc types.hydro:2957
 align 4
 menu_begin:
     do
@@ -13329,7 +13352,7 @@ menu_begin:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:2954
+        // @loc types.hydro:2958
             a0 := r_s0
             a1 = 0
             a2 := r_s1
@@ -13356,24 +13379,24 @@ menu_begin:
         ret
     end
 
-// @hydro-local resolve_auto_placement pl u8 types.hydro 2957 1 3 0 1 7
-// @hydro-local resolve_auto_placement spec const*MenuPlaceSpec types.hydro 2957 1 1 0 8 7
-// @hydro-local resolve_auto_placement vw i32 types.hydro 2957 0 0 0 4 3
-// @hydro-local resolve_auto_placement vh i32 types.hydro 2957 0 0 8 4 3
-// @hydro-local resolve_auto_placement align_off u8 types.hydro 2964 0 0 16 1 2
-// @hydro-local resolve_auto_placement ax i32 types.hydro 2965 0 0 24 4 2
-// @hydro-local resolve_auto_placement ay i32 types.hydro 2966 0 0 32 4 2
-// @hydro-local resolve_auto_placement aw i32 types.hydro 2967 0 0 40 4 2
-// @hydro-local resolve_auto_placement ah i32 types.hydro 2968 0 0 48 4 2
-// @hydro-local resolve_auto_placement dist i32 types.hydro 2969 1 4 0 4 6
-// @hydro-local resolve_auto_placement pad i32 types.hydro 2970 1 0 0 4 6
-// @hydro-local resolve_auto_placement space_b i32 types.hydro 2974 0 0 56 4 2
-// @hydro-local resolve_auto_placement space_t i32 types.hydro 2975 0 0 64 4 2
-// @hydro-local resolve_auto_placement space_r i32 types.hydro 2976 0 0 72 4 2
-// @hydro-local resolve_auto_placement space_l i32 types.hydro 2977 0 0 80 4 2
-// @hydro-local resolve_auto_placement best_base u8 types.hydro 2980 0 0 88 1 2
-// @hydro-local resolve_auto_placement best_space i32 types.hydro 2981 1 2 0 4 6
-// @loc types.hydro:2957
+// @hydro-local resolve_auto_placement pl u8 types.hydro 2961 1 3 0 1 7
+// @hydro-local resolve_auto_placement spec const*MenuPlaceSpec types.hydro 2961 1 1 0 8 7
+// @hydro-local resolve_auto_placement vw i32 types.hydro 2961 0 0 0 4 3
+// @hydro-local resolve_auto_placement vh i32 types.hydro 2961 0 0 8 4 3
+// @hydro-local resolve_auto_placement align_off u8 types.hydro 2968 0 0 16 1 2
+// @hydro-local resolve_auto_placement ax i32 types.hydro 2969 0 0 24 4 2
+// @hydro-local resolve_auto_placement ay i32 types.hydro 2970 0 0 32 4 2
+// @hydro-local resolve_auto_placement aw i32 types.hydro 2971 0 0 40 4 2
+// @hydro-local resolve_auto_placement ah i32 types.hydro 2972 0 0 48 4 2
+// @hydro-local resolve_auto_placement dist i32 types.hydro 2973 1 4 0 4 6
+// @hydro-local resolve_auto_placement pad i32 types.hydro 2974 1 0 0 4 6
+// @hydro-local resolve_auto_placement space_b i32 types.hydro 2978 0 0 56 4 2
+// @hydro-local resolve_auto_placement space_t i32 types.hydro 2979 0 0 64 4 2
+// @hydro-local resolve_auto_placement space_r i32 types.hydro 2980 0 0 72 4 2
+// @hydro-local resolve_auto_placement space_l i32 types.hydro 2981 0 0 80 4 2
+// @hydro-local resolve_auto_placement best_base u8 types.hydro 2984 0 0 88 1 2
+// @hydro-local resolve_auto_placement best_space i32 types.hydro 2985 1 2 0 4 6
+// @loc types.hydro:2961
 align 4
 resolve_auto_placement:
     do
@@ -13391,59 +13414,59 @@ resolve_auto_placement:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:2958
+        // @loc types.hydro:2962
             if r_s3 <u 12 then
-                goto .L170
+                goto .L171
             end
             if r_s3 <=u 14 then
-                goto .L169
+                goto .L170
             end
-            .L170:
-        // @loc types.hydro:2959
+            .L171:
+        // @loc types.hydro:2963
             t0 := r_s3
             r0 := t0
             goto .ret
-            .L169:
-        // @loc types.hydro:2961
+            .L170:
+        // @loc types.hydro:2965
             t0 = mem8[r_s1]
             if t0 == 3 then
-        // @loc types.hydro:2962
+        // @loc types.hydro:2966
             t0 = 15
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:2964
+        // @loc types.hydro:2968
             t0 := r_s3
             t0 -= 12
             t0 = zext8(t0)
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:2965
+        // @loc types.hydro:2969
             t0 = smem32[r_s1 + 8]
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:2966
+        // @loc types.hydro:2970
             t0 = smem32[r_s1 + 12]
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:2967
+        // @loc types.hydro:2971
             t0 = smem32[r_s1 + 16]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:2968
+        // @loc types.hydro:2972
             t0 = smem32[r_s1 + 20]
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:2969
+        // @loc types.hydro:2973
             t0 = smem32[r_s1 + 28]
             r_s4 := t0
-        // @loc types.hydro:2970
+        // @loc types.hydro:2974
             t0 = smem32[r_s1 + 32]
             r_s0 := t0
-        // @loc types.hydro:2971
+        // @loc types.hydro:2975
             if r_s0 <s 0 then
             r_s0 = 0
             end
-        // @loc types.hydro:2972
+        // @loc types.hydro:2976
             if r_s0 >s 64 then
             r_s0 = 64
             end
-        // @loc types.hydro:2974
+        // @loc types.hydro:2978
             t0 = mem64[stack + frame.l3]
             t0 -= r_s0
             t0 = sext32(t0)
@@ -13459,14 +13482,14 @@ resolve_auto_placement:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:2975
+        // @loc types.hydro:2979
             t0 = mem64[stack + frame.l6]
             t0 -= r_s4
             t0 = sext32(t0)
             t0 -= r_s0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:2976
+        // @loc types.hydro:2980
             t0 = mem64[stack + frame.l2]
             t0 -= r_s0
             t0 = sext32(t0)
@@ -13482,46 +13505,46 @@ resolve_auto_placement:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:2977
+        // @loc types.hydro:2981
             t0 = mem64[stack + frame.l5]
             t0 -= r_s4
             t0 = sext32(t0)
             t0 -= r_s0
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:2980
+        // @loc types.hydro:2984
             t0 = 3
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:2981
+        // @loc types.hydro:2985
             r_s2 = mem64[stack + frame.l11]
-        // @loc types.hydro:2982
+        // @loc types.hydro:2986
             t0 = mem64[stack + frame.l12]
             if t0 >s r_s2 then
-        // @loc types.hydro:2983
+        // @loc types.hydro:2987
             r_s2 = mem64[stack + frame.l12]
-        // @loc types.hydro:2984
+        // @loc types.hydro:2988
             t0 = 0
             mem64[stack + frame.l15] = t0
             end
-        // @loc types.hydro:2986
+        // @loc types.hydro:2990
             t0 = mem64[stack + frame.l13]
             if t0 >s r_s2 then
-        // @loc types.hydro:2987
+        // @loc types.hydro:2991
             r_s2 = mem64[stack + frame.l13]
-        // @loc types.hydro:2988
+        // @loc types.hydro:2992
             t0 = 9
             mem64[stack + frame.l15] = t0
             end
-        // @loc types.hydro:2990
+        // @loc types.hydro:2994
             t0 = mem64[stack + frame.l14]
             if t0 >s r_s2 then
-        // @loc types.hydro:2991
+        // @loc types.hydro:2995
             r_s2 = mem64[stack + frame.l14]
-        // @loc types.hydro:2992
+        // @loc types.hydro:2996
             t0 = 6
             mem64[stack + frame.l15] = t0
             end
-        // @loc types.hydro:2994
+        // @loc types.hydro:2998
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l4]
             t0 += t1
@@ -13532,23 +13555,23 @@ resolve_auto_placement:
         ret
     end
 
-// @hydro-local eval_anchored_placement pl u8 types.hydro 2997 1 1 0 1 7
-// @hydro-local eval_anchored_placement spec const*MenuPlaceSpec types.hydro 2997 0 0 0 8 3
-// @hydro-local eval_anchored_placement mw i32 types.hydro 2997 1 3 0 4 7
-// @hydro-local eval_anchored_placement mh i32 types.hydro 2997 1 4 0 4 7
-// @hydro-local eval_anchored_placement safe const*Rect types.hydro 2997 0 0 8 8 3
-// @hydro-local eval_anchored_placement skid i32 types.hydro 2998 1 2 0 4 6
-// @hydro-local eval_anchored_placement dist i32 types.hydro 2999 1 0 0 4 6
-// @hydro-local eval_anchored_placement pad_x i32 types.hydro 3002 0 0 16 4 2
-// @hydro-local eval_anchored_placement pad_y i32 types.hydro 3003 0 0 24 4 2
-// @hydro-local eval_anchored_placement right_x i32 types.hydro 3004 0 0 32 4 2
-// @hydro-local eval_anchored_placement bot_y i32 types.hydro 3005 0 0 40 4 2
-// @hydro-local eval_anchored_placement ax i32 types.hydro 3035 0 0 48 4 2
-// @hydro-local eval_anchored_placement ay i32 types.hydro 3036 0 0 56 4 2
-// @hydro-local eval_anchored_placement aw i32 types.hydro 3037 0 0 64 4 2
-// @hydro-local eval_anchored_placement ah i32 types.hydro 3038 0 0 72 4 2
-// @hydro-local eval_anchored_placement end_skid i32 types.hydro 3039 0 0 80 4 2
-// @loc types.hydro:2997
+// @hydro-local eval_anchored_placement pl u8 types.hydro 3001 1 1 0 1 7
+// @hydro-local eval_anchored_placement spec const*MenuPlaceSpec types.hydro 3001 0 0 0 8 3
+// @hydro-local eval_anchored_placement mw i32 types.hydro 3001 1 3 0 4 7
+// @hydro-local eval_anchored_placement mh i32 types.hydro 3001 1 4 0 4 7
+// @hydro-local eval_anchored_placement safe const*Rect types.hydro 3001 0 0 8 8 3
+// @hydro-local eval_anchored_placement skid i32 types.hydro 3002 1 2 0 4 6
+// @hydro-local eval_anchored_placement dist i32 types.hydro 3003 1 0 0 4 6
+// @hydro-local eval_anchored_placement pad_x i32 types.hydro 3006 0 0 16 4 2
+// @hydro-local eval_anchored_placement pad_y i32 types.hydro 3007 0 0 24 4 2
+// @hydro-local eval_anchored_placement right_x i32 types.hydro 3008 0 0 32 4 2
+// @hydro-local eval_anchored_placement bot_y i32 types.hydro 3009 0 0 40 4 2
+// @hydro-local eval_anchored_placement ax i32 types.hydro 3039 0 0 48 4 2
+// @hydro-local eval_anchored_placement ay i32 types.hydro 3040 0 0 56 4 2
+// @hydro-local eval_anchored_placement aw i32 types.hydro 3041 0 0 64 4 2
+// @hydro-local eval_anchored_placement ah i32 types.hydro 3042 0 0 72 4 2
+// @hydro-local eval_anchored_placement end_skid i32 types.hydro 3043 0 0 80 4 2
+// @loc types.hydro:3001
 align 4
 eval_anchored_placement:
     do
@@ -13572,27 +13595,27 @@ eval_anchored_placement:
             r_s3 = sext32(r_s3)
             r_s4 := a3
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:2998
+        // @loc types.hydro:3002
             t0 = mem64[stack + frame.l1]
             t0 = smem32[t0 + 24]
             r_s2 := t0
-        // @loc types.hydro:2999
+        // @loc types.hydro:3003
             t0 = mem64[stack + frame.l1]
             t0 = smem32[t0 + 28]
             r_s0 := t0
-        // @loc types.hydro:3001
+        // @loc types.hydro:3005
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0]
             if t0 == 3 then
-        // @loc types.hydro:3002
+        // @loc types.hydro:3006
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:3003
+        // @loc types.hydro:3007
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:3004
+        // @loc types.hydro:3008
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
@@ -13603,7 +13626,7 @@ eval_anchored_placement:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:3005
+        // @loc types.hydro:3009
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.e0] = t0
@@ -13614,9 +13637,9 @@ eval_anchored_placement:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:3006
+        // @loc types.hydro:3010
             if r_s1 == 0 then
-        // @loc types.hydro:3007
+        // @loc types.hydro:3011
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -13627,36 +13650,6 @@ eval_anchored_placement:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
-            t0 += r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3008
-            if r_s1 == 1 then
-        // @loc types.hydro:3009
-            t0 = mem64[stack + frame.l7]
-            t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
-            t0 += r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3010
-            if r_s1 == 2 then
-        // @loc types.hydro:3011
-            t0 = mem64[stack + frame.l9]
-            t0 -= r_s3
             t0 = sext32(t0)
             t0 += r_s2
             t0 = sext32(t0)
@@ -13669,8 +13662,38 @@ eval_anchored_placement:
             goto .ret
             else
         // @loc types.hydro:3012
-            if r_s1 == 3 then
+            if r_s1 == 1 then
         // @loc types.hydro:3013
+            t0 = mem64[stack + frame.l7]
+            t0 += r_s2
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l8]
+            t0 += r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3014
+            if r_s1 == 2 then
+        // @loc types.hydro:3015
+            t0 = mem64[stack + frame.l9]
+            t0 -= r_s3
+            t0 = sext32(t0)
+            t0 += r_s2
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l8]
+            t0 += r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3016
+            if r_s1 == 3 then
+        // @loc types.hydro:3017
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -13681,40 +13704,6 @@ eval_anchored_placement:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t0 -= r_s4
-            t0 = sext32(t0)
-            t0 -= r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3014
-            if r_s1 == 4 then
-        // @loc types.hydro:3015
-            t0 = mem64[stack + frame.l7]
-            t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t0 -= r_s4
-            t0 = sext32(t0)
-            t0 -= r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3016
-            if r_s1 == 5 then
-        // @loc types.hydro:3017
-            t0 = mem64[stack + frame.l9]
-            t0 -= r_s3
             t0 = sext32(t0)
             t0 += r_s2
             t0 = sext32(t0)
@@ -13729,8 +13718,42 @@ eval_anchored_placement:
             goto .ret
             else
         // @loc types.hydro:3018
-            if r_s1 == 6 then
+            if r_s1 == 4 then
         // @loc types.hydro:3019
+            t0 = mem64[stack + frame.l7]
+            t0 += r_s2
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l10]
+            t0 -= r_s4
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3020
+            if r_s1 == 5 then
+        // @loc types.hydro:3021
+            t0 = mem64[stack + frame.l9]
+            t0 -= r_s3
+            t0 = sext32(t0)
+            t0 += r_s2
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l10]
+            t0 -= r_s4
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3022
+            if r_s1 == 6 then
+        // @loc types.hydro:3023
             t0 = mem64[stack + frame.l7]
             t0 += r_s0
             t0 = sext32(t0)
@@ -13745,36 +13768,6 @@ eval_anchored_placement:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s2
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3020
-            if r_s1 == 7 then
-        // @loc types.hydro:3021
-            t0 = mem64[stack + frame.l7]
-            t0 += r_s0
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l8]
-            t0 += r_s2
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3022
-            if r_s1 == 8 then
-        // @loc types.hydro:3023
-            t0 = mem64[stack + frame.l7]
-            t0 += r_s0
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t0 -= r_s4
             t0 = sext32(t0)
             t0 += r_s2
             t0 = sext32(t0)
@@ -13783,8 +13776,38 @@ eval_anchored_placement:
             goto .ret
             else
         // @loc types.hydro:3024
-            if r_s1 == 9 then
+            if r_s1 == 7 then
         // @loc types.hydro:3025
+            t0 = mem64[stack + frame.l7]
+            t0 += r_s0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l8]
+            t0 += r_s2
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3026
+            if r_s1 == 8 then
+        // @loc types.hydro:3027
+            t0 = mem64[stack + frame.l7]
+            t0 += r_s0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l10]
+            t0 -= r_s4
+            t0 = sext32(t0)
+            t0 += r_s2
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3028
+            if r_s1 == 9 then
+        // @loc types.hydro:3029
             t0 = mem64[stack + frame.l9]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -13808,9 +13831,9 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc types.hydro:3026
+        // @loc types.hydro:3030
             if r_s1 == 10 then
-        // @loc types.hydro:3027
+        // @loc types.hydro:3031
             t0 = mem64[stack + frame.l9]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -13824,9 +13847,9 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc types.hydro:3028
+        // @loc types.hydro:3032
             if r_s1 == 11 then
-        // @loc types.hydro:3029
+        // @loc types.hydro:3033
             t0 = mem64[stack + frame.l9]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -13853,7 +13876,7 @@ eval_anchored_placement:
             end
             end
             end
-        // @loc types.hydro:3032
+        // @loc types.hydro:3036
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -13885,43 +13908,43 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:3035
+        // @loc types.hydro:3039
             t0 = mem64[stack + frame.l1]
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:3036
+        // @loc types.hydro:3040
             t0 = mem64[stack + frame.l1]
             t0 = smem32[t0 + 12]
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:3037
+        // @loc types.hydro:3041
             t0 = mem64[stack + frame.l1]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:3038
+        // @loc types.hydro:3042
             t0 = mem64[stack + frame.l1]
             t0 = smem32[t0 + 20]
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:3039
+        // @loc types.hydro:3043
             t0 := r_s2
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:3040
+        // @loc types.hydro:3044
             t0 = mem64[stack + frame.l13]
             if t0 ~= 0 then
-                goto .L171
+                goto .L172
             end
             t0 = mem64[stack + frame.l14]
             if t0 ~= 0 then
-                goto .L171
+                goto .L172
             end
-        // @loc types.hydro:3041
+        // @loc types.hydro:3045
             t0 := r_s2
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-            .L171:
-        // @loc types.hydro:3044
+            .L172:
+        // @loc types.hydro:3048
             if r_s1 == 0 then
-        // @loc types.hydro:3045
+        // @loc types.hydro:3049
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
@@ -13933,44 +13956,6 @@ eval_anchored_placement:
             t0 += t1
             t0 = sext32(t0)
             t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t0 -= r_s4
-            t0 = sext32(t0)
-            t0 -= r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3046
-            if r_s1 == 1 then
-        // @loc types.hydro:3047
-            t0 = mem64[stack + frame.l11]
-            t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t0 -= r_s4
-            t0 = sext32(t0)
-            t0 -= r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3048
-            if r_s1 == 2 then
-        // @loc types.hydro:3049
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l13]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 -= r_s3
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.l15]
-            t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
@@ -13983,8 +13968,46 @@ eval_anchored_placement:
             goto .ret
             else
         // @loc types.hydro:3050
-            if r_s1 == 3 then
+            if r_s1 == 1 then
         // @loc types.hydro:3051
+            t0 = mem64[stack + frame.l11]
+            t0 += r_s2
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
+            t0 -= r_s4
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3052
+            if r_s1 == 2 then
+        // @loc types.hydro:3053
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 -= r_s3
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l15]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
+            t0 -= r_s4
+            t0 = sext32(t0)
+            t0 -= r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3054
+            if r_s1 == 3 then
+        // @loc types.hydro:3055
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
@@ -13996,46 +14019,6 @@ eval_anchored_placement:
             t0 += t1
             t0 = sext32(t0)
             t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l14]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3052
-            if r_s1 == 4 then
-        // @loc types.hydro:3053
-            t0 = mem64[stack + frame.l11]
-            t0 += r_s2
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l14]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s0
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3054
-            if r_s1 == 5 then
-        // @loc types.hydro:3055
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l13]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 -= r_s3
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.l15]
-            t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
@@ -14049,8 +14032,48 @@ eval_anchored_placement:
             goto .ret
             else
         // @loc types.hydro:3056
-            if r_s1 == 6 then
+            if r_s1 == 4 then
         // @loc types.hydro:3057
+            t0 = mem64[stack + frame.l11]
+            t0 += r_s2
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l14]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3058
+            if r_s1 == 5 then
+        // @loc types.hydro:3059
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 -= r_s3
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.l15]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l14]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s0
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3060
+            if r_s1 == 6 then
+        // @loc types.hydro:3061
             t0 = mem64[stack + frame.l11]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -14073,9 +14096,9 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc types.hydro:3058
+        // @loc types.hydro:3062
             if r_s1 == 7 then
-        // @loc types.hydro:3059
+        // @loc types.hydro:3063
             t0 = mem64[stack + frame.l11]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -14089,9 +14112,9 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc types.hydro:3060
+        // @loc types.hydro:3064
             if r_s1 == 8 then
-        // @loc types.hydro:3061
+        // @loc types.hydro:3065
             t0 = mem64[stack + frame.l11]
             t0 -= r_s3
             t0 = sext32(t0)
@@ -14111,51 +14134,8 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc types.hydro:3062
-            if r_s1 == 9 then
-        // @loc types.hydro:3063
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l13]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s0
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l14]
-            t0 -= r_s4
-            t0 = sext32(t0)
-            t0 >>>= 1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s2
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
-        // @loc types.hydro:3064
-            if r_s1 == 10 then
-        // @loc types.hydro:3065
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.l13]
-            t0 += t1
-            t0 = sext32(t0)
-            t0 += r_s0
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t0 += r_s2
-            t0 = sext32(t0)
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            else
         // @loc types.hydro:3066
-            if r_s1 == 11 then
+            if r_s1 == 9 then
         // @loc types.hydro:3067
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l13]
@@ -14165,6 +14145,49 @@ eval_anchored_placement:
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l14]
+            t0 -= r_s4
+            t0 = sext32(t0)
+            t0 >>>= 1
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s2
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3068
+            if r_s1 == 10 then
+        // @loc types.hydro:3069
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
+            t0 += r_s2
+            t0 = sext32(t0)
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            else
+        // @loc types.hydro:3070
+            if r_s1 == 11 then
+        // @loc types.hydro:3071
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l13]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += r_s0
+            t0 = sext32(t0)
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l14]
             t0 += t1
             t0 = sext32(t0)
@@ -14177,9 +14200,9 @@ eval_anchored_placement:
             r0 = mem64[stack + frame.e0]
             goto .ret
             else
-        // @loc types.hydro:3068
+        // @loc types.hydro:3072
             if r_s1 == 15 then
-        // @loc types.hydro:3069
+        // @loc types.hydro:3073
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
@@ -14221,7 +14244,7 @@ eval_anchored_placement:
             end
             end
             end
-        // @loc types.hydro:3071
+        // @loc types.hydro:3075
             t0 = mem64[stack + frame.l11]
             t0 += r_s2
             t0 = sext32(t0)
@@ -14239,17 +14262,17 @@ eval_anchored_placement:
         ret
     end
 
-// @hydro-local calc_menu_overflow mx i32 types.hydro 3074 1 2 0 4 7
-// @hydro-local calc_menu_overflow my i32 types.hydro 3074 1 3 0 4 7
-// @hydro-local calc_menu_overflow mw i32 types.hydro 3074 0 0 0 4 3
-// @hydro-local calc_menu_overflow mh i32 types.hydro 3074 0 0 8 4 3
-// @hydro-local calc_menu_overflow safe const*Rect types.hydro 3074 1 1 0 8 7
-// @hydro-local calc_menu_overflow ov i32 types.hydro 3075 1 0 0 4 6
-// @hydro-local calc_menu_overflow l_ov i32 types.hydro 3076 1 4 0 4 6
-// @hydro-local calc_menu_overflow r_ov i32 types.hydro 3078 0 0 16 4 2
-// @hydro-local calc_menu_overflow t_ov i32 types.hydro 3080 0 0 24 4 2
-// @hydro-local calc_menu_overflow b_ov i32 types.hydro 3082 0 0 32 4 2
-// @loc types.hydro:3074
+// @hydro-local calc_menu_overflow mx i32 types.hydro 3078 1 2 0 4 7
+// @hydro-local calc_menu_overflow my i32 types.hydro 3078 1 3 0 4 7
+// @hydro-local calc_menu_overflow mw i32 types.hydro 3078 0 0 0 4 3
+// @hydro-local calc_menu_overflow mh i32 types.hydro 3078 0 0 8 4 3
+// @hydro-local calc_menu_overflow safe const*Rect types.hydro 3078 1 1 0 8 7
+// @hydro-local calc_menu_overflow ov i32 types.hydro 3079 1 0 0 4 6
+// @hydro-local calc_menu_overflow l_ov i32 types.hydro 3080 1 4 0 4 6
+// @hydro-local calc_menu_overflow r_ov i32 types.hydro 3082 0 0 16 4 2
+// @hydro-local calc_menu_overflow t_ov i32 types.hydro 3084 0 0 24 4 2
+// @hydro-local calc_menu_overflow b_ov i32 types.hydro 3086 0 0 32 4 2
+// @loc types.hydro:3078
 align 4
 calc_menu_overflow:
     do
@@ -14276,19 +14299,19 @@ calc_menu_overflow:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3075
+        // @loc types.hydro:3079
             r_s0 = 0
-        // @loc types.hydro:3076
+        // @loc types.hydro:3080
             t0 = smem32[r_s1]
             t0 -= r_s2
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc types.hydro:3077
+        // @loc types.hydro:3081
             if r_s4 >s 0 then
             r_s0 += r_s4
             r_s0 = sext32(r_s0)
             end
-        // @loc types.hydro:3078
+        // @loc types.hydro:3082
             t0 := r_s2
             t1 = mem64[stack + frame.l2]
             t0 += t1
@@ -14306,26 +14329,26 @@ calc_menu_overflow:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:3079
+        // @loc types.hydro:3083
             t0 = mem64[stack + frame.l7]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l7]
             r_s0 += t0
             r_s0 = sext32(r_s0)
             end
-        // @loc types.hydro:3080
+        // @loc types.hydro:3084
             t0 = smem32[r_s1 + 4]
             t0 -= r_s3
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:3081
+        // @loc types.hydro:3085
             t0 = mem64[stack + frame.l8]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l8]
             r_s0 += t0
             r_s0 = sext32(r_s0)
             end
-        // @loc types.hydro:3082
+        // @loc types.hydro:3086
             t0 := r_s3
             t1 = mem64[stack + frame.l3]
             t0 += t1
@@ -14343,14 +14366,14 @@ calc_menu_overflow:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:3083
+        // @loc types.hydro:3087
             t0 = mem64[stack + frame.l9]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l9]
             r_s0 += t0
             r_s0 = sext32(r_s0)
             end
-        // @loc types.hydro:3084
+        // @loc types.hydro:3088
             t0 := r_s0
             r0 := t0
         .ret:
@@ -14358,8 +14381,8 @@ calc_menu_overflow:
         ret
     end
 
-// @hydro-local flip_main_placement pl u8 types.hydro 3087 1 0 0 1 7
-// @loc types.hydro:3087
+// @hydro-local flip_main_placement pl u8 types.hydro 3091 1 0 0 1 7
+// @loc types.hydro:3091
 align 4
 flip_main_placement:
     do
@@ -14370,26 +14393,8 @@ flip_main_placement:
         frame save abi.s0, align 16
             r_s0 := a0
             r_s0 = zext8(r_s0)
-        // @loc types.hydro:3088
-            if r_s0 <=u 2 then
-        // @loc types.hydro:3089
-            t0 := r_s0
-            t0 += 3
-            t0 = zext8(t0)
-            r0 := t0
-            goto .ret
-            else
-        // @loc types.hydro:3090
-            if r_s0 <=u 5 then
-        // @loc types.hydro:3091
-            t0 := r_s0
-            t0 -= 3
-            t0 = zext8(t0)
-            r0 := t0
-            goto .ret
-            else
         // @loc types.hydro:3092
-            if r_s0 <=u 8 then
+            if r_s0 <=u 2 then
         // @loc types.hydro:3093
             t0 := r_s0
             t0 += 3
@@ -14398,8 +14403,26 @@ flip_main_placement:
             goto .ret
             else
         // @loc types.hydro:3094
-            if r_s0 <=u 11 then
+            if r_s0 <=u 5 then
         // @loc types.hydro:3095
+            t0 := r_s0
+            t0 -= 3
+            t0 = zext8(t0)
+            r0 := t0
+            goto .ret
+            else
+        // @loc types.hydro:3096
+            if r_s0 <=u 8 then
+        // @loc types.hydro:3097
+            t0 := r_s0
+            t0 += 3
+            t0 = zext8(t0)
+            r0 := t0
+            goto .ret
+            else
+        // @loc types.hydro:3098
+            if r_s0 <=u 11 then
+        // @loc types.hydro:3099
             t0 := r_s0
             t0 -= 3
             t0 = zext8(t0)
@@ -14409,7 +14432,7 @@ flip_main_placement:
             end
             end
             end
-        // @loc types.hydro:3097
+        // @loc types.hydro:3101
             t0 := r_s0
             r0 := t0
         .ret:
@@ -14417,10 +14440,10 @@ flip_main_placement:
         ret
     end
 
-// @hydro-local flip_cross_placement pl u8 types.hydro 3100 1 0 0 1 7
-// @hydro-local flip_cross_placement base u8 types.hydro 3101 1 1 0 1 6
-// @hydro-local flip_cross_placement align u8 types.hydro 3113 1 2 0 1 6
-// @loc types.hydro:3100
+// @hydro-local flip_cross_placement pl u8 types.hydro 3104 1 0 0 1 7
+// @hydro-local flip_cross_placement base u8 types.hydro 3105 1 1 0 1 6
+// @hydro-local flip_cross_placement align u8 types.hydro 3117 1 2 0 1 6
+// @loc types.hydro:3104
 align 4
 flip_cross_placement:
     do
@@ -14431,29 +14454,29 @@ flip_cross_placement:
         frame save abi.s0, abi.s1, abi.s2, align 16
             r_s0 := a0
             r_s0 = zext8(r_s0)
-        // @loc types.hydro:3101
-            r_s1 = 0
-        // @loc types.hydro:3102
-            if r_s0 <=u 2 then
-        // @loc types.hydro:3103
-            r_s1 = 0
-            else
-        // @loc types.hydro:3104
-            if r_s0 <=u 5 then
         // @loc types.hydro:3105
-            r_s1 = 3
-            else
+            r_s1 = 0
         // @loc types.hydro:3106
-            if r_s0 <=u 8 then
+            if r_s0 <=u 2 then
         // @loc types.hydro:3107
-            r_s1 = 6
+            r_s1 = 0
             else
         // @loc types.hydro:3108
-            if r_s0 <=u 11 then
+            if r_s0 <=u 5 then
         // @loc types.hydro:3109
+            r_s1 = 3
+            else
+        // @loc types.hydro:3110
+            if r_s0 <=u 8 then
+        // @loc types.hydro:3111
+            r_s1 = 6
+            else
+        // @loc types.hydro:3112
+            if r_s0 <=u 11 then
+        // @loc types.hydro:3113
             r_s1 = 9
             else
-        // @loc types.hydro:3111
+        // @loc types.hydro:3115
             t0 := r_s0
             r0 := t0
             goto .ret
@@ -14461,23 +14484,23 @@ flip_cross_placement:
             end
             end
             end
-        // @loc types.hydro:3113
+        // @loc types.hydro:3117
             t0 := r_s0
             t0 -= r_s1
             t0 = zext8(t0)
             r_s2 := t0
-        // @loc types.hydro:3114
+        // @loc types.hydro:3118
             if r_s2 == 1 then
-        // @loc types.hydro:3115
+        // @loc types.hydro:3119
             t0 := r_s1
             t0 += 2
             t0 = zext8(t0)
             r0 := t0
             goto .ret
             else
-        // @loc types.hydro:3116
+        // @loc types.hydro:3120
             if r_s2 == 2 then
-        // @loc types.hydro:3117
+        // @loc types.hydro:3121
             t0 := r_s1
             t0 += 1
             t0 = zext8(t0)
@@ -14485,7 +14508,7 @@ flip_cross_placement:
             goto .ret
             end
             end
-        // @loc types.hydro:3119
+        // @loc types.hydro:3123
             t0 := r_s0
             r0 := t0
         .ret:
@@ -14493,44 +14516,44 @@ flip_cross_placement:
         ret
     end
 
-// @hydro-local solve_anchored_rect spec const*MenuPlaceSpec types.hydro 3126 1 1 0 8 7
-// @hydro-local solve_anchored_rect item_w i32 types.hydro 3127 0 0 0 4 3
-// @hydro-local solve_anchored_rect item_h i32 types.hydro 3128 0 0 8 4 3
-// @hydro-local solve_anchored_rect vw i32 types.hydro 3129 0 0 16 4 3
-// @hydro-local solve_anchored_rect vh i32 types.hydro 3130 0 0 24 4 3
-// @hydro-local solve_anchored_rect out_rect *Rect types.hydro 3131 0 0 32 8 3
-// @hydro-local solve_anchored_rect eff_vw i32 types.hydro 3133 0 0 40 4 2
-// @hydro-local solve_anchored_rect eff_vh i32 types.hydro 3134 0 0 48 4 2
-// @hydro-local solve_anchored_rect mw i32 types.hydro 3138 1 3 0 4 6
-// @hydro-local solve_anchored_rect mh i32 types.hydro 3139 1 4 0 4 6
-// @hydro-local solve_anchored_rect pad i32 types.hydro 3143 1 2 0 4 6
-// @hydro-local solve_anchored_rect safe Rect types.hydro 3147 0 0 56 16 2
-// @hydro-local solve_anchored_rect raw_pl u8 types.hydro 3155 0 0 72 1 2
-// @hydro-local solve_anchored_rect p0 u8 types.hydro 3157 0 0 80 1 2
-// @hydro-local solve_anchored_rect best_pl u8 types.hydro 3158 0 0 88 1 2
-// @hydro-local solve_anchored_rect best_x i32 types.hydro 3159 0 0 96 4 2
-// @hydro-local solve_anchored_rect best_y i32 types.hydro 3159 0 0 104 4 2
-// @hydro-local solve_anchored_rect best_ov i32 types.hydro 3160 0 0 112 4 2
-// @hydro-local solve_anchored_rect cands [6]u8 types.hydro 3163 0 0 120 6 2
-// @hydro-local solve_anchored_rect ncand u32 types.hydro 3164 1 0 0 4 6
-// @hydro-local solve_anchored_rect fbc u32 types.hydro 3166 0 0 128 4 2
-// @hydro-local solve_anchored_rect fi u32 types.hydro 3168 0 0 136 4 0
-// @hydro-local solve_anchored_rect fraw u8 types.hydro 3169 0 0 144 1 2
-// @hydro-local solve_anchored_rect is_cursor bool types.hydro 3175 0 0 152 1 2
-// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3177 0 0 160 1 2
-// @hydro-local solve_anchored_rect c_main u8 types.hydro 3178 0 0 168 1 2
-// @hydro-local solve_anchored_rect c_both u8 types.hydro 3179 0 0 176 1 2
-// @hydro-local solve_anchored_rect c_opp u8 types.hydro 3193 0 0 184 1 2
-// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3194 0 0 192 1 2
-// @hydro-local solve_anchored_rect c_opp_cross u8 types.hydro 3195 0 0 200 1 2
-// @hydro-local solve_anchored_rect ci u32 types.hydro 3220 0 0 208 4 0
-// @hydro-local solve_anchored_rect cpl u8 types.hydro 3221 0 0 216 1 2
-// @hydro-local solve_anchored_rect cx i32 types.hydro 3222 0 0 224 4 2
-// @hydro-local solve_anchored_rect cy i32 types.hydro 3222 0 0 232 4 2
-// @hydro-local solve_anchored_rect cov i32 types.hydro 3223 0 0 240 4 2
-// @hydro-local solve_anchored_rect mx i32 types.hydro 3240 0 0 248 4 2
-// @hydro-local solve_anchored_rect my i32 types.hydro 3241 0 0 256 4 2
-// @loc types.hydro:3125
+// @hydro-local solve_anchored_rect spec const*MenuPlaceSpec types.hydro 3130 1 1 0 8 7
+// @hydro-local solve_anchored_rect item_w i32 types.hydro 3131 0 0 0 4 3
+// @hydro-local solve_anchored_rect item_h i32 types.hydro 3132 0 0 8 4 3
+// @hydro-local solve_anchored_rect vw i32 types.hydro 3133 0 0 16 4 3
+// @hydro-local solve_anchored_rect vh i32 types.hydro 3134 0 0 24 4 3
+// @hydro-local solve_anchored_rect out_rect *Rect types.hydro 3135 0 0 32 8 3
+// @hydro-local solve_anchored_rect eff_vw i32 types.hydro 3137 0 0 40 4 2
+// @hydro-local solve_anchored_rect eff_vh i32 types.hydro 3138 0 0 48 4 2
+// @hydro-local solve_anchored_rect mw i32 types.hydro 3142 1 3 0 4 6
+// @hydro-local solve_anchored_rect mh i32 types.hydro 3143 1 4 0 4 6
+// @hydro-local solve_anchored_rect pad i32 types.hydro 3147 1 2 0 4 6
+// @hydro-local solve_anchored_rect safe Rect types.hydro 3151 0 0 56 16 2
+// @hydro-local solve_anchored_rect raw_pl u8 types.hydro 3159 0 0 72 1 2
+// @hydro-local solve_anchored_rect p0 u8 types.hydro 3161 0 0 80 1 2
+// @hydro-local solve_anchored_rect best_pl u8 types.hydro 3162 0 0 88 1 2
+// @hydro-local solve_anchored_rect best_x i32 types.hydro 3163 0 0 96 4 2
+// @hydro-local solve_anchored_rect best_y i32 types.hydro 3163 0 0 104 4 2
+// @hydro-local solve_anchored_rect best_ov i32 types.hydro 3164 0 0 112 4 2
+// @hydro-local solve_anchored_rect cands [6]u8 types.hydro 3167 0 0 120 6 2
+// @hydro-local solve_anchored_rect ncand u32 types.hydro 3168 1 0 0 4 6
+// @hydro-local solve_anchored_rect fbc u32 types.hydro 3170 0 0 128 4 2
+// @hydro-local solve_anchored_rect fi u32 types.hydro 3172 0 0 136 4 0
+// @hydro-local solve_anchored_rect fraw u8 types.hydro 3173 0 0 144 1 2
+// @hydro-local solve_anchored_rect is_cursor bool types.hydro 3179 0 0 152 1 2
+// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3181 0 0 160 1 2
+// @hydro-local solve_anchored_rect c_main u8 types.hydro 3182 0 0 168 1 2
+// @hydro-local solve_anchored_rect c_both u8 types.hydro 3183 0 0 176 1 2
+// @hydro-local solve_anchored_rect c_opp u8 types.hydro 3197 0 0 184 1 2
+// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3198 0 0 192 1 2
+// @hydro-local solve_anchored_rect c_opp_cross u8 types.hydro 3199 0 0 200 1 2
+// @hydro-local solve_anchored_rect ci u32 types.hydro 3224 0 0 208 4 0
+// @hydro-local solve_anchored_rect cpl u8 types.hydro 3225 0 0 216 1 2
+// @hydro-local solve_anchored_rect cx i32 types.hydro 3226 0 0 224 4 2
+// @hydro-local solve_anchored_rect cy i32 types.hydro 3226 0 0 232 4 2
+// @hydro-local solve_anchored_rect cov i32 types.hydro 3227 0 0 240 4 2
+// @hydro-local solve_anchored_rect mx i32 types.hydro 3244 0 0 248 4 2
+// @hydro-local solve_anchored_rect my i32 types.hydro 3245 0 0 256 4 2
+// @loc types.hydro:3129
 align 4
 solve_anchored_rect:
     do
@@ -14563,62 +14586,62 @@ solve_anchored_rect:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3133
+        // @loc types.hydro:3137
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:3134
+        // @loc types.hydro:3138
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:3135
+        // @loc types.hydro:3139
             t0 = mem64[stack + frame.l6]
             if t0 <=s 0 then
             t0 = 800
             mem64[stack + frame.l6] = t0
             end
-        // @loc types.hydro:3136
+        // @loc types.hydro:3140
             t0 = mem64[stack + frame.l7]
             if t0 <=s 0 then
             t0 = 540
             mem64[stack + frame.l7] = t0
             end
-        // @loc types.hydro:3138
+        // @loc types.hydro:3142
             r_s3 = mem64[stack + frame.l1]
-        // @loc types.hydro:3139
+        // @loc types.hydro:3143
             r_s4 = mem64[stack + frame.l2]
-        // @loc types.hydro:3140
+        // @loc types.hydro:3144
             if r_s3 <s 0 then
             r_s3 = 0
             end
-        // @loc types.hydro:3141
+        // @loc types.hydro:3145
             if r_s4 <s 0 then
             r_s4 = 0
             end
-        // @loc types.hydro:3143
+        // @loc types.hydro:3147
             t0 = smem32[r_s1 + 32]
             r_s2 := t0
-        // @loc types.hydro:3144
+        // @loc types.hydro:3148
             if r_s2 <s 0 then
             r_s2 = 0
             end
-        // @loc types.hydro:3145
+        // @loc types.hydro:3149
             if r_s2 >s 64 then
             r_s2 = 64
             end
-        // @loc types.hydro:3147
-        // @loc types.hydro:3148
+        // @loc types.hydro:3151
+        // @loc types.hydro:3152
             addr_stack @t0, frame.l11
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3149
+        // @loc types.hydro:3153
             addr_stack @t0, frame.l11
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3150
+        // @loc types.hydro:3154
             addr_stack @t0, frame.l11
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -14629,7 +14652,7 @@ solve_anchored_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3151
+        // @loc types.hydro:3155
             addr_stack @t0, frame.l11
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -14640,7 +14663,7 @@ solve_anchored_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3152
+        // @loc types.hydro:3156
             addr_stack @t0, frame.l11
             t0 = smem32[t0 + 8]
             if t0 <s 0 then
@@ -14651,7 +14674,7 @@ solve_anchored_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3153
+        // @loc types.hydro:3157
             addr_stack @t0, frame.l11
             t0 = smem32[t0 + 12]
             if t0 <s 0 then
@@ -14662,16 +14685,16 @@ solve_anchored_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3155
+        // @loc types.hydro:3159
             t0 = mem8[r_s1 + 1]
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:3156
+        // @loc types.hydro:3160
             t0 = mem64[stack + frame.l12]
             if t0 >u 15 then
             t0 = 4
             mem64[stack + frame.l12] = t0
             end
-        // @loc types.hydro:3157
+        // @loc types.hydro:3161
             a0 = mem64[stack + frame.l12]
             a1 := r_s1
             a2 = mem64[stack + frame.l6]
@@ -14680,10 +14703,10 @@ solve_anchored_rect:
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:3158
+        // @loc types.hydro:3162
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:3159
+        // @loc types.hydro:3163
             a0 = mem64[stack + frame.l13]
             a1 := r_s1
             a2 := r_s3
@@ -14703,7 +14726,7 @@ solve_anchored_rect:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:3160
+        // @loc types.hydro:3164
             a0 = mem64[stack + frame.l15]
             a1 = mem64[stack + frame.l16]
             a2 := r_s3
@@ -14720,45 +14743,45 @@ solve_anchored_rect:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc types.hydro:3162
+        // @loc types.hydro:3166
             t0 = mem8[r_s1 + 2]
             t1 = 1
             t0 &= t1
             if t0 == 0 then
-                goto .L172
+                goto .L173
             end
             t0 = mem64[stack + frame.l17]
             if t0 <=s 0 then
-                goto .L172
+                goto .L173
             end
-        // @loc types.hydro:3163
-        // @loc types.hydro:3164
+        // @loc types.hydro:3167
+        // @loc types.hydro:3168
             r_s0 = 0
-        // @loc types.hydro:3165
+        // @loc types.hydro:3169
             t0 = mem8[r_s1 + 3]
             if t0 >u 0 then
-        // @loc types.hydro:3166
+        // @loc types.hydro:3170
             t0 = mem8[r_s1 + 3]
             t0:32 := t0:32
             mem64[stack + frame.l20] = t0
-        // @loc types.hydro:3167
+        // @loc types.hydro:3171
             t0 = mem64[stack + frame.l20]
             if t0 >u 4 then
             t0 = 4
             mem64[stack + frame.l20] = t0
             end
-        // @loc types.hydro:3168
+        // @loc types.hydro:3172
             t0 = 0
             mem64[stack + frame.l21] = t0
             t0 = mem64[stack + frame.l20]
             mem64[stack + frame.e0] = t0
-            .L173:
+            .L174:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l21]
             if t0 >=u t1 then
-                goto .L175
+                goto .L176
             end
-        // @loc types.hydro:3169
+        // @loc types.hydro:3173
             t0 := r_s1
             t0 += 4
             mem64[stack + frame.e1] = t0
@@ -14767,13 +14790,13 @@ solve_anchored_rect:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l22] = t0
-        // @loc types.hydro:3170
+        // @loc types.hydro:3174
             t0 = mem64[stack + frame.l22]
             if t0 >u 15 then
             t0 = 4
             mem64[stack + frame.l22] = t0
             end
-        // @loc types.hydro:3171
+        // @loc types.hydro:3175
             addr_stack @t0, frame.l18
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -14789,27 +14812,27 @@ solve_anchored_rect:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:3172
+        // @loc types.hydro:3176
             r_s0 += 1
             r_s0:32 := r_s0:32
-            .L174:
+            .L175:
             t0 = mem64[stack + frame.l21]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l21] = t0
-            goto .L173
-            .L175:
+            goto .L174
+            .L176:
             else
-        // @loc types.hydro:3174
+        // @loc types.hydro:3178
             t0 = mem8[r_s1]
             if t0 == 3 then
-                goto .L176
+                goto .L177
             end
             t0 = mem64[stack + frame.l13]
             if t0 == 15 then
-                goto .L176
+                goto .L177
             end
-        // @loc types.hydro:3175
+        // @loc types.hydro:3179
             t0 = smem32[r_s1 + 16]
             t1 = 0
             if t0 == t1 then
@@ -14818,7 +14841,7 @@ solve_anchored_rect:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L177
+                goto .L178
             end
             t0 = smem32[r_s1 + 20]
             t1 = 0
@@ -14827,49 +14850,31 @@ solve_anchored_rect:
             else
                 t0 = 0
             end
-            .L177:
+            .L178:
             mem64[stack + frame.l23] = t0
-        // @loc types.hydro:3176
+        // @loc types.hydro:3180
             t0 = mem64[stack + frame.l23]
             if t0 ~= 0 then
-        // @loc types.hydro:3177
+        // @loc types.hydro:3181
             a0 = mem64[stack + frame.l13]
             invoke flip_cross_placement
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l24] = t0
-        // @loc types.hydro:3178
+        // @loc types.hydro:3182
             a0 = mem64[stack + frame.l13]
             invoke flip_main_placement
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l25] = t0
-        // @loc types.hydro:3179
+        // @loc types.hydro:3183
             a0 = mem64[stack + frame.l25]
             invoke flip_cross_placement
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l26] = t0
-        // @loc types.hydro:3180
-            t0 = mem64[stack + frame.l24]
-            t1 = mem64[stack + frame.l13]
-            if t0 ~= t1 then
-        // @loc types.hydro:3181
-            addr_stack @t0, frame.l18
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l24]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:3182
-            r_s0 += 1
-            r_s0:32 := r_s0:32
-            end
         // @loc types.hydro:3184
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.l13]
             if t0 ~= t1 then
         // @loc types.hydro:3185
@@ -14879,7 +14884,7 @@ solve_anchored_rect:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l25]
+            t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:3186
@@ -14887,17 +14892,35 @@ solve_anchored_rect:
             r_s0:32 := r_s0:32
             end
         // @loc types.hydro:3188
+            t0 = mem64[stack + frame.l25]
+            t1 = mem64[stack + frame.l13]
+            if t0 ~= t1 then
+        // @loc types.hydro:3189
+            addr_stack @t0, frame.l18
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l25]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:3190
+            r_s0 += 1
+            r_s0:32 := r_s0:32
+            end
+        // @loc types.hydro:3192
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l25]
             if t0 == t1 then
-                goto .L178
+                goto .L179
             end
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l13]
             if t0 == t1 then
-                goto .L178
+                goto .L179
             end
-        // @loc types.hydro:3189
+        // @loc types.hydro:3193
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -14907,30 +14930,30 @@ solve_anchored_rect:
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3190
+        // @loc types.hydro:3194
             r_s0 += 1
             r_s0:32 := r_s0:32
-            .L178:
+            .L179:
             else
-        // @loc types.hydro:3193
+        // @loc types.hydro:3197
             a0 = mem64[stack + frame.l13]
             invoke flip_main_placement
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l27] = t0
-        // @loc types.hydro:3194
+        // @loc types.hydro:3198
             a0 = mem64[stack + frame.l13]
             invoke flip_cross_placement
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l28] = t0
-        // @loc types.hydro:3195
+        // @loc types.hydro:3199
             a0 = mem64[stack + frame.l27]
             invoke flip_cross_placement
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l29] = t0
-        // @loc types.hydro:3196
+        // @loc types.hydro:3200
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -14940,30 +14963,12 @@ solve_anchored_rect:
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3197
+        // @loc types.hydro:3201
             r_s0 += 1
             r_s0:32 := r_s0:32
-        // @loc types.hydro:3198
+        // @loc types.hydro:3202
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.l13]
-            if t0 ~= t1 then
-        // @loc types.hydro:3199
-            addr_stack @t0, frame.l18
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l28]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc types.hydro:3200
-            r_s0 += 1
-            r_s0:32 := r_s0:32
-            end
-        // @loc types.hydro:3202
-            t0 = mem64[stack + frame.l29]
-            t1 = mem64[stack + frame.l27]
             if t0 ~= t1 then
         // @loc types.hydro:3203
             addr_stack @t0, frame.l18
@@ -14972,7 +14977,7 @@ solve_anchored_rect:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l29]
+            t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
         // @loc types.hydro:3204
@@ -14980,9 +14985,27 @@ solve_anchored_rect:
             r_s0:32 := r_s0:32
             end
         // @loc types.hydro:3206
+            t0 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.l27]
+            if t0 ~= t1 then
+        // @loc types.hydro:3207
+            addr_stack @t0, frame.l18
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l29]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc types.hydro:3208
+            r_s0 += 1
+            r_s0:32 := r_s0:32
+            end
+        // @loc types.hydro:3210
             t0 = mem64[stack + frame.l13]
             if t0 <=u 5 then
-        // @loc types.hydro:3207
+        // @loc types.hydro:3211
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -14992,10 +15015,10 @@ solve_anchored_rect:
             t0 = 10
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3208
+        // @loc types.hydro:3212
             r_s0 += 1
             r_s0:32 := r_s0:32
-        // @loc types.hydro:3209
+        // @loc types.hydro:3213
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -15005,11 +15028,11 @@ solve_anchored_rect:
             t0 = 7
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3210
+        // @loc types.hydro:3214
             r_s0 += 1
             r_s0:32 := r_s0:32
             else
-        // @loc types.hydro:3212
+        // @loc types.hydro:3216
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -15019,10 +15042,10 @@ solve_anchored_rect:
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3213
+        // @loc types.hydro:3217
             r_s0 += 1
             r_s0:32 := r_s0:32
-        // @loc types.hydro:3214
+        // @loc types.hydro:3218
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -15032,30 +15055,30 @@ solve_anchored_rect:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3215
+        // @loc types.hydro:3219
             r_s0 += 1
             r_s0:32 := r_s0:32
             end
             end
-            .L176:
+            .L177:
             end
-        // @loc types.hydro:3220
+        // @loc types.hydro:3224
             t0 = 0
             mem64[stack + frame.l30] = t0
             t0 := r_s0
             mem64[stack + frame.e0] = t0
-            .L179:
+            .L180:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l30]
             if t0 >=u t1 then
-                goto .L181
+                goto .L182
             end
-        // @loc types.hydro:3221
+        // @loc types.hydro:3225
             t0 = mem64[stack + frame.l30]
             addr_stack @t1, frame.l18
             t0 = mem8[t1 + t0]
             mem64[stack + frame.l31] = t0
-        // @loc types.hydro:3222
+        // @loc types.hydro:3226
             a0 = mem64[stack + frame.l31]
             a1 := r_s1
             a2 := r_s3
@@ -15075,7 +15098,7 @@ solve_anchored_rect:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l33] = t0
-        // @loc types.hydro:3223
+        // @loc types.hydro:3227
             a0 = mem64[stack + frame.l32]
             a1 = mem64[stack + frame.l33]
             a2 := r_s3
@@ -15092,61 +15115,61 @@ solve_anchored_rect:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc types.hydro:3224
+        // @loc types.hydro:3228
             t0 = mem64[stack + frame.l34]
             if t0 == 0 then
-        // @loc types.hydro:3225
+        // @loc types.hydro:3229
             t0 = mem64[stack + frame.l31]
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:3226
+        // @loc types.hydro:3230
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:3227
+        // @loc types.hydro:3231
             t0 = mem64[stack + frame.l33]
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:3228
+        // @loc types.hydro:3232
             t0 = 0
             mem64[stack + frame.l17] = t0
-        // @loc types.hydro:3229
-            goto .L181
+        // @loc types.hydro:3233
+            goto .L182
             end
-        // @loc types.hydro:3231
+        // @loc types.hydro:3235
             t0 = mem64[stack + frame.l34]
             t1 = mem64[stack + frame.l17]
             if t0 <s t1 then
-        // @loc types.hydro:3232
+        // @loc types.hydro:3236
             t0 = mem64[stack + frame.l31]
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:3233
+        // @loc types.hydro:3237
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:3234
+        // @loc types.hydro:3238
             t0 = mem64[stack + frame.l33]
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:3235
+        // @loc types.hydro:3239
             t0 = mem64[stack + frame.l34]
             mem64[stack + frame.l17] = t0
             end
-            .L180:
+            .L181:
             t0 = mem64[stack + frame.l30]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l30] = t0
-            goto .L179
-            .L181:
-            .L172:
-        // @loc types.hydro:3240
+            goto .L180
+            .L182:
+            .L173:
+        // @loc types.hydro:3244
             t0 = mem64[stack + frame.l15]
             mem64[stack + frame.l35] = t0
-        // @loc types.hydro:3241
+        // @loc types.hydro:3245
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.l36] = t0
-        // @loc types.hydro:3242
+        // @loc types.hydro:3246
             t0 = mem8[r_s1 + 2]
             t1 = 2
             t0 &= t1
             if t0 ~= 0 then
-        // @loc types.hydro:3243
+        // @loc types.hydro:3247
             t0 = mem64[stack + frame.l35]
             t0 += r_s3
             t0 = sext32(t0)
@@ -15161,7 +15184,7 @@ solve_anchored_rect:
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
             end
-        // @loc types.hydro:3244
+        // @loc types.hydro:3248
             t0 = mem64[stack + frame.l36]
             t0 += r_s4
             t0 = sext32(t0)
@@ -15176,47 +15199,47 @@ solve_anchored_rect:
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
             end
-        // @loc types.hydro:3245
+        // @loc types.hydro:3249
             t0 = mem64[stack + frame.l35]
             if t0 <s r_s2 then
             t0 := r_s2
             mem64[stack + frame.l35] = t0
             end
-        // @loc types.hydro:3246
+        // @loc types.hydro:3250
             t0 = mem64[stack + frame.l36]
             if t0 <s r_s2 then
             t0 := r_s2
             mem64[stack + frame.l36] = t0
             end
             end
-        // @loc types.hydro:3249
+        // @loc types.hydro:3253
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l35]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3250
+        // @loc types.hydro:3254
             t0 = mem64[stack + frame.l5]
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l36]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3251
+        // @loc types.hydro:3255
             t0 = mem64[stack + frame.l5]
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3252
+        // @loc types.hydro:3256
             t0 = mem64[stack + frame.l5]
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3253
+        // @loc types.hydro:3257
             t0 = mem64[stack + frame.l14]
             r0 := t0
         .ret:
@@ -15224,14 +15247,14 @@ solve_anchored_rect:
         ret
     end
 
-// @hydro-local tooltip_solve_rect tree const*Tree types.hydro 3257 1 1 0 8 7
-// @hydro-local tooltip_solve_rect node_id i32 types.hydro 3257 1 2 0 4 7
-// @hydro-local tooltip_solve_rect pw_pt i32 types.hydro 3257 1 3 0 4 7
-// @hydro-local tooltip_solve_rect ph_pt i32 types.hydro 3257 1 4 0 4 7
-// @hydro-local tooltip_solve_rect out_rect *Rect types.hydro 3257 0 0 0 8 3
-// @hydro-local tooltip_solve_rect n const*Node types.hydro 3258 1 0 0 8 6
-// @hydro-local tooltip_solve_rect ps MenuPlaceSpec types.hydro 3259 0 0 8 44 2
-// @loc types.hydro:3257
+// @hydro-local tooltip_solve_rect tree const*Tree types.hydro 3261 1 1 0 8 7
+// @hydro-local tooltip_solve_rect node_id i32 types.hydro 3261 1 2 0 4 7
+// @hydro-local tooltip_solve_rect pw_pt i32 types.hydro 3261 1 3 0 4 7
+// @hydro-local tooltip_solve_rect ph_pt i32 types.hydro 3261 1 4 0 4 7
+// @hydro-local tooltip_solve_rect out_rect *Rect types.hydro 3261 0 0 0 8 3
+// @hydro-local tooltip_solve_rect n const*Node types.hydro 3262 1 0 0 8 6
+// @hydro-local tooltip_solve_rect ps MenuPlaceSpec types.hydro 3263 0 0 8 44 2
+// @loc types.hydro:3261
 align 4
 tooltip_solve_rect:
     do
@@ -15255,21 +15278,21 @@ tooltip_solve_rect:
             r_s3 = sext32(r_s3)
             r_s4 := a3
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:3258
+        // @loc types.hydro:3262
             a0 := r_s1
             a1 := r_s2
             invoke node_const
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:3259
-        // @loc types.hydro:3260
+        // @loc types.hydro:3263
+        // @loc types.hydro:3264
             addr_stack @t0, frame.l6
             t0 += 3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3261
+        // @loc types.hydro:3265
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -15280,7 +15303,7 @@ tooltip_solve_rect:
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3262
+        // @loc types.hydro:3266
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -15291,7 +15314,7 @@ tooltip_solve_rect:
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3263
+        // @loc types.hydro:3267
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -15302,7 +15325,7 @@ tooltip_solve_rect:
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3264
+        // @loc types.hydro:3268
             addr_stack @t0, frame.l6
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -15313,31 +15336,31 @@ tooltip_solve_rect:
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3265
+        // @loc types.hydro:3269
             addr_stack @t0, frame.l6
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3266
+        // @loc types.hydro:3270
             addr_stack @t0, frame.l6
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3267
+        // @loc types.hydro:3271
             addr_stack @t0, frame.l6
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3269
+        // @loc types.hydro:3273
             t0 = mem8[r_s0 + 156]
             if t0 <=u 15 then
-        // @loc types.hydro:3270
+        // @loc types.hydro:3274
             addr_stack @t0, frame.l6
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -15345,7 +15368,7 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:3272
+        // @loc types.hydro:3276
             addr_stack @t0, frame.l6
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -15353,12 +15376,12 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:3275
+        // @loc types.hydro:3279
             t0 = mem8[r_s0 + 159]
             t1 = 128
             t0 &= t1
             if t0 ~= 0 then
-        // @loc types.hydro:3276
+        // @loc types.hydro:3280
             addr_stack @t0, frame.l6
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -15372,28 +15395,28 @@ tooltip_solve_rect:
             t0 &= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3277
+        // @loc types.hydro:3281
             t0 = mem8[r_s0 + 159]
             t1 = 4
             t0 &= t1
             if t0 ~= 0 then
-        // @loc types.hydro:3278
+        // @loc types.hydro:3282
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3279
+        // @loc types.hydro:3283
             t0 = mem8[r_s1 + 137]
             if t0 ~= 0 then
-        // @loc types.hydro:3280
+        // @loc types.hydro:3284
             addr_stack @t0, frame.l6
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 88]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3281
+        // @loc types.hydro:3285
             addr_stack @t0, frame.l6
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -15401,7 +15424,7 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:3283
+        // @loc types.hydro:3287
             addr_stack @t0, frame.l6
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15419,7 +15442,7 @@ tooltip_solve_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3284
+        // @loc types.hydro:3288
             addr_stack @t0, frame.l6
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -15438,14 +15461,14 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3286
+        // @loc types.hydro:3290
             addr_stack @t0, frame.l6
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3287
+        // @loc types.hydro:3291
             addr_stack @t0, frame.l6
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -15453,13 +15476,13 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:3289
+        // @loc types.hydro:3293
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3290
+        // @loc types.hydro:3294
             addr_stack @t0, frame.l6
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15468,7 +15491,7 @@ tooltip_solve_rect:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3291
+        // @loc types.hydro:3295
             addr_stack @t0, frame.l6
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -15477,7 +15500,7 @@ tooltip_solve_rect:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3292
+        // @loc types.hydro:3296
             addr_stack @t0, frame.l6
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -15486,7 +15509,7 @@ tooltip_solve_rect:
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3293
+        // @loc types.hydro:3297
             addr_stack @t0, frame.l6
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -15496,7 +15519,7 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3295
+        // @loc types.hydro:3299
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -15504,7 +15527,7 @@ tooltip_solve_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3296
+        // @loc types.hydro:3300
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -15513,13 +15536,13 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:3298
+        // @loc types.hydro:3302
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3299
+        // @loc types.hydro:3303
             addr_stack @t0, frame.l6
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15528,7 +15551,7 @@ tooltip_solve_rect:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3300
+        // @loc types.hydro:3304
             addr_stack @t0, frame.l6
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -15537,7 +15560,7 @@ tooltip_solve_rect:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3301
+        // @loc types.hydro:3305
             addr_stack @t0, frame.l6
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -15546,7 +15569,7 @@ tooltip_solve_rect:
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3302
+        // @loc types.hydro:3306
             addr_stack @t0, frame.l6
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -15555,7 +15578,7 @@ tooltip_solve_rect:
             t0 = smem32[t0 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3303
+        // @loc types.hydro:3307
             addr_stack @t0, frame.l6
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -15564,10 +15587,10 @@ tooltip_solve_rect:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3304
+        // @loc types.hydro:3308
             t0 = smem8[r_s0 + 157]
             if t0 ~= 0 then
-        // @loc types.hydro:3305
+        // @loc types.hydro:3309
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -15576,7 +15599,7 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:3307
+        // @loc types.hydro:3311
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -15584,7 +15607,7 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3309
+        // @loc types.hydro:3313
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -15593,7 +15616,7 @@ tooltip_solve_rect:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3312
+        // @loc types.hydro:3316
             addr_stack @t0, frame.l6
             a0 := t0
             a1 := r_s3
@@ -15622,9 +15645,9 @@ tooltip_solve_rect:
         ret
     end
 
-// @hydro-local popover_dismiss_immediate tree *Tree types.hydro 3315 1 0 0 8 7
-// @hydro-local popover_dismiss_immediate pid i32 types.hydro 3317 1 1 0 4 6
-// @loc types.hydro:3315
+// @hydro-local popover_dismiss_immediate tree *Tree types.hydro 3319 1 0 0 8 7
+// @hydro-local popover_dismiss_immediate pid i32 types.hydro 3321 1 1 0 4 6
+// @loc types.hydro:3319
 align 4
 popover_dismiss_immediate:
     do
@@ -15634,19 +15657,19 @@ popover_dismiss_immediate:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3316
+        // @loc types.hydro:3320
             t0 := r_s0
             t0 += 3672
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3317
+        // @loc types.hydro:3321
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 4]
             r_s1 := t0
-        // @loc types.hydro:3318
+        // @loc types.hydro:3322
             if r_s1 <s 0 then
-                goto .L182
+                goto .L183
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -15655,80 +15678,80 @@ popover_dismiss_immediate:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L182
+                goto .L183
             end
-        // @loc types.hydro:3319
+        // @loc types.hydro:3323
             a0 := r_s0
             a1 := r_s1
             invoke node_const
             t0 := r0
             t0 = mem8[t0 + 24]
             if t0 ~= 0 then
-        // @loc types.hydro:3320
+        // @loc types.hydro:3324
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_12471
+            addr.near @t0, _hstr_12496
             a2 := t0
             a3 = 6
             invoke add_class
             t0 := r0
             t0:32 := t0:32
             end
-            .L182:
-        // @loc types.hydro:3323
+            .L183:
+        // @loc types.hydro:3327
             t0 := r_s0
             t0 += 3672
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3324
-            t0 := r_s0
-            t0 += 3672
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:3325
-            t0 := r_s0
-            t0 += 3672
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t0 = -t0
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:3326
-            t0 := r_s0
-            t0 += 3672
-            t0 += 56
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc types.hydro:3327
-            t0 := r_s0
-            t0 += 3672
-            t0 += 56
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
         // @loc types.hydro:3328
             t0 := r_s0
             t0 += 3672
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:3329
+            t0 := r_s0
+            t0 += 3672
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            t0 = -t0
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:3330
+            t0 := r_s0
+            t0 += 3672
+            t0 += 56
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:3331
+            t0 := r_s0
+            t0 += 3672
+            t0 += 56
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc types.hydro:3332
+            t0 := r_s0
+            t0 += 3672
             t0 += 56
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3329
+        // @loc types.hydro:3333
             t0 := r_s0
             t0 += 3672
             t0 += 56
@@ -15737,13 +15760,13 @@ popover_dismiss_immediate:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3330
+        // @loc types.hydro:3334
             t0 := r_s0
             t0 += 3672
             t0 += 72
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:3331
+        // @loc types.hydro:3335
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -15751,10 +15774,10 @@ popover_dismiss_immediate:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3332
+        // @loc types.hydro:3336
             t0 = 1
             mem8[r_s0 + 129] = t0
-        // @loc types.hydro:3333
+        // @loc types.hydro:3337
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -15763,8 +15786,8 @@ popover_dismiss_immediate:
         ret
     end
 
-// @hydro-local popover_dismiss tree *Tree types.hydro 3337 1 0 0 8 7
-// @loc types.hydro:3337
+// @hydro-local popover_dismiss tree *Tree types.hydro 3341 1 0 0 8 7
+// @loc types.hydro:3341
 align 4
 popover_dismiss:
     do
@@ -15774,12 +15797,12 @@ popover_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3338
+        // @loc types.hydro:3342
             t0 := r_s0
             t0 += 3672
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3339
+        // @loc types.hydro:3343
             a0 := r_s0
             t0 := r_s0
             t0 += 3672
@@ -15789,11 +15812,11 @@ popover_dismiss:
             invoke overlay_anim_start_close
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:3340
+        // @loc types.hydro:3344
             t0 = 1
             mem32[r_s0 + 200] = t0
             else
-        // @loc types.hydro:3342
+        // @loc types.hydro:3346
             a0 := r_s0
             invoke popover_dismiss_immediate
             end
@@ -15803,12 +15826,12 @@ popover_dismiss:
         ret
     end
 
-// @hydro-local popover_show tree *Tree types.hydro 3347 1 0 0 8 7
-// @hydro-local popover_show panel_id i32 types.hydro 3347 1 1 0 4 7
-// @hydro-local popover_show anchor_node_id i32 types.hydro 3347 1 2 0 4 7
-// @hydro-local popover_show spec const*MenuPlaceSpec types.hydro 3347 1 3 0 8 7
-// @hydro-local popover_show dismiss_outside u8 types.hydro 3347 1 4 0 1 7
-// @loc types.hydro:3347
+// @hydro-local popover_show tree *Tree types.hydro 3351 1 0 0 8 7
+// @hydro-local popover_show panel_id i32 types.hydro 3351 1 1 0 4 7
+// @hydro-local popover_show anchor_node_id i32 types.hydro 3351 1 2 0 4 7
+// @hydro-local popover_show spec const*MenuPlaceSpec types.hydro 3351 1 3 0 8 7
+// @hydro-local popover_show dismiss_outside u8 types.hydro 3351 1 4 0 1 7
+// @loc types.hydro:3351
 align 4
 popover_show:
     do
@@ -15832,9 +15855,9 @@ popover_show:
             r_s2 := a2
             r_s2 = sext32(r_s2)
             r_s3 := a3
-        // @loc types.hydro:3348
+        // @loc types.hydro:3352
             if r_s1 <s 0 then
-                goto .L184
+                goto .L185
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -15843,58 +15866,58 @@ popover_show:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L183
+                goto .L184
             end
-            .L184:
-        // @loc types.hydro:3349
+            .L185:
+        // @loc types.hydro:3353
             goto .ret
-            .L183:
-        // @loc types.hydro:3351
+            .L184:
+        // @loc types.hydro:3355
             a0 := r_s0
             a1 := r_s1
             invoke node_const
             t0 := r0
             t0 = mem8[t0 + 24]
             if t0 == 0 then
-        // @loc types.hydro:3352
+        // @loc types.hydro:3356
             goto .ret
             end
-        // @loc types.hydro:3354
+        // @loc types.hydro:3358
             a0 := r_s0
             invoke menu_dismiss_immediate
-        // @loc types.hydro:3355
+        // @loc types.hydro:3359
             t0 := r_s0
             t0 += 3672
             t0 = mem8[t0]
             if t0 == 0 then
-                goto .L185
+                goto .L186
             end
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 4]
             if t0 <s 0 then
-                goto .L185
+                goto .L186
             end
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 4]
             if t0 == r_s1 then
-                goto .L185
+                goto .L186
             end
-        // @loc types.hydro:3356
+        // @loc types.hydro:3360
             a0 := r_s0
             invoke popover_dismiss_immediate
-            .L185:
-        // @loc types.hydro:3358
+            .L186:
+        // @loc types.hydro:3362
             a0 := r_s0
             a1 := r_s1
-            addr.near @t0, _hstr_12637
+            addr.near @t0, _hstr_12662
             a2 := t0
             a3 = 6
             invoke remove_class
             t0 := r0
             t0:32 := t0:32
-        // @loc types.hydro:3359
+        // @loc types.hydro:3363
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -15902,7 +15925,7 @@ popover_show:
             a1 := r_s3
             a2 = 4
             invoke copy_place_spec
-        // @loc types.hydro:3360
+        // @loc types.hydro:3364
             t0 := r_s0
             t0 += 3672
             t0 += 4
@@ -15910,7 +15933,7 @@ popover_show:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3361
+        // @loc types.hydro:3365
             t0 := r_s0
             t0 += 3672
             t0 += 8
@@ -15918,7 +15941,7 @@ popover_show:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3362
+        // @loc types.hydro:3366
             t0 := r_s0
             t0 += 3672
             t0 += 1
@@ -15929,9 +15952,9 @@ popover_show:
             t0 = mem8[t0 + 1]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3363
+        // @loc types.hydro:3367
             if r_s4 ~= 0 then
-        // @loc types.hydro:3364
+        // @loc types.hydro:3368
             t0 := r_s0
             t0 += 3672
             t0 += 2
@@ -15940,7 +15963,7 @@ popover_show:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:3366
+        // @loc types.hydro:3370
             t0 := r_s0
             t0 += 3672
             t0 += 2
@@ -15949,14 +15972,14 @@ popover_show:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:3368
+        // @loc types.hydro:3372
             t0 := r_s0
             t0 += 3672
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3369
+        // @loc types.hydro:3373
             a0 := r_s0
             t0 := r_s0
             t0 += 3672
@@ -15964,10 +15987,10 @@ popover_show:
             a1 := t0
             movi @a2, 115000000
             invoke overlay_anim_start_open
-        // @loc types.hydro:3370
+        // @loc types.hydro:3374
             a0 := r_s0
             invoke clear_tooltip_immediate
-        // @loc types.hydro:3371
+        // @loc types.hydro:3375
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -15975,10 +15998,10 @@ popover_show:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3372
+        // @loc types.hydro:3376
             t0 = 1
             mem8[r_s0 + 129] = t0
-        // @loc types.hydro:3373
+        // @loc types.hydro:3377
             t0 = 1
             mem32[r_s0 + 200] = t0
         .ret:
@@ -15986,11 +16009,11 @@ popover_show:
         ret
     end
 
-// @hydro-local menu_add_item tree *Tree types.hydro 3376 1 2 0 8 7
-// @hydro-local menu_add_item spec const*MenuItemSpec types.hydro 3376 1 1 0 8 7
-// @hydro-local menu_add_item idx u32 types.hydro 3377 1 3 0 4 6
-// @hydro-local menu_add_item it *MenuItem types.hydro 3381 1 0 0 8 6
-// @loc types.hydro:3376
+// @hydro-local menu_add_item tree *Tree types.hydro 3380 1 2 0 8 7
+// @hydro-local menu_add_item spec const*MenuItemSpec types.hydro 3380 1 1 0 8 7
+// @hydro-local menu_add_item idx u32 types.hydro 3381 1 3 0 4 6
+// @hydro-local menu_add_item it *MenuItem types.hydro 3385 1 0 0 8 6
+// @loc types.hydro:3380
 align 4
 menu_add_item:
     do
@@ -16001,20 +16024,20 @@ menu_add_item:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64), align 16
             r_s2 := a0
             r_s1 := a1
-        // @loc types.hydro:3377
+        // @loc types.hydro:3381
             t0 := r_s2
             t0 += 496
             t0 = mem8[t0 + 3]
             t0:32 := t0:32
             r_s3 := t0
-        // @loc types.hydro:3378
+        // @loc types.hydro:3382
             if r_s3 >=u 16 then
-        // @loc types.hydro:3379
+        // @loc types.hydro:3383
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:3381
+        // @loc types.hydro:3385
             t0 := r_s2
             t0 += 496
             t0 += 72
@@ -16025,10 +16048,10 @@ menu_add_item:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:3382
+        // @loc types.hydro:3386
             t0 = mem8[r_s1]
             mem8[r_s0] = t0
-        // @loc types.hydro:3383
+        // @loc types.hydro:3387
             t0 = mem8[r_s1 + 1]
             t1 = 1
             t0 &= t1
@@ -16039,7 +16062,7 @@ menu_add_item:
             t0 = 0
             mem8[r_s0 + 1] = t0
             end
-        // @loc types.hydro:3384
+        // @loc types.hydro:3388
             t0 = mem8[r_s1 + 1]
             t1 = 2
             t0 &= t1
@@ -16050,7 +16073,7 @@ menu_add_item:
             t0 = 0
             mem8[r_s0 + 2] = t0
             end
-        // @loc types.hydro:3385
+        // @loc types.hydro:3389
             t0 = mem8[r_s1 + 1]
             t1 = 4
             t0 &= t1
@@ -16061,7 +16084,7 @@ menu_add_item:
             t0 = 0
             mem8[r_s0 + 191] = t0
             end
-        // @loc types.hydro:3386
+        // @loc types.hydro:3390
             t0 := r_s0
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -16078,7 +16101,7 @@ menu_add_item:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 3] = t0
-        // @loc types.hydro:3387
+        // @loc types.hydro:3391
             t0 := r_s0
             t0 += 48
             mem64[stack + frame.e0] = t0
@@ -16095,7 +16118,7 @@ menu_add_item:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 4] = t0
-        // @loc types.hydro:3388
+        // @loc types.hydro:3392
             t0 := r_s0
             t0 += 96
             mem64[stack + frame.e0] = t0
@@ -16112,7 +16135,7 @@ menu_add_item:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 5] = t0
-        // @loc types.hydro:3389
+        // @loc types.hydro:3393
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -16129,7 +16152,7 @@ menu_add_item:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 6] = t0
-        // @loc types.hydro:3390
+        // @loc types.hydro:3394
             t0 := r_s0
             t0 += 160
             mem64[stack + frame.e0] = t0
@@ -16146,7 +16169,7 @@ menu_add_item:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 7] = t0
-        // @loc types.hydro:3391
+        // @loc types.hydro:3395
             t0 := r_s2
             t0 += 496
             t0 += 3
@@ -16157,7 +16180,7 @@ menu_add_item:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3392
+        // @loc types.hydro:3396
             t0 = 1
             r0 := t0
         .ret:
@@ -16165,29 +16188,29 @@ menu_add_item:
         ret
     end
 
-// @hydro-local menu_finish tree *Tree types.hydro 3395 1 0 0 8 7
-// @hydro-local menu_finish cnt u32 types.hydro 3396 0 0 0 4 2
-// @hydro-local menu_finish has_icons bool types.hydro 3401 0 0 8 1 2
-// @hydro-local menu_finish has_checks bool types.hydro 3402 0 0 16 1 2
-// @hydro-local menu_finish i u32 types.hydro 3403 0 0 24 4 0
-// @hydro-local menu_finish icon_pad i32 types.hydro 3411 0 0 32 4 2
-// @hydro-local menu_finish sp const*MenuPlaceSpec types.hydro 3415 0 0 40 8 2
-// @hydro-local menu_finish max_w i32 types.hydro 3416 0 0 48 4 2
-// @hydro-local menu_finish min_w i32 types.hydro 3421 0 0 56 4 2
-// @hydro-local menu_finish mw i32 types.hydro 3431 0 0 64 4 2
-// @hydro-local menu_finish mh i32 types.hydro 3432 1 4 0 4 6
-// @hydro-local menu_finish ts_1x u32 types.hydro 3433 0 0 72 4 2
-// @hydro-local menu_finish row_h i32 types.hydro 3434 0 0 80 4 2
-// @hydro-local menu_finish has_fonts bool types.hydro 3435 0 0 88 1 2
-// @hydro-local menu_finish dp_lbl font.DrawParams types.hydro 3436 0 0 96 32 2
-// @hydro-local menu_finish dp_sc font.DrawParams types.hydro 3442 0 0 128 32 2
-// @hydro-local menu_finish i u32 types.hydro 3448 0 0 160 4 0
-// @hydro-local menu_finish it const*MenuItem types.hydro 3449 1 1 0 8 6
-// @hydro-local menu_finish lbl_w i32 types.hydro 3454 0 0 168 4 2
-// @hydro-local menu_finish est i32 types.hydro 3458 1 2 0 4 6
-// @hydro-local menu_finish sc_w i32 types.hydro 3460 1 3 0 4 6
-// @hydro-local menu_finish solved Rect types.hydro 3477 0 0 176 16 2
-// @loc types.hydro:3395
+// @hydro-local menu_finish tree *Tree types.hydro 3399 1 0 0 8 7
+// @hydro-local menu_finish cnt u32 types.hydro 3400 0 0 0 4 2
+// @hydro-local menu_finish has_icons bool types.hydro 3405 0 0 8 1 2
+// @hydro-local menu_finish has_checks bool types.hydro 3406 0 0 16 1 2
+// @hydro-local menu_finish i u32 types.hydro 3407 0 0 24 4 0
+// @hydro-local menu_finish icon_pad i32 types.hydro 3415 0 0 32 4 2
+// @hydro-local menu_finish sp const*MenuPlaceSpec types.hydro 3419 0 0 40 8 2
+// @hydro-local menu_finish max_w i32 types.hydro 3420 0 0 48 4 2
+// @hydro-local menu_finish min_w i32 types.hydro 3425 0 0 56 4 2
+// @hydro-local menu_finish mw i32 types.hydro 3435 0 0 64 4 2
+// @hydro-local menu_finish mh i32 types.hydro 3436 1 4 0 4 6
+// @hydro-local menu_finish ts_1x u32 types.hydro 3437 0 0 72 4 2
+// @hydro-local menu_finish row_h i32 types.hydro 3438 0 0 80 4 2
+// @hydro-local menu_finish has_fonts bool types.hydro 3439 0 0 88 1 2
+// @hydro-local menu_finish dp_lbl font.DrawParams types.hydro 3440 0 0 96 32 2
+// @hydro-local menu_finish dp_sc font.DrawParams types.hydro 3446 0 0 128 32 2
+// @hydro-local menu_finish i u32 types.hydro 3452 0 0 160 4 0
+// @hydro-local menu_finish it const*MenuItem types.hydro 3453 1 1 0 8 6
+// @hydro-local menu_finish lbl_w i32 types.hydro 3458 0 0 168 4 2
+// @hydro-local menu_finish est i32 types.hydro 3462 1 2 0 4 6
+// @hydro-local menu_finish sc_w i32 types.hydro 3464 1 3 0 4 6
+// @hydro-local menu_finish solved Rect types.hydro 3481 0 0 176 16 2
+// @loc types.hydro:3399
 align 4
 menu_finish:
     do
@@ -16197,43 +16220,43 @@ menu_finish:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l11: u64, l12: u64, l13: u64, l14: u8[32], l15: u8[32], l16: u64, l18: u64, l21: u8[16], e0: u64, e1: u64, e2: u64), outargs 48, align 16
             r_s0 := a0
-        // @loc types.hydro:3396
+        // @loc types.hydro:3400
             t0 := r_s0
             t0 += 496
             t0 = mem8[t0 + 3]
             t0:32 := t0:32
             mem64[stack + frame.l1] = t0
-        // @loc types.hydro:3397
+        // @loc types.hydro:3401
             t0 = mem64[stack + frame.l1]
             if t0 == 0 then
-        // @loc types.hydro:3398
+        // @loc types.hydro:3402
             t0 := r_s0
             t0 += 496
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3399
+        // @loc types.hydro:3403
             goto .ret
             end
-        // @loc types.hydro:3401
+        // @loc types.hydro:3405
             t0 = 0
             mem64[stack + frame.l2] = t0
-        // @loc types.hydro:3402
+        // @loc types.hydro:3406
             t0 = 0
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3403
+        // @loc types.hydro:3407
             t0 = 0
             mem64[stack + frame.l4] = t0
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.e0] = t0
-            .L186:
+            .L187:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l4]
             if t0 >=u t1 then
-                goto .L188
+                goto .L189
             end
-        // @loc types.hydro:3404
+        // @loc types.hydro:3408
             t0 := r_s0
             t0 += 496
             t0 += 72
@@ -16245,11 +16268,11 @@ menu_finish:
             t0 += t1
             t0 = mem8[t0 + 4]
             if t0 >u 0 then
-        // @loc types.hydro:3405
+        // @loc types.hydro:3409
             t0 = 1
             mem64[stack + frame.l2] = t0
             end
-        // @loc types.hydro:3407
+        // @loc types.hydro:3411
             t0 := r_s0
             t0 += 496
             t0 += 72
@@ -16261,21 +16284,21 @@ menu_finish:
             t0 += t1
             t0 = mem8[t0 + 191]
             if t0 ~= 0 then
-        // @loc types.hydro:3408
+        // @loc types.hydro:3412
             t0 = 1
             mem64[stack + frame.l3] = t0
             end
-            .L187:
+            .L188:
             t0 = mem64[stack + frame.l4]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-            goto .L186
-            .L188:
-        // @loc types.hydro:3411
+            goto .L187
+            .L189:
+        // @loc types.hydro:3415
             t0 = 0
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:3412
+        // @loc types.hydro:3416
             t0 = mem64[stack + frame.l2]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l5]
@@ -16283,7 +16306,7 @@ menu_finish:
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
             end
-        // @loc types.hydro:3413
+        // @loc types.hydro:3417
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l5]
@@ -16291,44 +16314,44 @@ menu_finish:
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
             end
-        // @loc types.hydro:3415
+        // @loc types.hydro:3419
             t0 := r_s0
             t0 += 496
             t0 += 12
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:3416
+        // @loc types.hydro:3420
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 40]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:3417
+        // @loc types.hydro:3421
             t0 = mem64[stack + frame.l7]
             if t0 <=s 0 then
             t0 = 320
             mem64[stack + frame.l7] = t0
             end
-        // @loc types.hydro:3418
+        // @loc types.hydro:3422
             t0 = mem64[stack + frame.l7]
             if t0 <s 80 then
             t0 = 80
             mem64[stack + frame.l7] = t0
             end
-        // @loc types.hydro:3419
+        // @loc types.hydro:3423
             t0 = mem64[stack + frame.l7]
             if t0 >s 640 then
             t0 = 640
             mem64[stack + frame.l7] = t0
             end
-        // @loc types.hydro:3421
+        // @loc types.hydro:3425
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 36]
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:3422
+        // @loc types.hydro:3426
             t0 = mem64[stack + frame.l8]
             if t0 <=s 0 then
-        // @loc types.hydro:3423
+        // @loc types.hydro:3427
             t0 = 160
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:3424
+        // @loc types.hydro:3428
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l7]
             if t0 >s t1 then
@@ -16336,19 +16359,19 @@ menu_finish:
             mem64[stack + frame.l8] = t0
             end
             else
-        // @loc types.hydro:3426
+        // @loc types.hydro:3430
             t0 = mem64[stack + frame.l8]
             if t0 <s 80 then
             t0 = 80
             mem64[stack + frame.l8] = t0
             end
-        // @loc types.hydro:3427
+        // @loc types.hydro:3431
             t0 = mem64[stack + frame.l8]
             if t0 >s 640 then
             t0 = 640
             mem64[stack + frame.l8] = t0
             end
-        // @loc types.hydro:3428
+        // @loc types.hydro:3432
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.l8]
             if t0 <s t1 then
@@ -16356,12 +16379,12 @@ menu_finish:
             mem64[stack + frame.l7] = t0
             end
             end
-        // @loc types.hydro:3431
+        // @loc types.hydro:3435
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:3432
+        // @loc types.hydro:3436
             r_s4 = 10
-        // @loc types.hydro:3433
+        // @loc types.hydro:3437
             movi @t0, 65536
             t0:32 := t0:32
             a0 := t0
@@ -16375,7 +16398,7 @@ menu_finish:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:3434
+        // @loc types.hydro:3438
             t0 = 28
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16390,7 +16413,7 @@ menu_finish:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:3435
+        // @loc types.hydro:3439
             t0 = mem64[r_s0 + 144]
             t1 = 0
             if t0 ~= t1 then
@@ -16399,7 +16422,7 @@ menu_finish:
                 t0 = 0
             end
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:3436
+        // @loc types.hydro:3440
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -16424,7 +16447,7 @@ menu_finish:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-        // @loc types.hydro:3442
+        // @loc types.hydro:3446
             addr_stack @t0, frame.l15
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -16449,18 +16472,18 @@ menu_finish:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-        // @loc types.hydro:3448
+        // @loc types.hydro:3452
             t0 = 0
             mem64[stack + frame.l16] = t0
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.e0] = t0
-            .L189:
+            .L190:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l16]
             if t0 >=u t1 then
-                goto .L191
+                goto .L192
             end
-        // @loc types.hydro:3449
+        // @loc types.hydro:3453
             t0 := r_s0
             t0 += 496
             t0 += 72
@@ -16471,18 +16494,18 @@ menu_finish:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s1 := t0
-        // @loc types.hydro:3450
+        // @loc types.hydro:3454
             t0 = mem8[r_s1]
             if t0 == 1 then
-        // @loc types.hydro:3451
+        // @loc types.hydro:3455
             r_s4 += 9
             r_s4 = sext32(r_s4)
             else
-        // @loc types.hydro:3453
+        // @loc types.hydro:3457
             t0 = mem64[stack + frame.l12]
             r_s4 += t0
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:3454
+        // @loc types.hydro:3458
             t0 = mem8[r_s1 + 3]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -16502,16 +16525,16 @@ menu_finish:
             t0 *= t1
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
-        // @loc types.hydro:3455
+        // @loc types.hydro:3459
             t0 = mem64[stack + frame.l13]
             if t0 == 0 then
-                goto .L192
+                goto .L193
             end
             t0 = mem8[r_s1 + 3]
             if t0 <=u 0 then
-                goto .L192
+                goto .L193
             end
-        // @loc types.hydro:3456
+        // @loc types.hydro:3460
             t0 = mem64[r_s0 + 144]
             a0 := t0
             addr_stack @t0, frame.l14
@@ -16532,8 +16555,8 @@ menu_finish:
             t0 = sext32(t0)
             t0 >>>= 6
             mem64[stack + frame.l18] = t0
-            .L192:
-        // @loc types.hydro:3458
+            .L193:
+        // @loc types.hydro:3462
             t0 = 24
             t1 = mem64[stack + frame.l5]
             t0 += t1
@@ -16542,10 +16565,10 @@ menu_finish:
             t0 += t1
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc types.hydro:3459
+        // @loc types.hydro:3463
             t0 = mem8[r_s1 + 5]
             if t0 >u 0 then
-        // @loc types.hydro:3460
+        // @loc types.hydro:3464
             t0 = mem8[r_s1 + 5]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
@@ -16565,10 +16588,10 @@ menu_finish:
             t0 *= t1
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc types.hydro:3461
+        // @loc types.hydro:3465
             t0 = mem64[stack + frame.l13]
             if t0 ~= 0 then
-        // @loc types.hydro:3462
+        // @loc types.hydro:3466
             t0 = mem64[r_s0 + 144]
             a0 := t0
             addr_stack @t0, frame.l15
@@ -16590,57 +16613,57 @@ menu_finish:
             t0 >>>= 6
             r_s3 := t0
             end
-        // @loc types.hydro:3464
+        // @loc types.hydro:3468
             if r_s3 <s 44 then
             r_s3 = 44
             end
-        // @loc types.hydro:3465
+        // @loc types.hydro:3469
             t0 = 20
             t0 += r_s3
             t0 = sext32(t0)
             r_s2 += t0
             r_s2 = sext32(r_s2)
             end
-        // @loc types.hydro:3467
+        // @loc types.hydro:3471
             t0 = mem64[stack + frame.l9]
             if r_s2 >s t0 then
             t0 := r_s2
             mem64[stack + frame.l9] = t0
             end
             end
-            .L190:
+            .L191:
             t0 = mem64[stack + frame.l16]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l16] = t0
-            goto .L189
-            .L191:
-        // @loc types.hydro:3470
+            goto .L190
+            .L192:
+        // @loc types.hydro:3474
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 2]
             t1 = 4
             t0 &= t1
             if t0 ~= 0 then
-        // @loc types.hydro:3471
+        // @loc types.hydro:3475
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 16]
             t1 = mem64[stack + frame.l9]
             if t0 >s t1 then
-        // @loc types.hydro:3472
+        // @loc types.hydro:3476
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l9] = t0
             end
             end
-        // @loc types.hydro:3475
+        // @loc types.hydro:3479
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l7]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l9] = t0
             end
-        // @loc types.hydro:3477
-        // @loc types.hydro:3478
+        // @loc types.hydro:3481
+        // @loc types.hydro:3482
             t0 := r_s0
             t0 += 496
             t0 += 4
@@ -16671,7 +16694,7 @@ menu_finish:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3479
+        // @loc types.hydro:3483
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -16680,7 +16703,7 @@ menu_finish:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3480
+        // @loc types.hydro:3484
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -16690,7 +16713,7 @@ menu_finish:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3481
+        // @loc types.hydro:3485
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -16700,7 +16723,7 @@ menu_finish:
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3482
+        // @loc types.hydro:3486
             t0 := r_s0
             t0 += 496
             t0 += 56
@@ -16710,14 +16733,14 @@ menu_finish:
             t0 = smem32[t0 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3483
+        // @loc types.hydro:3487
             t0 := r_s0
             t0 += 496
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3484
+        // @loc types.hydro:3488
             t0 := r_s0
             t0 += 496
             t0 += 1
@@ -16727,7 +16750,7 @@ menu_finish:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3485
+        // @loc types.hydro:3489
             t0 := r_s0
             t0 += 496
             t0 += 2
@@ -16737,7 +16760,7 @@ menu_finish:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3486
+        // @loc types.hydro:3490
             a0 := r_s0
             t0 := r_s0
             t0 += 496
@@ -16745,10 +16768,10 @@ menu_finish:
             a1 := t0
             movi @a2, 105000000
             invoke overlay_anim_start_open
-        // @loc types.hydro:3487
+        // @loc types.hydro:3491
             a0 := r_s0
             invoke clear_tooltip_immediate
-        // @loc types.hydro:3488
+        // @loc types.hydro:3492
             t0 = 1
             mem32[r_s0 + 200] = t0
         .ret:
@@ -16756,8 +16779,8 @@ menu_finish:
         ret
     end
 
-// @hydro-local menu_dismiss_immediate tree *Tree types.hydro 3491 1 0 0 8 7
-// @loc types.hydro:3491
+// @hydro-local menu_dismiss_immediate tree *Tree types.hydro 3495 1 0 0 8 7
+// @loc types.hydro:3495
 align 4
 menu_dismiss_immediate:
     do
@@ -16767,19 +16790,19 @@ menu_dismiss_immediate:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3492
+        // @loc types.hydro:3496
             t0 := r_s0
             t0 += 496
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3493
+        // @loc types.hydro:3497
             t0 := r_s0
             t0 += 496
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3494
+        // @loc types.hydro:3498
             t0 := r_s0
             t0 += 496
             t0 += 1
@@ -16789,7 +16812,7 @@ menu_dismiss_immediate:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3495
+        // @loc types.hydro:3499
             t0 := r_s0
             t0 += 496
             t0 += 2
@@ -16799,13 +16822,13 @@ menu_dismiss_immediate:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3496
+        // @loc types.hydro:3500
             t0 := r_s0
             t0 += 496
             t0 += 3144
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:3497
+        // @loc types.hydro:3501
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -16814,8 +16837,8 @@ menu_dismiss_immediate:
         ret
     end
 
-// @hydro-local menu_dismiss tree *Tree types.hydro 3501 1 0 0 8 7
-// @loc types.hydro:3501
+// @hydro-local menu_dismiss tree *Tree types.hydro 3505 1 0 0 8 7
+// @loc types.hydro:3505
 align 4
 menu_dismiss:
     do
@@ -16825,12 +16848,12 @@ menu_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3502
+        // @loc types.hydro:3506
             t0 := r_s0
             t0 += 496
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3503
+        // @loc types.hydro:3507
             t0 := r_s0
             t0 += 496
             t0 += 1
@@ -16840,7 +16863,7 @@ menu_dismiss:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3504
+        // @loc types.hydro:3508
             t0 := r_s0
             t0 += 496
             t0 += 2
@@ -16850,7 +16873,7 @@ menu_dismiss:
             t0 = sext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3505
+        // @loc types.hydro:3509
             a0 := r_s0
             t0 := r_s0
             t0 += 496
@@ -16860,18 +16883,18 @@ menu_dismiss:
             invoke overlay_anim_start_close
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:3506
+        // @loc types.hydro:3510
             t0 = 1
             mem32[r_s0 + 200] = t0
             else
-        // @loc types.hydro:3508
+        // @loc types.hydro:3512
             t0 := r_s0
             t0 += 496
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3509
+        // @loc types.hydro:3513
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -16881,14 +16904,14 @@ menu_dismiss:
         ret
     end
 
-// @hydro-local menu_item_rect tree const*Tree types.hydro 3514 1 2 0 8 7
-// @hydro-local menu_item_rect idx i32 types.hydro 3514 1 4 0 4 7
-// @hydro-local menu_item_rect out_r *Rect types.hydro 3514 0 0 0 8 3
-// @hydro-local menu_item_rect row_h i32 types.hydro 3518 1 3 0 4 6
-// @hydro-local menu_item_rect cy i32 types.hydro 3519 1 0 0 4 6
-// @hydro-local menu_item_rect i u32 types.hydro 3520 1 1 0 4 4
-// @hydro-local menu_item_rect ih i32 types.hydro 3527 0 0 8 4 2
-// @loc types.hydro:3514
+// @hydro-local menu_item_rect tree const*Tree types.hydro 3518 1 2 0 8 7
+// @hydro-local menu_item_rect idx i32 types.hydro 3518 1 4 0 4 7
+// @hydro-local menu_item_rect out_r *Rect types.hydro 3518 0 0 0 8 3
+// @hydro-local menu_item_rect row_h i32 types.hydro 3522 1 3 0 4 6
+// @hydro-local menu_item_rect cy i32 types.hydro 3523 1 0 0 4 6
+// @hydro-local menu_item_rect i u32 types.hydro 3524 1 1 0 4 4
+// @hydro-local menu_item_rect ih i32 types.hydro 3531 0 0 8 4 2
+// @loc types.hydro:3518
 align 4
 menu_item_rect:
     do
@@ -16901,9 +16924,9 @@ menu_item_rect:
             r_s4 := a1
             r_s4 = sext32(r_s4)
             mem64[stack + frame.l2] = a2
-        // @loc types.hydro:3515
+        // @loc types.hydro:3519
             if r_s4 <s 0 then
-                goto .L194
+                goto .L195
             end
             t0 := r_s4
             t0:32 := t0:32
@@ -16915,15 +16938,15 @@ menu_item_rect:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L193
+                goto .L194
             end
-            .L194:
-        // @loc types.hydro:3516
+            .L195:
+        // @loc types.hydro:3520
             t0 = 0
             r0 := t0
             goto .ret
-            .L193:
-        // @loc types.hydro:3518
+            .L194:
+        // @loc types.hydro:3522
             t0 = 28
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -16938,7 +16961,7 @@ menu_item_rect:
             t0 += t1
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc types.hydro:3519
+        // @loc types.hydro:3523
             t0 := r_s2
             t0 += 496
             t0 += 56
@@ -16946,18 +16969,18 @@ menu_item_rect:
             t0 += 5
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc types.hydro:3520
+        // @loc types.hydro:3524
             t0 = 0
             r_s1 := t0
             t0 := r_s4
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            .L195:
+            .L196:
             t1 = mem64[stack + frame.e0]
             if r_s1 >=u t1 then
-                goto .L197
+                goto .L198
             end
-        // @loc types.hydro:3521
+        // @loc types.hydro:3525
             t0 := r_s2
             t0 += 496
             t0 += 72
@@ -16969,23 +16992,23 @@ menu_item_rect:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc types.hydro:3522
+        // @loc types.hydro:3526
             r_s0 += 9
             r_s0 = sext32(r_s0)
             else
-        // @loc types.hydro:3524
+        // @loc types.hydro:3528
             r_s0 += r_s3
             r_s0 = sext32(r_s0)
             end
-            .L196:
+            .L197:
             r_s1 += 1
             r_s1:32 := r_s1:32
-            goto .L195
-            .L197:
-        // @loc types.hydro:3527
+            goto .L196
+            .L198:
+        // @loc types.hydro:3531
             t0 := r_s3
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:3528
+        // @loc types.hydro:3532
             t0 := r_s2
             t0 += 496
             t0 += 72
@@ -16997,11 +17020,11 @@ menu_item_rect:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc types.hydro:3529
+        // @loc types.hydro:3533
             t0 = 9
             mem64[stack + frame.l6] = t0
             end
-        // @loc types.hydro:3531
+        // @loc types.hydro:3535
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -17012,14 +17035,14 @@ menu_item_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3532
+        // @loc types.hydro:3536
             t0 = mem64[stack + frame.l2]
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3533
+        // @loc types.hydro:3537
             t0 = mem64[stack + frame.l2]
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -17031,14 +17054,14 @@ menu_item_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3534
+        // @loc types.hydro:3538
             t0 = mem64[stack + frame.l2]
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3535
+        // @loc types.hydro:3539
             t0 = 1
             r0 := t0
         .ret:
@@ -17046,9 +17069,9 @@ menu_item_rect:
         ret
     end
 
-// @hydro-local dialog_is_sheet tree const*Tree types.hydro 3538 1 0 0 8 7
-// @hydro-local dialog_is_sheet d const*OverlayDialog types.hydro 3539 1 1 0 8 6
-// @loc types.hydro:3538
+// @hydro-local dialog_is_sheet tree const*Tree types.hydro 3542 1 0 0 8 7
+// @hydro-local dialog_is_sheet d const*OverlayDialog types.hydro 3543 1 1 0 8 6
+// @loc types.hydro:3542
 align 4
 dialog_is_sheet:
     do
@@ -17058,48 +17081,48 @@ dialog_is_sheet:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3539
+        // @loc types.hydro:3543
             t0 := r_s0
             t0 += 3776
             r_s1 := t0
-        // @loc types.hydro:3540
+        // @loc types.hydro:3544
             t0 = mem8[r_s1 + 12]
             if t0 ~= 0 then
-        // @loc types.hydro:3541
+        // @loc types.hydro:3545
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:3543
+        // @loc types.hydro:3547
             t0 := r_s1
             t0 += 16
             t0 = mem8[t0]
             if t0 ~= 3 then
-        // @loc types.hydro:3544
+        // @loc types.hydro:3548
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:3546
+        // @loc types.hydro:3550
             t0 = mem8[r_s1 + 10]
             if t0 == 0 then
-                goto .L198
+                goto .L199
             end
             t0 := r_s1
             t0 += 16
             t0 = mem8[t0 + 1]
             if t0 == 15 then
-                goto .L198
+                goto .L199
             end
-        // @loc types.hydro:3547
+        // @loc types.hydro:3551
             t0 = 0
             r0 := t0
             goto .ret
-            .L198:
-        // @loc types.hydro:3549
+            .L199:
+        // @loc types.hydro:3553
             t0 = smem32[r_s0 + 48]
             if t0 <s 0 then
-                goto .L200
+                goto .L201
             end
             t0 = smem32[r_s0 + 48]
             t0:32 := t0:32
@@ -17108,19 +17131,19 @@ dialog_is_sheet:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L199
+                goto .L200
             end
-            .L200:
-        // @loc types.hydro:3550
+            .L201:
+        // @loc types.hydro:3554
             t0 = 0
             r0 := t0
             goto .ret
-            .L199:
-        // @loc types.hydro:3552
+            .L200:
+        // @loc types.hydro:3556
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 48]
-            t1 = 620
+            t1 = 624
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -17138,8 +17161,8 @@ dialog_is_sheet:
         ret
     end
 
-// @hydro-local chooser_is_sheet tree const*Tree types.hydro 3555 1 0 0 8 7
-// @loc types.hydro:3555
+// @hydro-local chooser_is_sheet tree const*Tree types.hydro 3559 1 0 0 8 7
+// @loc types.hydro:3559
 align 4
 chooser_is_sheet:
     do
@@ -17149,10 +17172,10 @@ chooser_is_sheet:
         let r_s0 @ abi.s0
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3556
+        // @loc types.hydro:3560
             t0 = smem32[r_s0 + 48]
             if t0 <s 0 then
-                goto .L202
+                goto .L203
             end
             t0 = smem32[r_s0 + 48]
             t0:32 := t0:32
@@ -17161,19 +17184,19 @@ chooser_is_sheet:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L201
+                goto .L202
             end
-            .L202:
-        // @loc types.hydro:3557
+            .L203:
+        // @loc types.hydro:3561
             t0 = 0
             r0 := t0
             goto .ret
-            .L201:
-        // @loc types.hydro:3559
+            .L202:
+        // @loc types.hydro:3563
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 48]
-            t1 = 620
+            t1 = 624
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
@@ -17191,9 +17214,9 @@ chooser_is_sheet:
         ret
     end
 
-// @hydro-local dialog_set_scope tree *Tree types.hydro 3562 1 0 0 8 7
-// @hydro-local dialog_set_scope scope u8 types.hydro 3562 1 1 0 1 7
-// @loc types.hydro:3562
+// @hydro-local dialog_set_scope tree *Tree types.hydro 3566 1 0 0 8 7
+// @hydro-local dialog_set_scope scope u8 types.hydro 3566 1 1 0 1 7
+// @loc types.hydro:3566
 align 4
 dialog_set_scope:
     do
@@ -17205,7 +17228,7 @@ dialog_set_scope:
             r_s0 := a0
             r_s1 := a1
             r_s1 = zext8(r_s1)
-        // @loc types.hydro:3563
+        // @loc types.hydro:3567
             t0 := r_s0
             t0 += 3776
             t0 += 12
@@ -17213,15 +17236,15 @@ dialog_set_scope:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3564
+        // @loc types.hydro:3568
             t0 := r_s0
             t0 += 3776
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3565
+        // @loc types.hydro:3569
             a0 := r_s0
             invoke dialog_layout
-        // @loc types.hydro:3566
+        // @loc types.hydro:3570
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -17230,37 +17253,37 @@ dialog_set_scope:
         ret
     end
 
-// @hydro-local dialog_layout tree *Tree types.hydro 3570 0 0 0 8 3
-// @hydro-local dialog_layout d *OverlayDialog types.hydro 3571 1 0 0 8 6
-// @hydro-local dialog_layout vw i32 types.hydro 3572 0 0 8 4 2
-// @hydro-local dialog_layout vh i32 types.hydro 3573 0 0 16 4 2
-// @hydro-local dialog_layout dw i32 types.hydro 3584 1 2 0 4 6
-// @hydro-local dialog_layout ts i32 types.hydro 3598 0 0 24 4 2
-// @hydro-local dialog_layout text_w i32 types.hydro 3599 0 0 32 4 2
-// @hydro-local dialog_layout char_w i32 types.hydro 3601 0 0 40 4 2
-// @hydro-local dialog_layout chars_per_line i32 types.hydro 3602 0 0 48 4 2
-// @hydro-local dialog_layout body_lines i32 types.hydro 3604 1 3 0 4 6
-// @hydro-local dialog_layout col_c i32 types.hydro 3607 1 1 0 4 6
-// @hydro-local dialog_layout blen u64 types.hydro 3608 0 0 56 8 2
-// @hydro-local dialog_layout i u64 types.hydro 3609 1 4 0 8 4
-// @hydro-local dialog_layout ch u8 types.hydro 3610 0 0 64 1 2
-// @hydro-local dialog_layout line_h i32 types.hydro 3623 0 0 72 4 2
-// @hydro-local dialog_layout body_h i32 types.hydro 3624 0 0 80 4 2
-// @hydro-local dialog_layout title_band i32 types.hydro 3626 0 0 88 4 2
-// @hydro-local dialog_layout content_h i32 types.hydro 3628 0 0 96 4 2
-// @hydro-local dialog_layout dh i32 types.hydro 3630 0 0 104 4 2
-// @hydro-local dialog_layout max_dh i32 types.hydro 3632 0 0 112 4 2
-// @hydro-local dialog_layout solved Rect types.hydro 3636 0 0 120 16 2
-// @hydro-local dialog_layout dx i32 types.hydro 3638 0 0 136 4 2
-// @hydro-local dialog_layout dy i32 types.hydro 3639 0 0 144 4 2
-// @hydro-local dialog_layout hdr const*Node types.hydro 3642 0 0 152 8 2
-// @hydro-local dialog_layout hdr_bot i32 types.hydro 3643 0 0 160 4 2
-// @hydro-local dialog_layout avail_h i32 types.hydro 3649 0 0 168 4 2
-// @hydro-local dialog_layout btn_h i32 types.hydro 3661 0 0 176 4 2
-// @hydro-local dialog_layout conf_w i32 types.hydro 3663 0 0 184 4 2
-// @hydro-local dialog_layout canc_w i32 types.hydro 3664 0 0 192 4 2
-// @hydro-local dialog_layout btn_y i32 types.hydro 3665 0 0 200 4 2
-// @loc types.hydro:3570
+// @hydro-local dialog_layout tree *Tree types.hydro 3574 0 0 0 8 3
+// @hydro-local dialog_layout d *OverlayDialog types.hydro 3575 1 0 0 8 6
+// @hydro-local dialog_layout vw i32 types.hydro 3576 0 0 8 4 2
+// @hydro-local dialog_layout vh i32 types.hydro 3577 0 0 16 4 2
+// @hydro-local dialog_layout dw i32 types.hydro 3588 1 2 0 4 6
+// @hydro-local dialog_layout ts i32 types.hydro 3602 0 0 24 4 2
+// @hydro-local dialog_layout text_w i32 types.hydro 3603 0 0 32 4 2
+// @hydro-local dialog_layout char_w i32 types.hydro 3605 0 0 40 4 2
+// @hydro-local dialog_layout chars_per_line i32 types.hydro 3606 0 0 48 4 2
+// @hydro-local dialog_layout body_lines i32 types.hydro 3608 1 3 0 4 6
+// @hydro-local dialog_layout col_c i32 types.hydro 3611 1 1 0 4 6
+// @hydro-local dialog_layout blen u64 types.hydro 3612 0 0 56 8 2
+// @hydro-local dialog_layout i u64 types.hydro 3613 1 4 0 8 4
+// @hydro-local dialog_layout ch u8 types.hydro 3614 0 0 64 1 2
+// @hydro-local dialog_layout line_h i32 types.hydro 3627 0 0 72 4 2
+// @hydro-local dialog_layout body_h i32 types.hydro 3628 0 0 80 4 2
+// @hydro-local dialog_layout title_band i32 types.hydro 3630 0 0 88 4 2
+// @hydro-local dialog_layout content_h i32 types.hydro 3632 0 0 96 4 2
+// @hydro-local dialog_layout dh i32 types.hydro 3634 0 0 104 4 2
+// @hydro-local dialog_layout max_dh i32 types.hydro 3636 0 0 112 4 2
+// @hydro-local dialog_layout solved Rect types.hydro 3640 0 0 120 16 2
+// @hydro-local dialog_layout dx i32 types.hydro 3642 0 0 136 4 2
+// @hydro-local dialog_layout dy i32 types.hydro 3643 0 0 144 4 2
+// @hydro-local dialog_layout hdr const*Node types.hydro 3646 0 0 152 8 2
+// @hydro-local dialog_layout hdr_bot i32 types.hydro 3647 0 0 160 4 2
+// @hydro-local dialog_layout avail_h i32 types.hydro 3653 0 0 168 4 2
+// @hydro-local dialog_layout btn_h i32 types.hydro 3665 0 0 176 4 2
+// @hydro-local dialog_layout conf_w i32 types.hydro 3667 0 0 184 4 2
+// @hydro-local dialog_layout canc_w i32 types.hydro 3668 0 0 192 4 2
+// @hydro-local dialog_layout btn_y i32 types.hydro 3669 0 0 200 4 2
+// @loc types.hydro:3574
 align 4
 dialog_layout:
     do
@@ -17270,43 +17293,43 @@ dialog_layout:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l11: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u8[16], l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, e0: u64, e1: u64), outargs 48, align 16
             mem64[stack + frame.l0] = a0
-        // @loc types.hydro:3571
+        // @loc types.hydro:3575
             t0 = mem64[stack + frame.l0]
             t0 += 3776
             r_s0 := t0
-        // @loc types.hydro:3572
+        // @loc types.hydro:3576
             t0 = mem64[stack + frame.l0]
             t0 = smem32[t0 + 108]
             mem64[stack + frame.l2] = t0
-        // @loc types.hydro:3573
+        // @loc types.hydro:3577
             t0 = mem64[stack + frame.l0]
             t0 = smem32[t0 + 112]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3574
+        // @loc types.hydro:3578
             t0 = mem64[stack + frame.l2]
             if t0 <=s 0 then
             t0 = 800
             mem64[stack + frame.l2] = t0
             end
-        // @loc types.hydro:3575
+        // @loc types.hydro:3579
             t0 = mem64[stack + frame.l3]
             if t0 <=s 0 then
             t0 = 540
             mem64[stack + frame.l3] = t0
             end
-        // @loc types.hydro:3577
+        // @loc types.hydro:3581
             t0 = mem8[r_s0 + 10]
             if t0 == 0 then
-                goto .L204
+                goto .L205
             end
             t0 := r_s0
             t0 += 16
             t0 = mem8[t0]
             if t0 ~= 3 then
-                goto .L203
+                goto .L204
             end
-            .L204:
-        // @loc types.hydro:3578
+            .L205:
+        // @loc types.hydro:3582
             t0 := r_s0
             t0 += 16
             t0 += 8
@@ -17314,7 +17337,7 @@ dialog_layout:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3579
+        // @loc types.hydro:3583
             t0 := r_s0
             t0 += 16
             t0 += 12
@@ -17322,7 +17345,7 @@ dialog_layout:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3580
+        // @loc types.hydro:3584
             t0 := r_s0
             t0 += 16
             t0 += 16
@@ -17330,7 +17353,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3581
+        // @loc types.hydro:3585
             t0 := r_s0
             t0 += 16
             t0 += 20
@@ -17338,10 +17361,10 @@ dialog_layout:
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L203:
-        // @loc types.hydro:3584
+            .L204:
+        // @loc types.hydro:3588
             r_s2 = 400
-        // @loc types.hydro:3585
+        // @loc types.hydro:3589
             t0 = mem64[stack + frame.l2]
             t0 -= 32
             t0 = sext32(t0)
@@ -17351,75 +17374,75 @@ dialog_layout:
             t0 = sext32(t0)
             r_s2 := t0
             end
-        // @loc types.hydro:3586
+        // @loc types.hydro:3590
             if r_s2 <s 260 then
             r_s2 = 260
             end
-        // @loc types.hydro:3587
+        // @loc types.hydro:3591
             t0 = mem8[r_s0 + 10]
             if t0 ~= 0 then
-        // @loc types.hydro:3588
+        // @loc types.hydro:3592
             t0 := r_s0
             t0 += 16
             t0 = mem8[t0 + 2]
             t1 = 4
             t0 &= t1
             if t0 == 0 then
-                goto .L205
+                goto .L206
             end
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 16]
             if t0 <=s r_s2 then
-                goto .L205
+                goto .L206
             end
-        // @loc types.hydro:3589
+        // @loc types.hydro:3593
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 16]
             r_s2 := t0
-            .L205:
-        // @loc types.hydro:3591
+            .L206:
+        // @loc types.hydro:3595
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 36]
             if t0 <=s 0 then
-                goto .L206
+                goto .L207
             end
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 36]
             if r_s2 >=s t0 then
-                goto .L206
+                goto .L207
             end
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 36]
             r_s2 := t0
-            .L206:
-        // @loc types.hydro:3592
+            .L207:
+        // @loc types.hydro:3596
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 40]
             if t0 <=s 0 then
-                goto .L207
+                goto .L208
             end
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 40]
             if r_s2 <=s t0 then
-                goto .L207
+                goto .L208
             end
             t0 := r_s0
             t0 += 16
             t0 = smem32[t0 + 40]
             r_s2 := t0
-            .L207:
-        // @loc types.hydro:3593
+            .L208:
+        // @loc types.hydro:3597
             if r_s2 <s 220 then
             r_s2 = 220
             end
-        // @loc types.hydro:3594
+        // @loc types.hydro:3598
             t0 = mem64[stack + frame.l2]
             t0 -= 16
             t0 = sext32(t0)
@@ -17430,31 +17453,31 @@ dialog_layout:
             r_s2 := t0
             end
             end
-        // @loc types.hydro:3598
+        // @loc types.hydro:3602
             t0 = mem64[stack + frame.l0]
             t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:3599
+        // @loc types.hydro:3603
             t0 := r_s2
             t0 -= 98
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:3600
+        // @loc types.hydro:3604
             t0 = mem64[stack + frame.l6]
             if t0 <s 120 then
             t0 = 120
             mem64[stack + frame.l6] = t0
             end
-        // @loc types.hydro:3601
+        // @loc types.hydro:3605
             t0 = 7
             t1 = mem64[stack + frame.l5]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:3602
+        // @loc types.hydro:3606
             t0 = mem64[stack + frame.l6]
             a0 := t0
             t0 = mem64[stack + frame.l7]
@@ -17463,35 +17486,35 @@ dialog_layout:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:3603
+        // @loc types.hydro:3607
             t0 = mem64[stack + frame.l8]
             if t0 <s 16 then
             t0 = 16
             mem64[stack + frame.l8] = t0
             end
-        // @loc types.hydro:3604
+        // @loc types.hydro:3608
             r_s3 = 0
-        // @loc types.hydro:3605
+        // @loc types.hydro:3609
             t0 = mem8[r_s0 + 5]
             if t0 >u 0 then
-        // @loc types.hydro:3606
+        // @loc types.hydro:3610
             r_s3 = 1
-        // @loc types.hydro:3607
+        // @loc types.hydro:3611
             r_s1 = 0
-        // @loc types.hydro:3608
+        // @loc types.hydro:3612
             t0 = mem8[r_s0 + 5]
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:3609
+        // @loc types.hydro:3613
             t0 = 0
             r_s4 := t0
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
-            .L208:
+            .L209:
             t1 = mem64[stack + frame.e0]
             if r_s4 >=u t1 then
-                goto .L210
+                goto .L211
             end
-        // @loc types.hydro:3610
+        // @loc types.hydro:3614
             t0 := r_s0
             t0 += 172
             mem64[stack + frame.e1] = t0
@@ -17500,34 +17523,34 @@ dialog_layout:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:3611
+        // @loc types.hydro:3615
             t0 = mem64[stack + frame.l13]
             if t0 == 10 then
-        // @loc types.hydro:3612
+        // @loc types.hydro:3616
             r_s3 += 1
             r_s3 = sext32(r_s3)
-        // @loc types.hydro:3613
+        // @loc types.hydro:3617
             r_s1 = 0
             else
-        // @loc types.hydro:3615
+        // @loc types.hydro:3619
             r_s1 += 1
             r_s1 = sext32(r_s1)
-        // @loc types.hydro:3616
+        // @loc types.hydro:3620
             t0 = mem64[stack + frame.l8]
             if r_s1 >=s t0 then
-        // @loc types.hydro:3617
+        // @loc types.hydro:3621
             r_s3 += 1
             r_s3 = sext32(r_s3)
-        // @loc types.hydro:3618
+        // @loc types.hydro:3622
             r_s1 = 0
             end
             end
-            .L209:
-            r_s4 += 1
-            goto .L208
             .L210:
+            r_s4 += 1
+            goto .L209
+            .L211:
             end
-        // @loc types.hydro:3623
+        // @loc types.hydro:3627
             t0 = 18
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
@@ -17539,13 +17562,13 @@ dialog_layout:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:3624
+        // @loc types.hydro:3628
             t0 := r_s3
             t1 = mem64[stack + frame.l14]
             t0 *= t1
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:3625
+        // @loc types.hydro:3629
             t0 = mem64[stack + frame.l15]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
@@ -17559,58 +17582,58 @@ dialog_layout:
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
             end
-        // @loc types.hydro:3626
+        // @loc types.hydro:3630
             t0 = 28
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:3627
+        // @loc types.hydro:3631
             t0 = mem64[stack + frame.l5]
             if t0 >s 0 then
             t0 = 32
             mem64[stack + frame.l16] = t0
             end
-        // @loc types.hydro:3628
+        // @loc types.hydro:3632
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.l15]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc types.hydro:3629
+        // @loc types.hydro:3633
             t0 = mem64[stack + frame.l17]
             if t0 <s 48 then
             t0 = 48
             mem64[stack + frame.l17] = t0
             end
-        // @loc types.hydro:3630
+        // @loc types.hydro:3634
             t0 = mem64[stack + frame.l17]
             t0 += 80
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
-        // @loc types.hydro:3631
+        // @loc types.hydro:3635
             t0 = mem64[stack + frame.l18]
             if t0 <s 152 then
             t0 = 152
             mem64[stack + frame.l18] = t0
             end
-        // @loc types.hydro:3632
+        // @loc types.hydro:3636
             t0 = mem64[stack + frame.l3]
             t0 -= 32
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
-        // @loc types.hydro:3633
+        // @loc types.hydro:3637
             t0 = mem64[stack + frame.l19]
             if t0 <s 152 then
             t0 = 152
             mem64[stack + frame.l19] = t0
             end
-        // @loc types.hydro:3634
+        // @loc types.hydro:3638
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.l19]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.l18] = t0
             end
-        // @loc types.hydro:3636
-        // @loc types.hydro:3637
+        // @loc types.hydro:3640
+        // @loc types.hydro:3641
             t0 := r_s0
             t0 += 16
             a0 := t0
@@ -17637,31 +17660,31 @@ dialog_layout:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 11] = t0
-        // @loc types.hydro:3638
+        // @loc types.hydro:3642
             addr_stack @t0, frame.l20
             t0 = smem32[t0]
             mem64[stack + frame.l21] = t0
-        // @loc types.hydro:3639
+        // @loc types.hydro:3643
             addr_stack @t0, frame.l20
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l22] = t0
-        // @loc types.hydro:3641
+        // @loc types.hydro:3645
             a0 = mem64[stack + frame.l0]
             invoke dialog_is_sheet
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:3642
+        // @loc types.hydro:3646
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l0]
             t0 = smem32[t0 + 48]
-            t1 = 620
+            t1 = 624
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l23] = t0
-        // @loc types.hydro:3643
+        // @loc types.hydro:3647
             t0 = mem64[stack + frame.l23]
             t0 += 244
             t0 = smem32[t0 + 4]
@@ -17674,28 +17697,28 @@ dialog_layout:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
-        // @loc types.hydro:3644
+        // @loc types.hydro:3648
             t0 = mem64[stack + frame.l18]
             if t0 <s 164 then
             t0 = 164
             mem64[stack + frame.l18] = t0
             end
-        // @loc types.hydro:3645
+        // @loc types.hydro:3649
             t0 = mem64[stack + frame.l2]
             t0 -= r_s2
             t0 = sext32(t0)
             t0 >>>= 1
             mem64[stack + frame.l21] = t0
-        // @loc types.hydro:3646
+        // @loc types.hydro:3650
             t0 = mem64[stack + frame.l21]
             if t0 <s 8 then
             t0 = 8
             mem64[stack + frame.l21] = t0
             end
-        // @loc types.hydro:3647
+        // @loc types.hydro:3651
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.l22] = t0
-        // @loc types.hydro:3648
+        // @loc types.hydro:3652
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.l18]
             t0 += t1
@@ -17707,7 +17730,7 @@ dialog_layout:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
-        // @loc types.hydro:3649
+        // @loc types.hydro:3653
             t0 = mem64[stack + frame.l3]
             t0 -= 8
             t0 = sext32(t0)
@@ -17715,23 +17738,23 @@ dialog_layout:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l25] = t0
-        // @loc types.hydro:3650
+        // @loc types.hydro:3654
             t0 = mem64[stack + frame.l25]
             if t0 >=s 140 then
-        // @loc types.hydro:3651
+        // @loc types.hydro:3655
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.l18] = t0
             end
             end
             end
-        // @loc types.hydro:3656
+        // @loc types.hydro:3660
             t0 := r_s0
             t0 += 60
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3657
+        // @loc types.hydro:3661
             t0 := r_s0
             t0 += 60
             t0 += 4
@@ -17739,7 +17762,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3658
+        // @loc types.hydro:3662
             t0 := r_s0
             t0 += 60
             t0 += 8
@@ -17747,7 +17770,7 @@ dialog_layout:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3659
+        // @loc types.hydro:3663
             t0 := r_s0
             t0 += 60
             t0 += 12
@@ -17755,22 +17778,22 @@ dialog_layout:
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3661
+        // @loc types.hydro:3665
             t0 = 30
             mem64[stack + frame.l26] = t0
-        // @loc types.hydro:3662
+        // @loc types.hydro:3666
             t0 = mem64[stack + frame.l5]
             if t0 >s 0 then
             t0 = 32
             mem64[stack + frame.l26] = t0
             end
-        // @loc types.hydro:3663
+        // @loc types.hydro:3667
             t0 = 104
             mem64[stack + frame.l27] = t0
-        // @loc types.hydro:3664
+        // @loc types.hydro:3668
             t0 = 88
             mem64[stack + frame.l28] = t0
-        // @loc types.hydro:3665
+        // @loc types.hydro:3669
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.l18]
             t0 += t1
@@ -17781,7 +17804,7 @@ dialog_layout:
             t0 -= 14
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
-        // @loc types.hydro:3666
+        // @loc types.hydro:3670
             t0 := r_s0
             t0 += 92
             mem64[stack + frame.e0] = t0
@@ -17795,7 +17818,7 @@ dialog_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3667
+        // @loc types.hydro:3671
             t0 := r_s0
             t0 += 92
             t0 += 4
@@ -17803,7 +17826,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3668
+        // @loc types.hydro:3672
             t0 := r_s0
             t0 += 92
             t0 += 8
@@ -17811,7 +17834,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3669
+        // @loc types.hydro:3673
             t0 := r_s0
             t0 += 92
             t0 += 12
@@ -17819,7 +17842,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3671
+        // @loc types.hydro:3675
             t0 := r_s0
             t0 += 76
             mem64[stack + frame.e0] = t0
@@ -17833,7 +17856,7 @@ dialog_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3672
+        // @loc types.hydro:3676
             t0 := r_s0
             t0 += 76
             t0 += 4
@@ -17841,7 +17864,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l29]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3673
+        // @loc types.hydro:3677
             t0 := r_s0
             t0 += 76
             t0 += 8
@@ -17849,7 +17872,7 @@ dialog_layout:
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3674
+        // @loc types.hydro:3678
             t0 := r_s0
             t0 += 76
             t0 += 12
@@ -17862,12 +17885,12 @@ dialog_layout:
         ret
     end
 
-// @hydro-local dialog_show_placed tree *Tree types.hydro 3677 1 2 0 8 7
-// @hydro-local dialog_show_placed spec const*DialogSpec types.hydro 3677 1 1 0 8 7
-// @hydro-local dialog_show_placed place const*MenuPlaceSpec types.hydro 3677 1 3 0 8 7
-// @hydro-local dialog_show_placed d *OverlayDialog types.hydro 3683 1 0 0 8 6
-// @hydro-local dialog_show_placed use_place bool types.hydro 3710 1 4 0 1 6
-// @loc types.hydro:3677
+// @hydro-local dialog_show_placed tree *Tree types.hydro 3681 1 2 0 8 7
+// @hydro-local dialog_show_placed spec const*DialogSpec types.hydro 3681 1 1 0 8 7
+// @hydro-local dialog_show_placed place const*MenuPlaceSpec types.hydro 3681 1 3 0 8 7
+// @hydro-local dialog_show_placed d *OverlayDialog types.hydro 3687 1 0 0 8 6
+// @hydro-local dialog_show_placed use_place bool types.hydro 3714 1 4 0 1 6
+// @loc types.hydro:3681
 align 4
 dialog_show_placed:
     do
@@ -17879,23 +17902,23 @@ dialog_show_placed:
             r_s2 := a0
             r_s1 := a1
             r_s3 := a2
-        // @loc types.hydro:3678
+        // @loc types.hydro:3682
             a0 := r_s2
             invoke menu_dismiss_immediate
-        // @loc types.hydro:3679
+        // @loc types.hydro:3683
             a0 := r_s2
             invoke popover_dismiss_immediate
-        // @loc types.hydro:3680
+        // @loc types.hydro:3684
             a0 := r_s2
             invoke file_chooser_dismiss_immediate
-        // @loc types.hydro:3681
+        // @loc types.hydro:3685
             a0 := r_s2
             invoke clear_tooltip_immediate
-        // @loc types.hydro:3683
+        // @loc types.hydro:3687
             t0 := r_s2
             t0 += 3776
             r_s0 := t0
-        // @loc types.hydro:3684
+        // @loc types.hydro:3688
             t0 := r_s0
             t0 += 108
             mem64[stack + frame.e0] = t0
@@ -17912,7 +17935,7 @@ dialog_show_placed:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 4] = t0
-        // @loc types.hydro:3685
+        // @loc types.hydro:3689
             t0 := r_s0
             t0 += 172
             mem64[stack + frame.e0] = t0
@@ -17929,7 +17952,7 @@ dialog_show_placed:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 5] = t0
-        // @loc types.hydro:3686
+        // @loc types.hydro:3690
             t0 := r_s0
             t0 += 364
             mem64[stack + frame.e0] = t0
@@ -17946,16 +17969,16 @@ dialog_show_placed:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 6] = t0
-        // @loc types.hydro:3687
+        // @loc types.hydro:3691
             t0 = mem64[r_s1 + 56]
             if t0 <=u 0 then
-                goto .L211
+                goto .L212
             end
             t0 = mem64[r_s1 + 48]
             if t0 == 0 then
-                goto .L211
+                goto .L212
             end
-        // @loc types.hydro:3688
+        // @loc types.hydro:3692
             t0 := r_s0
             t0 += 404
             mem64[stack + frame.e0] = t0
@@ -17972,9 +17995,9 @@ dialog_show_placed:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 7] = t0
-            goto .L212
-            .L211:
-        // @loc types.hydro:3690
+            goto .L213
+            .L212:
+        // @loc types.hydro:3694
             t0 := r_s0
             t0 += 404
             mem64[stack + frame.e0] = t0
@@ -17983,24 +18006,24 @@ dialog_show_placed:
             t0 += t1
             a0 := t0
             a1 = 24
-            addr.near @t0, _hstr_14372
+            addr.near @t0, _hstr_14397
             a2 := t0
             a3 = 6
             invoke copy_clamped
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 7] = t0
-            .L212:
-        // @loc types.hydro:3692
+            .L213:
+        // @loc types.hydro:3696
             t0 = mem64[r_s1 + 72]
             if t0 <=u 0 then
-                goto .L213
+                goto .L214
             end
             t0 = mem64[r_s1 + 64]
             if t0 == 0 then
-                goto .L213
+                goto .L214
             end
-        // @loc types.hydro:3693
+        // @loc types.hydro:3697
             t0 := r_s0
             t0 += 428
             mem64[stack + frame.e0] = t0
@@ -18017,9 +18040,9 @@ dialog_show_placed:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 8] = t0
-            goto .L214
-            .L213:
-        // @loc types.hydro:3695
+            goto .L215
+            .L214:
+        // @loc types.hydro:3699
             t0 := r_s0
             t0 += 428
             mem64[stack + frame.e0] = t0
@@ -18028,15 +18051,15 @@ dialog_show_placed:
             t0 += t1
             a0 := t0
             a1 = 24
-            addr.near @t0, _hstr_14414
+            addr.near @t0, _hstr_14439
             a2 := t0
             a3 = 2
             invoke copy_clamped
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 8] = t0
-            .L214:
-        // @loc types.hydro:3697
+            .L215:
+        // @loc types.hydro:3701
             t0 := r_s0
             t0 += 452
             mem64[stack + frame.e0] = t0
@@ -18053,36 +18076,36 @@ dialog_show_placed:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 9] = t0
-        // @loc types.hydro:3698
+        // @loc types.hydro:3702
             t0 = mem32[r_s1 + 96]
             if t0 ~= 0 then
-        // @loc types.hydro:3699
+        // @loc types.hydro:3703
             t0 = 1
             mem8[r_s0 + 1] = t0
-        // @loc types.hydro:3700
+        // @loc types.hydro:3704
             t0 = 1
             mem8[r_s0 + 13] = t0
-        // @loc types.hydro:3701
+        // @loc types.hydro:3705
             t0 = 0
             mem8[r_s0 + 14] = t0
             else
-        // @loc types.hydro:3703
+        // @loc types.hydro:3707
             t0 = 0
             mem8[r_s0 + 1] = t0
-        // @loc types.hydro:3704
+        // @loc types.hydro:3708
             t0 = 2
             mem8[r_s0 + 13] = t0
-        // @loc types.hydro:3705
+        // @loc types.hydro:3709
             t0 = 1
             mem8[r_s0 + 14] = t0
             end
-        // @loc types.hydro:3707
+        // @loc types.hydro:3711
             t0 = 0
             mem8[r_s0 + 12] = t0
-        // @loc types.hydro:3708
+        // @loc types.hydro:3712
             t0 = 0
             mem8[r_s0 + 15] = t0
-        // @loc types.hydro:3710
+        // @loc types.hydro:3714
             t0 := r_s3
             t1 = 0
             if t0 ~= t1 then
@@ -18091,30 +18114,30 @@ dialog_show_placed:
                 t0 = 0
             end
             r_s4 := t0
-        // @loc types.hydro:3711
+        // @loc types.hydro:3715
             if r_s4 ~= 0 then
-        // @loc types.hydro:3712
+        // @loc types.hydro:3716
             t0 := r_s0
             t0 += 16
             a0 := t0
             a1 := r_s3
             a2 = 15
             invoke copy_place_spec
-        // @loc types.hydro:3713
+        // @loc types.hydro:3717
             t0 = 1
             mem8[r_s0 + 10] = t0
             else
-        // @loc types.hydro:3715
+        // @loc types.hydro:3719
             t0 = 0
             mem8[r_s0 + 10] = t0
-        // @loc types.hydro:3716
+        // @loc types.hydro:3720
             t0 := r_s0
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3717
+        // @loc types.hydro:3721
             t0 := r_s0
             t0 += 16
             t0 += 1
@@ -18122,7 +18145,7 @@ dialog_show_placed:
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3718
+        // @loc types.hydro:3722
             t0 := r_s0
             t0 += 16
             t0 += 2
@@ -18130,7 +18153,7 @@ dialog_show_placed:
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3719
+        // @loc types.hydro:3723
             t0 := r_s0
             t0 += 16
             t0 += 3
@@ -18138,7 +18161,7 @@ dialog_show_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3720
+        // @loc types.hydro:3724
             t0 := r_s0
             t0 += 16
             t0 += 4
@@ -18150,7 +18173,7 @@ dialog_show_placed:
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3721
+        // @loc types.hydro:3725
             t0 := r_s0
             t0 += 16
             t0 += 4
@@ -18162,7 +18185,7 @@ dialog_show_placed:
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3722
+        // @loc types.hydro:3726
             t0 := r_s0
             t0 += 16
             t0 += 4
@@ -18174,7 +18197,7 @@ dialog_show_placed:
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3723
+        // @loc types.hydro:3727
             t0 := r_s0
             t0 += 16
             t0 += 4
@@ -18186,7 +18209,7 @@ dialog_show_placed:
             t0 = 15
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3724
+        // @loc types.hydro:3728
             t0 := r_s0
             t0 += 16
             t0 += 24
@@ -18194,7 +18217,7 @@ dialog_show_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3725
+        // @loc types.hydro:3729
             t0 := r_s0
             t0 += 16
             t0 += 28
@@ -18202,7 +18225,7 @@ dialog_show_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3726
+        // @loc types.hydro:3730
             t0 := r_s0
             t0 += 16
             t0 += 32
@@ -18210,7 +18233,7 @@ dialog_show_placed:
             t0 = 8
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3727
+        // @loc types.hydro:3731
             t0 := r_s0
             t0 += 16
             t0 += 36
@@ -18218,7 +18241,7 @@ dialog_show_placed:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3728
+        // @loc types.hydro:3732
             t0 := r_s0
             t0 += 16
             t0 += 40
@@ -18227,26 +18250,26 @@ dialog_show_placed:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc types.hydro:3731
+        // @loc types.hydro:3735
             a0 := r_s2
             invoke dialog_layout
-        // @loc types.hydro:3733
+        // @loc types.hydro:3737
             t0 = 0
             mem8[r_s0 + 2] = t0
-        // @loc types.hydro:3734
+        // @loc types.hydro:3738
             t0 = 0
             mem8[r_s0 + 3] = t0
-        // @loc types.hydro:3735
+        // @loc types.hydro:3739
             t0 = 1
             mem8[r_s0] = t0
-        // @loc types.hydro:3736
+        // @loc types.hydro:3740
             a0 := r_s2
             t0 := r_s0
             t0 += 504
             a1 := t0
             movi @a2, 120000000
             invoke overlay_anim_start_open
-        // @loc types.hydro:3737
+        // @loc types.hydro:3741
             t0 = 1
             mem32[r_s2 + 200] = t0
         .ret:
@@ -18254,9 +18277,9 @@ dialog_show_placed:
         ret
     end
 
-// @hydro-local dialog_show tree *Tree types.hydro 3740 1 0 0 8 7
-// @hydro-local dialog_show spec const*DialogSpec types.hydro 3740 1 1 0 8 7
-// @loc types.hydro:3740
+// @hydro-local dialog_show tree *Tree types.hydro 3744 1 0 0 8 7
+// @hydro-local dialog_show spec const*DialogSpec types.hydro 3744 1 1 0 8 7
+// @loc types.hydro:3744
 align 4
 dialog_show:
     do
@@ -18267,7 +18290,7 @@ dialog_show:
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc types.hydro:3741
+        // @loc types.hydro:3745
             a0 := r_s0
             a1 := r_s1
             t0 = 0
@@ -18278,8 +18301,8 @@ dialog_show:
         ret
     end
 
-// @hydro-local dialog_dismiss_immediate tree *Tree types.hydro 3744 1 0 0 8 7
-// @loc types.hydro:3744
+// @hydro-local dialog_dismiss_immediate tree *Tree types.hydro 3748 1 0 0 8 7
+// @loc types.hydro:3748
 align 4
 dialog_dismiss_immediate:
     do
@@ -18289,19 +18312,19 @@ dialog_dismiss_immediate:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3745
+        // @loc types.hydro:3749
             t0 := r_s0
             t0 += 3776
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3746
+        // @loc types.hydro:3750
             t0 := r_s0
             t0 += 3776
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3747
+        // @loc types.hydro:3751
             t0 := r_s0
             t0 += 3776
             t0 += 2
@@ -18309,7 +18332,7 @@ dialog_dismiss_immediate:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3748
+        // @loc types.hydro:3752
             t0 := r_s0
             t0 += 3776
             t0 += 3
@@ -18317,13 +18340,13 @@ dialog_dismiss_immediate:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3749
+        // @loc types.hydro:3753
             t0 := r_s0
             t0 += 3776
             t0 += 504
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:3750
+        // @loc types.hydro:3754
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -18332,8 +18355,8 @@ dialog_dismiss_immediate:
         ret
     end
 
-// @hydro-local dialog_dismiss tree *Tree types.hydro 3754 1 0 0 8 7
-// @loc types.hydro:3754
+// @hydro-local dialog_dismiss tree *Tree types.hydro 3758 1 0 0 8 7
+// @loc types.hydro:3758
 align 4
 dialog_dismiss:
     do
@@ -18343,12 +18366,12 @@ dialog_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3755
+        // @loc types.hydro:3759
             t0 := r_s0
             t0 += 3776
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3756
+        // @loc types.hydro:3760
             t0 := r_s0
             t0 += 3776
             t0 += 2
@@ -18356,7 +18379,7 @@ dialog_dismiss:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3757
+        // @loc types.hydro:3761
             t0 := r_s0
             t0 += 3776
             t0 += 3
@@ -18364,7 +18387,7 @@ dialog_dismiss:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3758
+        // @loc types.hydro:3762
             a0 := r_s0
             t0 := r_s0
             t0 += 3776
@@ -18374,18 +18397,18 @@ dialog_dismiss:
             invoke overlay_anim_start_close
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:3759
+        // @loc types.hydro:3763
             t0 = 1
             mem32[r_s0 + 200] = t0
             else
-        // @loc types.hydro:3761
+        // @loc types.hydro:3765
             t0 := r_s0
             t0 += 3776
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3762
+        // @loc types.hydro:3766
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -18395,13 +18418,13 @@ dialog_dismiss:
         ret
     end
 
-// @hydro-local copy_clamped_u16 dst *u8 types.hydro 3771 1 2 0 8 7
-// @hydro-local copy_clamped_u16 cap u64 types.hydro 3771 1 4 0 8 7
-// @hydro-local copy_clamped_u16 src const*u8 types.hydro 3771 1 1 0 8 7
-// @hydro-local copy_clamped_u16 len u64 types.hydro 3771 0 0 0 8 3
-// @hydro-local copy_clamped_u16 n u64 types.hydro 3775 1 3 0 8 6
-// @hydro-local copy_clamped_u16 i u64 types.hydro 3777 1 0 0 8 4
-// @loc types.hydro:3771
+// @hydro-local copy_clamped_u16 dst *u8 types.hydro 3775 1 2 0 8 7
+// @hydro-local copy_clamped_u16 cap u64 types.hydro 3775 1 4 0 8 7
+// @hydro-local copy_clamped_u16 src const*u8 types.hydro 3775 1 1 0 8 7
+// @hydro-local copy_clamped_u16 len u64 types.hydro 3775 0 0 0 8 3
+// @hydro-local copy_clamped_u16 n u64 types.hydro 3779 1 3 0 8 6
+// @hydro-local copy_clamped_u16 i u64 types.hydro 3781 1 0 0 8 4
+// @loc types.hydro:3775
 align 4
 copy_clamped_u16:
     do
@@ -18414,45 +18437,45 @@ copy_clamped_u16:
             r_s4 := a1
             r_s1 := a2
             mem64[stack + frame.l3] = a3
-        // @loc types.hydro:3772
+        // @loc types.hydro:3776
             t0 := r_s1
             if t0 == 0 then
-                goto .L216
+                goto .L217
             end
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
-                goto .L215
+                goto .L216
             end
-            .L216:
-        // @loc types.hydro:3773
+            .L217:
+        // @loc types.hydro:3777
             t0 = 0
             r0 := t0
             goto .ret
-            .L215:
-        // @loc types.hydro:3775
+            .L216:
+        // @loc types.hydro:3779
             r_s3 = mem64[stack + frame.l3]
-        // @loc types.hydro:3776
+        // @loc types.hydro:3780
             if r_s3 >u r_s4 then
             r_s3 := r_s4
             end
-        // @loc types.hydro:3777
+        // @loc types.hydro:3781
             t0 = 0
             r_s0 := t0
             t0 := r_s3
             mem64[stack + frame.e0] = t0
-            .L217:
+            .L218:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L219
+                goto .L220
             end
-        // @loc types.hydro:3778
+        // @loc types.hydro:3782
             t0 = mem8[r_s1 + r_s0]
             mem8[r_s2 + r_s0] = t0
-            .L218:
-            r_s0 += 1
-            goto .L217
             .L219:
-        // @loc types.hydro:3780
+            r_s0 += 1
+            goto .L218
+            .L220:
+        // @loc types.hydro:3784
             t0 := r_s3
             t0 = zext16(t0)
             r0 := t0
@@ -18461,24 +18484,24 @@ copy_clamped_u16:
         ret
     end
 
-// @hydro-local file_chooser_layout tree *Tree types.hydro 3783 0 0 0 8 3
-// @hydro-local file_chooser_layout fc *OverlayFileChooser types.hydro 3784 1 0 0 8 6
-// @hydro-local file_chooser_layout vw i32 types.hydro 3785 0 0 8 4 2
-// @hydro-local file_chooser_layout vh i32 types.hydro 3786 0 0 16 4 2
-// @hydro-local file_chooser_layout cw i32 types.hydro 3790 1 2 0 4 6
-// @hydro-local file_chooser_layout ch i32 types.hydro 3793 1 1 0 4 6
-// @hydro-local file_chooser_layout cx i32 types.hydro 3797 1 3 0 4 6
-// @hydro-local file_chooser_layout cy i32 types.hydro 3798 1 4 0 4 6
-// @hydro-local file_chooser_layout hdr const*Node types.hydro 3803 0 0 24 8 2
-// @hydro-local file_chooser_layout hdr_bot i32 types.hydro 3804 0 0 32 4 2
-// @hydro-local file_chooser_layout avail_h i32 types.hydro 3805 0 0 40 4 2
-// @hydro-local file_chooser_layout lh i32 types.hydro 3827 0 0 48 4 2
-// @hydro-local file_chooser_layout btn_h i32 types.hydro 3832 0 0 56 4 2
-// @hydro-local file_chooser_layout conf_w i32 types.hydro 3833 0 0 64 4 2
-// @hydro-local file_chooser_layout canc_w i32 types.hydro 3834 0 0 72 4 2
-// @hydro-local file_chooser_layout btn_y i32 types.hydro 3835 0 0 80 4 2
-// @hydro-local file_chooser_layout iw i32 types.hydro 3849 0 0 88 4 2
-// @loc types.hydro:3783
+// @hydro-local file_chooser_layout tree *Tree types.hydro 3787 0 0 0 8 3
+// @hydro-local file_chooser_layout fc *OverlayFileChooser types.hydro 3788 1 0 0 8 6
+// @hydro-local file_chooser_layout vw i32 types.hydro 3789 0 0 8 4 2
+// @hydro-local file_chooser_layout vh i32 types.hydro 3790 0 0 16 4 2
+// @hydro-local file_chooser_layout cw i32 types.hydro 3794 1 2 0 4 6
+// @hydro-local file_chooser_layout ch i32 types.hydro 3797 1 1 0 4 6
+// @hydro-local file_chooser_layout cx i32 types.hydro 3801 1 3 0 4 6
+// @hydro-local file_chooser_layout cy i32 types.hydro 3802 1 4 0 4 6
+// @hydro-local file_chooser_layout hdr const*Node types.hydro 3807 0 0 24 8 2
+// @hydro-local file_chooser_layout hdr_bot i32 types.hydro 3808 0 0 32 4 2
+// @hydro-local file_chooser_layout avail_h i32 types.hydro 3809 0 0 40 4 2
+// @hydro-local file_chooser_layout lh i32 types.hydro 3831 0 0 48 4 2
+// @hydro-local file_chooser_layout btn_h i32 types.hydro 3836 0 0 56 4 2
+// @hydro-local file_chooser_layout conf_w i32 types.hydro 3837 0 0 64 4 2
+// @hydro-local file_chooser_layout canc_w i32 types.hydro 3838 0 0 72 4 2
+// @hydro-local file_chooser_layout btn_y i32 types.hydro 3839 0 0 80 4 2
+// @hydro-local file_chooser_layout iw i32 types.hydro 3853 0 0 88 4 2
+// @loc types.hydro:3787
 align 4
 file_chooser_layout:
     do
@@ -18488,94 +18511,94 @@ file_chooser_layout:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, e0: u64), align 16
             mem64[stack + frame.l0] = a0
-        // @loc types.hydro:3784
+        // @loc types.hydro:3788
             t0 = mem64[stack + frame.l0]
             t1 = 4312
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:3785
+        // @loc types.hydro:3789
             t0 = mem64[stack + frame.l0]
             t0 = smem32[t0 + 108]
             mem64[stack + frame.l2] = t0
-        // @loc types.hydro:3786
+        // @loc types.hydro:3790
             t0 = mem64[stack + frame.l0]
             t0 = smem32[t0 + 112]
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3787
+        // @loc types.hydro:3791
             t0 = mem64[stack + frame.l2]
             if t0 <=s 0 then
             t0 = 800
             mem64[stack + frame.l2] = t0
             end
-        // @loc types.hydro:3788
+        // @loc types.hydro:3792
             t0 = mem64[stack + frame.l3]
             if t0 <=s 0 then
             t0 = 540
             mem64[stack + frame.l3] = t0
             end
-        // @loc types.hydro:3790
+        // @loc types.hydro:3794
             t0 = mem64[stack + frame.l2]
             t0 -= 40
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc types.hydro:3791
+        // @loc types.hydro:3795
             if r_s2 >s 480 then
             r_s2 = 480
             end
-        // @loc types.hydro:3792
+        // @loc types.hydro:3796
             if r_s2 <s 280 then
             r_s2 = 280
             end
-        // @loc types.hydro:3793
+        // @loc types.hydro:3797
             t0 = mem64[stack + frame.l3]
             t0 -= 40
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc types.hydro:3794
+        // @loc types.hydro:3798
             if r_s1 >s 360 then
             r_s1 = 360
             end
-        // @loc types.hydro:3795
+        // @loc types.hydro:3799
             if r_s1 <s 220 then
             r_s1 = 220
             end
-        // @loc types.hydro:3797
+        // @loc types.hydro:3801
             t0 = mem64[stack + frame.l2]
             t0 -= r_s2
             t0 = sext32(t0)
             t0 >>>= 1
             r_s3 := t0
-        // @loc types.hydro:3798
+        // @loc types.hydro:3802
             t0 = mem64[stack + frame.l3]
             t0 -= r_s1
             t0 = sext32(t0)
             t0 >>>= 1
             r_s4 := t0
-        // @loc types.hydro:3799
+        // @loc types.hydro:3803
             if r_s3 <s 8 then
             r_s3 = 8
             end
-        // @loc types.hydro:3800
+        // @loc types.hydro:3804
             if r_s4 <s 8 then
             r_s4 = 8
             end
-        // @loc types.hydro:3802
+        // @loc types.hydro:3806
             a0 = mem64[stack + frame.l0]
             invoke chooser_is_sheet
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:3803
+        // @loc types.hydro:3807
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l0]
             t0 = smem32[t0 + 48]
-            t1 = 620
+            t1 = 624
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:3804
+        // @loc types.hydro:3808
             t0 = mem64[stack + frame.l8]
             t0 += 244
             t0 = smem32[t0 + 4]
@@ -18588,7 +18611,7 @@ file_chooser_layout:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:3805
+        // @loc types.hydro:3809
             t0 = mem64[stack + frame.l3]
             t0 -= 12
             t0 = sext32(t0)
@@ -18596,26 +18619,26 @@ file_chooser_layout:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:3806
+        // @loc types.hydro:3810
             t0 = mem64[stack + frame.l10]
             if t0 >=s 220 then
-        // @loc types.hydro:3807
+        // @loc types.hydro:3811
             t0 = mem64[stack + frame.l10]
             if r_s1 >s t0 then
             r_s1 = mem64[stack + frame.l10]
             end
-        // @loc types.hydro:3808
+        // @loc types.hydro:3812
             r_s4 = mem64[stack + frame.l9]
             end
             end
-        // @loc types.hydro:3812
+        // @loc types.hydro:3816
             t0 := r_s0
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3813
+        // @loc types.hydro:3817
             t0 := r_s0
             t0 += 40
             t0 += 4
@@ -18623,7 +18646,7 @@ file_chooser_layout:
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3814
+        // @loc types.hydro:3818
             t0 := r_s0
             t0 += 40
             t0 += 8
@@ -18631,7 +18654,7 @@ file_chooser_layout:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3815
+        // @loc types.hydro:3819
             t0 := r_s0
             t0 += 40
             t0 += 12
@@ -18639,7 +18662,7 @@ file_chooser_layout:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3818
+        // @loc types.hydro:3822
             t0 := r_s0
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -18648,7 +18671,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3819
+        // @loc types.hydro:3823
             t0 := r_s0
             t0 += 56
             t0 += 4
@@ -18658,7 +18681,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3820
+        // @loc types.hydro:3824
             t0 := r_s0
             t0 += 56
             t0 += 8
@@ -18666,7 +18689,7 @@ file_chooser_layout:
             t0 = 28
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3821
+        // @loc types.hydro:3825
             t0 := r_s0
             t0 += 56
             t0 += 12
@@ -18674,7 +18697,7 @@ file_chooser_layout:
             t0 = 26
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3824
+        // @loc types.hydro:3828
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -18683,7 +18706,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3825
+        // @loc types.hydro:3829
             t0 := r_s0
             t0 += 72
             t0 += 4
@@ -18693,7 +18716,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3826
+        // @loc types.hydro:3830
             t0 := r_s0
             t0 += 72
             t0 += 8
@@ -18703,20 +18726,20 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3827
+        // @loc types.hydro:3831
             t0 := r_s1
             t0 -= 74
             t0 = sext32(t0)
             t0 -= 56
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:3828
+        // @loc types.hydro:3832
             t0 = mem64[stack + frame.l11]
             if t0 <s 28 then
             t0 = 28
             mem64[stack + frame.l11] = t0
             end
-        // @loc types.hydro:3829
+        // @loc types.hydro:3833
             t0 := r_s0
             t0 += 72
             t0 += 12
@@ -18724,16 +18747,16 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3832
+        // @loc types.hydro:3836
             t0 = 30
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:3833
+        // @loc types.hydro:3837
             t0 = 82
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:3834
+        // @loc types.hydro:3838
             t0 = 76
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:3835
+        // @loc types.hydro:3839
             t0 := r_s4
             t0 += r_s1
             t0 = sext32(t0)
@@ -18743,7 +18766,7 @@ file_chooser_layout:
             t0 -= 12
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:3837
+        // @loc types.hydro:3841
             t0 := r_s0
             t0 += 120
             mem64[stack + frame.e0] = t0
@@ -18757,7 +18780,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3838
+        // @loc types.hydro:3842
             t0 := r_s0
             t0 += 120
             t0 += 4
@@ -18765,7 +18788,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3839
+        // @loc types.hydro:3843
             t0 := r_s0
             t0 += 120
             t0 += 8
@@ -18773,7 +18796,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3840
+        // @loc types.hydro:3844
             t0 := r_s0
             t0 += 120
             t0 += 12
@@ -18781,7 +18804,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3842
+        // @loc types.hydro:3846
             t0 := r_s0
             t0 += 104
             mem64[stack + frame.e0] = t0
@@ -18795,7 +18818,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3843
+        // @loc types.hydro:3847
             t0 := r_s0
             t0 += 104
             t0 += 4
@@ -18803,7 +18826,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3844
+        // @loc types.hydro:3848
             t0 := r_s0
             t0 += 104
             t0 += 8
@@ -18811,7 +18834,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3845
+        // @loc types.hydro:3849
             t0 := r_s0
             t0 += 104
             t0 += 12
@@ -18819,7 +18842,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3847
+        // @loc types.hydro:3851
             t0 := r_s0
             t0 += 88
             mem64[stack + frame.e0] = t0
@@ -18828,7 +18851,7 @@ file_chooser_layout:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3848
+        // @loc types.hydro:3852
             t0 := r_s0
             t0 += 88
             t0 += 4
@@ -18836,7 +18859,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3849
+        // @loc types.hydro:3853
             t0 := r_s0
             t0 += 104
             t0 = smem32[t0]
@@ -18851,13 +18874,13 @@ file_chooser_layout:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:3850
+        // @loc types.hydro:3854
             t0 = mem64[stack + frame.l16]
             if t0 <s 60 then
             t0 = 60
             mem64[stack + frame.l16] = t0
             end
-        // @loc types.hydro:3851
+        // @loc types.hydro:3855
             t0 := r_s0
             t0 += 88
             t0 += 8
@@ -18865,7 +18888,7 @@ file_chooser_layout:
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3852
+        // @loc types.hydro:3856
             t0 := r_s0
             t0 += 88
             t0 += 12
@@ -18878,9 +18901,9 @@ file_chooser_layout:
         ret
     end
 
-// @hydro-local file_chooser_visible_rows tree const*Tree types.hydro 3855 1 1 0 8 7
-// @hydro-local file_chooser_visible_rows rows i32 types.hydro 3856 1 0 0 4 6
-// @loc types.hydro:3855
+// @hydro-local file_chooser_visible_rows tree const*Tree types.hydro 3859 1 1 0 8 7
+// @hydro-local file_chooser_visible_rows rows i32 types.hydro 3860 1 0 0 4 6
+// @loc types.hydro:3859
 align 4
 file_chooser_visible_rows:
     do
@@ -18890,7 +18913,7 @@ file_chooser_visible_rows:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, align 16
             r_s1 := a0
-        // @loc types.hydro:3856
+        // @loc types.hydro:3860
             t0 := r_s1
             t1 = 4312
             t0 += t1
@@ -18903,11 +18926,11 @@ file_chooser_visible_rows:
             t0 := r0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc types.hydro:3857
+        // @loc types.hydro:3861
             if r_s0 <s 1 then
             r_s0 = 1
             end
-        // @loc types.hydro:3858
+        // @loc types.hydro:3862
             t0 := r_s0
             r0 := t0
         .ret:
@@ -18915,9 +18938,9 @@ file_chooser_visible_rows:
         ret
     end
 
-// @hydro-local file_chooser_clear_entries tree *Tree types.hydro 3861 1 1 0 8 7
-// @hydro-local file_chooser_clear_entries fc *OverlayFileChooser types.hydro 3862 1 0 0 8 6
-// @loc types.hydro:3861
+// @hydro-local file_chooser_clear_entries tree *Tree types.hydro 3865 1 1 0 8 7
+// @hydro-local file_chooser_clear_entries fc *OverlayFileChooser types.hydro 3866 1 0 0 8 6
+// @loc types.hydro:3865
 align 4
 file_chooser_clear_entries:
     do
@@ -18927,36 +18950,36 @@ file_chooser_clear_entries:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s1 := a0
-        // @loc types.hydro:3862
+        // @loc types.hydro:3866
             t0 := r_s1
             t1 = 4312
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:3863
+        // @loc types.hydro:3867
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc types.hydro:3864
+        // @loc types.hydro:3868
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 16] = t0
-        // @loc types.hydro:3865
+        // @loc types.hydro:3869
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 20] = t0
-        // @loc types.hydro:3866
+        // @loc types.hydro:3870
             t0 = 0
             mem32[r_s0 + 24] = t0
-        // @loc types.hydro:3867
+        // @loc types.hydro:3871
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem32[r_s0 + 28] = t0
-        // @loc types.hydro:3868
+        // @loc types.hydro:3872
             t0 = 0
             mem64[r_s0 + 32] = t0
-        // @loc types.hydro:3869
+        // @loc types.hydro:3873
             t0 = 1
             mem32[r_s1 + 200] = t0
         .ret:
@@ -18964,14 +18987,14 @@ file_chooser_clear_entries:
         ret
     end
 
-// @hydro-local file_chooser_add_entry tree *Tree types.hydro 3872 1 3 0 8 7
-// @hydro-local file_chooser_add_entry name_ptr const*u8 types.hydro 3872 1 4 0 8 7
-// @hydro-local file_chooser_add_entry name_len u64 types.hydro 3872 0 0 0 8 3
-// @hydro-local file_chooser_add_entry is_dir u32 types.hydro 3872 0 0 8 4 3
-// @hydro-local file_chooser_add_entry fc *OverlayFileChooser types.hydro 3873 1 1 0 8 6
-// @hydro-local file_chooser_add_entry idx u32 types.hydro 3874 1 2 0 4 6
-// @hydro-local file_chooser_add_entry ent *FileChooserEntry types.hydro 3878 1 0 0 8 6
-// @loc types.hydro:3872
+// @hydro-local file_chooser_add_entry tree *Tree types.hydro 3876 1 3 0 8 7
+// @hydro-local file_chooser_add_entry name_ptr const*u8 types.hydro 3876 1 4 0 8 7
+// @hydro-local file_chooser_add_entry name_len u64 types.hydro 3876 0 0 0 8 3
+// @hydro-local file_chooser_add_entry is_dir u32 types.hydro 3876 0 0 8 4 3
+// @hydro-local file_chooser_add_entry fc *OverlayFileChooser types.hydro 3877 1 1 0 8 6
+// @hydro-local file_chooser_add_entry idx u32 types.hydro 3878 1 2 0 4 6
+// @hydro-local file_chooser_add_entry ent *FileChooserEntry types.hydro 3882 1 0 0 8 6
+// @loc types.hydro:3876
 align 4
 file_chooser_add_entry:
     do
@@ -18986,33 +19009,33 @@ file_chooser_add_entry:
             t0 := a3
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3873
+        // @loc types.hydro:3877
             t0 := r_s3
             t1 = 4312
             t0 += t1
             r_s1 := t0
-        // @loc types.hydro:3874
+        // @loc types.hydro:3878
             t0 = mem32[r_s1 + 12]
             r_s2 := t0
-        // @loc types.hydro:3875
+        // @loc types.hydro:3879
             if r_s2 >=u 64 then
-                goto .L221
+                goto .L222
             end
             t0 := r_s4
             if t0 == 0 then
-                goto .L221
+                goto .L222
             end
             t0 = mem64[stack + frame.l2]
             if t0 ~= 0 then
-                goto .L220
+                goto .L221
             end
-            .L221:
-        // @loc types.hydro:3876
+            .L222:
+        // @loc types.hydro:3880
             t0 = 0
             r0 := t0
             goto .ret
-            .L220:
-        // @loc types.hydro:3878
+            .L221:
+        // @loc types.hydro:3882
             t0 := r_s1
             t0 += 952
             mem64[stack + frame.e0] = t0
@@ -19022,7 +19045,7 @@ file_chooser_add_entry:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:3879
+        // @loc types.hydro:3883
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
             t0 = 1
@@ -19031,10 +19054,10 @@ file_chooser_add_entry:
             t0 = 0
             mem8[r_s0] = t0
             end
-        // @loc types.hydro:3880
+        // @loc types.hydro:3884
             t0 = 0
             mem16[r_s0 + 2] = t0
-        // @loc types.hydro:3881
+        // @loc types.hydro:3885
             t0 := r_s0
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -19049,15 +19072,15 @@ file_chooser_add_entry:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s0 + 1] = t0
-        // @loc types.hydro:3882
+        // @loc types.hydro:3886
             t0 := r_s2
             t0 += 1
             t0:32 := t0:32
             mem32[r_s1 + 12] = t0
-        // @loc types.hydro:3883
+        // @loc types.hydro:3887
             t0 = 1
             mem32[r_s3 + 200] = t0
-        // @loc types.hydro:3884
+        // @loc types.hydro:3888
             t0 = 1
             r0 := t0
         .ret:
@@ -19065,17 +19088,17 @@ file_chooser_add_entry:
         ret
     end
 
-// @hydro-local file_chooser_open tree *Tree types.hydro 3887 0 0 0 8 3
-// @hydro-local file_chooser_open spec const*FileChooserSpec types.hydro 3887 1 3 0 8 7
-// @hydro-local file_chooser_open fc *OverlayFileChooser types.hydro 3893 1 1 0 8 6
-// @hydro-local file_chooser_open sep u8 types.hydro 3897 1 4 0 1 6
-// @hydro-local file_chooser_open dlen u64 types.hydro 3898 0 0 8 8 2
-// @hydro-local file_chooser_open out_i u64 types.hydro 3903 1 0 0 8 6
-// @hydro-local file_chooser_open has_drive bool types.hydro 3904 0 0 16 1 2
-// @hydro-local file_chooser_open i u64 types.hydro 3909 0 0 24 8 0
-// @hydro-local file_chooser_open ch u8 types.hydro 3911 1 2 0 1 6
-// @hydro-local file_chooser_open min_keep u64 types.hydro 3916 0 0 32 8 2
-// @loc types.hydro:3887
+// @hydro-local file_chooser_open tree *Tree types.hydro 3891 0 0 0 8 3
+// @hydro-local file_chooser_open spec const*FileChooserSpec types.hydro 3891 1 3 0 8 7
+// @hydro-local file_chooser_open fc *OverlayFileChooser types.hydro 3897 1 1 0 8 6
+// @hydro-local file_chooser_open sep u8 types.hydro 3901 1 4 0 1 6
+// @hydro-local file_chooser_open dlen u64 types.hydro 3902 0 0 8 8 2
+// @hydro-local file_chooser_open out_i u64 types.hydro 3907 1 0 0 8 6
+// @hydro-local file_chooser_open has_drive bool types.hydro 3908 0 0 16 1 2
+// @hydro-local file_chooser_open i u64 types.hydro 3913 0 0 24 8 0
+// @hydro-local file_chooser_open ch u8 types.hydro 3915 1 2 0 1 6
+// @hydro-local file_chooser_open min_keep u64 types.hydro 3920 0 0 32 8 2
+// @loc types.hydro:3891
 align 4
 file_chooser_open:
     do
@@ -19086,24 +19109,24 @@ file_chooser_open:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u64, l6: u64, l7: u64, l9: u64, e0: u64, e1: u64), align 16
             mem64[stack + frame.l0] = a0
             r_s3 := a1
-        // @loc types.hydro:3888
+        // @loc types.hydro:3892
             a0 = mem64[stack + frame.l0]
             invoke menu_dismiss_immediate
-        // @loc types.hydro:3889
+        // @loc types.hydro:3893
             a0 = mem64[stack + frame.l0]
             invoke popover_dismiss_immediate
-        // @loc types.hydro:3890
+        // @loc types.hydro:3894
             a0 = mem64[stack + frame.l0]
             invoke dialog_dismiss_immediate
-        // @loc types.hydro:3891
+        // @loc types.hydro:3895
             a0 = mem64[stack + frame.l0]
             invoke clear_tooltip_immediate
-        // @loc types.hydro:3893
+        // @loc types.hydro:3897
             t0 = mem64[stack + frame.l0]
             t1 = 4312
             t0 += t1
             r_s1 := t0
-        // @loc types.hydro:3894
+        // @loc types.hydro:3898
             t0 = mem32[r_s3]
             if t0 ~= 0 then
             t0 = 1
@@ -19112,26 +19135,26 @@ file_chooser_open:
             t0 = 0
             mem8[r_s1 + 1] = t0
             end
-        // @loc types.hydro:3897
+        // @loc types.hydro:3901
             a0 = mem64[stack + frame.l0]
             invoke host_path_sep
             t0 := r0
             t0 = zext8(t0)
             r_s4 := t0
-        // @loc types.hydro:3898
+        // @loc types.hydro:3902
             t0 = mem64[r_s3 + 16]
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:3899
+        // @loc types.hydro:3903
             t0 = mem64[r_s3 + 8]
             if t0 == 0 then
-                goto .L223
+                goto .L224
             end
             t0 = mem64[stack + frame.l4]
             if t0 ~= 0 then
-                goto .L222
+                goto .L223
             end
-            .L223:
-        // @loc types.hydro:3900
+            .L224:
+        // @loc types.hydro:3904
             t0 := r_s1
             t0 += 136
             mem64[stack + frame.e0] = t0
@@ -19142,14 +19165,14 @@ file_chooser_open:
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3901
+        // @loc types.hydro:3905
             t0 = 1
             mem16[r_s1 + 4] = t0
-            goto .L224
-            .L222:
-        // @loc types.hydro:3903
+            goto .L225
+            .L223:
+        // @loc types.hydro:3907
             r_s0 = 0
-        // @loc types.hydro:3904
+        // @loc types.hydro:3908
             t0 := r_s4
             t1 = 92
             if t0 == t1 then
@@ -19158,7 +19181,7 @@ file_chooser_open:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L226
+                goto .L227
             end
             t0 = mem64[stack + frame.l4]
             t1 = 2
@@ -19167,9 +19190,9 @@ file_chooser_open:
             else
                 t0 = 0
             end
-            .L226:
+            .L227:
             if t0 == 0 then
-                goto .L225
+                goto .L226
             end
             t0 = mem64[r_s3 + 8]
             t0 = mem8[t0 + 1]
@@ -19179,24 +19202,24 @@ file_chooser_open:
             else
                 t0 = 0
             end
-            .L225:
+            .L226:
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:3905
+        // @loc types.hydro:3909
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-                goto .L227
+                goto .L228
             end
             t0 = mem64[r_s3 + 8]
             t0 = mem8[t0]
             if t0 == r_s4 then
-                goto .L227
+                goto .L228
             end
             t0 = mem64[r_s3 + 8]
             t0 = mem8[t0]
             if t0 == 47 then
-                goto .L227
+                goto .L228
             end
-        // @loc types.hydro:3906
+        // @loc types.hydro:3910
             t0 := r_s1
             t0 += 136
             mem64[stack + frame.e0] = t0
@@ -19207,25 +19230,25 @@ file_chooser_open:
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3907
+        // @loc types.hydro:3911
             r_s0 = 1
-            .L227:
-        // @loc types.hydro:3909
+            .L228:
+        // @loc types.hydro:3913
             t0 = 0
             mem64[stack + frame.l7] = t0
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            .L228:
+            .L229:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l7]
             if t0 >=u t1 then
-                goto .L230
+                goto .L231
             end
-        // @loc types.hydro:3910
+        // @loc types.hydro:3914
             if r_s0 >=u 255 then
-            goto .L230
+            goto .L231
             end
-        // @loc types.hydro:3911
+        // @loc types.hydro:3915
             t0 = mem64[r_s3 + 8]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l7]
@@ -19233,16 +19256,16 @@ file_chooser_open:
             t0 += t1
             t0 = mem8[t0]
             r_s2 := t0
-        // @loc types.hydro:3912
+        // @loc types.hydro:3916
             if r_s4 ~= 92 then
-                goto .L231
+                goto .L232
             end
             if r_s2 ~= 47 then
-                goto .L231
+                goto .L232
             end
             r_s2 = 92
-            .L231:
-        // @loc types.hydro:3913
+            .L232:
+        // @loc types.hydro:3917
             t0 := r_s1
             t0 += 136
             mem64[stack + frame.e1] = t0
@@ -19253,40 +19276,40 @@ file_chooser_open:
             t0 := r_s2
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:3914
+        // @loc types.hydro:3918
             r_s0 += 1
-            .L229:
+            .L230:
             t0 = mem64[stack + frame.l7]
             t0 += 1
             mem64[stack + frame.l7] = t0
-            goto .L228
-            .L230:
-        // @loc types.hydro:3916
+            goto .L229
+            .L231:
+        // @loc types.hydro:3920
             t0 = 1
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:3917
+        // @loc types.hydro:3921
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
-                goto .L232
+                goto .L233
             end
             if r_s0 <u 3 then
-                goto .L232
+                goto .L233
             end
             t0 := r_s1
             t0 += 136
             t0 = mem8[t0 + 2]
             if t0 ~= 92 then
-                goto .L232
+                goto .L233
             end
-        // @loc types.hydro:3918
+        // @loc types.hydro:3922
             t0 = 3
             mem64[stack + frame.l9] = t0
-            .L232:
-        // @loc types.hydro:3920
             .L233:
+        // @loc types.hydro:3924
+            .L234:
             t0 = mem64[stack + frame.l9]
             if r_s0 <=u t0 then
-                goto .L234
+                goto .L235
             end
             t0 := r_s1
             t0 += 136
@@ -19297,18 +19320,18 @@ file_chooser_open:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= r_s4 then
-                goto .L234
+                goto .L235
             end
-        // @loc types.hydro:3921
+        // @loc types.hydro:3925
             r_s0 -= 1
-            goto .L233
-            .L234:
-        // @loc types.hydro:3923
+            goto .L234
+            .L235:
+        // @loc types.hydro:3927
             t0 := r_s0
             t0 = zext16(t0)
             mem16[r_s1 + 4] = t0
-            .L224:
-        // @loc types.hydro:3926
+            .L225:
+        // @loc types.hydro:3930
             t0 := r_s1
             t0 += 392
             mem64[stack + frame.e0] = t0
@@ -19325,10 +19348,10 @@ file_chooser_open:
             t0 := r0
             t0 = zext16(t0)
             mem16[r_s1 + 6] = t0
-        // @loc types.hydro:3927
+        // @loc types.hydro:3931
             t0 = 0
             mem16[r_s1 + 8] = t0
-        // @loc types.hydro:3928
+        // @loc types.hydro:3932
             t0 := r_s1
             t0 += 904
             mem64[stack + frame.e0] = t0
@@ -19345,22 +19368,22 @@ file_chooser_open:
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s1 + 10] = t0
-        // @loc types.hydro:3930
+        // @loc types.hydro:3934
             a0 = mem64[stack + frame.l0]
             invoke file_chooser_clear_entries
-        // @loc types.hydro:3931
+        // @loc types.hydro:3935
             a0 = mem64[stack + frame.l0]
             invoke file_chooser_layout
-        // @loc types.hydro:3933
+        // @loc types.hydro:3937
             t0 = 0
             mem8[r_s1 + 2] = t0
-        // @loc types.hydro:3934
+        // @loc types.hydro:3938
             t0 = 0
             mem8[r_s1 + 3] = t0
-        // @loc types.hydro:3935
+        // @loc types.hydro:3939
             t0 = 1
             mem8[r_s1] = t0
-        // @loc types.hydro:3936
+        // @loc types.hydro:3940
             a0 = mem64[stack + frame.l0]
             t0 := r_s1
             t1 = 5048
@@ -19368,7 +19391,7 @@ file_chooser_open:
             a1 := t0
             movi @a2, 120000000
             invoke overlay_anim_start_open
-        // @loc types.hydro:3937
+        // @loc types.hydro:3941
             t0 = mem64[stack + frame.l0]
             t0 += 200
             mem64[stack + frame.e0] = t0
@@ -19380,8 +19403,8 @@ file_chooser_open:
         ret
     end
 
-// @hydro-local file_chooser_dismiss_immediate tree *Tree types.hydro 3940 1 0 0 8 7
-// @loc types.hydro:3940
+// @hydro-local file_chooser_dismiss_immediate tree *Tree types.hydro 3944 1 0 0 8 7
+// @loc types.hydro:3944
 align 4
 file_chooser_dismiss_immediate:
     do
@@ -19391,13 +19414,13 @@ file_chooser_dismiss_immediate:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3941
+        // @loc types.hydro:3945
             t0 := r_s0
             t1 = 4312
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3942
+        // @loc types.hydro:3946
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19405,7 +19428,7 @@ file_chooser_dismiss_immediate:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3943
+        // @loc types.hydro:3947
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19414,7 +19437,7 @@ file_chooser_dismiss_immediate:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3944
+        // @loc types.hydro:3948
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19423,7 +19446,7 @@ file_chooser_dismiss_immediate:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3945
+        // @loc types.hydro:3949
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19434,7 +19457,7 @@ file_chooser_dismiss_immediate:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3946
+        // @loc types.hydro:3950
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19442,7 +19465,7 @@ file_chooser_dismiss_immediate:
             t0 += t1
             a0 := t0
             invoke overlay_anim_init
-        // @loc types.hydro:3947
+        // @loc types.hydro:3951
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -19451,8 +19474,8 @@ file_chooser_dismiss_immediate:
         ret
     end
 
-// @hydro-local file_chooser_dismiss tree *Tree types.hydro 3951 1 0 0 8 7
-// @loc types.hydro:3951
+// @hydro-local file_chooser_dismiss tree *Tree types.hydro 3955 1 0 0 8 7
+// @loc types.hydro:3955
 align 4
 file_chooser_dismiss:
     do
@@ -19462,13 +19485,13 @@ file_chooser_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc types.hydro:3952
+        // @loc types.hydro:3956
             t0 := r_s0
             t1 = 4312
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc types.hydro:3953
+        // @loc types.hydro:3957
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19477,7 +19500,7 @@ file_chooser_dismiss:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3954
+        // @loc types.hydro:3958
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19486,7 +19509,7 @@ file_chooser_dismiss:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3955
+        // @loc types.hydro:3959
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19497,7 +19520,7 @@ file_chooser_dismiss:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:3956
+        // @loc types.hydro:3960
             a0 := r_s0
             t0 := r_s0
             t1 = 4312
@@ -19509,11 +19532,11 @@ file_chooser_dismiss:
             invoke overlay_anim_start_close
             t0 := r0
             if t0 ~= 0 then
-        // @loc types.hydro:3957
+        // @loc types.hydro:3961
             t0 = 1
             mem32[r_s0 + 200] = t0
             else
-        // @loc types.hydro:3959
+        // @loc types.hydro:3963
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -19521,7 +19544,7 @@ file_chooser_dismiss:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:3960
+        // @loc types.hydro:3964
             t0 = 1
             mem32[r_s0 + 200] = t0
             end
@@ -19531,13 +19554,13 @@ file_chooser_dismiss:
         ret
     end
 
-// @hydro-local file_chooser_scroll tree *Tree types.hydro 3965 1 1 0 8 7
-// @hydro-local file_chooser_scroll delta_rows i32 types.hydro 3965 1 4 0 4 7
-// @hydro-local file_chooser_scroll fc *OverlayFileChooser types.hydro 3969 1 2 0 8 6
-// @hydro-local file_chooser_scroll vis i32 types.hydro 3970 0 0 0 4 2
-// @hydro-local file_chooser_scroll max_s i32 types.hydro 3971 1 3 0 4 6
-// @hydro-local file_chooser_scroll ns i32 types.hydro 3973 1 0 0 4 6
-// @loc types.hydro:3965
+// @hydro-local file_chooser_scroll tree *Tree types.hydro 3969 1 1 0 8 7
+// @hydro-local file_chooser_scroll delta_rows i32 types.hydro 3969 1 4 0 4 7
+// @hydro-local file_chooser_scroll fc *OverlayFileChooser types.hydro 3973 1 2 0 8 6
+// @hydro-local file_chooser_scroll vis i32 types.hydro 3974 0 0 0 4 2
+// @hydro-local file_chooser_scroll max_s i32 types.hydro 3975 1 3 0 4 6
+// @hydro-local file_chooser_scroll ns i32 types.hydro 3977 1 0 0 4 6
+// @loc types.hydro:3969
 align 4
 file_chooser_scroll:
     do
@@ -19549,63 +19572,63 @@ file_chooser_scroll:
             r_s1 := a0
             r_s4 := a1
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:3966
+        // @loc types.hydro:3970
             t0 := r_s1
             t1 = 4312
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
-                goto .L236
+                goto .L237
             end
             if r_s4 ~= 0 then
-                goto .L235
+                goto .L236
             end
-            .L236:
-        // @loc types.hydro:3967
+            .L237:
+        // @loc types.hydro:3971
             goto .ret
-            .L235:
-        // @loc types.hydro:3969
+            .L236:
+        // @loc types.hydro:3973
             t0 := r_s1
             t1 = 4312
             t0 += t1
             r_s2 := t0
-        // @loc types.hydro:3970
+        // @loc types.hydro:3974
             a0 := r_s1
             invoke file_chooser_visible_rows
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:3971
+        // @loc types.hydro:3975
             t0 = mem32[r_s2 + 12]
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l3]
             t0 -= t1
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc types.hydro:3972
+        // @loc types.hydro:3976
             if r_s3 <s 0 then
             r_s3 = 0
             end
-        // @loc types.hydro:3973
+        // @loc types.hydro:3977
             t0 = smem32[r_s2 + 24]
             t0 += r_s4
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc types.hydro:3974
+        // @loc types.hydro:3978
             if r_s0 <s 0 then
             r_s0 = 0
             end
-        // @loc types.hydro:3975
+        // @loc types.hydro:3979
             if r_s0 >s r_s3 then
             r_s0 := r_s3
             end
-        // @loc types.hydro:3976
+        // @loc types.hydro:3980
             t0 = smem32[r_s2 + 24]
             if r_s0 ~= t0 then
-        // @loc types.hydro:3977
+        // @loc types.hydro:3981
             t0 := r_s0
             mem32[r_s2 + 24] = t0
-        // @loc types.hydro:3978
+        // @loc types.hydro:3982
             t0 = 1
             mem32[r_s1 + 200] = t0
             end
@@ -19614,15 +19637,15 @@ file_chooser_scroll:
         ret
     end
 
-// @hydro-local add_class_changed tree *Tree types.hydro 3982 1 3 0 8 7
-// @hydro-local add_class_changed node_id i32 types.hydro 3982 1 4 0 4 7
-// @hydro-local add_class_changed ptr const*u8 types.hydro 3982 0 0 0 8 3
-// @hydro-local add_class_changed len u64 types.hydro 3982 0 0 8 8 3
-// @hydro-local add_class_changed h u32 types.hydro 3989 1 2 0 4 6
-// @hydro-local add_class_changed n *Node types.hydro 3990 1 1 0 8 6
-// @hydro-local add_class_changed cnt u32 types.hydro 3991 0 0 16 4 2
-// @hydro-local add_class_changed i u32 types.hydro 3992 1 0 0 4 4
-// @loc types.hydro:3982
+// @hydro-local add_class_changed tree *Tree types.hydro 3986 1 3 0 8 7
+// @hydro-local add_class_changed node_id i32 types.hydro 3986 1 4 0 4 7
+// @hydro-local add_class_changed ptr const*u8 types.hydro 3986 0 0 0 8 3
+// @hydro-local add_class_changed len u64 types.hydro 3986 0 0 8 8 3
+// @hydro-local add_class_changed h u32 types.hydro 3993 1 2 0 4 6
+// @hydro-local add_class_changed n *Node types.hydro 3994 1 1 0 8 6
+// @hydro-local add_class_changed cnt u32 types.hydro 3995 0 0 16 4 2
+// @hydro-local add_class_changed i u32 types.hydro 3996 1 0 0 4 4
+// @loc types.hydro:3986
 align 4
 add_class_changed:
     do
@@ -19636,9 +19659,9 @@ add_class_changed:
             r_s4 = sext32(r_s4)
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-        // @loc types.hydro:3983
+        // @loc types.hydro:3987
             if r_s4 <s 0 then
-                goto .L238
+                goto .L239
             end
             t0 := r_s4
             t0:32 := t0:32
@@ -19647,21 +19670,21 @@ add_class_changed:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L237
+                goto .L238
             end
-            .L238:
-        // @loc types.hydro:3984
+            .L239:
+        // @loc types.hydro:3988
             t0 = 25
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L237:
-        // @loc types.hydro:3986
+            .L238:
+        // @loc types.hydro:3990
             t0 = mem64[stack + frame.l3]
             if t0 == 0 then
-        // @loc types.hydro:3987
+        // @loc types.hydro:3991
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -19669,34 +19692,34 @@ add_class_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:3989
+        // @loc types.hydro:3993
             a0 = mem64[stack + frame.l2]
             a1 = mem64[stack + frame.l3]
             invoke hash_bytes
             t0 := r0
             t0:32 := t0:32
             r_s2 := t0
-        // @loc types.hydro:3990
+        // @loc types.hydro:3994
             a0 := r_s3
             a1 := r_s4
             invoke node_ptr
             t0 := r0
             r_s1 := t0
-        // @loc types.hydro:3991
+        // @loc types.hydro:3995
             t0 = mem8[r_s1 + 27]
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:3992
+        // @loc types.hydro:3996
             t0 = 0
             r_s0 := t0
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.e0] = t0
-            .L239:
+            .L240:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L241
+                goto .L242
             end
-        // @loc types.hydro:3993
+        // @loc types.hydro:3997
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -19706,7 +19729,7 @@ add_class_changed:
             t0 += t1
             t0 = mem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:3994
+        // @loc types.hydro:3998
             t0 = 0
             mem64[stack + frame.e1] = t0
             t0 = 0
@@ -19714,15 +19737,15 @@ add_class_changed:
             r0 = mem64[stack + frame.e1]
             goto .ret
             end
-            .L240:
+            .L241:
             r_s0 += 1
             r_s0:32 := r_s0:32
-            goto .L239
-            .L241:
-        // @loc types.hydro:3997
+            goto .L240
+            .L242:
+        // @loc types.hydro:4001
             t0 = mem64[stack + frame.l6]
             if t0 >=u 8 then
-        // @loc types.hydro:3998
+        // @loc types.hydro:4002
             t0 = 15
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -19730,7 +19753,7 @@ add_class_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:4000
+        // @loc types.hydro:4004
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -19742,13 +19765,13 @@ add_class_changed:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:4001
+        // @loc types.hydro:4005
             t0 = mem64[stack + frame.l6]
             t0 += 1
             t0:32 := t0:32
             t0 = zext8(t0)
             mem8[r_s1 + 27] = t0
-        // @loc types.hydro:4002
+        // @loc types.hydro:4006
             t0 := r_s3
             t1 = 9432
             t0 += t1
@@ -19756,11 +19779,11 @@ add_class_changed:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:4003
+        // @loc types.hydro:4007
             a0 := r_s3
             a1 := r_s4
             invoke mark_dirty
-        // @loc types.hydro:4004
+        // @loc types.hydro:4008
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -19771,13 +19794,13 @@ add_class_changed:
         ret
     end
 
-// @hydro-local add_class tree *Tree types.hydro 4007 1 0 0 8 7
-// @hydro-local add_class node_id i32 types.hydro 4007 1 1 0 4 7
-// @hydro-local add_class ptr const*u8 types.hydro 4007 1 2 0 8 7
-// @hydro-local add_class len u64 types.hydro 4007 1 3 0 8 7
-// @hydro-local add_class err u32 types.hydro 4008 1 4 0 4 6
-// @hydro-local add_class _ch bool types.hydro 4008 0 0 0 1 2
-// @loc types.hydro:4007
+// @hydro-local add_class tree *Tree types.hydro 4011 1 0 0 8 7
+// @hydro-local add_class node_id i32 types.hydro 4011 1 1 0 4 7
+// @hydro-local add_class ptr const*u8 types.hydro 4011 1 2 0 8 7
+// @hydro-local add_class len u64 types.hydro 4011 1 3 0 8 7
+// @hydro-local add_class err u32 types.hydro 4012 1 4 0 4 6
+// @hydro-local add_class _ch bool types.hydro 4012 0 0 0 1 2
+// @loc types.hydro:4011
 align 4
 add_class:
     do
@@ -19791,7 +19814,7 @@ add_class:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s3 := a3
-        // @loc types.hydro:4008
+        // @loc types.hydro:4012
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -19801,7 +19824,7 @@ add_class:
             t0:32 := t0:32
             r_s4 := t0
             mem64[stack + frame.l5] = r1
-        // @loc types.hydro:4009
+        // @loc types.hydro:4013
             t0 := r_s4
             r0 := t0
         .ret:
@@ -19809,16 +19832,16 @@ add_class:
         ret
     end
 
-// @hydro-local remove_class_changed tree *Tree types.hydro 4012 1 4 0 8 7
-// @hydro-local remove_class_changed node_id i32 types.hydro 4012 0 0 0 4 3
-// @hydro-local remove_class_changed ptr const*u8 types.hydro 4012 0 0 8 8 3
-// @hydro-local remove_class_changed len u64 types.hydro 4012 0 0 16 8 3
-// @hydro-local remove_class_changed h u32 types.hydro 4019 0 0 24 4 2
-// @hydro-local remove_class_changed n *Node types.hydro 4020 1 1 0 8 6
-// @hydro-local remove_class_changed cnt u32 types.hydro 4021 1 2 0 4 6
-// @hydro-local remove_class_changed i u32 types.hydro 4022 1 3 0 4 4
-// @hydro-local remove_class_changed j u32 types.hydro 4024 1 0 0 4 6
-// @loc types.hydro:4012
+// @hydro-local remove_class_changed tree *Tree types.hydro 4016 1 4 0 8 7
+// @hydro-local remove_class_changed node_id i32 types.hydro 4016 0 0 0 4 3
+// @hydro-local remove_class_changed ptr const*u8 types.hydro 4016 0 0 8 8 3
+// @hydro-local remove_class_changed len u64 types.hydro 4016 0 0 16 8 3
+// @hydro-local remove_class_changed h u32 types.hydro 4023 0 0 24 4 2
+// @hydro-local remove_class_changed n *Node types.hydro 4024 1 1 0 8 6
+// @hydro-local remove_class_changed cnt u32 types.hydro 4025 1 2 0 4 6
+// @hydro-local remove_class_changed i u32 types.hydro 4026 1 3 0 4 4
+// @hydro-local remove_class_changed j u32 types.hydro 4028 1 0 0 4 6
+// @loc types.hydro:4016
 align 4
 remove_class_changed:
     do
@@ -19833,10 +19856,10 @@ remove_class_changed:
             mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-        // @loc types.hydro:4013
+        // @loc types.hydro:4017
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-                goto .L243
+                goto .L244
             end
             t0 = mem64[stack + frame.l1]
             t0:32 := t0:32
@@ -19845,21 +19868,21 @@ remove_class_changed:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L242
+                goto .L243
             end
-            .L243:
-        // @loc types.hydro:4014
+            .L244:
+        // @loc types.hydro:4018
             t0 = 25
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            .L242:
-        // @loc types.hydro:4016
+            .L243:
+        // @loc types.hydro:4020
             t0 = mem64[stack + frame.l3]
             if t0 == 0 then
-        // @loc types.hydro:4017
+        // @loc types.hydro:4021
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -19867,34 +19890,34 @@ remove_class_changed:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc types.hydro:4019
+        // @loc types.hydro:4023
             a0 = mem64[stack + frame.l2]
             a1 = mem64[stack + frame.l3]
             invoke hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:4020
+        // @loc types.hydro:4024
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             r_s1 := t0
-        // @loc types.hydro:4021
+        // @loc types.hydro:4025
             t0 = mem8[r_s1 + 27]
             t0:32 := t0:32
             r_s2 := t0
-        // @loc types.hydro:4022
+        // @loc types.hydro:4026
             t0 = 0
             r_s3 := t0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            .L244:
+            .L245:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L246
+                goto .L247
             end
-        // @loc types.hydro:4023
+        // @loc types.hydro:4027
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -19905,17 +19928,17 @@ remove_class_changed:
             t0 = mem32[t0]
             t1 = mem64[stack + frame.l4]
             if t0 == t1 then
-        // @loc types.hydro:4024
+        // @loc types.hydro:4028
             r_s0 := r_s3
-        // @loc types.hydro:4025
-            .L247:
+        // @loc types.hydro:4029
+            .L248:
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             if t0 >=u r_s2 then
-                goto .L248
+                goto .L249
             end
-        // @loc types.hydro:4026
+        // @loc types.hydro:4030
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -19936,12 +19959,12 @@ remove_class_changed:
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:4027
+        // @loc types.hydro:4031
             r_s0 += 1
             r_s0:32 := r_s0:32
-            goto .L247
-            .L248:
-        // @loc types.hydro:4029
+            goto .L248
+            .L249:
+        // @loc types.hydro:4033
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -19955,13 +19978,13 @@ remove_class_changed:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc types.hydro:4030
+        // @loc types.hydro:4034
             t0 := r_s2
             t0 -= 1
             t0:32 := t0:32
             t0 = zext8(t0)
             mem8[r_s1 + 27] = t0
-        // @loc types.hydro:4031
+        // @loc types.hydro:4035
             t0 := r_s4
             t1 = 9432
             t0 += t1
@@ -19969,11 +19992,11 @@ remove_class_changed:
             t0 = 1
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:4032
+        // @loc types.hydro:4036
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke mark_dirty
-        // @loc types.hydro:4033
+        // @loc types.hydro:4037
             t0 = 0
             mem64[stack + frame.e1] = t0
             t0 = 1
@@ -19981,12 +20004,12 @@ remove_class_changed:
             r0 = mem64[stack + frame.e1]
             goto .ret
             end
-            .L245:
+            .L246:
             r_s3 += 1
             r_s3:32 := r_s3:32
-            goto .L244
-            .L246:
-        // @loc types.hydro:4036
+            goto .L245
+            .L247:
+        // @loc types.hydro:4040
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -19997,13 +20020,13 @@ remove_class_changed:
         ret
     end
 
-// @hydro-local remove_class tree *Tree types.hydro 4039 1 0 0 8 7
-// @hydro-local remove_class node_id i32 types.hydro 4039 1 1 0 4 7
-// @hydro-local remove_class ptr const*u8 types.hydro 4039 1 2 0 8 7
-// @hydro-local remove_class len u64 types.hydro 4039 1 3 0 8 7
-// @hydro-local remove_class err u32 types.hydro 4040 1 4 0 4 6
-// @hydro-local remove_class _ch bool types.hydro 4040 0 0 0 1 2
-// @loc types.hydro:4039
+// @hydro-local remove_class tree *Tree types.hydro 4043 1 0 0 8 7
+// @hydro-local remove_class node_id i32 types.hydro 4043 1 1 0 4 7
+// @hydro-local remove_class ptr const*u8 types.hydro 4043 1 2 0 8 7
+// @hydro-local remove_class len u64 types.hydro 4043 1 3 0 8 7
+// @hydro-local remove_class err u32 types.hydro 4044 1 4 0 4 6
+// @hydro-local remove_class _ch bool types.hydro 4044 0 0 0 1 2
+// @loc types.hydro:4043
 align 4
 remove_class:
     do
@@ -20017,7 +20040,7 @@ remove_class:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s3 := a3
-        // @loc types.hydro:4040
+        // @loc types.hydro:4044
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -20027,7 +20050,7 @@ remove_class:
             t0:32 := t0:32
             r_s4 := t0
             mem64[stack + frame.l5] = r1
-        // @loc types.hydro:4041
+        // @loc types.hydro:4045
             t0 := r_s4
             r0 := t0
         .ret:
@@ -20035,16 +20058,16 @@ remove_class:
         ret
     end
 
-// @hydro-local set_class tree *Tree types.hydro 4045 0 0 0 8 3
-// @hydro-local set_class node_id i32 types.hydro 4045 0 0 8 4 3
-// @hydro-local set_class ptr const*u8 types.hydro 4045 1 1 0 8 7
-// @hydro-local set_class len u64 types.hydro 4045 1 2 0 8 7
-// @hydro-local set_class n *Node types.hydro 4049 0 0 16 8 2
-// @hydro-local set_class i u64 types.hydro 4051 1 3 0 8 4
-// @hydro-local set_class pos u64 types.hydro 4054 1 0 0 8 6
-// @hydro-local set_class start u64 types.hydro 4062 1 4 0 8 6
-// @hydro-local set_class err u32 types.hydro 4066 0 0 24 4 2
-// @loc types.hydro:4045
+// @hydro-local set_class tree *Tree types.hydro 4049 0 0 0 8 3
+// @hydro-local set_class node_id i32 types.hydro 4049 0 0 8 4 3
+// @hydro-local set_class ptr const*u8 types.hydro 4049 1 1 0 8 7
+// @hydro-local set_class len u64 types.hydro 4049 1 2 0 8 7
+// @hydro-local set_class n *Node types.hydro 4053 0 0 16 8 2
+// @hydro-local set_class i u64 types.hydro 4055 1 3 0 8 4
+// @hydro-local set_class pos u64 types.hydro 4058 1 0 0 8 6
+// @hydro-local set_class start u64 types.hydro 4066 1 4 0 8 6
+// @hydro-local set_class err u32 types.hydro 4070 0 0 24 4 2
+// @loc types.hydro:4049
 align 4
 set_class:
     do
@@ -20059,10 +20082,10 @@ set_class:
             mem64[stack + frame.l1] = t0
             r_s1 := a2
             r_s2 := a3
-        // @loc types.hydro:4046
+        // @loc types.hydro:4050
             t0 = mem64[stack + frame.l1]
             if t0 <s 0 then
-                goto .L250
+                goto .L251
             end
             t0 = mem64[stack + frame.l1]
             t0:32 := t0:32
@@ -20072,38 +20095,38 @@ set_class:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L249
+                goto .L250
             end
-            .L250:
-        // @loc types.hydro:4047
+            .L251:
+        // @loc types.hydro:4051
             t0 = 25
             r0 := t0
             goto .ret
-            .L249:
-        // @loc types.hydro:4049
+            .L250:
+        // @loc types.hydro:4053
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke node_ptr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:4050
+        // @loc types.hydro:4054
             t0 = mem64[stack + frame.l4]
             t0 += 27
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:4051
+        // @loc types.hydro:4055
             t0 = 0
             r_s3 := t0
             t0 = 8
             mem64[stack + frame.e0] = t0
-            .L251:
+            .L252:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L253
+                goto .L254
             end
-        // @loc types.hydro:4052
+        // @loc types.hydro:4056
             t0 = mem64[stack + frame.l4]
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -20115,68 +20138,68 @@ set_class:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            .L252:
-            r_s3 += 1
-            goto .L251
             .L253:
-        // @loc types.hydro:4054
-            r_s0 = 0
-        // @loc types.hydro:4055
+            r_s3 += 1
+            goto .L252
             .L254:
+        // @loc types.hydro:4058
+            r_s0 = 0
+        // @loc types.hydro:4059
+            .L255:
             if r_s0 >=u r_s2 then
-                goto .L255
+                goto .L256
             end
-        // @loc types.hydro:4056
-            .L256:
+        // @loc types.hydro:4060
+            .L257:
             if r_s0 >=u r_s2 then
-                goto .L257
+                goto .L258
             end
             t0 = mem8[r_s1 + r_s0]
             if t0 == 32 then
-                goto .L258
+                goto .L259
             end
             t0 = mem8[r_s1 + r_s0]
             if t0 == 9 then
-                goto .L258
+                goto .L259
             end
             t0 = mem8[r_s1 + r_s0]
             if t0 ~= 10 then
-                goto .L257
+                goto .L258
             end
-            .L258:
-        // @loc types.hydro:4057
-            r_s0 += 1
-            goto .L256
-            .L257:
-        // @loc types.hydro:4059
-            if r_s0 >=u r_s2 then
-        // @loc types.hydro:4060
-            goto .L255
-            end
-        // @loc types.hydro:4062
-            r_s4 := r_s0
-        // @loc types.hydro:4063
             .L259:
+        // @loc types.hydro:4061
+            r_s0 += 1
+            goto .L257
+            .L258:
+        // @loc types.hydro:4063
             if r_s0 >=u r_s2 then
-                goto .L260
+        // @loc types.hydro:4064
+            goto .L256
+            end
+        // @loc types.hydro:4066
+            r_s4 := r_s0
+        // @loc types.hydro:4067
+            .L260:
+            if r_s0 >=u r_s2 then
+                goto .L261
             end
             t0 = mem8[r_s1 + r_s0]
             if t0 == 32 then
-                goto .L260
+                goto .L261
             end
             t0 = mem8[r_s1 + r_s0]
             if t0 == 9 then
-                goto .L260
+                goto .L261
             end
             t0 = mem8[r_s1 + r_s0]
             if t0 == 10 then
-                goto .L260
+                goto .L261
             end
-        // @loc types.hydro:4064
+        // @loc types.hydro:4068
             r_s0 += 1
-            goto .L259
-            .L260:
-        // @loc types.hydro:4066
+            goto .L260
+            .L261:
+        // @loc types.hydro:4070
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             t0 := r_s1
@@ -20192,17 +20215,17 @@ set_class:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:4067
+        // @loc types.hydro:4071
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
-        // @loc types.hydro:4068
+        // @loc types.hydro:4072
             t0 = mem64[stack + frame.l8]
             r0 := t0
             goto .ret
             end
-            goto .L254
-            .L255:
-        // @loc types.hydro:4071
+            goto .L255
+            .L256:
+        // @loc types.hydro:4075
             t0 = mem64[stack + frame.l0]
             t1 = 9432
             t0 += t1
@@ -20210,11 +20233,11 @@ set_class:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:4072
+        // @loc types.hydro:4076
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke mark_dirty
-        // @loc types.hydro:4073
+        // @loc types.hydro:4077
             t0 = 0
             r0 := t0
         .ret:
@@ -20222,13 +20245,13 @@ set_class:
         ret
     end
 
-// @hydro-local set_checked tree *Tree types.hydro 4076 1 1 0 8 7
-// @hydro-local set_checked node_id i32 types.hydro 4076 1 2 0 4 7
-// @hydro-local set_checked checked u32 types.hydro 4076 1 3 0 4 7
-// @hydro-local set_checked n *Node types.hydro 4080 1 0 0 8 6
-// @hydro-local set_checked old_sf u8 types.hydro 4081 1 4 0 1 6
-// @hydro-local set_checked old_wf u16 types.hydro 4082 0 0 0 2 2
-// @loc types.hydro:4076
+// @hydro-local set_checked tree *Tree types.hydro 4080 1 1 0 8 7
+// @hydro-local set_checked node_id i32 types.hydro 4080 1 2 0 4 7
+// @hydro-local set_checked checked u32 types.hydro 4080 1 3 0 4 7
+// @hydro-local set_checked n *Node types.hydro 4084 1 0 0 8 6
+// @hydro-local set_checked old_sf u8 types.hydro 4085 1 4 0 1 6
+// @hydro-local set_checked old_wf u16 types.hydro 4086 0 0 0 2 2
+// @loc types.hydro:4080
 align 4
 set_checked:
     do
@@ -20242,9 +20265,9 @@ set_checked:
             r_s2 = sext32(r_s2)
             r_s3 := a2
             r_s3:32 := r_s3:32
-        // @loc types.hydro:4077
+        // @loc types.hydro:4081
             if r_s2 <s 0 then
-                goto .L262
+                goto .L263
             end
             t0 := r_s2
             t0:32 := t0:32
@@ -20253,25 +20276,25 @@ set_checked:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L261
+                goto .L262
             end
-            .L262:
-        // @loc types.hydro:4078
+            .L263:
+        // @loc types.hydro:4082
             goto .ret
-            .L261:
-        // @loc types.hydro:4080
+            .L262:
+        // @loc types.hydro:4084
             a0 := r_s1
             a1 := r_s2
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:4081
+        // @loc types.hydro:4085
             t0 = mem8[r_s0 + 26]
             r_s4 := t0
-        // @loc types.hydro:4082
+        // @loc types.hydro:4086
             t0 = mem16[r_s0 + 28]
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:4083
+        // @loc types.hydro:4087
             t0 := r_s0
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -20285,9 +20308,9 @@ set_checked:
             t0 &= t1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc types.hydro:4084
+        // @loc types.hydro:4088
             if r_s3 ~= 0 then
-        // @loc types.hydro:4085
+        // @loc types.hydro:4089
             t0 := r_s0
             t0 += 26
             mem64[stack + frame.e0] = t0
@@ -20297,7 +20320,7 @@ set_checked:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc types.hydro:4087
+        // @loc types.hydro:4091
             t0 := r_s0
             t0 += 26
             mem64[stack + frame.e0] = t0
@@ -20312,18 +20335,18 @@ set_checked:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc types.hydro:4089
+        // @loc types.hydro:4093
             t0 = mem8[r_s0 + 26]
             if t0 ~= r_s4 then
-                goto .L264
+                goto .L265
             end
             t0 = mem16[r_s0 + 28]
             t1 = mem64[stack + frame.l5]
             if t0 == t1 then
-                goto .L263
+                goto .L264
             end
-            .L264:
-        // @loc types.hydro:4090
+            .L265:
+        // @loc types.hydro:4094
             t0 := r_s1
             t1 = 9432
             t0 += t1
@@ -20331,22 +20354,22 @@ set_checked:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:4091
+        // @loc types.hydro:4095
             a0 := r_s1
             a1 := r_s2
             invoke mark_dirty
-            .L263:
+            .L264:
         .ret:
         end
         ret
     end
 
-// @hydro-local set_value tree *Tree types.hydro 4095 1 3 0 8 7
-// @hydro-local set_value node_id i32 types.hydro 4095 1 2 0 4 7
-// @hydro-local set_value val i32 types.hydro 4095 1 4 0 4 7
-// @hydro-local set_value n *Node types.hydro 4099 1 0 0 8 6
-// @hydro-local set_value clamped i32 types.hydro 4100 1 1 0 4 6
-// @loc types.hydro:4095
+// @hydro-local set_value tree *Tree types.hydro 4099 1 3 0 8 7
+// @hydro-local set_value node_id i32 types.hydro 4099 1 2 0 4 7
+// @hydro-local set_value val i32 types.hydro 4099 1 4 0 4 7
+// @hydro-local set_value n *Node types.hydro 4103 1 0 0 8 6
+// @hydro-local set_value clamped i32 types.hydro 4104 1 1 0 4 6
+// @loc types.hydro:4099
 align 4
 set_value:
     do
@@ -20360,9 +20383,9 @@ set_value:
             r_s2 = sext32(r_s2)
             r_s4 := a2
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:4096
+        // @loc types.hydro:4100
             if r_s2 <s 0 then
-                goto .L266
+                goto .L267
             end
             t0 := r_s2
             t0:32 := t0:32
@@ -20371,71 +20394,71 @@ set_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L265
+                goto .L266
             end
-            .L266:
-        // @loc types.hydro:4097
+            .L267:
+        // @loc types.hydro:4101
             goto .ret
-            .L265:
-        // @loc types.hydro:4099
+            .L266:
+        // @loc types.hydro:4103
             a0 := r_s3
             a1 := r_s2
             invoke node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc types.hydro:4100
+        // @loc types.hydro:4104
             r_s1 := r_s4
-        // @loc types.hydro:4101
+        // @loc types.hydro:4105
             t0 = mem8[r_s0 + 24]
             if t0 == 18 then
-                goto .L268
+                goto .L269
             end
             t0 = mem8[r_s0 + 24]
             if t0 ~= 19 then
-                goto .L267
+                goto .L268
             end
-            .L268:
-        // @loc types.hydro:4102
+            .L269:
+        // @loc types.hydro:4106
             t0 = smem32[r_s0 + 168]
             if r_s1 <s t0 then
-        // @loc types.hydro:4103
+        // @loc types.hydro:4107
             t0 = smem32[r_s0 + 168]
             r_s1 := t0
             end
-        // @loc types.hydro:4105
+        // @loc types.hydro:4109
             t0 = smem32[r_s0 + 172]
             if r_s1 >s t0 then
-        // @loc types.hydro:4106
+        // @loc types.hydro:4110
             t0 = smem32[r_s0 + 172]
             r_s1 := t0
             end
-            goto .L269
-            .L267:
-        // @loc types.hydro:4108
+            goto .L270
+            .L268:
+        // @loc types.hydro:4112
             t0 = mem8[r_s0 + 24]
             if t0 == 21 then
-        // @loc types.hydro:4109
+        // @loc types.hydro:4113
             if r_s1 <s 0 then
-        // @loc types.hydro:4110
+        // @loc types.hydro:4114
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s1 := t0
             else
-        // @loc types.hydro:4111
+        // @loc types.hydro:4115
             t0 = smem32[r_s0 + 172]
             if r_s1 >s t0 then
-        // @loc types.hydro:4112
+        // @loc types.hydro:4116
             t0 = smem32[r_s0 + 172]
             r_s1 := t0
             end
             end
             end
-            .L269:
-        // @loc types.hydro:4115
+            .L270:
+        // @loc types.hydro:4119
             t0 := r_s1
             mem32[r_s0 + 180] = t0
-        // @loc types.hydro:4116
+        // @loc types.hydro:4120
             a0 := r_s3
             a1 := r_s2
             invoke mark_dirty
@@ -20444,12 +20467,12 @@ set_value:
         ret
     end
 
-// @hydro-local set_active_child tree *Tree types.hydro 4119 1 0 0 8 7
-// @hydro-local set_active_child stack_id i32 types.hydro 4119 1 1 0 4 7
-// @hydro-local set_active_child child_id_ptr const*u8 types.hydro 4119 1 2 0 8 7
-// @hydro-local set_active_child child_id_len u64 types.hydro 4119 1 3 0 8 7
-// @hydro-local set_active_child err u32 types.hydro 4123 1 4 0 4 6
-// @loc types.hydro:4119
+// @hydro-local set_active_child tree *Tree types.hydro 4123 1 0 0 8 7
+// @hydro-local set_active_child stack_id i32 types.hydro 4123 1 1 0 4 7
+// @hydro-local set_active_child child_id_ptr const*u8 types.hydro 4123 1 2 0 8 7
+// @hydro-local set_active_child child_id_len u64 types.hydro 4123 1 3 0 8 7
+// @hydro-local set_active_child err u32 types.hydro 4127 1 4 0 4 6
+// @loc types.hydro:4123
 align 4
 set_active_child:
     do
@@ -20463,9 +20486,9 @@ set_active_child:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s3 := a3
-        // @loc types.hydro:4120
+        // @loc types.hydro:4124
             if r_s1 <s 0 then
-                goto .L271
+                goto .L272
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -20474,15 +20497,15 @@ set_active_child:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L270
+                goto .L271
             end
-            .L271:
-        // @loc types.hydro:4121
+            .L272:
+        // @loc types.hydro:4125
             t0 = 25
             r0 := t0
             goto .ret
-            .L270:
-        // @loc types.hydro:4123
+            .L271:
+        // @loc types.hydro:4127
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -20491,7 +20514,7 @@ set_active_child:
             t0 := r0
             t0:32 := t0:32
             r_s4 := t0
-        // @loc types.hydro:4124
+        // @loc types.hydro:4128
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -20499,10 +20522,10 @@ set_active_child:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc types.hydro:4125
+        // @loc types.hydro:4129
             t0 = 1
             mem32[r_s0 + 200] = t0
-        // @loc types.hydro:4126
+        // @loc types.hydro:4130
             t0 := r_s4
             r0 := t0
         .ret:
@@ -20510,11 +20533,11 @@ set_active_child:
         ret
     end
 
-// @hydro-local has_class_hash n const*Node types.hydro 4129 1 1 0 8 7
-// @hydro-local has_class_hash h u32 types.hydro 4129 1 2 0 4 7
-// @hydro-local has_class_hash cnt u32 types.hydro 4130 1 3 0 4 6
-// @hydro-local has_class_hash i u32 types.hydro 4131 1 0 0 4 4
-// @loc types.hydro:4129
+// @hydro-local has_class_hash n const*Node types.hydro 4133 1 1 0 8 7
+// @hydro-local has_class_hash h u32 types.hydro 4133 1 2 0 4 7
+// @hydro-local has_class_hash cnt u32 types.hydro 4134 1 3 0 4 6
+// @hydro-local has_class_hash i u32 types.hydro 4135 1 0 0 4 4
+// @loc types.hydro:4133
 align 4
 has_class_hash:
     do
@@ -20526,21 +20549,21 @@ has_class_hash:
             r_s1 := a0
             r_s2 := a1
             r_s2:32 := r_s2:32
-        // @loc types.hydro:4130
+        // @loc types.hydro:4134
             t0 = mem8[r_s1 + 27]
             t0:32 := t0:32
             r_s3 := t0
-        // @loc types.hydro:4131
+        // @loc types.hydro:4135
             t0 = 0
             r_s0 := t0
             t0 := r_s3
             mem64[stack + frame.e0] = t0
-            .L272:
+            .L273:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L274
+                goto .L275
             end
-        // @loc types.hydro:4132
+        // @loc types.hydro:4136
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -20550,17 +20573,17 @@ has_class_hash:
             t0 += t1
             t0 = mem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:4133
+        // @loc types.hydro:4137
             t0 = 1
             r0 := t0
             goto .ret
             end
-            .L273:
+            .L274:
             r_s0 += 1
             r_s0:32 := r_s0:32
-            goto .L272
-            .L274:
-        // @loc types.hydro:4136
+            goto .L273
+            .L275:
+        // @loc types.hydro:4140
             t0 = 0
             r0 := t0
         .ret:
@@ -20568,10 +20591,10 @@ has_class_hash:
         ret
     end
 
-// @hydro-local graph_find tree const*Tree types.hydro 4143 1 1 0 8 7
-// @hydro-local graph_find node_id i32 types.hydro 4143 1 2 0 4 7
-// @hydro-local graph_find i u32 types.hydro 4147 1 0 0 4 4
-// @loc types.hydro:4143
+// @hydro-local graph_find tree const*Tree types.hydro 4147 1 1 0 8 7
+// @hydro-local graph_find node_id i32 types.hydro 4147 1 2 0 4 7
+// @hydro-local graph_find i u32 types.hydro 4151 1 0 0 4 4
+// @loc types.hydro:4147
 align 4
 graph_find:
     do
@@ -20583,31 +20606,31 @@ graph_find:
             r_s1 := a0
             r_s2 := a1
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:4144
+        // @loc types.hydro:4148
             if r_s2 <s 0 then
-                goto .L276
+                goto .L277
             end
             t0 = mem64[r_s1 + 9392]
             if t0 ~= 0 then
-                goto .L275
+                goto .L276
             end
-            .L276:
-        // @loc types.hydro:4145
+            .L277:
+        // @loc types.hydro:4149
             t0 = 0
             r0 := t0
             goto .ret
-            .L275:
-        // @loc types.hydro:4147
+            .L276:
+        // @loc types.hydro:4151
             t0 = 0
             r_s0 := t0
             t0 = mem32[r_s1 + 9400]
             mem64[stack + frame.e0] = t0
-            .L277:
+            .L278:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L279
+                goto .L280
             end
-        // @loc types.hydro:4148
+        // @loc types.hydro:4152
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -20617,7 +20640,7 @@ graph_find:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:4149
+        // @loc types.hydro:4153
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -20628,12 +20651,12 @@ graph_find:
             r0 := t0
             goto .ret
             end
-            .L278:
+            .L279:
             r_s0 += 1
             r_s0:32 := r_s0:32
-            goto .L277
-            .L279:
-        // @loc types.hydro:4152
+            goto .L278
+            .L280:
+        // @loc types.hydro:4156
             t0 = 0
             r0 := t0
         .ret:
@@ -20641,12 +20664,12 @@ graph_find:
         ret
     end
 
-// @hydro-local graph_acquire tree *Tree types.hydro 4155 1 1 0 8 7
-// @hydro-local graph_acquire node_id i32 types.hydro 4155 1 4 0 4 7
-// @hydro-local graph_acquire i u32 types.hydro 4159 1 2 0 4 4
-// @hydro-local graph_acquire i u32 types.hydro 4164 1 3 0 4 4
-// @hydro-local graph_acquire g *GraphData types.hydro 4166 1 0 0 8 6
-// @loc types.hydro:4155
+// @hydro-local graph_acquire tree *Tree types.hydro 4159 1 1 0 8 7
+// @hydro-local graph_acquire node_id i32 types.hydro 4159 1 4 0 4 7
+// @hydro-local graph_acquire i u32 types.hydro 4163 1 2 0 4 4
+// @hydro-local graph_acquire i u32 types.hydro 4168 1 3 0 4 4
+// @hydro-local graph_acquire g *GraphData types.hydro 4170 1 0 0 8 6
+// @loc types.hydro:4159
 align 4
 graph_acquire:
     do
@@ -20658,9 +20681,9 @@ graph_acquire:
             r_s1 := a0
             r_s4 := a1
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:4156
+        // @loc types.hydro:4160
             if r_s4 <s 0 then
-                goto .L281
+                goto .L282
             end
             t0 := r_s4
             t0:32 := t0:32
@@ -20669,29 +20692,29 @@ graph_acquire:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L281
+                goto .L282
             end
             t0 = mem64[r_s1 + 9392]
             if t0 ~= 0 then
-                goto .L280
+                goto .L281
             end
-            .L281:
-        // @loc types.hydro:4157
+            .L282:
+        // @loc types.hydro:4161
             t0 = 0
             r0 := t0
             goto .ret
-            .L280:
-        // @loc types.hydro:4159
+            .L281:
+        // @loc types.hydro:4163
             t0 = 0
             r_s2 := t0
             t0 = mem32[r_s1 + 9400]
             mem64[stack + frame.e0] = t0
-            .L282:
+            .L283:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L284
+                goto .L285
             end
-        // @loc types.hydro:4160
+        // @loc types.hydro:4164
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s2
@@ -20701,7 +20724,7 @@ graph_acquire:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s4 then
-        // @loc types.hydro:4161
+        // @loc types.hydro:4165
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s2
@@ -20712,22 +20735,22 @@ graph_acquire:
             r0 := t0
             goto .ret
             end
-            .L283:
+            .L284:
             r_s2 += 1
             r_s2:32 := r_s2:32
-            goto .L282
-            .L284:
-        // @loc types.hydro:4164
+            goto .L283
+            .L285:
+        // @loc types.hydro:4168
             t0 = 0
             r_s3 := t0
             t0 = mem32[r_s1 + 9400]
             mem64[stack + frame.e0] = t0
-            .L285:
+            .L286:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L287
+                goto .L288
             end
-        // @loc types.hydro:4165
+        // @loc types.hydro:4169
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s3
@@ -20737,7 +20760,7 @@ graph_acquire:
             t0 += t1
             t0 = smem32[t0]
             if t0 <s 0 then
-        // @loc types.hydro:4166
+        // @loc types.hydro:4170
             t0 = mem64[r_s1 + 9392]
             mem64[stack + frame.e1] = t0
             t0 := r_s3
@@ -20746,56 +20769,56 @@ graph_acquire:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:4167
+        // @loc types.hydro:4171
             t0 := r_s4
             mem32[r_s0] = t0
-        // @loc types.hydro:4168
-            t0 = 0
-            mem32[r_s0 + 4] = t0
-        // @loc types.hydro:4169
-            t0 = 0
-            mem32[r_s0 + 8] = t0
-        // @loc types.hydro:4170
-            t0 = 0
-            mem32[r_s0 + 12] = t0
-        // @loc types.hydro:4171
-            t0 = 0
-            mem32[r_s0 + 16] = t0
         // @loc types.hydro:4172
             t0 = 0
-            mem32[r_s0 + 20] = t0
+            mem32[r_s0 + 4] = t0
         // @loc types.hydro:4173
             t0 = 0
-            mem32[r_s0 + 24] = t0
+            mem32[r_s0 + 8] = t0
         // @loc types.hydro:4174
-            t0 = 10
-            mem32[r_s0 + 28] = t0
+            t0 = 0
+            mem32[r_s0 + 12] = t0
         // @loc types.hydro:4175
-            t0 = 4
-            mem32[r_s0 + 32] = t0
+            t0 = 0
+            mem32[r_s0 + 16] = t0
         // @loc types.hydro:4176
             t0 = 0
-            mem8[r_s0 + 276] = t0
+            mem32[r_s0 + 20] = t0
         // @loc types.hydro:4177
             t0 = 0
-            mem8[r_s0 + 277] = t0
+            mem32[r_s0 + 24] = t0
         // @loc types.hydro:4178
+            t0 = 10
+            mem32[r_s0 + 28] = t0
+        // @loc types.hydro:4179
+            t0 = 4
+            mem32[r_s0 + 32] = t0
+        // @loc types.hydro:4180
+            t0 = 0
+            mem8[r_s0 + 276] = t0
+        // @loc types.hydro:4181
+            t0 = 0
+            mem8[r_s0 + 277] = t0
+        // @loc types.hydro:4182
             t0 = 0
             mem8[r_s0 + 278] = t0
-        // @loc types.hydro:4179
+        // @loc types.hydro:4183
             t0 = 0
             mem8[r_s0 + 279] = t0
-        // @loc types.hydro:4180
+        // @loc types.hydro:4184
             t0 := r_s0
             r0 := t0
             goto .ret
             end
-            .L286:
+            .L287:
             r_s3 += 1
             r_s3:32 := r_s3:32
-            goto .L285
-            .L287:
-        // @loc types.hydro:4183
+            goto .L286
+            .L288:
+        // @loc types.hydro:4187
             t0 = 0
             r0 := t0
         .ret:
@@ -20803,11 +20826,11 @@ graph_acquire:
         ret
     end
 
-// @hydro-local graph_set_label g *GraphData types.hydro 4186 1 0 0 8 7
-// @hydro-local graph_set_label corner u32 types.hydro 4186 1 1 0 4 7
-// @hydro-local graph_set_label ptr const*u8 types.hydro 4186 1 2 0 8 7
-// @hydro-local graph_set_label len u64 types.hydro 4186 1 3 0 8 7
-// @loc types.hydro:4186
+// @hydro-local graph_set_label g *GraphData types.hydro 4190 1 0 0 8 7
+// @hydro-local graph_set_label corner u32 types.hydro 4190 1 1 0 4 7
+// @hydro-local graph_set_label ptr const*u8 types.hydro 4190 1 2 0 8 7
+// @hydro-local graph_set_label len u64 types.hydro 4190 1 3 0 8 7
+// @loc types.hydro:4190
 align 4
 graph_set_label:
     do
@@ -20821,15 +20844,15 @@ graph_set_label:
             r_s1:32 := r_s1:32
             r_s2 := a2
             r_s3 := a3
-        // @loc types.hydro:4187
+        // @loc types.hydro:4191
             t0 := r_s0
             if t0 == 0 then
-        // @loc types.hydro:4188
+        // @loc types.hydro:4192
             goto .ret
             end
-        // @loc types.hydro:4190
+        // @loc types.hydro:4194
             if r_s1 == 0 then
-        // @loc types.hydro:4191
+        // @loc types.hydro:4195
             t0 := r_s0
             t0 += 280
             mem64[stack + frame.e0] = t0
@@ -20845,9 +20868,9 @@ graph_set_label:
             t0 = zext8(t0)
             mem8[r_s0 + 276] = t0
             else
-        // @loc types.hydro:4192
+        // @loc types.hydro:4196
             if r_s1 == 1 then
-        // @loc types.hydro:4193
+        // @loc types.hydro:4197
             t0 := r_s0
             t0 += 308
             mem64[stack + frame.e0] = t0
@@ -20863,9 +20886,9 @@ graph_set_label:
             t0 = zext8(t0)
             mem8[r_s0 + 277] = t0
             else
-        // @loc types.hydro:4194
+        // @loc types.hydro:4198
             if r_s1 == 2 then
-        // @loc types.hydro:4195
+        // @loc types.hydro:4199
             t0 := r_s0
             t0 += 336
             mem64[stack + frame.e0] = t0
@@ -20881,9 +20904,9 @@ graph_set_label:
             t0 = zext8(t0)
             mem8[r_s0 + 278] = t0
             else
-        // @loc types.hydro:4196
+        // @loc types.hydro:4200
             if r_s1 == 3 then
-        // @loc types.hydro:4197
+        // @loc types.hydro:4201
             t0 := r_s0
             t0 += 364
             mem64[stack + frame.e0] = t0
@@ -20907,10 +20930,10 @@ graph_set_label:
         ret
     end
 
-// @hydro-local preview_find tree const*Tree types.hydro 4205 1 1 0 8 7
-// @hydro-local preview_find node_id i32 types.hydro 4205 1 2 0 4 7
-// @hydro-local preview_find i u32 types.hydro 4209 1 0 0 4 4
-// @loc types.hydro:4205
+// @hydro-local preview_find tree const*Tree types.hydro 4209 1 1 0 8 7
+// @hydro-local preview_find node_id i32 types.hydro 4209 1 2 0 4 7
+// @hydro-local preview_find i u32 types.hydro 4213 1 0 0 4 4
+// @loc types.hydro:4209
 align 4
 preview_find:
     do
@@ -20922,31 +20945,31 @@ preview_find:
             r_s1 := a0
             r_s2 := a1
             r_s2 = sext32(r_s2)
-        // @loc types.hydro:4206
+        // @loc types.hydro:4210
             if r_s2 <s 0 then
-                goto .L289
+                goto .L290
             end
             t0 = mem64[r_s1 + 10400]
             if t0 ~= 0 then
-                goto .L288
+                goto .L289
             end
-            .L289:
-        // @loc types.hydro:4207
+            .L290:
+        // @loc types.hydro:4211
             t0 = 0
             r0 := t0
             goto .ret
-            .L288:
-        // @loc types.hydro:4209
+            .L289:
+        // @loc types.hydro:4213
             t0 = 0
             r_s0 := t0
             t0 = mem32[r_s1 + 10408]
             mem64[stack + frame.e0] = t0
-            .L290:
+            .L291:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L292
+                goto .L293
             end
-        // @loc types.hydro:4210
+        // @loc types.hydro:4214
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -20956,7 +20979,7 @@ preview_find:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s2 then
-        // @loc types.hydro:4211
+        // @loc types.hydro:4215
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -20967,12 +20990,12 @@ preview_find:
             r0 := t0
             goto .ret
             end
-            .L291:
+            .L292:
             r_s0 += 1
             r_s0:32 := r_s0:32
-            goto .L290
-            .L292:
-        // @loc types.hydro:4214
+            goto .L291
+            .L293:
+        // @loc types.hydro:4218
             t0 = 0
             r0 := t0
         .ret:
@@ -20980,12 +21003,12 @@ preview_find:
         ret
     end
 
-// @hydro-local preview_acquire tree *Tree types.hydro 4217 1 1 0 8 7
-// @hydro-local preview_acquire node_id i32 types.hydro 4217 1 4 0 4 7
-// @hydro-local preview_acquire i u32 types.hydro 4221 1 2 0 4 4
-// @hydro-local preview_acquire i u32 types.hydro 4226 1 3 0 4 4
-// @hydro-local preview_acquire p *PreviewSpec types.hydro 4228 1 0 0 8 6
-// @loc types.hydro:4217
+// @hydro-local preview_acquire tree *Tree types.hydro 4221 1 1 0 8 7
+// @hydro-local preview_acquire node_id i32 types.hydro 4221 1 4 0 4 7
+// @hydro-local preview_acquire i u32 types.hydro 4225 1 2 0 4 4
+// @hydro-local preview_acquire i u32 types.hydro 4230 1 3 0 4 4
+// @hydro-local preview_acquire p *PreviewSpec types.hydro 4232 1 0 0 8 6
+// @loc types.hydro:4221
 align 4
 preview_acquire:
     do
@@ -20997,9 +21020,9 @@ preview_acquire:
             r_s1 := a0
             r_s4 := a1
             r_s4 = sext32(r_s4)
-        // @loc types.hydro:4218
+        // @loc types.hydro:4222
             if r_s4 <s 0 then
-                goto .L294
+                goto .L295
             end
             t0 := r_s4
             t0:32 := t0:32
@@ -21008,29 +21031,29 @@ preview_acquire:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L294
+                goto .L295
             end
             t0 = mem64[r_s1 + 10400]
             if t0 ~= 0 then
-                goto .L293
+                goto .L294
             end
-            .L294:
-        // @loc types.hydro:4219
+            .L295:
+        // @loc types.hydro:4223
             t0 = 0
             r0 := t0
             goto .ret
-            .L293:
-        // @loc types.hydro:4221
+            .L294:
+        // @loc types.hydro:4225
             t0 = 0
             r_s2 := t0
             t0 = mem32[r_s1 + 10408]
             mem64[stack + frame.e0] = t0
-            .L295:
+            .L296:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L297
+                goto .L298
             end
-        // @loc types.hydro:4222
+        // @loc types.hydro:4226
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s2
@@ -21040,7 +21063,7 @@ preview_acquire:
             t0 += t1
             t0 = smem32[t0]
             if t0 == r_s4 then
-        // @loc types.hydro:4223
+        // @loc types.hydro:4227
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s2
@@ -21051,22 +21074,22 @@ preview_acquire:
             r0 := t0
             goto .ret
             end
-            .L296:
+            .L297:
             r_s2 += 1
             r_s2:32 := r_s2:32
-            goto .L295
-            .L297:
-        // @loc types.hydro:4226
+            goto .L296
+            .L298:
+        // @loc types.hydro:4230
             t0 = 0
             r_s3 := t0
             t0 = mem32[r_s1 + 10408]
             mem64[stack + frame.e0] = t0
-            .L298:
+            .L299:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L300
+                goto .L301
             end
-        // @loc types.hydro:4227
+        // @loc types.hydro:4231
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s3
@@ -21076,7 +21099,7 @@ preview_acquire:
             t0 += t1
             t0 = smem32[t0]
             if t0 <s 0 then
-        // @loc types.hydro:4228
+        // @loc types.hydro:4232
             t0 = mem64[r_s1 + 10400]
             mem64[stack + frame.e1] = t0
             t0 := r_s3
@@ -21085,113 +21108,113 @@ preview_acquire:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s0 := t0
-        // @loc types.hydro:4229
+        // @loc types.hydro:4233
             t0 := r_s4
             mem32[r_s0] = t0
-        // @loc types.hydro:4230
-            t0 = 0
-            mem8[r_s0 + 4] = t0
-        // @loc types.hydro:4231
-            t0 = 2
-            mem8[r_s0 + 5] = t0
-        // @loc types.hydro:4232
-            t0 = 255
-            mem8[r_s0 + 6] = t0
-        // @loc types.hydro:4233
-            t0 = 0
-            mem8[r_s0 + 7] = t0
         // @loc types.hydro:4234
             t0 = 0
-            mem8[r_s0 + 8] = t0
+            mem8[r_s0 + 4] = t0
         // @loc types.hydro:4235
-            t0 = 0
-            mem8[r_s0 + 9] = t0
+            t0 = 2
+            mem8[r_s0 + 5] = t0
         // @loc types.hydro:4236
-            t0 = 1
-            mem8[r_s0 + 10] = t0
+            t0 = 255
+            mem8[r_s0 + 6] = t0
         // @loc types.hydro:4237
             t0 = 0
-            mem8[r_s0 + 11] = t0
+            mem8[r_s0 + 7] = t0
         // @loc types.hydro:4238
-            t0 = 48
-            mem8[r_s0 + 12] = t0
-        // @loc types.hydro:4239
-            t0 = 1
-            mem8[r_s0 + 13] = t0
-        // @loc types.hydro:4240
             t0 = 0
-            mem8[r_s0 + 14] = t0
+            mem8[r_s0 + 8] = t0
+        // @loc types.hydro:4239
+            t0 = 0
+            mem8[r_s0 + 9] = t0
+        // @loc types.hydro:4240
+            t0 = 1
+            mem8[r_s0 + 10] = t0
         // @loc types.hydro:4241
             t0 = 0
-            mem8[r_s0 + 15] = t0
+            mem8[r_s0 + 11] = t0
         // @loc types.hydro:4242
-            t0 = 0
-            mem8[r_s0 + 16] = t0
+            t0 = 48
+            mem8[r_s0 + 12] = t0
         // @loc types.hydro:4243
-            t0 = 0
-            mem8[r_s0 + 17] = t0
+            t0 = 1
+            mem8[r_s0 + 13] = t0
         // @loc types.hydro:4244
             t0 = 0
-            mem8[r_s0 + 18] = t0
+            mem8[r_s0 + 14] = t0
         // @loc types.hydro:4245
             t0 = 0
-            mem8[r_s0 + 19] = t0
+            mem8[r_s0 + 15] = t0
         // @loc types.hydro:4246
             t0 = 0
-            mem8[r_s0 + 20] = t0
+            mem8[r_s0 + 16] = t0
         // @loc types.hydro:4247
             t0 = 0
-            mem8[r_s0 + 21] = t0
+            mem8[r_s0 + 17] = t0
         // @loc types.hydro:4248
             t0 = 0
-            mem8[r_s0 + 22] = t0
+            mem8[r_s0 + 18] = t0
         // @loc types.hydro:4249
             t0 = 0
-            mem8[r_s0 + 23] = t0
+            mem8[r_s0 + 19] = t0
         // @loc types.hydro:4250
+            t0 = 0
+            mem8[r_s0 + 20] = t0
+        // @loc types.hydro:4251
+            t0 = 0
+            mem8[r_s0 + 21] = t0
+        // @loc types.hydro:4252
+            t0 = 0
+            mem8[r_s0 + 22] = t0
+        // @loc types.hydro:4253
+            t0 = 0
+            mem8[r_s0 + 23] = t0
+        // @loc types.hydro:4254
             t0 = 100
             mem16[r_s0 + 24] = t0
-        // @loc types.hydro:4251
+        // @loc types.hydro:4255
             t0 = 100
             t0 <<= 8
             t0 = zext16(t0)
             mem16[r_s0 + 26] = t0
-        // @loc types.hydro:4252
-            t0 = 0
-            mem32[r_s0 + 28] = t0
-        // @loc types.hydro:4253
-            t0 = 0
-            mem64[r_s0 + 32] = t0
-        // @loc types.hydro:4254
-            t0 = 0
-            mem64[r_s0 + 40] = t0
-        // @loc types.hydro:4255
-            t0 = 4400
-            mem32[r_s0 + 48] = t0
         // @loc types.hydro:4256
             t0 = 0
-            mem32[r_s0 + 52] = t0
+            mem32[r_s0 + 28] = t0
         // @loc types.hydro:4257
             t0 = 0
-            mem16[r_s0 + 56] = t0
+            mem64[r_s0 + 32] = t0
         // @loc types.hydro:4258
+            t0 = 0
+            mem64[r_s0 + 40] = t0
+        // @loc types.hydro:4259
+            t0 = 4400
+            mem32[r_s0 + 48] = t0
+        // @loc types.hydro:4260
+            t0 = 0
+            mem32[r_s0 + 52] = t0
+        // @loc types.hydro:4261
+            t0 = 0
+            mem16[r_s0 + 56] = t0
+        // @loc types.hydro:4262
             t0 = 48
             t0 <<= 8
             t0 = zext16(t0)
             mem16[r_s0 + 58] = t0
-        // @loc types.hydro:4259
+        // @loc types.hydro:4263
             movi @t0, 65536
             mem32[r_s0 + 60] = t0
-        // @loc types.hydro:4260
+        // @loc types.hydro:4264
             movi @t0, 65536
             mem32[r_s0 + 64] = t0
-        // @loc types.hydro:4261
+        // @loc types.hydro:4265
             t0 = 0
             mem8[r_s0 + 68] = t0
-        // @loc types.hydro:4262
+        // @loc types.hydro:4266
             t0 = 0
             mem8[r_s0 + 69] = t0
-        // @loc types.hydro:4263
+        // @loc types.hydro:4267
             t0 := r_s0
             t0 += 70
             mem64[stack + frame.e1] = t0
@@ -21202,7 +21225,7 @@ preview_acquire:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:4264
+        // @loc types.hydro:4268
             t0 := r_s0
             t0 += 70
             mem64[stack + frame.e1] = t0
@@ -21213,17 +21236,17 @@ preview_acquire:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc types.hydro:4265
+        // @loc types.hydro:4269
             t0 := r_s0
             r0 := t0
             goto .ret
             end
-            .L299:
+            .L300:
             r_s3 += 1
             r_s3:32 := r_s3:32
-            goto .L298
-            .L300:
-        // @loc types.hydro:4268
+            goto .L299
+            .L301:
+        // @loc types.hydro:4272
             t0 = 0
             r0 := t0
         .ret:
@@ -21231,8 +21254,8 @@ preview_acquire:
         ret
     end
 
-// @hydro-local clamp_clip_i16 v i32 types.hydro 4275 1 0 0 4 7
-// @loc types.hydro:4275
+// @hydro-local clamp_clip_i16 v i32 types.hydro 4279 1 0 0 4 7
+// @loc types.hydro:4279
 align 4
 clamp_clip_i16:
     do
@@ -21243,20 +21266,20 @@ clamp_clip_i16:
         frame save abi.s0, align 16
             r_s0 := a0
             r_s0 = sext32(r_s0)
-        // @loc types.hydro:4276
+        // @loc types.hydro:4280
             if r_s0 <s 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:4277
+        // @loc types.hydro:4281
             t0 = 32767
             if r_s0 >s t0 then
             t0 = 32767
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:4278
+        // @loc types.hydro:4282
             t0 := r_s0
             t0 = sext16(t0)
             r0 := t0
@@ -21265,14 +21288,14 @@ clamp_clip_i16:
         ret
     end
 
-// @hydro-local quad_batch_init batch *UiQuadBatch types.hydro 4281 1 0 0 8 7
-// @hydro-local quad_batch_init buf *UiQuadInstance types.hydro 4281 1 3 0 8 7
-// @hydro-local quad_batch_init cap u32 types.hydro 4281 1 4 0 4 7
-// @hydro-local quad_batch_init vp_w i32 types.hydro 4281 0 0 0 4 3
-// @hydro-local quad_batch_init vp_h i32 types.hydro 4281 0 0 8 4 3
-// @hydro-local quad_batch_init w i32 types.hydro 4285 1 1 0 4 6
-// @hydro-local quad_batch_init h i32 types.hydro 4286 1 2 0 4 6
-// @loc types.hydro:4281
+// @hydro-local quad_batch_init batch *UiQuadBatch types.hydro 4285 1 0 0 8 7
+// @hydro-local quad_batch_init buf *UiQuadInstance types.hydro 4285 1 3 0 8 7
+// @hydro-local quad_batch_init cap u32 types.hydro 4285 1 4 0 4 7
+// @hydro-local quad_batch_init vp_w i32 types.hydro 4285 0 0 0 4 3
+// @hydro-local quad_batch_init vp_h i32 types.hydro 4285 0 0 8 4 3
+// @hydro-local quad_batch_init w i32 types.hydro 4289 1 1 0 4 6
+// @hydro-local quad_batch_init h i32 types.hydro 4290 1 2 0 4 6
+// @loc types.hydro:4285
 align 4
 quad_batch_init:
     do
@@ -21297,78 +21320,78 @@ quad_batch_init:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc types.hydro:4282
+        // @loc types.hydro:4286
             t0 := r_s0
             if t0 == 0 then
-        // @loc types.hydro:4283
+        // @loc types.hydro:4287
             goto .ret
             end
-        // @loc types.hydro:4285
+        // @loc types.hydro:4289
             r_s1 = mem64[stack + frame.l3]
-        // @loc types.hydro:4286
+        // @loc types.hydro:4290
             r_s2 = mem64[stack + frame.l4]
-        // @loc types.hydro:4287
+        // @loc types.hydro:4291
             if r_s1 <s 0 then
             r_s1 = 0
             end
-        // @loc types.hydro:4288
+        // @loc types.hydro:4292
             if r_s2 <s 0 then
             r_s2 = 0
             end
-        // @loc types.hydro:4289
+        // @loc types.hydro:4293
             t0 := r_s3
             mem64[r_s0] = t0
-        // @loc types.hydro:4290
+        // @loc types.hydro:4294
             t0 := r_s3
             if t0 == 0 then
-        // @loc types.hydro:4291
+        // @loc types.hydro:4295
             t0 = 0
             mem32[r_s0 + 8] = t0
             else
-        // @loc types.hydro:4293
+        // @loc types.hydro:4297
             t0 := r_s4
             mem32[r_s0 + 8] = t0
             end
-        // @loc types.hydro:4295
-            t0 = 0
-            mem32[r_s0 + 12] = t0
-        // @loc types.hydro:4296
-            t0 = 0
-            mem32[r_s0 + 16] = t0
-        // @loc types.hydro:4297
-            t0 := r_s1
-            mem32[r_s0 + 20] = t0
-        // @loc types.hydro:4298
-            t0 := r_s2
-            mem32[r_s0 + 24] = t0
         // @loc types.hydro:4299
             t0 = 0
-            mem32[r_s0 + 28] = t0
+            mem32[r_s0 + 12] = t0
         // @loc types.hydro:4300
             t0 = 0
-            mem32[r_s0 + 32] = t0
+            mem32[r_s0 + 16] = t0
         // @loc types.hydro:4301
             t0 := r_s1
-            mem32[r_s0 + 36] = t0
+            mem32[r_s0 + 20] = t0
         // @loc types.hydro:4302
             t0 := r_s2
-            mem32[r_s0 + 40] = t0
+            mem32[r_s0 + 24] = t0
         // @loc types.hydro:4303
             t0 = 0
-            mem32[r_s0 + 44] = t0
+            mem32[r_s0 + 28] = t0
         // @loc types.hydro:4304
-            t0 = 1
-            mem32[r_s0 + 48] = t0
+            t0 = 0
+            mem32[r_s0 + 32] = t0
         // @loc types.hydro:4305
-            t0 = 2
-            mem32[r_s0 + 52] = t0
+            t0 := r_s1
+            mem32[r_s0 + 36] = t0
         // @loc types.hydro:4306
-            t0 = 16
-            mem32[r_s0 + 56] = t0
+            t0 := r_s2
+            mem32[r_s0 + 40] = t0
         // @loc types.hydro:4307
             t0 = 0
-            mem32[r_s0 + 60] = t0
+            mem32[r_s0 + 44] = t0
         // @loc types.hydro:4308
+            t0 = 1
+            mem32[r_s0 + 48] = t0
+        // @loc types.hydro:4309
+            t0 = 2
+            mem32[r_s0 + 52] = t0
+        // @loc types.hydro:4310
+            t0 = 16
+            mem32[r_s0 + 56] = t0
+        // @loc types.hydro:4311
+            t0 = 0
+            mem32[r_s0 + 60] = t0
+        // @loc types.hydro:4312
             t0 = 0
             mem64[r_s0 + 64] = t0
         .ret:
@@ -21376,40 +21399,40 @@ quad_batch_init:
         ret
     end
 
-// @hydro-local quad_batch_push batch *UiQuadBatch types.hydro 4311 1 1 0 8 7
-// @hydro-local quad_batch_push q const*UiQuadInstance types.hydro 4311 1 0 0 8 7
-// @hydro-local quad_batch_push kind u32 types.hydro 4315 1 3 0 4 6
-// @hydro-local quad_batch_push cx0 i64 types.hydro 4318 1 4 0 8 6
-// @hydro-local quad_batch_push cy0 i64 types.hydro 4319 0 0 0 8 2
-// @hydro-local quad_batch_push cx1 i64 types.hydro 4320 0 0 8 8 2
-// @hydro-local quad_batch_push cy1 i64 types.hydro 4321 0 0 16 8 2
-// @hydro-local quad_batch_push lx0 i64 types.hydro 4327 0 0 24 8 2
-// @hydro-local quad_batch_push ly0 i64 types.hydro 4328 0 0 32 8 2
-// @hydro-local quad_batch_push lx1 i64 types.hydro 4329 0 0 40 8 2
-// @hydro-local quad_batch_push ly1 i64 types.hydro 4330 0 0 48 8 2
-// @hydro-local quad_batch_push min_x i64 types.hydro 4331 0 0 56 8 2
-// @hydro-local quad_batch_push max_x i64 types.hydro 4332 0 0 64 8 2
-// @hydro-local quad_batch_push min_y i64 types.hydro 4334 0 0 72 8 2
-// @hydro-local quad_batch_push max_y i64 types.hydro 4335 0 0 80 8 2
-// @hydro-local quad_batch_push pad i64 types.hydro 4337 0 0 88 8 2
-// @hydro-local quad_batch_push ox i64 types.hydro 4345 0 0 96 8 2
-// @hydro-local quad_batch_push oy i64 types.hydro 4346 0 0 104 8 2
-// @hydro-local quad_batch_push sp i64 types.hydro 4347 0 0 112 8 2
-// @hydro-local quad_batch_push sx0 i64 types.hydro 4348 0 0 120 8 2
-// @hydro-local quad_batch_push sy0 i64 types.hydro 4349 0 0 128 8 2
-// @hydro-local quad_batch_push sx1 i64 types.hydro 4350 0 0 136 8 2
-// @hydro-local quad_batch_push sy1 i64 types.hydro 4351 0 0 144 8 2
-// @hydro-local quad_batch_push qx0 i64 types.hydro 4359 0 0 152 8 2
-// @hydro-local quad_batch_push qy0 i64 types.hydro 4360 0 0 160 8 2
-// @hydro-local quad_batch_push qx1 i64 types.hydro 4361 0 0 168 8 2
-// @hydro-local quad_batch_push qy1 i64 types.hydro 4362 0 0 176 8 2
-// @hydro-local quad_batch_push rpad i64 types.hydro 4364 0 0 184 8 2
-// @hydro-local quad_batch_push cnt u64 types.hydro 4382 0 0 192 8 2
-// @hydro-local quad_batch_push cap u64 types.hydro 4383 0 0 200 8 2
-// @hydro-local quad_batch_push open_clips u64 types.hydro 4384 0 0 208 8 2
-// @hydro-local quad_batch_push idx u64 types.hydro 4402 0 0 216 8 2
-// @hydro-local quad_batch_push dst *UiQuadInstance types.hydro 4403 1 2 0 8 6
-// @loc types.hydro:4311
+// @hydro-local quad_batch_push batch *UiQuadBatch types.hydro 4315 1 1 0 8 7
+// @hydro-local quad_batch_push q const*UiQuadInstance types.hydro 4315 1 0 0 8 7
+// @hydro-local quad_batch_push kind u32 types.hydro 4319 1 3 0 4 6
+// @hydro-local quad_batch_push cx0 i64 types.hydro 4322 1 4 0 8 6
+// @hydro-local quad_batch_push cy0 i64 types.hydro 4323 0 0 0 8 2
+// @hydro-local quad_batch_push cx1 i64 types.hydro 4324 0 0 8 8 2
+// @hydro-local quad_batch_push cy1 i64 types.hydro 4325 0 0 16 8 2
+// @hydro-local quad_batch_push lx0 i64 types.hydro 4331 0 0 24 8 2
+// @hydro-local quad_batch_push ly0 i64 types.hydro 4332 0 0 32 8 2
+// @hydro-local quad_batch_push lx1 i64 types.hydro 4333 0 0 40 8 2
+// @hydro-local quad_batch_push ly1 i64 types.hydro 4334 0 0 48 8 2
+// @hydro-local quad_batch_push min_x i64 types.hydro 4335 0 0 56 8 2
+// @hydro-local quad_batch_push max_x i64 types.hydro 4336 0 0 64 8 2
+// @hydro-local quad_batch_push min_y i64 types.hydro 4338 0 0 72 8 2
+// @hydro-local quad_batch_push max_y i64 types.hydro 4339 0 0 80 8 2
+// @hydro-local quad_batch_push pad i64 types.hydro 4341 0 0 88 8 2
+// @hydro-local quad_batch_push ox i64 types.hydro 4349 0 0 96 8 2
+// @hydro-local quad_batch_push oy i64 types.hydro 4350 0 0 104 8 2
+// @hydro-local quad_batch_push sp i64 types.hydro 4351 0 0 112 8 2
+// @hydro-local quad_batch_push sx0 i64 types.hydro 4352 0 0 120 8 2
+// @hydro-local quad_batch_push sy0 i64 types.hydro 4353 0 0 128 8 2
+// @hydro-local quad_batch_push sx1 i64 types.hydro 4354 0 0 136 8 2
+// @hydro-local quad_batch_push sy1 i64 types.hydro 4355 0 0 144 8 2
+// @hydro-local quad_batch_push qx0 i64 types.hydro 4363 0 0 152 8 2
+// @hydro-local quad_batch_push qy0 i64 types.hydro 4364 0 0 160 8 2
+// @hydro-local quad_batch_push qx1 i64 types.hydro 4365 0 0 168 8 2
+// @hydro-local quad_batch_push qy1 i64 types.hydro 4366 0 0 176 8 2
+// @hydro-local quad_batch_push rpad i64 types.hydro 4368 0 0 184 8 2
+// @hydro-local quad_batch_push cnt u64 types.hydro 4386 0 0 192 8 2
+// @hydro-local quad_batch_push cap u64 types.hydro 4387 0 0 200 8 2
+// @hydro-local quad_batch_push open_clips u64 types.hydro 4388 0 0 208 8 2
+// @hydro-local quad_batch_push idx u64 types.hydro 4406 0 0 216 8 2
+// @hydro-local quad_batch_push dst *UiQuadInstance types.hydro 4407 1 2 0 8 6
+// @loc types.hydro:4315
 align 4
 quad_batch_push:
     do
@@ -21420,68 +21443,68 @@ quad_batch_push:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc types.hydro:4312
+        // @loc types.hydro:4316
             t0 := r_s1
             if t0 == 0 then
-                goto .L302
+                goto .L303
             end
             t0 := r_s0
             if t0 ~= 0 then
-                goto .L301
+                goto .L302
             end
-            .L302:
-        // @loc types.hydro:4313
+            .L303:
+        // @loc types.hydro:4317
             t0 = 0
             r0 := t0
             goto .ret
-            .L301:
-        // @loc types.hydro:4315
+            .L302:
+        // @loc types.hydro:4319
             t0 = mem32[r_s0]
             r_s3 := t0
-        // @loc types.hydro:4317
+        // @loc types.hydro:4321
             if r_s3 == 6 then
-                goto .L303
+                goto .L304
             end
             if r_s3 == 7 then
-                goto .L303
+                goto .L304
             end
-        // @loc types.hydro:4318
+        // @loc types.hydro:4322
             t0 = smem32[r_s1 + 28]
             r_s4 := t0
-        // @loc types.hydro:4319
+        // @loc types.hydro:4323
             t0 = smem32[r_s1 + 32]
             mem64[stack + frame.l4] = t0
-        // @loc types.hydro:4320
+        // @loc types.hydro:4324
             t0 = smem32[r_s1 + 36]
             mem64[stack + frame.l5] = t0
-        // @loc types.hydro:4321
+        // @loc types.hydro:4325
             t0 = smem32[r_s1 + 40]
             mem64[stack + frame.l6] = t0
-        // @loc types.hydro:4322
+        // @loc types.hydro:4326
             t0 = mem64[stack + frame.l5]
             if r_s4 >=s t0 then
-                goto .L305
+                goto .L306
             end
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.l6]
             if t0 <s t1 then
-                goto .L304
+                goto .L305
             end
-            .L305:
-        // @loc types.hydro:4323
+            .L306:
+        // @loc types.hydro:4327
             t0 = 0
             r0 := t0
             goto .ret
-            .L304:
-        // @loc types.hydro:4326
+            .L305:
+        // @loc types.hydro:4330
             if r_s3 == 10 then
-        // @loc types.hydro:4327
+        // @loc types.hydro:4331
             t0 = smem32[r_s0 + 8]
             mem64[stack + frame.l7] = t0
-        // @loc types.hydro:4328
+        // @loc types.hydro:4332
             t0 = smem32[r_s0 + 12]
             mem64[stack + frame.l8] = t0
-        // @loc types.hydro:4329
+        // @loc types.hydro:4333
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 16]
@@ -21489,7 +21512,7 @@ quad_batch_push:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l9] = t0
-        // @loc types.hydro:4330
+        // @loc types.hydro:4334
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 20]
@@ -21497,13 +21520,13 @@ quad_batch_push:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l10] = t0
-        // @loc types.hydro:4331
+        // @loc types.hydro:4335
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l11] = t0
-        // @loc types.hydro:4332
+        // @loc types.hydro:4336
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l12] = t0
-        // @loc types.hydro:4333
+        // @loc types.hydro:4337
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l7]
             if t0 <s t1 then
@@ -21512,13 +21535,13 @@ quad_batch_push:
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l12] = t0
             end
-        // @loc types.hydro:4334
+        // @loc types.hydro:4338
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l13] = t0
-        // @loc types.hydro:4335
+        // @loc types.hydro:4339
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.l14] = t0
-        // @loc types.hydro:4336
+        // @loc types.hydro:4340
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l8]
             if t0 <s t1 then
@@ -21527,70 +21550,70 @@ quad_batch_push:
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l14] = t0
             end
-        // @loc types.hydro:4337
+        // @loc types.hydro:4341
             t0 = mem16[r_s0 + 50]
             t0 += 1
             mem64[stack + frame.l15] = t0
-        // @loc types.hydro:4338
+        // @loc types.hydro:4342
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l15]
             t0 += t1
             if t0 <=s r_s4 then
-                goto .L307
+                goto .L308
             end
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l15]
             t0 -= t1
             t1 = mem64[stack + frame.l5]
             if t0 >=s t1 then
-                goto .L307
+                goto .L308
             end
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.l15]
             t0 += t1
             t1 = mem64[stack + frame.l4]
             if t0 <=s t1 then
-                goto .L307
+                goto .L308
             end
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.l15]
             t0 -= t1
             t1 = mem64[stack + frame.l6]
             if t0 <s t1 then
-                goto .L306
+                goto .L307
             end
-            .L307:
-        // @loc types.hydro:4339
-            t0 = 0
-            r0 := t0
-            goto .ret
-            .L306:
-            else
-        // @loc types.hydro:4341
-            if r_s3 == 5 then
-        // @loc types.hydro:4342
-            t0 = smem32[r_s0 + 16]
-            if t0 <=s 0 then
-                goto .L309
-            end
-            t0 = smem32[r_s0 + 20]
-            if t0 >s 0 then
-                goto .L308
-            end
-            .L309:
+            .L308:
         // @loc types.hydro:4343
             t0 = 0
             r0 := t0
             goto .ret
-            .L308:
+            .L307:
+            else
         // @loc types.hydro:4345
+            if r_s3 == 5 then
+        // @loc types.hydro:4346
+            t0 = smem32[r_s0 + 16]
+            if t0 <=s 0 then
+                goto .L310
+            end
+            t0 = smem32[r_s0 + 20]
+            if t0 >s 0 then
+                goto .L309
+            end
+            .L310:
+        // @loc types.hydro:4347
+            t0 = 0
+            r0 := t0
+            goto .ret
+            .L309:
+        // @loc types.hydro:4349
             t0 = mem32[r_s0 + 60]
             t1 = 65535
             t0 &= t1
             t0 = zext16(t0)
             t0 = sext16(t0)
             mem64[stack + frame.l16] = t0
-        // @loc types.hydro:4346
+        // @loc types.hydro:4350
             t0 = mem32[r_s0 + 60]
             t0 >>= 16
             t1 = 65535
@@ -21598,25 +21621,25 @@ quad_batch_push:
             t0 = zext16(t0)
             t0 = sext16(t0)
             mem64[stack + frame.l17] = t0
-        // @loc types.hydro:4347
+        // @loc types.hydro:4351
             t0 = mem16[r_s0 + 50]
             t0 += 2
             mem64[stack + frame.l18] = t0
-        // @loc types.hydro:4348
+        // @loc types.hydro:4352
             t0 = smem32[r_s0 + 8]
             t1 = mem64[stack + frame.l16]
             t0 += t1
             t1 = mem64[stack + frame.l18]
             t0 -= t1
             mem64[stack + frame.l19] = t0
-        // @loc types.hydro:4349
+        // @loc types.hydro:4353
             t0 = smem32[r_s0 + 12]
             t1 = mem64[stack + frame.l17]
             t0 += t1
             t1 = mem64[stack + frame.l18]
             t0 -= t1
             mem64[stack + frame.l20] = t0
-        // @loc types.hydro:4350
+        // @loc types.hydro:4354
             t0 = smem32[r_s0 + 8]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 16]
@@ -21628,7 +21651,7 @@ quad_batch_push:
             t1 = mem64[stack + frame.l18]
             t0 += t1
             mem64[stack + frame.l21] = t0
-        // @loc types.hydro:4351
+        // @loc types.hydro:4355
             t0 = smem32[r_s0 + 12]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 20]
@@ -21640,55 +21663,55 @@ quad_batch_push:
             t1 = mem64[stack + frame.l18]
             t0 += t1
             mem64[stack + frame.l22] = t0
-        // @loc types.hydro:4352
+        // @loc types.hydro:4356
             t0 = mem64[stack + frame.l21]
             if t0 <=s r_s4 then
-                goto .L311
+                goto .L312
             end
             t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.l5]
             if t0 >=s t1 then
-                goto .L311
+                goto .L312
             end
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.l4]
             if t0 <=s t1 then
-                goto .L311
+                goto .L312
             end
             t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.l6]
             if t0 <s t1 then
-                goto .L310
+                goto .L311
             end
-            .L311:
-        // @loc types.hydro:4353
-            t0 = 0
-            r0 := t0
-            goto .ret
-            .L310:
-            else
-        // @loc types.hydro:4356
-            t0 = smem32[r_s0 + 16]
-            if t0 <=s 0 then
-                goto .L313
-            end
-            t0 = smem32[r_s0 + 20]
-            if t0 >s 0 then
-                goto .L312
-            end
-            .L313:
+            .L312:
         // @loc types.hydro:4357
             t0 = 0
             r0 := t0
             goto .ret
-            .L312:
-        // @loc types.hydro:4359
+            .L311:
+            else
+        // @loc types.hydro:4360
+            t0 = smem32[r_s0 + 16]
+            if t0 <=s 0 then
+                goto .L314
+            end
+            t0 = smem32[r_s0 + 20]
+            if t0 >s 0 then
+                goto .L313
+            end
+            .L314:
+        // @loc types.hydro:4361
+            t0 = 0
+            r0 := t0
+            goto .ret
+            .L313:
+        // @loc types.hydro:4363
             t0 = smem32[r_s0 + 8]
             mem64[stack + frame.l23] = t0
-        // @loc types.hydro:4360
+        // @loc types.hydro:4364
             t0 = smem32[r_s0 + 12]
             mem64[stack + frame.l24] = t0
-        // @loc types.hydro:4361
+        // @loc types.hydro:4365
             t0 = mem64[stack + frame.l23]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 16]
@@ -21696,7 +21719,7 @@ quad_batch_push:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l25] = t0
-        // @loc types.hydro:4362
+        // @loc types.hydro:4366
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 20]
@@ -21704,12 +21727,12 @@ quad_batch_push:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l26] = t0
-        // @loc types.hydro:4363
+        // @loc types.hydro:4367
             t0 = mem32[r_s0 + 4]
             t1 = 32
             t0 &= t1
             if t0 ~= 0 then
-        // @loc types.hydro:4364
+        // @loc types.hydro:4368
             t0 = smem32[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 20]
@@ -21718,60 +21741,60 @@ quad_batch_push:
             t0 += t1
             t0 >>>= 1
             mem64[stack + frame.l27] = t0
-        // @loc types.hydro:4365
+        // @loc types.hydro:4369
             t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.l27]
             t0 -= t1
             mem64[stack + frame.l23] = t0
-        // @loc types.hydro:4366
+        // @loc types.hydro:4370
             t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.l27]
             t0 -= t1
             mem64[stack + frame.l24] = t0
-        // @loc types.hydro:4367
+        // @loc types.hydro:4371
             t0 = mem64[stack + frame.l25]
             t1 = mem64[stack + frame.l27]
             t0 += t1
             mem64[stack + frame.l25] = t0
-        // @loc types.hydro:4368
+        // @loc types.hydro:4372
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l27]
             t0 += t1
             mem64[stack + frame.l26] = t0
             end
-        // @loc types.hydro:4370
+        // @loc types.hydro:4374
             t0 = mem64[stack + frame.l25]
             if t0 <=s r_s4 then
-                goto .L315
+                goto .L316
             end
             t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.l5]
             if t0 >=s t1 then
-                goto .L315
+                goto .L316
             end
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l4]
             if t0 <=s t1 then
-                goto .L315
+                goto .L316
             end
             t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.l6]
             if t0 <s t1 then
-                goto .L314
+                goto .L315
             end
-            .L315:
-        // @loc types.hydro:4371
+            .L316:
+        // @loc types.hydro:4375
             t0 = 0
             r0 := t0
             goto .ret
-            .L314:
+            .L315:
             end
             end
-            .L303:
-        // @loc types.hydro:4376
+            .L304:
+        // @loc types.hydro:4380
             t0 = mem64[r_s1]
             if t0 == 0 then
-        // @loc types.hydro:4377
+        // @loc types.hydro:4381
             t0 := r_s1
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -21780,27 +21803,27 @@ quad_batch_push:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:4378
+        // @loc types.hydro:4382
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc types.hydro:4382
+        // @loc types.hydro:4386
             t0 = mem32[r_s1 + 12]
             mem64[stack + frame.l28] = t0
-        // @loc types.hydro:4383
+        // @loc types.hydro:4387
             t0 = mem32[r_s1 + 8]
             mem64[stack + frame.l29] = t0
-        // @loc types.hydro:4384
+        // @loc types.hydro:4388
             t0 = mem32[r_s1 + 60]
             mem64[stack + frame.l30] = t0
-        // @loc types.hydro:4385
+        // @loc types.hydro:4389
             if r_s3 == 7 then
-        // @loc types.hydro:4386
+        // @loc types.hydro:4390
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.l29]
             if t0 >=u t1 then
-        // @loc types.hydro:4387
+        // @loc types.hydro:4391
             t0 := r_s1
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -21809,22 +21832,22 @@ quad_batch_push:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:4388
+        // @loc types.hydro:4392
             t0 = 0
             r0 := t0
             goto .ret
             end
             else
-        // @loc types.hydro:4390
+        // @loc types.hydro:4394
             if r_s3 == 6 then
-        // @loc types.hydro:4391
+        // @loc types.hydro:4395
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.l30]
             t0 += t1
             t0 += 2
             t1 = mem64[stack + frame.l29]
             if t0 >u t1 then
-        // @loc types.hydro:4392
+        // @loc types.hydro:4396
             t0 := r_s1
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -21833,19 +21856,19 @@ quad_batch_push:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:4393
+        // @loc types.hydro:4397
             t0 = 0
             r0 := t0
             goto .ret
             end
             else
-        // @loc types.hydro:4396
+        // @loc types.hydro:4400
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.l30]
             t0 += t1
             t1 = mem64[stack + frame.l29]
             if t0 >=u t1 then
-        // @loc types.hydro:4397
+        // @loc types.hydro:4401
             t0 := r_s1
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -21854,17 +21877,17 @@ quad_batch_push:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:4398
+        // @loc types.hydro:4402
             t0 = 0
             r0 := t0
             goto .ret
             end
             end
             end
-        // @loc types.hydro:4402
+        // @loc types.hydro:4406
             t0 = mem64[stack + frame.l28]
             mem64[stack + frame.l31] = t0
-        // @loc types.hydro:4403
+        // @loc types.hydro:4407
             t0 = mem64[r_s1]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l31]
@@ -21873,86 +21896,86 @@ quad_batch_push:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s2 := t0
-        // @loc types.hydro:4404
+        // @loc types.hydro:4408
             t0 = mem32[r_s0]
             mem32[r_s2] = t0
-        // @loc types.hydro:4405
+        // @loc types.hydro:4409
             t0 = mem32[r_s0 + 4]
             mem32[r_s2 + 4] = t0
-        // @loc types.hydro:4406
+        // @loc types.hydro:4410
             t0 = smem32[r_s0 + 8]
             mem32[r_s2 + 8] = t0
-        // @loc types.hydro:4407
+        // @loc types.hydro:4411
             t0 = smem32[r_s0 + 12]
             mem32[r_s2 + 12] = t0
-        // @loc types.hydro:4408
+        // @loc types.hydro:4412
             t0 = smem32[r_s0 + 16]
             mem32[r_s2 + 16] = t0
-        // @loc types.hydro:4409
+        // @loc types.hydro:4413
             t0 = smem32[r_s0 + 20]
             mem32[r_s2 + 20] = t0
-        // @loc types.hydro:4410
+        // @loc types.hydro:4414
             t0 = mem16[r_s0 + 24]
             mem16[r_s2 + 24] = t0
-        // @loc types.hydro:4411
+        // @loc types.hydro:4415
             t0 = mem16[r_s0 + 26]
             mem16[r_s2 + 26] = t0
-        // @loc types.hydro:4412
+        // @loc types.hydro:4416
             t0 = mem16[r_s0 + 28]
             mem16[r_s2 + 28] = t0
-        // @loc types.hydro:4413
+        // @loc types.hydro:4417
             t0 = mem16[r_s0 + 30]
             mem16[r_s2 + 30] = t0
-        // @loc types.hydro:4414
+        // @loc types.hydro:4418
             t0 = mem32[r_s0 + 32]
             mem32[r_s2 + 32] = t0
-        // @loc types.hydro:4415
+        // @loc types.hydro:4419
             t0 = mem32[r_s0 + 36]
             mem32[r_s2 + 36] = t0
-        // @loc types.hydro:4416
+        // @loc types.hydro:4420
             t0 = mem32[r_s0 + 40]
             mem32[r_s2 + 40] = t0
-        // @loc types.hydro:4417
+        // @loc types.hydro:4421
             t0 = mem32[r_s0 + 44]
             mem32[r_s2 + 44] = t0
-        // @loc types.hydro:4418
+        // @loc types.hydro:4422
             t0 = mem16[r_s0 + 48]
             mem16[r_s2 + 48] = t0
-        // @loc types.hydro:4419
+        // @loc types.hydro:4423
             t0 = mem16[r_s0 + 50]
             mem16[r_s2 + 50] = t0
-        // @loc types.hydro:4420
+        // @loc types.hydro:4424
             t0 = smem32[r_s1 + 28]
             a0 := t0
             invoke clamp_clip_i16
             t0 := r0
             t0 = sext16(t0)
             mem16[r_s2 + 52] = t0
-        // @loc types.hydro:4421
+        // @loc types.hydro:4425
             t0 = smem32[r_s1 + 32]
             a0 := t0
             invoke clamp_clip_i16
             t0 := r0
             t0 = sext16(t0)
             mem16[r_s2 + 54] = t0
-        // @loc types.hydro:4422
+        // @loc types.hydro:4426
             t0 = smem32[r_s1 + 36]
             a0 := t0
             invoke clamp_clip_i16
             t0 := r0
             t0 = sext16(t0)
             mem16[r_s2 + 56] = t0
-        // @loc types.hydro:4423
+        // @loc types.hydro:4427
             t0 = smem32[r_s1 + 40]
             a0 := t0
             invoke clamp_clip_i16
             t0 := r0
             t0 = sext16(t0)
             mem16[r_s2 + 58] = t0
-        // @loc types.hydro:4424
+        // @loc types.hydro:4428
             t0 = mem32[r_s0 + 60]
             mem32[r_s2 + 60] = t0
-        // @loc types.hydro:4425
+        // @loc types.hydro:4429
             t0 := r_s1
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -21961,9 +21984,9 @@ quad_batch_push:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc types.hydro:4426
+        // @loc types.hydro:4430
             if r_s3 == 6 then
-        // @loc types.hydro:4427
+        // @loc types.hydro:4431
             t0 := r_s1
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -21973,12 +21996,12 @@ quad_batch_push:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc types.hydro:4428
+        // @loc types.hydro:4432
             if r_s3 == 7 then
-        // @loc types.hydro:4429
+        // @loc types.hydro:4433
             t0 = mem32[r_s1 + 60]
             if t0 >u 0 then
-        // @loc types.hydro:4430
+        // @loc types.hydro:4434
             t0 := r_s1
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -21990,7 +22013,7 @@ quad_batch_push:
             end
             end
             end
-        // @loc types.hydro:4433
+        // @loc types.hydro:4437
             t0 = 1
             r0 := t0
         .ret:
@@ -22001,102 +22024,102 @@ quad_batch_push:
 end
 
 region rodata
-_hstr_5812:
+_hstr_5817:
     byte "box", 0
-_hstr_5823:
+_hstr_5828:
     byte "button", 0
-_hstr_5834:
+_hstr_5839:
     byte "back-button", 0
-_hstr_5852:
+_hstr_5857:
     byte "canvas", 0
-_hstr_5863:
+_hstr_5868:
     byte "check-box", 0
-_hstr_5881:
+_hstr_5886:
     byte "grid", 0
-_hstr_5899:
+_hstr_5904:
     byte "header-bar", 0
-_hstr_5917:
+_hstr_5922:
     byte "icon", 0
-_hstr_5935:
+_hstr_5940:
     byte "label", 0
-_hstr_5946:
+_hstr_5951:
     byte "list-box", 0
-_hstr_5964:
+_hstr_5969:
     byte "mode-buttons", 0
-_hstr_5982:
+_hstr_5987:
     byte "overlay", 0
-_hstr_6000:
+_hstr_6005:
     byte "progress-bar", 0
-_hstr_6018:
+_hstr_6023:
     byte "radio-button", 0
-_hstr_6036:
+_hstr_6041:
     byte "stack", 0
-_hstr_6047:
+_hstr_6052:
     byte "switch", 0
-_hstr_6058:
+_hstr_6063:
     byte "slider", 0
-_hstr_6069:
+_hstr_6074:
     byte "split-pane", 0
-_hstr_6080:
+_hstr_6085:
     byte "scroll-view", 0
-_hstr_6091:
+_hstr_6096:
     byte "spin-button", 0
-_hstr_6102:
+_hstr_6107:
     byte "search-field", 0
-_hstr_6120:
+_hstr_6125:
     byte "text-field", 0
-_hstr_6138:
+_hstr_6143:
     byte "vector", 0
-_hstr_6149:
+_hstr_6154:
     byte "viewport-3d", 0
-_hstr_6167:
+_hstr_6172:
     byte "window", 0
-_hstr_10059:
+_hstr_10084:
     byte "top", 0
-_hstr_10070:
+_hstr_10095:
     byte "top-start", 0
-_hstr_10081:
+_hstr_10106:
     byte "top-end", 0
-_hstr_10096:
+_hstr_10121:
     byte "bottom", 0
-_hstr_10107:
+_hstr_10132:
     byte "bottom-start", 0
-_hstr_10118:
+_hstr_10143:
     byte "bottom-end", 0
-_hstr_10133:
+_hstr_10158:
     byte "left", 0
-_hstr_10144:
+_hstr_10169:
     byte "left-start", 0
-_hstr_10155:
+_hstr_10180:
     byte "left-end", 0
-_hstr_10170:
+_hstr_10195:
     byte "right", 0
-_hstr_10181:
+_hstr_10206:
     byte "right-start", 0
-_hstr_10192:
+_hstr_10217:
     byte "right-end", 0
-_hstr_10207:
+_hstr_10232:
     byte "auto", 0
-_hstr_10218:
+_hstr_10243:
     byte "auto-start", 0
-_hstr_10229:
+_hstr_10254:
     byte "auto-end", 0
-_hstr_10244:
+_hstr_10269:
     byte "center", 0
-_hstr_12471:
+_hstr_12496:
     byte "hidden", 0
-_hstr_12637:
+_hstr_12662:
     byte "hidden", 0
-_hstr_14372:
+_hstr_14397:
     byte "Cancel", 0
-_hstr_14414:
+_hstr_14439:
     byte "OK", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=457d0e9a193716576c124e5060e6a3d5f14e0e0427f8699ee32f20ecff4b5644
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1caf2dda1a05cf76793ceb6941bda1263f1b1f7a3f7f92179b8f433fa628d4d3
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=06ec7e96295bd105b5487da9c46f256827eb9d55b546c13355992a3e30bdf0a3
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3

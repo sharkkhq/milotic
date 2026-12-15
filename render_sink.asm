@@ -477,6 +477,22 @@ contract draw_viewport_3d
     stack_net 0
 end
 end
+// hydro: function draw_backdrop_filter(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32, sat_q8: u32, bri_q8: u32)
+if_abi win64_x64
+    contract draw_backdrop_filter
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
+contract draw_backdrop_filter
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
+    outputs   none
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
+    stack_net 0
+end
+end
 // hydro: function draw_backdrop_blur(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32)
 if_abi win64_x64
     contract draw_backdrop_blur
@@ -6291,24 +6307,42 @@ draw_viewport_3d:
         ret
     end
 
-// @hydro-local draw_backdrop_blur ctx const*types.PaintContext render_sink.hydro 1003 1 0 0 8 7
-// @hydro-local draw_backdrop_blur rect const*types.Rect render_sink.hydro 1003 1 1 0 8 7
-// @hydro-local draw_backdrop_blur radii_packed u32 render_sink.hydro 1003 1 3 0 4 7
-// @hydro-local draw_backdrop_blur sigma_px i32 render_sink.hydro 1003 1 4 0 4 7
-// @hydro-local draw_backdrop_blur s *blit.BlitSurface render_sink.hydro 1008 1 2 0 8 6
-// @hydro-local draw_backdrop_blur fallback [256]u64 render_sink.hydro 1011 0 0 0 2048 2
-// @hydro-local draw_backdrop_blur scr_ptr u64 render_sink.hydro 1012 0 0 2048 8 2
-// @hydro-local draw_backdrop_blur scr_bytes u64 render_sink.hydro 1013 0 0 2056 8 2
-// @hydro-local draw_backdrop_blur spec effects.BlurGaussRectSpec render_sink.hydro 1019 0 0 2064 72 2
+// @hydro-local draw_backdrop_filter ctx const*types.PaintContext render_sink.hydro 1003 1 0 0 8 7
+// @hydro-local draw_backdrop_filter rect const*types.Rect render_sink.hydro 1003 1 1 0 8 7
+// @hydro-local draw_backdrop_filter radii_packed u32 render_sink.hydro 1003 1 3 0 4 7
+// @hydro-local draw_backdrop_filter sigma_px i32 render_sink.hydro 1003 1 4 0 4 7
+// @hydro-local draw_backdrop_filter sat_q8 u32 render_sink.hydro 1003 0 0 0 4 3
+// @hydro-local draw_backdrop_filter bri_q8 u32 render_sink.hydro 1003 0 0 8 4 3
+// @hydro-local draw_backdrop_filter s *blit.BlitSurface render_sink.hydro 1008 1 2 0 8 6
+// @hydro-local draw_backdrop_filter fallback [256]u64 render_sink.hydro 1011 0 0 16 2048 2
+// @hydro-local draw_backdrop_filter scr_ptr u64 render_sink.hydro 1012 0 0 2064 8 2
+// @hydro-local draw_backdrop_filter scr_bytes u64 render_sink.hydro 1013 0 0 2072 8 2
+// @hydro-local draw_backdrop_filter blur_flags u32 render_sink.hydro 1019 0 0 2080 4 2
+// @hydro-local draw_backdrop_filter spec effects.BlurGaussRectSpec render_sink.hydro 1024 0 0 2088 72 2
 // @loc render_sink.hydro:1003
 align 4
-draw_backdrop_blur:
+draw_backdrop_filter:
     do
         let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[2048], l6: u64, l7: u64, l8: u8[72], e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l7: u8[2048], l8: u64, l9: u64, l10: u64, l11: u8[72], e0: u64), align 16
+            t0:32 := t0:32
+            mem64[stack + frame.l4] = t0
+            t0 := t1
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
             r_s0 := a0
             r_s1 := a1
             r_s3 := a2
@@ -6378,16 +6412,16 @@ draw_backdrop_blur:
             .L126:
         // @loc render_sink.hydro:1011
         // @loc render_sink.hydro:1012
-            addr_stack @t0, frame.l5
+            addr_stack @t0, frame.l7
             mem64[stack + frame.e0] = t0
             t0 = 0
             t0 <<= 3
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l6] = t0
+            mem64[stack + frame.l8] = t0
         // @loc render_sink.hydro:1013
             t0 = 2048
-            mem64[stack + frame.l7] = t0
+            mem64[stack + frame.l9] = t0
         // @loc render_sink.hydro:1014
             t0 = mem64[r_s0 + 32]
             if t0 == 0 then
@@ -6399,13 +6433,49 @@ draw_backdrop_blur:
             end
         // @loc render_sink.hydro:1015
             t0 = mem64[r_s0 + 32]
-            mem64[stack + frame.l6] = t0
+            mem64[stack + frame.l8] = t0
         // @loc render_sink.hydro:1016
             t0 = mem64[r_s0 + 40]
-            mem64[stack + frame.l7] = t0
+            mem64[stack + frame.l9] = t0
             .L128:
         // @loc render_sink.hydro:1019
-            addr_stack @t0, frame.l8
+            t0 = 0
+            mem64[stack + frame.l10] = t0
+        // @loc render_sink.hydro:1020
+            t0 = mem64[stack + frame.l4]
+            if t0 ~= 256 then
+                goto .L130
+            end
+            t0 = mem64[stack + frame.l5]
+            if t0 == 256 then
+                goto .L129
+            end
+            .L130:
+        // @loc render_sink.hydro:1021
+            t0 = 2
+            t0:32 := t0:32
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l4]
+            t1 = 4095
+            t0 &= t1
+            t0 <<= 8
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 |= t1
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l5]
+            t1 = 4095
+            t0 &= t1
+            t0 <<= 20
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 |= t1
+            mem64[stack + frame.l10] = t0
+            .L129:
+        // @loc render_sink.hydro:1024
+            addr_stack @t0, frame.l11
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1]
             t1 = mem64[stack + frame.e0]
@@ -6454,15 +6524,15 @@ draw_backdrop_blur:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-            t0 = 0
+            t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             t1 += 36
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l6]
+            t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             t1 += 40
             mem64[t1] = t0
-            t0 = mem64[stack + frame.l7]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             t1 += 48
             mem64[t1] = t0
@@ -6482,11 +6552,57 @@ draw_backdrop_blur:
             t1 = mem64[stack + frame.e0]
             t1 += 68
             mem32[t1] = t0
-        // @loc render_sink.hydro:1037
+        // @loc render_sink.hydro:1042
             a0 := r_s2
-            addr_stack @t0, frame.l8
+            addr_stack @t0, frame.l11
             a1 := t0
             invoke effects.blur_gaussian_css_rect
+        .ret:
+        end
+        ret
+    end
+
+// @hydro-local draw_backdrop_blur ctx const*types.PaintContext render_sink.hydro 1045 1 0 0 8 7
+// @hydro-local draw_backdrop_blur rect const*types.Rect render_sink.hydro 1045 1 1 0 8 7
+// @hydro-local draw_backdrop_blur radii_packed u32 render_sink.hydro 1045 1 2 0 4 7
+// @hydro-local draw_backdrop_blur sigma_px i32 render_sink.hydro 1045 1 3 0 4 7
+// @loc render_sink.hydro:1045
+align 4
+draw_backdrop_blur:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, outargs 48, align 16
+            r_s0 := a0
+            r_s1 := a1
+            r_s2 := a2
+            r_s2:32 := r_s2:32
+            r_s3 := a3
+            r_s3 = sext32(r_s3)
+        // @loc render_sink.hydro:1046
+            a0 := r_s0
+            a1 := r_s1
+            a2 := r_s2
+            a3 := r_s3
+            t0 = 256
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            t0 = 256
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
+            invoke draw_backdrop_filter
         .ret:
         end
         ret
@@ -6506,20 +6622,20 @@ _hstr_2397:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
-// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=a26522445e2efd4f9bbf1c6c5931741a9517494df5469ba604a5bdfda797aa75
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=511c075339de5706fd3f39bbaf7d011eb848697f01f23e661a7c8cee350f547c
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=457d0e9a193716576c124e5060e6a3d5f14e0e0427f8699ee32f20ecff4b5644
-// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=90ab9d65af546356bd67808bedc0a1be3fccca75d461a1d570c319ac4f8d7a5b
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1caf2dda1a05cf76793ceb6941bda1263f1b1f7a3f7f92179b8f433fa628d4d3
+// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=1e5424acdb4ccadf91e0ad1451fa78e6740c9f236ba97244d2d2f5c1f2d3a41a
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=06ec7e96295bd105b5487da9c46f256827eb9d55b546c13355992a3e30bdf0a3
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=6d2ddb29e65392f11051fee99421c4124b71343eddb5b977f23e89b836a0aa2b
-// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=86df64f639dfd035da4bbe09e4abc6c85c5f0a3d7ffd088b45395fc4b465254c
-// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=a2e69431b644940a06e68d93f03fe8913ea3595a539bc68742bc4cef4019afcd
-// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=9582b05cea9ad2b947be4ceb2369e3257516b5512596e0b8b4e6b1a5dda05469
+// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
+// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3
+// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7
 // @hydro-provenance-end

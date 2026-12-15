@@ -359,6 +359,7 @@ export const PROP_TEXT_ALIGN: u16      = 34
 export const PROP_TEXT_OVERFLOW: u16   = 35
 export const PROP_CURSOR: u16          = 36
 export const PROP_SKIN: u16            = 37
+export const PROP_BACKDROP_FILTER: u16 = 38
 
 // UI Event Kinds emitted by interaction state machine
 export const EVENT_NONE: u32            = 0
@@ -667,7 +668,8 @@ export struct ComputedStyle
     shadow_count:    u8
     backdrop_blur:   u16
     skin_id:         u16
-    _pad_cs0:        u16
+    backdrop_sat_q8: u16
+    backdrop_bri_q8: u16
     gap_row:         i32
     gap_col:         i32
     width:           Length
@@ -2057,6 +2059,8 @@ region text
         st.shadow_count = 0
         st.backdrop_blur = 0
         st.skin_id = 0
+        st.backdrop_sat_q8 = 256
+        st.backdrop_bri_q8 = 256
         st.gap_row = 0
         st.gap_col = 0
         st.width.kind = LEN_AUTO
@@ -2257,7 +2261,7 @@ region text
                 local nid: i32 = ni as i32
                 if nid == tree.root then continue end
                 local n: *const Node = node_const(tree, nid)
-                if n.style.backdrop_blur == 0 then continue end
+                if n.style.backdrop_blur == 0 and n.style.backdrop_sat_q8 == 256 and n.style.backdrop_bri_q8 == 256 then continue end
                 if n.style.display == DISPLAY_NONE or (n.widget_flags & WFLAG_HIDDEN) ~= 0 then continue end
                 if n.box_px.w <= 0 or n.box_px.h <= 0 then continue end
 

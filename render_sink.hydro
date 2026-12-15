@@ -997,10 +997,10 @@ region text
 
     // Save (restore=0) or restore (restore=1) outer corner pixels outside a rounded corner arc.
     // Exact integer pixel-center SDF: (2*(rad - u) - 1)^2 + (2*(rad - v) - 1)^2 > (2*rad)^2.
-    // W3C CSS backdrop-filter: blur(sigma) on CPU BlitSurface with analytic SDF rounded-corner AA.
+    // W3C CSS backdrop-filter: blur(sigma) [saturate(...)] [brightness(...)] on CPU BlitSurface with analytic SDF rounded-corner AA.
     // 100% re-entrant (zero global BSS), zero radius/sigma/size caps.
-    // radii_packed uses pack_radii(tl, tr, br, bl).
-    export function draw_backdrop_blur(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32)
+    // radii_packed uses pack_radii(tl, tr, br, bl); sat_q8/bri_q8 are 12-bit Q8 fixed-point (256 = 100%, 0..4095).
+    export function draw_backdrop_filter(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32, sat_q8: u32, bri_q8: u32)
         if not valid(ctx) or (rect as u64) == 0 then return end
         if ctx.backend_kind == types.RENDER_BACKEND_GPU_QUADS then return end
         if sigma_px <= 0 or rect.w <= 0 or rect.h <= 0 then return end
@@ -1016,6 +1016,11 @@ region text
             scr_bytes = ctx.scratch_len
         end
 
+        local blur_flags: u32 = 0
+        if sat_q8 ~= 256 or bri_q8 ~= 256 then
+            blur_flags = (effects.BLUR_FLAG_HAS_GRADE as u32) | ((sat_q8 & 0xFFF) << 8) | ((bri_q8 & 0xFFF) << 20)
+        end
+
         local spec: effects.BlurGaussRectSpec = {
             box_x0 = rect.x,
             box_y0 = rect.y,
@@ -1026,7 +1031,7 @@ region text
             r_br = (radii_packed >> 16) & 0xFF,
             r_bl = (radii_packed >> 24) & 0xFF,
             sigma_px = sigma_px as u32,
-            flags = 0,
+            flags = blur_flags,
             scratch_ptr = scr_ptr,
             scratch_bytes = scr_bytes,
             src_x0 = 0,
@@ -1035,6 +1040,10 @@ region text
             src_h = 0,
         }
         effects.blur_gaussian_css_rect(s, &spec)
+    end
+
+    export function draw_backdrop_blur(ctx: *const types.PaintContext, rect: *const types.Rect, radii_packed: u32, sigma_px: i32)
+        draw_backdrop_filter(ctx, rect, radii_packed, sigma_px, 256, 256)
     end
 
 end

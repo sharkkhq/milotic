@@ -2,6 +2,7 @@
 // Normative Spec: docs/spec/15-milotic-uiml-and-css.md §4–§6
 // Zero runtime string matching per frame; live Light/Dark & 8 Aqua accent ramps via user/lib/gfx/color.asm.
 
+import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "./types.hydro" as types
 
@@ -71,6 +72,12 @@ export const TOK_DESTRUCTIVE_HOV_TOP: u8 = 62
 export const TOK_DESTRUCTIVE_HOV_BOT: u8 = 63
 export const TOK_DESTRUCTIVE_STRONG: u8  = 64
 export const TOK_DESTRUCTIVE_700: u8     = 65
+export const TOK_GLASS_BG: u8            = 66
+export const TOK_GLASS_BORDER: u8        = 67
+export const TOK_GLASS_HIGHLIGHT: u8     = 68
+export const TOK_GLASS_CTRL_BG: u8       = 69
+export const TOK_GLASS_CTRL_HOV: u8      = 70
+export const TOK_GLASS_CTRL_ACT: u8      = 71
 
 struct CssParser
     src:      *const u8
@@ -246,6 +253,13 @@ region text
             if types.bytes_equal(ptr, len, "entry-inset-shadow", 18) then return TOK_ENTRY_INSET_SHADOW end
         elseif b0 == 'f' then
             if types.bytes_equal(ptr, len, "fill-highlight", 14) then return TOK_FILL_HIGHLIGHT end
+        elseif b0 == 'g' then
+            if types.bytes_equal(ptr, len, "glass-bg", 8) then return TOK_GLASS_BG end
+            if types.bytes_equal(ptr, len, "glass-border", 12) then return TOK_GLASS_BORDER end
+            if types.bytes_equal(ptr, len, "glass-highlight", 15) then return TOK_GLASS_HIGHLIGHT end
+            if types.bytes_equal(ptr, len, "glass-control-bg", 16) then return TOK_GLASS_CTRL_BG end
+            if types.bytes_equal(ptr, len, "glass-control-hover", 19) then return TOK_GLASS_CTRL_HOV end
+            if types.bytes_equal(ptr, len, "glass-control-active", 20) then return TOK_GLASS_CTRL_ACT end
         elseif b0 == 'h' then
             if types.bytes_equal(ptr, len, "header-bg", 9) then return TOK_HEADER_BG end
             if types.bytes_equal(ptr, len, "header-bg-top", 13) then return TOK_HEADER_BG_TOP end
@@ -503,6 +517,24 @@ region text
             return 0xFF7A0000
         elseif tok_id == TOK_DESTRUCTIVE_700 then
             return 0xFFA10705
+        elseif tok_id == TOK_GLASS_BG then
+            if dark then return 0xAE26282E end
+            return 0xBDF4F5F8
+        elseif tok_id == TOK_GLASS_BORDER then
+            if dark then return 0x70000000 end
+            return 0x29000000
+        elseif tok_id == TOK_GLASS_HIGHLIGHT then
+            if dark then return 0x17FFFFFF end
+            return 0x29FFFFFF
+        elseif tok_id == TOK_GLASS_CTRL_BG then
+            if dark then return 0x17FFFFFF end
+            return 0x10000000
+        elseif tok_id == TOK_GLASS_CTRL_HOV then
+            if dark then return 0x29FFFFFF end
+            return 0x1F000000
+        elseif tok_id == TOK_GLASS_CTRL_ACT then
+            if dark then return 0x3DFFFFFF end
+            return 0x2E000000
         end
         return 0
     end
@@ -640,6 +672,88 @@ region text
             return 0, true
         end
         return 0, false
+    end
+
+    // Parse a non-negative blur length for `backdrop-filter: blur(...)` (`<int>pt`, `<int>px`, or bare `0`)
+    function parse_blur_len(p: *CssParser): (i32, bool)
+        local v, ok = parse_signed_int(p)
+        if (not ok) or v < 0 then
+            return 0, false
+        end
+        if p.pos + 1 < p.len and p.src[p.pos] == 'p' and (p.src[p.pos + 1] == 't' or p.src[p.pos + 1] == 'x') then
+            advance(p)
+            advance(p)
+            if p.pos < p.len and is_ident_cont(p.src[p.pos]) then
+                return 0, false
+            end
+            return v, true
+        end
+        if v == 0 then
+            if p.pos < p.len and is_ident_cont(p.src[p.pos]) then
+                return 0, false
+            end
+            return 0, true
+        end
+        return 0, false
+    end
+
+    // Parse a non-negative `<number>` or `<percentage>` for W3C CSS Filter Effects (`saturate(...)`, `brightness(...)`)
+    // Returns 12-bit Q8 fixed-point factor (256 = 100%, clamped to 0..4095)
+    function parse_filter_factor_q8(p: *CssParser): (i32, bool)
+        if p.pos >= p.len then
+            return 0, false
+        end
+        if p.src[p.pos] == '-' then
+            return 0, false
+        end
+        local saw_digit: bool = false
+        local whole: i64 = 0
+        while p.pos < p.len and is_digit(p.src[p.pos]) do
+            saw_digit = true
+            local d: i64 = (advance(p) - '0') as i64
+            if whole < 100000 then
+                whole = (whole * 10) + d
+            end
+        end
+        local frac: i64 = 0
+        local scale: i64 = 100
+        if p.pos < p.len and p.src[p.pos] == '.' then
+            advance(p)
+            while p.pos < p.len and is_digit(p.src[p.pos]) do
+                saw_digit = true
+                local d: i64 = (advance(p) - '0') as i64
+                if scale > 0 then
+                    frac += d * scale
+                    if scale == 100 then
+                        scale = 10
+                    elseif scale == 10 then
+                        scale = 1
+                    else
+                        scale = 0
+                    end
+                end
+            end
+        end
+        if not saw_digit then
+            return 0, false
+        end
+        local milli: i64 = (whole * 1000) + frac
+        local q8: i64 = 0
+        if p.pos < p.len and p.src[p.pos] == '%' then
+            advance(p)
+            if p.pos < p.len and is_ident_cont(p.src[p.pos]) then
+                return 0, false
+            end
+            q8 = math.divide_signed_64((milli * 256) + 50000, 100000)
+        else
+            if p.pos < p.len and is_ident_cont(p.src[p.pos]) then
+                return 0, false
+            end
+            q8 = math.divide_signed_64((milli * 256) + 500, 1000)
+        end
+        if q8 < 0 then q8 = 0 end
+        if q8 > 4095 then q8 = 4095 end
+        return q8 as i32, true
     end
 
     // Parse Length: `auto` | `<pt>` | `<pct>%`; returns ok
@@ -975,6 +1089,7 @@ region text
             if types.bytes_equal(ptr, len, "border-bottom", 13) then return types.PROP_BORDER_BOTTOM end
             if types.bytes_equal(ptr, len, "border-radius", 13) then return types.PROP_BORDER_RADIUS end
             if types.bytes_equal(ptr, len, "backdrop-blur", 13) then return types.PROP_BACKDROP_BLUR end
+            if types.bytes_equal(ptr, len, "backdrop-filter", 15) then return types.PROP_BACKDROP_FILTER end
         elseif b0 == 'c' then
             if types.bytes_equal(ptr, len, "color", 5) then return types.PROP_COLOR end
             if types.bytes_equal(ptr, len, "cursor", 6) then return types.PROP_CURSOR end
@@ -1466,6 +1581,86 @@ region text
                 else d.v0 = br end
             end
 
+        elseif prop == types.PROP_BACKDROP_FILTER then
+            local bf_blur: i32 = 0
+            local bf_sat: i32 = 256
+            local bf_bri: i32 = 256
+            local fn_count: u32 = 0
+            local saw_none: bool = false
+            while ok do
+                if not skip_ws_and_comments(p) then return false end
+                if p.pos >= p.len or p.src[p.pos] == ';' or p.src[p.pos] == '}' then
+                    break
+                end
+                local st, ln = parse_ident(p)
+                if ln == 0 then
+                    ok = false
+                    break
+                end
+                local fn_p: *const u8 = &p.src[st]
+                if types.bytes_equal(fn_p, ln, "none", 4) then
+                    if fn_count > 0 or saw_none then
+                        ok = false
+                        break
+                    end
+                    saw_none = true
+                    if not skip_ws_and_comments(p) then return false end
+                    if p.pos < p.len and p.src[p.pos] ~= ';' and p.src[p.pos] ~= '}' then
+                        ok = false
+                    end
+                    break
+                end
+                if p.pos >= p.len or p.src[p.pos] ~= '(' then
+                    ok = false
+                    break
+                end
+                advance(p)
+                if not skip_ws_and_comments(p) then return false end
+
+                if types.bytes_equal(fn_p, ln, "blur", 4) then
+                    local bv, okb = parse_blur_len(p)
+                    if (not okb) or bv < 0 then
+                        ok = false
+                        break
+                    end
+                    if bv > 128 then bv = 128 end
+                    bf_blur = bv
+                elseif types.bytes_equal(fn_p, ln, "saturate", 8) then
+                    local sv, oks = parse_filter_factor_q8(p)
+                    if not oks then
+                        ok = false
+                        break
+                    end
+                    bf_sat = sv
+                elseif types.bytes_equal(fn_p, ln, "brightness", 10) then
+                    local lv, okl = parse_filter_factor_q8(p)
+                    if not okl then
+                        ok = false
+                        break
+                    end
+                    bf_bri = lv
+                else
+                    ok = false
+                    break
+                end
+
+                if not skip_ws_and_comments(p) then return false end
+                if p.pos >= p.len or p.src[p.pos] ~= ')' then
+                    ok = false
+                    break
+                end
+                advance(p)
+                fn_count += 1
+            end
+            if ok and (not saw_none) and fn_count == 0 then
+                ok = false
+            end
+            if ok then
+                d.v0 = bf_blur
+                d.v1 = bf_sat
+                d.v2 = bf_bri
+            end
+
         elseif prop == types.PROP_OPACITY then
             local av, oka = parse_unit_alpha(p)
             if not oka then ok = false
@@ -1929,6 +2124,10 @@ region text
             end
         elseif prop == types.PROP_BACKDROP_BLUR then
             st.backdrop_blur = d.v0 as u16
+        elseif prop == types.PROP_BACKDROP_FILTER then
+            st.backdrop_blur = d.v0 as u16
+            st.backdrop_sat_q8 = d.v1 as u16
+            st.backdrop_bri_q8 = d.v2 as u16
         elseif prop == types.PROP_OPACITY then
             st.opacity = d.flags as u8
         elseif prop == types.PROP_FONT_FAMILY then
@@ -2121,7 +2320,7 @@ region text
         if is_hidden then
             n.style.display = types.DISPLAY_NONE
         end
-        if node_id ~= tree.root and n.style.backdrop_blur > 0 then
+        if node_id ~= tree.root and (n.style.backdrop_blur > 0 or n.style.backdrop_sat_q8 ~= 256 or n.style.backdrop_bri_q8 ~= 256) then
             tree.has_backdrop_blur = 1
         end
     end

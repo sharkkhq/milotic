@@ -154,16 +154,17 @@ Only `@color` at-rules are permitted; all other `@` rules (`@media`, `@supports`
 | `6` | **Green** | `#D1FF82` | `#9BDB4D` | `#68B723` | `#3A9104` | `#206B00` |
 | `7` | **Graphite** | `#95A3AB` | `#667885` | `#485A6C` | `#273445` | `#0E141F` |
 
-#### Built-In Dynamic Semantic Tokens (52 Tokens)
+#### Built-In Dynamic Semantic Tokens (71 Tokens)
 
 | Category | Tokens |
 | :--- | :--- |
 | **Accent** | `@accent` (alias of `@accent-500`), `@accent-100`, `@accent-300`, `@accent-500`, `@accent-700`, `@accent-900`, `@accent-strong` (`700` Light / `300` Dark), `@accent-text` (`700` Light / `100` Dark), `@accent-bg`, `@accent-border`, `@accent-focus`, `@accent-on-fill` (WCAG contrast ink on `500`), `@suggested-hover-top`, `@suggested-hover-bottom` |
 | **Surfaces** | `@window-bg`, `@window-bg-top`, `@window-bg-bottom`, `@view-bg`, `@sidebar-bg`, `@sidebar-bg-top`, `@sidebar-bg-bottom`, `@card-bg-top`, `@card-bg-bottom`, `@header-bg`, `@header-bg-top`, `@header-bg-bottom`, `@header-backdrop-bg`, `@tab-well-bg`, `@tab-hover-bg`, `@trough-bg`, `@toast-bg`, `@toast-text` |
+| **Flat Vibrant Glass** | `@glass-bg`, `@glass-border`, `@glass-highlight`, `@glass-control-bg`, `@glass-control-hover`, `@glass-control-active` |
 | **Controls** | `@button-bg-top`, `@button-bg-bottom`, `@button-hover-top`, `@button-hover-bottom`, `@button-active-bg`, `@hover-tint`, `@active-tint` |
 | **Borders, Bevels & Shadows** | `@border-subtle`, `@border-strong`, `@inner-highlight`, `@fill-highlight`, `@entry-inset-shadow`, `@catch-light`, `@shadow-subtle`, `@shadow-elevated` |
 | **Typography** | `@text-primary`, `@text-secondary`, `@text-backdrop`, `@text-disabled` |
-| **Status** | `@destructive`, `@destructive-text`, `@destructive-bg`, `@destructive-border`, `@warning-bg`, `@warning-text`, `@warning-border` |
+| **Status** | `@destructive`, `@destructive-700`, `@destructive-strong`, `@destructive-hover-top`, `@destructive-hover-bottom`, `@destructive-text`, `@destructive-bg`, `@destructive-border`, `@warning-bg`, `@warning-text`, `@warning-border`, `@success-bg`, `@success-text`, `@success-border` |
 
 ### 4.2 Finite Selector Grammar
 
@@ -230,7 +231,8 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | `border-radius` | `1`..`4` `<pt>` values |
 | `inner-highlight` | `none` \| `<pt> <color>` (4-sided interior specular bevel or recessed inset rim) |
 | `shadow` | `none` \| `<dx-pt> <dy-pt> <blur-pt> <color>` (up to 2 comma-separated linear-light layers; `blur=0pt` renders crisp offset catch-lights) |
-| `backdrop-blur` | `none` \| `<pt>` (non-negative) |
+| `backdrop-filter` | `none` \| space-separated W3C CSS Filter Effects Level 2 functions: `blur(<pt\|px>)`, `saturate(<num\|%>)`, `brightness(<num\|%>)` (evaluated in 12-bit linear light on downsampled backdrop pyramid) |
+| `backdrop-blur` | `none` \| `<pt>` (non-negative; shorthand alias for `backdrop-filter: blur(<pt>)`) |
 | `opacity` | `0.0`..`1.0` (quantized to `0..255`) |
 | `font-family` | `sans` \| `mono` |
 | `font-size` | `<pt>` (`8pt`..`72pt`) |
@@ -247,7 +249,7 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 
 Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles all 25 tags and provides standard utility classes:
 
-- **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
+- **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.glass`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
 - **Buttons:** `.flat`, `.suggested` / `.suggested-action`, `.destructive` / `.destructive-action`, `.linked`
 - **Typography & Status:** `.title-1` (`24pt`), `.title-2` (`18pt`), `.title-3` (`15pt`), `.title-4` (`13pt`), `.caption` (`11pt`), `.dim-label`, `.accent-label`, `.monospace`, `.badge`
 - **Components:** `.tab-bar`, `.tab`, `.tab.active`, `.info-bar` (`.info`, `.warning`, `.error`, `.question`), `.placeholder`, `.toast`
