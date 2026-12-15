@@ -760,20 +760,24 @@ region text
 
         local lm: font.LineMetrics
         local asc: i32 = (ppem_q6 >> 6) as i32
-        local lh: i32 = asc + 4
+        local desc: i32 = 4
+        local lh: i32 = asc + desc
         local cap_h: i32 = 0
         if has_fonts and font.line_metrics(ctx.fonts, face, ppem_q6, &lm) == 0 then
             asc = lm.ascent_px
+            if lm.descent_px > 0 then desc = lm.descent_px end
             if lm.line_h_px > 0 then lh = lm.line_h_px end
             if lm.cap_height > 0 then cap_h = lm.cap_height end
         end
 
         local base_y: i32 = ry + ((rh - lh) >> 1) + asc
-        if st.text_overflow ~= types.TEXT_WRAP and cap_h > 0 then
+        if st.text_overflow ~= types.TEXT_WRAP and cap_h > 0 and rh >= (asc + desc + 4) then
             base_y = ry + ((rh + cap_h) >> 1)
-            if base_y < ry + asc then base_y = ry + asc end
-            if base_y > ry + rh then base_y = ry + rh end
         end
+        local max_base: i32 = ry + rh - desc
+        if max_base < ry + asc then max_base = ry + asc end
+        if base_y > max_base then base_y = max_base end
+        if base_y < ry + asc then base_y = ry + asc end
 
         local dp: font.DrawParams = {
             face = face,
@@ -1021,6 +1025,9 @@ region text
             make_rect(sx, sy, sw, sh, &sr_r)
             make_rect(dx, dy, dw, dh, &dr_r)
             blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+            if ((sf.tint_argb >> 24) & 0xFF) > 0 then
+                fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
+            end
         elseif sf.mode == types.SKIN_SLICE_3H then
             local sl: i32 = i32_min(sf.inset_l as i32, sw)
             local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
@@ -1051,6 +1058,9 @@ region text
                 make_rect(sx + sl + sm, sy, sr_w, sh, &sr_r)
                 make_rect(dx + dl + dm, dy, dr_w, dh, &dr_r)
                 blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+            end
+            if ((sf.tint_argb >> 24) & 0xFF) > 0 then
+                fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
             end
         elseif sf.mode == types.SKIN_SLICE_9 then
             local sl: i32 = i32_min(sf.inset_l as i32, sw)
@@ -1105,6 +1115,9 @@ region text
                             make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &sr_r)
                             make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &dr_r)
                             blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+                            if rx == 1 and ry == 1 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
+                                fill_solid_rect(ctx, dxs[1], dys[1], dws[1], dhs[1], apply_opacity(sf.tint_argb, op))
+                            end
                         end
                     end
                 end
@@ -1113,9 +1126,6 @@ region text
             return false
         end
 
-        if ((sf.tint_argb >> 24) & 0xFF) > 0 then
-            fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
-        end
         return true
     end
 

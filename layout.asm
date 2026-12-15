@@ -728,22 +728,23 @@ px_to_pt_ceil:
         ret
     end
 
-// @hydro-local measure_text_px fonts *font.Service layout.hydro 63 1 3 0 8 7
-// @hydro-local measure_text_px st const*types.ComputedStyle layout.hydro 63 1 1 0 8 7
+// @hydro-local measure_text_px fonts *font.Service layout.hydro 63 1 4 0 8 7
+// @hydro-local measure_text_px st const*types.ComputedStyle layout.hydro 63 1 2 0 8 7
 // @hydro-local measure_text_px ptr const*u8 layout.hydro 63 0 0 0 8 3
-// @hydro-local measure_text_px len u64 layout.hydro 63 1 4 0 8 7
-// @hydro-local measure_text_px scale_q16 u32 layout.hydro 63 0 0 8 4 3
+// @hydro-local measure_text_px len u64 layout.hydro 63 0 0 8 8 3
+// @hydro-local measure_text_px scale_q16 u32 layout.hydro 63 0 0 16 4 3
 // @hydro-local measure_text_px sc u32 layout.hydro 64 1 0 0 4 6
-// @hydro-local measure_text_px fs i32 layout.hydro 66 1 2 0 4 6
-// @hydro-local measure_text_px default_h i32 layout.hydro 68 0 0 16 4 2
-// @hydro-local measure_text_px w_est_pt i32 layout.hydro 71 0 0 24 4 2
-// @hydro-local measure_text_px face u32 layout.hydro 75 0 0 32 4 2
-// @hydro-local measure_text_px ppem_q6 u32 layout.hydro 76 0 0 40 4 2
-// @hydro-local measure_text_px lm font.LineMetrics layout.hydro 77 0 0 48 24 2
-// @hydro-local measure_text_px lh i32 layout.hydro 78 0 0 72 4 2
-// @hydro-local measure_text_px dp font.DrawParams layout.hydro 89 0 0 80 32 2
-// @hydro-local measure_text_px w_q6 i32 layout.hydro 95 0 0 112 4 2
-// @hydro-local measure_text_px w_px i32 layout.hydro 96 0 0 120 4 2
+// @hydro-local measure_text_px fs i32 layout.hydro 66 1 3 0 4 6
+// @hydro-local measure_text_px default_h i32 layout.hydro 68 0 0 24 4 2
+// @hydro-local measure_text_px w_est_pt i32 layout.hydro 71 0 0 32 4 2
+// @hydro-local measure_text_px face u32 layout.hydro 75 0 0 40 4 2
+// @hydro-local measure_text_px ppem_q6 u32 layout.hydro 76 0 0 48 4 2
+// @hydro-local measure_text_px lm font.LineMetrics layout.hydro 77 0 0 56 24 2
+// @hydro-local measure_text_px lh i32 layout.hydro 78 1 1 0 4 6
+// @hydro-local measure_text_px min_lh i32 layout.hydro 83 0 0 80 4 2
+// @hydro-local measure_text_px dp font.DrawParams layout.hydro 93 0 0 88 32 2
+// @hydro-local measure_text_px w_q6 i32 layout.hydro 99 0 0 120 4 2
+// @hydro-local measure_text_px w_px i32 layout.hydro 100 0 0 128 4 2
 // @loc layout.hydro:63
 align 4
 measure_text_px:
@@ -759,13 +760,13 @@ measure_text_px:
         elseif_arch aarch64
             mov @t0, x4
         end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l4: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u8[24], l12: u64, l13: u8[32], l14: u64, l15: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u8[24], l13: u64, l14: u8[32], l15: u64, l16: u64, e0: u64), align 16
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-            r_s3 := a0
-            r_s1 := a1
+            r_s4 := a0
+            r_s2 := a1
             mem64[stack + frame.l2] = a2
-            r_s4 := a3
+            mem64[stack + frame.l3] = a3
         // @loc layout.hydro:64
             r_s0 = mem64[stack + frame.l4]
         // @loc layout.hydro:65
@@ -775,15 +776,15 @@ measure_text_px:
             r_s0 := t0
             end
         // @loc layout.hydro:66
-            t0 = mem8[r_s1 + 12]
+            t0 = mem8[r_s2 + 12]
             t0 = sext32(t0)
-            r_s2 := t0
+            r_s3 := t0
         // @loc layout.hydro:67
-            if r_s2 <s 8 then
-            r_s2 = 13
+            if r_s3 <s 8 then
+            r_s3 = 13
             end
         // @loc layout.hydro:68
-            t0 := r_s2
+            t0 := r_s3
             t0 += 5
             t0 = sext32(t0)
             a0 := t0
@@ -793,13 +794,13 @@ measure_text_px:
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
         // @loc layout.hydro:70
-            t0 := r_s3
+            t0 := r_s4
             if t0 == 0 then
         // @loc layout.hydro:71
-            t0 := r_s4
+            t0 = mem64[stack + frame.l3]
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
+            t0 := r_s3
             t1 = 3
             t0 *= t1
             t0 = sext32(t0)
@@ -822,13 +823,13 @@ measure_text_px:
             goto .ret
             end
         // @loc layout.hydro:75
-            a0 := r_s1
+            a0 := r_s2
             invoke style_font_face
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
         // @loc layout.hydro:76
-            a0 := r_s1
+            a0 := r_s2
             a1 := r_s0
             invoke style_ppem_q6
             t0 := r0
@@ -836,10 +837,9 @@ measure_text_px:
             mem64[stack + frame.l10] = t0
         // @loc layout.hydro:77
         // @loc layout.hydro:78
-            t0 = mem64[stack + frame.l7]
-            mem64[stack + frame.l12] = t0
+            r_s1 = mem64[stack + frame.l7]
         // @loc layout.hydro:79
-            a0 := r_s3
+            a0 := r_s4
             a1 = mem64[stack + frame.l9]
             a2 = mem64[stack + frame.l10]
             addr_stack @t0, frame.l11
@@ -854,21 +854,41 @@ measure_text_px:
         // @loc layout.hydro:81
             addr_stack @t0, frame.l11
             t0 = smem32[t0 + 8]
-            mem64[stack + frame.l12] = t0
+            r_s1 := t0
             end
-            end
+        // @loc layout.hydro:83
+            addr_stack @t0, frame.l11
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            addr_stack @t0, frame.l11
+            t0 = smem32[t0 + 4]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += 2
+            t0 = sext32(t0)
+            mem64[stack + frame.l13] = t0
+        // @loc layout.hydro:84
+            t0 = mem64[stack + frame.l13]
+            if t0 >s r_s1 then
         // @loc layout.hydro:85
-            if r_s4 == 0 then
-        // @loc layout.hydro:86
+            r_s1 = mem64[stack + frame.l13]
+            end
+            end
+        // @loc layout.hydro:89
+            t0 = mem64[stack + frame.l3]
+            if t0 == 0 then
+        // @loc layout.hydro:90
             t0 = 0
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 := r_s1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc layout.hydro:89
-            addr_stack @t0, frame.l13
+        // @loc layout.hydro:93
+            addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -883,36 +903,36 @@ measure_text_px:
             t1 = mem64[stack + frame.e0]
             t1 += 4
             mem32[t1] = t0
-            t0 = mem32[r_s1 + 120]
+            t0 = mem32[r_s2 + 120]
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-        // @loc layout.hydro:95
-            a0 := r_s3
-            addr_stack @t0, frame.l13
+        // @loc layout.hydro:99
+            a0 := r_s4
+            addr_stack @t0, frame.l14
             a1 := t0
             a2 = mem64[stack + frame.l2]
-            a3 := r_s4
+            a3 = mem64[stack + frame.l3]
             invoke font.measure_text
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:96
-            t0 = mem64[stack + frame.l14]
+            mem64[stack + frame.l15] = t0
+        // @loc layout.hydro:100
+            t0 = mem64[stack + frame.l15]
             t0 += 63
             t0 = sext32(t0)
             t0 >>>= 6
-            mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:97
-            t0 = mem64[stack + frame.l15]
+            mem64[stack + frame.l16] = t0
+        // @loc layout.hydro:101
+            t0 = mem64[stack + frame.l16]
             if t0 <s 0 then
             t0 = 0
-            mem64[stack + frame.l15] = t0
+            mem64[stack + frame.l16] = t0
             end
-        // @loc layout.hydro:98
-            t0 = mem64[stack + frame.l15]
+        // @loc layout.hydro:102
+            t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
+            t0 := r_s1
             r1 := t0
             r0 = mem64[stack + frame.e0]
         .ret:
@@ -920,13 +940,13 @@ measure_text_px:
         ret
     end
 
-// @hydro-local measure_text_pt fonts *font.Service layout.hydro 102 1 0 0 8 7
-// @hydro-local measure_text_pt st const*types.ComputedStyle layout.hydro 102 1 1 0 8 7
-// @hydro-local measure_text_pt ptr const*u8 layout.hydro 102 1 2 0 8 7
-// @hydro-local measure_text_pt len u64 layout.hydro 102 1 3 0 8 7
-// @hydro-local measure_text_pt w i32 layout.hydro 103 1 4 0 4 6
-// @hydro-local measure_text_pt h i32 layout.hydro 103 0 0 0 4 2
-// @loc layout.hydro:102
+// @hydro-local measure_text_pt fonts *font.Service layout.hydro 106 1 0 0 8 7
+// @hydro-local measure_text_pt st const*types.ComputedStyle layout.hydro 106 1 1 0 8 7
+// @hydro-local measure_text_pt ptr const*u8 layout.hydro 106 1 2 0 8 7
+// @hydro-local measure_text_pt len u64 layout.hydro 106 1 3 0 8 7
+// @hydro-local measure_text_pt w i32 layout.hydro 107 1 4 0 4 6
+// @hydro-local measure_text_pt h i32 layout.hydro 107 0 0 0 4 2
+// @loc layout.hydro:106
 align 4
 measure_text_pt:
     do
@@ -939,7 +959,7 @@ measure_text_pt:
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-        // @loc layout.hydro:103
+        // @loc layout.hydro:107
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -960,7 +980,7 @@ measure_text_pt:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:104
+        // @loc layout.hydro:108
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
@@ -971,12 +991,12 @@ measure_text_pt:
         ret
     end
 
-// @hydro-local utf8_char_len ptr const*u8 layout.hydro 107 1 4 0 8 7
-// @hydro-local utf8_char_len pos u64 layout.hydro 107 1 1 0 8 7
-// @hydro-local utf8_char_len len u64 layout.hydro 107 1 3 0 8 7
-// @hydro-local utf8_char_len b u8 layout.hydro 108 1 2 0 1 6
-// @hydro-local utf8_char_len step u64 layout.hydro 109 1 0 0 8 6
-// @loc layout.hydro:107
+// @hydro-local utf8_char_len ptr const*u8 layout.hydro 111 1 4 0 8 7
+// @hydro-local utf8_char_len pos u64 layout.hydro 111 1 1 0 8 7
+// @hydro-local utf8_char_len len u64 layout.hydro 111 1 3 0 8 7
+// @hydro-local utf8_char_len b u8 layout.hydro 112 1 2 0 1 6
+// @hydro-local utf8_char_len step u64 layout.hydro 113 1 0 0 8 6
+// @loc layout.hydro:111
 align 4
 utf8_char_len:
     do
@@ -988,52 +1008,52 @@ utf8_char_len:
             r_s4 := a0
             r_s1 := a1
             r_s3 := a2
-        // @loc layout.hydro:108
+        // @loc layout.hydro:112
             t0 = mem8[r_s4 + r_s1]
             r_s2 := t0
-        // @loc layout.hydro:109
+        // @loc layout.hydro:113
             r_s0 = 1
-        // @loc layout.hydro:110
+        // @loc layout.hydro:114
             t0 := r_s2
             t1 = 224
             t0 &= t1
             if t0 == 192 then
-        // @loc layout.hydro:111
+        // @loc layout.hydro:115
             r_s0 = 2
             else
-        // @loc layout.hydro:112
+        // @loc layout.hydro:116
             t0 := r_s2
             t1 = 240
             t0 &= t1
             if t0 == 224 then
-        // @loc layout.hydro:113
+        // @loc layout.hydro:117
             r_s0 = 3
             else
-        // @loc layout.hydro:114
+        // @loc layout.hydro:118
             t0 := r_s2
             t1 = 248
             t0 &= t1
             if t0 == 240 then
-        // @loc layout.hydro:115
+        // @loc layout.hydro:119
             r_s0 = 4
             end
             end
             end
-        // @loc layout.hydro:117
+        // @loc layout.hydro:121
             t0 := r_s1
             t0 += r_s0
             if t0 >u r_s3 then
-        // @loc layout.hydro:118
+        // @loc layout.hydro:122
             t0 := r_s3
             t0 -= r_s1
             r_s0 := t0
             end
-        // @loc layout.hydro:120
+        // @loc layout.hydro:124
             if r_s0 == 0 then
-        // @loc layout.hydro:121
+        // @loc layout.hydro:125
             r_s0 = 1
             end
-        // @loc layout.hydro:123
+        // @loc layout.hydro:127
             t0 := r_s0
             r0 := t0
         .ret:
@@ -1041,12 +1061,12 @@ utf8_char_len:
         ret
     end
 
-// @hydro-local measure_span_px fonts *font.Service layout.hydro 126 1 2 0 8 7
-// @hydro-local measure_span_px dp const*font.DrawParams layout.hydro 126 1 3 0 8 7
-// @hydro-local measure_span_px ptr const*u8 layout.hydro 126 1 4 0 8 7
-// @hydro-local measure_span_px span_len u64 layout.hydro 126 1 0 0 8 7
-// @hydro-local measure_span_px fs_px i32 layout.hydro 131 1 1 0 4 6
-// @loc layout.hydro:126
+// @hydro-local measure_span_px fonts *font.Service layout.hydro 130 1 2 0 8 7
+// @hydro-local measure_span_px dp const*font.DrawParams layout.hydro 130 1 3 0 8 7
+// @hydro-local measure_span_px ptr const*u8 layout.hydro 130 1 4 0 8 7
+// @hydro-local measure_span_px span_len u64 layout.hydro 130 1 0 0 8 7
+// @hydro-local measure_span_px fs_px i32 layout.hydro 135 1 1 0 4 6
+// @loc layout.hydro:130
 align 4
 measure_span_px:
     do
@@ -1059,16 +1079,16 @@ measure_span_px:
             r_s3 := a1
             r_s4 := a2
             r_s0 := a3
-        // @loc layout.hydro:127
+        // @loc layout.hydro:131
             if r_s0 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:128
+        // @loc layout.hydro:132
             t0 := r_s2
             if t0 ~= 0 then
-        // @loc layout.hydro:129
+        // @loc layout.hydro:133
             a0 := r_s2
             a1 := r_s3
             a2 := r_s4
@@ -1082,16 +1102,16 @@ measure_span_px:
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:131
+        // @loc layout.hydro:135
             t0 = mem32[r_s3 + 4]
             t0 >>= 6
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:132
+        // @loc layout.hydro:136
             if r_s1 <s 8 then
             r_s1 = 13
             end
-        // @loc layout.hydro:133
+        // @loc layout.hydro:137
             t0 := r_s0
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
@@ -1110,15 +1130,15 @@ measure_span_px:
         ret
     end
 
-// @hydro-local fit_text_prefix fonts *font.Service layout.hydro 137 0 0 0 8 3
-// @hydro-local fit_text_prefix dp const*font.DrawParams layout.hydro 137 0 0 8 8 3
-// @hydro-local fit_text_prefix ptr const*u8 layout.hydro 137 1 2 0 8 7
-// @hydro-local fit_text_prefix len u64 layout.hydro 137 0 0 16 8 3
-// @hydro-local fit_text_prefix avail_w_px i32 layout.hydro 137 1 4 0 4 7
-// @hydro-local fit_text_prefix lo u64 layout.hydro 144 1 1 0 8 6
-// @hydro-local fit_text_prefix hi u64 layout.hydro 145 1 3 0 8 6
-// @hydro-local fit_text_prefix mid u64 layout.hydro 147 1 0 0 8 6
-// @loc layout.hydro:137
+// @hydro-local fit_text_prefix fonts *font.Service layout.hydro 141 0 0 0 8 3
+// @hydro-local fit_text_prefix dp const*font.DrawParams layout.hydro 141 0 0 8 8 3
+// @hydro-local fit_text_prefix ptr const*u8 layout.hydro 141 1 2 0 8 7
+// @hydro-local fit_text_prefix len u64 layout.hydro 141 0 0 16 8 3
+// @hydro-local fit_text_prefix avail_w_px i32 layout.hydro 141 1 4 0 4 7
+// @hydro-local fit_text_prefix lo u64 layout.hydro 148 1 1 0 8 6
+// @hydro-local fit_text_prefix hi u64 layout.hydro 149 1 3 0 8 6
+// @hydro-local fit_text_prefix mid u64 layout.hydro 151 1 0 0 8 6
+// @loc layout.hydro:141
 align 4
 fit_text_prefix:
     do
@@ -1140,7 +1160,7 @@ fit_text_prefix:
             mem64[stack + frame.l1] = a1
             r_s2 := a2
             mem64[stack + frame.l3] = a3
-        // @loc layout.hydro:138
+        // @loc layout.hydro:142
             t0 = mem64[stack + frame.l3]
             if t0 == 0 then
                 goto .L3
@@ -1149,12 +1169,12 @@ fit_text_prefix:
                 goto .L2
             end
             .L3:
-        // @loc layout.hydro:139
+        // @loc layout.hydro:143
             t0 = 0
             r0 := t0
             goto .ret
             .L2:
-        // @loc layout.hydro:141
+        // @loc layout.hydro:145
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             a2 := r_s2
@@ -1163,21 +1183,21 @@ fit_text_prefix:
             t0 := r0
             t0 = sext32(t0)
             if t0 <=s r_s4 then
-        // @loc layout.hydro:142
+        // @loc layout.hydro:146
             t0 = mem64[stack + frame.l3]
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:144
+        // @loc layout.hydro:148
             r_s1 = 0
-        // @loc layout.hydro:145
+        // @loc layout.hydro:149
             r_s3 = mem64[stack + frame.l3]
-        // @loc layout.hydro:146
+        // @loc layout.hydro:150
             .L4:
             if r_s1 >=u r_s3 then
                 goto .L5
             end
-        // @loc layout.hydro:147
+        // @loc layout.hydro:151
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -1187,7 +1207,7 @@ fit_text_prefix:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
-        // @loc layout.hydro:148
+        // @loc layout.hydro:152
             .L6:
             if r_s0 <=u r_s1 then
                 goto .L7
@@ -1198,13 +1218,13 @@ fit_text_prefix:
             if t0 ~= 128 then
                 goto .L7
             end
-        // @loc layout.hydro:149
+        // @loc layout.hydro:153
             r_s0 -= 1
             goto .L6
             .L7:
-        // @loc layout.hydro:151
+        // @loc layout.hydro:155
             if r_s0 <=u r_s1 then
-        // @loc layout.hydro:152
+        // @loc layout.hydro:156
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             a0 := r_s2
@@ -1216,13 +1236,13 @@ fit_text_prefix:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
-        // @loc layout.hydro:153
+        // @loc layout.hydro:157
             if r_s0 >=u r_s3 then
-        // @loc layout.hydro:154
+        // @loc layout.hydro:158
             goto .L5
             end
             end
-        // @loc layout.hydro:157
+        // @loc layout.hydro:161
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             a2 := r_s2
@@ -1231,15 +1251,15 @@ fit_text_prefix:
             t0 := r0
             t0 = sext32(t0)
             if t0 <=s r_s4 then
-        // @loc layout.hydro:158
+        // @loc layout.hydro:162
             r_s1 := r_s0
             else
-        // @loc layout.hydro:160
+        // @loc layout.hydro:164
             r_s3 := r_s0
             end
             goto .L4
             .L5:
-        // @loc layout.hydro:163
+        // @loc layout.hydro:167
             t0 := r_s1
             r0 := t0
         .ret:
@@ -1247,27 +1267,27 @@ fit_text_prefix:
         ret
     end
 
-// @hydro-local next_wrap_line fonts *font.Service layout.hydro 170 0 0 0 8 3
-// @hydro-local next_wrap_line dp const*font.DrawParams layout.hydro 171 0 0 8 8 3
-// @hydro-local next_wrap_line ptr const*u8 layout.hydro 172 1 2 0 8 7
-// @hydro-local next_wrap_line len u64 layout.hydro 173 1 4 0 8 7
-// @hydro-local next_wrap_line pos u64 layout.hydro 174 0 0 16 8 3
-// @hydro-local next_wrap_line avail_w_px i32 layout.hydro 175 0 0 24 4 3
-// @hydro-local next_wrap_line lo u64 layout.hydro 186 1 3 0 8 6
-// @hydro-local next_wrap_line hi u64 layout.hydro 187 0 0 32 8 2
-// @hydro-local next_wrap_line scan u64 layout.hydro 188 0 0 40 8 2
-// @hydro-local next_wrap_line win u64 layout.hydro 189 0 0 48 8 2
-// @hydro-local next_wrap_line hit_nl bool layout.hydro 190 0 0 56 1 2
-// @hydro-local next_wrap_line overflowed bool layout.hydro 191 0 0 64 1 2
-// @hydro-local next_wrap_line target u64 layout.hydro 194 0 0 72 8 2
-// @hydro-local next_wrap_line nl_pos u64 layout.hydro 196 0 0 80 8 2
-// @hydro-local next_wrap_line p u64 layout.hydro 197 1 0 0 8 6
-// @hydro-local next_wrap_line probe_end u64 layout.hydro 205 0 0 88 8 2
-// @hydro-local next_wrap_line w_px i32 layout.hydro 210 0 0 96 4 2
-// @hydro-local next_wrap_line mid u64 layout.hydro 230 1 1 0 8 6
-// @hydro-local next_wrap_line one u64 layout.hydro 249 0 0 104 8 2
-// @hydro-local next_wrap_line sp u64 layout.hydro 257 0 0 112 8 2
-// @loc layout.hydro:169
+// @hydro-local next_wrap_line fonts *font.Service layout.hydro 174 0 0 0 8 3
+// @hydro-local next_wrap_line dp const*font.DrawParams layout.hydro 175 0 0 8 8 3
+// @hydro-local next_wrap_line ptr const*u8 layout.hydro 176 1 2 0 8 7
+// @hydro-local next_wrap_line len u64 layout.hydro 177 1 4 0 8 7
+// @hydro-local next_wrap_line pos u64 layout.hydro 178 0 0 16 8 3
+// @hydro-local next_wrap_line avail_w_px i32 layout.hydro 179 0 0 24 4 3
+// @hydro-local next_wrap_line lo u64 layout.hydro 190 1 3 0 8 6
+// @hydro-local next_wrap_line hi u64 layout.hydro 191 0 0 32 8 2
+// @hydro-local next_wrap_line scan u64 layout.hydro 192 0 0 40 8 2
+// @hydro-local next_wrap_line win u64 layout.hydro 193 0 0 48 8 2
+// @hydro-local next_wrap_line hit_nl bool layout.hydro 194 0 0 56 1 2
+// @hydro-local next_wrap_line overflowed bool layout.hydro 195 0 0 64 1 2
+// @hydro-local next_wrap_line target u64 layout.hydro 198 0 0 72 8 2
+// @hydro-local next_wrap_line nl_pos u64 layout.hydro 200 0 0 80 8 2
+// @hydro-local next_wrap_line p u64 layout.hydro 201 1 0 0 8 6
+// @hydro-local next_wrap_line probe_end u64 layout.hydro 209 0 0 88 8 2
+// @hydro-local next_wrap_line w_px i32 layout.hydro 214 0 0 96 4 2
+// @hydro-local next_wrap_line mid u64 layout.hydro 234 1 1 0 8 6
+// @hydro-local next_wrap_line one u64 layout.hydro 253 0 0 104 8 2
+// @hydro-local next_wrap_line sp u64 layout.hydro 261 0 0 112 8 2
+// @loc layout.hydro:173
 align 4
 next_wrap_line:
     do
@@ -1294,10 +1314,10 @@ next_wrap_line:
             mem64[stack + frame.l1] = a1
             r_s2 := a2
             r_s4 := a3
-        // @loc layout.hydro:177
+        // @loc layout.hydro:181
             t0 = mem64[stack + frame.l4]
             if t0 >=u r_s4 then
-        // @loc layout.hydro:178
+        // @loc layout.hydro:182
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -1305,11 +1325,11 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc layout.hydro:181
+        // @loc layout.hydro:185
             t0 = mem64[stack + frame.l4]
             t0 = mem8[r_s2 + t0]
             if t0 == 10 then
-        // @loc layout.hydro:182
+        // @loc layout.hydro:186
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
@@ -1318,61 +1338,61 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc layout.hydro:186
+        // @loc layout.hydro:190
             r_s3 = mem64[stack + frame.l4]
-        // @loc layout.hydro:187
+        // @loc layout.hydro:191
             t0 := r_s4
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:188
+        // @loc layout.hydro:192
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:189
+        // @loc layout.hydro:193
             t0 = 32
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:190
+        // @loc layout.hydro:194
             t0 = 0
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:191
+        // @loc layout.hydro:195
             t0 = 0
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:193
+        // @loc layout.hydro:197
             .L8:
             t0 = mem64[stack + frame.l8]
             if t0 >=u r_s4 then
                 goto .L9
             end
-        // @loc layout.hydro:194
+        // @loc layout.hydro:198
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l9]
             t0 += t1
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:195
+        // @loc layout.hydro:199
             t0 = mem64[stack + frame.l12]
             if t0 >u r_s4 then
             t0 := r_s4
             mem64[stack + frame.l12] = t0
             end
-        // @loc layout.hydro:196
+        // @loc layout.hydro:200
             t0 := r_s4
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:197
+        // @loc layout.hydro:201
             r_s0 = mem64[stack + frame.l8]
-        // @loc layout.hydro:198
+        // @loc layout.hydro:202
             .L10:
             t0 = mem64[stack + frame.l12]
             if r_s0 >=u t0 then
                 goto .L11
             end
-        // @loc layout.hydro:199
+        // @loc layout.hydro:203
             t0 = mem8[r_s2 + r_s0]
             if t0 == 10 then
-        // @loc layout.hydro:200
+        // @loc layout.hydro:204
             t0 := r_s0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:201
+        // @loc layout.hydro:205
             goto .L11
             end
-        // @loc layout.hydro:203
+        // @loc layout.hydro:207
             a0 := r_s2
             a1 := r_s0
             a2 := r_s4
@@ -1381,20 +1401,20 @@ next_wrap_line:
             r_s0 += t0
             goto .L10
             .L11:
-        // @loc layout.hydro:205
+        // @loc layout.hydro:209
             t0 := r_s0
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:206
+        // @loc layout.hydro:210
             t0 = mem64[stack + frame.l13]
             if t0 <u r_s4 then
-        // @loc layout.hydro:207
+        // @loc layout.hydro:211
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:208
+        // @loc layout.hydro:212
             t0 = 1
             mem64[stack + frame.l10] = t0
             end
-        // @loc layout.hydro:210
+        // @loc layout.hydro:214
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             t0 := r_s2
@@ -1411,25 +1431,25 @@ next_wrap_line:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:211
+        // @loc layout.hydro:215
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.l5]
             if t0 >s t1 then
-        // @loc layout.hydro:212
+        // @loc layout.hydro:216
             t0 = mem64[stack + frame.l15]
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:213
+        // @loc layout.hydro:217
             t0 = 1
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:214
+        // @loc layout.hydro:218
             goto .L9
             end
-        // @loc layout.hydro:216
+        // @loc layout.hydro:220
             r_s3 = mem64[stack + frame.l15]
-        // @loc layout.hydro:217
+        // @loc layout.hydro:221
             t0 = mem64[stack + frame.l10]
             if t0 ~= 0 then
-        // @loc layout.hydro:218
+        // @loc layout.hydro:222
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
@@ -1438,21 +1458,21 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc layout.hydro:220
+        // @loc layout.hydro:224
             t0 = mem64[stack + frame.l15]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:221
+        // @loc layout.hydro:225
             t0 = mem64[stack + frame.l9]
             t0 <<= 1
             mem64[stack + frame.l9] = t0
             goto .L8
             .L9:
-        // @loc layout.hydro:224
+        // @loc layout.hydro:228
             t0 = mem64[stack + frame.l11]
             if t0 ~= 0 then
                 goto .L12
             end
-        // @loc layout.hydro:225
+        // @loc layout.hydro:229
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -1460,13 +1480,13 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L12:
-        // @loc layout.hydro:229
+        // @loc layout.hydro:233
             .L13:
             t0 = mem64[stack + frame.l7]
             if r_s3 >=u t0 then
                 goto .L14
             end
-        // @loc layout.hydro:230
+        // @loc layout.hydro:234
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
@@ -1476,7 +1496,7 @@ next_wrap_line:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             r_s1 := t0
-        // @loc layout.hydro:231
+        // @loc layout.hydro:235
             .L15:
             if r_s1 <=u r_s3 then
                 goto .L16
@@ -1487,13 +1507,13 @@ next_wrap_line:
             if t0 ~= 128 then
                 goto .L16
             end
-        // @loc layout.hydro:232
+        // @loc layout.hydro:236
             r_s1 -= 1
             goto .L15
             .L16:
-        // @loc layout.hydro:234
+        // @loc layout.hydro:238
             if r_s1 <=u r_s3 then
-        // @loc layout.hydro:235
+        // @loc layout.hydro:239
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             a0 := r_s2
@@ -1505,14 +1525,14 @@ next_wrap_line:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             r_s1 := t0
-        // @loc layout.hydro:236
+        // @loc layout.hydro:240
             t0 = mem64[stack + frame.l7]
             if r_s1 >=u t0 then
-        // @loc layout.hydro:237
+        // @loc layout.hydro:241
             goto .L14
             end
             end
-        // @loc layout.hydro:240
+        // @loc layout.hydro:244
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             t0 := r_s2
@@ -1530,19 +1550,19 @@ next_wrap_line:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l5]
             if t0 <=s t1 then
-        // @loc layout.hydro:241
+        // @loc layout.hydro:245
             r_s3 := r_s1
             else
-        // @loc layout.hydro:243
+        // @loc layout.hydro:247
             t0 := r_s1
             mem64[stack + frame.l7] = t0
             end
             goto .L13
             .L14:
-        // @loc layout.hydro:248
+        // @loc layout.hydro:252
             t0 = mem64[stack + frame.l4]
             if r_s3 <=u t0 then
-        // @loc layout.hydro:249
+        // @loc layout.hydro:253
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             a0 := r_s2
@@ -1554,7 +1574,7 @@ next_wrap_line:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:250
+        // @loc layout.hydro:254
             t0 = mem64[stack + frame.l18]
             if t0 >=u r_s4 then
                 goto .L17
@@ -1564,7 +1584,7 @@ next_wrap_line:
             if t0 ~= 10 then
                 goto .L17
             end
-        // @loc layout.hydro:251
+        // @loc layout.hydro:255
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
@@ -1573,7 +1593,7 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L17:
-        // @loc layout.hydro:253
+        // @loc layout.hydro:257
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
@@ -1581,29 +1601,29 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc layout.hydro:257
+        // @loc layout.hydro:261
             t0 := r_s3
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:258
+        // @loc layout.hydro:262
             t0 = mem64[stack + frame.l19]
             if t0 >=u r_s4 then
-        // @loc layout.hydro:259
+        // @loc layout.hydro:263
             t0 := r_s4
             t0 -= 1
             mem64[stack + frame.l19] = t0
             end
-        // @loc layout.hydro:261
+        // @loc layout.hydro:265
             .L18:
             t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.l4]
             if t0 <=u t1 then
                 goto .L19
             end
-        // @loc layout.hydro:262
+        // @loc layout.hydro:266
             t0 = mem64[stack + frame.l19]
             t0 = mem8[r_s2 + t0]
             if t0 == 32 then
-        // @loc layout.hydro:263
+        // @loc layout.hydro:267
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
@@ -1612,13 +1632,13 @@ next_wrap_line:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-        // @loc layout.hydro:265
+        // @loc layout.hydro:269
             t0 = mem64[stack + frame.l19]
             t0 -= 1
             mem64[stack + frame.l19] = t0
             goto .L18
             .L19:
-        // @loc layout.hydro:267
+        // @loc layout.hydro:271
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -1629,21 +1649,21 @@ next_wrap_line:
         ret
     end
 
-// @hydro-local measure_longest_word_px fonts *font.Service layout.hydro 271 0 0 0 8 3
-// @hydro-local measure_longest_word_px st const*types.ComputedStyle layout.hydro 271 0 0 8 8 3
-// @hydro-local measure_longest_word_px ptr const*u8 layout.hydro 271 1 1 0 8 7
-// @hydro-local measure_longest_word_px len u64 layout.hydro 271 1 2 0 8 7
-// @hydro-local measure_longest_word_px scale_q16 u32 layout.hydro 271 0 0 16 4 3
-// @hydro-local measure_longest_word_px text_scale_q16 u32 layout.hydro 271 0 0 24 4 3
-// @hydro-local measure_longest_word_px sc u32 layout.hydro 273 0 0 32 4 2
-// @hydro-local measure_longest_word_px tsc u32 layout.hydro 275 0 0 40 4 2
-// @hydro-local measure_longest_word_px cap_px i32 layout.hydro 277 0 0 48 4 2
-// @hydro-local measure_longest_word_px dp font.DrawParams layout.hydro 278 0 0 56 32 2
-// @hydro-local measure_longest_word_px max_w i32 layout.hydro 284 1 4 0 4 6
-// @hydro-local measure_longest_word_px i u64 layout.hydro 285 1 0 0 8 6
-// @hydro-local measure_longest_word_px ws u64 layout.hydro 290 1 3 0 8 6
-// @hydro-local measure_longest_word_px ww i32 layout.hydro 295 0 0 88 4 2
-// @loc layout.hydro:271
+// @hydro-local measure_longest_word_px fonts *font.Service layout.hydro 275 0 0 0 8 3
+// @hydro-local measure_longest_word_px st const*types.ComputedStyle layout.hydro 275 0 0 8 8 3
+// @hydro-local measure_longest_word_px ptr const*u8 layout.hydro 275 1 1 0 8 7
+// @hydro-local measure_longest_word_px len u64 layout.hydro 275 1 2 0 8 7
+// @hydro-local measure_longest_word_px scale_q16 u32 layout.hydro 275 0 0 16 4 3
+// @hydro-local measure_longest_word_px text_scale_q16 u32 layout.hydro 275 0 0 24 4 3
+// @hydro-local measure_longest_word_px sc u32 layout.hydro 277 0 0 32 4 2
+// @hydro-local measure_longest_word_px tsc u32 layout.hydro 279 0 0 40 4 2
+// @hydro-local measure_longest_word_px cap_px i32 layout.hydro 281 0 0 48 4 2
+// @hydro-local measure_longest_word_px dp font.DrawParams layout.hydro 282 0 0 56 32 2
+// @hydro-local measure_longest_word_px max_w i32 layout.hydro 288 1 4 0 4 6
+// @hydro-local measure_longest_word_px i u64 layout.hydro 289 1 0 0 8 6
+// @hydro-local measure_longest_word_px ws u64 layout.hydro 294 1 3 0 8 6
+// @hydro-local measure_longest_word_px ww i32 layout.hydro 299 0 0 88 4 2
+// @loc layout.hydro:275
 align 4
 measure_longest_word_px:
     do
@@ -1671,39 +1691,39 @@ measure_longest_word_px:
             mem64[stack + frame.l1] = a1
             r_s1 := a2
             r_s2 := a3
-        // @loc layout.hydro:272
+        // @loc layout.hydro:276
             if r_s2 == 0 then
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:273
+        // @loc layout.hydro:277
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:274
+        // @loc layout.hydro:278
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
             movi @t0, 65536
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:275
+        // @loc layout.hydro:279
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:276
+        // @loc layout.hydro:280
             t0 = mem64[stack + frame.l7]
             if t0 == 0 then
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.l7] = t0
             end
-        // @loc layout.hydro:277
+        // @loc layout.hydro:281
             a0 = 160
             a1 = mem64[stack + frame.l6]
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:278
+        // @loc layout.hydro:282
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1731,16 +1751,16 @@ measure_longest_word_px:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-        // @loc layout.hydro:284
+        // @loc layout.hydro:288
             r_s4 = 0
-        // @loc layout.hydro:285
+        // @loc layout.hydro:289
             r_s0 = 0
-        // @loc layout.hydro:286
+        // @loc layout.hydro:290
             .L20:
             if r_s0 >=u r_s2 then
                 goto .L21
             end
-        // @loc layout.hydro:287
+        // @loc layout.hydro:291
             .L22:
             if r_s0 >=u r_s2 then
                 goto .L23
@@ -1754,13 +1774,13 @@ measure_longest_word_px:
                 goto .L23
             end
             .L24:
-        // @loc layout.hydro:288
+        // @loc layout.hydro:292
             r_s0 += 1
             goto .L22
             .L23:
-        // @loc layout.hydro:290
+        // @loc layout.hydro:294
             r_s3 := r_s0
-        // @loc layout.hydro:291
+        // @loc layout.hydro:295
             .L25:
             if r_s0 >=u r_s2 then
                 goto .L26
@@ -1773,7 +1793,7 @@ measure_longest_word_px:
             if t0 == 10 then
                 goto .L26
             end
-        // @loc layout.hydro:292
+        // @loc layout.hydro:296
             a0 := r_s1
             a1 := r_s0
             a2 := r_s2
@@ -1782,9 +1802,9 @@ measure_longest_word_px:
             r_s0 += t0
             goto .L25
             .L26:
-        // @loc layout.hydro:294
+        // @loc layout.hydro:298
             if r_s0 >u r_s3 then
-        // @loc layout.hydro:295
+        // @loc layout.hydro:299
             a0 = mem64[stack + frame.l0]
             addr_stack @t0, frame.l9
             a1 := t0
@@ -1801,22 +1821,22 @@ measure_longest_word_px:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:296
+        // @loc layout.hydro:300
             t0 = mem64[stack + frame.l13]
             if t0 >s r_s4 then
-        // @loc layout.hydro:297
+        // @loc layout.hydro:301
             r_s4 = mem64[stack + frame.l13]
-        // @loc layout.hydro:298
+        // @loc layout.hydro:302
             t0 = mem64[stack + frame.l8]
             if r_s4 >=s t0 then
-        // @loc layout.hydro:299
+        // @loc layout.hydro:303
             goto .L21
             end
             end
             end
             goto .L20
             .L21:
-        // @loc layout.hydro:304
+        // @loc layout.hydro:308
             t0 := r_s4
             r0 := t0
         .ret:
@@ -1824,23 +1844,24 @@ measure_longest_word_px:
         ret
     end
 
-// @hydro-local measure_wrapped_text_h_px fonts *font.Service layout.hydro 308 1 4 0 8 7
-// @hydro-local measure_wrapped_text_h_px st const*types.ComputedStyle layout.hydro 308 0 0 0 8 3
-// @hydro-local measure_wrapped_text_h_px ptr const*u8 layout.hydro 308 0 0 8 8 3
-// @hydro-local measure_wrapped_text_h_px len u64 layout.hydro 308 1 2 0 8 7
-// @hydro-local measure_wrapped_text_h_px avail_w_px i32 layout.hydro 308 0 0 16 4 3
-// @hydro-local measure_wrapped_text_h_px scale_q16 u32 layout.hydro 308 0 0 24 4 3
-// @hydro-local measure_wrapped_text_h_px sc u32 layout.hydro 309 0 0 32 4 2
-// @hydro-local measure_wrapped_text_h_px fs i32 layout.hydro 311 0 0 40 4 2
-// @hydro-local measure_wrapped_text_h_px lh_px i32 layout.hydro 313 0 0 48 4 2
-// @hydro-local measure_wrapped_text_h_px face u32 layout.hydro 314 0 0 56 4 2
-// @hydro-local measure_wrapped_text_h_px ppem_q6 u32 layout.hydro 315 0 0 64 4 2
-// @hydro-local measure_wrapped_text_h_px lm font.LineMetrics layout.hydro 317 0 0 72 24 2
-// @hydro-local measure_wrapped_text_h_px dp font.DrawParams layout.hydro 325 0 0 96 32 2
-// @hydro-local measure_wrapped_text_h_px lines i32 layout.hydro 331 1 0 0 4 6
-// @hydro-local measure_wrapped_text_h_px pos u64 layout.hydro 332 1 1 0 8 6
-// @hydro-local measure_wrapped_text_h_px next_p u64 layout.hydro 334 1 3 0 8 6
-// @loc layout.hydro:308
+// @hydro-local measure_wrapped_text_h_px fonts *font.Service layout.hydro 312 1 4 0 8 7
+// @hydro-local measure_wrapped_text_h_px st const*types.ComputedStyle layout.hydro 312 0 0 0 8 3
+// @hydro-local measure_wrapped_text_h_px ptr const*u8 layout.hydro 312 0 0 8 8 3
+// @hydro-local measure_wrapped_text_h_px len u64 layout.hydro 312 1 2 0 8 7
+// @hydro-local measure_wrapped_text_h_px avail_w_px i32 layout.hydro 312 0 0 16 4 3
+// @hydro-local measure_wrapped_text_h_px scale_q16 u32 layout.hydro 312 0 0 24 4 3
+// @hydro-local measure_wrapped_text_h_px sc u32 layout.hydro 313 0 0 32 4 2
+// @hydro-local measure_wrapped_text_h_px fs i32 layout.hydro 315 0 0 40 4 2
+// @hydro-local measure_wrapped_text_h_px lh_px i32 layout.hydro 317 0 0 48 4 2
+// @hydro-local measure_wrapped_text_h_px face u32 layout.hydro 318 0 0 56 4 2
+// @hydro-local measure_wrapped_text_h_px ppem_q6 u32 layout.hydro 319 0 0 64 4 2
+// @hydro-local measure_wrapped_text_h_px lm font.LineMetrics layout.hydro 321 0 0 72 24 2
+// @hydro-local measure_wrapped_text_h_px min_lh i32 layout.hydro 324 0 0 96 4 2
+// @hydro-local measure_wrapped_text_h_px dp font.DrawParams layout.hydro 333 0 0 104 32 2
+// @hydro-local measure_wrapped_text_h_px lines i32 layout.hydro 339 1 0 0 4 6
+// @hydro-local measure_wrapped_text_h_px pos u64 layout.hydro 340 1 1 0 8 6
+// @hydro-local measure_wrapped_text_h_px next_p u64 layout.hydro 342 1 3 0 8 6
+// @loc layout.hydro:312
 align 4
 measure_wrapped_text_h_px:
     do
@@ -1858,7 +1879,7 @@ measure_wrapped_text_h_px:
             mov @t0, x4
             mov @t1, x5
         end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u8[24], l12: u8[32], e0: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u8[24], l12: u64, l13: u8[32], e0: u64), outargs 48, align 16
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
             t0 := t1
@@ -1868,28 +1889,28 @@ measure_wrapped_text_h_px:
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
             r_s2 := a3
-        // @loc layout.hydro:309
+        // @loc layout.hydro:313
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:310
+        // @loc layout.hydro:314
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
             movi @t0, 65536
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:311
+        // @loc layout.hydro:315
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 12]
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:312
+        // @loc layout.hydro:316
             t0 = mem64[stack + frame.l7]
             if t0 <s 8 then
             t0 = 13
             mem64[stack + frame.l7] = t0
             end
-        // @loc layout.hydro:313
+        // @loc layout.hydro:317
             t0 = mem64[stack + frame.l7]
             t0 += 5
             t0 = sext32(t0)
@@ -1899,24 +1920,24 @@ measure_wrapped_text_h_px:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:314
+        // @loc layout.hydro:318
             a0 = mem64[stack + frame.l1]
             invoke style_font_face
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:315
+        // @loc layout.hydro:319
             a0 = mem64[stack + frame.l1]
             a1 = mem64[stack + frame.l6]
             invoke style_ppem_q6
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:316
+        // @loc layout.hydro:320
             t0 := r_s4
             if t0 ~= 0 then
-        // @loc layout.hydro:317
-        // @loc layout.hydro:318
+        // @loc layout.hydro:321
+        // @loc layout.hydro:322
             a0 := r_s4
             a1 = mem64[stack + frame.l9]
             a2 = mem64[stack + frame.l10]
@@ -1932,13 +1953,34 @@ measure_wrapped_text_h_px:
             if t0 <=s 0 then
                 goto .L27
             end
-        // @loc layout.hydro:319
+        // @loc layout.hydro:323
             addr_stack @t0, frame.l11
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l8] = t0
+        // @loc layout.hydro:324
+            addr_stack @t0, frame.l11
+            t0 = smem32[t0]
+            mem64[stack + frame.e0] = t0
+            addr_stack @t0, frame.l11
+            t0 = smem32[t0 + 4]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = sext32(t0)
+            t0 += 2
+            t0 = sext32(t0)
+            mem64[stack + frame.l12] = t0
+        // @loc layout.hydro:325
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l8]
+            if t0 >s t1 then
+        // @loc layout.hydro:326
+            t0 = mem64[stack + frame.l12]
+            mem64[stack + frame.l8] = t0
+            end
             .L27:
             end
-        // @loc layout.hydro:322
+        // @loc layout.hydro:330
             if r_s2 == 0 then
                 goto .L29
             end
@@ -1947,13 +1989,13 @@ measure_wrapped_text_h_px:
                 goto .L28
             end
             .L29:
-        // @loc layout.hydro:323
+        // @loc layout.hydro:331
             t0 = mem64[stack + frame.l8]
             r0 := t0
             goto .ret
             .L28:
-        // @loc layout.hydro:325
-            addr_stack @t0, frame.l12
+        // @loc layout.hydro:333
+            addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -1973,11 +2015,11 @@ measure_wrapped_text_h_px:
             t1 = mem64[stack + frame.e0]
             t1 += 16
             mem32[t1] = t0
-        // @loc layout.hydro:331
+        // @loc layout.hydro:339
             r_s0 = 0
-        // @loc layout.hydro:332
+        // @loc layout.hydro:340
             r_s1 = 0
-        // @loc layout.hydro:333
+        // @loc layout.hydro:341
             .L30:
             if r_s1 >=u r_s2 then
                 goto .L31
@@ -1985,9 +2027,9 @@ measure_wrapped_text_h_px:
             if r_s0 >=s 256 then
                 goto .L31
             end
-        // @loc layout.hydro:334
+        // @loc layout.hydro:342
             a0 := r_s4
-            addr_stack @t0, frame.l12
+            addr_stack @t0, frame.l13
             a1 := t0
             a2 = mem64[stack + frame.l2]
             a3 := r_s2
@@ -2009,18 +2051,18 @@ measure_wrapped_text_h_px:
             end
             invoke next_wrap_line
             r_s3 := r1
-        // @loc layout.hydro:335
+        // @loc layout.hydro:343
             r_s0 += 1
             r_s0 = sext32(r_s0)
-        // @loc layout.hydro:336
+        // @loc layout.hydro:344
             if r_s3 <=u r_s1 then
             goto .L31
             end
-        // @loc layout.hydro:337
+        // @loc layout.hydro:345
             r_s1 := r_s3
             goto .L30
             .L31:
-        // @loc layout.hydro:340
+        // @loc layout.hydro:348
             if r_s2 <=u 0 then
                 goto .L32
             end
@@ -2034,15 +2076,15 @@ measure_wrapped_text_h_px:
             if r_s0 >=s 256 then
                 goto .L32
             end
-        // @loc layout.hydro:341
+        // @loc layout.hydro:349
             r_s0 += 1
             r_s0 = sext32(r_s0)
             .L32:
-        // @loc layout.hydro:343
+        // @loc layout.hydro:351
             if r_s0 <s 1 then
             r_s0 = 1
             end
-        // @loc layout.hydro:344
+        // @loc layout.hydro:352
             t0 := r_s0
             t1 = mem64[stack + frame.l8]
             t0 *= t1
@@ -2053,11 +2095,11 @@ measure_wrapped_text_h_px:
         ret
     end
 
-// @hydro-local resolve_len ln const*types.Length layout.hydro 347 1 0 0 8 7
-// @hydro-local resolve_len parent_avail i32 layout.hydro 347 1 1 0 4 7
-// @hydro-local resolve_len fallback i32 layout.hydro 347 1 2 0 4 7
-// @hydro-local resolve_len num i64 layout.hydro 352 1 3 0 8 6
-// @loc layout.hydro:347
+// @hydro-local resolve_len ln const*types.Length layout.hydro 355 1 0 0 8 7
+// @hydro-local resolve_len parent_avail i32 layout.hydro 355 1 1 0 4 7
+// @hydro-local resolve_len fallback i32 layout.hydro 355 1 2 0 4 7
+// @hydro-local resolve_len num i64 layout.hydro 360 1 3 0 8 6
+// @loc layout.hydro:355
 align 4
 resolve_len:
     do
@@ -2071,24 +2113,24 @@ resolve_len:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc layout.hydro:348
+        // @loc layout.hydro:356
             t0 = mem8[r_s0]
             if t0 == 1 then
-        // @loc layout.hydro:349
+        // @loc layout.hydro:357
             t0 = smem32[r_s0 + 4]
             r0 := t0
             goto .ret
             else
-        // @loc layout.hydro:350
+        // @loc layout.hydro:358
             t0 = mem8[r_s0]
             if t0 == 2 then
-        // @loc layout.hydro:351
+        // @loc layout.hydro:359
             if r_s1 <=s 0 then
             t0 := r_s2
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:352
+        // @loc layout.hydro:360
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 4]
@@ -2096,7 +2138,7 @@ resolve_len:
             t0 = mem64[stack + frame.e0]
             t0 *= t1
             r_s3 := t0
-        // @loc layout.hydro:353
+        // @loc layout.hydro:361
             t0 := r_s3
             t0 += 50
             a0 := t0
@@ -2108,7 +2150,7 @@ resolve_len:
             goto .ret
             end
             end
-        // @loc layout.hydro:355
+        // @loc layout.hydro:363
             t0 := r_s2
             r0 := t0
         .ret:
@@ -2116,14 +2158,14 @@ resolve_len:
         ret
     end
 
-// @hydro-local clamp_size val i32 layout.hydro 358 0 0 0 4 3
-// @hydro-local clamp_size min_l const*types.Length layout.hydro 358 1 1 0 8 7
-// @hydro-local clamp_size max_l const*types.Length layout.hydro 358 1 2 0 8 7
-// @hydro-local clamp_size parent_avail i32 layout.hydro 358 1 3 0 4 7
-// @hydro-local clamp_size out i32 layout.hydro 359 1 0 0 4 6
-// @hydro-local clamp_size mn i32 layout.hydro 361 1 4 0 4 6
-// @hydro-local clamp_size mx i32 layout.hydro 365 0 0 8 4 2
-// @loc layout.hydro:358
+// @hydro-local clamp_size val i32 layout.hydro 366 0 0 0 4 3
+// @hydro-local clamp_size min_l const*types.Length layout.hydro 366 1 1 0 8 7
+// @hydro-local clamp_size max_l const*types.Length layout.hydro 366 1 2 0 8 7
+// @hydro-local clamp_size parent_avail i32 layout.hydro 366 1 3 0 4 7
+// @hydro-local clamp_size out i32 layout.hydro 367 1 0 0 4 6
+// @hydro-local clamp_size mn i32 layout.hydro 369 1 4 0 4 6
+// @hydro-local clamp_size mx i32 layout.hydro 373 0 0 8 4 2
+// @loc layout.hydro:366
 align 4
 clamp_size:
     do
@@ -2139,12 +2181,12 @@ clamp_size:
             r_s2 := a2
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc layout.hydro:359
+        // @loc layout.hydro:367
             r_s0 = mem64[stack + frame.l0]
-        // @loc layout.hydro:360
+        // @loc layout.hydro:368
             t0 = mem8[r_s1]
             if t0 ~= 0 then
-        // @loc layout.hydro:361
+        // @loc layout.hydro:369
             a0 := r_s1
             a1 := r_s3
             a2 = 0
@@ -2152,15 +2194,15 @@ clamp_size:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:362
+        // @loc layout.hydro:370
             if r_s0 <s r_s4 then
             r_s0 := r_s4
             end
             end
-        // @loc layout.hydro:364
+        // @loc layout.hydro:372
             t0 = mem8[r_s2]
             if t0 ~= 0 then
-        // @loc layout.hydro:365
+        // @loc layout.hydro:373
             a0 := r_s2
             a1 := r_s3
             a2 := r_s0
@@ -2168,17 +2210,17 @@ clamp_size:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:366
+        // @loc layout.hydro:374
             t0 = mem64[stack + frame.l6]
             if r_s0 >s t0 then
             r_s0 = mem64[stack + frame.l6]
             end
             end
-        // @loc layout.hydro:368
+        // @loc layout.hydro:376
             if r_s0 <s 0 then
             r_s0 = 0
             end
-        // @loc layout.hydro:369
+        // @loc layout.hydro:377
             t0 := r_s0
             r0 := t0
         .ret:
@@ -2186,15 +2228,15 @@ clamp_size:
         ret
     end
 
-// @hydro-local stack_active_child tree const*types.Tree layout.hydro 373 1 2 0 8 7
-// @hydro-local stack_active_child stack_id i32 layout.hydro 373 0 0 0 4 3
-// @hydro-local stack_active_child n const*types.Node layout.hydro 374 1 3 0 8 6
-// @hydro-local stack_active_child vptr const*u8 layout.hydro 381 1 4 0 8 6
-// @hydro-local stack_active_child vlen u64 layout.hydro 382 0 0 8 8 2
-// @hydro-local stack_active_child target_hash u32 layout.hydro 383 0 0 16 4 2
-// @hydro-local stack_active_child c i32 layout.hydro 384 1 0 0 4 6
-// @hydro-local stack_active_child ch const*types.Node layout.hydro 386 1 1 0 8 6
-// @loc layout.hydro:373
+// @hydro-local stack_active_child tree const*types.Tree layout.hydro 381 1 2 0 8 7
+// @hydro-local stack_active_child stack_id i32 layout.hydro 381 0 0 0 4 3
+// @hydro-local stack_active_child n const*types.Node layout.hydro 382 1 3 0 8 6
+// @hydro-local stack_active_child vptr const*u8 layout.hydro 389 1 4 0 8 6
+// @hydro-local stack_active_child vlen u64 layout.hydro 390 0 0 8 8 2
+// @hydro-local stack_active_child target_hash u32 layout.hydro 391 0 0 16 4 2
+// @hydro-local stack_active_child c i32 layout.hydro 392 1 0 0 4 6
+// @hydro-local stack_active_child ch const*types.Node layout.hydro 394 1 1 0 8 6
+// @loc layout.hydro:381
 align 4
 stack_active_child:
     do
@@ -2207,33 +2249,33 @@ stack_active_child:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc layout.hydro:374
+        // @loc layout.hydro:382
             a0 := r_s2
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:375
+        // @loc layout.hydro:383
             t0 = smem32[r_s3 + 4]
             if t0 <s 0 then
-        // @loc layout.hydro:376
+        // @loc layout.hydro:384
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:378
+        // @loc layout.hydro:386
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0 + 4]
             if t0 == 0 then
-        // @loc layout.hydro:379
+        // @loc layout.hydro:387
             t0 = smem32[r_s3 + 4]
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:381
+        // @loc layout.hydro:389
             a0 := r_s2
             t0 := r_s3
             t0 += 84
@@ -2241,33 +2283,33 @@ stack_active_child:
             invoke types.span_ptr
             t0 := r0
             r_s4 := t0
-        // @loc layout.hydro:382
+        // @loc layout.hydro:390
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:383
+        // @loc layout.hydro:391
             a0 := r_s4
             a1 = mem64[stack + frame.l4]
             invoke types.hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:384
+        // @loc layout.hydro:392
             t0 = smem32[r_s3 + 4]
             r_s0 := t0
-        // @loc layout.hydro:385
+        // @loc layout.hydro:393
             .L33:
             if r_s0 <s 0 then
                 goto .L34
             end
-        // @loc layout.hydro:386
+        // @loc layout.hydro:394
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:387
+        // @loc layout.hydro:395
             t0 = mem32[r_s1 + 20]
             t1 = mem64[stack + frame.l5]
             if t0 ~= t1 then
@@ -2284,17 +2326,17 @@ stack_active_child:
             if t0 == 0 then
                 goto .L35
             end
-        // @loc layout.hydro:388
+        // @loc layout.hydro:396
             t0 := r_s0
             r0 := t0
             goto .ret
             .L35:
-        // @loc layout.hydro:390
+        // @loc layout.hydro:398
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
             goto .L33
             .L34:
-        // @loc layout.hydro:392
+        // @loc layout.hydro:400
             t0 = smem32[r_s3 + 4]
             r0 := t0
         .ret:
@@ -2302,14 +2344,14 @@ stack_active_child:
         ret
     end
 
-// @hydro-local mode_buttons_count tree const*types.Tree layout.hydro 396 1 4 0 8 7
-// @hydro-local mode_buttons_count node_id i32 layout.hydro 396 0 0 0 4 3
-// @hydro-local mode_buttons_count n const*types.Node layout.hydro 397 1 3 0 8 6
-// @hydro-local mode_buttons_count ptr const*u8 layout.hydro 401 1 2 0 8 6
-// @hydro-local mode_buttons_count len u64 layout.hydro 402 0 0 8 8 2
-// @hydro-local mode_buttons_count count i32 layout.hydro 403 1 1 0 4 6
-// @hydro-local mode_buttons_count i u64 layout.hydro 404 1 0 0 8 4
-// @loc layout.hydro:396
+// @hydro-local mode_buttons_count tree const*types.Tree layout.hydro 404 1 4 0 8 7
+// @hydro-local mode_buttons_count node_id i32 layout.hydro 404 0 0 0 4 3
+// @hydro-local mode_buttons_count n const*types.Node layout.hydro 405 1 3 0 8 6
+// @hydro-local mode_buttons_count ptr const*u8 layout.hydro 409 1 2 0 8 6
+// @hydro-local mode_buttons_count len u64 layout.hydro 410 0 0 8 8 2
+// @hydro-local mode_buttons_count count i32 layout.hydro 411 1 1 0 4 6
+// @hydro-local mode_buttons_count i u64 layout.hydro 412 1 0 0 8 4
+// @loc layout.hydro:404
 align 4
 mode_buttons_count:
     do
@@ -2322,23 +2364,23 @@ mode_buttons_count:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc layout.hydro:397
+        // @loc layout.hydro:405
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:398
+        // @loc layout.hydro:406
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0 + 4]
             if t0 == 0 then
-        // @loc layout.hydro:399
+        // @loc layout.hydro:407
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:401
+        // @loc layout.hydro:409
             a0 := r_s4
             t0 := r_s3
             t0 += 84
@@ -2346,14 +2388,14 @@ mode_buttons_count:
             invoke types.span_ptr
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:402
+        // @loc layout.hydro:410
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:403
+        // @loc layout.hydro:411
             r_s1 = 1
-        // @loc layout.hydro:404
+        // @loc layout.hydro:412
             t0 = 0
             r_s0 := t0
             t0 = mem64[stack + frame.l4]
@@ -2363,10 +2405,10 @@ mode_buttons_count:
             if r_s0 >=u t1 then
                 goto .L38
             end
-        // @loc layout.hydro:405
+        // @loc layout.hydro:413
             t0 = mem8[r_s2 + r_s0]
             if t0 == 124 then
-        // @loc layout.hydro:406
+        // @loc layout.hydro:414
             r_s1 += 1
             r_s1 = sext32(r_s1)
             end
@@ -2374,7 +2416,7 @@ mode_buttons_count:
             r_s0 += 1
             goto .L36
             .L38:
-        // @loc layout.hydro:409
+        // @loc layout.hydro:417
             t0 := r_s1
             r0 := t0
         .ret:
@@ -2382,16 +2424,16 @@ mode_buttons_count:
         ret
     end
 
-// @hydro-local mode_buttons_item tree const*types.Tree layout.hydro 413 0 0 0 8 3
-// @hydro-local mode_buttons_item node_id i32 layout.hydro 413 0 0 8 4 3
-// @hydro-local mode_buttons_item idx i32 layout.hydro 413 1 4 0 4 7
-// @hydro-local mode_buttons_item n const*types.Node layout.hydro 414 1 3 0 8 6
-// @hydro-local mode_buttons_item ptr const*u8 layout.hydro 415 0 0 16 8 2
-// @hydro-local mode_buttons_item len u32 layout.hydro 416 0 0 24 4 2
-// @hydro-local mode_buttons_item cur i32 layout.hydro 417 1 2 0 4 6
-// @hydro-local mode_buttons_item start u32 layout.hydro 418 1 1 0 4 6
-// @hydro-local mode_buttons_item i u32 layout.hydro 419 1 0 0 4 4
-// @loc layout.hydro:413
+// @hydro-local mode_buttons_item tree const*types.Tree layout.hydro 421 0 0 0 8 3
+// @hydro-local mode_buttons_item node_id i32 layout.hydro 421 0 0 8 4 3
+// @hydro-local mode_buttons_item idx i32 layout.hydro 421 1 4 0 4 7
+// @hydro-local mode_buttons_item n const*types.Node layout.hydro 422 1 3 0 8 6
+// @hydro-local mode_buttons_item ptr const*u8 layout.hydro 423 0 0 16 8 2
+// @hydro-local mode_buttons_item len u32 layout.hydro 424 0 0 24 4 2
+// @hydro-local mode_buttons_item cur i32 layout.hydro 425 1 2 0 4 6
+// @hydro-local mode_buttons_item start u32 layout.hydro 426 1 1 0 4 6
+// @hydro-local mode_buttons_item i u32 layout.hydro 427 1 0 0 4 4
+// @loc layout.hydro:421
 align 4
 mode_buttons_item:
     do
@@ -2406,13 +2448,13 @@ mode_buttons_item:
             mem64[stack + frame.l1] = t0
             r_s4 := a2
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:414
+        // @loc layout.hydro:422
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:415
+        // @loc layout.hydro:423
             a0 = mem64[stack + frame.l0]
             t0 := r_s3
             t0 += 84
@@ -2420,16 +2462,16 @@ mode_buttons_item:
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:416
+        // @loc layout.hydro:424
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0 + 4]
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:417
+        // @loc layout.hydro:425
             r_s2 = 0
-        // @loc layout.hydro:418
+        // @loc layout.hydro:426
             r_s1 = 0
-        // @loc layout.hydro:419
+        // @loc layout.hydro:427
             t0 = 0
             r_s0 := t0
             t0 = mem64[stack + frame.l5]
@@ -2439,14 +2481,14 @@ mode_buttons_item:
             if r_s0 >=u t1 then
                 goto .L41
             end
-        // @loc layout.hydro:420
+        // @loc layout.hydro:428
             t0 := r_s0
             t1 = mem64[stack + frame.l4]
             t0 = mem8[t1 + t0]
             if t0 == 124 then
-        // @loc layout.hydro:421
+        // @loc layout.hydro:429
             if r_s2 == r_s4 then
-        // @loc layout.hydro:422
+        // @loc layout.hydro:430
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0]
@@ -2460,10 +2502,10 @@ mode_buttons_item:
             r0 = mem64[stack + frame.e1]
             goto .ret
             end
-        // @loc layout.hydro:424
+        // @loc layout.hydro:432
             r_s2 += 1
             r_s2 = sext32(r_s2)
-        // @loc layout.hydro:425
+        // @loc layout.hydro:433
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
@@ -2474,7 +2516,7 @@ mode_buttons_item:
             r_s0:32 := r_s0:32
             goto .L39
             .L41:
-        // @loc layout.hydro:428
+        // @loc layout.hydro:436
             if r_s2 ~= r_s4 then
                 goto .L42
             end
@@ -2482,7 +2524,7 @@ mode_buttons_item:
             if r_s1 >u t0 then
                 goto .L42
             end
-        // @loc layout.hydro:429
+        // @loc layout.hydro:437
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0]
@@ -2496,7 +2538,7 @@ mode_buttons_item:
             r0 = mem64[stack + frame.e0]
             goto .ret
             .L42:
-        // @loc layout.hydro:431
+        // @loc layout.hydro:439
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0]
@@ -2509,9 +2551,9 @@ mode_buttons_item:
         ret
     end
 
-// @hydro-local child_can_shrink ch const*types.Node layout.hydro 434 1 0 0 8 7
-// @hydro-local child_can_shrink is_row bool layout.hydro 434 1 1 0 1 7
-// @loc layout.hydro:434
+// @hydro-local child_can_shrink ch const*types.Node layout.hydro 442 1 0 0 8 7
+// @hydro-local child_can_shrink is_row bool layout.hydro 442 1 1 0 1 7
+// @loc layout.hydro:442
 align 4
 child_can_shrink:
     do
@@ -2522,17 +2564,17 @@ child_can_shrink:
         frame save abi.s0, abi.s1, align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc layout.hydro:435
+        // @loc layout.hydro:443
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0 + 6]
             if t0 == 0 then
-        // @loc layout.hydro:436
+        // @loc layout.hydro:444
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:438
+        // @loc layout.hydro:446
             t0 := r_s0
             t0 += 276
             t0 = mem32[t0 + 212]
@@ -2547,7 +2589,7 @@ child_can_shrink:
             if t0 ~= 0 then
                 goto .L43
             end
-        // @loc layout.hydro:439
+        // @loc layout.hydro:447
             if r_s1 == 0 then
                 goto .L44
             end
@@ -2558,12 +2600,12 @@ child_can_shrink:
             if t0 ~= 1 then
                 goto .L44
             end
-        // @loc layout.hydro:440
+        // @loc layout.hydro:448
             t0 = 0
             r0 := t0
             goto .ret
             .L44:
-        // @loc layout.hydro:442
+        // @loc layout.hydro:450
             if r_s1 ~= 0 then
                 goto .L45
             end
@@ -2574,13 +2616,13 @@ child_can_shrink:
             if t0 ~= 1 then
                 goto .L45
             end
-        // @loc layout.hydro:443
+        // @loc layout.hydro:451
             t0 = 0
             r0 := t0
             goto .ret
             .L45:
             .L43:
-        // @loc layout.hydro:446
+        // @loc layout.hydro:454
             t0 = 1
             r0 := t0
         .ret:
@@ -2588,12 +2630,12 @@ child_can_shrink:
         ret
     end
 
-// @hydro-local hide_subtree tree *types.Tree layout.hydro 450 1 3 0 8 7
-// @hydro-local hide_subtree root_id i32 layout.hydro 450 1 4 0 4 7
-// @hydro-local hide_subtree cur i32 layout.hydro 451 1 0 0 4 6
-// @hydro-local hide_subtree n *types.Node layout.hydro 453 1 2 0 8 6
-// @hydro-local hide_subtree cn const*types.Node layout.hydro 473 1 1 0 8 6
-// @loc layout.hydro:450
+// @hydro-local hide_subtree tree *types.Tree layout.hydro 458 1 3 0 8 7
+// @hydro-local hide_subtree root_id i32 layout.hydro 458 1 4 0 4 7
+// @hydro-local hide_subtree cur i32 layout.hydro 459 1 0 0 4 6
+// @hydro-local hide_subtree n *types.Node layout.hydro 461 1 2 0 8 6
+// @hydro-local hide_subtree cn const*types.Node layout.hydro 481 1 1 0 8 6
+// @loc layout.hydro:458
 align 4
 hide_subtree:
     do
@@ -2605,88 +2647,88 @@ hide_subtree:
             r_s3 := a0
             r_s4 := a1
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:451
+        // @loc layout.hydro:459
             r_s0 := r_s4
-        // @loc layout.hydro:452
+        // @loc layout.hydro:460
             .L46:
             if r_s0 <s 0 then
                 goto .L47
             end
-        // @loc layout.hydro:453
+        // @loc layout.hydro:461
             a0 := r_s3
             a1 := r_s0
             invoke types.node_ptr
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:454
-            t0 := r_s2
-            t0 += 244
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:455
-            t0 := r_s2
-            t0 += 244
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:456
-            t0 := r_s2
-            t0 += 244
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:457
-            t0 := r_s2
-            t0 += 244
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:458
-            t0 := r_s2
-            t0 += 260
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:459
-            t0 := r_s2
-            t0 += 260
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:460
-            t0 := r_s2
-            t0 += 260
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:461
-            t0 := r_s2
-            t0 += 260
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
         // @loc layout.hydro:462
+            t0 := r_s2
+            t0 += 244
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:463
+            t0 := r_s2
+            t0 += 244
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:464
+            t0 := r_s2
+            t0 += 244
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:465
+            t0 := r_s2
+            t0 += 244
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:466
+            t0 := r_s2
+            t0 += 260
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:467
+            t0 := r_s2
+            t0 += 260
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:468
+            t0 := r_s2
+            t0 += 260
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:469
+            t0 := r_s2
+            t0 += 260
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:470
             t0 = 0
             mem32[r_s2 + 236] = t0
-        // @loc layout.hydro:463
+        // @loc layout.hydro:471
             t0 = 0
             mem32[r_s2 + 240] = t0
-        // @loc layout.hydro:464
+        // @loc layout.hydro:472
             t0 := r_s2
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -2695,44 +2737,44 @@ hide_subtree:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc layout.hydro:465
+        // @loc layout.hydro:473
             t0 = smem32[r_s2 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:466
+        // @loc layout.hydro:474
             t0 = smem32[r_s2 + 4]
             r_s0 := t0
             else
-        // @loc layout.hydro:468
+        // @loc layout.hydro:476
             .L48:
             if r_s0 <s 0 then
                 goto .L49
             end
-        // @loc layout.hydro:469
+        // @loc layout.hydro:477
             if r_s0 == r_s4 then
-        // @loc layout.hydro:470
+        // @loc layout.hydro:478
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc layout.hydro:471
+        // @loc layout.hydro:479
             goto .L49
             end
-        // @loc layout.hydro:473
+        // @loc layout.hydro:481
             a0 := r_s3
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:474
+        // @loc layout.hydro:482
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:475
+        // @loc layout.hydro:483
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc layout.hydro:476
+        // @loc layout.hydro:484
             goto .L49
             end
-        // @loc layout.hydro:478
+        // @loc layout.hydro:486
             t0 = smem32[r_s1]
             r_s0 := t0
             goto .L48
@@ -2745,16 +2787,16 @@ hide_subtree:
         ret
     end
 
-// @hydro-local assign_x_w tree *types.Tree layout.hydro 484 1 3 0 8 7
-// @hydro-local assign_x_w node_id i32 layout.hydro 484 0 0 0 4 3
-// @hydro-local assign_x_w x i32 layout.hydro 484 1 2 0 4 7
-// @hydro-local assign_x_w w i32 layout.hydro 484 0 0 8 4 3
-// @hydro-local assign_x_w n *types.Node layout.hydro 485 1 0 0 8 6
-// @hydro-local assign_x_w cw i32 layout.hydro 486 1 1 0 4 6
-// @hydro-local assign_x_w sc u32 layout.hydro 490 1 4 0 4 6
-// @hydro-local assign_x_w px0 i32 layout.hydro 491 0 0 16 4 2
-// @hydro-local assign_x_w px1 i32 layout.hydro 492 0 0 24 4 2
-// @loc layout.hydro:484
+// @hydro-local assign_x_w tree *types.Tree layout.hydro 492 1 3 0 8 7
+// @hydro-local assign_x_w node_id i32 layout.hydro 492 0 0 0 4 3
+// @hydro-local assign_x_w x i32 layout.hydro 492 1 2 0 4 7
+// @hydro-local assign_x_w w i32 layout.hydro 492 0 0 8 4 3
+// @hydro-local assign_x_w n *types.Node layout.hydro 493 1 0 0 8 6
+// @hydro-local assign_x_w cw i32 layout.hydro 494 1 1 0 4 6
+// @hydro-local assign_x_w sc u32 layout.hydro 498 1 4 0 4 6
+// @hydro-local assign_x_w px0 i32 layout.hydro 499 0 0 16 4 2
+// @hydro-local assign_x_w px1 i32 layout.hydro 500 0 0 24 4 2
+// @loc layout.hydro:492
 align 4
 assign_x_w:
     do
@@ -2772,26 +2814,26 @@ assign_x_w:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:485
+        // @loc layout.hydro:493
             a0 := r_s3
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:486
+        // @loc layout.hydro:494
             r_s1 = mem64[stack + frame.l3]
-        // @loc layout.hydro:487
+        // @loc layout.hydro:495
             if r_s1 <s 0 then
             r_s1 = 0
             end
-        // @loc layout.hydro:488
+        // @loc layout.hydro:496
             t0 := r_s0
             t0 += 244
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:489
+        // @loc layout.hydro:497
             t0 := r_s0
             t0 += 244
             t0 += 8
@@ -2799,17 +2841,17 @@ assign_x_w:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:490
+        // @loc layout.hydro:498
             t0 = mem32[r_s3 + 104]
             r_s4 := t0
-        // @loc layout.hydro:491
+        // @loc layout.hydro:499
             a0 := r_s2
             a1 := r_s4
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:492
+        // @loc layout.hydro:500
             t0 := r_s2
             t0 += r_s1
             t0 = sext32(t0)
@@ -2819,14 +2861,14 @@ assign_x_w:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:493
+        // @loc layout.hydro:501
             t0 := r_s0
             t0 += 260
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:494
+        // @loc layout.hydro:502
             t0 := r_s0
             t0 += 260
             t0 += 8
@@ -2842,7 +2884,7 @@ assign_x_w:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:495
+        // @loc layout.hydro:503
             t0 := r_s0
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -2861,16 +2903,16 @@ assign_x_w:
         ret
     end
 
-// @hydro-local assign_y_h tree *types.Tree layout.hydro 498 1 3 0 8 7
-// @hydro-local assign_y_h node_id i32 layout.hydro 498 0 0 0 4 3
-// @hydro-local assign_y_h y i32 layout.hydro 498 1 2 0 4 7
-// @hydro-local assign_y_h h i32 layout.hydro 498 0 0 8 4 3
-// @hydro-local assign_y_h n *types.Node layout.hydro 499 1 0 0 8 6
-// @hydro-local assign_y_h ch i32 layout.hydro 500 1 1 0 4 6
-// @hydro-local assign_y_h sc u32 layout.hydro 504 1 4 0 4 6
-// @hydro-local assign_y_h py0 i32 layout.hydro 505 0 0 16 4 2
-// @hydro-local assign_y_h py1 i32 layout.hydro 506 0 0 24 4 2
-// @loc layout.hydro:498
+// @hydro-local assign_y_h tree *types.Tree layout.hydro 506 1 3 0 8 7
+// @hydro-local assign_y_h node_id i32 layout.hydro 506 0 0 0 4 3
+// @hydro-local assign_y_h y i32 layout.hydro 506 1 2 0 4 7
+// @hydro-local assign_y_h h i32 layout.hydro 506 0 0 8 4 3
+// @hydro-local assign_y_h n *types.Node layout.hydro 507 1 0 0 8 6
+// @hydro-local assign_y_h ch i32 layout.hydro 508 1 1 0 4 6
+// @hydro-local assign_y_h sc u32 layout.hydro 512 1 4 0 4 6
+// @hydro-local assign_y_h py0 i32 layout.hydro 513 0 0 16 4 2
+// @hydro-local assign_y_h py1 i32 layout.hydro 514 0 0 24 4 2
+// @loc layout.hydro:506
 align 4
 assign_y_h:
     do
@@ -2888,19 +2930,19 @@ assign_y_h:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:499
+        // @loc layout.hydro:507
             a0 := r_s3
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:500
+        // @loc layout.hydro:508
             r_s1 = mem64[stack + frame.l3]
-        // @loc layout.hydro:501
+        // @loc layout.hydro:509
             if r_s1 <s 0 then
             r_s1 = 0
             end
-        // @loc layout.hydro:502
+        // @loc layout.hydro:510
             t0 := r_s0
             t0 += 244
             t0 += 4
@@ -2908,7 +2950,7 @@ assign_y_h:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:503
+        // @loc layout.hydro:511
             t0 := r_s0
             t0 += 244
             t0 += 12
@@ -2916,17 +2958,17 @@ assign_y_h:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:504
+        // @loc layout.hydro:512
             t0 = mem32[r_s3 + 104]
             r_s4 := t0
-        // @loc layout.hydro:505
+        // @loc layout.hydro:513
             a0 := r_s2
             a1 := r_s4
             invoke math.scale_q16
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:506
+        // @loc layout.hydro:514
             t0 := r_s2
             t0 += r_s1
             t0 = sext32(t0)
@@ -2936,7 +2978,7 @@ assign_y_h:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:507
+        // @loc layout.hydro:515
             t0 := r_s0
             t0 += 260
             t0 += 4
@@ -2944,7 +2986,7 @@ assign_y_h:
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:508
+        // @loc layout.hydro:516
             t0 := r_s0
             t0 += 260
             t0 += 12
@@ -2960,7 +3002,7 @@ assign_y_h:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:509
+        // @loc layout.hydro:517
             t0 := r_s0
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -2979,109 +3021,109 @@ assign_y_h:
         ret
     end
 
-// @hydro-local measure_w_node tree *types.Tree layout.hydro 516 1 4 0 8 7
-// @hydro-local measure_w_node node_id i32 layout.hydro 516 0 0 0 4 3
-// @hydro-local measure_w_node fonts *font.Service layout.hydro 516 0 0 8 8 3
-// @hydro-local measure_w_node n *types.Node layout.hydro 517 1 2 0 8 6
-// @hydro-local measure_w_node st const*types.ComputedStyle layout.hydro 518 1 0 0 8 6
-// @hydro-local measure_w_node sc u32 layout.hydro 519 0 0 16 4 2
-// @hydro-local measure_w_node tsc u32 layout.hydro 520 0 0 24 4 2
-// @hydro-local measure_w_node inset_x i32 layout.hydro 529 0 0 32 4 2
-// @hydro-local measure_w_node inset_y i32 layout.hydro 530 0 0 40 4 2
-// @hydro-local measure_w_node content_w i32 layout.hydro 531 1 1 0 4 6
-// @hydro-local measure_w_node content_h i32 layout.hydro 532 1 3 0 4 6
-// @hydro-local measure_w_node min_cw i32 layout.hydro 533 0 0 48 4 2
-// @hydro-local measure_w_node is_clipped bool layout.hydro 534 0 0 56 1 2
-// @hydro-local measure_w_node ptr const*u8 layout.hydro 538 0 0 64 8 2
-// @hydro-local measure_w_node tw_px i32 layout.hydro 539 0 0 72 4 2
-// @hydro-local measure_w_node lh_px i32 layout.hydro 539 0 0 80 4 2
-// @hydro-local measure_w_node lw_px i32 layout.hydro 544 0 0 88 4 2
-// @hydro-local measure_w_node lw_pt i32 layout.hydro 545 0 0 96 4 2
-// @hydro-local measure_w_node sz i32 layout.hydro 553 0 0 104 4 2
-// @hydro-local measure_w_node box_w i32 layout.hydro 567 0 0 112 4 2
-// @hydro-local measure_w_node box_h i32 layout.hydro 568 0 0 120 4 2
-// @hydro-local measure_w_node ptr const*u8 layout.hydro 601 0 0 128 8 2
-// @hydro-local measure_w_node tw_px i32 layout.hydro 602 0 0 136 4 2
-// @hydro-local measure_w_node lh_px i32 layout.hydro 602 0 0 144 4 2
-// @hydro-local measure_w_node tw i32 layout.hydro 603 0 0 152 4 2
-// @hydro-local measure_w_node lh i32 layout.hydro 604 0 0 160 4 2
-// @hydro-local measure_w_node is_row bool layout.hydro 614 0 0 168 1 2
-// @hydro-local measure_w_node c i32 layout.hydro 615 0 0 176 4 2
-// @hydro-local measure_w_node vis i32 layout.hydro 616 0 0 184 4 2
-// @hydro-local measure_w_node ch const*types.Node layout.hydro 618 0 0 192 8 2
-// @hydro-local measure_w_node cw i32 layout.hydro 620 0 0 200 4 2
-// @hydro-local measure_w_node cmw i32 layout.hydro 621 0 0 208 4 2
-// @hydro-local measure_w_node ch_h i32 layout.hydro 622 0 0 216 4 2
-// @hydro-local measure_w_node ptr const*u8 layout.hydro 642 0 0 224 8 2
-// @hydro-local measure_w_node tw_px i32 layout.hydro 643 0 0 232 4 2
-// @hydro-local measure_w_node lh_px i32 layout.hydro 643 0 0 240 4 2
-// @hydro-local measure_w_node tw i32 layout.hydro 644 0 0 248 4 2
-// @hydro-local measure_w_node lh i32 layout.hydro 645 0 0 256 4 2
-// @hydro-local measure_w_node cnt i32 layout.hydro 661 0 0 264 4 2
-// @hydro-local measure_w_node seg_w i32 layout.hydro 662 0 0 272 4 2
-// @hydro-local measure_w_node max_lh i32 layout.hydro 663 0 0 280 4 2
-// @hydro-local measure_w_node k i32 layout.hydro 664 0 0 288 4 0
-// @hydro-local measure_w_node off u32 layout.hydro 665 0 0 296 4 2
-// @hydro-local measure_w_node slen u32 layout.hydro 665 0 0 304 4 2
-// @hydro-local measure_w_node sptr const*u8 layout.hydro 666 0 0 312 8 2
-// @hydro-local measure_w_node tw_px i32 layout.hydro 671 0 0 320 4 2
-// @hydro-local measure_w_node lh_px i32 layout.hydro 671 0 0 328 4 2
-// @hydro-local measure_w_node lh_px i32 layout.hydro 681 0 0 336 4 2
-// @hydro-local measure_w_node lh_px i32 layout.hydro 697 0 0 344 4 2
-// @hydro-local measure_w_node c i32 layout.hydro 703 0 0 352 4 2
-// @hydro-local measure_w_node max_h i32 layout.hydro 704 0 0 360 4 2
-// @hydro-local measure_w_node gap i32 layout.hydro 705 0 0 368 4 2
-// @hydro-local measure_w_node sum_w i32 layout.hydro 706 0 0 376 4 2
-// @hydro-local measure_w_node vis i32 layout.hydro 707 0 0 384 4 2
-// @hydro-local measure_w_node frameless bool layout.hydro 708 0 0 392 1 2
-// @hydro-local measure_w_node resizable bool layout.hydro 709 0 0 400 1 2
-// @hydro-local measure_w_node rn const*types.Node layout.hydro 711 0 0 408 8 2
-// @hydro-local measure_w_node ch const*types.Node layout.hydro 724 0 0 416 8 2
-// @hydro-local measure_w_node act i32 layout.hydro 741 0 0 424 4 2
-// @hydro-local measure_w_node ch const*types.Node layout.hydro 743 0 0 432 8 2
-// @hydro-local measure_w_node base const*types.Node layout.hydro 751 0 0 440 8 2
-// @hydro-local measure_w_node c0 i32 layout.hydro 758 0 0 448 4 2
-// @hydro-local measure_w_node c1 i32 layout.hydro 759 0 0 456 4 2
-// @hydro-local measure_w_node vis0 bool layout.hydro 763 0 0 464 1 2
-// @hydro-local measure_w_node vis1 bool layout.hydro 764 0 0 472 1 2
-// @hydro-local measure_w_node w0 i32 layout.hydro 765 0 0 480 4 2
-// @hydro-local measure_w_node h0 i32 layout.hydro 766 0 0 488 4 2
-// @hydro-local measure_w_node w1 i32 layout.hydro 767 0 0 496 4 2
-// @hydro-local measure_w_node h1 i32 layout.hydro 768 0 0 504 4 2
-// @hydro-local measure_w_node div i32 layout.hydro 777 0 0 512 4 2
-// @hydro-local measure_w_node cols i32 layout.hydro 790 0 0 520 4 2
-// @hydro-local measure_w_node col_w [16]i32 layout.hydro 795 0 0 528 64 2
-// @hydro-local measure_w_node col_min [16]i32 layout.hydro 796 0 0 592 64 2
-// @hydro-local measure_w_node k u64 layout.hydro 797 0 0 656 8 0
-// @hydro-local measure_w_node k i32 layout.hydro 801 0 0 664 4 0
-// @hydro-local measure_w_node cur_col i32 layout.hydro 807 0 0 672 4 2
-// @hydro-local measure_w_node row_h i32 layout.hydro 808 0 0 680 4 2
-// @hydro-local measure_w_node total_h i32 layout.hydro 809 0 0 688 4 2
-// @hydro-local measure_w_node rows i32 layout.hydro 810 0 0 696 4 2
-// @hydro-local measure_w_node c i32 layout.hydro 811 0 0 704 4 2
-// @hydro-local measure_w_node ch const*types.Node layout.hydro 813 0 0 712 8 2
-// @hydro-local measure_w_node cw i32 layout.hydro 815 0 0 720 4 2
-// @hydro-local measure_w_node cmw i32 layout.hydro 816 0 0 728 4 2
-// @hydro-local measure_w_node ch_h i32 layout.hydro 817 0 0 736 4 2
-// @hydro-local measure_w_node is_fixed bool layout.hydro 818 0 0 744 1 2
-// @hydro-local measure_w_node sum_w i32 layout.hydro 839 0 0 752 4 2
-// @hydro-local measure_w_node sum_min i32 layout.hydro 840 0 0 760 4 2
-// @hydro-local measure_w_node k i32 layout.hydro 841 0 0 768 4 0
-// @hydro-local measure_w_node is_row bool layout.hydro 854 0 0 776 1 2
-// @hydro-local measure_w_node main_sum i32 layout.hydro 855 0 0 784 4 2
-// @hydro-local measure_w_node main_min i32 layout.hydro 856 0 0 792 4 2
-// @hydro-local measure_w_node cross_max i32 layout.hydro 857 0 0 800 4 2
-// @hydro-local measure_w_node cross_min i32 layout.hydro 858 0 0 808 4 2
-// @hydro-local measure_w_node vis i32 layout.hydro 859 0 0 816 4 2
-// @hydro-local measure_w_node c i32 layout.hydro 860 0 0 824 4 2
-// @hydro-local measure_w_node ch const*types.Node layout.hydro 862 0 0 832 8 2
-// @hydro-local measure_w_node cw i32 layout.hydro 864 0 0 840 4 2
-// @hydro-local measure_w_node cmw i32 layout.hydro 865 0 0 848 4 2
-// @hydro-local measure_w_node ch_h i32 layout.hydro 866 0 0 856 4 2
-// @hydro-local measure_w_node pref_w i32 layout.hydro 899 0 0 864 4 2
-// @hydro-local measure_w_node pref_h i32 layout.hydro 900 0 0 872 4 2
-// @hydro-local measure_w_node min_w i32 layout.hydro 901 0 0 880 4 2
-// @loc layout.hydro:516
+// @hydro-local measure_w_node tree *types.Tree layout.hydro 524 1 4 0 8 7
+// @hydro-local measure_w_node node_id i32 layout.hydro 524 0 0 0 4 3
+// @hydro-local measure_w_node fonts *font.Service layout.hydro 524 0 0 8 8 3
+// @hydro-local measure_w_node n *types.Node layout.hydro 525 1 2 0 8 6
+// @hydro-local measure_w_node st const*types.ComputedStyle layout.hydro 526 1 0 0 8 6
+// @hydro-local measure_w_node sc u32 layout.hydro 527 0 0 16 4 2
+// @hydro-local measure_w_node tsc u32 layout.hydro 528 0 0 24 4 2
+// @hydro-local measure_w_node inset_x i32 layout.hydro 537 0 0 32 4 2
+// @hydro-local measure_w_node inset_y i32 layout.hydro 538 0 0 40 4 2
+// @hydro-local measure_w_node content_w i32 layout.hydro 539 1 1 0 4 6
+// @hydro-local measure_w_node content_h i32 layout.hydro 540 1 3 0 4 6
+// @hydro-local measure_w_node min_cw i32 layout.hydro 541 0 0 48 4 2
+// @hydro-local measure_w_node is_clipped bool layout.hydro 542 0 0 56 1 2
+// @hydro-local measure_w_node ptr const*u8 layout.hydro 546 0 0 64 8 2
+// @hydro-local measure_w_node tw_px i32 layout.hydro 547 0 0 72 4 2
+// @hydro-local measure_w_node lh_px i32 layout.hydro 547 0 0 80 4 2
+// @hydro-local measure_w_node lw_px i32 layout.hydro 552 0 0 88 4 2
+// @hydro-local measure_w_node lw_pt i32 layout.hydro 553 0 0 96 4 2
+// @hydro-local measure_w_node sz i32 layout.hydro 561 0 0 104 4 2
+// @hydro-local measure_w_node box_w i32 layout.hydro 575 0 0 112 4 2
+// @hydro-local measure_w_node box_h i32 layout.hydro 576 0 0 120 4 2
+// @hydro-local measure_w_node ptr const*u8 layout.hydro 609 0 0 128 8 2
+// @hydro-local measure_w_node tw_px i32 layout.hydro 610 0 0 136 4 2
+// @hydro-local measure_w_node lh_px i32 layout.hydro 610 0 0 144 4 2
+// @hydro-local measure_w_node tw i32 layout.hydro 611 0 0 152 4 2
+// @hydro-local measure_w_node lh i32 layout.hydro 612 0 0 160 4 2
+// @hydro-local measure_w_node is_row bool layout.hydro 622 0 0 168 1 2
+// @hydro-local measure_w_node c i32 layout.hydro 623 0 0 176 4 2
+// @hydro-local measure_w_node vis i32 layout.hydro 624 0 0 184 4 2
+// @hydro-local measure_w_node ch const*types.Node layout.hydro 626 0 0 192 8 2
+// @hydro-local measure_w_node cw i32 layout.hydro 628 0 0 200 4 2
+// @hydro-local measure_w_node cmw i32 layout.hydro 629 0 0 208 4 2
+// @hydro-local measure_w_node ch_h i32 layout.hydro 630 0 0 216 4 2
+// @hydro-local measure_w_node ptr const*u8 layout.hydro 650 0 0 224 8 2
+// @hydro-local measure_w_node tw_px i32 layout.hydro 651 0 0 232 4 2
+// @hydro-local measure_w_node lh_px i32 layout.hydro 651 0 0 240 4 2
+// @hydro-local measure_w_node tw i32 layout.hydro 652 0 0 248 4 2
+// @hydro-local measure_w_node lh i32 layout.hydro 653 0 0 256 4 2
+// @hydro-local measure_w_node cnt i32 layout.hydro 669 0 0 264 4 2
+// @hydro-local measure_w_node seg_w i32 layout.hydro 670 0 0 272 4 2
+// @hydro-local measure_w_node max_lh i32 layout.hydro 671 0 0 280 4 2
+// @hydro-local measure_w_node k i32 layout.hydro 672 0 0 288 4 0
+// @hydro-local measure_w_node off u32 layout.hydro 673 0 0 296 4 2
+// @hydro-local measure_w_node slen u32 layout.hydro 673 0 0 304 4 2
+// @hydro-local measure_w_node sptr const*u8 layout.hydro 674 0 0 312 8 2
+// @hydro-local measure_w_node tw_px i32 layout.hydro 679 0 0 320 4 2
+// @hydro-local measure_w_node lh_px i32 layout.hydro 679 0 0 328 4 2
+// @hydro-local measure_w_node lh_px i32 layout.hydro 689 0 0 336 4 2
+// @hydro-local measure_w_node lh_px i32 layout.hydro 705 0 0 344 4 2
+// @hydro-local measure_w_node c i32 layout.hydro 711 0 0 352 4 2
+// @hydro-local measure_w_node max_h i32 layout.hydro 712 0 0 360 4 2
+// @hydro-local measure_w_node gap i32 layout.hydro 713 0 0 368 4 2
+// @hydro-local measure_w_node sum_w i32 layout.hydro 714 0 0 376 4 2
+// @hydro-local measure_w_node vis i32 layout.hydro 715 0 0 384 4 2
+// @hydro-local measure_w_node frameless bool layout.hydro 716 0 0 392 1 2
+// @hydro-local measure_w_node resizable bool layout.hydro 717 0 0 400 1 2
+// @hydro-local measure_w_node rn const*types.Node layout.hydro 719 0 0 408 8 2
+// @hydro-local measure_w_node ch const*types.Node layout.hydro 732 0 0 416 8 2
+// @hydro-local measure_w_node act i32 layout.hydro 749 0 0 424 4 2
+// @hydro-local measure_w_node ch const*types.Node layout.hydro 751 0 0 432 8 2
+// @hydro-local measure_w_node base const*types.Node layout.hydro 759 0 0 440 8 2
+// @hydro-local measure_w_node c0 i32 layout.hydro 766 0 0 448 4 2
+// @hydro-local measure_w_node c1 i32 layout.hydro 767 0 0 456 4 2
+// @hydro-local measure_w_node vis0 bool layout.hydro 771 0 0 464 1 2
+// @hydro-local measure_w_node vis1 bool layout.hydro 772 0 0 472 1 2
+// @hydro-local measure_w_node w0 i32 layout.hydro 773 0 0 480 4 2
+// @hydro-local measure_w_node h0 i32 layout.hydro 774 0 0 488 4 2
+// @hydro-local measure_w_node w1 i32 layout.hydro 775 0 0 496 4 2
+// @hydro-local measure_w_node h1 i32 layout.hydro 776 0 0 504 4 2
+// @hydro-local measure_w_node div i32 layout.hydro 785 0 0 512 4 2
+// @hydro-local measure_w_node cols i32 layout.hydro 798 0 0 520 4 2
+// @hydro-local measure_w_node col_w [16]i32 layout.hydro 803 0 0 528 64 2
+// @hydro-local measure_w_node col_min [16]i32 layout.hydro 804 0 0 592 64 2
+// @hydro-local measure_w_node k u64 layout.hydro 805 0 0 656 8 0
+// @hydro-local measure_w_node k i32 layout.hydro 809 0 0 664 4 0
+// @hydro-local measure_w_node cur_col i32 layout.hydro 815 0 0 672 4 2
+// @hydro-local measure_w_node row_h i32 layout.hydro 816 0 0 680 4 2
+// @hydro-local measure_w_node total_h i32 layout.hydro 817 0 0 688 4 2
+// @hydro-local measure_w_node rows i32 layout.hydro 818 0 0 696 4 2
+// @hydro-local measure_w_node c i32 layout.hydro 819 0 0 704 4 2
+// @hydro-local measure_w_node ch const*types.Node layout.hydro 821 0 0 712 8 2
+// @hydro-local measure_w_node cw i32 layout.hydro 823 0 0 720 4 2
+// @hydro-local measure_w_node cmw i32 layout.hydro 824 0 0 728 4 2
+// @hydro-local measure_w_node ch_h i32 layout.hydro 825 0 0 736 4 2
+// @hydro-local measure_w_node is_fixed bool layout.hydro 826 0 0 744 1 2
+// @hydro-local measure_w_node sum_w i32 layout.hydro 847 0 0 752 4 2
+// @hydro-local measure_w_node sum_min i32 layout.hydro 848 0 0 760 4 2
+// @hydro-local measure_w_node k i32 layout.hydro 849 0 0 768 4 0
+// @hydro-local measure_w_node is_row bool layout.hydro 862 0 0 776 1 2
+// @hydro-local measure_w_node main_sum i32 layout.hydro 863 0 0 784 4 2
+// @hydro-local measure_w_node main_min i32 layout.hydro 864 0 0 792 4 2
+// @hydro-local measure_w_node cross_max i32 layout.hydro 865 0 0 800 4 2
+// @hydro-local measure_w_node cross_min i32 layout.hydro 866 0 0 808 4 2
+// @hydro-local measure_w_node vis i32 layout.hydro 867 0 0 816 4 2
+// @hydro-local measure_w_node c i32 layout.hydro 868 0 0 824 4 2
+// @hydro-local measure_w_node ch const*types.Node layout.hydro 870 0 0 832 8 2
+// @hydro-local measure_w_node cw i32 layout.hydro 872 0 0 840 4 2
+// @hydro-local measure_w_node cmw i32 layout.hydro 873 0 0 848 4 2
+// @hydro-local measure_w_node ch_h i32 layout.hydro 874 0 0 856 4 2
+// @hydro-local measure_w_node pref_w i32 layout.hydro 907 0 0 864 4 2
+// @hydro-local measure_w_node pref_h i32 layout.hydro 908 0 0 872 4 2
+// @hydro-local measure_w_node min_w i32 layout.hydro 909 0 0 880 4 2
+// @loc layout.hydro:524
 align 4
 measure_w_node:
     do
@@ -3095,20 +3137,20 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
-        // @loc layout.hydro:517
+        // @loc layout.hydro:525
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:518
+        // @loc layout.hydro:526
             t0 := r_s2
             t0 += 276
             r_s0 := t0
-        // @loc layout.hydro:519
+        // @loc layout.hydro:527
             t0 = mem32[r_s4 + 104]
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:520
+        // @loc layout.hydro:528
             a0 = mem64[stack + frame.l5]
             t0 := r_s4
             t1 = 9433
@@ -3120,22 +3162,22 @@ measure_w_node:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:522
+        // @loc layout.hydro:530
             t0 = mem8[r_s0]
             if t0 == 2 then
-        // @loc layout.hydro:523
+        // @loc layout.hydro:531
             t0 = 0
             mem32[r_s2 + 224] = t0
-        // @loc layout.hydro:524
+        // @loc layout.hydro:532
             t0 = 0
             mem32[r_s2 + 228] = t0
-        // @loc layout.hydro:525
+        // @loc layout.hydro:533
             t0 = 0
             mem32[r_s2 + 232] = t0
-        // @loc layout.hydro:526
+        // @loc layout.hydro:534
             goto .ret
             end
-        // @loc layout.hydro:529
+        // @loc layout.hydro:537
             t0 := r_s0
             t0 += 80
             t0 = smem32[t0 + 12]
@@ -3164,7 +3206,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:530
+        // @loc layout.hydro:538
             t0 := r_s0
             t0 += 80
             t0 = smem32[t0]
@@ -3193,14 +3235,14 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:531
+        // @loc layout.hydro:539
             r_s1 = 0
-        // @loc layout.hydro:532
+        // @loc layout.hydro:540
             r_s3 = 0
-        // @loc layout.hydro:533
+        // @loc layout.hydro:541
             t0 = 0
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:534
+        // @loc layout.hydro:542
             t0 = mem8[r_s0 + 7]
             t1 = 2
             if t0 == t1 then
@@ -3231,7 +3273,7 @@ measure_w_node:
             end
             .L50:
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:536
+        // @loc layout.hydro:544
             t0 = mem8[r_s2 + 24]
             match t0
             when 20 goto .L52
@@ -3253,7 +3295,7 @@ measure_w_node:
             else goto .L69
             end
             .L52:
-        // @loc layout.hydro:538
+        // @loc layout.hydro:546
             a0 := r_s4
             t0 := r_s2
             t0 += 76
@@ -3261,7 +3303,7 @@ measure_w_node:
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:539
+        // @loc layout.hydro:547
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
             a2 = mem64[stack + frame.l13]
@@ -3284,21 +3326,21 @@ measure_w_node:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:540
+        // @loc layout.hydro:548
             a0 = mem64[stack + frame.l14]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:541
+        // @loc layout.hydro:549
             a0 = mem64[stack + frame.l15]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:542
+        // @loc layout.hydro:550
             t0 = mem8[r_s0 + 14]
             if t0 ~= 2 then
                 goto .L70
@@ -3309,7 +3351,7 @@ measure_w_node:
             if t0 <=u 0 then
                 goto .L70
             end
-        // @loc layout.hydro:544
+        // @loc layout.hydro:552
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
             a2 = mem64[stack + frame.l13]
@@ -3337,14 +3379,14 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:545
+        // @loc layout.hydro:553
             a0 = mem64[stack + frame.l16]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:546
+        // @loc layout.hydro:554
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             a0 = mem64[stack + frame.l17]
@@ -3360,57 +3402,57 @@ measure_w_node:
             mem64[stack + frame.l11] = t0
             goto .L71
             .L70:
-        // @loc layout.hydro:549
+        // @loc layout.hydro:557
             t0 = 0
             mem64[stack + frame.l11] = t0
             .L71:
             goto .L68
             .L53:
-        // @loc layout.hydro:553
+        // @loc layout.hydro:561
             t0 = mem16[r_s2 + 30]
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:554
+        // @loc layout.hydro:562
             t0 = mem64[stack + frame.l18]
             if t0 <=s 0 then
             t0 = 16
             mem64[stack + frame.l18] = t0
             end
-        // @loc layout.hydro:555
+        // @loc layout.hydro:563
             r_s1 = mem64[stack + frame.l18]
-        // @loc layout.hydro:556
+        // @loc layout.hydro:564
             r_s3 = mem64[stack + frame.l18]
-        // @loc layout.hydro:557
+        // @loc layout.hydro:565
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.l11] = t0
             goto .L68
             .L54:
-        // @loc layout.hydro:560
+        // @loc layout.hydro:568
             t0 = smem32[r_s2 + 184]
             r_s1 := t0
-        // @loc layout.hydro:561
+        // @loc layout.hydro:569
             t0 = smem32[r_s2 + 188]
             r_s3 := t0
-        // @loc layout.hydro:562
+        // @loc layout.hydro:570
             if r_s1 <=s 0 then
             r_s1 = 32
             end
-        // @loc layout.hydro:563
+        // @loc layout.hydro:571
             if r_s3 <=s 0 then
             r_s3 = 32
             end
-        // @loc layout.hydro:564
+        // @loc layout.hydro:572
             t0 := r_s1
             mem64[stack + frame.l11] = t0
             goto .L68
             .L55:
-        // @loc layout.hydro:567
+        // @loc layout.hydro:575
             t0 = smem32[r_s2 + 184]
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:568
+        // @loc layout.hydro:576
             t0 = smem32[r_s2 + 188]
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:569
+        // @loc layout.hydro:577
             t0 = mem64[stack + frame.l19]
             if t0 >s 0 then
                 goto .L72
@@ -3427,13 +3469,13 @@ measure_w_node:
             if t0 <=s 0 then
                 goto .L72
             end
-        // @loc layout.hydro:570
+        // @loc layout.hydro:578
             t0 := r_s0
             t0 += 32
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l19] = t0
             .L72:
-        // @loc layout.hydro:572
+        // @loc layout.hydro:580
             t0 = mem64[stack + frame.l20]
             if t0 >s 0 then
                 goto .L73
@@ -3450,13 +3492,13 @@ measure_w_node:
             if t0 <=s 0 then
                 goto .L73
             end
-        // @loc layout.hydro:573
+        // @loc layout.hydro:581
             t0 := r_s0
             t0 += 40
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l20] = t0
             .L73:
-        // @loc layout.hydro:575
+        // @loc layout.hydro:583
             t0 = mem64[stack + frame.l19]
             if t0 <=s 0 then
                 goto .L74
@@ -3473,7 +3515,7 @@ measure_w_node:
             if t0 <=s 0 then
                 goto .L74
             end
-        // @loc layout.hydro:576
+        // @loc layout.hydro:584
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
@@ -3503,7 +3545,7 @@ measure_w_node:
             mem64[stack + frame.l20] = t0
             goto .L75
             .L74:
-        // @loc layout.hydro:577
+        // @loc layout.hydro:585
             t0 = mem64[stack + frame.l20]
             if t0 <=s 0 then
                 goto .L76
@@ -3520,7 +3562,7 @@ measure_w_node:
             if t0 <=s 0 then
                 goto .L76
             end
-        // @loc layout.hydro:578
+        // @loc layout.hydro:586
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l20]
@@ -3550,7 +3592,7 @@ measure_w_node:
             mem64[stack + frame.l19] = t0
             goto .L77
             .L76:
-        // @loc layout.hydro:580
+        // @loc layout.hydro:588
             t0 = mem64[stack + frame.l19]
             if t0 <=s 0 then
             t0 = 32
@@ -3559,10 +3601,10 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
             end
-        // @loc layout.hydro:581
+        // @loc layout.hydro:589
             t0 = mem64[stack + frame.l20]
             if t0 <=s 0 then
-        // @loc layout.hydro:582
+        // @loc layout.hydro:590
             t0 = smem32[r_s2 + 168]
             if t0 <=s 0 then
                 goto .L78
@@ -3571,7 +3613,7 @@ measure_w_node:
             if t0 <=s 0 then
                 goto .L78
             end
-        // @loc layout.hydro:583
+        // @loc layout.hydro:591
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
@@ -3601,7 +3643,7 @@ measure_w_node:
             mem64[stack + frame.l20] = t0
             goto .L79
             .L78:
-        // @loc layout.hydro:585
+        // @loc layout.hydro:593
             t0 = 32
             t1 = mem64[stack + frame.l8]
             t0 += t1
@@ -3611,7 +3653,7 @@ measure_w_node:
             end
             .L77:
             .L75:
-        // @loc layout.hydro:589
+        // @loc layout.hydro:597
             a0 = 0
             t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.l7]
@@ -3622,7 +3664,7 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:590
+        // @loc layout.hydro:598
             a0 = 0
             t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.l8]
@@ -3633,27 +3675,27 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:591
+        // @loc layout.hydro:599
             t0 := r_s1
             mem64[stack + frame.l11] = t0
             goto .L68
             .L56:
-        // @loc layout.hydro:594
+        // @loc layout.hydro:602
             r_s1 = 44
-        // @loc layout.hydro:595
+        // @loc layout.hydro:603
             r_s3 = 24
-        // @loc layout.hydro:596
+        // @loc layout.hydro:604
             t0 = 44
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:597
+        // @loc layout.hydro:605
             t0 = 0
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:598
+        // @loc layout.hydro:606
             t0 = 0
             mem64[stack + frame.l8] = t0
             goto .L68
             .L57:
-        // @loc layout.hydro:601
+        // @loc layout.hydro:609
             a0 := r_s4
             t0 := r_s2
             t0 += 76
@@ -3661,7 +3703,7 @@ measure_w_node:
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.l21] = t0
-        // @loc layout.hydro:602
+        // @loc layout.hydro:610
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
             a2 = mem64[stack + frame.l21]
@@ -3684,26 +3726,26 @@ measure_w_node:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:603
+        // @loc layout.hydro:611
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
-        // @loc layout.hydro:604
+        // @loc layout.hydro:612
             a0 = mem64[stack + frame.l23]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:605
+        // @loc layout.hydro:613
             r_s1 = 16
-        // @loc layout.hydro:606
+        // @loc layout.hydro:614
             t0 = mem64[stack + frame.l24]
             if t0 >s 0 then
-        // @loc layout.hydro:607
+        // @loc layout.hydro:615
             t0 = 8
             t1 = mem64[stack + frame.l24]
             t0 += t1
@@ -3711,22 +3753,22 @@ measure_w_node:
             r_s1 += t0
             r_s1 = sext32(r_s1)
             end
-        // @loc layout.hydro:609
+        // @loc layout.hydro:617
             a0 = 18
             a1 = mem64[stack + frame.l25]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:610
+        // @loc layout.hydro:618
             t0 := r_s1
             mem64[stack + frame.l11] = t0
             goto .L68
             .L58:
-        // @loc layout.hydro:613
+        // @loc layout.hydro:621
             t0 = smem32[r_s2 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:614
+        // @loc layout.hydro:622
             t0 = mem8[r_s0 + 1]
             t1 = 1
             if t0 == t1 then
@@ -3735,30 +3777,30 @@ measure_w_node:
                 t0 = 0
             end
             mem64[stack + frame.l26] = t0
-        // @loc layout.hydro:615
+        // @loc layout.hydro:623
             t0 = smem32[r_s2 + 4]
             mem64[stack + frame.l27] = t0
-        // @loc layout.hydro:616
+        // @loc layout.hydro:624
             t0 = 0
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:617
+        // @loc layout.hydro:625
             .L80:
             t0 = mem64[stack + frame.l27]
             if t0 <s 0 then
                 goto .L81
             end
-        // @loc layout.hydro:618
+        // @loc layout.hydro:626
             a0 := r_s4
             a1 = mem64[stack + frame.l27]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l29] = t0
-        // @loc layout.hydro:619
+        // @loc layout.hydro:627
             t0 = mem64[stack + frame.l29]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:620
+        // @loc layout.hydro:628
             t0 = mem64[stack + frame.l29]
             t0 = smem32[t0 + 224]
             mem64[stack + frame.e0] = t0
@@ -3780,7 +3822,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
-        // @loc layout.hydro:621
+        // @loc layout.hydro:629
             t0 = mem64[stack + frame.l29]
             t0 = smem32[t0 + 232]
             mem64[stack + frame.e0] = t0
@@ -3802,7 +3844,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l31] = t0
-        // @loc layout.hydro:622
+        // @loc layout.hydro:630
             t0 = mem64[stack + frame.l29]
             t0 = smem32[t0 + 228]
             mem64[stack + frame.e0] = t0
@@ -3824,17 +3866,17 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:623
+        // @loc layout.hydro:631
             t0 = mem64[stack + frame.l26]
             if t0 ~= 0 then
-        // @loc layout.hydro:624
+        // @loc layout.hydro:632
             t0 = mem64[stack + frame.l28]
             if t0 >s 0 then
-        // @loc layout.hydro:625
+        // @loc layout.hydro:633
             t0 = smem32[r_s0 + 28]
             r_s1 += t0
             r_s1 = sext32(r_s1)
-        // @loc layout.hydro:626
+        // @loc layout.hydro:634
             t0 = smem32[r_s0 + 28]
             t1 := t0
             t0 = mem64[stack + frame.l11]
@@ -3842,17 +3884,17 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
             end
-        // @loc layout.hydro:628
+        // @loc layout.hydro:636
             t0 = mem64[stack + frame.l30]
             r_s1 += t0
             r_s1 = sext32(r_s1)
-        // @loc layout.hydro:629
+        // @loc layout.hydro:637
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l31]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:630
+        // @loc layout.hydro:638
             a0 := r_s3
             a1 = mem64[stack + frame.l32]
             invoke i32_max
@@ -3860,25 +3902,25 @@ measure_w_node:
             t0 = sext32(t0)
             r_s3 := t0
             else
-        // @loc layout.hydro:632
+        // @loc layout.hydro:640
             t0 = mem64[stack + frame.l28]
             if t0 >s 0 then
             t0 = smem32[r_s0 + 24]
             r_s3 += t0
             r_s3 = sext32(r_s3)
             end
-        // @loc layout.hydro:633
+        // @loc layout.hydro:641
             t0 = mem64[stack + frame.l32]
             r_s3 += t0
             r_s3 = sext32(r_s3)
-        // @loc layout.hydro:634
+        // @loc layout.hydro:642
             a0 := r_s1
             a1 = mem64[stack + frame.l30]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:635
+        // @loc layout.hydro:643
             a0 = mem64[stack + frame.l11]
             a1 = mem64[stack + frame.l31]
             invoke i32_max
@@ -3886,20 +3928,20 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
             end
-        // @loc layout.hydro:637
+        // @loc layout.hydro:645
             t0 = mem64[stack + frame.l28]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             end
-        // @loc layout.hydro:639
+        // @loc layout.hydro:647
             t0 = mem64[stack + frame.l29]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l27] = t0
             goto .L80
             .L81:
             else
-        // @loc layout.hydro:642
+        // @loc layout.hydro:650
             a0 := r_s4
             t0 := r_s2
             t0 += 76
@@ -3907,7 +3949,7 @@ measure_w_node:
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.l33] = t0
-        // @loc layout.hydro:643
+        // @loc layout.hydro:651
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
             a2 = mem64[stack + frame.l33]
@@ -3930,37 +3972,37 @@ measure_w_node:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:644
+        // @loc layout.hydro:652
             a0 = mem64[stack + frame.l34]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:645
+        // @loc layout.hydro:653
             a0 = mem64[stack + frame.l35]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
-        // @loc layout.hydro:646
+        // @loc layout.hydro:654
             r_s1 = mem64[stack + frame.l36]
-        // @loc layout.hydro:647
+        // @loc layout.hydro:655
             r_s3 = mem64[stack + frame.l37]
-        // @loc layout.hydro:648
+        // @loc layout.hydro:656
             t0 = mem8[r_s2 + 24]
             if t0 == 3 then
-        // @loc layout.hydro:649
+        // @loc layout.hydro:657
             r_s1 += 14
             r_s1 = sext32(r_s1)
-        // @loc layout.hydro:650
+        // @loc layout.hydro:658
             t0 = mem64[stack + frame.l36]
             if t0 >s 0 then
             r_s1 += 4
             r_s1 = sext32(r_s1)
             end
-        // @loc layout.hydro:651
+        // @loc layout.hydro:659
             a0 := r_s3
             a1 = 16
             invoke i32_max
@@ -3968,21 +4010,21 @@ measure_w_node:
             t0 = sext32(t0)
             r_s3 := t0
             else
-        // @loc layout.hydro:652
+        // @loc layout.hydro:660
             t0 := r_s2
             t0 += 100
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
-        // @loc layout.hydro:653
+        // @loc layout.hydro:661
             r_s1 += 16
             r_s1 = sext32(r_s1)
-        // @loc layout.hydro:654
+        // @loc layout.hydro:662
             t0 = mem64[stack + frame.l36]
             if t0 >s 0 then
             r_s1 += 6
             r_s1 = sext32(r_s1)
             end
-        // @loc layout.hydro:655
+        // @loc layout.hydro:663
             a0 := r_s3
             a1 = 16
             invoke i32_max
@@ -3991,26 +4033,26 @@ measure_w_node:
             r_s3 := t0
             end
             end
-        // @loc layout.hydro:657
+        // @loc layout.hydro:665
             t0 := r_s1
             mem64[stack + frame.l11] = t0
             end
             goto .L68
             .L59:
-        // @loc layout.hydro:661
+        // @loc layout.hydro:669
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke mode_buttons_count
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l38] = t0
-        // @loc layout.hydro:662
+        // @loc layout.hydro:670
             t0 = 0
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:663
+        // @loc layout.hydro:671
             t0 = 18
             mem64[stack + frame.l40] = t0
-        // @loc layout.hydro:664
+        // @loc layout.hydro:672
             t0 = 0
             mem64[stack + frame.l41] = t0
             t0 = mem64[stack + frame.l38]
@@ -4021,7 +4063,7 @@ measure_w_node:
             if t0 >=s t1 then
                 goto .L84
             end
-        // @loc layout.hydro:665
+        // @loc layout.hydro:673
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l41]
@@ -4032,21 +4074,21 @@ measure_w_node:
             t0 := r1
             t0:32 := t0:32
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:666
+        // @loc layout.hydro:674
             t0 = mem64[r_s4 + 16]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l42]
             t1 = mem64[stack + frame.e1]
             t0 += t1
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:667
+        // @loc layout.hydro:675
             t0 = mem64[stack + frame.l43]
             if t0 <=u 5 then
                 goto .L85
             end
             a0 = mem64[stack + frame.l44]
             a1 = 5
-            addr.near @t0, _hstr_2943
+            addr.near @t0, _hstr_2977
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -4054,14 +4096,14 @@ measure_w_node:
             if t0 == 0 then
                 goto .L85
             end
-        // @loc layout.hydro:668
+        // @loc layout.hydro:676
             a0 = mem64[stack + frame.l39]
             a1 = 32
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:669
+        // @loc layout.hydro:677
             a0 = mem64[stack + frame.l40]
             a1 = 16
             invoke i32_max
@@ -4070,7 +4112,7 @@ measure_w_node:
             mem64[stack + frame.l40] = t0
             goto .L86
             .L85:
-        // @loc layout.hydro:671
+        // @loc layout.hydro:679
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
             a2 = mem64[stack + frame.l44]
@@ -4091,7 +4133,7 @@ measure_w_node:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l46] = t0
-        // @loc layout.hydro:672
+        // @loc layout.hydro:680
             t0 = mem64[stack + frame.l39]
             mem64[stack + frame.e1] = t0
             a0 = mem64[stack + frame.l45]
@@ -4107,7 +4149,7 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:673
+        // @loc layout.hydro:681
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e1] = t0
             a0 = mem64[stack + frame.l46]
@@ -4129,13 +4171,13 @@ measure_w_node:
             mem64[stack + frame.l41] = t0
             goto .L82
             .L84:
-        // @loc layout.hydro:676
+        // @loc layout.hydro:684
             t0 = mem64[stack + frame.l39]
             t1 = mem64[stack + frame.l38]
             t0 *= t1
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:677
+        // @loc layout.hydro:685
             a0 = 28
             t0 = mem64[stack + frame.l40]
             t0 += 8
@@ -4145,15 +4187,15 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:678
+        // @loc layout.hydro:686
             t0 := r_s1
             mem64[stack + frame.l11] = t0
             goto .L68
             .L60:
-        // @loc layout.hydro:681
+        // @loc layout.hydro:689
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
-            addr.near @t0, _hstr_3022
+            addr.near @t0, _hstr_3056
             a2 := t0
             a3 = 2
             t0 = mem64[stack + frame.l6]
@@ -4168,9 +4210,9 @@ measure_w_node:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:682
+        // @loc layout.hydro:690
             r_s1 = 140
-        // @loc layout.hydro:683
+        // @loc layout.hydro:691
             t0 = 20
             mem64[stack + frame.e0] = t0
             a0 = mem64[stack + frame.l47]
@@ -4184,33 +4226,33 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:684
+        // @loc layout.hydro:692
             t0 = 48
             mem64[stack + frame.l11] = t0
             goto .L68
             .L61:
-        // @loc layout.hydro:687
+        // @loc layout.hydro:695
             r_s1 = 120
-        // @loc layout.hydro:688
+        // @loc layout.hydro:696
             r_s3 = 22
-        // @loc layout.hydro:689
+        // @loc layout.hydro:697
             t0 = 48
             mem64[stack + frame.l11] = t0
             goto .L68
             .L62:
-        // @loc layout.hydro:692
+        // @loc layout.hydro:700
             r_s1 = 120
-        // @loc layout.hydro:693
+        // @loc layout.hydro:701
             r_s3 = 6
-        // @loc layout.hydro:694
+        // @loc layout.hydro:702
             t0 = 32
             mem64[stack + frame.l11] = t0
             goto .L68
             .L63:
-        // @loc layout.hydro:697
+        // @loc layout.hydro:705
             a0 = mem64[stack + frame.l2]
             a1 := r_s0
-            addr.near @t0, _hstr_3082
+            addr.near @t0, _hstr_3116
             a2 := t0
             a3 = 1
             t0 = mem64[stack + frame.l6]
@@ -4225,9 +4267,9 @@ measure_w_node:
             t0 := r1
             t0 = sext32(t0)
             mem64[stack + frame.l48] = t0
-        // @loc layout.hydro:698
+        // @loc layout.hydro:706
             r_s1 = 96
-        // @loc layout.hydro:699
+        // @loc layout.hydro:707
             t0 = 28
             mem64[stack + frame.e0] = t0
             a0 = mem64[stack + frame.l48]
@@ -4243,18 +4285,18 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:700
+        // @loc layout.hydro:708
             t0 = 96
             mem64[stack + frame.l11] = t0
             goto .L68
             .L64:
-        // @loc layout.hydro:703
+        // @loc layout.hydro:711
             t0 = smem32[r_s2 + 4]
             mem64[stack + frame.l49] = t0
-        // @loc layout.hydro:704
+        // @loc layout.hydro:712
             t0 = 24
             mem64[stack + frame.l50] = t0
-        // @loc layout.hydro:705
+        // @loc layout.hydro:713
             t0 = smem32[r_s0 + 28]
             a0 := t0
             a1 = 6
@@ -4262,29 +4304,29 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l51] = t0
-        // @loc layout.hydro:706
+        // @loc layout.hydro:714
             t0 = 0
             mem64[stack + frame.l52] = t0
-        // @loc layout.hydro:707
+        // @loc layout.hydro:715
             t0 = 0
             mem64[stack + frame.l53] = t0
-        // @loc layout.hydro:708
+        // @loc layout.hydro:716
             t0 = 0
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:709
+        // @loc layout.hydro:717
             t0 = 1
             mem64[stack + frame.l55] = t0
-        // @loc layout.hydro:710
+        // @loc layout.hydro:718
             t0 = smem32[r_s4 + 32]
             if t0 >=s 0 then
-        // @loc layout.hydro:711
+        // @loc layout.hydro:719
             a0 := r_s4
             t0 = smem32[r_s4 + 32]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l56] = t0
-        // @loc layout.hydro:712
+        // @loc layout.hydro:720
             t0 = mem64[stack + frame.l56]
             t0 = mem16[t0 + 28]
             t1 = 4
@@ -4296,7 +4338,7 @@ measure_w_node:
                 t0 = 0
             end
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:713
+        // @loc layout.hydro:721
             t0 = mem64[stack + frame.l56]
             t0 = mem16[t0 + 28]
             t1 = 2
@@ -4309,7 +4351,7 @@ measure_w_node:
             end
             mem64[stack + frame.l55] = t0
             end
-        // @loc layout.hydro:715
+        // @loc layout.hydro:723
             t0 = mem64[stack + frame.l54]
             if t0 ~= 0 then
                 goto .L87
@@ -4329,7 +4371,7 @@ measure_w_node:
             if t0 == 1 then
                 goto .L87
             end
-        // @loc layout.hydro:716
+        // @loc layout.hydro:724
             t0 := r_s4
             t1 = 10450
             t0 += t1
@@ -4352,14 +4394,14 @@ measure_w_node:
                 goto .L88
             end
             .L89:
-        // @loc layout.hydro:717
+        // @loc layout.hydro:725
             t0 = mem64[stack + frame.l52]
             t0 += 64
             t0 = sext32(t0)
             mem64[stack + frame.l52] = t0
             goto .L90
             .L88:
-        // @loc layout.hydro:719
+        // @loc layout.hydro:727
             t0 = 24
             t0 += 8
             t0 = sext32(t0)
@@ -4368,7 +4410,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l52] = t0
-        // @loc layout.hydro:720
+        // @loc layout.hydro:728
             t0 = mem64[stack + frame.l55]
             if t0 ~= 0 then
             t0 = 24
@@ -4382,24 +4424,24 @@ measure_w_node:
             end
             .L90:
             .L87:
-        // @loc layout.hydro:723
+        // @loc layout.hydro:731
             .L91:
             t0 = mem64[stack + frame.l49]
             if t0 <s 0 then
                 goto .L92
             end
-        // @loc layout.hydro:724
+        // @loc layout.hydro:732
             a0 := r_s4
             a1 = mem64[stack + frame.l49]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l57] = t0
-        // @loc layout.hydro:725
+        // @loc layout.hydro:733
             t0 = mem64[stack + frame.l57]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:726
+        // @loc layout.hydro:734
             t0 = mem64[stack + frame.l53]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l52]
@@ -4408,7 +4450,7 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l52] = t0
             end
-        // @loc layout.hydro:727
+        // @loc layout.hydro:735
             t0 = mem64[stack + frame.l57]
             t0 = smem32[t0 + 224]
             mem64[stack + frame.e0] = t0
@@ -4434,7 +4476,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l52] = t0
-        // @loc layout.hydro:728
+        // @loc layout.hydro:736
             a0 = mem64[stack + frame.l50]
             t0 = mem64[stack + frame.l57]
             t0 = smem32[t0 + 228]
@@ -4443,24 +4485,24 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l50] = t0
-        // @loc layout.hydro:729
+        // @loc layout.hydro:737
             t0 = mem64[stack + frame.l53]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l53] = t0
             end
-        // @loc layout.hydro:731
+        // @loc layout.hydro:739
             t0 = mem64[stack + frame.l57]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l49] = t0
             goto .L91
             .L92:
-        // @loc layout.hydro:733
+        // @loc layout.hydro:741
             t0 := r_s2
             t0 += 92
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
-        // @loc layout.hydro:734
+        // @loc layout.hydro:742
             a0 = mem64[stack + frame.l50]
             t0 = 40
             mem64[stack + frame.e0] = t0
@@ -4482,9 +4524,9 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l50] = t0
             end
-        // @loc layout.hydro:736
+        // @loc layout.hydro:744
             r_s1 = mem64[stack + frame.l52]
-        // @loc layout.hydro:737
+        // @loc layout.hydro:745
             t0 = 44
             t1 = mem64[stack + frame.l8]
             t0 -= t1
@@ -4495,79 +4537,79 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:738
+        // @loc layout.hydro:746
             t0 = 0
             mem64[stack + frame.l11] = t0
             goto .L68
             .L65:
-        // @loc layout.hydro:741
+        // @loc layout.hydro:749
             a0 := r_s4
             a1 = mem64[stack + frame.l1]
             invoke stack_active_child
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l58] = t0
-        // @loc layout.hydro:742
+        // @loc layout.hydro:750
             t0 = mem64[stack + frame.l58]
             if t0 >=s 0 then
-        // @loc layout.hydro:743
+        // @loc layout.hydro:751
             a0 := r_s4
             a1 = mem64[stack + frame.l58]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l59] = t0
-        // @loc layout.hydro:744
+        // @loc layout.hydro:752
             t0 = mem64[stack + frame.l59]
             t0 = smem32[t0 + 224]
             r_s1 := t0
-        // @loc layout.hydro:745
+        // @loc layout.hydro:753
             t0 = mem64[stack + frame.l59]
             t0 = smem32[t0 + 228]
             r_s3 := t0
-        // @loc layout.hydro:746
+        // @loc layout.hydro:754
             t0 = mem64[stack + frame.l59]
             t0 = smem32[t0 + 232]
             mem64[stack + frame.l11] = t0
             end
             goto .L68
             .L66:
-        // @loc layout.hydro:750
+        // @loc layout.hydro:758
             t0 = smem32[r_s2 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:751
+        // @loc layout.hydro:759
             a0 := r_s4
             t0 = smem32[r_s2 + 4]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l60] = t0
-        // @loc layout.hydro:752
+        // @loc layout.hydro:760
             t0 = mem64[stack + frame.l60]
             t0 = smem32[t0 + 224]
             r_s1 := t0
-        // @loc layout.hydro:753
+        // @loc layout.hydro:761
             t0 = mem64[stack + frame.l60]
             t0 = smem32[t0 + 228]
             r_s3 := t0
-        // @loc layout.hydro:754
+        // @loc layout.hydro:762
             t0 = mem64[stack + frame.l60]
             t0 = smem32[t0 + 232]
             mem64[stack + frame.l11] = t0
             end
             goto .L68
             .L67:
-        // @loc layout.hydro:758
+        // @loc layout.hydro:766
             t0 = smem32[r_s2 + 4]
             mem64[stack + frame.l61] = t0
-        // @loc layout.hydro:759
+        // @loc layout.hydro:767
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l62] = t0
-        // @loc layout.hydro:760
+        // @loc layout.hydro:768
             t0 = mem64[stack + frame.l61]
             if t0 >=s 0 then
-        // @loc layout.hydro:761
+        // @loc layout.hydro:769
             a0 := r_s4
             a1 = mem64[stack + frame.l61]
             invoke types.node_const
@@ -4575,7 +4617,7 @@ measure_w_node:
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l62] = t0
             end
-        // @loc layout.hydro:763
+        // @loc layout.hydro:771
             t0 = mem64[stack + frame.l61]
             t1 = 0
             if t0 >=s t1 then
@@ -4600,7 +4642,7 @@ measure_w_node:
             end
             .L93:
             mem64[stack + frame.l63] = t0
-        // @loc layout.hydro:764
+        // @loc layout.hydro:772
             t0 = mem64[stack + frame.l62]
             t1 = 0
             if t0 >=s t1 then
@@ -4625,29 +4667,29 @@ measure_w_node:
             end
             .L94:
             mem64[stack + frame.l64] = t0
-        // @loc layout.hydro:765
+        // @loc layout.hydro:773
             t0 = 0
             mem64[stack + frame.l65] = t0
-        // @loc layout.hydro:766
+        // @loc layout.hydro:774
             t0 = 0
             mem64[stack + frame.l66] = t0
-        // @loc layout.hydro:767
+        // @loc layout.hydro:775
             t0 = 0
             mem64[stack + frame.l67] = t0
-        // @loc layout.hydro:768
+        // @loc layout.hydro:776
             t0 = 0
             mem64[stack + frame.l68] = t0
-        // @loc layout.hydro:769
+        // @loc layout.hydro:777
             t0 = mem64[stack + frame.l63]
             if t0 ~= 0 then
-        // @loc layout.hydro:770
+        // @loc layout.hydro:778
             a0 := r_s4
             a1 = mem64[stack + frame.l61]
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 224]
             mem64[stack + frame.l65] = t0
-        // @loc layout.hydro:771
+        // @loc layout.hydro:779
             a0 := r_s4
             a1 = mem64[stack + frame.l61]
             invoke types.node_const
@@ -4655,17 +4697,17 @@ measure_w_node:
             t0 = smem32[t0 + 228]
             mem64[stack + frame.l66] = t0
             end
-        // @loc layout.hydro:773
+        // @loc layout.hydro:781
             t0 = mem64[stack + frame.l64]
             if t0 ~= 0 then
-        // @loc layout.hydro:774
+        // @loc layout.hydro:782
             a0 := r_s4
             a1 = mem64[stack + frame.l62]
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 224]
             mem64[stack + frame.l67] = t0
-        // @loc layout.hydro:775
+        // @loc layout.hydro:783
             a0 := r_s4
             a1 = mem64[stack + frame.l62]
             invoke types.node_const
@@ -4673,10 +4715,10 @@ measure_w_node:
             t0 = smem32[t0 + 228]
             mem64[stack + frame.l68] = t0
             end
-        // @loc layout.hydro:777
+        // @loc layout.hydro:785
             t0 = 0
             mem64[stack + frame.l69] = t0
-        // @loc layout.hydro:778
+        // @loc layout.hydro:786
             t0 = mem64[stack + frame.l63]
             if t0 == 0 then
                 goto .L95
@@ -4688,10 +4730,10 @@ measure_w_node:
             t0 = 1
             mem64[stack + frame.l69] = t0
             .L95:
-        // @loc layout.hydro:779
+        // @loc layout.hydro:787
             t0 = mem8[r_s0 + 1]
             if t0 == 1 then
-        // @loc layout.hydro:780
+        // @loc layout.hydro:788
             t0 = mem64[stack + frame.l65]
             t1 = mem64[stack + frame.l67]
             t0 += t1
@@ -4700,7 +4742,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:781
+        // @loc layout.hydro:789
             a0 = mem64[stack + frame.l66]
             a1 = mem64[stack + frame.l68]
             invoke i32_max
@@ -4708,14 +4750,14 @@ measure_w_node:
             t0 = sext32(t0)
             r_s3 := t0
             else
-        // @loc layout.hydro:783
+        // @loc layout.hydro:791
             a0 = mem64[stack + frame.l65]
             a1 = mem64[stack + frame.l67]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:784
+        // @loc layout.hydro:792
             t0 = mem64[stack + frame.l66]
             t1 = mem64[stack + frame.l68]
             t0 += t1
@@ -4725,39 +4767,39 @@ measure_w_node:
             t0 = sext32(t0)
             r_s3 := t0
             end
-        // @loc layout.hydro:786
+        // @loc layout.hydro:794
             t0 = 0
             mem64[stack + frame.l11] = t0
             goto .L68
             .L69:
-        // @loc layout.hydro:789
+        // @loc layout.hydro:797
             t0 = mem8[r_s0]
             if t0 == 1 then
-        // @loc layout.hydro:790
+        // @loc layout.hydro:798
             t0 = mem8[r_s0 + 8]
             t0 = sext32(t0)
             mem64[stack + frame.l70] = t0
-        // @loc layout.hydro:791
+        // @loc layout.hydro:799
             t0 = mem64[stack + frame.l70]
             if t0 <=s 0 then
             t0 = smem32[r_s2 + 200]
             mem64[stack + frame.l70] = t0
             end
-        // @loc layout.hydro:792
+        // @loc layout.hydro:800
             t0 = mem64[stack + frame.l70]
             if t0 <=s 0 then
             t0 = 1
             mem64[stack + frame.l70] = t0
             end
-        // @loc layout.hydro:793
+        // @loc layout.hydro:801
             t0 = mem64[stack + frame.l70]
             if t0 >s 16 then
             t0 = 16
             mem64[stack + frame.l70] = t0
             end
-        // @loc layout.hydro:795
-        // @loc layout.hydro:796
-        // @loc layout.hydro:797
+        // @loc layout.hydro:803
+        // @loc layout.hydro:804
+        // @loc layout.hydro:805
             t0 = 0
             mem64[stack + frame.l73] = t0
             t0 = 16
@@ -4768,7 +4810,7 @@ measure_w_node:
             if t0 >=u t1 then
                 goto .L98
             end
-        // @loc layout.hydro:798
+        // @loc layout.hydro:806
             addr_stack @t0, frame.l71
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l73]
@@ -4779,7 +4821,7 @@ measure_w_node:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc layout.hydro:799
+        // @loc layout.hydro:807
             addr_stack @t0, frame.l72
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l73]
@@ -4796,7 +4838,7 @@ measure_w_node:
             mem64[stack + frame.l73] = t0
             goto .L96
             .L98:
-        // @loc layout.hydro:801
+        // @loc layout.hydro:809
             t0 = 0
             mem64[stack + frame.l74] = t0
             t0 = mem64[stack + frame.l70]
@@ -4807,7 +4849,7 @@ measure_w_node:
             if t0 >=s t1 then
                 goto .L101
             end
-        // @loc layout.hydro:802
+        // @loc layout.hydro:810
             t0 = mem64[stack + frame.l74]
             mem64[stack + frame.e1] = t0
             t0 = mem8[r_s0 + 8]
@@ -4828,7 +4870,7 @@ measure_w_node:
             if t0 ~= 0 then
                 goto .L102
             end
-        // @loc layout.hydro:803
+        // @loc layout.hydro:811
             addr_stack @t0, frame.l71
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l74]
@@ -4846,7 +4888,7 @@ measure_w_node:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc layout.hydro:804
+        // @loc layout.hydro:812
             addr_stack @t0, frame.l72
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l74]
@@ -4872,39 +4914,39 @@ measure_w_node:
             mem64[stack + frame.l74] = t0
             goto .L99
             .L101:
-        // @loc layout.hydro:807
+        // @loc layout.hydro:815
             t0 = 0
             mem64[stack + frame.l75] = t0
-        // @loc layout.hydro:808
+        // @loc layout.hydro:816
             t0 = 0
             mem64[stack + frame.l76] = t0
-        // @loc layout.hydro:809
+        // @loc layout.hydro:817
             t0 = 0
             mem64[stack + frame.l77] = t0
-        // @loc layout.hydro:810
+        // @loc layout.hydro:818
             t0 = 0
             mem64[stack + frame.l78] = t0
-        // @loc layout.hydro:811
+        // @loc layout.hydro:819
             t0 = smem32[r_s2 + 4]
             mem64[stack + frame.l79] = t0
-        // @loc layout.hydro:812
+        // @loc layout.hydro:820
             .L103:
             t0 = mem64[stack + frame.l79]
             if t0 <s 0 then
                 goto .L104
             end
-        // @loc layout.hydro:813
+        // @loc layout.hydro:821
             a0 := r_s4
             a1 = mem64[stack + frame.l79]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l80] = t0
-        // @loc layout.hydro:814
+        // @loc layout.hydro:822
             t0 = mem64[stack + frame.l80]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:815
+        // @loc layout.hydro:823
             t0 = mem64[stack + frame.l80]
             t0 = smem32[t0 + 224]
             mem64[stack + frame.e0] = t0
@@ -4926,7 +4968,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l81] = t0
-        // @loc layout.hydro:816
+        // @loc layout.hydro:824
             t0 = mem64[stack + frame.l80]
             t0 = smem32[t0 + 232]
             mem64[stack + frame.e0] = t0
@@ -4948,7 +4990,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l82] = t0
-        // @loc layout.hydro:817
+        // @loc layout.hydro:825
             t0 = mem64[stack + frame.l80]
             t0 = smem32[t0 + 228]
             mem64[stack + frame.e0] = t0
@@ -4970,7 +5012,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l83] = t0
-        // @loc layout.hydro:818
+        // @loc layout.hydro:826
             t0 = mem64[stack + frame.l75]
             mem64[stack + frame.e0] = t0
             t0 = mem8[r_s0 + 8]
@@ -5001,12 +5043,12 @@ measure_w_node:
             end
             .L105:
             mem64[stack + frame.l84] = t0
-        // @loc layout.hydro:819
+        // @loc layout.hydro:827
             t0 = mem64[stack + frame.l84]
             if t0 ~= 0 then
                 goto .L106
             end
-        // @loc layout.hydro:820
+        // @loc layout.hydro:828
             t0 = mem64[stack + frame.l81]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l75]
@@ -5026,7 +5068,7 @@ measure_w_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:821
+        // @loc layout.hydro:829
             t0 = mem64[stack + frame.l82]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l75]
@@ -5047,23 +5089,23 @@ measure_w_node:
             mem32[t1] = t0
             end
             .L106:
-        // @loc layout.hydro:823
+        // @loc layout.hydro:831
             t0 = mem64[stack + frame.l83]
             t1 = mem64[stack + frame.l76]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l83]
             mem64[stack + frame.l76] = t0
             end
-        // @loc layout.hydro:824
+        // @loc layout.hydro:832
             t0 = mem64[stack + frame.l75]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l75] = t0
-        // @loc layout.hydro:825
+        // @loc layout.hydro:833
             t0 = mem64[stack + frame.l75]
             t1 = mem64[stack + frame.l70]
             if t0 >=s t1 then
-        // @loc layout.hydro:826
+        // @loc layout.hydro:834
             t0 = mem64[stack + frame.l78]
             if t0 >s 0 then
             t0 = smem32[r_s0 + 24]
@@ -5073,35 +5115,35 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l77] = t0
             end
-        // @loc layout.hydro:827
+        // @loc layout.hydro:835
             t0 = mem64[stack + frame.l77]
             t1 = mem64[stack + frame.l76]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l77] = t0
-        // @loc layout.hydro:828
+        // @loc layout.hydro:836
             t0 = mem64[stack + frame.l78]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l78] = t0
-        // @loc layout.hydro:829
+        // @loc layout.hydro:837
             t0 = 0
             mem64[stack + frame.l75] = t0
-        // @loc layout.hydro:830
+        // @loc layout.hydro:838
             t0 = 0
             mem64[stack + frame.l76] = t0
             end
             end
-        // @loc layout.hydro:833
+        // @loc layout.hydro:841
             t0 = mem64[stack + frame.l80]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l79] = t0
             goto .L103
             .L104:
-        // @loc layout.hydro:835
+        // @loc layout.hydro:843
             t0 = mem64[stack + frame.l75]
             if t0 >s 0 then
-        // @loc layout.hydro:836
+        // @loc layout.hydro:844
             t0 = mem64[stack + frame.l78]
             if t0 >s 0 then
             t0 = smem32[r_s0 + 24]
@@ -5111,20 +5153,20 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l77] = t0
             end
-        // @loc layout.hydro:837
+        // @loc layout.hydro:845
             t0 = mem64[stack + frame.l77]
             t1 = mem64[stack + frame.l76]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l77] = t0
             end
-        // @loc layout.hydro:839
+        // @loc layout.hydro:847
             t0 = 0
             mem64[stack + frame.l85] = t0
-        // @loc layout.hydro:840
+        // @loc layout.hydro:848
             t0 = 0
             mem64[stack + frame.l86] = t0
-        // @loc layout.hydro:841
+        // @loc layout.hydro:849
             t0 = 0
             mem64[stack + frame.l87] = t0
             t0 = mem64[stack + frame.l70]
@@ -5135,17 +5177,17 @@ measure_w_node:
             if t0 >=s t1 then
                 goto .L109
             end
-        // @loc layout.hydro:842
+        // @loc layout.hydro:850
             t0 = mem64[stack + frame.l87]
             if t0 >s 0 then
-        // @loc layout.hydro:843
+        // @loc layout.hydro:851
             t0 = smem32[r_s0 + 28]
             t1 := t0
             t0 = mem64[stack + frame.l85]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l85] = t0
-        // @loc layout.hydro:844
+        // @loc layout.hydro:852
             t0 = smem32[r_s0 + 28]
             t1 := t0
             t0 = mem64[stack + frame.l86]
@@ -5153,7 +5195,7 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l86] = t0
             end
-        // @loc layout.hydro:846
+        // @loc layout.hydro:854
             t0 = mem64[stack + frame.l87]
             addr_stack @t1, frame.l71
             t0 = smem32[t1 + t0 * 4]
@@ -5162,7 +5204,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l85] = t0
-        // @loc layout.hydro:847
+        // @loc layout.hydro:855
             t0 = mem64[stack + frame.l87]
             addr_stack @t1, frame.l72
             t0 = smem32[t1 + t0 * 4]
@@ -5178,15 +5220,15 @@ measure_w_node:
             mem64[stack + frame.l87] = t0
             goto .L107
             .L109:
-        // @loc layout.hydro:849
+        // @loc layout.hydro:857
             r_s1 = mem64[stack + frame.l85]
-        // @loc layout.hydro:850
+        // @loc layout.hydro:858
             r_s3 = mem64[stack + frame.l77]
-        // @loc layout.hydro:851
+        // @loc layout.hydro:859
             t0 = mem64[stack + frame.l86]
             mem64[stack + frame.l11] = t0
             else
-        // @loc layout.hydro:854
+        // @loc layout.hydro:862
             t0 = mem8[r_s0 + 1]
             t1 = 1
             if t0 == t1 then
@@ -5195,42 +5237,42 @@ measure_w_node:
                 t0 = 0
             end
             mem64[stack + frame.l88] = t0
-        // @loc layout.hydro:855
+        // @loc layout.hydro:863
             t0 = 0
             mem64[stack + frame.l89] = t0
-        // @loc layout.hydro:856
+        // @loc layout.hydro:864
             t0 = 0
             mem64[stack + frame.l90] = t0
-        // @loc layout.hydro:857
+        // @loc layout.hydro:865
             t0 = 0
             mem64[stack + frame.l91] = t0
-        // @loc layout.hydro:858
+        // @loc layout.hydro:866
             t0 = 0
             mem64[stack + frame.l92] = t0
-        // @loc layout.hydro:859
+        // @loc layout.hydro:867
             t0 = 0
             mem64[stack + frame.l93] = t0
-        // @loc layout.hydro:860
+        // @loc layout.hydro:868
             t0 = smem32[r_s2 + 4]
             mem64[stack + frame.l94] = t0
-        // @loc layout.hydro:861
+        // @loc layout.hydro:869
             .L110:
             t0 = mem64[stack + frame.l94]
             if t0 <s 0 then
                 goto .L111
             end
-        // @loc layout.hydro:862
+        // @loc layout.hydro:870
             a0 := r_s4
             a1 = mem64[stack + frame.l94]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l95] = t0
-        // @loc layout.hydro:863
+        // @loc layout.hydro:871
             t0 = mem64[stack + frame.l95]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:864
+        // @loc layout.hydro:872
             t0 = mem64[stack + frame.l95]
             t0 = smem32[t0 + 224]
             mem64[stack + frame.e0] = t0
@@ -5252,7 +5294,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l96] = t0
-        // @loc layout.hydro:865
+        // @loc layout.hydro:873
             t0 = mem64[stack + frame.l95]
             t0 = smem32[t0 + 232]
             mem64[stack + frame.e0] = t0
@@ -5274,7 +5316,7 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l97] = t0
-        // @loc layout.hydro:866
+        // @loc layout.hydro:874
             t0 = mem64[stack + frame.l95]
             t0 = smem32[t0 + 228]
             mem64[stack + frame.e0] = t0
@@ -5296,10 +5338,10 @@ measure_w_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l98] = t0
-        // @loc layout.hydro:867
+        // @loc layout.hydro:875
             t0 = mem64[stack + frame.l88]
             if t0 ~= 0 then
-        // @loc layout.hydro:868
+        // @loc layout.hydro:876
             t0 = mem64[stack + frame.l93]
             if t0 >s 0 then
             t0 = smem32[r_s0 + 28]
@@ -5309,16 +5351,16 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l89] = t0
             end
-        // @loc layout.hydro:869
+        // @loc layout.hydro:877
             t0 = mem64[stack + frame.l89]
             t1 = mem64[stack + frame.l96]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l89] = t0
-        // @loc layout.hydro:870
+        // @loc layout.hydro:878
             t0 = mem8[r_s0 + 2]
             if t0 == 1 then
-        // @loc layout.hydro:871
+        // @loc layout.hydro:879
             a0 = mem64[stack + frame.l90]
             a1 = mem64[stack + frame.l97]
             invoke i32_max
@@ -5326,7 +5368,7 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l90] = t0
             else
-        // @loc layout.hydro:873
+        // @loc layout.hydro:881
             t0 = mem64[stack + frame.l93]
             if t0 >s 0 then
             t0 = smem32[r_s0 + 28]
@@ -5336,14 +5378,14 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l90] = t0
             end
-        // @loc layout.hydro:874
+        // @loc layout.hydro:882
             t0 = mem64[stack + frame.l90]
             t1 = mem64[stack + frame.l97]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l90] = t0
             end
-        // @loc layout.hydro:876
+        // @loc layout.hydro:884
             a0 = mem64[stack + frame.l91]
             a1 = mem64[stack + frame.l98]
             invoke i32_max
@@ -5351,7 +5393,7 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l91] = t0
             else
-        // @loc layout.hydro:878
+        // @loc layout.hydro:886
             t0 = mem64[stack + frame.l93]
             if t0 >s 0 then
             t0 = smem32[r_s0 + 24]
@@ -5361,20 +5403,20 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l89] = t0
             end
-        // @loc layout.hydro:879
+        // @loc layout.hydro:887
             t0 = mem64[stack + frame.l89]
             t1 = mem64[stack + frame.l98]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l89] = t0
-        // @loc layout.hydro:880
+        // @loc layout.hydro:888
             a0 = mem64[stack + frame.l91]
             a1 = mem64[stack + frame.l96]
             invoke i32_max
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l91] = t0
-        // @loc layout.hydro:881
+        // @loc layout.hydro:889
             a0 = mem64[stack + frame.l92]
             a1 = mem64[stack + frame.l97]
             invoke i32_max
@@ -5382,82 +5424,82 @@ measure_w_node:
             t0 = sext32(t0)
             mem64[stack + frame.l92] = t0
             end
-        // @loc layout.hydro:883
+        // @loc layout.hydro:891
             t0 = mem64[stack + frame.l93]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l93] = t0
             end
-        // @loc layout.hydro:885
+        // @loc layout.hydro:893
             t0 = mem64[stack + frame.l95]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l94] = t0
             goto .L110
             .L111:
-        // @loc layout.hydro:887
+        // @loc layout.hydro:895
             t0 = mem64[stack + frame.l88]
             if t0 ~= 0 then
-        // @loc layout.hydro:888
+        // @loc layout.hydro:896
             r_s1 = mem64[stack + frame.l89]
-        // @loc layout.hydro:889
+        // @loc layout.hydro:897
             r_s3 = mem64[stack + frame.l91]
-        // @loc layout.hydro:890
+        // @loc layout.hydro:898
             t0 = mem64[stack + frame.l90]
             mem64[stack + frame.l11] = t0
             else
-        // @loc layout.hydro:892
+        // @loc layout.hydro:900
             r_s1 = mem64[stack + frame.l91]
-        // @loc layout.hydro:893
+        // @loc layout.hydro:901
             r_s3 = mem64[stack + frame.l89]
-        // @loc layout.hydro:894
+        // @loc layout.hydro:902
             t0 = mem64[stack + frame.l92]
             mem64[stack + frame.l11] = t0
             end
             end
             .L68:
-        // @loc layout.hydro:899
+        // @loc layout.hydro:907
             t0 := r_s1
             t1 = mem64[stack + frame.l7]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l99] = t0
-        // @loc layout.hydro:900
+        // @loc layout.hydro:908
             t0 := r_s3
             t1 = mem64[stack + frame.l8]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l100] = t0
-        // @loc layout.hydro:901
+        // @loc layout.hydro:909
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.l7]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l101] = t0
-        // @loc layout.hydro:902
+        // @loc layout.hydro:910
             t0 = mem8[r_s0 + 6]
             if t0 == 0 then
-        // @loc layout.hydro:903
+        // @loc layout.hydro:911
             t0 = mem64[stack + frame.l99]
             mem64[stack + frame.l101] = t0
             end
-        // @loc layout.hydro:905
+        // @loc layout.hydro:913
             t0 = mem64[stack + frame.l12]
             if t0 ~= 0 then
-        // @loc layout.hydro:906
+        // @loc layout.hydro:914
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.l101] = t0
             end
-        // @loc layout.hydro:909
+        // @loc layout.hydro:917
             t0 := r_s0
             t0 += 32
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:910
+        // @loc layout.hydro:918
             t0 := r_s0
             t0 += 32
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l99] = t0
-        // @loc layout.hydro:911
+        // @loc layout.hydro:919
             t0 = mem32[r_s0 + 212]
             t1 = 1
             t0 &= t1
@@ -5468,14 +5510,14 @@ measure_w_node:
             if t0 ~= 0 then
                 goto .L112
             end
-        // @loc layout.hydro:912
+        // @loc layout.hydro:920
             t0 := r_s0
             t0 += 32
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l101] = t0
             .L112:
             else
-        // @loc layout.hydro:914
+        // @loc layout.hydro:922
             t0 = smem32[r_s2 + 184]
             if t0 <=s 0 then
                 goto .L113
@@ -5484,26 +5526,26 @@ measure_w_node:
             if t0 == 1 then
                 goto .L113
             end
-        // @loc layout.hydro:915
+        // @loc layout.hydro:923
             t0 = smem32[r_s2 + 184]
             mem64[stack + frame.l99] = t0
-        // @loc layout.hydro:916
+        // @loc layout.hydro:924
             t0 = smem32[r_s2 + 184]
             mem64[stack + frame.l101] = t0
             .L113:
             end
-        // @loc layout.hydro:918
+        // @loc layout.hydro:926
             t0 := r_s0
             t0 += 40
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:919
+        // @loc layout.hydro:927
             t0 := r_s0
             t0 += 40
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l100] = t0
             else
-        // @loc layout.hydro:920
+        // @loc layout.hydro:928
             t0 = smem32[r_s2 + 188]
             if t0 <=s 0 then
                 goto .L114
@@ -5512,12 +5554,12 @@ measure_w_node:
             if t0 == 1 then
                 goto .L114
             end
-        // @loc layout.hydro:921
+        // @loc layout.hydro:929
             t0 = smem32[r_s2 + 188]
             mem64[stack + frame.l100] = t0
             .L114:
             end
-        // @loc layout.hydro:924
+        // @loc layout.hydro:932
             a0 = mem64[stack + frame.l99]
             t0 := r_s0
             t0 += 48
@@ -5530,7 +5572,7 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l99] = t0
-        // @loc layout.hydro:925
+        // @loc layout.hydro:933
             a0 = mem64[stack + frame.l100]
             t0 := r_s0
             t0 += 56
@@ -5543,7 +5585,7 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l100] = t0
-        // @loc layout.hydro:926
+        // @loc layout.hydro:934
             a0 = mem64[stack + frame.l101]
             t0 := r_s0
             t0 += 48
@@ -5556,20 +5598,20 @@ measure_w_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l101] = t0
-        // @loc layout.hydro:927
+        // @loc layout.hydro:935
             t0 = mem64[stack + frame.l101]
             t1 = mem64[stack + frame.l99]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l99]
             mem64[stack + frame.l101] = t0
             end
-        // @loc layout.hydro:929
+        // @loc layout.hydro:937
             t0 = mem64[stack + frame.l99]
             mem32[r_s2 + 224] = t0
-        // @loc layout.hydro:930
+        // @loc layout.hydro:938
             t0 = mem64[stack + frame.l100]
             mem32[r_s2 + 228] = t0
-        // @loc layout.hydro:931
+        // @loc layout.hydro:939
             t0 = mem64[stack + frame.l101]
             mem32[r_s2 + 232] = t0
         .ret:
@@ -5577,12 +5619,12 @@ measure_w_node:
         ret
     end
 
-// @hydro-local run_measure_w_pass tree *types.Tree layout.hydro 935 1 2 0 8 7
-// @hydro-local run_measure_w_pass fonts *font.Service layout.hydro 935 1 4 0 8 7
-// @hydro-local run_measure_w_pass cur i32 layout.hydro 937 1 0 0 4 6
-// @hydro-local run_measure_w_pass descending bool layout.hydro 938 1 3 0 1 6
-// @hydro-local run_measure_w_pass n const*types.Node layout.hydro 940 1 1 0 8 6
-// @loc layout.hydro:935
+// @hydro-local run_measure_w_pass tree *types.Tree layout.hydro 943 1 2 0 8 7
+// @hydro-local run_measure_w_pass fonts *font.Service layout.hydro 943 1 4 0 8 7
+// @hydro-local run_measure_w_pass cur i32 layout.hydro 945 1 0 0 4 6
+// @hydro-local run_measure_w_pass descending bool layout.hydro 946 1 3 0 1 6
+// @hydro-local run_measure_w_pass n const*types.Node layout.hydro 948 1 1 0 8 6
+// @loc layout.hydro:943
 align 4
 run_measure_w_pass:
     do
@@ -5593,30 +5635,30 @@ run_measure_w_pass:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s2 := a0
             r_s4 := a1
-        // @loc layout.hydro:936
+        // @loc layout.hydro:944
             t0 = smem32[r_s2 + 32]
             if t0 <s 0 then
             goto .ret
             end
-        // @loc layout.hydro:937
+        // @loc layout.hydro:945
             t0 = smem32[r_s2 + 32]
             r_s0 := t0
-        // @loc layout.hydro:938
+        // @loc layout.hydro:946
             r_s3 = 1
-        // @loc layout.hydro:939
+        // @loc layout.hydro:947
             .L115:
             if r_s0 <s 0 then
                 goto .L116
             end
-        // @loc layout.hydro:940
+        // @loc layout.hydro:948
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:941
+        // @loc layout.hydro:949
             if r_s3 ~= 0 then
-        // @loc layout.hydro:942
+        // @loc layout.hydro:950
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
@@ -5627,41 +5669,41 @@ run_measure_w_pass:
             if t0 <s 0 then
                 goto .L117
             end
-        // @loc layout.hydro:943
+        // @loc layout.hydro:951
             t0 = smem32[r_s1 + 4]
             r_s0 := t0
-        // @loc layout.hydro:944
+        // @loc layout.hydro:952
             goto .L115
             .L117:
-        // @loc layout.hydro:946
+        // @loc layout.hydro:954
             a0 := r_s2
             a1 := r_s0
             a2 := r_s4
             invoke measure_w_node
-        // @loc layout.hydro:947
+        // @loc layout.hydro:955
             r_s3 = 0
             else
-        // @loc layout.hydro:949
+        // @loc layout.hydro:957
             t0 = smem32[r_s2 + 32]
             if r_s0 == t0 then
-        // @loc layout.hydro:950
+        // @loc layout.hydro:958
             goto .L116
             end
-        // @loc layout.hydro:952
+        // @loc layout.hydro:960
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:953
+        // @loc layout.hydro:961
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc layout.hydro:954
+        // @loc layout.hydro:962
             r_s3 = 1
             else
-        // @loc layout.hydro:956
+        // @loc layout.hydro:964
             t0 = smem32[r_s1]
             r_s0 := t0
-        // @loc layout.hydro:957
+        // @loc layout.hydro:965
             if r_s0 >=s 0 then
-        // @loc layout.hydro:958
+        // @loc layout.hydro:966
             a0 := r_s2
             a1 := r_s0
             a2 := r_s4
@@ -5676,66 +5718,66 @@ run_measure_w_pass:
         ret
     end
 
-// @hydro-local assign_w_header_bar tree *types.Tree layout.hydro 969 1 0 0 8 7
-// @hydro-local assign_w_header_bar node_id i32 layout.hydro 969 0 0 0 4 3
-// @hydro-local assign_w_header_bar ix i32 layout.hydro 969 0 0 8 4 3
-// @hydro-local assign_w_header_bar iw i32 layout.hydro 969 0 0 16 4 3
-// @hydro-local assign_w_header_bar n *types.Node layout.hydro 970 0 0 24 8 2
-// @hydro-local assign_w_header_bar gap i32 layout.hydro 971 0 0 32 4 2
-// @hydro-local assign_w_header_bar frameless bool layout.hydro 973 0 0 40 1 2
-// @hydro-local assign_w_header_bar resizable bool layout.hydro 974 0 0 48 1 2
-// @hydro-local assign_w_header_bar rn const*types.Node layout.hydro 976 0 0 56 8 2
-// @hydro-local assign_w_header_bar left_x i32 layout.hydro 981 0 0 64 4 2
-// @hydro-local assign_w_header_bar right_x i32 layout.hydro 982 0 0 72 4 2
-// @hydro-local assign_w_header_bar cl u8 layout.hydro 993 0 0 80 1 2
-// @hydro-local assign_w_header_bar box_x i32 layout.hydro 996 0 0 88 4 2
-// @hydro-local assign_w_header_bar box_w i32 layout.hydro 997 0 0 96 4 2
-// @hydro-local assign_w_header_bar cluster_x i32 layout.hydro 998 0 0 104 4 2
-// @hydro-local assign_w_header_bar slot u64 layout.hydro 1007 0 0 112 8 0
-// @hydro-local assign_w_header_bar dot_cx i32 layout.hydro 1008 0 0 120 4 2
-// @hydro-local assign_w_header_bar btn u8 layout.hydro 1009 0 0 128 1 2
-// @hydro-local assign_w_header_bar btn_sz i32 layout.hydro 1025 0 0 136 4 2
-// @hydro-local assign_w_header_bar c i32 layout.hydro 1066 1 2 0 4 6
-// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1068 0 0 144 8 2
-// @hydro-local assign_w_header_bar cw i32 layout.hydro 1070 0 0 152 4 2
-// @hydro-local assign_w_header_bar max_cw i32 layout.hydro 1071 0 0 160 4 2
-// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1082 0 0 168 8 2
-// @hydro-local assign_w_header_bar cw i32 layout.hydro 1084 0 0 176 4 2
-// @hydro-local assign_w_header_bar max_cw i32 layout.hydro 1085 0 0 184 4 2
-// @hydro-local assign_w_header_bar avail_c i32 layout.hydro 1095 0 0 192 4 2
-// @hydro-local assign_w_header_bar center_w i32 layout.hydro 1096 0 0 200 4 2
-// @hydro-local assign_w_header_bar center_n i32 layout.hydro 1097 0 0 208 4 2
-// @hydro-local assign_w_header_bar total_grow i32 layout.hydro 1098 0 0 216 4 2
-// @hydro-local assign_w_header_bar total_headroom i32 layout.hydro 1099 0 0 224 4 2
-// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1102 1 4 0 8 6
-// @hydro-local assign_w_header_bar cw i32 layout.hydro 1105 0 0 232 4 2
-// @hydro-local assign_w_header_bar hr i32 layout.hydro 1111 0 0 240 4 2
-// @hydro-local assign_w_header_bar extra_c i32 layout.hydro 1119 0 0 248 4 2
-// @hydro-local assign_w_header_bar deficit_c i32 layout.hydro 1120 0 0 256 4 2
-// @hydro-local assign_w_header_bar final_center_w i32 layout.hydro 1128 0 0 264 4 2
-// @hydro-local assign_w_header_bar fc_n i32 layout.hydro 1130 0 0 272 4 2
-// @hydro-local assign_w_header_bar cum_g0 i32 layout.hydro 1131 0 0 280 4 2
-// @hydro-local assign_w_header_bar prev_g0 i32 layout.hydro 1132 0 0 288 4 2
-// @hydro-local assign_w_header_bar cum_h0 i32 layout.hydro 1133 0 0 296 4 2
-// @hydro-local assign_w_header_bar prev_cut0 i32 layout.hydro 1134 0 0 304 4 2
-// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1137 1 3 0 8 6
-// @hydro-local assign_w_header_bar cw i32 layout.hydro 1140 0 0 312 4 2
-// @hydro-local assign_w_header_bar cur_g i32 layout.hydro 1143 0 0 320 4 2
-// @hydro-local assign_w_header_bar hr i32 layout.hydro 1148 0 0 328 4 2
-// @hydro-local assign_w_header_bar cur_cut i32 layout.hydro 1154 0 0 336 4 2
-// @hydro-local assign_w_header_bar cx i32 layout.hydro 1170 0 0 344 4 2
-// @hydro-local assign_w_header_bar bar_mid i32 layout.hydro 1177 0 0 352 4 2
-// @hydro-local assign_w_header_bar cum_g i32 layout.hydro 1187 0 0 360 4 2
-// @hydro-local assign_w_header_bar prev_g i32 layout.hydro 1188 0 0 368 4 2
-// @hydro-local assign_w_header_bar cum_h i32 layout.hydro 1189 0 0 376 4 2
-// @hydro-local assign_w_header_bar prev_cut i32 layout.hydro 1190 0 0 384 4 2
-// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1193 1 1 0 8 6
-// @hydro-local assign_w_header_bar cw i32 layout.hydro 1195 0 0 392 4 2
-// @hydro-local assign_w_header_bar cur_g i32 layout.hydro 1198 0 0 400 4 2
-// @hydro-local assign_w_header_bar hr i32 layout.hydro 1203 0 0 408 4 2
-// @hydro-local assign_w_header_bar cur_cut i32 layout.hydro 1209 0 0 416 4 2
-// @hydro-local assign_w_header_bar draw_x i32 layout.hydro 1215 0 0 424 4 2
-// @loc layout.hydro:969
+// @hydro-local assign_w_header_bar tree *types.Tree layout.hydro 977 1 0 0 8 7
+// @hydro-local assign_w_header_bar node_id i32 layout.hydro 977 0 0 0 4 3
+// @hydro-local assign_w_header_bar ix i32 layout.hydro 977 0 0 8 4 3
+// @hydro-local assign_w_header_bar iw i32 layout.hydro 977 0 0 16 4 3
+// @hydro-local assign_w_header_bar n *types.Node layout.hydro 978 0 0 24 8 2
+// @hydro-local assign_w_header_bar gap i32 layout.hydro 979 0 0 32 4 2
+// @hydro-local assign_w_header_bar frameless bool layout.hydro 981 0 0 40 1 2
+// @hydro-local assign_w_header_bar resizable bool layout.hydro 982 0 0 48 1 2
+// @hydro-local assign_w_header_bar rn const*types.Node layout.hydro 984 0 0 56 8 2
+// @hydro-local assign_w_header_bar left_x i32 layout.hydro 989 0 0 64 4 2
+// @hydro-local assign_w_header_bar right_x i32 layout.hydro 990 0 0 72 4 2
+// @hydro-local assign_w_header_bar cl u8 layout.hydro 1001 0 0 80 1 2
+// @hydro-local assign_w_header_bar box_x i32 layout.hydro 1004 0 0 88 4 2
+// @hydro-local assign_w_header_bar box_w i32 layout.hydro 1005 0 0 96 4 2
+// @hydro-local assign_w_header_bar cluster_x i32 layout.hydro 1006 0 0 104 4 2
+// @hydro-local assign_w_header_bar slot u64 layout.hydro 1015 0 0 112 8 0
+// @hydro-local assign_w_header_bar dot_cx i32 layout.hydro 1016 0 0 120 4 2
+// @hydro-local assign_w_header_bar btn u8 layout.hydro 1017 0 0 128 1 2
+// @hydro-local assign_w_header_bar btn_sz i32 layout.hydro 1033 0 0 136 4 2
+// @hydro-local assign_w_header_bar c i32 layout.hydro 1074 1 2 0 4 6
+// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1076 0 0 144 8 2
+// @hydro-local assign_w_header_bar cw i32 layout.hydro 1078 0 0 152 4 2
+// @hydro-local assign_w_header_bar max_cw i32 layout.hydro 1079 0 0 160 4 2
+// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1090 0 0 168 8 2
+// @hydro-local assign_w_header_bar cw i32 layout.hydro 1092 0 0 176 4 2
+// @hydro-local assign_w_header_bar max_cw i32 layout.hydro 1093 0 0 184 4 2
+// @hydro-local assign_w_header_bar avail_c i32 layout.hydro 1103 0 0 192 4 2
+// @hydro-local assign_w_header_bar center_w i32 layout.hydro 1104 0 0 200 4 2
+// @hydro-local assign_w_header_bar center_n i32 layout.hydro 1105 0 0 208 4 2
+// @hydro-local assign_w_header_bar total_grow i32 layout.hydro 1106 0 0 216 4 2
+// @hydro-local assign_w_header_bar total_headroom i32 layout.hydro 1107 0 0 224 4 2
+// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1110 1 4 0 8 6
+// @hydro-local assign_w_header_bar cw i32 layout.hydro 1113 0 0 232 4 2
+// @hydro-local assign_w_header_bar hr i32 layout.hydro 1119 0 0 240 4 2
+// @hydro-local assign_w_header_bar extra_c i32 layout.hydro 1127 0 0 248 4 2
+// @hydro-local assign_w_header_bar deficit_c i32 layout.hydro 1128 0 0 256 4 2
+// @hydro-local assign_w_header_bar final_center_w i32 layout.hydro 1136 0 0 264 4 2
+// @hydro-local assign_w_header_bar fc_n i32 layout.hydro 1138 0 0 272 4 2
+// @hydro-local assign_w_header_bar cum_g0 i32 layout.hydro 1139 0 0 280 4 2
+// @hydro-local assign_w_header_bar prev_g0 i32 layout.hydro 1140 0 0 288 4 2
+// @hydro-local assign_w_header_bar cum_h0 i32 layout.hydro 1141 0 0 296 4 2
+// @hydro-local assign_w_header_bar prev_cut0 i32 layout.hydro 1142 0 0 304 4 2
+// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1145 1 3 0 8 6
+// @hydro-local assign_w_header_bar cw i32 layout.hydro 1148 0 0 312 4 2
+// @hydro-local assign_w_header_bar cur_g i32 layout.hydro 1151 0 0 320 4 2
+// @hydro-local assign_w_header_bar hr i32 layout.hydro 1156 0 0 328 4 2
+// @hydro-local assign_w_header_bar cur_cut i32 layout.hydro 1162 0 0 336 4 2
+// @hydro-local assign_w_header_bar cx i32 layout.hydro 1178 0 0 344 4 2
+// @hydro-local assign_w_header_bar bar_mid i32 layout.hydro 1185 0 0 352 4 2
+// @hydro-local assign_w_header_bar cum_g i32 layout.hydro 1195 0 0 360 4 2
+// @hydro-local assign_w_header_bar prev_g i32 layout.hydro 1196 0 0 368 4 2
+// @hydro-local assign_w_header_bar cum_h i32 layout.hydro 1197 0 0 376 4 2
+// @hydro-local assign_w_header_bar prev_cut i32 layout.hydro 1198 0 0 384 4 2
+// @hydro-local assign_w_header_bar ch const*types.Node layout.hydro 1201 1 1 0 8 6
+// @hydro-local assign_w_header_bar cw i32 layout.hydro 1203 0 0 392 4 2
+// @hydro-local assign_w_header_bar cur_g i32 layout.hydro 1206 0 0 400 4 2
+// @hydro-local assign_w_header_bar hr i32 layout.hydro 1211 0 0 408 4 2
+// @hydro-local assign_w_header_bar cur_cut i32 layout.hydro 1217 0 0 416 4 2
+// @hydro-local assign_w_header_bar draw_x i32 layout.hydro 1223 0 0 424 4 2
+// @loc layout.hydro:977
 align 4
 assign_w_header_bar:
     do
@@ -5754,13 +5796,13 @@ assign_w_header_bar:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:970
+        // @loc layout.hydro:978
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:971
+        // @loc layout.hydro:979
             t0 = mem64[stack + frame.l4]
             t0 += 276
             t0 = smem32[t0 + 28]
@@ -5770,23 +5812,23 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:973
+        // @loc layout.hydro:981
             t0 = 0
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:974
+        // @loc layout.hydro:982
             t0 = 1
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:975
+        // @loc layout.hydro:983
             t0 = smem32[r_s0 + 32]
             if t0 >=s 0 then
-        // @loc layout.hydro:976
+        // @loc layout.hydro:984
             a0 := r_s0
             t0 = smem32[r_s0 + 32]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:977
+        // @loc layout.hydro:985
             t0 = mem64[stack + frame.l8]
             t0 = mem16[t0 + 28]
             t1 = 4
@@ -5798,7 +5840,7 @@ assign_w_header_bar:
                 t0 = 0
             end
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:978
+        // @loc layout.hydro:986
             t0 = mem64[stack + frame.l8]
             t0 = mem16[t0 + 28]
             t1 = 2
@@ -5811,97 +5853,97 @@ assign_w_header_bar:
             end
             mem64[stack + frame.l7] = t0
             end
-        // @loc layout.hydro:981
+        // @loc layout.hydro:989
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:982
+        // @loc layout.hydro:990
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l3]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:984
+        // @loc layout.hydro:992
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 48]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-        // @loc layout.hydro:985
-            t0 := r_s0
-            t0 += 168
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:986
-            t0 := r_s0
-            t0 += 168
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:987
-            t0 := r_s0
-            t0 += 184
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:988
-            t0 := r_s0
-            t0 += 184
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:989
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:990
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:991
-            t0 := r_s0
-            t1 = 10432
-            t0 += t1
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:992
-            t0 := r_s0
-            t1 = 10432
-            t0 += t1
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
         // @loc layout.hydro:993
+            t0 := r_s0
+            t0 += 168
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:994
+            t0 := r_s0
+            t0 += 168
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:995
+            t0 := r_s0
+            t0 += 184
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:996
+            t0 := r_s0
+            t0 += 184
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:997
+            t0 := r_s0
+            t1 = 10416
+            t0 += t1
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:998
+            t0 := r_s0
+            t1 = 10416
+            t0 += t1
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:999
+            t0 := r_s0
+            t1 = 10432
+            t0 += t1
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1000
+            t0 := r_s0
+            t1 = 10432
+            t0 += t1
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1001
             t0 := r_s0
             t1 = 9434
             t0 += t1
             t0 = mem8[t0 + 1]
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:994
+        // @loc layout.hydro:1002
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
                 goto .L118
@@ -5910,7 +5952,7 @@ assign_w_header_bar:
             if t0 == 1 then
                 goto .L118
             end
-        // @loc layout.hydro:995
+        // @loc layout.hydro:1003
             t0 := r_s0
             t1 = 10450
             t0 += t1
@@ -5927,25 +5969,25 @@ assign_w_header_bar:
                 goto .L119
             end
             .L120:
-        // @loc layout.hydro:996
+        // @loc layout.hydro:1004
             t0 = mem64[stack + frame.l4]
             t0 += 244
             t0 = smem32[t0]
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:997
+        // @loc layout.hydro:1005
             t0 = mem64[stack + frame.l4]
             t0 += 244
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:998
+        // @loc layout.hydro:1006
             t0 = mem64[stack + frame.l12]
             t0 += 12
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:999
+        // @loc layout.hydro:1007
             t0 = mem64[stack + frame.l11]
             if t0 == 2 then
-        // @loc layout.hydro:1000
+        // @loc layout.hydro:1008
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l13]
             t0 += t1
@@ -5955,7 +5997,7 @@ assign_w_header_bar:
             t0 -= 52
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:1001
+        // @loc layout.hydro:1009
             t0 = mem64[stack + frame.l10]
             t0 -= 62
             t0 = sext32(t0)
@@ -5969,7 +6011,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
             else
-        // @loc layout.hydro:1003
+        // @loc layout.hydro:1011
             t0 = mem64[stack + frame.l9]
             t0 += 62
             t0 = sext32(t0)
@@ -5983,7 +6025,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
             end
-        // @loc layout.hydro:1005
+        // @loc layout.hydro:1013
             t0 := r_s0
             t1 = 10432
             t0 += t1
@@ -5993,7 +6035,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1006
+        // @loc layout.hydro:1014
             t0 := r_s0
             t1 = 10432
             t0 += t1
@@ -6002,7 +6044,7 @@ assign_w_header_bar:
             t0 = 58
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1007
+        // @loc layout.hydro:1015
             t0 = 0
             mem64[stack + frame.l15] = t0
             t0 = 3
@@ -6013,7 +6055,7 @@ assign_w_header_bar:
             if t0 >=u t1 then
                 goto .L123
             end
-        // @loc layout.hydro:1008
+        // @loc layout.hydro:1016
             t0 = mem64[stack + frame.l14]
             t0 += 6
             t0 = sext32(t0)
@@ -6028,7 +6070,7 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1009
+        // @loc layout.hydro:1017
             t0 := r_s0
             t1 = 10449
             t0 += t1
@@ -6041,70 +6083,12 @@ assign_w_header_bar:
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:1010
+        // @loc layout.hydro:1018
             t0 = mem64[stack + frame.l17]
             if t0 == 1 then
-        // @loc layout.hydro:1011
-            t0 := r_s0
-            t0 += 168
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l16]
-            t0 -= 9
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc layout.hydro:1012
-            t0 := r_s0
-            t0 += 168
-            t0 += 8
-            mem64[stack + frame.e1] = t0
-            t0 = 18
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc layout.hydro:1013
-            t0 := r_s0
-            t0 += 168
-            t0 += 12
-            mem64[stack + frame.e1] = t0
-            t0 = 18
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-            else
-        // @loc layout.hydro:1014
-            t0 = mem64[stack + frame.l17]
-            if t0 == 3 then
-        // @loc layout.hydro:1015
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l16]
-            t0 -= 9
-            t0 = sext32(t0)
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc layout.hydro:1016
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            t0 += 8
-            mem64[stack + frame.e1] = t0
-            t0 = 18
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-        // @loc layout.hydro:1017
-            t0 := r_s0
-            t1 = 10416
-            t0 += t1
-            t0 += 12
-            mem64[stack + frame.e1] = t0
-            t0 = 18
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-            else
         // @loc layout.hydro:1019
             t0 := r_s0
-            t0 += 184
+            t0 += 168
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l16]
             t0 -= 9
@@ -6113,13 +6097,71 @@ assign_w_header_bar:
             mem32[t1] = t0
         // @loc layout.hydro:1020
             t0 := r_s0
-            t0 += 184
+            t0 += 168
             t0 += 8
             mem64[stack + frame.e1] = t0
             t0 = 18
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
         // @loc layout.hydro:1021
+            t0 := r_s0
+            t0 += 168
+            t0 += 12
+            mem64[stack + frame.e1] = t0
+            t0 = 18
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            else
+        // @loc layout.hydro:1022
+            t0 = mem64[stack + frame.l17]
+            if t0 == 3 then
+        // @loc layout.hydro:1023
+            t0 := r_s0
+            t1 = 10416
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l16]
+            t0 -= 9
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc layout.hydro:1024
+            t0 := r_s0
+            t1 = 10416
+            t0 += t1
+            t0 += 8
+            mem64[stack + frame.e1] = t0
+            t0 = 18
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc layout.hydro:1025
+            t0 := r_s0
+            t1 = 10416
+            t0 += t1
+            t0 += 12
+            mem64[stack + frame.e1] = t0
+            t0 = 18
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            else
+        // @loc layout.hydro:1027
+            t0 := r_s0
+            t0 += 184
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l16]
+            t0 -= 9
+            t0 = sext32(t0)
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc layout.hydro:1028
+            t0 := r_s0
+            t0 += 184
+            t0 += 8
+            mem64[stack + frame.e1] = t0
+            t0 = 18
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+        // @loc layout.hydro:1029
             t0 := r_s0
             t0 += 184
             t0 += 12
@@ -6137,13 +6179,13 @@ assign_w_header_bar:
             .L123:
             goto .L124
             .L119:
-        // @loc layout.hydro:1025
+        // @loc layout.hydro:1033
             t0 = 24
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:1026
+        // @loc layout.hydro:1034
             t0 = mem64[stack + frame.l11]
             if t0 == 2 then
-        // @loc layout.hydro:1027
+        // @loc layout.hydro:1035
             t0 := r_s0
             t0 += 168
             mem64[stack + frame.e0] = t0
@@ -6153,7 +6195,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1028
+        // @loc layout.hydro:1036
             t0 := r_s0
             t0 += 168
             t0 += 8
@@ -6161,7 +6203,7 @@ assign_w_header_bar:
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1029
+        // @loc layout.hydro:1037
             t0 := r_s0
             t0 += 168
             t0 += 12
@@ -6169,7 +6211,7 @@ assign_w_header_bar:
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1030
+        // @loc layout.hydro:1038
             t0 = mem64[stack + frame.l18]
             t0 += 8
             t0 = sext32(t0)
@@ -6178,10 +6220,10 @@ assign_w_header_bar:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:1031
+        // @loc layout.hydro:1039
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:1032
+        // @loc layout.hydro:1040
             t0 := r_s0
             t0 += 184
             mem64[stack + frame.e0] = t0
@@ -6189,89 +6231,17 @@ assign_w_header_bar:
             t1 = mem64[stack + frame.l18]
             t0 -= t1
             t0 = sext32(t0)
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1033
-            t0 := r_s0
-            t0 += 184
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1034
-            t0 := r_s0
-            t0 += 184
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1035
-            t0 = mem64[stack + frame.l18]
-            t0 += 8
-            t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.l10]
-            t0 -= t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l10] = t0
-            end
-            else
-        // @loc layout.hydro:1037
-            t0 = mem64[stack + frame.l11]
-            if t0 == 3 then
-        // @loc layout.hydro:1038
-            t0 := r_s0
-            t0 += 168
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1039
-            t0 := r_s0
-            t0 += 168
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1040
-            t0 := r_s0
-            t0 += 168
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc layout.hydro:1041
-            t0 = mem64[stack + frame.l18]
+            t0 := r_s0
+            t0 += 184
             t0 += 8
-            t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.l9]
-            t0 += t1
-            t0 = sext32(t0)
-            mem64[stack + frame.l9] = t0
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
         // @loc layout.hydro:1042
-            t0 = mem64[stack + frame.l7]
-            if t0 ~= 0 then
-        // @loc layout.hydro:1043
-            t0 := r_s0
-            t0 += 184
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1044
-            t0 := r_s0
-            t0 += 184
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc layout.hydro:1045
             t0 := r_s0
             t0 += 184
             t0 += 12
@@ -6279,7 +6249,44 @@ assign_w_header_bar:
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc layout.hydro:1043
+            t0 = mem64[stack + frame.l18]
+            t0 += 8
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.l10]
+            t0 -= t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
+            end
+            else
+        // @loc layout.hydro:1045
+            t0 = mem64[stack + frame.l11]
+            if t0 == 3 then
         // @loc layout.hydro:1046
+            t0 := r_s0
+            t0 += 168
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1047
+            t0 := r_s0
+            t0 += 168
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1048
+            t0 := r_s0
+            t0 += 168
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1049
             t0 = mem64[stack + frame.l18]
             t0 += 8
             t0 = sext32(t0)
@@ -6288,32 +6295,33 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-            end
-            else
         // @loc layout.hydro:1050
-            t0 := r_s0
-            t0 += 168
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = mem64[stack + frame.l7]
+            if t0 ~= 0 then
         // @loc layout.hydro:1051
             t0 := r_s0
-            t0 += 168
-            t0 += 8
+            t0 += 184
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l18]
+            t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc layout.hydro:1052
             t0 := r_s0
-            t0 += 168
-            t0 += 12
+            t0 += 184
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc layout.hydro:1053
+            t0 := r_s0
+            t0 += 184
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1054
             t0 = mem64[stack + frame.l18]
             t0 += 8
             t0 = sext32(t0)
@@ -6322,10 +6330,44 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:1054
+            end
+            else
+        // @loc layout.hydro:1058
+            t0 := r_s0
+            t0 += 168
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1059
+            t0 := r_s0
+            t0 += 168
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1060
+            t0 := r_s0
+            t0 += 168
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l18]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc layout.hydro:1061
+            t0 = mem64[stack + frame.l18]
+            t0 += 8
+            t0 = sext32(t0)
+            t1 := t0
+            t0 = mem64[stack + frame.l9]
+            t0 += t1
+            t0 = sext32(t0)
+            mem64[stack + frame.l9] = t0
+        // @loc layout.hydro:1062
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:1055
+        // @loc layout.hydro:1063
             t0 := r_s0
             t0 += 184
             mem64[stack + frame.e0] = t0
@@ -6335,7 +6377,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1056
+        // @loc layout.hydro:1064
             t0 := r_s0
             t0 += 184
             t0 += 8
@@ -6343,7 +6385,7 @@ assign_w_header_bar:
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1057
+        // @loc layout.hydro:1065
             t0 := r_s0
             t0 += 184
             t0 += 12
@@ -6351,7 +6393,7 @@ assign_w_header_bar:
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1058
+        // @loc layout.hydro:1066
             t0 = mem64[stack + frame.l18]
             t0 += 8
             t0 = sext32(t0)
@@ -6366,22 +6408,22 @@ assign_w_header_bar:
             .L124:
             .L118:
             end
-        // @loc layout.hydro:1066
+        // @loc layout.hydro:1074
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s2 := t0
-        // @loc layout.hydro:1067
+        // @loc layout.hydro:1075
             .L125:
             if r_s2 <s 0 then
                 goto .L126
             end
-        // @loc layout.hydro:1068
+        // @loc layout.hydro:1076
             a0 := r_s0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:1069
+        // @loc layout.hydro:1077
             t0 = mem64[stack + frame.l20]
             t0 += 276
             t0 = mem8[t0]
@@ -6393,7 +6435,7 @@ assign_w_header_bar:
             if t0 ~= 1 then
                 goto .L127
             end
-        // @loc layout.hydro:1070
+        // @loc layout.hydro:1078
             t0 = mem64[stack + frame.l20]
             t0 += 276
             t0 += 32
@@ -6423,7 +6465,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
-        // @loc layout.hydro:1071
+        // @loc layout.hydro:1079
             a0 = 0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l9]
@@ -6452,14 +6494,14 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:1072
+        // @loc layout.hydro:1080
             t0 = mem64[stack + frame.l21]
             t1 = mem64[stack + frame.l22]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l22]
             mem64[stack + frame.l21] = t0
             end
-        // @loc layout.hydro:1073
+        // @loc layout.hydro:1081
             a0 := r_s0
             a1 := r_s2
             t0 = mem64[stack + frame.l9]
@@ -6475,7 +6517,7 @@ assign_w_header_bar:
             a2 := t0
             a3 = mem64[stack + frame.l21]
             invoke assign_x_w
-        // @loc layout.hydro:1074
+        // @loc layout.hydro:1082
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l20]
@@ -6504,28 +6546,28 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
             .L127:
-        // @loc layout.hydro:1076
+        // @loc layout.hydro:1084
             t0 = mem64[stack + frame.l20]
             t0 = smem32[t0 + 16]
             r_s2 := t0
             goto .L125
             .L126:
-        // @loc layout.hydro:1080
+        // @loc layout.hydro:1088
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 8]
             r_s2 := t0
-        // @loc layout.hydro:1081
+        // @loc layout.hydro:1089
             .L128:
             if r_s2 <s 0 then
                 goto .L129
             end
-        // @loc layout.hydro:1082
+        // @loc layout.hydro:1090
             a0 := r_s0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:1083
+        // @loc layout.hydro:1091
             t0 = mem64[stack + frame.l23]
             t0 += 276
             t0 = mem8[t0]
@@ -6537,7 +6579,7 @@ assign_w_header_bar:
             if t0 ~= 3 then
                 goto .L130
             end
-        // @loc layout.hydro:1084
+        // @loc layout.hydro:1092
             t0 = mem64[stack + frame.l23]
             t0 += 276
             t0 += 32
@@ -6567,7 +6609,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
-        // @loc layout.hydro:1085
+        // @loc layout.hydro:1093
             a0 = 0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l9]
@@ -6596,14 +6638,14 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:1086
+        // @loc layout.hydro:1094
             t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.l25]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.l24] = t0
             end
-        // @loc layout.hydro:1087
+        // @loc layout.hydro:1095
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l23]
@@ -6619,13 +6661,13 @@ assign_w_header_bar:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:1088
+        // @loc layout.hydro:1096
             a0 := r_s0
             a1 := r_s2
             a2 = mem64[stack + frame.l10]
             a3 = mem64[stack + frame.l24]
             invoke assign_x_w
-        // @loc layout.hydro:1089
+        // @loc layout.hydro:1097
             t0 = mem64[stack + frame.l23]
             t0 += 276
             t0 += 96
@@ -6639,13 +6681,13 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
             .L130:
-        // @loc layout.hydro:1091
+        // @loc layout.hydro:1099
             t0 = mem64[stack + frame.l23]
             t0 = smem32[t0 + 12]
             r_s2 := t0
             goto .L128
             .L129:
-        // @loc layout.hydro:1095
+        // @loc layout.hydro:1103
             a0 = 0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l9]
@@ -6656,34 +6698,34 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
-        // @loc layout.hydro:1096
+        // @loc layout.hydro:1104
             t0 = 0
             mem64[stack + frame.l27] = t0
-        // @loc layout.hydro:1097
+        // @loc layout.hydro:1105
             t0 = 0
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:1098
+        // @loc layout.hydro:1106
             t0 = 0
             mem64[stack + frame.l29] = t0
-        // @loc layout.hydro:1099
+        // @loc layout.hydro:1107
             t0 = 0
             mem64[stack + frame.l30] = t0
-        // @loc layout.hydro:1100
+        // @loc layout.hydro:1108
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s2 := t0
-        // @loc layout.hydro:1101
+        // @loc layout.hydro:1109
             .L131:
             if r_s2 <s 0 then
                 goto .L132
             end
-        // @loc layout.hydro:1102
+        // @loc layout.hydro:1110
             a0 := r_s0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             r_s4 := t0
-        // @loc layout.hydro:1103
+        // @loc layout.hydro:1111
             t0 := r_s4
             t0 += 276
             t0 = mem8[t0]
@@ -6699,7 +6741,7 @@ assign_w_header_bar:
                 goto .L133
             end
             .L134:
-        // @loc layout.hydro:1104
+        // @loc layout.hydro:1112
             t0 = mem64[stack + frame.l28]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l27]
@@ -6708,7 +6750,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
             end
-        // @loc layout.hydro:1105
+        // @loc layout.hydro:1113
             t0 := r_s4
             t0 += 276
             t0 += 32
@@ -6737,7 +6779,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:1106
+        // @loc layout.hydro:1114
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -6762,12 +6804,12 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
-        // @loc layout.hydro:1107
+        // @loc layout.hydro:1115
             t0 := r_s4
             t0 += 276
             t0 = mem8[t0 + 5]
             if t0 >u 0 then
-        // @loc layout.hydro:1108
+        // @loc layout.hydro:1116
             t0 := r_s4
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -6778,13 +6820,13 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
             end
-        // @loc layout.hydro:1110
+        // @loc layout.hydro:1118
             a0 := r_s4
             a1 = 1
             invoke child_can_shrink
             t0 := r0
             if t0 ~= 0 then
-        // @loc layout.hydro:1111
+        // @loc layout.hydro:1119
             a0 = 0
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.e0] = t0
@@ -6798,31 +6840,31 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l33] = t0
-        // @loc layout.hydro:1112
+        // @loc layout.hydro:1120
             t0 = mem64[stack + frame.l30]
             t1 = mem64[stack + frame.l33]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
             end
-        // @loc layout.hydro:1114
+        // @loc layout.hydro:1122
             t0 = mem64[stack + frame.l28]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             .L133:
-        // @loc layout.hydro:1116
+        // @loc layout.hydro:1124
             t0 = smem32[r_s4 + 16]
             r_s2 := t0
             goto .L131
             .L132:
-        // @loc layout.hydro:1119
+        // @loc layout.hydro:1127
             t0 = 0
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1120
+        // @loc layout.hydro:1128
             t0 = 0
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:1121
+        // @loc layout.hydro:1129
             t0 = mem64[stack + frame.l29]
             if t0 <=s 0 then
                 goto .L135
@@ -6832,7 +6874,7 @@ assign_w_header_bar:
             if t0 <=s t1 then
                 goto .L135
             end
-        // @loc layout.hydro:1122
+        // @loc layout.hydro:1130
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l27]
             t0 -= t1
@@ -6840,11 +6882,11 @@ assign_w_header_bar:
             mem64[stack + frame.l34] = t0
             goto .L136
             .L135:
-        // @loc layout.hydro:1123
+        // @loc layout.hydro:1131
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l27]
             if t0 <s t1 then
-        // @loc layout.hydro:1124
+        // @loc layout.hydro:1132
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.l26]
             t0 -= t1
@@ -6852,43 +6894,43 @@ assign_w_header_bar:
             mem64[stack + frame.l35] = t0
             end
             .L136:
-        // @loc layout.hydro:1128
+        // @loc layout.hydro:1136
             t0 = 0
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:1129
+        // @loc layout.hydro:1137
             t0 = mem64[stack + frame.l28]
             if t0 >s 0 then
-        // @loc layout.hydro:1130
+        // @loc layout.hydro:1138
             t0 = 0
             mem64[stack + frame.l37] = t0
-        // @loc layout.hydro:1131
+        // @loc layout.hydro:1139
             t0 = 0
             mem64[stack + frame.l38] = t0
-        // @loc layout.hydro:1132
+        // @loc layout.hydro:1140
             t0 = 0
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:1133
+        // @loc layout.hydro:1141
             t0 = 0
             mem64[stack + frame.l40] = t0
-        // @loc layout.hydro:1134
+        // @loc layout.hydro:1142
             t0 = 0
             mem64[stack + frame.l41] = t0
-        // @loc layout.hydro:1135
+        // @loc layout.hydro:1143
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s2 := t0
-        // @loc layout.hydro:1136
+        // @loc layout.hydro:1144
             .L137:
             if r_s2 <s 0 then
                 goto .L138
             end
-        // @loc layout.hydro:1137
+        // @loc layout.hydro:1145
             a0 := r_s0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:1138
+        // @loc layout.hydro:1146
             t0 := r_s3
             t0 += 276
             t0 = mem8[t0]
@@ -6904,7 +6946,7 @@ assign_w_header_bar:
                 goto .L139
             end
             .L140:
-        // @loc layout.hydro:1139
+        // @loc layout.hydro:1147
             t0 = mem64[stack + frame.l37]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l36]
@@ -6913,7 +6955,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
             end
-        // @loc layout.hydro:1140
+        // @loc layout.hydro:1148
             t0 := r_s3
             t0 += 276
             t0 += 32
@@ -6942,7 +6984,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:1141
+        // @loc layout.hydro:1149
             t0 = mem64[stack + frame.l34]
             if t0 <=s 0 then
                 goto .L141
@@ -6957,7 +6999,7 @@ assign_w_header_bar:
             if t0 <=u 0 then
                 goto .L141
             end
-        // @loc layout.hydro:1142
+        // @loc layout.hydro:1150
             t0 := r_s3
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -6967,7 +7009,7 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l38] = t0
-        // @loc layout.hydro:1143
+        // @loc layout.hydro:1151
             t0 = mem64[stack + frame.l34]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l38]
@@ -6981,7 +7023,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1144
+        // @loc layout.hydro:1152
             t0 = mem64[stack + frame.l44]
             t1 = mem64[stack + frame.l39]
             t0 -= t1
@@ -6991,10 +7033,10 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:1145
+        // @loc layout.hydro:1153
             t0 = mem64[stack + frame.l44]
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:1146
+        // @loc layout.hydro:1154
             a0 = mem64[stack + frame.l43]
             t0 := r_s3
             t0 += 276
@@ -7011,7 +7053,7 @@ assign_w_header_bar:
             mem64[stack + frame.l43] = t0
             goto .L142
             .L141:
-        // @loc layout.hydro:1147
+        // @loc layout.hydro:1155
             t0 = mem64[stack + frame.l35]
             if t0 <=s 0 then
                 goto .L143
@@ -7027,7 +7069,7 @@ assign_w_header_bar:
             if t0 == 0 then
                 goto .L143
             end
-        // @loc layout.hydro:1148
+        // @loc layout.hydro:1156
             a0 = 0
             t0 = mem64[stack + frame.l43]
             mem64[stack + frame.e0] = t0
@@ -7041,27 +7083,27 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
-        // @loc layout.hydro:1149
+        // @loc layout.hydro:1157
             t0 = mem64[stack + frame.l45]
             if t0 >s 0 then
-        // @loc layout.hydro:1150
+        // @loc layout.hydro:1158
             t0 = mem64[stack + frame.l35]
             t1 = mem64[stack + frame.l30]
             if t0 >=s t1 then
-        // @loc layout.hydro:1151
+        // @loc layout.hydro:1159
             t0 = mem64[stack + frame.l43]
             t1 = mem64[stack + frame.l45]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l43] = t0
             else
-        // @loc layout.hydro:1153
+        // @loc layout.hydro:1161
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.l45]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l40] = t0
-        // @loc layout.hydro:1154
+        // @loc layout.hydro:1162
             t0 = mem64[stack + frame.l35]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l40]
@@ -7075,7 +7117,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l46] = t0
-        // @loc layout.hydro:1155
+        // @loc layout.hydro:1163
             t0 = mem64[stack + frame.l46]
             t1 = mem64[stack + frame.l41]
             t0 -= t1
@@ -7085,14 +7127,14 @@ assign_w_header_bar:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:1156
+        // @loc layout.hydro:1164
             t0 = mem64[stack + frame.l46]
             mem64[stack + frame.l41] = t0
             end
             end
             .L143:
             .L142:
-        // @loc layout.hydro:1160
+        // @loc layout.hydro:1168
             t0 = mem64[stack + frame.l43]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -7117,44 +7159,44 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:1161
+        // @loc layout.hydro:1169
             t0 = mem64[stack + frame.l37]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
             .L139:
-        // @loc layout.hydro:1163
+        // @loc layout.hydro:1171
             t0 = smem32[r_s3 + 16]
             r_s2 := t0
             goto .L137
             .L138:
             end
-        // @loc layout.hydro:1166
+        // @loc layout.hydro:1174
             t0 = mem64[stack + frame.l36]
             t1 = mem64[stack + frame.l26]
             if t0 >s t1 then
-        // @loc layout.hydro:1167
+        // @loc layout.hydro:1175
             t0 = mem64[stack + frame.l26]
             mem64[stack + frame.l36] = t0
             end
-        // @loc layout.hydro:1170
+        // @loc layout.hydro:1178
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:1171
+        // @loc layout.hydro:1179
             t0 = mem64[stack + frame.l4]
             t0 += 276
             t0 = mem8[t0 + 4]
             if t0 == 0 then
-        // @loc layout.hydro:1172
+        // @loc layout.hydro:1180
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l47] = t0
             else
-        // @loc layout.hydro:1173
+        // @loc layout.hydro:1181
             t0 = mem64[stack + frame.l4]
             t0 += 276
             t0 = mem8[t0 + 4]
             if t0 == 3 then
-        // @loc layout.hydro:1174
+        // @loc layout.hydro:1182
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l26]
@@ -7168,7 +7210,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
             else
-        // @loc layout.hydro:1177
+        // @loc layout.hydro:1185
             t0 = mem64[stack + frame.l4]
             t0 += 244
             t0 = smem32[t0]
@@ -7182,7 +7224,7 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l48] = t0
-        // @loc layout.hydro:1178
+        // @loc layout.hydro:1186
             t0 = mem64[stack + frame.l48]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l36]
@@ -7192,58 +7234,58 @@ assign_w_header_bar:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:1179
+        // @loc layout.hydro:1187
             t0 = mem64[stack + frame.l47]
             t1 = mem64[stack + frame.l36]
             t0 += t1
             t0 = sext32(t0)
             t1 = mem64[stack + frame.l10]
             if t0 >s t1 then
-        // @loc layout.hydro:1180
+        // @loc layout.hydro:1188
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l36]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
             end
-        // @loc layout.hydro:1182
+        // @loc layout.hydro:1190
             t0 = mem64[stack + frame.l47]
             t1 = mem64[stack + frame.l9]
             if t0 <s t1 then
-        // @loc layout.hydro:1183
+        // @loc layout.hydro:1191
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l47] = t0
             end
             end
             end
-        // @loc layout.hydro:1187
+        // @loc layout.hydro:1195
             t0 = 0
             mem64[stack + frame.l49] = t0
-        // @loc layout.hydro:1188
+        // @loc layout.hydro:1196
             t0 = 0
             mem64[stack + frame.l50] = t0
-        // @loc layout.hydro:1189
+        // @loc layout.hydro:1197
             t0 = 0
             mem64[stack + frame.l51] = t0
-        // @loc layout.hydro:1190
+        // @loc layout.hydro:1198
             t0 = 0
             mem64[stack + frame.l52] = t0
-        // @loc layout.hydro:1191
+        // @loc layout.hydro:1199
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s2 := t0
-        // @loc layout.hydro:1192
+        // @loc layout.hydro:1200
             .L144:
             if r_s2 <s 0 then
                 goto .L145
             end
-        // @loc layout.hydro:1193
+        // @loc layout.hydro:1201
             a0 := r_s0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:1194
+        // @loc layout.hydro:1202
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
@@ -7259,7 +7301,7 @@ assign_w_header_bar:
                 goto .L146
             end
             .L147:
-        // @loc layout.hydro:1195
+        // @loc layout.hydro:1203
             t0 := r_s1
             t0 += 276
             t0 += 32
@@ -7288,7 +7330,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:1196
+        // @loc layout.hydro:1204
             t0 = mem64[stack + frame.l34]
             if t0 <=s 0 then
                 goto .L148
@@ -7303,7 +7345,7 @@ assign_w_header_bar:
             if t0 <=u 0 then
                 goto .L148
             end
-        // @loc layout.hydro:1197
+        // @loc layout.hydro:1205
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -7313,7 +7355,7 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l49] = t0
-        // @loc layout.hydro:1198
+        // @loc layout.hydro:1206
             t0 = mem64[stack + frame.l34]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l49]
@@ -7327,7 +7369,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l55] = t0
-        // @loc layout.hydro:1199
+        // @loc layout.hydro:1207
             t0 = mem64[stack + frame.l55]
             t1 = mem64[stack + frame.l50]
             t0 -= t1
@@ -7337,10 +7379,10 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:1200
+        // @loc layout.hydro:1208
             t0 = mem64[stack + frame.l55]
             mem64[stack + frame.l50] = t0
-        // @loc layout.hydro:1201
+        // @loc layout.hydro:1209
             a0 = mem64[stack + frame.l54]
             t0 := r_s1
             t0 += 276
@@ -7357,7 +7399,7 @@ assign_w_header_bar:
             mem64[stack + frame.l54] = t0
             goto .L149
             .L148:
-        // @loc layout.hydro:1202
+        // @loc layout.hydro:1210
             t0 = mem64[stack + frame.l35]
             if t0 <=s 0 then
                 goto .L150
@@ -7373,7 +7415,7 @@ assign_w_header_bar:
             if t0 == 0 then
                 goto .L150
             end
-        // @loc layout.hydro:1203
+        // @loc layout.hydro:1211
             a0 = 0
             t0 = mem64[stack + frame.l54]
             mem64[stack + frame.e0] = t0
@@ -7387,27 +7429,27 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l56] = t0
-        // @loc layout.hydro:1204
+        // @loc layout.hydro:1212
             t0 = mem64[stack + frame.l56]
             if t0 >s 0 then
-        // @loc layout.hydro:1205
+        // @loc layout.hydro:1213
             t0 = mem64[stack + frame.l35]
             t1 = mem64[stack + frame.l30]
             if t0 >=s t1 then
-        // @loc layout.hydro:1206
+        // @loc layout.hydro:1214
             t0 = mem64[stack + frame.l54]
             t1 = mem64[stack + frame.l56]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l54] = t0
             else
-        // @loc layout.hydro:1208
+        // @loc layout.hydro:1216
             t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.l56]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l51] = t0
-        // @loc layout.hydro:1209
+        // @loc layout.hydro:1217
             t0 = mem64[stack + frame.l35]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l51]
@@ -7421,7 +7463,7 @@ assign_w_header_bar:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l57] = t0
-        // @loc layout.hydro:1210
+        // @loc layout.hydro:1218
             t0 = mem64[stack + frame.l57]
             t1 = mem64[stack + frame.l52]
             t0 -= t1
@@ -7431,14 +7473,14 @@ assign_w_header_bar:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:1211
+        // @loc layout.hydro:1219
             t0 = mem64[stack + frame.l57]
             mem64[stack + frame.l52] = t0
             end
             end
             .L150:
             .L149:
-        // @loc layout.hydro:1215
+        // @loc layout.hydro:1223
             t0 = mem64[stack + frame.l47]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -7450,7 +7492,7 @@ assign_w_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l58] = t0
-        // @loc layout.hydro:1216
+        // @loc layout.hydro:1224
             t0 = mem64[stack + frame.l58]
             t1 = mem64[stack + frame.l54]
             t0 += t1
@@ -7469,7 +7511,7 @@ assign_w_header_bar:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
-        // @loc layout.hydro:1217
+        // @loc layout.hydro:1225
             a0 = 0
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
@@ -7490,13 +7532,13 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l54] = t0
             end
-        // @loc layout.hydro:1219
+        // @loc layout.hydro:1227
             a0 := r_s0
             a1 := r_s2
             a2 = mem64[stack + frame.l58]
             a3 = mem64[stack + frame.l54]
             invoke assign_x_w
-        // @loc layout.hydro:1220
+        // @loc layout.hydro:1228
             t0 = mem64[stack + frame.l54]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -7525,7 +7567,7 @@ assign_w_header_bar:
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
             .L146:
-        // @loc layout.hydro:1222
+        // @loc layout.hydro:1230
             t0 = smem32[r_s1 + 16]
             r_s2 := t0
             goto .L144
@@ -7535,20 +7577,20 @@ assign_w_header_bar:
         ret
     end
 
-// @hydro-local assign_w_split_pane tree *types.Tree layout.hydro 1226 1 0 0 8 7
-// @hydro-local assign_w_split_pane node_id i32 layout.hydro 1226 0 0 0 4 3
-// @hydro-local assign_w_split_pane ix i32 layout.hydro 1226 0 0 8 4 3
-// @hydro-local assign_w_split_pane iw i32 layout.hydro 1226 1 4 0 4 7
-// @hydro-local assign_w_split_pane n const*types.Node layout.hydro 1227 0 0 16 8 2
-// @hydro-local assign_w_split_pane c0 i32 layout.hydro 1228 0 0 24 4 2
-// @hydro-local assign_w_split_pane c1 i32 layout.hydro 1230 1 3 0 4 6
-// @hydro-local assign_w_split_pane extra i32 layout.hydro 1234 1 1 0 4 6
-// @hydro-local assign_w_split_pane nx i32 layout.hydro 1236 0 0 32 4 2
-// @hydro-local assign_w_split_pane vis0 bool layout.hydro 1242 0 0 40 1 2
-// @hydro-local assign_w_split_pane vis1 bool layout.hydro 1243 0 0 48 1 2
-// @hydro-local assign_w_split_pane split i32 layout.hydro 1260 1 2 0 4 6
-// @hydro-local assign_w_split_pane ch0 const*types.Node layout.hydro 1263 0 0 56 8 2
-// @loc layout.hydro:1226
+// @hydro-local assign_w_split_pane tree *types.Tree layout.hydro 1234 1 0 0 8 7
+// @hydro-local assign_w_split_pane node_id i32 layout.hydro 1234 0 0 0 4 3
+// @hydro-local assign_w_split_pane ix i32 layout.hydro 1234 0 0 8 4 3
+// @hydro-local assign_w_split_pane iw i32 layout.hydro 1234 1 4 0 4 7
+// @hydro-local assign_w_split_pane n const*types.Node layout.hydro 1235 0 0 16 8 2
+// @hydro-local assign_w_split_pane c0 i32 layout.hydro 1236 0 0 24 4 2
+// @hydro-local assign_w_split_pane c1 i32 layout.hydro 1238 1 3 0 4 6
+// @hydro-local assign_w_split_pane extra i32 layout.hydro 1242 1 1 0 4 6
+// @hydro-local assign_w_split_pane nx i32 layout.hydro 1244 0 0 32 4 2
+// @hydro-local assign_w_split_pane vis0 bool layout.hydro 1250 0 0 40 1 2
+// @hydro-local assign_w_split_pane vis1 bool layout.hydro 1251 0 0 48 1 2
+// @hydro-local assign_w_split_pane split i32 layout.hydro 1268 1 2 0 4 6
+// @hydro-local assign_w_split_pane ch0 const*types.Node layout.hydro 1271 0 0 56 8 2
+// @loc layout.hydro:1234
 align 4
 assign_w_split_pane:
     do
@@ -7566,59 +7608,59 @@ assign_w_split_pane:
             mem64[stack + frame.l2] = t0
             r_s4 := a3
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:1227
+        // @loc layout.hydro:1235
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:1228
+        // @loc layout.hydro:1236
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:1229
+        // @loc layout.hydro:1237
             t0 = mem64[stack + frame.l5]
             if t0 <s 0 then
             goto .ret
             end
-        // @loc layout.hydro:1230
+        // @loc layout.hydro:1238
             a0 := r_s0
             a1 = mem64[stack + frame.l5]
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 16]
             r_s3 := t0
-        // @loc layout.hydro:1233
+        // @loc layout.hydro:1241
             if r_s3 >=s 0 then
-        // @loc layout.hydro:1234
+        // @loc layout.hydro:1242
             a0 := r_s0
             a1 := r_s3
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 16]
             r_s1 := t0
-        // @loc layout.hydro:1235
+        // @loc layout.hydro:1243
             .L151:
             if r_s1 <s 0 then
                 goto .L152
             end
-        // @loc layout.hydro:1236
+        // @loc layout.hydro:1244
             a0 := r_s0
             a1 := r_s1
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1237
+        // @loc layout.hydro:1245
             a0 := r_s0
             a1 := r_s1
             invoke hide_subtree
-        // @loc layout.hydro:1238
+        // @loc layout.hydro:1246
             r_s1 = mem64[stack + frame.l8]
             goto .L151
             .L152:
             end
-        // @loc layout.hydro:1242
+        // @loc layout.hydro:1250
             a0 := r_s0
             a1 = mem64[stack + frame.l5]
             invoke types.node_const
@@ -7632,7 +7674,7 @@ assign_w_split_pane:
                 t0 = 0
             end
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:1243
+        // @loc layout.hydro:1251
             t0 := r_s3
             t1 = 0
             if t0 >=s t1 then
@@ -7657,123 +7699,123 @@ assign_w_split_pane:
             end
             .L153:
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:1245
-            t0 = mem64[stack + frame.l9]
-            if t0 ~= 0 then
-                goto .L154
-            end
-            t0 = mem64[stack + frame.l10]
-            if t0 ~= 0 then
-                goto .L154
-            end
-        // @loc layout.hydro:1246
-            a0 := r_s0
-            a1 = mem64[stack + frame.l5]
-            invoke hide_subtree
-        // @loc layout.hydro:1247
-            if r_s3 >=s 0 then
-            a0 := r_s0
-            a1 := r_s3
-            invoke hide_subtree
-            end
-        // @loc layout.hydro:1248
-            goto .ret
-            goto .L155
-            .L154:
-        // @loc layout.hydro:1249
-            t0 = mem64[stack + frame.l9]
-            if t0 == 0 then
-                goto .L156
-            end
-            t0 = mem64[stack + frame.l10]
-            if t0 ~= 0 then
-                goto .L156
-            end
-        // @loc layout.hydro:1250
-            a0 := r_s0
-            a1 = mem64[stack + frame.l5]
-            a2 = mem64[stack + frame.l2]
-            a3 := r_s4
-            invoke assign_x_w
-        // @loc layout.hydro:1251
-            if r_s3 >=s 0 then
-            a0 := r_s0
-            a1 := r_s3
-            invoke hide_subtree
-            end
-        // @loc layout.hydro:1252
-            goto .ret
-            goto .L157
-            .L156:
         // @loc layout.hydro:1253
             t0 = mem64[stack + frame.l9]
             if t0 ~= 0 then
-                goto .L158
+                goto .L154
             end
             t0 = mem64[stack + frame.l10]
-            if t0 == 0 then
-                goto .L158
+            if t0 ~= 0 then
+                goto .L154
             end
         // @loc layout.hydro:1254
             a0 := r_s0
             a1 = mem64[stack + frame.l5]
             invoke hide_subtree
         // @loc layout.hydro:1255
+            if r_s3 >=s 0 then
+            a0 := r_s0
+            a1 := r_s3
+            invoke hide_subtree
+            end
+        // @loc layout.hydro:1256
+            goto .ret
+            goto .L155
+            .L154:
+        // @loc layout.hydro:1257
+            t0 = mem64[stack + frame.l9]
+            if t0 == 0 then
+                goto .L156
+            end
+            t0 = mem64[stack + frame.l10]
+            if t0 ~= 0 then
+                goto .L156
+            end
+        // @loc layout.hydro:1258
+            a0 := r_s0
+            a1 = mem64[stack + frame.l5]
+            a2 = mem64[stack + frame.l2]
+            a3 := r_s4
+            invoke assign_x_w
+        // @loc layout.hydro:1259
+            if r_s3 >=s 0 then
+            a0 := r_s0
+            a1 := r_s3
+            invoke hide_subtree
+            end
+        // @loc layout.hydro:1260
+            goto .ret
+            goto .L157
+            .L156:
+        // @loc layout.hydro:1261
+            t0 = mem64[stack + frame.l9]
+            if t0 ~= 0 then
+                goto .L158
+            end
+            t0 = mem64[stack + frame.l10]
+            if t0 == 0 then
+                goto .L158
+            end
+        // @loc layout.hydro:1262
+            a0 := r_s0
+            a1 = mem64[stack + frame.l5]
+            invoke hide_subtree
+        // @loc layout.hydro:1263
             a0 := r_s0
             a1 := r_s3
             a2 = mem64[stack + frame.l2]
             a3 := r_s4
             invoke assign_x_w
-        // @loc layout.hydro:1256
+        // @loc layout.hydro:1264
             goto .ret
             .L158:
             .L157:
             .L155:
-        // @loc layout.hydro:1259
+        // @loc layout.hydro:1267
             t0 = mem64[stack + frame.l4]
             t0 += 276
             t0 = mem8[t0 + 1]
             if t0 == 1 then
-        // @loc layout.hydro:1260
+        // @loc layout.hydro:1268
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 180]
             r_s2 := t0
-        // @loc layout.hydro:1261
+        // @loc layout.hydro:1269
             if r_s2 <=s 0 then
             r_s2 = 220
             end
-        // @loc layout.hydro:1262
+        // @loc layout.hydro:1270
             t0 = mem64[stack + frame.l4]
             t0 = mem16[t0 + 28]
             t1 = 32
             t0 &= t1
             if t0 == 0 then
-        // @loc layout.hydro:1263
+        // @loc layout.hydro:1271
             a0 := r_s0
             a1 = mem64[stack + frame.l5]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1264
+        // @loc layout.hydro:1272
             t0 = mem64[stack + frame.l12]
             t0 += 276
             t0 += 32
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:1265
+        // @loc layout.hydro:1273
             t0 = mem64[stack + frame.l12]
             t0 += 276
             t0 += 32
             t0 = smem32[t0 + 4]
             r_s2 := t0
             else
-        // @loc layout.hydro:1266
+        // @loc layout.hydro:1274
             t0 = mem64[stack + frame.l12]
             t0 += 276
             t0 += 32
             t0 = mem8[t0]
             if t0 == 2 then
-        // @loc layout.hydro:1267
+        // @loc layout.hydro:1275
             t0 = mem64[stack + frame.l12]
             t0 += 276
             t0 += 32
@@ -7787,7 +7829,7 @@ assign_w_split_pane:
             end
             end
             end
-        // @loc layout.hydro:1270
+        // @loc layout.hydro:1278
             t0 := r_s4
             t0 -= 48
             t0 = sext32(t0)
@@ -7803,7 +7845,7 @@ assign_w_split_pane:
             t0 = sext32(t0)
             r_s2 := t0
             end
-        // @loc layout.hydro:1271
+        // @loc layout.hydro:1279
             if r_s2 >=s 48 then
                 goto .L159
             end
@@ -7815,13 +7857,13 @@ assign_w_split_pane:
             end
             r_s2 = 48
             .L159:
-        // @loc layout.hydro:1272
+        // @loc layout.hydro:1280
             a0 := r_s0
             a1 = mem64[stack + frame.l5]
             a2 = mem64[stack + frame.l2]
             a3 := r_s2
             invoke assign_x_w
-        // @loc layout.hydro:1273
+        // @loc layout.hydro:1281
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -7848,13 +7890,13 @@ assign_w_split_pane:
             a2 = mem64[stack + frame.e2]
             invoke assign_x_w
             else
-        // @loc layout.hydro:1275
+        // @loc layout.hydro:1283
             a0 := r_s0
             a1 = mem64[stack + frame.l5]
             a2 = mem64[stack + frame.l2]
             a3 := r_s4
             invoke assign_x_w
-        // @loc layout.hydro:1276
+        // @loc layout.hydro:1284
             a0 := r_s0
             a1 := r_s3
             a2 = mem64[stack + frame.l2]
@@ -7866,37 +7908,37 @@ assign_w_split_pane:
         ret
     end
 
-// @hydro-local compute_grid_tracks tree const*types.Tree layout.hydro 1280 0 0 0 8 3
-// @hydro-local compute_grid_tracks node_id i32 layout.hydro 1280 0 0 8 4 3
-// @hydro-local compute_grid_tracks cols i32 layout.hydro 1280 0 0 16 4 3
-// @hydro-local compute_grid_tracks iw i32 layout.hydro 1280 0 0 24 4 3
-// @hydro-local compute_grid_tracks track_w *i32 layout.hydro 1280 1 1 0 8 7
-// @hydro-local compute_grid_tracks n const*types.Node layout.hydro 1281 0 0 32 8 2
-// @hydro-local compute_grid_tracks st const*types.ComputedStyle layout.hydro 1282 0 0 40 8 2
-// @hydro-local compute_grid_tracks fixed_sum i32 layout.hydro 1283 0 0 48 4 2
-// @hydro-local compute_grid_tracks fr_sum i32 layout.hydro 1284 1 3 0 4 6
-// @hydro-local compute_grid_tracks col_min [16]i32 layout.hydro 1285 0 0 56 64 2
-// @hydro-local compute_grid_tracks k u64 layout.hydro 1286 0 0 120 8 0
-// @hydro-local compute_grid_tracks k i32 layout.hydro 1289 0 0 128 4 0
-// @hydro-local compute_grid_tracks fv i32 layout.hydro 1294 0 0 136 4 2
-// @hydro-local compute_grid_tracks col_idx i32 layout.hydro 1305 0 0 144 4 2
-// @hydro-local compute_grid_tracks c i32 layout.hydro 1306 0 0 152 4 2
-// @hydro-local compute_grid_tracks ch const*types.Node layout.hydro 1308 0 0 160 8 2
-// @hydro-local compute_grid_tracks cmw i32 layout.hydro 1311 0 0 168 4 2
-// @hydro-local compute_grid_tracks total_gaps i32 layout.hydro 1323 0 0 176 4 2
-// @hydro-local compute_grid_tracks rem_w i32 layout.hydro 1324 1 2 0 4 6
-// @hydro-local compute_grid_tracks changed bool layout.hydro 1328 0 0 184 1 2
-// @hydro-local compute_grid_tracks k i32 layout.hydro 1331 1 0 0 4 4
-// @hydro-local compute_grid_tracks fv i32 layout.hydro 1333 1 4 0 4 6
-// @hydro-local compute_grid_tracks share i32 layout.hydro 1334 0 0 192 4 2
-// @hydro-local compute_grid_tracks locked i32 layout.hydro 1336 0 0 200 4 2
-// @hydro-local compute_grid_tracks last_fr i32 layout.hydro 1349 0 0 208 4 2
-// @hydro-local compute_grid_tracks k i32 layout.hydro 1350 0 0 216 4 0
-// @hydro-local compute_grid_tracks fr_used i32 layout.hydro 1353 0 0 224 4 2
-// @hydro-local compute_grid_tracks k i32 layout.hydro 1354 0 0 232 4 0
-// @hydro-local compute_grid_tracks fv i32 layout.hydro 1356 0 0 240 4 2
-// @hydro-local compute_grid_tracks w i32 layout.hydro 1360 0 0 248 4 2
-// @loc layout.hydro:1280
+// @hydro-local compute_grid_tracks tree const*types.Tree layout.hydro 1288 0 0 0 8 3
+// @hydro-local compute_grid_tracks node_id i32 layout.hydro 1288 0 0 8 4 3
+// @hydro-local compute_grid_tracks cols i32 layout.hydro 1288 0 0 16 4 3
+// @hydro-local compute_grid_tracks iw i32 layout.hydro 1288 0 0 24 4 3
+// @hydro-local compute_grid_tracks track_w *i32 layout.hydro 1288 1 1 0 8 7
+// @hydro-local compute_grid_tracks n const*types.Node layout.hydro 1289 0 0 32 8 2
+// @hydro-local compute_grid_tracks st const*types.ComputedStyle layout.hydro 1290 0 0 40 8 2
+// @hydro-local compute_grid_tracks fixed_sum i32 layout.hydro 1291 0 0 48 4 2
+// @hydro-local compute_grid_tracks fr_sum i32 layout.hydro 1292 1 3 0 4 6
+// @hydro-local compute_grid_tracks col_min [16]i32 layout.hydro 1293 0 0 56 64 2
+// @hydro-local compute_grid_tracks k u64 layout.hydro 1294 0 0 120 8 0
+// @hydro-local compute_grid_tracks k i32 layout.hydro 1297 0 0 128 4 0
+// @hydro-local compute_grid_tracks fv i32 layout.hydro 1302 0 0 136 4 2
+// @hydro-local compute_grid_tracks col_idx i32 layout.hydro 1313 0 0 144 4 2
+// @hydro-local compute_grid_tracks c i32 layout.hydro 1314 0 0 152 4 2
+// @hydro-local compute_grid_tracks ch const*types.Node layout.hydro 1316 0 0 160 8 2
+// @hydro-local compute_grid_tracks cmw i32 layout.hydro 1319 0 0 168 4 2
+// @hydro-local compute_grid_tracks total_gaps i32 layout.hydro 1331 0 0 176 4 2
+// @hydro-local compute_grid_tracks rem_w i32 layout.hydro 1332 1 2 0 4 6
+// @hydro-local compute_grid_tracks changed bool layout.hydro 1336 0 0 184 1 2
+// @hydro-local compute_grid_tracks k i32 layout.hydro 1339 1 0 0 4 4
+// @hydro-local compute_grid_tracks fv i32 layout.hydro 1341 1 4 0 4 6
+// @hydro-local compute_grid_tracks share i32 layout.hydro 1342 0 0 192 4 2
+// @hydro-local compute_grid_tracks locked i32 layout.hydro 1344 0 0 200 4 2
+// @hydro-local compute_grid_tracks last_fr i32 layout.hydro 1357 0 0 208 4 2
+// @hydro-local compute_grid_tracks k i32 layout.hydro 1358 0 0 216 4 0
+// @hydro-local compute_grid_tracks fr_used i32 layout.hydro 1361 0 0 224 4 2
+// @hydro-local compute_grid_tracks k i32 layout.hydro 1362 0 0 232 4 0
+// @hydro-local compute_grid_tracks fv i32 layout.hydro 1364 0 0 240 4 2
+// @hydro-local compute_grid_tracks w i32 layout.hydro 1368 0 0 248 4 2
+// @loc layout.hydro:1288
 align 4
 compute_grid_tracks:
     do
@@ -7923,23 +7965,23 @@ compute_grid_tracks:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:1281
+        // @loc layout.hydro:1289
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:1282
+        // @loc layout.hydro:1290
             t0 = mem64[stack + frame.l5]
             t0 += 276
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:1283
+        // @loc layout.hydro:1291
             t0 = 0
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:1284
+        // @loc layout.hydro:1292
             r_s3 = 0
-        // @loc layout.hydro:1285
-        // @loc layout.hydro:1286
+        // @loc layout.hydro:1293
+        // @loc layout.hydro:1294
             t0 = 0
             mem64[stack + frame.l10] = t0
             t0 = 16
@@ -7950,7 +7992,7 @@ compute_grid_tracks:
             if t0 >=u t1 then
                 goto .L162
             end
-        // @loc layout.hydro:1287
+        // @loc layout.hydro:1295
             addr_stack @t0, frame.l9
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l10]
@@ -7967,7 +8009,7 @@ compute_grid_tracks:
             mem64[stack + frame.l10] = t0
             goto .L160
             .L162:
-        // @loc layout.hydro:1289
+        // @loc layout.hydro:1297
             t0 = 0
             mem64[stack + frame.l11] = t0
             t0 = mem64[stack + frame.l2]
@@ -7978,7 +8020,7 @@ compute_grid_tracks:
             if t0 >=s t1 then
                 goto .L165
             end
-        // @loc layout.hydro:1290
+        // @loc layout.hydro:1298
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l6]
@@ -8000,7 +8042,7 @@ compute_grid_tracks:
             if t0 ~= 0 then
                 goto .L166
             end
-        // @loc layout.hydro:1291
+        // @loc layout.hydro:1299
             t0 := r_s1
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l11]
@@ -8018,7 +8060,7 @@ compute_grid_tracks:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc layout.hydro:1292
+        // @loc layout.hydro:1300
             t0 = mem64[stack + frame.l11]
             t0 = smem32[r_s1 + t0 * 4]
             t1 := t0
@@ -8028,10 +8070,10 @@ compute_grid_tracks:
             mem64[stack + frame.l7] = t0
             goto .L167
             .L166:
-        // @loc layout.hydro:1294
+        // @loc layout.hydro:1302
             t0 = 1
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1295
+        // @loc layout.hydro:1303
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l6]
@@ -8053,7 +8095,7 @@ compute_grid_tracks:
             if t0 <=s 0 then
                 goto .L168
             end
-        // @loc layout.hydro:1296
+        // @loc layout.hydro:1304
             t0 = mem64[stack + frame.l6]
             t0 += 216
             mem64[stack + frame.e1] = t0
@@ -8064,7 +8106,7 @@ compute_grid_tracks:
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l12] = t0
             .L168:
-        // @loc layout.hydro:1298
+        // @loc layout.hydro:1306
             t0 := r_s1
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l11]
@@ -8077,7 +8119,7 @@ compute_grid_tracks:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc layout.hydro:1299
+        // @loc layout.hydro:1307
             t0 = mem64[stack + frame.l12]
             r_s3 += t0
             r_s3 = sext32(r_s3)
@@ -8089,37 +8131,37 @@ compute_grid_tracks:
             mem64[stack + frame.l11] = t0
             goto .L163
             .L165:
-        // @loc layout.hydro:1304
+        // @loc layout.hydro:1312
             if r_s3 >s 0 then
-        // @loc layout.hydro:1305
+        // @loc layout.hydro:1313
             t0 = 0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:1306
+        // @loc layout.hydro:1314
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:1307
+        // @loc layout.hydro:1315
             .L169:
             t0 = mem64[stack + frame.l14]
             if t0 <s 0 then
                 goto .L170
             end
-        // @loc layout.hydro:1308
+        // @loc layout.hydro:1316
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l14]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:1309
+        // @loc layout.hydro:1317
             t0 = mem64[stack + frame.l15]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1310
+        // @loc layout.hydro:1318
             t0 = mem64[stack + frame.l13]
             t0 = smem32[r_s1 + t0 * 4]
             if t0 <s 0 then
-        // @loc layout.hydro:1311
+        // @loc layout.hydro:1319
             t0 = mem64[stack + frame.l15]
             t0 = smem32[t0 + 232]
             mem64[stack + frame.e0] = t0
@@ -8141,7 +8183,7 @@ compute_grid_tracks:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1312
+        // @loc layout.hydro:1320
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
@@ -8150,7 +8192,7 @@ compute_grid_tracks:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >s t1 then
-        // @loc layout.hydro:1313
+        // @loc layout.hydro:1321
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
@@ -8163,12 +8205,12 @@ compute_grid_tracks:
             mem32[t1] = t0
             end
             end
-        // @loc layout.hydro:1316
+        // @loc layout.hydro:1324
             t0 = mem64[stack + frame.l13]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:1317
+        // @loc layout.hydro:1325
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.l2]
             if t0 >=s t1 then
@@ -8176,14 +8218,14 @@ compute_grid_tracks:
             mem64[stack + frame.l13] = t0
             end
             end
-        // @loc layout.hydro:1319
+        // @loc layout.hydro:1327
             t0 = mem64[stack + frame.l15]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l14] = t0
             goto .L169
             .L170:
             end
-        // @loc layout.hydro:1323
+        // @loc layout.hydro:1331
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 28]
             mem64[stack + frame.e0] = t0
@@ -8195,7 +8237,7 @@ compute_grid_tracks:
             t0 *= t1
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:1324
+        // @loc layout.hydro:1332
             a0 = 0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.l7]
@@ -8209,12 +8251,12 @@ compute_grid_tracks:
             t0 := r0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:1327
+        // @loc layout.hydro:1335
             if r_s3 >s 0 then
-        // @loc layout.hydro:1328
+        // @loc layout.hydro:1336
             t0 = 1
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:1329
+        // @loc layout.hydro:1337
             .L171:
             t0 = mem64[stack + frame.l19]
             if t0 == 0 then
@@ -8223,10 +8265,10 @@ compute_grid_tracks:
             if r_s3 <=s 0 then
                 goto .L172
             end
-        // @loc layout.hydro:1330
+        // @loc layout.hydro:1338
             t0 = 0
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:1331
+        // @loc layout.hydro:1339
             t0 = 0
             r_s0 := t0
             t0 = mem64[stack + frame.l2]
@@ -8236,7 +8278,7 @@ compute_grid_tracks:
             if r_s0 >=s t1 then
                 goto .L175
             end
-        // @loc layout.hydro:1332
+        // @loc layout.hydro:1340
             t0 := r_s0
             t0 = smem32[r_s1 + t0 * 4]
             if t0 >=s 0 then
@@ -8248,13 +8290,13 @@ compute_grid_tracks:
             if t0 <=s 0 then
                 goto .L176
             end
-        // @loc layout.hydro:1333
+        // @loc layout.hydro:1341
             t0 := r_s0
             t0 = smem32[r_s1 + t0 * 4]
             t0 = -t0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:1334
+        // @loc layout.hydro:1342
             t0 := r_s2
             mem64[stack + frame.e1] = t0
             t0 := r_s4
@@ -8268,7 +8310,7 @@ compute_grid_tracks:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:1335
+        // @loc layout.hydro:1343
             t0 = mem64[stack + frame.l22]
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -8277,7 +8319,7 @@ compute_grid_tracks:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 <s t1 then
-        // @loc layout.hydro:1336
+        // @loc layout.hydro:1344
             t0 := r_s0
             addr_stack @t1, frame.l9
             t0 = smem32[t1 + t0 * 4]
@@ -8287,22 +8329,22 @@ compute_grid_tracks:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:1337
+        // @loc layout.hydro:1345
             t0 := r_s0
             t1 := t0
             t0 = mem64[stack + frame.l23]
             mem32[r_s1 + t1 * 4] = t0
-        // @loc layout.hydro:1338
+        // @loc layout.hydro:1346
             t0 = mem64[stack + frame.l23]
             r_s2 -= t0
             r_s2 = sext32(r_s2)
-        // @loc layout.hydro:1339
+        // @loc layout.hydro:1347
             r_s3 -= r_s4
             r_s3 = sext32(r_s3)
-        // @loc layout.hydro:1340
+        // @loc layout.hydro:1348
             t0 = 1
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:1341
+        // @loc layout.hydro:1349
             goto .L175
             end
             .L176:
@@ -8314,14 +8356,14 @@ compute_grid_tracks:
             goto .L171
             .L172:
             end
-        // @loc layout.hydro:1348
+        // @loc layout.hydro:1356
             if r_s3 >s 0 then
-        // @loc layout.hydro:1349
+        // @loc layout.hydro:1357
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
-        // @loc layout.hydro:1350
+        // @loc layout.hydro:1358
             t0 = 0
             mem64[stack + frame.l25] = t0
             t0 = mem64[stack + frame.l2]
@@ -8332,7 +8374,7 @@ compute_grid_tracks:
             if t0 >=s t1 then
                 goto .L179
             end
-        // @loc layout.hydro:1351
+        // @loc layout.hydro:1359
             t0 = mem64[stack + frame.l25]
             t0 = smem32[r_s1 + t0 * 4]
             if t0 <s 0 then
@@ -8346,10 +8388,10 @@ compute_grid_tracks:
             mem64[stack + frame.l25] = t0
             goto .L177
             .L179:
-        // @loc layout.hydro:1353
+        // @loc layout.hydro:1361
             t0 = 0
             mem64[stack + frame.l26] = t0
-        // @loc layout.hydro:1354
+        // @loc layout.hydro:1362
             t0 = 0
             mem64[stack + frame.l27] = t0
             t0 = mem64[stack + frame.l2]
@@ -8360,21 +8402,21 @@ compute_grid_tracks:
             if t0 >=s t1 then
                 goto .L182
             end
-        // @loc layout.hydro:1355
+        // @loc layout.hydro:1363
             t0 = mem64[stack + frame.l27]
             t0 = smem32[r_s1 + t0 * 4]
             if t0 <s 0 then
-        // @loc layout.hydro:1356
+        // @loc layout.hydro:1364
             t0 = mem64[stack + frame.l27]
             t0 = smem32[r_s1 + t0 * 4]
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:1357
+        // @loc layout.hydro:1365
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.l24]
             if t0 == t1 then
-        // @loc layout.hydro:1358
+        // @loc layout.hydro:1366
             t0 := r_s1
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l27]
@@ -8394,7 +8436,7 @@ compute_grid_tracks:
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
             else
-        // @loc layout.hydro:1360
+        // @loc layout.hydro:1368
             t0 := r_s2
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l28]
@@ -8408,12 +8450,12 @@ compute_grid_tracks:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
-        // @loc layout.hydro:1361
+        // @loc layout.hydro:1369
             t0 = mem64[stack + frame.l27]
             t1 := t0
             t0 = mem64[stack + frame.l29]
             mem32[r_s1 + t1 * 4] = t0
-        // @loc layout.hydro:1362
+        // @loc layout.hydro:1370
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.l29]
             t0 += t1
@@ -8434,22 +8476,22 @@ compute_grid_tracks:
         ret
     end
 
-// @hydro-local assign_w_grid tree *types.Tree layout.hydro 1369 0 0 0 8 3
-// @hydro-local assign_w_grid node_id i32 layout.hydro 1369 0 0 8 4 3
-// @hydro-local assign_w_grid ix i32 layout.hydro 1369 0 0 16 4 3
-// @hydro-local assign_w_grid iw i32 layout.hydro 1369 0 0 24 4 3
-// @hydro-local assign_w_grid n const*types.Node layout.hydro 1370 0 0 32 8 2
-// @hydro-local assign_w_grid st const*types.ComputedStyle layout.hydro 1371 0 0 40 8 2
-// @hydro-local assign_w_grid cols i32 layout.hydro 1372 0 0 48 4 2
-// @hydro-local assign_w_grid track_w [16]i32 layout.hydro 1377 0 0 56 64 2
-// @hydro-local assign_w_grid col_idx i32 layout.hydro 1380 1 1 0 4 6
-// @hydro-local assign_w_grid cur_x i32 layout.hydro 1381 1 4 0 4 6
-// @hydro-local assign_w_grid c i32 layout.hydro 1382 0 0 120 4 2
-// @hydro-local assign_w_grid ch const*types.Node layout.hydro 1384 1 0 0 8 6
-// @hydro-local assign_w_grid cell_w i32 layout.hydro 1386 0 0 128 4 2
-// @hydro-local assign_w_grid avail_cw i32 layout.hydro 1387 1 2 0 4 6
-// @hydro-local assign_w_grid cw i32 layout.hydro 1388 1 3 0 4 6
-// @loc layout.hydro:1369
+// @hydro-local assign_w_grid tree *types.Tree layout.hydro 1377 0 0 0 8 3
+// @hydro-local assign_w_grid node_id i32 layout.hydro 1377 0 0 8 4 3
+// @hydro-local assign_w_grid ix i32 layout.hydro 1377 0 0 16 4 3
+// @hydro-local assign_w_grid iw i32 layout.hydro 1377 0 0 24 4 3
+// @hydro-local assign_w_grid n const*types.Node layout.hydro 1378 0 0 32 8 2
+// @hydro-local assign_w_grid st const*types.ComputedStyle layout.hydro 1379 0 0 40 8 2
+// @hydro-local assign_w_grid cols i32 layout.hydro 1380 0 0 48 4 2
+// @hydro-local assign_w_grid track_w [16]i32 layout.hydro 1385 0 0 56 64 2
+// @hydro-local assign_w_grid col_idx i32 layout.hydro 1388 1 1 0 4 6
+// @hydro-local assign_w_grid cur_x i32 layout.hydro 1389 1 4 0 4 6
+// @hydro-local assign_w_grid c i32 layout.hydro 1390 0 0 120 4 2
+// @hydro-local assign_w_grid ch const*types.Node layout.hydro 1392 1 0 0 8 6
+// @hydro-local assign_w_grid cell_w i32 layout.hydro 1394 0 0 128 4 2
+// @hydro-local assign_w_grid avail_cw i32 layout.hydro 1395 1 2 0 4 6
+// @hydro-local assign_w_grid cw i32 layout.hydro 1396 1 3 0 4 6
+// @loc layout.hydro:1377
 align 4
 assign_w_grid:
     do
@@ -8468,42 +8510,42 @@ assign_w_grid:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:1370
+        // @loc layout.hydro:1378
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:1371
+        // @loc layout.hydro:1379
             t0 = mem64[stack + frame.l4]
             t0 += 276
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:1372
+        // @loc layout.hydro:1380
             t0 = mem64[stack + frame.l5]
             t0 = mem8[t0 + 8]
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:1373
+        // @loc layout.hydro:1381
             t0 = mem64[stack + frame.l6]
             if t0 <=s 0 then
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 200]
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:1374
+        // @loc layout.hydro:1382
             t0 = mem64[stack + frame.l6]
             if t0 <=s 0 then
             t0 = 1
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:1375
+        // @loc layout.hydro:1383
             t0 = mem64[stack + frame.l6]
             if t0 >s 16 then
             t0 = 16
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:1377
-        // @loc layout.hydro:1378
+        // @loc layout.hydro:1385
+        // @loc layout.hydro:1386
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l6]
@@ -8522,37 +8564,37 @@ assign_w_grid:
                 mov x4, @t0
             end
             invoke compute_grid_tracks
-        // @loc layout.hydro:1380
+        // @loc layout.hydro:1388
             r_s1 = 0
-        // @loc layout.hydro:1381
+        // @loc layout.hydro:1389
             r_s4 = mem64[stack + frame.l2]
-        // @loc layout.hydro:1382
+        // @loc layout.hydro:1390
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:1383
+        // @loc layout.hydro:1391
             .L183:
             t0 = mem64[stack + frame.l10]
             if t0 <s 0 then
                 goto .L184
             end
-        // @loc layout.hydro:1384
+        // @loc layout.hydro:1392
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l10]
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:1385
+        // @loc layout.hydro:1393
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1386
+        // @loc layout.hydro:1394
             t0 := r_s1
             addr_stack @t1, frame.l7
             t0 = smem32[t1 + t0 * 4]
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1387
+        // @loc layout.hydro:1395
             a0 = 0
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.e0] = t0
@@ -8578,15 +8620,15 @@ assign_w_grid:
             t0 := r0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:1388
+        // @loc layout.hydro:1396
             r_s3 := r_s2
-        // @loc layout.hydro:1389
+        // @loc layout.hydro:1397
             t0 := r_s0
             t0 += 276
             t0 += 32
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc layout.hydro:1390
+        // @loc layout.hydro:1398
             t0 := r_s0
             t0 += 276
             t0 += 32
@@ -8598,7 +8640,7 @@ assign_w_grid:
             t0 = sext32(t0)
             r_s3 := t0
             end
-        // @loc layout.hydro:1392
+        // @loc layout.hydro:1400
             a0 := r_s3
             t0 := r_s0
             t0 += 276
@@ -8613,7 +8655,7 @@ assign_w_grid:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:1393
+        // @loc layout.hydro:1401
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l10]
             t0 := r_s4
@@ -8629,7 +8671,7 @@ assign_w_grid:
             a2 := t0
             a3 := r_s3
             invoke assign_x_w
-        // @loc layout.hydro:1394
+        // @loc layout.hydro:1402
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
@@ -8640,19 +8682,19 @@ assign_w_grid:
             t0 = sext32(t0)
             r_s4 += t0
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:1395
+        // @loc layout.hydro:1403
             r_s1 += 1
             r_s1 = sext32(r_s1)
-        // @loc layout.hydro:1396
+        // @loc layout.hydro:1404
             t0 = mem64[stack + frame.l6]
             if r_s1 >=s t0 then
-        // @loc layout.hydro:1397
+        // @loc layout.hydro:1405
             r_s1 = 0
-        // @loc layout.hydro:1398
+        // @loc layout.hydro:1406
             r_s4 = mem64[stack + frame.l2]
             end
             end
-        // @loc layout.hydro:1401
+        // @loc layout.hydro:1409
             t0 = smem32[r_s0 + 16]
             mem64[stack + frame.l10] = t0
             goto .L183
@@ -8662,12 +8704,12 @@ assign_w_grid:
         ret
     end
 
-// @hydro-local col_child_cross_w st const*types.ComputedStyle layout.hydro 1405 1 4 0 8 7
-// @hydro-local col_child_cross_w ch const*types.Node layout.hydro 1405 1 0 0 8 7
-// @hydro-local col_child_cross_w iw i32 layout.hydro 1405 1 2 0 4 7
-// @hydro-local col_child_cross_w avail_cross i32 layout.hydro 1406 1 3 0 4 6
-// @hydro-local col_child_cross_w c_sz i32 layout.hydro 1407 1 1 0 4 6
-// @loc layout.hydro:1405
+// @hydro-local col_child_cross_w st const*types.ComputedStyle layout.hydro 1413 1 4 0 8 7
+// @hydro-local col_child_cross_w ch const*types.Node layout.hydro 1413 1 0 0 8 7
+// @hydro-local col_child_cross_w iw i32 layout.hydro 1413 1 2 0 4 7
+// @hydro-local col_child_cross_w avail_cross i32 layout.hydro 1414 1 3 0 4 6
+// @hydro-local col_child_cross_w c_sz i32 layout.hydro 1415 1 1 0 4 6
+// @loc layout.hydro:1413
 align 4
 col_child_cross_w:
     do
@@ -8680,7 +8722,7 @@ col_child_cross_w:
             r_s0 := a1
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc layout.hydro:1406
+        // @loc layout.hydro:1414
             a0 = 0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -8706,18 +8748,18 @@ col_child_cross_w:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:1407
+        // @loc layout.hydro:1415
             r_s1 = 0
-        // @loc layout.hydro:1408
+        // @loc layout.hydro:1416
             t0 := r_s0
             t0 += 276
             t0 += 32
             t0 = mem8[t0]
             if t0 == 0 then
-        // @loc layout.hydro:1409
+        // @loc layout.hydro:1417
             t0 = mem8[r_s4 + 3]
             if t0 == 0 then
-        // @loc layout.hydro:1410
+        // @loc layout.hydro:1418
             t0 = smem32[r_s0 + 232]
             a0 := t0
             a1 := r_s3
@@ -8726,7 +8768,7 @@ col_child_cross_w:
             t0 = sext32(t0)
             r_s1 := t0
             else
-        // @loc layout.hydro:1412
+        // @loc layout.hydro:1420
             t0 = smem32[r_s0 + 232]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 224]
@@ -8743,7 +8785,7 @@ col_child_cross_w:
             r_s1 := t0
             end
             else
-        // @loc layout.hydro:1415
+        // @loc layout.hydro:1423
             t0 := r_s0
             t0 += 276
             t0 += 32
@@ -8756,7 +8798,7 @@ col_child_cross_w:
             t0 = sext32(t0)
             r_s1 := t0
             end
-        // @loc layout.hydro:1417
+        // @loc layout.hydro:1425
             a0 := r_s1
             t0 := r_s0
             t0 += 276
@@ -8773,28 +8815,28 @@ col_child_cross_w:
         ret
     end
 
-// @hydro-local assign_wrap_line_x tree *types.Tree layout.hydro 1421 0 0 0 8 3
-// @hydro-local assign_wrap_line_x st const*types.ComputedStyle layout.hydro 1421 0 0 8 8 3
-// @hydro-local assign_wrap_line_x line_start i32 layout.hydro 1421 0 0 16 4 3
-// @hydro-local assign_wrap_line_x line_end i32 layout.hydro 1421 0 0 24 4 3
-// @hydro-local assign_wrap_line_x ix i32 layout.hydro 1421 0 0 32 4 3
-// @hydro-local assign_wrap_line_x iw i32 layout.hydro 1421 0 0 40 4 3
-// @hydro-local assign_wrap_line_x vis i32 layout.hydro 1422 0 0 48 4 2
-// @hydro-local assign_wrap_line_x line_w i32 layout.hydro 1423 1 4 0 4 6
-// @hydro-local assign_wrap_line_x total_grow i32 layout.hydro 1424 0 0 56 4 2
-// @hydro-local assign_wrap_line_x c i32 layout.hydro 1425 1 1 0 4 6
-// @hydro-local assign_wrap_line_x ch const*types.Node layout.hydro 1427 1 2 0 8 6
-// @hydro-local assign_wrap_line_x free_w i32 layout.hydro 1437 0 0 64 4 2
-// @hydro-local assign_wrap_line_x start_off i32 layout.hydro 1438 0 0 72 4 2
-// @hydro-local assign_wrap_line_x extra_gap i32 layout.hydro 1439 0 0 80 4 2
-// @hydro-local assign_wrap_line_x slot i32 layout.hydro 1448 0 0 88 4 2
-// @hydro-local assign_wrap_line_x cur_x i32 layout.hydro 1454 0 0 96 4 2
-// @hydro-local assign_wrap_line_x cum_g i32 layout.hydro 1455 0 0 104 4 2
-// @hydro-local assign_wrap_line_x prev_g i32 layout.hydro 1456 0 0 112 4 2
-// @hydro-local assign_wrap_line_x ch const*types.Node layout.hydro 1459 1 0 0 8 6
-// @hydro-local assign_wrap_line_x cw i32 layout.hydro 1461 1 3 0 4 6
-// @hydro-local assign_wrap_line_x cur_g i32 layout.hydro 1464 0 0 120 4 2
-// @loc layout.hydro:1421
+// @hydro-local assign_wrap_line_x tree *types.Tree layout.hydro 1429 0 0 0 8 3
+// @hydro-local assign_wrap_line_x st const*types.ComputedStyle layout.hydro 1429 0 0 8 8 3
+// @hydro-local assign_wrap_line_x line_start i32 layout.hydro 1429 0 0 16 4 3
+// @hydro-local assign_wrap_line_x line_end i32 layout.hydro 1429 0 0 24 4 3
+// @hydro-local assign_wrap_line_x ix i32 layout.hydro 1429 0 0 32 4 3
+// @hydro-local assign_wrap_line_x iw i32 layout.hydro 1429 0 0 40 4 3
+// @hydro-local assign_wrap_line_x vis i32 layout.hydro 1430 0 0 48 4 2
+// @hydro-local assign_wrap_line_x line_w i32 layout.hydro 1431 1 4 0 4 6
+// @hydro-local assign_wrap_line_x total_grow i32 layout.hydro 1432 0 0 56 4 2
+// @hydro-local assign_wrap_line_x c i32 layout.hydro 1433 1 1 0 4 6
+// @hydro-local assign_wrap_line_x ch const*types.Node layout.hydro 1435 1 2 0 8 6
+// @hydro-local assign_wrap_line_x free_w i32 layout.hydro 1445 0 0 64 4 2
+// @hydro-local assign_wrap_line_x start_off i32 layout.hydro 1446 0 0 72 4 2
+// @hydro-local assign_wrap_line_x extra_gap i32 layout.hydro 1447 0 0 80 4 2
+// @hydro-local assign_wrap_line_x slot i32 layout.hydro 1456 0 0 88 4 2
+// @hydro-local assign_wrap_line_x cur_x i32 layout.hydro 1462 0 0 96 4 2
+// @hydro-local assign_wrap_line_x cum_g i32 layout.hydro 1463 0 0 104 4 2
+// @hydro-local assign_wrap_line_x prev_g i32 layout.hydro 1464 0 0 112 4 2
+// @hydro-local assign_wrap_line_x ch const*types.Node layout.hydro 1467 1 0 0 8 6
+// @hydro-local assign_wrap_line_x cw i32 layout.hydro 1469 1 3 0 4 6
+// @hydro-local assign_wrap_line_x cur_g i32 layout.hydro 1472 0 0 120 4 2
+// @loc layout.hydro:1429
 align 4
 assign_wrap_line_x:
     do
@@ -8826,17 +8868,17 @@ assign_wrap_line_x:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:1422
+        // @loc layout.hydro:1430
             t0 = 0
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:1423
+        // @loc layout.hydro:1431
             r_s4 = 0
-        // @loc layout.hydro:1424
+        // @loc layout.hydro:1432
             t0 = 0
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1425
+        // @loc layout.hydro:1433
             r_s1 = mem64[stack + frame.l2]
-        // @loc layout.hydro:1426
+        // @loc layout.hydro:1434
             .L185:
             if r_s1 <s 0 then
                 goto .L186
@@ -8845,18 +8887,18 @@ assign_wrap_line_x:
             if r_s1 == t0 then
                 goto .L186
             end
-        // @loc layout.hydro:1427
+        // @loc layout.hydro:1435
             a0 = mem64[stack + frame.l0]
             a1 := r_s1
             invoke types.node_const
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:1428
+        // @loc layout.hydro:1436
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1429
+        // @loc layout.hydro:1437
             t0 = mem64[stack + frame.l6]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l1]
@@ -8864,7 +8906,7 @@ assign_wrap_line_x:
             r_s4 += t0
             r_s4 = sext32(r_s4)
             end
-        // @loc layout.hydro:1430
+        // @loc layout.hydro:1438
             t0 := r_s2
             t0 += 244
             t0 = smem32[t0 + 8]
@@ -8888,7 +8930,7 @@ assign_wrap_line_x:
             t0 = sext32(t0)
             r_s4 += t0
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:1431
+        // @loc layout.hydro:1439
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -8903,29 +8945,29 @@ assign_wrap_line_x:
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
             end
-        // @loc layout.hydro:1432
+        // @loc layout.hydro:1440
             t0 = mem64[stack + frame.l6]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:1434
+        // @loc layout.hydro:1442
             t0 = smem32[r_s2 + 16]
             r_s1 := t0
             goto .L185
             .L186:
-        // @loc layout.hydro:1437
+        // @loc layout.hydro:1445
             t0 = mem64[stack + frame.l5]
             t0 -= r_s4
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:1438
+        // @loc layout.hydro:1446
             t0 = 0
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1439
+        // @loc layout.hydro:1447
             t0 = 0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:1440
+        // @loc layout.hydro:1448
             t0 = mem64[stack + frame.l11]
             if t0 <=s 0 then
                 goto .L187
@@ -8934,24 +8976,24 @@ assign_wrap_line_x:
             if t0 ~= 0 then
                 goto .L187
             end
-        // @loc layout.hydro:1441
+        // @loc layout.hydro:1449
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 4]
             if t0 == 1 then
-        // @loc layout.hydro:1442
+        // @loc layout.hydro:1450
             t0 = mem64[stack + frame.l11]
             t0 >>>= 1
             mem64[stack + frame.l12] = t0
             else
-        // @loc layout.hydro:1443
+        // @loc layout.hydro:1451
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 4]
             if t0 == 2 then
-        // @loc layout.hydro:1444
+        // @loc layout.hydro:1452
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.l12] = t0
             else
-        // @loc layout.hydro:1445
+        // @loc layout.hydro:1453
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 4]
             if t0 ~= 3 then
@@ -8961,7 +9003,7 @@ assign_wrap_line_x:
             if t0 <=s 1 then
                 goto .L188
             end
-        // @loc layout.hydro:1446
+        // @loc layout.hydro:1454
             t0 = mem64[stack + frame.l11]
             a0 := t0
             t0 = mem64[stack + frame.l6]
@@ -8974,7 +9016,7 @@ assign_wrap_line_x:
             mem64[stack + frame.l13] = t0
             goto .L189
             .L188:
-        // @loc layout.hydro:1447
+        // @loc layout.hydro:1455
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 4]
             if t0 ~= 4 then
@@ -8984,7 +9026,7 @@ assign_wrap_line_x:
             if t0 <=s 0 then
                 goto .L190
             end
-        // @loc layout.hydro:1448
+        // @loc layout.hydro:1456
             t0 = mem64[stack + frame.l11]
             a0 := t0
             t0 = mem64[stack + frame.l6]
@@ -8993,11 +9035,11 @@ assign_wrap_line_x:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:1449
+        // @loc layout.hydro:1457
             t0 = mem64[stack + frame.l14]
             t0 >>>= 1
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1450
+        // @loc layout.hydro:1458
             t0 = mem64[stack + frame.l14]
             mem64[stack + frame.l13] = t0
             .L190:
@@ -9005,18 +9047,18 @@ assign_wrap_line_x:
             end
             end
             .L187:
-        // @loc layout.hydro:1454
+        // @loc layout.hydro:1462
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:1455
+        // @loc layout.hydro:1463
             t0 = 0
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1456
+        // @loc layout.hydro:1464
             t0 = 0
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:1457
+        // @loc layout.hydro:1465
             r_s1 = mem64[stack + frame.l2]
-        // @loc layout.hydro:1458
+        // @loc layout.hydro:1466
             .L191:
             if r_s1 <s 0 then
                 goto .L192
@@ -9025,23 +9067,23 @@ assign_wrap_line_x:
             if r_s1 == t0 then
                 goto .L192
             end
-        // @loc layout.hydro:1459
+        // @loc layout.hydro:1467
             a0 = mem64[stack + frame.l0]
             a1 := r_s1
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:1460
+        // @loc layout.hydro:1468
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1461
+        // @loc layout.hydro:1469
             t0 := r_s0
             t0 += 244
             t0 = smem32[t0 + 8]
             r_s3 := t0
-        // @loc layout.hydro:1462
+        // @loc layout.hydro:1470
             t0 = mem64[stack + frame.l11]
             if t0 <=s 0 then
                 goto .L193
@@ -9056,7 +9098,7 @@ assign_wrap_line_x:
             if t0 <=u 0 then
                 goto .L193
             end
-        // @loc layout.hydro:1463
+        // @loc layout.hydro:1471
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -9066,7 +9108,7 @@ assign_wrap_line_x:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1464
+        // @loc layout.hydro:1472
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l16]
@@ -9080,17 +9122,17 @@ assign_wrap_line_x:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:1465
+        // @loc layout.hydro:1473
             t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.l17]
             t0 -= t1
             t0 = sext32(t0)
             r_s3 += t0
             r_s3 = sext32(r_s3)
-        // @loc layout.hydro:1466
+        // @loc layout.hydro:1474
             t0 = mem64[stack + frame.l20]
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:1467
+        // @loc layout.hydro:1475
             a0 := r_s3
             t0 := r_s0
             t0 += 276
@@ -9106,7 +9148,7 @@ assign_wrap_line_x:
             t0 = sext32(t0)
             r_s3 := t0
             .L193:
-        // @loc layout.hydro:1469
+        // @loc layout.hydro:1477
             a0 = mem64[stack + frame.l0]
             a1 := r_s1
             t0 = mem64[stack + frame.l4]
@@ -9125,7 +9167,7 @@ assign_wrap_line_x:
             a2 := t0
             a3 := r_s3
             invoke assign_x_w
-        // @loc layout.hydro:1470
+        // @loc layout.hydro:1478
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -9161,7 +9203,7 @@ assign_wrap_line_x:
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
             end
-        // @loc layout.hydro:1472
+        // @loc layout.hydro:1480
             t0 = smem32[r_s0 + 16]
             r_s1 := t0
             goto .L191
@@ -9171,62 +9213,62 @@ assign_wrap_line_x:
         ret
     end
 
-// @hydro-local assign_w_flex tree *types.Tree layout.hydro 1476 0 0 0 8 3
-// @hydro-local assign_w_flex node_id i32 layout.hydro 1476 0 0 8 4 3
-// @hydro-local assign_w_flex ix i32 layout.hydro 1476 0 0 16 4 3
-// @hydro-local assign_w_flex iw i32 layout.hydro 1476 1 1 0 4 7
-// @hydro-local assign_w_flex n *types.Node layout.hydro 1477 0 0 24 8 2
-// @hydro-local assign_w_flex st const*types.ComputedStyle layout.hydro 1478 1 3 0 8 6
-// @hydro-local assign_w_flex is_row bool layout.hydro 1479 0 0 32 1 2
-// @hydro-local assign_w_flex is_scroll bool layout.hydro 1480 0 0 40 1 2
-// @hydro-local assign_w_flex inset_x i32 layout.hydro 1481 0 0 48 4 2
-// @hydro-local assign_w_flex cl i32 layout.hydro 1485 0 0 56 4 2
-// @hydro-local assign_w_flex cln *types.Node layout.hydro 1487 0 0 64 8 2
-// @hydro-local assign_w_flex line_start i32 layout.hydro 1493 0 0 72 4 2
-// @hydro-local assign_w_flex cur_w i32 layout.hydro 1494 0 0 80 4 2
-// @hydro-local assign_w_flex vis_in_line i32 layout.hydro 1495 0 0 88 4 2
-// @hydro-local assign_w_flex c i32 layout.hydro 1496 0 0 96 4 2
-// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1498 1 4 0 8 6
-// @hydro-local assign_w_flex avail_item i32 layout.hydro 1500 0 0 104 4 2
-// @hydro-local assign_w_flex cw i32 layout.hydro 1501 0 0 112 4 2
-// @hydro-local assign_w_flex fl i32 layout.hydro 1503 0 0 120 4 2
-// @hydro-local assign_w_flex item_m i32 layout.hydro 1506 0 0 128 4 2
-// @hydro-local assign_w_flex need_w i32 layout.hydro 1507 0 0 136 4 2
-// @hydro-local assign_w_flex vis_count i32 layout.hydro 1532 0 0 144 4 2
-// @hydro-local assign_w_flex base_sum i32 layout.hydro 1533 0 0 152 4 2
-// @hydro-local assign_w_flex total_grow i32 layout.hydro 1534 0 0 160 4 2
-// @hydro-local assign_w_flex total_headroom i32 layout.hydro 1535 0 0 168 4 2
-// @hydro-local assign_w_flex c i32 layout.hydro 1536 0 0 176 4 2
-// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1538 1 2 0 8 6
-// @hydro-local assign_w_flex mw i32 layout.hydro 1540 0 0 184 4 2
-// @hydro-local assign_w_flex hr i32 layout.hydro 1547 0 0 192 4 2
-// @hydro-local assign_w_flex free_w i32 layout.hydro 1559 0 0 200 4 2
-// @hydro-local assign_w_flex sx_off i32 layout.hydro 1560 0 0 208 4 2
-// @hydro-local assign_w_flex max_sx i32 layout.hydro 1564 0 0 216 4 2
-// @hydro-local assign_w_flex start_off i32 layout.hydro 1570 0 0 224 4 2
-// @hydro-local assign_w_flex extra_gap i32 layout.hydro 1571 0 0 232 4 2
-// @hydro-local assign_w_flex slot i32 layout.hydro 1580 0 0 240 4 2
-// @hydro-local assign_w_flex cur_x i32 layout.hydro 1586 0 0 248 4 2
-// @hydro-local assign_w_flex cum_g i32 layout.hydro 1587 0 0 256 4 2
-// @hydro-local assign_w_flex prev_g i32 layout.hydro 1588 0 0 264 4 2
-// @hydro-local assign_w_flex cum_h i32 layout.hydro 1589 0 0 272 4 2
-// @hydro-local assign_w_flex prev_cut i32 layout.hydro 1590 0 0 280 4 2
-// @hydro-local assign_w_flex deficit i32 layout.hydro 1591 0 0 288 4 2
-// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1596 1 0 0 8 6
-// @hydro-local assign_w_flex mw i32 layout.hydro 1598 0 0 296 4 2
-// @hydro-local assign_w_flex cur_g i32 layout.hydro 1601 0 0 304 4 2
-// @hydro-local assign_w_flex hr i32 layout.hydro 1605 0 0 312 4 2
-// @hydro-local assign_w_flex cur_cut i32 layout.hydro 1611 0 0 320 4 2
-// @hydro-local assign_w_flex max_cross_w i32 layout.hydro 1625 0 0 328 4 2
-// @hydro-local assign_w_flex c i32 layout.hydro 1626 0 0 336 4 2
-// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1628 0 0 344 8 2
-// @hydro-local assign_w_flex cw_c i32 layout.hydro 1630 0 0 352 4 2
-// @hydro-local assign_w_flex cross_sx i32 layout.hydro 1636 0 0 360 4 2
-// @hydro-local assign_w_flex max_sx i32 layout.hydro 1639 0 0 368 4 2
-// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1647 0 0 376 8 2
-// @hydro-local assign_w_flex c_sz i32 layout.hydro 1649 0 0 384 4 2
-// @hydro-local assign_w_flex cross_off i32 layout.hydro 1650 0 0 392 4 2
-// @loc layout.hydro:1476
+// @hydro-local assign_w_flex tree *types.Tree layout.hydro 1484 0 0 0 8 3
+// @hydro-local assign_w_flex node_id i32 layout.hydro 1484 0 0 8 4 3
+// @hydro-local assign_w_flex ix i32 layout.hydro 1484 0 0 16 4 3
+// @hydro-local assign_w_flex iw i32 layout.hydro 1484 1 1 0 4 7
+// @hydro-local assign_w_flex n *types.Node layout.hydro 1485 0 0 24 8 2
+// @hydro-local assign_w_flex st const*types.ComputedStyle layout.hydro 1486 1 3 0 8 6
+// @hydro-local assign_w_flex is_row bool layout.hydro 1487 0 0 32 1 2
+// @hydro-local assign_w_flex is_scroll bool layout.hydro 1488 0 0 40 1 2
+// @hydro-local assign_w_flex inset_x i32 layout.hydro 1489 0 0 48 4 2
+// @hydro-local assign_w_flex cl i32 layout.hydro 1493 0 0 56 4 2
+// @hydro-local assign_w_flex cln *types.Node layout.hydro 1495 0 0 64 8 2
+// @hydro-local assign_w_flex line_start i32 layout.hydro 1501 0 0 72 4 2
+// @hydro-local assign_w_flex cur_w i32 layout.hydro 1502 0 0 80 4 2
+// @hydro-local assign_w_flex vis_in_line i32 layout.hydro 1503 0 0 88 4 2
+// @hydro-local assign_w_flex c i32 layout.hydro 1504 0 0 96 4 2
+// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1506 1 4 0 8 6
+// @hydro-local assign_w_flex avail_item i32 layout.hydro 1508 0 0 104 4 2
+// @hydro-local assign_w_flex cw i32 layout.hydro 1509 0 0 112 4 2
+// @hydro-local assign_w_flex fl i32 layout.hydro 1511 0 0 120 4 2
+// @hydro-local assign_w_flex item_m i32 layout.hydro 1514 0 0 128 4 2
+// @hydro-local assign_w_flex need_w i32 layout.hydro 1515 0 0 136 4 2
+// @hydro-local assign_w_flex vis_count i32 layout.hydro 1540 0 0 144 4 2
+// @hydro-local assign_w_flex base_sum i32 layout.hydro 1541 0 0 152 4 2
+// @hydro-local assign_w_flex total_grow i32 layout.hydro 1542 0 0 160 4 2
+// @hydro-local assign_w_flex total_headroom i32 layout.hydro 1543 0 0 168 4 2
+// @hydro-local assign_w_flex c i32 layout.hydro 1544 0 0 176 4 2
+// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1546 1 2 0 8 6
+// @hydro-local assign_w_flex mw i32 layout.hydro 1548 0 0 184 4 2
+// @hydro-local assign_w_flex hr i32 layout.hydro 1555 0 0 192 4 2
+// @hydro-local assign_w_flex free_w i32 layout.hydro 1567 0 0 200 4 2
+// @hydro-local assign_w_flex sx_off i32 layout.hydro 1568 0 0 208 4 2
+// @hydro-local assign_w_flex max_sx i32 layout.hydro 1572 0 0 216 4 2
+// @hydro-local assign_w_flex start_off i32 layout.hydro 1578 0 0 224 4 2
+// @hydro-local assign_w_flex extra_gap i32 layout.hydro 1579 0 0 232 4 2
+// @hydro-local assign_w_flex slot i32 layout.hydro 1588 0 0 240 4 2
+// @hydro-local assign_w_flex cur_x i32 layout.hydro 1594 0 0 248 4 2
+// @hydro-local assign_w_flex cum_g i32 layout.hydro 1595 0 0 256 4 2
+// @hydro-local assign_w_flex prev_g i32 layout.hydro 1596 0 0 264 4 2
+// @hydro-local assign_w_flex cum_h i32 layout.hydro 1597 0 0 272 4 2
+// @hydro-local assign_w_flex prev_cut i32 layout.hydro 1598 0 0 280 4 2
+// @hydro-local assign_w_flex deficit i32 layout.hydro 1599 0 0 288 4 2
+// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1604 1 0 0 8 6
+// @hydro-local assign_w_flex mw i32 layout.hydro 1606 0 0 296 4 2
+// @hydro-local assign_w_flex cur_g i32 layout.hydro 1609 0 0 304 4 2
+// @hydro-local assign_w_flex hr i32 layout.hydro 1613 0 0 312 4 2
+// @hydro-local assign_w_flex cur_cut i32 layout.hydro 1619 0 0 320 4 2
+// @hydro-local assign_w_flex max_cross_w i32 layout.hydro 1633 0 0 328 4 2
+// @hydro-local assign_w_flex c i32 layout.hydro 1634 0 0 336 4 2
+// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1636 0 0 344 8 2
+// @hydro-local assign_w_flex cw_c i32 layout.hydro 1638 0 0 352 4 2
+// @hydro-local assign_w_flex cross_sx i32 layout.hydro 1644 0 0 360 4 2
+// @hydro-local assign_w_flex max_sx i32 layout.hydro 1647 0 0 368 4 2
+// @hydro-local assign_w_flex ch const*types.Node layout.hydro 1655 0 0 376 8 2
+// @hydro-local assign_w_flex c_sz i32 layout.hydro 1657 0 0 384 4 2
+// @hydro-local assign_w_flex cross_off i32 layout.hydro 1658 0 0 392 4 2
+// @loc layout.hydro:1484
 align 4
 assign_w_flex:
     do
@@ -9244,17 +9286,17 @@ assign_w_flex:
             mem64[stack + frame.l2] = t0
             r_s1 := a3
             r_s1 = sext32(r_s1)
-        // @loc layout.hydro:1477
+        // @loc layout.hydro:1485
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:1478
+        // @loc layout.hydro:1486
             t0 = mem64[stack + frame.l4]
             t0 += 276
             r_s3 := t0
-        // @loc layout.hydro:1479
+        // @loc layout.hydro:1487
             t0 = mem8[r_s3 + 1]
             t1 = 1
             if t0 == t1 then
@@ -9263,7 +9305,7 @@ assign_w_flex:
                 t0 = 0
             end
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:1480
+        // @loc layout.hydro:1488
             t0 = mem8[r_s3 + 7]
             t1 = 2
             if t0 == t1 then
@@ -9284,7 +9326,7 @@ assign_w_flex:
             end
             .L194:
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:1481
+        // @loc layout.hydro:1489
             t0 := r_s3
             t0 += 80
             t0 = smem32[t0 + 12]
@@ -9313,7 +9355,7 @@ assign_w_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1483
+        // @loc layout.hydro:1491
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
                 goto .L195
@@ -9322,23 +9364,23 @@ assign_w_flex:
             if t0 ~= 1 then
                 goto .L195
             end
-        // @loc layout.hydro:1485
+        // @loc layout.hydro:1493
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:1486
+        // @loc layout.hydro:1494
             .L196:
             t0 = mem64[stack + frame.l9]
             if t0 <s 0 then
                 goto .L197
             end
-        // @loc layout.hydro:1487
+        // @loc layout.hydro:1495
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l9]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:1488
+        // @loc layout.hydro:1496
             t0 = mem64[stack + frame.l10]
             t0 += 28
             mem64[stack + frame.e0] = t0
@@ -9352,44 +9394,44 @@ assign_w_flex:
             t0 &= t1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc layout.hydro:1489
+        // @loc layout.hydro:1497
             t0 = mem64[stack + frame.l10]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l9] = t0
             goto .L196
             .L197:
-        // @loc layout.hydro:1493
+        // @loc layout.hydro:1501
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:1494
+        // @loc layout.hydro:1502
             t0 = 0
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1495
+        // @loc layout.hydro:1503
             t0 = 0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:1496
+        // @loc layout.hydro:1504
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:1497
+        // @loc layout.hydro:1505
             .L198:
             t0 = mem64[stack + frame.l14]
             if t0 <s 0 then
                 goto .L199
             end
-        // @loc layout.hydro:1498
+        // @loc layout.hydro:1506
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l14]
             invoke types.node_const
             t0 := r0
             r_s4 := t0
-        // @loc layout.hydro:1499
+        // @loc layout.hydro:1507
             t0 := r_s4
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1500
+        // @loc layout.hydro:1508
             a0 = 0
             t0 := r_s1
             mem64[stack + frame.e0] = t0
@@ -9415,7 +9457,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1501
+        // @loc layout.hydro:1509
             t0 := r_s4
             t0 += 276
             t0 += 32
@@ -9444,7 +9486,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:1502
+        // @loc layout.hydro:1510
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.l16]
             if t0 <=s t1 then
@@ -9454,7 +9496,7 @@ assign_w_flex:
             if t0 <=s 0 then
                 goto .L200
             end
-        // @loc layout.hydro:1503
+        // @loc layout.hydro:1511
             a0 = mem64[stack + frame.l17]
             t0 = smem32[r_s4 + 232]
             a1 := t0
@@ -9462,7 +9504,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:1504
+        // @loc layout.hydro:1512
             a0 = mem64[stack + frame.l18]
             a1 = mem64[stack + frame.l16]
             invoke i32_max
@@ -9470,7 +9512,7 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             .L200:
-        // @loc layout.hydro:1506
+        // @loc layout.hydro:1514
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -9491,10 +9533,10 @@ assign_w_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:1507
+        // @loc layout.hydro:1515
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:1508
+        // @loc layout.hydro:1516
             t0 = mem64[stack + frame.l13]
             if t0 >s 0 then
             t0 = smem32[r_s3 + 28]
@@ -9504,7 +9546,7 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
             end
-        // @loc layout.hydro:1509
+        // @loc layout.hydro:1517
             t0 = mem64[stack + frame.l13]
             if t0 <=s 0 then
                 goto .L201
@@ -9519,7 +9561,7 @@ assign_w_flex:
             if t0 <=s r_s1 then
                 goto .L201
             end
-        // @loc layout.hydro:1510
+        // @loc layout.hydro:1518
             a0 = mem64[stack + frame.l0]
             a1 := r_s3
             a2 = mem64[stack + frame.l11]
@@ -9541,7 +9583,7 @@ assign_w_flex:
                 mov x5, @t0
             end
             invoke assign_wrap_line_x
-        // @loc layout.hydro:1511
+        // @loc layout.hydro:1519
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l14]
             invoke types.node_ptr
@@ -9553,23 +9595,23 @@ assign_w_flex:
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc layout.hydro:1512
+        // @loc layout.hydro:1520
             t0 = mem64[stack + frame.l14]
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:1513
+        // @loc layout.hydro:1521
             t0 = 0
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1514
+        // @loc layout.hydro:1522
             t0 = 0
             mem64[stack + frame.l13] = t0
             .L201:
-        // @loc layout.hydro:1517
+        // @loc layout.hydro:1525
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l14]
             a2 = mem64[stack + frame.l2]
             a3 = mem64[stack + frame.l17]
             invoke assign_x_w
-        // @loc layout.hydro:1518
+        // @loc layout.hydro:1526
             t0 = mem64[stack + frame.l13]
             if t0 >s 0 then
             t0 = smem32[r_s3 + 28]
@@ -9579,27 +9621,27 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
             end
-        // @loc layout.hydro:1519
+        // @loc layout.hydro:1527
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l19]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1520
+        // @loc layout.hydro:1528
             t0 = mem64[stack + frame.l13]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
             end
-        // @loc layout.hydro:1522
+        // @loc layout.hydro:1530
             t0 = smem32[r_s4 + 16]
             mem64[stack + frame.l14] = t0
             goto .L198
             .L199:
-        // @loc layout.hydro:1524
+        // @loc layout.hydro:1532
             t0 = mem64[stack + frame.l11]
             if t0 >=s 0 then
-        // @loc layout.hydro:1525
+        // @loc layout.hydro:1533
             a0 = mem64[stack + frame.l0]
             a1 := r_s3
             a2 = mem64[stack + frame.l11]
@@ -9625,46 +9667,46 @@ assign_w_flex:
             end
             invoke assign_wrap_line_x
             end
-        // @loc layout.hydro:1527
+        // @loc layout.hydro:1535
             goto .ret
             .L195:
-        // @loc layout.hydro:1530
+        // @loc layout.hydro:1538
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-        // @loc layout.hydro:1532
+        // @loc layout.hydro:1540
             t0 = 0
             mem64[stack + frame.l21] = t0
-        // @loc layout.hydro:1533
+        // @loc layout.hydro:1541
             t0 = 0
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:1534
+        // @loc layout.hydro:1542
             t0 = 0
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:1535
+        // @loc layout.hydro:1543
             t0 = 0
             mem64[stack + frame.l24] = t0
-        // @loc layout.hydro:1536
+        // @loc layout.hydro:1544
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:1537
+        // @loc layout.hydro:1545
             .L202:
             t0 = mem64[stack + frame.l25]
             if t0 <s 0 then
                 goto .L203
             end
-        // @loc layout.hydro:1538
+        // @loc layout.hydro:1546
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l25]
             invoke types.node_const
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:1539
+        // @loc layout.hydro:1547
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1540
+        // @loc layout.hydro:1548
             t0 := r_s2
             t0 += 276
             t0 += 32
@@ -9693,7 +9735,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
-        // @loc layout.hydro:1541
+        // @loc layout.hydro:1549
             t0 = mem64[stack + frame.l21]
             if t0 >s 0 then
             t0 = smem32[r_s3 + 28]
@@ -9703,7 +9745,7 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
             end
-        // @loc layout.hydro:1542
+        // @loc layout.hydro:1550
             t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -9728,12 +9770,12 @@ assign_w_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:1543
+        // @loc layout.hydro:1551
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0 + 5]
             if t0 >u 0 then
-        // @loc layout.hydro:1544
+        // @loc layout.hydro:1552
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -9744,13 +9786,13 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
             end
-        // @loc layout.hydro:1546
+        // @loc layout.hydro:1554
             a0 := r_s2
             a1 = 1
             invoke child_can_shrink
             t0 := r0
             if t0 ~= 0 then
-        // @loc layout.hydro:1547
+        // @loc layout.hydro:1555
             a0 = 0
             t0 = mem64[stack + frame.l27]
             mem64[stack + frame.e0] = t0
@@ -9764,28 +9806,28 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:1548
+        // @loc layout.hydro:1556
             t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.l28]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
             end
-        // @loc layout.hydro:1550
+        // @loc layout.hydro:1558
             t0 = mem64[stack + frame.l21]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
             end
-        // @loc layout.hydro:1552
+        // @loc layout.hydro:1560
             t0 = smem32[r_s2 + 16]
             mem64[stack + frame.l25] = t0
             goto .L202
             .L203:
-        // @loc layout.hydro:1554
+        // @loc layout.hydro:1562
             t0 = mem64[stack + frame.l21]
             if t0 == 0 then
-        // @loc layout.hydro:1555
+        // @loc layout.hydro:1563
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l4]
@@ -9795,22 +9837,22 @@ assign_w_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:1556
+        // @loc layout.hydro:1564
             goto .ret
             end
-        // @loc layout.hydro:1559
+        // @loc layout.hydro:1567
             t0 := r_s1
             t1 = mem64[stack + frame.l22]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
-        // @loc layout.hydro:1560
+        // @loc layout.hydro:1568
             t0 = 0
             mem64[stack + frame.l30] = t0
-        // @loc layout.hydro:1561
+        // @loc layout.hydro:1569
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:1562
+        // @loc layout.hydro:1570
             t0 = mem64[stack + frame.l4]
             t0 += 220
             mem64[stack + frame.e0] = t0
@@ -9820,13 +9862,13 @@ assign_w_flex:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1563
+        // @loc layout.hydro:1571
             t0 = mem64[stack + frame.l29]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l29] = t0
             end
-        // @loc layout.hydro:1564
+        // @loc layout.hydro:1572
             a0 = 0
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 220]
@@ -9843,7 +9885,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l31] = t0
-        // @loc layout.hydro:1565
+        // @loc layout.hydro:1573
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 216]
             t1 = mem64[stack + frame.l31]
@@ -9855,7 +9897,7 @@ assign_w_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:1566
+        // @loc layout.hydro:1574
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 216]
             if t0 <s 0 then
@@ -9866,18 +9908,18 @@ assign_w_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:1567
+        // @loc layout.hydro:1575
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 216]
             mem64[stack + frame.l30] = t0
             end
-        // @loc layout.hydro:1570
+        // @loc layout.hydro:1578
             t0 = 0
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:1571
+        // @loc layout.hydro:1579
             t0 = 0
             mem64[stack + frame.l33] = t0
-        // @loc layout.hydro:1572
+        // @loc layout.hydro:1580
             t0 = mem64[stack + frame.l29]
             if t0 <=s 0 then
                 goto .L204
@@ -9886,22 +9928,22 @@ assign_w_flex:
             if t0 ~= 0 then
                 goto .L204
             end
-        // @loc layout.hydro:1573
+        // @loc layout.hydro:1581
             t0 = mem8[r_s3 + 4]
             if t0 == 1 then
-        // @loc layout.hydro:1574
+        // @loc layout.hydro:1582
             t0 = mem64[stack + frame.l29]
             t0 >>>= 1
             mem64[stack + frame.l32] = t0
             else
-        // @loc layout.hydro:1575
+        // @loc layout.hydro:1583
             t0 = mem8[r_s3 + 4]
             if t0 == 2 then
-        // @loc layout.hydro:1576
+        // @loc layout.hydro:1584
             t0 = mem64[stack + frame.l29]
             mem64[stack + frame.l32] = t0
             else
-        // @loc layout.hydro:1577
+        // @loc layout.hydro:1585
             t0 = mem8[r_s3 + 4]
             if t0 ~= 3 then
                 goto .L205
@@ -9910,7 +9952,7 @@ assign_w_flex:
             if t0 <=s 1 then
                 goto .L205
             end
-        // @loc layout.hydro:1578
+        // @loc layout.hydro:1586
             t0 = mem64[stack + frame.l29]
             a0 := t0
             t0 = mem64[stack + frame.l21]
@@ -9923,10 +9965,10 @@ assign_w_flex:
             mem64[stack + frame.l33] = t0
             goto .L206
             .L205:
-        // @loc layout.hydro:1579
+        // @loc layout.hydro:1587
             t0 = mem8[r_s3 + 4]
             if t0 == 4 then
-        // @loc layout.hydro:1580
+        // @loc layout.hydro:1588
             t0 = mem64[stack + frame.l29]
             a0 := t0
             t0 = mem64[stack + frame.l21]
@@ -9935,11 +9977,11 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1581
+        // @loc layout.hydro:1589
             t0 = mem64[stack + frame.l34]
             t0 >>>= 1
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:1582
+        // @loc layout.hydro:1590
             t0 = mem64[stack + frame.l34]
             mem64[stack + frame.l33] = t0
             end
@@ -9947,28 +9989,28 @@ assign_w_flex:
             end
             end
             .L204:
-        // @loc layout.hydro:1586
+        // @loc layout.hydro:1594
             t0 = mem64[stack + frame.l32]
             t1 = mem64[stack + frame.l30]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:1587
+        // @loc layout.hydro:1595
             t0 = 0
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:1588
+        // @loc layout.hydro:1596
             t0 = 0
             mem64[stack + frame.l37] = t0
-        // @loc layout.hydro:1589
+        // @loc layout.hydro:1597
             t0 = 0
             mem64[stack + frame.l38] = t0
-        // @loc layout.hydro:1590
+        // @loc layout.hydro:1598
             t0 = 0
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:1591
+        // @loc layout.hydro:1599
             t0 = 0
             mem64[stack + frame.l40] = t0
-        // @loc layout.hydro:1592
+        // @loc layout.hydro:1600
             t0 = mem64[stack + frame.l29]
             if t0 <s 0 then
             t0 = mem64[stack + frame.l29]
@@ -9976,28 +10018,28 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l40] = t0
             end
-        // @loc layout.hydro:1594
+        // @loc layout.hydro:1602
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:1595
+        // @loc layout.hydro:1603
             .L207:
             t0 = mem64[stack + frame.l25]
             if t0 <s 0 then
                 goto .L208
             end
-        // @loc layout.hydro:1596
+        // @loc layout.hydro:1604
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l25]
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:1597
+        // @loc layout.hydro:1605
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1598
+        // @loc layout.hydro:1606
             t0 := r_s0
             t0 += 276
             t0 += 32
@@ -10026,7 +10068,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:1599
+        // @loc layout.hydro:1607
             t0 = mem64[stack + frame.l29]
             if t0 <=s 0 then
                 goto .L209
@@ -10041,7 +10083,7 @@ assign_w_flex:
             if t0 <=u 0 then
                 goto .L209
             end
-        // @loc layout.hydro:1600
+        // @loc layout.hydro:1608
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -10051,7 +10093,7 @@ assign_w_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:1601
+        // @loc layout.hydro:1609
             t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l36]
@@ -10065,7 +10107,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:1602
+        // @loc layout.hydro:1610
             t0 = mem64[stack + frame.l43]
             t1 = mem64[stack + frame.l37]
             t0 -= t1
@@ -10075,12 +10117,12 @@ assign_w_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:1603
+        // @loc layout.hydro:1611
             t0 = mem64[stack + frame.l43]
             mem64[stack + frame.l37] = t0
             goto .L210
             .L209:
-        // @loc layout.hydro:1604
+        // @loc layout.hydro:1612
             t0 = mem64[stack + frame.l40]
             if t0 <=s 0 then
                 goto .L211
@@ -10096,7 +10138,7 @@ assign_w_flex:
             if t0 == 0 then
                 goto .L211
             end
-        // @loc layout.hydro:1605
+        // @loc layout.hydro:1613
             a0 = 0
             t0 = mem64[stack + frame.l42]
             mem64[stack + frame.e0] = t0
@@ -10110,27 +10152,27 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1606
+        // @loc layout.hydro:1614
             t0 = mem64[stack + frame.l44]
             if t0 >s 0 then
-        // @loc layout.hydro:1607
+        // @loc layout.hydro:1615
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.l24]
             if t0 >=s t1 then
-        // @loc layout.hydro:1608
+        // @loc layout.hydro:1616
             t0 = mem64[stack + frame.l42]
             t1 = mem64[stack + frame.l44]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l42] = t0
             else
-        // @loc layout.hydro:1610
+        // @loc layout.hydro:1618
             t0 = mem64[stack + frame.l38]
             t1 = mem64[stack + frame.l44]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l38] = t0
-        // @loc layout.hydro:1611
+        // @loc layout.hydro:1619
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l38]
@@ -10144,7 +10186,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
-        // @loc layout.hydro:1612
+        // @loc layout.hydro:1620
             t0 = mem64[stack + frame.l45]
             t1 = mem64[stack + frame.l39]
             t0 -= t1
@@ -10154,14 +10196,14 @@ assign_w_flex:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:1613
+        // @loc layout.hydro:1621
             t0 = mem64[stack + frame.l45]
             mem64[stack + frame.l39] = t0
             end
             end
             .L211:
             .L210:
-        // @loc layout.hydro:1617
+        // @loc layout.hydro:1625
             a0 = mem64[stack + frame.l42]
             t0 := r_s0
             t0 += 276
@@ -10176,7 +10218,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:1618
+        // @loc layout.hydro:1626
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l25]
             t0 = mem64[stack + frame.l2]
@@ -10195,7 +10237,7 @@ assign_w_flex:
             a2 := t0
             a3 = mem64[stack + frame.l42]
             invoke assign_x_w
-        // @loc layout.hydro:1619
+        // @loc layout.hydro:1627
             t0 = mem64[stack + frame.l42]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -10230,37 +10272,37 @@ assign_w_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
             end
-        // @loc layout.hydro:1621
+        // @loc layout.hydro:1629
             t0 = smem32[r_s0 + 16]
             mem64[stack + frame.l25] = t0
             goto .L207
             .L208:
             else
-        // @loc layout.hydro:1625
+        // @loc layout.hydro:1633
             t0 = 0
             mem64[stack + frame.l46] = t0
-        // @loc layout.hydro:1626
+        // @loc layout.hydro:1634
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:1627
+        // @loc layout.hydro:1635
             .L212:
             t0 = mem64[stack + frame.l47]
             if t0 <s 0 then
                 goto .L213
             end
-        // @loc layout.hydro:1628
+        // @loc layout.hydro:1636
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l47]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l48] = t0
-        // @loc layout.hydro:1629
+        // @loc layout.hydro:1637
             t0 = mem64[stack + frame.l48]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1630
+        // @loc layout.hydro:1638
             a0 := r_s3
             a1 = mem64[stack + frame.l48]
             a2 := r_s1
@@ -10286,7 +10328,7 @@ assign_w_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l49] = t0
-        // @loc layout.hydro:1631
+        // @loc layout.hydro:1639
             t0 = mem64[stack + frame.l49]
             t1 = mem64[stack + frame.l46]
             if t0 >s t1 then
@@ -10294,19 +10336,19 @@ assign_w_flex:
             mem64[stack + frame.l46] = t0
             end
             end
-        // @loc layout.hydro:1633
+        // @loc layout.hydro:1641
             t0 = mem64[stack + frame.l48]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l47] = t0
             goto .L212
             .L213:
-        // @loc layout.hydro:1636
+        // @loc layout.hydro:1644
             t0 = 0
             mem64[stack + frame.l50] = t0
-        // @loc layout.hydro:1637
+        // @loc layout.hydro:1645
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:1638
+        // @loc layout.hydro:1646
             t0 = mem64[stack + frame.l4]
             t0 += 220
             mem64[stack + frame.e0] = t0
@@ -10316,7 +10358,7 @@ assign_w_flex:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1639
+        // @loc layout.hydro:1647
             a0 = 0
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 220]
@@ -10333,7 +10375,7 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l51] = t0
-        // @loc layout.hydro:1640
+        // @loc layout.hydro:1648
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 216]
             t1 = mem64[stack + frame.l51]
@@ -10345,7 +10387,7 @@ assign_w_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:1641
+        // @loc layout.hydro:1649
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 216]
             if t0 <s 0 then
@@ -10356,33 +10398,33 @@ assign_w_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:1642
+        // @loc layout.hydro:1650
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 216]
             mem64[stack + frame.l50] = t0
             end
-        // @loc layout.hydro:1645
+        // @loc layout.hydro:1653
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:1646
+        // @loc layout.hydro:1654
             .L214:
             t0 = mem64[stack + frame.l47]
             if t0 <s 0 then
                 goto .L215
             end
-        // @loc layout.hydro:1647
+        // @loc layout.hydro:1655
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l47]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l52] = t0
-        // @loc layout.hydro:1648
+        // @loc layout.hydro:1656
             t0 = mem64[stack + frame.l52]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1649
+        // @loc layout.hydro:1657
             a0 := r_s3
             a1 = mem64[stack + frame.l52]
             a2 := r_s1
@@ -10390,16 +10432,16 @@ assign_w_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l53] = t0
-        // @loc layout.hydro:1650
+        // @loc layout.hydro:1658
             t0 = mem64[stack + frame.l52]
             t0 += 276
             t0 += 96
             t0 = smem32[t0 + 12]
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:1651
+        // @loc layout.hydro:1659
             t0 = mem8[r_s3 + 3]
             if t0 == 2 then
-        // @loc layout.hydro:1652
+        // @loc layout.hydro:1660
             t0 := r_s1
             t1 = mem64[stack + frame.l53]
             t0 -= t1
@@ -10407,10 +10449,10 @@ assign_w_flex:
             t0 >>>= 1
             mem64[stack + frame.l54] = t0
             else
-        // @loc layout.hydro:1653
+        // @loc layout.hydro:1661
             t0 = mem8[r_s3 + 3]
             if t0 == 3 then
-        // @loc layout.hydro:1654
+        // @loc layout.hydro:1662
             t0 := r_s1
             t1 = mem64[stack + frame.l53]
             t0 -= t1
@@ -10427,7 +10469,7 @@ assign_w_flex:
             mem64[stack + frame.l54] = t0
             end
             end
-        // @loc layout.hydro:1656
+        // @loc layout.hydro:1664
             t0 = mem64[stack + frame.l7]
             if t0 == 0 then
                 goto .L216
@@ -10443,14 +10485,14 @@ assign_w_flex:
             if t0 >=s t1 then
                 goto .L216
             end
-        // @loc layout.hydro:1657
+        // @loc layout.hydro:1665
             t0 = mem64[stack + frame.l52]
             t0 += 276
             t0 += 96
             t0 = smem32[t0 + 12]
             mem64[stack + frame.l54] = t0
             .L216:
-        // @loc layout.hydro:1659
+        // @loc layout.hydro:1667
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l47]
             t0 = mem64[stack + frame.l2]
@@ -10464,7 +10506,7 @@ assign_w_flex:
             a3 = mem64[stack + frame.l53]
             invoke assign_x_w
             end
-        // @loc layout.hydro:1661
+        // @loc layout.hydro:1669
             t0 = mem64[stack + frame.l52]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l47] = t0
@@ -10476,28 +10518,28 @@ assign_w_flex:
         ret
     end
 
-// @hydro-local assign_w_children tree *types.Tree layout.hydro 1666 1 0 0 8 7
-// @hydro-local assign_w_children node_id i32 layout.hydro 1666 0 0 0 4 3
-// @hydro-local assign_w_children n const*types.Node layout.hydro 1667 0 0 8 8 2
-// @hydro-local assign_w_children st const*types.ComputedStyle layout.hydro 1669 0 0 16 8 2
-// @hydro-local assign_w_children ix i32 layout.hydro 1670 0 0 24 4 2
-// @hydro-local assign_w_children iw i32 layout.hydro 1671 1 4 0 4 6
-// @hydro-local assign_w_children act i32 layout.hydro 1678 0 0 32 4 2
-// @hydro-local assign_w_children c i32 layout.hydro 1679 0 0 40 4 2
-// @hydro-local assign_w_children base i32 layout.hydro 1689 0 0 48 4 2
-// @hydro-local assign_w_children ov i32 layout.hydro 1692 0 0 56 4 2
-// @hydro-local assign_w_children on const*types.Node layout.hydro 1694 1 1 0 8 6
-// @hydro-local assign_w_children aid i32 layout.hydro 1698 0 0 64 4 2
-// @hydro-local assign_w_children an const*types.Node layout.hydro 1700 0 0 72 8 2
-// @hydro-local assign_w_children sp const*types.MenuPlaceSpec layout.hydro 1706 1 2 0 8 6
-// @hydro-local assign_w_children ow i32 layout.hydro 1707 1 3 0 4 6
-// @hydro-local assign_w_children pad i32 layout.hydro 1713 0 0 80 4 2
-// @hydro-local assign_w_children max_vw i32 layout.hydro 1716 0 0 88 4 2
-// @hydro-local assign_w_children pre_r types.Rect layout.hydro 1718 0 0 96 16 2
-// @hydro-local assign_w_children ow i32 layout.hydro 1722 0 0 112 4 2
-// @hydro-local assign_w_children max_ow i32 layout.hydro 1723 0 0 120 4 2
-// @hydro-local assign_w_children ox i32 layout.hydro 1725 0 0 128 4 2
-// @loc layout.hydro:1666
+// @hydro-local assign_w_children tree *types.Tree layout.hydro 1674 1 0 0 8 7
+// @hydro-local assign_w_children node_id i32 layout.hydro 1674 0 0 0 4 3
+// @hydro-local assign_w_children n const*types.Node layout.hydro 1675 0 0 8 8 2
+// @hydro-local assign_w_children st const*types.ComputedStyle layout.hydro 1677 0 0 16 8 2
+// @hydro-local assign_w_children ix i32 layout.hydro 1678 0 0 24 4 2
+// @hydro-local assign_w_children iw i32 layout.hydro 1679 1 4 0 4 6
+// @hydro-local assign_w_children act i32 layout.hydro 1686 0 0 32 4 2
+// @hydro-local assign_w_children c i32 layout.hydro 1687 0 0 40 4 2
+// @hydro-local assign_w_children base i32 layout.hydro 1697 0 0 48 4 2
+// @hydro-local assign_w_children ov i32 layout.hydro 1700 0 0 56 4 2
+// @hydro-local assign_w_children on const*types.Node layout.hydro 1702 1 1 0 8 6
+// @hydro-local assign_w_children aid i32 layout.hydro 1706 0 0 64 4 2
+// @hydro-local assign_w_children an const*types.Node layout.hydro 1708 0 0 72 8 2
+// @hydro-local assign_w_children sp const*types.MenuPlaceSpec layout.hydro 1714 1 2 0 8 6
+// @hydro-local assign_w_children ow i32 layout.hydro 1715 1 3 0 4 6
+// @hydro-local assign_w_children pad i32 layout.hydro 1721 0 0 80 4 2
+// @hydro-local assign_w_children max_vw i32 layout.hydro 1724 0 0 88 4 2
+// @hydro-local assign_w_children pre_r types.Rect layout.hydro 1726 0 0 96 16 2
+// @hydro-local assign_w_children ow i32 layout.hydro 1730 0 0 112 4 2
+// @hydro-local assign_w_children max_ow i32 layout.hydro 1731 0 0 120 4 2
+// @hydro-local assign_w_children ox i32 layout.hydro 1733 0 0 128 4 2
+// @loc layout.hydro:1674
 align 4
 assign_w_children:
     do
@@ -10510,13 +10552,13 @@ assign_w_children:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc layout.hydro:1667
+        // @loc layout.hydro:1675
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l2] = t0
-        // @loc layout.hydro:1668
+        // @loc layout.hydro:1676
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             if t0 >=s 0 then
@@ -10529,11 +10571,11 @@ assign_w_children:
             end
             goto .ret
             .L217:
-        // @loc layout.hydro:1669
+        // @loc layout.hydro:1677
             t0 = mem64[stack + frame.l2]
             t0 += 276
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:1670
+        // @loc layout.hydro:1678
             t0 = mem64[stack + frame.l2]
             t0 += 244
             t0 = smem32[t0]
@@ -10554,7 +10596,7 @@ assign_w_children:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:1671
+        // @loc layout.hydro:1679
             a0 = 0
             t0 = mem64[stack + frame.l2]
             t0 += 244
@@ -10596,66 +10638,66 @@ assign_w_children:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:1673
+        // @loc layout.hydro:1681
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 2 then
-        // @loc layout.hydro:1674
+        // @loc layout.hydro:1682
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_w_header_bar
             else
-        // @loc layout.hydro:1675
+        // @loc layout.hydro:1683
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 6 then
-        // @loc layout.hydro:1676
+        // @loc layout.hydro:1684
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_w_split_pane
             else
-        // @loc layout.hydro:1677
+        // @loc layout.hydro:1685
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 7 then
-        // @loc layout.hydro:1678
+        // @loc layout.hydro:1686
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke stack_active_child
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:1679
+        // @loc layout.hydro:1687
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:1680
+        // @loc layout.hydro:1688
             .L218:
             t0 = mem64[stack + frame.l7]
             if t0 <s 0 then
                 goto .L219
             end
-        // @loc layout.hydro:1681
+        // @loc layout.hydro:1689
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.l6]
             if t0 == t1 then
-        // @loc layout.hydro:1682
+        // @loc layout.hydro:1690
             a0 := r_s0
             a1 = mem64[stack + frame.l7]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_x_w
             else
-        // @loc layout.hydro:1684
+        // @loc layout.hydro:1692
             a0 := r_s0
             a1 = mem64[stack + frame.l7]
             invoke hide_subtree
             end
-        // @loc layout.hydro:1686
+        // @loc layout.hydro:1694
             a0 := r_s0
             a1 = mem64[stack + frame.l7]
             invoke types.node_const
@@ -10665,48 +10707,48 @@ assign_w_children:
             goto .L218
             .L219:
             else
-        // @loc layout.hydro:1688
+        // @loc layout.hydro:1696
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 10 then
-        // @loc layout.hydro:1689
+        // @loc layout.hydro:1697
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1690
+        // @loc layout.hydro:1698
             t0 = mem64[stack + frame.l8]
             if t0 >=s 0 then
-        // @loc layout.hydro:1691
+        // @loc layout.hydro:1699
             a0 := r_s0
             a1 = mem64[stack + frame.l8]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_x_w
-        // @loc layout.hydro:1692
+        // @loc layout.hydro:1700
             a0 := r_s0
             a1 = mem64[stack + frame.l8]
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:1693
+        // @loc layout.hydro:1701
             .L220:
             t0 = mem64[stack + frame.l9]
             if t0 <s 0 then
                 goto .L221
             end
-        // @loc layout.hydro:1694
+        // @loc layout.hydro:1702
             a0 := r_s0
             a1 = mem64[stack + frame.l9]
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:1695
+        // @loc layout.hydro:1703
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1696
+        // @loc layout.hydro:1704
             t0 := r_s0
             t0 += 3672
             t0 = mem8[t0]
@@ -10723,12 +10765,12 @@ assign_w_children:
             if t0 ~= t1 then
                 goto .L222
             end
-        // @loc layout.hydro:1698
+        // @loc layout.hydro:1706
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:1699
+        // @loc layout.hydro:1707
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -10749,13 +10791,13 @@ assign_w_children:
             if t0 >=u t1 then
                 goto .L223
             end
-        // @loc layout.hydro:1700
+        // @loc layout.hydro:1708
             a0 := r_s0
             a1 = mem64[stack + frame.l11]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1701
+        // @loc layout.hydro:1709
             t0 = mem64[stack + frame.l12]
             t0 = mem8[t0 + 24]
             if t0 == 0 then
@@ -10780,7 +10822,7 @@ assign_w_children:
             if t0 <=s 0 then
                 goto .L224
             end
-        // @loc layout.hydro:1702
+        // @loc layout.hydro:1710
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -10791,7 +10833,7 @@ assign_w_children:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:1703
+        // @loc layout.hydro:1711
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -10804,12 +10846,12 @@ assign_w_children:
             mem32[t1] = t0
             .L224:
             .L223:
-        // @loc layout.hydro:1706
+        // @loc layout.hydro:1714
             t0 := r_s0
             t0 += 3672
             t0 += 12
             r_s2 := t0
-        // @loc layout.hydro:1707
+        // @loc layout.hydro:1715
             t0 := r_s1
             t0 += 276
             t0 += 32
@@ -10838,7 +10880,7 @@ assign_w_children:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:1708
+        // @loc layout.hydro:1716
             t0 = mem8[r_s2 + 2]
             t1 = 4
             t0 &= t1
@@ -10849,11 +10891,11 @@ assign_w_children:
             if t0 <=s r_s3 then
                 goto .L225
             end
-        // @loc layout.hydro:1709
+        // @loc layout.hydro:1717
             t0 = smem32[r_s2 + 16]
             r_s3 := t0
             .L225:
-        // @loc layout.hydro:1711
+        // @loc layout.hydro:1719
             t0 = smem32[r_s2 + 36]
             if t0 <=s 0 then
                 goto .L226
@@ -10865,7 +10907,7 @@ assign_w_children:
             t0 = smem32[r_s2 + 36]
             r_s3 := t0
             .L226:
-        // @loc layout.hydro:1712
+        // @loc layout.hydro:1720
             t0 = smem32[r_s2 + 40]
             if t0 <=s 0 then
                 goto .L227
@@ -10877,22 +10919,22 @@ assign_w_children:
             t0 = smem32[r_s2 + 40]
             r_s3 := t0
             .L227:
-        // @loc layout.hydro:1713
+        // @loc layout.hydro:1721
             t0 = smem32[r_s2 + 32]
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:1714
+        // @loc layout.hydro:1722
             t0 = mem64[stack + frame.l15]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l15] = t0
             end
-        // @loc layout.hydro:1715
+        // @loc layout.hydro:1723
             t0 = mem64[stack + frame.l15]
             if t0 >s 64 then
             t0 = 64
             mem64[stack + frame.l15] = t0
             end
-        // @loc layout.hydro:1716
+        // @loc layout.hydro:1724
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s0 + 108]
@@ -10910,13 +10952,13 @@ assign_w_children:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1717
+        // @loc layout.hydro:1725
             t0 = mem64[stack + frame.l16]
             if r_s3 >s t0 then
             r_s3 = mem64[stack + frame.l16]
             end
-        // @loc layout.hydro:1718
-        // @loc layout.hydro:1719
+        // @loc layout.hydro:1726
+        // @loc layout.hydro:1727
             a0 := r_s2
             a1 := r_s3
             t0 = smem32[r_s1 + 228]
@@ -10942,7 +10984,7 @@ assign_w_children:
             invoke types.solve_anchored_rect
             t0 := r0
             t0 = zext8(t0)
-        // @loc layout.hydro:1720
+        // @loc layout.hydro:1728
             a0 := r_s0
             a1 = mem64[stack + frame.l9]
             addr_stack @t0, frame.l17
@@ -10952,7 +10994,7 @@ assign_w_children:
             invoke assign_x_w
             goto .L228
             .L222:
-        // @loc layout.hydro:1722
+        // @loc layout.hydro:1730
             t0 := r_s1
             t0 += 276
             t0 += 32
@@ -10981,7 +11023,7 @@ assign_w_children:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:1723
+        // @loc layout.hydro:1731
             a0 = 0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
@@ -11007,7 +11049,7 @@ assign_w_children:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:1724
+        // @loc layout.hydro:1732
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.l19]
             if t0 <=s t1 then
@@ -11020,7 +11062,7 @@ assign_w_children:
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.l18] = t0
             .L229:
-        // @loc layout.hydro:1725
+        // @loc layout.hydro:1733
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -11033,7 +11075,7 @@ assign_w_children:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:1726
+        // @loc layout.hydro:1734
             a0 := r_s0
             a1 = mem64[stack + frame.l9]
             a2 = mem64[stack + frame.l20]
@@ -11041,30 +11083,30 @@ assign_w_children:
             invoke assign_x_w
             .L228:
             else
-        // @loc layout.hydro:1729
+        // @loc layout.hydro:1737
             a0 := r_s0
             a1 = mem64[stack + frame.l9]
             invoke hide_subtree
             end
-        // @loc layout.hydro:1731
+        // @loc layout.hydro:1739
             t0 = smem32[r_s1 + 16]
             mem64[stack + frame.l9] = t0
             goto .L220
             .L221:
             end
             else
-        // @loc layout.hydro:1734
+        // @loc layout.hydro:1742
             t0 = mem64[stack + frame.l3]
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:1735
+        // @loc layout.hydro:1743
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_w_grid
             else
-        // @loc layout.hydro:1737
+        // @loc layout.hydro:1745
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
@@ -11080,13 +11122,13 @@ assign_w_children:
         ret
     end
 
-// @hydro-local run_assign_w_pass tree *types.Tree layout.hydro 1742 1 2 0 8 7
-// @hydro-local run_assign_w_pass viewport_w i32 layout.hydro 1742 0 0 0 4 3
-// @hydro-local run_assign_w_pass cur i32 layout.hydro 1746 1 0 0 4 6
-// @hydro-local run_assign_w_pass n const*types.Node layout.hydro 1748 1 3 0 8 6
-// @hydro-local run_assign_w_pass descend bool layout.hydro 1749 1 4 0 1 6
-// @hydro-local run_assign_w_pass cn const*types.Node layout.hydro 1766 1 1 0 8 6
-// @loc layout.hydro:1742
+// @hydro-local run_assign_w_pass tree *types.Tree layout.hydro 1750 1 2 0 8 7
+// @hydro-local run_assign_w_pass viewport_w i32 layout.hydro 1750 0 0 0 4 3
+// @hydro-local run_assign_w_pass cur i32 layout.hydro 1754 1 0 0 4 6
+// @hydro-local run_assign_w_pass n const*types.Node layout.hydro 1756 1 3 0 8 6
+// @hydro-local run_assign_w_pass descend bool layout.hydro 1757 1 4 0 1 6
+// @hydro-local run_assign_w_pass cn const*types.Node layout.hydro 1774 1 1 0 8 6
+// @loc layout.hydro:1750
 align 4
 run_assign_w_pass:
     do
@@ -11099,35 +11141,35 @@ run_assign_w_pass:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc layout.hydro:1743
+        // @loc layout.hydro:1751
             t0 = smem32[r_s2 + 32]
             if t0 <s 0 then
             goto .ret
             end
-        // @loc layout.hydro:1744
+        // @loc layout.hydro:1752
             a0 := r_s2
             t0 = smem32[r_s2 + 32]
             a1 := t0
             a2 = 0
             a3 = mem64[stack + frame.l1]
             invoke assign_x_w
-        // @loc layout.hydro:1746
+        // @loc layout.hydro:1754
             t0 = smem32[r_s2 + 32]
             r_s0 := t0
-        // @loc layout.hydro:1747
+        // @loc layout.hydro:1755
             .L230:
             if r_s0 <s 0 then
                 goto .L231
             end
-        // @loc layout.hydro:1748
+        // @loc layout.hydro:1756
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:1749
+        // @loc layout.hydro:1757
             r_s4 = 0
-        // @loc layout.hydro:1750
+        // @loc layout.hydro:1758
             t0 := r_s3
             t0 += 276
             t0 = mem8[t0]
@@ -11141,61 +11183,61 @@ run_assign_w_pass:
                 goto .L232
             end
             .L233:
-        // @loc layout.hydro:1751
+        // @loc layout.hydro:1759
             a0 := r_s2
             a1 := r_s0
             invoke hide_subtree
             goto .L234
             .L232:
-        // @loc layout.hydro:1753
+        // @loc layout.hydro:1761
             a0 := r_s2
             a1 := r_s0
             invoke assign_w_children
-        // @loc layout.hydro:1754
+        // @loc layout.hydro:1762
             t0 = smem32[r_s3 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:1755
+        // @loc layout.hydro:1763
             r_s4 = 1
             end
             .L234:
-        // @loc layout.hydro:1758
+        // @loc layout.hydro:1766
             if r_s4 ~= 0 then
-        // @loc layout.hydro:1759
+        // @loc layout.hydro:1767
             t0 = smem32[r_s3 + 4]
             r_s0 := t0
             else
-        // @loc layout.hydro:1761
+        // @loc layout.hydro:1769
             .L235:
             if r_s0 <s 0 then
                 goto .L236
             end
-        // @loc layout.hydro:1762
+        // @loc layout.hydro:1770
             t0 = smem32[r_s2 + 32]
             if r_s0 == t0 then
-        // @loc layout.hydro:1763
+        // @loc layout.hydro:1771
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc layout.hydro:1764
+        // @loc layout.hydro:1772
             goto .L236
             end
-        // @loc layout.hydro:1766
+        // @loc layout.hydro:1774
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:1767
+        // @loc layout.hydro:1775
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:1768
+        // @loc layout.hydro:1776
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc layout.hydro:1769
+        // @loc layout.hydro:1777
             goto .L236
             end
-        // @loc layout.hydro:1771
+        // @loc layout.hydro:1779
             t0 = smem32[r_s1]
             r_s0 := t0
             goto .L235
@@ -11208,74 +11250,74 @@ run_assign_w_pass:
         ret
     end
 
-// @hydro-local measure_h_node tree *types.Tree layout.hydro 1781 0 0 0 8 3
-// @hydro-local measure_h_node node_id i32 layout.hydro 1781 0 0 8 4 3
-// @hydro-local measure_h_node fonts *font.Service layout.hydro 1781 0 0 16 8 3
-// @hydro-local measure_h_node n *types.Node layout.hydro 1782 1 0 0 8 6
-// @hydro-local measure_h_node st const*types.ComputedStyle layout.hydro 1783 1 1 0 8 6
-// @hydro-local measure_h_node sc u32 layout.hydro 1784 0 0 24 4 2
-// @hydro-local measure_h_node tsc u32 layout.hydro 1785 0 0 32 4 2
-// @hydro-local measure_h_node inset_y i32 layout.hydro 1793 0 0 40 4 2
-// @hydro-local measure_h_node content_h i32 layout.hydro 1794 0 0 48 4 2
-// @hydro-local measure_h_node min_ch i32 layout.hydro 1795 0 0 56 4 2
-// @hydro-local measure_h_node is_release_valve bool layout.hydro 1796 0 0 64 1 2
-// @hydro-local measure_h_node pad_l_px i32 layout.hydro 1801 0 0 72 4 2
-// @hydro-local measure_h_node pad_r_px i32 layout.hydro 1802 0 0 80 4 2
-// @hydro-local measure_h_node avail_w_px i32 layout.hydro 1803 0 0 88 4 2
-// @hydro-local measure_h_node ptr const*u8 layout.hydro 1804 0 0 96 8 2
-// @hydro-local measure_h_node h_px i32 layout.hydro 1805 0 0 104 4 2
-// @hydro-local measure_h_node box_h i32 layout.hydro 1813 0 0 112 4 2
-// @hydro-local measure_h_node max_h i32 layout.hydro 1827 0 0 120 4 2
-// @hydro-local measure_h_node c i32 layout.hydro 1828 0 0 128 4 2
-// @hydro-local measure_h_node ch const*types.Node layout.hydro 1830 0 0 136 8 2
-// @hydro-local measure_h_node act i32 layout.hydro 1842 0 0 144 4 2
-// @hydro-local measure_h_node ch const*types.Node layout.hydro 1844 0 0 152 8 2
-// @hydro-local measure_h_node base const*types.Node layout.hydro 1850 0 0 160 8 2
-// @hydro-local measure_h_node c0 i32 layout.hydro 1855 0 0 168 4 2
-// @hydro-local measure_h_node c1 i32 layout.hydro 1856 0 0 176 4 2
-// @hydro-local measure_h_node vis0 bool layout.hydro 1858 0 0 184 1 2
-// @hydro-local measure_h_node vis1 bool layout.hydro 1859 0 0 192 1 2
-// @hydro-local measure_h_node h0 i32 layout.hydro 1860 0 0 200 4 2
-// @hydro-local measure_h_node h1 i32 layout.hydro 1861 0 0 208 4 2
-// @hydro-local measure_h_node div i32 layout.hydro 1867 0 0 216 4 2
-// @hydro-local measure_h_node cols i32 layout.hydro 1873 0 0 224 4 2
-// @hydro-local measure_h_node cur_col i32 layout.hydro 1877 0 0 232 4 2
-// @hydro-local measure_h_node row_h i32 layout.hydro 1878 0 0 240 4 2
-// @hydro-local measure_h_node row_min i32 layout.hydro 1879 0 0 248 4 2
-// @hydro-local measure_h_node total_h i32 layout.hydro 1880 0 0 256 4 2
-// @hydro-local measure_h_node total_min i32 layout.hydro 1881 0 0 264 4 2
-// @hydro-local measure_h_node rows i32 layout.hydro 1882 0 0 272 4 2
-// @hydro-local measure_h_node c i32 layout.hydro 1883 0 0 280 4 2
-// @hydro-local measure_h_node ch const*types.Node layout.hydro 1885 1 3 0 8 6
-// @hydro-local measure_h_node ch_h i32 layout.hydro 1887 0 0 288 4 2
-// @hydro-local measure_h_node ch_mh i32 layout.hydro 1888 0 0 296 4 2
-// @hydro-local measure_h_node is_row bool layout.hydro 1919 0 0 304 1 2
-// @hydro-local measure_h_node line_h i32 layout.hydro 1921 0 0 312 4 2
-// @hydro-local measure_h_node line_mh i32 layout.hydro 1922 0 0 320 4 2
-// @hydro-local measure_h_node total_h i32 layout.hydro 1923 0 0 328 4 2
-// @hydro-local measure_h_node total_mh i32 layout.hydro 1924 0 0 336 4 2
-// @hydro-local measure_h_node lines i32 layout.hydro 1925 0 0 344 4 2
-// @hydro-local measure_h_node vis_in_line i32 layout.hydro 1926 0 0 352 4 2
-// @hydro-local measure_h_node c i32 layout.hydro 1927 0 0 360 4 2
-// @hydro-local measure_h_node ch const*types.Node layout.hydro 1929 1 2 0 8 6
-// @hydro-local measure_h_node item_h i32 layout.hydro 1931 0 0 368 4 2
-// @hydro-local measure_h_node item_mh i32 layout.hydro 1932 0 0 376 4 2
-// @hydro-local measure_h_node max_h i32 layout.hydro 1962 0 0 384 4 2
-// @hydro-local measure_h_node max_mh i32 layout.hydro 1963 0 0 392 4 2
-// @hydro-local measure_h_node c i32 layout.hydro 1964 0 0 400 4 2
-// @hydro-local measure_h_node ch const*types.Node layout.hydro 1966 1 4 0 8 6
-// @hydro-local measure_h_node ch_h i32 layout.hydro 1968 0 0 408 4 2
-// @hydro-local measure_h_node ch_mh i32 layout.hydro 1969 0 0 416 4 2
-// @hydro-local measure_h_node sum_h i32 layout.hydro 1978 0 0 424 4 2
-// @hydro-local measure_h_node sum_mh i32 layout.hydro 1979 0 0 432 4 2
-// @hydro-local measure_h_node vis i32 layout.hydro 1980 0 0 440 4 2
-// @hydro-local measure_h_node c i32 layout.hydro 1981 0 0 448 4 2
-// @hydro-local measure_h_node ch const*types.Node layout.hydro 1983 0 0 456 8 2
-// @hydro-local measure_h_node ch_h i32 layout.hydro 1985 0 0 464 4 2
-// @hydro-local measure_h_node ch_mh i32 layout.hydro 1986 0 0 472 4 2
-// @hydro-local measure_h_node h_at_w i32 layout.hydro 2002 0 0 480 4 2
-// @hydro-local measure_h_node min_h i32 layout.hydro 2003 0 0 488 4 2
-// @loc layout.hydro:1781
+// @hydro-local measure_h_node tree *types.Tree layout.hydro 1789 0 0 0 8 3
+// @hydro-local measure_h_node node_id i32 layout.hydro 1789 0 0 8 4 3
+// @hydro-local measure_h_node fonts *font.Service layout.hydro 1789 0 0 16 8 3
+// @hydro-local measure_h_node n *types.Node layout.hydro 1790 1 0 0 8 6
+// @hydro-local measure_h_node st const*types.ComputedStyle layout.hydro 1791 1 1 0 8 6
+// @hydro-local measure_h_node sc u32 layout.hydro 1792 0 0 24 4 2
+// @hydro-local measure_h_node tsc u32 layout.hydro 1793 0 0 32 4 2
+// @hydro-local measure_h_node inset_y i32 layout.hydro 1801 0 0 40 4 2
+// @hydro-local measure_h_node content_h i32 layout.hydro 1802 0 0 48 4 2
+// @hydro-local measure_h_node min_ch i32 layout.hydro 1803 0 0 56 4 2
+// @hydro-local measure_h_node is_release_valve bool layout.hydro 1804 0 0 64 1 2
+// @hydro-local measure_h_node pad_l_px i32 layout.hydro 1809 0 0 72 4 2
+// @hydro-local measure_h_node pad_r_px i32 layout.hydro 1810 0 0 80 4 2
+// @hydro-local measure_h_node avail_w_px i32 layout.hydro 1811 0 0 88 4 2
+// @hydro-local measure_h_node ptr const*u8 layout.hydro 1812 0 0 96 8 2
+// @hydro-local measure_h_node h_px i32 layout.hydro 1813 0 0 104 4 2
+// @hydro-local measure_h_node box_h i32 layout.hydro 1821 0 0 112 4 2
+// @hydro-local measure_h_node max_h i32 layout.hydro 1835 0 0 120 4 2
+// @hydro-local measure_h_node c i32 layout.hydro 1836 0 0 128 4 2
+// @hydro-local measure_h_node ch const*types.Node layout.hydro 1838 0 0 136 8 2
+// @hydro-local measure_h_node act i32 layout.hydro 1850 0 0 144 4 2
+// @hydro-local measure_h_node ch const*types.Node layout.hydro 1852 0 0 152 8 2
+// @hydro-local measure_h_node base const*types.Node layout.hydro 1858 0 0 160 8 2
+// @hydro-local measure_h_node c0 i32 layout.hydro 1863 0 0 168 4 2
+// @hydro-local measure_h_node c1 i32 layout.hydro 1864 0 0 176 4 2
+// @hydro-local measure_h_node vis0 bool layout.hydro 1866 0 0 184 1 2
+// @hydro-local measure_h_node vis1 bool layout.hydro 1867 0 0 192 1 2
+// @hydro-local measure_h_node h0 i32 layout.hydro 1868 0 0 200 4 2
+// @hydro-local measure_h_node h1 i32 layout.hydro 1869 0 0 208 4 2
+// @hydro-local measure_h_node div i32 layout.hydro 1875 0 0 216 4 2
+// @hydro-local measure_h_node cols i32 layout.hydro 1881 0 0 224 4 2
+// @hydro-local measure_h_node cur_col i32 layout.hydro 1885 0 0 232 4 2
+// @hydro-local measure_h_node row_h i32 layout.hydro 1886 0 0 240 4 2
+// @hydro-local measure_h_node row_min i32 layout.hydro 1887 0 0 248 4 2
+// @hydro-local measure_h_node total_h i32 layout.hydro 1888 0 0 256 4 2
+// @hydro-local measure_h_node total_min i32 layout.hydro 1889 0 0 264 4 2
+// @hydro-local measure_h_node rows i32 layout.hydro 1890 0 0 272 4 2
+// @hydro-local measure_h_node c i32 layout.hydro 1891 0 0 280 4 2
+// @hydro-local measure_h_node ch const*types.Node layout.hydro 1893 1 3 0 8 6
+// @hydro-local measure_h_node ch_h i32 layout.hydro 1895 0 0 288 4 2
+// @hydro-local measure_h_node ch_mh i32 layout.hydro 1896 0 0 296 4 2
+// @hydro-local measure_h_node is_row bool layout.hydro 1927 0 0 304 1 2
+// @hydro-local measure_h_node line_h i32 layout.hydro 1929 0 0 312 4 2
+// @hydro-local measure_h_node line_mh i32 layout.hydro 1930 0 0 320 4 2
+// @hydro-local measure_h_node total_h i32 layout.hydro 1931 0 0 328 4 2
+// @hydro-local measure_h_node total_mh i32 layout.hydro 1932 0 0 336 4 2
+// @hydro-local measure_h_node lines i32 layout.hydro 1933 0 0 344 4 2
+// @hydro-local measure_h_node vis_in_line i32 layout.hydro 1934 0 0 352 4 2
+// @hydro-local measure_h_node c i32 layout.hydro 1935 0 0 360 4 2
+// @hydro-local measure_h_node ch const*types.Node layout.hydro 1937 1 2 0 8 6
+// @hydro-local measure_h_node item_h i32 layout.hydro 1939 0 0 368 4 2
+// @hydro-local measure_h_node item_mh i32 layout.hydro 1940 0 0 376 4 2
+// @hydro-local measure_h_node max_h i32 layout.hydro 1970 0 0 384 4 2
+// @hydro-local measure_h_node max_mh i32 layout.hydro 1971 0 0 392 4 2
+// @hydro-local measure_h_node c i32 layout.hydro 1972 0 0 400 4 2
+// @hydro-local measure_h_node ch const*types.Node layout.hydro 1974 1 4 0 8 6
+// @hydro-local measure_h_node ch_h i32 layout.hydro 1976 0 0 408 4 2
+// @hydro-local measure_h_node ch_mh i32 layout.hydro 1977 0 0 416 4 2
+// @hydro-local measure_h_node sum_h i32 layout.hydro 1986 0 0 424 4 2
+// @hydro-local measure_h_node sum_mh i32 layout.hydro 1987 0 0 432 4 2
+// @hydro-local measure_h_node vis i32 layout.hydro 1988 0 0 440 4 2
+// @hydro-local measure_h_node c i32 layout.hydro 1989 0 0 448 4 2
+// @hydro-local measure_h_node ch const*types.Node layout.hydro 1991 0 0 456 8 2
+// @hydro-local measure_h_node ch_h i32 layout.hydro 1993 0 0 464 4 2
+// @hydro-local measure_h_node ch_mh i32 layout.hydro 1994 0 0 472 4 2
+// @hydro-local measure_h_node h_at_w i32 layout.hydro 2010 0 0 480 4 2
+// @hydro-local measure_h_node min_h i32 layout.hydro 2011 0 0 488 4 2
+// @loc layout.hydro:1789
 align 4
 measure_h_node:
     do
@@ -11289,21 +11331,21 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
-        // @loc layout.hydro:1782
+        // @loc layout.hydro:1790
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:1783
+        // @loc layout.hydro:1791
             t0 := r_s0
             t0 += 276
             r_s1 := t0
-        // @loc layout.hydro:1784
+        // @loc layout.hydro:1792
             t0 = mem64[stack + frame.l0]
             t0 = mem32[t0 + 104]
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:1785
+        // @loc layout.hydro:1793
             a0 = mem64[stack + frame.l5]
             t0 = mem64[stack + frame.l0]
             t1 = 9433
@@ -11315,7 +11357,7 @@ measure_h_node:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:1787
+        // @loc layout.hydro:1795
             t0 = mem8[r_s1]
             if t0 == 2 then
                 goto .L238
@@ -11327,16 +11369,16 @@ measure_h_node:
                 goto .L237
             end
             .L238:
-        // @loc layout.hydro:1788
+        // @loc layout.hydro:1796
             t0 = 0
             mem32[r_s0 + 236] = t0
-        // @loc layout.hydro:1789
+        // @loc layout.hydro:1797
             t0 = 0
             mem32[r_s0 + 240] = t0
-        // @loc layout.hydro:1790
+        // @loc layout.hydro:1798
             goto .ret
             .L237:
-        // @loc layout.hydro:1793
+        // @loc layout.hydro:1801
             t0 := r_s1
             t0 += 80
             t0 = smem32[t0]
@@ -11365,13 +11407,13 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:1794
+        // @loc layout.hydro:1802
             t0 = 0
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1795
+        // @loc layout.hydro:1803
             t0 = 0
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:1796
+        // @loc layout.hydro:1804
             t0 = mem8[r_s1 + 7]
             t1 = 2
             if t0 == t1 then
@@ -11413,10 +11455,10 @@ measure_h_node:
             end
             .L239:
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:1798
+        // @loc layout.hydro:1806
             t0 = mem8[r_s0 + 24]
             if t0 == 20 then
-        // @loc layout.hydro:1799
+        // @loc layout.hydro:1807
             t0 = mem8[r_s1 + 14]
             if t0 ~= 2 then
                 goto .L242
@@ -11427,7 +11469,7 @@ measure_h_node:
             if t0 <=u 0 then
                 goto .L242
             end
-        // @loc layout.hydro:1801
+        // @loc layout.hydro:1809
             t0 := r_s1
             t0 += 80
             t0 = smem32[t0 + 12]
@@ -11445,7 +11487,7 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:1802
+        // @loc layout.hydro:1810
             t0 := r_s1
             t0 += 80
             t0 = smem32[t0 + 4]
@@ -11463,7 +11505,7 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:1803
+        // @loc layout.hydro:1811
             a0 = 1
             t0 := r_s0
             t0 += 260
@@ -11479,7 +11521,7 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:1804
+        // @loc layout.hydro:1812
             a0 = mem64[stack + frame.l0]
             t0 := r_s0
             t0 += 76
@@ -11487,7 +11529,7 @@ measure_h_node:
             invoke types.span_ptr
             t0 := r0
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:1805
+        // @loc layout.hydro:1813
             a0 = mem64[stack + frame.l2]
             a1 := r_s1
             a2 = mem64[stack + frame.l14]
@@ -11515,7 +11557,7 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:1806
+        // @loc layout.hydro:1814
             a0 = mem64[stack + frame.l15]
             a1 = mem64[stack + frame.l5]
             invoke px_to_pt_ceil
@@ -11524,7 +11566,7 @@ measure_h_node:
             mem64[stack + frame.l8] = t0
             goto .L243
             .L242:
-        // @loc layout.hydro:1808
+        // @loc layout.hydro:1816
             a0 = 0
             t0 = smem32[r_s0 + 228]
             t1 = mem64[stack + frame.l7]
@@ -11536,14 +11578,14 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
             .L243:
-        // @loc layout.hydro:1810
+        // @loc layout.hydro:1818
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l9] = t0
             else
-        // @loc layout.hydro:1811
+        // @loc layout.hydro:1819
             t0 = mem8[r_s0 + 24]
             if t0 == 25 then
-        // @loc layout.hydro:1812
+        // @loc layout.hydro:1820
             t0 := r_s1
             t0 += 40
             t0 = mem8[t0]
@@ -11562,7 +11604,7 @@ measure_h_node:
             if t0 <=s 0 then
                 goto .L244
             end
-        // @loc layout.hydro:1813
+        // @loc layout.hydro:1821
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -11592,7 +11634,7 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:1814
+        // @loc layout.hydro:1822
             a0 = 0
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.l7]
@@ -11605,7 +11647,7 @@ measure_h_node:
             mem64[stack + frame.l8] = t0
             goto .L245
             .L244:
-        // @loc layout.hydro:1816
+        // @loc layout.hydro:1824
             a0 = 0
             t0 = smem32[r_s0 + 228]
             t1 = mem64[stack + frame.l7]
@@ -11617,11 +11659,11 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
             .L245:
-        // @loc layout.hydro:1818
+        // @loc layout.hydro:1826
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l9] = t0
             else
-        // @loc layout.hydro:1819
+        // @loc layout.hydro:1827
             t0 = mem8[r_s0 + 24]
             if t0 == 22 then
                 goto .L247
@@ -11671,13 +11713,13 @@ measure_h_node:
                 goto .L246
             end
             .L247:
-        // @loc layout.hydro:1820
+        // @loc layout.hydro:1828
             t0 = mem8[r_s0 + 24]
             if t0 == 13 then
             t0 = 0
             mem64[stack + frame.l7] = t0
             end
-        // @loc layout.hydro:1821
+        // @loc layout.hydro:1829
             a0 = 0
             t0 = smem32[r_s0 + 228]
             t1 = mem64[stack + frame.l7]
@@ -11688,12 +11730,12 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1822
+        // @loc layout.hydro:1830
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l9] = t0
             goto .L248
             .L246:
-        // @loc layout.hydro:1823
+        // @loc layout.hydro:1831
             t0 = mem8[r_s0 + 24]
             if t0 == 11 then
                 goto .L250
@@ -11707,7 +11749,7 @@ measure_h_node:
             if t0 >=s 0 then
                 goto .L249
             end
-        // @loc layout.hydro:1824
+        // @loc layout.hydro:1832
             a0 = 0
             t0 = smem32[r_s0 + 228]
             t1 = mem64[stack + frame.l7]
@@ -11718,33 +11760,33 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1825
+        // @loc layout.hydro:1833
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l9] = t0
             goto .L251
             .L249:
-        // @loc layout.hydro:1826
+        // @loc layout.hydro:1834
             t0 = mem8[r_s0 + 24]
             if t0 == 2 then
-        // @loc layout.hydro:1827
+        // @loc layout.hydro:1835
             t0 = 24
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:1828
+        // @loc layout.hydro:1836
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:1829
+        // @loc layout.hydro:1837
             .L252:
             t0 = mem64[stack + frame.l18]
             if t0 <s 0 then
                 goto .L253
             end
-        // @loc layout.hydro:1830
+        // @loc layout.hydro:1838
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l18]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:1831
+        // @loc layout.hydro:1839
             t0 = mem64[stack + frame.l19]
             t0 += 276
             t0 = mem8[t0]
@@ -11758,7 +11800,7 @@ measure_h_node:
             if t0 ~= 0 then
                 goto .L254
             end
-        // @loc layout.hydro:1832
+        // @loc layout.hydro:1840
             a0 = mem64[stack + frame.l17]
             t0 = mem64[stack + frame.l19]
             t0 = smem32[t0 + 236]
@@ -11786,18 +11828,18 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             .L254:
-        // @loc layout.hydro:1834
+        // @loc layout.hydro:1842
             t0 = mem64[stack + frame.l19]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l18] = t0
             goto .L252
             .L253:
-        // @loc layout.hydro:1836
+        // @loc layout.hydro:1844
             t0 := r_s0
             t0 += 92
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
-        // @loc layout.hydro:1837
+        // @loc layout.hydro:1845
             a0 = mem64[stack + frame.l17]
             t0 = 40
             mem64[stack + frame.e0] = t0
@@ -11819,7 +11861,7 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
             end
-        // @loc layout.hydro:1839
+        // @loc layout.hydro:1847
             t0 = 44
             t1 = mem64[stack + frame.l7]
             t0 -= t1
@@ -11830,74 +11872,74 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1840
+        // @loc layout.hydro:1848
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l9] = t0
             else
-        // @loc layout.hydro:1841
+        // @loc layout.hydro:1849
             t0 = mem8[r_s0 + 24]
             if t0 == 7 then
-        // @loc layout.hydro:1842
+        // @loc layout.hydro:1850
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke stack_active_child
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:1843
+        // @loc layout.hydro:1851
             t0 = mem64[stack + frame.l20]
             if t0 >=s 0 then
-        // @loc layout.hydro:1844
+        // @loc layout.hydro:1852
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l20]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l21] = t0
-        // @loc layout.hydro:1845
+        // @loc layout.hydro:1853
             t0 = mem64[stack + frame.l21]
             t0 = smem32[t0 + 236]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1846
+        // @loc layout.hydro:1854
             t0 = mem64[stack + frame.l21]
             t0 = smem32[t0 + 240]
             mem64[stack + frame.l9] = t0
             end
             else
-        // @loc layout.hydro:1848
+        // @loc layout.hydro:1856
             t0 = mem8[r_s0 + 24]
             if t0 == 10 then
-        // @loc layout.hydro:1849
+        // @loc layout.hydro:1857
             t0 = smem32[r_s0 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:1850
+        // @loc layout.hydro:1858
             a0 = mem64[stack + frame.l0]
             t0 = smem32[r_s0 + 4]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:1851
+        // @loc layout.hydro:1859
             t0 = mem64[stack + frame.l22]
             t0 = smem32[t0 + 236]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1852
+        // @loc layout.hydro:1860
             t0 = mem64[stack + frame.l22]
             t0 = smem32[t0 + 240]
             mem64[stack + frame.l9] = t0
             end
             else
-        // @loc layout.hydro:1854
+        // @loc layout.hydro:1862
             t0 = mem8[r_s0 + 24]
             if t0 == 6 then
-        // @loc layout.hydro:1855
+        // @loc layout.hydro:1863
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:1856
+        // @loc layout.hydro:1864
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
-        // @loc layout.hydro:1857
+        // @loc layout.hydro:1865
             t0 = mem64[stack + frame.l23]
             if t0 >=s 0 then
             a0 = mem64[stack + frame.l0]
@@ -11907,7 +11949,7 @@ measure_h_node:
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l24] = t0
             end
-        // @loc layout.hydro:1858
+        // @loc layout.hydro:1866
             t0 = mem64[stack + frame.l23]
             t1 = 0
             if t0 >=s t1 then
@@ -11932,7 +11974,7 @@ measure_h_node:
             end
             .L255:
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:1859
+        // @loc layout.hydro:1867
             t0 = mem64[stack + frame.l24]
             t1 = 0
             if t0 >=s t1 then
@@ -11957,13 +11999,13 @@ measure_h_node:
             end
             .L256:
             mem64[stack + frame.l26] = t0
-        // @loc layout.hydro:1860
+        // @loc layout.hydro:1868
             t0 = 0
             mem64[stack + frame.l27] = t0
-        // @loc layout.hydro:1861
+        // @loc layout.hydro:1869
             t0 = 0
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:1862
+        // @loc layout.hydro:1870
             t0 = mem64[stack + frame.l25]
             if t0 ~= 0 then
             a0 = mem64[stack + frame.l0]
@@ -11973,7 +12015,7 @@ measure_h_node:
             t0 = smem32[t0 + 236]
             mem64[stack + frame.l27] = t0
             end
-        // @loc layout.hydro:1863
+        // @loc layout.hydro:1871
             t0 = mem64[stack + frame.l26]
             if t0 ~= 0 then
             a0 = mem64[stack + frame.l0]
@@ -11983,10 +12025,10 @@ measure_h_node:
             t0 = smem32[t0 + 236]
             mem64[stack + frame.l28] = t0
             end
-        // @loc layout.hydro:1864
+        // @loc layout.hydro:1872
             t0 = mem8[r_s1 + 1]
             if t0 == 1 then
-        // @loc layout.hydro:1865
+        // @loc layout.hydro:1873
             a0 = mem64[stack + frame.l27]
             a1 = mem64[stack + frame.l28]
             invoke i32_max
@@ -11994,10 +12036,10 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
             else
-        // @loc layout.hydro:1867
+        // @loc layout.hydro:1875
             t0 = 0
             mem64[stack + frame.l29] = t0
-        // @loc layout.hydro:1868
+        // @loc layout.hydro:1876
             t0 = mem64[stack + frame.l25]
             if t0 == 0 then
                 goto .L257
@@ -12009,7 +12051,7 @@ measure_h_node:
             t0 = 1
             mem64[stack + frame.l29] = t0
             .L257:
-        // @loc layout.hydro:1869
+        // @loc layout.hydro:1877
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.l28]
             t0 += t1
@@ -12019,74 +12061,74 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
             end
-        // @loc layout.hydro:1871
+        // @loc layout.hydro:1879
             t0 = 0
             mem64[stack + frame.l9] = t0
             else
-        // @loc layout.hydro:1872
+        // @loc layout.hydro:1880
             t0 = mem8[r_s1]
             if t0 == 1 then
-        // @loc layout.hydro:1873
+        // @loc layout.hydro:1881
             t0 = mem8[r_s1 + 8]
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
-        // @loc layout.hydro:1874
+        // @loc layout.hydro:1882
             t0 = mem64[stack + frame.l30]
             if t0 <=s 0 then
             t0 = smem32[r_s0 + 200]
             mem64[stack + frame.l30] = t0
             end
-        // @loc layout.hydro:1875
+        // @loc layout.hydro:1883
             t0 = mem64[stack + frame.l30]
             if t0 <=s 0 then
             t0 = 1
             mem64[stack + frame.l30] = t0
             end
-        // @loc layout.hydro:1876
+        // @loc layout.hydro:1884
             t0 = mem64[stack + frame.l30]
             if t0 >s 16 then
             t0 = 16
             mem64[stack + frame.l30] = t0
             end
-        // @loc layout.hydro:1877
+        // @loc layout.hydro:1885
             t0 = 0
             mem64[stack + frame.l31] = t0
-        // @loc layout.hydro:1878
+        // @loc layout.hydro:1886
             t0 = 0
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:1879
+        // @loc layout.hydro:1887
             t0 = 0
             mem64[stack + frame.l33] = t0
-        // @loc layout.hydro:1880
+        // @loc layout.hydro:1888
             t0 = 0
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1881
+        // @loc layout.hydro:1889
             t0 = 0
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:1882
+        // @loc layout.hydro:1890
             t0 = 0
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:1883
+        // @loc layout.hydro:1891
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.l37] = t0
-        // @loc layout.hydro:1884
+        // @loc layout.hydro:1892
             .L258:
             t0 = mem64[stack + frame.l37]
             if t0 <s 0 then
                 goto .L259
             end
-        // @loc layout.hydro:1885
+        // @loc layout.hydro:1893
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l37]
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:1886
+        // @loc layout.hydro:1894
             t0 := r_s3
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1887
+        // @loc layout.hydro:1895
             t0 := r_s3
             t0 += 276
             t0 += 40
@@ -12132,7 +12174,7 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:1888
+        // @loc layout.hydro:1896
             t0 = smem32[r_s3 + 240]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -12153,40 +12195,40 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l40] = t0
-        // @loc layout.hydro:1889
+        // @loc layout.hydro:1897
             t0 = mem64[stack + frame.l39]
             t1 = mem64[stack + frame.l32]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l39]
             mem64[stack + frame.l32] = t0
             end
-        // @loc layout.hydro:1890
+        // @loc layout.hydro:1898
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.l33]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l40]
             mem64[stack + frame.l33] = t0
             end
-        // @loc layout.hydro:1891
+        // @loc layout.hydro:1899
             t0 = mem64[stack + frame.l31]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l31] = t0
-        // @loc layout.hydro:1892
+        // @loc layout.hydro:1900
             t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.l30]
             if t0 >=s t1 then
-        // @loc layout.hydro:1893
+        // @loc layout.hydro:1901
             t0 = mem64[stack + frame.l36]
             if t0 >s 0 then
-        // @loc layout.hydro:1894
+        // @loc layout.hydro:1902
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l34]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1895
+        // @loc layout.hydro:1903
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l35]
@@ -12194,53 +12236,53 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
             end
-        // @loc layout.hydro:1897
+        // @loc layout.hydro:1905
             t0 = mem64[stack + frame.l34]
             t1 = mem64[stack + frame.l32]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1898
+        // @loc layout.hydro:1906
             t0 = mem64[stack + frame.l35]
             t1 = mem64[stack + frame.l33]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:1899
+        // @loc layout.hydro:1907
             t0 = mem64[stack + frame.l36]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:1900
+        // @loc layout.hydro:1908
             t0 = 0
             mem64[stack + frame.l31] = t0
-        // @loc layout.hydro:1901
+        // @loc layout.hydro:1909
             t0 = 0
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:1902
+        // @loc layout.hydro:1910
             t0 = 0
             mem64[stack + frame.l33] = t0
             end
             end
-        // @loc layout.hydro:1905
+        // @loc layout.hydro:1913
             t0 = smem32[r_s3 + 16]
             mem64[stack + frame.l37] = t0
             goto .L258
             .L259:
-        // @loc layout.hydro:1907
+        // @loc layout.hydro:1915
             t0 = mem64[stack + frame.l31]
             if t0 >s 0 then
-        // @loc layout.hydro:1908
+        // @loc layout.hydro:1916
             t0 = mem64[stack + frame.l36]
             if t0 >s 0 then
-        // @loc layout.hydro:1909
+        // @loc layout.hydro:1917
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l34]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1910
+        // @loc layout.hydro:1918
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l35]
@@ -12248,27 +12290,27 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
             end
-        // @loc layout.hydro:1912
+        // @loc layout.hydro:1920
             t0 = mem64[stack + frame.l34]
             t1 = mem64[stack + frame.l32]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:1913
+        // @loc layout.hydro:1921
             t0 = mem64[stack + frame.l35]
             t1 = mem64[stack + frame.l33]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
             end
-        // @loc layout.hydro:1915
+        // @loc layout.hydro:1923
             t0 = mem64[stack + frame.l34]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1916
+        // @loc layout.hydro:1924
             t0 = mem64[stack + frame.l35]
             mem64[stack + frame.l9] = t0
             else
-        // @loc layout.hydro:1919
+        // @loc layout.hydro:1927
             t0 = mem8[r_s1 + 1]
             t1 = 1
             if t0 == t1 then
@@ -12277,7 +12319,7 @@ measure_h_node:
                 t0 = 0
             end
             mem64[stack + frame.l41] = t0
-        // @loc layout.hydro:1920
+        // @loc layout.hydro:1928
             t0 = mem64[stack + frame.l41]
             if t0 == 0 then
                 goto .L260
@@ -12286,45 +12328,45 @@ measure_h_node:
             if t0 ~= 1 then
                 goto .L260
             end
-        // @loc layout.hydro:1921
+        // @loc layout.hydro:1929
             t0 = 0
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:1922
+        // @loc layout.hydro:1930
             t0 = 0
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:1923
+        // @loc layout.hydro:1931
             t0 = 0
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1924
+        // @loc layout.hydro:1932
             t0 = 0
             mem64[stack + frame.l45] = t0
-        // @loc layout.hydro:1925
+        // @loc layout.hydro:1933
             t0 = 0
             mem64[stack + frame.l46] = t0
-        // @loc layout.hydro:1926
+        // @loc layout.hydro:1934
             t0 = 0
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:1927
+        // @loc layout.hydro:1935
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.l48] = t0
-        // @loc layout.hydro:1928
+        // @loc layout.hydro:1936
             .L261:
             t0 = mem64[stack + frame.l48]
             if t0 <s 0 then
                 goto .L262
             end
-        // @loc layout.hydro:1929
+        // @loc layout.hydro:1937
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l48]
             invoke types.node_const
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:1930
+        // @loc layout.hydro:1938
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1931
+        // @loc layout.hydro:1939
             t0 := r_s2
             t0 += 276
             t0 += 40
@@ -12370,7 +12412,7 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l50] = t0
-        // @loc layout.hydro:1932
+        // @loc layout.hydro:1940
             t0 = smem32[r_s2 + 240]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -12391,7 +12433,7 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l51] = t0
-        // @loc layout.hydro:1933
+        // @loc layout.hydro:1941
             t0 = mem64[stack + frame.l47]
             if t0 <=s 0 then
                 goto .L263
@@ -12402,17 +12444,17 @@ measure_h_node:
             if t0 == 0 then
                 goto .L263
             end
-        // @loc layout.hydro:1934
+        // @loc layout.hydro:1942
             t0 = mem64[stack + frame.l46]
             if t0 >s 0 then
-        // @loc layout.hydro:1935
+        // @loc layout.hydro:1943
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l44]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1936
+        // @loc layout.hydro:1944
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l45]
@@ -12420,72 +12462,72 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
             end
-        // @loc layout.hydro:1938
+        // @loc layout.hydro:1946
             t0 = mem64[stack + frame.l44]
             t1 = mem64[stack + frame.l42]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1939
+        // @loc layout.hydro:1947
             t0 = mem64[stack + frame.l45]
             t1 = mem64[stack + frame.l43]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
-        // @loc layout.hydro:1940
+        // @loc layout.hydro:1948
             t0 = mem64[stack + frame.l46]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l46] = t0
-        // @loc layout.hydro:1941
+        // @loc layout.hydro:1949
             t0 = 0
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:1942
+        // @loc layout.hydro:1950
             t0 = 0
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:1943
+        // @loc layout.hydro:1951
             t0 = 0
             mem64[stack + frame.l47] = t0
             .L263:
-        // @loc layout.hydro:1945
+        // @loc layout.hydro:1953
             t0 = mem64[stack + frame.l50]
             t1 = mem64[stack + frame.l42]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l50]
             mem64[stack + frame.l42] = t0
             end
-        // @loc layout.hydro:1946
+        // @loc layout.hydro:1954
             t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.l43]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l51]
             mem64[stack + frame.l43] = t0
             end
-        // @loc layout.hydro:1947
+        // @loc layout.hydro:1955
             t0 = mem64[stack + frame.l47]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
             end
-        // @loc layout.hydro:1949
+        // @loc layout.hydro:1957
             t0 = smem32[r_s2 + 16]
             mem64[stack + frame.l48] = t0
             goto .L261
             .L262:
-        // @loc layout.hydro:1951
+        // @loc layout.hydro:1959
             t0 = mem64[stack + frame.l47]
             if t0 >s 0 then
-        // @loc layout.hydro:1952
+        // @loc layout.hydro:1960
             t0 = mem64[stack + frame.l46]
             if t0 >s 0 then
-        // @loc layout.hydro:1953
+        // @loc layout.hydro:1961
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l44]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1954
+        // @loc layout.hydro:1962
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l45]
@@ -12493,57 +12535,57 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
             end
-        // @loc layout.hydro:1956
+        // @loc layout.hydro:1964
             t0 = mem64[stack + frame.l44]
             t1 = mem64[stack + frame.l42]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l44] = t0
-        // @loc layout.hydro:1957
+        // @loc layout.hydro:1965
             t0 = mem64[stack + frame.l45]
             t1 = mem64[stack + frame.l43]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
             end
-        // @loc layout.hydro:1959
+        // @loc layout.hydro:1967
             t0 = mem64[stack + frame.l44]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1960
+        // @loc layout.hydro:1968
             t0 = mem64[stack + frame.l45]
             mem64[stack + frame.l9] = t0
             goto .L264
             .L260:
-        // @loc layout.hydro:1961
+        // @loc layout.hydro:1969
             t0 = mem64[stack + frame.l41]
             if t0 ~= 0 then
-        // @loc layout.hydro:1962
+        // @loc layout.hydro:1970
             t0 = 0
             mem64[stack + frame.l52] = t0
-        // @loc layout.hydro:1963
+        // @loc layout.hydro:1971
             t0 = 0
             mem64[stack + frame.l53] = t0
-        // @loc layout.hydro:1964
+        // @loc layout.hydro:1972
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.l54] = t0
-        // @loc layout.hydro:1965
+        // @loc layout.hydro:1973
             .L265:
             t0 = mem64[stack + frame.l54]
             if t0 <s 0 then
                 goto .L266
             end
-        // @loc layout.hydro:1966
+        // @loc layout.hydro:1974
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l54]
             invoke types.node_const
             t0 := r0
             r_s4 := t0
-        // @loc layout.hydro:1967
+        // @loc layout.hydro:1975
             t0 := r_s4
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1968
+        // @loc layout.hydro:1976
             t0 := r_s4
             t0 += 276
             t0 += 40
@@ -12589,7 +12631,7 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l56] = t0
-        // @loc layout.hydro:1969
+        // @loc layout.hydro:1977
             t0 = smem32[r_s4 + 240]
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -12610,14 +12652,14 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l57] = t0
-        // @loc layout.hydro:1970
+        // @loc layout.hydro:1978
             t0 = mem64[stack + frame.l56]
             t1 = mem64[stack + frame.l52]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l56]
             mem64[stack + frame.l52] = t0
             end
-        // @loc layout.hydro:1971
+        // @loc layout.hydro:1979
             t0 = mem64[stack + frame.l57]
             t1 = mem64[stack + frame.l53]
             if t0 >s t1 then
@@ -12625,48 +12667,48 @@ measure_h_node:
             mem64[stack + frame.l53] = t0
             end
             end
-        // @loc layout.hydro:1973
+        // @loc layout.hydro:1981
             t0 = smem32[r_s4 + 16]
             mem64[stack + frame.l54] = t0
             goto .L265
             .L266:
-        // @loc layout.hydro:1975
+        // @loc layout.hydro:1983
             t0 = mem64[stack + frame.l52]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1976
+        // @loc layout.hydro:1984
             t0 = mem64[stack + frame.l53]
             mem64[stack + frame.l9] = t0
             else
-        // @loc layout.hydro:1978
+        // @loc layout.hydro:1986
             t0 = 0
             mem64[stack + frame.l58] = t0
-        // @loc layout.hydro:1979
+        // @loc layout.hydro:1987
             t0 = 0
             mem64[stack + frame.l59] = t0
-        // @loc layout.hydro:1980
+        // @loc layout.hydro:1988
             t0 = 0
             mem64[stack + frame.l60] = t0
-        // @loc layout.hydro:1981
+        // @loc layout.hydro:1989
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.l61] = t0
-        // @loc layout.hydro:1982
+        // @loc layout.hydro:1990
             .L267:
             t0 = mem64[stack + frame.l61]
             if t0 <s 0 then
                 goto .L268
             end
-        // @loc layout.hydro:1983
+        // @loc layout.hydro:1991
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l61]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l62] = t0
-        // @loc layout.hydro:1984
+        // @loc layout.hydro:1992
             t0 = mem64[stack + frame.l62]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:1985
+        // @loc layout.hydro:1993
             t0 = mem64[stack + frame.l62]
             t0 += 276
             t0 += 40
@@ -12713,7 +12755,7 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l63] = t0
-        // @loc layout.hydro:1986
+        // @loc layout.hydro:1994
             t0 = mem64[stack + frame.l62]
             t0 = smem32[t0 + 240]
             mem64[stack + frame.e0] = t0
@@ -12735,17 +12777,17 @@ measure_h_node:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l64] = t0
-        // @loc layout.hydro:1987
+        // @loc layout.hydro:1995
             t0 = mem64[stack + frame.l60]
             if t0 >s 0 then
-        // @loc layout.hydro:1988
+        // @loc layout.hydro:1996
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l58]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l58] = t0
-        // @loc layout.hydro:1989
+        // @loc layout.hydro:1997
             t0 = smem32[r_s1 + 24]
             t1 := t0
             t0 = mem64[stack + frame.l59]
@@ -12753,34 +12795,34 @@ measure_h_node:
             t0 = sext32(t0)
             mem64[stack + frame.l59] = t0
             end
-        // @loc layout.hydro:1991
+        // @loc layout.hydro:1999
             t0 = mem64[stack + frame.l58]
             t1 = mem64[stack + frame.l63]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l58] = t0
-        // @loc layout.hydro:1992
+        // @loc layout.hydro:2000
             t0 = mem64[stack + frame.l59]
             t1 = mem64[stack + frame.l64]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l59] = t0
-        // @loc layout.hydro:1993
+        // @loc layout.hydro:2001
             t0 = mem64[stack + frame.l60]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l60] = t0
             end
-        // @loc layout.hydro:1995
+        // @loc layout.hydro:2003
             t0 = mem64[stack + frame.l62]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l61] = t0
             goto .L267
             .L268:
-        // @loc layout.hydro:1997
+        // @loc layout.hydro:2005
             t0 = mem64[stack + frame.l58]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:1998
+        // @loc layout.hydro:2006
             t0 = mem64[stack + frame.l59]
             mem64[stack + frame.l9] = t0
             end
@@ -12794,43 +12836,43 @@ measure_h_node:
             .L248:
             end
             end
-        // @loc layout.hydro:2002
+        // @loc layout.hydro:2010
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l7]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l65] = t0
-        // @loc layout.hydro:2003
+        // @loc layout.hydro:2011
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.l7]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l66] = t0
-        // @loc layout.hydro:2004
+        // @loc layout.hydro:2012
             t0 = mem8[r_s1 + 6]
             if t0 == 0 then
-        // @loc layout.hydro:2005
+        // @loc layout.hydro:2013
             t0 = mem64[stack + frame.l65]
             mem64[stack + frame.l66] = t0
             end
-        // @loc layout.hydro:2007
+        // @loc layout.hydro:2015
             t0 = mem64[stack + frame.l10]
             if t0 ~= 0 then
-        // @loc layout.hydro:2008
+        // @loc layout.hydro:2016
             t0 = 0
             mem64[stack + frame.l66] = t0
             end
-        // @loc layout.hydro:2011
+        // @loc layout.hydro:2019
             t0 := r_s1
             t0 += 40
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:2012
+        // @loc layout.hydro:2020
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l65] = t0
-        // @loc layout.hydro:2013
+        // @loc layout.hydro:2021
             t0 = mem32[r_s1 + 212]
             t1 = 1
             t0 &= t1
@@ -12841,14 +12883,14 @@ measure_h_node:
             if t0 ~= 0 then
                 goto .L269
             end
-        // @loc layout.hydro:2014
+        // @loc layout.hydro:2022
             t0 := r_s1
             t0 += 40
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l66] = t0
             .L269:
             else
-        // @loc layout.hydro:2016
+        // @loc layout.hydro:2024
             t0 = smem32[r_s0 + 188]
             if t0 <=s 0 then
                 goto .L270
@@ -12857,15 +12899,15 @@ measure_h_node:
             if t0 == 1 then
                 goto .L270
             end
-        // @loc layout.hydro:2017
+        // @loc layout.hydro:2025
             t0 = smem32[r_s0 + 188]
             mem64[stack + frame.l65] = t0
-        // @loc layout.hydro:2018
+        // @loc layout.hydro:2026
             t0 = smem32[r_s0 + 188]
             mem64[stack + frame.l66] = t0
             .L270:
             end
-        // @loc layout.hydro:2021
+        // @loc layout.hydro:2029
             a0 = mem64[stack + frame.l65]
             t0 := r_s1
             t0 += 56
@@ -12878,7 +12920,7 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l65] = t0
-        // @loc layout.hydro:2022
+        // @loc layout.hydro:2030
             a0 = mem64[stack + frame.l66]
             t0 := r_s1
             t0 += 56
@@ -12891,17 +12933,17 @@ measure_h_node:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l66] = t0
-        // @loc layout.hydro:2023
+        // @loc layout.hydro:2031
             t0 = mem64[stack + frame.l66]
             t1 = mem64[stack + frame.l65]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l65]
             mem64[stack + frame.l66] = t0
             end
-        // @loc layout.hydro:2025
+        // @loc layout.hydro:2033
             t0 = mem64[stack + frame.l65]
             mem32[r_s0 + 236] = t0
-        // @loc layout.hydro:2026
+        // @loc layout.hydro:2034
             t0 = mem64[stack + frame.l66]
             mem32[r_s0 + 240] = t0
         .ret:
@@ -12909,12 +12951,12 @@ measure_h_node:
         ret
     end
 
-// @hydro-local run_measure_h_pass tree *types.Tree layout.hydro 2030 1 2 0 8 7
-// @hydro-local run_measure_h_pass fonts *font.Service layout.hydro 2030 1 4 0 8 7
-// @hydro-local run_measure_h_pass cur i32 layout.hydro 2032 1 0 0 4 6
-// @hydro-local run_measure_h_pass descending bool layout.hydro 2033 1 3 0 1 6
-// @hydro-local run_measure_h_pass n const*types.Node layout.hydro 2035 1 1 0 8 6
-// @loc layout.hydro:2030
+// @hydro-local run_measure_h_pass tree *types.Tree layout.hydro 2038 1 2 0 8 7
+// @hydro-local run_measure_h_pass fonts *font.Service layout.hydro 2038 1 4 0 8 7
+// @hydro-local run_measure_h_pass cur i32 layout.hydro 2040 1 0 0 4 6
+// @hydro-local run_measure_h_pass descending bool layout.hydro 2041 1 3 0 1 6
+// @hydro-local run_measure_h_pass n const*types.Node layout.hydro 2043 1 1 0 8 6
+// @loc layout.hydro:2038
 align 4
 run_measure_h_pass:
     do
@@ -12925,30 +12967,30 @@ run_measure_h_pass:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s2 := a0
             r_s4 := a1
-        // @loc layout.hydro:2031
+        // @loc layout.hydro:2039
             t0 = smem32[r_s2 + 32]
             if t0 <s 0 then
             goto .ret
             end
-        // @loc layout.hydro:2032
+        // @loc layout.hydro:2040
             t0 = smem32[r_s2 + 32]
             r_s0 := t0
-        // @loc layout.hydro:2033
+        // @loc layout.hydro:2041
             r_s3 = 1
-        // @loc layout.hydro:2034
+        // @loc layout.hydro:2042
             .L271:
             if r_s0 <s 0 then
                 goto .L272
             end
-        // @loc layout.hydro:2035
+        // @loc layout.hydro:2043
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:2036
+        // @loc layout.hydro:2044
             if r_s3 ~= 0 then
-        // @loc layout.hydro:2037
+        // @loc layout.hydro:2045
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
@@ -12965,41 +13007,41 @@ run_measure_h_pass:
             if t0 <s 0 then
                 goto .L273
             end
-        // @loc layout.hydro:2038
+        // @loc layout.hydro:2046
             t0 = smem32[r_s1 + 4]
             r_s0 := t0
-        // @loc layout.hydro:2039
+        // @loc layout.hydro:2047
             goto .L271
             .L273:
-        // @loc layout.hydro:2041
+        // @loc layout.hydro:2049
             a0 := r_s2
             a1 := r_s0
             a2 := r_s4
             invoke measure_h_node
-        // @loc layout.hydro:2042
+        // @loc layout.hydro:2050
             r_s3 = 0
             else
-        // @loc layout.hydro:2044
+        // @loc layout.hydro:2052
             t0 = smem32[r_s2 + 32]
             if r_s0 == t0 then
-        // @loc layout.hydro:2045
+        // @loc layout.hydro:2053
             goto .L272
             end
-        // @loc layout.hydro:2047
+        // @loc layout.hydro:2055
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:2048
+        // @loc layout.hydro:2056
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc layout.hydro:2049
+        // @loc layout.hydro:2057
             r_s3 = 1
             else
-        // @loc layout.hydro:2051
+        // @loc layout.hydro:2059
             t0 = smem32[r_s1]
             r_s0 := t0
-        // @loc layout.hydro:2052
+        // @loc layout.hydro:2060
             if r_s0 >=s 0 then
-        // @loc layout.hydro:2053
+        // @loc layout.hydro:2061
             a0 := r_s2
             a1 := r_s0
             a2 := r_s4
@@ -13014,22 +13056,22 @@ run_measure_h_pass:
         ret
     end
 
-// @hydro-local arrange_h_header_bar tree *types.Tree layout.hydro 2064 1 1 0 8 7
-// @hydro-local arrange_h_header_bar node_id i32 layout.hydro 2064 0 0 0 4 3
-// @hydro-local arrange_h_header_bar iy i32 layout.hydro 2064 0 0 8 4 3
-// @hydro-local arrange_h_header_bar ih i32 layout.hydro 2064 1 3 0 4 7
-// @hydro-local arrange_h_header_bar n *types.Node layout.hydro 2065 0 0 16 8 2
-// @hydro-local arrange_h_header_bar frameless bool layout.hydro 2066 0 0 24 1 2
-// @hydro-local arrange_h_header_bar resizable bool layout.hydro 2067 0 0 32 1 2
-// @hydro-local arrange_h_header_bar rn const*types.Node layout.hydro 2069 0 0 40 8 2
-// @hydro-local arrange_h_header_bar btn_y i32 layout.hydro 2075 0 0 48 4 2
-// @hydro-local arrange_h_header_bar btn_sz i32 layout.hydro 2082 0 0 56 4 2
-// @hydro-local arrange_h_header_bar btn_y i32 layout.hydro 2083 0 0 64 4 2
-// @hydro-local arrange_h_header_bar c i32 layout.hydro 2090 1 2 0 4 6
-// @hydro-local arrange_h_header_bar ch const*types.Node layout.hydro 2092 1 0 0 8 6
-// @hydro-local arrange_h_header_bar ch_h i32 layout.hydro 2094 1 4 0 4 6
-// @hydro-local arrange_h_header_bar cy i32 layout.hydro 2095 0 0 72 4 2
-// @loc layout.hydro:2064
+// @hydro-local arrange_h_header_bar tree *types.Tree layout.hydro 2072 1 1 0 8 7
+// @hydro-local arrange_h_header_bar node_id i32 layout.hydro 2072 0 0 0 4 3
+// @hydro-local arrange_h_header_bar iy i32 layout.hydro 2072 0 0 8 4 3
+// @hydro-local arrange_h_header_bar ih i32 layout.hydro 2072 1 3 0 4 7
+// @hydro-local arrange_h_header_bar n *types.Node layout.hydro 2073 0 0 16 8 2
+// @hydro-local arrange_h_header_bar frameless bool layout.hydro 2074 0 0 24 1 2
+// @hydro-local arrange_h_header_bar resizable bool layout.hydro 2075 0 0 32 1 2
+// @hydro-local arrange_h_header_bar rn const*types.Node layout.hydro 2077 0 0 40 8 2
+// @hydro-local arrange_h_header_bar btn_y i32 layout.hydro 2083 0 0 48 4 2
+// @hydro-local arrange_h_header_bar btn_sz i32 layout.hydro 2090 0 0 56 4 2
+// @hydro-local arrange_h_header_bar btn_y i32 layout.hydro 2091 0 0 64 4 2
+// @hydro-local arrange_h_header_bar c i32 layout.hydro 2098 1 2 0 4 6
+// @hydro-local arrange_h_header_bar ch const*types.Node layout.hydro 2100 1 0 0 8 6
+// @hydro-local arrange_h_header_bar ch_h i32 layout.hydro 2102 1 4 0 4 6
+// @hydro-local arrange_h_header_bar cy i32 layout.hydro 2103 0 0 72 4 2
+// @loc layout.hydro:2072
 align 4
 arrange_h_header_bar:
     do
@@ -13047,29 +13089,29 @@ arrange_h_header_bar:
             mem64[stack + frame.l2] = t0
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc layout.hydro:2065
+        // @loc layout.hydro:2073
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:2066
+        // @loc layout.hydro:2074
             t0 = 0
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:2067
+        // @loc layout.hydro:2075
             t0 = 1
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:2068
+        // @loc layout.hydro:2076
             t0 = smem32[r_s1 + 32]
             if t0 >=s 0 then
-        // @loc layout.hydro:2069
+        // @loc layout.hydro:2077
             a0 := r_s1
             t0 = smem32[r_s1 + 32]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:2070
+        // @loc layout.hydro:2078
             t0 = mem64[stack + frame.l7]
             t0 = mem16[t0 + 28]
             t1 = 4
@@ -13081,7 +13123,7 @@ arrange_h_header_bar:
                 t0 = 0
             end
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:2071
+        // @loc layout.hydro:2079
             t0 = mem64[stack + frame.l7]
             t0 = mem16[t0 + 28]
             t1 = 2
@@ -13094,7 +13136,7 @@ arrange_h_header_bar:
             end
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:2073
+        // @loc layout.hydro:2081
             t0 = mem64[stack + frame.l5]
             if t0 ~= 0 then
                 goto .L274
@@ -13114,7 +13156,7 @@ arrange_h_header_bar:
             if t0 == 1 then
                 goto .L274
             end
-        // @loc layout.hydro:2074
+        // @loc layout.hydro:2082
             t0 := r_s1
             t1 = 10450
             t0 += t1
@@ -13129,7 +13171,7 @@ arrange_h_header_bar:
             if t0 <=s 0 then
                 goto .L275
             end
-        // @loc layout.hydro:2075
+        // @loc layout.hydro:2083
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -13141,7 +13183,7 @@ arrange_h_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:2076
+        // @loc layout.hydro:2084
             t0 := r_s1
             t0 += 168
             t0 += 4
@@ -13149,7 +13191,7 @@ arrange_h_header_bar:
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2077
+        // @loc layout.hydro:2085
             t0 := r_s1
             t1 = 10416
             t0 += t1
@@ -13158,7 +13200,7 @@ arrange_h_header_bar:
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2078
+        // @loc layout.hydro:2086
             t0 := r_s1
             t0 += 184
             t0 += 4
@@ -13166,7 +13208,7 @@ arrange_h_header_bar:
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2079
+        // @loc layout.hydro:2087
             t0 := r_s1
             t1 = 10432
             t0 += t1
@@ -13184,7 +13226,7 @@ arrange_h_header_bar:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2080
+        // @loc layout.hydro:2088
             t0 := r_s1
             t1 = 10432
             t0 += t1
@@ -13195,10 +13237,10 @@ arrange_h_header_bar:
             mem32[t1] = t0
             goto .L276
             .L275:
-        // @loc layout.hydro:2082
+        // @loc layout.hydro:2090
             t0 = 24
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:2083
+        // @loc layout.hydro:2091
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -13211,7 +13253,7 @@ arrange_h_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:2084
+        // @loc layout.hydro:2092
             t0 := r_s1
             t0 += 168
             t0 += 4
@@ -13219,10 +13261,10 @@ arrange_h_header_bar:
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2085
+        // @loc layout.hydro:2093
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-        // @loc layout.hydro:2086
+        // @loc layout.hydro:2094
             t0 := r_s1
             t0 += 184
             t0 += 4
@@ -13233,22 +13275,22 @@ arrange_h_header_bar:
             end
             .L276:
             .L274:
-        // @loc layout.hydro:2090
+        // @loc layout.hydro:2098
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s2 := t0
-        // @loc layout.hydro:2091
+        // @loc layout.hydro:2099
             .L277:
             if r_s2 <s 0 then
                 goto .L278
             end
-        // @loc layout.hydro:2092
+        // @loc layout.hydro:2100
             a0 := r_s1
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:2093
+        // @loc layout.hydro:2101
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
@@ -13261,7 +13303,7 @@ arrange_h_header_bar:
             if t0 ~= 0 then
                 goto .L279
             end
-        // @loc layout.hydro:2094
+        // @loc layout.hydro:2102
             t0 := r_s0
             t0 += 276
             t0 += 40
@@ -13290,7 +13332,7 @@ arrange_h_header_bar:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:2095
+        // @loc layout.hydro:2103
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -13302,14 +13344,14 @@ arrange_h_header_bar:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:2096
+        // @loc layout.hydro:2104
             a0 := r_s1
             a1 := r_s2
             a2 = mem64[stack + frame.l14]
             a3 := r_s4
             invoke assign_y_h
             .L279:
-        // @loc layout.hydro:2098
+        // @loc layout.hydro:2106
             t0 = smem32[r_s0 + 16]
             r_s2 := t0
             goto .L277
@@ -13319,18 +13361,18 @@ arrange_h_header_bar:
         ret
     end
 
-// @hydro-local arrange_h_split_pane tree *types.Tree layout.hydro 2102 1 1 0 8 7
-// @hydro-local arrange_h_split_pane node_id i32 layout.hydro 2102 0 0 0 4 3
-// @hydro-local arrange_h_split_pane iy i32 layout.hydro 2102 1 4 0 4 7
-// @hydro-local arrange_h_split_pane ih i32 layout.hydro 2102 1 2 0 4 7
-// @hydro-local arrange_h_split_pane n const*types.Node layout.hydro 2103 0 0 8 8 2
-// @hydro-local arrange_h_split_pane c0 i32 layout.hydro 2104 1 3 0 4 6
-// @hydro-local arrange_h_split_pane c1 i32 layout.hydro 2106 0 0 16 4 2
-// @hydro-local arrange_h_split_pane vis0 bool layout.hydro 2107 0 0 24 1 2
-// @hydro-local arrange_h_split_pane vis1 bool layout.hydro 2108 0 0 32 1 2
-// @hydro-local arrange_h_split_pane split i32 layout.hydro 2124 1 0 0 4 6
-// @hydro-local arrange_h_split_pane ch0 const*types.Node layout.hydro 2127 0 0 40 8 2
-// @loc layout.hydro:2102
+// @hydro-local arrange_h_split_pane tree *types.Tree layout.hydro 2110 1 1 0 8 7
+// @hydro-local arrange_h_split_pane node_id i32 layout.hydro 2110 0 0 0 4 3
+// @hydro-local arrange_h_split_pane iy i32 layout.hydro 2110 1 4 0 4 7
+// @hydro-local arrange_h_split_pane ih i32 layout.hydro 2110 1 2 0 4 7
+// @hydro-local arrange_h_split_pane n const*types.Node layout.hydro 2111 0 0 8 8 2
+// @hydro-local arrange_h_split_pane c0 i32 layout.hydro 2112 1 3 0 4 6
+// @hydro-local arrange_h_split_pane c1 i32 layout.hydro 2114 0 0 16 4 2
+// @hydro-local arrange_h_split_pane vis0 bool layout.hydro 2115 0 0 24 1 2
+// @hydro-local arrange_h_split_pane vis1 bool layout.hydro 2116 0 0 32 1 2
+// @hydro-local arrange_h_split_pane split i32 layout.hydro 2132 1 0 0 4 6
+// @hydro-local arrange_h_split_pane ch0 const*types.Node layout.hydro 2135 0 0 40 8 2
+// @loc layout.hydro:2110
 align 4
 arrange_h_split_pane:
     do
@@ -13347,28 +13389,28 @@ arrange_h_split_pane:
             r_s4 = sext32(r_s4)
             r_s2 := a3
             r_s2 = sext32(r_s2)
-        // @loc layout.hydro:2103
+        // @loc layout.hydro:2111
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:2104
+        // @loc layout.hydro:2112
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s3 := t0
-        // @loc layout.hydro:2105
+        // @loc layout.hydro:2113
             if r_s3 <s 0 then
             goto .ret
             end
-        // @loc layout.hydro:2106
+        // @loc layout.hydro:2114
             a0 := r_s1
             a1 := r_s3
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:2107
+        // @loc layout.hydro:2115
             a0 := r_s1
             a1 := r_s3
             invoke types.node_const
@@ -13382,7 +13424,7 @@ arrange_h_split_pane:
                 t0 = 0
             end
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:2108
+        // @loc layout.hydro:2116
             t0 = mem64[stack + frame.l6]
             t1 = 0
             if t0 >=s t1 then
@@ -13407,7 +13449,7 @@ arrange_h_split_pane:
             end
             .L280:
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:2110
+        // @loc layout.hydro:2118
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
                 goto .L281
@@ -13416,54 +13458,19 @@ arrange_h_split_pane:
             if t0 ~= 0 then
                 goto .L281
             end
-        // @loc layout.hydro:2111
+        // @loc layout.hydro:2119
             goto .ret
             goto .L282
             .L281:
-        // @loc layout.hydro:2112
-            t0 = mem64[stack + frame.l7]
-            if t0 == 0 then
-                goto .L283
-            end
-            t0 = mem64[stack + frame.l8]
-            if t0 ~= 0 then
-                goto .L283
-            end
-        // @loc layout.hydro:2113
-            a0 := r_s1
-            a1 := r_s3
-            a2 := r_s4
-            a3 := r_s2
-            invoke assign_y_h
-        // @loc layout.hydro:2114
-            goto .ret
-            goto .L284
-            .L283:
-        // @loc layout.hydro:2115
-            t0 = mem64[stack + frame.l7]
-            if t0 ~= 0 then
-                goto .L285
-            end
-            t0 = mem64[stack + frame.l8]
-            if t0 == 0 then
-                goto .L285
-            end
-        // @loc layout.hydro:2116
-            a0 := r_s1
-            a1 = mem64[stack + frame.l6]
-            a2 := r_s4
-            a3 := r_s2
-            invoke assign_y_h
-        // @loc layout.hydro:2117
-            goto .ret
-            .L285:
-            .L284:
-            .L282:
         // @loc layout.hydro:2120
-            t0 = mem64[stack + frame.l4]
-            t0 += 276
-            t0 = mem8[t0 + 1]
-            if t0 == 1 then
+            t0 = mem64[stack + frame.l7]
+            if t0 == 0 then
+                goto .L283
+            end
+            t0 = mem64[stack + frame.l8]
+            if t0 ~= 0 then
+                goto .L283
+            end
         // @loc layout.hydro:2121
             a0 := r_s1
             a1 := r_s3
@@ -13471,52 +13478,87 @@ arrange_h_split_pane:
             a3 := r_s2
             invoke assign_y_h
         // @loc layout.hydro:2122
+            goto .ret
+            goto .L284
+            .L283:
+        // @loc layout.hydro:2123
+            t0 = mem64[stack + frame.l7]
+            if t0 ~= 0 then
+                goto .L285
+            end
+            t0 = mem64[stack + frame.l8]
+            if t0 == 0 then
+                goto .L285
+            end
+        // @loc layout.hydro:2124
+            a0 := r_s1
+            a1 = mem64[stack + frame.l6]
+            a2 := r_s4
+            a3 := r_s2
+            invoke assign_y_h
+        // @loc layout.hydro:2125
+            goto .ret
+            .L285:
+            .L284:
+            .L282:
+        // @loc layout.hydro:2128
+            t0 = mem64[stack + frame.l4]
+            t0 += 276
+            t0 = mem8[t0 + 1]
+            if t0 == 1 then
+        // @loc layout.hydro:2129
+            a0 := r_s1
+            a1 := r_s3
+            a2 := r_s4
+            a3 := r_s2
+            invoke assign_y_h
+        // @loc layout.hydro:2130
             a0 := r_s1
             a1 = mem64[stack + frame.l6]
             a2 := r_s4
             a3 := r_s2
             invoke assign_y_h
             else
-        // @loc layout.hydro:2124
+        // @loc layout.hydro:2132
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 180]
             r_s0 := t0
-        // @loc layout.hydro:2125
+        // @loc layout.hydro:2133
             if r_s0 <=s 0 then
             r_s0 = 220
             end
-        // @loc layout.hydro:2126
+        // @loc layout.hydro:2134
             t0 = mem64[stack + frame.l4]
             t0 = mem16[t0 + 28]
             t1 = 32
             t0 &= t1
             if t0 == 0 then
-        // @loc layout.hydro:2127
+        // @loc layout.hydro:2135
             a0 := r_s1
             a1 := r_s3
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:2128
+        // @loc layout.hydro:2136
             t0 = mem64[stack + frame.l10]
             t0 += 276
             t0 += 40
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:2129
+        // @loc layout.hydro:2137
             t0 = mem64[stack + frame.l10]
             t0 += 276
             t0 += 40
             t0 = smem32[t0 + 4]
             r_s0 := t0
             else
-        // @loc layout.hydro:2130
+        // @loc layout.hydro:2138
             t0 = mem64[stack + frame.l10]
             t0 += 276
             t0 += 40
             t0 = mem8[t0]
             if t0 == 2 then
-        // @loc layout.hydro:2131
+        // @loc layout.hydro:2139
             t0 = mem64[stack + frame.l10]
             t0 += 276
             t0 += 40
@@ -13530,7 +13572,7 @@ arrange_h_split_pane:
             end
             end
             end
-        // @loc layout.hydro:2134
+        // @loc layout.hydro:2142
             t0 := r_s2
             t0 -= 48
             t0 = sext32(t0)
@@ -13546,7 +13588,7 @@ arrange_h_split_pane:
             t0 = sext32(t0)
             r_s0 := t0
             end
-        // @loc layout.hydro:2135
+        // @loc layout.hydro:2143
             if r_s0 >=s 48 then
                 goto .L286
             end
@@ -13558,13 +13600,13 @@ arrange_h_split_pane:
             end
             r_s0 = 48
             .L286:
-        // @loc layout.hydro:2136
+        // @loc layout.hydro:2144
             a0 := r_s1
             a1 := r_s3
             a2 := r_s4
             a3 := r_s0
             invoke assign_y_h
-        // @loc layout.hydro:2137
+        // @loc layout.hydro:2145
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
@@ -13596,31 +13638,31 @@ arrange_h_split_pane:
         ret
     end
 
-// @hydro-local arrange_h_grid tree *types.Tree layout.hydro 2141 0 0 0 8 3
-// @hydro-local arrange_h_grid node_id i32 layout.hydro 2141 0 0 8 4 3
-// @hydro-local arrange_h_grid iy i32 layout.hydro 2141 0 0 16 4 3
-// @hydro-local arrange_h_grid ih i32 layout.hydro 2141 0 0 24 4 3
-// @hydro-local arrange_h_grid n *types.Node layout.hydro 2142 0 0 32 8 2
-// @hydro-local arrange_h_grid st const*types.ComputedStyle layout.hydro 2143 0 0 40 8 2
-// @hydro-local arrange_h_grid cols i32 layout.hydro 2144 0 0 48 4 2
-// @hydro-local arrange_h_grid is_scroll bool layout.hydro 2149 0 0 56 1 2
-// @hydro-local arrange_h_grid inset_y i32 layout.hydro 2150 0 0 64 4 2
-// @hydro-local arrange_h_grid sy_off i32 layout.hydro 2151 0 0 72 4 2
-// @hydro-local arrange_h_grid max_s i32 layout.hydro 2154 0 0 80 4 2
-// @hydro-local arrange_h_grid cur_y i32 layout.hydro 2160 0 0 88 4 2
-// @hydro-local arrange_h_grid row_idx i32 layout.hydro 2161 0 0 96 4 2
-// @hydro-local arrange_h_grid c i32 layout.hydro 2162 0 0 104 4 2
-// @hydro-local arrange_h_grid row_ids [16]i32 layout.hydro 2164 0 0 112 64 2
-// @hydro-local arrange_h_grid row_cnt i32 layout.hydro 2165 1 4 0 4 6
-// @hydro-local arrange_h_grid row_h i32 layout.hydro 2166 1 3 0 4 6
-// @hydro-local arrange_h_grid ch const*types.Node layout.hydro 2168 1 1 0 8 6
-// @hydro-local arrange_h_grid ch_h i32 layout.hydro 2171 0 0 176 4 2
-// @hydro-local arrange_h_grid k i32 layout.hydro 2179 0 0 184 4 0
-// @hydro-local arrange_h_grid cid i32 layout.hydro 2180 0 0 192 4 2
-// @hydro-local arrange_h_grid ch const*types.Node layout.hydro 2181 1 0 0 8 6
-// @hydro-local arrange_h_grid ch_h i32 layout.hydro 2182 1 2 0 4 6
-// @hydro-local arrange_h_grid y_off i32 layout.hydro 2187 0 0 200 4 2
-// @loc layout.hydro:2141
+// @hydro-local arrange_h_grid tree *types.Tree layout.hydro 2149 0 0 0 8 3
+// @hydro-local arrange_h_grid node_id i32 layout.hydro 2149 0 0 8 4 3
+// @hydro-local arrange_h_grid iy i32 layout.hydro 2149 0 0 16 4 3
+// @hydro-local arrange_h_grid ih i32 layout.hydro 2149 0 0 24 4 3
+// @hydro-local arrange_h_grid n *types.Node layout.hydro 2150 0 0 32 8 2
+// @hydro-local arrange_h_grid st const*types.ComputedStyle layout.hydro 2151 0 0 40 8 2
+// @hydro-local arrange_h_grid cols i32 layout.hydro 2152 0 0 48 4 2
+// @hydro-local arrange_h_grid is_scroll bool layout.hydro 2157 0 0 56 1 2
+// @hydro-local arrange_h_grid inset_y i32 layout.hydro 2158 0 0 64 4 2
+// @hydro-local arrange_h_grid sy_off i32 layout.hydro 2159 0 0 72 4 2
+// @hydro-local arrange_h_grid max_s i32 layout.hydro 2162 0 0 80 4 2
+// @hydro-local arrange_h_grid cur_y i32 layout.hydro 2168 0 0 88 4 2
+// @hydro-local arrange_h_grid row_idx i32 layout.hydro 2169 0 0 96 4 2
+// @hydro-local arrange_h_grid c i32 layout.hydro 2170 0 0 104 4 2
+// @hydro-local arrange_h_grid row_ids [16]i32 layout.hydro 2172 0 0 112 64 2
+// @hydro-local arrange_h_grid row_cnt i32 layout.hydro 2173 1 4 0 4 6
+// @hydro-local arrange_h_grid row_h i32 layout.hydro 2174 1 3 0 4 6
+// @hydro-local arrange_h_grid ch const*types.Node layout.hydro 2176 1 1 0 8 6
+// @hydro-local arrange_h_grid ch_h i32 layout.hydro 2179 0 0 176 4 2
+// @hydro-local arrange_h_grid k i32 layout.hydro 2187 0 0 184 4 0
+// @hydro-local arrange_h_grid cid i32 layout.hydro 2188 0 0 192 4 2
+// @hydro-local arrange_h_grid ch const*types.Node layout.hydro 2189 1 0 0 8 6
+// @hydro-local arrange_h_grid ch_h i32 layout.hydro 2190 1 2 0 4 6
+// @hydro-local arrange_h_grid y_off i32 layout.hydro 2195 0 0 200 4 2
+// @loc layout.hydro:2149
 align 4
 arrange_h_grid:
     do
@@ -13639,41 +13681,41 @@ arrange_h_grid:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:2142
+        // @loc layout.hydro:2150
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:2143
+        // @loc layout.hydro:2151
             t0 = mem64[stack + frame.l4]
             t0 += 276
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:2144
+        // @loc layout.hydro:2152
             t0 = mem64[stack + frame.l5]
             t0 = mem8[t0 + 8]
             t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:2145
+        // @loc layout.hydro:2153
             t0 = mem64[stack + frame.l6]
             if t0 <=s 0 then
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 200]
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:2146
+        // @loc layout.hydro:2154
             t0 = mem64[stack + frame.l6]
             if t0 <=s 0 then
             t0 = 1
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:2147
+        // @loc layout.hydro:2155
             t0 = mem64[stack + frame.l6]
             if t0 >s 16 then
             t0 = 16
             mem64[stack + frame.l6] = t0
             end
-        // @loc layout.hydro:2149
+        // @loc layout.hydro:2157
             t0 = mem64[stack + frame.l5]
             t0 = mem8[t0 + 7]
             t1 = 2
@@ -13695,7 +13737,7 @@ arrange_h_grid:
             end
             .L287:
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:2150
+        // @loc layout.hydro:2158
             t0 = mem64[stack + frame.l5]
             t0 += 80
             t0 = smem32[t0]
@@ -13724,13 +13766,13 @@ arrange_h_grid:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:2151
+        // @loc layout.hydro:2159
             t0 = 0
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:2152
+        // @loc layout.hydro:2160
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:2153
+        // @loc layout.hydro:2161
             t0 = mem64[stack + frame.l4]
             t0 += 212
             mem64[stack + frame.e0] = t0
@@ -13738,7 +13780,7 @@ arrange_h_grid:
             t0 = smem32[t0 + 236]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2154
+        // @loc layout.hydro:2162
             a0 = 0
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 212]
@@ -13755,7 +13797,7 @@ arrange_h_grid:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:2155
+        // @loc layout.hydro:2163
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 208]
             t1 = mem64[stack + frame.l10]
@@ -13767,7 +13809,7 @@ arrange_h_grid:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2156
+        // @loc layout.hydro:2164
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 208]
             if t0 <s 0 then
@@ -13778,36 +13820,36 @@ arrange_h_grid:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2157
+        // @loc layout.hydro:2165
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 208]
             mem64[stack + frame.l9] = t0
             end
-        // @loc layout.hydro:2160
+        // @loc layout.hydro:2168
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l9]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:2161
+        // @loc layout.hydro:2169
             t0 = 0
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:2162
+        // @loc layout.hydro:2170
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:2163
+        // @loc layout.hydro:2171
             .L288:
             t0 = mem64[stack + frame.l13]
             if t0 <s 0 then
                 goto .L289
             end
-        // @loc layout.hydro:2164
-        // @loc layout.hydro:2165
+        // @loc layout.hydro:2172
+        // @loc layout.hydro:2173
             r_s4 = 0
-        // @loc layout.hydro:2166
+        // @loc layout.hydro:2174
             r_s3 = 0
-        // @loc layout.hydro:2167
+        // @loc layout.hydro:2175
             .L290:
             t0 = mem64[stack + frame.l13]
             if t0 <s 0 then
@@ -13817,18 +13859,18 @@ arrange_h_grid:
             if r_s4 >=s t0 then
                 goto .L291
             end
-        // @loc layout.hydro:2168
+        // @loc layout.hydro:2176
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l13]
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:2169
+        // @loc layout.hydro:2177
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:2170
+        // @loc layout.hydro:2178
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -13839,7 +13881,7 @@ arrange_h_grid:
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2171
+        // @loc layout.hydro:2179
             t0 := r_s1
             t0 += 276
             t0 += 40
@@ -13868,7 +13910,7 @@ arrange_h_grid:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:2172
+        // @loc layout.hydro:2180
             a0 := r_s3
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
@@ -13894,20 +13936,20 @@ arrange_h_grid:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:2173
+        // @loc layout.hydro:2181
             r_s4 += 1
             r_s4 = sext32(r_s4)
             end
-        // @loc layout.hydro:2175
+        // @loc layout.hydro:2183
             t0 = smem32[r_s1 + 16]
             mem64[stack + frame.l13] = t0
             goto .L290
             .L291:
-        // @loc layout.hydro:2177
+        // @loc layout.hydro:2185
             if r_s4 == 0 then
             goto .L289
             end
-        // @loc layout.hydro:2178
+        // @loc layout.hydro:2186
             t0 = mem64[stack + frame.l12]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l5]
@@ -13918,7 +13960,7 @@ arrange_h_grid:
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
             end
-        // @loc layout.hydro:2179
+        // @loc layout.hydro:2187
             t0 = 0
             mem64[stack + frame.l19] = t0
             t0 := r_s4
@@ -13929,18 +13971,18 @@ arrange_h_grid:
             if t0 >=s t1 then
                 goto .L294
             end
-        // @loc layout.hydro:2180
+        // @loc layout.hydro:2188
             t0 = mem64[stack + frame.l19]
             addr_stack @t1, frame.l14
             t0 = smem32[t1 + t0 * 4]
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:2181
+        // @loc layout.hydro:2189
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l20]
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:2182
+        // @loc layout.hydro:2190
             t0 := r_s0
             t0 += 276
             t0 += 40
@@ -13952,7 +13994,7 @@ arrange_h_grid:
             t0 := r0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:2183
+        // @loc layout.hydro:2191
             t0 = mem64[stack + frame.l5]
             t0 = mem8[t0 + 3]
             if t0 ~= 0 then
@@ -13965,7 +14007,7 @@ arrange_h_grid:
             if t0 ~= 0 then
                 goto .L295
             end
-        // @loc layout.hydro:2184
+        // @loc layout.hydro:2192
             a0 = 0
             t0 := r_s3
             mem64[stack + frame.e1] = t0
@@ -13992,7 +14034,7 @@ arrange_h_grid:
             t0 = sext32(t0)
             r_s2 := t0
             .L295:
-        // @loc layout.hydro:2186
+        // @loc layout.hydro:2194
             a0 := r_s2
             t0 := r_s0
             t0 += 276
@@ -14007,28 +14049,28 @@ arrange_h_grid:
             t0 := r0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:2187
+        // @loc layout.hydro:2195
             t0 := r_s0
             t0 += 276
             t0 += 96
             t0 = smem32[t0]
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:2188
+        // @loc layout.hydro:2196
             t0 = mem64[stack + frame.l5]
             t0 = mem8[t0 + 3]
             if t0 == 2 then
-        // @loc layout.hydro:2189
+        // @loc layout.hydro:2197
             t0 := r_s3
             t0 -= r_s2
             t0 = sext32(t0)
             t0 >>>= 1
             mem64[stack + frame.l23] = t0
             else
-        // @loc layout.hydro:2190
+        // @loc layout.hydro:2198
             t0 = mem64[stack + frame.l5]
             t0 = mem8[t0 + 3]
             if t0 == 3 then
-        // @loc layout.hydro:2191
+        // @loc layout.hydro:2199
             t0 := r_s3
             t0 -= r_s2
             t0 = sext32(t0)
@@ -14044,7 +14086,7 @@ arrange_h_grid:
             mem64[stack + frame.l23] = t0
             end
             end
-        // @loc layout.hydro:2193
+        // @loc layout.hydro:2201
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l20]
             t0 = mem64[stack + frame.l11]
@@ -14061,23 +14103,23 @@ arrange_h_grid:
             mem64[stack + frame.l19] = t0
             goto .L292
             .L294:
-        // @loc layout.hydro:2195
+        // @loc layout.hydro:2203
             t0 = mem64[stack + frame.l11]
             t1 := r_s3
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:2196
+        // @loc layout.hydro:2204
             t0 = mem64[stack + frame.l12]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
             goto .L288
             .L289:
-        // @loc layout.hydro:2198
+        // @loc layout.hydro:2206
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:2199
+        // @loc layout.hydro:2207
             t0 = mem64[stack + frame.l4]
             t0 += 212
             mem64[stack + frame.e0] = t0
@@ -14104,17 +14146,17 @@ arrange_h_grid:
         ret
     end
 
-// @hydro-local assign_wrap_line_y tree *types.Tree layout.hydro 2204 0 0 0 8 3
-// @hydro-local assign_wrap_line_y st const*types.ComputedStyle layout.hydro 2204 0 0 8 8 3
-// @hydro-local assign_wrap_line_y line_start i32 layout.hydro 2204 0 0 16 4 3
-// @hydro-local assign_wrap_line_y line_end i32 layout.hydro 2204 0 0 24 4 3
-// @hydro-local assign_wrap_line_y line_y i32 layout.hydro 2204 0 0 32 4 3
-// @hydro-local assign_wrap_line_y line_h i32 layout.hydro 2204 1 2 0 4 7
-// @hydro-local assign_wrap_line_y c i32 layout.hydro 2205 1 3 0 4 6
-// @hydro-local assign_wrap_line_y ch const*types.Node layout.hydro 2207 1 0 0 8 6
-// @hydro-local assign_wrap_line_y ch_h i32 layout.hydro 2209 1 1 0 4 6
-// @hydro-local assign_wrap_line_y y_off i32 layout.hydro 2214 1 4 0 4 6
-// @loc layout.hydro:2204
+// @hydro-local assign_wrap_line_y tree *types.Tree layout.hydro 2212 0 0 0 8 3
+// @hydro-local assign_wrap_line_y st const*types.ComputedStyle layout.hydro 2212 0 0 8 8 3
+// @hydro-local assign_wrap_line_y line_start i32 layout.hydro 2212 0 0 16 4 3
+// @hydro-local assign_wrap_line_y line_end i32 layout.hydro 2212 0 0 24 4 3
+// @hydro-local assign_wrap_line_y line_y i32 layout.hydro 2212 0 0 32 4 3
+// @hydro-local assign_wrap_line_y line_h i32 layout.hydro 2212 1 2 0 4 7
+// @hydro-local assign_wrap_line_y c i32 layout.hydro 2213 1 3 0 4 6
+// @hydro-local assign_wrap_line_y ch const*types.Node layout.hydro 2215 1 0 0 8 6
+// @hydro-local assign_wrap_line_y ch_h i32 layout.hydro 2217 1 1 0 4 6
+// @hydro-local assign_wrap_line_y y_off i32 layout.hydro 2222 1 4 0 4 6
+// @loc layout.hydro:2212
 align 4
 assign_wrap_line_y:
     do
@@ -14146,9 +14188,9 @@ assign_wrap_line_y:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:2205
+        // @loc layout.hydro:2213
             r_s3 = mem64[stack + frame.l2]
-        // @loc layout.hydro:2206
+        // @loc layout.hydro:2214
             .L296:
             if r_s3 <s 0 then
                 goto .L297
@@ -14157,18 +14199,18 @@ assign_wrap_line_y:
             if r_s3 == t0 then
                 goto .L297
             end
-        // @loc layout.hydro:2207
+        // @loc layout.hydro:2215
             a0 = mem64[stack + frame.l0]
             a1 := r_s3
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:2208
+        // @loc layout.hydro:2216
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:2209
+        // @loc layout.hydro:2217
             t0 := r_s0
             t0 += 276
             t0 += 40
@@ -14180,7 +14222,7 @@ assign_wrap_line_y:
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:2210
+        // @loc layout.hydro:2218
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 3]
             if t0 ~= 0 then
@@ -14193,7 +14235,7 @@ assign_wrap_line_y:
             if t0 ~= 0 then
                 goto .L298
             end
-        // @loc layout.hydro:2211
+        // @loc layout.hydro:2219
             a0 = 0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -14220,7 +14262,7 @@ assign_wrap_line_y:
             t0 = sext32(t0)
             r_s1 := t0
             .L298:
-        // @loc layout.hydro:2213
+        // @loc layout.hydro:2221
             a0 := r_s1
             t0 := r_s0
             t0 += 276
@@ -14235,28 +14277,28 @@ assign_wrap_line_y:
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc layout.hydro:2214
+        // @loc layout.hydro:2222
             t0 := r_s0
             t0 += 276
             t0 += 96
             t0 = smem32[t0]
             r_s4 := t0
-        // @loc layout.hydro:2215
+        // @loc layout.hydro:2223
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 3]
             if t0 == 2 then
-        // @loc layout.hydro:2216
+        // @loc layout.hydro:2224
             t0 := r_s2
             t0 -= r_s1
             t0 = sext32(t0)
             t0 >>>= 1
             r_s4 := t0
             else
-        // @loc layout.hydro:2217
+        // @loc layout.hydro:2225
             t0 = mem64[stack + frame.l1]
             t0 = mem8[t0 + 3]
             if t0 == 3 then
-        // @loc layout.hydro:2218
+        // @loc layout.hydro:2226
             t0 := r_s2
             t0 -= r_s1
             t0 = sext32(t0)
@@ -14272,7 +14314,7 @@ assign_wrap_line_y:
             r_s4 := t0
             end
             end
-        // @loc layout.hydro:2220
+        // @loc layout.hydro:2228
             a0 = mem64[stack + frame.l0]
             a1 := r_s3
             t0 = mem64[stack + frame.l4]
@@ -14282,7 +14324,7 @@ assign_wrap_line_y:
             a3 := r_s1
             invoke assign_y_h
             end
-        // @loc layout.hydro:2222
+        // @loc layout.hydro:2230
             t0 = smem32[r_s0 + 16]
             r_s3 := t0
             goto .L296
@@ -14292,56 +14334,56 @@ assign_wrap_line_y:
         ret
     end
 
-// @hydro-local arrange_h_flex tree *types.Tree layout.hydro 2226 0 0 0 8 3
-// @hydro-local arrange_h_flex node_id i32 layout.hydro 2226 0 0 8 4 3
-// @hydro-local arrange_h_flex iy i32 layout.hydro 2226 0 0 16 4 3
-// @hydro-local arrange_h_flex iw i32 layout.hydro 2226 0 0 24 4 3
-// @hydro-local arrange_h_flex ih i32 layout.hydro 2226 1 2 0 4 7
-// @hydro-local arrange_h_flex n *types.Node layout.hydro 2227 0 0 32 8 2
-// @hydro-local arrange_h_flex st const*types.ComputedStyle layout.hydro 2228 0 0 40 8 2
-// @hydro-local arrange_h_flex is_row bool layout.hydro 2229 0 0 48 1 2
-// @hydro-local arrange_h_flex is_scroll bool layout.hydro 2230 0 0 56 1 2
-// @hydro-local arrange_h_flex inset_y i32 layout.hydro 2231 0 0 64 4 2
-// @hydro-local arrange_h_flex sy_off i32 layout.hydro 2234 0 0 72 4 2
-// @hydro-local arrange_h_flex max_s i32 layout.hydro 2237 0 0 80 4 2
-// @hydro-local arrange_h_flex line_start i32 layout.hydro 2243 0 0 88 4 2
-// @hydro-local arrange_h_flex line_h i32 layout.hydro 2244 0 0 96 4 2
-// @hydro-local arrange_h_flex cur_y i32 layout.hydro 2245 0 0 104 4 2
-// @hydro-local arrange_h_flex lines i32 layout.hydro 2246 0 0 112 4 2
-// @hydro-local arrange_h_flex vis_in_line i32 layout.hydro 2247 0 0 120 4 2
-// @hydro-local arrange_h_flex c i32 layout.hydro 2248 0 0 128 4 2
-// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2250 0 0 136 8 2
-// @hydro-local arrange_h_flex item_h i32 layout.hydro 2252 0 0 144 4 2
-// @hydro-local arrange_h_flex c i32 layout.hydro 2280 0 0 152 4 2
-// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2282 1 3 0 8 6
-// @hydro-local arrange_h_flex c_sz i32 layout.hydro 2284 0 0 160 4 2
-// @hydro-local arrange_h_flex y_off i32 layout.hydro 2291 0 0 168 4 2
-// @hydro-local arrange_h_flex vis_count i32 layout.hydro 2305 0 0 176 4 2
-// @hydro-local arrange_h_flex base_sum i32 layout.hydro 2306 0 0 184 4 2
-// @hydro-local arrange_h_flex total_grow i32 layout.hydro 2307 0 0 192 4 2
-// @hydro-local arrange_h_flex total_headroom i32 layout.hydro 2308 0 0 200 4 2
-// @hydro-local arrange_h_flex c i32 layout.hydro 2309 0 0 208 4 2
-// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2311 1 1 0 8 6
-// @hydro-local arrange_h_flex mh i32 layout.hydro 2313 0 0 216 4 2
-// @hydro-local arrange_h_flex hr i32 layout.hydro 2320 0 0 224 4 2
-// @hydro-local arrange_h_flex free_h i32 layout.hydro 2333 0 0 232 4 2
-// @hydro-local arrange_h_flex sy_off i32 layout.hydro 2334 0 0 240 4 2
-// @hydro-local arrange_h_flex max_s i32 layout.hydro 2338 0 0 248 4 2
-// @hydro-local arrange_h_flex start_off i32 layout.hydro 2344 0 0 256 4 2
-// @hydro-local arrange_h_flex extra_gap i32 layout.hydro 2345 0 0 264 4 2
-// @hydro-local arrange_h_flex slot i32 layout.hydro 2354 0 0 272 4 2
-// @hydro-local arrange_h_flex cur_y i32 layout.hydro 2361 0 0 280 4 2
-// @hydro-local arrange_h_flex cum_g i32 layout.hydro 2362 0 0 288 4 2
-// @hydro-local arrange_h_flex prev_g i32 layout.hydro 2363 0 0 296 4 2
-// @hydro-local arrange_h_flex cum_h i32 layout.hydro 2364 0 0 304 4 2
-// @hydro-local arrange_h_flex prev_cut i32 layout.hydro 2365 0 0 312 4 2
-// @hydro-local arrange_h_flex deficit i32 layout.hydro 2366 0 0 320 4 2
-// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2371 1 0 0 8 6
-// @hydro-local arrange_h_flex mh i32 layout.hydro 2373 1 4 0 4 6
-// @hydro-local arrange_h_flex cur_g i32 layout.hydro 2376 0 0 328 4 2
-// @hydro-local arrange_h_flex hr i32 layout.hydro 2380 0 0 336 4 2
-// @hydro-local arrange_h_flex cur_cut i32 layout.hydro 2386 0 0 344 4 2
-// @loc layout.hydro:2226
+// @hydro-local arrange_h_flex tree *types.Tree layout.hydro 2234 0 0 0 8 3
+// @hydro-local arrange_h_flex node_id i32 layout.hydro 2234 0 0 8 4 3
+// @hydro-local arrange_h_flex iy i32 layout.hydro 2234 0 0 16 4 3
+// @hydro-local arrange_h_flex iw i32 layout.hydro 2234 0 0 24 4 3
+// @hydro-local arrange_h_flex ih i32 layout.hydro 2234 1 2 0 4 7
+// @hydro-local arrange_h_flex n *types.Node layout.hydro 2235 0 0 32 8 2
+// @hydro-local arrange_h_flex st const*types.ComputedStyle layout.hydro 2236 0 0 40 8 2
+// @hydro-local arrange_h_flex is_row bool layout.hydro 2237 0 0 48 1 2
+// @hydro-local arrange_h_flex is_scroll bool layout.hydro 2238 0 0 56 1 2
+// @hydro-local arrange_h_flex inset_y i32 layout.hydro 2239 0 0 64 4 2
+// @hydro-local arrange_h_flex sy_off i32 layout.hydro 2242 0 0 72 4 2
+// @hydro-local arrange_h_flex max_s i32 layout.hydro 2245 0 0 80 4 2
+// @hydro-local arrange_h_flex line_start i32 layout.hydro 2251 0 0 88 4 2
+// @hydro-local arrange_h_flex line_h i32 layout.hydro 2252 0 0 96 4 2
+// @hydro-local arrange_h_flex cur_y i32 layout.hydro 2253 0 0 104 4 2
+// @hydro-local arrange_h_flex lines i32 layout.hydro 2254 0 0 112 4 2
+// @hydro-local arrange_h_flex vis_in_line i32 layout.hydro 2255 0 0 120 4 2
+// @hydro-local arrange_h_flex c i32 layout.hydro 2256 0 0 128 4 2
+// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2258 0 0 136 8 2
+// @hydro-local arrange_h_flex item_h i32 layout.hydro 2260 0 0 144 4 2
+// @hydro-local arrange_h_flex c i32 layout.hydro 2288 0 0 152 4 2
+// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2290 1 3 0 8 6
+// @hydro-local arrange_h_flex c_sz i32 layout.hydro 2292 0 0 160 4 2
+// @hydro-local arrange_h_flex y_off i32 layout.hydro 2299 0 0 168 4 2
+// @hydro-local arrange_h_flex vis_count i32 layout.hydro 2313 0 0 176 4 2
+// @hydro-local arrange_h_flex base_sum i32 layout.hydro 2314 0 0 184 4 2
+// @hydro-local arrange_h_flex total_grow i32 layout.hydro 2315 0 0 192 4 2
+// @hydro-local arrange_h_flex total_headroom i32 layout.hydro 2316 0 0 200 4 2
+// @hydro-local arrange_h_flex c i32 layout.hydro 2317 0 0 208 4 2
+// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2319 1 1 0 8 6
+// @hydro-local arrange_h_flex mh i32 layout.hydro 2321 0 0 216 4 2
+// @hydro-local arrange_h_flex hr i32 layout.hydro 2328 0 0 224 4 2
+// @hydro-local arrange_h_flex free_h i32 layout.hydro 2341 0 0 232 4 2
+// @hydro-local arrange_h_flex sy_off i32 layout.hydro 2342 0 0 240 4 2
+// @hydro-local arrange_h_flex max_s i32 layout.hydro 2346 0 0 248 4 2
+// @hydro-local arrange_h_flex start_off i32 layout.hydro 2352 0 0 256 4 2
+// @hydro-local arrange_h_flex extra_gap i32 layout.hydro 2353 0 0 264 4 2
+// @hydro-local arrange_h_flex slot i32 layout.hydro 2362 0 0 272 4 2
+// @hydro-local arrange_h_flex cur_y i32 layout.hydro 2369 0 0 280 4 2
+// @hydro-local arrange_h_flex cum_g i32 layout.hydro 2370 0 0 288 4 2
+// @hydro-local arrange_h_flex prev_g i32 layout.hydro 2371 0 0 296 4 2
+// @hydro-local arrange_h_flex cum_h i32 layout.hydro 2372 0 0 304 4 2
+// @hydro-local arrange_h_flex prev_cut i32 layout.hydro 2373 0 0 312 4 2
+// @hydro-local arrange_h_flex deficit i32 layout.hydro 2374 0 0 320 4 2
+// @hydro-local arrange_h_flex ch const*types.Node layout.hydro 2379 1 0 0 8 6
+// @hydro-local arrange_h_flex mh i32 layout.hydro 2381 1 4 0 4 6
+// @hydro-local arrange_h_flex cur_g i32 layout.hydro 2384 0 0 328 4 2
+// @hydro-local arrange_h_flex hr i32 layout.hydro 2388 0 0 336 4 2
+// @hydro-local arrange_h_flex cur_cut i32 layout.hydro 2394 0 0 344 4 2
+// @loc layout.hydro:2234
 align 4
 arrange_h_flex:
     do
@@ -14369,17 +14411,17 @@ arrange_h_flex:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:2227
+        // @loc layout.hydro:2235
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l1]
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:2228
+        // @loc layout.hydro:2236
             t0 = mem64[stack + frame.l5]
             t0 += 276
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:2229
+        // @loc layout.hydro:2237
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 1]
             t1 = 1
@@ -14389,7 +14431,7 @@ arrange_h_flex:
                 t0 = 0
             end
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:2230
+        // @loc layout.hydro:2238
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 7]
             t1 = 2
@@ -14411,7 +14453,7 @@ arrange_h_flex:
             end
             .L299:
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:2231
+        // @loc layout.hydro:2239
             t0 = mem64[stack + frame.l6]
             t0 += 80
             t0 = smem32[t0]
@@ -14440,7 +14482,7 @@ arrange_h_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:2233
+        // @loc layout.hydro:2241
             t0 = mem64[stack + frame.l7]
             if t0 == 0 then
                 goto .L300
@@ -14450,13 +14492,13 @@ arrange_h_flex:
             if t0 ~= 1 then
                 goto .L300
             end
-        // @loc layout.hydro:2234
+        // @loc layout.hydro:2242
             t0 = 0
             mem64[stack + frame.l10] = t0
-        // @loc layout.hydro:2235
+        // @loc layout.hydro:2243
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
-        // @loc layout.hydro:2236
+        // @loc layout.hydro:2244
             t0 = mem64[stack + frame.l5]
             t0 += 212
             mem64[stack + frame.e0] = t0
@@ -14464,7 +14506,7 @@ arrange_h_flex:
             t0 = smem32[t0 + 236]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2237
+        // @loc layout.hydro:2245
             a0 = 0
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 212]
@@ -14481,7 +14523,7 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
-        // @loc layout.hydro:2238
+        // @loc layout.hydro:2246
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 208]
             t1 = mem64[stack + frame.l11]
@@ -14493,7 +14535,7 @@ arrange_h_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2239
+        // @loc layout.hydro:2247
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 208]
             if t0 <s 0 then
@@ -14504,49 +14546,49 @@ arrange_h_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2240
+        // @loc layout.hydro:2248
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 208]
             mem64[stack + frame.l10] = t0
             end
-        // @loc layout.hydro:2243
+        // @loc layout.hydro:2251
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:2244
+        // @loc layout.hydro:2252
             t0 = 0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:2245
+        // @loc layout.hydro:2253
             t0 = 0
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:2246
+        // @loc layout.hydro:2254
             t0 = 0
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:2247
+        // @loc layout.hydro:2255
             t0 = 0
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:2248
+        // @loc layout.hydro:2256
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:2249
+        // @loc layout.hydro:2257
             .L301:
             t0 = mem64[stack + frame.l17]
             if t0 <s 0 then
                 goto .L302
             end
-        // @loc layout.hydro:2250
+        // @loc layout.hydro:2258
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l17]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l18] = t0
-        // @loc layout.hydro:2251
+        // @loc layout.hydro:2259
             t0 = mem64[stack + frame.l18]
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:2252
+        // @loc layout.hydro:2260
             t0 = mem64[stack + frame.l18]
             t0 += 276
             t0 += 40
@@ -14594,7 +14636,7 @@ arrange_h_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
-        // @loc layout.hydro:2253
+        // @loc layout.hydro:2261
             t0 = mem64[stack + frame.l16]
             if t0 <=s 0 then
                 goto .L303
@@ -14606,7 +14648,7 @@ arrange_h_flex:
             if t0 == 0 then
                 goto .L303
             end
-        // @loc layout.hydro:2254
+        // @loc layout.hydro:2262
             t0 = mem64[stack + frame.l15]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l6]
@@ -14617,7 +14659,7 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
             end
-        // @loc layout.hydro:2255
+        // @loc layout.hydro:2263
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l6]
             a2 = mem64[stack + frame.l12]
@@ -14645,47 +14687,47 @@ arrange_h_flex:
                 mov x5, @t0
             end
             invoke assign_wrap_line_y
-        // @loc layout.hydro:2256
+        // @loc layout.hydro:2264
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.l13]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
-        // @loc layout.hydro:2257
+        // @loc layout.hydro:2265
             t0 = mem64[stack + frame.l15]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc layout.hydro:2258
+        // @loc layout.hydro:2266
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:2259
+        // @loc layout.hydro:2267
             t0 = 0
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:2260
+        // @loc layout.hydro:2268
             t0 = 0
             mem64[stack + frame.l16] = t0
             .L303:
-        // @loc layout.hydro:2262
+        // @loc layout.hydro:2270
             t0 = mem64[stack + frame.l19]
             t1 = mem64[stack + frame.l13]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.l13] = t0
             end
-        // @loc layout.hydro:2263
+        // @loc layout.hydro:2271
             t0 = mem64[stack + frame.l16]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
             end
-        // @loc layout.hydro:2265
+        // @loc layout.hydro:2273
             t0 = mem64[stack + frame.l18]
             t0 = smem32[t0 + 16]
             mem64[stack + frame.l17] = t0
             goto .L301
             .L302:
-        // @loc layout.hydro:2267
+        // @loc layout.hydro:2275
             t0 = mem64[stack + frame.l16]
             if t0 <=s 0 then
                 goto .L304
@@ -14694,7 +14736,7 @@ arrange_h_flex:
             if t0 <s 0 then
                 goto .L304
             end
-        // @loc layout.hydro:2268
+        // @loc layout.hydro:2276
             t0 = mem64[stack + frame.l15]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l6]
@@ -14705,7 +14747,7 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
             end
-        // @loc layout.hydro:2269
+        // @loc layout.hydro:2277
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l6]
             a2 = mem64[stack + frame.l12]
@@ -14736,17 +14778,17 @@ arrange_h_flex:
                 mov x5, @t0
             end
             invoke assign_wrap_line_y
-        // @loc layout.hydro:2270
+        // @loc layout.hydro:2278
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.l13]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
             .L304:
-        // @loc layout.hydro:2272
+        // @loc layout.hydro:2280
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
-        // @loc layout.hydro:2273
+        // @loc layout.hydro:2281
             t0 = mem64[stack + frame.l5]
             t0 += 212
             mem64[stack + frame.e0] = t0
@@ -14757,37 +14799,37 @@ arrange_h_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2275
+        // @loc layout.hydro:2283
             goto .ret
             .L300:
-        // @loc layout.hydro:2278
+        // @loc layout.hydro:2286
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc layout.hydro:2280
+        // @loc layout.hydro:2288
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l20] = t0
-        // @loc layout.hydro:2281
+        // @loc layout.hydro:2289
             .L305:
             t0 = mem64[stack + frame.l20]
             if t0 <s 0 then
                 goto .L306
             end
-        // @loc layout.hydro:2282
+        // @loc layout.hydro:2290
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l20]
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:2283
+        // @loc layout.hydro:2291
             t0 := r_s3
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:2284
+        // @loc layout.hydro:2292
             t0 = 0
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:2285
+        // @loc layout.hydro:2293
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 3]
             if t0 ~= 0 then
@@ -14800,7 +14842,7 @@ arrange_h_flex:
             if t0 ~= 0 then
                 goto .L307
             end
-        // @loc layout.hydro:2286
+        // @loc layout.hydro:2294
             a0 = 0
             t0 := r_s2
             mem64[stack + frame.e0] = t0
@@ -14828,7 +14870,7 @@ arrange_h_flex:
             mem64[stack + frame.l22] = t0
             goto .L308
             .L307:
-        // @loc layout.hydro:2288
+        // @loc layout.hydro:2296
             t0 := r_s3
             t0 += 276
             t0 += 40
@@ -14841,7 +14883,7 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
             .L308:
-        // @loc layout.hydro:2290
+        // @loc layout.hydro:2298
             a0 = mem64[stack + frame.l22]
             t0 := r_s3
             t0 += 276
@@ -14856,17 +14898,17 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
-        // @loc layout.hydro:2291
+        // @loc layout.hydro:2299
             t0 := r_s3
             t0 += 276
             t0 += 96
             t0 = smem32[t0]
             mem64[stack + frame.l23] = t0
-        // @loc layout.hydro:2292
+        // @loc layout.hydro:2300
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 3]
             if t0 == 2 then
-        // @loc layout.hydro:2293
+        // @loc layout.hydro:2301
             t0 := r_s2
             t1 = mem64[stack + frame.l22]
             t0 -= t1
@@ -14874,11 +14916,11 @@ arrange_h_flex:
             t0 >>>= 1
             mem64[stack + frame.l23] = t0
             else
-        // @loc layout.hydro:2294
+        // @loc layout.hydro:2302
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 3]
             if t0 == 3 then
-        // @loc layout.hydro:2295
+        // @loc layout.hydro:2303
             t0 := r_s2
             t1 = mem64[stack + frame.l22]
             t0 -= t1
@@ -14895,7 +14937,7 @@ arrange_h_flex:
             mem64[stack + frame.l23] = t0
             end
             end
-        // @loc layout.hydro:2297
+        // @loc layout.hydro:2305
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l20]
             t0 = mem64[stack + frame.l2]
@@ -14906,48 +14948,48 @@ arrange_h_flex:
             a3 = mem64[stack + frame.l22]
             invoke assign_y_h
             end
-        // @loc layout.hydro:2299
+        // @loc layout.hydro:2307
             t0 = smem32[r_s3 + 16]
             mem64[stack + frame.l20] = t0
             goto .L305
             .L306:
-        // @loc layout.hydro:2301
+        // @loc layout.hydro:2309
             goto .ret
             end
-        // @loc layout.hydro:2305
+        // @loc layout.hydro:2313
             t0 = 0
             mem64[stack + frame.l24] = t0
-        // @loc layout.hydro:2306
+        // @loc layout.hydro:2314
             t0 = 0
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:2307
+        // @loc layout.hydro:2315
             t0 = 0
             mem64[stack + frame.l26] = t0
-        // @loc layout.hydro:2308
+        // @loc layout.hydro:2316
             t0 = 0
             mem64[stack + frame.l27] = t0
-        // @loc layout.hydro:2309
+        // @loc layout.hydro:2317
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:2310
+        // @loc layout.hydro:2318
             .L309:
             t0 = mem64[stack + frame.l28]
             if t0 <s 0 then
                 goto .L310
             end
-        // @loc layout.hydro:2311
+        // @loc layout.hydro:2319
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l28]
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:2312
+        // @loc layout.hydro:2320
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:2313
+        // @loc layout.hydro:2321
             t0 := r_s1
             t0 += 276
             t0 += 40
@@ -14976,7 +15018,7 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
-        // @loc layout.hydro:2314
+        // @loc layout.hydro:2322
             t0 = mem64[stack + frame.l24]
             if t0 >s 0 then
             t0 = mem64[stack + frame.l6]
@@ -14987,7 +15029,7 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l25] = t0
             end
-        // @loc layout.hydro:2315
+        // @loc layout.hydro:2323
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -15012,12 +15054,12 @@ arrange_h_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l25] = t0
-        // @loc layout.hydro:2316
+        // @loc layout.hydro:2324
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 5]
             if t0 >u 0 then
-        // @loc layout.hydro:2317
+        // @loc layout.hydro:2325
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -15028,13 +15070,13 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
             end
-        // @loc layout.hydro:2319
+        // @loc layout.hydro:2327
             a0 := r_s1
             a1 = 0
             invoke child_can_shrink
             t0 := r0
             if t0 ~= 0 then
-        // @loc layout.hydro:2320
+        // @loc layout.hydro:2328
             a0 = 0
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e0] = t0
@@ -15048,28 +15090,28 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l31] = t0
-        // @loc layout.hydro:2321
+        // @loc layout.hydro:2329
             t0 = mem64[stack + frame.l27]
             t1 = mem64[stack + frame.l31]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
             end
-        // @loc layout.hydro:2323
+        // @loc layout.hydro:2331
             t0 = mem64[stack + frame.l24]
             t0 += 1
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
             end
-        // @loc layout.hydro:2325
+        // @loc layout.hydro:2333
             t0 = smem32[r_s1 + 16]
             mem64[stack + frame.l28] = t0
             goto .L309
             .L310:
-        // @loc layout.hydro:2328
+        // @loc layout.hydro:2336
             t0 = mem64[stack + frame.l24]
             if t0 == 0 then
-        // @loc layout.hydro:2329
+        // @loc layout.hydro:2337
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
             t0 = mem64[stack + frame.l5]
@@ -15079,22 +15121,22 @@ arrange_h_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2330
+        // @loc layout.hydro:2338
             goto .ret
             end
-        // @loc layout.hydro:2333
+        // @loc layout.hydro:2341
             t0 := r_s2
             t1 = mem64[stack + frame.l25]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l32] = t0
-        // @loc layout.hydro:2334
+        // @loc layout.hydro:2342
             t0 = 0
             mem64[stack + frame.l33] = t0
-        // @loc layout.hydro:2335
+        // @loc layout.hydro:2343
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
-        // @loc layout.hydro:2336
+        // @loc layout.hydro:2344
             t0 = mem64[stack + frame.l5]
             t0 += 212
             mem64[stack + frame.e0] = t0
@@ -15104,13 +15146,13 @@ arrange_h_flex:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2337
+        // @loc layout.hydro:2345
             t0 = mem64[stack + frame.l32]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l32] = t0
             end
-        // @loc layout.hydro:2338
+        // @loc layout.hydro:2346
             a0 = 0
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 212]
@@ -15127,7 +15169,7 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l34] = t0
-        // @loc layout.hydro:2339
+        // @loc layout.hydro:2347
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 208]
             t1 = mem64[stack + frame.l34]
@@ -15139,7 +15181,7 @@ arrange_h_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2340
+        // @loc layout.hydro:2348
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 208]
             if t0 <s 0 then
@@ -15150,18 +15192,18 @@ arrange_h_flex:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc layout.hydro:2341
+        // @loc layout.hydro:2349
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 208]
             mem64[stack + frame.l33] = t0
             end
-        // @loc layout.hydro:2344
+        // @loc layout.hydro:2352
             t0 = 0
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:2345
+        // @loc layout.hydro:2353
             t0 = 0
             mem64[stack + frame.l36] = t0
-        // @loc layout.hydro:2346
+        // @loc layout.hydro:2354
             t0 = mem64[stack + frame.l32]
             if t0 <=s 0 then
                 goto .L311
@@ -15170,24 +15212,24 @@ arrange_h_flex:
             if t0 ~= 0 then
                 goto .L311
             end
-        // @loc layout.hydro:2347
+        // @loc layout.hydro:2355
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 4]
             if t0 == 1 then
-        // @loc layout.hydro:2348
+        // @loc layout.hydro:2356
             t0 = mem64[stack + frame.l32]
             t0 >>>= 1
             mem64[stack + frame.l35] = t0
             else
-        // @loc layout.hydro:2349
+        // @loc layout.hydro:2357
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 4]
             if t0 == 2 then
-        // @loc layout.hydro:2350
+        // @loc layout.hydro:2358
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.l35] = t0
             else
-        // @loc layout.hydro:2351
+        // @loc layout.hydro:2359
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 4]
             if t0 ~= 3 then
@@ -15197,7 +15239,7 @@ arrange_h_flex:
             if t0 <=s 1 then
                 goto .L312
             end
-        // @loc layout.hydro:2352
+        // @loc layout.hydro:2360
             t0 = mem64[stack + frame.l32]
             a0 := t0
             t0 = mem64[stack + frame.l24]
@@ -15210,11 +15252,11 @@ arrange_h_flex:
             mem64[stack + frame.l36] = t0
             goto .L313
             .L312:
-        // @loc layout.hydro:2353
+        // @loc layout.hydro:2361
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 4]
             if t0 == 4 then
-        // @loc layout.hydro:2354
+        // @loc layout.hydro:2362
             t0 = mem64[stack + frame.l32]
             a0 := t0
             t0 = mem64[stack + frame.l24]
@@ -15223,11 +15265,11 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
-        // @loc layout.hydro:2355
+        // @loc layout.hydro:2363
             t0 = mem64[stack + frame.l37]
             t0 >>>= 1
             mem64[stack + frame.l35] = t0
-        // @loc layout.hydro:2356
+        // @loc layout.hydro:2364
             t0 = mem64[stack + frame.l37]
             mem64[stack + frame.l36] = t0
             end
@@ -15235,7 +15277,7 @@ arrange_h_flex:
             end
             end
             .L311:
-        // @loc layout.hydro:2359
+        // @loc layout.hydro:2367
             t0 = mem64[stack + frame.l8]
             if t0 == 0 then
                 goto .L314
@@ -15247,28 +15289,28 @@ arrange_h_flex:
             t0 = 0
             mem64[stack + frame.l35] = t0
             .L314:
-        // @loc layout.hydro:2361
+        // @loc layout.hydro:2369
             t0 = mem64[stack + frame.l35]
             t1 = mem64[stack + frame.l33]
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l38] = t0
-        // @loc layout.hydro:2362
+        // @loc layout.hydro:2370
             t0 = 0
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:2363
+        // @loc layout.hydro:2371
             t0 = 0
             mem64[stack + frame.l40] = t0
-        // @loc layout.hydro:2364
+        // @loc layout.hydro:2372
             t0 = 0
             mem64[stack + frame.l41] = t0
-        // @loc layout.hydro:2365
+        // @loc layout.hydro:2373
             t0 = 0
             mem64[stack + frame.l42] = t0
-        // @loc layout.hydro:2366
+        // @loc layout.hydro:2374
             t0 = 0
             mem64[stack + frame.l43] = t0
-        // @loc layout.hydro:2367
+        // @loc layout.hydro:2375
             t0 = mem64[stack + frame.l32]
             if t0 <s 0 then
             t0 = mem64[stack + frame.l32]
@@ -15276,28 +15318,28 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l43] = t0
             end
-        // @loc layout.hydro:2369
+        // @loc layout.hydro:2377
             t0 = mem64[stack + frame.l5]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l28] = t0
-        // @loc layout.hydro:2370
+        // @loc layout.hydro:2378
             .L315:
             t0 = mem64[stack + frame.l28]
             if t0 <s 0 then
                 goto .L316
             end
-        // @loc layout.hydro:2371
+        // @loc layout.hydro:2379
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l28]
             invoke types.node_const
             t0 := r0
             r_s0 := t0
-        // @loc layout.hydro:2372
+        // @loc layout.hydro:2380
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0]
             if t0 ~= 2 then
-        // @loc layout.hydro:2373
+        // @loc layout.hydro:2381
             t0 := r_s0
             t0 += 276
             t0 += 40
@@ -15326,7 +15368,7 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:2374
+        // @loc layout.hydro:2382
             t0 = mem64[stack + frame.l32]
             if t0 <=s 0 then
                 goto .L317
@@ -15341,7 +15383,7 @@ arrange_h_flex:
             if t0 <=u 0 then
                 goto .L317
             end
-        // @loc layout.hydro:2375
+        // @loc layout.hydro:2383
             t0 := r_s0
             t0 += 276
             t0 = mem8[t0 + 5]
@@ -15351,7 +15393,7 @@ arrange_h_flex:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l39] = t0
-        // @loc layout.hydro:2376
+        // @loc layout.hydro:2384
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l39]
@@ -15365,19 +15407,19 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l46] = t0
-        // @loc layout.hydro:2377
+        // @loc layout.hydro:2385
             t0 = mem64[stack + frame.l46]
             t1 = mem64[stack + frame.l40]
             t0 -= t1
             t0 = sext32(t0)
             r_s4 += t0
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:2378
+        // @loc layout.hydro:2386
             t0 = mem64[stack + frame.l46]
             mem64[stack + frame.l40] = t0
             goto .L318
             .L317:
-        // @loc layout.hydro:2379
+        // @loc layout.hydro:2387
             t0 = mem64[stack + frame.l43]
             if t0 <=s 0 then
                 goto .L319
@@ -15393,7 +15435,7 @@ arrange_h_flex:
             if t0 == 0 then
                 goto .L319
             end
-        // @loc layout.hydro:2380
+        // @loc layout.hydro:2388
             a0 = 0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
@@ -15407,25 +15449,25 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l47] = t0
-        // @loc layout.hydro:2381
+        // @loc layout.hydro:2389
             t0 = mem64[stack + frame.l47]
             if t0 >s 0 then
-        // @loc layout.hydro:2382
+        // @loc layout.hydro:2390
             t0 = mem64[stack + frame.l43]
             t1 = mem64[stack + frame.l27]
             if t0 >=s t1 then
-        // @loc layout.hydro:2383
+        // @loc layout.hydro:2391
             t0 = mem64[stack + frame.l47]
             r_s4 -= t0
             r_s4 = sext32(r_s4)
             else
-        // @loc layout.hydro:2385
+        // @loc layout.hydro:2393
             t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.l47]
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l41] = t0
-        // @loc layout.hydro:2386
+        // @loc layout.hydro:2394
             t0 = mem64[stack + frame.l43]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l41]
@@ -15439,21 +15481,21 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l48] = t0
-        // @loc layout.hydro:2387
+        // @loc layout.hydro:2395
             t0 = mem64[stack + frame.l48]
             t1 = mem64[stack + frame.l42]
             t0 -= t1
             t0 = sext32(t0)
             r_s4 -= t0
             r_s4 = sext32(r_s4)
-        // @loc layout.hydro:2388
+        // @loc layout.hydro:2396
             t0 = mem64[stack + frame.l48]
             mem64[stack + frame.l42] = t0
             end
             end
             .L319:
             .L318:
-        // @loc layout.hydro:2392
+        // @loc layout.hydro:2400
             a0 := r_s4
             t0 := r_s0
             t0 += 276
@@ -15468,7 +15510,7 @@ arrange_h_flex:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:2393
+        // @loc layout.hydro:2401
             a0 = mem64[stack + frame.l0]
             a1 = mem64[stack + frame.l28]
             t0 = mem64[stack + frame.l2]
@@ -15487,7 +15529,7 @@ arrange_h_flex:
             a2 := t0
             a3 := r_s4
             invoke assign_y_h
-        // @loc layout.hydro:2394
+        // @loc layout.hydro:2402
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -15523,7 +15565,7 @@ arrange_h_flex:
             t0 = sext32(t0)
             mem64[stack + frame.l38] = t0
             end
-        // @loc layout.hydro:2396
+        // @loc layout.hydro:2404
             t0 = smem32[r_s0 + 16]
             mem64[stack + frame.l28] = t0
             goto .L315
@@ -15533,13 +15575,13 @@ arrange_h_flex:
         ret
     end
 
-// @hydro-local shift_subtree_x tree *types.Tree layout.hydro 2401 1 3 0 8 7
-// @hydro-local shift_subtree_x root_id i32 layout.hydro 2401 1 4 0 4 7
-// @hydro-local shift_subtree_x dx i32 layout.hydro 2401 0 0 0 4 3
-// @hydro-local shift_subtree_x cur i32 layout.hydro 2403 1 0 0 4 6
-// @hydro-local shift_subtree_x n *types.Node layout.hydro 2405 1 2 0 8 6
-// @hydro-local shift_subtree_x cn const*types.Node layout.hydro 2418 1 1 0 8 6
-// @loc layout.hydro:2401
+// @hydro-local shift_subtree_x tree *types.Tree layout.hydro 2409 1 3 0 8 7
+// @hydro-local shift_subtree_x root_id i32 layout.hydro 2409 1 4 0 4 7
+// @hydro-local shift_subtree_x dx i32 layout.hydro 2409 0 0 0 4 3
+// @hydro-local shift_subtree_x cur i32 layout.hydro 2411 1 0 0 4 6
+// @hydro-local shift_subtree_x n *types.Node layout.hydro 2413 1 2 0 8 6
+// @hydro-local shift_subtree_x cn const*types.Node layout.hydro 2426 1 1 0 8 6
+// @loc layout.hydro:2409
 align 4
 shift_subtree_x:
     do
@@ -15554,25 +15596,25 @@ shift_subtree_x:
             t0 := a2
             t0 = sext32(t0)
             mem64[stack + frame.l2] = t0
-        // @loc layout.hydro:2402
+        // @loc layout.hydro:2410
             t0 = mem64[stack + frame.l2]
             if t0 == 0 then
             goto .ret
             end
-        // @loc layout.hydro:2403
+        // @loc layout.hydro:2411
             r_s0 := r_s4
-        // @loc layout.hydro:2404
+        // @loc layout.hydro:2412
             .L320:
             if r_s0 <s 0 then
                 goto .L321
             end
-        // @loc layout.hydro:2405
+        // @loc layout.hydro:2413
             a0 := r_s3
             a1 := r_s0
             invoke types.node_ptr
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:2406
+        // @loc layout.hydro:2414
             t0 := r_s2
             t0 += 276
             t0 = mem8[t0]
@@ -15585,7 +15627,7 @@ shift_subtree_x:
             if t0 ~= 0 then
                 goto .L322
             end
-        // @loc layout.hydro:2407
+        // @loc layout.hydro:2415
             a0 := r_s3
             a1 := r_s0
             t0 := r_s2
@@ -15600,47 +15642,47 @@ shift_subtree_x:
             t0 = smem32[t0 + 8]
             a3 := t0
             invoke assign_x_w
-        // @loc layout.hydro:2408
+        // @loc layout.hydro:2416
             t0 = smem32[r_s2 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:2409
+        // @loc layout.hydro:2417
             t0 = smem32[r_s2 + 4]
             r_s0 := t0
-        // @loc layout.hydro:2410
+        // @loc layout.hydro:2418
             goto .L320
             end
             .L322:
-        // @loc layout.hydro:2413
+        // @loc layout.hydro:2421
             .L323:
             if r_s0 <s 0 then
                 goto .L324
             end
-        // @loc layout.hydro:2414
+        // @loc layout.hydro:2422
             if r_s0 == r_s4 then
-        // @loc layout.hydro:2415
+        // @loc layout.hydro:2423
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc layout.hydro:2416
+        // @loc layout.hydro:2424
             goto .L324
             end
-        // @loc layout.hydro:2418
+        // @loc layout.hydro:2426
             a0 := r_s3
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:2419
+        // @loc layout.hydro:2427
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:2420
+        // @loc layout.hydro:2428
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc layout.hydro:2421
+        // @loc layout.hydro:2429
             goto .L324
             end
-        // @loc layout.hydro:2423
+        // @loc layout.hydro:2431
             t0 = smem32[r_s1]
             r_s0 := t0
             goto .L323
@@ -15652,25 +15694,25 @@ shift_subtree_x:
         ret
     end
 
-// @hydro-local arrange_h_children tree *types.Tree layout.hydro 2428 1 0 0 8 7
-// @hydro-local arrange_h_children node_id i32 layout.hydro 2428 0 0 0 4 3
-// @hydro-local arrange_h_children n const*types.Node layout.hydro 2429 0 0 8 8 2
-// @hydro-local arrange_h_children st const*types.ComputedStyle layout.hydro 2431 0 0 16 8 2
-// @hydro-local arrange_h_children iy i32 layout.hydro 2432 0 0 24 4 2
-// @hydro-local arrange_h_children iw i32 layout.hydro 2433 0 0 32 4 2
-// @hydro-local arrange_h_children ih i32 layout.hydro 2434 1 4 0 4 6
-// @hydro-local arrange_h_children act i32 layout.hydro 2441 0 0 40 4 2
-// @hydro-local arrange_h_children c i32 layout.hydro 2442 0 0 48 4 2
-// @hydro-local arrange_h_children base i32 layout.hydro 2450 0 0 56 4 2
-// @hydro-local arrange_h_children ov i32 layout.hydro 2453 1 3 0 4 6
-// @hydro-local arrange_h_children on const*types.Node layout.hydro 2455 1 1 0 8 6
-// @hydro-local arrange_h_children oh i32 layout.hydro 2457 0 0 64 4 2
-// @hydro-local arrange_h_children aid i32 layout.hydro 2460 0 0 72 4 2
-// @hydro-local arrange_h_children an const*types.Node layout.hydro 2462 1 2 0 8 6
-// @hydro-local arrange_h_children solved types.Rect layout.hydro 2470 0 0 80 16 2
-// @hydro-local arrange_h_children rpl u8 layout.hydro 2471 0 0 96 1 2
-// @hydro-local arrange_h_children oy i32 layout.hydro 2482 0 0 104 4 2
-// @loc layout.hydro:2428
+// @hydro-local arrange_h_children tree *types.Tree layout.hydro 2436 1 0 0 8 7
+// @hydro-local arrange_h_children node_id i32 layout.hydro 2436 0 0 0 4 3
+// @hydro-local arrange_h_children n const*types.Node layout.hydro 2437 0 0 8 8 2
+// @hydro-local arrange_h_children st const*types.ComputedStyle layout.hydro 2439 0 0 16 8 2
+// @hydro-local arrange_h_children iy i32 layout.hydro 2440 0 0 24 4 2
+// @hydro-local arrange_h_children iw i32 layout.hydro 2441 0 0 32 4 2
+// @hydro-local arrange_h_children ih i32 layout.hydro 2442 1 4 0 4 6
+// @hydro-local arrange_h_children act i32 layout.hydro 2449 0 0 40 4 2
+// @hydro-local arrange_h_children c i32 layout.hydro 2450 0 0 48 4 2
+// @hydro-local arrange_h_children base i32 layout.hydro 2458 0 0 56 4 2
+// @hydro-local arrange_h_children ov i32 layout.hydro 2461 1 3 0 4 6
+// @hydro-local arrange_h_children on const*types.Node layout.hydro 2463 1 1 0 8 6
+// @hydro-local arrange_h_children oh i32 layout.hydro 2465 0 0 64 4 2
+// @hydro-local arrange_h_children aid i32 layout.hydro 2468 0 0 72 4 2
+// @hydro-local arrange_h_children an const*types.Node layout.hydro 2470 1 2 0 8 6
+// @hydro-local arrange_h_children solved types.Rect layout.hydro 2478 0 0 80 16 2
+// @hydro-local arrange_h_children rpl u8 layout.hydro 2479 0 0 96 1 2
+// @hydro-local arrange_h_children oy i32 layout.hydro 2490 0 0 104 4 2
+// @loc layout.hydro:2436
 align 4
 arrange_h_children:
     do
@@ -15683,13 +15725,13 @@ arrange_h_children:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc layout.hydro:2429
+        // @loc layout.hydro:2437
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l2] = t0
-        // @loc layout.hydro:2430
+        // @loc layout.hydro:2438
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             if t0 >=s 0 then
@@ -15702,11 +15744,11 @@ arrange_h_children:
             end
             goto .ret
             .L325:
-        // @loc layout.hydro:2431
+        // @loc layout.hydro:2439
             t0 = mem64[stack + frame.l2]
             t0 += 276
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:2432
+        // @loc layout.hydro:2440
             t0 = mem64[stack + frame.l2]
             t0 += 244
             t0 = smem32[t0 + 4]
@@ -15727,7 +15769,7 @@ arrange_h_children:
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:2433
+        // @loc layout.hydro:2441
             a0 = 0
             t0 = mem64[stack + frame.l2]
             t0 += 244
@@ -15769,7 +15811,7 @@ arrange_h_children:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:2434
+        // @loc layout.hydro:2442
             a0 = 0
             t0 = mem64[stack + frame.l2]
             t0 += 244
@@ -15811,61 +15853,61 @@ arrange_h_children:
             t0 := r0
             t0 = sext32(t0)
             r_s4 := t0
-        // @loc layout.hydro:2436
+        // @loc layout.hydro:2444
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 2 then
-        // @loc layout.hydro:2437
+        // @loc layout.hydro:2445
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke arrange_h_header_bar
             else
-        // @loc layout.hydro:2438
+        // @loc layout.hydro:2446
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 6 then
-        // @loc layout.hydro:2439
+        // @loc layout.hydro:2447
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke arrange_h_split_pane
             else
-        // @loc layout.hydro:2440
+        // @loc layout.hydro:2448
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 7 then
-        // @loc layout.hydro:2441
+        // @loc layout.hydro:2449
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             invoke stack_active_child
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:2442
+        // @loc layout.hydro:2450
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l8] = t0
-        // @loc layout.hydro:2443
+        // @loc layout.hydro:2451
             .L326:
             t0 = mem64[stack + frame.l8]
             if t0 <s 0 then
                 goto .L327
             end
-        // @loc layout.hydro:2444
+        // @loc layout.hydro:2452
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.l7]
             if t0 == t1 then
-        // @loc layout.hydro:2445
+        // @loc layout.hydro:2453
             a0 := r_s0
             a1 = mem64[stack + frame.l8]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_y_h
             end
-        // @loc layout.hydro:2447
+        // @loc layout.hydro:2455
             a0 := r_s0
             a1 = mem64[stack + frame.l8]
             invoke types.node_const
@@ -15875,42 +15917,42 @@ arrange_h_children:
             goto .L326
             .L327:
             else
-        // @loc layout.hydro:2449
+        // @loc layout.hydro:2457
             t0 = mem64[stack + frame.l2]
             t0 = mem8[t0 + 24]
             if t0 == 10 then
-        // @loc layout.hydro:2450
+        // @loc layout.hydro:2458
             t0 = mem64[stack + frame.l2]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:2451
+        // @loc layout.hydro:2459
             t0 = mem64[stack + frame.l9]
             if t0 >=s 0 then
-        // @loc layout.hydro:2452
+        // @loc layout.hydro:2460
             a0 := r_s0
             a1 = mem64[stack + frame.l9]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke assign_y_h
-        // @loc layout.hydro:2453
+        // @loc layout.hydro:2461
             a0 := r_s0
             a1 = mem64[stack + frame.l9]
             invoke types.node_const
             t0 := r0
             t0 = smem32[t0 + 16]
             r_s3 := t0
-        // @loc layout.hydro:2454
+        // @loc layout.hydro:2462
             .L328:
             if r_s3 <s 0 then
                 goto .L329
             end
-        // @loc layout.hydro:2455
+        // @loc layout.hydro:2463
             a0 := r_s0
             a1 := r_s3
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:2456
+        // @loc layout.hydro:2464
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0]
@@ -15923,7 +15965,7 @@ arrange_h_children:
             if t0 ~= 0 then
                 goto .L330
             end
-        // @loc layout.hydro:2457
+        // @loc layout.hydro:2465
             t0 := r_s1
             t0 += 276
             t0 += 40
@@ -15952,7 +15994,7 @@ arrange_h_children:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
-        // @loc layout.hydro:2458
+        // @loc layout.hydro:2466
             t0 := r_s0
             t0 += 3672
             t0 = mem8[t0]
@@ -15965,12 +16007,12 @@ arrange_h_children:
             if r_s3 ~= t0 then
                 goto .L331
             end
-        // @loc layout.hydro:2460
+        // @loc layout.hydro:2468
             t0 := r_s0
             t0 += 3672
             t0 = smem32[t0 + 8]
             mem64[stack + frame.l13] = t0
-        // @loc layout.hydro:2461
+        // @loc layout.hydro:2469
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -15991,13 +16033,13 @@ arrange_h_children:
             if t0 >=u t1 then
                 goto .L332
             end
-        // @loc layout.hydro:2462
+        // @loc layout.hydro:2470
             a0 := r_s0
             a1 = mem64[stack + frame.l13]
             invoke types.node_const
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:2463
+        // @loc layout.hydro:2471
             t0 = mem8[r_s2 + 24]
             if t0 == 0 then
                 goto .L333
@@ -16026,7 +16068,7 @@ arrange_h_children:
             if t0 <=s 0 then
                 goto .L333
             end
-        // @loc layout.hydro:2464
+        // @loc layout.hydro:2472
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -16037,7 +16079,7 @@ arrange_h_children:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2465
+        // @loc layout.hydro:2473
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -16048,7 +16090,7 @@ arrange_h_children:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2466
+        // @loc layout.hydro:2474
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -16059,7 +16101,7 @@ arrange_h_children:
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2467
+        // @loc layout.hydro:2475
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -16072,8 +16114,8 @@ arrange_h_children:
             mem32[t1] = t0
             .L333:
             .L332:
-        // @loc layout.hydro:2470
-        // @loc layout.hydro:2471
+        // @loc layout.hydro:2478
+        // @loc layout.hydro:2479
             t0 := r_s0
             t0 += 3672
             t0 += 12
@@ -16105,7 +16147,7 @@ arrange_h_children:
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l16] = t0
-        // @loc layout.hydro:2472
+        // @loc layout.hydro:2480
             t0 := r_s0
             t0 += 3672
             t0 += 1
@@ -16113,7 +16155,7 @@ arrange_h_children:
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc layout.hydro:2473
+        // @loc layout.hydro:2481
             t0 := r_s0
             t0 += 3672
             t0 += 56
@@ -16122,7 +16164,7 @@ arrange_h_children:
             t0 = smem32[t0]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2474
+        // @loc layout.hydro:2482
             t0 := r_s0
             t0 += 3672
             t0 += 56
@@ -16132,7 +16174,7 @@ arrange_h_children:
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2475
+        // @loc layout.hydro:2483
             t0 := r_s0
             t0 += 3672
             t0 += 56
@@ -16142,7 +16184,7 @@ arrange_h_children:
             t0 = smem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2476
+        // @loc layout.hydro:2484
             t0 := r_s0
             t0 += 3672
             t0 += 56
@@ -16152,7 +16194,7 @@ arrange_h_children:
             t0 = smem32[t0 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2477
+        // @loc layout.hydro:2485
             addr_stack @t0, frame.l15
             t0 = smem32[t0]
             mem64[stack + frame.e0] = t0
@@ -16162,7 +16204,7 @@ arrange_h_children:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-        // @loc layout.hydro:2478
+        // @loc layout.hydro:2486
             a0 := r_s0
             a1 := r_s3
             addr_stack @t0, frame.l15
@@ -16178,7 +16220,7 @@ arrange_h_children:
             a2 := t0
             invoke shift_subtree_x
             end
-        // @loc layout.hydro:2480
+        // @loc layout.hydro:2488
             a0 := r_s0
             a1 := r_s3
             addr_stack @t0, frame.l15
@@ -16188,13 +16230,13 @@ arrange_h_children:
             invoke assign_y_h
             goto .L334
             .L331:
-        // @loc layout.hydro:2482
+        // @loc layout.hydro:2490
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:2483
+        // @loc layout.hydro:2491
             t0 = mem64[stack + frame.l12]
             if t0 <s r_s4 then
-        // @loc layout.hydro:2484
+        // @loc layout.hydro:2492
             t0 = mem64[stack + frame.l4]
             t0 += r_s4
             t0 = sext32(t0)
@@ -16216,7 +16258,7 @@ arrange_h_children:
             t0 -= t1
             t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
-        // @loc layout.hydro:2485
+        // @loc layout.hydro:2493
             t0 := r_s1
             t0 += 276
             t0 += 96
@@ -16231,7 +16273,7 @@ arrange_h_children:
             if t0 ~= 0 then
                 goto .L335
             end
-        // @loc layout.hydro:2486
+        // @loc layout.hydro:2494
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -16245,7 +16287,7 @@ arrange_h_children:
             mem64[stack + frame.l17] = t0
             .L335:
             end
-        // @loc layout.hydro:2489
+        // @loc layout.hydro:2497
             a0 := r_s0
             a1 := r_s3
             a2 = mem64[stack + frame.l17]
@@ -16253,25 +16295,25 @@ arrange_h_children:
             invoke assign_y_h
             .L334:
             .L330:
-        // @loc layout.hydro:2492
+        // @loc layout.hydro:2500
             t0 = smem32[r_s1 + 16]
             r_s3 := t0
             goto .L328
             .L329:
             end
             else
-        // @loc layout.hydro:2495
+        // @loc layout.hydro:2503
             t0 = mem64[stack + frame.l3]
             t0 = mem8[t0]
             if t0 == 1 then
-        // @loc layout.hydro:2496
+        // @loc layout.hydro:2504
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
             a3 := r_s4
             invoke arrange_h_grid
             else
-        // @loc layout.hydro:2498
+        // @loc layout.hydro:2506
             a0 := r_s0
             a1 = mem64[stack + frame.l1]
             a2 = mem64[stack + frame.l4]
@@ -16295,13 +16337,13 @@ arrange_h_children:
         ret
     end
 
-// @hydro-local run_arrange_h_pass tree *types.Tree layout.hydro 2503 1 2 0 8 7
-// @hydro-local run_arrange_h_pass viewport_h i32 layout.hydro 2503 0 0 0 4 3
-// @hydro-local run_arrange_h_pass cur i32 layout.hydro 2507 1 0 0 4 6
-// @hydro-local run_arrange_h_pass n const*types.Node layout.hydro 2509 1 3 0 8 6
-// @hydro-local run_arrange_h_pass descend bool layout.hydro 2510 1 4 0 1 6
-// @hydro-local run_arrange_h_pass cn const*types.Node layout.hydro 2525 1 1 0 8 6
-// @loc layout.hydro:2503
+// @hydro-local run_arrange_h_pass tree *types.Tree layout.hydro 2511 1 2 0 8 7
+// @hydro-local run_arrange_h_pass viewport_h i32 layout.hydro 2511 0 0 0 4 3
+// @hydro-local run_arrange_h_pass cur i32 layout.hydro 2515 1 0 0 4 6
+// @hydro-local run_arrange_h_pass n const*types.Node layout.hydro 2517 1 3 0 8 6
+// @hydro-local run_arrange_h_pass descend bool layout.hydro 2518 1 4 0 1 6
+// @hydro-local run_arrange_h_pass cn const*types.Node layout.hydro 2533 1 1 0 8 6
+// @loc layout.hydro:2511
 align 4
 run_arrange_h_pass:
     do
@@ -16314,35 +16356,35 @@ run_arrange_h_pass:
             t0 := a1
             t0 = sext32(t0)
             mem64[stack + frame.l1] = t0
-        // @loc layout.hydro:2504
+        // @loc layout.hydro:2512
             t0 = smem32[r_s2 + 32]
             if t0 <s 0 then
             goto .ret
             end
-        // @loc layout.hydro:2505
+        // @loc layout.hydro:2513
             a0 := r_s2
             t0 = smem32[r_s2 + 32]
             a1 := t0
             a2 = 0
             a3 = mem64[stack + frame.l1]
             invoke assign_y_h
-        // @loc layout.hydro:2507
+        // @loc layout.hydro:2515
             t0 = smem32[r_s2 + 32]
             r_s0 := t0
-        // @loc layout.hydro:2508
+        // @loc layout.hydro:2516
             .L336:
             if r_s0 <s 0 then
                 goto .L337
             end
-        // @loc layout.hydro:2509
+        // @loc layout.hydro:2517
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc layout.hydro:2510
+        // @loc layout.hydro:2518
             r_s4 = 0
-        // @loc layout.hydro:2511
+        // @loc layout.hydro:2519
             t0 := r_s3
             t0 += 276
             t0 = mem8[t0]
@@ -16355,55 +16397,55 @@ run_arrange_h_pass:
             if t0 ~= 0 then
                 goto .L338
             end
-        // @loc layout.hydro:2512
+        // @loc layout.hydro:2520
             a0 := r_s2
             a1 := r_s0
             invoke arrange_h_children
-        // @loc layout.hydro:2513
+        // @loc layout.hydro:2521
             t0 = smem32[r_s3 + 4]
             if t0 >=s 0 then
-        // @loc layout.hydro:2514
+        // @loc layout.hydro:2522
             r_s4 = 1
             end
             .L338:
-        // @loc layout.hydro:2517
+        // @loc layout.hydro:2525
             if r_s4 ~= 0 then
-        // @loc layout.hydro:2518
+        // @loc layout.hydro:2526
             t0 = smem32[r_s3 + 4]
             r_s0 := t0
             else
-        // @loc layout.hydro:2520
+        // @loc layout.hydro:2528
             .L339:
             if r_s0 <s 0 then
                 goto .L340
             end
-        // @loc layout.hydro:2521
+        // @loc layout.hydro:2529
             t0 = smem32[r_s2 + 32]
             if r_s0 == t0 then
-        // @loc layout.hydro:2522
+        // @loc layout.hydro:2530
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc layout.hydro:2523
+        // @loc layout.hydro:2531
             goto .L340
             end
-        // @loc layout.hydro:2525
+        // @loc layout.hydro:2533
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc layout.hydro:2526
+        // @loc layout.hydro:2534
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:2527
+        // @loc layout.hydro:2535
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc layout.hydro:2528
+        // @loc layout.hydro:2536
             goto .L340
             end
-        // @loc layout.hydro:2530
+        // @loc layout.hydro:2538
             t0 = smem32[r_s1]
             r_s0 := t0
             goto .L339
@@ -16416,13 +16458,13 @@ run_arrange_h_pass:
         ret
     end
 
-// @hydro-local scrollbar_thumb_rect n const*types.Node layout.hydro 2537 1 0 0 8 7
-// @hydro-local scrollbar_thumb_rect out_r *types.Rect layout.hydro 2537 1 1 0 8 7
-// @hydro-local scrollbar_thumb_rect track_len i32 layout.hydro 2544 1 3 0 4 6
-// @hydro-local scrollbar_thumb_rect spec motion.ScrollbarSpec layout.hydro 2545 0 0 0 32 2
-// @hydro-local scrollbar_thumb_rect thumb_y i32 layout.hydro 2554 1 4 0 4 6
-// @hydro-local scrollbar_thumb_rect thumb_h i32 layout.hydro 2554 1 2 0 4 6
-// @loc layout.hydro:2537
+// @hydro-local scrollbar_thumb_rect n const*types.Node layout.hydro 2545 1 0 0 8 7
+// @hydro-local scrollbar_thumb_rect out_r *types.Rect layout.hydro 2545 1 1 0 8 7
+// @hydro-local scrollbar_thumb_rect track_len i32 layout.hydro 2552 1 3 0 4 6
+// @hydro-local scrollbar_thumb_rect spec motion.ScrollbarSpec layout.hydro 2553 0 0 0 32 2
+// @hydro-local scrollbar_thumb_rect thumb_y i32 layout.hydro 2562 1 4 0 4 6
+// @hydro-local scrollbar_thumb_rect thumb_h i32 layout.hydro 2562 1 2 0 4 6
+// @loc layout.hydro:2545
 align 4
 scrollbar_thumb_rect:
     do
@@ -16433,7 +16475,7 @@ scrollbar_thumb_rect:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u8[32], e0: u64, e1: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc layout.hydro:2538
+        // @loc layout.hydro:2546
             t0 = mem8[r_s0 + 24]
             if t0 == 8 then
                 goto .L341
@@ -16444,12 +16486,12 @@ scrollbar_thumb_rect:
             if t0 == 2 then
                 goto .L341
             end
-        // @loc layout.hydro:2539
+        // @loc layout.hydro:2547
             t0 = 0
             r0 := t0
             goto .ret
             .L341:
-        // @loc layout.hydro:2541
+        // @loc layout.hydro:2549
             t0 = smem32[r_s0 + 212]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16473,12 +16515,12 @@ scrollbar_thumb_rect:
                 goto .L342
             end
             .L343:
-        // @loc layout.hydro:2542
+        // @loc layout.hydro:2550
             t0 = 0
             r0 := t0
             goto .ret
             .L342:
-        // @loc layout.hydro:2544
+        // @loc layout.hydro:2552
             t0 = 12
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16498,8 +16540,8 @@ scrollbar_thumb_rect:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:2545
-        // @loc layout.hydro:2546
+        // @loc layout.hydro:2553
+        // @loc layout.hydro:2554
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16509,28 +16551,28 @@ scrollbar_thumb_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2547
+        // @loc layout.hydro:2555
             addr_stack @t0, frame.l3
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2548
+        // @loc layout.hydro:2556
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 20
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2549
+        // @loc layout.hydro:2557
             addr_stack @t0, frame.l3
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2550
+        // @loc layout.hydro:2558
             addr_stack @t0, frame.l3
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -16540,7 +16582,7 @@ scrollbar_thumb_rect:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2551
+        // @loc layout.hydro:2559
             addr_stack @t0, frame.l3
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -16548,7 +16590,7 @@ scrollbar_thumb_rect:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2552
+        // @loc layout.hydro:2560
             addr_stack @t0, frame.l3
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -16557,14 +16599,14 @@ scrollbar_thumb_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2553
+        // @loc layout.hydro:2561
             addr_stack @t0, frame.l3
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2554
+        // @loc layout.hydro:2562
             addr_stack @t0, frame.l3
             a0 := t0
             invoke motion.scrollbar_thumb
@@ -16574,14 +16616,14 @@ scrollbar_thumb_rect:
             t0 := r1
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:2555
+        // @loc layout.hydro:2563
             if r_s2 <=s 0 then
-        // @loc layout.hydro:2556
+        // @loc layout.hydro:2564
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:2558
+        // @loc layout.hydro:2566
             t0 := r_s0
             t0 += 244
             t0 = smem32[t0]
@@ -16596,16 +16638,16 @@ scrollbar_thumb_rect:
             t0 -= 9
             t0 = sext32(t0)
             mem32[r_s1] = t0
-        // @loc layout.hydro:2559
+        // @loc layout.hydro:2567
             t0 := r_s4
             mem32[r_s1 + 4] = t0
-        // @loc layout.hydro:2560
+        // @loc layout.hydro:2568
             t0 = 5
             mem32[r_s1 + 8] = t0
-        // @loc layout.hydro:2561
+        // @loc layout.hydro:2569
             t0 := r_s2
             mem32[r_s1 + 12] = t0
-        // @loc layout.hydro:2562
+        // @loc layout.hydro:2570
             t0 = 1
             r0 := t0
         .ret:
@@ -16613,13 +16655,13 @@ scrollbar_thumb_rect:
         ret
     end
 
-// @hydro-local scrollbar_h_thumb_rect n const*types.Node layout.hydro 2566 1 0 0 8 7
-// @hydro-local scrollbar_h_thumb_rect out_r *types.Rect layout.hydro 2566 1 1 0 8 7
-// @hydro-local scrollbar_h_thumb_rect track_len i32 layout.hydro 2573 1 3 0 4 6
-// @hydro-local scrollbar_h_thumb_rect spec motion.ScrollbarSpec layout.hydro 2574 0 0 0 32 2
-// @hydro-local scrollbar_h_thumb_rect thumb_x i32 layout.hydro 2583 1 4 0 4 6
-// @hydro-local scrollbar_h_thumb_rect thumb_w i32 layout.hydro 2583 1 2 0 4 6
-// @loc layout.hydro:2566
+// @hydro-local scrollbar_h_thumb_rect n const*types.Node layout.hydro 2574 1 0 0 8 7
+// @hydro-local scrollbar_h_thumb_rect out_r *types.Rect layout.hydro 2574 1 1 0 8 7
+// @hydro-local scrollbar_h_thumb_rect track_len i32 layout.hydro 2581 1 3 0 4 6
+// @hydro-local scrollbar_h_thumb_rect spec motion.ScrollbarSpec layout.hydro 2582 0 0 0 32 2
+// @hydro-local scrollbar_h_thumb_rect thumb_x i32 layout.hydro 2591 1 4 0 4 6
+// @hydro-local scrollbar_h_thumb_rect thumb_w i32 layout.hydro 2591 1 2 0 4 6
+// @loc layout.hydro:2574
 align 4
 scrollbar_h_thumb_rect:
     do
@@ -16630,7 +16672,7 @@ scrollbar_h_thumb_rect:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u8[32], e0: u64, e1: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc layout.hydro:2567
+        // @loc layout.hydro:2575
             t0 = mem8[r_s0 + 24]
             if t0 == 8 then
                 goto .L344
@@ -16641,12 +16683,12 @@ scrollbar_h_thumb_rect:
             if t0 == 2 then
                 goto .L344
             end
-        // @loc layout.hydro:2568
+        // @loc layout.hydro:2576
             t0 = 0
             r0 := t0
             goto .ret
             .L344:
-        // @loc layout.hydro:2570
+        // @loc layout.hydro:2578
             t0 = smem32[r_s0 + 220]
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16670,12 +16712,12 @@ scrollbar_h_thumb_rect:
                 goto .L345
             end
             .L346:
-        // @loc layout.hydro:2571
+        // @loc layout.hydro:2579
             t0 = 0
             r0 := t0
             goto .ret
             .L345:
-        // @loc layout.hydro:2573
+        // @loc layout.hydro:2581
             t0 = 12
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16695,8 +16737,8 @@ scrollbar_h_thumb_rect:
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
-        // @loc layout.hydro:2574
-        // @loc layout.hydro:2575
+        // @loc layout.hydro:2582
+        // @loc layout.hydro:2583
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -16706,28 +16748,28 @@ scrollbar_h_thumb_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2576
+        // @loc layout.hydro:2584
             addr_stack @t0, frame.l3
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2577
+        // @loc layout.hydro:2585
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = 20
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2578
+        // @loc layout.hydro:2586
             addr_stack @t0, frame.l3
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2579
+        // @loc layout.hydro:2587
             addr_stack @t0, frame.l3
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -16737,7 +16779,7 @@ scrollbar_h_thumb_rect:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2580
+        // @loc layout.hydro:2588
             addr_stack @t0, frame.l3
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -16745,7 +16787,7 @@ scrollbar_h_thumb_rect:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2581
+        // @loc layout.hydro:2589
             addr_stack @t0, frame.l3
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -16754,14 +16796,14 @@ scrollbar_h_thumb_rect:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2582
+        // @loc layout.hydro:2590
             addr_stack @t0, frame.l3
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc layout.hydro:2583
+        // @loc layout.hydro:2591
             addr_stack @t0, frame.l3
             a0 := t0
             invoke motion.scrollbar_thumb
@@ -16771,17 +16813,17 @@ scrollbar_h_thumb_rect:
             t0 := r1
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:2584
+        // @loc layout.hydro:2592
             if r_s2 <=s 0 then
-        // @loc layout.hydro:2585
+        // @loc layout.hydro:2593
             t0 = 0
             r0 := t0
             goto .ret
             end
-        // @loc layout.hydro:2587
+        // @loc layout.hydro:2595
             t0 := r_s4
             mem32[r_s1] = t0
-        // @loc layout.hydro:2588
+        // @loc layout.hydro:2596
             t0 := r_s0
             t0 += 244
             t0 = smem32[t0 + 4]
@@ -16796,13 +16838,13 @@ scrollbar_h_thumb_rect:
             t0 -= 9
             t0 = sext32(t0)
             mem32[r_s1 + 4] = t0
-        // @loc layout.hydro:2589
+        // @loc layout.hydro:2597
             t0 := r_s2
             mem32[r_s1 + 8] = t0
-        // @loc layout.hydro:2590
+        // @loc layout.hydro:2598
             t0 = 5
             mem32[r_s1 + 12] = t0
-        // @loc layout.hydro:2591
+        // @loc layout.hydro:2599
             t0 = 1
             r0 := t0
         .ret:
@@ -16810,17 +16852,17 @@ scrollbar_h_thumb_rect:
         ret
     end
 
-// @hydro-local shift_scroll_subtree tree *types.Tree layout.hydro 2595 1 3 0 8 7
-// @hydro-local shift_scroll_subtree sv_id i32 layout.hydro 2595 1 4 0 4 7
-// @hydro-local shift_scroll_subtree delta_x_pt i32 layout.hydro 2595 0 0 0 4 3
-// @hydro-local shift_scroll_subtree delta_y_pt i32 layout.hydro 2595 0 0 8 4 3
-// @hydro-local shift_scroll_subtree sv const*types.Node layout.hydro 2602 0 0 16 8 2
-// @hydro-local shift_scroll_subtree cur i32 layout.hydro 2607 1 0 0 4 6
-// @hydro-local shift_scroll_subtree n *types.Node layout.hydro 2609 0 0 24 8 2
-// @hydro-local shift_scroll_subtree descend i32 layout.hydro 2610 0 0 32 4 2
-// @hydro-local shift_scroll_subtree cn const*types.Node layout.hydro 2633 1 2 0 8 6
-// @hydro-local shift_scroll_subtree p_id i32 layout.hydro 2634 1 1 0 4 6
-// @loc layout.hydro:2595
+// @hydro-local shift_scroll_subtree tree *types.Tree layout.hydro 2603 1 3 0 8 7
+// @hydro-local shift_scroll_subtree sv_id i32 layout.hydro 2603 1 4 0 4 7
+// @hydro-local shift_scroll_subtree delta_x_pt i32 layout.hydro 2603 0 0 0 4 3
+// @hydro-local shift_scroll_subtree delta_y_pt i32 layout.hydro 2603 0 0 8 4 3
+// @hydro-local shift_scroll_subtree sv const*types.Node layout.hydro 2610 0 0 16 8 2
+// @hydro-local shift_scroll_subtree cur i32 layout.hydro 2615 1 0 0 4 6
+// @hydro-local shift_scroll_subtree n *types.Node layout.hydro 2617 0 0 24 8 2
+// @hydro-local shift_scroll_subtree descend i32 layout.hydro 2618 0 0 32 4 2
+// @hydro-local shift_scroll_subtree cn const*types.Node layout.hydro 2641 1 2 0 8 6
+// @hydro-local shift_scroll_subtree p_id i32 layout.hydro 2642 1 1 0 4 6
+// @loc layout.hydro:2603
 align 4
 shift_scroll_subtree:
     do
@@ -16838,7 +16880,7 @@ shift_scroll_subtree:
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:2596
+        // @loc layout.hydro:2604
             t0 := r_s3
             if t0 == 0 then
                 goto .L348
@@ -16856,10 +16898,10 @@ shift_scroll_subtree:
                 goto .L347
             end
             .L348:
-        // @loc layout.hydro:2597
+        // @loc layout.hydro:2605
             goto .ret
             .L347:
-        // @loc layout.hydro:2599
+        // @loc layout.hydro:2607
             t0 = mem64[stack + frame.l2]
             if t0 ~= 0 then
                 goto .L349
@@ -16868,43 +16910,43 @@ shift_scroll_subtree:
             if t0 ~= 0 then
                 goto .L349
             end
-        // @loc layout.hydro:2600
+        // @loc layout.hydro:2608
             goto .ret
             .L349:
-        // @loc layout.hydro:2602
+        // @loc layout.hydro:2610
             a0 := r_s3
             a1 := r_s4
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc layout.hydro:2603
+        // @loc layout.hydro:2611
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             if t0 <s 0 then
-        // @loc layout.hydro:2604
+        // @loc layout.hydro:2612
             goto .ret
             end
-        // @loc layout.hydro:2607
+        // @loc layout.hydro:2615
             t0 = mem64[stack + frame.l4]
             t0 = smem32[t0 + 4]
             r_s0 := t0
-        // @loc layout.hydro:2608
+        // @loc layout.hydro:2616
             .L350:
             if r_s0 <s 0 then
                 goto .L351
             end
-        // @loc layout.hydro:2609
+        // @loc layout.hydro:2617
             a0 := r_s3
             a1 := r_s0
             invoke types.node_ptr
             t0 := r0
             mem64[stack + frame.l6] = t0
-        // @loc layout.hydro:2610
+        // @loc layout.hydro:2618
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
-        // @loc layout.hydro:2611
+        // @loc layout.hydro:2619
             t0 = mem64[stack + frame.l6]
             t0 += 276
             t0 = mem8[t0]
@@ -16918,10 +16960,10 @@ shift_scroll_subtree:
             if t0 ~= 0 then
                 goto .L352
             end
-        // @loc layout.hydro:2612
+        // @loc layout.hydro:2620
             t0 = mem64[stack + frame.l2]
             if t0 ~= 0 then
-        // @loc layout.hydro:2613
+        // @loc layout.hydro:2621
             a0 := r_s3
             a1 := r_s0
             t0 = mem64[stack + frame.l6]
@@ -16937,10 +16979,10 @@ shift_scroll_subtree:
             a3 := t0
             invoke assign_x_w
             end
-        // @loc layout.hydro:2615
+        // @loc layout.hydro:2623
             t0 = mem64[stack + frame.l3]
             if t0 ~= 0 then
-        // @loc layout.hydro:2616
+        // @loc layout.hydro:2624
             a0 := r_s3
             a1 := r_s0
             t0 = mem64[stack + frame.l6]
@@ -16956,11 +16998,11 @@ shift_scroll_subtree:
             a3 := t0
             invoke assign_y_h
             end
-        // @loc layout.hydro:2618
+        // @loc layout.hydro:2626
             t0 = mem64[stack + frame.l6]
             t0 = mem8[t0 + 24]
             if t0 == 7 then
-        // @loc layout.hydro:2619
+        // @loc layout.hydro:2627
             a0 := r_s3
             a1 := r_s0
             invoke stack_active_child
@@ -16968,51 +17010,51 @@ shift_scroll_subtree:
             t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
             else
-        // @loc layout.hydro:2621
+        // @loc layout.hydro:2629
             t0 = mem64[stack + frame.l6]
             t0 = smem32[t0 + 4]
             mem64[stack + frame.l7] = t0
             end
             .L352:
-        // @loc layout.hydro:2625
+        // @loc layout.hydro:2633
             t0 = mem64[stack + frame.l7]
             if t0 >=s 0 then
-        // @loc layout.hydro:2626
+        // @loc layout.hydro:2634
             r_s0 = mem64[stack + frame.l7]
             else
-        // @loc layout.hydro:2628
+        // @loc layout.hydro:2636
             .L353:
             if r_s0 <s 0 then
                 goto .L354
             end
-        // @loc layout.hydro:2629
+        // @loc layout.hydro:2637
             if r_s0 == r_s4 then
-        // @loc layout.hydro:2630
+        // @loc layout.hydro:2638
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc layout.hydro:2631
+        // @loc layout.hydro:2639
             goto .L354
             end
-        // @loc layout.hydro:2633
+        // @loc layout.hydro:2641
             a0 := r_s3
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s2 := t0
-        // @loc layout.hydro:2634
+        // @loc layout.hydro:2642
             t0 = smem32[r_s2]
             r_s1 := t0
-        // @loc layout.hydro:2635
+        // @loc layout.hydro:2643
             if r_s1 == r_s4 then
-        // @loc layout.hydro:2636
+        // @loc layout.hydro:2644
             t0 = smem32[r_s2 + 16]
             r_s0 := t0
-        // @loc layout.hydro:2637
+        // @loc layout.hydro:2645
             goto .L354
             end
-        // @loc layout.hydro:2639
+        // @loc layout.hydro:2647
             if r_s1 <s 0 then
                 goto .L355
             end
@@ -17024,21 +17066,21 @@ shift_scroll_subtree:
             if t0 ~= 7 then
                 goto .L355
             end
-        // @loc layout.hydro:2640
+        // @loc layout.hydro:2648
             r_s0 := r_s1
-        // @loc layout.hydro:2641
+        // @loc layout.hydro:2649
             goto .L353
             .L355:
-        // @loc layout.hydro:2643
+        // @loc layout.hydro:2651
             t0 = smem32[r_s2 + 16]
             if t0 >=s 0 then
-        // @loc layout.hydro:2644
+        // @loc layout.hydro:2652
             t0 = smem32[r_s2 + 16]
             r_s0 := t0
-        // @loc layout.hydro:2645
+        // @loc layout.hydro:2653
             goto .L354
             end
-        // @loc layout.hydro:2647
+        // @loc layout.hydro:2655
             r_s0 := r_s1
             goto .L353
             .L354:
@@ -17050,18 +17092,18 @@ shift_scroll_subtree:
         ret
     end
 
-// @hydro-local compute tree *types.Tree layout.hydro 2654 1 1 0 8 7
-// @hydro-local compute viewport_w i32 layout.hydro 2654 0 0 0 4 3
-// @hydro-local compute viewport_h i32 layout.hydro 2654 0 0 8 4 3
-// @hydro-local compute scale_q16 u32 layout.hydro 2654 0 0 16 4 3
-// @hydro-local compute fonts *font.Service layout.hydro 2654 0 0 24 8 3
-// @hydro-local compute sc u32 layout.hydro 2658 0 0 32 4 2
-// @hydro-local compute si u32 layout.hydro 2671 1 3 0 4 4
-// @hydro-local compute sa *types.ScrollAnim layout.hydro 2672 1 0 0 8 6
-// @hydro-local compute sn const*types.Node layout.hydro 2674 1 4 0 8 6
-// @hydro-local compute max_s i32 layout.hydro 2675 0 0 40 4 2
-// @hydro-local compute max_q8 i32 layout.hydro 2676 1 2 0 4 6
-// @loc layout.hydro:2654
+// @hydro-local compute tree *types.Tree layout.hydro 2662 1 1 0 8 7
+// @hydro-local compute viewport_w i32 layout.hydro 2662 0 0 0 4 3
+// @hydro-local compute viewport_h i32 layout.hydro 2662 0 0 8 4 3
+// @hydro-local compute scale_q16 u32 layout.hydro 2662 0 0 16 4 3
+// @hydro-local compute fonts *font.Service layout.hydro 2662 0 0 24 8 3
+// @hydro-local compute sc u32 layout.hydro 2666 0 0 32 4 2
+// @hydro-local compute si u32 layout.hydro 2679 1 3 0 4 4
+// @hydro-local compute sa *types.ScrollAnim layout.hydro 2680 1 0 0 8 6
+// @hydro-local compute sn const*types.Node layout.hydro 2682 1 4 0 8 6
+// @hydro-local compute max_s i32 layout.hydro 2683 0 0 40 4 2
+// @hydro-local compute max_q8 i32 layout.hydro 2684 1 2 0 4 6
+// @loc layout.hydro:2662
 align 4
 compute:
     do
@@ -17088,7 +17130,7 @@ compute:
             t0 := a3
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc layout.hydro:2655
+        // @loc layout.hydro:2663
             t0 := r_s1
             if t0 == 0 then
                 goto .L357
@@ -17098,48 +17140,48 @@ compute:
                 goto .L356
             end
             .L357:
-        // @loc layout.hydro:2656
+        // @loc layout.hydro:2664
             goto .ret
             .L356:
-        // @loc layout.hydro:2658
+        // @loc layout.hydro:2666
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.l5] = t0
-        // @loc layout.hydro:2659
+        // @loc layout.hydro:2667
             t0 = mem64[stack + frame.l5]
             if t0 == 0 then
             movi @t0, 65536
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             end
-        // @loc layout.hydro:2660
+        // @loc layout.hydro:2668
             t0 = mem64[stack + frame.l1]
             mem32[r_s1 + 108] = t0
-        // @loc layout.hydro:2661
+        // @loc layout.hydro:2669
             t0 = mem64[stack + frame.l2]
             mem32[r_s1 + 112] = t0
-        // @loc layout.hydro:2662
+        // @loc layout.hydro:2670
             t0 = mem64[stack + frame.l5]
             mem32[r_s1 + 104] = t0
-        // @loc layout.hydro:2663
+        // @loc layout.hydro:2671
             t0 = mem64[stack + frame.l4]
             mem64[r_s1 + 144] = t0
-        // @loc layout.hydro:2665
+        // @loc layout.hydro:2673
             a0 := r_s1
             a1 = mem64[stack + frame.l4]
             invoke run_measure_w_pass
-        // @loc layout.hydro:2666
+        // @loc layout.hydro:2674
             a0 := r_s1
             a1 = mem64[stack + frame.l1]
             invoke run_assign_w_pass
-        // @loc layout.hydro:2667
+        // @loc layout.hydro:2675
             a0 := r_s1
             a1 = mem64[stack + frame.l4]
             invoke run_measure_h_pass
-        // @loc layout.hydro:2668
+        // @loc layout.hydro:2676
             a0 := r_s1
             a1 = mem64[stack + frame.l2]
             invoke run_arrange_h_pass
-        // @loc layout.hydro:2671
+        // @loc layout.hydro:2679
             t0 = 0
             r_s3 := t0
             t0 = 4
@@ -17149,7 +17191,7 @@ compute:
             if r_s3 >=u t1 then
                 goto .L360
             end
-        // @loc layout.hydro:2672
+        // @loc layout.hydro:2680
             t0 := r_s1
             t1 = 9536
             t0 += t1
@@ -17160,7 +17202,7 @@ compute:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s0 := t0
-        // @loc layout.hydro:2673
+        // @loc layout.hydro:2681
             t0 = smem32[r_s0]
             if t0 <s 0 then
                 goto .L361
@@ -17174,14 +17216,14 @@ compute:
             if t0 >=u t1 then
                 goto .L361
             end
-        // @loc layout.hydro:2674
+        // @loc layout.hydro:2682
             a0 := r_s1
             t0 = smem32[r_s0]
             a1 := t0
             invoke types.node_const
             t0 := r0
             r_s4 := t0
-        // @loc layout.hydro:2675
+        // @loc layout.hydro:2683
             a0 = 0
             t0 = smem32[r_s4 + 212]
             mem64[stack + frame.e1] = t0
@@ -17197,12 +17239,12 @@ compute:
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
-        // @loc layout.hydro:2676
+        // @loc layout.hydro:2684
             t0 = mem64[stack + frame.l9]
             t0 <<= 8
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc layout.hydro:2677
+        // @loc layout.hydro:2685
             t0 := r_s0
             t0 += 24
             t0 = smem32[t0 + 12]
@@ -17216,7 +17258,7 @@ compute:
                 goto .L362
             end
             .L363:
-        // @loc layout.hydro:2678
+        // @loc layout.hydro:2686
             t0 := r_s0
             t0 += 24
             a0 := t0
@@ -17238,16 +17280,16 @@ compute:
 end
 
 region rodata
-_hstr_2943:
+_hstr_2977:
     byte "icon:", 0
-_hstr_3022:
+_hstr_3056:
     byte "Ag", 0
-_hstr_3082:
+_hstr_3116:
     byte "0", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=457d0e9a193716576c124e5060e6a3d5f14e0e0427f8699ee32f20ecff4b5644

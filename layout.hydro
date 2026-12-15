@@ -80,6 +80,10 @@ region text
             if lm.line_h_px > 0 then
                 lh = lm.line_h_px
             end
+            local min_lh: i32 = lm.ascent_px + lm.descent_px + 2
+            if min_lh > lh then
+                lh = min_lh
+            end
         end
 
         if len == 0 then
@@ -317,6 +321,10 @@ region text
             local lm: font.LineMetrics
             if font.line_metrics(fonts, face, ppem_q6, &lm) == 0 and lm.line_h_px > 0 then
                 lh_px = lm.line_h_px
+                local min_lh: i32 = lm.ascent_px + lm.descent_px + 2
+                if min_lh > lh_px then
+                    lh_px = min_lh
+                end
             end
         end
         if len == 0 or avail_w_px <= 0 then
