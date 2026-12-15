@@ -96,10 +96,16 @@ region text
 
     export function resolve(tree: *types.Tree, sheet: *const types.Stylesheet, theme: u32, accent: u32)
         css.resolve_tree(tree, sheet, theme, accent)
+        if (tree as u64) ~= 0 then
+            tree.need_resolve = 0
+        end
     end
 
     export function layout(tree: *types.Tree, viewport_w: i32, viewport_h: i32, scale_q16: u32, fonts: *font.Service)
         lay.compute(tree, viewport_w, viewport_h, scale_q16, fonts)
+        if (tree as u64) ~= 0 then
+            tree.need_relayout = 0
+        end
     end
 
     export function paint(tree: *const types.Tree, ctx: *const types.PaintContext)
