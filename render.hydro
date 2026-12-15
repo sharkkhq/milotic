@@ -736,6 +736,23 @@ region text
     end
 
     // Draw single-line or aligned text clipped to spec.rect using FontService (or GPU glyph quads)
+    function draw_text_with_shadow(ctx: *const types.PaintContext, st: *const types.ComputedStyle, dp: *font.DrawParams, ptr: *const u8, len: u64, scale_q16: u32): i32
+        if st.shadow_count >= 1 and st.shadow0_blur == 0 and ((st.shadow0_color >> 24) & 0xFF) > 0 then
+            local dx_px: i32 = math.scale_q16(st.shadow0_dx, scale_q16)
+            local dy_px: i32 = math.scale_q16(st.shadow0_dy, scale_q16)
+            local sdp: font.DrawParams = {
+                face = dp.face,
+                ppem_q6 = dp.ppem_q6,
+                x_q6 = dp.x_q6 + (dx_px << 6),
+                base_y = dp.base_y + dy_px,
+                fg_argb = st.shadow0_color,
+                ..0,
+            }
+            local _sr: i32 = sink.draw_text(ctx, &sdp, ptr, len)
+        end
+        return sink.draw_text(ctx, dp, ptr, len)
+    end
+
     function draw_text_in_rect(ctx: *const types.PaintContext, st: *const types.ComputedStyle, ptr: *const u8, len: u64, spec: *const TextDrawSpec)
         local rx: i32 = spec.rect.x
         local ry: i32 = spec.rect.y
@@ -792,7 +809,7 @@ region text
 
         // Fast path: start-aligned clipped text needs zero upfront measurement
         if st.text_overflow == types.TEXT_CLIP and align == types.TEXT_START then
-            sink.draw_text(ctx, &dp, ptr, len)
+            draw_text_with_shadow(ctx, st, &dp, ptr, len, scale_q16)
             sink.pop_clip(ctx, &prev_clip)
             return
         end
@@ -833,7 +850,7 @@ region text
                     end
                     dp.x_q6 = draw_x << 6
                     dp.base_y = cur_y
-                    sink.draw_text(ctx, &dp, line_ptr, line_len)
+                    draw_text_with_shadow(ctx, st, &dp, line_ptr, line_len, scale_q16)
                 end
                 if next_pos <= line_start then break end
                 line_start = next_pos
@@ -852,11 +869,11 @@ region text
                 local dots_w: i32 = (font.measure_text(ctx.fonts, &dp, "...", 3) + 63) >> 6
                 local avail: i32 = i32_max(0, rw - dots_w)
                 local fit: u64 = layout.fit_text_prefix(ctx.fonts, &dp, ptr, len, avail)
-                local end_x_q6: i32 = sink.draw_text(ctx, &dp, ptr, fit)
+                local end_x_q6: i32 = draw_text_with_shadow(ctx, st, &dp, ptr, fit, scale_q16)
                 dp.x_q6 = end_x_q6
-                sink.draw_text(ctx, &dp, "...", 3)
+                draw_text_with_shadow(ctx, st, &dp, "...", 3, scale_q16)
             else
-                sink.draw_text(ctx, &dp, ptr, len)
+                draw_text_with_shadow(ctx, st, &dp, ptr, len, scale_q16)
             end
         end
 
@@ -1220,7 +1237,8 @@ region text
         local rad_px: i32 = i32_max(i32_max(r_tl, r_tr), i32_max(r_br, r_bl))
 
         // 1. Elevation drop shadow / crisp catch-light layers (up to 2, true 12-bit linear-light)
-        if st.shadow_count >= 1 then
+        local is_text_shadow_only: bool = (st.shadow0_blur == 0) and (n.tag == types.Tag.Label or (n.tag == types.Tag.Button and st.skin_id > 0))
+        if st.shadow_count >= 1 and (not is_text_shadow_only) then
             local sc0: u32 = apply_opacity(st.shadow0_color, op)
             local sh: effects.ShadowSpecEx = {
                 x = px,
