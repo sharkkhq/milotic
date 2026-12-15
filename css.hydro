@@ -331,40 +331,40 @@ region text
             return color.contrast_ink(color.accent_shade(accent, color.SHADE_500 as u32))
         elseif tok_id == TOK_WINDOW_BG then
             if dark then return 0xFF333333 end
-            return 0xFFF2F3F5
+            return 0xFFEAEEF5
         elseif tok_id == TOK_WINDOW_BG_TOP then
             if dark then return 0xFF363636 end
-            return 0xFFF7F8FA
+            return 0xFFF2F4F8
         elseif tok_id == TOK_WINDOW_BG_BOTTOM then
             if dark then return 0xFF2E2E2E end
-            return 0xFFEFF1F5
+            return 0xFFE2E6EE
         elseif tok_id == TOK_VIEW_BG then
             if dark then return 0xFF282828 end
             return 0xFFFFFFFF
         elseif tok_id == TOK_SIDEBAR_BG then
             if dark then return 0xFF2D2D2D end
-            return 0xFFE7E9EE
+            return 0xFFE4E8F0
         elseif tok_id == TOK_SIDEBAR_BG_TOP then
             if dark then return 0xFF303030 end
-            return 0xFFECEEF3
+            return 0xFFECEFF5
         elseif tok_id == TOK_SIDEBAR_BG_BOTTOM then
             if dark then return 0xFF2A2A2A end
-            return 0xFFE4E7ED
+            return 0xFFDDE2EC
         elseif tok_id == TOK_CARD_BG_TOP then
             if dark then return 0xFF3A3A3A end
             return 0xFFFFFFFF
         elseif tok_id == TOK_CARD_BG_BOTTOM then
             if dark then return 0xFF343434 end
-            return 0xFFFAFBFD
+            return 0xFFF4F6FA
         elseif tok_id == TOK_HEADER_BG then
             if dark then return 0xFF2C2C2C end
-            return 0xFFE0E3E9
+            return 0xFFE4E8F0
         elseif tok_id == TOK_HEADER_BG_TOP then
             if dark then return 0xFF333333 end
-            return 0xFFF4F5F8
+            return 0xFFF7F9FC
         elseif tok_id == TOK_HEADER_BG_BOTTOM then
             if dark then return 0xFF2A2A2A end
-            return 0xFFE4E6EC
+            return 0xFFE0E5EE
         elseif tok_id == TOK_HEADER_BACKDROP then
             if dark then return 0xFF333333 end
             return 0xFFF1F2F5
@@ -373,13 +373,13 @@ region text
             return 0xFFFFFFFF
         elseif tok_id == TOK_BUTTON_BG_BOTTOM then
             if dark then return 0xFF3B3B3B end
-            return 0xFFECEDF1
+            return 0xFFE4E8F0
         elseif tok_id == TOK_BUTTON_HOVER_TOP then
             if dark then return 0xFF4F4F4F end
-            return 0xFFF3F4F7
+            return 0xFFF2F5FA
         elseif tok_id == TOK_BUTTON_HOVER_BOT then
             if dark then return 0xFF434343 end
-            return 0xFFE1E4EA
+            return 0xFFD7DCE7
         elseif tok_id == TOK_BUTTON_ACTIVE_BG then
             if dark then return 0xFF292929 end
             return 0xFFD8DCE3

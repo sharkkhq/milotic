@@ -272,8 +272,8 @@ region text
             if active then
                 cb.fill_top_argb = 0xFFD8DCE3; cb.fill_bottom_argb = 0xFFD8DCE3; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0x48000000
                 cb.border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc)
-            elseif hovered then cb.fill_top_argb = 0xFFF2F4F7; cb.fill_bottom_argb = 0xFFE1E4EA; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0xDDFFFFFF
-            else cb.fill_top_argb = 0xFFFFFFFF; cb.fill_bottom_argb = 0xFFECEEF2; cb.border_argb = 0x84000000; cb.inner_highlight_argb = 0xCCFFFFFF end
+            elseif hovered then cb.fill_top_argb = 0xFFF2F5FA; cb.fill_bottom_argb = 0xFFD7DCE7; cb.border_argb = 0xA6000000; cb.inner_highlight_argb = 0xDDFFFFFF
+            else cb.fill_top_argb = 0xFFFFFFFF; cb.fill_bottom_argb = 0xFFE4E8F0; cb.border_argb = 0x84000000; cb.inner_highlight_argb = 0xCCFFFFFF end
         end
         scale_corner_box(&cb, op as u32)
         sink.draw_bordered_box_ex(ctx, &cb)
@@ -333,9 +333,9 @@ region text
             if dark then b.fill_top = 0xFF282828 else b.fill_top = 0xFFD8DCE3 end
             b.fill_bottom = b.fill_top
         elseif state == 1 then
-            if dark then b.fill_top = 0xFF4F4F4F; b.fill_bottom = 0xFF424242 else b.fill_top = 0xFFF3F4F7; b.fill_bottom = 0xFFE1E4EA end
+            if dark then b.fill_top = 0xFF4F4F4F; b.fill_bottom = 0xFF424242 else b.fill_top = 0xFFF2F5FA; b.fill_bottom = 0xFFD7DCE7 end
         else
-            if dark then b.fill_top = 0xFF454545; b.fill_bottom = 0xFF3B3B3B else b.fill_top = 0xFFFFFFFF; b.fill_bottom = 0xFFECEDF1 end
+            if dark then b.fill_top = 0xFF454545; b.fill_bottom = 0xFF3B3B3B else b.fill_top = 0xFFFFFFFF; b.fill_bottom = 0xFFE4E8F0 end
         end
         if dark then
             b.border_color = 0x8C000000; b.highlight_color = 0x12B0B0B0
@@ -3571,7 +3571,7 @@ region text
                         if hovered then knob.border_argb = apply_opacity(0x7C000000, op) else knob.border_argb = apply_opacity(0x64000000, op) end
                     else
                         knob.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
-                        knob.fill_bottom_argb = apply_opacity(0xFFF5F6F8, op)
+                        knob.fill_bottom_argb = apply_opacity(0xFFECEFF5, op)
                         if hovered then knob.border_argb = apply_opacity(0x9E000000, op) else knob.border_argb = apply_opacity(0x84000000, op) end
                     end
                     knob.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
@@ -3940,7 +3940,7 @@ region text
                         kn.border_argb = apply_opacity(0x64000000, op)
                     else
                         kn.fill_top_argb = apply_opacity(0xFFFFFFFF, op)
-                        kn.fill_bottom_argb = apply_opacity(0xFFEFF1F4, op)
+                        kn.fill_bottom_argb = apply_opacity(0xFFE6EAF2, op)
                         kn.border_argb = apply_opacity(0x8C000000, op)
                     end
                     kn.inner_highlight_argb = apply_opacity(0xCCFFFFFF, op)
@@ -4306,8 +4306,8 @@ region text
             card.border_argb = 0xB8000000
             card.inner_highlight_argb = 0x16B0B0B0
         else
-            card.fill_top_argb = 0xFCF8F9FB
-            card.fill_bottom_argb = 0xFCF1F3F6
+            card.fill_top_argb = 0xFCFFFFFF
+            card.fill_bottom_argb = 0xFCEAEFF6
             card.border_argb = 0x82000000
             card.inner_highlight_argb = 0xCCFFFFFF
         end
@@ -4488,7 +4488,7 @@ region text
             card.inner_highlight_argb = 0x16B0B0B0
         else
             card.fill_top_argb = 0xFFFFFFFF
-            card.fill_bottom_argb = 0xFFF2F3F5
+            card.fill_bottom_argb = 0xFFEDF0F6
             card.border_argb = 0x84000000
             card.inner_highlight_argb = 0xCCFFFFFF
         end
@@ -4656,8 +4656,8 @@ region text
             card.border_color = 0xCC000000
             card.highlight_color = 0x16B0B0B0
         else
-            card.fill_top = 0xFFF8F9FB
-            card.fill_bottom = 0xFFF1F2F5
+            card.fill_top = 0xFFFFFFFF
+            card.fill_bottom = 0xFFEDF0F6
             card.border_color = 0x84000000
             card.highlight_color = 0xCCFFFFFF
         end

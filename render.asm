@@ -2042,13 +2042,13 @@ paint_toggle_box:
             addr_stack @t0, frame.l14
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294112503
+            movi @t0, 4294112762
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4292994282
+            movi @t0, 4292336871
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
@@ -2074,7 +2074,7 @@ paint_toggle_box:
             addr_stack @t0, frame.l14
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4293717746
+            movi @t0, 4293191920
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l14
@@ -2635,13 +2635,13 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 24
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294178039
+            movi @t0, 4294112762
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
-            movi @t0, 4292994282
+            movi @t0, 4292336871
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -2670,7 +2670,7 @@ paint_neutral_btn:
             addr_stack @t0, frame.l6
             t0 += 28
             mem64[stack + frame.e0] = t0
-            movi @t0, 4293717489
+            movi @t0, 4293191920
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
@@ -25910,7 +25910,7 @@ paint_widget_content:
             addr_stack @t0, frame.l177
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @a0, 4294309624
+            movi @a0, 4293718005
             a1 = mem64[stack + frame.l148]
             invoke apply_opacity
             t0 := r0
@@ -28667,7 +28667,7 @@ paint_widget_content:
             addr_stack @t0, frame.l268
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @a0, 4293915124
+            movi @a0, 4293323506
             a1 = mem64[stack + frame.l245]
             invoke apply_opacity
             t0 := r0
@@ -31545,14 +31545,14 @@ paint_overlay_menu:
             addr_stack @t0, frame.l17
             t0 += 32
             mem64[stack + frame.e0] = t0
-            movi @t0, 4244175355
+            movi @t0, 4244635647
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4310
             addr_stack @t0, frame.l17
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4243715062
+            movi @t0, 4243255286
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4311
@@ -32891,7 +32891,7 @@ paint_overlay_dialog:
             addr_stack @t0, frame.l21
             t0 += 36
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294112245
+            movi @t0, 4293783798
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4492
@@ -34210,14 +34210,14 @@ paint_overlay_chooser:
             addr_stack @t0, frame.l17
             t0 += 24
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294507003
+            movi @t0, 4294967295
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4660
             addr_stack @t0, frame.l17
             t0 += 28
             mem64[stack + frame.e0] = t0
-            movi @t0, 4294046453
+            movi @t0, 4293783798
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc user/lib/milotic/render.hydro:4661
@@ -38455,7 +38455,7 @@ end
 // @hydro-tool ver=0.1.0 commit=dev blake3=64ed5b7d66cdfdefcba19731f70d4ca7559f0a6f5c009ce5bfe1850316ab23cf target=portable
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=f12c99a28416e7190b4f6c2fb6da8ffb001609f82b8acc19bb0d37f52b75ce29
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1729e9e793aee2a3c77d95cff4b35c46660c370d898626eddd3828ff08a2941b
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=a0c0471f1add7aaad4790bcb05c4a5a3ad7783b044d6c42108aaaed5ae589768
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=0c718afeb8159f8cf40290c60e44028e4132faa9b662c5d17c702bdfa2d2597d
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=1aac9a547765fdfbc207c3cbe20439e86bd9f697f4217e73dfcd6d4cdb53edeb
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=2f81331ad9060f63d790cb1e2a501cff905f5846e617666b3fea2cc41ba6aa1f
