@@ -312,6 +312,80 @@ region text
         types.quad_batch_push(ctx.quad_batch, &q)
     end
 
+    export function draw_angled_stripes(ctx: *const types.PaintContext, spec: *const surf.AngledStripesSpec)
+        if not valid(ctx) or (spec as u64) == 0 then return end
+        if spec.width <= 0 or spec.height <= 0 or spec.ribbon_w <= 0 or spec.count == 0 or spec.alpha_u8 == 0 then
+            return
+        end
+        if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            surf.draw_angled_stripes(ctx.surface, spec)
+            return
+        end
+        local prev: types.ClipRect
+        if not push_clip(ctx, spec.x, spec.y, spec.x + spec.width, spec.y + spec.height, &prev) then
+            return
+        end
+        local cnt: u32 = spec.count
+        if cnt > 5 then cnt = 5 end
+        local rw: i32 = spec.ribbon_w
+        if rw > spec.width then rw = spec.width end
+        local x_start: i32 = spec.x + spec.width - rw
+        local alpha: u32 = spec.alpha_u8
+        if alpha > 255 then alpha = 255 end
+
+        if ((spec.sep_argb >> 24) & 0xFF) ~= 0 and x_start > spec.x then
+            local sa: u32 = blit.mul255((spec.sep_argb >> 24) & 0xFF, alpha)
+            if sa > 0 then
+                local sep_c: u32 = (sa << 24) | (spec.sep_argb & 0x00FFFFFF)
+                local sq: types.UiQuadInstance = {
+                    kind = types.QUAD_SOLID,
+                    dst_x = x_start - 1,
+                    dst_y = spec.y,
+                    dst_w = 1,
+                    dst_h = spec.height,
+                    color_argb = sep_c,
+                    color2_argb = sep_c,
+                    ..0,
+                }
+                types.quad_batch_push(ctx.quad_batch, &sq)
+            end
+        end
+
+        for i in 0 ..< cnt do
+            local sx0: i32 = x_start + (math.divide_signed_64((rw as i64) * (i as i64), cnt as i64) as i32)
+            local sx1: i32 = x_start + (math.divide_signed_64((rw as i64) * ((i + 1) as i64), cnt as i64) as i32)
+            local sw: i32 = sx1 - sx0
+            if sw <= 0 then continue end
+            local col: u32 = spec.colors[i as u64]
+            local ca: u32 = blit.mul255((col >> 24) & 0xFF, alpha)
+            if ca == 0 then continue end
+            local eff_col: u32 = (ca << 24) | (col & 0x00FFFFFF)
+            local r_tr: i32 = 0
+            local r_br: i32 = 0
+            if i + 1 == cnt then
+                r_tr = spec.radius_tr
+                r_br = spec.radius_br
+            end
+            local q: types.UiQuadInstance = {
+                kind = types.QUAD_ROUNDED_BOX,
+                dst_x = sx0,
+                dst_y = spec.y,
+                dst_w = sw,
+                dst_h = spec.height,
+                color_argb = eff_col,
+                color2_argb = eff_col,
+                radius_px = pack_radii(0, r_tr, r_br, 0),
+                ..0,
+            }
+            if r_tr <= 0 and r_br <= 0 then
+                q.kind = types.QUAD_SOLID
+                q.radius_px = 0
+            end
+            types.quad_batch_push(ctx.quad_batch, &q)
+        end
+        pop_clip(ctx, &prev)
+    end
+
     export function draw_bordered_box(ctx: *const types.PaintContext, spec: *const surf.RoundedBoxSpec)
         if not valid(ctx) or (spec as u64) == 0 then return end
         if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then

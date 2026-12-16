@@ -78,6 +78,14 @@ region text
         types.set_window_controls(tree, side_right, order, traffic_lights)
     end
 
+    export function set_header_scheme(tree: *types.Tree, bg_argb: u32)
+        types.set_header_scheme(tree, bg_argb)
+    end
+
+    export function set_node_stripes(tree: *types.Tree, node_id: i32, colors: *const u32, count: u32)
+        types.set_node_stripes(tree, node_id, colors, count)
+    end
+
     export function get_host_policy(tree: *const types.Tree, out_policy: *types.HostPolicy)
         types.get_host_policy(tree, out_policy)
     end

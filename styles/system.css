@@ -1042,7 +1042,10 @@ viewport-3d {
 
 .prefs-choice-btn {
     min-height: 30pt;
-    justify: center;
+    justify: start;
+    text-align: start;
+    padding: 4pt 38pt 4pt 10pt;
+    text-overflow: ellipsis;
 }
 
 .prefs-choice-btn.active {

@@ -1299,7 +1299,7 @@ region text
     end
 
     // Paint elevation shadows, background (solid or linear-gradient), per-corner radii, multi-pixel borders, and inner highlight
-    function paint_box_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
+    function paint_box_chrome(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
         local st: *const types.ComputedStyle = &n.style
         local px: i32 = n.box_px.x + xf.dx_px
         local py: i32 = n.box_px.y + xf.dy_px
@@ -1502,6 +1502,49 @@ region text
             cspec.border_sides_mask = sides_mask
             cspec.inner_highlight_argb = hi_c
             sink.draw_bordered_box_ex(ctx, &cspec)
+        end
+
+        // 2a. Reusable forward-slanted theme-color stripe ribbon (milotic.set_node_stripes)
+        if (not suppress_box) and ((n.widget_flags & types.WFLAG_HAS_STRIPES) ~= 0) and tree.stripe_count > 0 then
+            local scnt: u32 = tree.stripe_count
+            for si in 0 ..< scnt do
+                local sp: *const types.StripeSpec = &tree.stripes[si as u64]
+                if sp.node_id == node_id and sp.count > 0 then
+                    local ins: i32 = 0
+                    if uniform_border then
+                        ins = bdr_w_px as i32
+                    end
+                    local iw: i32 = pw - ins * 2
+                    local ih: i32 = ph - ins * 2
+                    if iw > 4 and ih > 2 then
+                        local rw: i32 = math.scale_q16(30, sc)
+                        local max_rw: i32 = math.divide_signed_64(iw as i64, 3) as i32
+                        if rw > max_rw then rw = max_rw end
+                        if rw > 0 then
+                            local sep_c: u32 = 0x28000000
+                            if tree.theme == (color.THEME_DARK as u32) then
+                                sep_c = 0x28FFFFFF
+                            end
+                            local aspec: surf.AngledStripesSpec
+                            aspec.x = px + ins
+                            aspec.y = py + ins
+                            aspec.width = iw
+                            aspec.height = ih
+                            aspec.ribbon_w = rw
+                            aspec.radius_tr = i32_max(0, r_tr - ins)
+                            aspec.radius_br = i32_max(0, r_br - ins)
+                            aspec.sep_argb = sep_c
+                            aspec.count = sp.count as u32
+                            aspec.alpha_u8 = op as u32
+                            for k in 0 ..< 5 do
+                                aspec.colors[k as u64] = sp.colors[k as u64]
+                            end
+                            sink.draw_angled_stripes(ctx, &aspec)
+                        end
+                    end
+                    break
+                end
+            end
         end
 
         // 2b. Native Retina-scaled 8x8 pt transparency checkerboard (.checkerboard-dark / .checkerboard-light)
@@ -5653,7 +5696,7 @@ region text
                 if visible then
                     local in_clip: bool = node_intersects_clip(n, ctx, sc, &cur_xf)
                     if in_clip then
-                        paint_box_chrome(tree, ctx, n, sc, &cur_xf)
+                        paint_box_chrome(tree, ctx, cur, n, sc, &cur_xf)
                         if tree.popover.visible ~= 0 and cur == tree.popover.panel_node_id and tree.popover.anchor_node_id >= 0 then
                             paint_popover_caret(tree, ctx, n, sc, &cur_xf)
                         end

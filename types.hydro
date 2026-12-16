@@ -31,6 +31,7 @@ export const GRAPH_FLAG_HAS_S2: u32    = 1 << 1
 export const GRAPH_FLAG_DASHED_S2: u32 = 1 << 2
 export const MAX_SCROLL_ANIMS: u32     = 4
 export const MAX_CTRL_ANIMS: u32       = 16
+export const MAX_STRIPES: u32          = 32
 
 // Miniature Desktop Preview Engine scenes (PreviewSpec.scene)
 export const PREVIEW_SCENE_STYLE: u8       = 0
@@ -154,6 +155,7 @@ export const WFLAG_ROW_DIR: u16      = 0x0040
 export const WFLAG_LINE_BREAK: u16   = 0x0080
 export const WFLAG_FIRST_CLICK: u16  = 1 << 9
 export const WFLAG_PASSWORD: u16     = 1 << 10
+export const WFLAG_HAS_STRIPES: u16  = 1 << 11
 
 // Pointer event flags (matches Emerald protocol.asm POINTER_FLAG_*)
 export const POINTER_FLAG_ACTIVATING: u32 = 1
@@ -1295,6 +1297,15 @@ export struct TextUndoEntry
 end
 const assert(sizeof(TextUndoEntry) == 144)
 
+export struct StripeSpec
+    node_id: i32
+    count:   u8
+    _pad0:   u8
+    _pad1:   u16
+    colors:  [5]u32
+end
+const assert(sizeof(StripeSpec) == 28)
+
 export struct Tree
     nodes:           *Node
     node_cap:        u32
@@ -1383,8 +1394,18 @@ export struct Tree
     undo_count:             u16
     redo_count:             u16
     click_count:            u8
-    _pad_undo:              u8
+    header_tint_active:     u8
     undo_ring:              [8]TextUndoEntry
+    header_scheme_bg:       u32
+    header_top:             u32
+    header_bot:             u32
+    header_backdrop:        u32
+    header_fg:              u32
+    header_fg_backdrop:     u32
+    header_border:          u32
+    header_hi:              u32
+    stripe_count:           u32
+    stripes:                [32]StripeSpec
 end
 
 // ============================================================================
@@ -1635,7 +1656,16 @@ region text
         tree.undo_count = 0
         tree.redo_count = 0
         tree.click_count = 0
-        tree._pad_undo = 0
+        tree.header_tint_active = 0
+        tree.header_scheme_bg = 0
+        tree.header_top = 0
+        tree.header_bot = 0
+        tree.header_backdrop = 0
+        tree.header_fg = 0
+        tree.header_fg_backdrop = 0
+        tree.header_border = 0
+        tree.header_hi = 0
+        tree.stripe_count = 0
         tree.reduce_motion = 0
         tree.prev_theme = color.THEME_LIGHT as u32
         tree.prev_accent = color.ACCENT_BLUE as u32
@@ -1684,6 +1714,12 @@ region text
             tree.ctrl_anims[ci as u64].tw.flags = 0
             tree.ctrl_anims[ci as u64].tw.start_ns = 0
             tree.ctrl_anims[ci as u64].tw.dur_ns = 0
+        end
+        for sti in 0 ..< MAX_STRIPES do
+            tree.stripes[sti as u64].node_id = -1
+            tree.stripes[sti as u64].count = 0
+            tree.stripes[sti as u64]._pad0 = 0
+            tree.stripes[sti as u64]._pad1 = 0
         end
         return OK
     end
@@ -2512,6 +2548,10 @@ region text
             end
             cancel_scroll_anim_for_node(tree, cur)
             cancel_ctrl_anim_for_node(tree, cur)
+            if (ch.widget_flags & WFLAG_HAS_STRIPES) ~= 0 then
+                remove_node_stripes(tree, cur)
+                ch.widget_flags &= (~WFLAG_HAS_STRIPES)
+            end
             if tree.drag_node_id == cur then
                 tree.drag_node_id = -1
                 tree.drag_mode = DRAG_NONE
@@ -2574,6 +2614,150 @@ region text
 
         tree.need_resolve = 1
         tree.dirty_full = 1
+    end
+
+    // Scheme-matched HeaderBar tinting (0 = default system theme, else 0xFFRRGGBB)
+    export function set_header_scheme(tree: *Tree, bg_argb: u32)
+        if (tree as u64) == 0 then return end
+        local norm: u32 = 0
+        if bg_argb ~= 0 then
+            norm = (bg_argb & 0x00FFFFFF) | 0xFF000000
+        end
+        if tree.header_scheme_bg == norm then
+            return
+        end
+        tree.header_scheme_bg = norm
+        if norm == 0 then
+            tree.header_tint_active = 0
+            tree.need_resolve = 1
+            if tree.header_id >= 0 then
+                mark_dirty(tree, tree.header_id)
+            else
+                tree.dirty_full = 1
+            end
+            return
+        end
+
+        local fg: u32 = color.contrast_ink(norm)
+        local is_light: bool = (fg & 0xFF) < 128
+        local bg_top: u32 = 0
+        local bg_bot: u32 = 0
+        local neutral_backdrop: u32 = 0
+        if is_light then
+            bg_top = color.lerp_linear_rgb(norm, 0xFFFFFFFF, 3932)
+            bg_bot = color.lerp_linear_rgb(norm, 0xFF000000, 3932)
+            neutral_backdrop = 0xFFE2E4EA
+            tree.header_border = 0x4A000000
+            tree.header_hi = 0x40FFFFFF
+        else
+            bg_top = color.lerp_linear_rgb(norm, 0xFFFFFFFF, 5243)
+            bg_bot = color.lerp_linear_rgb(norm, 0xFF000000, 5243)
+            neutral_backdrop = 0xFF323439
+            tree.header_border = 0x58000000
+            tree.header_hi = 0x12B0B0B0
+        end
+        local backdrop: u32 = color.lerp_linear_rgb(norm, neutral_backdrop, 16384)
+        local fg_backdrop: u32 = color.lerp_linear_rgb(fg, backdrop, 22938)
+
+        tree.header_top = bg_top
+        tree.header_bot = bg_bot
+        tree.header_backdrop = backdrop
+        tree.header_fg = fg
+        tree.header_fg_backdrop = fg_backdrop
+        tree.header_tint_active = 1
+        tree.need_resolve = 1
+        if tree.header_id >= 0 then
+            mark_dirty(tree, tree.header_id)
+        else
+            tree.dirty_full = 1
+        end
+    end
+
+    export function remove_node_stripes(tree: *Tree, node_id: i32): bool
+        if (tree as u64) == 0 or node_id < 0 then
+            return false
+        end
+        local cnt: u32 = tree.stripe_count
+        for i in 0 ..< cnt do
+            if tree.stripes[i as u64].node_id == node_id then
+                local last: u32 = cnt - 1
+                if i < last then
+                    tree.stripes[i as u64] = tree.stripes[last as u64]
+                end
+                tree.stripes[last as u64].node_id = -1
+                tree.stripes[last as u64].count = 0
+                tree.stripe_count = last
+                return true
+            end
+        end
+        return false
+    end
+
+    export function set_node_stripes(tree: *Tree, node_id: i32, colors: *const u32, count: u32)
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then
+            return
+        end
+        local n: *Node = node_ptr(tree, node_id)
+        local c: u32 = count
+        if c > 5 then c = 5 end
+        if c == 0 or (colors as u64) == 0 then
+            local removed: bool = remove_node_stripes(tree, node_id)
+            local had_flag: bool = (n.widget_flags & WFLAG_HAS_STRIPES) ~= 0
+            n.widget_flags &= (~WFLAG_HAS_STRIPES)
+            if removed or had_flag then
+                mark_dirty(tree, node_id)
+            end
+            return
+        end
+
+        local idx: i32 = -1
+        local scnt: u32 = tree.stripe_count
+        for i in 0 ..< scnt do
+            if tree.stripes[i as u64].node_id == node_id then
+                idx = i as i32
+                break
+            end
+        end
+        if idx < 0 then
+            if scnt >= MAX_STRIPES then
+                return
+            end
+            idx = scnt as i32
+            tree.stripe_count = scnt + 1
+            tree.stripes[idx as u64].node_id = node_id
+            tree.stripes[idx as u64].count = 0
+            tree.stripes[idx as u64]._pad0 = 0
+            tree.stripes[idx as u64]._pad1 = 0
+        else
+            local slot: *const StripeSpec = &tree.stripes[idx as u64]
+            if (slot.count as u32) == c and (n.widget_flags & WFLAG_HAS_STRIPES) ~= 0 then
+                local same: bool = true
+                for k in 0 ..< c do
+                    if slot.colors[k as u64] ~= colors[k as u64] then
+                        same = false
+                        break
+                    end
+                end
+                if same then
+                    return
+                end
+            end
+        end
+
+        local dst: *StripeSpec = &tree.stripes[idx as u64]
+        dst.node_id = node_id
+        dst.count = c as u8
+        dst._pad0 = 0
+        dst._pad1 = 0
+        for k in 0 ..< 5 do
+            if (k as u32) < c then
+                dst.colors[k as u64] = colors[k as u64]
+            else
+                dst.colors[k as u64] = 0
+            end
+        end
+        n.widget_flags |= WFLAG_HAS_STRIPES
+        mark_dirty(tree, node_id)
     end
 
     export function find_by_id(tree: *const Tree, id_ptr: *const u8, id_len: u64): i32

@@ -2369,6 +2369,52 @@ region text
             end
         end
 
+        // Scheme-matched HeaderBar tinting & child ink inheritance
+        if tree.header_tint_active ~= 0 then
+            if n.tag == types.Tag.HeaderBar and n.style.bg_kind ~= types.BG_NONE then
+                if (n_states & types.STATE_BACKDROP) ~= 0 then
+                    n.style.bg_kind = types.BG_SOLID
+                    n.style.bg_color0 = tree.header_backdrop
+                    n.style.bg_color1 = tree.header_backdrop
+                    n.style.color = tree.header_fg_backdrop
+                else
+                    n.style.bg_kind = types.BG_GRAD_V
+                    n.style.bg_color0 = tree.header_top
+                    n.style.bg_color1 = tree.header_bot
+                    n.style.color = tree.header_fg
+                end
+                n.style.border_c_bottom = tree.header_border
+                n.style.highlight_color = tree.header_hi
+            elseif tree.header_id >= 0 and n.parent >= 0 then
+                local in_header: bool = false
+                local anc: i32 = n.parent
+                for depth in 0 ..< 3 do
+                    if anc < 0 then break end
+                    if anc == tree.header_id then
+                        in_header = true
+                        break
+                    end
+                    anc = types.node_const(tree, anc).parent
+                end
+                if in_header then
+                    local inherit_ink: bool = (n.tag == types.Tag.Label)
+                        or (n.tag == types.Tag.Icon)
+                        or (n.tag == types.Tag.BackButton)
+                        or (n.tag == types.Tag.Button and n.style.bg_kind == types.BG_NONE)
+                    if inherit_ink then
+                        local hdr: *const types.Node = types.node_const(tree, tree.header_id)
+                        local is_dim: bool = types.has_class_hash(n, types.hash_bytes("dim-label", 9))
+                            or types.has_class_hash(n, types.hash_bytes("caption", 7))
+                        if is_dim then
+                            n.style.color = tree.header_fg_backdrop
+                        else
+                            n.style.color = hdr.style.color
+                        end
+                    end
+                end
+            end
+        end
+
         // Built-in .hidden invariant: always wins over app display rules
         if is_hidden then
             n.style.display = types.DISPLAY_NONE
