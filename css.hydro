@@ -2394,13 +2394,20 @@ region text
                         in_header = true
                         break
                     end
-                    anc = types.node_const(tree, anc).parent
+                    local an: *const types.Node = types.node_const(tree, anc)
+                    // Stop if an intermediate container paints its own opaque surface (e.g. recessed LCD well)
+                    if an.style.bg_kind ~= types.BG_NONE and ((an.style.bg_color0 >> 24) >= 128) then
+                        break
+                    end
+                    anc = an.parent
                 end
                 if in_header then
+                    local btn_transparent: bool = (n.tag == types.Tag.Button)
+                        and (n.style.bg_kind == types.BG_NONE or (n.style.bg_kind == types.BG_SOLID and ((n.style.bg_color0 >> 24) < 128)))
                     local inherit_ink: bool = (n.tag == types.Tag.Label)
                         or (n.tag == types.Tag.Icon)
                         or (n.tag == types.Tag.BackButton)
-                        or (n.tag == types.Tag.Button and n.style.bg_kind == types.BG_NONE)
+                        or btn_transparent
                     if inherit_ink then
                         local hdr: *const types.Node = types.node_const(tree, tree.header_id)
                         local is_dim: bool = types.has_class_hash(n, types.hash_bytes("dim-label", 9))
