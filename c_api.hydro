@@ -497,7 +497,6 @@ region text
         if ctx.tree.need_resolve ~= 0 then
             milotic.resolve(&ctx.tree, &ctx.sheet, ctx.theme, ctx.accent)
             ctx.tree.need_resolve = 0
-            ctx.tree.need_relayout = 1
         end
 
         if ctx.tree.need_relayout ~= 0 and ctx.viewport_w > 0 and ctx.viewport_h > 0 then

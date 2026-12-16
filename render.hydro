@@ -1088,45 +1088,68 @@ region text
                     local p01: u32 = atlas_fetch_argb(src_px, at_stride, sx0, sy1, is_rgba)
                     local p11: u32 = atlas_fetch_argb(src_px, at_stride, sx1, sy1, is_rgba)
 
-                    local w00: u32 = (ix * iy) >> 8
-                    local w10: u32 = (fx * iy) >> 8
-                    local w01: u32 = (ix * fy) >> 8
-                    local w11: u32 = 256 - w00 - w10 - w01
+                    if ((p00 | p10 | p01 | p11) & 0xFF000000) ~= 0 then
+                        local w00: u32 = (ix * iy) >> 8
+                        local w10: u32 = (fx * iy) >> 8
+                        local w01: u32 = (ix * fy) >> 8
+                        local w11: u32 = 256 - w00 - w10 - w01
 
-                    local a00: u32 = (p00 >> 24) & 0xFF
-                    local a10: u32 = (p10 >> 24) & 0xFF
-                    local a01: u32 = (p01 >> 24) & 0xFF
-                    local a11: u32 = (p11 >> 24) & 0xFF
-                    local sa: u32 = (a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11 + 128) >> 8
+                        if ((p00 & p10 & p01 & p11) & 0xFF000000) == 0xFF000000 then
+                            // Fast all-opaque bilinear path: zero integer divisions, bit-identical to /65280!
+                            local sr: u32 = (((p00 >> 16) & 0xFF) * w00 + ((p10 >> 16) & 0xFF) * w10 + ((p01 >> 16) & 0xFF) * w01 + ((p11 >> 16) & 0xFF) * w11 + 128) >> 8
+                            local sg: u32 = (((p00 >> 8) & 0xFF) * w00 + ((p10 >> 8) & 0xFF) * w10 + ((p01 >> 8) & 0xFF) * w01 + ((p11 >> 8) & 0xFF) * w11 + 128) >> 8
+                            local sb: u32 = ((p00 & 0xFF) * w00 + (p10 & 0xFF) * w10 + (p01 & 0xFF) * w01 + (p11 & 0xFF) * w11 + 128) >> 8
+                            if alpha == 255 then
+                                dst_px[drow + (px as u64)] = 0xFF000000 | (sr << 16) | (sg << 8) | sb
+                            elseif alpha > 0 then
+                                local sa: u32 = alpha as u32
+                                local dp: u32 = dst_px[drow + (px as u64)]
+                                local da: u32 = (dp >> 24) & 0xFF
+                                local inv: u32 = 255 - sa
+                                local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
+                                local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
+                                local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
+                                local out_a: u32 = sa + div255_u32(da * inv)
+                                if out_a > 255 then out_a = 255 end
+                                dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                            end
+                        else
+                            local a00: u32 = (p00 >> 24) & 0xFF
+                            local a10: u32 = (p10 >> 24) & 0xFF
+                            local a01: u32 = (p01 >> 24) & 0xFF
+                            local a11: u32 = (p11 >> 24) & 0xFF
+                            local sa: u32 = (a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11 + 128) >> 8
 
-                    if sa > 0 then
-                        // Premultiplied-alpha bilinear filtering prevents dark/transparent halo fringes
-                        local wa00: u32 = w00 * a00
-                        local wa10: u32 = w10 * a10
-                        local wa01: u32 = w01 * a01
-                        local wa11: u32 = w11 * a11
-                        local wsum: u32 = wa00 + wa10 + wa01 + wa11
-                        local sr: u32 = 0
-                        local sg: u32 = 0
-                        local sb: u32 = 0
-                        if wsum > 0 then
-                            sr = ((((p00 >> 16) & 0xFF) * wa00 + ((p10 >> 16) & 0xFF) * wa10 + ((p01 >> 16) & 0xFF) * wa01 + ((p11 >> 16) & 0xFF) * wa11) + (wsum >> 1)) / wsum
-                            sg = ((((p00 >> 8) & 0xFF) * wa00 + ((p10 >> 8) & 0xFF) * wa10 + ((p01 >> 8) & 0xFF) * wa01 + ((p11 >> 8) & 0xFF) * wa11) + (wsum >> 1)) / wsum
-                            sb = (((p00 & 0xFF) * wa00 + (p10 & 0xFF) * wa10 + (p01 & 0xFF) * wa01 + (p11 & 0xFF) * wa11) + (wsum >> 1)) / wsum
-                        end
-                        if alpha < 255 then sa = div255_u32(sa * (alpha as u32)) end
-                        if sa == 255 then
-                            dst_px[drow + (px as u64)] = 0xFF000000 | (sr << 16) | (sg << 8) | sb
-                        elseif sa > 0 then
-                            local dp: u32 = dst_px[drow + (px as u64)]
-                            local da: u32 = (dp >> 24) & 0xFF
-                            local inv: u32 = 255 - sa
-                            local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
-                            local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
-                            local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
-                            local out_a: u32 = sa + div255_u32(da * inv)
-                            if out_a > 255 then out_a = 255 end
-                            dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                            if sa > 0 then
+                                // Premultiplied-alpha bilinear filtering prevents dark/transparent halo fringes
+                                local wa00: u32 = w00 * a00
+                                local wa10: u32 = w10 * a10
+                                local wa01: u32 = w01 * a01
+                                local wa11: u32 = w11 * a11
+                                local wsum: u32 = wa00 + wa10 + wa01 + wa11
+                                local sr: u32 = 0
+                                local sg: u32 = 0
+                                local sb: u32 = 0
+                                if wsum > 0 then
+                                    sr = ((((p00 >> 16) & 0xFF) * wa00 + ((p10 >> 16) & 0xFF) * wa10 + ((p01 >> 16) & 0xFF) * wa01 + ((p11 >> 16) & 0xFF) * wa11) + (wsum >> 1)) / wsum
+                                    sg = ((((p00 >> 8) & 0xFF) * wa00 + ((p10 >> 8) & 0xFF) * wa10 + ((p01 >> 8) & 0xFF) * wa01 + ((p11 >> 8) & 0xFF) * wa11) + (wsum >> 1)) / wsum
+                                    sb = (((p00 & 0xFF) * wa00 + (p10 & 0xFF) * wa10 + (p01 & 0xFF) * wa01 + (p11 & 0xFF) * wa11) + (wsum >> 1)) / wsum
+                                end
+                                if alpha < 255 then sa = div255_u32(sa * (alpha as u32)) end
+                                if sa == 255 then
+                                    dst_px[drow + (px as u64)] = 0xFF000000 | (sr << 16) | (sg << 8) | sb
+                                elseif sa > 0 then
+                                    local dp: u32 = dst_px[drow + (px as u64)]
+                                    local da: u32 = (dp >> 24) & 0xFF
+                                    local inv: u32 = 255 - sa
+                                    local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
+                                    local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
+                                    local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
+                                    local out_a: u32 = sa + div255_u32(da * inv)
+                                    if out_a > 255 then out_a = 255 end
+                                    dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                                end
+                            end
                         end
                     end
                     u_cur += u_step

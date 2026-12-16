@@ -2219,8 +2219,46 @@ region text
         end
     end
 
-    function resolve_node(tree: *types.Tree, sheet: *const types.Stylesheet, node_id: i32, theme: u32, accent: u32, hidden_hash: u32)
+    function length_eq(a: *const types.Length, b: *const types.Length): bool
+        return a.kind == b.kind and a.val == b.val
+    end
+
+    function edges_eq(a: *const types.Edges, b: *const types.Edges): bool
+        return a.top == b.top and a.right == b.right and a.bottom == b.bottom and a.left == b.left
+    end
+
+    function style_layout_differs(a: *const types.ComputedStyle, b: *const types.ComputedStyle): bool
+        if a.display ~= b.display or a.direction ~= b.direction or a.wrap ~= b.wrap or a.align ~= b.align or a.justify ~= b.justify then
+            return true
+        end
+        if a.grow ~= b.grow or a.shrink ~= b.shrink or a.overflow ~= b.overflow or a.grid_col_count ~= b.grid_col_count then
+            return true
+        end
+        if a.font_family ~= b.font_family or a.font_weight ~= b.font_weight or a.font_size ~= b.font_size or a.text_align ~= b.text_align or a.text_overflow ~= b.text_overflow then
+            return true
+        end
+        if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or a.style_flags ~= b.style_flags then
+            return true
+        end
+        if (not length_eq(&a.width, &b.width)) or (not length_eq(&a.height, &b.height)) or (not length_eq(&a.min_width, &b.min_width)) or (not length_eq(&a.min_height, &b.min_height)) or (not length_eq(&a.max_width, &b.max_width)) or (not length_eq(&a.max_height, &b.max_height)) then
+            return true
+        end
+        if (not edges_eq(&a.padding, &b.padding)) or (not edges_eq(&a.margin, &b.margin)) or (not edges_eq(&a.border_w, &b.border_w)) then
+            return true
+        end
+        local gc: u32 = a.grid_col_count as u32
+        if gc > 16 then gc = 16 end
+        for i in 0 ..< gc do
+            if a.grid_cols[i as u64].kind ~= b.grid_cols[i as u64].kind or a.grid_cols[i as u64].val ~= b.grid_cols[i as u64].val then
+                return true
+            end
+        end
+        return false
+    end
+
+    function resolve_node(tree: *types.Tree, sheet: *const types.Stylesheet, node_id: i32, theme: u32, accent: u32, hidden_hash: u32): bool
         local n: *types.Node = types.node_ptr(tree, node_id)
+        local prev: types.ComputedStyle = n.style
         types.reset_style(&n.style)
 
         // Inherit typography & color from parent before applying tag defaults & CSS rules
@@ -2321,6 +2359,7 @@ region text
         if node_id ~= tree.root and (n.style.backdrop_blur > 0 or n.style.backdrop_sat_q8 ~= 256 or n.style.backdrop_bri_q8 ~= 256) then
             tree.has_backdrop_blur = 1
         end
+        return style_layout_differs(&prev, &n.style)
     end
 
     // Resolve the entire Tree in pre-order (O(1) stack sibling-pointer traversal, handles unlimited siblings)
@@ -2335,7 +2374,9 @@ region text
         local hidden_h: u32 = types.hash_bytes("hidden", 6)
         local cur: i32 = tree.root
         while cur >= 0 do
-            resolve_node(tree, sheet, cur, theme, accent, hidden_h)
+            if resolve_node(tree, sheet, cur, theme, accent, hidden_h) then
+                tree.need_relayout = 1
+            end
             local n: *const types.Node = types.node_const(tree, cur)
             if n.first_child >= 0 then
                 cur = n.first_child
