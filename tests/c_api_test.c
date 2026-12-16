@@ -1320,6 +1320,79 @@ static void test_non_button_event_handlers(void) {
     report_suite("C9. Buttonless Event Handler Registration (milotic_set_handler & bubbling)");
 }
 
+static void test_custom_hardware_cursors(void) {
+    static const char *CUR_UIML =
+        "<window title=\"Cursors\" width=\"320\" height=\"200\">\n"
+        "  <box id=\"c-stage\">\n"
+        "    <box id=\"c-custom\"/>\n"
+        "  </box>\n"
+        "</window>\n";
+    static const char *CUR_CSS =
+        "#c-stage { width: 320pt; height: 200pt; padding: 10pt; }\n"
+        "#c-custom { width: 120pt; height: 60pt; cursor: custom-48; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c10 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c10 init");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c10 default css");
+    CHECK(milotic_append_css(ctx, CUR_CSS, 0, NULL) == MILOTIC_OK, "c10 custom cursor css");
+    CHECK(milotic_load_uiml(ctx, CUR_UIML, 0, NULL) == MILOTIC_OK, "c10 uiml");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_tick(ctx, 320, 200, 1000000000ULL);
+
+    uint32_t px_def[32 * 32];
+    uint32_t px_48[32 * 32];
+    uint32_t px_65[32 * 32];
+    memset(px_def, 0xAA, sizeof(px_def));
+    memset(px_48, 0xBB, sizeof(px_48));
+    memset(px_65, 0xCC, sizeof(px_65));
+
+    milotic_cursor_image_t q = {0};
+    CHECK(milotic_cursor_image(ctx, &q) == 0, "c10 unregistered default cursor returns 0");
+
+    milotic_cursor_image_t reg = { px_def, 32, 32, 10, 5, 0, 0 };
+    CHECK(milotic_register_cursor(ctx, MILOTIC_CURSOR_DEFAULT, &reg) == MILOTIC_OK, "c10 register default");
+    uint32_t fl = milotic_tick(ctx, 320, 200, 1016000000ULL);
+    CHECK((fl & MILOTIC_FRAME_CURSOR_CHANGED) != 0, "c10 registering active cursor sets FRAME_CURSOR_CHANGED");
+    CHECK(milotic_cursor_image(ctx, &q) == 1 && q.pixels == px_def && q.hot_x == 10 && q.hot_y == 5 && q.cursor_id == 0,
+          "c10 query default custom cursor image matches");
+
+    milotic_cursor_image_t reg48 = { px_48, 32, 32, 16, 16, 0, 0 };
+    CHECK(milotic_register_cursor(ctx, 48, &reg48) == MILOTIC_OK, "c10 register custom-48");
+    int32_t n48 = milotic_find(ctx, "c-custom", 0);
+    milotic_rect_t r48 = {0};
+    CHECK(n48 >= 0 && milotic_get_node_rect(ctx, n48, &r48) == 1, "c10 rect #c-custom");
+    milotic_pointer_move(ctx, r48.x + 10, r48.y + 10);
+    fl = milotic_tick(ctx, 320, 200, 1032000000ULL);
+    CHECK((fl & MILOTIC_FRAME_CURSOR_CHANGED) != 0, "c10 hover custom-48 sets FRAME_CURSOR_CHANGED");
+    CHECK(milotic_cursor(ctx) == 48u, "c10 milotic_cursor returns 48");
+    CHECK(milotic_cursor_image(ctx, &q) == 1 && q.pixels == px_48 && q.hot_x == 16 && q.cursor_id == 48,
+          "c10 query custom-48 image matches");
+
+    /* Override (e.g. world hover over mob/NPC) supersedes UI CSS, -1 releases back */
+    milotic_cursor_image_t reg65 = { px_65, 32, 32, 2, 0, 0, 0 };
+    CHECK(milotic_register_cursor(ctx, 65, &reg65) == MILOTIC_OK, "c10 register custom-65");
+    milotic_set_cursor_override(ctx, 65);
+    fl = milotic_tick(ctx, 320, 200, 1048000000ULL);
+    CHECK((fl & MILOTIC_FRAME_CURSOR_CHANGED) != 0 && milotic_cursor(ctx) == 65u, "c10 cursor override -> 65");
+    CHECK(milotic_cursor_image(ctx, &q) == 1 && q.pixels == px_65 && q.hot_x == 2 && q.hot_y == 0 && q.cursor_id == 65,
+          "c10 query override-65 image matches");
+
+    milotic_set_cursor_override(ctx, -1);
+    fl = milotic_tick(ctx, 320, 200, 1064000000ULL);
+    CHECK((fl & MILOTIC_FRAME_CURSOR_CHANGED) != 0 && milotic_cursor(ctx) == 48u, "c10 release override -> 48");
+
+    /* Clearing registration reverts to system cursor */
+    CHECK(milotic_register_cursor(ctx, 48, NULL) == MILOTIC_OK, "c10 clear custom-48");
+    CHECK(milotic_cursor_image(ctx, &q) == 0, "c10 cleared custom-48 returns 0");
+    CHECK(milotic_register_cursor(ctx, 128, &reg) == MILOTIC_ERR_INVALID_ARG, "c10 out-of-range id rejected");
+
+    free(arena);
+    report_suite("C10. Custom Hardware Cursor Registry, CSS custom-N & World Override");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -1334,6 +1407,7 @@ int main(int argc, char **argv) {
     test_viewport_3d();
     test_game_ui_features(fonts, flen);
     test_non_button_event_handlers();
+    test_custom_hardware_cursors();
 
     free(icons);
     free(fonts);

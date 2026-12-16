@@ -1712,34 +1712,51 @@ region text
             else ok = false end
 
         elseif prop == types.PROP_CURSOR then
-            local st, ln = parse_ident(p)
-            local vp: *const u8 = &p.src[st]
-            if types.bytes_equal(vp, ln, "default", 7) then d.flags = types.CURSOR_DEFAULT as u16
-            elseif types.bytes_equal(vp, ln, "pointer", 7) then d.flags = types.CURSOR_POINTER as u16
-            elseif types.bytes_equal(vp, ln, "text", 4) then d.flags = types.CURSOR_TEXT as u16
-            elseif types.bytes_equal(vp, ln, "move", 4) then d.flags = types.CURSOR_MOVE as u16
-            elseif types.bytes_equal(vp, ln, "resize-ew", 9) then d.flags = types.CURSOR_RESIZE_EW as u16
-            elseif types.bytes_equal(vp, ln, "resize-ns", 9) then d.flags = types.CURSOR_RESIZE_NS as u16
-            elseif types.bytes_equal(vp, ln, "resize-nwse", 11) then d.flags = types.CURSOR_RESIZE_NW as u16
-            elseif types.bytes_equal(vp, ln, "resize-nesw", 11) then d.flags = types.CURSOR_RESIZE_NE as u16
-            elseif types.bytes_equal(vp, ln, "grab", 4) then d.flags = types.CURSOR_GRAB as u16
-            elseif types.bytes_equal(vp, ln, "grabbing", 8) then d.flags = types.CURSOR_GRABBING as u16
-            elseif types.bytes_equal(vp, ln, "crosshair", 9) then d.flags = types.CURSOR_CROSSHAIR as u16
-            elseif types.bytes_equal(vp, ln, "copy", 4) then d.flags = types.CURSOR_COPY as u16
-            elseif types.bytes_equal(vp, ln, "not-allowed", 11) then d.flags = types.CURSOR_NOT_ALLOWED as u16
-            elseif types.bytes_equal(vp, ln, "wait", 4) then d.flags = types.CURSOR_WAIT as u16
-            elseif types.bytes_equal(vp, ln, "progress", 8) then d.flags = types.CURSOR_PROGRESS as u16
-            elseif types.bytes_equal(vp, ln, "help", 4) then d.flags = types.CURSOR_HELP as u16
-            elseif types.bytes_equal(vp, ln, "alias", 5) then d.flags = types.CURSOR_ALIAS as u16
-            elseif types.bytes_equal(vp, ln, "cell", 4) then d.flags = types.CURSOR_CELL as u16
-            elseif types.bytes_equal(vp, ln, "context-menu", 12) then d.flags = types.CURSOR_CONTEXT_MENU as u16
-            elseif types.bytes_equal(vp, ln, "no-drop", 7) then d.flags = types.CURSOR_NO_DROP as u16
-            elseif types.bytes_equal(vp, ln, "all-scroll", 10) then d.flags = types.CURSOR_ALL_SCROLL as u16
-            elseif types.bytes_equal(vp, ln, "vertical-text", 13) then d.flags = types.CURSOR_VERTICAL_TEXT as u16
-            elseif types.bytes_equal(vp, ln, "zoom-in", 7) then d.flags = types.CURSOR_ZOOM_IN as u16
-            elseif types.bytes_equal(vp, ln, "zoom-out", 8) then d.flags = types.CURSOR_ZOOM_OUT as u16
-            elseif ln >= 7 and types.bytes_equal(vp, 7, "resize-", 7) then d.flags = types.CURSOR_RESIZE_EW as u16
-            else ok = false end
+            if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
+                local sv, okv = parse_signed_int(p)
+                if (not okv) or sv < 0 or sv >= (types.CURSOR_MAX_SLOTS as i32) then ok = false
+                else d.flags = sv as u16 end
+            else
+                local st, ln = parse_ident(p)
+                local vp: *const u8 = &p.src[st]
+                if types.bytes_equal(vp, ln, "default", 7) then d.flags = types.CURSOR_DEFAULT as u16
+                elseif types.bytes_equal(vp, ln, "pointer", 7) then d.flags = types.CURSOR_POINTER as u16
+                elseif types.bytes_equal(vp, ln, "text", 4) then d.flags = types.CURSOR_TEXT as u16
+                elseif types.bytes_equal(vp, ln, "move", 4) then d.flags = types.CURSOR_MOVE as u16
+                elseif types.bytes_equal(vp, ln, "resize-ew", 9) then d.flags = types.CURSOR_RESIZE_EW as u16
+                elseif types.bytes_equal(vp, ln, "resize-ns", 9) then d.flags = types.CURSOR_RESIZE_NS as u16
+                elseif types.bytes_equal(vp, ln, "resize-nwse", 11) then d.flags = types.CURSOR_RESIZE_NW as u16
+                elseif types.bytes_equal(vp, ln, "resize-nesw", 11) then d.flags = types.CURSOR_RESIZE_NE as u16
+                elseif types.bytes_equal(vp, ln, "grab", 4) then d.flags = types.CURSOR_GRAB as u16
+                elseif types.bytes_equal(vp, ln, "grabbing", 8) then d.flags = types.CURSOR_GRABBING as u16
+                elseif types.bytes_equal(vp, ln, "crosshair", 9) then d.flags = types.CURSOR_CROSSHAIR as u16
+                elseif types.bytes_equal(vp, ln, "copy", 4) then d.flags = types.CURSOR_COPY as u16
+                elseif types.bytes_equal(vp, ln, "not-allowed", 11) then d.flags = types.CURSOR_NOT_ALLOWED as u16
+                elseif types.bytes_equal(vp, ln, "wait", 4) then d.flags = types.CURSOR_WAIT as u16
+                elseif types.bytes_equal(vp, ln, "progress", 8) then d.flags = types.CURSOR_PROGRESS as u16
+                elseif types.bytes_equal(vp, ln, "help", 4) then d.flags = types.CURSOR_HELP as u16
+                elseif types.bytes_equal(vp, ln, "alias", 5) then d.flags = types.CURSOR_ALIAS as u16
+                elseif types.bytes_equal(vp, ln, "cell", 4) then d.flags = types.CURSOR_CELL as u16
+                elseif types.bytes_equal(vp, ln, "context-menu", 12) then d.flags = types.CURSOR_CONTEXT_MENU as u16
+                elseif types.bytes_equal(vp, ln, "no-drop", 7) then d.flags = types.CURSOR_NO_DROP as u16
+                elseif types.bytes_equal(vp, ln, "all-scroll", 10) then d.flags = types.CURSOR_ALL_SCROLL as u16
+                elseif types.bytes_equal(vp, ln, "vertical-text", 13) then d.flags = types.CURSOR_VERTICAL_TEXT as u16
+                elseif types.bytes_equal(vp, ln, "zoom-in", 7) then d.flags = types.CURSOR_ZOOM_IN as u16
+                elseif types.bytes_equal(vp, ln, "zoom-out", 8) then d.flags = types.CURSOR_ZOOM_OUT as u16
+                elseif ln >= 7 and types.bytes_equal(vp, 7, "resize-", 7) then d.flags = types.CURSOR_RESIZE_EW as u16
+                elseif ln >= 8 and types.bytes_equal(vp, 7, "custom-", 7) then
+                    // Custom hardware cursor slot ID: custom-0 .. custom-127
+                    local cid: u32 = 0
+                    local cok: bool = true
+                    for ci in 7 ..< ln do
+                        local ch: u8 = vp[ci]
+                        if ch < '0' or ch > '9' then cok = false; break end
+                        cid = cid * 10 + ((ch - '0') as u32)
+                        if cid >= types.CURSOR_MAX_SLOTS then cok = false; break end
+                    end
+                    if cok then d.flags = cid as u16 else ok = false end
+                else ok = false end
+            end
 
         elseif prop == types.PROP_SKIN then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then

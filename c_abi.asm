@@ -67,6 +67,9 @@ alias milotic_paste_utf8          = capi.milotic_paste_utf8
 alias milotic_set_backdrop        = capi.milotic_set_backdrop
 alias milotic_set_maximized       = capi.milotic_set_maximized
 alias milotic_cursor              = capi.milotic_cursor
+alias milotic_register_cursor     = capi.milotic_register_cursor
+alias milotic_set_cursor_override = capi.milotic_set_cursor_override
+alias milotic_cursor_image        = capi.milotic_cursor_image
 alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
 alias milotic_poll_event          = capi.milotic_poll_event
 alias milotic_find                = capi.milotic_find
@@ -136,6 +139,9 @@ export milotic_paste_utf8, function
 export milotic_set_backdrop, function
 export milotic_set_maximized, function
 export milotic_cursor, function
+export milotic_register_cursor, function
+export milotic_set_cursor_override, function
+export milotic_cursor_image, function
 export milotic_has_pointer_capture, function
 export milotic_poll_event, function
 export milotic_find, function

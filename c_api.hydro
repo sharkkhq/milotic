@@ -62,6 +62,19 @@ export struct MiloticRect
 end
 const assert(sizeof(MiloticRect) == 16)
 
+// Custom hardware cursor image descriptor (32 bytes, layout=c, matches Sapphire WinCursorImage!)
+// Pixels are caller-owned premultiplied ARGB8888 (0xAARRGGBB = BGRA bytes on LE).
+export struct MiloticCursorImage
+    pixels:    *const u32
+    width:     u32
+    height:    u32
+    hot_x:     i32
+    hot_y:     i32
+    cursor_id: u32
+    _pad0:     u32
+end
+const assert(sizeof(MiloticCursorImage) == 32)
+
 export struct MiloticDiagnostic
     error_code: u32
     line:       u32
@@ -118,12 +131,14 @@ export struct MiloticCtx
     theme:          u32
     accent:         u32
     scale_q16:      u32
-    viewport_w:     i32
-    viewport_h:     i32
-    last_cursor:    u8
-    event_pending:  u8
-    _pad0:          u16
-    _pad1:          u32
+    viewport_w:      i32
+    viewport_h:      i32
+    last_cursor:     u8
+    event_pending:   u8
+    cursor_dirty:    u8
+    _pad0:           u8
+    cursor_override: i32
+    custom_cursors:  [128]MiloticCursorImage
 end
 
 region text
@@ -259,6 +274,17 @@ region text
         ctx.viewport_h = 0
         ctx.last_cursor = types.CURSOR_DEFAULT
         ctx.event_pending = 0
+        ctx.cursor_dirty = 0
+        ctx.cursor_override = -1
+        for ci in 0 ..< 128 do
+            ctx.custom_cursors[ci].pixels = 0 as *const u32
+            ctx.custom_cursors[ci].width = 0
+            ctx.custom_cursors[ci].height = 0
+            ctx.custom_cursors[ci].hot_x = 0
+            ctx.custom_cursors[ci].hot_y = 0
+            ctx.custom_cursors[ci].cursor_id = 0
+            ctx.custom_cursors[ci]._pad0 = 0
+        end
 
         ctx.paint_ctx.surface = &ctx.surface
         ctx.paint_ctx.fonts = 0 as *font.Service
@@ -514,8 +540,13 @@ region text
         if milotic.has_active_anim(&ctx.tree) ~= 0 then
             flags |= FRAME_ANIMATING
         end
-        if ctx.tree.active_cursor ~= ctx.last_cursor then
-            ctx.last_cursor = ctx.tree.active_cursor
+        local eff_cur: u8 = ctx.tree.active_cursor
+        if ctx.cursor_override >= 0 and (ctx.cursor_override as u32) < types.CURSOR_MAX_SLOTS then
+            eff_cur = ctx.cursor_override as u8
+        end
+        if eff_cur ~= ctx.last_cursor or ctx.cursor_dirty ~= 0 then
+            ctx.last_cursor = eff_cur
+            ctx.cursor_dirty = 0
             flags |= FRAME_CURSOR_CHANGED
         end
         return flags
@@ -744,7 +775,67 @@ region text
 
     export function milotic_cursor(ctx: *const MiloticCtx): u32
         if (ctx as u64) == 0 then return types.CURSOR_DEFAULT as u32 end
+        if ctx.cursor_override >= 0 and (ctx.cursor_override as u32) < types.CURSOR_MAX_SLOTS then
+            return ctx.cursor_override as u32
+        end
         return ctx.tree.active_cursor as u32
+    end
+
+    export function milotic_register_cursor(ctx: *MiloticCtx, cursor_id: u32, img: *const MiloticCursorImage): u32
+        if (ctx as u64) == 0 or cursor_id >= types.CURSOR_MAX_SLOTS then return types.ERR_INVALID_ARG end
+        local slot: *MiloticCursorImage = &ctx.custom_cursors[cursor_id as u64]
+        if (img as u64) == 0 or (img.pixels as u64) == 0 then
+            slot.pixels = 0 as *const u32
+            slot.width = 0
+            slot.height = 0
+            slot.hot_x = 0
+            slot.hot_y = 0
+            slot.cursor_id = cursor_id
+            slot._pad0 = 0
+        else
+            if img.width == 0 or img.width > 128 or img.height == 0 or img.height > 128 then
+                return types.ERR_INVALID_ARG
+            end
+            slot.pixels = img.pixels
+            slot.width = img.width
+            slot.height = img.height
+            slot.hot_x = img.hot_x
+            slot.hot_y = img.hot_y
+            slot.cursor_id = cursor_id
+            slot._pad0 = 0
+        end
+        if milotic_cursor(ctx) == cursor_id then
+            ctx.cursor_dirty = 1
+        end
+        return types.OK
+    end
+
+    export function milotic_set_cursor_override(ctx: *MiloticCtx, cursor_id: i32)
+        if (ctx as u64) == 0 then return end
+        local next_ov: i32 = -1
+        if cursor_id >= 0 and (cursor_id as u32) < types.CURSOR_MAX_SLOTS then
+            next_ov = cursor_id
+        end
+        if ctx.cursor_override ~= next_ov then
+            ctx.cursor_override = next_ov
+            ctx.cursor_dirty = 1
+        end
+    end
+
+    export function milotic_cursor_image(ctx: *const MiloticCtx, out_img: *MiloticCursorImage): u32
+        if (ctx as u64) == 0 or (out_img as u64) == 0 then return 0 end
+        local cid: u32 = milotic_cursor(ctx)
+        if cid >= types.CURSOR_MAX_SLOTS then return 0 end
+        local slot: *const MiloticCursorImage = &ctx.custom_cursors[cid as u64]
+        if (slot.pixels as u64) == 0 or slot.width == 0 or slot.height == 0 then return 0 end
+        out_img.pixels = slot.pixels
+        out_img.width = slot.width
+        out_img.height = slot.height
+        out_img.hot_x = slot.hot_x
+        out_img.hot_y = slot.hot_y
+        out_img.cursor_id = cid
+        out_img._pad0 = 0
+        return 1
     end
 
     export function milotic_has_pointer_capture(ctx: *const MiloticCtx): u32

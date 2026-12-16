@@ -320,6 +320,8 @@ export const CURSOR_ALL_SCROLL: u8    = 20
 export const CURSOR_VERTICAL_TEXT: u8 = 21
 export const CURSOR_ZOOM_IN: u8       = 22
 export const CURSOR_ZOOM_OUT: u8      = 23
+export const CURSOR_CUSTOM_BASE: u8   = 32
+export const CURSOR_MAX_SLOTS: u32    = 128
 
 // Compiled CSS Property IDs (Spec 15 §5 — finite allowlist)
 export const PROP_DISPLAY: u16         = 1

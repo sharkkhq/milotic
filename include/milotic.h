@@ -171,8 +171,21 @@ enum {
     MILOTIC_CURSOR_ALL_SCROLL    = 20,
     MILOTIC_CURSOR_VERTICAL_TEXT = 21,
     MILOTIC_CURSOR_ZOOM_IN       = 22,
-    MILOTIC_CURSOR_ZOOM_OUT      = 23
+    MILOTIC_CURSOR_ZOOM_OUT      = 23,
+    MILOTIC_CURSOR_CUSTOM_BASE   = 32,
+    MILOTIC_CURSOR_MAX_SLOTS     = 128
 };
+
+/* Custom hardware cursor image descriptor (32 bytes, layout=c; premultiplied ARGB8888) */
+typedef struct milotic_cursor_image {
+    const uint32_t *pixels;
+    uint32_t        width;
+    uint32_t        height;
+    int32_t         hot_x;
+    int32_t         hot_y;
+    uint32_t        cursor_id;
+    uint32_t        _pad0;
+} milotic_cursor_image_t;
 
 /* ---- 25 Frozen UIML Widget Tags (for milotic_add_node) ---- */
 enum {
@@ -510,6 +523,9 @@ MILOTIC_ABI uint32_t milotic_paste_utf8(milotic_ctx_t *ctx, const char *ptr, siz
 MILOTIC_ABI void     milotic_set_backdrop(milotic_ctx_t *ctx, uint32_t is_backdrop);
 MILOTIC_ABI void     milotic_set_maximized(milotic_ctx_t *ctx, uint32_t is_maximized);
 MILOTIC_ABI uint32_t milotic_cursor(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_register_cursor(milotic_ctx_t *ctx, uint32_t cursor_id, const milotic_cursor_image_t *img);
+MILOTIC_ABI void     milotic_set_cursor_override(milotic_ctx_t *ctx, int32_t cursor_id);
+MILOTIC_ABI uint32_t milotic_cursor_image(const milotic_ctx_t *ctx, milotic_cursor_image_t *out_img);
 MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
 
