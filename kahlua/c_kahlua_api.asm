@@ -545,7 +545,7 @@ sync_ui_to_bridge:
             t0 += 256
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 14332]
+            t0 = mem32[r_s1 + 15260]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc c_kahlua_api.hydro:87
@@ -553,7 +553,7 @@ sync_ui_to_bridge:
             t0 += 256
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 14336]
+            t0 = mem32[r_s1 + 15264]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc c_kahlua_api.hydro:88
@@ -561,7 +561,7 @@ sync_ui_to_bridge:
             t0 += 256
             t0 += 16
             mem64[stack + frame.e0] = t0
-            t0 = mem32[r_s1 + 14340]
+            t0 = mem32[r_s1 + 15268]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc c_kahlua_api.hydro:89
@@ -569,7 +569,7 @@ sync_ui_to_bridge:
             t0 += 256
             t0 += 20
             mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 14344]
+            t0 = smem32[r_s1 + 15272]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc c_kahlua_api.hydro:90
@@ -577,15 +577,15 @@ sync_ui_to_bridge:
             t0 += 256
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 14348]
+            t0 = smem32[r_s1 + 15276]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc c_kahlua_api.hydro:91
-            t0 = smem32[r_s1 + 14344]
+            t0 = smem32[r_s1 + 15272]
             if t0 <=s 0 then
                 goto .L2
             end
-            t0 = smem32[r_s1 + 14348]
+            t0 = smem32[r_s1 + 15276]
             if t0 <=s 0 then
                 goto .L2
             end
@@ -667,10 +667,10 @@ sync_bridge_to_ui:
             if t0 ~= 0 then
         // @loc c_kahlua_api.hydro:103
             t0 = mem32[r_s0 + 8]
-            mem32[r_s1 + 14332] = t0
+            mem32[r_s1 + 15260] = t0
         // @loc c_kahlua_api.hydro:104
             t0 = mem32[r_s0 + 12]
-            mem32[r_s1 + 14336] = t0
+            mem32[r_s1 + 15264] = t0
             end
         .ret:
         end
@@ -717,11 +717,11 @@ kahlua_dispatch_entry:
             r_s4 := t0
         // @loc c_kahlua_api.hydro:115
             t0 = mem64[r_s0 + 2664]
-            t0 = mem32[t0 + 14328]
+            t0 = mem32[t0 + 15256]
             if t0 ~= 0 then
         // @loc c_kahlua_api.hydro:116
             t0 = mem64[r_s0 + 2664]
-            t1 = 13728
+            t1 = 14656
             t0 += t1
             r_s4 := t0
             end
@@ -1382,7 +1382,7 @@ milotic_kahlua_pump:
             r_s1 := t0
         // @loc c_kahlua_api.hydro:245
             t0 := r_s1
-            t1 = 14353
+            t1 = 15281
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
@@ -1458,7 +1458,7 @@ milotic_kahlua_pump:
             if r_s0 ~= 15 then
         // @loc c_kahlua_api.hydro:259
             t0 := r_s1
-            t1 = 14353
+            t1 = 15281
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -1893,7 +1893,7 @@ milotic_kahlua_paint:
             invoke sync_ui_to_bridge
         // @loc c_kahlua_api.hydro:322
             t0 = mem64[r_s0 + 2664]
-            t1 = 14272
+            t1 = 15200
             t0 += t1
             a0 := t0
             a1 = 0
@@ -1913,7 +1913,7 @@ milotic_kahlua_paint:
             t0 += 256
             a0 := t0
             t0 = mem64[r_s0 + 2664]
-            t1 = 14120
+            t1 = 15048
             t0 += t1
             a1 := t0
             invoke bridge.paint_toast_fallback
@@ -2011,7 +2011,7 @@ milotic_kahlua_paint_rgba:
         // @loc c_kahlua_api.hydro:333
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0 + 2664]
-            t1 = 14272
+            t1 = 15200
             t0 += t1
             a0 := t0
             a1 = 0
@@ -2032,7 +2032,7 @@ milotic_kahlua_paint_rgba:
             a0 := t0
             t0 = mem64[stack + frame.l0]
             t0 = mem64[t0 + 2664]
-            t1 = 14120
+            t1 = 15048
             t0 += t1
             a1 := t0
             invoke bridge.paint_toast_fallback
@@ -2943,7 +2943,7 @@ end
 
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
-// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=f199a34091466f57e10e457f2a5245d498f3301fb784232b1b161600d0d64a3b
+// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=48b092ef4623433a2c4223ee09efce36c316bb79623573800d2963732058f11a
 // @hydro-input kind=hydro path=c_kahlua_api.hydro ver=0.0.0 blake3=ed2a9cdacaf8e928fbdf24e06e65423989d383d1b0badaee83383ae8e0210b35
 // @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=6a1c18e47b80a43d0836a5ab0fa61634aab14d4c1f18e5118505201f4835407c
 // @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=e6741f5842db46f8642e43f60222ca930d48eb3b9f6e45dd085e540b3cf69445
@@ -2959,20 +2959,20 @@ end
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=1e5424acdb4ccadf91e0ad1451fa78e6740c9f236ba97244d2d2f5c1f2d3a41a
-// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=88e5d5078bf52fed8b46c583985ea821d07b67608d165fe8b3f6a44c9e9bd539
-// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=cc5713cf6d4b225bf7f7eddb27fe76dc5ab2d9b125d0d554b1438cbaab848911
+// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
+// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
+// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
-// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=37a7a6f53426cab11dc4ceef7db71af17e3ccb9a142aeb039b6cd1c749dd126e
-// @hydro-input kind=hydro path=user/lib/milotic/c_api.hydro ver=0.0.0 blake3=392d4c71f83e25132a4e5bc1d1a1ae809871b0103969b5f5ce68cb174a1b59b5
-// @hydro-input kind=hydro path=user/lib/milotic/css.hydro ver=0.0.0 blake3=cede12154b7128e16c5a237ce4b1be602e615199ea4e2c530a13a0448c1523c2
-// @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=871e9bffe5b0248610eff137aa9b8101aa68c3ec47a95f8ce9e431bf8df72898
+// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=0e89e8b859146ab3f6d6eaada70dcf13c3cc7949d34ccffd9b388ee6a750914a
+// @hydro-input kind=hydro path=user/lib/milotic/c_api.hydro ver=0.0.0 blake3=13cbaa61fa176ee6c910f41bcf1356d6bd8f3745fca886dda20220763c187b0a
+// @hydro-input kind=hydro path=user/lib/milotic/css.hydro ver=0.0.0 blake3=5d8eb70b6b622c1741efda8087f6ab30ce501d2dc2689d438e0245a5b3dd70c3
+// @hydro-input kind=hydro path=user/lib/milotic/desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 // @hydro-input kind=hydro path=user/lib/milotic/layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
-// @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=aff4fb31329e3a1a647ca9ce4194fafe1e331ce4ac246f55113e448c5a7ea294
-// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=11060fc01ed6b1065c19e40295cee88965e3ee9c58c0c91328dbd0a2f336da54
-// @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=511c075339de5706fd3f39bbaf7d011eb848697f01f23e661a7c8cee350f547c
-// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=1caf2dda1a05cf76793ceb6941bda1263f1b1f7a3f7f92179b8f433fa628d4d3
+// @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=ed5b2da89e6d2736253a2fc714ae49d906539d4adc6de600ae91ea942974f126
+// @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=5f6baa590b957870290df13bc673a1ae3b755431dff0ffbd617102eab233a4a2
+// @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
+// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=124f166819a9743290039d4ad7828009b6ebf4cd4b9f90df9b683a56f5c3583c
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=9d82d99849f387b0b007dc4ba3f05e4b24f22d7114b99aae0284327313cebc52
 // @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
 // @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3
