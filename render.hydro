@@ -4771,19 +4771,16 @@ region text
 
             local is_hov: bool = ((i as i32) == (tree.menu.hovered as i32)) and (it.disabled == 0)
             if is_hov then
-                local hcol: u32 = 0
+                local htop: u32 = 0
+                local hbot: u32 = 0
                 if it.destructive ~= 0 then
-                    local da: u32 = 0xC8000000
-                    if dark then da = 0xB8000000 end
-                    hcol = (css.token_color(tree, css.TOK_DESTRUCTIVE) & 0x00FFFFFF) | da
+                    htop = (css.token_color(tree, css.TOK_DESTRUCTIVE) & 0x00FFFFFF) | 0xFF000000
+                    hbot = (css.token_color(tree, css.TOK_DESTRUCTIVE_700) & 0x00FFFFFF) | 0xFF000000
                 else
                     local a500: u32 = css.token_color(tree, css.TOK_ACCENT_500)
-                    if dark then
-                        hcol = (a500 & 0x00FFFFFF) | 0xB0000000
-                    else
-                        local a700: u32 = css.token_color(tree, css.TOK_ACCENT_700)
-                        hcol = (color.suggested_hover_bottom(a500, a700) & 0x00FFFFFF) | 0xC8000000
-                    end
+                    local a700: u32 = css.token_color(tree, css.TOK_ACCENT_700)
+                    htop = (a500 & 0x00FFFFFF) | 0xFF000000
+                    hbot = (color.suggested_hover_bottom(a500, a700) & 0x00FFFFFF) | 0xFF000000
                 end
                 local hbox: surf.RoundedBoxSpec
                 hbox.x = rx
@@ -4792,8 +4789,8 @@ region text
                 hbox.height = rh
                 hbox.radius_px = math.scale_q16(5, sc)
                 hbox._pad = 0
-                hbox.fill_top = hcol
-                hbox.fill_bottom = hcol
+                hbox.fill_top = htop
+                hbox.fill_bottom = hbot
                 hbox.border_color = 0
                 hbox.highlight_color = 0
                 scale_rounded_box(&hbox, alpha_u8)
