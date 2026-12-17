@@ -1,0 +1,1045 @@
+// host/desktop.hydro — Cross-Platform Standalone Desktop Runtime for Milotic + Kahlua
+// Runs packaged UIML + CSS + Kahlua (KBC1 or Lua source) apps natively on:
+//   - Linux   (Wayland / X11 via std/os/window.asm)
+//   - macOS   (AppKit / Cocoa via std/os/window.asm)
+//   - Windows (Win32 / DWM CSD via std/os/window.asm)
+//
+// Supports BOTH custom Milotic chrome (CSD: Pantheon, macOS traffic-lights, Windows right-side)
+// AND native OS window chrome (SSD: WIN_CFG_SSD + CHROME_LAYOUT_NONE + HOST_NO_HEADER_DRAG),
+// zero-copy stripped KBC1 bytecode loading from .rodata, 0%-idle wait_events(), 24 CSS cursors +
+// custom hardware cursor images, HiDPI scaling, live OS appearance sync, real directory browsing
+// in the file chooser, and --headless-ppm deterministic CI rendering.
+
+import "std/abi/window.asm" as wabi
+import "std/os/window.asm" as oswin
+import "std/os/time.asm" as ostime
+import "std/os/vm.asm" as osvm
+import "std/os/fs.asm" as osfs
+import "std/crypto/random.asm" as osrand
+import "./os_bridge.asm" as osbridge
+import "../types.hydro" as mtypes
+import "../c_api.hydro" as capi
+import "../kahlua/c_kahlua_api.hydro" as kapi
+
+// Platform IDs (populated at compile time by host/app_spine.asm)
+export const PLAT_LINUX: u32  = 0
+export const PLAT_DARWIN: u32 = 1
+export const PLAT_WIN64: u32  = 2
+
+// Chrome Modes (choose custom Milotic CSD or native OS SSD titlebar)
+export const CHROME_AUTO_CSD: u32   = 0  // Platform-idiomatic Milotic CSD
+export const CHROME_NATIVE_SSD: u32 = 1  // Native OS titlebar (WIN_CFG_SSD + CHROME_LAYOUT_NONE)
+export const CHROME_PANTHEON: u32   = 2  // Pantheon CSD (Close left, Maximize right)
+export const CHROME_MACOS_CSD: u32  = 3  // macOS traffic-light CSD (left)
+export const CHROME_WIN_CSD: u32    = 4  // Windows/GNOME CSD (right)
+
+export const DEF_WIDTH_PT: u32      = 760
+export const DEF_HEIGHT_PT: u32     = 500
+export const DEF_LUA_HEAP: u64      = 2097152  // 2 MiB default Lua 5.5 heap
+export const DEF_GC_FRAME_WORK: u64 = 256      // Bounded incremental GC work per event burst
+
+export struct DesktopAppSpec
+    title_z:           *const u8
+    app_id_z:          *const u8
+    default_css:       *const u8
+    default_css_len:   u64
+    app_css:           *const u8
+    app_css_len:       u64
+    uiml:              *const u8
+    uiml_len:          u64
+    sdk_script:        *const u8
+    sdk_script_len:    u64
+    app_script:        *const u8
+    app_script_len:    u64
+    fonts_glyf:        *const u8
+    fonts_glyf_len:    u64
+    icons_vpk:         *const u8
+    icons_vpk_len:     u64
+    width_pt:          u32
+    height_pt:         u32
+    chrome_mode:       u32
+    platform_id:       u32
+    lua_heap_bytes:    u64
+    platform_ctx:      u64
+    win_backend_ptr:   *u8
+    win_backend_bytes: u64
+    dispatch_fn:       u64
+    after_open_hook:   u64
+    argc:              u64
+    argv:              *const *const u8
+end
+
+// Caller-owned runtime state (kept in a single vm.alloc_rw block to avoid stack bloat)
+struct DesktopRuntime
+    win:               wabi.Window
+    evq:               wabi.WinEventQueue
+    fb_ptr:            *u32
+    fb_cap:            u64
+    fb_w:              u32
+    fb_h:              u32
+    scale_q8:          u32
+    last_x_pt:         i32
+    last_y_pt:         i32
+    last_cursor_id:    u32
+    last_cursor_cust:  u32
+    last_captured:     u32
+    theme_forced:      u32
+    forced_theme:      u32
+    chrome_mode:       u32
+    running:           u32
+    need_present:      u32
+    interval_ms:       u32
+    interval_next_ns:  u64
+    toast_deadline_ns: u64
+    ext_fonts_ptr:     *u8
+    ext_fonts_len:     u64
+    ext_fonts_cap:     u64
+    ext_icons_ptr:     *u8
+    ext_icons_len:     u64
+    ext_icons_cap:     u64
+    clip_buf:          [4096]u8
+    dir_scratch:       [16384]u8
+    path_z:            [1024]u8
+end
+
+region text
+
+    // ---- Small Freestanding Helpers ----
+
+    function str_eq(a: *const u8, b: *const u8): bool
+        if (a as u64) == 0 or (b as u64) == 0 then return false end
+        local i: u64 = 0
+        while true do
+            local ca: u8 = a[i]
+            local cb: u8 = b[i]
+            if ca ~= cb then return false end
+            if ca == 0 then return true end
+            i += 1
+        end
+        return false
+    end
+
+    function parse_u32(s: *const u8): u32
+        if (s as u64) == 0 then return 0 end
+        local v: u64 = 0
+        local i: u64 = 0
+        while s[i] >= 48 and s[i] <= 57 do
+            v = v * 10 + ((s[i] - 48) as u64)
+            if v > 16384 then return 16384 end
+            i += 1
+        end
+        return v as u32
+    end
+
+    function is_kbc1(ptr: *const u8, len: u64): bool
+        if (ptr as u64) == 0 or len < 4 then return false end
+        return ptr[0] == 75 and ptr[1] == 66 and ptr[2] == 67 and ptr[3] == 49
+    end
+
+    function align_page(n: u64): u64
+        return (n + 4095) & (~(4095 as u64))
+    end
+
+    function px_to_pt(px: i32, scale_q8: u32): i32
+        local s: i64 = scale_q8 as i64
+        if s < 128 then s = 256 end
+        return (((px as i64) * 256) / s) as i32
+    end
+
+    function pt_to_px(pt: u32, scale_q8: u32): u32
+        local s: u64 = scale_q8 as u64
+        if s < 128 then s = 256 end
+        local px: u64 = ((pt as u64) * s + 128) >> 8
+        if px < 1 then px = 1 end
+        if px > 16384 then px = 16384 end
+        return px as u32
+    end
+
+    // ---- Evdev Keycode -> USB HID Usage Page 0x07 ----
+
+    function evdev_to_hid(ev: i32): u32
+        if ev <= 0 then return 0 end
+        // Row 1: Esc, 1..0, -, =, Backspace, Tab
+        if ev == 1 then return mtypes.HID_ESC end
+        if ev >= 2 and ev <= 10 then return (0x1E + (ev - 2)) as u32 end
+        if ev == 11 then return 0x27 end
+        if ev == 12 then return 0x2D end
+        if ev == 13 then return 0x2E end
+        if ev == 14 then return mtypes.HID_BACKSPACE end
+        if ev == 15 then return mtypes.HID_TAB end
+        // QWERTY row
+        if ev == 16 then return 0x14 end // Q
+        if ev == 17 then return mtypes.HID_W end
+        if ev == 18 then return 0x08 end // E
+        if ev == 19 then return 0x15 end // R
+        if ev == 20 then return 0x17 end // T
+        if ev == 21 then return 0x1C end // Y
+        if ev == 22 then return 0x18 end // U
+        if ev == 23 then return 0x0C end // I
+        if ev == 24 then return 0x12 end // O
+        if ev == 25 then return 0x13 end // P
+        if ev == 28 then return mtypes.HID_ENTER end
+        // ASDF row
+        if ev == 30 then return mtypes.HID_A end
+        if ev == 31 then return 0x16 end // S
+        if ev == 32 then return 0x07 end // D
+        if ev == 33 then return 0x09 end // F
+        if ev == 34 then return 0x0A end // G
+        if ev == 35 then return 0x0B end // H
+        if ev == 36 then return 0x0D end // J
+        if ev == 37 then return 0x0E end // K
+        if ev == 38 then return 0x0F end // L
+        // ZXCV row
+        if ev == 44 then return mtypes.HID_Z end
+        if ev == 45 then return mtypes.HID_X end
+        if ev == 46 then return mtypes.HID_C end
+        if ev == 47 then return mtypes.HID_V end
+        if ev == 48 then return 0x05 end // B
+        if ev == 49 then return 0x11 end // N
+        if ev == 50 then return 0x10 end // M
+        if ev == 57 then return mtypes.HID_SPACE end
+        // F1..F10, F11, F12
+        if ev >= 59 and ev <= 68 then return (0x3A + (ev - 59)) as u32 end
+        if ev == 87 then return 0x44 end
+        if ev == 88 then return 0x45 end
+        // Keypad Enter
+        if ev == 96 then return mtypes.HID_ENTER end
+        // Navigation cluster
+        if ev == 102 then return mtypes.HID_HOME end
+        if ev == 103 then return mtypes.HID_UP end
+        if ev == 104 then return 0x4B end // PageUp
+        if ev == 105 then return mtypes.HID_LEFT end
+        if ev == 106 then return mtypes.HID_RIGHT end
+        if ev == 107 then return mtypes.HID_END end
+        if ev == 108 then return mtypes.HID_DOWN end
+        if ev == 109 then return 0x4E end // PageDown
+        if ev == 111 then return mtypes.HID_DELETE end
+        return 0
+    end
+
+    // ---- Milotic Cursor ID (0..23) -> wabi.CURSOR_SHAPE_* (0..23) ----
+
+    function milotic_cursor_to_wabi(cid: u32): u32
+        if cid == 0  then return wabi.CURSOR_SHAPE_DEFAULT end
+        if cid == 1  then return wabi.CURSOR_SHAPE_POINTER end
+        if cid == 2  then return wabi.CURSOR_SHAPE_TEXT end
+        if cid == 3  then return wabi.CURSOR_SHAPE_MOVE end
+        if cid == 4  then return wabi.CURSOR_SHAPE_EW end
+        if cid == 5  then return wabi.CURSOR_SHAPE_NS end
+        if cid == 6  then return wabi.CURSOR_SHAPE_NWSE end
+        if cid == 7  then return wabi.CURSOR_SHAPE_NESW end
+        if cid == 8  then return wabi.CURSOR_SHAPE_GRAB end
+        if cid == 9  then return wabi.CURSOR_SHAPE_GRABBING end
+        if cid == 10 then return wabi.CURSOR_SHAPE_CROSSHAIR end
+        if cid == 11 then return wabi.CURSOR_SHAPE_COPY end
+        if cid == 12 then return wabi.CURSOR_SHAPE_NOT_ALLOWED end
+        if cid == 13 then return wabi.CURSOR_SHAPE_WAIT end
+        if cid == 14 then return wabi.CURSOR_SHAPE_PROGRESS end
+        if cid == 15 then return wabi.CURSOR_SHAPE_HELP end
+        if cid == 16 then return wabi.CURSOR_SHAPE_ALIAS end
+        if cid == 17 then return wabi.CURSOR_SHAPE_CELL end
+        if cid == 18 then return wabi.CURSOR_SHAPE_CONTEXT_MENU end
+        if cid == 19 then return wabi.CURSOR_SHAPE_NO_DROP end
+        if cid == 20 then return wabi.CURSOR_SHAPE_ALL_SCROLL end
+        if cid == 21 then return wabi.CURSOR_SHAPE_VERTICAL_TEXT end
+        if cid == 22 then return wabi.CURSOR_SHAPE_ZOOM_IN end
+        if cid == 23 then return wabi.CURSOR_SHAPE_ZOOM_OUT end
+        return wabi.CURSOR_SHAPE_DEFAULT
+    end
+
+    // Map OS accent ARGB8888 to nearest of Milotic's 8 Aqua accents (0..7)
+    function nearest_aqua_accent(argb: u32): u32
+        if (argb & 0x00FFFFFF) == 0 then return 0 end // default Blue
+        local r: i32 = ((argb >> 16) & 0xFF) as i32
+        local g: i32 = ((argb >> 8) & 0xFF) as i32
+        local b: i32 = (argb & 0xFF) as i32
+        local mx: i32 = r
+        if g > mx then mx = g end
+        if b > mx then mx = b end
+        local mn: i32 = r
+        if g < mn then mn = g end
+        if b < mn then mn = b end
+        if (mx - mn) < 28 then return 7 end // Graphite (achromatic)
+        if b >= r and b >= g then
+            if r > g + 35 then return 1 end // Purple
+            return 0 // Blue
+        end
+        if g >= r and g >= b then
+            if r > b + 60 and (g - r) < 40 then return 5 end // Yellow
+            return 6 // Green
+        end
+        // Red-dominant
+        if g > 170 and b < 90 then return 5 end // Yellow
+        if g > 95 and b < 90 then return 4 end  // Orange
+        if b > 105 then return 2 end            // Pink
+        return 3 // Red
+    end
+
+    // ---- Chrome Mode & HostPolicy Configuration ----
+
+    function apply_chrome_mode(ui: *capi.MiloticCtx, mode: u32, plat: u32): u32
+        local path_sep: u8 = 47 // '/'
+        if plat == PLAT_WIN64 then path_sep = 92 end // '\\'
+
+        local base_flags: u8 = 0
+        if plat == PLAT_DARWIN then
+            base_flags = mtypes.HOST_SUPER_PRIMARY
+        end
+
+        local eff: u32 = mode
+        if eff == CHROME_AUTO_CSD then
+            if plat == PLAT_DARWIN then
+                eff = CHROME_MACOS_CSD
+            elseif plat == PLAT_WIN64 then
+                eff = CHROME_WIN_CSD
+            else
+                eff = CHROME_PANTHEON
+            end
+        end
+
+        local pol: capi.MiloticHostPolicy = {
+            flags = base_flags,
+            chrome_layout = mtypes.CHROME_LAYOUT_PANTHEON,
+            resize_border_pt = 6,
+            window_radius_pt = 8,
+            path_sep = path_sep,
+            _reserved0 = 0,
+            _reserved1 = 0,
+        }
+
+        if eff == CHROME_NATIVE_SSD then
+            pol.flags = base_flags | mtypes.HOST_NO_HEADER_DRAG
+            pol.chrome_layout = mtypes.CHROME_LAYOUT_NONE
+            pol.resize_border_pt = 0
+            pol.window_radius_pt = 0
+            capi.milotic_set_host_policy(ui, &pol)
+            return wabi.WIN_CFG_SSD
+        elseif eff == CHROME_MACOS_CSD then
+            pol.chrome_layout = mtypes.CHROME_LAYOUT_START
+            pol.window_radius_pt = 10
+            capi.milotic_set_host_policy(ui, &pol)
+            capi.milotic_set_window_controls(ui, 0, mtypes.WINCTRL_ORDER_CMM as u32, 1)
+            return 0
+        elseif eff == CHROME_WIN_CSD then
+            pol.chrome_layout = mtypes.CHROME_LAYOUT_END
+            if plat == PLAT_WIN64 then
+                pol.window_radius_pt = 0 // Win11 DWM handles native corner rounding
+            else
+                pol.window_radius_pt = 8
+            end
+            capi.milotic_set_host_policy(ui, &pol)
+            capi.milotic_set_window_controls(ui, 1, mtypes.WINCTRL_ORDER_MMC as u32, 0)
+            return 0
+        end
+
+        // Default: Pantheon CSD
+        capi.milotic_set_host_policy(ui, &pol)
+        return 0
+    end
+
+    // ---- Dynamic Framebuffer Management (Zero Artificial Resolution Cap) ----
+
+    function ensure_fb(rt: *DesktopRuntime, w: u32, h: u32): bool
+        if w < 1 or h < 1 or w > 16384 or h > 16384 then return false end
+        local need: u64 = (w as u64) * (h as u64) * 4
+        if (rt.fb_ptr as u64) ~= 0 and rt.fb_cap >= need then
+            rt.fb_w = w
+            rt.fb_h = h
+            return true
+        end
+        local alloc_sz: u64 = align_page(need)
+        local next_ptr: *u8 = osvm.alloc_rw(alloc_sz as usize)
+        if (next_ptr as u64) == 0 then return false end
+        if (rt.fb_ptr as u64) ~= 0 and rt.fb_cap > 0 then
+            osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize)
+        end
+        rt.fb_ptr = next_ptr as *u32
+        rt.fb_cap = alloc_sz
+        rt.fb_w = w
+        rt.fb_h = h
+        return true
+    end
+
+    // ---- Optional Asset Loading from Disk ----
+
+    function load_file_alloc(path: *const u8, out_len: *u64, out_cap: *u64): *u8
+        out_len[0] = 0
+        out_cap[0] = 0
+        local fsz: i64 = osfs.file_size(path)
+        if fsz <= 0 then return 0 as *u8 end
+        local sz: u64 = fsz as u64
+        local alloc_sz: u64 = align_page(sz)
+        local mem: *u8 = osvm.alloc_rw(alloc_sz as usize)
+        if (mem as u64) == 0 then return 0 as *u8 end
+        local got: isize = osfs.read_file_buf(path, mem, sz as usize)
+        if got <= 0 then
+            osvm.free(mem, alloc_sz as usize)
+            return 0 as *u8
+        end
+        out_len[0] = got as u64
+        out_cap[0] = alloc_sz
+        return mem
+    end
+
+    // ---- Directory Enumeration for Built-In Milotic File Chooser ----
+
+    function populate_chooser_dir(rt: *DesktopRuntime, ui: *capi.MiloticCtx, dir_ptr: *const u8, dir_len: u32)
+        if (dir_ptr as u64) == 0 or dir_len == 0 then return end
+        local n: u64 = dir_len as u64
+        if n > 1020 then n = 1020 end
+        for i in 0 ..< n do
+            rt.path_z[i] = dir_ptr[i]
+        end
+        rt.path_z[n] = 0
+
+        local walker: osfs.DirWalker
+        if osbridge.dir_walk_init(&walker, &rt.path_z[0], &rt.dir_scratch[0], 16384 as usize, 0 as usize) < 0 then
+            return
+        end
+        local ent: osfs.DirWalkEntry
+        while osbridge.dir_walk_next(&walker, &ent) > 0 do
+            if ent.path_ptr ~= 0 and ent.path_len > 0 then
+                // Extract basename after last '/' or '\\'
+                local p: *const u8 = ent.path_ptr as *const u8
+                local plen: u64 = ent.path_len as u64
+                local base_off: u64 = 0
+                local k: u64 = 0
+                while k < plen do
+                    if p[k] == 47 or p[k] == 92 then
+                        base_off = k + 1
+                    end
+                    k += 1
+                end
+                if base_off < plen then
+                    local is_dir: u32 = 0
+                    if ent.d_type == osfs.DT_DIR then is_dir = 1 end
+                    capi.milotic_chooser_add_entry(ui, &p[base_off], plen - base_off, is_dir)
+                end
+            end
+        end
+        osbridge.dir_walk_close(&walker)
+    end
+
+    // ---- Write Binary PPM (P6) for Deterministic --headless-ppm Verification ----
+
+    function write_ppm_file(path: *const u8, argb: *const u32, w: u32, h: u32): i64
+        if (path as u64) == 0 or (argb as u64) == 0 or w == 0 or h == 0 or w > 16384 or h > 16384 then return -1 end
+        local hdr: [64]u8
+        hdr[0] = 80 // 'P'
+        hdr[1] = 54 // '6'
+        hdr[2] = 10 // '\n'
+        local pos: u64 = 3
+        // Format width
+        local tmp: [16]u8
+        local tn: u64 = 0
+        local v: u32 = w
+        while v > 0 do
+            tmp[tn] = (48 + (v % 10)) as u8
+            v /= 10
+            tn += 1
+        end
+        while tn > 0 do
+            tn -= 1
+            hdr[pos] = tmp[tn]
+            pos += 1
+        end
+        hdr[pos] = 32; pos += 1
+        // Format height
+        v = h
+        while v > 0 do
+            tmp[tn] = (48 + (v % 10)) as u8
+            v /= 10
+            tn += 1
+        end
+        while tn > 0 do
+            tn -= 1
+            hdr[pos] = tmp[tn]
+            pos += 1
+        end
+        hdr[pos] = 10; pos += 1
+        hdr[pos] = 50; pos += 1 // '2'
+        hdr[pos] = 53; pos += 1 // '5'
+        hdr[pos] = 53; pos += 1 // '5'
+        hdr[pos] = 10; pos += 1
+
+        local rgb_bytes: u64 = (w as u64) * (h as u64) * 3
+        local total: u64 = pos + rgb_bytes
+        local alloc_sz: u64 = align_page(total)
+        local out_buf: *u8 = osvm.alloc_rw(alloc_sz as usize)
+        if (out_buf as u64) == 0 then return -1 end
+        for i in 0 ..< pos do
+            out_buf[i] = hdr[i]
+        end
+        local dst: u64 = pos
+        local npix: u64 = (w as u64) * (h as u64)
+        for i in 0 ..< npix do
+            local p: u32 = argb[i]
+            out_buf[dst]     = ((p >> 16) & 0xFF) as u8
+            out_buf[dst + 1] = ((p >> 8) & 0xFF) as u8
+            out_buf[dst + 2] = (p & 0xFF) as u8
+            dst += 3
+        end
+        local rc: i64 = osfs.write_file_all(path, out_buf, total as usize)
+        osvm.free(out_buf, alloc_sz as usize)
+        return rc
+    end
+
+    // ---- Cursor & Pointer-Capture Sync with OS Window ----
+
+    function sync_cursor_and_capture(rt: *DesktopRuntime, ui: *capi.MiloticCtx)
+        local cur_id: u32 = capi.milotic_cursor(ui)
+        local cimg: capi.MiloticCursorImage
+        local has_cust: u32 = capi.milotic_cursor_image(ui, &cimg)
+        if has_cust ~= 0 then
+            if cur_id ~= rt.last_cursor_id or rt.last_cursor_cust == 0 then
+                local wimg: wabi.WinCursorImage = {
+                    pixels = cimg.pixels as u64,
+                    width = cimg.width,
+                    height = cimg.height,
+                    hot_x = cimg.hot_x,
+                    hot_y = cimg.hot_y,
+                    _pad0 = 0,
+                }
+                oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR_IMAGE, (&wimg) as u64)
+                rt.last_cursor_id = cur_id
+                rt.last_cursor_cust = 1
+            end
+        else
+            if rt.last_cursor_cust ~= 0 then
+                oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR_IMAGE, 0)
+                rt.last_cursor_cust = 0
+                rt.last_cursor_id = 0xFFFFFFFF
+            end
+            if cur_id ~= rt.last_cursor_id then
+                local shape: u32 = milotic_cursor_to_wabi(cur_id)
+                oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR, shape as u64)
+                rt.last_cursor_id = cur_id
+            end
+        end
+
+        local cap: u32 = capi.milotic_has_pointer_capture(ui)
+        if cap ~= rt.last_captured then
+            oswin.op(&rt.win, wabi.WIN_OP_SET_CAPTURE, cap as u64)
+            rt.last_captured = cap
+        end
+    end
+
+    // ---- Sync OS Appearance (Light/Dark + Accent + Reduced Motion) ----
+
+    function sync_os_appearance(rt: *DesktopRuntime, kctx: *kapi.MiloticKahluaCtx, ui: *capi.MiloticCtx, now_ns: u64, notify_lua: bool)
+        if rt.theme_forced ~= 0 then return end
+        local app_info: wabi.WinAppearance
+        if oswin.system_appearance(&rt.win, &app_info) < 0 then return end
+        local theme: u32 = ui.theme
+        if app_info.scheme == wabi.WIN_SCHEME_DARK then
+            theme = 1
+        elseif app_info.scheme == wabi.WIN_SCHEME_LIGHT then
+            theme = 0
+        end
+        local accent: u32 = ui.accent
+        if app_info.accent_argb ~= 0 then
+            accent = nearest_aqua_accent(app_info.accent_argb)
+        end
+        capi.milotic_set_reduce_motion(ui, app_info.reduced_motion)
+        capi.milotic_set_appearance(ui, theme, accent, now_ns)
+        if notify_lua then
+            kapi.milotic_kahlua_notify_appearance(kctx, theme, accent, rt.scale_q8 << 8)
+        end
+        rt.need_present = 1
+    end
+
+    // ---- Drain Milotic UI Events & Kahlua Portable Host Actions ----
+
+    function drain_ui_and_kahlua(rt: *DesktopRuntime, kctx: *kapi.MiloticKahluaCtx, ui: *capi.MiloticCtx, now_ns: u64)
+        // 1. Pump Lua callbacks first (leaves pure WM events pending for step 2)
+        kapi.milotic_kahlua_pump(kctx)
+
+        // 2. Drain remaining Milotic WM / Clipboard / Chooser events
+        local ev: capi.MiloticEvent
+        while capi.milotic_poll_event(ui, &ev) ~= 0 do
+            if ev.kind == mtypes.EVENT_CLOSE_REQUESTED then
+                rt.running = 0
+            elseif ev.kind == mtypes.EVENT_TOGGLE_MAXIMIZE then
+                oswin.op(&rt.win, wabi.WIN_OP_TOGGLE_MAX, 0)
+            elseif ev.kind == mtypes.EVENT_MINIMIZE_REQ then
+                oswin.op(&rt.win, wabi.WIN_OP_MINIMIZE, 0)
+            elseif ev.kind == mtypes.EVENT_BEGIN_MOVE then
+                oswin.op(&rt.win, wabi.WIN_OP_START_MOVE, 0)
+            elseif ev.kind == mtypes.EVENT_BEGIN_RESIZE then
+                oswin.op(&rt.win, wabi.WIN_OP_START_RESIZE, ev.aux as u64)
+            elseif ev.kind == mtypes.EVENT_CLIPBOARD_COPY then
+                if (ev.text_ptr as u64) ~= 0 and ev.text_len > 0 then
+                    oswin.clipboard_set(&rt.win, ev.text_ptr, ev.text_len as usize)
+                end
+            elseif ev.kind == mtypes.EVENT_CLIPBOARD_PASTE then
+                local got: isize = oswin.clipboard_get(&rt.win, &rt.clip_buf[0], 4096)
+                if got > 0 then
+                    capi.milotic_paste_utf8(ui, &rt.clip_buf[0], got as u64)
+                end
+            elseif ev.kind == mtypes.EVENT_CHOOSER_NAV then
+                populate_chooser_dir(rt, ui, ev.text_ptr, ev.text_len)
+            end
+        end
+
+        // 3. Drain Kahlua portable host actions (app:close, resize, theme, interval, clipboard, chooser, toast)
+        local act: kapi.MiloticKahluaAction
+        while kapi.milotic_kahlua_poll_action(kctx, &act) ~= 0 do
+            if act.kind == kapi.ACTION_CLOSE then
+                rt.running = 0
+            elseif act.kind == kapi.ACTION_RESIZE then
+                if act.a > 0 and act.b > 0 then
+                    local pw: u32 = pt_to_px(act.a, rt.scale_q8)
+                    local ph: u32 = pt_to_px(act.b, rt.scale_q8)
+                    local packed: u64 = ((ph as u64) << 32) | (pw as u64)
+                    oswin.op(&rt.win, wabi.WIN_OP_SET_SIZE, packed)
+                end
+            elseif act.kind == kapi.ACTION_APPEARANCE then
+                capi.milotic_set_appearance(ui, act.a, act.b, now_ns)
+                if act.c >= 32768 then
+                    capi.milotic_set_scale(ui, act.c, 100)
+                end
+                rt.need_present = 1
+            elseif act.kind == kapi.ACTION_INTERVAL then
+                rt.interval_ms = act.a
+                if act.a > 0 then
+                    rt.interval_next_ns = now_ns + ((act.a as u64) * 1000000)
+                else
+                    rt.interval_next_ns = 0
+                end
+            elseif act.kind == kapi.ACTION_CLIP_COPY then
+                if (act.text_ptr as u64) ~= 0 and act.text_len > 0 then
+                    oswin.clipboard_set(&rt.win, act.text_ptr, act.text_len as usize)
+                end
+            elseif act.kind == kapi.ACTION_CLIP_PASTE then
+                local got: isize = oswin.clipboard_get(&rt.win, &rt.clip_buf[0], 4096)
+                if got > 0 then
+                    kapi.milotic_kahlua_supply_clipboard(kctx, &rt.clip_buf[0], got as u64)
+                end
+            elseif act.kind == kapi.ACTION_CHOOSER then
+                populate_chooser_dir(rt, ui, act.text_ptr, act.text_len)
+            elseif act.kind == kapi.ACTION_TOAST_TIMER then
+                if act.a > 0 then
+                    rt.toast_deadline_ns = now_ns + ((act.a as u64) * 1000000)
+                else
+                    rt.toast_deadline_ns = 0
+                end
+            end
+        end
+    end
+
+    // ---- Focus Check for Suppressing Space Double-Toggle on EV_TEXT ----
+
+    function is_text_input_focused(ui: *const capi.MiloticCtx): bool
+        local fid: i32 = ui.tree.focused_id
+        if fid < 0 or (fid as u32) >= ui.tree.node_count then return false end
+        local tag: mtypes.Tag = ui.tree.nodes[fid as u64].tag
+        return tag == mtypes.Tag.TextField or tag == mtypes.Tag.SearchField
+    end
+
+    // ---- Load Script (Auto-Detect Zero-Copy KBC1 vs Lua Source) ----
+
+    function run_script(kctx: *kapi.MiloticKahluaCtx, ptr: *const u8, len: u64): i32
+        if (ptr as u64) == 0 or len == 0 then return 0 end
+        if is_kbc1(ptr, len) then
+            return kapi.milotic_kahlua_load_kbc1(kctx, ptr, len, 0)
+        end
+        return kapi.milotic_kahlua_eval(kctx, ptr, len, 0)
+    end
+
+    // ---- Main Cross-Platform Desktop App Entry Point ----
+
+    export function desktop_run(spec: *const DesktopAppSpec): i64
+        if (spec as u64) == 0 then return 1 end
+
+        // 1. Allocate runtime state (zero-initialized by osvm.alloc_rw)
+        local rt_sz: u64 = align_page(sizeof(DesktopRuntime) as u64)
+        local rt_mem: *u8 = osvm.alloc_rw(rt_sz as usize)
+        if (rt_mem as u64) == 0 then return 2 end
+        local rt: *DesktopRuntime = rt_mem as *DesktopRuntime
+        rt.scale_q8 = wabi.WIN_SCALE_1X
+        rt.last_cursor_id = 0xFFFFFFFF
+        rt.chrome_mode = spec.chrome_mode
+        rt.running = 1
+
+        local win_w: u32 = spec.width_pt
+        local win_h: u32 = spec.height_pt
+        if win_w == 0 then win_w = DEF_WIDTH_PT end
+        if win_h == 0 then win_h = DEF_HEIGHT_PT end
+
+        local headless_ppm: *const u8 = 0 as *const u8
+        local cli_fonts_path: *const u8 = 0 as *const u8
+        local cli_icons_path: *const u8 = 0 as *const u8
+
+        // 2. Parse optional CLI overrides (works identically on Linux/macOS)
+        if spec.argc > 1 and (spec.argv as u64) ~= 0 then
+            local i: u64 = 1
+            while i < spec.argc do
+                local arg: *const u8 = spec.argv[i]
+                if str_eq(arg, "--native-chrome") or str_eq(arg, "--ssd") then
+                    rt.chrome_mode = CHROME_NATIVE_SSD
+                elseif str_eq(arg, "--csd") then
+                    rt.chrome_mode = CHROME_AUTO_CSD
+                elseif str_eq(arg, "--pantheon") then
+                    rt.chrome_mode = CHROME_PANTHEON
+                elseif str_eq(arg, "--macos-csd") then
+                    rt.chrome_mode = CHROME_MACOS_CSD
+                elseif str_eq(arg, "--win-csd") then
+                    rt.chrome_mode = CHROME_WIN_CSD
+                elseif str_eq(arg, "--light") then
+                    rt.theme_forced = 1
+                    rt.forced_theme = 0
+                elseif str_eq(arg, "--dark") then
+                    rt.theme_forced = 1
+                    rt.forced_theme = 1
+                elseif str_eq(arg, "--headless-ppm") and (i + 1) < spec.argc then
+                    i += 1
+                    headless_ppm = spec.argv[i]
+                elseif str_eq(arg, "--fonts") and (i + 1) < spec.argc then
+                    i += 1
+                    cli_fonts_path = spec.argv[i]
+                elseif str_eq(arg, "--icons") and (i + 1) < spec.argc then
+                    i += 1
+                    cli_icons_path = spec.argv[i]
+                elseif str_eq(arg, "--width") and (i + 1) < spec.argc then
+                    i += 1
+                    local pw: u32 = parse_u32(spec.argv[i])
+                    if pw >= 160 then win_w = pw end
+                elseif str_eq(arg, "--height") and (i + 1) < spec.argc then
+                    i += 1
+                    local ph: u32 = parse_u32(spec.argv[i])
+                    if ph >= 120 then win_h = ph end
+                end
+                i += 1
+            end
+        end
+
+        // 3. Allocate combined Milotic + Kahlua arena dynamically via osvm
+        local lua_heap: u64 = spec.lua_heap_bytes
+        if lua_heap == 0 then lua_heap = DEF_LUA_HEAP end
+        local arena_fp: u64 = kapi.milotic_kahlua_footprint(0 as *const capi.MiloticLimits, lua_heap)
+        local arena_alloc: u64 = align_page(arena_fp)
+        local arena_mem: *u8 = osvm.alloc_rw(arena_alloc as usize)
+        if (arena_mem as u64) == 0 then
+            osvm.free(rt_mem, rt_sz as usize)
+            return 3
+        end
+
+        local kctx: *kapi.MiloticKahluaCtx = kapi.milotic_kahlua_init_core(
+            arena_mem, arena_alloc, 0 as *const capi.MiloticLimits, lua_heap, spec.dispatch_fn
+        )
+        if (kctx as u64) == 0 then
+            osvm.free(arena_mem, arena_alloc as usize)
+            osvm.free(rt_mem, rt_sz as usize)
+            return 4
+        end
+        local ui: *capi.MiloticCtx = kapi.milotic_kahlua_ui(kctx)
+
+        // Seed Kahlua SipHash with OS CSPRNG in live mode (deterministic in headless-ppm mode)
+        if (headless_ppm as u64) == 0 then
+            local seed_buf: [16]u8
+            if osrand.fill_bytes(&seed_buf[0], 16) == 16 then
+                local sp: *const u64 = (&seed_buf[0]) as *const u64
+                kapi.milotic_kahlua_seed(kctx, sp[0], sp[1])
+            end
+        end
+
+        // 4. Load stylesheets, UIML, embedded/CLI fonts & icons, and KBC1/Lua scripts
+        if (spec.default_css as u64) ~= 0 and spec.default_css_len > 0 then
+            capi.milotic_load_css(ui, spec.default_css, spec.default_css_len, 0 as *capi.MiloticDiagnostic)
+        end
+        if (spec.app_css as u64) ~= 0 and spec.app_css_len > 0 then
+            capi.milotic_append_css(ui, spec.app_css, spec.app_css_len, 0 as *capi.MiloticDiagnostic)
+        end
+        if (spec.uiml as u64) ~= 0 and spec.uiml_len > 0 then
+            capi.milotic_load_uiml(ui, spec.uiml, spec.uiml_len, 0 as *capi.MiloticDiagnostic)
+        end
+
+        // Fonts: CLI override wins over embedded .glyf
+        if (cli_fonts_path as u64) ~= 0 then
+            rt.ext_fonts_ptr = load_file_alloc(cli_fonts_path, &rt.ext_fonts_len, &rt.ext_fonts_cap)
+            if (rt.ext_fonts_ptr as u64) ~= 0 then
+                capi.milotic_load_fonts_glyf(ui, rt.ext_fonts_ptr, rt.ext_fonts_len)
+            end
+        elseif (spec.fonts_glyf as u64) ~= 0 and spec.fonts_glyf_len > 0 then
+            capi.milotic_load_fonts_glyf(ui, spec.fonts_glyf, spec.fonts_glyf_len)
+        end
+
+        // Icons: CLI override wins over embedded .vpk
+        if (cli_icons_path as u64) ~= 0 then
+            rt.ext_icons_ptr = load_file_alloc(cli_icons_path, &rt.ext_icons_len, &rt.ext_icons_cap)
+            if (rt.ext_icons_ptr as u64) ~= 0 then
+                capi.milotic_load_icons_vpk(ui, rt.ext_icons_ptr, rt.ext_icons_len)
+            end
+        elseif (spec.icons_vpk as u64) ~= 0 and spec.icons_vpk_len > 0 then
+            capi.milotic_load_icons_vpk(ui, spec.icons_vpk, spec.icons_vpk_len)
+        end
+
+        // Configure Chrome Mode (CSD or Native OS SSD)
+        local win_ssd_flag: u32 = apply_chrome_mode(ui, rt.chrome_mode, spec.platform_id)
+
+        // Execute SDK prelude + app script (zero-copy KBC1 if "KBC1", else Lua source)
+        if run_script(kctx, spec.sdk_script, spec.sdk_script_len) ~= 0 then
+            // Error toast is already surfaced; continue so developer sees it
+        end
+        if run_script(kctx, spec.app_script, spec.app_script_len) ~= 0 then
+            // Error toast is already surfaced
+        end
+
+        if rt.theme_forced ~= 0 then
+            capi.milotic_set_appearance(ui, rt.forced_theme, 0, 0)
+        end
+
+        // 5. Fast deterministic --headless-ppm path (zero display server required!)
+        if (headless_ppm as u64) ~= 0 then
+            capi.milotic_set_reduce_motion(ui, 1)
+            local exit_rc: i64 = 0
+            if ensure_fb(rt, win_w, win_h) then
+                kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
+                kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, win_w as i32, win_h as i32, win_w as i32)
+                if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
+                    exit_rc = 6
+                end
+            else
+                exit_rc = 5
+            end
+            if (rt.fb_ptr as u64) ~= 0 then osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize) end
+            if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
+            if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
+            osvm.free(arena_mem, arena_alloc as usize)
+            osvm.free(rt_mem, rt_sz as usize)
+            return exit_rc
+        end
+
+        // 6. Open Native OS Window via std/os/window.asm (Wayland / X11 / macOS / Win32)
+        rt.win.backend_storage = spec.win_backend_ptr as u64
+        rt.win.backend_bytes = spec.win_backend_bytes
+
+        local cfg_flags: u32 = wabi.WIN_CFG_NO_ESC_QUIT | win_ssd_flag
+        if rt.theme_forced ~= 0 and rt.forced_theme == 1 then
+            cfg_flags |= wabi.WIN_CFG_DARK_MODE
+        end
+
+        local wcfg: wabi.WinConfig = {
+            size = sizeof(wabi.WinConfig) as u32,
+            flags = cfg_flags,
+            width = win_w,
+            height = win_h,
+            title_utf8_z = spec.title_z as u64,
+            app_id_utf8_z = spec.app_id_z as u64,
+            platform_ctx = spec.platform_ctx,
+            backdrop = wabi.WIN_BLUR_NONE,
+            titlebar_h = 38,
+        }
+
+        if oswin.open(&rt.win, &wcfg, &rt.evq) < 0 then
+            if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
+            if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
+            osvm.free(arena_mem, arena_alloc as usize)
+            osvm.free(rt_mem, rt_sz as usize)
+            return 7
+        end
+
+        // Optional platform post-open hook (e.g. Darwin mac.set_ext_procs)
+        if spec.after_open_hook ~= 0 then
+            local hook: function(*u8) = spec.after_open_hook as function(*u8)
+            hook(spec.win_backend_ptr)
+        end
+
+        // Initial HiDPI scale & OS appearance probe
+        local sc: u32 = oswin.backing_scale(&rt.win)
+        if sc >= 128 then rt.scale_q8 = sc end
+        capi.milotic_set_scale(ui, rt.scale_q8 << 8, 100)
+
+        local now_ns: u64 = ostime.clock_monotonic_ns()
+        sync_os_appearance(rt, kctx, ui, now_ns, false)
+        drain_ui_and_kahlua(rt, kctx, ui, now_ns)
+        rt.need_present = 1
+
+        // 7. 0%-Idle Tickless Desktop Event Loop
+        while rt.running ~= 0 do
+            now_ns = ostime.clock_monotonic_ns()
+
+            // Fire due Lua interval timer
+            if rt.interval_ms > 0 and rt.interval_next_ns > 0 and now_ns >= rt.interval_next_ns then
+                rt.interval_next_ns = now_ns + ((rt.interval_ms as u64) * 1000000)
+                kapi.milotic_kahlua_fire_interval(kctx)
+                drain_ui_and_kahlua(rt, kctx, ui, now_ns)
+                rt.need_present = 1
+            end
+
+            // Fire due toast auto-dismiss timer
+            if rt.toast_deadline_ns > 0 and now_ns >= rt.toast_deadline_ns then
+                rt.toast_deadline_ns = 0
+                kapi.milotic_kahlua_dismiss_toast(kctx)
+                rt.need_present = 1
+            end
+
+            // Sync client dimensions, tick Milotic & paint if visible and dirty
+            local cw: u32 = rt.win.client_w
+            local ch: u32 = rt.win.client_h
+            if cw > 0 and ch > 0 then
+                local vp_w_pt: i32 = px_to_pt(cw as i32, rt.scale_q8)
+                local vp_h_pt: i32 = px_to_pt(ch as i32, rt.scale_q8)
+                if vp_w_pt < 1 then vp_w_pt = 1 end
+                if vp_h_pt < 1 then vp_h_pt = 1 end
+
+                local tflags: u32 = kapi.milotic_kahlua_tick(kctx, vp_w_pt, vp_h_pt, now_ns)
+                if (tflags & capi.FRAME_CURSOR_CHANGED) ~= 0 then
+                    sync_cursor_and_capture(rt, ui)
+                end
+
+                if (tflags & capi.FRAME_REDRAW) ~= 0 or rt.need_present ~= 0 then
+                    if ensure_fb(rt, cw, ch) then
+                        kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, cw as i32, ch as i32, cw as i32)
+                        local surf: wabi.Surface = {
+                            pixels = rt.fb_ptr as u64,
+                            width = cw,
+                            height = ch,
+                            stride_bytes = cw * 4,
+                            _reserved = 0,
+                            byte_len = (cw as u64) * (ch as u64) * 4,
+                        }
+                        local pflags: u32 = wabi.WIN_PRESENT_DEFAULT
+                        if rt.chrome_mode == CHROME_NATIVE_SSD then
+                            pflags = wabi.WIN_PRESENT_OPAQUE
+                        end
+                        oswin.present(&rt.win, &surf, 0 as *const wabi.DamageRect, pflags)
+                        rt.need_present = 0
+                    end
+                end
+            end
+
+            sync_cursor_and_capture(rt, ui)
+            if rt.running == 0 then break end
+
+            // Compute exact 0%-idle wait deadline across Milotic animations, interval & toast timers
+            now_ns = ostime.clock_monotonic_ns()
+            local wait_ns: u64 = capi.milotic_next_anim_delay_ns(ui, now_ns)
+            if rt.interval_ms > 0 and rt.interval_next_ns > 0 then
+                local rem: u64 = 1
+                if rt.interval_next_ns > now_ns then rem = rt.interval_next_ns - now_ns end
+                if wait_ns == 0 or rem < wait_ns then wait_ns = rem end
+            end
+            if rt.toast_deadline_ns > 0 then
+                local rem: u64 = 1
+                if rt.toast_deadline_ns > now_ns then rem = rt.toast_deadline_ns - now_ns end
+                if wait_ns == 0 or rem < wait_ns then wait_ns = rem end
+            end
+
+            // Block with 0% idle CPU until OS event or next animation/timer deadline
+            local wrc: i64 = oswin.wait_events(&rt.win, wait_ns)
+            if wrc == wabi.WIN_ECLOSED then
+                rt.running = 0
+                break
+            end
+            if oswin.pump(&rt.win) == wabi.WIN_ECLOSED then
+                rt.running = 0
+                break
+            end
+            oswin.check_resize(&rt.win, 16384, 16384)
+
+            // Drain all queued OS events
+            local iev: wabi.InputEvent
+            local had_events: u32 = 0
+            while oswin.next_event(&rt.win, &iev) > 0 do
+                had_events = 1
+                if iev.kind == wabi.EV_CLOSE then
+                    rt.running = 0
+                elseif iev.kind == wabi.EV_EXPOSE then
+                    rt.need_present = 1
+                elseif iev.kind == wabi.EV_FOCUS then
+                    local is_back: u32 = 1
+                    if (iev.flags & 1) ~= 0 then is_back = 0 end
+                    capi.milotic_set_backdrop(ui, is_back)
+                elseif iev.kind == wabi.EV_STATE then
+                    local is_max: u32 = 0
+                    if (iev.flags & wabi.WIN_STATE_MAXIMIZED) ~= 0 then is_max = 1 end
+                    capi.milotic_set_maximized(ui, is_max)
+                    rt.need_present = 1
+                elseif iev.kind == wabi.EV_RESIZE then
+                    if iev.c >= 128 then
+                        rt.scale_q8 = iev.c as u32
+                        capi.milotic_set_scale(ui, rt.scale_q8 << 8, 100)
+                    end
+                    local nw_pt: i32 = px_to_pt(iev.a, rt.scale_q8)
+                    local nh_pt: i32 = px_to_pt(iev.b, rt.scale_q8)
+                    kapi.milotic_kahlua_notify_resize(kctx, nw_pt, nh_pt)
+                    rt.need_present = 1
+                elseif iev.kind == wabi.EV_APPEARANCE then
+                    sync_os_appearance(rt, kctx, ui, ostime.clock_monotonic_ns(), true)
+                elseif iev.kind == wabi.EV_POINTER_MOTION then
+                    local x_pt: i32 = px_to_pt(iev.a, rt.scale_q8)
+                    local y_pt: i32 = px_to_pt(iev.b, rt.scale_q8)
+                    rt.last_x_pt = x_pt
+                    rt.last_y_pt = y_pt
+                    capi.milotic_pointer_move(ui, x_pt, y_pt)
+                elseif iev.kind == wabi.EV_POINTER_LEAVE then
+                    capi.milotic_pointer_leave(ui)
+                elseif iev.kind == wabi.EV_POINTER_BUTTON then
+                    local x_pt: i32 = px_to_pt(iev.a, rt.scale_q8)
+                    local y_pt: i32 = px_to_pt(iev.b, rt.scale_q8)
+                    rt.last_x_pt = x_pt
+                    rt.last_y_pt = y_pt
+                    // Translate wabi BTN_LEFT=1, BTN_MIDDLE=2, BTN_RIGHT=3 -> Milotic PRIMARY=1, SECONDARY=2, MIDDLE=3
+                    local mbtn: u32 = 0
+                    if iev.c == wabi.BTN_LEFT then
+                        mbtn = 1
+                    elseif iev.c == wabi.BTN_RIGHT then
+                        mbtn = 2
+                    elseif iev.c == wabi.BTN_MIDDLE then
+                        mbtn = 3
+                    end
+                    if mbtn ~= 0 then
+                        local is_down: u32 = 0
+                        if (iev.flags & wabi.EVF_PRESS) ~= 0 then
+                            is_down = 1
+                            // Defensive focus recovery if compositor dropped wl_keyboard.enter
+                            if ui.tree.backdrop ~= 0 then
+                                capi.milotic_set_backdrop(ui, 0)
+                            end
+                        end
+                        capi.milotic_pointer_button(ui, x_pt, y_pt, mbtn, is_down)
+                        drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
+                    end
+                elseif iev.kind == wabi.EV_POINTER_AXIS then
+                    capi.milotic_scroll(ui, rt.last_x_pt, rt.last_y_pt, iev.b, iev.a)
+                elseif iev.kind == wabi.EV_KEY then
+                    local hid: u32 = evdev_to_hid(iev.a)
+                    local mods: u32 = (iev.b as u32) & (~(2 as u32))
+                    local is_down: u32 = 0
+                    if (iev.flags & (wabi.EVF_PRESS | wabi.EVF_REPEAT)) ~= 0 then is_down = 1 end
+                    if hid ~= 0 then
+                        // Pass utf32=0 here; printable text arrives cleanly via EV_TEXT across all 3 OSes
+                        capi.milotic_key(ui, hid, 0, mods, is_down)
+                        drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
+                    end
+                elseif iev.kind == wabi.EV_TEXT then
+                    local cp: u32 = iev.a as u32
+                    local mods: u32 = (iev.b as u32) & (~(2 as u32))
+                    if cp >= 32 then
+                        // Avoid Space double-toggling buttons (EV_KEY(HID_SPACE) already handled non-text activation)
+                        if cp ~= 32 or is_text_input_focused(ui) then
+                            capi.milotic_key(ui, 0, cp, mods, 1)
+                            drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
+                        end
+                    end
+                end
+            end
+
+            if had_events ~= 0 then
+                drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
+                kapi.milotic_kahlua_gc_step(kctx, DEF_GC_FRAME_WORK)
+            end
+        end
+
+        // 8. Clean Shutdown
+        oswin.close(&rt.win)
+        if (rt.fb_ptr as u64) ~= 0 then osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize) end
+        if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
+        if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
+        osvm.free(arena_mem, arena_alloc as usize)
+        osvm.free(rt_mem, rt_sz as usize)
+        return 0
+    end
+
+end

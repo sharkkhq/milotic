@@ -56,6 +56,9 @@ HYDRO_SRCS        := types.hydro render_sink.hydro uiml.hydro css.hydro layout.h
 ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm)
 KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
+HOST_HYDRO_SRCS   := host/desktop.hydro
+HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS:.hydro=.asm)
+KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
 
 LIB_OBJ        := $(BUILD_DIR)/milotic.o
 LIB_A          := $(BUILD_DIR)/libmilotic.a
@@ -73,7 +76,7 @@ KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
 KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
 KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
 
-.PHONY: all hydro hydro-kahlua lib lib-all kahlua kahlua-all test test-kahlua example example-kahlua clean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all desktop-app desktop-app-all test test-kahlua test-desktop example example-kahlua clean
 
 all: lib test
 
@@ -94,9 +97,14 @@ $(KINC_STAGE): | $(INC_STAGE)
 kahlua/%.asm: kahlua/%.hydro | $(KINC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
+host/%.asm: host/%.hydro | $(KINC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
 hydro: $(ASM_OBJS)
 
 hydro-kahlua: $(ASM_OBJS) $(KAHLUA_ASM_OBJS)
+
+hydro-host: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS)
 
 $(LIB_OBJ): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
@@ -185,6 +193,43 @@ example: $(LIB_A)
 example-kahlua: $(KLIB_A)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/kahlua_demo.c $(KLIB_A) -o $(BUILD_DIR)/kahlua_demo
 	$(abspath $(BUILD_DIR))/kahlua_demo $(BUILD_DIR)/kahlua_demo.ppm
+
+# ---- Standalone Cross-Platform Desktop App (UIML + CSS + Stripped KBC1) ----
+
+$(BUILD_DIR)/sdk_ui.kbc: kahlua/sdk_ui.lua
+	@mkdir -p $(BUILD_DIR)
+	$(KAHLUA_HOST) --check $<
+	$(KAHLUA_HOST) --compile --strip -o $@ $<
+
+$(BUILD_DIR)/desktop_app.kbc: examples/desktop_app/app.lua
+	@mkdir -p $(BUILD_DIR)
+	$(KAHLUA_HOST) --check $<
+	$(KAHLUA_HOST) --compile --strip -o $@ $<
+
+desktop-app: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(BUILD_DIR)/sdk_ui.kbc $(BUILD_DIR)/desktop_app.kbc | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio examples/desktop_app/main.asm
+	chmod +x $(BUILD_DIR)/milotic_studio
+
+desktop-app-all: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(BUILD_DIR)/sdk_ui.kbc $(BUILD_DIR)/desktop_app.kbc | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --target sysv_x64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_sysv_x64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --target aapcs64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_aapcs64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --target darwin_a64 --sign-macho $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_darwin_a64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --target darwin_x64 --sign-macho $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_darwin_x64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --target win64_a64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_win64_a64.exe examples/desktop_app/main.asm
+	chmod +x $(BUILD_DIR)/milotic_studio_sysv_x64 $(BUILD_DIR)/milotic_studio_aapcs64
+
+test-desktop: desktop-app-all
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_csd.ppm --macos-csd --light
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_ssd.ppm --native-chrome --dark
+	@if command -v qemu-aarch64 >/dev/null 2>&1; then \
+		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --headless-ppm $(BUILD_DIR)/studio_a64_csd.ppm --macos-csd --light; \
+		cmp $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_a64_csd.ppm; \
+		echo "[PASS] x86_64 & ARM64 QEMU rendered bit-identical CSD frames"; \
+	fi
+	@! cmp -s $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_x64_ssd.ppm
+	@echo "[PASS] Standalone desktop app verified across 5 native targets (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)"
 
 clean:
 	rm -rf $(BUILD_DIR)

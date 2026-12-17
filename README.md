@@ -17,11 +17,12 @@
 | `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro` | Portable Hydro UI toolkit core (+ precompiled `.asm` outputs) |
 | `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
 | `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, Kahlua-free) |
-| `kahlua/bridge.hydro`, `kahlua/sdk_ui.lua`, `kahlua/c_kahlua_*.{hydro,asm}`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) |
+| `kahlua/bridge.hydro`, `kahlua/sdk_ui.lua`, `kahlua/c_kahlua_*.{hydro,asm}`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) with zero-copy stripped `KBC1` bytecode support |
+| `host/desktop.hydro`, `host/app_spine.asm`, `host/os_bridge.asm`, `tools/pack.sh` | Cross-platform standalone native desktop runner & packager (Linux Wayland/X11, macOS AppKit/Mach-O, Windows Win32/DWM PE32+) with optional custom CSD or native OS SSD chrome |
 | `docs/uiml-and-css.md` | Normative UIML v1 & Scoped CSS v1 specification |
 | `docs/porting.md` | Platform porting guide (Linux/Wayland/X11/SDL, macOS, Windows, bare-metal) |
 | `tests/c_api_test.c`, `tests/c_kahlua_test.c` | Standalone C verification suites (static PIE + shared `.so`) |
-| `examples/render_ppm.c`, `examples/kahlua_demo.c` | Zero-dependency C examples (pure UI & Kahlua Lua 5.5 driven) |
+| `examples/render_ppm.c`, `examples/kahlua_demo.c`, `examples/desktop_app/` | Zero-dependency C examples & packaged Ruby-style desktop app (UIML + CSS + stripped KBC1) |
 
 ## Standalone Quickstart (C / Rust / Any OS)
 
@@ -36,6 +37,14 @@ make kahlua-all test-kahlua GFX_DIR=../gfx VEX_DIR=../vex KAHLUA_DIR=../kahlua
 
 # 3. Render zero-asset demo PPM images
 make example example-kahlua GFX_DIR=../gfx VEX_DIR=../vex KAHLUA_DIR=../kahlua
+
+# 4. Build & verify standalone cross-OS desktop app (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)
+make test-desktop
+
+# 5. Package any UIML + CSS + Kahlua Lua app into native standalone binaries (CSD or native OS chrome)
+./tools/pack.sh --uiml examples/desktop_app/app.uiml --css examples/desktop_app/app.css \
+    --lua examples/desktop_app/app.lua --title "Milotic Studio" \
+    --chrome auto --target all --macos-bundle -o build/milotic_studio
 ```
 
 Minimal C host loop:

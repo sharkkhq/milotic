@@ -1,0 +1,62 @@
+<window title="Milotic Studio" width="780" height="520" resizable="true">
+  <header-bar id="hb">
+    <mode-buttons id="nav-tabs" slot="center" items="Controls|Appearance|About" on-change="on_tab"/>
+    <button id="btn-toast" slot="end" class="suggested" on-click="on_toast">Toast</button>
+  </header-bar>
+  <stack id="pages" active="page-controls">
+    <box id="page-controls" class="content-area spaced">
+      <label class="title-2">Milotic Cross-Platform App</label>
+      <label id="lbl-sub" class="dim-label">Packaged from UIML + CSS + stripped KBC1 bytecode — custom CSD or native OS chrome.</label>
+      <box class="card spaced">
+        <box class="row spaced">
+          <button id="btn-inc" class="suggested" on-click="on_inc">Increment</button>
+          <label id="lbl-count" class="heading">Count: 0</label>
+          <switch id="sw-dark" on-toggle="on_dark"/>
+          <label>Dark Mode</label>
+        </box>
+        <box class="row spaced">
+          <label class="heading">Slider</label>
+          <slider id="sl-val" min="0" max="100" value="42" on-change="on_slider"/>
+          <label id="lbl-sl">42%</label>
+        </box>
+        <box class="row spaced">
+          <text-field id="tf-note" placeholder="Type here..." on-input="on_note" on-submit="on_note_submit"/>
+          <button id="btn-browse" on-click="on_browse">Browse...</button>
+        </box>
+        <label id="lbl-echo" class="dim-label">Ready.</label>
+      </box>
+      <box id="swatch-card" class="card"/>
+    </box>
+
+    <box id="page-appearance" class="content-area spaced">
+      <label class="title-2">HeaderBar &amp; Theme Controls</label>
+      <label class="dim-label">Live CSD titlebar tinting and Aqua accent switching via Kahlua.</label>
+      <box class="card spaced">
+        <label class="heading">HeaderBar Tint</label>
+        <box class="row spaced">
+          <button id="btn-tint-none" on-click="on_tint_none">System</button>
+          <button id="btn-tint-cobalt" on-click="on_tint_cobalt">Cobalt</button>
+          <button id="btn-tint-ruby" on-click="on_tint_ruby">Ruby</button>
+          <button id="btn-tint-forest" on-click="on_tint_forest">Forest</button>
+        </box>
+        <label class="heading">Aqua Accent</label>
+        <box class="row spaced">
+          <button id="btn-acc-blue" on-click="on_acc_blue">Blue</button>
+          <button id="btn-acc-purple" on-click="on_acc_purple">Purple</button>
+          <button id="btn-acc-pink" on-click="on_acc_pink">Pink</button>
+          <button id="btn-acc-green" on-click="on_acc_green">Green</button>
+        </box>
+      </box>
+    </box>
+
+    <box id="page-about" class="content-area spaced">
+      <label class="title-2">About Milotic Studio</label>
+      <box class="card spaced">
+        <label class="heading">Single-Source Cross-OS Native Binary</label>
+        <label class="dim-label">Targets Linux (Wayland/X11), macOS (AppKit/Mach-O), and Windows (Win32/DWM PE64).</label>
+        <label class="dim-label">Zero libc, zero malloc, 0%-idle wait_events(), 12-bit linear-light rendering.</label>
+        <label class="dim-label">Pass --native-chrome for OS titlebar or --pantheon / --macos-csd / --win-csd for custom chrome.</label>
+      </box>
+    </box>
+  </stack>
+</window>
