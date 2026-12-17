@@ -5004,6 +5004,9 @@ region text
         local pushed_sheet_clip: bool = false
         if is_sheet then
             pushed_sheet_clip = sink.push_clip(ctx, 0, scrim_y, vpw, vph, &sheet_clip)
+            if not pushed_sheet_clip then
+                return
+            end
         end
 
         local rise_px: i32 = math.scale_q16(motion.lerp_i32(6, 0, q16), sc)
@@ -5201,6 +5204,9 @@ region text
         local pushed_sheet_clip: bool = false
         if is_sheet then
             pushed_sheet_clip = sink.push_clip(ctx, 0, scrim_y, vpw, vph, &sheet_clip)
+            if not pushed_sheet_clip then
+                return
+            end
         end
 
         local rise_px: i32 = math.scale_q16(motion.lerp_i32(6, 0, q16), sc)

@@ -282,10 +282,8 @@ region rodata, alloc, align=16
     emit mcss.rodata
     emit mlay.rodata
     emit mprev.rodata
-    emit mren.rodata
     emit milotic.rodata
     emit mbridge.rodata
-    emit klua.rodata
 end
 
 // ============================================================================
@@ -432,9 +430,11 @@ milotic_kahlua_init:
     emit mlay.text
     emit mprev.text
     emit mren.text
+    emit mren.rodata
     emit milotic.text
     emit capi.text
     emit klua.text
+    emit klua.rodata
     emit mbridge.text
     emit kapi.text
 end

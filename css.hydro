@@ -591,7 +591,7 @@ region text
         return resolve_color_tree(0 as *const types.Tree, sheet, cref, theme, accent)
     end
 
-    // Parse signed integer at p.pos; returns (val, ok)
+    // Parse signed integer at p.pos; returns (val, ok); rejects i32 overflow
     function parse_signed_int(p: *CssParser): (i32, bool)
         local neg: bool = false
         if p.pos < p.len and p.src[p.pos] == '-' then
@@ -601,14 +601,24 @@ region text
         if p.pos >= p.len or (not is_digit(p.src[p.pos])) then
             return 0, false
         end
-        local acc: i32 = 0
+        local acc: u64 = 0
+        local limit: u64 = 2147483647
+        if neg then limit = 2147483648 end
         while p.pos < p.len and is_digit(p.src[p.pos]) do
-            acc = (acc * 10) + ((advance(p) - '0') as i32)
+            local d: u64 = (advance(p) - '0') as u64
+            if acc > limit then
+                // Consume remaining digits so parser doesn't choke mid-number, then reject
+                continue
+            end
+            acc = (acc * 10) + d
+        end
+        if acc > limit then
+            return 0, false
         end
         if neg then
-            return -acc, true
+            return (-(acc as i64)) as i32, true
         end
-        return acc, true
+        return acc as i32, true
     end
 
     // Parse 0.0..1.0 decimal into 0..255 alpha/opacity byte; returns (byte_val, ok)
@@ -616,16 +626,19 @@ region text
         if p.pos >= p.len or (not is_digit(p.src[p.pos])) then
             return 0, false
         end
-        local whole: u32 = 0
+        local whole: u64 = 0
         while p.pos < p.len and is_digit(p.src[p.pos]) do
-            whole = (whole * 10) + ((advance(p) - '0') as u32)
+            local d: u64 = (advance(p) - '0') as u64
+            if whole <= 10 then
+                whole = (whole * 10) + d
+            end
         end
-        local frac: u32 = 0
-        local scale: u32 = 100
+        local frac: u64 = 0
+        local scale: u64 = 100
         if p.pos < p.len and p.src[p.pos] == '.' then
             advance(p)
             while p.pos < p.len and is_digit(p.src[p.pos]) do
-                local d: u32 = (advance(p) - '0') as u32
+                local d: u64 = (advance(p) - '0') as u64
                 if scale > 0 then
                     frac += d * scale
                     if scale == 100 then
@@ -638,14 +651,11 @@ region text
                 end
             end
         end
-        local milli: u32 = (whole * 1000) + frac
+        local milli: u64 = (whole * 1000) + frac
         if milli > 1000 then
             return 0, false
         end
-        // round(milli * 255 / 1000) using exact integer multiply-shift: (milli * 255 + 500) * 65536 / 1000 >> 16
-        // Simpler: exact (milli * 255 + 500) divided by 1000 via loop or multiply: 255/1000 = 0.255; (milli * 16712 + 32768) >> 16
-        // Verify: milli=0 -> 0; milli=500 -> (8356000+32768)>>16 = 128; milli=1000 -> (16712000+32768)>>16 = 255!
-        local a: u32 = ((milli * 16712) + 32768) >> 16
+        local a: u32 = (((milli as u32) * 16712) + 32768) >> 16
         if a > 255 then a = 255 end
         return a, true
     end
@@ -1363,6 +1373,7 @@ region text
                 end
             else
                 // Explicit tracks list: `<pt|fr> ...` up to 16
+                local stored_n: u32 = 0
                 while tr_n < 16 do
                     if not skip_ws_and_comments(p) then ok = false break end
                     if p.pos >= p.len or p.src[p.pos] == ';' or p.src[p.pos] == '}' then break end
@@ -1385,13 +1396,14 @@ region text
                         p.sheet.tracks[p.sheet.track_count as u64].kind = tkind
                         p.sheet.tracks[p.sheet.track_count as u64].val = tv
                         p.sheet.track_count += 1
+                        stored_n += 1
                     end
                     tr_n += 1
                 end
                 if tr_n == 0 then ok = false end
                 d.flags = tr_n as u16
                 d.v0 = tr_start as i32
-                d.v1 = tr_n as i32
+                d.v1 = stored_n as i32
                 d.v2 = 0
             end
 
@@ -1914,11 +1926,19 @@ region text
             return types.ERR_BOM
         end
 
+        local saved_rules: u32 = sheet.rule_count
+        local saved_decls: u32 = sheet.decl_count
+        local saved_tracks: u32 = sheet.track_count
+        local saved_tokens: u32 = sheet.token_count
         if overlay == 0 then
             sheet.rule_count = 0
             sheet.decl_count = 0
             sheet.track_count = 0
             sheet.token_count = 0
+            saved_rules = 0
+            saved_decls = 0
+            saved_tracks = 0
+            saved_tokens = 0
         end
         sheet.is_overlay = overlay
 
@@ -1950,6 +1970,10 @@ region text
         end
 
         if p.err ~= types.OK then
+            sheet.rule_count = saved_rules
+            sheet.decl_count = saved_decls
+            sheet.track_count = saved_tracks
+            sheet.token_count = saved_tokens
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
                 out_diag.line = p.line
@@ -2033,11 +2057,19 @@ region text
             local cnt: u32 = d.flags as u32
             if cnt > 16 then cnt = 16 end
             st.grid_col_count = cnt as u8
-            if (sheet.tracks as u64) ~= 0 and d.v1 > 0 then
+            if (sheet.tracks as u64) ~= 0 and d.v1 > 0 and d.v0 >= 0 then
+                local avail: u32 = d.v1 as u32
+                local fr_fallback: i32 = d.v2
+                if fr_fallback <= 0 then fr_fallback = 1 end
                 for k in 0 ..< cnt do
-                    local ti: u64 = ((d.v0 as u32) + k) as u64
-                    st.grid_cols[k as u64].kind = sheet.tracks[ti].kind
-                    st.grid_cols[k as u64].val = sheet.tracks[ti].val
+                    local ti: u32 = (d.v0 as u32) + k
+                    if k < avail and ti < sheet.track_cap then
+                        st.grid_cols[k as u64].kind = sheet.tracks[ti as u64].kind
+                        st.grid_cols[k as u64].val = sheet.tracks[ti as u64].val
+                    else
+                        st.grid_cols[k as u64].kind = types.TRACK_FR
+                        st.grid_cols[k as u64].val = fr_fallback
+                    end
                 end
             else
                 local fr_val: i32 = d.v2

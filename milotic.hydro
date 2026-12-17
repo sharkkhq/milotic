@@ -691,9 +691,15 @@ region text
             max_s = n.content_h - n.box_pt.h
             if max_s < 0 then max_s = 0 end
         end
-        motion.scroller_init(&slot.scroller, 0, max_s << 8)
-        motion.scroller_jump(&slot.scroller, cur_sy << 8)
+        motion.scroller_init(&slot.scroller, 0, clamp_scroll_q8(max_s))
+        motion.scroller_jump(&slot.scroller, clamp_scroll_q8(cur_sy))
         return slot
+    end
+
+    function clamp_scroll_q8(pt: i32): i32
+        if pt <= 0 then return 0 end
+        if pt > 0x7FFFFF then return 0x7FFFFF << 8 end
+        return pt << 8
     end
 
     function jump_scroll_anim_for_node(tree: *types.Tree, node_id: i32, scroll_y: i32)
@@ -703,8 +709,8 @@ region text
                 local n: *const types.Node = types.node_const(tree, node_id)
                 local max_s: i32 = n.content_h - n.box_pt.h
                 if max_s < 0 then max_s = 0 end
-                motion.scroller_set_bounds(&tree.scroll_anims[si as u64].scroller, 0, max_s << 8)
-                motion.scroller_jump(&tree.scroll_anims[si as u64].scroller, scroll_y << 8)
+                motion.scroller_set_bounds(&tree.scroll_anims[si as u64].scroller, 0, clamp_scroll_q8(max_s))
+                motion.scroller_jump(&tree.scroll_anims[si as u64].scroller, clamp_scroll_q8(scroll_y))
                 return
             end
         end
@@ -998,9 +1004,10 @@ region text
                     if dx_pt == 0 then
                         if delta_x > 0 then dx_pt = 1 else dx_pt = -1 end
                     end
-                    local nx: i32 = nx_node.scroll_x + dx_pt
-                    if nx < 0 then nx = 0 end
-                    if nx > max_sx then nx = max_sx end
+                    local nx64: i64 = (nx_node.scroll_x as i64) + (dx_pt as i64)
+                    if nx64 < 0 then nx64 = 0 end
+                    if nx64 > (max_sx as i64) then nx64 = max_sx as i64 end
+                    local nx: i32 = nx64 as i32
                     if nx ~= nx_node.scroll_x then
                         local old_x: i32 = nx_node.scroll_x
                         nx_node.scroll_x = nx
@@ -1340,22 +1347,27 @@ region text
 
         // 4. Tooltip hover-intent delay (260 ms) + fade & slide (100 ms in / 80 ms out)
         if tree.tooltip_pending_id >= 0 then
-            local el: u64 = 0
-            if now_ns > tree.tooltip_hover_ns then
-                el = now_ns - tree.tooltip_hover_ns
-            end
-            if el >= types.ANIM_TIP_DELAY_NS then
-                tree.tooltip_node_id = tree.tooltip_pending_id
+            if (tree.tooltip_pending_id as u32) >= tree.node_count or types.node_const(tree, tree.tooltip_pending_id).tag == types.Tag.None then
                 tree.tooltip_pending_id = -1
-                tree.tooltip_anim.anim_q16 = 0
-                tree.tooltip_anim.start_q16 = 0
-                tree.tooltip_anim.target_q16 = 65536
-                tree.tooltip_anim.closing = 0
-                tree.tooltip_anim.active = 1
-                tree.tooltip_anim.start_ns = now_ns
-                tree.tooltip_anim.dur_ns = types.ANIM_TIP_IN_NS
-                tree.dirty_full = 1
-                changed = 1
+            else
+                // Re-anchor hover timestamp on backward clock skew so tooltip never loops forever
+                if now_ns < tree.tooltip_hover_ns then
+                    tree.tooltip_hover_ns = now_ns
+                end
+                local el: u64 = now_ns - tree.tooltip_hover_ns
+                if el >= types.ANIM_TIP_DELAY_NS then
+                    tree.tooltip_node_id = tree.tooltip_pending_id
+                    tree.tooltip_pending_id = -1
+                    tree.tooltip_anim.anim_q16 = 0
+                    tree.tooltip_anim.start_q16 = 0
+                    tree.tooltip_anim.target_q16 = 65536
+                    tree.tooltip_anim.closing = 0
+                    tree.tooltip_anim.active = 1
+                    tree.tooltip_anim.start_ns = now_ns
+                    tree.tooltip_anim.dur_ns = types.ANIM_TIP_IN_NS
+                    tree.dirty_full = 1
+                    changed = 1
+                end
             end
         end
         if tick_overlay_anim(tree, &tree.tooltip_anim, now_ns, &changed) then
@@ -1444,9 +1456,14 @@ region text
 
                 local dt_ms: i32 = 16
                 if pv.anim_now_ns > 0 and now_ns > pv.anim_now_ns then
-                    dt_ms = math.divide_unsigned_64(now_ns - pv.anim_now_ns, 1000000) as i32
-                    if dt_ms < 1 then dt_ms = 1 end
-                    if dt_ms > 50 then dt_ms = 50 end
+                    local dt_u64: u64 = math.divide_unsigned_64(now_ns - pv.anim_now_ns, 1000000)
+                    if dt_u64 < 1 then
+                        dt_ms = 1
+                    elseif dt_u64 > 50 then
+                        dt_ms = 50
+                    else
+                        dt_ms = dt_u64 as i32
+                    end
                 end
                 local loop_on: bool = preview_needs_loop(pv)
                 if loop_on and pv.anim_start_ns == 0 then
@@ -1515,6 +1532,7 @@ region text
     end
 
     function i32_abs(v: i32): i32
+        if v == (-2147483647 - 1) then return 2147483647 end
         if v < 0 then return -v end
         return v
     end
@@ -1668,6 +1686,9 @@ region text
                 return types.EVENT_NONE
             end
             local fn: *types.Node = types.node_ptr(tree, target)
+            if fn.tag ~= types.Tag.TextField and fn.tag ~= types.Tag.SearchField then
+                return types.EVENT_NONE
+            end
             if kind == types.MENU_ITEM_TEXT_UNDO then
                 if (fn.state_flags & types.STATE_DISABLED) == 0 and text_undo(tree, target) then
                     return emit_event(tree, types.EVENT_INPUT, target, fn.value.len as i32, 0)
@@ -1978,18 +1999,20 @@ region text
         end
         local nv: i32 = sp.num_val
         if sp.style.direction == types.DIR_ROW then
-            nv = x_pt - sp.box_pt.x
+            local diff64: i64 = (x_pt as i64) - (sp.box_pt.x as i64)
             local max_v: i32 = sp.box_pt.w - types.SPLIT_MIN_PANE_PT
             if max_v < types.SPLIT_MIN_PANE_PT then max_v = types.SPLIT_MIN_PANE_PT end
-            if nv < types.SPLIT_MIN_PANE_PT then nv = types.SPLIT_MIN_PANE_PT end
-            if nv > max_v then nv = max_v end
+            if diff64 < (types.SPLIT_MIN_PANE_PT as i64) then diff64 = types.SPLIT_MIN_PANE_PT as i64 end
+            if diff64 > (max_v as i64) then diff64 = max_v as i64 end
+            nv = diff64 as i32
             tree.active_cursor = types.CURSOR_RESIZE_EW
         else
-            nv = y_pt - sp.box_pt.y
+            local diff64: i64 = (y_pt as i64) - (sp.box_pt.y as i64)
             local max_v: i32 = sp.box_pt.h - types.SPLIT_MIN_PANE_PT
             if max_v < types.SPLIT_MIN_PANE_PT then max_v = types.SPLIT_MIN_PANE_PT end
-            if nv < types.SPLIT_MIN_PANE_PT then nv = types.SPLIT_MIN_PANE_PT end
-            if nv > max_v then nv = max_v end
+            if diff64 < (types.SPLIT_MIN_PANE_PT as i64) then diff64 = types.SPLIT_MIN_PANE_PT as i64 end
+            if diff64 > (max_v as i64) then diff64 = max_v as i64 end
+            nv = diff64 as i32
             tree.active_cursor = types.CURSOR_RESIZE_NS
         end
         if nv ~= sp.num_val or (sp.widget_flags & types.WFLAG_CUSTOM_SPLIT) == 0 then
@@ -2376,16 +2399,17 @@ region text
         local track_x: i32 = n.box_pt.x + (types.SLIDER_KNOB_PT >> 1)
         local track_w: i32 = n.box_pt.w - types.SLIDER_KNOB_PT
         if track_w < 1 then track_w = 1 end
-        local rel: i32 = x_pt - track_x
-        if rel < 0 then rel = 0 end
-        if rel > track_w then rel = track_w end
-        local span_v: i32 = n.max_val - n.min_val
-        local nv: i32 = n.min_val
-        if span_v > 0 then
-            nv = n.min_val + (math.divide_signed_64(((rel as i64) * (span_v as i64)) + ((track_w >> 1) as i64), track_w as i64) as i32)
+        local rel64: i64 = (x_pt as i64) - (track_x as i64)
+        if rel64 < 0 then rel64 = 0 end
+        if rel64 > (track_w as i64) then rel64 = track_w as i64 end
+        local span64: i64 = (n.max_val as i64) - (n.min_val as i64)
+        local nv64: i64 = n.min_val as i64
+        if span64 > 0 then
+            nv64 = (n.min_val as i64) + math.divide_signed_64((rel64 * span64) + ((track_w >> 1) as i64), track_w as i64)
         end
-        if nv < n.min_val then nv = n.min_val end
-        if nv > n.max_val then nv = n.max_val end
+        if nv64 < (n.min_val as i64) then nv64 = n.min_val as i64 end
+        if nv64 > (n.max_val as i64) then nv64 = n.max_val as i64 end
+        local nv: i32 = nv64 as i32
         if nv ~= n.num_val then
             n.num_val = nv
             types.mark_dirty(tree, node_id)
@@ -3874,14 +3898,16 @@ region text
                 local step: i32 = pn.step_val
                 if step <= 0 then step = 1 end
                 if x_pt >= right_edge - types.SPIN_BTN_W_PT then
-                    local nv: i32 = pn.num_val + step
-                    if nv > pn.max_val then nv = pn.max_val end
+                    local nv64: i64 = (pn.num_val as i64) + (step as i64)
+                    if nv64 > (pn.max_val as i64) then nv64 = pn.max_val as i64 end
+                    local nv: i32 = nv64 as i32
                     pn.num_val = nv
                     types.mark_dirty(tree, pid)
                     return emit_event(tree, types.EVENT_CHANGE, pid, nv, 0)
                 elseif x_pt >= right_edge - (types.SPIN_BTN_W_PT << 1) then
-                    local nv: i32 = pn.num_val - step
-                    if nv < pn.min_val then nv = pn.min_val end
+                    local nv64: i64 = (pn.num_val as i64) - (step as i64)
+                    if nv64 < (pn.min_val as i64) then nv64 = pn.min_val as i64 end
+                    local nv: i32 = nv64 as i32
                     pn.num_val = nv
                     types.mark_dirty(tree, pid)
                     return emit_event(tree, types.EVENT_CHANGE, pid, nv, 0)
@@ -4434,9 +4460,10 @@ region text
                     elseif fn.tag == types.Tag.Slider or fn.tag == types.Tag.SpinButton then
                         local step: i32 = fn.step_val
                         if step <= 0 then step = 1 end
-                        local nv: i32 = fn.num_val + (delta * step)
-                        if nv < fn.min_val then nv = fn.min_val end
-                        if nv > fn.max_val then nv = fn.max_val end
+                        local nv64: i64 = (fn.num_val as i64) + ((delta as i64) * (step as i64))
+                        if nv64 < (fn.min_val as i64) then nv64 = fn.min_val as i64 end
+                        if nv64 > (fn.max_val as i64) then nv64 = fn.max_val as i64 end
+                        local nv: i32 = nv64 as i32
                         if nv ~= fn.num_val then
                             fn.num_val = nv
                             types.mark_dirty(tree, fid)

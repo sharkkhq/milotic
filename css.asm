@@ -681,24 +681,30 @@ is_lower:
         // @loc css.hydro:95
             t0 := r_s0
             t1 = 97
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L0
+                goto .L1
             end
             t0 := r_s0
             t1 = 122
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L0:
+            .L1:
             r0 := t0
-        .ret:
+        .L0:
         end
         ret
     end
@@ -718,24 +724,30 @@ is_upper:
         // @loc css.hydro:99
             t0 := r_s0
             t1 = 65
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L1
+                goto .L3
             end
             t0 := r_s0
             t1 = 90
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L1:
+            .L3:
             r0 := t0
-        .ret:
+        .L2:
         end
         ret
     end
@@ -755,24 +767,30 @@ is_digit:
         // @loc css.hydro:103
             t0 := r_s0
             t1 = 48
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L2
+                goto .L5
             end
             t0 := r_s0
             t1 = 57
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L2:
+            .L5:
             r0 := t0
-        .ret:
+        .L4:
         end
         ret
     end
@@ -792,68 +810,86 @@ is_ident_start:
         // @loc css.hydro:107
             t0 := r_s0
             t1 = 97
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L6
+                goto .L10
             end
             t0 := r_s0
             t1 = 122
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L6:
+            .L10:
             if t0 ~= 0 then
-                goto .L5
+                goto .L9
             end
             t0 := r_s0
             t1 = 65
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L7
+                goto .L11
             end
             t0 := r_s0
             t1 = 90
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L7:
-            .L5:
+            .L11:
+            .L9:
             if t0 ~= 0 then
-                goto .L4
+                goto .L8
             end
             t0 := r_s0
             t1 = 95
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L4:
+            .L8:
             if t0 ~= 0 then
-                goto .L3
+                goto .L7
             end
             t0 := r_s0
             t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L3:
+            .L7:
             r0 := t0
-        .ret:
+        .L6:
         end
         ret
     end
@@ -873,90 +909,114 @@ is_ident_cont:
         // @loc css.hydro:111
             t0 := r_s0
             t1 = 97
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L12
+                goto .L17
             end
             t0 := r_s0
             t1 = 122
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L12:
+            .L17:
             if t0 ~= 0 then
-                goto .L11
+                goto .L16
             end
             t0 := r_s0
             t1 = 65
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L13
+                goto .L18
             end
             t0 := r_s0
             t1 = 90
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L13:
-            .L11:
+            .L18:
+            .L16:
             if t0 ~= 0 then
-                goto .L10
+                goto .L15
             end
             t0 := r_s0
             t1 = 48
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L14
+                goto .L19
             end
             t0 := r_s0
             t1 = 57
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ls
+            elseif_arch x86
+                cmp @t0, @t1
+                setbe r10b
+                movzx @t0:32, r10b
             end
-            .L14:
-            .L10:
+            .L19:
+            .L15:
             if t0 ~= 0 then
-                goto .L9
+                goto .L14
             end
             t0 := r_s0
             t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L9:
+            .L14:
             if t0 ~= 0 then
-                goto .L8
+                goto .L13
             end
             t0 := r_s0
             t1 = 95
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L8:
+            .L13:
             r0 := t0
-        .ret:
+        .L12:
         end
         ret
     end
@@ -976,35 +1036,44 @@ is_ws:
         // @loc css.hydro:115
             t0 := r_s0
             t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 ~= 0 then
-                goto .L16
+                goto .L22
             end
             t0 := r_s0
             t1 = 9
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L16:
+            .L22:
             if t0 ~= 0 then
-                goto .L15
+                goto .L21
             end
             t0 := r_s0
             t1 = 10
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L15:
+            .L21:
             r0 := t0
-        .ret:
+        .L20:
         end
         ret
     end
@@ -1023,10 +1092,10 @@ hex_digit:
             r_s0 = zext8(r_s0)
         // @loc css.hydro:119
             if r_s0 <u 48 then
-                goto .L17
+                goto .L24
             end
             if r_s0 >u 57 then
-                goto .L17
+                goto .L24
             end
         // @loc css.hydro:120
             t0 := r_s0
@@ -1034,14 +1103,14 @@ hex_digit:
             t0 = zext8(t0)
             t0:32 := t0:32
             r0 := t0
-            goto .ret
-            .L17:
+            goto .L23
+            .L24:
         // @loc css.hydro:122
             if r_s0 <u 97 then
-                goto .L18
+                goto .L25
             end
             if r_s0 >u 102 then
-                goto .L18
+                goto .L25
             end
         // @loc css.hydro:123
             t0 := r_s0
@@ -1051,14 +1120,14 @@ hex_digit:
             t0 += 10
             t0:32 := t0:32
             r0 := t0
-            goto .ret
-            .L18:
+            goto .L23
+            .L25:
         // @loc css.hydro:125
             if r_s0 <u 65 then
-                goto .L19
+                goto .L26
             end
             if r_s0 >u 70 then
-                goto .L19
+                goto .L26
             end
         // @loc css.hydro:126
             t0 := r_s0
@@ -1068,12 +1137,12 @@ hex_digit:
             t0 += 10
             t0:32 := t0:32
             r0 := t0
-            goto .ret
-            .L19:
+            goto .L23
+            .L26:
         // @loc css.hydro:128
             t0 = 255
             r0 := t0
-        .ret:
+        .L23:
         end
         ret
     end
@@ -1099,42 +1168,30 @@ advance:
             t0 = mem8[t0]
             r_s1 := t0
         // @loc css.hydro:133
-            t0 := r_s0
-            t0 += 16
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
+            mem64[r_s0 + 16] = t0
         // @loc css.hydro:134
             if r_s1 == 10 then
         // @loc css.hydro:135
-            t0 := r_s0
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 24]
             t0 += 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 24] = t0
         // @loc css.hydro:136
             t0 = 1
             mem32[r_s0 + 28] = t0
             else
         // @loc css.hydro:138
-            t0 := r_s0
-            t0 += 28
-            mem64[stack + frame.e0] = t0
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 28]
             t0 += 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 28] = t0
             end
         // @loc css.hydro:140
             t0 := r_s1
             r0 := t0
-        .ret:
+        .L27:
         end
         ret
     end
@@ -1153,14 +1210,14 @@ skip_ws_and_comments:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
         // @loc css.hydro:144
-            .L20:
+            .L29:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L21
+                goto .L30
             end
         // @loc css.hydro:145
             t0 = mem64[r_s0]
@@ -1178,30 +1235,30 @@ skip_ws_and_comments:
         // @loc css.hydro:148
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L28
             end
         // @loc css.hydro:150
             if r_s2 == 32 then
-                goto .L23
+                goto .L32
             end
             if r_s2 == 9 then
-                goto .L23
+                goto .L32
             end
             if r_s2 ~= 10 then
-                goto .L22
+                goto .L31
             end
-            .L23:
+            .L32:
         // @loc css.hydro:151
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
         // @loc css.hydro:152
-            goto .L20
-            .L22:
+            goto .L29
+            .L31:
         // @loc css.hydro:155
             if r_s2 ~= 47 then
-                goto .L24
+                goto .L33
             end
             t0 = mem64[r_s0 + 16]
             t0 += 1
@@ -1210,7 +1267,7 @@ skip_ws_and_comments:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L24
+                goto .L33
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -1220,7 +1277,7 @@ skip_ws_and_comments:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 42 then
-                goto .L24
+                goto .L33
             end
         // @loc css.hydro:156
             a0 := r_s0
@@ -1235,7 +1292,7 @@ skip_ws_and_comments:
         // @loc css.hydro:158
             r_s1 = 0
         // @loc css.hydro:159
-            .L25:
+            .L34:
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -1243,7 +1300,7 @@ skip_ws_and_comments:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L26
+                goto .L35
             end
         // @loc css.hydro:160
             t0 = mem64[r_s0]
@@ -1259,7 +1316,7 @@ skip_ws_and_comments:
         // @loc css.hydro:162
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L28
             end
         // @loc css.hydro:164
             t0 = mem64[r_s0]
@@ -1269,7 +1326,7 @@ skip_ws_and_comments:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 42 then
-                goto .L27
+                goto .L36
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -1279,7 +1336,7 @@ skip_ws_and_comments:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 47 then
-                goto .L27
+                goto .L36
             end
         // @loc css.hydro:165
             a0 := r_s0
@@ -1294,18 +1351,18 @@ skip_ws_and_comments:
         // @loc css.hydro:167
             r_s1 = 1
         // @loc css.hydro:168
-            goto .L26
-            .L27:
+            goto .L35
+            .L36:
         // @loc css.hydro:170
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-            goto .L25
-            .L26:
+            goto .L34
+            .L35:
         // @loc css.hydro:172
             if r_s1 ~= 0 then
-                goto .L28
+                goto .L37
             end
         // @loc css.hydro:173
             t0 = 5
@@ -1313,19 +1370,19 @@ skip_ws_and_comments:
         // @loc css.hydro:174
             t0 = 0
             r0 := t0
-            goto .ret
-            .L28:
+            goto .L28
+            .L37:
         // @loc css.hydro:176
-            goto .L20
-            .L24:
+            goto .L29
+            .L33:
         // @loc css.hydro:178
-            goto .L21
-            goto .L20
-            .L21:
+            goto .L30
+            goto .L29
+            .L30:
         // @loc css.hydro:180
             t0 = 1
             r0 := t0
-        .ret:
+        .L28:
         end
         ret
     end
@@ -1343,14 +1400,14 @@ skip_ws_only:
         frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
         // @loc css.hydro:185
-            .L29:
+            .L39:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L30
+                goto .L40
             end
         // @loc css.hydro:186
             t0 = mem64[r_s0]
@@ -1368,35 +1425,35 @@ skip_ws_only:
         // @loc css.hydro:189
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L38
             end
         // @loc css.hydro:191
             if r_s1 == 32 then
-                goto .L32
+                goto .L42
             end
             if r_s1 == 9 then
-                goto .L32
+                goto .L42
             end
             if r_s1 ~= 10 then
-                goto .L31
+                goto .L41
             end
-            .L32:
+            .L42:
         // @loc css.hydro:192
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-            goto .L33
-            .L31:
+            goto .L43
+            .L41:
         // @loc css.hydro:194
-            goto .L30
-            .L33:
-            goto .L29
-            .L30:
+            goto .L40
+            .L43:
+            goto .L39
+            .L40:
         // @loc css.hydro:197
             t0 = 1
             r0 := t0
-        .ret:
+        .L38:
         end
         ret
     end
@@ -1423,7 +1480,7 @@ parse_ident:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L35
+                goto .L46
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -1435,31 +1492,31 @@ parse_ident:
             invoke is_ident_start
             t0 := r0
             if t0 ~= 0 then
-                goto .L34
+                goto .L45
             end
-            .L35:
+            .L46:
         // @loc css.hydro:203
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L34:
+            goto .L44
+            .L45:
         // @loc css.hydro:205
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
         // @loc css.hydro:206
-            .L36:
+            .L47:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L37
+                goto .L48
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -1471,15 +1528,15 @@ parse_ident:
             invoke is_ident_cont
             t0 := r0
             if t0 == 0 then
-                goto .L37
+                goto .L48
             end
         // @loc css.hydro:207
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-            goto .L36
-            .L37:
+            goto .L47
+            .L48:
         // @loc css.hydro:209
             t0 := r_s1
             mem64[stack + frame.e0] = t0
@@ -1487,7 +1544,7 @@ parse_ident:
             t0 -= r_s1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+        .L44:
         end
         ret
     end
@@ -1508,17 +1565,17 @@ lookup_builtin_token:
             r_s0 := a1
         // @loc css.hydro:213
             if r_s0 <u 6 then
-                goto .L39
+                goto .L51
             end
             if r_s0 <=u 24 then
-                goto .L38
+                goto .L50
             end
-            .L39:
+            .L51:
         // @loc css.hydro:214
             t0 = 0
             r0 := t0
-            goto .ret
-            .L38:
+            goto .L49
+            .L50:
         // @loc css.hydro:216
             t0 = mem8[r_s1]
             r_s2 := t0
@@ -1535,7 +1592,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:219
             a0 := r_s1
@@ -1548,7 +1605,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 2
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:220
             a0 := r_s1
@@ -1561,7 +1618,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 3
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:221
             a0 := r_s1
@@ -1574,7 +1631,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 4
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:222
             a0 := r_s1
@@ -1587,7 +1644,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 5
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:223
             a0 := r_s1
@@ -1600,7 +1657,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 6
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:224
             a0 := r_s1
@@ -1613,7 +1670,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 8
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:225
             a0 := r_s1
@@ -1626,7 +1683,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 7
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:226
             a0 := r_s1
@@ -1639,7 +1696,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 10
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:227
             a0 := r_s1
@@ -1652,7 +1709,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 9
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:228
             a0 := r_s1
@@ -1665,7 +1722,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 52
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:229
             a0 := r_s1
@@ -1678,7 +1735,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 41
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:230
             a0 := r_s1
@@ -1691,7 +1748,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 31
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:231
@@ -1707,7 +1764,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 23
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:233
             a0 := r_s1
@@ -1720,7 +1777,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 24
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:234
             a0 := r_s1
@@ -1733,7 +1790,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 18
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:235
             a0 := r_s1
@@ -1746,7 +1803,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 19
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:236
             a0 := r_s1
@@ -1759,7 +1816,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 20
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:237
             a0 := r_s1
@@ -1772,7 +1829,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 21
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:238
             a0 := r_s1
@@ -1785,7 +1842,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 22
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:239
@@ -1801,7 +1858,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 46
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:241
             a0 := r_s1
@@ -1814,7 +1871,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 57
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:242
             a0 := r_s1
@@ -1827,7 +1884,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 58
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:243
@@ -1843,7 +1900,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 33
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:245
             a0 := r_s1
@@ -1856,7 +1913,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 35
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:246
             a0 := r_s1
@@ -1869,7 +1926,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 65
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:247
             a0 := r_s1
@@ -1882,7 +1939,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 34
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:248
             a0 := r_s1
@@ -1895,7 +1952,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 36
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:249
             a0 := r_s1
@@ -1908,7 +1965,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 64
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:250
             a0 := r_s1
@@ -1921,7 +1978,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 62
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:251
             a0 := r_s1
@@ -1934,7 +1991,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 63
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:252
@@ -1950,7 +2007,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 42
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:254
@@ -1966,7 +2023,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 49
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:256
@@ -1982,7 +2039,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 66
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:258
             a0 := r_s1
@@ -1995,7 +2052,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 67
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:259
             a0 := r_s1
@@ -2008,7 +2065,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 68
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:260
             a0 := r_s1
@@ -2021,7 +2078,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 69
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:261
             a0 := r_s1
@@ -2034,7 +2091,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 70
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:262
             a0 := r_s1
@@ -2047,7 +2104,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 71
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:263
@@ -2063,7 +2120,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 14
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:265
             a0 := r_s1
@@ -2076,7 +2133,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 15
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:266
             a0 := r_s1
@@ -2089,7 +2146,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 16
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:267
             a0 := r_s1
@@ -2102,7 +2159,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 17
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:268
             a0 := r_s1
@@ -2115,7 +2172,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 30
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:269
@@ -2131,7 +2188,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 25
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:271
@@ -2147,7 +2204,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 13
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:273
             a0 := r_s1
@@ -2160,7 +2217,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 55
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:274
             a0 := r_s1
@@ -2173,7 +2230,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 56
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:275
             a0 := r_s1
@@ -2186,7 +2243,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 39
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:276
             a0 := r_s1
@@ -2199,7 +2256,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 40
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:277
             a0 := r_s1
@@ -2212,7 +2269,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 50
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:278
             a0 := r_s1
@@ -2225,7 +2282,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 51
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:279
             a0 := r_s1
@@ -2238,7 +2295,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 59
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:280
             a0 := r_s1
@@ -2251,7 +2308,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 60
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:281
             a0 := r_s1
@@ -2264,7 +2321,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 61
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:282
@@ -2280,7 +2337,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 26
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:284
             a0 := r_s1
@@ -2293,7 +2350,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 27
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:285
             a0 := r_s1
@@ -2306,7 +2363,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 28
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:286
             a0 := r_s1
@@ -2319,7 +2376,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 29
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:287
             a0 := r_s1
@@ -2332,7 +2389,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 32
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:288
             a0 := r_s1
@@ -2345,7 +2402,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 37
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:289
             a0 := r_s1
@@ -2358,7 +2415,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 38
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:290
             a0 := r_s1
@@ -2371,7 +2428,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 47
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:291
             a0 := r_s1
@@ -2384,7 +2441,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 48
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:292
@@ -2400,7 +2457,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 12
             r0 := t0
-            goto .ret
+            goto .L49
             end
             else
         // @loc css.hydro:294
@@ -2416,7 +2473,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 11
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:296
             a0 := r_s1
@@ -2429,7 +2486,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 53
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:297
             a0 := r_s1
@@ -2442,7 +2499,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 54
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:298
             a0 := r_s1
@@ -2455,7 +2512,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 43
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:299
             a0 := r_s1
@@ -2468,7 +2525,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 44
             r0 := t0
-            goto .ret
+            goto .L49
             end
         // @loc css.hydro:300
             a0 := r_s1
@@ -2481,7 +2538,7 @@ lookup_builtin_token:
             if t0 ~= 0 then
             t0 = 45
             r0 := t0
-            goto .ret
+            goto .L49
             end
             end
             end
@@ -2499,7 +2556,7 @@ lookup_builtin_token:
         // @loc css.hydro:302
             t0 = 0
             r0 := t0
-        .ret:
+        .L49:
         end
         ret
     end
@@ -2538,29 +2595,32 @@ resolve_builtin_token:
             t0:32 := t0:32
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             r_s1 := t0
         // @loc css.hydro:307
             if r_s0 == 1 then
-                goto .L41
+                goto .L54
             end
             if r_s0 ~= 4 then
-                goto .L40
+                goto .L53
             end
-            .L41:
+            .L54:
         // @loc css.hydro:308
             a0 := r_s2
             t0 = 2
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
-            goto .L42
-            .L40:
+            goto .L52
+            goto .L55
+            .L53:
         // @loc css.hydro:309
             if r_s0 == 2 then
         // @loc css.hydro:310
@@ -2569,7 +2629,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:311
             if r_s0 == 3 then
@@ -2579,7 +2639,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:313
             if r_s0 == 5 then
@@ -2589,7 +2649,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:315
             if r_s0 == 6 then
@@ -2599,7 +2659,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:317
             if r_s0 == 7 then
@@ -2611,35 +2671,35 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:321
             t0 = 5
             t0:32 := t0:32
             if r_s2 == t0 then
-                goto .L44
+                goto .L57
             end
             t0 = 6
             t0:32 := t0:32
             if r_s2 ~= t0 then
-                goto .L43
+                goto .L56
             end
-            .L44:
+            .L57:
         // @loc css.hydro:322
             a0 := r_s2
             t0 = 4
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
-            .L43:
+            goto .L52
+            .L56:
         // @loc css.hydro:324
             a0 := r_s2
             t0 = 3
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:325
             if r_s0 == 8 then
@@ -2661,7 +2721,7 @@ resolve_builtin_token:
             movi @t1, 939524096
             t0 |= t1
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:331
             a0 := r_s2
@@ -2679,7 +2739,7 @@ resolve_builtin_token:
             movi @t1, 704643072
             t0 |= t1
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:333
             if r_s0 == 9 then
@@ -2701,7 +2761,7 @@ resolve_builtin_token:
             movi @t1, 3422552064
             t0 |= t1
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:338
             a0 := r_s2
@@ -2719,7 +2779,7 @@ resolve_builtin_token:
             movi @t1, 3355443200
             t0 |= t1
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:340
             if r_s0 == 52 then
@@ -2731,35 +2791,35 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:344
             t0 = 5
             t0:32 := t0:32
             if r_s2 == t0 then
-                goto .L46
+                goto .L59
             end
             t0 = 6
             t0:32 := t0:32
             if r_s2 ~= t0 then
-                goto .L45
+                goto .L58
             end
-            .L46:
+            .L59:
         // @loc css.hydro:345
             a0 := r_s2
             t0 = 4
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
-            .L45:
+            goto .L52
+            .L58:
         // @loc css.hydro:347
             a0 := r_s2
             t0 = 3
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:348
             if r_s0 == 10 then
@@ -2781,7 +2841,7 @@ resolve_builtin_token:
             movi @t1, 2147483648
             t0 |= t1
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:353
             a0 := r_s2
@@ -2813,7 +2873,7 @@ resolve_builtin_token:
             movi @t1, 3087007744
             t0 |= t1
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:358
             if r_s0 == 41 then
@@ -2827,7 +2887,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a0 := t0
             invoke color.contrast_ink
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:360
             if r_s0 == 11 then
@@ -2835,12 +2895,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281217077
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:362
             movi @t0, 4292401888
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:363
             if r_s0 == 53 then
@@ -2848,12 +2908,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281414456
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:365
             movi @t0, 4292665060
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:366
             if r_s0 == 54 then
@@ -2861,12 +2921,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280953905
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:368
             movi @t0, 4292072924
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:369
             if r_s0 == 12 then
@@ -2874,12 +2934,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280493353
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:371
             movi @t0, 4294309624
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:372
             if r_s0 == 13 then
@@ -2887,12 +2947,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280756526
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:374
             movi @t0, 4291283666
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:375
             if r_s0 == 55 then
@@ -2900,12 +2960,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280888112
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:377
             movi @t0, 4291612631
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:378
             if r_s0 == 56 then
@@ -2913,12 +2973,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280624940
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:380
             movi @t0, 4290954702
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:381
             if r_s0 == 57 then
@@ -2926,12 +2986,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281809215
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:383
             movi @t0, 4293717488
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:384
             if r_s0 == 58 then
@@ -2939,12 +2999,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281480250
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:386
             movi @t0, 4293125610
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:387
             if r_s0 == 14 then
@@ -2952,12 +3012,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281348663
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:389
             movi @t0, 4291941596
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:390
             if r_s0 == 15 then
@@ -2965,12 +3025,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281677628
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:392
             movi @t0, 4292599267
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:393
             if r_s0 == 16 then
@@ -2978,12 +3038,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281085491
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:395
             movi @t0, 4291217873
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:396
             if r_s0 == 17 then
@@ -2991,12 +3051,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281480249
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:398
             movi @t0, 4293059818
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:399
             if r_s0 == 18 then
@@ -3004,12 +3064,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4282796110
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:401
             movi @t0, 4294112246
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:402
             if r_s0 == 19 then
@@ -3017,12 +3077,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4282138180
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:404
             movi @t0, 4292730853
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:405
             if r_s0 == 20 then
@@ -3030,12 +3090,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4283454041
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:407
             movi @t0, 4293388783
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:408
             if r_s0 == 21 then
@@ -3043,12 +3103,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4282730318
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:410
             movi @t0, 4291875804
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:411
             if r_s0 == 22 then
@@ -3056,12 +3116,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281348664
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:413
             movi @t0, 4291152082
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:414
             if r_s0 == 23 then
@@ -3069,12 +3129,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 1409286144
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:416
             movi @t0, 1241513984
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:417
             if r_s0 == 24 then
@@ -3082,12 +3142,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 2013265920
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:419
             movi @t0, 1811939328
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:420
             if r_s0 == 25 then
@@ -3095,12 +3155,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 280015024
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:423
             movi @t0, 1090519039
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:424
             if r_s0 == 26 then
@@ -3108,12 +3168,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4293980400
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:426
             movi @t0, 4280164130
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:427
             if r_s0 == 27 then
@@ -3121,12 +3181,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4289769648
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:429
             movi @t0, 4283322454
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:430
             if r_s0 == 28 then
@@ -3134,12 +3194,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4287598479
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:432
             movi @t0, 4284704108
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:433
             if r_s0 == 29 then
@@ -3147,12 +3207,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4285229931
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:435
             movi @t0, 4286283398
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:436
             if r_s0 == 30 then
@@ -3160,12 +3220,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 347123888
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:438
             movi @t0, 436207616
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:439
             if r_s0 == 31 then
@@ -3173,12 +3233,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 615559344
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:441
             movi @t0, 738197504
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:442
             if r_s0 == 32 then
@@ -3186,12 +3246,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280164388
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:444
             movi @t0, 4288981171
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:445
             if r_s0 == 33 then
@@ -3203,7 +3263,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:447
             if r_s0 == 34 then
@@ -3217,7 +3277,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:451
             t0 = 3
@@ -3227,7 +3287,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:452
             if r_s0 == 35 then
@@ -3235,12 +3295,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 955077459
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:454
             movi @t0, 1120282158
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:455
             if r_s0 == 36 then
@@ -3248,12 +3308,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 3220001619
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:457
             movi @t0, 3234211374
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:458
             if r_s0 == 37 then
@@ -3261,19 +3321,19 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 3944225312
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:460
             movi @t0, 3894288422
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:461
             if r_s0 == 38 then
         // @loc css.hydro:462
             movi @t0, 4294967295
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:463
             if r_s0 == 39 then
@@ -3281,12 +3341,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 603979776
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:466
             movi @t0, 637534208
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:467
             if r_s0 == 40 then
@@ -3294,12 +3354,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 1140850688
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:470
             movi @t0, 973078528
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:471
             if r_s0 == 42 then
@@ -3307,12 +3367,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 939524096
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:474
             movi @t0, 939524096
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:475
             if r_s0 == 43 then
@@ -3320,12 +3380,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 872006720
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:477
             movi @t0, 1308214336
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:478
             if r_s0 == 44 then
@@ -3333,12 +3393,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4294959467
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:480
             movi @t0, 4286205440
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:481
             if r_s0 == 45 then
@@ -3346,12 +3406,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 2583282752
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:483
             movi @t0, 2798947861
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:484
             if r_s0 == 46 then
@@ -3359,12 +3419,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 196128944
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:487
             movi @t0, 956301311
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:488
             if r_s0 == 47 then
@@ -3372,12 +3432,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4280427561
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:490
             movi @t0, 4290625737
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:491
             if r_s0 == 48 then
@@ -3385,19 +3445,19 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4281019699
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:493
             movi @t0, 4289836480
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:494
             if r_s0 == 49 then
         // @loc css.hydro:495
             a0 := r_s3
             invoke color.fill_highlight
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:496
             if r_s0 == 50 then
@@ -3407,7 +3467,7 @@ resolve_builtin_token:
             t0:32 := t0:32
             a1 := t0
             invoke color.accent_shade
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:499
             if r_s0 == 51 then
@@ -3433,7 +3493,7 @@ resolve_builtin_token:
             a0 = mem64[stack + frame.l10]
             a1 = mem64[stack + frame.l11]
             invoke color.suggested_hover_bottom
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:503
             if r_s0 == 59 then
@@ -3441,12 +3501,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 862500643
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:505
             movi @t0, 1030272803
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:506
             if r_s0 == 60 then
@@ -3454,12 +3514,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 4291952514
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:508
             movi @t0, 4280314624
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:509
             if r_s0 == 61 then
@@ -3467,40 +3527,40 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 2577128269
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:511
             movi @t0, 2788856068
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:512
             if r_s0 == 62 then
         // @loc css.hydro:513
             movi @t0, 4291702583
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:514
             if r_s0 == 63 then
         // @loc css.hydro:515
             movi @t0, 4289663765
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:516
             if r_s0 == 64 then
         // @loc css.hydro:517
             movi @t0, 4286185472
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:518
             if r_s0 == 65 then
         // @loc css.hydro:519
             movi @t0, 4288743173
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:520
             if r_s0 == 66 then
@@ -3508,26 +3568,26 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 2384338982
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:522
             movi @t0, 2464343274
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:523
             if r_s0 == 67 then
         // @loc css.hydro:524
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:525
             if r_s0 == 68 then
         // @loc css.hydro:526
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:527
             if r_s0 == 69 then
@@ -3535,12 +3595,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 402653183
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:529
             movi @t0, 469762048
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:530
             if r_s0 == 70 then
@@ -3548,12 +3608,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 704643071
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:532
             movi @t0, 771751936
             r0 := t0
-            goto .ret
+            goto .L52
             else
         // @loc css.hydro:533
             if r_s0 == 71 then
@@ -3561,12 +3621,12 @@ resolve_builtin_token:
             if r_s1 ~= 0 then
             movi @t0, 1040187391
             r0 := t0
-            goto .ret
+            goto .L52
             end
         // @loc css.hydro:535
             movi @t0, 1107296256
             r0 := t0
-            goto .ret
+            goto .L52
             end
             end
             end
@@ -3636,11 +3696,11 @@ resolve_builtin_token:
             end
             end
             end
-            .L42:
+            .L55:
         // @loc css.hydro:537
             t0 = 0
             r0 := t0
-        .ret:
+        .L52:
         end
         ret
     end
@@ -3670,16 +3730,16 @@ resolve_builtin_token_blended:
         // @loc css.hydro:541
             t0 := r_s0
             if t0 == 0 then
-                goto .L47
+                goto .L61
             end
             t0 = mem32[r_s0 + 9420]
             if t0 == 0 then
-                goto .L47
+                goto .L61
             end
             t0 = mem32[r_s0 + 9416]
             movi @t1, 65536
             if t0 >=u t1 then
-                goto .L47
+                goto .L61
             end
         // @loc css.hydro:542
             a0 := r_s1
@@ -3705,7 +3765,7 @@ resolve_builtin_token_blended:
         // @loc css.hydro:545
             t0 := r_s2
             r0 := t0
-            goto .ret
+            goto .L60
             end
         // @loc css.hydro:547
             a0 = mem64[stack + frame.l4]
@@ -3713,14 +3773,14 @@ resolve_builtin_token_blended:
             t0 = mem32[r_s0 + 9416]
             a2 := t0
             invoke color.lerp_linear_rgb
-            goto .ret
-            .L47:
+            goto .L60
+            .L61:
         // @loc css.hydro:549
             a0 := r_s1
             a1 := r_s3
             a2 := r_s4
             invoke resolve_builtin_token
-        .ret:
+        .L60:
         end
         ret
     end
@@ -3747,7 +3807,7 @@ token_color:
             t0 = mem32[r_s0 + 100]
             a3 := t0
             invoke resolve_builtin_token_blended
-        .ret:
+        .L62:
         end
         ret
     end
@@ -3789,7 +3849,7 @@ resolve_color_tree:
         // @loc css.hydro:558
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L63
             end
         // @loc css.hydro:560
             t0 = mem8[r_s2]
@@ -3797,7 +3857,7 @@ resolve_color_tree:
         // @loc css.hydro:561
             t0 = mem32[r_s2 + 4]
             r0 := t0
-            goto .ret
+            goto .L63
             end
         // @loc css.hydro:564
             t0 = mem32[r_s1 + 48]
@@ -3814,9 +3874,9 @@ resolve_color_tree:
             t0 = sext32(t0)
             r_s0 := t0
         // @loc css.hydro:568
-            .L48:
+            .L64:
             if r_s0 <s 0 then
-                goto .L49
+                goto .L65
             end
         // @loc css.hydro:569
             t0 := r_s1
@@ -3833,7 +3893,7 @@ resolve_color_tree:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L50
+                goto .L66
             end
             t0 := r_s1
             t0 += 60
@@ -3845,7 +3905,7 @@ resolve_color_tree:
             t0 += t1
             t0 = mem32[t0 + 8]
             if t0 == 0 then
-                goto .L50
+                goto .L66
             end
         // @loc css.hydro:570
             t0 := r_s1
@@ -3858,13 +3918,13 @@ resolve_color_tree:
             t0 += t1
             t0 = mem32[t0 + 4]
             r0 := t0
-            goto .ret
-            .L50:
+            goto .L63
+            .L66:
         // @loc css.hydro:572
             r_s0 -= 1
             r_s0 = sext32(r_s0)
-            goto .L48
-            .L49:
+            goto .L64
+            .L65:
             end
         // @loc css.hydro:576
             t0 = mem8[r_s2 + 1]
@@ -3876,7 +3936,7 @@ resolve_color_tree:
             a2 = mem64[stack + frame.l3]
             a3 = mem64[stack + frame.l4]
             invoke resolve_builtin_token_blended
-            goto .ret
+            goto .L63
             end
         // @loc css.hydro:580
             t0 := r_s3
@@ -3885,9 +3945,9 @@ resolve_color_tree:
             t0 = sext32(t0)
             r_s0 := t0
         // @loc css.hydro:581
-            .L51:
+            .L67:
             if r_s0 <s 0 then
-                goto .L52
+                goto .L68
             end
         // @loc css.hydro:582
             t0 := r_s1
@@ -3915,17 +3975,17 @@ resolve_color_tree:
             t0 += t1
             t0 = mem32[t0 + 4]
             r0 := t0
-            goto .ret
+            goto .L63
             end
         // @loc css.hydro:585
             r_s0 -= 1
             r_s0 = sext32(r_s0)
-            goto .L51
-            .L52:
+            goto .L67
+            .L68:
         // @loc css.hydro:587
             t0 = 0
             r0 := t0
-        .ret:
+        .L63:
         end
         ret
     end
@@ -3964,14 +4024,16 @@ resolve_color:
                 mov x4, @t0
             end
             invoke resolve_color_tree
-        .ret:
+        .L69:
         end
         ret
     end
 
 // @hydro-local parse_signed_int p *CssParser css.hydro 595 1 0 0 8 7
-// @hydro-local parse_signed_int neg bool css.hydro 596 1 2 0 1 6
-// @hydro-local parse_signed_int acc i32 css.hydro 604 1 1 0 4 6
+// @hydro-local parse_signed_int neg bool css.hydro 596 1 4 0 1 6
+// @hydro-local parse_signed_int acc u64 css.hydro 604 1 1 0 8 6
+// @hydro-local parse_signed_int limit u64 css.hydro 605 1 3 0 8 6
+// @hydro-local parse_signed_int d u64 css.hydro 608 1 2 0 8 6
 // @loc css.hydro:595
 align 4
 parse_signed_int:
@@ -3979,11 +4041,11 @@ parse_signed_int:
         let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
-        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
         // @loc css.hydro:596
-            r_s2 = 0
+            r_s4 = 0
         // @loc css.hydro:597
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
@@ -3991,7 +4053,7 @@ parse_signed_int:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L53
+                goto .L71
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4000,16 +4062,16 @@ parse_signed_int:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 45 then
-                goto .L53
+                goto .L71
             end
         // @loc css.hydro:598
-            r_s2 = 1
+            r_s4 = 1
         // @loc css.hydro:599
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-            .L53:
+            .L71:
         // @loc css.hydro:601
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
@@ -4017,7 +4079,7 @@ parse_signed_int:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L55
+                goto .L73
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4028,33 +4090,39 @@ parse_signed_int:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L56
+                goto .L74
             end
             t0 = mem64[stack + frame.e0]
             if t0 <=u 57 then
-                goto .L54
+                goto .L72
             end
-            .L56:
-            .L55:
+            .L74:
+            .L73:
         // @loc css.hydro:602
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L54:
+            goto .L70
+            .L72:
         // @loc css.hydro:604
             r_s1 = 0
         // @loc css.hydro:605
-            .L57:
+            movi @r_s3, 2147483647
+        // @loc css.hydro:606
+            if r_s4 ~= 0 then
+            movi @r_s3, 2147483648
+            end
+        // @loc css.hydro:607
+            .L75:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L58
+                goto .L76
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4065,35 +4133,46 @@ parse_signed_int:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L58
+                goto .L76
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 57 then
-                goto .L58
+                goto .L76
             end
-        // @loc css.hydro:606
-            t0 := r_s1
-            t1 = 10
-            t0 *= t1
-            t0 = sext32(t0)
-            mem64[stack + frame.e0] = t0
+        // @loc css.hydro:608
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
             t0 -= 48
             t0 = zext8(t0)
-            t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = sext32(t0)
-            r_s1 := t0
-            goto .L57
-            .L58:
-        // @loc css.hydro:608
-            if r_s2 ~= 0 then
+            r_s2 := t0
         // @loc css.hydro:609
+            if r_s1 >u r_s3 then
+        // @loc css.hydro:611
+            goto .L75
+            end
+        // @loc css.hydro:613
+            t0 := r_s1
+            t1 = 10
+            t0 *= t1
+            t0 += r_s2
+            r_s1 := t0
+            goto .L75
+            .L76:
+        // @loc css.hydro:615
+            if r_s1 >u r_s3 then
+        // @loc css.hydro:616
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .L70
+            end
+        // @loc css.hydro:618
+            if r_s4 ~= 0 then
+        // @loc css.hydro:619
             t0 := r_s1
             t0 = -t0
             t0 = sext32(t0)
@@ -4101,27 +4180,29 @@ parse_signed_int:
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L70
             end
-        // @loc css.hydro:611
+        // @loc css.hydro:621
             t0 := r_s1
+            t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+        .L70:
         end
         ret
     end
 
-// @hydro-local parse_unit_alpha p *CssParser css.hydro 615 1 0 0 8 7
-// @hydro-local parse_unit_alpha whole u32 css.hydro 619 1 2 0 4 6
-// @hydro-local parse_unit_alpha frac u32 css.hydro 623 1 3 0 4 6
-// @hydro-local parse_unit_alpha scale u32 css.hydro 624 1 1 0 4 6
-// @hydro-local parse_unit_alpha d u32 css.hydro 628 1 4 0 4 6
-// @hydro-local parse_unit_alpha milli u32 css.hydro 641 0 0 0 4 2
-// @hydro-local parse_unit_alpha a u32 css.hydro 648 0 0 8 4 2
-// @loc css.hydro:615
+// @hydro-local parse_unit_alpha p *CssParser css.hydro 625 1 0 0 8 7
+// @hydro-local parse_unit_alpha whole u64 css.hydro 629 1 2 0 8 6
+// @hydro-local parse_unit_alpha d u64 css.hydro 631 1 4 0 8 6
+// @hydro-local parse_unit_alpha frac u64 css.hydro 636 1 3 0 8 6
+// @hydro-local parse_unit_alpha scale u64 css.hydro 637 1 1 0 8 6
+// @hydro-local parse_unit_alpha d u64 css.hydro 641 0 0 0 8 2
+// @hydro-local parse_unit_alpha milli u64 css.hydro 654 0 0 8 8 2
+// @hydro-local parse_unit_alpha a u32 css.hydro 658 0 0 16 4 2
+// @loc css.hydro:625
 align 4
 parse_unit_alpha:
     do
@@ -4129,16 +4210,16 @@ parse_unit_alpha:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, l7: u64, e0: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:616
+        // @loc css.hydro:626
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L60
+                goto .L79
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4149,33 +4230,33 @@ parse_unit_alpha:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L61
+                goto .L80
             end
             t0 = mem64[stack + frame.e0]
             if t0 <=u 57 then
-                goto .L59
+                goto .L78
             end
-            .L61:
-            .L60:
-        // @loc css.hydro:617
+            .L80:
+            .L79:
+        // @loc css.hydro:627
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L59:
-        // @loc css.hydro:619
+            goto .L77
+            .L78:
+        // @loc css.hydro:629
             r_s2 = 0
-        // @loc css.hydro:620
-            .L62:
+        // @loc css.hydro:630
+            .L81:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L63
+                goto .L82
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4186,44 +4267,43 @@ parse_unit_alpha:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L63
+                goto .L82
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 57 then
-                goto .L63
+                goto .L82
             end
-        // @loc css.hydro:621
-            t0 := r_s2
-            t1 = 10
-            t0 *= t1
-            t0:32 := t0:32
-            mem64[stack + frame.e0] = t0
+        // @loc css.hydro:631
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
             t0 -= 48
             t0 = zext8(t0)
-            t0:32 := t0:32
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            t0 += t1
-            t0:32 := t0:32
+            r_s4 := t0
+        // @loc css.hydro:632
+            if r_s2 <=u 10 then
+        // @loc css.hydro:633
+            t0 := r_s2
+            t1 = 10
+            t0 *= t1
+            t0 += r_s4
             r_s2 := t0
-            goto .L62
-            .L63:
-        // @loc css.hydro:623
+            end
+            goto .L81
+            .L82:
+        // @loc css.hydro:636
             r_s3 = 0
-        // @loc css.hydro:624
+        // @loc css.hydro:637
             r_s1 = 100
-        // @loc css.hydro:625
+        // @loc css.hydro:638
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L64
+                goto .L83
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4232,22 +4312,22 @@ parse_unit_alpha:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 46 then
-                goto .L64
+                goto .L83
             end
-        // @loc css.hydro:626
+        // @loc css.hydro:639
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:627
-            .L65:
+        // @loc css.hydro:640
+            .L84:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L66
+                goto .L85
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4258,68 +4338,64 @@ parse_unit_alpha:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L66
+                goto .L85
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 57 then
-                goto .L66
+                goto .L85
             end
-        // @loc css.hydro:628
+        // @loc css.hydro:641
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
             t0 -= 48
             t0 = zext8(t0)
-            t0:32 := t0:32
-            r_s4 := t0
-        // @loc css.hydro:629
+            mem64[stack + frame.l5] = t0
+        // @loc css.hydro:642
             if r_s1 >u 0 then
-        // @loc css.hydro:630
-            t0 := r_s4
+        // @loc css.hydro:643
+            t0 = mem64[stack + frame.l5]
             t0 *= r_s1
-            t0:32 := t0:32
             r_s3 += t0
-            r_s3:32 := r_s3:32
-        // @loc css.hydro:631
+        // @loc css.hydro:644
             if r_s1 == 100 then
-        // @loc css.hydro:632
+        // @loc css.hydro:645
             r_s1 = 10
             else
-        // @loc css.hydro:633
+        // @loc css.hydro:646
             if r_s1 == 10 then
-        // @loc css.hydro:634
+        // @loc css.hydro:647
             r_s1 = 1
             else
-        // @loc css.hydro:636
+        // @loc css.hydro:649
             r_s1 = 0
             end
             end
             end
-            goto .L65
-            .L66:
-            .L64:
-        // @loc css.hydro:641
+            goto .L84
+            .L85:
+            .L83:
+        // @loc css.hydro:654
             t0 := r_s2
             t1 = 1000
             t0 *= t1
-            t0:32 := t0:32
             t0 += r_s3
-            t0:32 := t0:32
-            mem64[stack + frame.l5] = t0
-        // @loc css.hydro:642
-            t0 = mem64[stack + frame.l5]
+            mem64[stack + frame.l6] = t0
+        // @loc css.hydro:655
+            t0 = mem64[stack + frame.l6]
             if t0 >u 1000 then
-        // @loc css.hydro:643
+        // @loc css.hydro:656
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L77
             end
-        // @loc css.hydro:648
-            t0 = mem64[stack + frame.l5]
+        // @loc css.hydro:658
+            t0 = mem64[stack + frame.l6]
+            t0:32 := t0:32
             t1 = 16712
             t0 *= t1
             t0:32 := t0:32
@@ -4327,28 +4403,28 @@ parse_unit_alpha:
             t0 += t1
             t0:32 := t0:32
             t0 >>= 16
-            mem64[stack + frame.l6] = t0
-        // @loc css.hydro:649
-            t0 = mem64[stack + frame.l6]
+            mem64[stack + frame.l7] = t0
+        // @loc css.hydro:659
+            t0 = mem64[stack + frame.l7]
             if t0 >u 255 then
             t0 = 255
-            mem64[stack + frame.l6] = t0
+            mem64[stack + frame.l7] = t0
             end
-        // @loc css.hydro:650
-            t0 = mem64[stack + frame.l6]
+        // @loc css.hydro:660
+            t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+        .L77:
         end
         ret
     end
 
-// @hydro-local parse_pt p *CssParser css.hydro 654 1 0 0 8 7
-// @hydro-local parse_pt v i32 css.hydro 655 1 1 0 4 6
-// @hydro-local parse_pt ok bool css.hydro 655 1 2 0 1 6
-// @loc css.hydro:654
+// @hydro-local parse_pt p *CssParser css.hydro 664 1 0 0 8 7
+// @hydro-local parse_pt v i32 css.hydro 665 1 1 0 4 6
+// @hydro-local parse_pt ok bool css.hydro 665 1 2 0 1 6
+// @loc css.hydro:664
 align 4
 parse_pt:
     do
@@ -4358,26 +4434,26 @@ parse_pt:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:655
+        // @loc css.hydro:665
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
             r_s2 := r1
-        // @loc css.hydro:656
+        // @loc css.hydro:666
             if r_s2 ~= 0 then
-                goto .L67
+                goto .L87
             end
-        // @loc css.hydro:657
+        // @loc css.hydro:667
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L67:
-        // @loc css.hydro:659
+            goto .L86
+            .L87:
+        // @loc css.hydro:669
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -4385,7 +4461,7 @@ parse_pt:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L68
+                goto .L88
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4394,7 +4470,7 @@ parse_pt:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 112 then
-                goto .L68
+                goto .L88
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4404,36 +4480,36 @@ parse_pt:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 116 then
-                goto .L68
+                goto .L88
             end
-        // @loc css.hydro:660
+        // @loc css.hydro:670
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:661
+        // @loc css.hydro:671
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:662
+        // @loc css.hydro:672
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L68:
-        // @loc css.hydro:665
+            goto .L86
+            .L88:
+        // @loc css.hydro:675
             if r_s1 == 0 then
-        // @loc css.hydro:667
+        // @loc css.hydro:677
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L69
+                goto .L89
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4444,43 +4520,43 @@ parse_pt:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 97 then
-                goto .L69
+                goto .L89
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 122 then
-                goto .L69
+                goto .L89
             end
-        // @loc css.hydro:668
+        // @loc css.hydro:678
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L69:
-        // @loc css.hydro:670
+            goto .L86
+            .L89:
+        // @loc css.hydro:680
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L86
             end
-        // @loc css.hydro:672
+        // @loc css.hydro:682
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+        .L86:
         end
         ret
     end
 
-// @hydro-local parse_blur_len p *CssParser css.hydro 676 1 0 0 8 7
-// @hydro-local parse_blur_len v i32 css.hydro 677 1 1 0 4 6
-// @hydro-local parse_blur_len ok bool css.hydro 677 1 2 0 1 6
-// @loc css.hydro:676
+// @hydro-local parse_blur_len p *CssParser css.hydro 686 1 0 0 8 7
+// @hydro-local parse_blur_len v i32 css.hydro 687 1 1 0 4 6
+// @hydro-local parse_blur_len ok bool css.hydro 687 1 2 0 1 6
+// @loc css.hydro:686
 align 4
 parse_blur_len:
     do
@@ -4490,30 +4566,30 @@ parse_blur_len:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:677
+        // @loc css.hydro:687
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
             r_s2 := r1
-        // @loc css.hydro:678
+        // @loc css.hydro:688
             if r_s2 == 0 then
-                goto .L71
+                goto .L92
             end
             if r_s1 >=s 0 then
-                goto .L70
+                goto .L91
             end
-            .L71:
-        // @loc css.hydro:679
+            .L92:
+        // @loc css.hydro:689
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L70:
-        // @loc css.hydro:681
+            goto .L90
+            .L91:
+        // @loc css.hydro:691
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -4521,7 +4597,7 @@ parse_blur_len:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L72
+                goto .L93
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4530,7 +4606,7 @@ parse_blur_len:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 112 then
-                goto .L72
+                goto .L93
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4540,7 +4616,7 @@ parse_blur_len:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 116 then
-                goto .L73
+                goto .L94
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4550,94 +4626,39 @@ parse_blur_len:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 120 then
-                goto .L72
+                goto .L93
             end
-            .L73:
-        // @loc css.hydro:682
+            .L94:
+        // @loc css.hydro:692
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:683
-            a0 := r_s0
-            invoke advance
-            t0 := r0
-            t0 = zext8(t0)
-        // @loc css.hydro:684
-            t0 = mem64[r_s0 + 16]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 8]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                goto .L74
-            end
-            t0 = mem64[r_s0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 16]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            a0 := t0
-            invoke is_ident_cont
-            t0 := r0
-            if t0 == 0 then
-                goto .L74
-            end
-        // @loc css.hydro:685
-            t0 = 0
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L74:
-        // @loc css.hydro:687
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L72:
-        // @loc css.hydro:689
-            if r_s1 == 0 then
-        // @loc css.hydro:690
-            t0 = mem64[r_s0 + 16]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 8]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                goto .L75
-            end
-            t0 = mem64[r_s0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 16]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            a0 := t0
-            invoke is_ident_cont
-            t0 := r0
-            if t0 == 0 then
-                goto .L75
-            end
-        // @loc css.hydro:691
-            t0 = 0
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L75:
         // @loc css.hydro:693
-            t0 = 0
+            a0 := r_s0
+            invoke advance
+            t0 := r0
+            t0 = zext8(t0)
+        // @loc css.hydro:694
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
-            t0 = 1
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
+            t0 = mem64[r_s0 + 8]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=u t1 then
+                goto .L95
+            end
+            t0 = mem64[r_s0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 16]
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = mem8[t0]
+            a0 := t0
+            invoke is_ident_cont
+            t0 := r0
+            if t0 == 0 then
+                goto .L95
             end
         // @loc css.hydro:695
             t0 = 0
@@ -4645,21 +4666,76 @@ parse_blur_len:
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+            goto .L90
+            .L95:
+        // @loc css.hydro:697
+            t0 := r_s1
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .L90
+            .L93:
+        // @loc css.hydro:699
+            if r_s1 == 0 then
+        // @loc css.hydro:700
+            t0 = mem64[r_s0 + 16]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 8]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=u t1 then
+                goto .L96
+            end
+            t0 = mem64[r_s0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 16]
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = mem8[t0]
+            a0 := t0
+            invoke is_ident_cont
+            t0 := r0
+            if t0 == 0 then
+                goto .L96
+            end
+        // @loc css.hydro:701
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .L90
+            .L96:
+        // @loc css.hydro:703
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 1
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .L90
+            end
+        // @loc css.hydro:705
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+        .L90:
         end
         ret
     end
 
-// @hydro-local parse_filter_factor_q8 p *CssParser css.hydro 700 1 0 0 8 7
-// @hydro-local parse_filter_factor_q8 saw_digit bool css.hydro 707 1 3 0 1 6
-// @hydro-local parse_filter_factor_q8 whole i64 css.hydro 708 1 2 0 8 6
-// @hydro-local parse_filter_factor_q8 d i64 css.hydro 711 0 0 0 8 2
-// @hydro-local parse_filter_factor_q8 frac i64 css.hydro 716 1 4 0 8 6
-// @hydro-local parse_filter_factor_q8 scale i64 css.hydro 717 1 1 0 8 6
-// @hydro-local parse_filter_factor_q8 d i64 css.hydro 722 0 0 8 8 2
-// @hydro-local parse_filter_factor_q8 milli i64 css.hydro 738 0 0 16 8 2
-// @hydro-local parse_filter_factor_q8 q8 i64 css.hydro 739 0 0 24 8 2
-// @loc css.hydro:700
+// @hydro-local parse_filter_factor_q8 p *CssParser css.hydro 710 1 0 0 8 7
+// @hydro-local parse_filter_factor_q8 saw_digit bool css.hydro 717 1 3 0 1 6
+// @hydro-local parse_filter_factor_q8 whole i64 css.hydro 718 1 2 0 8 6
+// @hydro-local parse_filter_factor_q8 d i64 css.hydro 721 0 0 0 8 2
+// @hydro-local parse_filter_factor_q8 frac i64 css.hydro 726 1 4 0 8 6
+// @hydro-local parse_filter_factor_q8 scale i64 css.hydro 727 1 1 0 8 6
+// @hydro-local parse_filter_factor_q8 d i64 css.hydro 732 0 0 8 8 2
+// @hydro-local parse_filter_factor_q8 milli i64 css.hydro 748 0 0 16 8 2
+// @hydro-local parse_filter_factor_q8 q8 i64 css.hydro 749 0 0 24 8 2
+// @loc css.hydro:710
 align 4
 parse_filter_factor_q8:
     do
@@ -4669,22 +4745,22 @@ parse_filter_factor_q8:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l6: u64, l7: u64, l8: u64, e0: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:701
+        // @loc css.hydro:711
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc css.hydro:702
+        // @loc css.hydro:712
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L97
             end
-        // @loc css.hydro:704
+        // @loc css.hydro:714
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 16]
@@ -4692,27 +4768,27 @@ parse_filter_factor_q8:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 45 then
-        // @loc css.hydro:705
+        // @loc css.hydro:715
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L97
             end
-        // @loc css.hydro:707
+        // @loc css.hydro:717
             r_s3 = 0
-        // @loc css.hydro:708
+        // @loc css.hydro:718
             r_s2 = 0
-        // @loc css.hydro:709
-            .L76:
+        // @loc css.hydro:719
+            .L98:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L77
+                goto .L99
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4723,15 +4799,15 @@ parse_filter_factor_q8:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L77
+                goto .L99
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 57 then
-                goto .L77
+                goto .L99
             end
-        // @loc css.hydro:710
+        // @loc css.hydro:720
             r_s3 = 1
-        // @loc css.hydro:711
+        // @loc css.hydro:721
             a0 := r_s0
             invoke advance
             t0 := r0
@@ -4739,10 +4815,10 @@ parse_filter_factor_q8:
             t0 -= 48
             t0 = zext8(t0)
             mem64[stack + frame.l3] = t0
-        // @loc css.hydro:712
+        // @loc css.hydro:722
             movi @t0, 100000
             if r_s2 <s t0 then
-        // @loc css.hydro:713
+        // @loc css.hydro:723
             t0 := r_s2
             t1 = 10
             t0 *= t1
@@ -4750,20 +4826,20 @@ parse_filter_factor_q8:
             t0 += t1
             r_s2 := t0
             end
-            goto .L76
-            .L77:
-        // @loc css.hydro:716
+            goto .L98
+            .L99:
+        // @loc css.hydro:726
             r_s4 = 0
-        // @loc css.hydro:717
+        // @loc css.hydro:727
             r_s1 = 100
-        // @loc css.hydro:718
+        // @loc css.hydro:728
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L78
+                goto .L100
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4772,22 +4848,22 @@ parse_filter_factor_q8:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 46 then
-                goto .L78
+                goto .L100
             end
-        // @loc css.hydro:719
+        // @loc css.hydro:729
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:720
-            .L79:
+        // @loc css.hydro:730
+            .L101:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L80
+                goto .L102
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4798,15 +4874,15 @@ parse_filter_factor_q8:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L80
+                goto .L102
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 57 then
-                goto .L80
+                goto .L102
             end
-        // @loc css.hydro:721
+        // @loc css.hydro:731
             r_s3 = 1
-        // @loc css.hydro:722
+        // @loc css.hydro:732
             a0 := r_s0
             invoke advance
             t0 := r0
@@ -4814,59 +4890,59 @@ parse_filter_factor_q8:
             t0 -= 48
             t0 = zext8(t0)
             mem64[stack + frame.l6] = t0
-        // @loc css.hydro:723
+        // @loc css.hydro:733
             if r_s1 >s 0 then
-        // @loc css.hydro:724
+        // @loc css.hydro:734
             t0 = mem64[stack + frame.l6]
             t0 *= r_s1
             r_s4 += t0
-        // @loc css.hydro:725
+        // @loc css.hydro:735
             if r_s1 == 100 then
-        // @loc css.hydro:726
+        // @loc css.hydro:736
             r_s1 = 10
             else
-        // @loc css.hydro:727
+        // @loc css.hydro:737
             if r_s1 == 10 then
-        // @loc css.hydro:728
+        // @loc css.hydro:738
             r_s1 = 1
             else
-        // @loc css.hydro:730
+        // @loc css.hydro:740
             r_s1 = 0
             end
             end
             end
-            goto .L79
-            .L80:
-            .L78:
-        // @loc css.hydro:735
+            goto .L101
+            .L102:
+            .L100:
+        // @loc css.hydro:745
             if r_s3 ~= 0 then
-                goto .L81
+                goto .L103
             end
-        // @loc css.hydro:736
+        // @loc css.hydro:746
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L81:
-        // @loc css.hydro:738
+            goto .L97
+            .L103:
+        // @loc css.hydro:748
             t0 := r_s2
             t1 = 1000
             t0 *= t1
             t0 += r_s4
             mem64[stack + frame.l7] = t0
-        // @loc css.hydro:739
+        // @loc css.hydro:749
             t0 = 0
             mem64[stack + frame.l8] = t0
-        // @loc css.hydro:740
+        // @loc css.hydro:750
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L82
+                goto .L104
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4875,21 +4951,21 @@ parse_filter_factor_q8:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 37 then
-                goto .L82
+                goto .L104
             end
-        // @loc css.hydro:741
+        // @loc css.hydro:751
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:742
+        // @loc css.hydro:752
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L83
+                goto .L105
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4901,17 +4977,17 @@ parse_filter_factor_q8:
             invoke is_ident_cont
             t0 := r0
             if t0 == 0 then
-                goto .L83
+                goto .L105
             end
-        // @loc css.hydro:743
+        // @loc css.hydro:753
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L83:
-        // @loc css.hydro:745
+            goto .L97
+            .L105:
+        // @loc css.hydro:755
             t0 = mem64[stack + frame.l7]
             t0 <<= 8
             t1 = 50000
@@ -4921,16 +4997,16 @@ parse_filter_factor_q8:
             invoke math.divide_signed_64
             t0 := r0
             mem64[stack + frame.l8] = t0
-            goto .L84
-            .L82:
-        // @loc css.hydro:747
+            goto .L106
+            .L104:
+        // @loc css.hydro:757
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L85
+                goto .L107
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -4942,17 +5018,17 @@ parse_filter_factor_q8:
             invoke is_ident_cont
             t0 := r0
             if t0 == 0 then
-                goto .L85
+                goto .L107
             end
-        // @loc css.hydro:748
+        // @loc css.hydro:758
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L85:
-        // @loc css.hydro:750
+            goto .L97
+            .L107:
+        // @loc css.hydro:760
             t0 = mem64[stack + frame.l7]
             t0 <<= 8
             t0 += 500
@@ -4961,38 +5037,38 @@ parse_filter_factor_q8:
             invoke math.divide_signed_64
             t0 := r0
             mem64[stack + frame.l8] = t0
-            .L84:
-        // @loc css.hydro:752
+            .L106:
+        // @loc css.hydro:762
             t0 = mem64[stack + frame.l8]
             if t0 <s 0 then
             t0 = 0
             mem64[stack + frame.l8] = t0
             end
-        // @loc css.hydro:753
+        // @loc css.hydro:763
             t0 = mem64[stack + frame.l8]
             if t0 >s 4095 then
             t0 = 4095
             mem64[stack + frame.l8] = t0
             end
-        // @loc css.hydro:754
+        // @loc css.hydro:764
             t0 = mem64[stack + frame.l8]
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+        .L97:
         end
         ret
     end
 
-// @hydro-local parse_length p *CssParser css.hydro 758 1 0 0 8 7
-// @hydro-local parse_length out *types.Length css.hydro 758 1 1 0 8 7
-// @hydro-local parse_length st u64 css.hydro 761 1 3 0 8 6
-// @hydro-local parse_length ln u64 css.hydro 761 1 4 0 8 6
-// @hydro-local parse_length v i32 css.hydro 769 1 2 0 4 6
-// @hydro-local parse_length ok bool css.hydro 769 0 0 0 1 2
-// @loc css.hydro:758
+// @hydro-local parse_length p *CssParser css.hydro 768 1 0 0 8 7
+// @hydro-local parse_length out *types.Length css.hydro 768 1 1 0 8 7
+// @hydro-local parse_length st u64 css.hydro 771 1 3 0 8 6
+// @hydro-local parse_length ln u64 css.hydro 771 1 4 0 8 6
+// @hydro-local parse_length v i32 css.hydro 779 1 2 0 4 6
+// @hydro-local parse_length ok bool css.hydro 779 0 0 0 1 2
+// @loc css.hydro:768
 align 4
 parse_length:
     do
@@ -5003,18 +5079,18 @@ parse_length:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc css.hydro:759
+        // @loc css.hydro:769
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L86
+                goto .L109
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L86:
-        // @loc css.hydro:760
+            goto .L108
+            .L109:
+        // @loc css.hydro:770
             t0 = mem64[r_s0 + 16]
             t0 += 3
             mem64[stack + frame.e0] = t0
@@ -5022,7 +5098,7 @@ parse_length:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L87
+                goto .L110
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5031,14 +5107,14 @@ parse_length:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 97 then
-                goto .L87
+                goto .L110
             end
-        // @loc css.hydro:761
+        // @loc css.hydro:771
             a0 := r_s0
             invoke parse_ident
             r_s3 := r0
             r_s4 := r1
-        // @loc css.hydro:762
+        // @loc css.hydro:772
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -5046,57 +5122,57 @@ parse_length:
             t0 += t1
             a0 := t0
             a1 := r_s4
-            addr.near @t0, _hstr_3670
+            addr.near @t0, _hstr_3712
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:763
+        // @loc css.hydro:773
             t0 = 0
             mem8[r_s1] = t0
-        // @loc css.hydro:764
+        // @loc css.hydro:774
             t0 = 0
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:765
+        // @loc css.hydro:775
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L108
             end
-        // @loc css.hydro:767
+        // @loc css.hydro:777
             t0 = 0
             r0 := t0
-            goto .ret
-            .L87:
-        // @loc css.hydro:769
+            goto .L108
+            .L110:
+        // @loc css.hydro:779
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             r_s2 := t0
             mem64[stack + frame.l5] = r1
-        // @loc css.hydro:770
+        // @loc css.hydro:780
             t0 = mem64[stack + frame.l5]
             if t0 == 0 then
-                goto .L89
+                goto .L112
             end
             if r_s2 >=s 0 then
-                goto .L88
+                goto .L111
             end
-            .L89:
-        // @loc css.hydro:771
+            .L112:
+        // @loc css.hydro:781
             t0 = 0
             r0 := t0
-            goto .ret
-            .L88:
-        // @loc css.hydro:773
+            goto .L108
+            .L111:
+        // @loc css.hydro:783
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L90
+                goto .L113
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5105,25 +5181,25 @@ parse_length:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 37 then
-                goto .L90
+                goto .L113
             end
-        // @loc css.hydro:774
+        // @loc css.hydro:784
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:775
+        // @loc css.hydro:785
             t0 = 2
             mem8[r_s1] = t0
-        // @loc css.hydro:776
+        // @loc css.hydro:786
             t0 := r_s2
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:777
+        // @loc css.hydro:787
             t0 = 1
             r0 := t0
-            goto .ret
-            .L90:
-        // @loc css.hydro:779
+            goto .L108
+            .L113:
+        // @loc css.hydro:789
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -5131,7 +5207,7 @@ parse_length:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L91
+                goto .L114
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5140,7 +5216,7 @@ parse_length:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 112 then
-                goto .L91
+                goto .L114
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5150,39 +5226,39 @@ parse_length:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 116 then
-                goto .L91
+                goto .L114
             end
-        // @loc css.hydro:780
+        // @loc css.hydro:790
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:781
+        // @loc css.hydro:791
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:782
+        // @loc css.hydro:792
             t0 = 1
             mem8[r_s1] = t0
-        // @loc css.hydro:783
+        // @loc css.hydro:793
             t0 := r_s2
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:784
+        // @loc css.hydro:794
             t0 = 1
             r0 := t0
-            goto .ret
-            .L91:
-        // @loc css.hydro:786
+            goto .L108
+            .L114:
+        // @loc css.hydro:796
             if r_s2 == 0 then
-        // @loc css.hydro:787
+        // @loc css.hydro:797
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L92
+                goto .L115
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5193,70 +5269,70 @@ parse_length:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 97 then
-                goto .L92
+                goto .L115
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 122 then
-                goto .L92
+                goto .L115
             end
-        // @loc css.hydro:788
+        // @loc css.hydro:798
             t0 = 0
             r0 := t0
-            goto .ret
-            .L92:
-        // @loc css.hydro:790
+            goto .L108
+            .L115:
+        // @loc css.hydro:800
             t0 = 1
             mem8[r_s1] = t0
-        // @loc css.hydro:791
+        // @loc css.hydro:801
             t0 = 0
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:792
+        // @loc css.hydro:802
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L108
             end
-        // @loc css.hydro:794
+        // @loc css.hydro:804
             t0 = 0
             r0 := t0
-        .ret:
+        .L108:
         end
         ret
     end
 
-// @hydro-local parse_color p *CssParser css.hydro 798 1 0 0 8 7
-// @hydro-local parse_color out *types.ColorRef css.hydro 798 1 2 0 8 7
-// @hydro-local parse_color c u8 css.hydro 801 0 0 0 1 2
-// @hydro-local parse_color st u64 css.hydro 806 0 0 8 8 2
-// @hydro-local parse_color ln u64 css.hydro 806 0 0 16 8 2
-// @hydro-local parse_color tptr const*u8 css.hydro 808 0 0 24 8 2
-// @hydro-local parse_color start u64 css.hydro 820 0 0 32 8 2
-// @hydro-local parse_color hlen u64 css.hydro 824 0 0 40 8 2
-// @hydro-local parse_color hptr const*u8 css.hydro 825 1 1 0 8 6
-// @hydro-local parse_color argb u32 css.hydro 826 1 4 0 4 6
-// @hydro-local parse_color r u32 css.hydro 828 0 0 48 4 2
-// @hydro-local parse_color g u32 css.hydro 829 0 0 56 4 2
-// @hydro-local parse_color b u32 css.hydro 830 0 0 64 4 2
-// @hydro-local parse_color r u32 css.hydro 833 0 0 72 4 2
-// @hydro-local parse_color g u32 css.hydro 834 0 0 80 4 2
-// @hydro-local parse_color b u32 css.hydro 835 0 0 88 4 2
-// @hydro-local parse_color r u32 css.hydro 838 0 0 96 4 2
-// @hydro-local parse_color g u32 css.hydro 839 0 0 104 4 2
-// @hydro-local parse_color b u32 css.hydro 840 0 0 112 4 2
-// @hydro-local parse_color a u32 css.hydro 841 0 0 120 4 2
-// @hydro-local parse_color st u64 css.hydro 855 0 0 128 8 2
-// @hydro-local parse_color ln u64 css.hydro 855 1 3 0 8 6
-// @hydro-local parse_color nptr const*u8 css.hydro 857 0 0 136 8 2
-// @hydro-local parse_color has_a bool css.hydro 864 0 0 144 1 2
-// @hydro-local parse_color r i32 css.hydro 868 0 0 152 4 2
-// @hydro-local parse_color ok_r bool css.hydro 868 0 0 160 1 2
-// @hydro-local parse_color g i32 css.hydro 874 0 0 168 4 2
-// @hydro-local parse_color ok_g bool css.hydro 874 0 0 176 1 2
-// @hydro-local parse_color b i32 css.hydro 880 0 0 184 4 2
-// @hydro-local parse_color ok_b bool css.hydro 880 0 0 192 1 2
-// @hydro-local parse_color a u32 css.hydro 882 0 0 200 4 2
-// @hydro-local parse_color av u32 css.hydro 888 0 0 208 4 2
-// @hydro-local parse_color ok_a bool css.hydro 888 0 0 216 1 2
-// @loc css.hydro:798
+// @hydro-local parse_color p *CssParser css.hydro 808 1 0 0 8 7
+// @hydro-local parse_color out *types.ColorRef css.hydro 808 1 2 0 8 7
+// @hydro-local parse_color c u8 css.hydro 811 0 0 0 1 2
+// @hydro-local parse_color st u64 css.hydro 816 0 0 8 8 2
+// @hydro-local parse_color ln u64 css.hydro 816 0 0 16 8 2
+// @hydro-local parse_color tptr const*u8 css.hydro 818 0 0 24 8 2
+// @hydro-local parse_color start u64 css.hydro 830 0 0 32 8 2
+// @hydro-local parse_color hlen u64 css.hydro 834 0 0 40 8 2
+// @hydro-local parse_color hptr const*u8 css.hydro 835 1 1 0 8 6
+// @hydro-local parse_color argb u32 css.hydro 836 1 4 0 4 6
+// @hydro-local parse_color r u32 css.hydro 838 0 0 48 4 2
+// @hydro-local parse_color g u32 css.hydro 839 0 0 56 4 2
+// @hydro-local parse_color b u32 css.hydro 840 0 0 64 4 2
+// @hydro-local parse_color r u32 css.hydro 843 0 0 72 4 2
+// @hydro-local parse_color g u32 css.hydro 844 0 0 80 4 2
+// @hydro-local parse_color b u32 css.hydro 845 0 0 88 4 2
+// @hydro-local parse_color r u32 css.hydro 848 0 0 96 4 2
+// @hydro-local parse_color g u32 css.hydro 849 0 0 104 4 2
+// @hydro-local parse_color b u32 css.hydro 850 0 0 112 4 2
+// @hydro-local parse_color a u32 css.hydro 851 0 0 120 4 2
+// @hydro-local parse_color st u64 css.hydro 865 0 0 128 8 2
+// @hydro-local parse_color ln u64 css.hydro 865 1 3 0 8 6
+// @hydro-local parse_color nptr const*u8 css.hydro 867 0 0 136 8 2
+// @hydro-local parse_color has_a bool css.hydro 874 0 0 144 1 2
+// @hydro-local parse_color r i32 css.hydro 878 0 0 152 4 2
+// @hydro-local parse_color ok_r bool css.hydro 878 0 0 160 1 2
+// @hydro-local parse_color g i32 css.hydro 884 0 0 168 4 2
+// @hydro-local parse_color ok_g bool css.hydro 884 0 0 176 1 2
+// @hydro-local parse_color b i32 css.hydro 890 0 0 184 4 2
+// @hydro-local parse_color ok_b bool css.hydro 890 0 0 192 1 2
+// @hydro-local parse_color a u32 css.hydro 892 0 0 200 4 2
+// @hydro-local parse_color av u32 css.hydro 898 0 0 208 4 2
+// @hydro-local parse_color ok_a bool css.hydro 898 0 0 216 1 2
+// @loc css.hydro:808
 align 4
 parse_color:
     do
@@ -5264,21 +5340,21 @@ parse_color:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
-        // @loc css.hydro:799
+        // @loc css.hydro:809
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L93
+                goto .L117
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L93:
-        // @loc css.hydro:800
+            goto .L116
+            .L117:
+        // @loc css.hydro:810
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
@@ -5287,9 +5363,9 @@ parse_color:
             if t0 >=u t1 then
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L116
             end
-        // @loc css.hydro:801
+        // @loc css.hydro:811
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 16]
@@ -5297,81 +5373,81 @@ parse_color:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l2] = t0
-        // @loc css.hydro:804
+        // @loc css.hydro:814
             t0 = mem64[stack + frame.l2]
             if t0 == 64 then
-        // @loc css.hydro:805
+        // @loc css.hydro:815
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:806
+        // @loc css.hydro:816
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l3] = r0
             mem64[stack + frame.l4] = r1
-        // @loc css.hydro:807
+        // @loc css.hydro:817
             t0 = mem64[stack + frame.l4]
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L116
             end
-        // @loc css.hydro:808
+        // @loc css.hydro:818
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l5] = t0
-        // @loc css.hydro:809
+        // @loc css.hydro:819
             t0 = 2
             mem8[r_s2] = t0
-        // @loc css.hydro:810
+        // @loc css.hydro:820
             a0 = mem64[stack + frame.l5]
             a1 = mem64[stack + frame.l4]
             invoke lookup_builtin_token
             t0 := r0
             t0 = zext8(t0)
             mem8[r_s2 + 1] = t0
-        // @loc css.hydro:811
+        // @loc css.hydro:821
             t0 = 0
             mem8[r_s2 + 2] = t0
-        // @loc css.hydro:812
+        // @loc css.hydro:822
             t0 = 0
             mem8[r_s2 + 3] = t0
-        // @loc css.hydro:813
+        // @loc css.hydro:823
             a0 = mem64[stack + frame.l5]
             a1 = mem64[stack + frame.l4]
             invoke types.hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem32[r_s2 + 4] = t0
-        // @loc css.hydro:814
+        // @loc css.hydro:824
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L116
             end
-        // @loc css.hydro:818
+        // @loc css.hydro:828
             t0 = mem64[stack + frame.l2]
             if t0 == 35 then
-        // @loc css.hydro:819
+        // @loc css.hydro:829
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:820
+        // @loc css.hydro:830
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.l6] = t0
-        // @loc css.hydro:821
-            .L94:
+        // @loc css.hydro:831
+            .L118:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L95
+                goto .L119
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5384,33 +5460,33 @@ parse_color:
             t0 := r0
             t0:32 := t0:32
             if t0 >=u 16 then
-                goto .L95
+                goto .L119
             end
-        // @loc css.hydro:822
+        // @loc css.hydro:832
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-            goto .L94
-            .L95:
-        // @loc css.hydro:824
+            goto .L118
+            .L119:
+        // @loc css.hydro:834
             t0 = mem64[r_s0 + 16]
             t1 = mem64[stack + frame.l6]
             t0 -= t1
             mem64[stack + frame.l7] = t0
-        // @loc css.hydro:825
+        // @loc css.hydro:835
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s1 := t0
-        // @loc css.hydro:826
+        // @loc css.hydro:836
             r_s4 = 0
-        // @loc css.hydro:827
+        // @loc css.hydro:837
             t0 = mem64[stack + frame.l7]
             if t0 == 3 then
-        // @loc css.hydro:828
+        // @loc css.hydro:838
             t0 = mem8[r_s1]
             a0 := t0
             invoke hex_digit
@@ -5420,7 +5496,7 @@ parse_color:
             t0 *= t1
             t0:32 := t0:32
             mem64[stack + frame.l10] = t0
-        // @loc css.hydro:829
+        // @loc css.hydro:839
             t0 = mem8[r_s1 + 1]
             a0 := t0
             invoke hex_digit
@@ -5430,7 +5506,7 @@ parse_color:
             t0 *= t1
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-        // @loc css.hydro:830
+        // @loc css.hydro:840
             t0 = mem8[r_s1 + 2]
             a0 := t0
             invoke hex_digit
@@ -5440,7 +5516,7 @@ parse_color:
             t0 *= t1
             t0:32 := t0:32
             mem64[stack + frame.l12] = t0
-        // @loc css.hydro:831
+        // @loc css.hydro:841
             t0 = mem64[stack + frame.l10]
             t0 <<= 16
             t0:32 := t0:32
@@ -5457,10 +5533,10 @@ parse_color:
             t0 |= t1
             r_s4 := t0
             else
-        // @loc css.hydro:832
+        // @loc css.hydro:842
             t0 = mem64[stack + frame.l7]
             if t0 == 6 then
-        // @loc css.hydro:833
+        // @loc css.hydro:843
             t0 = mem8[r_s1]
             a0 := t0
             invoke hex_digit
@@ -5478,7 +5554,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l13] = t0
-        // @loc css.hydro:834
+        // @loc css.hydro:844
             t0 = mem8[r_s1 + 2]
             a0 := t0
             invoke hex_digit
@@ -5496,7 +5572,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l14] = t0
-        // @loc css.hydro:835
+        // @loc css.hydro:845
             t0 = mem8[r_s1 + 4]
             a0 := t0
             invoke hex_digit
@@ -5514,7 +5590,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l15] = t0
-        // @loc css.hydro:836
+        // @loc css.hydro:846
             t0 = mem64[stack + frame.l13]
             t0 <<= 16
             t0:32 := t0:32
@@ -5531,10 +5607,10 @@ parse_color:
             t0 |= t1
             r_s4 := t0
             else
-        // @loc css.hydro:837
+        // @loc css.hydro:847
             t0 = mem64[stack + frame.l7]
             if t0 == 8 then
-        // @loc css.hydro:838
+        // @loc css.hydro:848
             t0 = mem8[r_s1]
             a0 := t0
             invoke hex_digit
@@ -5552,7 +5628,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l16] = t0
-        // @loc css.hydro:839
+        // @loc css.hydro:849
             t0 = mem8[r_s1 + 2]
             a0 := t0
             invoke hex_digit
@@ -5570,7 +5646,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l17] = t0
-        // @loc css.hydro:840
+        // @loc css.hydro:850
             t0 = mem8[r_s1 + 4]
             a0 := t0
             invoke hex_digit
@@ -5588,7 +5664,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l18] = t0
-        // @loc css.hydro:841
+        // @loc css.hydro:851
             t0 = mem8[r_s1 + 6]
             a0 := t0
             invoke hex_digit
@@ -5606,7 +5682,7 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l19] = t0
-        // @loc css.hydro:842
+        // @loc css.hydro:852
             t0 = mem64[stack + frame.l19]
             t0 <<= 24
             t0:32 := t0:32
@@ -5628,113 +5704,116 @@ parse_color:
             t0 |= t1
             r_s4 := t0
             else
-        // @loc css.hydro:844
+        // @loc css.hydro:854
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L116
             end
             end
             end
-        // @loc css.hydro:846
+        // @loc css.hydro:856
             t0 = 1
             mem8[r_s2] = t0
-        // @loc css.hydro:847
+        // @loc css.hydro:857
             t0 = 0
             mem8[r_s2 + 1] = t0
-        // @loc css.hydro:848
+        // @loc css.hydro:858
             t0 = 0
             mem8[r_s2 + 2] = t0
-        // @loc css.hydro:849
+        // @loc css.hydro:859
             t0 = 0
             mem8[r_s2 + 3] = t0
-        // @loc css.hydro:850
+        // @loc css.hydro:860
             t0 := r_s4
             mem32[r_s2 + 4] = t0
-        // @loc css.hydro:851
+        // @loc css.hydro:861
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L116
             end
-        // @loc css.hydro:855
+        // @loc css.hydro:865
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l20] = r0
             r_s3 := r1
-        // @loc css.hydro:856
+        // @loc css.hydro:866
             if r_s3 == 0 then
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L116
             end
-        // @loc css.hydro:857
+        // @loc css.hydro:867
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l22] = t0
-        // @loc css.hydro:858
+        // @loc css.hydro:868
             a0 = mem64[stack + frame.l22]
             a1 := r_s3
-            addr.near @t0, _hstr_4197
+            addr.near @t0, _hstr_4239
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:859
+        // @loc css.hydro:869
             t0 = 1
             mem8[r_s2] = t0
-        // @loc css.hydro:860
+        // @loc css.hydro:870
             t0 = 0
             mem8[r_s2 + 1] = t0
-        // @loc css.hydro:861
+        // @loc css.hydro:871
             t0 = 0
             mem32[r_s2 + 4] = t0
-        // @loc css.hydro:862
+        // @loc css.hydro:872
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L116
             else
-        // @loc css.hydro:863
+        // @loc css.hydro:873
             a0 = mem64[stack + frame.l22]
             a1 := r_s3
-            addr.near @t0, _hstr_4220
+            addr.near @t0, _hstr_4262
             a2 := t0
             a3 = 3
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L97
+                goto .L121
             end
             a0 = mem64[stack + frame.l22]
             a1 := r_s3
-            addr.near @t0, _hstr_4227
+            addr.near @t0, _hstr_4269
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 == 0 then
-                goto .L96
+                goto .L120
             end
-            .L97:
-        // @loc css.hydro:864
+            .L121:
+        // @loc css.hydro:874
             t0 := r_s3
             t1 = 4
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             mem64[stack + frame.l23] = t0
-        // @loc css.hydro:865
+        // @loc css.hydro:875
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L99
+                goto .L123
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5743,73 +5822,73 @@ parse_color:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 40 then
-                goto .L98
+                goto .L122
             end
-            .L99:
+            .L123:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L98:
-        // @loc css.hydro:866
+            goto .L116
+            .L122:
+        // @loc css.hydro:876
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:867
+        // @loc css.hydro:877
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L100
+                goto .L124
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L100:
-        // @loc css.hydro:868
+            goto .L116
+            .L124:
+        // @loc css.hydro:878
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l24] = t0
             mem64[stack + frame.l25] = r1
-        // @loc css.hydro:869
+        // @loc css.hydro:879
             t0 = mem64[stack + frame.l25]
             if t0 == 0 then
-                goto .L102
+                goto .L126
             end
             t0 = mem64[stack + frame.l24]
             if t0 <s 0 then
-                goto .L102
+                goto .L126
             end
             t0 = mem64[stack + frame.l24]
             if t0 <=s 255 then
-                goto .L101
+                goto .L125
             end
-            .L102:
+            .L126:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L101:
-        // @loc css.hydro:870
+            goto .L116
+            .L125:
+        // @loc css.hydro:880
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L103
+                goto .L127
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L103:
-        // @loc css.hydro:871
+            goto .L116
+            .L127:
+        // @loc css.hydro:881
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L105
+                goto .L129
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5818,73 +5897,73 @@ parse_color:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 44 then
-                goto .L104
+                goto .L128
             end
-            .L105:
+            .L129:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L104:
-        // @loc css.hydro:872
+            goto .L116
+            .L128:
+        // @loc css.hydro:882
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:873
+        // @loc css.hydro:883
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L106
+                goto .L130
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L106:
-        // @loc css.hydro:874
+            goto .L116
+            .L130:
+        // @loc css.hydro:884
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
             mem64[stack + frame.l27] = r1
-        // @loc css.hydro:875
+        // @loc css.hydro:885
             t0 = mem64[stack + frame.l27]
             if t0 == 0 then
-                goto .L108
+                goto .L132
             end
             t0 = mem64[stack + frame.l26]
             if t0 <s 0 then
-                goto .L108
+                goto .L132
             end
             t0 = mem64[stack + frame.l26]
             if t0 <=s 255 then
-                goto .L107
+                goto .L131
             end
-            .L108:
+            .L132:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L107:
-        // @loc css.hydro:876
+            goto .L116
+            .L131:
+        // @loc css.hydro:886
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L109
+                goto .L133
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L109:
-        // @loc css.hydro:877
+            goto .L116
+            .L133:
+        // @loc css.hydro:887
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L111
+                goto .L135
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5893,79 +5972,79 @@ parse_color:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 44 then
-                goto .L110
+                goto .L134
             end
-            .L111:
+            .L135:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L110:
-        // @loc css.hydro:878
+            goto .L116
+            .L134:
+        // @loc css.hydro:888
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:879
+        // @loc css.hydro:889
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L112
+                goto .L136
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L112:
-        // @loc css.hydro:880
+            goto .L116
+            .L136:
+        // @loc css.hydro:890
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             mem64[stack + frame.l29] = r1
-        // @loc css.hydro:881
+        // @loc css.hydro:891
             t0 = mem64[stack + frame.l29]
             if t0 == 0 then
-                goto .L114
+                goto .L138
             end
             t0 = mem64[stack + frame.l28]
             if t0 <s 0 then
-                goto .L114
+                goto .L138
             end
             t0 = mem64[stack + frame.l28]
             if t0 <=s 255 then
-                goto .L113
+                goto .L137
             end
-            .L114:
+            .L138:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L113:
-        // @loc css.hydro:882
+            goto .L116
+            .L137:
+        // @loc css.hydro:892
             t0 = 255
             mem64[stack + frame.l30] = t0
-        // @loc css.hydro:883
+        // @loc css.hydro:893
             t0 = mem64[stack + frame.l23]
             if t0 ~= 0 then
-        // @loc css.hydro:884
+        // @loc css.hydro:894
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L115
+                goto .L139
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L115:
-        // @loc css.hydro:885
+            goto .L116
+            .L139:
+        // @loc css.hydro:895
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L117
+                goto .L141
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -5974,68 +6053,68 @@ parse_color:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 44 then
-                goto .L116
+                goto .L140
             end
-            .L117:
+            .L141:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L116:
-        // @loc css.hydro:886
+            goto .L116
+            .L140:
+        // @loc css.hydro:896
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:887
+        // @loc css.hydro:897
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L118
+                goto .L142
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L118:
-        // @loc css.hydro:888
+            goto .L116
+            .L142:
+        // @loc css.hydro:898
             a0 := r_s0
             invoke parse_unit_alpha
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l31] = t0
             mem64[stack + frame.l32] = r1
-        // @loc css.hydro:889
+        // @loc css.hydro:899
             t0 = mem64[stack + frame.l32]
             if t0 ~= 0 then
-                goto .L119
+                goto .L143
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L119:
-        // @loc css.hydro:890
+            goto .L116
+            .L143:
+        // @loc css.hydro:900
             t0 = mem64[stack + frame.l31]
             mem64[stack + frame.l30] = t0
             end
-        // @loc css.hydro:892
+        // @loc css.hydro:902
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L120
+                goto .L144
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L120:
-        // @loc css.hydro:893
+            goto .L116
+            .L144:
+        // @loc css.hydro:903
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L122
+                goto .L146
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -6044,25 +6123,25 @@ parse_color:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 41 then
-                goto .L121
+                goto .L145
             end
-            .L122:
+            .L146:
             t0 = 0
             r0 := t0
-            goto .ret
-            .L121:
-        // @loc css.hydro:894
+            goto .L116
+            .L145:
+        // @loc css.hydro:904
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:895
+        // @loc css.hydro:905
             t0 = 1
             mem8[r_s2] = t0
-        // @loc css.hydro:896
+        // @loc css.hydro:906
             t0 = 0
             mem8[r_s2 + 1] = t0
-        // @loc css.hydro:897
+        // @loc css.hydro:907
             t0 = mem64[stack + frame.l30]
             t0 <<= 24
             t0:32 := t0:32
@@ -6089,32 +6168,32 @@ parse_color:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem32[r_s2 + 4] = t0
-        // @loc css.hydro:898
+        // @loc css.hydro:908
             t0 = 1
             r0 := t0
-            goto .ret
-            .L96:
+            goto .L116
+            .L120:
             end
-        // @loc css.hydro:900
+        // @loc css.hydro:910
             t0 = 0
             r0 := t0
-        .ret:
+        .L116:
         end
         ret
     end
 
-// @hydro-local parse_at_rule p *CssParser css.hydro 904 1 0 0 8 7
-// @hydro-local parse_at_rule st u64 css.hydro 906 1 3 0 8 6
-// @hydro-local parse_at_rule ln u64 css.hydro 906 1 4 0 8 6
-// @hydro-local parse_at_rule kw const*u8 css.hydro 907 0 0 0 8 2
-// @hydro-local parse_at_rule nst u64 css.hydro 913 0 0 8 8 2
-// @hydro-local parse_at_rule nln u64 css.hydro 913 1 2 0 8 6
-// @hydro-local parse_at_rule name_ptr const*u8 css.hydro 918 0 0 16 8 2
-// @hydro-local parse_at_rule name_hash u32 css.hydro 919 0 0 24 4 2
-// @hydro-local parse_at_rule cref types.ColorRef css.hydro 921 0 0 32 8 2
-// @hydro-local parse_at_rule argb u32 css.hydro 934 0 0 40 4 2
-// @hydro-local parse_at_rule idx u32 css.hydro 939 1 1 0 4 6
-// @loc css.hydro:904
+// @hydro-local parse_at_rule p *CssParser css.hydro 914 1 0 0 8 7
+// @hydro-local parse_at_rule st u64 css.hydro 916 1 3 0 8 6
+// @hydro-local parse_at_rule ln u64 css.hydro 916 1 4 0 8 6
+// @hydro-local parse_at_rule kw const*u8 css.hydro 917 0 0 0 8 2
+// @hydro-local parse_at_rule nst u64 css.hydro 923 0 0 8 8 2
+// @hydro-local parse_at_rule nln u64 css.hydro 923 1 2 0 8 6
+// @hydro-local parse_at_rule name_ptr const*u8 css.hydro 928 0 0 16 8 2
+// @hydro-local parse_at_rule name_hash u32 css.hydro 929 0 0 24 4 2
+// @hydro-local parse_at_rule cref types.ColorRef css.hydro 931 0 0 32 8 2
+// @hydro-local parse_at_rule argb u32 css.hydro 944 0 0 40 4 2
+// @hydro-local parse_at_rule idx u32 css.hydro 949 1 1 0 4 6
+// @loc css.hydro:914
 align 4
 parse_at_rule:
     do
@@ -6124,122 +6203,122 @@ parse_at_rule:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, e0: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:905
+        // @loc css.hydro:915
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:906
+        // @loc css.hydro:916
             a0 := r_s0
             invoke parse_ident
             r_s3 := r0
             r_s4 := r1
-        // @loc css.hydro:907
+        // @loc css.hydro:917
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l3] = t0
-        // @loc css.hydro:908
+        // @loc css.hydro:918
             a0 = mem64[stack + frame.l3]
             a1 := r_s4
-            addr.near @t0, _hstr_4547
+            addr.near @t0, _hstr_4589
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L123
+                goto .L148
             end
-        // @loc css.hydro:909
+        // @loc css.hydro:919
             t0 = 19
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:910
+        // @loc css.hydro:920
             t0 = 0
             r0 := t0
-            goto .ret
-            .L123:
-        // @loc css.hydro:912
+            goto .L147
+            .L148:
+        // @loc css.hydro:922
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L124
+                goto .L149
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L124:
-        // @loc css.hydro:913
+            goto .L147
+            .L149:
+        // @loc css.hydro:923
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l4] = r0
             r_s2 := r1
-        // @loc css.hydro:914
+        // @loc css.hydro:924
             if r_s2 == 0 then
-        // @loc css.hydro:915
+        // @loc css.hydro:925
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:916
+        // @loc css.hydro:926
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L147
             end
-        // @loc css.hydro:918
+        // @loc css.hydro:928
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l6] = t0
-        // @loc css.hydro:919
+        // @loc css.hydro:929
             a0 = mem64[stack + frame.l6]
             a1 := r_s2
             invoke types.hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-        // @loc css.hydro:921
-        // @loc css.hydro:922
+        // @loc css.hydro:931
+        // @loc css.hydro:932
             a0 := r_s0
             addr_stack @t0, frame.l8
             a1 := t0
             invoke parse_color
             t0 := r0
             if t0 ~= 0 then
-                goto .L125
+                goto .L150
             end
-        // @loc css.hydro:923
+        // @loc css.hydro:933
             t0 = mem32[r_s0 + 32]
             if t0 == 0 then
             t0 = 21
             mem32[r_s0 + 32] = t0
             end
-        // @loc css.hydro:924
+        // @loc css.hydro:934
             t0 = 0
             r0 := t0
-            goto .ret
-            .L125:
-        // @loc css.hydro:926
+            goto .L147
+            .L150:
+        // @loc css.hydro:936
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L126
+                goto .L151
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L126:
-        // @loc css.hydro:927
+            goto .L147
+            .L151:
+        // @loc css.hydro:937
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L128
+                goto .L153
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -6248,23 +6327,23 @@ parse_at_rule:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 59 then
-                goto .L127
+                goto .L152
             end
-            .L128:
-        // @loc css.hydro:928
+            .L153:
+        // @loc css.hydro:938
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:929
+        // @loc css.hydro:939
             t0 = 0
             r0 := t0
-            goto .ret
-            .L127:
-        // @loc css.hydro:931
+            goto .L147
+            .L152:
+        // @loc css.hydro:941
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:934
+        // @loc css.hydro:944
             t0 = mem64[r_s0 + 40]
             a0 := t0
             addr_stack @t0, frame.l8
@@ -6279,23 +6358,23 @@ parse_at_rule:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
-        // @loc css.hydro:935
+        // @loc css.hydro:945
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 48]
             if t0 >=u 128 then
-        // @loc css.hydro:936
+        // @loc css.hydro:946
             t0 = 24
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:937
+        // @loc css.hydro:947
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L147
             end
-        // @loc css.hydro:939
+        // @loc css.hydro:949
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 48]
             r_s1 := t0
-        // @loc css.hydro:940
+        // @loc css.hydro:950
             t0 = mem64[r_s0 + 40]
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -6308,7 +6387,7 @@ parse_at_rule:
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:941
+        // @loc css.hydro:951
             t0 = mem64[r_s0 + 40]
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -6322,7 +6401,7 @@ parse_at_rule:
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:942
+        // @loc css.hydro:952
             t0 = mem64[r_s0 + 40]
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -6337,7 +6416,7 @@ parse_at_rule:
             t0 = mem32[t0 + 52]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:943
+        // @loc css.hydro:953
             t0 = mem64[r_s0 + 40]
             t0 += 60
             mem64[stack + frame.e0] = t0
@@ -6351,7 +6430,7 @@ parse_at_rule:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:944
+        // @loc css.hydro:954
             t0 = mem64[r_s0 + 40]
             t0 += 48
             mem64[stack + frame.e0] = t0
@@ -6360,35 +6439,35 @@ parse_at_rule:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:945
+        // @loc css.hydro:955
             t0 = 1
             r0 := t0
-        .ret:
+        .L147:
         end
         ret
     end
 
-// @hydro-local parse_compound p *CssParser css.hydro 949 1 0 0 8 7
-// @hydro-local parse_compound out *types.SelectorCompound css.hydro 949 1 1 0 8 7
-// @hydro-local parse_compound i u64 css.hydro 955 0 0 0 8 0
-// @hydro-local parse_compound spec u16 css.hydro 959 1 4 0 2 6
-// @hydro-local parse_compound got_any bool css.hydro 960 0 0 8 1 2
-// @hydro-local parse_compound b u8 css.hydro 963 0 0 16 1 2
-// @hydro-local parse_compound st u64 css.hydro 969 0 0 24 8 2
-// @hydro-local parse_compound ln u64 css.hydro 969 0 0 32 8 2
-// @hydro-local parse_compound tptr const*u8 css.hydro 970 0 0 40 8 2
-// @hydro-local parse_compound tag types.Tag css.hydro 971 0 0 48 1 2
-// @hydro-local parse_compound c u8 css.hydro 984 0 0 56 1 2
-// @hydro-local parse_compound st u64 css.hydro 987 0 0 64 8 2
-// @hydro-local parse_compound ln u64 css.hydro 987 0 0 72 8 2
-// @hydro-local parse_compound cptr const*u8 css.hydro 996 0 0 80 8 2
-// @hydro-local parse_compound st u64 css.hydro 1007 0 0 88 8 2
-// @hydro-local parse_compound ln u64 css.hydro 1007 0 0 96 8 2
-// @hydro-local parse_compound iptr const*u8 css.hydro 1012 0 0 104 8 2
-// @hydro-local parse_compound st u64 css.hydro 1024 0 0 112 8 2
-// @hydro-local parse_compound ln u64 css.hydro 1024 1 2 0 8 6
-// @hydro-local parse_compound sptr const*u8 css.hydro 1034 1 3 0 8 6
-// @loc css.hydro:949
+// @hydro-local parse_compound p *CssParser css.hydro 959 1 0 0 8 7
+// @hydro-local parse_compound out *types.SelectorCompound css.hydro 959 1 1 0 8 7
+// @hydro-local parse_compound i u64 css.hydro 965 0 0 0 8 0
+// @hydro-local parse_compound spec u16 css.hydro 969 1 4 0 2 6
+// @hydro-local parse_compound got_any bool css.hydro 970 0 0 8 1 2
+// @hydro-local parse_compound b u8 css.hydro 973 0 0 16 1 2
+// @hydro-local parse_compound st u64 css.hydro 979 0 0 24 8 2
+// @hydro-local parse_compound ln u64 css.hydro 979 0 0 32 8 2
+// @hydro-local parse_compound tptr const*u8 css.hydro 980 0 0 40 8 2
+// @hydro-local parse_compound tag types.Tag css.hydro 981 0 0 48 1 2
+// @hydro-local parse_compound c u8 css.hydro 994 0 0 56 1 2
+// @hydro-local parse_compound st u64 css.hydro 997 0 0 64 8 2
+// @hydro-local parse_compound ln u64 css.hydro 997 0 0 72 8 2
+// @hydro-local parse_compound cptr const*u8 css.hydro 1006 0 0 80 8 2
+// @hydro-local parse_compound st u64 css.hydro 1017 0 0 88 8 2
+// @hydro-local parse_compound ln u64 css.hydro 1017 0 0 96 8 2
+// @hydro-local parse_compound iptr const*u8 css.hydro 1022 0 0 104 8 2
+// @hydro-local parse_compound st u64 css.hydro 1034 0 0 112 8 2
+// @hydro-local parse_compound ln u64 css.hydro 1034 1 2 0 8 6
+// @hydro-local parse_compound sptr const*u8 css.hydro 1044 1 3 0 8 6
+// @loc css.hydro:959
 align 4
 parse_compound:
     do
@@ -6399,33 +6478,33 @@ parse_compound:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc css.hydro:950
+        // @loc css.hydro:960
             t0 = 0
             mem8[r_s1] = t0
-        // @loc css.hydro:951
+        // @loc css.hydro:961
             t0 = 0
             mem8[r_s1 + 1] = t0
-        // @loc css.hydro:952
+        // @loc css.hydro:962
             t0 = 0
             mem8[r_s1 + 2] = t0
-        // @loc css.hydro:953
+        // @loc css.hydro:963
             t0 = 0
             mem8[r_s1 + 3] = t0
-        // @loc css.hydro:954
+        // @loc css.hydro:964
             t0 = 0
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:955
+        // @loc css.hydro:965
             t0 = 0
             mem64[stack + frame.l2] = t0
             t0 = 8
             mem64[stack + frame.e0] = t0
-            .L129:
+            .L155:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l2]
             if t0 >=u t1 then
-                goto .L131
+                goto .L157
             end
-        // @loc css.hydro:956
+        // @loc css.hydro:966
             t0 := r_s1
             t0 += 8
             mem64[stack + frame.e1] = t0
@@ -6437,25 +6516,25 @@ parse_compound:
             t0 = 0
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            .L130:
+            .L156:
             t0 = mem64[stack + frame.l2]
             t0 += 1
             mem64[stack + frame.l2] = t0
-            goto .L129
-            .L131:
-        // @loc css.hydro:959
+            goto .L155
+            .L157:
+        // @loc css.hydro:969
             r_s4 = 0
-        // @loc css.hydro:960
+        // @loc css.hydro:970
             t0 = 0
             mem64[stack + frame.l4] = t0
-        // @loc css.hydro:962
+        // @loc css.hydro:972
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-        // @loc css.hydro:963
+        // @loc css.hydro:973
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 16]
@@ -6463,87 +6542,87 @@ parse_compound:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l5] = t0
-        // @loc css.hydro:964
+        // @loc css.hydro:974
             t0 = mem64[stack + frame.l5]
             if t0 == 42 then
-        // @loc css.hydro:965
+        // @loc css.hydro:975
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:966
+        // @loc css.hydro:976
             t0 = 0
             mem8[r_s1] = t0
-        // @loc css.hydro:967
+        // @loc css.hydro:977
             t0 = 1
             mem64[stack + frame.l4] = t0
             else
-        // @loc css.hydro:968
+        // @loc css.hydro:978
             t0 = mem64[stack + frame.l5]
             if t0 <u 97 then
-                goto .L132
+                goto .L158
             end
             t0 = mem64[stack + frame.l5]
             if t0 >u 122 then
-                goto .L132
+                goto .L158
             end
-        // @loc css.hydro:969
+        // @loc css.hydro:979
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l6] = r0
             mem64[stack + frame.l7] = r1
-        // @loc css.hydro:970
+        // @loc css.hydro:980
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l8] = t0
-        // @loc css.hydro:971
+        // @loc css.hydro:981
             a0 = mem64[stack + frame.l8]
             a1 = mem64[stack + frame.l7]
             invoke types.lookup_tag
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l9] = t0
-        // @loc css.hydro:972
+        // @loc css.hydro:982
             t0 = mem64[stack + frame.l9]
             if t0 == 0 then
-        // @loc css.hydro:973
+        // @loc css.hydro:983
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:974
+        // @loc css.hydro:984
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L154
             end
-        // @loc css.hydro:976
+        // @loc css.hydro:986
             t0 = mem64[stack + frame.l9]
             t0 = zext8(t0)
             mem8[r_s1] = t0
-        // @loc css.hydro:977
+        // @loc css.hydro:987
             r_s4 += 1
             r_s4 = zext16(r_s4)
-        // @loc css.hydro:978
+        // @loc css.hydro:988
             t0 = 1
             mem64[stack + frame.l4] = t0
-            .L132:
+            .L158:
             end
             end
-        // @loc css.hydro:983
-            .L133:
+        // @loc css.hydro:993
+            .L159:
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L134
+                goto .L160
             end
-        // @loc css.hydro:984
+        // @loc css.hydro:994
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 16]
@@ -6551,56 +6630,56 @@ parse_compound:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l10] = t0
-        // @loc css.hydro:985
+        // @loc css.hydro:995
             t0 = mem64[stack + frame.l10]
             if t0 == 46 then
-        // @loc css.hydro:986
+        // @loc css.hydro:996
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:987
+        // @loc css.hydro:997
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l11] = r0
             mem64[stack + frame.l12] = r1
-        // @loc css.hydro:988
+        // @loc css.hydro:998
             t0 = mem64[stack + frame.l12]
             if t0 == 0 then
-        // @loc css.hydro:989
+        // @loc css.hydro:999
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:990
+        // @loc css.hydro:1000
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L154
             end
-        // @loc css.hydro:992
+        // @loc css.hydro:1002
             t0 = mem8[r_s1 + 1]
             t0:32 := t0:32
             if t0 >=u 8 then
-        // @loc css.hydro:993
+        // @loc css.hydro:1003
             t0 = 15
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:994
+        // @loc css.hydro:1004
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L154
             end
-        // @loc css.hydro:996
+        // @loc css.hydro:1006
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l13] = t0
-        // @loc css.hydro:997
+        // @loc css.hydro:1007
             t0 := r_s1
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -6616,103 +6695,99 @@ parse_compound:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:998
-            t0 := r_s1
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1008
+            t0 = mem8[r_s1 + 1]
             t0 += 1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:999
+            mem8[r_s1 + 1] = t0
+        // @loc css.hydro:1009
             r_s4 += 10
             r_s4 = zext16(r_s4)
-        // @loc css.hydro:1000
+        // @loc css.hydro:1010
             t0 = 1
             mem64[stack + frame.l4] = t0
             else
-        // @loc css.hydro:1001
+        // @loc css.hydro:1011
             t0 = mem64[stack + frame.l10]
             if t0 == 35 then
-        // @loc css.hydro:1002
+        // @loc css.hydro:1012
             t0 = mem8[r_s1 + 3]
             if t0 ~= 0 then
-        // @loc css.hydro:1003
+        // @loc css.hydro:1013
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1004
+        // @loc css.hydro:1014
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L154
             end
-        // @loc css.hydro:1006
+        // @loc css.hydro:1016
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1007
+        // @loc css.hydro:1017
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l14] = r0
             mem64[stack + frame.l15] = r1
-        // @loc css.hydro:1008
+        // @loc css.hydro:1018
             t0 = mem64[stack + frame.l15]
             if t0 == 0 then
-        // @loc css.hydro:1009
+        // @loc css.hydro:1019
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1010
+        // @loc css.hydro:1020
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L154
             end
-        // @loc css.hydro:1012
+        // @loc css.hydro:1022
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l16] = t0
-        // @loc css.hydro:1013
+        // @loc css.hydro:1023
             t0 = 1
             mem8[r_s1 + 3] = t0
-        // @loc css.hydro:1014
+        // @loc css.hydro:1024
             a0 = mem64[stack + frame.l16]
             a1 = mem64[stack + frame.l15]
             invoke types.hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:1015
+        // @loc css.hydro:1025
             r_s4 += 100
             r_s4 = zext16(r_s4)
-        // @loc css.hydro:1016
+        // @loc css.hydro:1026
             t0 = 1
             mem64[stack + frame.l4] = t0
             else
-        // @loc css.hydro:1017
+        // @loc css.hydro:1027
             t0 = mem64[stack + frame.l10]
             if t0 == 58 then
-        // @loc css.hydro:1018
+        // @loc css.hydro:1028
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1020
+        // @loc css.hydro:1030
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L135
+                goto .L161
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -6721,54 +6796,7 @@ parse_compound:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 58 then
-                goto .L135
-            end
-        // @loc css.hydro:1021
-            t0 = 18
-            mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1022
-            t0 = 0
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L135:
-        // @loc css.hydro:1024
-            a0 := r_s0
-            invoke parse_ident
-            mem64[stack + frame.l17] = r0
-            r_s2 := r1
-        // @loc css.hydro:1025
-            if r_s2 == 0 then
-        // @loc css.hydro:1026
-            t0 = 18
-            mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1027
-            t0 = 0
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            end
-        // @loc css.hydro:1030
-            t0 = mem64[r_s0 + 16]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 8]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                goto .L136
-            end
-            t0 = mem64[r_s0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 16]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            if t0 ~= 40 then
-                goto .L136
+                goto .L161
             end
         // @loc css.hydro:1031
             t0 = 18
@@ -6779,177 +6807,192 @@ parse_compound:
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L136:
+            goto .L154
+            .L161:
         // @loc css.hydro:1034
+            a0 := r_s0
+            invoke parse_ident
+            mem64[stack + frame.l17] = r0
+            r_s2 := r1
+        // @loc css.hydro:1035
+            if r_s2 == 0 then
+        // @loc css.hydro:1036
+            t0 = 18
+            mem32[r_s0 + 32] = t0
+        // @loc css.hydro:1037
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .L154
+            end
+        // @loc css.hydro:1040
+            t0 = mem64[r_s0 + 16]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 8]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=u t1 then
+                goto .L162
+            end
+            t0 = mem64[r_s0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 16]
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = mem8[t0]
+            if t0 ~= 40 then
+                goto .L162
+            end
+        // @loc css.hydro:1041
+            t0 = 18
+            mem32[r_s0 + 32] = t0
+        // @loc css.hydro:1042
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .L154
+            .L162:
+        // @loc css.hydro:1044
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s3 := t0
-        // @loc css.hydro:1035
+        // @loc css.hydro:1045
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5113
+            addr.near @t0, _hstr_5155
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1036
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1046
+            t0 = mem8[r_s1 + 2]
             t1 = 1
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1037
+        // @loc css.hydro:1047
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5126
+            addr.near @t0, _hstr_5168
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1038
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1048
+            t0 = mem8[r_s1 + 2]
             t1 = 2
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1039
+        // @loc css.hydro:1049
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5139
+            addr.near @t0, _hstr_5181
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1040
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1050
+            t0 = mem8[r_s1 + 2]
             t1 = 4
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1041
+        // @loc css.hydro:1051
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5152
+            addr.near @t0, _hstr_5194
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1042
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1052
+            t0 = mem8[r_s1 + 2]
             t1 = 8
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1043
+        // @loc css.hydro:1053
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5165
+            addr.near @t0, _hstr_5207
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1044
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1054
+            t0 = mem8[r_s1 + 2]
             t1 = 16
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1045
+        // @loc css.hydro:1055
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5178
+            addr.near @t0, _hstr_5220
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1046
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1056
+            t0 = mem8[r_s1 + 2]
             t1 = 32
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1047
+        // @loc css.hydro:1057
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5191
+            addr.near @t0, _hstr_5233
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1048
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1058
+            t0 = mem8[r_s1 + 2]
             t1 = 64
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1049
+        // @loc css.hydro:1059
             a0 := r_s3
             a1 := r_s2
-            addr.near @t0, _hstr_5204
+            addr.near @t0, _hstr_5246
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1050
-            t0 := r_s1
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 = mem8[t0]
+        // @loc css.hydro:1060
+            t0 = mem8[r_s1 + 2]
             t1 = 128
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 2] = t0
             else
-        // @loc css.hydro:1052
+        // @loc css.hydro:1062
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1053
+        // @loc css.hydro:1063
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
+            goto .L154
             end
             end
             end
@@ -6958,78 +7001,78 @@ parse_compound:
             end
             end
             end
-        // @loc css.hydro:1055
+        // @loc css.hydro:1065
             r_s4 += 10
             r_s4 = zext16(r_s4)
-        // @loc css.hydro:1056
+        // @loc css.hydro:1066
             t0 = 1
             mem64[stack + frame.l4] = t0
             else
-        // @loc css.hydro:1057
+        // @loc css.hydro:1067
             t0 = mem64[stack + frame.l10]
             if t0 == 91 then
-                goto .L138
+                goto .L164
             end
             t0 = mem64[stack + frame.l10]
             if t0 == 43 then
-                goto .L138
+                goto .L164
             end
             t0 = mem64[stack + frame.l10]
             if t0 ~= 126 then
-                goto .L137
+                goto .L163
             end
-            .L138:
-        // @loc css.hydro:1059
+            .L164:
+        // @loc css.hydro:1069
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1060
+        // @loc css.hydro:1070
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            goto .L139
-            .L137:
-        // @loc css.hydro:1062
-            goto .L134
-            .L139:
+            goto .L154
+            goto .L165
+            .L163:
+        // @loc css.hydro:1072
+            goto .L160
+            .L165:
             end
             end
             end
-            goto .L133
-            .L134:
-        // @loc css.hydro:1066
+            goto .L159
+            .L160:
+        // @loc css.hydro:1076
             t0 = mem64[stack + frame.l4]
             if t0 ~= 0 then
-                goto .L140
+                goto .L166
             end
-        // @loc css.hydro:1067
+        // @loc css.hydro:1077
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1068
+        // @loc css.hydro:1078
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
-            goto .ret
-            .L140:
-        // @loc css.hydro:1070
+            goto .L154
+            .L166:
+        // @loc css.hydro:1080
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
-        .ret:
+        .L154:
         end
         ret
     end
 
-// @hydro-local lookup_prop ptr const*u8 css.hydro 1074 1 1 0 8 7
-// @hydro-local lookup_prop len u64 css.hydro 1074 1 0 0 8 7
-// @hydro-local lookup_prop b0 u8 css.hydro 1078 1 2 0 1 6
-// @loc css.hydro:1074
+// @hydro-local lookup_prop ptr const*u8 css.hydro 1084 1 1 0 8 7
+// @hydro-local lookup_prop len u64 css.hydro 1084 1 0 0 8 7
+// @hydro-local lookup_prop b0 u8 css.hydro 1088 1 2 0 1 6
+// @loc css.hydro:1084
 align 4
 lookup_prop:
     do
@@ -7040,28 +7083,28 @@ lookup_prop:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
             r_s1 := a0
             r_s0 := a1
-        // @loc css.hydro:1075
+        // @loc css.hydro:1085
             if r_s0 <u 3 then
-                goto .L142
+                goto .L169
             end
             if r_s0 <=u 16 then
-                goto .L141
+                goto .L168
             end
-            .L142:
-        // @loc css.hydro:1076
+            .L169:
+        // @loc css.hydro:1086
             t0 = 0
             r0 := t0
-            goto .ret
-            .L141:
-        // @loc css.hydro:1078
+            goto .L167
+            .L168:
+        // @loc css.hydro:1088
             t0 = mem8[r_s1]
             r_s2 := t0
-        // @loc css.hydro:1079
+        // @loc css.hydro:1089
             if r_s2 == 97 then
-        // @loc css.hydro:1080
+        // @loc css.hydro:1090
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5310
+            addr.near @t0, _hstr_5352
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -7069,15 +7112,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 5
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1081
+        // @loc css.hydro:1091
             if r_s2 == 98 then
-        // @loc css.hydro:1082
+        // @loc css.hydro:1092
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5326
+            addr.near @t0, _hstr_5368
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -7085,12 +7128,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 21
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1083
+        // @loc css.hydro:1093
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5338
+            addr.near @t0, _hstr_5380
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
@@ -7098,12 +7141,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 19
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1084
+        // @loc css.hydro:1094
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5350
+            addr.near @t0, _hstr_5392
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
@@ -7111,12 +7154,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 22
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1085
+        // @loc css.hydro:1095
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5362
+            addr.near @t0, _hstr_5404
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
@@ -7124,12 +7167,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 25
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1086
+        // @loc css.hydro:1096
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5374
+            addr.near @t0, _hstr_5416
             a2 := t0
             a3 = 12
             invoke types.bytes_equal
@@ -7137,12 +7180,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 23
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1087
+        // @loc css.hydro:1097
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5386
+            addr.near @t0, _hstr_5428
             a2 := t0
             a3 = 13
             invoke types.bytes_equal
@@ -7150,12 +7193,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 24
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1088
+        // @loc css.hydro:1098
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5398
+            addr.near @t0, _hstr_5440
             a2 := t0
             a3 = 13
             invoke types.bytes_equal
@@ -7163,12 +7206,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 26
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1089
+        // @loc css.hydro:1099
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5410
+            addr.near @t0, _hstr_5452
             a2 := t0
             a3 = 13
             invoke types.bytes_equal
@@ -7176,12 +7219,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 29
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1090
+        // @loc css.hydro:1100
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5422
+            addr.near @t0, _hstr_5464
             a2 := t0
             a3 = 15
             invoke types.bytes_equal
@@ -7189,15 +7232,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 38
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1091
+        // @loc css.hydro:1101
             if r_s2 == 99 then
-        // @loc css.hydro:1092
+        // @loc css.hydro:1102
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5438
+            addr.near @t0, _hstr_5480
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -7205,12 +7248,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 20
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1093
+        // @loc css.hydro:1103
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5450
+            addr.near @t0, _hstr_5492
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -7218,15 +7261,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 36
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1094
+        // @loc css.hydro:1104
             if r_s2 == 100 then
-        // @loc css.hydro:1095
+        // @loc css.hydro:1105
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5466
+            addr.near @t0, _hstr_5508
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -7234,12 +7277,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 1
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1096
+        // @loc css.hydro:1106
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5478
+            addr.near @t0, _hstr_5520
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -7247,15 +7290,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 2
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1097
+        // @loc css.hydro:1107
             if r_s2 == 102 then
-        // @loc css.hydro:1098
+        // @loc css.hydro:1108
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5494
+            addr.near @t0, _hstr_5536
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -7263,12 +7306,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 32
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1099
+        // @loc css.hydro:1109
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5506
+            addr.near @t0, _hstr_5548
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
@@ -7276,12 +7319,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 31
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1100
+        // @loc css.hydro:1110
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5518
+            addr.near @t0, _hstr_5560
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
@@ -7289,15 +7332,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 33
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1101
+        // @loc css.hydro:1111
             if r_s2 == 103 then
-        // @loc css.hydro:1102
+        // @loc css.hydro:1112
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5534
+            addr.near @t0, _hstr_5576
             a2 := t0
             a3 = 3
             invoke types.bytes_equal
@@ -7305,12 +7348,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 4
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1103
+        // @loc css.hydro:1113
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5546
+            addr.near @t0, _hstr_5588
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -7318,12 +7361,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 7
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1104
+        // @loc css.hydro:1114
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5558
+            addr.near @t0, _hstr_5600
             a2 := t0
             a3 = 12
             invoke types.bytes_equal
@@ -7331,15 +7374,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 9
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1105
+        // @loc css.hydro:1115
             if r_s2 == 104 then
-        // @loc css.hydro:1106
+        // @loc css.hydro:1116
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5574
+            addr.near @t0, _hstr_5616
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -7347,15 +7390,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 11
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1107
+        // @loc css.hydro:1117
             if r_s2 == 105 then
-        // @loc css.hydro:1108
+        // @loc css.hydro:1118
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5590
+            addr.near @t0, _hstr_5632
             a2 := t0
             a3 = 15
             invoke types.bytes_equal
@@ -7363,15 +7406,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 27
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1109
+        // @loc css.hydro:1119
             if r_s2 == 106 then
-        // @loc css.hydro:1110
+        // @loc css.hydro:1120
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5606
+            addr.near @t0, _hstr_5648
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -7379,15 +7422,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 6
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1111
+        // @loc css.hydro:1121
             if r_s2 == 109 then
-        // @loc css.hydro:1112
+        // @loc css.hydro:1122
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5622
+            addr.near @t0, _hstr_5664
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -7395,12 +7438,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 17
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1113
+        // @loc css.hydro:1123
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5634
+            addr.near @t0, _hstr_5676
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -7408,12 +7451,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 12
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1114
+        // @loc css.hydro:1124
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5646
+            addr.near @t0, _hstr_5688
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -7421,12 +7464,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 14
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1115
+        // @loc css.hydro:1125
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5658
+            addr.near @t0, _hstr_5700
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
@@ -7434,12 +7477,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 13
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1116
+        // @loc css.hydro:1126
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5670
+            addr.near @t0, _hstr_5712
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
@@ -7447,15 +7490,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 15
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1117
+        // @loc css.hydro:1127
             if r_s2 == 111 then
-        // @loc css.hydro:1118
+        // @loc css.hydro:1128
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5686
+            addr.near @t0, _hstr_5728
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -7463,12 +7506,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 30
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1119
+        // @loc css.hydro:1129
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5698
+            addr.near @t0, _hstr_5740
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
@@ -7476,15 +7519,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 18
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1120
+        // @loc css.hydro:1130
             if r_s2 == 112 then
-        // @loc css.hydro:1121
+        // @loc css.hydro:1131
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5714
+            addr.near @t0, _hstr_5756
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -7492,15 +7535,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 16
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1122
+        // @loc css.hydro:1132
             if r_s2 == 115 then
-        // @loc css.hydro:1123
+        // @loc css.hydro:1133
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5730
+            addr.near @t0, _hstr_5772
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -7508,12 +7551,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 8
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1124
+        // @loc css.hydro:1134
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5742
+            addr.near @t0, _hstr_5784
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -7521,12 +7564,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 28
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1125
+        // @loc css.hydro:1135
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5754
+            addr.near @t0, _hstr_5796
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -7534,15 +7577,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 37
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1126
+        // @loc css.hydro:1136
             if r_s2 == 116 then
-        // @loc css.hydro:1127
+        // @loc css.hydro:1137
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5770
+            addr.near @t0, _hstr_5812
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
@@ -7550,12 +7593,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 34
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1128
+        // @loc css.hydro:1138
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5782
+            addr.near @t0, _hstr_5824
             a2 := t0
             a3 = 13
             invoke types.bytes_equal
@@ -7563,15 +7606,15 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 35
             r0 := t0
-            goto .ret
+            goto .L167
             end
             else
-        // @loc css.hydro:1129
+        // @loc css.hydro:1139
             if r_s2 == 119 then
-        // @loc css.hydro:1130
+        // @loc css.hydro:1140
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5798
+            addr.near @t0, _hstr_5840
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -7579,12 +7622,12 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 3
             r0 := t0
-            goto .ret
+            goto .L167
             end
-        // @loc css.hydro:1131
+        // @loc css.hydro:1141
             a0 := r_s1
             a1 := r_s0
-            addr.near @t0, _hstr_5810
+            addr.near @t0, _hstr_5852
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -7592,7 +7635,7 @@ lookup_prop:
             if t0 ~= 0 then
             t0 = 10
             r0 := t0
-            goto .ret
+            goto .L167
             end
             end
             end
@@ -7609,18 +7652,18 @@ lookup_prop:
             end
             end
             end
-        // @loc css.hydro:1133
+        // @loc css.hydro:1143
             t0 = 0
             r0 := t0
-        .ret:
+        .L167:
         end
         ret
     end
 
-// @hydro-local copy_compound dst *types.SelectorCompound css.hydro 1136 1 1 0 8 7
-// @hydro-local copy_compound src const*types.SelectorCompound css.hydro 1136 1 2 0 8 7
-// @hydro-local copy_compound i u64 css.hydro 1142 1 0 0 8 4
-// @loc css.hydro:1136
+// @hydro-local copy_compound dst *types.SelectorCompound css.hydro 1146 1 1 0 8 7
+// @hydro-local copy_compound src const*types.SelectorCompound css.hydro 1146 1 2 0 8 7
+// @hydro-local copy_compound i u64 css.hydro 1152 1 0 0 8 4
+// @loc css.hydro:1146
 align 4
 copy_compound:
     do
@@ -7631,32 +7674,32 @@ copy_compound:
         frame save abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64, e2: u64), align 16
             r_s1 := a0
             r_s2 := a1
-        // @loc css.hydro:1137
+        // @loc css.hydro:1147
             t0 = mem8[r_s2]
             mem8[r_s1] = t0
-        // @loc css.hydro:1138
+        // @loc css.hydro:1148
             t0 = mem8[r_s2 + 1]
             mem8[r_s1 + 1] = t0
-        // @loc css.hydro:1139
+        // @loc css.hydro:1149
             t0 = mem8[r_s2 + 2]
             mem8[r_s1 + 2] = t0
-        // @loc css.hydro:1140
+        // @loc css.hydro:1150
             t0 = mem8[r_s2 + 3]
             mem8[r_s1 + 3] = t0
-        // @loc css.hydro:1141
+        // @loc css.hydro:1151
             t0 = mem32[r_s2 + 4]
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:1142
+        // @loc css.hydro:1152
             t0 = 0
             r_s0 := t0
             t0 = 8
             mem64[stack + frame.e0] = t0
-            .L143:
+            .L171:
             t1 = mem64[stack + frame.e0]
             if r_s0 >=u t1 then
-                goto .L145
+                goto .L173
             end
-        // @loc css.hydro:1143
+        // @loc css.hydro:1153
             t0 := r_s1
             t0 += 8
             mem64[stack + frame.e1] = t0
@@ -7675,19 +7718,19 @@ copy_compound:
             t0 = mem32[t0]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            .L144:
+            .L172:
             r_s0 += 1
-            goto .L143
-            .L145:
-        .ret:
+            goto .L171
+            .L173:
+        .L170:
         end
         ret
     end
 
-// @hydro-local push_decl sheet *types.Stylesheet css.hydro 1147 1 2 0 8 7
-// @hydro-local push_decl d const*types.StyleDecl css.hydro 1147 1 0 0 8 7
-// @hydro-local push_decl dst *types.StyleDecl css.hydro 1151 1 1 0 8 6
-// @loc css.hydro:1147
+// @hydro-local push_decl sheet *types.Stylesheet css.hydro 1157 1 2 0 8 7
+// @hydro-local push_decl d const*types.StyleDecl css.hydro 1157 1 0 0 8 7
+// @hydro-local push_decl dst *types.StyleDecl css.hydro 1161 1 1 0 8 6
+// @loc css.hydro:1157
 align 4
 push_decl:
     do
@@ -7698,19 +7741,19 @@ push_decl:
         frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s2 := a0
             r_s0 := a1
-        // @loc css.hydro:1148
+        // @loc css.hydro:1158
             t0 = mem32[r_s2 + 28]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s2 + 24]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc css.hydro:1149
+        // @loc css.hydro:1159
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L174
             end
-        // @loc css.hydro:1151
+        // @loc css.hydro:1161
             t0 = mem64[r_s2 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem32[r_s2 + 28]
@@ -7719,146 +7762,142 @@ push_decl:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s1 := t0
-        // @loc css.hydro:1152
+        // @loc css.hydro:1162
             t0 = mem16[r_s0]
             mem16[r_s1] = t0
-        // @loc css.hydro:1153
+        // @loc css.hydro:1163
             t0 = mem16[r_s0 + 2]
             mem16[r_s1 + 2] = t0
-        // @loc css.hydro:1154
+        // @loc css.hydro:1164
             t0 = smem32[r_s0 + 4]
             mem32[r_s1 + 4] = t0
-        // @loc css.hydro:1155
+        // @loc css.hydro:1165
             t0 = smem32[r_s0 + 8]
             mem32[r_s1 + 8] = t0
-        // @loc css.hydro:1156
+        // @loc css.hydro:1166
             t0 = smem32[r_s0 + 12]
             mem32[r_s1 + 12] = t0
-        // @loc css.hydro:1157
+        // @loc css.hydro:1167
             t0 = smem32[r_s0 + 16]
             mem32[r_s1 + 16] = t0
-        // @loc css.hydro:1158
-            t0 := r_s1
-            t0 += 20
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 20
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1159
-            t0 := r_s1
-            t0 += 20
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 20
-            t0 = mem8[t0 + 1]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1160
-            t0 := r_s1
-            t0 += 20
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 20
-            t0 = mem8[t0 + 2]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1161
-            t0 := r_s1
-            t0 += 20
-            t0 += 3
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 20
-            t0 = mem8[t0 + 3]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1162
-            t0 := r_s1
-            t0 += 20
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 20
-            t0 = mem32[t0 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1163
-            t0 := r_s1
-            t0 += 28
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 28
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1164
-            t0 := r_s1
-            t0 += 28
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 28
-            t0 = mem8[t0 + 1]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1165
-            t0 := r_s1
-            t0 += 28
-            t0 += 2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 28
-            t0 = mem8[t0 + 2]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1166
-            t0 := r_s1
-            t0 += 28
-            t0 += 3
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 28
-            t0 = mem8[t0 + 3]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1167
-            t0 := r_s1
-            t0 += 28
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 28
-            t0 = mem32[t0 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
         // @loc css.hydro:1168
-            t0 := r_s2
+            t0 := r_s1
+            t0 += 20
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 20
+            t0 = mem8[t0]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1169
+            t0 := r_s1
+            t0 += 20
+            t0 += 1
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 20
+            t0 = mem8[t0 + 1]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1170
+            t0 := r_s1
+            t0 += 20
+            t0 += 2
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 20
+            t0 = mem8[t0 + 2]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1171
+            t0 := r_s1
+            t0 += 20
+            t0 += 3
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 20
+            t0 = mem8[t0 + 3]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1172
+            t0 := r_s1
+            t0 += 20
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 20
+            t0 = mem32[t0 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc css.hydro:1173
+            t0 := r_s1
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 = mem32[t0]
+            t0 := r_s0
+            t0 += 28
+            t0 = mem8[t0]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1174
+            t0 := r_s1
+            t0 += 28
+            t0 += 1
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 28
+            t0 = mem8[t0 + 1]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1175
+            t0 := r_s1
+            t0 += 28
+            t0 += 2
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 28
+            t0 = mem8[t0 + 2]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1176
+            t0 := r_s1
+            t0 += 28
+            t0 += 3
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 28
+            t0 = mem8[t0 + 3]
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1177
+            t0 := r_s1
+            t0 += 28
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            t0 += 28
+            t0 = mem32[t0 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc css.hydro:1178
+            t0 = mem32[r_s2 + 28]
             t0 += 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1169
+            mem32[r_s2 + 28] = t0
+        // @loc css.hydro:1179
             t0 = 1
             r0 := t0
-        .ret:
+        .L174:
         end
         ret
     end
 
-// @hydro-local parse_four_pts p *CssParser css.hydro 1173 1 0 0 8 7
-// @hydro-local parse_four_pts out_v *types.StyleDecl css.hydro 1173 1 2 0 8 7
-// @hydro-local parse_four_pts vals [4]i32 css.hydro 1174 0 0 0 16 2
-// @hydro-local parse_four_pts n u32 css.hydro 1175 1 1 0 4 6
-// @hydro-local parse_four_pts v i32 css.hydro 1181 1 3 0 4 6
-// @hydro-local parse_four_pts ok bool css.hydro 1181 1 4 0 1 6
-// @loc css.hydro:1173
+// @hydro-local parse_four_pts p *CssParser css.hydro 1183 1 0 0 8 7
+// @hydro-local parse_four_pts out_v *types.StyleDecl css.hydro 1183 1 2 0 8 7
+// @hydro-local parse_four_pts vals [4]i32 css.hydro 1184 0 0 0 16 2
+// @hydro-local parse_four_pts n u32 css.hydro 1185 1 1 0 4 6
+// @hydro-local parse_four_pts v i32 css.hydro 1191 1 3 0 4 6
+// @hydro-local parse_four_pts ok bool css.hydro 1191 1 4 0 1 6
+// @loc css.hydro:1183
 align 4
 parse_four_pts:
     do
@@ -7869,33 +7908,33 @@ parse_four_pts:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u8[16], e0: u64), align 16
             r_s0 := a0
             r_s2 := a1
-        // @loc css.hydro:1174
-        // @loc css.hydro:1175
+        // @loc css.hydro:1184
+        // @loc css.hydro:1185
             r_s1 = 0
-        // @loc css.hydro:1176
-            .L146:
+        // @loc css.hydro:1186
+            .L176:
             if r_s1 >=u 4 then
-                goto .L147
+                goto .L177
             end
-        // @loc css.hydro:1177
+        // @loc css.hydro:1187
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L148
+                goto .L178
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L148:
-        // @loc css.hydro:1178
+            goto .L175
+            .L178:
+        // @loc css.hydro:1188
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L150
+                goto .L180
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -7904,7 +7943,7 @@ parse_four_pts:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 59 then
-                goto .L150
+                goto .L180
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -7913,28 +7952,28 @@ parse_four_pts:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 125 then
-                goto .L149
+                goto .L179
             end
-            .L150:
-        // @loc css.hydro:1179
-            goto .L147
-            .L149:
-        // @loc css.hydro:1181
+            .L180:
+        // @loc css.hydro:1189
+            goto .L177
+            .L179:
+        // @loc css.hydro:1191
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
             r_s3 := t0
             r_s4 := r1
-        // @loc css.hydro:1182
+        // @loc css.hydro:1192
             if r_s4 ~= 0 then
-                goto .L151
+                goto .L181
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L151:
-        // @loc css.hydro:1183
+            goto .L175
+            .L181:
+        // @loc css.hydro:1193
             addr_stack @t0, frame.l2
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -7945,74 +7984,38 @@ parse_four_pts:
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1184
+        // @loc css.hydro:1194
             r_s1 += 1
             r_s1:32 := r_s1:32
-            goto .L146
-            .L147:
-        // @loc css.hydro:1186
+            goto .L176
+            .L177:
+        // @loc css.hydro:1196
             if r_s1 == 0 then
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L175
             end
-        // @loc css.hydro:1187
-            if r_s1 == 1 then
-        // @loc css.hydro:1188
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0]
-            mem32[r_s2 + 4] = t0
-        // @loc css.hydro:1189
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0]
-            mem32[r_s2 + 8] = t0
-        // @loc css.hydro:1190
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0]
-            mem32[r_s2 + 12] = t0
-        // @loc css.hydro:1191
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0]
-            mem32[r_s2 + 16] = t0
-            else
-        // @loc css.hydro:1192
-            if r_s1 == 2 then
-        // @loc css.hydro:1193
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0]
-            mem32[r_s2 + 4] = t0
-        // @loc css.hydro:1194
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0 + 4]
-            mem32[r_s2 + 8] = t0
-        // @loc css.hydro:1195
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0]
-            mem32[r_s2 + 12] = t0
-        // @loc css.hydro:1196
-            addr_stack @t0, frame.l2
-            t0 = smem32[t0 + 4]
-            mem32[r_s2 + 16] = t0
-            else
         // @loc css.hydro:1197
-            if r_s1 == 3 then
+            if r_s1 == 1 then
         // @loc css.hydro:1198
             addr_stack @t0, frame.l2
             t0 = smem32[t0]
             mem32[r_s2 + 4] = t0
         // @loc css.hydro:1199
             addr_stack @t0, frame.l2
-            t0 = smem32[t0 + 4]
+            t0 = smem32[t0]
             mem32[r_s2 + 8] = t0
         // @loc css.hydro:1200
             addr_stack @t0, frame.l2
-            t0 = smem32[t0 + 8]
+            t0 = smem32[t0]
             mem32[r_s2 + 12] = t0
         // @loc css.hydro:1201
             addr_stack @t0, frame.l2
-            t0 = smem32[t0 + 4]
+            t0 = smem32[t0]
             mem32[r_s2 + 16] = t0
             else
+        // @loc css.hydro:1202
+            if r_s1 == 2 then
         // @loc css.hydro:1203
             addr_stack @t0, frame.l2
             t0 = smem32[t0]
@@ -8023,149 +8026,186 @@ parse_four_pts:
             mem32[r_s2 + 8] = t0
         // @loc css.hydro:1205
             addr_stack @t0, frame.l2
-            t0 = smem32[t0 + 8]
+            t0 = smem32[t0]
             mem32[r_s2 + 12] = t0
         // @loc css.hydro:1206
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0 + 4]
+            mem32[r_s2 + 16] = t0
+            else
+        // @loc css.hydro:1207
+            if r_s1 == 3 then
+        // @loc css.hydro:1208
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0]
+            mem32[r_s2 + 4] = t0
+        // @loc css.hydro:1209
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0 + 4]
+            mem32[r_s2 + 8] = t0
+        // @loc css.hydro:1210
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0 + 8]
+            mem32[r_s2 + 12] = t0
+        // @loc css.hydro:1211
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0 + 4]
+            mem32[r_s2 + 16] = t0
+            else
+        // @loc css.hydro:1213
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0]
+            mem32[r_s2 + 4] = t0
+        // @loc css.hydro:1214
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0 + 4]
+            mem32[r_s2 + 8] = t0
+        // @loc css.hydro:1215
+            addr_stack @t0, frame.l2
+            t0 = smem32[t0 + 8]
+            mem32[r_s2 + 12] = t0
+        // @loc css.hydro:1216
             addr_stack @t0, frame.l2
             t0 = smem32[t0 + 12]
             mem32[r_s2 + 16] = t0
             end
             end
             end
-        // @loc css.hydro:1208
+        // @loc css.hydro:1218
             t0 = 1
             r0 := t0
-        .ret:
+        .L175:
         end
         ret
     end
 
-// @hydro-local parse_declaration p *CssParser css.hydro 1212 1 0 0 8 7
-// @hydro-local parse_declaration pst u64 css.hydro 1214 0 0 0 8 2
-// @hydro-local parse_declaration pln u64 css.hydro 1214 0 0 8 8 2
-// @hydro-local parse_declaration pptr const*u8 css.hydro 1219 0 0 16 8 2
-// @hydro-local parse_declaration prop u16 css.hydro 1220 1 2 0 2 6
-// @hydro-local parse_declaration d types.StyleDecl css.hydro 1234 0 0 24 36 2
-// @hydro-local parse_declaration ok bool css.hydro 1248 1 1 0 1 6
-// @hydro-local parse_declaration st u64 css.hydro 1251 0 0 64 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1251 0 0 72 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1252 0 0 80 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1259 0 0 88 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1259 0 0 96 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1260 0 0 104 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1266 0 0 112 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1266 0 0 120 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1267 0 0 128 8 2
-// @hydro-local parse_declaration g0 i32 css.hydro 1273 0 0 136 4 2
-// @hydro-local parse_declaration ok0 bool css.hydro 1273 0 0 144 1 2
-// @hydro-local parse_declaration g1 i32 css.hydro 1280 0 0 152 4 2
-// @hydro-local parse_declaration ok1 bool css.hydro 1280 0 0 160 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1287 0 0 168 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1287 0 0 176 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1288 0 0 184 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1296 0 0 192 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1296 0 0 200 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1297 0 0 208 8 2
-// @hydro-local parse_declaration gv i32 css.hydro 1306 0 0 216 4 2
-// @hydro-local parse_declaration okv bool css.hydro 1306 0 0 224 1 2
-// @hydro-local parse_declaration sv i32 css.hydro 1311 0 0 232 4 2
-// @hydro-local parse_declaration okv bool css.hydro 1311 0 0 240 1 2
-// @hydro-local parse_declaration tr_start u32 css.hydro 1316 0 0 248 4 2
-// @hydro-local parse_declaration tr_n u32 css.hydro 1317 0 0 256 4 2
-// @hydro-local parse_declaration st u64 css.hydro 1319 0 0 264 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1319 0 0 272 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1320 0 0 280 8 2
-// @hydro-local parse_declaration cnt i32 css.hydro 1328 0 0 288 4 2
-// @hydro-local parse_declaration okc bool css.hydro 1328 0 0 296 1 2
-// @hydro-local parse_declaration tv i32 css.hydro 1335 0 0 304 4 2
-// @hydro-local parse_declaration okt bool css.hydro 1335 0 0 312 1 2
-// @hydro-local parse_declaration k u32 css.hydro 1346 0 0 320 4 0
-// @hydro-local parse_declaration tv i32 css.hydro 1369 0 0 328 4 2
-// @hydro-local parse_declaration okt bool css.hydro 1369 0 0 336 1 2
-// @hydro-local parse_declaration tkind u8 css.hydro 1371 0 0 344 1 2
-// @hydro-local parse_declaration ln_val types.Length css.hydro 1399 0 0 352 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1411 0 0 360 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1411 0 0 368 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1412 0 0 376 8 2
-// @hydro-local parse_declaration save_pos u64 css.hydro 1420 0 0 384 8 2
-// @hydro-local parse_declaration save_line u32 css.hydro 1421 0 0 392 4 2
-// @hydro-local parse_declaration save_col u32 css.hydro 1422 0 0 400 4 2
-// @hydro-local parse_declaration st u64 css.hydro 1423 0 0 408 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1423 0 0 416 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1424 0 0 424 8 2
-// @hydro-local parse_declaration dst_i u64 css.hydro 1433 0 0 432 8 2
-// @hydro-local parse_declaration dln u64 css.hydro 1433 0 0 440 8 2
-// @hydro-local parse_declaration dvp const*u8 css.hydro 1434 0 0 448 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1481 0 0 456 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1481 0 0 464 8 2
-// @hydro-local parse_declaration bw i32 css.hydro 1489 0 0 472 4 2
-// @hydro-local parse_declaration okw bool css.hydro 1489 0 0 480 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1500 0 0 488 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1500 0 0 496 8 2
-// @hydro-local parse_declaration dx0 i32 css.hydro 1508 0 0 504 4 2
-// @hydro-local parse_declaration ok_dx bool css.hydro 1508 0 0 512 1 2
-// @hydro-local parse_declaration dy0 i32 css.hydro 1510 0 0 520 4 2
-// @hydro-local parse_declaration ok_dy bool css.hydro 1510 0 0 528 1 2
-// @hydro-local parse_declaration bl0 i32 css.hydro 1512 0 0 536 4 2
-// @hydro-local parse_declaration ok_bl bool css.hydro 1512 0 0 544 1 2
-// @hydro-local parse_declaration d2 types.StyleDecl css.hydro 1529 0 0 552 36 2
-// @hydro-local parse_declaration dx1 i32 css.hydro 1532 0 0 592 4 2
-// @hydro-local parse_declaration ok_dx1 bool css.hydro 1532 0 0 600 1 2
-// @hydro-local parse_declaration dy1 i32 css.hydro 1534 0 0 608 4 2
-// @hydro-local parse_declaration ok_dy1 bool css.hydro 1534 0 0 616 1 2
-// @hydro-local parse_declaration bl1 i32 css.hydro 1536 0 0 624 4 2
-// @hydro-local parse_declaration ok_bl1 bool css.hydro 1536 0 0 632 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1570 0 0 640 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1570 0 0 648 8 2
-// @hydro-local parse_declaration br i32 css.hydro 1577 0 0 656 4 2
-// @hydro-local parse_declaration okb bool css.hydro 1577 0 0 664 1 2
-// @hydro-local parse_declaration bf_blur i32 css.hydro 1583 0 0 672 4 2
-// @hydro-local parse_declaration bf_sat i32 css.hydro 1584 0 0 680 4 2
-// @hydro-local parse_declaration bf_bri i32 css.hydro 1585 0 0 688 4 2
-// @hydro-local parse_declaration fn_count u32 css.hydro 1586 0 0 696 4 2
-// @hydro-local parse_declaration saw_none bool css.hydro 1587 0 0 704 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1593 0 0 712 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1593 0 0 720 8 2
-// @hydro-local parse_declaration fn_p const*u8 css.hydro 1598 0 0 728 8 2
-// @hydro-local parse_declaration bv i32 css.hydro 1619 0 0 736 4 2
-// @hydro-local parse_declaration okb bool css.hydro 1619 0 0 744 1 2
-// @hydro-local parse_declaration sv i32 css.hydro 1627 0 0 752 4 2
-// @hydro-local parse_declaration oks bool css.hydro 1627 0 0 760 1 2
-// @hydro-local parse_declaration lv i32 css.hydro 1634 0 0 768 4 2
-// @hydro-local parse_declaration okl bool css.hydro 1634 0 0 776 1 2
-// @hydro-local parse_declaration av u32 css.hydro 1663 0 0 784 4 2
-// @hydro-local parse_declaration oka bool css.hydro 1663 0 0 792 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1668 0 0 800 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1668 0 0 808 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1669 0 0 816 8 2
-// @hydro-local parse_declaration fs i32 css.hydro 1675 0 0 824 4 2
-// @hydro-local parse_declaration okf bool css.hydro 1675 0 0 832 1 2
-// @hydro-local parse_declaration w i32 css.hydro 1681 0 0 840 4 2
-// @hydro-local parse_declaration okw bool css.hydro 1681 0 0 848 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1689 0 0 856 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1689 0 0 864 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1690 0 0 872 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1699 0 0 880 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1699 0 0 888 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1700 0 0 896 8 2
-// @hydro-local parse_declaration st u64 css.hydro 1707 0 0 904 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1707 0 0 912 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1708 0 0 920 8 2
-// @hydro-local parse_declaration sv i32 css.hydro 1716 0 0 928 4 2
-// @hydro-local parse_declaration okv bool css.hydro 1716 0 0 936 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1720 0 0 944 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1720 1 4 0 8 6
-// @hydro-local parse_declaration vp const*u8 css.hydro 1721 1 3 0 8 6
-// @hydro-local parse_declaration cid u32 css.hydro 1749 0 0 952 4 2
-// @hydro-local parse_declaration cok bool css.hydro 1750 0 0 960 1 2
-// @hydro-local parse_declaration ci u64 css.hydro 1751 0 0 968 8 0
-// @hydro-local parse_declaration ch u8 css.hydro 1752 0 0 976 1 2
-// @hydro-local parse_declaration sv i32 css.hydro 1763 0 0 984 4 2
-// @hydro-local parse_declaration okv bool css.hydro 1763 0 0 992 1 2
-// @hydro-local parse_declaration st u64 css.hydro 1767 0 0 1000 8 2
-// @hydro-local parse_declaration ln u64 css.hydro 1767 0 0 1008 8 2
-// @hydro-local parse_declaration vp const*u8 css.hydro 1768 0 0 1016 8 2
-// @loc css.hydro:1212
+// @hydro-local parse_declaration p *CssParser css.hydro 1222 1 0 0 8 7
+// @hydro-local parse_declaration pst u64 css.hydro 1224 0 0 0 8 2
+// @hydro-local parse_declaration pln u64 css.hydro 1224 0 0 8 8 2
+// @hydro-local parse_declaration pptr const*u8 css.hydro 1229 0 0 16 8 2
+// @hydro-local parse_declaration prop u16 css.hydro 1230 1 2 0 2 6
+// @hydro-local parse_declaration d types.StyleDecl css.hydro 1244 0 0 24 36 2
+// @hydro-local parse_declaration ok bool css.hydro 1258 1 1 0 1 6
+// @hydro-local parse_declaration st u64 css.hydro 1261 0 0 64 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1261 0 0 72 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1262 0 0 80 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1269 0 0 88 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1269 0 0 96 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1270 0 0 104 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1276 0 0 112 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1276 0 0 120 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1277 0 0 128 8 2
+// @hydro-local parse_declaration g0 i32 css.hydro 1283 0 0 136 4 2
+// @hydro-local parse_declaration ok0 bool css.hydro 1283 0 0 144 1 2
+// @hydro-local parse_declaration g1 i32 css.hydro 1290 0 0 152 4 2
+// @hydro-local parse_declaration ok1 bool css.hydro 1290 0 0 160 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1297 0 0 168 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1297 0 0 176 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1298 0 0 184 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1306 0 0 192 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1306 0 0 200 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1307 0 0 208 8 2
+// @hydro-local parse_declaration gv i32 css.hydro 1316 0 0 216 4 2
+// @hydro-local parse_declaration okv bool css.hydro 1316 0 0 224 1 2
+// @hydro-local parse_declaration sv i32 css.hydro 1321 0 0 232 4 2
+// @hydro-local parse_declaration okv bool css.hydro 1321 0 0 240 1 2
+// @hydro-local parse_declaration tr_start u32 css.hydro 1326 0 0 248 4 2
+// @hydro-local parse_declaration tr_n u32 css.hydro 1327 0 0 256 4 2
+// @hydro-local parse_declaration st u64 css.hydro 1329 0 0 264 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1329 0 0 272 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1330 0 0 280 8 2
+// @hydro-local parse_declaration cnt i32 css.hydro 1338 0 0 288 4 2
+// @hydro-local parse_declaration okc bool css.hydro 1338 0 0 296 1 2
+// @hydro-local parse_declaration tv i32 css.hydro 1345 0 0 304 4 2
+// @hydro-local parse_declaration okt bool css.hydro 1345 0 0 312 1 2
+// @hydro-local parse_declaration k u32 css.hydro 1356 0 0 320 4 0
+// @hydro-local parse_declaration stored_n u32 css.hydro 1376 0 0 328 4 2
+// @hydro-local parse_declaration tv i32 css.hydro 1380 0 0 336 4 2
+// @hydro-local parse_declaration okt bool css.hydro 1380 0 0 344 1 2
+// @hydro-local parse_declaration tkind u8 css.hydro 1382 0 0 352 1 2
+// @hydro-local parse_declaration ln_val types.Length css.hydro 1411 0 0 360 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1423 0 0 368 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1423 0 0 376 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1424 0 0 384 8 2
+// @hydro-local parse_declaration save_pos u64 css.hydro 1432 0 0 392 8 2
+// @hydro-local parse_declaration save_line u32 css.hydro 1433 0 0 400 4 2
+// @hydro-local parse_declaration save_col u32 css.hydro 1434 0 0 408 4 2
+// @hydro-local parse_declaration st u64 css.hydro 1435 0 0 416 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1435 0 0 424 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1436 0 0 432 8 2
+// @hydro-local parse_declaration dst_i u64 css.hydro 1445 0 0 440 8 2
+// @hydro-local parse_declaration dln u64 css.hydro 1445 0 0 448 8 2
+// @hydro-local parse_declaration dvp const*u8 css.hydro 1446 0 0 456 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1493 0 0 464 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1493 0 0 472 8 2
+// @hydro-local parse_declaration bw i32 css.hydro 1501 0 0 480 4 2
+// @hydro-local parse_declaration okw bool css.hydro 1501 0 0 488 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1512 0 0 496 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1512 0 0 504 8 2
+// @hydro-local parse_declaration dx0 i32 css.hydro 1520 0 0 512 4 2
+// @hydro-local parse_declaration ok_dx bool css.hydro 1520 0 0 520 1 2
+// @hydro-local parse_declaration dy0 i32 css.hydro 1522 0 0 528 4 2
+// @hydro-local parse_declaration ok_dy bool css.hydro 1522 0 0 536 1 2
+// @hydro-local parse_declaration bl0 i32 css.hydro 1524 0 0 544 4 2
+// @hydro-local parse_declaration ok_bl bool css.hydro 1524 0 0 552 1 2
+// @hydro-local parse_declaration d2 types.StyleDecl css.hydro 1541 0 0 560 36 2
+// @hydro-local parse_declaration dx1 i32 css.hydro 1544 0 0 600 4 2
+// @hydro-local parse_declaration ok_dx1 bool css.hydro 1544 0 0 608 1 2
+// @hydro-local parse_declaration dy1 i32 css.hydro 1546 0 0 616 4 2
+// @hydro-local parse_declaration ok_dy1 bool css.hydro 1546 0 0 624 1 2
+// @hydro-local parse_declaration bl1 i32 css.hydro 1548 0 0 632 4 2
+// @hydro-local parse_declaration ok_bl1 bool css.hydro 1548 0 0 640 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1582 0 0 648 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1582 0 0 656 8 2
+// @hydro-local parse_declaration br i32 css.hydro 1589 0 0 664 4 2
+// @hydro-local parse_declaration okb bool css.hydro 1589 0 0 672 1 2
+// @hydro-local parse_declaration bf_blur i32 css.hydro 1595 0 0 680 4 2
+// @hydro-local parse_declaration bf_sat i32 css.hydro 1596 0 0 688 4 2
+// @hydro-local parse_declaration bf_bri i32 css.hydro 1597 0 0 696 4 2
+// @hydro-local parse_declaration fn_count u32 css.hydro 1598 0 0 704 4 2
+// @hydro-local parse_declaration saw_none bool css.hydro 1599 0 0 712 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1605 0 0 720 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1605 0 0 728 8 2
+// @hydro-local parse_declaration fn_p const*u8 css.hydro 1610 0 0 736 8 2
+// @hydro-local parse_declaration bv i32 css.hydro 1631 0 0 744 4 2
+// @hydro-local parse_declaration okb bool css.hydro 1631 0 0 752 1 2
+// @hydro-local parse_declaration sv i32 css.hydro 1639 0 0 760 4 2
+// @hydro-local parse_declaration oks bool css.hydro 1639 0 0 768 1 2
+// @hydro-local parse_declaration lv i32 css.hydro 1646 0 0 776 4 2
+// @hydro-local parse_declaration okl bool css.hydro 1646 0 0 784 1 2
+// @hydro-local parse_declaration av u32 css.hydro 1675 0 0 792 4 2
+// @hydro-local parse_declaration oka bool css.hydro 1675 0 0 800 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1680 0 0 808 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1680 0 0 816 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1681 0 0 824 8 2
+// @hydro-local parse_declaration fs i32 css.hydro 1687 0 0 832 4 2
+// @hydro-local parse_declaration okf bool css.hydro 1687 0 0 840 1 2
+// @hydro-local parse_declaration w i32 css.hydro 1693 0 0 848 4 2
+// @hydro-local parse_declaration okw bool css.hydro 1693 0 0 856 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1701 0 0 864 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1701 0 0 872 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1702 0 0 880 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1711 0 0 888 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1711 0 0 896 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1712 0 0 904 8 2
+// @hydro-local parse_declaration st u64 css.hydro 1719 0 0 912 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1719 0 0 920 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1720 0 0 928 8 2
+// @hydro-local parse_declaration sv i32 css.hydro 1728 0 0 936 4 2
+// @hydro-local parse_declaration okv bool css.hydro 1728 0 0 944 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1732 0 0 952 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1732 1 4 0 8 6
+// @hydro-local parse_declaration vp const*u8 css.hydro 1733 1 3 0 8 6
+// @hydro-local parse_declaration cid u32 css.hydro 1761 0 0 960 4 2
+// @hydro-local parse_declaration cok bool css.hydro 1762 0 0 968 1 2
+// @hydro-local parse_declaration ci u64 css.hydro 1763 0 0 976 8 0
+// @hydro-local parse_declaration ch u8 css.hydro 1764 0 0 984 1 2
+// @hydro-local parse_declaration sv i32 css.hydro 1775 0 0 992 4 2
+// @hydro-local parse_declaration okv bool css.hydro 1775 0 0 1000 1 2
+// @hydro-local parse_declaration st u64 css.hydro 1779 0 0 1008 8 2
+// @hydro-local parse_declaration ln u64 css.hydro 1779 0 0 1016 8 2
+// @hydro-local parse_declaration vp const*u8 css.hydro 1780 0 0 1024 8 2
+// @loc css.hydro:1222
 align 4
 parse_declaration:
     do
@@ -8173,78 +8213,78 @@ parse_declaration:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l5: u8[40], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u8[40], l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u64, l91: u64, l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u64, l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u64, l111: u64, l112: u64, l113: u64, l116: u64, l117: u64, l118: u64, l119: u64, l120: u64, l121: u64, l122: u64, l123: u64, l124: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l5: u8[40], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u8[40], l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u64, l91: u64, l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u64, l101: u64, l102: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u64, l111: u64, l112: u64, l113: u64, l114: u64, l117: u64, l118: u64, l119: u64, l120: u64, l121: u64, l122: u64, l123: u64, l124: u64, l125: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:1213
+        // @loc css.hydro:1223
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L152
+                goto .L183
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L152:
-        // @loc css.hydro:1214
+            goto .L182
+            .L183:
+        // @loc css.hydro:1224
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l1] = r0
             mem64[stack + frame.l2] = r1
-        // @loc css.hydro:1215
+        // @loc css.hydro:1225
             t0 = mem64[stack + frame.l2]
             if t0 == 0 then
-        // @loc css.hydro:1216
+        // @loc css.hydro:1226
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1217
+        // @loc css.hydro:1227
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L182
             end
-        // @loc css.hydro:1219
+        // @loc css.hydro:1229
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l1]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l3] = t0
-        // @loc css.hydro:1220
+        // @loc css.hydro:1230
             a0 = mem64[stack + frame.l3]
             a1 = mem64[stack + frame.l2]
             invoke lookup_prop
             t0 := r0
             t0 = zext16(t0)
             r_s2 := t0
-        // @loc css.hydro:1221
+        // @loc css.hydro:1231
             if r_s2 == 0 then
-        // @loc css.hydro:1222
+        // @loc css.hydro:1232
             t0 = 20
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1223
+        // @loc css.hydro:1233
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L182
             end
-        // @loc css.hydro:1226
+        // @loc css.hydro:1236
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L153
+                goto .L184
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L153:
-        // @loc css.hydro:1227
+            goto .L182
+            .L184:
+        // @loc css.hydro:1237
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L155
+                goto .L186
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -8253,141 +8293,141 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 58 then
-                goto .L154
+                goto .L185
             end
-            .L155:
-        // @loc css.hydro:1228
+            .L186:
+        // @loc css.hydro:1238
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1229
+        // @loc css.hydro:1239
             t0 = 0
             r0 := t0
-            goto .ret
-            .L154:
-        // @loc css.hydro:1231
+            goto .L182
+            .L185:
+        // @loc css.hydro:1241
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1232
+        // @loc css.hydro:1242
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L156
+                goto .L187
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L156:
-        // @loc css.hydro:1234
-        // @loc css.hydro:1235
+            goto .L182
+            .L187:
+        // @loc css.hydro:1244
+        // @loc css.hydro:1245
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1236
+        // @loc css.hydro:1246
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1237
+        // @loc css.hydro:1247
             addr_stack @t0, frame.l5
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1238
-            addr_stack @t0, frame.l5
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1239
-            addr_stack @t0, frame.l5
-            t0 += 12
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1240
-            addr_stack @t0, frame.l5
-            t0 += 16
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1241
-            addr_stack @t0, frame.l5
-            t0 += 20
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1242
-            addr_stack @t0, frame.l5
-            t0 += 20
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1243
-            addr_stack @t0, frame.l5
-            t0 += 20
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1244
-            addr_stack @t0, frame.l5
-            t0 += 28
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1245
-            addr_stack @t0, frame.l5
-            t0 += 28
-            t0 += 1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:1246
-            addr_stack @t0, frame.l5
-            t0 += 28
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
         // @loc css.hydro:1248
-            r_s1 = 1
+            addr_stack @t0, frame.l5
+            t0 += 8
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc css.hydro:1249
+            addr_stack @t0, frame.l5
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
         // @loc css.hydro:1250
-            if r_s2 == 1 then
+            addr_stack @t0, frame.l5
+            t0 += 16
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
         // @loc css.hydro:1251
+            addr_stack @t0, frame.l5
+            t0 += 20
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1252
+            addr_stack @t0, frame.l5
+            t0 += 20
+            t0 += 1
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1253
+            addr_stack @t0, frame.l5
+            t0 += 20
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc css.hydro:1254
+            addr_stack @t0, frame.l5
+            t0 += 28
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1255
+            addr_stack @t0, frame.l5
+            t0 += 28
+            t0 += 1
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:1256
+            addr_stack @t0, frame.l5
+            t0 += 28
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc css.hydro:1258
+            r_s1 = 1
+        // @loc css.hydro:1260
+            if r_s2 == 1 then
+        // @loc css.hydro:1261
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l7] = r0
             mem64[stack + frame.l8] = r1
-        // @loc css.hydro:1252
+        // @loc css.hydro:1262
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l9] = t0
-        // @loc css.hydro:1253
+        // @loc css.hydro:1263
             a0 = mem64[stack + frame.l9]
             a1 = mem64[stack + frame.l8]
-            addr.near @t0, _hstr_6400
+            addr.near @t0, _hstr_6442
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -8401,10 +8441,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1254
+        // @loc css.hydro:1264
             a0 = mem64[stack + frame.l9]
             a1 = mem64[stack + frame.l8]
-            addr.near @t0, _hstr_6415
+            addr.near @t0, _hstr_6457
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -8418,10 +8458,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1255
+        // @loc css.hydro:1265
             a0 = mem64[stack + frame.l9]
             a1 = mem64[stack + frame.l8]
-            addr.near @t0, _hstr_6430
+            addr.near @t0, _hstr_6472
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -8435,30 +8475,30 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1256
+        // @loc css.hydro:1266
             r_s1 = 0
             end
             end
             end
             else
-        // @loc css.hydro:1258
+        // @loc css.hydro:1268
             if r_s2 == 2 then
-        // @loc css.hydro:1259
+        // @loc css.hydro:1269
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l10] = r0
             mem64[stack + frame.l11] = r1
-        // @loc css.hydro:1260
+        // @loc css.hydro:1270
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l12] = t0
-        // @loc css.hydro:1261
+        // @loc css.hydro:1271
             a0 = mem64[stack + frame.l12]
             a1 = mem64[stack + frame.l11]
-            addr.near @t0, _hstr_6470
+            addr.near @t0, _hstr_6512
             a2 := t0
             a3 = 3
             invoke types.bytes_equal
@@ -8472,10 +8512,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1262
+        // @loc css.hydro:1272
             a0 = mem64[stack + frame.l12]
             a1 = mem64[stack + frame.l11]
-            addr.near @t0, _hstr_6485
+            addr.near @t0, _hstr_6527
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -8489,29 +8529,29 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1263
+        // @loc css.hydro:1273
             r_s1 = 0
             end
             end
             else
-        // @loc css.hydro:1265
+        // @loc css.hydro:1275
             if r_s2 == 3 then
-        // @loc css.hydro:1266
+        // @loc css.hydro:1276
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l13] = r0
             mem64[stack + frame.l14] = r1
-        // @loc css.hydro:1267
+        // @loc css.hydro:1277
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l13]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l15] = t0
-        // @loc css.hydro:1268
+        // @loc css.hydro:1278
             a0 = mem64[stack + frame.l15]
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6524
+            addr.near @t0, _hstr_6566
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -8525,10 +8565,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1269
+        // @loc css.hydro:1279
             a0 = mem64[stack + frame.l15]
             a1 = mem64[stack + frame.l14]
-            addr.near @t0, _hstr_6539
+            addr.near @t0, _hstr_6581
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -8542,54 +8582,54 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1270
+        // @loc css.hydro:1280
             r_s1 = 0
             end
             end
             else
-        // @loc css.hydro:1272
+        // @loc css.hydro:1282
             if r_s2 == 4 then
-        // @loc css.hydro:1273
+        // @loc css.hydro:1283
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
             mem64[stack + frame.l17] = r1
-        // @loc css.hydro:1274
+        // @loc css.hydro:1284
             t0 = mem64[stack + frame.l17]
             if t0 == 0 then
-                goto .L158
+                goto .L189
             end
             t0 = mem64[stack + frame.l16]
             if t0 >=s 0 then
-                goto .L157
+                goto .L188
             end
-            .L158:
-        // @loc css.hydro:1275
+            .L189:
+        // @loc css.hydro:1285
             r_s1 = 0
-            goto .L159
-            .L157:
-        // @loc css.hydro:1277
+            goto .L190
+            .L188:
+        // @loc css.hydro:1287
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1278
+        // @loc css.hydro:1288
             addr_stack @t0, frame.l5
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1279
+        // @loc css.hydro:1289
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 == 0 then
-                goto .L160
+                goto .L191
             end
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
@@ -8597,7 +8637,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L160
+                goto .L191
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -8606,7 +8646,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 59 then
-                goto .L160
+                goto .L191
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -8615,57 +8655,57 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 125 then
-                goto .L160
+                goto .L191
             end
-        // @loc css.hydro:1280
+        // @loc css.hydro:1290
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
             mem64[stack + frame.l19] = r1
-        // @loc css.hydro:1281
+        // @loc css.hydro:1291
             t0 = mem64[stack + frame.l19]
             if t0 == 0 then
-                goto .L162
+                goto .L193
             end
             t0 = mem64[stack + frame.l18]
             if t0 >=s 0 then
-                goto .L161
+                goto .L192
             end
-            .L162:
+            .L193:
             r_s1 = 0
-            goto .L163
-            .L161:
-        // @loc css.hydro:1282
+            goto .L194
+            .L192:
+        // @loc css.hydro:1292
             addr_stack @t0, frame.l5
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l18]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L163:
-            .L160:
-            .L159:
+            .L194:
+            .L191:
+            .L190:
             else
-        // @loc css.hydro:1286
+        // @loc css.hydro:1296
             if r_s2 == 5 then
-        // @loc css.hydro:1287
+        // @loc css.hydro:1297
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l20] = r0
             mem64[stack + frame.l21] = r1
-        // @loc css.hydro:1288
+        // @loc css.hydro:1298
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l20]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l22] = t0
-        // @loc css.hydro:1289
+        // @loc css.hydro:1299
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l21]
-            addr.near @t0, _hstr_6656
+            addr.near @t0, _hstr_6698
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -8679,10 +8719,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1290
+        // @loc css.hydro:1300
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l21]
-            addr.near @t0, _hstr_6671
+            addr.near @t0, _hstr_6713
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -8696,10 +8736,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1291
+        // @loc css.hydro:1301
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l21]
-            addr.near @t0, _hstr_6686
+            addr.near @t0, _hstr_6728
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -8713,10 +8753,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1292
+        // @loc css.hydro:1302
             a0 = mem64[stack + frame.l22]
             a1 = mem64[stack + frame.l21]
-            addr.near @t0, _hstr_6701
+            addr.near @t0, _hstr_6743
             a2 := t0
             a3 = 3
             invoke types.bytes_equal
@@ -8730,31 +8770,31 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1293
+        // @loc css.hydro:1303
             r_s1 = 0
             end
             end
             end
             end
             else
-        // @loc css.hydro:1295
+        // @loc css.hydro:1305
             if r_s2 == 6 then
-        // @loc css.hydro:1296
+        // @loc css.hydro:1306
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l23] = r0
             mem64[stack + frame.l24] = r1
-        // @loc css.hydro:1297
+        // @loc css.hydro:1307
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l23]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l25] = t0
-        // @loc css.hydro:1298
+        // @loc css.hydro:1308
             a0 = mem64[stack + frame.l25]
             a1 = mem64[stack + frame.l24]
-            addr.near @t0, _hstr_6742
+            addr.near @t0, _hstr_6784
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -8768,10 +8808,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1299
+        // @loc css.hydro:1309
             a0 = mem64[stack + frame.l25]
             a1 = mem64[stack + frame.l24]
-            addr.near @t0, _hstr_6757
+            addr.near @t0, _hstr_6799
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -8785,10 +8825,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1300
+        // @loc css.hydro:1310
             a0 = mem64[stack + frame.l25]
             a1 = mem64[stack + frame.l24]
-            addr.near @t0, _hstr_6772
+            addr.near @t0, _hstr_6814
             a2 := t0
             a3 = 3
             invoke types.bytes_equal
@@ -8802,10 +8842,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1301
+        // @loc css.hydro:1311
             a0 = mem64[stack + frame.l25]
             a1 = mem64[stack + frame.l24]
-            addr.near @t0, _hstr_6787
+            addr.near @t0, _hstr_6829
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -8819,10 +8859,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1302
+        // @loc css.hydro:1312
             a0 = mem64[stack + frame.l25]
             a1 = mem64[stack + frame.l24]
-            addr.near @t0, _hstr_6802
+            addr.near @t0, _hstr_6844
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -8836,7 +8876,7 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1303
+        // @loc css.hydro:1313
             r_s1 = 0
             end
             end
@@ -8844,33 +8884,33 @@ parse_declaration:
             end
             end
             else
-        // @loc css.hydro:1305
+        // @loc css.hydro:1315
             if r_s2 == 7 then
-        // @loc css.hydro:1306
+        // @loc css.hydro:1316
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
             mem64[stack + frame.l27] = r1
-        // @loc css.hydro:1307
+        // @loc css.hydro:1317
             t0 = mem64[stack + frame.l27]
             if t0 == 0 then
-                goto .L165
+                goto .L196
             end
             t0 = mem64[stack + frame.l26]
             if t0 <s 0 then
-                goto .L165
+                goto .L196
             end
             t0 = mem64[stack + frame.l26]
             if t0 <=s 16 then
-                goto .L164
+                goto .L195
             end
-            .L165:
+            .L196:
             r_s1 = 0
-            goto .L166
-            .L164:
-        // @loc css.hydro:1308
+            goto .L197
+            .L195:
+        // @loc css.hydro:1318
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -8878,35 +8918,35 @@ parse_declaration:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            .L166:
+            .L197:
             else
-        // @loc css.hydro:1310
+        // @loc css.hydro:1320
             if r_s2 == 8 then
-        // @loc css.hydro:1311
+        // @loc css.hydro:1321
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l28] = t0
             mem64[stack + frame.l29] = r1
-        // @loc css.hydro:1312
+        // @loc css.hydro:1322
             t0 = mem64[stack + frame.l29]
             if t0 == 0 then
-                goto .L168
+                goto .L199
             end
             t0 = mem64[stack + frame.l28]
             if t0 == 0 then
-                goto .L167
+                goto .L198
             end
             t0 = mem64[stack + frame.l28]
             if t0 == 1 then
-                goto .L167
+                goto .L198
             end
-            .L168:
+            .L199:
             r_s1 = 0
-            goto .L169
-            .L167:
-        // @loc css.hydro:1313
+            goto .L200
+            .L198:
+        // @loc css.hydro:1323
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -8914,25 +8954,25 @@ parse_declaration:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            .L169:
+            .L200:
             else
-        // @loc css.hydro:1315
+        // @loc css.hydro:1325
             if r_s2 == 9 then
-        // @loc css.hydro:1316
+        // @loc css.hydro:1326
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 44]
             mem64[stack + frame.l30] = t0
-        // @loc css.hydro:1317
+        // @loc css.hydro:1327
             t0 = 0
             mem64[stack + frame.l31] = t0
-        // @loc css.hydro:1318
+        // @loc css.hydro:1328
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L170
+                goto .L201
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -8941,43 +8981,43 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 114 then
-                goto .L170
+                goto .L201
             end
-        // @loc css.hydro:1319
+        // @loc css.hydro:1329
             a0 := r_s0
             invoke parse_ident
             mem64[stack + frame.l32] = r0
             mem64[stack + frame.l33] = r1
-        // @loc css.hydro:1320
+        // @loc css.hydro:1330
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l32]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l34] = t0
-        // @loc css.hydro:1321
+        // @loc css.hydro:1331
             a0 = mem64[stack + frame.l34]
             a1 = mem64[stack + frame.l33]
-            addr.near @t0, _hstr_6930
+            addr.near @t0, _hstr_6972
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-                goto .L171
+                goto .L202
             end
-        // @loc css.hydro:1322
+        // @loc css.hydro:1332
             r_s1 = 0
-            goto .L172
-            .L171:
-        // @loc css.hydro:1323
+            goto .L203
+            .L202:
+        // @loc css.hydro:1333
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L174
+                goto .L205
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -8986,45 +9026,45 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 40 then
-                goto .L173
+                goto .L204
             end
-            .L174:
-        // @loc css.hydro:1324
+            .L205:
+        // @loc css.hydro:1334
             r_s1 = 0
-            goto .L175
-            .L173:
-        // @loc css.hydro:1326
+            goto .L206
+            .L204:
+        // @loc css.hydro:1336
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1327
+        // @loc css.hydro:1337
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1328
+        // @loc css.hydro:1338
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l35] = t0
             mem64[stack + frame.l36] = r1
-        // @loc css.hydro:1329
+        // @loc css.hydro:1339
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1330
+        // @loc css.hydro:1340
             t0 = mem64[stack + frame.l36]
             if t0 == 0 then
-                goto .L177
+                goto .L208
             end
             t0 = mem64[stack + frame.l35]
             if t0 <s 1 then
-                goto .L177
+                goto .L208
             end
             t0 = mem64[stack + frame.l35]
             if t0 >s 16 then
-                goto .L177
+                goto .L208
             end
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
@@ -9032,7 +9072,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L177
+                goto .L208
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9041,44 +9081,44 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 44 then
-                goto .L176
+                goto .L207
             end
-            .L177:
-        // @loc css.hydro:1331
+            .L208:
+        // @loc css.hydro:1341
             r_s1 = 0
-            goto .L178
-            .L176:
-        // @loc css.hydro:1333
+            goto .L209
+            .L207:
+        // @loc css.hydro:1343
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1334
+        // @loc css.hydro:1344
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1335
+        // @loc css.hydro:1345
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
             mem64[stack + frame.l37] = t0
             mem64[stack + frame.l38] = r1
-        // @loc css.hydro:1336
+        // @loc css.hydro:1346
             t0 = mem64[stack + frame.l38]
             if t0 == 0 then
-                goto .L180
+                goto .L211
             end
             t0 = mem64[stack + frame.l37]
             if t0 >s 0 then
-                goto .L179
+                goto .L210
             end
-            .L180:
-        // @loc css.hydro:1337
+            .L211:
+        // @loc css.hydro:1347
             r_s1 = 0
-            goto .L181
-            .L179:
-        // @loc css.hydro:1338
+            goto .L212
+            .L210:
+        // @loc css.hydro:1348
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -9086,7 +9126,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L182
+                goto .L213
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9095,7 +9135,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 102 then
-                goto .L182
+                goto .L213
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9105,30 +9145,30 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 114 then
-                goto .L182
+                goto .L213
             end
-        // @loc css.hydro:1339
+        // @loc css.hydro:1349
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1340
+        // @loc css.hydro:1350
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1341
+        // @loc css.hydro:1351
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1342
+        // @loc css.hydro:1352
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L184
+                goto .L215
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9137,35 +9177,35 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 41 then
-                goto .L183
+                goto .L214
             end
-            .L184:
-        // @loc css.hydro:1343
+            .L215:
+        // @loc css.hydro:1353
             r_s1 = 0
-            goto .L185
-            .L183:
-        // @loc css.hydro:1345
+            goto .L216
+            .L214:
+        // @loc css.hydro:1355
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1346
+        // @loc css.hydro:1356
             t0 = 0
             mem64[stack + frame.l39] = t0
             t0 = mem64[stack + frame.l35]
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
-            .L186:
+            .L217:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l39]
             if t0 >=u t1 then
-                goto .L188
+                goto .L219
             end
-        // @loc css.hydro:1347
+        // @loc css.hydro:1357
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0 + 32]
             if t0 == 0 then
-                goto .L189
+                goto .L220
             end
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 44]
@@ -9175,9 +9215,9 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 >=u t1 then
-                goto .L189
+                goto .L220
             end
-        // @loc css.hydro:1348
+        // @loc css.hydro:1358
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0 + 32]
             mem64[stack + frame.e1] = t0
@@ -9190,7 +9230,7 @@ parse_declaration:
             t0 = 1
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc css.hydro:1349
+        // @loc css.hydro:1359
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0 + 32]
             mem64[stack + frame.e1] = t0
@@ -9204,7 +9244,7 @@ parse_declaration:
             t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:1350
+        // @loc css.hydro:1360
             t0 = mem64[r_s0 + 40]
             t0 += 44
             mem64[stack + frame.e1] = t0
@@ -9213,20 +9253,20 @@ parse_declaration:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:1351
+        // @loc css.hydro:1361
             t0 = mem64[stack + frame.l31]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l31] = t0
-            .L189:
-            .L187:
+            .L220:
+            .L218:
             t0 = mem64[stack + frame.l39]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l39] = t0
-            goto .L186
-            .L188:
-        // @loc css.hydro:1354
+            goto .L217
+            .L219:
+        // @loc css.hydro:1364
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -9234,7 +9274,7 @@ parse_declaration:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1355
+        // @loc css.hydro:1365
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -9242,7 +9282,7 @@ parse_declaration:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1356
+        // @loc css.hydro:1366
             addr_stack @t0, frame.l5
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -9250,49 +9290,52 @@ parse_declaration:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1357
+        // @loc css.hydro:1367
             addr_stack @t0, frame.l5
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l37]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L185:
-            goto .L190
-            .L182:
-        // @loc css.hydro:1360
+            .L216:
+            goto .L221
+            .L213:
+        // @loc css.hydro:1370
             r_s1 = 0
-            .L190:
-            .L181:
-            .L178:
-            .L175:
-            .L172:
-            goto .L191
-            .L170:
-        // @loc css.hydro:1366
-            .L192:
+            .L221:
+            .L212:
+            .L209:
+            .L206:
+            .L203:
+            goto .L222
+            .L201:
+        // @loc css.hydro:1376
+            t0 = 0
+            mem64[stack + frame.l40] = t0
+        // @loc css.hydro:1377
+            .L223:
             t0 = mem64[stack + frame.l31]
             if t0 >=u 16 then
-                goto .L193
+                goto .L224
             end
-        // @loc css.hydro:1367
+        // @loc css.hydro:1378
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L194
+                goto .L225
             end
             r_s1 = 0
-            goto .L193
-            .L194:
-        // @loc css.hydro:1368
+            goto .L224
+            .L225:
+        // @loc css.hydro:1379
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L196
+                goto .L227
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9301,7 +9344,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 59 then
-                goto .L196
+                goto .L227
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9310,35 +9353,35 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 125 then
-                goto .L195
+                goto .L226
             end
-            .L196:
-            goto .L193
-            .L195:
-        // @loc css.hydro:1369
+            .L227:
+            goto .L224
+            .L226:
+        // @loc css.hydro:1380
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l40] = t0
-            mem64[stack + frame.l41] = r1
-        // @loc css.hydro:1370
-            t0 = mem64[stack + frame.l41]
+            mem64[stack + frame.l41] = t0
+            mem64[stack + frame.l42] = r1
+        // @loc css.hydro:1381
+            t0 = mem64[stack + frame.l42]
             if t0 == 0 then
-                goto .L198
+                goto .L229
             end
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             if t0 >s 0 then
-                goto .L197
+                goto .L228
             end
-            .L198:
+            .L229:
             r_s1 = 0
-            goto .L193
-            .L197:
-        // @loc css.hydro:1371
+            goto .L224
+            .L228:
+        // @loc css.hydro:1382
             t0 = 0
-            mem64[stack + frame.l42] = t0
-        // @loc css.hydro:1372
+            mem64[stack + frame.l43] = t0
+        // @loc css.hydro:1383
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -9346,7 +9389,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L199
+                goto .L230
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9355,7 +9398,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 112 then
-                goto .L199
+                goto .L230
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9365,24 +9408,24 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 116 then
-                goto .L199
+                goto .L230
             end
-        // @loc css.hydro:1373
+        // @loc css.hydro:1384
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1374
+        // @loc css.hydro:1385
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1375
+        // @loc css.hydro:1386
             t0 = 0
-            mem64[stack + frame.l42] = t0
-            goto .L200
-            .L199:
-        // @loc css.hydro:1376
+            mem64[stack + frame.l43] = t0
+            goto .L231
+            .L230:
+        // @loc css.hydro:1387
             t0 = mem64[r_s0 + 16]
             t0 += 1
             mem64[stack + frame.e0] = t0
@@ -9390,7 +9433,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L201
+                goto .L232
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9399,7 +9442,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 102 then
-                goto .L201
+                goto .L232
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9409,34 +9452,34 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 114 then
-                goto .L201
+                goto .L232
             end
-        // @loc css.hydro:1377
+        // @loc css.hydro:1388
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1378
+        // @loc css.hydro:1389
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1379
+        // @loc css.hydro:1390
             t0 = 1
-            mem64[stack + frame.l42] = t0
-            goto .L202
-            .L201:
-        // @loc css.hydro:1381
+            mem64[stack + frame.l43] = t0
+            goto .L233
+            .L232:
+        // @loc css.hydro:1392
             r_s1 = 0
-        // @loc css.hydro:1382
-            goto .L193
-            .L202:
-            .L200:
-        // @loc css.hydro:1384
+        // @loc css.hydro:1393
+            goto .L224
+            .L233:
+            .L231:
+        // @loc css.hydro:1395
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0 + 32]
             if t0 == 0 then
-                goto .L203
+                goto .L234
             end
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 44]
@@ -9446,9 +9489,9 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L203
+                goto .L234
             end
-        // @loc css.hydro:1385
+        // @loc css.hydro:1396
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0 + 32]
             mem64[stack + frame.e0] = t0
@@ -9458,10 +9501,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l42]
+            t0 = mem64[stack + frame.l43]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:1386
+        // @loc css.hydro:1397
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0 + 32]
             mem64[stack + frame.e0] = t0
@@ -9472,10 +9515,10 @@ parse_declaration:
             t0 += t1
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l40]
+            t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1387
+        // @loc css.hydro:1398
             t0 = mem64[r_s0 + 40]
             t0 += 44
             mem64[stack + frame.e0] = t0
@@ -9484,20 +9527,25 @@ parse_declaration:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L203:
-        // @loc css.hydro:1389
+        // @loc css.hydro:1399
+            t0 = mem64[stack + frame.l40]
+            t0 += 1
+            t0:32 := t0:32
+            mem64[stack + frame.l40] = t0
+            .L234:
+        // @loc css.hydro:1401
             t0 = mem64[stack + frame.l31]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l31] = t0
-            goto .L192
-            .L193:
-        // @loc css.hydro:1391
+            goto .L223
+            .L224:
+        // @loc css.hydro:1403
             t0 = mem64[stack + frame.l31]
             if t0 == 0 then
             r_s1 = 0
             end
-        // @loc css.hydro:1392
+        // @loc css.hydro:1404
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -9505,7 +9553,7 @@ parse_declaration:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1393
+        // @loc css.hydro:1405
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -9513,115 +9561,115 @@ parse_declaration:
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1394
+        // @loc css.hydro:1406
             addr_stack @t0, frame.l5
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l31]
+            t0 = mem64[stack + frame.l40]
             t0 = sext32(t0)
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1395
+        // @loc css.hydro:1407
             addr_stack @t0, frame.l5
             t0 += 12
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L191:
+            .L222:
             else
-        // @loc css.hydro:1398
+        // @loc css.hydro:1410
             if r_s2 == 10 then
-                goto .L205
+                goto .L236
             end
             if r_s2 == 11 then
-                goto .L205
+                goto .L236
             end
             if r_s2 == 12 then
-                goto .L205
+                goto .L236
             end
             if r_s2 == 13 then
-                goto .L205
+                goto .L236
             end
             if r_s2 == 14 then
-                goto .L205
+                goto .L236
             end
             if r_s2 ~= 15 then
-                goto .L204
+                goto .L235
             end
-            .L205:
-        // @loc css.hydro:1399
-        // @loc css.hydro:1400
+            .L236:
+        // @loc css.hydro:1411
+        // @loc css.hydro:1412
             a0 := r_s0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             a1 := t0
             invoke parse_length
             t0 := r0
             if t0 ~= 0 then
-                goto .L206
+                goto .L237
             end
-        // @loc css.hydro:1401
+        // @loc css.hydro:1413
             r_s1 = 0
-            goto .L207
-            .L206:
-        // @loc css.hydro:1403
+            goto .L238
+            .L237:
+        // @loc css.hydro:1415
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             t0 = mem8[t0]
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1404
+        // @loc css.hydro:1416
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l43
+            addr_stack @t0, frame.l44
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L207:
-            goto .L208
-            .L204:
-        // @loc css.hydro:1407
+            .L238:
+            goto .L239
+            .L235:
+        // @loc css.hydro:1419
             if r_s2 == 16 then
-                goto .L210
+                goto .L241
             end
             if r_s2 == 17 then
-                goto .L210
+                goto .L241
             end
             if r_s2 ~= 26 then
-                goto .L209
+                goto .L240
             end
-            .L210:
-        // @loc css.hydro:1408
+            .L241:
+        // @loc css.hydro:1420
             a0 := r_s0
             addr_stack @t0, frame.l5
             a1 := t0
             invoke parse_four_pts
             t0 := r0
             r_s1 := t0
-            goto .L211
-            .L209:
-        // @loc css.hydro:1410
+            goto .L242
+            .L240:
+        // @loc css.hydro:1422
             if r_s2 == 18 then
-        // @loc css.hydro:1411
+        // @loc css.hydro:1423
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l44] = r0
-            mem64[stack + frame.l45] = r1
-        // @loc css.hydro:1412
+            mem64[stack + frame.l45] = r0
+            mem64[stack + frame.l46] = r1
+        // @loc css.hydro:1424
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l44]
+            t0 = mem64[stack + frame.l45]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l46] = t0
-        // @loc css.hydro:1413
-            a0 = mem64[stack + frame.l46]
-            a1 = mem64[stack + frame.l45]
-            addr.near @t0, _hstr_7498
+            mem64[stack + frame.l47] = t0
+        // @loc css.hydro:1425
+            a0 = mem64[stack + frame.l47]
+            a1 = mem64[stack + frame.l46]
+            addr.near @t0, _hstr_7546
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -9635,10 +9683,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1414
-            a0 = mem64[stack + frame.l46]
-            a1 = mem64[stack + frame.l45]
-            addr.near @t0, _hstr_7513
+        // @loc css.hydro:1426
+            a0 = mem64[stack + frame.l47]
+            a1 = mem64[stack + frame.l46]
+            addr.near @t0, _hstr_7561
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -9652,10 +9700,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1415
-            a0 = mem64[stack + frame.l46]
-            a1 = mem64[stack + frame.l45]
-            addr.near @t0, _hstr_7528
+        // @loc css.hydro:1427
+            a0 = mem64[stack + frame.l47]
+            a1 = mem64[stack + frame.l46]
+            addr.near @t0, _hstr_7576
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -9669,51 +9717,51 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1416
+        // @loc css.hydro:1428
             r_s1 = 0
             end
             end
             end
             else
-        // @loc css.hydro:1418
+        // @loc css.hydro:1430
             if r_s2 == 19 then
-        // @loc css.hydro:1420
+        // @loc css.hydro:1432
             t0 = mem64[r_s0 + 16]
-            mem64[stack + frame.l47] = t0
-        // @loc css.hydro:1421
-            t0 = mem32[r_s0 + 24]
             mem64[stack + frame.l48] = t0
-        // @loc css.hydro:1422
-            t0 = mem32[r_s0 + 28]
+        // @loc css.hydro:1433
+            t0 = mem32[r_s0 + 24]
             mem64[stack + frame.l49] = t0
-        // @loc css.hydro:1423
+        // @loc css.hydro:1434
+            t0 = mem32[r_s0 + 28]
+            mem64[stack + frame.l50] = t0
+        // @loc css.hydro:1435
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l50] = r0
-            mem64[stack + frame.l51] = r1
-        // @loc css.hydro:1424
+            mem64[stack + frame.l51] = r0
+            mem64[stack + frame.l52] = r1
+        // @loc css.hydro:1436
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l50]
+            t0 = mem64[stack + frame.l51]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l52] = t0
-        // @loc css.hydro:1425
-            t0 = mem64[stack + frame.l51]
+            mem64[stack + frame.l53] = t0
+        // @loc css.hydro:1437
+            t0 = mem64[stack + frame.l52]
             if t0 ~= 4 then
-                goto .L212
+                goto .L243
             end
-            a0 = mem64[stack + frame.l52]
-            a1 = mem64[stack + frame.l51]
-            addr.near @t0, _hstr_7583
+            a0 = mem64[stack + frame.l53]
+            a1 = mem64[stack + frame.l52]
+            addr.near @t0, _hstr_7631
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 == 0 then
-                goto .L212
+                goto .L243
             end
-        // @loc css.hydro:1426
+        // @loc css.hydro:1438
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -9721,31 +9769,31 @@ parse_declaration:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            goto .L213
-            .L212:
-        // @loc css.hydro:1427
-            t0 = mem64[stack + frame.l51]
+            goto .L244
+            .L243:
+        // @loc css.hydro:1439
+            t0 = mem64[stack + frame.l52]
             if t0 ~= 15 then
-                goto .L214
+                goto .L245
             end
-            a0 = mem64[stack + frame.l52]
-            a1 = mem64[stack + frame.l51]
-            addr.near @t0, _hstr_7602
+            a0 = mem64[stack + frame.l53]
+            a1 = mem64[stack + frame.l52]
+            addr.near @t0, _hstr_7650
             a2 := t0
             a3 = 15
             invoke types.bytes_equal
             t0 := r0
             if t0 == 0 then
-                goto .L214
+                goto .L245
             end
-        // @loc css.hydro:1428
+        // @loc css.hydro:1440
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L216
+                goto .L247
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9754,44 +9802,44 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 40 then
-                goto .L215
+                goto .L246
             end
-            .L216:
-        // @loc css.hydro:1429
+            .L247:
+        // @loc css.hydro:1441
             r_s1 = 0
-            goto .L217
-            .L215:
-        // @loc css.hydro:1431
+            goto .L248
+            .L246:
+        // @loc css.hydro:1443
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1432
+        // @loc css.hydro:1444
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1433
+        // @loc css.hydro:1445
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l53] = r0
-            mem64[stack + frame.l54] = r1
-        // @loc css.hydro:1434
+            mem64[stack + frame.l54] = r0
+            mem64[stack + frame.l55] = r1
+        // @loc css.hydro:1446
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l53]
+            t0 = mem64[stack + frame.l54]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l55] = t0
-        // @loc css.hydro:1435
-            a0 = mem64[stack + frame.l55]
-            a1 = mem64[stack + frame.l54]
-            addr.near @t0, _hstr_7650
+            mem64[stack + frame.l56] = t0
+        // @loc css.hydro:1447
+            a0 = mem64[stack + frame.l56]
+            a1 = mem64[stack + frame.l55]
+            addr.near @t0, _hstr_7698
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1436
+        // @loc css.hydro:1448
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -9800,16 +9848,16 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1437
-            a0 = mem64[stack + frame.l55]
-            a1 = mem64[stack + frame.l54]
-            addr.near @t0, _hstr_7665
+        // @loc css.hydro:1449
+            a0 = mem64[stack + frame.l56]
+            a1 = mem64[stack + frame.l55]
+            addr.near @t0, _hstr_7713
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1438
+        // @loc css.hydro:1450
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -9818,100 +9866,12 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1440
-            r_s1 = 0
-            end
-            end
-        // @loc css.hydro:1442
-            if r_s1 ~= 0 then
-        // @loc css.hydro:1443
-            a0 := r_s0
-            invoke skip_ws_and_comments
-            t0 := r0
-        // @loc css.hydro:1444
-            t0 = mem64[r_s0 + 16]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 8]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                goto .L219
-            end
-            t0 = mem64[r_s0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 16]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            if t0 == 44 then
-                goto .L218
-            end
-            .L219:
-            r_s1 = 0
-            goto .L220
-            .L218:
-        // @loc css.hydro:1446
-            a0 := r_s0
-            invoke advance
-            t0 := r0
-            t0 = zext8(t0)
-        // @loc css.hydro:1447
-            a0 := r_s0
-            addr_stack @t0, frame.l5
-            t0 += 20
-            a1 := t0
-            invoke parse_color
-            t0 := r0
-            if t0 ~= 0 then
-                goto .L221
-            end
-            r_s1 = 0
-            goto .L222
-            .L221:
-        // @loc css.hydro:1449
-            a0 := r_s0
-            invoke skip_ws_and_comments
-            t0 := r0
-        // @loc css.hydro:1450
-            t0 = mem64[r_s0 + 16]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 8]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                goto .L224
-            end
-            t0 = mem64[r_s0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[r_s0 + 16]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            if t0 == 44 then
-                goto .L223
-            end
-            .L224:
-            r_s1 = 0
-            goto .L225
-            .L223:
         // @loc css.hydro:1452
-            a0 := r_s0
-            invoke advance
-            t0 := r0
-            t0 = zext8(t0)
-        // @loc css.hydro:1453
-            a0 := r_s0
-            addr_stack @t0, frame.l5
-            t0 += 28
-            a1 := t0
-            invoke parse_color
-            t0 := r0
-            if t0 ~= 0 then
-                goto .L226
-            end
             r_s1 = 0
-            goto .L227
-            .L226:
+            end
+            end
+        // @loc css.hydro:1454
+            if r_s1 ~= 0 then
         // @loc css.hydro:1455
             a0 := r_s0
             invoke skip_ws_and_comments
@@ -9923,7 +9883,95 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L229
+                goto .L250
+            end
+            t0 = mem64[r_s0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 16]
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = mem8[t0]
+            if t0 == 44 then
+                goto .L249
+            end
+            .L250:
+            r_s1 = 0
+            goto .L251
+            .L249:
+        // @loc css.hydro:1458
+            a0 := r_s0
+            invoke advance
+            t0 := r0
+            t0 = zext8(t0)
+        // @loc css.hydro:1459
+            a0 := r_s0
+            addr_stack @t0, frame.l5
+            t0 += 20
+            a1 := t0
+            invoke parse_color
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L252
+            end
+            r_s1 = 0
+            goto .L253
+            .L252:
+        // @loc css.hydro:1461
+            a0 := r_s0
+            invoke skip_ws_and_comments
+            t0 := r0
+        // @loc css.hydro:1462
+            t0 = mem64[r_s0 + 16]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 8]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=u t1 then
+                goto .L255
+            end
+            t0 = mem64[r_s0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 16]
+            t1 = mem64[stack + frame.e0]
+            t0 += t1
+            t0 = mem8[t0]
+            if t0 == 44 then
+                goto .L254
+            end
+            .L255:
+            r_s1 = 0
+            goto .L256
+            .L254:
+        // @loc css.hydro:1464
+            a0 := r_s0
+            invoke advance
+            t0 := r0
+            t0 = zext8(t0)
+        // @loc css.hydro:1465
+            a0 := r_s0
+            addr_stack @t0, frame.l5
+            t0 += 28
+            a1 := t0
+            invoke parse_color
+            t0 := r0
+            if t0 ~= 0 then
+                goto .L257
+            end
+            r_s1 = 0
+            goto .L258
+            .L257:
+        // @loc css.hydro:1467
+            a0 := r_s0
+            invoke skip_ws_and_comments
+            t0 := r0
+        // @loc css.hydro:1468
+            t0 = mem64[r_s0 + 16]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[r_s0 + 8]
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            if t0 >=u t1 then
+                goto .L260
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -9932,36 +9980,36 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 41 then
-                goto .L228
+                goto .L259
             end
-            .L229:
+            .L260:
             r_s1 = 0
-            goto .L230
-            .L228:
-        // @loc css.hydro:1457
+            goto .L261
+            .L259:
+        // @loc css.hydro:1469
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-            .L230:
-            .L227:
-            .L225:
-            .L222:
-            .L220:
+            .L261:
+            .L258:
+            .L256:
+            .L253:
+            .L251:
             end
-            .L217:
-            goto .L231
-            .L214:
-        // @loc css.hydro:1466
-            t0 = mem64[stack + frame.l47]
-            mem64[r_s0 + 16] = t0
-        // @loc css.hydro:1467
+            .L248:
+            goto .L262
+            .L245:
+        // @loc css.hydro:1478
             t0 = mem64[stack + frame.l48]
-            mem32[r_s0 + 24] = t0
-        // @loc css.hydro:1468
+            mem64[r_s0 + 16] = t0
+        // @loc css.hydro:1479
             t0 = mem64[stack + frame.l49]
+            mem32[r_s0 + 24] = t0
+        // @loc css.hydro:1480
+            t0 = mem64[stack + frame.l50]
             mem32[r_s0 + 28] = t0
-        // @loc css.hydro:1469
+        // @loc css.hydro:1481
             a0 := r_s0
             addr_stack @t0, frame.l5
             t0 += 20
@@ -9969,7 +10017,7 @@ parse_declaration:
             invoke parse_color
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1470
+        // @loc css.hydro:1482
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -9978,15 +10026,15 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1472
+        // @loc css.hydro:1484
             r_s1 = 0
             end
-            .L231:
-            .L213:
+            .L262:
+            .L244:
             else
-        // @loc css.hydro:1476
+        // @loc css.hydro:1488
             if r_s2 == 20 then
-        // @loc css.hydro:1477
+        // @loc css.hydro:1489
             a0 := r_s0
             addr_stack @t0, frame.l5
             t0 += 20
@@ -9995,27 +10043,27 @@ parse_declaration:
             t0 := r0
             r_s1 := t0
             else
-        // @loc css.hydro:1479
+        // @loc css.hydro:1491
             if r_s2 == 21 then
-                goto .L233
+                goto .L264
             end
             if r_s2 == 22 then
-                goto .L233
+                goto .L264
             end
             if r_s2 == 23 then
-                goto .L233
+                goto .L264
             end
             if r_s2 == 24 then
-                goto .L233
+                goto .L264
             end
             if r_s2 == 25 then
-                goto .L233
+                goto .L264
             end
             if r_s2 ~= 27 then
-                goto .L232
+                goto .L263
             end
-            .L233:
-        // @loc css.hydro:1480
+            .L264:
+        // @loc css.hydro:1492
             t0 = mem64[r_s0 + 16]
             t0 += 3
             mem64[stack + frame.e0] = t0
@@ -10023,7 +10071,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L234
+                goto .L265
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10032,35 +10080,35 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 110 then
-                goto .L234
+                goto .L265
             end
-        // @loc css.hydro:1481
+        // @loc css.hydro:1493
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l56] = r0
-            mem64[stack + frame.l57] = r1
-        // @loc css.hydro:1482
+            mem64[stack + frame.l57] = r0
+            mem64[stack + frame.l58] = r1
+        // @loc css.hydro:1494
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l56]
+            t0 = mem64[stack + frame.l57]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            a1 = mem64[stack + frame.l57]
-            addr.near @t0, _hstr_7899
+            a1 = mem64[stack + frame.l58]
+            addr.near @t0, _hstr_7947
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1483
+        // @loc css.hydro:1495
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1484
+        // @loc css.hydro:1496
             addr_stack @t0, frame.l5
             t0 += 20
             mem64[stack + frame.e0] = t0
@@ -10068,40 +10116,40 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc css.hydro:1486
+        // @loc css.hydro:1498
             r_s1 = 0
             end
-            goto .L235
-            .L234:
-        // @loc css.hydro:1489
+            goto .L266
+            .L265:
+        // @loc css.hydro:1501
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l58] = t0
-            mem64[stack + frame.l59] = r1
-        // @loc css.hydro:1490
-            t0 = mem64[stack + frame.l59]
+            mem64[stack + frame.l59] = t0
+            mem64[stack + frame.l60] = r1
+        // @loc css.hydro:1502
+            t0 = mem64[stack + frame.l60]
             if t0 == 0 then
-                goto .L237
+                goto .L268
             end
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             if t0 >=s 0 then
-                goto .L236
+                goto .L267
             end
-            .L237:
-        // @loc css.hydro:1491
+            .L268:
+        // @loc css.hydro:1503
             r_s1 = 0
-            goto .L238
-            .L236:
-        // @loc css.hydro:1493
+            goto .L269
+            .L267:
+        // @loc css.hydro:1505
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l58]
+            t0 = mem64[stack + frame.l59]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1494
+        // @loc css.hydro:1506
             a0 := r_s0
             addr_stack @t0, frame.l5
             t0 += 20
@@ -10109,13 +10157,13 @@ parse_declaration:
             invoke parse_color
             t0 := r0
             r_s1 := t0
-            .L238:
-            .L235:
-            goto .L239
-            .L232:
-        // @loc css.hydro:1498
+            .L269:
+            .L266:
+            goto .L270
+            .L263:
+        // @loc css.hydro:1510
             if r_s2 == 28 then
-        // @loc css.hydro:1499
+        // @loc css.hydro:1511
             t0 = mem64[r_s0 + 16]
             t0 += 3
             mem64[stack + frame.e0] = t0
@@ -10123,7 +10171,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L240
+                goto .L271
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10132,28 +10180,28 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 110 then
-                goto .L240
+                goto .L271
             end
-        // @loc css.hydro:1500
+        // @loc css.hydro:1512
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l60] = r0
-            mem64[stack + frame.l61] = r1
-        // @loc css.hydro:1501
+            mem64[stack + frame.l61] = r0
+            mem64[stack + frame.l62] = r1
+        // @loc css.hydro:1513
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l60]
+            t0 = mem64[stack + frame.l61]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            a1 = mem64[stack + frame.l61]
-            addr.near @t0, _hstr_7983
+            a1 = mem64[stack + frame.l62]
+            addr.near @t0, _hstr_8031
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1502
+        // @loc css.hydro:1514
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
@@ -10161,56 +10209,56 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1504
+        // @loc css.hydro:1516
             r_s1 = 0
             end
-            goto .L241
-            .L240:
-        // @loc css.hydro:1508
+            goto .L272
+            .L271:
+        // @loc css.hydro:1520
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l62] = t0
-            mem64[stack + frame.l63] = r1
-        // @loc css.hydro:1509
+            mem64[stack + frame.l63] = t0
+            mem64[stack + frame.l64] = r1
+        // @loc css.hydro:1521
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1510
+        // @loc css.hydro:1522
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l64] = t0
-            mem64[stack + frame.l65] = r1
-        // @loc css.hydro:1511
+            mem64[stack + frame.l65] = t0
+            mem64[stack + frame.l66] = r1
+        // @loc css.hydro:1523
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1512
+        // @loc css.hydro:1524
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l66] = t0
-            mem64[stack + frame.l67] = r1
-        // @loc css.hydro:1513
-            t0 = mem64[stack + frame.l63]
+            mem64[stack + frame.l67] = t0
+            mem64[stack + frame.l68] = r1
+        // @loc css.hydro:1525
+            t0 = mem64[stack + frame.l64]
             if t0 == 0 then
-                goto .L243
-            end
-            t0 = mem64[stack + frame.l65]
-            if t0 == 0 then
-                goto .L243
-            end
-            t0 = mem64[stack + frame.l67]
-            if t0 == 0 then
-                goto .L243
+                goto .L274
             end
             t0 = mem64[stack + frame.l66]
+            if t0 == 0 then
+                goto .L274
+            end
+            t0 = mem64[stack + frame.l68]
+            if t0 == 0 then
+                goto .L274
+            end
+            t0 = mem64[stack + frame.l67]
             if t0 <s 0 then
-                goto .L243
+                goto .L274
             end
             a0 := r_s0
             addr_stack @t0, frame.l5
@@ -10219,42 +10267,42 @@ parse_declaration:
             invoke parse_color
             t0 := r0
             if t0 ~= 0 then
-                goto .L242
+                goto .L273
             end
-            .L243:
-        // @loc css.hydro:1514
+            .L274:
+        // @loc css.hydro:1526
             r_s1 = 0
-            goto .L244
-            .L242:
-        // @loc css.hydro:1516
+            goto .L275
+            .L273:
+        // @loc css.hydro:1528
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1517
+        // @loc css.hydro:1529
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l62]
+            t0 = mem64[stack + frame.l63]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1518
+        // @loc css.hydro:1530
             addr_stack @t0, frame.l5
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l64]
+            t0 = mem64[stack + frame.l65]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1519
+        // @loc css.hydro:1531
             addr_stack @t0, frame.l5
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l66]
+            t0 = mem64[stack + frame.l67]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1520
+        // @loc css.hydro:1532
             t0 = mem64[r_s0 + 40]
             a0 := t0
             addr_stack @t0, frame.l5
@@ -10262,28 +10310,28 @@ parse_declaration:
             invoke push_decl
             t0 := r0
             if t0 ~= 0 then
-                goto .L245
+                goto .L276
             end
-        // @loc css.hydro:1521
+        // @loc css.hydro:1533
             t0 = 23
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1522
+        // @loc css.hydro:1534
             t0 = 0
             r0 := t0
-            goto .ret
-            .L245:
-        // @loc css.hydro:1524
+            goto .L182
+            .L276:
+        // @loc css.hydro:1536
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1526
+        // @loc css.hydro:1538
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L246
+                goto .L277
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10292,183 +10340,183 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 44 then
-                goto .L246
+                goto .L277
             end
-        // @loc css.hydro:1527
+        // @loc css.hydro:1539
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1528
+        // @loc css.hydro:1540
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1529
-        // @loc css.hydro:1530
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1541
+        // @loc css.hydro:1542
+            addr_stack @t0, frame.l69
             mem64[stack + frame.e0] = t0
             t0 = 28
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1531
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1543
+            addr_stack @t0, frame.l69
             t0 += 2
             mem64[stack + frame.e0] = t0
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-        // @loc css.hydro:1532
+        // @loc css.hydro:1544
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l69] = t0
-            mem64[stack + frame.l70] = r1
-        // @loc css.hydro:1533
+            mem64[stack + frame.l70] = t0
+            mem64[stack + frame.l71] = r1
+        // @loc css.hydro:1545
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1534
+        // @loc css.hydro:1546
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l71] = t0
-            mem64[stack + frame.l72] = r1
-        // @loc css.hydro:1535
+            mem64[stack + frame.l72] = t0
+            mem64[stack + frame.l73] = r1
+        // @loc css.hydro:1547
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
-        // @loc css.hydro:1536
+        // @loc css.hydro:1548
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l73] = t0
-            mem64[stack + frame.l74] = r1
-        // @loc css.hydro:1537
-            addr_stack @t0, frame.l68
+            mem64[stack + frame.l74] = t0
+            mem64[stack + frame.l75] = r1
+        // @loc css.hydro:1549
+            addr_stack @t0, frame.l69
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:1538
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1550
+            addr_stack @t0, frame.l69
             t0 += 28
             t0 += 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:1539
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1551
+            addr_stack @t0, frame.l69
             t0 += 28
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1540
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1552
+            addr_stack @t0, frame.l69
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1541
-            t0 = mem64[stack + frame.l70]
+        // @loc css.hydro:1553
+            t0 = mem64[stack + frame.l71]
             if t0 == 0 then
-                goto .L248
-            end
-            t0 = mem64[stack + frame.l72]
-            if t0 == 0 then
-                goto .L248
-            end
-            t0 = mem64[stack + frame.l74]
-            if t0 == 0 then
-                goto .L248
+                goto .L279
             end
             t0 = mem64[stack + frame.l73]
+            if t0 == 0 then
+                goto .L279
+            end
+            t0 = mem64[stack + frame.l75]
+            if t0 == 0 then
+                goto .L279
+            end
+            t0 = mem64[stack + frame.l74]
             if t0 <s 0 then
-                goto .L248
+                goto .L279
             end
             a0 := r_s0
-            addr_stack @t0, frame.l68
+            addr_stack @t0, frame.l69
             t0 += 20
             a1 := t0
             invoke parse_color
             t0 := r0
             if t0 ~= 0 then
-                goto .L247
+                goto .L278
             end
-            .L248:
-        // @loc css.hydro:1542
+            .L279:
+        // @loc css.hydro:1554
             r_s1 = 0
-            goto .L249
-            .L247:
-        // @loc css.hydro:1544
-            addr_stack @t0, frame.l68
+            goto .L280
+            .L278:
+        // @loc css.hydro:1556
+            addr_stack @t0, frame.l69
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l69]
+            t0 = mem64[stack + frame.l70]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1545
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1557
+            addr_stack @t0, frame.l69
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l71]
+            t0 = mem64[stack + frame.l72]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1546
-            addr_stack @t0, frame.l68
+        // @loc css.hydro:1558
+            addr_stack @t0, frame.l69
             t0 += 12
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l73]
+            t0 = mem64[stack + frame.l74]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1547
+        // @loc css.hydro:1559
             t0 = mem64[r_s0 + 40]
             a0 := t0
-            addr_stack @t0, frame.l68
+            addr_stack @t0, frame.l69
             a1 := t0
             invoke push_decl
             t0 := r0
             if t0 ~= 0 then
-                goto .L250
+                goto .L281
             end
-        // @loc css.hydro:1548
+        // @loc css.hydro:1560
             t0 = 23
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1549
+        // @loc css.hydro:1561
             t0 = 0
             r0 := t0
-            goto .ret
-            .L250:
-            .L249:
-            .L246:
-        // @loc css.hydro:1554
+            goto .L182
+            .L281:
+            .L280:
+            .L277:
+        // @loc css.hydro:1566
             if r_s1 ~= 0 then
-        // @loc css.hydro:1555
+        // @loc css.hydro:1567
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L251
+                goto .L282
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L251:
-        // @loc css.hydro:1556
+            goto .L182
+            .L282:
+        // @loc css.hydro:1568
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L252
+                goto .L283
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10477,27 +10525,27 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 59 then
-                goto .L252
+                goto .L283
             end
-        // @loc css.hydro:1557
+        // @loc css.hydro:1569
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1558
+        // @loc css.hydro:1570
             t0 = 1
             r0 := t0
-            goto .ret
-            goto .L253
-            .L252:
-        // @loc css.hydro:1559
+            goto .L182
+            goto .L284
+            .L283:
+        // @loc css.hydro:1571
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L254
+                goto .L285
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10506,28 +10554,28 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 125 then
-                goto .L254
+                goto .L285
             end
-        // @loc css.hydro:1560
+        // @loc css.hydro:1572
             t0 = 1
             r0 := t0
-            goto .ret
-            .L254:
-            .L253:
-        // @loc css.hydro:1562
+            goto .L182
+            .L285:
+            .L284:
+        // @loc css.hydro:1574
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1563
+        // @loc css.hydro:1575
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L182
             end
-            .L244:
-            .L241:
+            .L275:
+            .L272:
             else
-        // @loc css.hydro:1568
+        // @loc css.hydro:1580
             if r_s2 == 29 then
-        // @loc css.hydro:1569
+        // @loc css.hydro:1581
             t0 = mem64[r_s0 + 16]
             t0 += 3
             mem64[stack + frame.e0] = t0
@@ -10535,7 +10583,7 @@ parse_declaration:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L255
+                goto .L286
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10544,28 +10592,28 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 110 then
-                goto .L255
+                goto .L286
             end
-        // @loc css.hydro:1570
+        // @loc css.hydro:1582
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l75] = r0
-            mem64[stack + frame.l76] = r1
-        // @loc css.hydro:1571
+            mem64[stack + frame.l76] = r0
+            mem64[stack + frame.l77] = r1
+        // @loc css.hydro:1583
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l75]
+            t0 = mem64[stack + frame.l76]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            a1 = mem64[stack + frame.l76]
-            addr.near @t0, _hstr_8305
+            a1 = mem64[stack + frame.l77]
+            addr.near @t0, _hstr_8353
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1572
+        // @loc css.hydro:1584
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
@@ -10573,82 +10621,82 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc css.hydro:1574
+        // @loc css.hydro:1586
             r_s1 = 0
             end
-            goto .L256
-            .L255:
-        // @loc css.hydro:1577
+            goto .L287
+            .L286:
+        // @loc css.hydro:1589
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l77] = t0
-            mem64[stack + frame.l78] = r1
-        // @loc css.hydro:1578
-            t0 = mem64[stack + frame.l78]
+            mem64[stack + frame.l78] = t0
+            mem64[stack + frame.l79] = r1
+        // @loc css.hydro:1590
+            t0 = mem64[stack + frame.l79]
             if t0 == 0 then
-                goto .L258
+                goto .L289
             end
-            t0 = mem64[stack + frame.l77]
+            t0 = mem64[stack + frame.l78]
             if t0 >=s 0 then
-                goto .L257
+                goto .L288
             end
-            .L258:
+            .L289:
             r_s1 = 0
-            goto .L259
-            .L257:
-        // @loc css.hydro:1579
+            goto .L290
+            .L288:
+        // @loc css.hydro:1591
             addr_stack @t0, frame.l5
             t0 += 4
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l77]
+            t0 = mem64[stack + frame.l78]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L259:
-            .L256:
+            .L290:
+            .L287:
             else
-        // @loc css.hydro:1582
+        // @loc css.hydro:1594
             if r_s2 == 38 then
-        // @loc css.hydro:1583
+        // @loc css.hydro:1595
             t0 = 0
-            mem64[stack + frame.l79] = t0
-        // @loc css.hydro:1584
-            t0 = 256
             mem64[stack + frame.l80] = t0
-        // @loc css.hydro:1585
+        // @loc css.hydro:1596
             t0 = 256
             mem64[stack + frame.l81] = t0
-        // @loc css.hydro:1586
-            t0 = 0
+        // @loc css.hydro:1597
+            t0 = 256
             mem64[stack + frame.l82] = t0
-        // @loc css.hydro:1587
+        // @loc css.hydro:1598
             t0 = 0
             mem64[stack + frame.l83] = t0
-        // @loc css.hydro:1588
-            .L260:
+        // @loc css.hydro:1599
+            t0 = 0
+            mem64[stack + frame.l84] = t0
+        // @loc css.hydro:1600
+            .L291:
             if r_s1 == 0 then
-                goto .L261
+                goto .L292
             end
-        // @loc css.hydro:1589
+        // @loc css.hydro:1601
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L262
+                goto .L293
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L262:
-        // @loc css.hydro:1590
+            goto .L182
+            .L293:
+        // @loc css.hydro:1602
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L264
+                goto .L295
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10657,7 +10705,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 59 then
-                goto .L264
+                goto .L295
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10666,78 +10714,78 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 125 then
-                goto .L263
+                goto .L294
             end
-            .L264:
-        // @loc css.hydro:1591
-            goto .L261
-            .L263:
-        // @loc css.hydro:1593
+            .L295:
+        // @loc css.hydro:1603
+            goto .L292
+            .L294:
+        // @loc css.hydro:1605
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l84] = r0
-            mem64[stack + frame.l85] = r1
-        // @loc css.hydro:1594
-            t0 = mem64[stack + frame.l85]
+            mem64[stack + frame.l85] = r0
+            mem64[stack + frame.l86] = r1
+        // @loc css.hydro:1606
+            t0 = mem64[stack + frame.l86]
             if t0 == 0 then
-        // @loc css.hydro:1595
+        // @loc css.hydro:1607
             r_s1 = 0
-        // @loc css.hydro:1596
-            goto .L261
+        // @loc css.hydro:1608
+            goto .L292
             end
-        // @loc css.hydro:1598
+        // @loc css.hydro:1610
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l84]
+            t0 = mem64[stack + frame.l85]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l86] = t0
-        // @loc css.hydro:1599
-            a0 = mem64[stack + frame.l86]
-            a1 = mem64[stack + frame.l85]
-            addr.near @t0, _hstr_8421
+            mem64[stack + frame.l87] = t0
+        // @loc css.hydro:1611
+            a0 = mem64[stack + frame.l87]
+            a1 = mem64[stack + frame.l86]
+            addr.near @t0, _hstr_8469
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1600
-            t0 = mem64[stack + frame.l82]
-            if t0 >u 0 then
-                goto .L266
-            end
+        // @loc css.hydro:1612
             t0 = mem64[stack + frame.l83]
-            if t0 == 0 then
-                goto .L265
+            if t0 >u 0 then
+                goto .L297
             end
-            .L266:
-        // @loc css.hydro:1601
+            t0 = mem64[stack + frame.l84]
+            if t0 == 0 then
+                goto .L296
+            end
+            .L297:
+        // @loc css.hydro:1613
             r_s1 = 0
-        // @loc css.hydro:1602
-            goto .L261
-            .L265:
-        // @loc css.hydro:1604
+        // @loc css.hydro:1614
+            goto .L292
+            .L296:
+        // @loc css.hydro:1616
             t0 = 1
-            mem64[stack + frame.l83] = t0
-        // @loc css.hydro:1605
+            mem64[stack + frame.l84] = t0
+        // @loc css.hydro:1617
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L267
+                goto .L298
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L267:
-        // @loc css.hydro:1606
+            goto .L182
+            .L298:
+        // @loc css.hydro:1618
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L268
+                goto .L299
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10746,7 +10794,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 59 then
-                goto .L268
+                goto .L299
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10755,22 +10803,22 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 125 then
-                goto .L268
+                goto .L299
             end
-        // @loc css.hydro:1607
+        // @loc css.hydro:1619
             r_s1 = 0
-            .L268:
-        // @loc css.hydro:1609
-            goto .L261
+            .L299:
+        // @loc css.hydro:1621
+            goto .L292
             end
-        // @loc css.hydro:1611
+        // @loc css.hydro:1623
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L270
+                goto .L301
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10779,157 +10827,157 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 40 then
-                goto .L269
+                goto .L300
             end
-            .L270:
-        // @loc css.hydro:1612
+            .L301:
+        // @loc css.hydro:1624
             r_s1 = 0
-        // @loc css.hydro:1613
-            goto .L261
-            .L269:
-        // @loc css.hydro:1615
+        // @loc css.hydro:1625
+            goto .L292
+            .L300:
+        // @loc css.hydro:1627
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1616
+        // @loc css.hydro:1628
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L271
+                goto .L302
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L271:
-        // @loc css.hydro:1618
-            a0 = mem64[stack + frame.l86]
-            a1 = mem64[stack + frame.l85]
-            addr.near @t0, _hstr_8510
+            goto .L182
+            .L302:
+        // @loc css.hydro:1630
+            a0 = mem64[stack + frame.l87]
+            a1 = mem64[stack + frame.l86]
+            addr.near @t0, _hstr_8558
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1619
+        // @loc css.hydro:1631
             a0 := r_s0
             invoke parse_blur_len
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l87] = t0
-            mem64[stack + frame.l88] = r1
-        // @loc css.hydro:1620
-            t0 = mem64[stack + frame.l88]
+            mem64[stack + frame.l88] = t0
+            mem64[stack + frame.l89] = r1
+        // @loc css.hydro:1632
+            t0 = mem64[stack + frame.l89]
             if t0 == 0 then
-                goto .L273
+                goto .L304
             end
-            t0 = mem64[stack + frame.l87]
+            t0 = mem64[stack + frame.l88]
             if t0 >=s 0 then
-                goto .L272
+                goto .L303
             end
-            .L273:
-        // @loc css.hydro:1621
+            .L304:
+        // @loc css.hydro:1633
             r_s1 = 0
-        // @loc css.hydro:1622
-            goto .L261
-            .L272:
-        // @loc css.hydro:1624
-            t0 = mem64[stack + frame.l87]
+        // @loc css.hydro:1634
+            goto .L292
+            .L303:
+        // @loc css.hydro:1636
+            t0 = mem64[stack + frame.l88]
             if t0 >s 128 then
             t0 = 128
-            mem64[stack + frame.l87] = t0
+            mem64[stack + frame.l88] = t0
             end
-        // @loc css.hydro:1625
-            t0 = mem64[stack + frame.l87]
-            mem64[stack + frame.l79] = t0
+        // @loc css.hydro:1637
+            t0 = mem64[stack + frame.l88]
+            mem64[stack + frame.l80] = t0
             else
-        // @loc css.hydro:1626
-            a0 = mem64[stack + frame.l86]
-            a1 = mem64[stack + frame.l85]
-            addr.near @t0, _hstr_8546
+        // @loc css.hydro:1638
+            a0 = mem64[stack + frame.l87]
+            a1 = mem64[stack + frame.l86]
+            addr.near @t0, _hstr_8594
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1627
+        // @loc css.hydro:1639
             a0 := r_s0
             invoke parse_filter_factor_q8
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l89] = t0
-            mem64[stack + frame.l90] = r1
-        // @loc css.hydro:1628
-            t0 = mem64[stack + frame.l90]
+            mem64[stack + frame.l90] = t0
+            mem64[stack + frame.l91] = r1
+        // @loc css.hydro:1640
+            t0 = mem64[stack + frame.l91]
             if t0 ~= 0 then
-                goto .L274
+                goto .L305
             end
-        // @loc css.hydro:1629
+        // @loc css.hydro:1641
             r_s1 = 0
-        // @loc css.hydro:1630
-            goto .L261
-            .L274:
-        // @loc css.hydro:1632
-            t0 = mem64[stack + frame.l89]
-            mem64[stack + frame.l80] = t0
+        // @loc css.hydro:1642
+            goto .L292
+            .L305:
+        // @loc css.hydro:1644
+            t0 = mem64[stack + frame.l90]
+            mem64[stack + frame.l81] = t0
             else
-        // @loc css.hydro:1633
-            a0 = mem64[stack + frame.l86]
-            a1 = mem64[stack + frame.l85]
-            addr.near @t0, _hstr_8570
+        // @loc css.hydro:1645
+            a0 = mem64[stack + frame.l87]
+            a1 = mem64[stack + frame.l86]
+            addr.near @t0, _hstr_8618
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:1634
+        // @loc css.hydro:1646
             a0 := r_s0
             invoke parse_filter_factor_q8
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l91] = t0
-            mem64[stack + frame.l92] = r1
-        // @loc css.hydro:1635
-            t0 = mem64[stack + frame.l92]
+            mem64[stack + frame.l92] = t0
+            mem64[stack + frame.l93] = r1
+        // @loc css.hydro:1647
+            t0 = mem64[stack + frame.l93]
             if t0 ~= 0 then
-                goto .L275
+                goto .L306
             end
-        // @loc css.hydro:1636
+        // @loc css.hydro:1648
             r_s1 = 0
-        // @loc css.hydro:1637
-            goto .L261
-            .L275:
-        // @loc css.hydro:1639
-            t0 = mem64[stack + frame.l91]
-            mem64[stack + frame.l81] = t0
+        // @loc css.hydro:1649
+            goto .L292
+            .L306:
+        // @loc css.hydro:1651
+            t0 = mem64[stack + frame.l92]
+            mem64[stack + frame.l82] = t0
             else
-        // @loc css.hydro:1641
+        // @loc css.hydro:1653
             r_s1 = 0
-        // @loc css.hydro:1642
-            goto .L261
+        // @loc css.hydro:1654
+            goto .L292
             end
             end
             end
-        // @loc css.hydro:1645
+        // @loc css.hydro:1657
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L276
+                goto .L307
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L276:
-        // @loc css.hydro:1646
+            goto .L182
+            .L307:
+        // @loc css.hydro:1658
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L278
+                goto .L309
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -10938,111 +10986,111 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 41 then
-                goto .L277
+                goto .L308
             end
-            .L278:
-        // @loc css.hydro:1647
+            .L309:
+        // @loc css.hydro:1659
             r_s1 = 0
-        // @loc css.hydro:1648
-            goto .L261
-            .L277:
-        // @loc css.hydro:1650
+        // @loc css.hydro:1660
+            goto .L292
+            .L308:
+        // @loc css.hydro:1662
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1651
-            t0 = mem64[stack + frame.l82]
+        // @loc css.hydro:1663
+            t0 = mem64[stack + frame.l83]
             t0 += 1
             t0:32 := t0:32
-            mem64[stack + frame.l82] = t0
-            goto .L260
-            .L261:
-        // @loc css.hydro:1653
+            mem64[stack + frame.l83] = t0
+            goto .L291
+            .L292:
+        // @loc css.hydro:1665
             if r_s1 == 0 then
-                goto .L279
+                goto .L310
+            end
+            t0 = mem64[stack + frame.l84]
+            if t0 ~= 0 then
+                goto .L310
             end
             t0 = mem64[stack + frame.l83]
             if t0 ~= 0 then
-                goto .L279
+                goto .L310
             end
-            t0 = mem64[stack + frame.l82]
-            if t0 ~= 0 then
-                goto .L279
-            end
-        // @loc css.hydro:1654
+        // @loc css.hydro:1666
             r_s1 = 0
-            .L279:
-        // @loc css.hydro:1656
+            .L310:
+        // @loc css.hydro:1668
             if r_s1 ~= 0 then
-        // @loc css.hydro:1657
+        // @loc css.hydro:1669
             addr_stack @t0, frame.l5
             t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l79]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-        // @loc css.hydro:1658
-            addr_stack @t0, frame.l5
-            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l80]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1659
+        // @loc css.hydro:1670
             addr_stack @t0, frame.l5
-            t0 += 12
+            t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l81]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc css.hydro:1671
+            addr_stack @t0, frame.l5
+            t0 += 12
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l82]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
             end
             else
-        // @loc css.hydro:1662
+        // @loc css.hydro:1674
             if r_s2 == 30 then
-        // @loc css.hydro:1663
+        // @loc css.hydro:1675
             a0 := r_s0
             invoke parse_unit_alpha
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l93] = t0
-            mem64[stack + frame.l94] = r1
-        // @loc css.hydro:1664
-            t0 = mem64[stack + frame.l94]
+            mem64[stack + frame.l94] = t0
+            mem64[stack + frame.l95] = r1
+        // @loc css.hydro:1676
+            t0 = mem64[stack + frame.l95]
             if t0 ~= 0 then
-                goto .L280
+                goto .L311
             end
             r_s1 = 0
-            goto .L281
-            .L280:
-        // @loc css.hydro:1665
+            goto .L312
+            .L311:
+        // @loc css.hydro:1677
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l93]
+            t0 = mem64[stack + frame.l94]
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            .L281:
+            .L312:
             else
-        // @loc css.hydro:1667
+        // @loc css.hydro:1679
             if r_s2 == 31 then
-        // @loc css.hydro:1668
+        // @loc css.hydro:1680
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l95] = r0
-            mem64[stack + frame.l96] = r1
-        // @loc css.hydro:1669
+            mem64[stack + frame.l96] = r0
+            mem64[stack + frame.l97] = r1
+        // @loc css.hydro:1681
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l95]
+            t0 = mem64[stack + frame.l96]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l97] = t0
-        // @loc css.hydro:1670
-            a0 = mem64[stack + frame.l97]
-            a1 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_8707
+            mem64[stack + frame.l98] = t0
+        // @loc css.hydro:1682
+            a0 = mem64[stack + frame.l98]
+            a1 = mem64[stack + frame.l97]
+            addr.near @t0, _hstr_8755
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11056,10 +11104,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1671
-            a0 = mem64[stack + frame.l97]
-            a1 = mem64[stack + frame.l96]
-            addr.near @t0, _hstr_8722
+        // @loc css.hydro:1683
+            a0 = mem64[stack + frame.l98]
+            a1 = mem64[stack + frame.l97]
+            addr.near @t0, _hstr_8770
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11073,57 +11121,57 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1672
+        // @loc css.hydro:1684
             r_s1 = 0
             end
             end
             else
-        // @loc css.hydro:1674
+        // @loc css.hydro:1686
             if r_s2 == 32 then
-        // @loc css.hydro:1675
+        // @loc css.hydro:1687
             a0 := r_s0
             invoke parse_pt
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l98] = t0
-            mem64[stack + frame.l99] = r1
-        // @loc css.hydro:1676
-            t0 = mem64[stack + frame.l99]
+            mem64[stack + frame.l99] = t0
+            mem64[stack + frame.l100] = r1
+        // @loc css.hydro:1688
+            t0 = mem64[stack + frame.l100]
             if t0 == 0 then
-                goto .L283
+                goto .L314
             end
-            t0 = mem64[stack + frame.l98]
+            t0 = mem64[stack + frame.l99]
             if t0 <s 8 then
-                goto .L283
+                goto .L314
             end
-            t0 = mem64[stack + frame.l98]
+            t0 = mem64[stack + frame.l99]
             if t0 <=s 72 then
-                goto .L282
+                goto .L313
             end
-            .L283:
+            .L314:
             r_s1 = 0
-            goto .L284
-            .L282:
-        // @loc css.hydro:1677
+            goto .L315
+            .L313:
+        // @loc css.hydro:1689
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l98]
+            t0 = mem64[stack + frame.l99]
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            .L284:
+            .L315:
             else
-        // @loc css.hydro:1679
+        // @loc css.hydro:1691
             if r_s2 == 33 then
-        // @loc css.hydro:1680
+        // @loc css.hydro:1692
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L285
+                goto .L316
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -11134,29 +11182,29 @@ parse_declaration:
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.e0]
             if t0 <u 48 then
-                goto .L285
+                goto .L316
             end
             t0 = mem64[stack + frame.e0]
             if t0 >u 57 then
-                goto .L285
+                goto .L316
             end
-        // @loc css.hydro:1681
+        // @loc css.hydro:1693
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l100] = t0
-            mem64[stack + frame.l101] = r1
-        // @loc css.hydro:1682
-            t0 = mem64[stack + frame.l101]
+            mem64[stack + frame.l101] = t0
+            mem64[stack + frame.l102] = r1
+        // @loc css.hydro:1694
+            t0 = mem64[stack + frame.l102]
             if t0 ~= 0 then
-                goto .L286
+                goto .L317
             end
             r_s1 = 0
-            goto .L287
-            .L286:
-        // @loc css.hydro:1683
-            t0 = mem64[stack + frame.l100]
+            goto .L318
+            .L317:
+        // @loc css.hydro:1695
+            t0 = mem64[stack + frame.l101]
             if t0 == 400 then
             addr_stack @t0, frame.l5
             t0 += 2
@@ -11166,8 +11214,8 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1684
-            t0 = mem64[stack + frame.l100]
+        // @loc css.hydro:1696
+            t0 = mem64[stack + frame.l101]
             if t0 == 500 then
             addr_stack @t0, frame.l5
             t0 += 2
@@ -11177,8 +11225,8 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1685
-            t0 = mem64[stack + frame.l100]
+        // @loc css.hydro:1697
+            t0 = mem64[stack + frame.l101]
             if t0 == 600 then
             addr_stack @t0, frame.l5
             t0 += 2
@@ -11188,8 +11236,8 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1686
-            t0 = mem64[stack + frame.l100]
+        // @loc css.hydro:1698
+            t0 = mem64[stack + frame.l101]
             if t0 == 700 then
             addr_stack @t0, frame.l5
             t0 += 2
@@ -11199,31 +11247,31 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1687
+        // @loc css.hydro:1699
             r_s1 = 0
             end
             end
             end
             end
-            .L287:
-            goto .L288
-            .L285:
-        // @loc css.hydro:1689
+            .L318:
+            goto .L319
+            .L316:
+        // @loc css.hydro:1701
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l102] = r0
-            mem64[stack + frame.l103] = r1
-        // @loc css.hydro:1690
+            mem64[stack + frame.l103] = r0
+            mem64[stack + frame.l104] = r1
+        // @loc css.hydro:1702
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l102]
+            t0 = mem64[stack + frame.l103]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l104] = t0
-        // @loc css.hydro:1691
-            a0 = mem64[stack + frame.l104]
-            a1 = mem64[stack + frame.l103]
-            addr.near @t0, _hstr_8872
+            mem64[stack + frame.l105] = t0
+        // @loc css.hydro:1703
+            a0 = mem64[stack + frame.l105]
+            a1 = mem64[stack + frame.l104]
+            addr.near @t0, _hstr_8920
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -11237,10 +11285,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1692
-            a0 = mem64[stack + frame.l104]
-            a1 = mem64[stack + frame.l103]
-            addr.near @t0, _hstr_8887
+        // @loc css.hydro:1704
+            a0 = mem64[stack + frame.l105]
+            a1 = mem64[stack + frame.l104]
+            addr.near @t0, _hstr_8935
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -11254,10 +11302,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1693
-            a0 = mem64[stack + frame.l104]
-            a1 = mem64[stack + frame.l103]
-            addr.near @t0, _hstr_8902
+        // @loc css.hydro:1705
+            a0 = mem64[stack + frame.l105]
+            a1 = mem64[stack + frame.l104]
+            addr.near @t0, _hstr_8950
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
@@ -11271,10 +11319,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1694
-            a0 = mem64[stack + frame.l104]
-            a1 = mem64[stack + frame.l103]
-            addr.near @t0, _hstr_8917
+        // @loc css.hydro:1706
+            a0 = mem64[stack + frame.l105]
+            a1 = mem64[stack + frame.l104]
+            addr.near @t0, _hstr_8965
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11288,32 +11336,32 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1695
+        // @loc css.hydro:1707
             r_s1 = 0
             end
             end
             end
             end
-            .L288:
+            .L319:
             else
-        // @loc css.hydro:1698
+        // @loc css.hydro:1710
             if r_s2 == 34 then
-        // @loc css.hydro:1699
+        // @loc css.hydro:1711
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l105] = r0
-            mem64[stack + frame.l106] = r1
-        // @loc css.hydro:1700
+            mem64[stack + frame.l106] = r0
+            mem64[stack + frame.l107] = r1
+        // @loc css.hydro:1712
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l105]
+            t0 = mem64[stack + frame.l106]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l107] = t0
-        // @loc css.hydro:1701
-            a0 = mem64[stack + frame.l107]
-            a1 = mem64[stack + frame.l106]
-            addr.near @t0, _hstr_8959
+            mem64[stack + frame.l108] = t0
+        // @loc css.hydro:1713
+            a0 = mem64[stack + frame.l108]
+            a1 = mem64[stack + frame.l107]
+            addr.near @t0, _hstr_9007
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -11327,10 +11375,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1702
-            a0 = mem64[stack + frame.l107]
-            a1 = mem64[stack + frame.l106]
-            addr.near @t0, _hstr_8974
+        // @loc css.hydro:1714
+            a0 = mem64[stack + frame.l108]
+            a1 = mem64[stack + frame.l107]
+            addr.near @t0, _hstr_9022
             a2 := t0
             a3 = 6
             invoke types.bytes_equal
@@ -11344,10 +11392,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1703
-            a0 = mem64[stack + frame.l107]
-            a1 = mem64[stack + frame.l106]
-            addr.near @t0, _hstr_8989
+        // @loc css.hydro:1715
+            a0 = mem64[stack + frame.l108]
+            a1 = mem64[stack + frame.l107]
+            addr.near @t0, _hstr_9037
             a2 := t0
             a3 = 3
             invoke types.bytes_equal
@@ -11361,30 +11409,30 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1704
+        // @loc css.hydro:1716
             r_s1 = 0
             end
             end
             end
             else
-        // @loc css.hydro:1706
+        // @loc css.hydro:1718
             if r_s2 == 35 then
-        // @loc css.hydro:1707
+        // @loc css.hydro:1719
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l108] = r0
-            mem64[stack + frame.l109] = r1
-        // @loc css.hydro:1708
+            mem64[stack + frame.l109] = r0
+            mem64[stack + frame.l110] = r1
+        // @loc css.hydro:1720
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l108]
+            t0 = mem64[stack + frame.l109]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l110] = t0
-        // @loc css.hydro:1709
-            a0 = mem64[stack + frame.l110]
-            a1 = mem64[stack + frame.l109]
-            addr.near @t0, _hstr_9029
+            mem64[stack + frame.l111] = t0
+        // @loc css.hydro:1721
+            a0 = mem64[stack + frame.l111]
+            a1 = mem64[stack + frame.l110]
+            addr.near @t0, _hstr_9077
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11398,10 +11446,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1710
-            a0 = mem64[stack + frame.l110]
-            a1 = mem64[stack + frame.l109]
-            addr.near @t0, _hstr_9044
+        // @loc css.hydro:1722
+            a0 = mem64[stack + frame.l111]
+            a1 = mem64[stack + frame.l110]
+            addr.near @t0, _hstr_9092
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
@@ -11415,10 +11463,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1711
-            a0 = mem64[stack + frame.l110]
-            a1 = mem64[stack + frame.l109]
-            addr.near @t0, _hstr_9059
+        // @loc css.hydro:1723
+            a0 = mem64[stack + frame.l111]
+            a1 = mem64[stack + frame.l110]
+            addr.near @t0, _hstr_9107
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11432,22 +11480,22 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1712
+        // @loc css.hydro:1724
             r_s1 = 0
             end
             end
             end
             else
-        // @loc css.hydro:1714
+        // @loc css.hydro:1726
             if r_s2 == 36 then
-        // @loc css.hydro:1715
+        // @loc css.hydro:1727
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L289
+                goto .L320
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -11456,7 +11504,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 <u 48 then
-                goto .L289
+                goto .L320
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -11465,64 +11513,64 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 >u 57 then
-                goto .L289
+                goto .L320
             end
-        // @loc css.hydro:1716
+        // @loc css.hydro:1728
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l111] = t0
-            mem64[stack + frame.l112] = r1
-        // @loc css.hydro:1717
-            t0 = mem64[stack + frame.l112]
+            mem64[stack + frame.l112] = t0
+            mem64[stack + frame.l113] = r1
+        // @loc css.hydro:1729
+            t0 = mem64[stack + frame.l113]
             if t0 == 0 then
-                goto .L291
+                goto .L322
             end
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             if t0 <s 0 then
-                goto .L291
+                goto .L322
             end
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             mem64[stack + frame.e0] = t0
             t0 = 128
             t0 = sext32(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <s t1 then
-                goto .L290
+                goto .L321
             end
-            .L291:
+            .L322:
             r_s1 = 0
-            goto .L292
-            .L290:
-        // @loc css.hydro:1718
+            goto .L323
+            .L321:
+        // @loc css.hydro:1730
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l111]
+            t0 = mem64[stack + frame.l112]
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            .L292:
-            goto .L293
-            .L289:
-        // @loc css.hydro:1720
+            .L323:
+            goto .L324
+            .L320:
+        // @loc css.hydro:1732
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l113] = r0
+            mem64[stack + frame.l114] = r0
             r_s4 := r1
-        // @loc css.hydro:1721
+        // @loc css.hydro:1733
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l113]
+            t0 = mem64[stack + frame.l114]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s3 := t0
-        // @loc css.hydro:1722
+        // @loc css.hydro:1734
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9152
+            addr.near @t0, _hstr_9200
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -11536,10 +11584,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1723
+        // @loc css.hydro:1735
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9167
+            addr.near @t0, _hstr_9215
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -11553,10 +11601,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1724
+        // @loc css.hydro:1736
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9182
+            addr.near @t0, _hstr_9230
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11570,10 +11618,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1725
+        // @loc css.hydro:1737
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9197
+            addr.near @t0, _hstr_9245
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11587,10 +11635,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1726
+        // @loc css.hydro:1738
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9212
+            addr.near @t0, _hstr_9260
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -11604,10 +11652,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1727
+        // @loc css.hydro:1739
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9227
+            addr.near @t0, _hstr_9275
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -11621,10 +11669,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1728
+        // @loc css.hydro:1740
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9242
+            addr.near @t0, _hstr_9290
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
@@ -11638,10 +11686,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1729
+        // @loc css.hydro:1741
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9257
+            addr.near @t0, _hstr_9305
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
@@ -11655,10 +11703,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1730
+        // @loc css.hydro:1742
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9272
+            addr.near @t0, _hstr_9320
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11672,10 +11720,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1731
+        // @loc css.hydro:1743
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9287
+            addr.near @t0, _hstr_9335
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
@@ -11689,10 +11737,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1732
+        // @loc css.hydro:1744
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9302
+            addr.near @t0, _hstr_9350
             a2 := t0
             a3 = 9
             invoke types.bytes_equal
@@ -11706,10 +11754,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1733
+        // @loc css.hydro:1745
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9317
+            addr.near @t0, _hstr_9365
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11723,10 +11771,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1734
+        // @loc css.hydro:1746
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9332
+            addr.near @t0, _hstr_9380
             a2 := t0
             a3 = 11
             invoke types.bytes_equal
@@ -11740,10 +11788,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1735
+        // @loc css.hydro:1747
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9347
+            addr.near @t0, _hstr_9395
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11757,10 +11805,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1736
+        // @loc css.hydro:1748
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9362
+            addr.near @t0, _hstr_9410
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
@@ -11774,10 +11822,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1737
+        // @loc css.hydro:1749
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9377
+            addr.near @t0, _hstr_9425
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11791,10 +11839,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1738
+        // @loc css.hydro:1750
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9392
+            addr.near @t0, _hstr_9440
             a2 := t0
             a3 = 5
             invoke types.bytes_equal
@@ -11808,10 +11856,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1739
+        // @loc css.hydro:1751
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9407
+            addr.near @t0, _hstr_9455
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -11825,10 +11873,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1740
+        // @loc css.hydro:1752
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9422
+            addr.near @t0, _hstr_9470
             a2 := t0
             a3 = 12
             invoke types.bytes_equal
@@ -11842,10 +11890,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1741
+        // @loc css.hydro:1753
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9437
+            addr.near @t0, _hstr_9485
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -11859,10 +11907,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1742
+        // @loc css.hydro:1754
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9452
+            addr.near @t0, _hstr_9500
             a2 := t0
             a3 = 10
             invoke types.bytes_equal
@@ -11876,10 +11924,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1743
+        // @loc css.hydro:1755
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9467
+            addr.near @t0, _hstr_9515
             a2 := t0
             a3 = 13
             invoke types.bytes_equal
@@ -11893,10 +11941,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1744
+        // @loc css.hydro:1756
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9482
+            addr.near @t0, _hstr_9530
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
@@ -11910,10 +11958,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1745
+        // @loc css.hydro:1757
             a0 := r_s3
             a1 := r_s4
-            addr.near @t0, _hstr_9497
+            addr.near @t0, _hstr_9545
             a2 := t0
             a3 = 8
             invoke types.bytes_equal
@@ -11927,19 +11975,19 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1746
+        // @loc css.hydro:1758
             if r_s4 <u 7 then
-                goto .L294
+                goto .L325
             end
             a0 := r_s3
             a1 = 7
-            addr.near @t0, _hstr_9515
+            addr.near @t0, _hstr_9563
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
             t0 := r0
             if t0 == 0 then
-                goto .L294
+                goto .L325
             end
             addr_stack @t0, frame.l5
             t0 += 2
@@ -11948,64 +11996,64 @@ parse_declaration:
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            goto .L295
-            .L294:
-        // @loc css.hydro:1747
+            goto .L326
+            .L325:
+        // @loc css.hydro:1759
             if r_s4 <u 8 then
-                goto .L296
+                goto .L327
             end
             a0 := r_s3
             a1 = 7
-            addr.near @t0, _hstr_9534
+            addr.near @t0, _hstr_9582
             a2 := t0
             a3 = 7
             invoke types.bytes_equal
             t0 := r0
             if t0 == 0 then
-                goto .L296
+                goto .L327
             end
-        // @loc css.hydro:1749
+        // @loc css.hydro:1761
             t0 = 0
-            mem64[stack + frame.l116] = t0
-        // @loc css.hydro:1750
-            t0 = 1
             mem64[stack + frame.l117] = t0
-        // @loc css.hydro:1751
-            t0 = 7
+        // @loc css.hydro:1762
+            t0 = 1
             mem64[stack + frame.l118] = t0
+        // @loc css.hydro:1763
+            t0 = 7
+            mem64[stack + frame.l119] = t0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            .L297:
+            .L328:
             t1 = mem64[stack + frame.e0]
-            t0 = mem64[stack + frame.l118]
+            t0 = mem64[stack + frame.l119]
             if t0 >=u t1 then
-                goto .L299
+                goto .L330
             end
-        // @loc css.hydro:1752
-            t0 = mem64[stack + frame.l118]
+        // @loc css.hydro:1764
+            t0 = mem64[stack + frame.l119]
             t0 = mem8[r_s3 + t0]
-            mem64[stack + frame.l119] = t0
-        // @loc css.hydro:1753
-            t0 = mem64[stack + frame.l119]
+            mem64[stack + frame.l120] = t0
+        // @loc css.hydro:1765
+            t0 = mem64[stack + frame.l120]
             if t0 <u 48 then
-                goto .L301
+                goto .L332
             end
-            t0 = mem64[stack + frame.l119]
+            t0 = mem64[stack + frame.l120]
             if t0 <=u 57 then
-                goto .L300
+                goto .L331
             end
-            .L301:
+            .L332:
             t0 = 0
-            mem64[stack + frame.l117] = t0
-            goto .L299
-            .L300:
-        // @loc css.hydro:1754
-            t0 = mem64[stack + frame.l116]
+            mem64[stack + frame.l118] = t0
+            goto .L330
+            .L331:
+        // @loc css.hydro:1766
+            t0 = mem64[stack + frame.l117]
             t1 = 10
             t0 *= t1
             t0:32 := t0:32
             mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l119]
+            t0 = mem64[stack + frame.l120]
             t0 -= 48
             t0 = zext8(t0)
             t0:32 := t0:32
@@ -12013,39 +12061,39 @@ parse_declaration:
             t0 = mem64[stack + frame.e1]
             t0 += t1
             t0:32 := t0:32
-            mem64[stack + frame.l116] = t0
-        // @loc css.hydro:1755
-            t0 = mem64[stack + frame.l116]
+            mem64[stack + frame.l117] = t0
+        // @loc css.hydro:1767
+            t0 = mem64[stack + frame.l117]
             if t0 >=u 128 then
             t0 = 0
-            mem64[stack + frame.l117] = t0
-            goto .L299
-            end
-            .L298:
-            t0 = mem64[stack + frame.l118]
-            t0 += 1
             mem64[stack + frame.l118] = t0
-            goto .L297
-            .L299:
-        // @loc css.hydro:1757
-            t0 = mem64[stack + frame.l117]
+            goto .L330
+            end
+            .L329:
+            t0 = mem64[stack + frame.l119]
+            t0 += 1
+            mem64[stack + frame.l119] = t0
+            goto .L328
+            .L330:
+        // @loc css.hydro:1769
+            t0 = mem64[stack + frame.l118]
             if t0 ~= 0 then
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l116]
+            t0 = mem64[stack + frame.l117]
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
             r_s1 = 0
             end
-            goto .L302
-            .L296:
-        // @loc css.hydro:1758
+            goto .L333
+            .L327:
+        // @loc css.hydro:1770
             r_s1 = 0
-            .L302:
-            .L295:
+            .L333:
+            .L326:
             end
             end
             end
@@ -12070,18 +12118,18 @@ parse_declaration:
             end
             end
             end
-            .L293:
+            .L324:
             else
-        // @loc css.hydro:1761
+        // @loc css.hydro:1773
             if r_s2 == 37 then
-        // @loc css.hydro:1762
+        // @loc css.hydro:1774
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L303
+                goto .L334
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -12090,7 +12138,7 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 <u 48 then
-                goto .L303
+                goto .L334
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -12099,60 +12147,60 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 >u 57 then
-                goto .L303
+                goto .L334
             end
-        // @loc css.hydro:1763
+        // @loc css.hydro:1775
             a0 := r_s0
             invoke parse_signed_int
             t0 := r0
             t0 = sext32(t0)
-            mem64[stack + frame.l120] = t0
-            mem64[stack + frame.l121] = r1
-        // @loc css.hydro:1764
-            t0 = mem64[stack + frame.l121]
+            mem64[stack + frame.l121] = t0
+            mem64[stack + frame.l122] = r1
+        // @loc css.hydro:1776
+            t0 = mem64[stack + frame.l122]
             if t0 == 0 then
-                goto .L305
+                goto .L336
             end
-            t0 = mem64[stack + frame.l120]
+            t0 = mem64[stack + frame.l121]
             if t0 <s 0 then
-                goto .L305
+                goto .L336
             end
-            t0 = mem64[stack + frame.l120]
+            t0 = mem64[stack + frame.l121]
             t1 = 65535
             if t0 <=s t1 then
-                goto .L304
+                goto .L335
             end
-            .L305:
+            .L336:
             r_s1 = 0
-            goto .L306
-            .L304:
-        // @loc css.hydro:1765
+            goto .L337
+            .L335:
+        // @loc css.hydro:1777
             addr_stack @t0, frame.l5
             t0 += 2
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l120]
+            t0 = mem64[stack + frame.l121]
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
-            .L306:
-            goto .L307
-            .L303:
-        // @loc css.hydro:1767
+            .L337:
+            goto .L338
+            .L334:
+        // @loc css.hydro:1779
             a0 := r_s0
             invoke parse_ident
-            mem64[stack + frame.l122] = r0
-            mem64[stack + frame.l123] = r1
-        // @loc css.hydro:1768
+            mem64[stack + frame.l123] = r0
+            mem64[stack + frame.l124] = r1
+        // @loc css.hydro:1780
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l122]
+            t0 = mem64[stack + frame.l123]
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            mem64[stack + frame.l124] = t0
-        // @loc css.hydro:1769
-            a0 = mem64[stack + frame.l124]
-            a1 = mem64[stack + frame.l123]
-            addr.near @t0, _hstr_9704
+            mem64[stack + frame.l125] = t0
+        // @loc css.hydro:1781
+            a0 = mem64[stack + frame.l125]
+            a1 = mem64[stack + frame.l124]
+            addr.near @t0, _hstr_9752
             a2 := t0
             a3 = 4
             invoke types.bytes_equal
@@ -12165,10 +12213,10 @@ parse_declaration:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
-        // @loc css.hydro:1770
+        // @loc css.hydro:1782
             r_s1 = 0
             end
-            .L307:
+            .L338:
             end
             end
             end
@@ -12180,37 +12228,37 @@ parse_declaration:
             end
             end
             end
+            .L270:
+            end
+            end
+            end
+            .L242:
             .L239:
             end
             end
             end
-            .L211:
-            .L208:
             end
             end
             end
             end
             end
             end
-            end
-            end
-            end
-        // @loc css.hydro:1774
+        // @loc css.hydro:1786
             if r_s1 ~= 0 then
-                goto .L308
+                goto .L339
             end
-        // @loc css.hydro:1775
+        // @loc css.hydro:1787
             t0 = mem32[r_s0 + 32]
             if t0 == 0 then
             t0 = 21
             mem32[r_s0 + 32] = t0
             end
-        // @loc css.hydro:1776
+        // @loc css.hydro:1788
             t0 = 0
             r0 := t0
-            goto .ret
-            .L308:
-        // @loc css.hydro:1779
+            goto .L182
+            .L339:
+        // @loc css.hydro:1791
             t0 = mem64[r_s0 + 40]
             a0 := t0
             addr_stack @t0, frame.l5
@@ -12218,35 +12266,35 @@ parse_declaration:
             invoke push_decl
             t0 := r0
             if t0 ~= 0 then
-                goto .L309
+                goto .L340
             end
-        // @loc css.hydro:1780
+        // @loc css.hydro:1792
             t0 = 23
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1781
+        // @loc css.hydro:1793
             t0 = 0
             r0 := t0
-            goto .ret
-            .L309:
-        // @loc css.hydro:1784
+            goto .L182
+            .L340:
+        // @loc css.hydro:1796
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L310
+                goto .L341
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L310:
-        // @loc css.hydro:1785
+            goto .L182
+            .L341:
+        // @loc css.hydro:1797
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L311
+                goto .L342
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -12255,27 +12303,27 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 59 then
-                goto .L311
+                goto .L342
             end
-        // @loc css.hydro:1786
+        // @loc css.hydro:1798
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1787
+        // @loc css.hydro:1799
             t0 = 1
             r0 := t0
-            goto .ret
-            goto .L312
-            .L311:
-        // @loc css.hydro:1788
+            goto .L182
+            goto .L343
+            .L342:
+        // @loc css.hydro:1800
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L313
+                goto .L344
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -12284,29 +12332,29 @@ parse_declaration:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 125 then
-                goto .L313
+                goto .L344
             end
-        // @loc css.hydro:1789
+        // @loc css.hydro:1801
             t0 = 1
             r0 := t0
-            goto .ret
-            .L313:
-            .L312:
-        // @loc css.hydro:1791
+            goto .L182
+            .L344:
+            .L343:
+        // @loc css.hydro:1803
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1792
+        // @loc css.hydro:1804
             t0 = 0
             r0 := t0
-        .ret:
+        .L182:
         end
         ret
     end
 
-// @hydro-local class_bloom_bits h u32 css.hydro 1795 1 0 0 4 7
-// @hydro-local class_bloom_bits b0 u32 css.hydro 1796 1 1 0 4 6
-// @hydro-local class_bloom_bits b1 u32 css.hydro 1797 1 2 0 4 6
-// @loc css.hydro:1795
+// @hydro-local class_bloom_bits h u32 css.hydro 1807 1 0 0 4 7
+// @hydro-local class_bloom_bits b0 u32 css.hydro 1808 1 1 0 4 6
+// @hydro-local class_bloom_bits b1 u32 css.hydro 1809 1 2 0 4 6
+// @loc css.hydro:1807
 align 4
 class_bloom_bits:
     do
@@ -12317,7 +12365,7 @@ class_bloom_bits:
         frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s0:32 := r_s0:32
-        // @loc css.hydro:1796
+        // @loc css.hydro:1808
             t0 = 1
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
@@ -12334,7 +12382,7 @@ class_bloom_bits:
             end
             t0:32 := t0:32
             r_s1 := t0
-        // @loc css.hydro:1797
+        // @loc css.hydro:1809
             t0 = 1
             t0:32 := t0:32
             mem64[stack + frame.e0] = t0
@@ -12352,35 +12400,35 @@ class_bloom_bits:
             end
             t0:32 := t0:32
             r_s2 := t0
-        // @loc css.hydro:1798
+        // @loc css.hydro:1810
             t0 := r_s1
             t0 |= r_s2
             t0 = zext16(t0)
             r0 := t0
-        .ret:
+        .L345:
         end
         ret
     end
 
-// @hydro-local parse_rule p *CssParser css.hydro 1802 1 0 0 8 7
-// @hydro-local parse_rule first_rule u32 css.hydro 1803 0 0 0 4 2
-// @hydro-local parse_rule sel_count u32 css.hydro 1804 0 0 8 4 2
-// @hydro-local parse_rule rule *types.CssRule css.hydro 1812 1 1 0 8 6
-// @hydro-local parse_rule c1 types.SelectorCompound css.hydro 1820 0 0 16 40 2
-// @hydro-local parse_rule s1 u16 css.hydro 1821 1 4 0 2 6
-// @hydro-local parse_rule ok1 bool css.hydro 1821 0 0 56 1 2
-// @hydro-local parse_rule c2 types.SelectorCompound css.hydro 1829 0 0 64 40 2
-// @hydro-local parse_rule s2 u16 css.hydro 1830 0 0 104 2 2
-// @hydro-local parse_rule ok2 bool css.hydro 1830 0 0 112 1 2
-// @hydro-local parse_rule bloom u16 css.hydro 1845 1 3 0 2 6
-// @hydro-local parse_rule scnt u32 css.hydro 1846 0 0 120 4 2
-// @hydro-local parse_rule bi u32 css.hydro 1847 1 2 0 4 4
-// @hydro-local parse_rule delim u8 css.hydro 1859 0 0 128 1 2
-// @hydro-local parse_rule decl_start u32 css.hydro 1873 0 0 136 4 2
-// @hydro-local parse_rule decl_cnt u16 css.hydro 1889 0 0 144 2 2
-// @hydro-local parse_rule k u32 css.hydro 1890 0 0 152 4 0
-// @hydro-local parse_rule r *types.CssRule css.hydro 1891 0 0 160 8 2
-// @loc css.hydro:1802
+// @hydro-local parse_rule p *CssParser css.hydro 1814 1 0 0 8 7
+// @hydro-local parse_rule first_rule u32 css.hydro 1815 0 0 0 4 2
+// @hydro-local parse_rule sel_count u32 css.hydro 1816 0 0 8 4 2
+// @hydro-local parse_rule rule *types.CssRule css.hydro 1824 1 1 0 8 6
+// @hydro-local parse_rule c1 types.SelectorCompound css.hydro 1832 0 0 16 40 2
+// @hydro-local parse_rule s1 u16 css.hydro 1833 1 4 0 2 6
+// @hydro-local parse_rule ok1 bool css.hydro 1833 0 0 56 1 2
+// @hydro-local parse_rule c2 types.SelectorCompound css.hydro 1841 0 0 64 40 2
+// @hydro-local parse_rule s2 u16 css.hydro 1842 0 0 104 2 2
+// @hydro-local parse_rule ok2 bool css.hydro 1842 0 0 112 1 2
+// @hydro-local parse_rule bloom u16 css.hydro 1857 1 3 0 2 6
+// @hydro-local parse_rule scnt u32 css.hydro 1858 0 0 120 4 2
+// @hydro-local parse_rule bi u32 css.hydro 1859 1 2 0 4 4
+// @hydro-local parse_rule delim u8 css.hydro 1871 0 0 128 1 2
+// @hydro-local parse_rule decl_start u32 css.hydro 1885 0 0 136 4 2
+// @hydro-local parse_rule decl_cnt u16 css.hydro 1901 0 0 144 2 2
+// @hydro-local parse_rule k u32 css.hydro 1902 0 0 152 4 0
+// @hydro-local parse_rule r *types.CssRule css.hydro 1903 0 0 160 8 2
+// @loc css.hydro:1814
 align 4
 parse_rule:
     do
@@ -12390,27 +12438,27 @@ parse_rule:
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u8[40], l6: u64, l7: u8[40], l8: u64, l9: u64, l11: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-        // @loc css.hydro:1803
+        // @loc css.hydro:1815
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 12]
             mem64[stack + frame.l1] = t0
-        // @loc css.hydro:1804
+        // @loc css.hydro:1816
             t0 = 0
             mem64[stack + frame.l2] = t0
-        // @loc css.hydro:1806
-            .L314:
-        // @loc css.hydro:1807
+        // @loc css.hydro:1818
+            .L347:
+        // @loc css.hydro:1819
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L316
+                goto .L349
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L316:
-        // @loc css.hydro:1808
+            goto .L346
+            .L349:
+        // @loc css.hydro:1820
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 12]
             mem64[stack + frame.e0] = t0
@@ -12419,15 +12467,15 @@ parse_rule:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc css.hydro:1809
+        // @loc css.hydro:1821
             t0 = 22
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1810
+        // @loc css.hydro:1822
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L346
             end
-        // @loc css.hydro:1812
+        // @loc css.hydro:1824
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
@@ -12438,26 +12486,26 @@ parse_rule:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s1 := t0
-        // @loc css.hydro:1813
+        // @loc css.hydro:1825
             t0 = 0
             mem8[r_s1 + 80] = t0
-        // @loc css.hydro:1814
+        // @loc css.hydro:1826
             t0 = 0
             mem8[r_s1 + 81] = t0
-        // @loc css.hydro:1815
+        // @loc css.hydro:1827
             t0 = 0
             mem16[r_s1 + 82] = t0
-        // @loc css.hydro:1816
+        // @loc css.hydro:1828
             t0 = 0
             mem32[r_s1 + 84] = t0
-        // @loc css.hydro:1817
+        // @loc css.hydro:1829
             t0 = 0
             mem16[r_s1 + 88] = t0
-        // @loc css.hydro:1818
+        // @loc css.hydro:1830
             t0 = 0
             mem16[r_s1 + 90] = t0
-        // @loc css.hydro:1820
-        // @loc css.hydro:1821
+        // @loc css.hydro:1832
+        // @loc css.hydro:1833
             a0 := r_s0
             addr_stack @t0, frame.l4
             a1 := t0
@@ -12466,34 +12514,34 @@ parse_rule:
             t0 = zext16(t0)
             r_s4 := t0
             mem64[stack + frame.l6] = r1
-        // @loc css.hydro:1822
+        // @loc css.hydro:1834
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-                goto .L317
+                goto .L350
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L317:
-        // @loc css.hydro:1824
+            goto .L346
+            .L350:
+        // @loc css.hydro:1836
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L318
+                goto .L351
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L318:
-        // @loc css.hydro:1825
+            goto .L346
+            .L351:
+        // @loc css.hydro:1837
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L319
+                goto .L352
             end
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
@@ -12502,26 +12550,26 @@ parse_rule:
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 62 then
-                goto .L319
+                goto .L352
             end
-        // @loc css.hydro:1827
+        // @loc css.hydro:1839
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1828
+        // @loc css.hydro:1840
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L320
+                goto .L353
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L320:
-        // @loc css.hydro:1829
-        // @loc css.hydro:1830
+            goto .L346
+            .L353:
+        // @loc css.hydro:1841
+        // @loc css.hydro:1842
             a0 := r_s0
             addr_stack @t0, frame.l7
             a1 := t0
@@ -12530,90 +12578,90 @@ parse_rule:
             t0 = zext16(t0)
             mem64[stack + frame.l8] = t0
             mem64[stack + frame.l9] = r1
-        // @loc css.hydro:1831
+        // @loc css.hydro:1843
             t0 = mem64[stack + frame.l9]
             if t0 ~= 0 then
-                goto .L321
+                goto .L354
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L321:
-        // @loc css.hydro:1832
+            goto .L346
+            .L354:
+        // @loc css.hydro:1844
             t0 := r_s1
             a0 := t0
             addr_stack @t0, frame.l4
             a1 := t0
             invoke copy_compound
-        // @loc css.hydro:1833
+        // @loc css.hydro:1845
             t0 := r_s1
             t0 += 40
             a0 := t0
             addr_stack @t0, frame.l7
             a1 := t0
             invoke copy_compound
-        // @loc css.hydro:1834
+        // @loc css.hydro:1846
             t0 = 1
             mem8[r_s1 + 80] = t0
-        // @loc css.hydro:1835
+        // @loc css.hydro:1847
             addr_stack @t0, frame.l4
             t0 = mem8[t0]
             mem8[r_s1 + 81] = t0
-        // @loc css.hydro:1836
+        // @loc css.hydro:1848
             t0 := r_s4
             t1 = mem64[stack + frame.l8]
             t0 += t1
             t0 = zext16(t0)
             mem16[r_s1 + 82] = t0
-        // @loc css.hydro:1837
+        // @loc css.hydro:1849
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L322
+                goto .L355
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L322:
-            goto .L323
-            .L319:
-        // @loc css.hydro:1839
+            goto .L346
+            .L355:
+            goto .L356
+            .L352:
+        // @loc css.hydro:1851
             t0 := r_s1
             t0 += 40
             a0 := t0
             addr_stack @t0, frame.l4
             a1 := t0
             invoke copy_compound
-        // @loc css.hydro:1840
+        // @loc css.hydro:1852
             t0 = 0
             mem8[r_s1 + 80] = t0
-        // @loc css.hydro:1841
+        // @loc css.hydro:1853
             t0 = 0
             mem8[r_s1 + 81] = t0
-        // @loc css.hydro:1842
+        // @loc css.hydro:1854
             t0 := r_s4
             mem16[r_s1 + 82] = t0
-            .L323:
-        // @loc css.hydro:1845
+            .L356:
+        // @loc css.hydro:1857
             r_s3 = 0
-        // @loc css.hydro:1846
+        // @loc css.hydro:1858
             t0 := r_s1
             t0 += 40
             t0 = mem8[t0 + 1]
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-        // @loc css.hydro:1847
+        // @loc css.hydro:1859
             t0 = 0
             r_s2 := t0
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
-            .L324:
+            .L357:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L326
+                goto .L359
             end
-        // @loc css.hydro:1848
+        // @loc css.hydro:1860
             t0 := r_s1
             t0 += 40
             t0 += 8
@@ -12628,15 +12676,15 @@ parse_rule:
             t0 := r0
             t0 = zext16(t0)
             r_s3 |= t0
-            .L325:
+            .L358:
             r_s2 += 1
             r_s2:32 := r_s2:32
-            goto .L324
-            .L326:
-        // @loc css.hydro:1850
+            goto .L357
+            .L359:
+        // @loc css.hydro:1862
             t0 := r_s3
             mem16[r_s1 + 90] = t0
-        // @loc css.hydro:1852
+        // @loc css.hydro:1864
             t0 = mem64[r_s0 + 40]
             t0 += 12
             mem64[stack + frame.e0] = t0
@@ -12645,27 +12693,27 @@ parse_rule:
             t0:32 := t0:32
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1853
+        // @loc css.hydro:1865
             t0 = mem64[stack + frame.l2]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
-        // @loc css.hydro:1855
+        // @loc css.hydro:1867
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc css.hydro:1856
+        // @loc css.hydro:1868
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1857
+        // @loc css.hydro:1869
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L346
             end
-        // @loc css.hydro:1859
+        // @loc css.hydro:1871
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 16]
@@ -12673,72 +12721,72 @@ parse_rule:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.l13] = t0
-        // @loc css.hydro:1860
+        // @loc css.hydro:1872
             t0 = mem64[stack + frame.l13]
             if t0 == 44 then
-        // @loc css.hydro:1861
+        // @loc css.hydro:1873
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1862
-            goto .L314
+        // @loc css.hydro:1874
+            goto .L347
             else
-        // @loc css.hydro:1863
+        // @loc css.hydro:1875
             t0 = mem64[stack + frame.l13]
             if t0 == 123 then
-        // @loc css.hydro:1864
+        // @loc css.hydro:1876
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1865
-            goto .L315
+        // @loc css.hydro:1877
+            goto .L348
             else
-        // @loc css.hydro:1868
+        // @loc css.hydro:1880
             t0 = 18
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1869
+        // @loc css.hydro:1881
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L346
             end
             end
-            goto .L314
-            .L315:
-        // @loc css.hydro:1873
+            goto .L347
+            .L348:
+        // @loc css.hydro:1885
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 28]
             mem64[stack + frame.l14] = t0
-        // @loc css.hydro:1874
-            .L327:
-        // @loc css.hydro:1875
+        // @loc css.hydro:1886
+            .L360:
+        // @loc css.hydro:1887
             a0 := r_s0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L329
+                goto .L362
             end
             t0 = 0
             r0 := t0
-            goto .ret
-            .L329:
-        // @loc css.hydro:1876
+            goto .L346
+            .L362:
+        // @loc css.hydro:1888
             t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc css.hydro:1877
+        // @loc css.hydro:1889
             t0 = 5
             mem32[r_s0 + 32] = t0
-        // @loc css.hydro:1878
+        // @loc css.hydro:1890
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L346
             end
-        // @loc css.hydro:1880
+        // @loc css.hydro:1892
             t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem64[r_s0 + 16]
@@ -12746,29 +12794,29 @@ parse_rule:
             t0 += t1
             t0 = mem8[t0]
             if t0 == 125 then
-        // @loc css.hydro:1881
+        // @loc css.hydro:1893
             a0 := r_s0
             invoke advance
             t0 := r0
             t0 = zext8(t0)
-        // @loc css.hydro:1882
-            goto .L328
+        // @loc css.hydro:1894
+            goto .L361
             end
-        // @loc css.hydro:1884
+        // @loc css.hydro:1896
             a0 := r_s0
             invoke parse_declaration
             t0 := r0
             if t0 ~= 0 then
-                goto .L330
+                goto .L363
             end
-        // @loc css.hydro:1885
+        // @loc css.hydro:1897
             t0 = 0
             r0 := t0
-            goto .ret
-            .L330:
-            goto .L327
-            .L328:
-        // @loc css.hydro:1889
+            goto .L346
+            .L363:
+            goto .L360
+            .L361:
+        // @loc css.hydro:1901
             t0 = mem64[r_s0 + 40]
             t0 = mem32[t0 + 28]
             t1 = mem64[stack + frame.l14]
@@ -12776,18 +12824,18 @@ parse_rule:
             t0:32 := t0:32
             t0 = zext16(t0)
             mem64[stack + frame.l15] = t0
-        // @loc css.hydro:1890
+        // @loc css.hydro:1902
             t0 = 0
             mem64[stack + frame.l16] = t0
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
-            .L331:
+            .L364:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l16]
             if t0 >=u t1 then
-                goto .L333
+                goto .L366
             end
-        // @loc css.hydro:1891
+        // @loc css.hydro:1903
             t0 = mem64[r_s0 + 40]
             t0 = mem64[t0]
             mem64[stack + frame.e1] = t0
@@ -12800,42 +12848,46 @@ parse_rule:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             mem64[stack + frame.l17] = t0
-        // @loc css.hydro:1892
+        // @loc css.hydro:1904
             t0 = mem64[stack + frame.l17]
             t0 += 84
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:1893
+        // @loc css.hydro:1905
             t0 = mem64[stack + frame.l17]
             t0 += 88
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.e1]
             mem16[t1] = t0
-            .L332:
+            .L365:
             t0 = mem64[stack + frame.l16]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l16] = t0
-            goto .L331
-            .L333:
-        // @loc css.hydro:1895
+            goto .L364
+            .L366:
+        // @loc css.hydro:1907
             t0 = 1
             r0 := t0
-        .ret:
+        .L346:
         end
         ret
     end
 
-// @hydro-local parse_impl sheet *types.Stylesheet css.hydro 1898 1 1 0 8 7
-// @hydro-local parse_impl src const*u8 css.hydro 1898 1 2 0 8 7
-// @hydro-local parse_impl src_len u64 css.hydro 1898 1 3 0 8 7
-// @hydro-local parse_impl out_diag *types.Diagnostic css.hydro 1898 1 0 0 8 7
-// @hydro-local parse_impl overlay u32 css.hydro 1898 1 4 0 4 7
-// @hydro-local parse_impl p CssParser css.hydro 1925 0 0 0 48 2
-// @loc css.hydro:1898
+// @hydro-local parse_impl sheet *types.Stylesheet css.hydro 1910 1 0 0 8 7
+// @hydro-local parse_impl src const*u8 css.hydro 1910 1 2 0 8 7
+// @hydro-local parse_impl src_len u64 css.hydro 1910 1 3 0 8 7
+// @hydro-local parse_impl out_diag *types.Diagnostic css.hydro 1910 1 1 0 8 7
+// @hydro-local parse_impl overlay u32 css.hydro 1910 1 4 0 4 7
+// @hydro-local parse_impl saved_rules u32 css.hydro 1929 0 0 0 4 2
+// @hydro-local parse_impl saved_decls u32 css.hydro 1930 0 0 8 4 2
+// @hydro-local parse_impl saved_tracks u32 css.hydro 1931 0 0 16 4 2
+// @hydro-local parse_impl saved_tokens u32 css.hydro 1932 0 0 24 4 2
+// @hydro-local parse_impl p CssParser css.hydro 1945 0 0 32 48 2
+// @loc css.hydro:1910
 align 4
 parse_impl:
     do
@@ -12850,252 +12902,288 @@ parse_impl:
         elseif_arch aarch64
             mov @t0, x4
         end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u8[48], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, l7: u64, l8: u64, l9: u8[48], e0: u64), align 16
             t0:32 := t0:32
             r_s4 := t0
-            r_s1 := a0
+            r_s0 := a0
             r_s2 := a1
             r_s3 := a2
-            r_s0 := a3
-        // @loc css.hydro:1899
-            t0 := r_s1
+            r_s1 := a3
+        // @loc css.hydro:1911
+            t0 := r_s0
             if t0 == 0 then
-                goto .L335
+                goto .L369
             end
             t0 := r_s2
             if t0 ~= 0 then
-                goto .L334
+                goto .L368
             end
-            .L335:
-        // @loc css.hydro:1900
-            t0 = 1
-            r0 := t0
-            goto .ret
-            .L334:
-        // @loc css.hydro:1902
-            t0 := r_s0
-            if t0 ~= 0 then
-        // @loc css.hydro:1903
-            t0 = 0
-            mem32[r_s0] = t0
-        // @loc css.hydro:1904
-            t0 = 1
-            mem32[r_s0 + 4] = t0
-        // @loc css.hydro:1905
-            t0 = 1
-            mem32[r_s0 + 8] = t0
-        // @loc css.hydro:1906
-            t0 = 0
-            mem32[r_s0 + 12] = t0
-            end
-        // @loc css.hydro:1908
-            movi @t0, 131072
-            if r_s3 >u t0 then
-        // @loc css.hydro:1909
-            t0 := r_s0
-            if t0 ~= 0 then
-            t0 = 2
-            mem32[r_s0] = t0
-            end
-        // @loc css.hydro:1910
-            t0 = 2
-            r0 := t0
-            goto .ret
-            end
+            .L369:
         // @loc css.hydro:1912
-            if r_s3 <u 3 then
-                goto .L336
-            end
-            t0 = mem8[r_s2]
-            if t0 ~= 239 then
-                goto .L336
-            end
-            t0 = mem8[r_s2 + 1]
-            if t0 ~= 187 then
-                goto .L336
-            end
-            t0 = mem8[r_s2 + 2]
-            if t0 ~= 191 then
-                goto .L336
-            end
-        // @loc css.hydro:1913
-            t0 := r_s0
-            if t0 ~= 0 then
-            t0 = 3
-            mem32[r_s0] = t0
-            end
-        // @loc css.hydro:1914
-            t0 = 3
+            t0 = 1
             r0 := t0
-            goto .ret
-            .L336:
+            goto .L367
+            .L368:
+        // @loc css.hydro:1914
+            t0 := r_s1
+            if t0 ~= 0 then
+        // @loc css.hydro:1915
+            t0 = 0
+            mem32[r_s1] = t0
+        // @loc css.hydro:1916
+            t0 = 1
+            mem32[r_s1 + 4] = t0
         // @loc css.hydro:1917
-            if r_s4 == 0 then
+            t0 = 1
+            mem32[r_s1 + 8] = t0
         // @loc css.hydro:1918
             t0 = 0
             mem32[r_s1 + 12] = t0
-        // @loc css.hydro:1919
-            t0 = 0
-            mem32[r_s1 + 28] = t0
-        // @loc css.hydro:1920
-            t0 = 0
-            mem32[r_s1 + 44] = t0
-        // @loc css.hydro:1921
-            t0 = 0
-            mem32[r_s1 + 48] = t0
             end
-        // @loc css.hydro:1923
-            t0 := r_s4
-            mem32[r_s1 + 52] = t0
+        // @loc css.hydro:1920
+            movi @t0, 131072
+            if r_s3 >u t0 then
+        // @loc css.hydro:1921
+            t0 := r_s1
+            if t0 ~= 0 then
+            t0 = 2
+            mem32[r_s1] = t0
+            end
+        // @loc css.hydro:1922
+            t0 = 2
+            r0 := t0
+            goto .L367
+            end
+        // @loc css.hydro:1924
+            if r_s3 <u 3 then
+                goto .L370
+            end
+            t0 = mem8[r_s2]
+            if t0 ~= 239 then
+                goto .L370
+            end
+            t0 = mem8[r_s2 + 1]
+            if t0 ~= 187 then
+                goto .L370
+            end
+            t0 = mem8[r_s2 + 2]
+            if t0 ~= 191 then
+                goto .L370
+            end
         // @loc css.hydro:1925
+            t0 := r_s1
+            if t0 ~= 0 then
+            t0 = 3
+            mem32[r_s1] = t0
+            end
         // @loc css.hydro:1926
-            addr_stack @t0, frame.l5
+            t0 = 3
+            r0 := t0
+            goto .L367
+            .L370:
+        // @loc css.hydro:1929
+            t0 = mem32[r_s0 + 12]
+            mem64[stack + frame.l5] = t0
+        // @loc css.hydro:1930
+            t0 = mem32[r_s0 + 28]
+            mem64[stack + frame.l6] = t0
+        // @loc css.hydro:1931
+            t0 = mem32[r_s0 + 44]
+            mem64[stack + frame.l7] = t0
+        // @loc css.hydro:1932
+            t0 = mem32[r_s0 + 48]
+            mem64[stack + frame.l8] = t0
+        // @loc css.hydro:1933
+            if r_s4 == 0 then
+        // @loc css.hydro:1934
+            t0 = 0
+            mem32[r_s0 + 12] = t0
+        // @loc css.hydro:1935
+            t0 = 0
+            mem32[r_s0 + 28] = t0
+        // @loc css.hydro:1936
+            t0 = 0
+            mem32[r_s0 + 44] = t0
+        // @loc css.hydro:1937
+            t0 = 0
+            mem32[r_s0 + 48] = t0
+        // @loc css.hydro:1938
+            t0 = 0
+            mem64[stack + frame.l5] = t0
+        // @loc css.hydro:1939
+            t0 = 0
+            mem64[stack + frame.l6] = t0
+        // @loc css.hydro:1940
+            t0 = 0
+            mem64[stack + frame.l7] = t0
+        // @loc css.hydro:1941
+            t0 = 0
+            mem64[stack + frame.l8] = t0
+            end
+        // @loc css.hydro:1943
+            t0 := r_s4
+            mem32[r_s0 + 52] = t0
+        // @loc css.hydro:1945
+        // @loc css.hydro:1946
+            addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc css.hydro:1927
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1947
+            addr_stack @t0, frame.l9
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 := r_s3
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc css.hydro:1928
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1948
+            addr_stack @t0, frame.l9
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc css.hydro:1929
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1949
+            addr_stack @t0, frame.l9
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1930
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1950
+            addr_stack @t0, frame.l9
             t0 += 28
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1931
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1951
+            addr_stack @t0, frame.l9
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:1932
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1952
+            addr_stack @t0, frame.l9
             t0 += 40
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
+            t0 := r_s0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc css.hydro:1934
-            .L337:
-        // @loc css.hydro:1935
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1954
+            .L371:
+        // @loc css.hydro:1955
+            addr_stack @t0, frame.l9
             a0 := t0
             invoke skip_ws_and_comments
             t0 := r0
             if t0 ~= 0 then
-                goto .L339
+                goto .L373
             end
-        // @loc css.hydro:1936
-            goto .L338
-            .L339:
-        // @loc css.hydro:1938
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1956
+            goto .L372
+            .L373:
+        // @loc css.hydro:1958
+            addr_stack @t0, frame.l9
             t0 = mem64[t0 + 16]
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l5
+            addr_stack @t0, frame.l9
             t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-        // @loc css.hydro:1939
-            goto .L338
+        // @loc css.hydro:1959
+            goto .L372
             end
-        // @loc css.hydro:1941
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1961
+            addr_stack @t0, frame.l9
             t0 = mem64[t0]
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l5
+            addr_stack @t0, frame.l9
             t0 = mem64[t0 + 16]
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
             if t0 == 64 then
-        // @loc css.hydro:1942
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1962
+            addr_stack @t0, frame.l9
             a0 := t0
             invoke parse_at_rule
             t0 := r0
             if t0 ~= 0 then
-                goto .L340
+                goto .L374
             end
-        // @loc css.hydro:1943
-            goto .L338
-            .L340:
+        // @loc css.hydro:1963
+            goto .L372
+            .L374:
             else
-        // @loc css.hydro:1946
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1966
+            addr_stack @t0, frame.l9
             a0 := t0
             invoke parse_rule
             t0 := r0
             if t0 ~= 0 then
-                goto .L341
+                goto .L375
             end
-        // @loc css.hydro:1947
-            goto .L338
-            .L341:
+        // @loc css.hydro:1967
+            goto .L372
+            .L375:
             end
-            goto .L337
-            .L338:
-        // @loc css.hydro:1952
-            addr_stack @t0, frame.l5
+            goto .L371
+            .L372:
+        // @loc css.hydro:1972
+            addr_stack @t0, frame.l9
             t0 = mem32[t0 + 32]
             if t0 ~= 0 then
-        // @loc css.hydro:1953
-            t0 := r_s0
+        // @loc css.hydro:1973
+            t0 = mem64[stack + frame.l5]
+            mem32[r_s0 + 12] = t0
+        // @loc css.hydro:1974
+            t0 = mem64[stack + frame.l6]
+            mem32[r_s0 + 28] = t0
+        // @loc css.hydro:1975
+            t0 = mem64[stack + frame.l7]
+            mem32[r_s0 + 44] = t0
+        // @loc css.hydro:1976
+            t0 = mem64[stack + frame.l8]
+            mem32[r_s0 + 48] = t0
+        // @loc css.hydro:1977
+            t0 := r_s1
             if t0 ~= 0 then
-        // @loc css.hydro:1954
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1978
+            addr_stack @t0, frame.l9
             t0 = mem32[t0 + 32]
-            mem32[r_s0] = t0
-        // @loc css.hydro:1955
-            addr_stack @t0, frame.l5
+            mem32[r_s1] = t0
+        // @loc css.hydro:1979
+            addr_stack @t0, frame.l9
             t0 = mem32[t0 + 24]
-            mem32[r_s0 + 4] = t0
-        // @loc css.hydro:1956
-            addr_stack @t0, frame.l5
+            mem32[r_s1 + 4] = t0
+        // @loc css.hydro:1980
+            addr_stack @t0, frame.l9
             t0 = mem32[t0 + 28]
-            mem32[r_s0 + 8] = t0
+            mem32[r_s1 + 8] = t0
             end
-        // @loc css.hydro:1958
-            addr_stack @t0, frame.l5
+        // @loc css.hydro:1982
+            addr_stack @t0, frame.l9
             t0 = mem32[t0 + 32]
             r0 := t0
-            goto .ret
+            goto .L367
             end
-        // @loc css.hydro:1960
+        // @loc css.hydro:1984
             t0 = 0
             r0 := t0
-        .ret:
+        .L367:
         end
         ret
     end
 
-// @hydro-local parse sheet *types.Stylesheet css.hydro 1963 1 0 0 8 7
-// @hydro-local parse src const*u8 css.hydro 1963 1 1 0 8 7
-// @hydro-local parse src_len u64 css.hydro 1963 1 2 0 8 7
-// @hydro-local parse out_diag *types.Diagnostic css.hydro 1963 1 3 0 8 7
-// @loc css.hydro:1963
+// @hydro-local parse sheet *types.Stylesheet css.hydro 1987 1 0 0 8 7
+// @hydro-local parse src const*u8 css.hydro 1987 1 1 0 8 7
+// @hydro-local parse src_len u64 css.hydro 1987 1 2 0 8 7
+// @hydro-local parse out_diag *types.Diagnostic css.hydro 1987 1 3 0 8 7
+// @loc css.hydro:1987
 align 4
 parse:
     do
@@ -13108,7 +13196,7 @@ parse:
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-        // @loc css.hydro:1964
+        // @loc css.hydro:1988
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -13122,16 +13210,16 @@ parse:
                 mov x4, @t0
             end
             invoke parse_impl
-        .ret:
+        .L376:
         end
         ret
     end
 
-// @hydro-local parse_append sheet *types.Stylesheet css.hydro 1967 1 0 0 8 7
-// @hydro-local parse_append src const*u8 css.hydro 1967 1 1 0 8 7
-// @hydro-local parse_append src_len u64 css.hydro 1967 1 2 0 8 7
-// @hydro-local parse_append out_diag *types.Diagnostic css.hydro 1967 1 3 0 8 7
-// @loc css.hydro:1967
+// @hydro-local parse_append sheet *types.Stylesheet css.hydro 1991 1 0 0 8 7
+// @hydro-local parse_append src const*u8 css.hydro 1991 1 1 0 8 7
+// @hydro-local parse_append src_len u64 css.hydro 1991 1 2 0 8 7
+// @hydro-local parse_append out_diag *types.Diagnostic css.hydro 1991 1 3 0 8 7
+// @loc css.hydro:1991
 align 4
 parse_append:
     do
@@ -13144,7 +13232,7 @@ parse_append:
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-        // @loc css.hydro:1968
+        // @loc css.hydro:1992
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -13158,15 +13246,15 @@ parse_append:
                 mov x4, @t0
             end
             invoke parse_impl
-        .ret:
+        .L377:
         end
         ret
     end
 
-// @hydro-local node_effective_states tree const*types.Tree css.hydro 1975 1 2 0 8 7
-// @hydro-local node_effective_states n const*types.Node css.hydro 1975 1 1 0 8 7
-// @hydro-local node_effective_states st u8 css.hydro 1976 1 0 0 1 6
-// @loc css.hydro:1975
+// @hydro-local node_effective_states tree const*types.Tree css.hydro 1999 1 2 0 8 7
+// @hydro-local node_effective_states n const*types.Node css.hydro 1999 1 1 0 8 7
+// @hydro-local node_effective_states st u8 css.hydro 2000 1 0 0 1 6
+// @loc css.hydro:1999
 align 4
 node_effective_states:
     do
@@ -13177,45 +13265,45 @@ node_effective_states:
         frame save abi.s0, abi.s1, abi.s2, align 16
             r_s2 := a0
             r_s1 := a1
-        // @loc css.hydro:1976
+        // @loc css.hydro:2000
             t0 = mem8[r_s1 + 26]
             r_s0 := t0
-        // @loc css.hydro:1977
+        // @loc css.hydro:2001
             t0 = mem32[r_s2 + 116]
             if t0 ~= 0 then
-        // @loc css.hydro:1978
+        // @loc css.hydro:2002
             t0 = 32
             r_s0 |= t0
             end
-        // @loc css.hydro:1980
+        // @loc css.hydro:2004
             t0 = smem32[r_s1 + 12]
             if t0 <s 0 then
-        // @loc css.hydro:1981
+        // @loc css.hydro:2005
             t0 = 64
             r_s0 |= t0
             end
-        // @loc css.hydro:1983
+        // @loc css.hydro:2007
             t0 = smem32[r_s1 + 16]
             if t0 <s 0 then
-        // @loc css.hydro:1984
+        // @loc css.hydro:2008
             t0 = 128
             r_s0 |= t0
             end
-        // @loc css.hydro:1986
+        // @loc css.hydro:2010
             t0 := r_s0
             r0 := t0
-        .ret:
+        .L378:
         end
         ret
     end
 
-// @hydro-local match_compound tree const*types.Tree css.hydro 1989 1 3 0 8 7
-// @hydro-local match_compound n const*types.Node css.hydro 1989 1 2 0 8 7
-// @hydro-local match_compound sel const*types.SelectorCompound css.hydro 1989 1 0 0 8 7
-// @hydro-local match_compound eff u8 css.hydro 1997 1 4 0 1 6
-// @hydro-local match_compound ccnt u32 css.hydro 2002 0 0 0 4 2
-// @hydro-local match_compound i u32 css.hydro 2003 1 1 0 4 4
-// @loc css.hydro:1989
+// @hydro-local match_compound tree const*types.Tree css.hydro 2013 1 3 0 8 7
+// @hydro-local match_compound n const*types.Node css.hydro 2013 1 2 0 8 7
+// @hydro-local match_compound sel const*types.SelectorCompound css.hydro 2013 1 0 0 8 7
+// @hydro-local match_compound eff u8 css.hydro 2021 1 4 0 1 6
+// @hydro-local match_compound ccnt u32 css.hydro 2026 0 0 0 4 2
+// @hydro-local match_compound i u32 css.hydro 2027 1 1 0 4 4
+// @loc css.hydro:2013
 align 4
 match_compound:
     do
@@ -13227,10 +13315,10 @@ match_compound:
             r_s3 := a0
             r_s2 := a1
             r_s0 := a2
-        // @loc css.hydro:1990
+        // @loc css.hydro:2014
             t0 = mem8[r_s0]
             if t0 == 0 then
-                goto .L342
+                goto .L380
             end
             t0 = mem8[r_s0]
             mem64[stack + frame.e0] = t0
@@ -13239,17 +13327,17 @@ match_compound:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L342
+                goto .L380
             end
-        // @loc css.hydro:1991
+        // @loc css.hydro:2015
             t0 = 0
             r0 := t0
-            goto .ret
-            .L342:
-        // @loc css.hydro:1993
+            goto .L379
+            .L380:
+        // @loc css.hydro:2017
             t0 = mem8[r_s0 + 3]
             if t0 == 0 then
-                goto .L343
+                goto .L381
             end
             t0 = mem32[r_s0 + 4]
             mem64[stack + frame.e0] = t0
@@ -13257,24 +13345,24 @@ match_compound:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L343
+                goto .L381
             end
-        // @loc css.hydro:1994
+        // @loc css.hydro:2018
             t0 = 0
             r0 := t0
-            goto .ret
-            .L343:
-        // @loc css.hydro:1996
+            goto .L379
+            .L381:
+        // @loc css.hydro:2020
             t0 = mem8[r_s0 + 2]
             if t0 ~= 0 then
-        // @loc css.hydro:1997
+        // @loc css.hydro:2021
             a0 := r_s3
             a1 := r_s2
             invoke node_effective_states
             t0 := r0
             t0 = zext8(t0)
             r_s4 := t0
-        // @loc css.hydro:1998
+        // @loc css.hydro:2022
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = mem8[r_s0 + 2]
@@ -13286,27 +13374,27 @@ match_compound:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-        // @loc css.hydro:1999
+        // @loc css.hydro:2023
             t0 = 0
             r0 := t0
-            goto .ret
+            goto .L379
             end
             end
-        // @loc css.hydro:2002
+        // @loc css.hydro:2026
             t0 = mem8[r_s0 + 1]
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-        // @loc css.hydro:2003
+        // @loc css.hydro:2027
             t0 = 0
             r_s1 := t0
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            .L344:
+            .L382:
             t1 = mem64[stack + frame.e0]
             if r_s1 >=u t1 then
-                goto .L346
+                goto .L384
             end
-        // @loc css.hydro:2004
+        // @loc css.hydro:2028
             a0 := r_s2
             t0 := r_s0
             t0 += 8
@@ -13320,40 +13408,42 @@ match_compound:
             invoke types.has_class_hash
             t0 := r0
             if t0 ~= 0 then
-                goto .L347
+                goto .L385
             end
-        // @loc css.hydro:2005
+        // @loc css.hydro:2029
             t0 = 0
             r0 := t0
-            goto .ret
-            .L347:
-            .L345:
+            goto .L379
+            .L385:
+            .L383:
             r_s1 += 1
             r_s1:32 := r_s1:32
-            goto .L344
-            .L346:
-        // @loc css.hydro:2008
+            goto .L382
+            .L384:
+        // @loc css.hydro:2032
             t0 = 1
             r0 := t0
-        .ret:
+        .L379:
         end
         ret
     end
 
-// @hydro-local apply_decl tree const*types.Tree css.hydro 2011 0 0 0 8 3
-// @hydro-local apply_decl sheet const*types.Stylesheet css.hydro 2011 1 3 0 8 7
-// @hydro-local apply_decl st *types.ComputedStyle css.hydro 2011 1 0 0 8 7
-// @hydro-local apply_decl d const*types.StyleDecl css.hydro 2011 1 1 0 8 7
-// @hydro-local apply_decl theme u32 css.hydro 2011 0 0 8 4 3
-// @hydro-local apply_decl accent u32 css.hydro 2011 0 0 16 4 3
-// @hydro-local apply_decl prop u16 css.hydro 2012 1 2 0 2 6
-// @hydro-local apply_decl cnt u32 css.hydro 2033 0 0 24 4 2
-// @hydro-local apply_decl k u32 css.hydro 2037 1 4 0 4 4
-// @hydro-local apply_decl ti u64 css.hydro 2038 0 0 32 8 2
-// @hydro-local apply_decl fr_val i32 css.hydro 2043 0 0 40 4 2
-// @hydro-local apply_decl k u32 css.hydro 2045 0 0 48 4 0
-// @hydro-local apply_decl c u32 css.hydro 2095 0 0 56 4 2
-// @loc css.hydro:2011
+// @hydro-local apply_decl tree const*types.Tree css.hydro 2035 0 0 0 8 3
+// @hydro-local apply_decl sheet const*types.Stylesheet css.hydro 2035 1 4 0 8 7
+// @hydro-local apply_decl st *types.ComputedStyle css.hydro 2035 1 0 0 8 7
+// @hydro-local apply_decl d const*types.StyleDecl css.hydro 2035 1 1 0 8 7
+// @hydro-local apply_decl theme u32 css.hydro 2035 0 0 8 4 3
+// @hydro-local apply_decl accent u32 css.hydro 2035 0 0 16 4 3
+// @hydro-local apply_decl prop u16 css.hydro 2036 1 2 0 2 6
+// @hydro-local apply_decl cnt u32 css.hydro 2057 0 0 24 4 2
+// @hydro-local apply_decl avail u32 css.hydro 2061 0 0 32 4 2
+// @hydro-local apply_decl fr_fallback i32 css.hydro 2062 0 0 40 4 2
+// @hydro-local apply_decl k u32 css.hydro 2064 1 3 0 4 4
+// @hydro-local apply_decl ti u32 css.hydro 2065 0 0 48 4 2
+// @hydro-local apply_decl fr_val i32 css.hydro 2075 0 0 56 4 2
+// @hydro-local apply_decl k u32 css.hydro 2077 0 0 64 4 0
+// @hydro-local apply_decl c u32 css.hydro 2127 0 0 72 4 2
+// @loc css.hydro:2035
 align 4
 apply_decl:
     do
@@ -13371,366 +13461,416 @@ apply_decl:
             mov @t0, x4
             mov @t1, x5
         end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u64, l5: u64, l7: u64, l9: u64, l10: u64, l11: u64, l12: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u64, l5: u64, l7: u64, l8: u64, l9: u64, l11: u64, l12: u64, l13: u64, l14: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
             t0 := t1
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             mem64[stack + frame.l0] = a0
-            r_s3 := a1
+            r_s4 := a1
             r_s0 := a2
             r_s1 := a3
-        // @loc css.hydro:2012
+        // @loc css.hydro:2036
             t0 = mem16[r_s1]
             r_s2 := t0
-        // @loc css.hydro:2013
+        // @loc css.hydro:2037
             if r_s2 == 1 then
-        // @loc css.hydro:2014
+        // @loc css.hydro:2038
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0] = t0
             else
-        // @loc css.hydro:2015
+        // @loc css.hydro:2039
             if r_s2 == 2 then
-        // @loc css.hydro:2016
+        // @loc css.hydro:2040
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 1] = t0
             else
-        // @loc css.hydro:2017
+        // @loc css.hydro:2041
             if r_s2 == 3 then
-        // @loc css.hydro:2018
+        // @loc css.hydro:2042
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 2] = t0
             else
-        // @loc css.hydro:2019
+        // @loc css.hydro:2043
             if r_s2 == 4 then
-        // @loc css.hydro:2020
+        // @loc css.hydro:2044
             t0 = smem32[r_s1 + 4]
             mem32[r_s0 + 28] = t0
-        // @loc css.hydro:2021
+        // @loc css.hydro:2045
             t0 = smem32[r_s1 + 8]
             mem32[r_s0 + 32] = t0
             else
-        // @loc css.hydro:2022
+        // @loc css.hydro:2046
             if r_s2 == 5 then
-        // @loc css.hydro:2023
+        // @loc css.hydro:2047
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 3] = t0
             else
-        // @loc css.hydro:2024
+        // @loc css.hydro:2048
             if r_s2 == 6 then
-        // @loc css.hydro:2025
+        // @loc css.hydro:2049
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 4] = t0
-        // @loc css.hydro:2026
-            t0 := r_s0
-            t0 += 216
-            mem64[stack + frame.e0] = t0
-            t0 = mem32[t0]
+        // @loc css.hydro:2050
+            t0 = mem32[r_s0 + 216]
             t1 = 4
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 216] = t0
             else
-        // @loc css.hydro:2027
+        // @loc css.hydro:2051
             if r_s2 == 7 then
-        // @loc css.hydro:2028
+        // @loc css.hydro:2052
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 5] = t0
             else
-        // @loc css.hydro:2029
+        // @loc css.hydro:2053
             if r_s2 == 8 then
-        // @loc css.hydro:2030
+        // @loc css.hydro:2054
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 6] = t0
-        // @loc css.hydro:2031
-            t0 := r_s0
-            t0 += 216
-            mem64[stack + frame.e0] = t0
-            t0 = mem32[t0]
+        // @loc css.hydro:2055
+            t0 = mem32[r_s0 + 216]
             t1 = 1
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 216] = t0
             else
-        // @loc css.hydro:2032
+        // @loc css.hydro:2056
             if r_s2 == 9 then
-        // @loc css.hydro:2033
+        // @loc css.hydro:2057
             t0 = mem16[r_s1 + 2]
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-        // @loc css.hydro:2034
+        // @loc css.hydro:2058
             t0 = mem64[stack + frame.l7]
             if t0 >u 16 then
             t0 = 16
             mem64[stack + frame.l7] = t0
             end
-        // @loc css.hydro:2035
+        // @loc css.hydro:2059
             t0 = mem64[stack + frame.l7]
             t0 = zext8(t0)
             mem8[r_s0 + 8] = t0
-        // @loc css.hydro:2036
-            t0 = mem64[r_s3 + 32]
+        // @loc css.hydro:2060
+            t0 = mem64[r_s4 + 32]
             if t0 == 0 then
-                goto .L348
+                goto .L387
             end
             t0 = smem32[r_s1 + 8]
             if t0 <=s 0 then
-                goto .L348
+                goto .L387
             end
-        // @loc css.hydro:2037
+            t0 = smem32[r_s1 + 4]
+            if t0 <s 0 then
+                goto .L387
+            end
+        // @loc css.hydro:2061
+            t0 = smem32[r_s1 + 8]
+            t0:32 := t0:32
+            mem64[stack + frame.l8] = t0
+        // @loc css.hydro:2062
+            t0 = smem32[r_s1 + 12]
+            mem64[stack + frame.l9] = t0
+        // @loc css.hydro:2063
+            t0 = mem64[stack + frame.l9]
+            if t0 <=s 0 then
+            t0 = 1
+            mem64[stack + frame.l9] = t0
+            end
+        // @loc css.hydro:2064
             t0 = 0
-            r_s4 := t0
+            r_s3 := t0
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
-            .L349:
+            .L388:
             t1 = mem64[stack + frame.e0]
-            if r_s4 >=u t1 then
-                goto .L351
+            if r_s3 >=u t1 then
+                goto .L390
             end
-        // @loc css.hydro:2038
+        // @loc css.hydro:2065
             t0 = smem32[r_s1 + 4]
             t0:32 := t0:32
-            t0 += r_s4
+            t0 += r_s3
             t0:32 := t0:32
-            mem64[stack + frame.l9] = t0
-        // @loc css.hydro:2039
+            mem64[stack + frame.l11] = t0
+        // @loc css.hydro:2066
+            t0 = mem64[stack + frame.l8]
+            if r_s3 >=u t0 then
+                goto .L391
+            end
+            t0 = mem64[stack + frame.l11]
+            mem64[stack + frame.e1] = t0
+            t0 = mem32[r_s4 + 40]
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 >=u t1 then
+                goto .L391
+            end
+        // @loc css.hydro:2067
             t0 := r_s0
             t0 += 220
             mem64[stack + frame.e1] = t0
-            t0 := r_s4
+            t0 := r_s3
             t0 <<= 3
             t1 = mem64[stack + frame.e1]
             t0 += t1
             mem64[stack + frame.e1] = t0
-            t0 = mem64[r_s3 + 32]
+            t0 = mem64[r_s4 + 32]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l11]
             t0 <<= 3
             t1 = mem64[stack + frame.e2]
             t0 += t1
             t0 = mem8[t0]
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc css.hydro:2040
+        // @loc css.hydro:2068
             t0 := r_s0
             t0 += 220
             mem64[stack + frame.e1] = t0
-            t0 := r_s4
+            t0 := r_s3
             t0 <<= 3
             t1 = mem64[stack + frame.e1]
             t0 += t1
             t0 += 4
             mem64[stack + frame.e1] = t0
-            t0 = mem64[r_s3 + 32]
+            t0 = mem64[r_s4 + 32]
             mem64[stack + frame.e2] = t0
-            t0 = mem64[stack + frame.l9]
+            t0 = mem64[stack + frame.l11]
             t0 <<= 3
             t1 = mem64[stack + frame.e2]
             t0 += t1
             t0 = smem32[t0 + 4]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            .L350:
-            r_s4 += 1
-            r_s4:32 := r_s4:32
-            goto .L349
-            .L351:
-            goto .L352
-            .L348:
-        // @loc css.hydro:2043
-            t0 = smem32[r_s1 + 12]
-            mem64[stack + frame.l10] = t0
-        // @loc css.hydro:2044
-            t0 = mem64[stack + frame.l10]
-            if t0 <=s 0 then
-            t0 = 1
-            mem64[stack + frame.l10] = t0
-            end
-        // @loc css.hydro:2045
-            t0 = 0
-            mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l7]
-            mem64[stack + frame.e0] = t0
-            .L353:
-            t1 = mem64[stack + frame.e0]
-            t0 = mem64[stack + frame.l11]
-            if t0 >=u t1 then
-                goto .L355
-            end
-        // @loc css.hydro:2046
-            t0 := r_s0
-            t0 += 220
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l11]
-            t0 <<= 3
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            mem64[stack + frame.e1] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e1]
-            mem8[t1] = t0
-        // @loc css.hydro:2047
-            t0 := r_s0
-            t0 += 220
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l11]
-            t0 <<= 3
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 += 4
-            mem64[stack + frame.e1] = t0
-            t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.e1]
-            mem32[t1] = t0
-            .L354:
-            t0 = mem64[stack + frame.l11]
-            t0 += 1
-            t0:32 := t0:32
-            mem64[stack + frame.l11] = t0
-            goto .L353
-            .L355:
-            .L352:
-            else
-        // @loc css.hydro:2050
-            if r_s2 == 10 then
-        // @loc css.hydro:2051
-            t0 := r_s0
-            t0 += 36
-            mem64[stack + frame.e0] = t0
-            t0 = mem16[r_s1 + 2]
-            t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:2052
-            t0 := r_s0
-            t0 += 36
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc css.hydro:2053
-            if r_s2 == 11 then
-        // @loc css.hydro:2054
-            t0 := r_s0
-            t0 += 44
-            mem64[stack + frame.e0] = t0
-            t0 = mem16[r_s1 + 2]
-            t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:2055
-            t0 := r_s0
-            t0 += 44
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc css.hydro:2056
-            if r_s2 == 12 then
-        // @loc css.hydro:2057
-            t0 := r_s0
-            t0 += 52
-            mem64[stack + frame.e0] = t0
-            t0 = mem16[r_s1 + 2]
-            t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:2058
-            t0 := r_s0
-            t0 += 52
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc css.hydro:2059
-            if r_s2 == 13 then
-        // @loc css.hydro:2060
-            t0 := r_s0
-            t0 += 60
-            mem64[stack + frame.e0] = t0
-            t0 = mem16[r_s1 + 2]
-            t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:2061
-            t0 := r_s0
-            t0 += 60
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc css.hydro:2062
-            if r_s2 == 14 then
-        // @loc css.hydro:2063
-            t0 := r_s0
-            t0 += 68
-            mem64[stack + frame.e0] = t0
-            t0 = mem16[r_s1 + 2]
-            t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:2064
-            t0 := r_s0
-            t0 += 68
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc css.hydro:2065
-            if r_s2 == 15 then
-        // @loc css.hydro:2066
-            t0 := r_s0
-            t0 += 76
-            mem64[stack + frame.e0] = t0
-            t0 = mem16[r_s1 + 2]
-            t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-        // @loc css.hydro:2067
-            t0 := r_s0
-            t0 += 76
-            t0 += 4
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            else
-        // @loc css.hydro:2068
-            if r_s2 == 16 then
-        // @loc css.hydro:2069
-            t0 := r_s0
-            t0 += 84
-            mem64[stack + frame.e0] = t0
-            t0 = smem32[r_s1 + 4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            goto .L392
+            .L391:
         // @loc css.hydro:2070
             t0 := r_s0
+            t0 += 220
+            mem64[stack + frame.e1] = t0
+            t0 := r_s3
+            t0 <<= 3
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e1]
+            mem8[t1] = t0
+        // @loc css.hydro:2071
+            t0 := r_s0
+            t0 += 220
+            mem64[stack + frame.e1] = t0
+            t0 := r_s3
+            t0 <<= 3
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 4
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l9]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            .L392:
+            .L389:
+            r_s3 += 1
+            r_s3:32 := r_s3:32
+            goto .L388
+            .L390:
+            goto .L393
+            .L387:
+        // @loc css.hydro:2075
+            t0 = smem32[r_s1 + 12]
+            mem64[stack + frame.l12] = t0
+        // @loc css.hydro:2076
+            t0 = mem64[stack + frame.l12]
+            if t0 <=s 0 then
+            t0 = 1
+            mem64[stack + frame.l12] = t0
+            end
+        // @loc css.hydro:2077
+            t0 = 0
+            mem64[stack + frame.l13] = t0
+            t0 = mem64[stack + frame.l7]
+            mem64[stack + frame.e0] = t0
+            .L394:
+            t1 = mem64[stack + frame.e0]
+            t0 = mem64[stack + frame.l13]
+            if t0 >=u t1 then
+                goto .L396
+            end
+        // @loc css.hydro:2078
+            t0 := r_s0
+            t0 += 220
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l13]
+            t0 <<= 3
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            mem64[stack + frame.e1] = t0
+            t0 = 1
+            t1 = mem64[stack + frame.e1]
+            mem8[t1] = t0
+        // @loc css.hydro:2079
+            t0 := r_s0
+            t0 += 220
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l13]
+            t0 <<= 3
+            t1 = mem64[stack + frame.e1]
+            t0 += t1
+            t0 += 4
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.e1]
+            mem32[t1] = t0
+            .L395:
+            t0 = mem64[stack + frame.l13]
+            t0 += 1
+            t0:32 := t0:32
+            mem64[stack + frame.l13] = t0
+            goto .L394
+            .L396:
+            .L393:
+            else
+        // @loc css.hydro:2082
+            if r_s2 == 10 then
+        // @loc css.hydro:2083
+            t0 := r_s0
+            t0 += 36
+            mem64[stack + frame.e0] = t0
+            t0 = mem16[r_s1 + 2]
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:2084
+            t0 := r_s0
+            t0 += 36
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc css.hydro:2085
+            if r_s2 == 11 then
+        // @loc css.hydro:2086
+            t0 := r_s0
+            t0 += 44
+            mem64[stack + frame.e0] = t0
+            t0 = mem16[r_s1 + 2]
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:2087
+            t0 := r_s0
+            t0 += 44
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc css.hydro:2088
+            if r_s2 == 12 then
+        // @loc css.hydro:2089
+            t0 := r_s0
+            t0 += 52
+            mem64[stack + frame.e0] = t0
+            t0 = mem16[r_s1 + 2]
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:2090
+            t0 := r_s0
+            t0 += 52
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc css.hydro:2091
+            if r_s2 == 13 then
+        // @loc css.hydro:2092
+            t0 := r_s0
+            t0 += 60
+            mem64[stack + frame.e0] = t0
+            t0 = mem16[r_s1 + 2]
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:2093
+            t0 := r_s0
+            t0 += 60
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc css.hydro:2094
+            if r_s2 == 14 then
+        // @loc css.hydro:2095
+            t0 := r_s0
+            t0 += 68
+            mem64[stack + frame.e0] = t0
+            t0 = mem16[r_s1 + 2]
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:2096
+            t0 := r_s0
+            t0 += 68
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc css.hydro:2097
+            if r_s2 == 15 then
+        // @loc css.hydro:2098
+            t0 := r_s0
+            t0 += 76
+            mem64[stack + frame.e0] = t0
+            t0 = mem16[r_s1 + 2]
+            t0 = zext8(t0)
+            t1 = mem64[stack + frame.e0]
+            mem8[t1] = t0
+        // @loc css.hydro:2099
+            t0 := r_s0
+            t0 += 76
+            t0 += 4
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+            else
+        // @loc css.hydro:2100
+            if r_s2 == 16 then
+        // @loc css.hydro:2101
+            t0 := r_s0
+            t0 += 84
+            mem64[stack + frame.e0] = t0
+            t0 = smem32[r_s1 + 4]
+            t1 = mem64[stack + frame.e0]
+            mem32[t1] = t0
+        // @loc css.hydro:2102
+            t0 := r_s0
             t0 += 84
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2071
+        // @loc css.hydro:2103
             t0 := r_s0
             t0 += 84
             t0 += 8
@@ -13738,7 +13878,7 @@ apply_decl:
             t0 = smem32[r_s1 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2072
+        // @loc css.hydro:2104
             t0 := r_s0
             t0 += 84
             t0 += 12
@@ -13747,16 +13887,16 @@ apply_decl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc css.hydro:2073
+        // @loc css.hydro:2105
             if r_s2 == 17 then
-        // @loc css.hydro:2074
+        // @loc css.hydro:2106
             t0 := r_s0
             t0 += 100
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2075
+        // @loc css.hydro:2107
             t0 := r_s0
             t0 += 100
             t0 += 4
@@ -13764,7 +13904,7 @@ apply_decl:
             t0 = smem32[r_s1 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2076
+        // @loc css.hydro:2108
             t0 := r_s0
             t0 += 100
             t0 += 8
@@ -13772,7 +13912,7 @@ apply_decl:
             t0 = smem32[r_s1 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2077
+        // @loc css.hydro:2109
             t0 := r_s0
             t0 += 100
             t0 += 12
@@ -13781,25 +13921,25 @@ apply_decl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc css.hydro:2078
+        // @loc css.hydro:2110
             if r_s2 == 18 then
-        // @loc css.hydro:2079
+        // @loc css.hydro:2111
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 7] = t0
             else
-        // @loc css.hydro:2080
+        // @loc css.hydro:2112
             if r_s2 == 19 then
-        // @loc css.hydro:2081
+        // @loc css.hydro:2113
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 9] = t0
-        // @loc css.hydro:2082
+        // @loc css.hydro:2114
             t0 = mem8[r_s0 + 9]
             if t0 == 1 then
-        // @loc css.hydro:2083
+        // @loc css.hydro:2115
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -13816,23 +13956,23 @@ apply_decl:
             t0 := r0
             t0:32 := t0:32
             mem32[r_s0 + 116] = t0
-        // @loc css.hydro:2084
+        // @loc css.hydro:2116
             t0 = mem32[r_s0 + 116]
             mem32[r_s0 + 120] = t0
             else
-        // @loc css.hydro:2085
+        // @loc css.hydro:2117
             t0 = mem8[r_s0 + 9]
             if t0 == 2 then
-                goto .L357
+                goto .L398
             end
             t0 = mem8[r_s0 + 9]
             if t0 ~= 3 then
-                goto .L356
+                goto .L397
             end
-            .L357:
-        // @loc css.hydro:2086
+            .L398:
+        // @loc css.hydro:2118
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -13849,9 +13989,9 @@ apply_decl:
             t0 := r0
             t0:32 := t0:32
             mem32[r_s0 + 116] = t0
-        // @loc css.hydro:2087
+        // @loc css.hydro:2119
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 28
             a2 := t0
@@ -13868,22 +14008,22 @@ apply_decl:
             t0 := r0
             t0:32 := t0:32
             mem32[r_s0 + 120] = t0
-            goto .L358
-            .L356:
-        // @loc css.hydro:2089
+            goto .L399
+            .L397:
+        // @loc css.hydro:2121
             t0 = 0
             mem32[r_s0 + 116] = t0
-        // @loc css.hydro:2090
+        // @loc css.hydro:2122
             t0 = 0
             mem32[r_s0 + 120] = t0
-            .L358:
+            .L399:
             end
             else
-        // @loc css.hydro:2092
+        // @loc css.hydro:2124
             if r_s2 == 20 then
-        // @loc css.hydro:2093
+        // @loc css.hydro:2125
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -13901,11 +14041,11 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 124] = t0
             else
-        // @loc css.hydro:2094
+        // @loc css.hydro:2126
             if r_s2 == 21 then
-        // @loc css.hydro:2095
+        // @loc css.hydro:2127
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -13921,15 +14061,15 @@ apply_decl:
             invoke resolve_color_tree
             t0 := r0
             t0:32 := t0:32
-            mem64[stack + frame.l12] = t0
-        // @loc css.hydro:2096
+            mem64[stack + frame.l14] = t0
+        // @loc css.hydro:2128
             t0 := r_s0
             t0 += 136
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2097
+        // @loc css.hydro:2129
             t0 := r_s0
             t0 += 136
             t0 += 4
@@ -13937,7 +14077,7 @@ apply_decl:
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2098
+        // @loc css.hydro:2130
             t0 := r_s0
             t0 += 136
             t0 += 8
@@ -13945,7 +14085,7 @@ apply_decl:
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2099
+        // @loc css.hydro:2131
             t0 := r_s0
             t0 += 136
             t0 += 12
@@ -13953,31 +14093,31 @@ apply_decl:
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2100
-            t0 = mem64[stack + frame.l12]
+        // @loc css.hydro:2132
+            t0 = mem64[stack + frame.l14]
             mem32[r_s0 + 152] = t0
-        // @loc css.hydro:2101
-            t0 = mem64[stack + frame.l12]
+        // @loc css.hydro:2133
+            t0 = mem64[stack + frame.l14]
             mem32[r_s0 + 156] = t0
-        // @loc css.hydro:2102
-            t0 = mem64[stack + frame.l12]
+        // @loc css.hydro:2134
+            t0 = mem64[stack + frame.l14]
             mem32[r_s0 + 160] = t0
-        // @loc css.hydro:2103
-            t0 = mem64[stack + frame.l12]
+        // @loc css.hydro:2135
+            t0 = mem64[stack + frame.l14]
             mem32[r_s0 + 164] = t0
             else
-        // @loc css.hydro:2104
+        // @loc css.hydro:2136
             if r_s2 == 22 then
-        // @loc css.hydro:2105
+        // @loc css.hydro:2137
             t0 := r_s0
             t0 += 136
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2106
+        // @loc css.hydro:2138
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -13995,9 +14135,9 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 152] = t0
             else
-        // @loc css.hydro:2107
+        // @loc css.hydro:2139
             if r_s2 == 23 then
-        // @loc css.hydro:2108
+        // @loc css.hydro:2140
             t0 := r_s0
             t0 += 136
             t0 += 4
@@ -14005,9 +14145,9 @@ apply_decl:
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2109
+        // @loc css.hydro:2141
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -14025,9 +14165,9 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 156] = t0
             else
-        // @loc css.hydro:2110
+        // @loc css.hydro:2142
             if r_s2 == 24 then
-        // @loc css.hydro:2111
+        // @loc css.hydro:2143
             t0 := r_s0
             t0 += 136
             t0 += 8
@@ -14035,9 +14175,9 @@ apply_decl:
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2112
+        // @loc css.hydro:2144
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -14055,9 +14195,9 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 160] = t0
             else
-        // @loc css.hydro:2113
+        // @loc css.hydro:2145
             if r_s2 == 25 then
-        // @loc css.hydro:2114
+        // @loc css.hydro:2146
             t0 := r_s0
             t0 += 136
             t0 += 12
@@ -14065,9 +14205,9 @@ apply_decl:
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2115
+        // @loc css.hydro:2147
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -14085,16 +14225,16 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 164] = t0
             else
-        // @loc css.hydro:2116
+        // @loc css.hydro:2148
             if r_s2 == 26 then
-        // @loc css.hydro:2117
+        // @loc css.hydro:2149
             t0 := r_s0
             t0 += 168
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 4]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2118
+        // @loc css.hydro:2150
             t0 := r_s0
             t0 += 168
             t0 += 4
@@ -14102,7 +14242,7 @@ apply_decl:
             t0 = smem32[r_s1 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2119
+        // @loc css.hydro:2151
             t0 := r_s0
             t0 += 168
             t0 += 8
@@ -14110,7 +14250,7 @@ apply_decl:
             t0 = smem32[r_s1 + 12]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2120
+        // @loc css.hydro:2152
             t0 := r_s0
             t0 += 168
             t0 += 12
@@ -14119,14 +14259,14 @@ apply_decl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc css.hydro:2121
+        // @loc css.hydro:2153
             if r_s2 == 27 then
-        // @loc css.hydro:2122
+        // @loc css.hydro:2154
             t0 = smem32[r_s1 + 4]
             mem32[r_s0 + 128] = t0
-        // @loc css.hydro:2123
+        // @loc css.hydro:2155
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -14144,33 +14284,33 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 132] = t0
             else
-        // @loc css.hydro:2124
+        // @loc css.hydro:2156
             if r_s2 == 28 then
-        // @loc css.hydro:2125
+        // @loc css.hydro:2157
             t0 = mem16[r_s1 + 2]
             if t0 == 0 then
-        // @loc css.hydro:2126
+        // @loc css.hydro:2158
             t0 = 0
             mem8[r_s0 + 17] = t0
             else
-        // @loc css.hydro:2127
+        // @loc css.hydro:2159
             t0 = mem16[r_s1 + 2]
             if t0 == 1 then
-        // @loc css.hydro:2128
+        // @loc css.hydro:2160
             t0 = 1
             mem8[r_s0 + 17] = t0
-        // @loc css.hydro:2129
+        // @loc css.hydro:2161
             t0 = smem32[r_s1 + 4]
             mem32[r_s0 + 184] = t0
-        // @loc css.hydro:2130
+        // @loc css.hydro:2162
             t0 = smem32[r_s1 + 8]
             mem32[r_s0 + 188] = t0
-        // @loc css.hydro:2131
+        // @loc css.hydro:2163
             t0 = smem32[r_s1 + 12]
             mem32[r_s0 + 192] = t0
-        // @loc css.hydro:2132
+        // @loc css.hydro:2164
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -14188,24 +14328,24 @@ apply_decl:
             t0:32 := t0:32
             mem32[r_s0 + 196] = t0
             else
-        // @loc css.hydro:2133
+        // @loc css.hydro:2165
             t0 = mem16[r_s1 + 2]
             if t0 == 2 then
-        // @loc css.hydro:2134
+        // @loc css.hydro:2166
             t0 = 2
             mem8[r_s0 + 17] = t0
-        // @loc css.hydro:2135
+        // @loc css.hydro:2167
             t0 = smem32[r_s1 + 4]
             mem32[r_s0 + 200] = t0
-        // @loc css.hydro:2136
+        // @loc css.hydro:2168
             t0 = smem32[r_s1 + 8]
             mem32[r_s0 + 204] = t0
-        // @loc css.hydro:2137
+        // @loc css.hydro:2169
             t0 = smem32[r_s1 + 12]
             mem32[r_s0 + 208] = t0
-        // @loc css.hydro:2138
+        // @loc css.hydro:2170
             a0 = mem64[stack + frame.l0]
-            a1 := r_s3
+            a1 := r_s4
             t0 := r_s1
             t0 += 20
             a2 := t0
@@ -14226,89 +14366,85 @@ apply_decl:
             end
             end
             else
-        // @loc css.hydro:2140
+        // @loc css.hydro:2172
             if r_s2 == 29 then
-        // @loc css.hydro:2141
+        // @loc css.hydro:2173
             t0 = smem32[r_s1 + 4]
             t0 = zext16(t0)
             mem16[r_s0 + 18] = t0
             else
-        // @loc css.hydro:2142
+        // @loc css.hydro:2174
             if r_s2 == 38 then
-        // @loc css.hydro:2143
+        // @loc css.hydro:2175
             t0 = smem32[r_s1 + 4]
             t0 = zext16(t0)
             mem16[r_s0 + 18] = t0
-        // @loc css.hydro:2144
+        // @loc css.hydro:2176
             t0 = smem32[r_s1 + 8]
             t0 = zext16(t0)
             mem16[r_s0 + 22] = t0
-        // @loc css.hydro:2145
+        // @loc css.hydro:2177
             t0 = smem32[r_s1 + 12]
             t0 = zext16(t0)
             mem16[r_s0 + 24] = t0
             else
-        // @loc css.hydro:2146
+        // @loc css.hydro:2178
             if r_s2 == 30 then
-        // @loc css.hydro:2147
+        // @loc css.hydro:2179
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 16] = t0
             else
-        // @loc css.hydro:2148
+        // @loc css.hydro:2180
             if r_s2 == 31 then
-        // @loc css.hydro:2149
+        // @loc css.hydro:2181
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 10] = t0
             else
-        // @loc css.hydro:2150
+        // @loc css.hydro:2182
             if r_s2 == 32 then
-        // @loc css.hydro:2151
+        // @loc css.hydro:2183
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 12] = t0
             else
-        // @loc css.hydro:2152
+        // @loc css.hydro:2184
             if r_s2 == 33 then
-        // @loc css.hydro:2153
+        // @loc css.hydro:2185
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 11] = t0
             else
-        // @loc css.hydro:2154
+        // @loc css.hydro:2186
             if r_s2 == 34 then
-        // @loc css.hydro:2155
+        // @loc css.hydro:2187
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 13] = t0
-        // @loc css.hydro:2156
-            t0 := r_s0
-            t0 += 216
-            mem64[stack + frame.e0] = t0
-            t0 = mem32[t0]
+        // @loc css.hydro:2188
+            t0 = mem32[r_s0 + 216]
             t1 = 2
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 216] = t0
             else
-        // @loc css.hydro:2157
+        // @loc css.hydro:2189
             if r_s2 == 35 then
-        // @loc css.hydro:2158
+        // @loc css.hydro:2190
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 14] = t0
             else
-        // @loc css.hydro:2159
+        // @loc css.hydro:2191
             if r_s2 == 36 then
-        // @loc css.hydro:2160
+        // @loc css.hydro:2192
             t0 = mem16[r_s1 + 2]
             t0 = zext8(t0)
             mem8[r_s0 + 15] = t0
             else
-        // @loc css.hydro:2161
+        // @loc css.hydro:2193
             if r_s2 == 37 then
-        // @loc css.hydro:2162
+        // @loc css.hydro:2194
             t0 = mem16[r_s1 + 2]
             mem16[r_s0 + 20] = t0
             end
@@ -14349,20 +14485,20 @@ apply_decl:
             end
             end
             end
-        .ret:
+        .L386:
         end
         ret
     end
 
-// @hydro-local apply_tag_defaults tree const*types.Tree css.hydro 2166 1 3 0 8 7
-// @hydro-local apply_tag_defaults n *types.Node css.hydro 2166 1 0 0 8 7
-// @hydro-local apply_tag_defaults theme u32 css.hydro 2166 0 0 0 4 3
-// @hydro-local apply_tag_defaults st *types.ComputedStyle css.hydro 2167 1 1 0 8 6
-// @hydro-local apply_tag_defaults c u32 css.hydro 2179 1 4 0 4 6
-// @hydro-local apply_tag_defaults k u32 css.hydro 2182 1 2 0 4 4
-// @hydro-local apply_tag_defaults c_end u32 css.hydro 2223 0 0 8 4 2
-// @hydro-local apply_tag_defaults c_start u32 css.hydro 2228 0 0 16 4 2
-// @loc css.hydro:2166
+// @hydro-local apply_tag_defaults tree const*types.Tree css.hydro 2198 1 3 0 8 7
+// @hydro-local apply_tag_defaults n *types.Node css.hydro 2198 1 0 0 8 7
+// @hydro-local apply_tag_defaults theme u32 css.hydro 2198 0 0 0 4 3
+// @hydro-local apply_tag_defaults st *types.ComputedStyle css.hydro 2199 1 1 0 8 6
+// @hydro-local apply_tag_defaults c u32 css.hydro 2211 1 4 0 4 6
+// @hydro-local apply_tag_defaults k u32 css.hydro 2214 1 2 0 4 4
+// @hydro-local apply_tag_defaults c_end u32 css.hydro 2255 0 0 8 4 2
+// @hydro-local apply_tag_defaults c_start u32 css.hydro 2260 0 0 16 4 2
+// @loc css.hydro:2198
 align 4
 apply_tag_defaults:
     do
@@ -14376,95 +14512,95 @@ apply_tag_defaults:
             t0 := a2
             t0:32 := t0:32
             mem64[stack + frame.l2] = t0
-        // @loc css.hydro:2167
+        // @loc css.hydro:2199
             t0 := r_s0
             t0 += 276
             r_s1 := t0
-        // @loc css.hydro:2168
+        // @loc css.hydro:2200
             t0 = mem8[r_s0 + 24]
             if t0 == 2 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 6 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 12 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 11 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 3 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 14 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 15 then
-                goto .L360
+                goto .L402
             end
             t0 = mem8[r_s0 + 24]
             if t0 ~= 19 then
-                goto .L359
+                goto .L401
             end
-            .L360:
-        // @loc css.hydro:2169
+            .L402:
+        // @loc css.hydro:2201
             t0 = 1
             mem8[r_s1 + 1] = t0
-            .L359:
-        // @loc css.hydro:2171
+            .L401:
+        // @loc css.hydro:2203
             t0 = mem16[r_s0 + 28]
             t1 = 64
             t0 &= t1
             if t0 ~= 0 then
-        // @loc css.hydro:2172
+        // @loc css.hydro:2204
             t0 = 1
             mem8[r_s1 + 1] = t0
             end
-        // @loc css.hydro:2174
+        // @loc css.hydro:2206
             t0 = mem8[r_s0 + 24]
             if t0 == 5 then
-        // @loc css.hydro:2175
+        // @loc css.hydro:2207
             t0 = 1
             mem8[r_s1] = t0
-        // @loc css.hydro:2176
+        // @loc css.hydro:2208
             t0 = 12
             mem32[r_s1 + 28] = t0
-        // @loc css.hydro:2177
+        // @loc css.hydro:2209
             t0 = 12
             mem32[r_s1 + 32] = t0
-        // @loc css.hydro:2178
+        // @loc css.hydro:2210
             t0 = smem32[r_s0 + 200]
             if t0 >s 0 then
-        // @loc css.hydro:2179
+        // @loc css.hydro:2211
             t0 = smem32[r_s0 + 200]
             t0:32 := t0:32
             r_s4 := t0
-        // @loc css.hydro:2180
+        // @loc css.hydro:2212
             if r_s4 >u 16 then
             r_s4 = 16
             end
-        // @loc css.hydro:2181
+        // @loc css.hydro:2213
             t0 := r_s4
             t0 = zext8(t0)
             mem8[r_s1 + 8] = t0
-        // @loc css.hydro:2182
+        // @loc css.hydro:2214
             t0 = 0
             r_s2 := t0
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            .L361:
+            .L403:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L363
+                goto .L405
             end
-        // @loc css.hydro:2183
+        // @loc css.hydro:2215
             t0 := r_s1
             t0 += 220
             mem64[stack + frame.e1] = t0
@@ -14476,7 +14612,7 @@ apply_tag_defaults:
             t0 = 1
             t1 = mem64[stack + frame.e1]
             mem8[t1] = t0
-        // @loc css.hydro:2184
+        // @loc css.hydro:2216
             t0 := r_s1
             t0 += 220
             mem64[stack + frame.e1] = t0
@@ -14489,37 +14625,37 @@ apply_tag_defaults:
             t0 = 1
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-            .L362:
+            .L404:
             r_s2 += 1
             r_s2:32 := r_s2:32
-            goto .L361
-            .L363:
+            goto .L403
+            .L405:
             end
             end
-        // @loc css.hydro:2188
+        // @loc css.hydro:2220
             t0 = smem32[r_s0 + 204]
             if t0 >s 0 then
-        // @loc css.hydro:2189
+        // @loc css.hydro:2221
             t0 = smem32[r_s0 + 204]
             mem32[r_s1 + 28] = t0
-        // @loc css.hydro:2190
+        // @loc css.hydro:2222
             t0 = smem32[r_s0 + 204]
             mem32[r_s1 + 32] = t0
             end
-        // @loc css.hydro:2192
+        // @loc css.hydro:2224
             t0 = mem8[r_s0 + 24]
             if t0 ~= 1 then
-        // @loc css.hydro:2193
+        // @loc css.hydro:2225
             t0 = smem32[r_s0 + 192]
             if t0 >s 0 then
-        // @loc css.hydro:2194
+        // @loc css.hydro:2226
             t0 := r_s1
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2195
+        // @loc css.hydro:2227
             t0 := r_s1
             t0 += 52
             t0 += 4
@@ -14528,17 +14664,17 @@ apply_tag_defaults:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc css.hydro:2197
+        // @loc css.hydro:2229
             t0 = smem32[r_s0 + 196]
             if t0 >s 0 then
-        // @loc css.hydro:2198
+        // @loc css.hydro:2230
             t0 := r_s1
             t0 += 60
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2199
+        // @loc css.hydro:2231
             t0 := r_s1
             t0 += 60
             t0 += 4
@@ -14548,20 +14684,20 @@ apply_tag_defaults:
             mem32[t1] = t0
             end
             end
-        // @loc css.hydro:2202
+        // @loc css.hydro:2234
             t0 = mem8[r_s0 + 24]
             if t0 == 25 then
-        // @loc css.hydro:2203
+        // @loc css.hydro:2235
             t0 = smem32[r_s0 + 184]
             if t0 >s 0 then
-        // @loc css.hydro:2204
+        // @loc css.hydro:2236
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2205
+        // @loc css.hydro:2237
             t0 := r_s1
             t0 += 36
             t0 += 4
@@ -14570,17 +14706,17 @@ apply_tag_defaults:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc css.hydro:2207
+        // @loc css.hydro:2239
             t0 = smem32[r_s0 + 188]
             if t0 >s 0 then
-        // @loc css.hydro:2208
+        // @loc css.hydro:2240
             t0 := r_s1
             t0 += 44
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2209
+        // @loc css.hydro:2241
             t0 := r_s1
             t0 += 44
             t0 += 4
@@ -14590,80 +14726,80 @@ apply_tag_defaults:
             mem32[t1] = t0
             end
             end
-        // @loc css.hydro:2212
+        // @loc css.hydro:2244
             t0 = mem8[r_s0 + 24]
             if t0 == 8 then
-        // @loc css.hydro:2213
+        // @loc css.hydro:2245
             t0 = 2
             mem8[r_s1 + 7] = t0
             end
-        // @loc css.hydro:2215
+        // @loc css.hydro:2247
             t0 = mem8[r_s0 + 24]
             if t0 == 2 then
-        // @loc css.hydro:2216
+        // @loc css.hydro:2248
             t0 = 2
             mem8[r_s1 + 3] = t0
-        // @loc css.hydro:2217
+        // @loc css.hydro:2249
             t0 = 1
             mem8[r_s1 + 4] = t0
             end
-        // @loc css.hydro:2219
+        // @loc css.hydro:2251
             t0 = mem8[r_s0 + 24]
             if t0 == 22 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 23 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 24 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 25 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 13 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 14 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 15 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 11 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 3 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 == 12 then
-                goto .L365
+                goto .L407
             end
             t0 = mem8[r_s0 + 24]
             if t0 ~= 19 then
-                goto .L364
+                goto .L406
             end
-            .L365:
-        // @loc css.hydro:2220
+            .L407:
+        // @loc css.hydro:2252
             t0 = 0
             mem8[r_s1 + 6] = t0
-            .L364:
-        // @loc css.hydro:2222
+            .L406:
+        // @loc css.hydro:2254
             t0 = mem8[r_s0 + 24]
             if t0 == 1 then
-        // @loc css.hydro:2223
+        // @loc css.hydro:2255
             movi @t0, 4280164130
             mem64[stack + frame.l6] = t0
-        // @loc css.hydro:2224
+        // @loc css.hydro:2256
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -14671,33 +14807,33 @@ apply_tag_defaults:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-        // @loc css.hydro:2225
+        // @loc css.hydro:2257
             movi @t0, 4293980400
             mem64[stack + frame.l6] = t0
             end
-        // @loc css.hydro:2227
+        // @loc css.hydro:2259
             t0 := r_s3
             if t0 == 0 then
-                goto .L366
+                goto .L408
             end
             t0 = mem32[r_s3 + 9420]
             if t0 == 0 then
-                goto .L366
+                goto .L408
             end
             t0 = mem32[r_s3 + 9416]
             movi @t1, 65536
             if t0 >=u t1 then
-                goto .L366
+                goto .L408
             end
             t0 = mem32[r_s3 + 9408]
             t1 = mem64[stack + frame.l2]
             if t0 == t1 then
-                goto .L366
+                goto .L408
             end
-        // @loc css.hydro:2228
+        // @loc css.hydro:2260
             movi @t0, 4280164130
             mem64[stack + frame.l7] = t0
-        // @loc css.hydro:2229
+        // @loc css.hydro:2261
             t0 = mem32[r_s3 + 9408]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -14705,11 +14841,11 @@ apply_tag_defaults:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-        // @loc css.hydro:2230
+        // @loc css.hydro:2262
             movi @t0, 4293980400
             mem64[stack + frame.l7] = t0
             end
-        // @loc css.hydro:2232
+        // @loc css.hydro:2264
             a0 = mem64[stack + frame.l7]
             a1 = mem64[stack + frame.l6]
             t0 = mem32[r_s3 + 9416]
@@ -14718,21 +14854,21 @@ apply_tag_defaults:
             t0 := r0
             t0:32 := t0:32
             mem32[r_s1 + 124] = t0
-            goto .L367
-            .L366:
-        // @loc css.hydro:2234
+            goto .L409
+            .L408:
+        // @loc css.hydro:2266
             t0 = mem64[stack + frame.l6]
             mem32[r_s1 + 124] = t0
-            .L367:
+            .L409:
             end
-        .ret:
+        .L400:
         end
         ret
     end
 
-// @hydro-local length_eq a const*types.Length css.hydro 2239 1 0 0 8 7
-// @hydro-local length_eq b const*types.Length css.hydro 2239 1 1 0 8 7
-// @loc css.hydro:2239
+// @hydro-local length_eq a const*types.Length css.hydro 2271 1 0 0 8 7
+// @hydro-local length_eq b const*types.Length css.hydro 2271 1 1 0 8 7
+// @loc css.hydro:2271
 align 4
 length_eq:
     do
@@ -14743,40 +14879,46 @@ length_eq:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc css.hydro:2240
+        // @loc css.hydro:2272
             t0 = mem8[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem8[r_s1]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L368
+                goto .L411
             end
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 4]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L368:
+            .L411:
             r0 := t0
-        .ret:
+        .L410:
         end
         ret
     end
 
-// @hydro-local edges_eq a const*types.Edges css.hydro 2243 1 0 0 8 7
-// @hydro-local edges_eq b const*types.Edges css.hydro 2243 1 1 0 8 7
-// @loc css.hydro:2243
+// @hydro-local edges_eq a const*types.Edges css.hydro 2275 1 0 0 8 7
+// @hydro-local edges_eq b const*types.Edges css.hydro 2275 1 1 0 8 7
+// @loc css.hydro:2275
 align 4
 edges_eq:
     do
@@ -14787,70 +14929,82 @@ edges_eq:
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc css.hydro:2244
+        // @loc css.hydro:2276
             t0 = smem32[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L371
+                goto .L415
             end
             t0 = smem32[r_s0 + 4]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 4]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L371:
+            .L415:
             if t0 == 0 then
-                goto .L370
+                goto .L414
             end
             t0 = smem32[r_s0 + 8]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L370:
+            .L414:
             if t0 == 0 then
-                goto .L369
+                goto .L413
             end
             t0 = smem32[r_s0 + 12]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 12]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L369:
+            .L413:
             r0 := t0
-        .ret:
+        .L412:
         end
         ret
     end
 
-// @hydro-local style_layout_differs a const*types.ComputedStyle css.hydro 2247 1 0 0 8 7
-// @hydro-local style_layout_differs b const*types.ComputedStyle css.hydro 2247 1 1 0 8 7
-// @hydro-local style_layout_differs gc u32 css.hydro 2266 1 3 0 4 6
-// @hydro-local style_layout_differs i u32 css.hydro 2268 1 2 0 4 4
-// @loc css.hydro:2247
+// @hydro-local style_layout_differs a const*types.ComputedStyle css.hydro 2279 1 0 0 8 7
+// @hydro-local style_layout_differs b const*types.ComputedStyle css.hydro 2279 1 1 0 8 7
+// @hydro-local style_layout_differs gc u32 css.hydro 2298 1 3 0 4 6
+// @hydro-local style_layout_differs i u32 css.hydro 2300 1 2 0 4 4
+// @loc css.hydro:2279
 align 4
 style_layout_differs:
     do
@@ -14861,14 +15015,14 @@ style_layout_differs:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64, e2: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc css.hydro:2248
+        // @loc css.hydro:2280
             t0 = mem8[r_s0]
             mem64[stack + frame.e0] = t0
             t0 = mem8[r_s1]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L373
+                goto .L418
             end
             t0 = mem8[r_s0 + 1]
             mem64[stack + frame.e0] = t0
@@ -14876,7 +15030,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L373
+                goto .L418
             end
             t0 = mem8[r_s0 + 2]
             mem64[stack + frame.e0] = t0
@@ -14884,7 +15038,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L373
+                goto .L418
             end
             t0 = mem8[r_s0 + 3]
             mem64[stack + frame.e0] = t0
@@ -14892,7 +15046,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L373
+                goto .L418
             end
             t0 = mem8[r_s0 + 4]
             mem64[stack + frame.e0] = t0
@@ -14900,22 +15054,22 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L372
+                goto .L417
             end
-            .L373:
-        // @loc css.hydro:2249
+            .L418:
+        // @loc css.hydro:2281
             t0 = 1
             r0 := t0
-            goto .ret
-            .L372:
-        // @loc css.hydro:2251
+            goto .L416
+            .L417:
+        // @loc css.hydro:2283
             t0 = mem8[r_s0 + 5]
             mem64[stack + frame.e0] = t0
             t0 = mem8[r_s1 + 5]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L375
+                goto .L420
             end
             t0 = mem8[r_s0 + 6]
             mem64[stack + frame.e0] = t0
@@ -14923,7 +15077,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L375
+                goto .L420
             end
             t0 = mem8[r_s0 + 7]
             mem64[stack + frame.e0] = t0
@@ -14931,7 +15085,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L375
+                goto .L420
             end
             t0 = mem8[r_s0 + 8]
             mem64[stack + frame.e0] = t0
@@ -14939,22 +15093,22 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L374
+                goto .L419
             end
-            .L375:
-        // @loc css.hydro:2252
+            .L420:
+        // @loc css.hydro:2284
             t0 = 1
             r0 := t0
-            goto .ret
-            .L374:
-        // @loc css.hydro:2254
+            goto .L416
+            .L419:
+        // @loc css.hydro:2286
             t0 = mem8[r_s0 + 10]
             mem64[stack + frame.e0] = t0
             t0 = mem8[r_s1 + 10]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L377
+                goto .L422
             end
             t0 = mem8[r_s0 + 11]
             mem64[stack + frame.e0] = t0
@@ -14962,7 +15116,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L377
+                goto .L422
             end
             t0 = mem8[r_s0 + 12]
             mem64[stack + frame.e0] = t0
@@ -14970,7 +15124,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L377
+                goto .L422
             end
             t0 = mem8[r_s0 + 13]
             mem64[stack + frame.e0] = t0
@@ -14978,7 +15132,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L377
+                goto .L422
             end
             t0 = mem8[r_s0 + 14]
             mem64[stack + frame.e0] = t0
@@ -14986,22 +15140,22 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L376
+                goto .L421
             end
-            .L377:
-        // @loc css.hydro:2255
+            .L422:
+        // @loc css.hydro:2287
             t0 = 1
             r0 := t0
-            goto .ret
-            .L376:
-        // @loc css.hydro:2257
+            goto .L416
+            .L421:
+        // @loc css.hydro:2289
             t0 = smem32[r_s0 + 28]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s1 + 28]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L379
+                goto .L424
             end
             t0 = smem32[r_s0 + 32]
             mem64[stack + frame.e0] = t0
@@ -15009,7 +15163,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-                goto .L379
+                goto .L424
             end
             t0 = mem32[r_s0 + 216]
             mem64[stack + frame.e0] = t0
@@ -15017,15 +15171,15 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L378
+                goto .L423
             end
-            .L379:
-        // @loc css.hydro:2258
+            .L424:
+        // @loc css.hydro:2290
             t0 = 1
             r0 := t0
-            goto .ret
-            .L378:
-        // @loc css.hydro:2260
+            goto .L416
+            .L423:
+        // @loc css.hydro:2292
             t0 := r_s0
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -15040,7 +15194,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15050,7 +15204,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 := r_s0
             t0 += 44
@@ -15066,7 +15220,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15076,7 +15230,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 := r_s0
             t0 += 52
@@ -15092,7 +15246,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15102,7 +15256,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 := r_s0
             t0 += 60
@@ -15118,7 +15272,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15128,7 +15282,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 := r_s0
             t0 += 68
@@ -15144,7 +15298,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15154,7 +15308,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L381
+                goto .L426
             end
             t0 := r_s0
             t0 += 76
@@ -15170,7 +15324,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L382
+                goto .L427
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15180,16 +15334,16 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 == t1 then
-                goto .L380
+                goto .L425
             end
-            .L382:
-            .L381:
-        // @loc css.hydro:2261
+            .L427:
+            .L426:
+        // @loc css.hydro:2293
             t0 = 1
             r0 := t0
-            goto .ret
-            .L380:
-        // @loc css.hydro:2263
+            goto .L416
+            .L425:
+        // @loc css.hydro:2295
             t0 := r_s0
             t0 += 84
             mem64[stack + frame.e0] = t0
@@ -15204,7 +15358,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15214,7 +15368,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 8]
@@ -15224,7 +15378,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 12]
@@ -15234,7 +15388,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 := r_s0
             t0 += 100
@@ -15250,7 +15404,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15260,7 +15414,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 8]
@@ -15270,7 +15424,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 12]
@@ -15280,7 +15434,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L384
+                goto .L429
             end
             t0 := r_s0
             t0 += 136
@@ -15296,7 +15450,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L385
+                goto .L430
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 4]
@@ -15306,7 +15460,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L385
+                goto .L430
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 8]
@@ -15316,7 +15470,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 ~= t1 then
-                goto .L385
+                goto .L430
             end
             t0 = mem64[stack + frame.e0]
             t0 = smem32[t0 + 12]
@@ -15326,34 +15480,34 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e2]
             if t0 == t1 then
-                goto .L383
+                goto .L428
             end
-            .L385:
-            .L384:
-        // @loc css.hydro:2264
+            .L430:
+            .L429:
+        // @loc css.hydro:2296
             t0 = 1
             r0 := t0
-            goto .ret
-            .L383:
-        // @loc css.hydro:2266
+            goto .L416
+            .L428:
+        // @loc css.hydro:2298
             t0 = mem8[r_s0 + 8]
             t0:32 := t0:32
             r_s3 := t0
-        // @loc css.hydro:2267
+        // @loc css.hydro:2299
             if r_s3 >u 16 then
             r_s3 = 16
             end
-        // @loc css.hydro:2268
+        // @loc css.hydro:2300
             t0 = 0
             r_s2 := t0
             t0 := r_s3
             mem64[stack + frame.e0] = t0
-            .L386:
+            .L431:
             t1 = mem64[stack + frame.e0]
             if r_s2 >=u t1 then
-                goto .L388
+                goto .L433
             end
-        // @loc css.hydro:2269
+        // @loc css.hydro:2301
             t0 := r_s0
             t0 += 220
             mem64[stack + frame.e1] = t0
@@ -15374,7 +15528,7 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 ~= t1 then
-                goto .L390
+                goto .L435
             end
             t0 := r_s0
             t0 += 220
@@ -15396,76 +15550,76 @@ style_layout_differs:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-                goto .L389
+                goto .L434
             end
-            .L390:
-        // @loc css.hydro:2270
+            .L435:
+        // @loc css.hydro:2302
             t0 = 1
             r0 := t0
-            goto .ret
-            .L389:
-            .L387:
+            goto .L416
+            .L434:
+            .L432:
             r_s2 += 1
             r_s2:32 := r_s2:32
-            goto .L386
-            .L388:
-        // @loc css.hydro:2273
+            goto .L431
+            .L433:
+        // @loc css.hydro:2305
             t0 = 0
             r0 := t0
-        .ret:
+        .L416:
         end
         ret
     end
 
-// @hydro-local resolve_node tree *types.Tree css.hydro 2276 1 3 0 8 7
-// @hydro-local resolve_node sheet const*types.Stylesheet css.hydro 2276 0 0 0 8 3
-// @hydro-local resolve_node node_id i32 css.hydro 2276 0 0 8 4 3
-// @hydro-local resolve_node theme u32 css.hydro 2276 0 0 16 4 3
-// @hydro-local resolve_node accent u32 css.hydro 2276 0 0 24 4 3
-// @hydro-local resolve_node hidden_hash u32 css.hydro 2276 0 0 32 4 3
-// @hydro-local resolve_node n *types.Node css.hydro 2277 1 1 0 8 6
-// @hydro-local resolve_node prev types.ComputedStyle css.hydro 2278 0 0 40 348 2
-// @hydro-local resolve_node p const*types.Node css.hydro 2284 0 0 392 8 2
-// @hydro-local resolve_node n_tag u8 css.hydro 2295 0 0 400 1 2
-// @hydro-local resolve_node n_states u8 css.hydro 2296 0 0 408 1 2
-// @hydro-local resolve_node n_bloom u16 css.hydro 2297 0 0 416 2 2
-// @hydro-local resolve_node is_hidden bool css.hydro 2298 0 0 424 1 2
-// @hydro-local resolve_node nc_cnt u32 css.hydro 2299 0 0 432 4 2
-// @hydro-local resolve_node ci u32 css.hydro 2300 0 0 440 4 0
-// @hydro-local resolve_node chash u32 css.hydro 2301 0 0 448 4 2
-// @hydro-local resolve_node p_tag u8 css.hydro 2307 0 0 456 1 2
-// @hydro-local resolve_node pnode const*types.Node css.hydro 2308 0 0 464 8 2
-// @hydro-local resolve_node match_idx [64]u32 css.hydro 2314 0 0 472 256 2
-// @hydro-local resolve_node match_key [64]u32 css.hydro 2315 0 0 728 256 2
-// @hydro-local resolve_node match_cnt u32 css.hydro 2316 0 0 984 4 2
-// @hydro-local resolve_node rcnt u32 css.hydro 2317 0 0 992 4 2
-// @hydro-local resolve_node r u32 css.hydro 2319 0 0 1000 4 0
-// @hydro-local resolve_node rule const*types.CssRule css.hydro 2320 1 2 0 8 6
-// @hydro-local resolve_node key u32 css.hydro 2347 0 0 1008 4 2
-// @hydro-local resolve_node j u32 css.hydro 2349 1 0 0 4 6
-// @hydro-local resolve_node m u32 css.hydro 2361 0 0 1016 4 0
-// @hydro-local resolve_node ridx u32 css.hydro 2362 0 0 1024 4 2
-// @hydro-local resolve_node rule const*types.CssRule css.hydro 2363 0 0 1032 8 2
-// @hydro-local resolve_node dstart u32 css.hydro 2364 0 0 1040 4 2
-// @hydro-local resolve_node dcnt u32 css.hydro 2365 0 0 1048 4 2
-// @hydro-local resolve_node k u32 css.hydro 2366 1 4 0 4 4
-// @hydro-local resolve_node d const*types.StyleDecl css.hydro 2367 0 0 1056 8 2
-// @hydro-local resolve_node in_header bool css.hydro 2389 0 0 1064 1 2
-// @hydro-local resolve_node anc i32 css.hydro 2390 0 0 1072 4 2
-// @hydro-local resolve_node depth u64 css.hydro 2391 0 0 1080 8 0
-// @hydro-local resolve_node an const*types.Node css.hydro 2397 0 0 1088 8 2
-// @hydro-local resolve_node hdr_dark bool css.hydro 2405 0 0 1096 1 2
-// @hydro-local resolve_node cl_hdr u32 css.hydro 2406 0 0 1104 4 2
-// @hydro-local resolve_node tf_bg u32 css.hydro 2420 0 0 1112 4 2
-// @hydro-local resolve_node tf_bdr u32 css.hydro 2421 0 0 1120 4 2
-// @hydro-local resolve_node tf_hi u32 css.hydro 2422 0 0 1128 4 2
-// @hydro-local resolve_node is_hov bool css.hydro 2423 0 0 1136 1 2
-// @hydro-local resolve_node is_foc bool css.hydro 2424 0 0 1144 1 2
-// @hydro-local resolve_node btn_transparent bool css.hydro 2448 0 0 1152 1 2
-// @hydro-local resolve_node inherit_ink bool css.hydro 2450 0 0 1160 1 2
-// @hydro-local resolve_node hdr const*types.Node css.hydro 2455 0 0 1168 8 2
-// @hydro-local resolve_node is_dim bool css.hydro 2456 0 0 1176 1 2
-// @loc css.hydro:2276
+// @hydro-local resolve_node tree *types.Tree css.hydro 2308 1 3 0 8 7
+// @hydro-local resolve_node sheet const*types.Stylesheet css.hydro 2308 0 0 0 8 3
+// @hydro-local resolve_node node_id i32 css.hydro 2308 0 0 8 4 3
+// @hydro-local resolve_node theme u32 css.hydro 2308 0 0 16 4 3
+// @hydro-local resolve_node accent u32 css.hydro 2308 0 0 24 4 3
+// @hydro-local resolve_node hidden_hash u32 css.hydro 2308 0 0 32 4 3
+// @hydro-local resolve_node n *types.Node css.hydro 2309 1 1 0 8 6
+// @hydro-local resolve_node prev types.ComputedStyle css.hydro 2310 0 0 40 348 2
+// @hydro-local resolve_node p const*types.Node css.hydro 2316 0 0 392 8 2
+// @hydro-local resolve_node n_tag u8 css.hydro 2327 0 0 400 1 2
+// @hydro-local resolve_node n_states u8 css.hydro 2328 0 0 408 1 2
+// @hydro-local resolve_node n_bloom u16 css.hydro 2329 0 0 416 2 2
+// @hydro-local resolve_node is_hidden bool css.hydro 2330 0 0 424 1 2
+// @hydro-local resolve_node nc_cnt u32 css.hydro 2331 0 0 432 4 2
+// @hydro-local resolve_node ci u32 css.hydro 2332 0 0 440 4 0
+// @hydro-local resolve_node chash u32 css.hydro 2333 0 0 448 4 2
+// @hydro-local resolve_node p_tag u8 css.hydro 2339 0 0 456 1 2
+// @hydro-local resolve_node pnode const*types.Node css.hydro 2340 0 0 464 8 2
+// @hydro-local resolve_node match_idx [64]u32 css.hydro 2346 0 0 472 256 2
+// @hydro-local resolve_node match_key [64]u32 css.hydro 2347 0 0 728 256 2
+// @hydro-local resolve_node match_cnt u32 css.hydro 2348 0 0 984 4 2
+// @hydro-local resolve_node rcnt u32 css.hydro 2349 0 0 992 4 2
+// @hydro-local resolve_node r u32 css.hydro 2351 0 0 1000 4 0
+// @hydro-local resolve_node rule const*types.CssRule css.hydro 2352 1 2 0 8 6
+// @hydro-local resolve_node key u32 css.hydro 2379 0 0 1008 4 2
+// @hydro-local resolve_node j u32 css.hydro 2381 1 0 0 4 6
+// @hydro-local resolve_node m u32 css.hydro 2393 0 0 1016 4 0
+// @hydro-local resolve_node ridx u32 css.hydro 2394 0 0 1024 4 2
+// @hydro-local resolve_node rule const*types.CssRule css.hydro 2395 0 0 1032 8 2
+// @hydro-local resolve_node dstart u32 css.hydro 2396 0 0 1040 4 2
+// @hydro-local resolve_node dcnt u32 css.hydro 2397 0 0 1048 4 2
+// @hydro-local resolve_node k u32 css.hydro 2398 1 4 0 4 4
+// @hydro-local resolve_node d const*types.StyleDecl css.hydro 2399 0 0 1056 8 2
+// @hydro-local resolve_node in_header bool css.hydro 2421 0 0 1064 1 2
+// @hydro-local resolve_node anc i32 css.hydro 2422 0 0 1072 4 2
+// @hydro-local resolve_node depth u64 css.hydro 2423 0 0 1080 8 0
+// @hydro-local resolve_node an const*types.Node css.hydro 2429 0 0 1088 8 2
+// @hydro-local resolve_node hdr_dark bool css.hydro 2437 0 0 1096 1 2
+// @hydro-local resolve_node cl_hdr u32 css.hydro 2438 0 0 1104 4 2
+// @hydro-local resolve_node tf_bg u32 css.hydro 2452 0 0 1112 4 2
+// @hydro-local resolve_node tf_bdr u32 css.hydro 2453 0 0 1120 4 2
+// @hydro-local resolve_node tf_hi u32 css.hydro 2454 0 0 1128 4 2
+// @hydro-local resolve_node is_hov bool css.hydro 2455 0 0 1136 1 2
+// @hydro-local resolve_node is_foc bool css.hydro 2456 0 0 1144 1 2
+// @hydro-local resolve_node btn_transparent bool css.hydro 2480 0 0 1152 1 2
+// @hydro-local resolve_node inherit_ink bool css.hydro 2482 0 0 1160 1 2
+// @hydro-local resolve_node hdr const*types.Node css.hydro 2487 0 0 1168 8 2
+// @hydro-local resolve_node is_dim bool css.hydro 2488 0 0 1176 1 2
+// @loc css.hydro:2308
 align 4
 resolve_node:
     do
@@ -15497,44 +15651,44 @@ resolve_node:
             t0 := a3
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc css.hydro:2277
+        // @loc css.hydro:2309
             a0 := r_s3
             a1 = mem64[stack + frame.l2]
             invoke types.node_ptr
             t0 := r0
             r_s1 := t0
-        // @loc css.hydro:2278
+        // @loc css.hydro:2310
             t0 := r_s1
             t0 += 276
             addr_stack @t1, frame.l7
             a1 = 348
-            .L391:
+            .L437:
             a0 = mem64[t0]
             mem64[t1] = a0
             t0 += 8
             t1 += 8
             a1 -= 8
             if a1 >=u 8 then
-                goto .L391
+                goto .L437
             end
             a0 = mem32[t0]
             mem32[t1] = a0
-        // @loc css.hydro:2279
+        // @loc css.hydro:2311
             t0 := r_s1
             t0 += 276
             a0 := t0
             invoke types.reset_style
-        // @loc css.hydro:2283
+        // @loc css.hydro:2315
             t0 = smem32[r_s1]
             if t0 >=s 0 then
-        // @loc css.hydro:2284
+        // @loc css.hydro:2316
             a0 := r_s3
             t0 = smem32[r_s1]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l8] = t0
-        // @loc css.hydro:2285
+        // @loc css.hydro:2317
             t0 := r_s1
             t0 += 276
             t0 += 124
@@ -15544,7 +15698,7 @@ resolve_node:
             t0 = mem32[t0 + 124]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2286
+        // @loc css.hydro:2318
             t0 := r_s1
             t0 += 276
             t0 += 10
@@ -15554,7 +15708,7 @@ resolve_node:
             t0 = mem8[t0 + 10]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2287
+        // @loc css.hydro:2319
             t0 := r_s1
             t0 += 276
             t0 += 12
@@ -15564,7 +15718,7 @@ resolve_node:
             t0 = mem8[t0 + 12]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2288
+        // @loc css.hydro:2320
             t0 := r_s1
             t0 += 276
             t0 += 11
@@ -15574,7 +15728,7 @@ resolve_node:
             t0 = mem8[t0 + 11]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2289
+        // @loc css.hydro:2321
             t0 := r_s1
             t0 += 276
             t0 += 13
@@ -15585,44 +15739,44 @@ resolve_node:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc css.hydro:2292
+        // @loc css.hydro:2324
             a0 := r_s3
             a1 := r_s1
             a2 = mem64[stack + frame.l3]
             invoke apply_tag_defaults
-        // @loc css.hydro:2295
+        // @loc css.hydro:2327
             t0 = mem8[r_s1 + 24]
             t0 = zext8(t0)
             mem64[stack + frame.l9] = t0
-        // @loc css.hydro:2296
+        // @loc css.hydro:2328
             a0 := r_s3
             a1 := r_s1
             invoke node_effective_states
             t0 := r0
             t0 = zext8(t0)
             mem64[stack + frame.l10] = t0
-        // @loc css.hydro:2297
+        // @loc css.hydro:2329
             t0 = 0
             mem64[stack + frame.l11] = t0
-        // @loc css.hydro:2298
+        // @loc css.hydro:2330
             t0 = 0
             mem64[stack + frame.l12] = t0
-        // @loc css.hydro:2299
+        // @loc css.hydro:2331
             t0 = mem8[r_s1 + 27]
             t0:32 := t0:32
             mem64[stack + frame.l13] = t0
-        // @loc css.hydro:2300
+        // @loc css.hydro:2332
             t0 = 0
             mem64[stack + frame.l14] = t0
             t0 = mem64[stack + frame.l13]
             mem64[stack + frame.e0] = t0
-            .L392:
+            .L438:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l14]
             if t0 >=u t1 then
-                goto .L394
+                goto .L440
             end
-        // @loc css.hydro:2301
+        // @loc css.hydro:2333
             t0 := r_s1
             t0 += 36
             mem64[stack + frame.e1] = t0
@@ -15632,15 +15786,15 @@ resolve_node:
             t0 += t1
             t0 = mem32[t0]
             mem64[stack + frame.l15] = t0
-        // @loc css.hydro:2302
+        // @loc css.hydro:2334
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l5]
             if t0 == t1 then
-        // @loc css.hydro:2303
+        // @loc css.hydro:2335
             t0 = 1
             mem64[stack + frame.l12] = t0
             end
-        // @loc css.hydro:2305
+        // @loc css.hydro:2337
             a0 = mem64[stack + frame.l15]
             invoke class_bloom_bits
             t0 := r0
@@ -15649,56 +15803,56 @@ resolve_node:
             t0 = mem64[stack + frame.l11]
             t0 |= t1
             mem64[stack + frame.l11] = t0
-            .L393:
+            .L439:
             t0 = mem64[stack + frame.l14]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l14] = t0
-            goto .L392
-            .L394:
-        // @loc css.hydro:2307
+            goto .L438
+            .L440:
+        // @loc css.hydro:2339
             t0 = 0
             mem64[stack + frame.l16] = t0
-        // @loc css.hydro:2308
+        // @loc css.hydro:2340
             t0 = 0
             mem64[stack + frame.l17] = t0
-        // @loc css.hydro:2309
+        // @loc css.hydro:2341
             t0 = smem32[r_s1]
             if t0 >=s 0 then
-        // @loc css.hydro:2310
+        // @loc css.hydro:2342
             a0 := r_s3
             t0 = smem32[r_s1]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l17] = t0
-        // @loc css.hydro:2311
+        // @loc css.hydro:2343
             t0 = mem64[stack + frame.l17]
             t0 = mem8[t0 + 24]
             t0 = zext8(t0)
             mem64[stack + frame.l16] = t0
             end
-        // @loc css.hydro:2314
-        // @loc css.hydro:2315
-        // @loc css.hydro:2316
+        // @loc css.hydro:2346
+        // @loc css.hydro:2347
+        // @loc css.hydro:2348
             t0 = 0
             mem64[stack + frame.l20] = t0
-        // @loc css.hydro:2317
+        // @loc css.hydro:2349
             t0 = mem64[stack + frame.l1]
             t0 = mem32[t0 + 12]
             mem64[stack + frame.l21] = t0
-        // @loc css.hydro:2319
+        // @loc css.hydro:2351
             t0 = 0
             mem64[stack + frame.l22] = t0
             t0 = mem64[stack + frame.l21]
             mem64[stack + frame.e0] = t0
-            .L395:
+            .L441:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l22]
             if t0 >=u t1 then
-                goto .L397
+                goto .L443
             end
-        // @loc css.hydro:2320
+        // @loc css.hydro:2352
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0]
             mem64[stack + frame.e1] = t0
@@ -15708,7 +15862,7 @@ resolve_node:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             r_s2 := t0
-        // @loc css.hydro:2321
+        // @loc css.hydro:2353
             t0 = mem16[r_s2 + 90]
             t1 = mem64[stack + frame.l11]
             t0 &= t1
@@ -15717,32 +15871,32 @@ resolve_node:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 ~= t1 then
-        // @loc css.hydro:2322
-            goto .L396
+        // @loc css.hydro:2354
+            goto .L442
             end
-        // @loc css.hydro:2324
+        // @loc css.hydro:2356
             t0 := r_s2
             t0 += 40
             t0 = mem8[t0]
             if t0 == 0 then
-                goto .L398
+                goto .L444
             end
             t0 := r_s2
             t0 += 40
             t0 = mem8[t0]
             t1 = mem64[stack + frame.l9]
             if t0 == t1 then
-                goto .L398
+                goto .L444
             end
-        // @loc css.hydro:2325
-            goto .L396
-            .L398:
-        // @loc css.hydro:2327
+        // @loc css.hydro:2357
+            goto .L442
+            .L444:
+        // @loc css.hydro:2359
             t0 := r_s2
             t0 += 40
             t0 = mem8[t0 + 2]
             if t0 == 0 then
-                goto .L399
+                goto .L445
             end
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e1] = t0
@@ -15759,35 +15913,35 @@ resolve_node:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-                goto .L399
+                goto .L445
             end
-        // @loc css.hydro:2328
-            goto .L396
-            .L399:
-        // @loc css.hydro:2330
+        // @loc css.hydro:2360
+            goto .L442
+            .L445:
+        // @loc css.hydro:2362
             t0 = mem8[r_s2 + 80]
             if t0 ~= 0 then
-        // @loc css.hydro:2331
+        // @loc css.hydro:2363
             t0 = smem32[r_s1]
             if t0 <s 0 then
-        // @loc css.hydro:2332
-            goto .L396
+        // @loc css.hydro:2364
+            goto .L442
             end
-        // @loc css.hydro:2334
+        // @loc css.hydro:2366
             t0 = mem8[r_s2 + 81]
             if t0 == 0 then
-                goto .L400
+                goto .L446
             end
             t0 = mem8[r_s2 + 81]
             t1 = mem64[stack + frame.l16]
             if t0 == t1 then
-                goto .L400
+                goto .L446
             end
-        // @loc css.hydro:2335
-            goto .L396
-            .L400:
+        // @loc css.hydro:2367
+            goto .L442
+            .L446:
             end
-        // @loc css.hydro:2338
+        // @loc css.hydro:2370
             a0 := r_s3
             a1 := r_s1
             t0 := r_s2
@@ -15796,15 +15950,15 @@ resolve_node:
             invoke match_compound
             t0 := r0
             if t0 ~= 0 then
-                goto .L401
+                goto .L447
             end
-        // @loc css.hydro:2339
-            goto .L396
-            .L401:
-        // @loc css.hydro:2341
+        // @loc css.hydro:2371
+            goto .L442
+            .L447:
+        // @loc css.hydro:2373
             t0 = mem8[r_s2 + 80]
             if t0 ~= 0 then
-        // @loc css.hydro:2342
+        // @loc css.hydro:2374
             a0 := r_s3
             a1 = mem64[stack + frame.l17]
             t0 := r_s2
@@ -15812,16 +15966,16 @@ resolve_node:
             invoke match_compound
             t0 := r0
             if t0 ~= 0 then
-                goto .L402
+                goto .L448
             end
-        // @loc css.hydro:2343
-            goto .L396
-            .L402:
+        // @loc css.hydro:2375
+            goto .L442
+            .L448:
             end
-        // @loc css.hydro:2346
+        // @loc css.hydro:2378
             t0 = mem64[stack + frame.l20]
             if t0 <u 64 then
-        // @loc css.hydro:2347
+        // @loc css.hydro:2379
             t0 = mem16[r_s2 + 82]
             t0:32 := t0:32
             t0 <<= 12
@@ -15834,12 +15988,12 @@ resolve_node:
             t0 = mem64[stack + frame.e1]
             t0 |= t1
             mem64[stack + frame.l24] = t0
-        // @loc css.hydro:2349
+        // @loc css.hydro:2381
             r_s0 = mem64[stack + frame.l20]
-        // @loc css.hydro:2350
-            .L403:
+        // @loc css.hydro:2382
+            .L449:
             if r_s0 <=u 0 then
-                goto .L404
+                goto .L450
             end
             t0 := r_s0
             t0 -= 1
@@ -15848,9 +16002,9 @@ resolve_node:
             t0 = mem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.l24]
             if t0 <=u t1 then
-                goto .L404
+                goto .L450
             end
-        // @loc css.hydro:2351
+        // @loc css.hydro:2383
             addr_stack @t0, frame.l19
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -15865,7 +16019,7 @@ resolve_node:
             t0 = mem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:2352
+        // @loc css.hydro:2384
             addr_stack @t0, frame.l18
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -15880,12 +16034,12 @@ resolve_node:
             t0 = mem32[t1 + t0 * 4]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:2353
+        // @loc css.hydro:2385
             r_s0 -= 1
             r_s0:32 := r_s0:32
-            goto .L403
-            .L404:
-        // @loc css.hydro:2355
+            goto .L449
+            .L450:
+        // @loc css.hydro:2387
             addr_stack @t0, frame.l19
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -15896,7 +16050,7 @@ resolve_node:
             t0 = mem64[stack + frame.l24]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:2356
+        // @loc css.hydro:2388
             addr_stack @t0, frame.l18
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -15907,36 +16061,36 @@ resolve_node:
             t0 = mem64[stack + frame.l22]
             t1 = mem64[stack + frame.e1]
             mem32[t1] = t0
-        // @loc css.hydro:2357
+        // @loc css.hydro:2389
             t0 = mem64[stack + frame.l20]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l20] = t0
             end
-            .L396:
+            .L442:
             t0 = mem64[stack + frame.l22]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l22] = t0
-            goto .L395
-            .L397:
-        // @loc css.hydro:2361
+            goto .L441
+            .L443:
+        // @loc css.hydro:2393
             t0 = 0
             mem64[stack + frame.l26] = t0
             t0 = mem64[stack + frame.l20]
             mem64[stack + frame.e0] = t0
-            .L405:
+            .L451:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l26]
             if t0 >=u t1 then
-                goto .L407
+                goto .L453
             end
-        // @loc css.hydro:2362
+        // @loc css.hydro:2394
             t0 = mem64[stack + frame.l26]
             addr_stack @t1, frame.l18
             t0 = mem32[t1 + t0 * 4]
             mem64[stack + frame.l27] = t0
-        // @loc css.hydro:2363
+        // @loc css.hydro:2395
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0]
             mem64[stack + frame.e1] = t0
@@ -15946,26 +16100,26 @@ resolve_node:
             t1 = mem64[stack + frame.e1]
             t0 += t1
             mem64[stack + frame.l28] = t0
-        // @loc css.hydro:2364
+        // @loc css.hydro:2396
             t0 = mem64[stack + frame.l28]
             t0 = mem32[t0 + 84]
             mem64[stack + frame.l29] = t0
-        // @loc css.hydro:2365
+        // @loc css.hydro:2397
             t0 = mem64[stack + frame.l28]
             t0 = mem16[t0 + 88]
             t0:32 := t0:32
             mem64[stack + frame.l30] = t0
-        // @loc css.hydro:2366
+        // @loc css.hydro:2398
             t0 = 0
             r_s4 := t0
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.e1] = t0
-            .L408:
+            .L454:
             t1 = mem64[stack + frame.e1]
             if r_s4 >=u t1 then
-                goto .L410
+                goto .L456
             end
-        // @loc css.hydro:2367
+        // @loc css.hydro:2399
             t0 = mem64[stack + frame.l1]
             t0 = mem64[t0 + 16]
             mem64[stack + frame.e2] = t0
@@ -15977,7 +16131,7 @@ resolve_node:
             t1 = mem64[stack + frame.e2]
             t0 += t1
             mem64[stack + frame.l32] = t0
-        // @loc css.hydro:2368
+        // @loc css.hydro:2400
             a0 := r_s3
             a1 = mem64[stack + frame.l1]
             t0 := r_s1
@@ -16001,41 +16155,41 @@ resolve_node:
                 mov x5, @t0
             end
             invoke apply_decl
-            .L409:
+            .L455:
             r_s4 += 1
             r_s4:32 := r_s4:32
-            goto .L408
-            .L410:
-            .L406:
+            goto .L454
+            .L456:
+            .L452:
             t0 = mem64[stack + frame.l26]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l26] = t0
-            goto .L405
-            .L407:
-        // @loc css.hydro:2373
+            goto .L451
+            .L453:
+        // @loc css.hydro:2405
             t0 := r_s3
             t1 = 10459
             t0 += t1
             t0 = mem8[t0]
             if t0 ~= 0 then
-        // @loc css.hydro:2374
+        // @loc css.hydro:2406
             t0 = mem8[r_s1 + 24]
             if t0 ~= 2 then
-                goto .L411
+                goto .L457
             end
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 9]
             if t0 == 0 then
-                goto .L411
+                goto .L457
             end
-        // @loc css.hydro:2375
+        // @loc css.hydro:2407
             t0 = mem64[stack + frame.l10]
             t1 = 32
             t0 &= t1
             if t0 ~= 0 then
-        // @loc css.hydro:2376
+        // @loc css.hydro:2408
             t0 := r_s1
             t0 += 276
             t0 += 9
@@ -16043,7 +16197,7 @@ resolve_node:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2377
+        // @loc css.hydro:2409
             t0 := r_s1
             t0 += 276
             t0 += 116
@@ -16051,7 +16205,7 @@ resolve_node:
             t0 = mem32[r_s3 + 11624]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2378
+        // @loc css.hydro:2410
             t0 := r_s1
             t0 += 276
             t0 += 120
@@ -16059,7 +16213,7 @@ resolve_node:
             t0 = mem32[r_s3 + 11624]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2379
+        // @loc css.hydro:2411
             t0 := r_s1
             t0 += 276
             t0 += 124
@@ -16068,7 +16222,7 @@ resolve_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc css.hydro:2381
+        // @loc css.hydro:2413
             t0 := r_s1
             t0 += 276
             t0 += 9
@@ -16076,7 +16230,7 @@ resolve_node:
             t0 = 2
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2382
+        // @loc css.hydro:2414
             t0 := r_s1
             t0 += 276
             t0 += 116
@@ -16084,7 +16238,7 @@ resolve_node:
             t0 = mem32[r_s3 + 11616]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2383
+        // @loc css.hydro:2415
             t0 := r_s1
             t0 += 276
             t0 += 120
@@ -16092,7 +16246,7 @@ resolve_node:
             t0 = mem32[r_s3 + 11620]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2384
+        // @loc css.hydro:2416
             t0 := r_s1
             t0 += 276
             t0 += 124
@@ -16101,7 +16255,7 @@ resolve_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc css.hydro:2386
+        // @loc css.hydro:2418
             t0 := r_s1
             t0 += 276
             t0 += 160
@@ -16109,7 +16263,7 @@ resolve_node:
             t0 = mem32[r_s3 + 11636]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2387
+        // @loc css.hydro:2419
             t0 := r_s1
             t0 += 276
             t0 += 132
@@ -16117,140 +16271,143 @@ resolve_node:
             t0 = mem32[r_s3 + 11640]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            goto .L412
-            .L411:
-        // @loc css.hydro:2388
+            goto .L458
+            .L457:
+        // @loc css.hydro:2420
             t0 = smem32[r_s3 + 48]
             if t0 <s 0 then
-                goto .L413
+                goto .L459
             end
             t0 = smem32[r_s1]
             if t0 <s 0 then
-                goto .L413
+                goto .L459
             end
-        // @loc css.hydro:2389
+        // @loc css.hydro:2421
             t0 = 0
             mem64[stack + frame.l33] = t0
-        // @loc css.hydro:2390
+        // @loc css.hydro:2422
             t0 = smem32[r_s1]
             mem64[stack + frame.l34] = t0
-        // @loc css.hydro:2391
+        // @loc css.hydro:2423
             t0 = 0
             mem64[stack + frame.l35] = t0
             t0 = 3
             mem64[stack + frame.e0] = t0
-            .L414:
+            .L460:
             t1 = mem64[stack + frame.e0]
             t0 = mem64[stack + frame.l35]
             if t0 >=u t1 then
-                goto .L416
+                goto .L462
             end
-        // @loc css.hydro:2392
+        // @loc css.hydro:2424
             t0 = mem64[stack + frame.l34]
             if t0 <s 0 then
-            goto .L416
+            goto .L462
             end
-        // @loc css.hydro:2393
+        // @loc css.hydro:2425
             t0 = mem64[stack + frame.l34]
             mem64[stack + frame.e1] = t0
             t0 = smem32[r_s3 + 48]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             if t0 == t1 then
-        // @loc css.hydro:2394
+        // @loc css.hydro:2426
             t0 = 1
             mem64[stack + frame.l33] = t0
-        // @loc css.hydro:2395
-            goto .L416
+        // @loc css.hydro:2427
+            goto .L462
             end
-        // @loc css.hydro:2397
+        // @loc css.hydro:2429
             a0 := r_s3
             a1 = mem64[stack + frame.l34]
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l36] = t0
-        // @loc css.hydro:2399
+        // @loc css.hydro:2431
             t0 = mem64[stack + frame.l36]
             t0 += 276
             t0 = mem8[t0 + 9]
             if t0 == 0 then
-                goto .L417
+                goto .L463
             end
             t0 = mem64[stack + frame.l36]
             t0 += 276
             t0 = mem32[t0 + 116]
             t0 >>= 24
             if t0 <u 128 then
-                goto .L417
+                goto .L463
             end
-        // @loc css.hydro:2400
-            goto .L416
-            .L417:
-        // @loc css.hydro:2402
+        // @loc css.hydro:2432
+            goto .L462
+            .L463:
+        // @loc css.hydro:2434
             t0 = mem64[stack + frame.l36]
             t0 = smem32[t0]
             mem64[stack + frame.l34] = t0
-            .L415:
+            .L461:
             t0 = mem64[stack + frame.l35]
             t0 += 1
             mem64[stack + frame.l35] = t0
-            goto .L414
-            .L416:
-        // @loc css.hydro:2404
+            goto .L460
+            .L462:
+        // @loc css.hydro:2436
             t0 = mem64[stack + frame.l33]
             if t0 ~= 0 then
-        // @loc css.hydro:2405
+        // @loc css.hydro:2437
             t0 = mem32[r_s3 + 11628]
             t1 = 255
             t0 &= t1
             t1 = 128
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, hs
+            elseif_arch x86
+                cmp @t0, @t1
+                setae r10b
+                movzx @t0:32, r10b
             end
             mem64[stack + frame.l37] = t0
-        // @loc css.hydro:2406
+        // @loc css.hydro:2438
             movi @t0, 956301311
             mem64[stack + frame.l38] = t0
-        // @loc css.hydro:2407
+        // @loc css.hydro:2439
             t0 = mem64[stack + frame.l37]
             if t0 ~= 0 then
             movi @t0, 196128944
             mem64[stack + frame.l38] = t0
             end
-        // @loc css.hydro:2411
+        // @loc css.hydro:2443
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 17]
             if t0 <u 1 then
-                goto .L418
+                goto .L464
             end
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 184]
             if t0 ~= 0 then
-                goto .L418
+                goto .L464
             end
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 188]
             if t0 ~= 1 then
-                goto .L418
+                goto .L464
             end
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 192]
             if t0 ~= 0 then
-                goto .L418
+                goto .L464
             end
             t0 := r_s1
             t0 += 276
             t0 = mem32[t0 + 196]
             if t0 == 0 then
-                goto .L418
+                goto .L464
             end
-        // @loc css.hydro:2412
+        // @loc css.hydro:2444
             t0 := r_s1
             t0 += 276
             t0 += 196
@@ -16258,39 +16415,39 @@ resolve_node:
             t0 = mem64[stack + frame.l38]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L418:
-        // @loc css.hydro:2414
+            .L464:
+        // @loc css.hydro:2446
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 17]
             if t0 <u 2 then
-                goto .L419
+                goto .L465
             end
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 200]
             if t0 ~= 0 then
-                goto .L419
+                goto .L465
             end
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 204]
             if t0 ~= 1 then
-                goto .L419
+                goto .L465
             end
             t0 := r_s1
             t0 += 276
             t0 = smem32[t0 + 208]
             if t0 ~= 0 then
-                goto .L419
+                goto .L465
             end
             t0 := r_s1
             t0 += 276
             t0 = mem32[t0 + 212]
             if t0 == 0 then
-                goto .L419
+                goto .L465
             end
-        // @loc css.hydro:2415
+        // @loc css.hydro:2447
             t0 := r_s1
             t0 += 276
             t0 += 212
@@ -16298,52 +16455,58 @@ resolve_node:
             t0 = mem64[stack + frame.l38]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L419:
-        // @loc css.hydro:2419
+            .L465:
+        // @loc css.hydro:2451
             t0 = mem8[r_s1 + 24]
             if t0 == 17 then
-                goto .L421
+                goto .L467
             end
             t0 = mem8[r_s1 + 24]
             if t0 ~= 16 then
-                goto .L420
+                goto .L466
             end
-            .L421:
-        // @loc css.hydro:2420
+            .L467:
+        // @loc css.hydro:2452
             t0 = 0
             mem64[stack + frame.l39] = t0
-        // @loc css.hydro:2421
+        // @loc css.hydro:2453
             t0 = 0
             mem64[stack + frame.l40] = t0
-        // @loc css.hydro:2422
+        // @loc css.hydro:2454
             t0 = 0
             mem64[stack + frame.l41] = t0
-        // @loc css.hydro:2423
+        // @loc css.hydro:2455
             t0 = mem64[stack + frame.l10]
             t1 = 1
             t0 &= t1
             t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ne
+            elseif_arch x86
+                cmp @t0, @t1
+                setne r10b
+                movzx @t0:32, r10b
             end
             mem64[stack + frame.l42] = t0
-        // @loc css.hydro:2424
+        // @loc css.hydro:2456
             t0 = mem64[stack + frame.l10]
             t1 = 4
             t0 &= t1
             t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, ne
+            elseif_arch x86
+                cmp @t0, @t1
+                setne r10b
+                movzx @t0:32, r10b
             end
             mem64[stack + frame.l43] = t0
-        // @loc css.hydro:2425
+        // @loc css.hydro:2457
             t0 = mem64[stack + frame.l37]
             if t0 ~= 0 then
-        // @loc css.hydro:2426
+        // @loc css.hydro:2458
             t0 = mem32[r_s3 + 11612]
             a0 := t0
             movi @a1, 4278190080
@@ -16352,20 +16515,20 @@ resolve_node:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l39] = t0
-        // @loc css.hydro:2427
+        // @loc css.hydro:2459
             movi @t0, 1409286144
             mem64[stack + frame.l40] = t0
-        // @loc css.hydro:2428
+        // @loc css.hydro:2460
             t0 = mem64[stack + frame.l42]
             if t0 ~= 0 then
             movi @t0, 2013265920
             mem64[stack + frame.l40] = t0
             end
-        // @loc css.hydro:2429
+        // @loc css.hydro:2461
             movi @t0, 603979776
             mem64[stack + frame.l41] = t0
             else
-        // @loc css.hydro:2431
+        // @loc css.hydro:2463
             t0 = mem32[r_s3 + 11612]
             a0 := t0
             movi @a1, 4294967295
@@ -16374,20 +16537,20 @@ resolve_node:
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l39] = t0
-        // @loc css.hydro:2432
+        // @loc css.hydro:2464
             movi @t0, 1241513984
             mem64[stack + frame.l40] = t0
-        // @loc css.hydro:2433
+        // @loc css.hydro:2465
             t0 = mem64[stack + frame.l42]
             if t0 ~= 0 then
             movi @t0, 1811939328
             mem64[stack + frame.l40] = t0
             end
-        // @loc css.hydro:2434
+        // @loc css.hydro:2466
             movi @t0, 369098752
             mem64[stack + frame.l41] = t0
             end
-        // @loc css.hydro:2436
+        // @loc css.hydro:2468
             t0 := r_s1
             t0 += 276
             t0 += 9
@@ -16395,7 +16558,7 @@ resolve_node:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2437
+        // @loc css.hydro:2469
             t0 := r_s1
             t0 += 276
             t0 += 116
@@ -16403,7 +16566,7 @@ resolve_node:
             t0 = mem64[stack + frame.l39]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2438
+        // @loc css.hydro:2470
             t0 := r_s1
             t0 += 276
             t0 += 120
@@ -16411,7 +16574,7 @@ resolve_node:
             t0 = mem64[stack + frame.l39]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2439
+        // @loc css.hydro:2471
             t0 := r_s1
             t0 += 276
             t0 += 124
@@ -16419,7 +16582,7 @@ resolve_node:
             t0 = mem32[r_s3 + 11628]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2440
+        // @loc css.hydro:2472
             t0 := r_s1
             t0 += 276
             t0 += 132
@@ -16427,12 +16590,12 @@ resolve_node:
             t0 = mem64[stack + frame.l41]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2441
+        // @loc css.hydro:2473
             t0 = mem64[stack + frame.l43]
             if t0 ~= 0 then
-                goto .L422
+                goto .L468
             end
-        // @loc css.hydro:2442
+        // @loc css.hydro:2474
             t0 := r_s1
             t0 += 276
             t0 += 152
@@ -16440,7 +16603,7 @@ resolve_node:
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2443
+        // @loc css.hydro:2475
             t0 := r_s1
             t0 += 276
             t0 += 156
@@ -16448,7 +16611,7 @@ resolve_node:
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2444
+        // @loc css.hydro:2476
             t0 := r_s1
             t0 += 276
             t0 += 160
@@ -16456,7 +16619,7 @@ resolve_node:
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc css.hydro:2445
+        // @loc css.hydro:2477
             t0 := r_s1
             t0 += 276
             t0 += 164
@@ -16464,108 +16627,129 @@ resolve_node:
             t0 = mem64[stack + frame.l40]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            .L422:
-            goto .L423
-            .L420:
-        // @loc css.hydro:2448
+            .L468:
+            goto .L469
+            .L466:
+        // @loc css.hydro:2480
             t0 = mem8[r_s1 + 24]
             t1 = 11
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L424
+                goto .L470
             end
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 9]
             t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 ~= 0 then
-                goto .L425
+                goto .L471
             end
             t0 := r_s1
             t0 += 276
             t0 = mem8[t0 + 9]
             t1 = 1
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 == 0 then
-                goto .L426
+                goto .L472
             end
             t0 := r_s1
             t0 += 276
             t0 = mem32[t0 + 116]
             t0 >>= 24
             t1 = 128
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, lo
+            elseif_arch x86
+                cmp @t0, @t1
+                setb r10b
+                movzx @t0:32, r10b
             end
-            .L426:
-            .L425:
-            .L424:
+            .L472:
+            .L471:
+            .L470:
             mem64[stack + frame.l44] = t0
-        // @loc css.hydro:2450
+        // @loc css.hydro:2482
             t0 = mem8[r_s1 + 24]
             t1 = 20
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
             if t0 ~= 0 then
-                goto .L429
+                goto .L475
             end
             t0 = mem8[r_s1 + 24]
             t1 = 22
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L429:
+            .L475:
             if t0 ~= 0 then
-                goto .L428
+                goto .L474
             end
             t0 = mem8[r_s1 + 24]
             t1 = 3
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if_arch aarch64
+                cmp @t0, @t1
+                cset @t0:32, eq
+            elseif_arch x86
+                cmp @t0, @t1
+                sete r10b
+                movzx @t0:32, r10b
             end
-            .L428:
+            .L474:
             if t0 ~= 0 then
-                goto .L427
+                goto .L473
             end
             t0 = mem64[stack + frame.l44]
-            .L427:
+            .L473:
             mem64[stack + frame.l45] = t0
-        // @loc css.hydro:2454
+        // @loc css.hydro:2486
             t0 = mem64[stack + frame.l45]
             if t0 ~= 0 then
-        // @loc css.hydro:2455
+        // @loc css.hydro:2487
             a0 := r_s3
             t0 = smem32[r_s3 + 48]
             a1 := t0
             invoke types.node_const
             t0 := r0
             mem64[stack + frame.l46] = t0
-        // @loc css.hydro:2456
+        // @loc css.hydro:2488
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_13370
+            addr.near @t0, _hstr_13517
             a0 := t0
             a1 = 9
             invoke types.hash_bytes
@@ -16576,11 +16760,11 @@ resolve_node:
             invoke types.has_class_hash
             t0 := r0
             if t0 ~= 0 then
-                goto .L430
+                goto .L476
             end
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            addr.near @t0, _hstr_13379
+            addr.near @t0, _hstr_13526
             a0 := t0
             a1 = 7
             invoke types.hash_bytes
@@ -16590,12 +16774,12 @@ resolve_node:
             a0 = mem64[stack + frame.e0]
             invoke types.has_class_hash
             t0 := r0
-            .L430:
+            .L476:
             mem64[stack + frame.l47] = t0
-        // @loc css.hydro:2458
+        // @loc css.hydro:2490
             t0 = mem64[stack + frame.l47]
             if t0 ~= 0 then
-        // @loc css.hydro:2459
+        // @loc css.hydro:2491
             t0 := r_s1
             t0 += 276
             t0 += 124
@@ -16604,7 +16788,7 @@ resolve_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-        // @loc css.hydro:2461
+        // @loc css.hydro:2493
             t0 := r_s1
             t0 += 276
             t0 += 124
@@ -16616,15 +16800,15 @@ resolve_node:
             mem32[t1] = t0
             end
             end
-            .L423:
+            .L469:
             end
-            .L413:
-            .L412:
+            .L459:
+            .L458:
             end
-        // @loc css.hydro:2470
+        // @loc css.hydro:2502
             t0 = mem64[stack + frame.l12]
             if t0 ~= 0 then
-        // @loc css.hydro:2471
+        // @loc css.hydro:2503
             t0 := r_s1
             t0 += 276
             mem64[stack + frame.e0] = t0
@@ -16632,35 +16816,35 @@ resolve_node:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc css.hydro:2473
+        // @loc css.hydro:2505
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 = smem32[r_s3 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
-                goto .L431
+                goto .L477
             end
             t0 := r_s1
             t0 += 276
             t0 = mem16[t0 + 18]
             if t0 >u 0 then
-                goto .L432
+                goto .L478
             end
             t0 := r_s1
             t0 += 276
             t0 = mem16[t0 + 22]
             if t0 ~= 256 then
-                goto .L432
+                goto .L478
             end
             t0 := r_s1
             t0 += 276
             t0 = mem16[t0 + 24]
             if t0 == 256 then
-                goto .L431
+                goto .L477
             end
-            .L432:
-        // @loc css.hydro:2474
+            .L478:
+        // @loc css.hydro:2506
             t0 := r_s3
             t1 = 10451
             t0 += t1
@@ -16668,28 +16852,28 @@ resolve_node:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            .L431:
-        // @loc css.hydro:2476
+            .L477:
+        // @loc css.hydro:2508
             addr_stack @t0, frame.l7
             a0 := t0
             t0 := r_s1
             t0 += 276
             a1 := t0
             invoke style_layout_differs
-        .ret:
+        .L436:
         end
         ret
     end
 
-// @hydro-local resolve_tree tree *types.Tree css.hydro 2480 1 2 0 8 7
-// @hydro-local resolve_tree sheet const*types.Stylesheet css.hydro 2480 1 4 0 8 7
-// @hydro-local resolve_tree theme u32 css.hydro 2480 0 0 0 4 3
-// @hydro-local resolve_tree accent u32 css.hydro 2480 0 0 8 4 3
-// @hydro-local resolve_tree hidden_h u32 css.hydro 2488 0 0 16 4 2
-// @hydro-local resolve_tree cur i32 css.hydro 2489 1 0 0 4 6
-// @hydro-local resolve_tree n const*types.Node css.hydro 2494 1 3 0 8 6
-// @hydro-local resolve_tree cn const*types.Node css.hydro 2503 1 1 0 8 6
-// @loc css.hydro:2480
+// @hydro-local resolve_tree tree *types.Tree css.hydro 2512 1 2 0 8 7
+// @hydro-local resolve_tree sheet const*types.Stylesheet css.hydro 2512 1 4 0 8 7
+// @hydro-local resolve_tree theme u32 css.hydro 2512 0 0 0 4 3
+// @hydro-local resolve_tree accent u32 css.hydro 2512 0 0 8 4 3
+// @hydro-local resolve_tree hidden_h u32 css.hydro 2520 0 0 16 4 2
+// @hydro-local resolve_tree cur i32 css.hydro 2521 1 0 0 4 6
+// @hydro-local resolve_tree n const*types.Node css.hydro 2526 1 3 0 8 6
+// @hydro-local resolve_tree cn const*types.Node css.hydro 2535 1 1 0 8 6
+// @loc css.hydro:2512
 align 4
 resolve_tree:
     do
@@ -16706,30 +16890,30 @@ resolve_tree:
             t0 := a3
             t0:32 := t0:32
             mem64[stack + frame.l3] = t0
-        // @loc css.hydro:2481
+        // @loc css.hydro:2513
             t0 := r_s2
             if t0 == 0 then
-                goto .L434
+                goto .L481
             end
             t0 := r_s4
             if t0 == 0 then
-                goto .L434
+                goto .L481
             end
             t0 = smem32[r_s2 + 32]
             if t0 >=s 0 then
-                goto .L433
+                goto .L480
             end
-            .L434:
-        // @loc css.hydro:2482
-            goto .ret
-            .L433:
-        // @loc css.hydro:2484
+            .L481:
+        // @loc css.hydro:2514
+            goto .L479
+            .L480:
+        // @loc css.hydro:2516
             t0 = mem64[stack + frame.l2]
             mem32[r_s2 + 96] = t0
-        // @loc css.hydro:2485
+        // @loc css.hydro:2517
             t0 = mem64[stack + frame.l3]
             mem32[r_s2 + 100] = t0
-        // @loc css.hydro:2486
+        // @loc css.hydro:2518
             t0 := r_s2
             t1 = 10451
             t0 += t1
@@ -16737,23 +16921,23 @@ resolve_tree:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc css.hydro:2488
-            addr.near @t0, _hstr_13501
+        // @loc css.hydro:2520
+            addr.near @t0, _hstr_13648
             a0 := t0
             a1 = 6
             invoke types.hash_bytes
             t0 := r0
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
-        // @loc css.hydro:2489
+        // @loc css.hydro:2521
             t0 = smem32[r_s2 + 32]
             r_s0 := t0
-        // @loc css.hydro:2490
-            .L435:
+        // @loc css.hydro:2522
+            .L482:
             if r_s0 <s 0 then
-                goto .L436
+                goto .L483
             end
-        // @loc css.hydro:2491
+        // @loc css.hydro:2523
             a0 := r_s2
             a1 := r_s4
             a2 := r_s0
@@ -16777,63 +16961,63 @@ resolve_tree:
             invoke resolve_node
             t0 := r0
             if t0 ~= 0 then
-        // @loc css.hydro:2492
+        // @loc css.hydro:2524
             t0 = 1
             mem8[r_s2 + 129] = t0
             end
-        // @loc css.hydro:2494
+        // @loc css.hydro:2526
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc css.hydro:2495
+        // @loc css.hydro:2527
             t0 = smem32[r_s3 + 4]
             if t0 >=s 0 then
-        // @loc css.hydro:2496
+        // @loc css.hydro:2528
             t0 = smem32[r_s3 + 4]
             r_s0 := t0
             else
-        // @loc css.hydro:2498
-            .L437:
+        // @loc css.hydro:2530
+            .L484:
             if r_s0 <s 0 then
-                goto .L438
+                goto .L485
             end
-        // @loc css.hydro:2499
+        // @loc css.hydro:2531
             t0 = smem32[r_s2 + 32]
             if r_s0 == t0 then
-        // @loc css.hydro:2500
+        // @loc css.hydro:2532
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s0 := t0
-        // @loc css.hydro:2501
-            goto .L438
+        // @loc css.hydro:2533
+            goto .L485
             end
-        // @loc css.hydro:2503
+        // @loc css.hydro:2535
             a0 := r_s2
             a1 := r_s0
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc css.hydro:2504
+        // @loc css.hydro:2536
             t0 = smem32[r_s1 + 16]
             if t0 >=s 0 then
-        // @loc css.hydro:2505
+        // @loc css.hydro:2537
             t0 = smem32[r_s1 + 16]
             r_s0 := t0
-        // @loc css.hydro:2506
-            goto .L438
+        // @loc css.hydro:2538
+            goto .L485
             end
-        // @loc css.hydro:2508
+        // @loc css.hydro:2540
             t0 = smem32[r_s1]
             r_s0 := t0
-            goto .L437
-            .L438:
+            goto .L484
+            .L485:
             end
-            goto .L435
-            .L436:
-        .ret:
+            goto .L482
+            .L483:
+        .L479:
         end
         ret
     end
@@ -16983,261 +17167,261 @@ _hstr_1527:
     byte "warning-text", 0
 _hstr_1538:
     byte "warning-border", 0
-_hstr_3670:
+_hstr_3712:
     byte "auto", 0
-_hstr_4197:
+_hstr_4239:
     byte "transparent", 0
-_hstr_4220:
+_hstr_4262:
     byte "rgb", 0
-_hstr_4227:
+_hstr_4269:
     byte "rgba", 0
-_hstr_4547:
+_hstr_4589:
     byte "color", 0
-_hstr_5113:
+_hstr_5155:
     byte "hover", 0
-_hstr_5126:
+_hstr_5168:
     byte "active", 0
-_hstr_5139:
+_hstr_5181:
     byte "focus", 0
-_hstr_5152:
+_hstr_5194:
     byte "checked", 0
-_hstr_5165:
+_hstr_5207:
     byte "disabled", 0
-_hstr_5178:
+_hstr_5220:
     byte "backdrop", 0
-_hstr_5191:
+_hstr_5233:
     byte "first", 0
-_hstr_5204:
+_hstr_5246:
     byte "last", 0
-_hstr_5310:
+_hstr_5352:
     byte "align", 0
-_hstr_5326:
+_hstr_5368:
     byte "border", 0
-_hstr_5338:
+_hstr_5380:
     byte "background", 0
-_hstr_5350:
+_hstr_5392:
     byte "border-top", 0
-_hstr_5362:
+_hstr_5404:
     byte "border-left", 0
-_hstr_5374:
+_hstr_5416:
     byte "border-right", 0
-_hstr_5386:
+_hstr_5428:
     byte "border-bottom", 0
-_hstr_5398:
+_hstr_5440:
     byte "border-radius", 0
-_hstr_5410:
+_hstr_5452:
     byte "backdrop-blur", 0
-_hstr_5422:
+_hstr_5464:
     byte "backdrop-filter", 0
-_hstr_5438:
+_hstr_5480:
     byte "color", 0
-_hstr_5450:
+_hstr_5492:
     byte "cursor", 0
-_hstr_5466:
+_hstr_5508:
     byte "display", 0
-_hstr_5478:
+_hstr_5520:
     byte "direction", 0
-_hstr_5494:
+_hstr_5536:
     byte "font-size", 0
-_hstr_5506:
+_hstr_5548:
     byte "font-family", 0
-_hstr_5518:
+_hstr_5560:
     byte "font-weight", 0
-_hstr_5534:
+_hstr_5576:
     byte "gap", 0
-_hstr_5546:
+_hstr_5588:
     byte "grow", 0
-_hstr_5558:
+_hstr_5600:
     byte "grid-columns", 0
-_hstr_5574:
+_hstr_5616:
     byte "height", 0
-_hstr_5590:
+_hstr_5632:
     byte "inner-highlight", 0
-_hstr_5606:
+_hstr_5648:
     byte "justify", 0
-_hstr_5622:
+_hstr_5664:
     byte "margin", 0
-_hstr_5634:
+_hstr_5676:
     byte "min-width", 0
-_hstr_5646:
+_hstr_5688:
     byte "max-width", 0
-_hstr_5658:
+_hstr_5700:
     byte "min-height", 0
-_hstr_5670:
+_hstr_5712:
     byte "max-height", 0
-_hstr_5686:
+_hstr_5728:
     byte "opacity", 0
-_hstr_5698:
+_hstr_5740:
     byte "overflow", 0
-_hstr_5714:
+_hstr_5756:
     byte "padding", 0
-_hstr_5730:
+_hstr_5772:
     byte "shrink", 0
-_hstr_5742:
+_hstr_5784:
     byte "shadow", 0
-_hstr_5754:
+_hstr_5796:
     byte "skin", 0
-_hstr_5770:
+_hstr_5812:
     byte "text-align", 0
-_hstr_5782:
+_hstr_5824:
     byte "text-overflow", 0
-_hstr_5798:
+_hstr_5840:
     byte "wrap", 0
-_hstr_5810:
+_hstr_5852:
     byte "width", 0
-_hstr_6400:
+_hstr_6442:
     byte "flex", 0
-_hstr_6415:
+_hstr_6457:
     byte "grid", 0
-_hstr_6430:
+_hstr_6472:
     byte "none", 0
-_hstr_6470:
+_hstr_6512:
     byte "row", 0
-_hstr_6485:
+_hstr_6527:
     byte "column", 0
-_hstr_6524:
+_hstr_6566:
     byte "nowrap", 0
-_hstr_6539:
+_hstr_6581:
     byte "wrap", 0
-_hstr_6656:
+_hstr_6698:
     byte "stretch", 0
-_hstr_6671:
+_hstr_6713:
     byte "start", 0
-_hstr_6686:
+_hstr_6728:
     byte "center", 0
-_hstr_6701:
+_hstr_6743:
     byte "end", 0
-_hstr_6742:
+_hstr_6784:
     byte "start", 0
-_hstr_6757:
+_hstr_6799:
     byte "center", 0
-_hstr_6772:
+_hstr_6814:
     byte "end", 0
-_hstr_6787:
+_hstr_6829:
     byte "between", 0
-_hstr_6802:
+_hstr_6844:
     byte "around", 0
-_hstr_6930:
+_hstr_6972:
     byte "repeat", 0
-_hstr_7498:
+_hstr_7546:
     byte "visible", 0
-_hstr_7513:
+_hstr_7561:
     byte "clip", 0
-_hstr_7528:
+_hstr_7576:
     byte "scroll", 0
-_hstr_7583:
+_hstr_7631:
     byte "none", 0
-_hstr_7602:
-    byte "linear-gradient", 0
 _hstr_7650:
+    byte "linear-gradient", 0
+_hstr_7698:
     byte "vertical", 0
-_hstr_7665:
+_hstr_7713:
     byte "horizontal", 0
-_hstr_7899:
+_hstr_7947:
     byte "none", 0
-_hstr_7983:
+_hstr_8031:
     byte "none", 0
-_hstr_8305:
+_hstr_8353:
     byte "none", 0
-_hstr_8421:
+_hstr_8469:
     byte "none", 0
-_hstr_8510:
+_hstr_8558:
     byte "blur", 0
-_hstr_8546:
+_hstr_8594:
     byte "saturate", 0
-_hstr_8570:
+_hstr_8618:
     byte "brightness", 0
-_hstr_8707:
+_hstr_8755:
     byte "sans", 0
-_hstr_8722:
+_hstr_8770:
     byte "mono", 0
-_hstr_8872:
+_hstr_8920:
     byte "regular", 0
-_hstr_8887:
+_hstr_8935:
     byte "medium", 0
-_hstr_8902:
+_hstr_8950:
     byte "semibold", 0
-_hstr_8917:
+_hstr_8965:
     byte "bold", 0
-_hstr_8959:
+_hstr_9007:
     byte "start", 0
-_hstr_8974:
+_hstr_9022:
     byte "center", 0
-_hstr_8989:
+_hstr_9037:
     byte "end", 0
-_hstr_9029:
+_hstr_9077:
     byte "clip", 0
-_hstr_9044:
+_hstr_9092:
     byte "ellipsis", 0
-_hstr_9059:
+_hstr_9107:
     byte "wrap", 0
-_hstr_9152:
+_hstr_9200:
     byte "default", 0
-_hstr_9167:
+_hstr_9215:
     byte "pointer", 0
-_hstr_9182:
+_hstr_9230:
     byte "text", 0
-_hstr_9197:
+_hstr_9245:
     byte "move", 0
-_hstr_9212:
+_hstr_9260:
     byte "resize-ew", 0
-_hstr_9227:
+_hstr_9275:
     byte "resize-ns", 0
-_hstr_9242:
+_hstr_9290:
     byte "resize-nwse", 0
-_hstr_9257:
+_hstr_9305:
     byte "resize-nesw", 0
-_hstr_9272:
+_hstr_9320:
     byte "grab", 0
-_hstr_9287:
+_hstr_9335:
     byte "grabbing", 0
-_hstr_9302:
+_hstr_9350:
     byte "crosshair", 0
-_hstr_9317:
+_hstr_9365:
     byte "copy", 0
-_hstr_9332:
+_hstr_9380:
     byte "not-allowed", 0
-_hstr_9347:
+_hstr_9395:
     byte "wait", 0
-_hstr_9362:
+_hstr_9410:
     byte "progress", 0
-_hstr_9377:
+_hstr_9425:
     byte "help", 0
-_hstr_9392:
+_hstr_9440:
     byte "alias", 0
-_hstr_9407:
+_hstr_9455:
     byte "cell", 0
-_hstr_9422:
+_hstr_9470:
     byte "context-menu", 0
-_hstr_9437:
+_hstr_9485:
     byte "no-drop", 0
-_hstr_9452:
+_hstr_9500:
     byte "all-scroll", 0
-_hstr_9467:
-    byte "vertical-text", 0
-_hstr_9482:
-    byte "zoom-in", 0
-_hstr_9497:
-    byte "zoom-out", 0
 _hstr_9515:
+    byte "vertical-text", 0
+_hstr_9530:
+    byte "zoom-in", 0
+_hstr_9545:
+    byte "zoom-out", 0
+_hstr_9563:
     byte "resize-", 0
-_hstr_9534:
+_hstr_9582:
     byte "custom-", 0
-_hstr_9704:
+_hstr_9752:
     byte "none", 0
-_hstr_13370:
+_hstr_13517:
     byte "dim-label", 0
-_hstr_13379:
+_hstr_13526:
     byte "caption", 0
-_hstr_13501:
+_hstr_13648:
     byte "hidden", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=d9e24c3fe22b5a2cd8949d4e905677b3c94edb9b5f4b4eb693619ac75e0aa362 target=portable
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=63f1d72d88090ab3d14a90c374f7632b68d6ac5728792b11783db819bd9aa47d
+// @hydro-tool ver=0.1.0 commit=dev blake3=3f718e923a9c4512503a472a16393c1b49038a42187a1bfd998bb4cee6df5ab6 target=portable
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=374a1233b62bf3ad87907d07b6e162a1e9e05a25fb7ef0c23b830ce7980d410b
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=31eb0d3120b9761d7dd56964da5835e327dea5a828656642646104e757b1ba16
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=ced974e245821227a5e06638b1a731a96b8f20e973079825e93ebfac5d246a91
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3

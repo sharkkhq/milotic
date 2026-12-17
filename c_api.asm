@@ -3996,20 +3996,22 @@ swizzle_argb_to_rgba_rect:
 
 // @hydro-local paint_impl ctx *MiloticCtx c_api.hydro 614 1 0 0 8 7
 // @hydro-local paint_impl pixels *u32 c_api.hydro 614 0 0 0 8 3
-// @hydro-local paint_impl width_px i32 c_api.hydro 614 0 0 8 4 3
-// @hydro-local paint_impl height_px i32 c_api.hydro 614 0 0 16 4 3
-// @hydro-local paint_impl stride_px i32 c_api.hydro 614 0 0 24 4 3
-// @hydro-local paint_impl flags u32 c_api.hydro 614 0 0 32 4 3
-// @hydro-local paint_impl to_rgba bool c_api.hydro 618 0 0 40 1 2
-// @hydro-local paint_impl preserve_bg bool c_api.hydro 619 0 0 48 1 2
-// @hydro-local paint_impl st_px i32 c_api.hydro 620 0 0 56 4 2
-// @hydro-local paint_impl painted u32 c_api.hydro 640 0 0 64 4 2
-// @hydro-local paint_impl cnt u32 c_api.hydro 652 0 0 72 4 2
-// @hydro-local paint_impl i u64 c_api.hydro 654 1 3 0 8 4
-// @hydro-local paint_impl rx0 i32 c_api.hydro 655 1 1 0 4 6
-// @hydro-local paint_impl ry0 i32 c_api.hydro 656 1 2 0 4 6
-// @hydro-local paint_impl rx1 i32 c_api.hydro 657 1 4 0 4 6
-// @hydro-local paint_impl ry1 i32 c_api.hydro 658 0 0 80 4 2
+// @hydro-local paint_impl width_px i32 c_api.hydro 614 1 4 0 4 7
+// @hydro-local paint_impl height_px i32 c_api.hydro 614 0 0 8 4 3
+// @hydro-local paint_impl stride_px i32 c_api.hydro 614 0 0 16 4 3
+// @hydro-local paint_impl flags u32 c_api.hydro 614 0 0 24 4 3
+// @hydro-local paint_impl to_rgba bool c_api.hydro 621 0 0 32 1 2
+// @hydro-local paint_impl preserve_bg bool c_api.hydro 622 0 0 40 1 2
+// @hydro-local paint_impl st_px i32 c_api.hydro 623 0 0 48 4 2
+// @hydro-local paint_impl painted u32 c_api.hydro 643 0 0 56 4 2
+// @hydro-local paint_impl cnt u32 c_api.hydro 655 0 0 64 4 2
+// @hydro-local paint_impl i u64 c_api.hydro 657 1 3 0 8 4
+// @hydro-local paint_impl rx0 i32 c_api.hydro 658 1 1 0 4 6
+// @hydro-local paint_impl ry0 i32 c_api.hydro 659 1 2 0 4 6
+// @hydro-local paint_impl rx1_64 i64 c_api.hydro 660 0 0 72 8 2
+// @hydro-local paint_impl ry1_64 i64 c_api.hydro 661 0 0 80 8 2
+// @hydro-local paint_impl rx1 i32 c_api.hydro 666 0 0 88 4 2
+// @hydro-local paint_impl ry1 i32 c_api.hydro 667 0 0 96 4 2
 // @loc c_api.hydro:614
 align 4
 paint_impl:
@@ -4028,7 +4030,7 @@ paint_impl:
             mov @t0, x4
             mov @t1, x5
         end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l15: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l14: u64, l15: u64, l16: u64, l17: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
             t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
             t0 := t1
@@ -4036,9 +4038,8 @@ paint_impl:
             mem64[stack + frame.l5] = t0
             r_s0 := a0
             mem64[stack + frame.l1] = a1
-            t0 := a2
-            t0 = sext32(t0)
-            mem64[stack + frame.l2] = t0
+            r_s4 := a2
+            r_s4 = sext32(r_s4)
             t0 := a3
             t0 = sext32(t0)
             mem64[stack + frame.l3] = t0
@@ -4051,8 +4052,7 @@ paint_impl:
             if t0 == 0 then
                 goto .L61
             end
-            t0 = mem64[stack + frame.l2]
-            if t0 <=s 0 then
+            if r_s4 <=s 0 then
                 goto .L61
             end
             t0 = mem64[stack + frame.l3]
@@ -4066,6 +4066,25 @@ paint_impl:
             goto .L59
             .L60:
         // @loc c_api.hydro:618
+            t0 = mem64[stack + frame.l4]
+            if t0 <s 0 then
+                goto .L63
+            end
+            t0 = mem64[stack + frame.l4]
+            if t0 <=s 0 then
+                goto .L62
+            end
+            t0 = mem64[stack + frame.l4]
+            if t0 >=s r_s4 then
+                goto .L62
+            end
+            .L63:
+        // @loc c_api.hydro:619
+            t0 = 0
+            r0 := t0
+            goto .L59
+            .L62:
+        // @loc c_api.hydro:621
             t0 = mem64[stack + frame.l5]
             t1 = 1
             t0 &= t1
@@ -4079,7 +4098,7 @@ paint_impl:
                 movzx @t0:32, r10b
             end
             mem64[stack + frame.l6] = t0
-        // @loc c_api.hydro:619
+        // @loc c_api.hydro:622
             t0 = mem64[stack + frame.l5]
             t1 = 2
             t0 &= t1
@@ -4093,23 +4112,22 @@ paint_impl:
                 movzx @t0:32, r10b
             end
             mem64[stack + frame.l7] = t0
-        // @loc c_api.hydro:620
+        // @loc c_api.hydro:623
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.l8] = t0
-        // @loc c_api.hydro:621
+        // @loc c_api.hydro:624
             t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.l2]
-            if t0 <s t1 then
-            t0 = mem64[stack + frame.l2]
+            if t0 == 0 then
+            t0 := r_s4
             mem64[stack + frame.l8] = t0
             end
-        // @loc c_api.hydro:623
+        // @loc c_api.hydro:626
             t0 := r_s0
             t1 = 15200
             t0 += t1
             a0 := t0
             a1 = mem64[stack + frame.l1]
-            t0 = mem64[stack + frame.l2]
+            t0 := r_s4
             t0:32 := t0:32
             a2 := t0
             t0 = mem64[stack + frame.l3]
@@ -4126,7 +4144,7 @@ paint_impl:
             end
             invoke blit.surface_init
             t0 := r0
-        // @loc c_api.hydro:624
+        // @loc c_api.hydro:627
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4136,7 +4154,7 @@ paint_impl:
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc c_api.hydro:625
+        // @loc c_api.hydro:628
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4145,7 +4163,7 @@ paint_impl:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc c_api.hydro:626
+        // @loc c_api.hydro:629
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4154,10 +4172,10 @@ paint_impl:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-        // @loc c_api.hydro:627
+        // @loc c_api.hydro:630
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-        // @loc c_api.hydro:628
+        // @loc c_api.hydro:631
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4167,7 +4185,7 @@ paint_impl:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             else
-        // @loc c_api.hydro:630
+        // @loc c_api.hydro:633
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4177,10 +4195,10 @@ paint_impl:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc c_api.hydro:632
+        // @loc c_api.hydro:635
             t0 = mem32[r_s0 + 15256]
             if t0 ~= 0 then
-        // @loc c_api.hydro:633
+        // @loc c_api.hydro:636
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4192,7 +4210,7 @@ paint_impl:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             else
-        // @loc c_api.hydro:635
+        // @loc c_api.hydro:638
             t0 := r_s0
             t1 = 15048
             t0 += t1
@@ -4202,37 +4220,37 @@ paint_impl:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
-        // @loc c_api.hydro:638
+        // @loc c_api.hydro:641
             t0 := r_s0
             a0 := t0
             invoke types.expand_backdrop_blur_dirty
-        // @loc c_api.hydro:640
+        // @loc c_api.hydro:643
             t0 = 0
             mem64[stack + frame.l9] = t0
-        // @loc c_api.hydro:641
+        // @loc c_api.hydro:644
             t0 = mem64[stack + frame.l7]
             if t0 ~= 0 then
-                goto .L63
+                goto .L65
             end
             t0 := r_s0
             t0 = mem32[t0 + 200]
             if t0 ~= 0 then
-                goto .L63
+                goto .L65
             end
             t0 := r_s0
             t0 = mem32[t0 + 204]
             if t0 ~= 0 then
-                goto .L62
+                goto .L64
             end
-            .L63:
-        // @loc c_api.hydro:642
+            .L65:
+        // @loc c_api.hydro:645
             t0 := r_s0
             t1 = 15200
             t0 += t1
             a0 := t0
             a1 = 0
             a2 = 0
-            a3 = mem64[stack + frame.l2]
+            a3 := r_s4
             t0 = mem64[stack + frame.l3]
             if_abi win64_x64
                 mov [rsp + 32], @t0
@@ -4242,22 +4260,22 @@ paint_impl:
                 mov x4, @t0
             end
             invoke blit.set_clip
-        // @loc c_api.hydro:643
+        // @loc c_api.hydro:646
             t0 = mem64[stack + frame.l7]
             if t0 == 0 then
-                goto .L64
+                goto .L66
             end
             t0 = mem64[stack + frame.l6]
             if t0 == 0 then
-                goto .L64
+                goto .L66
             end
-        // @loc c_api.hydro:644
+        // @loc c_api.hydro:647
             a0 = mem64[stack + frame.l1]
             t0 = mem64[stack + frame.l8]
             a1 := t0
             a2 = 0
             a3 = 0
-            t0 = mem64[stack + frame.l2]
+            t0 := r_s4
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -4274,8 +4292,8 @@ paint_impl:
                 mov x5, @t0
             end
             invoke swizzle_argb_to_rgba_rect
-            .L64:
-        // @loc c_api.hydro:646
+            .L66:
+        // @loc c_api.hydro:649
             t0 := r_s0
             a0 := t0
             t0 := r_s0
@@ -4283,16 +4301,16 @@ paint_impl:
             t0 += t1
             a1 := t0
             invoke milotic.paint
-        // @loc c_api.hydro:647
+        // @loc c_api.hydro:650
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-        // @loc c_api.hydro:648
+        // @loc c_api.hydro:651
             a0 = mem64[stack + frame.l1]
             t0 = mem64[stack + frame.l8]
             a1 := t0
             a2 = 0
             a3 = 0
-            t0 = mem64[stack + frame.l2]
+            t0 := r_s4
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -4310,32 +4328,32 @@ paint_impl:
             end
             invoke swizzle_argb_to_rgba_rect
             end
-        // @loc c_api.hydro:650
+        // @loc c_api.hydro:653
             t0 = 1
             mem64[stack + frame.l9] = t0
-            goto .L65
-            .L62:
-        // @loc c_api.hydro:652
+            goto .L67
+            .L64:
+        // @loc c_api.hydro:655
             t0 := r_s0
             t0 = mem32[t0 + 204]
             mem64[stack + frame.l10] = t0
-        // @loc c_api.hydro:653
+        // @loc c_api.hydro:656
             t0 = mem64[stack + frame.l10]
             if t0 >u 16 then
             t0 = 16
             mem64[stack + frame.l10] = t0
             end
-        // @loc c_api.hydro:654
+        // @loc c_api.hydro:657
             t0 = 0
             r_s3 := t0
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
-            .L66:
+            .L68:
             t1 = mem64[stack + frame.e0]
             if r_s3 >=u t1 then
-                goto .L68
+                goto .L70
             end
-        // @loc c_api.hydro:655
+        // @loc c_api.hydro:658
             t0 := r_s0
             t0 += 208
             mem64[stack + frame.e1] = t0
@@ -4346,7 +4364,7 @@ paint_impl:
             t0 += t1
             t0 = smem32[t0]
             r_s1 := t0
-        // @loc c_api.hydro:656
+        // @loc c_api.hydro:659
             t0 := r_s0
             t0 += 208
             mem64[stack + frame.e1] = t0
@@ -4357,7 +4375,7 @@ paint_impl:
             t0 += t1
             t0 = smem32[t0 + 4]
             r_s2 := t0
-        // @loc c_api.hydro:657
+        // @loc c_api.hydro:660
             t0 := r_s1
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -4372,9 +4390,8 @@ paint_impl:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 += t1
-            t0 = sext32(t0)
-            r_s4 := t0
-        // @loc c_api.hydro:658
+            mem64[stack + frame.l14] = t0
+        // @loc c_api.hydro:661
             t0 := r_s2
             mem64[stack + frame.e1] = t0
             t0 := r_s0
@@ -4389,45 +4406,61 @@ paint_impl:
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 += t1
-            t0 = sext32(t0)
             mem64[stack + frame.l15] = t0
-        // @loc c_api.hydro:659
+        // @loc c_api.hydro:662
             if r_s1 <s 0 then
             r_s1 = 0
             end
-        // @loc c_api.hydro:660
+        // @loc c_api.hydro:663
             if r_s2 <s 0 then
             r_s2 = 0
             end
-        // @loc c_api.hydro:661
-            t0 = mem64[stack + frame.l2]
-            if r_s4 >s t0 then
-            r_s4 = mem64[stack + frame.l2]
+        // @loc c_api.hydro:664
+            t0 = mem64[stack + frame.l14]
+            mem64[stack + frame.e1] = t0
+            t0 := r_s4
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 >s t1 then
+            t0 := r_s4
+            mem64[stack + frame.l14] = t0
             end
-        // @loc c_api.hydro:662
+        // @loc c_api.hydro:665
             t0 = mem64[stack + frame.l15]
-            t1 = mem64[stack + frame.l3]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.l3]
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
             if t0 >s t1 then
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.l15] = t0
             end
-        // @loc c_api.hydro:663
-            if r_s1 >=s r_s4 then
-                goto .L69
-            end
+        // @loc c_api.hydro:666
+            t0 = mem64[stack + frame.l14]
+            t0 = sext32(t0)
+            mem64[stack + frame.l16] = t0
+        // @loc c_api.hydro:667
             t0 = mem64[stack + frame.l15]
-            if r_s2 >=s t0 then
-                goto .L69
+            t0 = sext32(t0)
+            mem64[stack + frame.l17] = t0
+        // @loc c_api.hydro:668
+            t0 = mem64[stack + frame.l16]
+            if r_s1 >=s t0 then
+                goto .L71
             end
-        // @loc c_api.hydro:664
+            t0 = mem64[stack + frame.l17]
+            if r_s2 >=s t0 then
+                goto .L71
+            end
+        // @loc c_api.hydro:669
             t0 := r_s0
             t1 = 15200
             t0 += t1
             a0 := t0
             a1 := r_s1
             a2 := r_s2
-            a3 := r_s4
-            t0 = mem64[stack + frame.l15]
+            a3 = mem64[stack + frame.l16]
+            t0 = mem64[stack + frame.l17]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -4436,7 +4469,7 @@ paint_impl:
                 mov x4, @t0
             end
             invoke blit.set_clip
-        // @loc c_api.hydro:665
+        // @loc c_api.hydro:670
             t0 := r_s0
             a0 := t0
             t0 := r_s0
@@ -4444,16 +4477,16 @@ paint_impl:
             t0 += t1
             a1 := t0
             invoke milotic.paint
-        // @loc c_api.hydro:666
+        // @loc c_api.hydro:671
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-        // @loc c_api.hydro:667
+        // @loc c_api.hydro:672
             a0 = mem64[stack + frame.l1]
             t0 = mem64[stack + frame.l8]
             a1 := t0
             a2 := r_s1
             a3 := r_s2
-            t0 := r_s4
+            t0 = mem64[stack + frame.l16]
             if_abi win64_x64
                 mov [rsp + 32], @t0
             elseif_arch x86_64
@@ -4461,7 +4494,7 @@ paint_impl:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            t0 = mem64[stack + frame.l15]
+            t0 = mem64[stack + frame.l17]
             if_abi win64_x64
                 mov [rsp + 40], @t0
             elseif_arch x86_64
@@ -4471,22 +4504,22 @@ paint_impl:
             end
             invoke swizzle_argb_to_rgba_rect
             end
-        // @loc c_api.hydro:669
+        // @loc c_api.hydro:674
             t0 = mem64[stack + frame.l9]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
+            .L71:
             .L69:
-            .L67:
             r_s3 += 1
-            goto .L66
-            .L68:
-            .L65:
-        // @loc c_api.hydro:673
+            goto .L68
+            .L70:
+            .L67:
+        // @loc c_api.hydro:678
             t0 := r_s0
             a0 := t0
             invoke types.clear_dirty
-        // @loc c_api.hydro:674
+        // @loc c_api.hydro:679
             t0 = mem64[stack + frame.l9]
             r0 := t0
         .L59:
@@ -4494,12 +4527,12 @@ paint_impl:
         ret
     end
 
-// @hydro-local milotic_paint ctx *MiloticCtx c_api.hydro 677 1 0 0 8 7
-// @hydro-local milotic_paint argb_pixels *u32 c_api.hydro 677 1 1 0 8 7
-// @hydro-local milotic_paint width_px i32 c_api.hydro 677 1 2 0 4 7
-// @hydro-local milotic_paint height_px i32 c_api.hydro 677 1 3 0 4 7
-// @hydro-local milotic_paint stride_px i32 c_api.hydro 677 1 4 0 4 7
-// @loc c_api.hydro:677
+// @hydro-local milotic_paint ctx *MiloticCtx c_api.hydro 682 1 0 0 8 7
+// @hydro-local milotic_paint argb_pixels *u32 c_api.hydro 682 1 1 0 8 7
+// @hydro-local milotic_paint width_px i32 c_api.hydro 682 1 2 0 4 7
+// @hydro-local milotic_paint height_px i32 c_api.hydro 682 1 3 0 4 7
+// @hydro-local milotic_paint stride_px i32 c_api.hydro 682 1 4 0 4 7
+// @loc c_api.hydro:682
 align 4
 milotic_paint:
     do
@@ -4523,7 +4556,7 @@ milotic_paint:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc c_api.hydro:678
+        // @loc c_api.hydro:683
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -4545,17 +4578,17 @@ milotic_paint:
                 mov x5, @t0
             end
             invoke paint_impl
-        .L70:
+        .L72:
         end
         ret
     end
 
-// @hydro-local milotic_paint_rgba ctx *MiloticCtx c_api.hydro 681 1 0 0 8 7
-// @hydro-local milotic_paint_rgba rgba_pixels *u32 c_api.hydro 681 1 1 0 8 7
-// @hydro-local milotic_paint_rgba width_px i32 c_api.hydro 681 1 2 0 4 7
-// @hydro-local milotic_paint_rgba height_px i32 c_api.hydro 681 1 3 0 4 7
-// @hydro-local milotic_paint_rgba stride_px i32 c_api.hydro 681 1 4 0 4 7
-// @loc c_api.hydro:681
+// @hydro-local milotic_paint_rgba ctx *MiloticCtx c_api.hydro 686 1 0 0 8 7
+// @hydro-local milotic_paint_rgba rgba_pixels *u32 c_api.hydro 686 1 1 0 8 7
+// @hydro-local milotic_paint_rgba width_px i32 c_api.hydro 686 1 2 0 4 7
+// @hydro-local milotic_paint_rgba height_px i32 c_api.hydro 686 1 3 0 4 7
+// @hydro-local milotic_paint_rgba stride_px i32 c_api.hydro 686 1 4 0 4 7
+// @loc c_api.hydro:686
 align 4
 milotic_paint_rgba:
     do
@@ -4579,7 +4612,7 @@ milotic_paint_rgba:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc c_api.hydro:682
+        // @loc c_api.hydro:687
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -4601,17 +4634,17 @@ milotic_paint_rgba:
                 mov x5, @t0
             end
             invoke paint_impl
-        .L71:
+        .L73:
         end
         ret
     end
 
-// @hydro-local milotic_paint_over ctx *MiloticCtx c_api.hydro 685 1 0 0 8 7
-// @hydro-local milotic_paint_over argb_pixels *u32 c_api.hydro 685 1 1 0 8 7
-// @hydro-local milotic_paint_over width_px i32 c_api.hydro 685 1 2 0 4 7
-// @hydro-local milotic_paint_over height_px i32 c_api.hydro 685 1 3 0 4 7
-// @hydro-local milotic_paint_over stride_px i32 c_api.hydro 685 1 4 0 4 7
-// @loc c_api.hydro:685
+// @hydro-local milotic_paint_over ctx *MiloticCtx c_api.hydro 690 1 0 0 8 7
+// @hydro-local milotic_paint_over argb_pixels *u32 c_api.hydro 690 1 1 0 8 7
+// @hydro-local milotic_paint_over width_px i32 c_api.hydro 690 1 2 0 4 7
+// @hydro-local milotic_paint_over height_px i32 c_api.hydro 690 1 3 0 4 7
+// @hydro-local milotic_paint_over stride_px i32 c_api.hydro 690 1 4 0 4 7
+// @loc c_api.hydro:690
 align 4
 milotic_paint_over:
     do
@@ -4635,7 +4668,7 @@ milotic_paint_over:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc c_api.hydro:686
+        // @loc c_api.hydro:691
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -4657,17 +4690,17 @@ milotic_paint_over:
                 mov x5, @t0
             end
             invoke paint_impl
-        .L72:
+        .L74:
         end
         ret
     end
 
-// @hydro-local milotic_paint_over_rgba ctx *MiloticCtx c_api.hydro 689 1 0 0 8 7
-// @hydro-local milotic_paint_over_rgba rgba_pixels *u32 c_api.hydro 689 1 1 0 8 7
-// @hydro-local milotic_paint_over_rgba width_px i32 c_api.hydro 689 1 2 0 4 7
-// @hydro-local milotic_paint_over_rgba height_px i32 c_api.hydro 689 1 3 0 4 7
-// @hydro-local milotic_paint_over_rgba stride_px i32 c_api.hydro 689 1 4 0 4 7
-// @loc c_api.hydro:689
+// @hydro-local milotic_paint_over_rgba ctx *MiloticCtx c_api.hydro 694 1 0 0 8 7
+// @hydro-local milotic_paint_over_rgba rgba_pixels *u32 c_api.hydro 694 1 1 0 8 7
+// @hydro-local milotic_paint_over_rgba width_px i32 c_api.hydro 694 1 2 0 4 7
+// @hydro-local milotic_paint_over_rgba height_px i32 c_api.hydro 694 1 3 0 4 7
+// @hydro-local milotic_paint_over_rgba stride_px i32 c_api.hydro 694 1 4 0 4 7
+// @loc c_api.hydro:694
 align 4
 milotic_paint_over_rgba:
     do
@@ -4691,7 +4724,7 @@ milotic_paint_over_rgba:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3 = sext32(r_s3)
-        // @loc c_api.hydro:690
+        // @loc c_api.hydro:695
             a0 := r_s0
             a1 := r_s1
             a2 := r_s2
@@ -4713,16 +4746,16 @@ milotic_paint_over_rgba:
                 mov x5, @t0
             end
             invoke paint_impl
-        .L73:
+        .L75:
         end
         ret
     end
 
-// @hydro-local milotic_paint_quads_impl args const*PaintQuadsArgs c_api.hydro 693 1 1 0 8 7
-// @hydro-local milotic_paint_quads_impl ctx *MiloticCtx c_api.hydro 697 1 0 0 8 6
-// @hydro-local milotic_paint_quads_impl batch types.UiQuadBatch c_api.hydro 702 0 0 0 1096 2
-// @hydro-local milotic_paint_quads_impl pctx types.PaintContext c_api.hydro 705 0 0 1096 152 2
-// @loc c_api.hydro:693
+// @hydro-local milotic_paint_quads_impl args const*PaintQuadsArgs c_api.hydro 698 1 1 0 8 7
+// @hydro-local milotic_paint_quads_impl ctx *MiloticCtx c_api.hydro 702 1 0 0 8 6
+// @hydro-local milotic_paint_quads_impl batch types.UiQuadBatch c_api.hydro 707 0 0 0 1096 2
+// @hydro-local milotic_paint_quads_impl pctx types.PaintContext c_api.hydro 710 0 0 1096 152 2
+// @loc c_api.hydro:698
 align 4
 milotic_paint_quads_impl:
     do
@@ -4732,14 +4765,14 @@ milotic_paint_quads_impl:
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.lr, abi.s0, abi.s1, locals(l2: u8[1096], l3: u8[152], e0: u64), outargs 48, align 16
             r_s1 := a0
-        // @loc c_api.hydro:694
+        // @loc c_api.hydro:699
             t0 := r_s1
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L74
+            goto .L76
             end
-        // @loc c_api.hydro:695
+        // @loc c_api.hydro:700
             t0 = mem64[r_s1 + 32]
             if t0 ~= 0 then
             t0 = mem64[r_s1 + 32]
@@ -4753,7 +4786,7 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc c_api.hydro:696
+        // @loc c_api.hydro:701
             t0 = mem64[r_s1 + 40]
             if t0 ~= 0 then
             t0 = mem64[r_s1 + 40]
@@ -4767,30 +4800,30 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc c_api.hydro:697
+        // @loc c_api.hydro:702
             t0 = mem64[r_s1]
             r_s0 := t0
-        // @loc c_api.hydro:698
+        // @loc c_api.hydro:703
             t0 := r_s0
             if t0 == 0 then
-                goto .L76
+                goto .L78
             end
             t0 = smem32[r_s1 + 8]
             if t0 <=s 0 then
-                goto .L76
+                goto .L78
             end
             t0 = smem32[r_s1 + 12]
             if t0 >s 0 then
-                goto .L75
+                goto .L77
             end
-            .L76:
-        // @loc c_api.hydro:699
+            .L78:
+        // @loc c_api.hydro:704
             t0 = 0
             r0 := t0
-            goto .L74
-            .L75:
-        // @loc c_api.hydro:702
-        // @loc c_api.hydro:703
+            goto .L76
+            .L77:
+        // @loc c_api.hydro:707
+        // @loc c_api.hydro:708
             addr_stack @t0, frame.l2
             a0 := t0
             t0 = mem64[r_s1 + 16]
@@ -4808,18 +4841,18 @@ milotic_paint_quads_impl:
                 mov x4, @t0
             end
             invoke types.quad_batch_init
-        // @loc c_api.hydro:705
+        // @loc c_api.hydro:710
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             a0 = 0
             t0 = mem64[stack + frame.e0]
             t1 = 152
-            .L77:
+            .L79:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L77
+                goto .L79
             end
             t0 = 0
             t1 = mem64[stack + frame.e0]
@@ -4926,6 +4959,41 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             t1 += 104
             mem32[t1] = t0
+            t0 := r_s0
+            t1 = 15048
+            t0 += t1
+            t0 = mem64[t0 + 120]
+            t1 = mem64[stack + frame.e0]
+            t1 += 120
+            mem64[t1] = t0
+            t0 := r_s0
+            t1 = 15048
+            t0 += t1
+            t0 = mem32[t0 + 136]
+            t1 = mem64[stack + frame.e0]
+            t1 += 136
+            mem32[t1] = t0
+            t0 := r_s0
+            t1 = 15048
+            t0 += t1
+            t0 = mem64[t0 + 128]
+            t1 = mem64[stack + frame.e0]
+            t1 += 128
+            mem64[t1] = t0
+            t0 := r_s0
+            t1 = 15048
+            t0 += t1
+            t0 = mem32[t0 + 140]
+            t1 = mem64[stack + frame.e0]
+            t1 += 140
+            mem32[t1] = t0
+            t0 := r_s0
+            t1 = 15048
+            t0 += t1
+            t0 = mem8[t0 + 144]
+            t1 = mem64[stack + frame.e0]
+            t1 += 144
+            mem8[t1] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             t1 += 108
@@ -4934,10 +5002,10 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             t1 += 112
             mem64[t1] = t0
-        // @loc c_api.hydro:726
+        // @loc c_api.hydro:736
             t0 = mem32[r_s0 + 15256]
             if t0 ~= 0 then
-        // @loc c_api.hydro:727
+        // @loc c_api.hydro:737
             addr_stack @t0, frame.l3
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -4947,20 +5015,20 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
-        // @loc c_api.hydro:730
+        // @loc c_api.hydro:740
             t0 := r_s0
             a0 := t0
             addr_stack @t0, frame.l3
             a1 := t0
             invoke milotic.paint
-        // @loc c_api.hydro:731
+        // @loc c_api.hydro:741
             t0 := r_s0
             a0 := t0
             invoke types.clear_dirty
-        // @loc c_api.hydro:733
+        // @loc c_api.hydro:743
             t0 = mem64[r_s1 + 32]
             if t0 ~= 0 then
-        // @loc c_api.hydro:734
+        // @loc c_api.hydro:744
             t0 = mem64[r_s1 + 32]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4973,10 +5041,10 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc c_api.hydro:736
+        // @loc c_api.hydro:746
             t0 = mem64[r_s1 + 40]
             if t0 ~= 0 then
-        // @loc c_api.hydro:737
+        // @loc c_api.hydro:747
             t0 = mem64[r_s1 + 40]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4989,18 +5057,18 @@ milotic_paint_quads_impl:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc c_api.hydro:739
+        // @loc c_api.hydro:749
             t0 = 1
             r0 := t0
-        .L74:
+        .L76:
         end
         ret
     end
 
-// @hydro-local milotic_pointer_move ctx *MiloticCtx c_api.hydro 746 1 0 0 8 7
-// @hydro-local milotic_pointer_move x_pt i32 c_api.hydro 746 1 1 0 4 7
-// @hydro-local milotic_pointer_move y_pt i32 c_api.hydro 746 1 2 0 4 7
-// @loc c_api.hydro:746
+// @hydro-local milotic_pointer_move ctx *MiloticCtx c_api.hydro 756 1 0 0 8 7
+// @hydro-local milotic_pointer_move x_pt i32 c_api.hydro 756 1 1 0 4 7
+// @hydro-local milotic_pointer_move y_pt i32 c_api.hydro 756 1 2 0 4 7
+// @loc c_api.hydro:756
 align 4
 milotic_pointer_move:
     do
@@ -5014,14 +5082,14 @@ milotic_pointer_move:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc c_api.hydro:747
+        // @loc c_api.hydro:757
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L78
+            goto .L80
             end
-        // @loc c_api.hydro:748
+        // @loc c_api.hydro:758
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -5034,13 +5102,13 @@ milotic_pointer_move:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke note_event
-        .L78:
+        .L80:
         end
         ret
     end
 
-// @hydro-local milotic_pointer_leave ctx *MiloticCtx c_api.hydro 751 1 0 0 8 7
-// @loc c_api.hydro:751
+// @hydro-local milotic_pointer_leave ctx *MiloticCtx c_api.hydro 761 1 0 0 8 7
+// @loc c_api.hydro:761
 align 4
 milotic_pointer_leave:
     do
@@ -5050,32 +5118,32 @@ milotic_pointer_leave:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:752
+        // @loc c_api.hydro:762
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L79
+            goto .L81
             end
-        // @loc c_api.hydro:753
+        // @loc c_api.hydro:763
             t0 := r_s0
             a0 := t0
             invoke milotic.on_pointer_leave
-        // @loc c_api.hydro:754
+        // @loc c_api.hydro:764
             a0 := r_s0
             a1 = 0
             invoke note_event
-        .L79:
+        .L81:
         end
         ret
     end
 
-// @hydro-local milotic_pointer_button ctx *MiloticCtx c_api.hydro 757 1 0 0 8 7
-// @hydro-local milotic_pointer_button x_pt i32 c_api.hydro 757 1 1 0 4 7
-// @hydro-local milotic_pointer_button y_pt i32 c_api.hydro 757 1 2 0 4 7
-// @hydro-local milotic_pointer_button button u32 c_api.hydro 757 1 3 0 4 7
-// @hydro-local milotic_pointer_button is_down u32 c_api.hydro 757 1 4 0 4 7
-// @loc c_api.hydro:757
+// @hydro-local milotic_pointer_button ctx *MiloticCtx c_api.hydro 767 1 0 0 8 7
+// @hydro-local milotic_pointer_button x_pt i32 c_api.hydro 767 1 1 0 4 7
+// @hydro-local milotic_pointer_button y_pt i32 c_api.hydro 767 1 2 0 4 7
+// @hydro-local milotic_pointer_button button u32 c_api.hydro 767 1 3 0 4 7
+// @hydro-local milotic_pointer_button is_down u32 c_api.hydro 767 1 4 0 4 7
+// @loc c_api.hydro:767
 align 4
 milotic_pointer_button:
     do
@@ -5098,127 +5166,6 @@ milotic_pointer_button:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-            r_s3 := a3
-            r_s3:32 := r_s3:32
-        // @loc c_api.hydro:758
-            t0 := r_s0
-            if t0 == 0 then
-            t0 = 0
-            r0 := t0
-            goto .L80
-            end
-        // @loc c_api.hydro:759
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            a1 := r_s1
-            a2 := r_s2
-            a3 := r_s3
-            t0 := r_s4
-            if_abi win64_x64
-                mov [rsp + 32], @t0
-            elseif_arch x86_64
-                mov r8, @t0
-            elseif_arch aarch64
-                mov x4, @t0
-            end
-            invoke milotic.on_pointer_button
-            t0 := r0
-            t0:32 := t0:32
-            a1 := t0
-            a0 = mem64[stack + frame.e0]
-            invoke note_event
-        .L80:
-        end
-        ret
-    end
-
-// @hydro-local milotic_scroll ctx *MiloticCtx c_api.hydro 762 1 0 0 8 7
-// @hydro-local milotic_scroll x_pt i32 c_api.hydro 762 1 1 0 4 7
-// @hydro-local milotic_scroll y_pt i32 c_api.hydro 762 1 2 0 4 7
-// @hydro-local milotic_scroll delta_x i32 c_api.hydro 762 1 3 0 4 7
-// @hydro-local milotic_scroll delta_y i32 c_api.hydro 762 1 4 0 4 7
-// @loc c_api.hydro:762
-align 4
-milotic_scroll:
-    do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
-        let r0 @ abi.ret0, r1 @ abi.ret1
-        let t0 @ abi.t0, t1 @ abi.t1
-        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        if_abi win64_x64
-            mov @t0, [rsp + 40]
-        elseif_arch x86_64
-            mov @t0, r8
-        elseif_arch aarch64
-            mov @t0, x4
-        end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, outargs 48, align 16
-            t0 = sext32(t0)
-            r_s4 := t0
-            r_s0 := a0
-            r_s1 := a1
-            r_s1 = sext32(r_s1)
-            r_s2 := a2
-            r_s2 = sext32(r_s2)
-            r_s3 := a3
-            r_s3 = sext32(r_s3)
-        // @loc c_api.hydro:763
-            t0 := r_s0
-            if t0 == 0 then
-            t0 = 0
-            r0 := t0
-            goto .L81
-            end
-        // @loc c_api.hydro:764
-            t0 := r_s0
-            a0 := t0
-            a1 := r_s1
-            a2 := r_s2
-            a3 := r_s3
-            t0 := r_s4
-            if_abi win64_x64
-                mov [rsp + 32], @t0
-            elseif_arch x86_64
-                mov r8, @t0
-            elseif_arch aarch64
-                mov x4, @t0
-            end
-            invoke milotic.on_scroll
-        .L81:
-        end
-        ret
-    end
-
-// @hydro-local milotic_key ctx *MiloticCtx c_api.hydro 767 1 0 0 8 7
-// @hydro-local milotic_key hid_code u32 c_api.hydro 767 1 1 0 4 7
-// @hydro-local milotic_key utf32 u32 c_api.hydro 767 1 2 0 4 7
-// @hydro-local milotic_key modifiers u32 c_api.hydro 767 1 3 0 4 7
-// @hydro-local milotic_key is_down u32 c_api.hydro 767 1 4 0 4 7
-// @loc c_api.hydro:767
-align 4
-milotic_key:
-    do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
-        let r0 @ abi.ret0, r1 @ abi.ret1
-        let t0 @ abi.t0, t1 @ abi.t1
-        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        if_abi win64_x64
-            mov @t0, [rsp + 40]
-        elseif_arch x86_64
-            mov @t0, r8
-        elseif_arch aarch64
-            mov @t0, x4
-        end
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
-            t0:32 := t0:32
-            r_s4 := t0
-            r_s0 := a0
-            r_s1 := a1
-            r_s1:32 := r_s1:32
-            r_s2 := a2
-            r_s2:32 := r_s2:32
             r_s3 := a3
             r_s3:32 := r_s3:32
         // @loc c_api.hydro:768
@@ -5244,7 +5191,7 @@ milotic_key:
             elseif_arch aarch64
                 mov x4, @t0
             end
-            invoke milotic.on_key
+            invoke milotic.on_pointer_button
             t0 := r0
             t0:32 := t0:32
             a1 := t0
@@ -5255,11 +5202,132 @@ milotic_key:
         ret
     end
 
-// @hydro-local milotic_paste_utf8 ctx *MiloticCtx c_api.hydro 772 1 0 0 8 7
-// @hydro-local milotic_paste_utf8 ptr const*u8 c_api.hydro 772 1 1 0 8 7
-// @hydro-local milotic_paste_utf8 len u64 c_api.hydro 772 1 2 0 8 7
-// @hydro-local milotic_paste_utf8 slen u64 c_api.hydro 774 1 3 0 8 6
+// @hydro-local milotic_scroll ctx *MiloticCtx c_api.hydro 772 1 0 0 8 7
+// @hydro-local milotic_scroll x_pt i32 c_api.hydro 772 1 1 0 4 7
+// @hydro-local milotic_scroll y_pt i32 c_api.hydro 772 1 2 0 4 7
+// @hydro-local milotic_scroll delta_x i32 c_api.hydro 772 1 3 0 4 7
+// @hydro-local milotic_scroll delta_y i32 c_api.hydro 772 1 4 0 4 7
 // @loc c_api.hydro:772
+align 4
+milotic_scroll:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, outargs 48, align 16
+            t0 = sext32(t0)
+            r_s4 := t0
+            r_s0 := a0
+            r_s1 := a1
+            r_s1 = sext32(r_s1)
+            r_s2 := a2
+            r_s2 = sext32(r_s2)
+            r_s3 := a3
+            r_s3 = sext32(r_s3)
+        // @loc c_api.hydro:773
+            t0 := r_s0
+            if t0 == 0 then
+            t0 = 0
+            r0 := t0
+            goto .L83
+            end
+        // @loc c_api.hydro:774
+            t0 := r_s0
+            a0 := t0
+            a1 := r_s1
+            a2 := r_s2
+            a3 := r_s3
+            t0 := r_s4
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke milotic.on_scroll
+        .L83:
+        end
+        ret
+    end
+
+// @hydro-local milotic_key ctx *MiloticCtx c_api.hydro 777 1 0 0 8 7
+// @hydro-local milotic_key hid_code u32 c_api.hydro 777 1 1 0 4 7
+// @hydro-local milotic_key utf32 u32 c_api.hydro 777 1 2 0 4 7
+// @hydro-local milotic_key modifiers u32 c_api.hydro 777 1 3 0 4 7
+// @hydro-local milotic_key is_down u32 c_api.hydro 777 1 4 0 4 7
+// @loc c_api.hydro:777
+align 4
+milotic_key:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
+            t0:32 := t0:32
+            r_s4 := t0
+            r_s0 := a0
+            r_s1 := a1
+            r_s1:32 := r_s1:32
+            r_s2 := a2
+            r_s2:32 := r_s2:32
+            r_s3 := a3
+            r_s3:32 := r_s3:32
+        // @loc c_api.hydro:778
+            t0 := r_s0
+            if t0 == 0 then
+            t0 = 0
+            r0 := t0
+            goto .L84
+            end
+        // @loc c_api.hydro:779
+            t0 := r_s0
+            mem64[stack + frame.e0] = t0
+            t0 := r_s0
+            a0 := t0
+            a1 := r_s1
+            a2 := r_s2
+            a3 := r_s3
+            t0 := r_s4
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
+            invoke milotic.on_key
+            t0 := r0
+            t0:32 := t0:32
+            a1 := t0
+            a0 = mem64[stack + frame.e0]
+            invoke note_event
+        .L84:
+        end
+        ret
+    end
+
+// @hydro-local milotic_paste_utf8 ctx *MiloticCtx c_api.hydro 782 1 0 0 8 7
+// @hydro-local milotic_paste_utf8 ptr const*u8 c_api.hydro 782 1 1 0 8 7
+// @hydro-local milotic_paste_utf8 len u64 c_api.hydro 782 1 2 0 8 7
+// @hydro-local milotic_paste_utf8 slen u64 c_api.hydro 784 1 3 0 8 6
+// @loc c_api.hydro:782
 align 4
 milotic_paste_utf8:
     do
@@ -5271,20 +5339,20 @@ milotic_paste_utf8:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
-        // @loc c_api.hydro:773
+        // @loc c_api.hydro:783
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L83
+            goto .L85
             end
-        // @loc c_api.hydro:774
+        // @loc c_api.hydro:784
             a0 := r_s1
             a1 := r_s2
             invoke resolve_len_or_cstr
             t0 := r0
             r_s3 := t0
-        // @loc c_api.hydro:775
+        // @loc c_api.hydro:785
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -5297,14 +5365,14 @@ milotic_paste_utf8:
             a1 := t0
             a0 = mem64[stack + frame.e0]
             invoke note_event
-        .L83:
+        .L85:
         end
         ret
     end
 
-// @hydro-local milotic_set_backdrop ctx *MiloticCtx c_api.hydro 778 1 0 0 8 7
-// @hydro-local milotic_set_backdrop is_backdrop u32 c_api.hydro 778 1 1 0 4 7
-// @loc c_api.hydro:778
+// @hydro-local milotic_set_backdrop ctx *MiloticCtx c_api.hydro 788 1 0 0 8 7
+// @hydro-local milotic_set_backdrop is_backdrop u32 c_api.hydro 788 1 1 0 4 7
+// @loc c_api.hydro:788
 align 4
 milotic_set_backdrop:
     do
@@ -5316,31 +5384,31 @@ milotic_set_backdrop:
             r_s0 := a0
             r_s1 := a1
             r_s1:32 := r_s1:32
-        // @loc c_api.hydro:779
+        // @loc c_api.hydro:789
             t0 := r_s0
             if t0 == 0 then
-            goto .L84
+            goto .L86
             end
-        // @loc c_api.hydro:780
+        // @loc c_api.hydro:790
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             invoke milotic.set_backdrop
-        // @loc c_api.hydro:781
+        // @loc c_api.hydro:791
             if r_s1 ~= 0 then
-        // @loc c_api.hydro:782
+        // @loc c_api.hydro:792
             t0 := r_s0
             a0 := t0
             invoke milotic.on_window_blur
             end
-        .L84:
+        .L86:
         end
         ret
     end
 
-// @hydro-local milotic_set_maximized ctx *MiloticCtx c_api.hydro 786 1 0 0 8 7
-// @hydro-local milotic_set_maximized is_maximized u32 c_api.hydro 786 1 1 0 4 7
-// @loc c_api.hydro:786
+// @hydro-local milotic_set_maximized ctx *MiloticCtx c_api.hydro 796 1 0 0 8 7
+// @hydro-local milotic_set_maximized is_maximized u32 c_api.hydro 796 1 1 0 4 7
+// @loc c_api.hydro:796
 align 4
 milotic_set_maximized:
     do
@@ -5352,23 +5420,23 @@ milotic_set_maximized:
             r_s0 := a0
             r_s1 := a1
             r_s1:32 := r_s1:32
-        // @loc c_api.hydro:787
+        // @loc c_api.hydro:797
             t0 := r_s0
             if t0 == 0 then
-            goto .L85
+            goto .L87
             end
-        // @loc c_api.hydro:788
+        // @loc c_api.hydro:798
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             invoke milotic.set_maximized
-        .L85:
+        .L87:
         end
         ret
     end
 
-// @hydro-local milotic_cursor ctx const*MiloticCtx c_api.hydro 791 1 0 0 8 7
-// @loc c_api.hydro:791
+// @hydro-local milotic_cursor ctx const*MiloticCtx c_api.hydro 801 1 0 0 8 7
+// @loc c_api.hydro:801
 align 4
 milotic_cursor:
     do
@@ -5378,45 +5446,45 @@ milotic_cursor:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:792
+        // @loc c_api.hydro:802
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             t0:32 := t0:32
             r0 := t0
-            goto .L86
+            goto .L88
             end
-        // @loc c_api.hydro:793
+        // @loc c_api.hydro:803
             t0 = smem32[r_s0 + 15284]
             if t0 <s 0 then
-                goto .L87
+                goto .L89
             end
             t0 = smem32[r_s0 + 15284]
             t0:32 := t0:32
             if t0 >=u 128 then
-                goto .L87
+                goto .L89
             end
-        // @loc c_api.hydro:794
+        // @loc c_api.hydro:804
             t0 = smem32[r_s0 + 15284]
             t0:32 := t0:32
             r0 := t0
-            goto .L86
-            .L87:
-        // @loc c_api.hydro:796
+            goto .L88
+            .L89:
+        // @loc c_api.hydro:806
             t0 := r_s0
             t0 = mem8[t0 + 127]
             t0:32 := t0:32
             r0 := t0
-        .L86:
+        .L88:
         end
         ret
     end
 
-// @hydro-local milotic_register_cursor ctx *MiloticCtx c_api.hydro 799 1 3 0 8 7
-// @hydro-local milotic_register_cursor cursor_id u32 c_api.hydro 799 1 2 0 4 7
-// @hydro-local milotic_register_cursor img const*MiloticCursorImage c_api.hydro 799 1 1 0 8 7
-// @hydro-local milotic_register_cursor slot *MiloticCursorImage c_api.hydro 801 1 0 0 8 6
-// @loc c_api.hydro:799
+// @hydro-local milotic_register_cursor ctx *MiloticCtx c_api.hydro 809 1 3 0 8 7
+// @hydro-local milotic_register_cursor cursor_id u32 c_api.hydro 809 1 2 0 4 7
+// @hydro-local milotic_register_cursor img const*MiloticCursorImage c_api.hydro 809 1 1 0 8 7
+// @hydro-local milotic_register_cursor slot *MiloticCursorImage c_api.hydro 811 1 0 0 8 6
+// @loc c_api.hydro:809
 align 4
 milotic_register_cursor:
     do
@@ -5429,20 +5497,20 @@ milotic_register_cursor:
             r_s2 := a1
             r_s2:32 := r_s2:32
             r_s1 := a2
-        // @loc c_api.hydro:800
+        // @loc c_api.hydro:810
             t0 := r_s3
             if t0 == 0 then
-                goto .L90
+                goto .L92
             end
             if r_s2 <u 128 then
-                goto .L89
+                goto .L91
             end
-            .L90:
+            .L92:
             t0 = 1
             r0 := t0
-            goto .L88
-            .L89:
-        // @loc c_api.hydro:801
+            goto .L90
+            .L91:
+        // @loc c_api.hydro:811
             t0 := r_s3
             t1 = 15288
             t0 += t1
@@ -5453,91 +5521,91 @@ milotic_register_cursor:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
-        // @loc c_api.hydro:802
+        // @loc c_api.hydro:812
             t0 := r_s1
             if t0 == 0 then
-                goto .L92
+                goto .L94
             end
             t0 = mem64[r_s1]
             if t0 ~= 0 then
-                goto .L91
+                goto .L93
             end
-            .L92:
-        // @loc c_api.hydro:803
+            .L94:
+        // @loc c_api.hydro:813
             t0 = 0
             mem64[r_s0] = t0
-        // @loc c_api.hydro:804
+        // @loc c_api.hydro:814
             t0 = 0
             mem32[r_s0 + 8] = t0
-        // @loc c_api.hydro:805
+        // @loc c_api.hydro:815
             t0 = 0
             mem32[r_s0 + 12] = t0
-        // @loc c_api.hydro:806
+        // @loc c_api.hydro:816
             t0 = 0
             mem32[r_s0 + 16] = t0
-        // @loc c_api.hydro:807
+        // @loc c_api.hydro:817
             t0 = 0
             mem32[r_s0 + 20] = t0
-        // @loc c_api.hydro:808
+        // @loc c_api.hydro:818
             t0 := r_s2
             mem32[r_s0 + 24] = t0
-        // @loc c_api.hydro:809
+        // @loc c_api.hydro:819
             t0 = 0
             mem32[r_s0 + 28] = t0
-            goto .L93
-            .L91:
-        // @loc c_api.hydro:811
+            goto .L95
+            .L93:
+        // @loc c_api.hydro:821
             t0 = mem32[r_s1 + 8]
             if t0 == 0 then
-                goto .L95
+                goto .L97
             end
             t0 = mem32[r_s1 + 8]
             if t0 >u 128 then
-                goto .L95
+                goto .L97
             end
             t0 = mem32[r_s1 + 12]
             if t0 == 0 then
-                goto .L95
+                goto .L97
             end
             t0 = mem32[r_s1 + 12]
             if t0 <=u 128 then
-                goto .L94
+                goto .L96
             end
-            .L95:
-        // @loc c_api.hydro:812
+            .L97:
+        // @loc c_api.hydro:822
             t0 = 1
             r0 := t0
-            goto .L88
-            .L94:
-        // @loc c_api.hydro:814
+            goto .L90
+            .L96:
+        // @loc c_api.hydro:824
             t0 = mem64[r_s1]
             mem64[r_s0] = t0
-        // @loc c_api.hydro:815
+        // @loc c_api.hydro:825
             t0 = mem32[r_s1 + 8]
             mem32[r_s0 + 8] = t0
-        // @loc c_api.hydro:816
+        // @loc c_api.hydro:826
             t0 = mem32[r_s1 + 12]
             mem32[r_s0 + 12] = t0
-        // @loc c_api.hydro:817
+        // @loc c_api.hydro:827
             t0 = smem32[r_s1 + 16]
             mem32[r_s0 + 16] = t0
-        // @loc c_api.hydro:818
+        // @loc c_api.hydro:828
             t0 = smem32[r_s1 + 20]
             mem32[r_s0 + 20] = t0
-        // @loc c_api.hydro:819
+        // @loc c_api.hydro:829
             t0 := r_s2
             mem32[r_s0 + 24] = t0
-        // @loc c_api.hydro:820
+        // @loc c_api.hydro:830
             t0 = 0
             mem32[r_s0 + 28] = t0
-            .L93:
-        // @loc c_api.hydro:822
+            .L95:
+        // @loc c_api.hydro:832
             a0 := r_s3
             invoke milotic_cursor
             t0 := r0
             t0:32 := t0:32
             if t0 == r_s2 then
-        // @loc c_api.hydro:823
+        // @loc c_api.hydro:833
             t0 := r_s3
             t1 = 15282
             t0 += t1
@@ -5546,18 +5614,18 @@ milotic_register_cursor:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc c_api.hydro:825
+        // @loc c_api.hydro:835
             t0 = 0
             r0 := t0
-        .L88:
+        .L90:
         end
         ret
     end
 
-// @hydro-local milotic_set_cursor_override ctx *MiloticCtx c_api.hydro 828 1 0 0 8 7
-// @hydro-local milotic_set_cursor_override cursor_id i32 c_api.hydro 828 1 1 0 4 7
-// @hydro-local milotic_set_cursor_override next_ov i32 c_api.hydro 830 1 2 0 4 6
-// @loc c_api.hydro:828
+// @hydro-local milotic_set_cursor_override ctx *MiloticCtx c_api.hydro 838 1 0 0 8 7
+// @hydro-local milotic_set_cursor_override cursor_id i32 c_api.hydro 838 1 1 0 4 7
+// @hydro-local milotic_set_cursor_override next_ov i32 c_api.hydro 840 1 2 0 4 6
+// @loc c_api.hydro:838
 align 4
 milotic_set_cursor_override:
     do
@@ -5569,35 +5637,35 @@ milotic_set_cursor_override:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc c_api.hydro:829
+        // @loc c_api.hydro:839
             t0 := r_s0
             if t0 == 0 then
-            goto .L96
+            goto .L98
             end
-        // @loc c_api.hydro:830
+        // @loc c_api.hydro:840
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r_s2 := t0
-        // @loc c_api.hydro:831
+        // @loc c_api.hydro:841
             if r_s1 <s 0 then
-                goto .L97
+                goto .L99
             end
             t0 := r_s1
             t0:32 := t0:32
             if t0 >=u 128 then
-                goto .L97
+                goto .L99
             end
-        // @loc c_api.hydro:832
+        // @loc c_api.hydro:842
             r_s2 := r_s1
-            .L97:
-        // @loc c_api.hydro:834
+            .L99:
+        // @loc c_api.hydro:844
             t0 = smem32[r_s0 + 15284]
             if t0 ~= r_s2 then
-        // @loc c_api.hydro:835
+        // @loc c_api.hydro:845
             t0 := r_s2
             mem32[r_s0 + 15284] = t0
-        // @loc c_api.hydro:836
+        // @loc c_api.hydro:846
             t0 := r_s0
             t1 = 15282
             t0 += t1
@@ -5606,16 +5674,16 @@ milotic_set_cursor_override:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        .L96:
+        .L98:
         end
         ret
     end
 
-// @hydro-local milotic_cursor_image ctx const*MiloticCtx c_api.hydro 840 1 2 0 8 7
-// @hydro-local milotic_cursor_image out_img *MiloticCursorImage c_api.hydro 840 1 0 0 8 7
-// @hydro-local milotic_cursor_image cid u32 c_api.hydro 842 1 3 0 4 6
-// @hydro-local milotic_cursor_image slot const*MiloticCursorImage c_api.hydro 844 1 1 0 8 6
-// @loc c_api.hydro:840
+// @hydro-local milotic_cursor_image ctx const*MiloticCtx c_api.hydro 850 1 2 0 8 7
+// @hydro-local milotic_cursor_image out_img *MiloticCursorImage c_api.hydro 850 1 0 0 8 7
+// @hydro-local milotic_cursor_image cid u32 c_api.hydro 852 1 3 0 4 6
+// @hydro-local milotic_cursor_image slot const*MiloticCursorImage c_api.hydro 854 1 1 0 8 6
+// @loc c_api.hydro:850
 align 4
 milotic_cursor_image:
     do
@@ -5626,33 +5694,33 @@ milotic_cursor_image:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s2 := a0
             r_s0 := a1
-        // @loc c_api.hydro:841
+        // @loc c_api.hydro:851
             t0 := r_s2
             if t0 == 0 then
-                goto .L100
+                goto .L102
             end
             t0 := r_s0
             if t0 ~= 0 then
-                goto .L99
+                goto .L101
             end
-            .L100:
+            .L102:
             t0 = 0
             r0 := t0
-            goto .L98
-            .L99:
-        // @loc c_api.hydro:842
+            goto .L100
+            .L101:
+        // @loc c_api.hydro:852
             a0 := r_s2
             invoke milotic_cursor
             t0 := r0
             t0:32 := t0:32
             r_s3 := t0
-        // @loc c_api.hydro:843
+        // @loc c_api.hydro:853
             if r_s3 >=u 128 then
             t0 = 0
             r0 := t0
-            goto .L98
+            goto .L100
             end
-        // @loc c_api.hydro:844
+        // @loc c_api.hydro:854
             t0 := r_s2
             t1 = 15288
             t0 += t1
@@ -5663,55 +5731,55 @@ milotic_cursor_image:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s1 := t0
-        // @loc c_api.hydro:845
+        // @loc c_api.hydro:855
             t0 = mem64[r_s1]
             if t0 == 0 then
-                goto .L102
+                goto .L104
             end
             t0 = mem32[r_s1 + 8]
             if t0 == 0 then
-                goto .L102
+                goto .L104
             end
             t0 = mem32[r_s1 + 12]
             if t0 ~= 0 then
-                goto .L101
+                goto .L103
             end
-            .L102:
+            .L104:
             t0 = 0
             r0 := t0
-            goto .L98
-            .L101:
-        // @loc c_api.hydro:846
+            goto .L100
+            .L103:
+        // @loc c_api.hydro:856
             t0 = mem64[r_s1]
             mem64[r_s0] = t0
-        // @loc c_api.hydro:847
+        // @loc c_api.hydro:857
             t0 = mem32[r_s1 + 8]
             mem32[r_s0 + 8] = t0
-        // @loc c_api.hydro:848
+        // @loc c_api.hydro:858
             t0 = mem32[r_s1 + 12]
             mem32[r_s0 + 12] = t0
-        // @loc c_api.hydro:849
+        // @loc c_api.hydro:859
             t0 = smem32[r_s1 + 16]
             mem32[r_s0 + 16] = t0
-        // @loc c_api.hydro:850
+        // @loc c_api.hydro:860
             t0 = smem32[r_s1 + 20]
             mem32[r_s0 + 20] = t0
-        // @loc c_api.hydro:851
+        // @loc c_api.hydro:861
             t0 := r_s3
             mem32[r_s0 + 24] = t0
-        // @loc c_api.hydro:852
+        // @loc c_api.hydro:862
             t0 = 0
             mem32[r_s0 + 28] = t0
-        // @loc c_api.hydro:853
+        // @loc c_api.hydro:863
             t0 = 1
             r0 := t0
-        .L98:
+        .L100:
         end
         ret
     end
 
-// @hydro-local milotic_has_pointer_capture ctx const*MiloticCtx c_api.hydro 856 1 0 0 8 7
-// @loc c_api.hydro:856
+// @hydro-local milotic_has_pointer_capture ctx const*MiloticCtx c_api.hydro 866 1 0 0 8 7
+// @loc c_api.hydro:866
 align 4
 milotic_has_pointer_capture:
     do
@@ -5721,49 +5789,49 @@ milotic_has_pointer_capture:
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:857
+        // @loc c_api.hydro:867
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L103
+            goto .L105
             end
-        // @loc c_api.hydro:858
+        // @loc c_api.hydro:868
             t0 := r_s0
             t0 = smem32[t0 + 40]
             if t0 >=s 0 then
-                goto .L105
+                goto .L107
             end
             t0 := r_s0
             t0 = mem8[t0 + 128]
             if t0 ~= 0 then
-                goto .L105
+                goto .L107
             end
             t0 := r_s0
             t0 = mem8[t0 + 125]
             if t0 == 0 then
-                goto .L104
+                goto .L106
             end
-            .L105:
-        // @loc c_api.hydro:859
+            .L107:
+        // @loc c_api.hydro:869
             t0 = 1
             r0 := t0
-            goto .L103
-            .L104:
-        // @loc c_api.hydro:861
+            goto .L105
+            .L106:
+        // @loc c_api.hydro:871
             t0 = 0
             r0 := t0
-        .L103:
+        .L105:
         end
         ret
     end
 
-// @hydro-local milotic_poll_event ctx *MiloticCtx c_api.hydro 864 1 0 0 8 7
-// @hydro-local milotic_poll_event out_ev *MiloticEvent c_api.hydro 864 1 1 0 8 7
-// @hydro-local milotic_poll_event ev const*types.UiEvent c_api.hydro 871 1 2 0 8 6
-// @hydro-local milotic_poll_event it const*types.MenuItem c_api.hydro 895 1 3 0 8 6
-// @hydro-local milotic_poll_event n const*types.Node c_api.hydro 908 1 4 0 8 6
-// @loc c_api.hydro:864
+// @hydro-local milotic_poll_event ctx *MiloticCtx c_api.hydro 874 1 0 0 8 7
+// @hydro-local milotic_poll_event out_ev *MiloticEvent c_api.hydro 874 1 1 0 8 7
+// @hydro-local milotic_poll_event ev const*types.UiEvent c_api.hydro 881 1 2 0 8 6
+// @hydro-local milotic_poll_event it const*types.MenuItem c_api.hydro 905 1 3 0 8 6
+// @hydro-local milotic_poll_event n const*types.Node c_api.hydro 918 1 4 0 8 6
+// @loc c_api.hydro:874
 align 4
 milotic_poll_event:
     do
@@ -5774,36 +5842,36 @@ milotic_poll_event:
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-        // @loc c_api.hydro:865
+        // @loc c_api.hydro:875
             t0 := r_s0
             if t0 == 0 then
-                goto .L108
+                goto .L110
             end
             t0 := r_s1
             if t0 ~= 0 then
-                goto .L107
+                goto .L109
             end
-            .L108:
+            .L110:
             t0 = 0
             r0 := t0
-            goto .L106
-            .L107:
-        // @loc c_api.hydro:866
+            goto .L108
+            .L109:
+        // @loc c_api.hydro:876
             t0 := r_s0
             t1 = 15281
             t0 += t1
             t0 = mem8[t0]
             if t0 == 0 then
-                goto .L110
+                goto .L112
             end
             t0 := r_s0
             t0 += 464
             t0 = mem32[t0]
             if t0 ~= 0 then
-                goto .L109
+                goto .L111
             end
-            .L110:
-        // @loc c_api.hydro:867
+            .L112:
+        // @loc c_api.hydro:877
             t0 := r_s0
             t1 = 15281
             t0 += t1
@@ -5811,12 +5879,12 @@ milotic_poll_event:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:868
+        // @loc c_api.hydro:878
             t0 = 0
             r0 := t0
-            goto .L106
-            .L109:
-        // @loc c_api.hydro:870
+            goto .L108
+            .L111:
+        // @loc c_api.hydro:880
             t0 := r_s0
             t1 = 15281
             t0 += t1
@@ -5824,28 +5892,28 @@ milotic_poll_event:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:871
+        // @loc c_api.hydro:881
             t0 := r_s0
             t0 += 464
             r_s2 := t0
-        // @loc c_api.hydro:872
+        // @loc c_api.hydro:882
             t0 = mem32[r_s2]
             mem32[r_s1] = t0
-        // @loc c_api.hydro:873
+        // @loc c_api.hydro:883
             t0 = smem32[r_s2 + 4]
             mem32[r_s1 + 4] = t0
-        // @loc c_api.hydro:874
+        // @loc c_api.hydro:884
             t0 = smem32[r_s2 + 8]
             mem32[r_s1 + 8] = t0
-        // @loc c_api.hydro:875
+        // @loc c_api.hydro:885
             t0 = mem32[r_s2 + 12]
             mem32[r_s1 + 12] = t0
-        // @loc c_api.hydro:876
+        // @loc c_api.hydro:886
             t0 := r_s2
             t0 += 16
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
-        // @loc c_api.hydro:877
+        // @loc c_api.hydro:887
             t0 := r_s0
             a0 := t0
             t0 := r_s2
@@ -5854,37 +5922,37 @@ milotic_poll_event:
             invoke types.span_ptr
             t0 := r0
             mem64[r_s1 + 16] = t0
-        // @loc c_api.hydro:878
+        // @loc c_api.hydro:888
             t0 := r_s2
             t0 += 16
             t0 = mem32[t0 + 4]
             mem32[r_s1 + 24] = t0
             else
-        // @loc c_api.hydro:880
+        // @loc c_api.hydro:890
             t0 = 0
             mem64[r_s1 + 16] = t0
-        // @loc c_api.hydro:881
+        // @loc c_api.hydro:891
             t0 = 0
             mem32[r_s1 + 24] = t0
             end
-        // @loc c_api.hydro:883
+        // @loc c_api.hydro:893
             t0 = 0
             mem64[r_s1 + 32] = t0
-        // @loc c_api.hydro:884
+        // @loc c_api.hydro:894
             t0 = 0
             mem32[r_s1 + 28] = t0
-        // @loc c_api.hydro:885
+        // @loc c_api.hydro:895
             t0 = mem32[r_s2]
             if t0 ~= 15 then
-                goto .L111
+                goto .L113
             end
             t0 := r_s0
             t0 += 160
             t0 = mem32[t0 + 4]
             if t0 <=u 0 then
-                goto .L111
+                goto .L113
             end
-        // @loc c_api.hydro:886
+        // @loc c_api.hydro:896
             t0 := r_s0
             a0 := t0
             t0 := r_s0
@@ -5893,26 +5961,26 @@ milotic_poll_event:
             invoke types.span_ptr
             t0 := r0
             mem64[r_s1 + 32] = t0
-        // @loc c_api.hydro:887
+        // @loc c_api.hydro:897
             t0 := r_s0
             t0 += 160
             t0 = mem32[t0 + 4]
             mem32[r_s1 + 28] = t0
-            goto .L112
-            .L111:
-        // @loc c_api.hydro:888
+            goto .L114
+            .L113:
+        // @loc c_api.hydro:898
             t0 = mem32[r_s2]
             if t0 ~= 18 then
-                goto .L113
+                goto .L115
             end
             t0 := r_s0
             t1 = 4312
             t0 += t1
             t0 = mem16[t0 + 4]
             if t0 <=u 0 then
-                goto .L113
+                goto .L115
             end
-        // @loc c_api.hydro:889
+        // @loc c_api.hydro:899
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -5922,28 +5990,28 @@ milotic_poll_event:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[r_s1 + 32] = t0
-        // @loc c_api.hydro:890
+        // @loc c_api.hydro:900
             t0 := r_s0
             t1 = 4312
             t0 += t1
             t0 = mem16[t0 + 4]
             t0:32 := t0:32
             mem32[r_s1 + 28] = t0
-            goto .L114
-            .L113:
-        // @loc c_api.hydro:891
+            goto .L116
+            .L115:
+        // @loc c_api.hydro:901
             t0 = mem32[r_s2]
             if t0 ~= 19 then
-                goto .L115
+                goto .L117
             end
             t0 := r_s0
             t1 = 4312
             t0 += t1
             t0 = mem16[t0 + 8]
             if t0 <=u 0 then
-                goto .L115
+                goto .L117
             end
-        // @loc c_api.hydro:892
+        // @loc c_api.hydro:902
             t0 := r_s0
             t1 = 4312
             t0 += t1
@@ -5953,23 +6021,23 @@ milotic_poll_event:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[r_s1 + 32] = t0
-        // @loc c_api.hydro:893
+        // @loc c_api.hydro:903
             t0 := r_s0
             t1 = 4312
             t0 += t1
             t0 = mem16[t0 + 8]
             t0:32 := t0:32
             mem32[r_s1 + 28] = t0
-            goto .L116
-            .L115:
-        // @loc c_api.hydro:894
+            goto .L118
+            .L117:
+        // @loc c_api.hydro:904
             t0 = mem32[r_s2]
             if t0 ~= 12 then
-                goto .L117
+                goto .L119
             end
             t0 = smem32[r_s2 + 8]
             if t0 <s 0 then
-                goto .L117
+                goto .L119
             end
             t0 = smem32[r_s2 + 8]
             t0:32 := t0:32
@@ -5981,9 +6049,9 @@ milotic_poll_event:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L117
+                goto .L119
             end
-        // @loc c_api.hydro:895
+        // @loc c_api.hydro:905
             t0 := r_s0
             t0 += 496
             t0 += 72
@@ -5994,10 +6062,10 @@ milotic_poll_event:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s3 := t0
-        // @loc c_api.hydro:896
+        // @loc c_api.hydro:906
             t0 = mem8[r_s3 + 6]
             if t0 >u 0 then
-        // @loc c_api.hydro:897
+        // @loc c_api.hydro:907
             t0 := r_s3
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -6005,15 +6073,15 @@ milotic_poll_event:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[r_s1 + 16] = t0
-        // @loc c_api.hydro:898
+        // @loc c_api.hydro:908
             t0 = mem8[r_s3 + 6]
             t0:32 := t0:32
             mem32[r_s1 + 24] = t0
             end
-        // @loc c_api.hydro:900
+        // @loc c_api.hydro:910
             t0 = mem8[r_s3 + 3]
             if t0 >u 0 then
-        // @loc c_api.hydro:901
+        // @loc c_api.hydro:911
             t0 := r_s3
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -6021,25 +6089,25 @@ milotic_poll_event:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[r_s1 + 32] = t0
-        // @loc c_api.hydro:902
+        // @loc c_api.hydro:912
             t0 = mem8[r_s3 + 3]
             t0:32 := t0:32
             mem32[r_s1 + 28] = t0
             end
-            goto .L118
-            .L117:
-        // @loc c_api.hydro:904
+            goto .L120
+            .L119:
+        // @loc c_api.hydro:914
             t0 = mem32[r_s2]
             if t0 ~= 13 then
-                goto .L119
+                goto .L121
             end
             t0 := r_s0
             t0 += 3776
             t0 = mem8[t0 + 9]
             if t0 <=u 0 then
-                goto .L119
+                goto .L121
             end
-        // @loc c_api.hydro:905
+        // @loc c_api.hydro:915
             t0 := r_s0
             t0 += 3776
             t0 += 452
@@ -6048,27 +6116,27 @@ milotic_poll_event:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[r_s1 + 16] = t0
-        // @loc c_api.hydro:906
+        // @loc c_api.hydro:916
             t0 := r_s0
             t0 += 3776
             t0 = mem8[t0 + 9]
             t0:32 := t0:32
             mem32[r_s1 + 24] = t0
-            goto .L120
-            .L119:
-        // @loc c_api.hydro:907
+            goto .L122
+            .L121:
+        // @loc c_api.hydro:917
             t0 = mem32[r_s2]
             if t0 == 4 then
-                goto .L122
+                goto .L124
             end
             t0 = mem32[r_s2]
             if t0 ~= 5 then
-                goto .L121
+                goto .L123
             end
-            .L122:
+            .L124:
             t0 = smem32[r_s2 + 4]
             if t0 <s 0 then
-                goto .L121
+                goto .L123
             end
             t0 = smem32[r_s2 + 4]
             t0:32 := t0:32
@@ -6078,9 +6146,9 @@ milotic_poll_event:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L121
+                goto .L123
             end
-        // @loc c_api.hydro:908
+        // @loc c_api.hydro:918
             t0 := r_s0
             a0 := t0
             t0 = smem32[r_s2 + 4]
@@ -6088,12 +6156,12 @@ milotic_poll_event:
             invoke types.node_const
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:909
+        // @loc c_api.hydro:919
             t0 := r_s4
             t0 += 84
             t0 = mem32[t0 + 4]
             if t0 >u 0 then
-        // @loc c_api.hydro:910
+        // @loc c_api.hydro:920
             t0 := r_s0
             a0 := t0
             t0 := r_s4
@@ -6102,31 +6170,31 @@ milotic_poll_event:
             invoke types.span_ptr
             t0 := r0
             mem64[r_s1 + 32] = t0
-        // @loc c_api.hydro:911
+        // @loc c_api.hydro:921
             t0 := r_s4
             t0 += 84
             t0 = mem32[t0 + 4]
             mem32[r_s1 + 28] = t0
             end
-            .L121:
+            .L123:
+            .L122:
             .L120:
             .L118:
             .L116:
             .L114:
-            .L112:
-        // @loc c_api.hydro:914
+        // @loc c_api.hydro:924
             t0 = 1
             r0 := t0
-        .L106:
+        .L108:
         end
         ret
     end
 
-// @hydro-local milotic_find ctx const*MiloticCtx c_api.hydro 921 1 1 0 8 7
-// @hydro-local milotic_find id_ptr const*u8 c_api.hydro 921 1 0 0 8 7
-// @hydro-local milotic_find id_len u64 c_api.hydro 921 1 2 0 8 7
-// @hydro-local milotic_find slen u64 c_api.hydro 923 1 3 0 8 6
-// @loc c_api.hydro:921
+// @hydro-local milotic_find ctx const*MiloticCtx c_api.hydro 931 1 1 0 8 7
+// @hydro-local milotic_find id_ptr const*u8 c_api.hydro 931 1 0 0 8 7
+// @hydro-local milotic_find id_len u64 c_api.hydro 931 1 2 0 8 7
+// @hydro-local milotic_find slen u64 c_api.hydro 933 1 3 0 8 6
+// @loc c_api.hydro:931
 align 4
 milotic_find:
     do
@@ -6138,44 +6206,44 @@ milotic_find:
             r_s1 := a0
             r_s0 := a1
             r_s2 := a2
-        // @loc c_api.hydro:922
+        // @loc c_api.hydro:932
             t0 := r_s1
             if t0 == 0 then
-                goto .L125
+                goto .L127
             end
             t0 := r_s0
             if t0 ~= 0 then
-                goto .L124
+                goto .L126
             end
-            .L125:
+            .L127:
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r0 := t0
-            goto .L123
-            .L124:
-        // @loc c_api.hydro:923
+            goto .L125
+            .L126:
+        // @loc c_api.hydro:933
             a0 := r_s0
             a1 := r_s2
             invoke resolve_len_or_cstr
             t0 := r0
             r_s3 := t0
-        // @loc c_api.hydro:924
+        // @loc c_api.hydro:934
             t0 := r_s1
             a0 := t0
             a1 := r_s0
             a2 := r_s3
             invoke milotic.find_by_id
-        .L123:
+        .L125:
         end
         ret
     end
 
-// @hydro-local milotic_get_viewport_rect ctx const*MiloticCtx c_api.hydro 927 1 1 0 8 7
-// @hydro-local milotic_get_viewport_rect id const*u8 c_api.hydro 927 1 0 0 8 7
-// @hydro-local milotic_get_viewport_rect out *types.Viewport3DRect c_api.hydro 927 1 2 0 8 7
-// @hydro-local milotic_get_viewport_rect slen u64 c_api.hydro 929 1 3 0 8 6
-// @loc c_api.hydro:927
+// @hydro-local milotic_get_viewport_rect ctx const*MiloticCtx c_api.hydro 937 1 1 0 8 7
+// @hydro-local milotic_get_viewport_rect id const*u8 c_api.hydro 937 1 0 0 8 7
+// @hydro-local milotic_get_viewport_rect out *types.Viewport3DRect c_api.hydro 937 1 2 0 8 7
+// @hydro-local milotic_get_viewport_rect slen u64 c_api.hydro 939 1 3 0 8 6
+// @loc c_api.hydro:937
 align 4
 milotic_get_viewport_rect:
     do
@@ -6187,52 +6255,52 @@ milotic_get_viewport_rect:
             r_s1 := a0
             r_s0 := a1
             r_s2 := a2
-        // @loc c_api.hydro:928
+        // @loc c_api.hydro:938
             t0 := r_s1
             if t0 == 0 then
-                goto .L128
+                goto .L130
             end
             t0 := r_s0
             if t0 == 0 then
-                goto .L128
+                goto .L130
             end
             t0 := r_s2
             if t0 ~= 0 then
-                goto .L127
+                goto .L129
             end
-            .L128:
+            .L130:
             t0 = 0
             r0 := t0
-            goto .L126
-            .L127:
-        // @loc c_api.hydro:929
+            goto .L128
+            .L129:
+        // @loc c_api.hydro:939
             a0 := r_s0
             invoke cstr_len
             t0 := r0
             r_s3 := t0
-        // @loc c_api.hydro:930
+        // @loc c_api.hydro:940
             if r_s3 == 0 then
             t0 = 0
             r0 := t0
-            goto .L126
+            goto .L128
             end
-        // @loc c_api.hydro:931
+        // @loc c_api.hydro:941
             t0 := r_s1
             a0 := t0
             a1 := r_s0
             a2 := r_s3
             a3 := r_s2
             invoke milotic.get_viewport_rect
-        .L126:
+        .L128:
         end
         ret
     end
 
-// @hydro-local milotic_add_node ctx *MiloticCtx c_api.hydro 934 1 0 0 8 7
-// @hydro-local milotic_add_node parent_id i32 c_api.hydro 934 1 2 0 4 7
-// @hydro-local milotic_add_node tag u32 c_api.hydro 934 1 3 0 4 7
-// @hydro-local milotic_add_node id i32 c_api.hydro 936 1 1 0 4 6
-// @loc c_api.hydro:934
+// @hydro-local milotic_add_node ctx *MiloticCtx c_api.hydro 944 1 0 0 8 7
+// @hydro-local milotic_add_node parent_id i32 c_api.hydro 944 1 2 0 4 7
+// @hydro-local milotic_add_node tag u32 c_api.hydro 944 1 3 0 4 7
+// @hydro-local milotic_add_node id i32 c_api.hydro 946 1 1 0 4 6
+// @loc c_api.hydro:944
 align 4
 milotic_add_node:
     do
@@ -6246,16 +6314,16 @@ milotic_add_node:
             r_s2 = sext32(r_s2)
             r_s3 := a2
             r_s3:32 := r_s3:32
-        // @loc c_api.hydro:935
+        // @loc c_api.hydro:945
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             t0 = -t0
             t0 = sext32(t0)
             r0 := t0
-            goto .L129
+            goto .L131
             end
-        // @loc c_api.hydro:936
+        // @loc c_api.hydro:946
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -6266,9 +6334,9 @@ milotic_add_node:
             t0 := r0
             t0 = sext32(t0)
             r_s1 := t0
-        // @loc c_api.hydro:937
+        // @loc c_api.hydro:947
             if r_s1 >=s 0 then
-        // @loc c_api.hydro:938
+        // @loc c_api.hydro:948
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -6276,14 +6344,14 @@ milotic_add_node:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:939
+        // @loc c_api.hydro:949
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:940
+        // @loc c_api.hydro:950
             t0 := r_s0
             t0 += 200
             mem64[stack + frame.e0] = t0
@@ -6291,17 +6359,17 @@ milotic_add_node:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc c_api.hydro:942
+        // @loc c_api.hydro:952
             t0 := r_s1
             r0 := t0
-        .L129:
+        .L131:
         end
         ret
     end
 
-// @hydro-local milotic_clear_children ctx *MiloticCtx c_api.hydro 945 1 0 0 8 7
-// @hydro-local milotic_clear_children parent_id i32 c_api.hydro 945 1 1 0 4 7
-// @loc c_api.hydro:945
+// @hydro-local milotic_clear_children ctx *MiloticCtx c_api.hydro 955 1 0 0 8 7
+// @hydro-local milotic_clear_children parent_id i32 c_api.hydro 955 1 1 0 4 7
+// @loc c_api.hydro:955
 align 4
 milotic_clear_children:
     do
@@ -6313,13 +6381,13 @@ milotic_clear_children:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc c_api.hydro:946
+        // @loc c_api.hydro:956
             t0 := r_s0
             if t0 == 0 then
-                goto .L132
+                goto .L134
             end
             if r_s1 <s 0 then
-                goto .L132
+                goto .L134
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -6329,20 +6397,20 @@ milotic_clear_children:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L131
+                goto .L133
             end
-            .L132:
-        // @loc c_api.hydro:947
+            .L134:
+        // @loc c_api.hydro:957
             t0 = 1
             r0 := t0
-            goto .L130
-            .L131:
-        // @loc c_api.hydro:949
+            goto .L132
+            .L133:
+        // @loc c_api.hydro:959
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             invoke types.clear_children
-        // @loc c_api.hydro:950
+        // @loc c_api.hydro:960
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -6350,35 +6418,35 @@ milotic_clear_children:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:951
+        // @loc c_api.hydro:961
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:952
+        // @loc c_api.hydro:962
             t0 := r_s0
             t0 += 200
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-        // @loc c_api.hydro:953
+        // @loc c_api.hydro:963
             t0 = 0
             r0 := t0
-        .L130:
+        .L132:
         end
         ret
     end
 
-// @hydro-local milotic_set_id ctx *MiloticCtx c_api.hydro 956 1 0 0 8 7
-// @hydro-local milotic_set_id node_id i32 c_api.hydro 956 1 3 0 4 7
-// @hydro-local milotic_set_id id_ptr const*u8 c_api.hydro 956 1 1 0 8 7
-// @hydro-local milotic_set_id id_len u64 c_api.hydro 956 1 4 0 8 7
-// @hydro-local milotic_set_id slen u64 c_api.hydro 958 0 0 0 8 2
-// @hydro-local milotic_set_id rc u32 c_api.hydro 959 1 2 0 4 6
-// @loc c_api.hydro:956
+// @hydro-local milotic_set_id ctx *MiloticCtx c_api.hydro 966 1 0 0 8 7
+// @hydro-local milotic_set_id node_id i32 c_api.hydro 966 1 3 0 4 7
+// @hydro-local milotic_set_id id_ptr const*u8 c_api.hydro 966 1 1 0 8 7
+// @hydro-local milotic_set_id id_len u64 c_api.hydro 966 1 4 0 8 7
+// @hydro-local milotic_set_id slen u64 c_api.hydro 968 0 0 0 8 2
+// @hydro-local milotic_set_id rc u32 c_api.hydro 969 1 2 0 4 6
+// @loc c_api.hydro:966
 align 4
 milotic_set_id:
     do
@@ -6392,20 +6460,20 @@ milotic_set_id:
             r_s3 = sext32(r_s3)
             r_s1 := a2
             r_s4 := a3
-        // @loc c_api.hydro:957
+        // @loc c_api.hydro:967
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L133
+            goto .L135
             end
-        // @loc c_api.hydro:958
+        // @loc c_api.hydro:968
             a0 := r_s1
             a1 := r_s4
             invoke resolve_len_or_cstr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc c_api.hydro:959
+        // @loc c_api.hydro:969
             t0 := r_s0
             a0 := t0
             a1 := r_s3
@@ -6415,7 +6483,7 @@ milotic_set_id:
             t0 := r0
             t0:32 := t0:32
             r_s2 := t0
-        // @loc c_api.hydro:960
+        // @loc c_api.hydro:970
             if r_s2 == 0 then
             t0 := r_s0
             t1 = 9432
@@ -6425,22 +6493,22 @@ milotic_set_id:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc c_api.hydro:961
+        // @loc c_api.hydro:971
             t0 := r_s2
             r0 := t0
-        .L133:
+        .L135:
         end
         ret
     end
 
-// @hydro-local milotic_set_text ctx *MiloticCtx c_api.hydro 964 1 0 0 8 7
-// @hydro-local milotic_set_text node_id i32 c_api.hydro 964 1 2 0 4 7
-// @hydro-local milotic_set_text ptr const*u8 c_api.hydro 964 1 1 0 8 7
-// @hydro-local milotic_set_text len u64 c_api.hydro 964 1 3 0 8 7
-// @hydro-local milotic_set_text slen u64 c_api.hydro 966 1 4 0 8 6
-// @hydro-local milotic_set_text rc u32 c_api.hydro 967 0 0 0 4 2
-// @hydro-local milotic_set_text changed bool c_api.hydro 967 0 0 8 1 2
-// @loc c_api.hydro:964
+// @hydro-local milotic_set_text ctx *MiloticCtx c_api.hydro 974 1 0 0 8 7
+// @hydro-local milotic_set_text node_id i32 c_api.hydro 974 1 2 0 4 7
+// @hydro-local milotic_set_text ptr const*u8 c_api.hydro 974 1 1 0 8 7
+// @hydro-local milotic_set_text len u64 c_api.hydro 974 1 3 0 8 7
+// @hydro-local milotic_set_text slen u64 c_api.hydro 976 1 4 0 8 6
+// @hydro-local milotic_set_text rc u32 c_api.hydro 977 0 0 0 4 2
+// @hydro-local milotic_set_text changed bool c_api.hydro 977 0 0 8 1 2
+// @loc c_api.hydro:974
 align 4
 milotic_set_text:
     do
@@ -6454,20 +6522,20 @@ milotic_set_text:
             r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
-        // @loc c_api.hydro:965
+        // @loc c_api.hydro:975
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L134
+            goto .L136
             end
-        // @loc c_api.hydro:966
+        // @loc c_api.hydro:976
             a0 := r_s1
             a1 := r_s3
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:967
+        // @loc c_api.hydro:977
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -6478,7 +6546,7 @@ milotic_set_text:
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
-        // @loc c_api.hydro:968
+        // @loc c_api.hydro:978
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
             t0 := r_s0
@@ -6488,20 +6556,20 @@ milotic_set_text:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc c_api.hydro:969
+        // @loc c_api.hydro:979
             t0 = mem64[stack + frame.l5]
             r0 := t0
-        .L134:
+        .L136:
         end
         ret
     end
 
-// @hydro-local milotic_set_text_value ctx *MiloticCtx c_api.hydro 972 1 0 0 8 7
-// @hydro-local milotic_set_text_value node_id i32 c_api.hydro 972 1 2 0 4 7
-// @hydro-local milotic_set_text_value ptr const*u8 c_api.hydro 972 1 1 0 8 7
-// @hydro-local milotic_set_text_value len u64 c_api.hydro 972 1 3 0 8 7
-// @hydro-local milotic_set_text_value slen u64 c_api.hydro 974 1 4 0 8 6
-// @loc c_api.hydro:972
+// @hydro-local milotic_set_text_value ctx *MiloticCtx c_api.hydro 982 1 0 0 8 7
+// @hydro-local milotic_set_text_value node_id i32 c_api.hydro 982 1 2 0 4 7
+// @hydro-local milotic_set_text_value ptr const*u8 c_api.hydro 982 1 1 0 8 7
+// @hydro-local milotic_set_text_value len u64 c_api.hydro 982 1 3 0 8 7
+// @hydro-local milotic_set_text_value slen u64 c_api.hydro 984 1 4 0 8 6
+// @loc c_api.hydro:982
 align 4
 milotic_set_text_value:
     do
@@ -6515,36 +6583,36 @@ milotic_set_text_value:
             r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
-        // @loc c_api.hydro:973
+        // @loc c_api.hydro:983
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L135
+            goto .L137
             end
-        // @loc c_api.hydro:974
+        // @loc c_api.hydro:984
             a0 := r_s1
             a1 := r_s3
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:975
+        // @loc c_api.hydro:985
             t0 := r_s0
             a0 := t0
             a1 := r_s2
             a2 := r_s1
             a3 := r_s4
             invoke types.set_text_value
-        .L135:
+        .L137:
         end
         ret
     end
 
-// @hydro-local milotic_get_text ctx const*MiloticCtx c_api.hydro 978 1 0 0 8 7
-// @hydro-local milotic_get_text node_id i32 c_api.hydro 978 1 2 0 4 7
-// @hydro-local milotic_get_text out_len *u32 c_api.hydro 978 1 1 0 8 7
-// @hydro-local milotic_get_text n const*types.Node c_api.hydro 983 1 3 0 8 6
-// @loc c_api.hydro:978
+// @hydro-local milotic_get_text ctx const*MiloticCtx c_api.hydro 988 1 0 0 8 7
+// @hydro-local milotic_get_text node_id i32 c_api.hydro 988 1 2 0 4 7
+// @hydro-local milotic_get_text out_len *u32 c_api.hydro 988 1 1 0 8 7
+// @hydro-local milotic_get_text n const*types.Node c_api.hydro 993 1 3 0 8 6
+// @loc c_api.hydro:988
 align 4
 milotic_get_text:
     do
@@ -6557,13 +6625,13 @@ milotic_get_text:
             r_s2 := a1
             r_s2 = sext32(r_s2)
             r_s1 := a2
-        // @loc c_api.hydro:979
+        // @loc c_api.hydro:989
             t0 := r_s0
             if t0 == 0 then
-                goto .L138
+                goto .L140
             end
             if r_s2 <s 0 then
-                goto .L138
+                goto .L140
             end
             t0 := r_s2
             t0:32 := t0:32
@@ -6573,28 +6641,28 @@ milotic_get_text:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L137
+                goto .L139
             end
-            .L138:
-        // @loc c_api.hydro:980
+            .L140:
+        // @loc c_api.hydro:990
             t0 := r_s1
             if t0 ~= 0 then
             t0 = 0
             mem32[r_s1] = t0
             end
-        // @loc c_api.hydro:981
+        // @loc c_api.hydro:991
             t0 = 0
             r0 := t0
-            goto .L136
-            .L137:
-        // @loc c_api.hydro:983
+            goto .L138
+            .L139:
+        // @loc c_api.hydro:993
             t0 := r_s0
             a0 := t0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc c_api.hydro:984
+        // @loc c_api.hydro:994
             t0 := r_s1
             if t0 ~= 0 then
             t0 := r_s3
@@ -6602,32 +6670,32 @@ milotic_get_text:
             t0 = mem32[t0 + 4]
             mem32[r_s1] = t0
             end
-        // @loc c_api.hydro:985
+        // @loc c_api.hydro:995
             t0 := r_s3
             t0 += 76
             t0 = mem32[t0 + 4]
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L136
+            goto .L138
             end
-        // @loc c_api.hydro:986
+        // @loc c_api.hydro:996
             t0 := r_s0
             a0 := t0
             t0 := r_s3
             t0 += 76
             a1 := t0
             invoke types.span_ptr
-        .L136:
+        .L138:
         end
         ret
     end
 
-// @hydro-local milotic_get_text_value ctx const*MiloticCtx c_api.hydro 989 1 0 0 8 7
-// @hydro-local milotic_get_text_value node_id i32 c_api.hydro 989 1 2 0 4 7
-// @hydro-local milotic_get_text_value out_len *u32 c_api.hydro 989 1 1 0 8 7
-// @hydro-local milotic_get_text_value n const*types.Node c_api.hydro 994 1 3 0 8 6
-// @loc c_api.hydro:989
+// @hydro-local milotic_get_text_value ctx const*MiloticCtx c_api.hydro 999 1 0 0 8 7
+// @hydro-local milotic_get_text_value node_id i32 c_api.hydro 999 1 2 0 4 7
+// @hydro-local milotic_get_text_value out_len *u32 c_api.hydro 999 1 1 0 8 7
+// @hydro-local milotic_get_text_value n const*types.Node c_api.hydro 1004 1 3 0 8 6
+// @loc c_api.hydro:999
 align 4
 milotic_get_text_value:
     do
@@ -6640,13 +6708,13 @@ milotic_get_text_value:
             r_s2 := a1
             r_s2 = sext32(r_s2)
             r_s1 := a2
-        // @loc c_api.hydro:990
+        // @loc c_api.hydro:1000
             t0 := r_s0
             if t0 == 0 then
-                goto .L141
+                goto .L143
             end
             if r_s2 <s 0 then
-                goto .L141
+                goto .L143
             end
             t0 := r_s2
             t0:32 := t0:32
@@ -6656,28 +6724,28 @@ milotic_get_text_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L140
+                goto .L142
             end
-            .L141:
-        // @loc c_api.hydro:991
+            .L143:
+        // @loc c_api.hydro:1001
             t0 := r_s1
             if t0 ~= 0 then
             t0 = 0
             mem32[r_s1] = t0
             end
-        // @loc c_api.hydro:992
+        // @loc c_api.hydro:1002
             t0 = 0
             r0 := t0
-            goto .L139
-            .L140:
-        // @loc c_api.hydro:994
+            goto .L141
+            .L142:
+        // @loc c_api.hydro:1004
             t0 := r_s0
             a0 := t0
             a1 := r_s2
             invoke types.node_const
             t0 := r0
             r_s3 := t0
-        // @loc c_api.hydro:995
+        // @loc c_api.hydro:1005
             t0 := r_s1
             if t0 ~= 0 then
             t0 := r_s3
@@ -6685,31 +6753,31 @@ milotic_get_text_value:
             t0 = mem32[t0 + 4]
             mem32[r_s1] = t0
             end
-        // @loc c_api.hydro:996
+        // @loc c_api.hydro:1006
             t0 := r_s3
             t0 += 84
             t0 = mem32[t0 + 4]
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L139
+            goto .L141
             end
-        // @loc c_api.hydro:997
+        // @loc c_api.hydro:1007
             t0 := r_s0
             a0 := t0
             t0 := r_s3
             t0 += 84
             a1 := t0
             invoke types.span_ptr
-        .L139:
+        .L141:
         end
         ret
     end
 
-// @hydro-local milotic_set_value ctx *MiloticCtx c_api.hydro 1000 1 0 0 8 7
-// @hydro-local milotic_set_value node_id i32 c_api.hydro 1000 1 1 0 4 7
-// @hydro-local milotic_set_value val i32 c_api.hydro 1000 1 2 0 4 7
-// @loc c_api.hydro:1000
+// @hydro-local milotic_set_value ctx *MiloticCtx c_api.hydro 1010 1 0 0 8 7
+// @hydro-local milotic_set_value node_id i32 c_api.hydro 1010 1 1 0 4 7
+// @hydro-local milotic_set_value val i32 c_api.hydro 1010 1 2 0 4 7
+// @loc c_api.hydro:1010
 align 4
 milotic_set_value:
     do
@@ -6723,13 +6791,13 @@ milotic_set_value:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc c_api.hydro:1001
+        // @loc c_api.hydro:1011
             t0 := r_s0
             if t0 == 0 then
-                goto .L144
+                goto .L146
             end
             if r_s1 <s 0 then
-                goto .L144
+                goto .L146
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -6739,31 +6807,31 @@ milotic_set_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L143
+                goto .L145
             end
-            .L144:
-        // @loc c_api.hydro:1002
+            .L146:
+        // @loc c_api.hydro:1012
             t0 = 1
             r0 := t0
-            goto .L142
-            .L143:
-        // @loc c_api.hydro:1004
+            goto .L144
+            .L145:
+        // @loc c_api.hydro:1014
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             a2 := r_s2
             invoke types.set_value
-        // @loc c_api.hydro:1005
+        // @loc c_api.hydro:1015
             t0 = 0
             r0 := t0
-        .L142:
+        .L144:
         end
         ret
     end
 
-// @hydro-local milotic_get_value ctx const*MiloticCtx c_api.hydro 1008 1 0 0 8 7
-// @hydro-local milotic_get_value node_id i32 c_api.hydro 1008 1 1 0 4 7
-// @loc c_api.hydro:1008
+// @hydro-local milotic_get_value ctx const*MiloticCtx c_api.hydro 1018 1 0 0 8 7
+// @hydro-local milotic_get_value node_id i32 c_api.hydro 1018 1 1 0 4 7
+// @loc c_api.hydro:1018
 align 4
 milotic_get_value:
     do
@@ -6775,13 +6843,13 @@ milotic_get_value:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc c_api.hydro:1009
+        // @loc c_api.hydro:1019
             t0 := r_s0
             if t0 == 0 then
-                goto .L147
+                goto .L149
             end
             if r_s1 <s 0 then
-                goto .L147
+                goto .L149
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -6791,14 +6859,14 @@ milotic_get_value:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L146
+                goto .L148
             end
-            .L147:
+            .L149:
             t0 = 0
             r0 := t0
-            goto .L145
-            .L146:
-        // @loc c_api.hydro:1010
+            goto .L147
+            .L148:
+        // @loc c_api.hydro:1020
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -6806,15 +6874,15 @@ milotic_get_value:
             t0 := r0
             t0 = smem32[t0 + 180]
             r0 := t0
-        .L145:
+        .L147:
         end
         ret
     end
 
-// @hydro-local milotic_set_checked ctx *MiloticCtx c_api.hydro 1013 1 0 0 8 7
-// @hydro-local milotic_set_checked node_id i32 c_api.hydro 1013 1 1 0 4 7
-// @hydro-local milotic_set_checked checked u32 c_api.hydro 1013 1 2 0 4 7
-// @loc c_api.hydro:1013
+// @hydro-local milotic_set_checked ctx *MiloticCtx c_api.hydro 1023 1 0 0 8 7
+// @hydro-local milotic_set_checked node_id i32 c_api.hydro 1023 1 1 0 4 7
+// @hydro-local milotic_set_checked checked u32 c_api.hydro 1023 1 2 0 4 7
+// @loc c_api.hydro:1023
 align 4
 milotic_set_checked:
     do
@@ -6828,13 +6896,13 @@ milotic_set_checked:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2:32 := r_s2:32
-        // @loc c_api.hydro:1014
+        // @loc c_api.hydro:1024
             t0 := r_s0
             if t0 == 0 then
-                goto .L150
+                goto .L152
             end
             if r_s1 <s 0 then
-                goto .L150
+                goto .L152
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -6844,21 +6912,21 @@ milotic_set_checked:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L149
+                goto .L151
             end
-            .L150:
-        // @loc c_api.hydro:1015
+            .L152:
+        // @loc c_api.hydro:1025
             t0 = 1
             r0 := t0
-            goto .L148
-            .L149:
-        // @loc c_api.hydro:1017
+            goto .L150
+            .L151:
+        // @loc c_api.hydro:1027
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             a2 := r_s2
             invoke types.set_checked
-        // @loc c_api.hydro:1018
+        // @loc c_api.hydro:1028
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -6866,17 +6934,17 @@ milotic_set_checked:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:1019
+        // @loc c_api.hydro:1029
             t0 = 0
             r0 := t0
-        .L148:
+        .L150:
         end
         ret
     end
 
-// @hydro-local milotic_get_checked ctx const*MiloticCtx c_api.hydro 1022 1 0 0 8 7
-// @hydro-local milotic_get_checked node_id i32 c_api.hydro 1022 1 1 0 4 7
-// @loc c_api.hydro:1022
+// @hydro-local milotic_get_checked ctx const*MiloticCtx c_api.hydro 1032 1 0 0 8 7
+// @hydro-local milotic_get_checked node_id i32 c_api.hydro 1032 1 1 0 4 7
+// @loc c_api.hydro:1032
 align 4
 milotic_get_checked:
     do
@@ -6888,13 +6956,13 @@ milotic_get_checked:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc c_api.hydro:1023
+        // @loc c_api.hydro:1033
             t0 := r_s0
             if t0 == 0 then
-                goto .L153
+                goto .L155
             end
             if r_s1 <s 0 then
-                goto .L153
+                goto .L155
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -6904,14 +6972,14 @@ milotic_get_checked:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L152
+                goto .L154
             end
-            .L153:
+            .L155:
             t0 = 0
             r0 := t0
-            goto .L151
-            .L152:
-        // @loc c_api.hydro:1024
+            goto .L153
+            .L154:
+        // @loc c_api.hydro:1034
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -6923,24 +6991,24 @@ milotic_get_checked:
             if t0 ~= 0 then
             t0 = 1
             r0 := t0
-            goto .L151
+            goto .L153
             end
-        // @loc c_api.hydro:1025
+        // @loc c_api.hydro:1035
             t0 = 0
             r0 := t0
-        .L151:
+        .L153:
         end
         ret
     end
 
-// @hydro-local milotic_add_class ctx *MiloticCtx c_api.hydro 1028 1 0 0 8 7
-// @hydro-local milotic_add_class node_id i32 c_api.hydro 1028 1 2 0 4 7
-// @hydro-local milotic_add_class cls_ptr const*u8 c_api.hydro 1028 1 1 0 8 7
-// @hydro-local milotic_add_class cls_len u64 c_api.hydro 1028 1 3 0 8 7
-// @hydro-local milotic_add_class slen u64 c_api.hydro 1030 1 4 0 8 6
-// @hydro-local milotic_add_class rc u32 c_api.hydro 1031 0 0 0 4 2
-// @hydro-local milotic_add_class changed bool c_api.hydro 1031 0 0 8 1 2
-// @loc c_api.hydro:1028
+// @hydro-local milotic_add_class ctx *MiloticCtx c_api.hydro 1038 1 0 0 8 7
+// @hydro-local milotic_add_class node_id i32 c_api.hydro 1038 1 2 0 4 7
+// @hydro-local milotic_add_class cls_ptr const*u8 c_api.hydro 1038 1 1 0 8 7
+// @hydro-local milotic_add_class cls_len u64 c_api.hydro 1038 1 3 0 8 7
+// @hydro-local milotic_add_class slen u64 c_api.hydro 1040 1 4 0 8 6
+// @hydro-local milotic_add_class rc u32 c_api.hydro 1041 0 0 0 4 2
+// @hydro-local milotic_add_class changed bool c_api.hydro 1041 0 0 8 1 2
+// @loc c_api.hydro:1038
 align 4
 milotic_add_class:
     do
@@ -6954,20 +7022,20 @@ milotic_add_class:
             r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
-        // @loc c_api.hydro:1029
+        // @loc c_api.hydro:1039
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L154
+            goto .L156
             end
-        // @loc c_api.hydro:1030
+        // @loc c_api.hydro:1040
             a0 := r_s1
             a1 := r_s3
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:1031
+        // @loc c_api.hydro:1041
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -6978,10 +7046,10 @@ milotic_add_class:
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
-        // @loc c_api.hydro:1032
+        // @loc c_api.hydro:1042
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-        // @loc c_api.hydro:1033
+        // @loc c_api.hydro:1043
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -6989,7 +7057,7 @@ milotic_add_class:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:1034
+        // @loc c_api.hydro:1044
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
@@ -6997,22 +7065,22 @@ milotic_add_class:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc c_api.hydro:1036
+        // @loc c_api.hydro:1046
             t0 = mem64[stack + frame.l5]
             r0 := t0
-        .L154:
+        .L156:
         end
         ret
     end
 
-// @hydro-local milotic_remove_class ctx *MiloticCtx c_api.hydro 1039 1 0 0 8 7
-// @hydro-local milotic_remove_class node_id i32 c_api.hydro 1039 1 2 0 4 7
-// @hydro-local milotic_remove_class cls_ptr const*u8 c_api.hydro 1039 1 1 0 8 7
-// @hydro-local milotic_remove_class cls_len u64 c_api.hydro 1039 1 3 0 8 7
-// @hydro-local milotic_remove_class slen u64 c_api.hydro 1041 1 4 0 8 6
-// @hydro-local milotic_remove_class rc u32 c_api.hydro 1042 0 0 0 4 2
-// @hydro-local milotic_remove_class changed bool c_api.hydro 1042 0 0 8 1 2
-// @loc c_api.hydro:1039
+// @hydro-local milotic_remove_class ctx *MiloticCtx c_api.hydro 1049 1 0 0 8 7
+// @hydro-local milotic_remove_class node_id i32 c_api.hydro 1049 1 2 0 4 7
+// @hydro-local milotic_remove_class cls_ptr const*u8 c_api.hydro 1049 1 1 0 8 7
+// @hydro-local milotic_remove_class cls_len u64 c_api.hydro 1049 1 3 0 8 7
+// @hydro-local milotic_remove_class slen u64 c_api.hydro 1051 1 4 0 8 6
+// @hydro-local milotic_remove_class rc u32 c_api.hydro 1052 0 0 0 4 2
+// @hydro-local milotic_remove_class changed bool c_api.hydro 1052 0 0 8 1 2
+// @loc c_api.hydro:1049
 align 4
 milotic_remove_class:
     do
@@ -7026,20 +7094,20 @@ milotic_remove_class:
             r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
-        // @loc c_api.hydro:1040
+        // @loc c_api.hydro:1050
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L155
+            goto .L157
             end
-        // @loc c_api.hydro:1041
+        // @loc c_api.hydro:1051
             a0 := r_s1
             a1 := r_s3
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:1042
+        // @loc c_api.hydro:1052
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -7050,10 +7118,10 @@ milotic_remove_class:
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
             mem64[stack + frame.l6] = r1
-        // @loc c_api.hydro:1043
+        // @loc c_api.hydro:1053
             t0 = mem64[stack + frame.l6]
             if t0 ~= 0 then
-        // @loc c_api.hydro:1044
+        // @loc c_api.hydro:1054
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -7061,7 +7129,7 @@ milotic_remove_class:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:1045
+        // @loc c_api.hydro:1055
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
@@ -7069,18 +7137,18 @@ milotic_remove_class:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
-        // @loc c_api.hydro:1047
+        // @loc c_api.hydro:1057
             t0 = mem64[stack + frame.l5]
             r0 := t0
-        .L155:
+        .L157:
         end
         ret
     end
 
-// @hydro-local milotic_set_disabled ctx *MiloticCtx c_api.hydro 1050 1 0 0 8 7
-// @hydro-local milotic_set_disabled node_id i32 c_api.hydro 1050 1 1 0 4 7
-// @hydro-local milotic_set_disabled disabled u32 c_api.hydro 1050 1 2 0 4 7
-// @loc c_api.hydro:1050
+// @hydro-local milotic_set_disabled ctx *MiloticCtx c_api.hydro 1060 1 0 0 8 7
+// @hydro-local milotic_set_disabled node_id i32 c_api.hydro 1060 1 1 0 4 7
+// @hydro-local milotic_set_disabled disabled u32 c_api.hydro 1060 1 2 0 4 7
+// @loc c_api.hydro:1060
 align 4
 milotic_set_disabled:
     do
@@ -7094,13 +7162,13 @@ milotic_set_disabled:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2:32 := r_s2:32
-        // @loc c_api.hydro:1051
+        // @loc c_api.hydro:1061
             t0 := r_s0
             if t0 == 0 then
-                goto .L158
+                goto .L160
             end
             if r_s1 <s 0 then
-                goto .L158
+                goto .L160
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -7110,21 +7178,21 @@ milotic_set_disabled:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L157
+                goto .L159
             end
-            .L158:
-        // @loc c_api.hydro:1052
+            .L160:
+        // @loc c_api.hydro:1062
             t0 = 1
             r0 := t0
-            goto .L156
-            .L157:
-        // @loc c_api.hydro:1054
+            goto .L158
+            .L159:
+        // @loc c_api.hydro:1064
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             a2 := r_s2
             invoke types.set_disabled
-        // @loc c_api.hydro:1055
+        // @loc c_api.hydro:1065
             t0 := r_s0
             t1 = 9432
             t0 += t1
@@ -7132,20 +7200,20 @@ milotic_set_disabled:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:1056
+        // @loc c_api.hydro:1066
             t0 = 0
             r0 := t0
-        .L156:
+        .L158:
         end
         ret
     end
 
-// @hydro-local milotic_set_icon ctx *MiloticCtx c_api.hydro 1059 1 0 0 8 7
-// @hydro-local milotic_set_icon node_id i32 c_api.hydro 1059 1 2 0 4 7
-// @hydro-local milotic_set_icon icon_ptr const*u8 c_api.hydro 1059 1 1 0 8 7
-// @hydro-local milotic_set_icon icon_len u64 c_api.hydro 1059 1 3 0 8 7
-// @hydro-local milotic_set_icon slen u64 c_api.hydro 1061 1 4 0 8 6
-// @loc c_api.hydro:1059
+// @hydro-local milotic_set_icon ctx *MiloticCtx c_api.hydro 1069 1 0 0 8 7
+// @hydro-local milotic_set_icon node_id i32 c_api.hydro 1069 1 2 0 4 7
+// @hydro-local milotic_set_icon icon_ptr const*u8 c_api.hydro 1069 1 1 0 8 7
+// @hydro-local milotic_set_icon icon_len u64 c_api.hydro 1069 1 3 0 8 7
+// @hydro-local milotic_set_icon slen u64 c_api.hydro 1071 1 4 0 8 6
+// @loc c_api.hydro:1069
 align 4
 milotic_set_icon:
     do
@@ -7159,37 +7227,37 @@ milotic_set_icon:
             r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
-        // @loc c_api.hydro:1060
+        // @loc c_api.hydro:1070
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L159
+            goto .L161
             end
-        // @loc c_api.hydro:1061
+        // @loc c_api.hydro:1071
             a0 := r_s1
             a1 := r_s3
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:1062
+        // @loc c_api.hydro:1072
             t0 := r_s0
             a0 := t0
             a1 := r_s2
             a2 := r_s1
             a3 := r_s4
             invoke types.set_icon
-        .L159:
+        .L161:
         end
         ret
     end
 
-// @hydro-local milotic_set_tooltip ctx *MiloticCtx c_api.hydro 1065 1 0 0 8 7
-// @hydro-local milotic_set_tooltip node_id i32 c_api.hydro 1065 1 2 0 4 7
-// @hydro-local milotic_set_tooltip tip_ptr const*u8 c_api.hydro 1065 1 1 0 8 7
-// @hydro-local milotic_set_tooltip tip_len u64 c_api.hydro 1065 1 3 0 8 7
-// @hydro-local milotic_set_tooltip slen u64 c_api.hydro 1067 1 4 0 8 6
-// @loc c_api.hydro:1065
+// @hydro-local milotic_set_tooltip ctx *MiloticCtx c_api.hydro 1075 1 0 0 8 7
+// @hydro-local milotic_set_tooltip node_id i32 c_api.hydro 1075 1 2 0 4 7
+// @hydro-local milotic_set_tooltip tip_ptr const*u8 c_api.hydro 1075 1 1 0 8 7
+// @hydro-local milotic_set_tooltip tip_len u64 c_api.hydro 1075 1 3 0 8 7
+// @hydro-local milotic_set_tooltip slen u64 c_api.hydro 1077 1 4 0 8 6
+// @loc c_api.hydro:1075
 align 4
 milotic_set_tooltip:
     do
@@ -7203,38 +7271,38 @@ milotic_set_tooltip:
             r_s2 = sext32(r_s2)
             r_s1 := a2
             r_s3 := a3
-        // @loc c_api.hydro:1066
+        // @loc c_api.hydro:1076
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L160
+            goto .L162
             end
-        // @loc c_api.hydro:1067
+        // @loc c_api.hydro:1077
             a0 := r_s1
             a1 := r_s3
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:1068
+        // @loc c_api.hydro:1078
             t0 := r_s0
             a0 := t0
             a1 := r_s2
             a2 := r_s1
             a3 := r_s4
             invoke types.set_tooltip
-        .L160:
+        .L162:
         end
         ret
     end
 
-// @hydro-local milotic_set_handler ctx *MiloticCtx c_api.hydro 1071 1 0 0 8 7
-// @hydro-local milotic_set_handler node_id i32 c_api.hydro 1071 1 2 0 4 7
-// @hydro-local milotic_set_handler which u32 c_api.hydro 1071 1 3 0 4 7
-// @hydro-local milotic_set_handler handler_ptr const*u8 c_api.hydro 1071 1 1 0 8 7
-// @hydro-local milotic_set_handler handler_len u64 c_api.hydro 1071 1 4 0 8 7
-// @hydro-local milotic_set_handler slen u64 c_api.hydro 1073 0 0 0 8 2
-// @loc c_api.hydro:1071
+// @hydro-local milotic_set_handler ctx *MiloticCtx c_api.hydro 1081 1 0 0 8 7
+// @hydro-local milotic_set_handler node_id i32 c_api.hydro 1081 1 2 0 4 7
+// @hydro-local milotic_set_handler which u32 c_api.hydro 1081 1 3 0 4 7
+// @hydro-local milotic_set_handler handler_ptr const*u8 c_api.hydro 1081 1 1 0 8 7
+// @hydro-local milotic_set_handler handler_len u64 c_api.hydro 1081 1 4 0 8 7
+// @hydro-local milotic_set_handler slen u64 c_api.hydro 1083 0 0 0 8 2
+// @loc c_api.hydro:1081
 align 4
 milotic_set_handler:
     do
@@ -7257,20 +7325,20 @@ milotic_set_handler:
             r_s3 := a2
             r_s3:32 := r_s3:32
             r_s1 := a3
-        // @loc c_api.hydro:1072
+        // @loc c_api.hydro:1082
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L161
+            goto .L163
             end
-        // @loc c_api.hydro:1073
+        // @loc c_api.hydro:1083
             a0 := r_s1
             a1 := r_s4
             invoke resolve_len_or_cstr
             t0 := r0
             mem64[stack + frame.l5] = t0
-        // @loc c_api.hydro:1074
+        // @loc c_api.hydro:1084
             t0 := r_s0
             a0 := t0
             a1 := r_s2
@@ -7285,18 +7353,18 @@ milotic_set_handler:
                 mov x4, @t0
             end
             invoke types.set_handler
-        .L161:
+        .L163:
         end
         ret
     end
 
-// @hydro-local milotic_set_active_child ctx *MiloticCtx c_api.hydro 1077 1 0 0 8 7
-// @hydro-local milotic_set_active_child stack_id i32 c_api.hydro 1077 1 3 0 4 7
-// @hydro-local milotic_set_active_child child_id_ptr const*u8 c_api.hydro 1077 1 1 0 8 7
-// @hydro-local milotic_set_active_child child_id_len u64 c_api.hydro 1077 1 4 0 8 7
-// @hydro-local milotic_set_active_child slen u64 c_api.hydro 1079 0 0 0 8 2
-// @hydro-local milotic_set_active_child rc u32 c_api.hydro 1080 1 2 0 4 6
-// @loc c_api.hydro:1077
+// @hydro-local milotic_set_active_child ctx *MiloticCtx c_api.hydro 1087 1 0 0 8 7
+// @hydro-local milotic_set_active_child stack_id i32 c_api.hydro 1087 1 3 0 4 7
+// @hydro-local milotic_set_active_child child_id_ptr const*u8 c_api.hydro 1087 1 1 0 8 7
+// @hydro-local milotic_set_active_child child_id_len u64 c_api.hydro 1087 1 4 0 8 7
+// @hydro-local milotic_set_active_child slen u64 c_api.hydro 1089 0 0 0 8 2
+// @hydro-local milotic_set_active_child rc u32 c_api.hydro 1090 1 2 0 4 6
+// @loc c_api.hydro:1087
 align 4
 milotic_set_active_child:
     do
@@ -7310,20 +7378,20 @@ milotic_set_active_child:
             r_s3 = sext32(r_s3)
             r_s1 := a2
             r_s4 := a3
-        // @loc c_api.hydro:1078
+        // @loc c_api.hydro:1088
             t0 := r_s0
             if t0 == 0 then
             t0 = 1
             r0 := t0
-            goto .L162
+            goto .L164
             end
-        // @loc c_api.hydro:1079
+        // @loc c_api.hydro:1089
             a0 := r_s1
             a1 := r_s4
             invoke resolve_len_or_cstr
             t0 := r0
             mem64[stack + frame.l4] = t0
-        // @loc c_api.hydro:1080
+        // @loc c_api.hydro:1090
             t0 := r_s0
             a0 := t0
             a1 := r_s3
@@ -7333,16 +7401,16 @@ milotic_set_active_child:
             t0 := r0
             t0:32 := t0:32
             r_s2 := t0
-        // @loc c_api.hydro:1081
+        // @loc c_api.hydro:1091
             if r_s2 == 0 then
-        // @loc c_api.hydro:1082
+        // @loc c_api.hydro:1092
             t0 := r_s0
             t0 += 129
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-        // @loc c_api.hydro:1083
+        // @loc c_api.hydro:1093
             t0 := r_s0
             t0 += 200
             mem64[stack + frame.e0] = t0
@@ -7350,18 +7418,18 @@ milotic_set_active_child:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
-        // @loc c_api.hydro:1085
+        // @loc c_api.hydro:1095
             t0 := r_s2
             r0 := t0
-        .L162:
+        .L164:
         end
         ret
     end
 
-// @hydro-local milotic_focus ctx *MiloticCtx c_api.hydro 1088 1 0 0 8 7
-// @hydro-local milotic_focus node_id i32 c_api.hydro 1088 1 1 0 4 7
-// @hydro-local milotic_focus n const*types.Node c_api.hydro 1094 1 2 0 8 6
-// @loc c_api.hydro:1088
+// @hydro-local milotic_focus ctx *MiloticCtx c_api.hydro 1098 1 0 0 8 7
+// @hydro-local milotic_focus node_id i32 c_api.hydro 1098 1 1 0 4 7
+// @hydro-local milotic_focus n const*types.Node c_api.hydro 1104 1 2 0 8 6
+// @loc c_api.hydro:1098
 align 4
 milotic_focus:
     do
@@ -7373,16 +7441,16 @@ milotic_focus:
             r_s0 := a0
             r_s1 := a1
             r_s1 = sext32(r_s1)
-        // @loc c_api.hydro:1089
+        // @loc c_api.hydro:1099
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L163
+            goto .L165
             end
-        // @loc c_api.hydro:1090
+        // @loc c_api.hydro:1100
             if r_s1 <s 0 then
-                goto .L165
+                goto .L167
             end
             t0 := r_s1
             t0:32 := t0:32
@@ -7392,10 +7460,10 @@ milotic_focus:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L164
+                goto .L166
             end
-            .L165:
-        // @loc c_api.hydro:1091
+            .L167:
+        // @loc c_api.hydro:1101
             t0 := r_s0
             a0 := t0
             t0 = 1
@@ -7403,53 +7471,53 @@ milotic_focus:
             t0 = sext32(t0)
             a1 := t0
             invoke milotic.set_focus
-        // @loc c_api.hydro:1092
+        // @loc c_api.hydro:1102
             t0 = 0
             r0 := t0
-            goto .L163
-            .L164:
-        // @loc c_api.hydro:1094
+            goto .L165
+            .L166:
+        // @loc c_api.hydro:1104
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             invoke types.node_const
             t0 := r0
             r_s2 := t0
-        // @loc c_api.hydro:1095
+        // @loc c_api.hydro:1105
             t0 = mem8[r_s2 + 24]
             if t0 == 0 then
-                goto .L167
+                goto .L169
             end
             t0 = mem8[r_s2 + 26]
             t1 = 16
             t0 &= t1
             if t0 == 0 then
-                goto .L166
+                goto .L168
             end
-            .L167:
-        // @loc c_api.hydro:1096
+            .L169:
+        // @loc c_api.hydro:1106
             t0 = 0
             r0 := t0
-            goto .L163
-            .L166:
-        // @loc c_api.hydro:1098
+            goto .L165
+            .L168:
+        // @loc c_api.hydro:1108
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             invoke milotic.set_focus
-        // @loc c_api.hydro:1099
+        // @loc c_api.hydro:1109
             t0 = 1
             r0 := t0
-        .L163:
+        .L165:
         end
         ret
     end
 
-// @hydro-local milotic_get_node_rect ctx const*MiloticCtx c_api.hydro 1102 1 2 0 8 7
-// @hydro-local milotic_get_node_rect node_id i32 c_api.hydro 1102 1 3 0 4 7
-// @hydro-local milotic_get_node_rect out_rect *MiloticRect c_api.hydro 1102 1 0 0 8 7
-// @hydro-local milotic_get_node_rect n const*types.Node c_api.hydro 1105 1 1 0 8 6
-// @loc c_api.hydro:1102
+// @hydro-local milotic_get_node_rect ctx const*MiloticCtx c_api.hydro 1112 1 2 0 8 7
+// @hydro-local milotic_get_node_rect node_id i32 c_api.hydro 1112 1 3 0 4 7
+// @hydro-local milotic_get_node_rect out_rect *MiloticRect c_api.hydro 1112 1 0 0 8 7
+// @hydro-local milotic_get_node_rect n const*types.Node c_api.hydro 1115 1 1 0 8 6
+// @loc c_api.hydro:1112
 align 4
 milotic_get_node_rect:
     do
@@ -7462,23 +7530,23 @@ milotic_get_node_rect:
             r_s3 := a1
             r_s3 = sext32(r_s3)
             r_s0 := a2
-        // @loc c_api.hydro:1103
+        // @loc c_api.hydro:1113
             t0 := r_s2
             if t0 == 0 then
-                goto .L170
+                goto .L172
             end
             t0 := r_s0
             if t0 ~= 0 then
-                goto .L169
+                goto .L171
             end
-            .L170:
+            .L172:
             t0 = 0
             r0 := t0
-            goto .L168
-            .L169:
-        // @loc c_api.hydro:1104
+            goto .L170
+            .L171:
+        // @loc c_api.hydro:1114
             if r_s3 <s 0 then
-                goto .L172
+                goto .L174
             end
             t0 := r_s3
             t0:32 := t0:32
@@ -7488,59 +7556,59 @@ milotic_get_node_rect:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
-                goto .L171
+                goto .L173
             end
-            .L172:
+            .L174:
             t0 = 0
             r0 := t0
-            goto .L168
-            .L171:
-        // @loc c_api.hydro:1105
+            goto .L170
+            .L173:
+        // @loc c_api.hydro:1115
             t0 := r_s2
             a0 := t0
             a1 := r_s3
             invoke types.node_const
             t0 := r0
             r_s1 := t0
-        // @loc c_api.hydro:1106
+        // @loc c_api.hydro:1116
             t0 = mem8[r_s1 + 24]
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L168
+            goto .L170
             end
-        // @loc c_api.hydro:1107
+        // @loc c_api.hydro:1117
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0]
             mem32[r_s0] = t0
-        // @loc c_api.hydro:1108
+        // @loc c_api.hydro:1118
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0 + 4]
             mem32[r_s0 + 4] = t0
-        // @loc c_api.hydro:1109
+        // @loc c_api.hydro:1119
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0 + 8]
             mem32[r_s0 + 8] = t0
-        // @loc c_api.hydro:1110
+        // @loc c_api.hydro:1120
             t0 := r_s1
             t0 += 260
             t0 = smem32[t0 + 12]
             mem32[r_s0 + 12] = t0
-        // @loc c_api.hydro:1111
+        // @loc c_api.hydro:1121
             t0 = 1
             r0 := t0
-        .L168:
+        .L170:
         end
         ret
     end
 
-// @hydro-local milotic_scroll_to ctx *MiloticCtx c_api.hydro 1114 1 0 0 8 7
-// @hydro-local milotic_scroll_to node_id i32 c_api.hydro 1114 1 1 0 4 7
-// @hydro-local milotic_scroll_to scroll_y_pt i32 c_api.hydro 1114 1 2 0 4 7
-// @loc c_api.hydro:1114
+// @hydro-local milotic_scroll_to ctx *MiloticCtx c_api.hydro 1124 1 0 0 8 7
+// @hydro-local milotic_scroll_to node_id i32 c_api.hydro 1124 1 1 0 4 7
+// @hydro-local milotic_scroll_to scroll_y_pt i32 c_api.hydro 1124 1 2 0 4 7
+// @loc c_api.hydro:1124
 align 4
 milotic_scroll_to:
     do
@@ -7554,26 +7622,26 @@ milotic_scroll_to:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc c_api.hydro:1115
+        // @loc c_api.hydro:1125
             t0 := r_s0
             if t0 == 0 then
-            goto .L173
+            goto .L175
             end
-        // @loc c_api.hydro:1116
+        // @loc c_api.hydro:1126
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             a2 := r_s2
             invoke milotic.scroll_to
-        .L173:
+        .L175:
         end
         ret
     end
 
-// @hydro-local milotic_menu_begin ctx *MiloticCtx c_api.hydro 1123 1 0 0 8 7
-// @hydro-local milotic_menu_begin x_pt i32 c_api.hydro 1123 1 1 0 4 7
-// @hydro-local milotic_menu_begin y_pt i32 c_api.hydro 1123 1 2 0 4 7
-// @loc c_api.hydro:1123
+// @hydro-local milotic_menu_begin ctx *MiloticCtx c_api.hydro 1133 1 0 0 8 7
+// @hydro-local milotic_menu_begin x_pt i32 c_api.hydro 1133 1 1 0 4 7
+// @hydro-local milotic_menu_begin y_pt i32 c_api.hydro 1133 1 2 0 4 7
+// @loc c_api.hydro:1133
 align 4
 milotic_menu_begin:
     do
@@ -7587,33 +7655,33 @@ milotic_menu_begin:
             r_s1 = sext32(r_s1)
             r_s2 := a2
             r_s2 = sext32(r_s2)
-        // @loc c_api.hydro:1124
+        // @loc c_api.hydro:1134
             t0 := r_s0
             if t0 == 0 then
-            goto .L174
+            goto .L176
             end
-        // @loc c_api.hydro:1125
+        // @loc c_api.hydro:1135
             t0 := r_s0
             a0 := t0
             a1 := r_s1
             a2 := r_s2
             invoke types.menu_begin
-        .L174:
+        .L176:
         end
         ret
     end
 
-// @hydro-local milotic_menu_add_item ctx *MiloticCtx c_api.hydro 1128 1 0 0 8 7
-// @hydro-local milotic_menu_add_item label_ptr const*u8 c_api.hydro 1128 1 1 0 8 7
-// @hydro-local milotic_menu_add_item label_len u64 c_api.hydro 1128 0 0 0 8 3
-// @hydro-local milotic_menu_add_item cb_ptr const*u8 c_api.hydro 1128 1 2 0 8 7
-// @hydro-local milotic_menu_add_item cb_len u64 c_api.hydro 1128 0 0 8 8 3
-// @hydro-local milotic_menu_add_item flags u32 c_api.hydro 1128 1 3 0 4 7
-// @hydro-local milotic_menu_add_item ll u64 c_api.hydro 1130 1 4 0 8 6
-// @hydro-local milotic_menu_add_item cl u64 c_api.hydro 1131 0 0 16 8 2
-// @hydro-local milotic_menu_add_item kind u8 c_api.hydro 1132 0 0 24 1 2
-// @hydro-local milotic_menu_add_item sp types.MenuItemSpec c_api.hydro 1136 0 0 32 88 2
-// @loc c_api.hydro:1128
+// @hydro-local milotic_menu_add_item ctx *MiloticCtx c_api.hydro 1138 1 0 0 8 7
+// @hydro-local milotic_menu_add_item label_ptr const*u8 c_api.hydro 1138 1 1 0 8 7
+// @hydro-local milotic_menu_add_item label_len u64 c_api.hydro 1138 0 0 0 8 3
+// @hydro-local milotic_menu_add_item cb_ptr const*u8 c_api.hydro 1138 1 2 0 8 7
+// @hydro-local milotic_menu_add_item cb_len u64 c_api.hydro 1138 0 0 8 8 3
+// @hydro-local milotic_menu_add_item flags u32 c_api.hydro 1138 1 3 0 4 7
+// @hydro-local milotic_menu_add_item ll u64 c_api.hydro 1140 1 4 0 8 6
+// @hydro-local milotic_menu_add_item cl u64 c_api.hydro 1141 0 0 16 8 2
+// @hydro-local milotic_menu_add_item kind u8 c_api.hydro 1142 0 0 24 1 2
+// @hydro-local milotic_menu_add_item sp types.MenuItemSpec c_api.hydro 1146 0 0 32 88 2
+// @loc c_api.hydro:1138
 align 4
 milotic_menu_add_item:
     do
@@ -7640,52 +7708,52 @@ milotic_menu_add_item:
             r_s1 := a1
             mem64[stack + frame.l2] = a2
             r_s2 := a3
-        // @loc c_api.hydro:1129
+        // @loc c_api.hydro:1139
             t0 := r_s0
             if t0 == 0 then
-            goto .L175
+            goto .L177
             end
-        // @loc c_api.hydro:1130
+        // @loc c_api.hydro:1140
             a0 := r_s1
             a1 = mem64[stack + frame.l2]
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:1131
+        // @loc c_api.hydro:1141
             a0 := r_s2
             a1 = mem64[stack + frame.l4]
             invoke resolve_len_or_cstr
             t0 := r0
             mem64[stack + frame.l7] = t0
-        // @loc c_api.hydro:1132
+        // @loc c_api.hydro:1142
             t0 = 0
             mem64[stack + frame.l8] = t0
-        // @loc c_api.hydro:1133
+        // @loc c_api.hydro:1143
             if r_s4 ~= 0 then
-                goto .L176
+                goto .L178
             end
             t0 := r_s3
             t1 = 32768
             t0 &= t1
             if t0 == 0 then
-                goto .L176
+                goto .L178
             end
-        // @loc c_api.hydro:1134
+        // @loc c_api.hydro:1144
             t0 = 1
             mem64[stack + frame.l8] = t0
-            .L176:
-        // @loc c_api.hydro:1136
+            .L178:
+        // @loc c_api.hydro:1146
             addr_stack @t0, frame.l9
             mem64[stack + frame.e0] = t0
             a0 = 0
             t0 = mem64[stack + frame.e0]
             t1 = 88
-            .L177:
+            .L179:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L177
+                goto .L179
             end
             t0 = mem64[stack + frame.l8]
             t1 = mem64[stack + frame.e0]
@@ -7713,20 +7781,20 @@ milotic_menu_add_item:
             t1 = mem64[stack + frame.e0]
             t1 += 64
             mem64[t1] = t0
-        // @loc c_api.hydro:1145
+        // @loc c_api.hydro:1155
             t0 := r_s0
             a0 := t0
             addr_stack @t0, frame.l9
             a1 := t0
             invoke types.menu_add_item
             t0 := r0
-        .L175:
+        .L177:
         end
         ret
     end
 
-// @hydro-local milotic_menu_finish ctx *MiloticCtx c_api.hydro 1148 1 0 0 8 7
-// @loc c_api.hydro:1148
+// @hydro-local milotic_menu_finish ctx *MiloticCtx c_api.hydro 1158 1 0 0 8 7
+// @loc c_api.hydro:1158
 align 4
 milotic_menu_finish:
     do
@@ -7736,22 +7804,22 @@ milotic_menu_finish:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:1149
+        // @loc c_api.hydro:1159
             t0 := r_s0
             if t0 == 0 then
-            goto .L178
+            goto .L180
             end
-        // @loc c_api.hydro:1150
+        // @loc c_api.hydro:1160
             t0 := r_s0
             a0 := t0
             invoke types.menu_finish
-        .L178:
+        .L180:
         end
         ret
     end
 
-// @hydro-local milotic_menu_dismiss ctx *MiloticCtx c_api.hydro 1153 1 0 0 8 7
-// @loc c_api.hydro:1153
+// @hydro-local milotic_menu_dismiss ctx *MiloticCtx c_api.hydro 1163 1 0 0 8 7
+// @loc c_api.hydro:1163
 align 4
 milotic_menu_dismiss:
     do
@@ -7761,26 +7829,26 @@ milotic_menu_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:1154
+        // @loc c_api.hydro:1164
             t0 := r_s0
             if t0 == 0 then
-            goto .L179
+            goto .L181
             end
-        // @loc c_api.hydro:1155
+        // @loc c_api.hydro:1165
             t0 := r_s0
             a0 := t0
             invoke types.menu_dismiss
-        .L179:
+        .L181:
         end
         ret
     end
 
-// @hydro-local milotic_popover_show ctx *MiloticCtx c_api.hydro 1158 1 0 0 8 7
-// @hydro-local milotic_popover_show node_id i32 c_api.hydro 1158 1 1 0 4 7
-// @hydro-local milotic_popover_show anchor_id i32 c_api.hydro 1158 1 2 0 4 7
-// @hydro-local milotic_popover_show placement u32 c_api.hydro 1158 1 3 0 4 7
-// @hydro-local milotic_popover_show ps types.MenuPlaceSpec c_api.hydro 1160 0 0 0 44 2
-// @loc c_api.hydro:1158
+// @hydro-local milotic_popover_show ctx *MiloticCtx c_api.hydro 1168 1 0 0 8 7
+// @hydro-local milotic_popover_show node_id i32 c_api.hydro 1168 1 1 0 4 7
+// @hydro-local milotic_popover_show anchor_id i32 c_api.hydro 1168 1 2 0 4 7
+// @hydro-local milotic_popover_show placement u32 c_api.hydro 1168 1 3 0 4 7
+// @hydro-local milotic_popover_show ps types.MenuPlaceSpec c_api.hydro 1170 0 0 0 44 2
+// @loc c_api.hydro:1168
 align 4
 milotic_popover_show:
     do
@@ -7796,12 +7864,12 @@ milotic_popover_show:
             r_s2 = sext32(r_s2)
             r_s3 := a3
             r_s3:32 := r_s3:32
-        // @loc c_api.hydro:1159
+        // @loc c_api.hydro:1169
             t0 := r_s0
             if t0 == 0 then
-            goto .L180
+            goto .L182
             end
-        // @loc c_api.hydro:1160
+        // @loc c_api.hydro:1170
             addr_stack @t0, frame.l4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7838,7 +7906,7 @@ milotic_popover_show:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem32[t1] = t0
-        // @loc c_api.hydro:1169
+        // @loc c_api.hydro:1179
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -7854,13 +7922,13 @@ milotic_popover_show:
                 mov x4, @t0
             end
             invoke types.popover_show
-        .L180:
+        .L182:
         end
         ret
     end
 
-// @hydro-local milotic_popover_dismiss ctx *MiloticCtx c_api.hydro 1172 1 0 0 8 7
-// @loc c_api.hydro:1172
+// @hydro-local milotic_popover_dismiss ctx *MiloticCtx c_api.hydro 1182 1 0 0 8 7
+// @loc c_api.hydro:1182
 align 4
 milotic_popover_dismiss:
     do
@@ -7870,28 +7938,28 @@ milotic_popover_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:1173
+        // @loc c_api.hydro:1183
             t0 := r_s0
             if t0 == 0 then
-            goto .L181
+            goto .L183
             end
-        // @loc c_api.hydro:1174
+        // @loc c_api.hydro:1184
             t0 := r_s0
             a0 := t0
             invoke types.popover_dismiss
-        .L181:
+        .L183:
         end
         ret
     end
 
-// @hydro-local milotic_dialog_open ctx *MiloticCtx c_api.hydro 1177 1 0 0 8 7
-// @hydro-local milotic_dialog_open title_cstr const*u8 c_api.hydro 1177 1 1 0 8 7
-// @hydro-local milotic_dialog_open body_cstr const*u8 c_api.hydro 1177 1 2 0 8 7
-// @hydro-local milotic_dialog_open confirm_cstr const*u8 c_api.hydro 1177 1 3 0 8 7
-// @hydro-local milotic_dialog_open cancel_cstr const*u8 c_api.hydro 1177 1 4 0 8 7
-// @hydro-local milotic_dialog_open destructive u32 c_api.hydro 1177 0 0 0 4 3
-// @hydro-local milotic_dialog_open ds types.DialogSpec c_api.hydro 1179 0 0 8 104 2
-// @loc c_api.hydro:1177
+// @hydro-local milotic_dialog_open ctx *MiloticCtx c_api.hydro 1187 1 0 0 8 7
+// @hydro-local milotic_dialog_open title_cstr const*u8 c_api.hydro 1187 1 1 0 8 7
+// @hydro-local milotic_dialog_open body_cstr const*u8 c_api.hydro 1187 1 2 0 8 7
+// @hydro-local milotic_dialog_open confirm_cstr const*u8 c_api.hydro 1187 1 3 0 8 7
+// @hydro-local milotic_dialog_open cancel_cstr const*u8 c_api.hydro 1187 1 4 0 8 7
+// @hydro-local milotic_dialog_open destructive u32 c_api.hydro 1187 0 0 0 4 3
+// @hydro-local milotic_dialog_open ds types.DialogSpec c_api.hydro 1189 0 0 8 104 2
+// @loc c_api.hydro:1187
 align 4
 milotic_dialog_open:
     do
@@ -7918,23 +7986,23 @@ milotic_dialog_open:
             r_s1 := a1
             r_s2 := a2
             r_s3 := a3
-        // @loc c_api.hydro:1178
+        // @loc c_api.hydro:1188
             t0 := r_s0
             if t0 == 0 then
-            goto .L182
+            goto .L184
             end
-        // @loc c_api.hydro:1179
+        // @loc c_api.hydro:1189
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             a0 = 0
             t0 = mem64[stack + frame.e0]
             t1 = 104
-            .L183:
+            .L185:
             mem64[t0] = a0
             t0 += 8
             t1 -= 8
             if t1 >=u 8 then
-                goto .L183
+                goto .L185
             end
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
@@ -7979,19 +8047,19 @@ milotic_dialog_open:
             t1 = mem64[stack + frame.e0]
             t1 += 96
             mem32[t1] = t0
-        // @loc c_api.hydro:1191
+        // @loc c_api.hydro:1201
             t0 := r_s0
             a0 := t0
             addr_stack @t0, frame.l6
             a1 := t0
             invoke types.dialog_show
-        .L182:
+        .L184:
         end
         ret
     end
 
-// @hydro-local milotic_dialog_dismiss ctx *MiloticCtx c_api.hydro 1194 1 0 0 8 7
-// @loc c_api.hydro:1194
+// @hydro-local milotic_dialog_dismiss ctx *MiloticCtx c_api.hydro 1204 1 0 0 8 7
+// @loc c_api.hydro:1204
 align 4
 milotic_dialog_dismiss:
     do
@@ -8001,28 +8069,28 @@ milotic_dialog_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:1195
+        // @loc c_api.hydro:1205
             t0 := r_s0
             if t0 == 0 then
-            goto .L184
+            goto .L186
             end
-        // @loc c_api.hydro:1196
+        // @loc c_api.hydro:1206
             t0 := r_s0
             a0 := t0
             invoke types.dialog_dismiss
-        .L184:
+        .L186:
         end
         ret
     end
 
-// @hydro-local milotic_chooser_open ctx *MiloticCtx c_api.hydro 1199 1 0 0 8 7
-// @hydro-local milotic_chooser_open mode u32 c_api.hydro 1199 1 3 0 4 7
-// @hydro-local milotic_chooser_open dir_ptr const*u8 c_api.hydro 1199 1 1 0 8 7
-// @hydro-local milotic_chooser_open dir_len u64 c_api.hydro 1199 1 4 0 8 7
-// @hydro-local milotic_chooser_open default_ptr const*u8 c_api.hydro 1199 1 2 0 8 7
-// @hydro-local milotic_chooser_open default_len u64 c_api.hydro 1199 0 0 0 8 3
-// @hydro-local milotic_chooser_open spec types.FileChooserSpec c_api.hydro 1201 0 0 8 56 2
-// @loc c_api.hydro:1199
+// @hydro-local milotic_chooser_open ctx *MiloticCtx c_api.hydro 1209 1 0 0 8 7
+// @hydro-local milotic_chooser_open mode u32 c_api.hydro 1209 1 3 0 4 7
+// @hydro-local milotic_chooser_open dir_ptr const*u8 c_api.hydro 1209 1 1 0 8 7
+// @hydro-local milotic_chooser_open dir_len u64 c_api.hydro 1209 1 4 0 8 7
+// @hydro-local milotic_chooser_open default_ptr const*u8 c_api.hydro 1209 1 2 0 8 7
+// @hydro-local milotic_chooser_open default_len u64 c_api.hydro 1209 0 0 0 8 3
+// @hydro-local milotic_chooser_open spec types.FileChooserSpec c_api.hydro 1211 0 0 8 56 2
+// @loc c_api.hydro:1209
 align 4
 milotic_chooser_open:
     do
@@ -8049,12 +8117,12 @@ milotic_chooser_open:
             r_s3:32 := r_s3:32
             r_s1 := a2
             r_s4 := a3
-        // @loc c_api.hydro:1200
+        // @loc c_api.hydro:1210
             t0 := r_s0
             if t0 == 0 then
-            goto .L185
+            goto .L187
             end
-        // @loc c_api.hydro:1201
+        // @loc c_api.hydro:1211
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8091,23 +8159,23 @@ milotic_chooser_open:
             t1 = mem64[stack + frame.e0]
             t1 += 32
             mem64[t1] = t0
-        // @loc c_api.hydro:1209
+        // @loc c_api.hydro:1219
             t0 := r_s0
             a0 := t0
             addr_stack @t0, frame.l6
             a1 := t0
             invoke types.file_chooser_open
-        .L185:
+        .L187:
         end
         ret
     end
 
-// @hydro-local milotic_chooser_add_entry ctx *MiloticCtx c_api.hydro 1212 1 0 0 8 7
-// @hydro-local milotic_chooser_add_entry name_ptr const*u8 c_api.hydro 1212 1 1 0 8 7
-// @hydro-local milotic_chooser_add_entry name_len u64 c_api.hydro 1212 1 2 0 8 7
-// @hydro-local milotic_chooser_add_entry is_dir u32 c_api.hydro 1212 1 3 0 4 7
-// @hydro-local milotic_chooser_add_entry slen u64 c_api.hydro 1214 1 4 0 8 6
-// @loc c_api.hydro:1212
+// @hydro-local milotic_chooser_add_entry ctx *MiloticCtx c_api.hydro 1222 1 0 0 8 7
+// @hydro-local milotic_chooser_add_entry name_ptr const*u8 c_api.hydro 1222 1 1 0 8 7
+// @hydro-local milotic_chooser_add_entry name_len u64 c_api.hydro 1222 1 2 0 8 7
+// @hydro-local milotic_chooser_add_entry is_dir u32 c_api.hydro 1222 1 3 0 4 7
+// @hydro-local milotic_chooser_add_entry slen u64 c_api.hydro 1224 1 4 0 8 6
+// @loc c_api.hydro:1222
 align 4
 milotic_chooser_add_entry:
     do
@@ -8121,20 +8189,20 @@ milotic_chooser_add_entry:
             r_s2 := a2
             r_s3 := a3
             r_s3:32 := r_s3:32
-        // @loc c_api.hydro:1213
+        // @loc c_api.hydro:1223
             t0 := r_s0
             if t0 == 0 then
             t0 = 0
             r0 := t0
-            goto .L186
+            goto .L188
             end
-        // @loc c_api.hydro:1214
+        // @loc c_api.hydro:1224
             a0 := r_s1
             a1 := r_s2
             invoke resolve_len_or_cstr
             t0 := r0
             r_s4 := t0
-        // @loc c_api.hydro:1215
+        // @loc c_api.hydro:1225
             t0 := r_s0
             a0 := t0
             a1 := r_s1
@@ -8145,18 +8213,18 @@ milotic_chooser_add_entry:
             if t0 ~= 0 then
             t0 = 1
             r0 := t0
-            goto .L186
+            goto .L188
             end
-        // @loc c_api.hydro:1216
+        // @loc c_api.hydro:1226
             t0 = 0
             r0 := t0
-        .L186:
+        .L188:
         end
         ret
     end
 
-// @hydro-local milotic_chooser_dismiss ctx *MiloticCtx c_api.hydro 1219 1 0 0 8 7
-// @loc c_api.hydro:1219
+// @hydro-local milotic_chooser_dismiss ctx *MiloticCtx c_api.hydro 1229 1 0 0 8 7
+// @loc c_api.hydro:1229
 align 4
 milotic_chooser_dismiss:
     do
@@ -8166,16 +8234,16 @@ milotic_chooser_dismiss:
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-        // @loc c_api.hydro:1220
+        // @loc c_api.hydro:1230
             t0 := r_s0
             if t0 == 0 then
-            goto .L187
+            goto .L189
             end
-        // @loc c_api.hydro:1221
+        // @loc c_api.hydro:1231
             t0 := r_s0
             a0 := t0
             invoke types.file_chooser_dismiss
-        .L187:
+        .L189:
         end
         ret
     end
@@ -8184,20 +8252,20 @@ end
 
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=3f718e923a9c4512503a472a16393c1b49038a42187a1bfd998bb4cee6df5ab6 target=portable
-// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=5a42bd566a84651a39691c96e791cf2d31d140ac88ccfd91389d2b39bbf05b4a
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=63f1d72d88090ab3d14a90c374f7632b68d6ac5728792b11783db819bd9aa47d
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=f2b7cefb9dab334784de535bc57f7e1d4c663960cb05e691a92c4fede115470e
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=374a1233b62bf3ad87907d07b6e162a1e9e05a25fb7ef0c23b830ce7980d410b
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=ed5b2da89e6d2736253a2fc714ae49d906539d4adc6de600ae91ea942974f126
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=ef4f8b27daca00c86df50297c57578078d656401b90c5c6953acd14bb2e91d75
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f4b866420a1e848f3f4db0d466710aa8e968967f728774b84ac88b40be7156c5
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=31eb0d3120b9761d7dd56964da5835e327dea5a828656642646104e757b1ba16
-// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9d82d99849f387b0b007dc4ba3f05e4b24f22d7114b99aae0284327313cebc52
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=ced974e245821227a5e06638b1a731a96b8f20e973079825e93ebfac5d246a91
+// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=ee4241d13e3084bad541280061134a14b67c2b8f055ab2e2dfc26d09e3cf7d6b
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415

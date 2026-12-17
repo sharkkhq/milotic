@@ -207,7 +207,6 @@ region rodata, alloc, align=16
     emit mcss.rodata
     emit mlay.rodata
     emit mprev.rodata
-    emit mren.rodata
     emit milotic.rodata
 end
 
@@ -315,6 +314,7 @@ milotic_paint_quads:
     emit mlay.text
     emit mprev.text
     emit mren.text
+    emit mren.rodata
     emit milotic.text
     emit capi.text
 end

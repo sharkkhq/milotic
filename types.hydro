@@ -2156,8 +2156,12 @@ region text
         end
         local x0: i32 = rx
         local y0: i32 = ry
-        local x1: i32 = rx + rw
-        local y1: i32 = ry + rh
+        local x1_64: i64 = (rx as i64) + (rw as i64)
+        local y1_64: i64 = (ry as i64) + (rh as i64)
+        if x1_64 > 0x7FFFFFFF then x1_64 = 0x7FFFFFFF end
+        if y1_64 > 0x7FFFFFFF then y1_64 = 0x7FFFFFFF end
+        local x1: i32 = x1_64 as i32
+        local y1: i32 = y1_64 as i32
         if x0 < 0 then x0 = 0 end
         if y0 < 0 then y0 = 0 end
         if x1 <= x0 or y1 <= y0 then
@@ -2365,6 +2369,17 @@ region text
     end
 
     export function add_node(tree: *Tree, parent_id: i32, tag: Tag): i32
+        if tag == Tag.None or (tag as u32) > (Tag.Viewport3D as u32) then
+            return -1
+        end
+        if parent_id >= 0 then
+            if (parent_id as u32) >= tree.node_count then
+                return -1
+            end
+            if node_const(tree, parent_id).tag == Tag.None then
+                return -1
+            end
+        end
         local id: i32 = -1
         if tree.free_head >= 0 and (tree.free_head as u32) < tree.node_count then
             id = tree.free_head
@@ -2566,6 +2581,9 @@ region text
             elseif tree.popover.anchor_node_id == cur then
                 tree.popover.anchor_node_id = -1
             end
+            if tree.menu.target_node == cur then
+                tree.menu.target_node = -1
+            end
             if (tree.graphs as u64) ~= 0 then
                 for gi in 0 ..< tree.graph_cap do
                     if tree.graphs[gi as u64].node_id == cur then
@@ -2573,6 +2591,18 @@ region text
                         tree.graphs[gi as u64].count = 0
                         tree.graphs[gi as u64].count2 = 0
                     end
+                end
+            end
+            if (tree.previews as u64) ~= 0 then
+                for pi in 0 ..< tree.preview_cap do
+                    if tree.previews[pi as u64].node_id == cur then
+                        tree.previews[pi as u64].node_id = -1
+                    end
+                end
+            end
+            for ui in 0 ..< 8 do
+                if tree.undo_ring[ui as u64].node_id == cur then
+                    tree.undo_ring[ui as u64].node_id = -1
                 end
             end
 
@@ -2608,6 +2638,9 @@ region text
                 max_end = span_max_end(max_end, &ln.tooltip)
             end
         end
+        // Preserve live event/clipboard string spans during tail reclamation
+        max_end = span_max_end(max_end, &tree.clip_span)
+        max_end = span_max_end(max_end, &tree.last_event.handler)
         if max_end < tree.str_used then
             tree.str_used = max_end
         end

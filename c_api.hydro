@@ -615,10 +615,13 @@ region text
         if (ctx as u64) == 0 or (pixels as u64) == 0 or width_px <= 0 or height_px <= 0 then
             return 0
         end
+        if stride_px < 0 or (stride_px > 0 and stride_px < width_px) then
+            return 0
+        end
         local to_rgba: bool = (flags & 1) ~= 0
         local preserve_bg: bool = (flags & 2) ~= 0
         local st_px: i32 = stride_px
-        if st_px < width_px then st_px = width_px end
+        if st_px == 0 then st_px = width_px end
 
         blit.surface_init(&ctx.surface, pixels, width_px as u32, height_px as u32, st_px as u32)
         ctx.paint_ctx.surface = &ctx.surface
@@ -654,12 +657,14 @@ region text
             for i in 0 ..< (cnt as u64) do
                 local rx0: i32 = ctx.tree.dirty_rects[i].x
                 local ry0: i32 = ctx.tree.dirty_rects[i].y
-                local rx1: i32 = rx0 + ctx.tree.dirty_rects[i].w
-                local ry1: i32 = ry0 + ctx.tree.dirty_rects[i].h
+                local rx1_64: i64 = (rx0 as i64) + (ctx.tree.dirty_rects[i].w as i64)
+                local ry1_64: i64 = (ry0 as i64) + (ctx.tree.dirty_rects[i].h as i64)
                 if rx0 < 0 then rx0 = 0 end
                 if ry0 < 0 then ry0 = 0 end
-                if rx1 > width_px then rx1 = width_px end
-                if ry1 > height_px then ry1 = height_px end
+                if rx1_64 > (width_px as i64) then rx1_64 = width_px as i64 end
+                if ry1_64 > (height_px as i64) then ry1_64 = height_px as i64 end
+                local rx1: i32 = rx1_64 as i32
+                local ry1: i32 = ry1_64 as i32
                 if rx0 < rx1 and ry0 < ry1 then
                     blit.set_clip(&ctx.surface, rx0, ry0, rx1, ry1)
                     milotic.paint(&ctx.tree, &ctx.paint_ctx)
@@ -719,6 +724,11 @@ region text
             media_node = ctx.paint_ctx.media_node,
             media_slots = ctx.paint_ctx.media_slots,
             media_slot_count = ctx.paint_ctx.media_slot_count,
+            atlases = ctx.paint_ctx.atlases,
+            atlas_count = ctx.paint_ctx.atlas_count,
+            skins = ctx.paint_ctx.skins,
+            skin_count = ctx.paint_ctx.skin_count,
+            preserve_bg = ctx.paint_ctx.preserve_bg,
             backend_kind = types.RENDER_BACKEND_GPU_QUADS,
             quad_batch = &batch,
             ..0,

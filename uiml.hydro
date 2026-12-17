@@ -237,7 +237,7 @@ region text
         return 0, 0
     end
 
-    // Parse signed integer from a byte slice
+    // Parse signed integer from a byte slice (saturating on overflow)
     function parse_i32(ptr: *const u8, len: u64): i32
         if len == 0 then
             return 0
@@ -248,15 +248,19 @@ region text
             neg = true
             i = 1
         end
-        local acc: i32 = 0
+        local acc: u64 = 0
         while i < len and is_digit(ptr[i]) do
-            acc = (acc * 10) + ((ptr[i] - '0') as i32)
+            if acc < 2147483648 then
+                acc = (acc * 10) + ((ptr[i] - '0') as u64)
+            end
             i += 1
         end
         if neg then
-            return -acc
+            if acc >= 2147483648 then return -2147483647 - 1 end
+            return (-(acc as i64)) as i32
         end
-        return acc
+        if acc > 2147483647 then return 2147483647 end
+        return acc as i32
     end
 
     // Parse 0.0..1.0 decimal fraction into 0..1000 integer permille
@@ -265,17 +269,19 @@ region text
             return 0
         end
         local i: u64 = 0
-        local whole: i32 = 0
+        local whole: u64 = 0
         while i < len and is_digit(ptr[i]) do
-            whole = (whole * 10) + ((ptr[i] - '0') as i32)
+            if whole <= 10 then
+                whole = (whole * 10) + ((ptr[i] - '0') as u64)
+            end
             i += 1
         end
-        local frac: i32 = 0
-        local scale: i32 = 100
+        local frac: u64 = 0
+        local scale: u64 = 100
         if i < len and ptr[i] == '.' then
             i += 1
             while i < len and is_digit(ptr[i]) and scale > 0 do
-                frac += ((ptr[i] - '0') as i32) * scale
+                frac += ((ptr[i] - '0') as u64) * scale
                 if scale == 100 then
                     scale = 10
                 elseif scale == 10 then
@@ -286,10 +292,9 @@ region text
                 i += 1
             end
         end
-        local res: i32 = (whole * 1000) + frac
-        if res < 0 then res = 0 end
+        local res: u64 = (whole * 1000) + frac
         if res > 1000 then res = 1000 end
-        return res
+        return res as i32
     end
 
     function push_arena_byte(tree: *types.Tree, b: u8): bool
@@ -810,11 +815,16 @@ region text
         tree.str_used = 0
         tree.root = -1
         tree.hovered_id = -1
+        tree.hovered_sub_idx = -1
+        tree.hovered_scroll_id = -1
+        tree.hovered_scroll_axis = 0
         tree.pressed_id = -1
         tree.focused_id = -1
         tree.header_id = -1
         tree.free_head = -1
         tree.tooltip_node_id = -1
+        tree.tooltip_pending_id = -1
+        tree.toast_node_id = -1
         tree.drag_node_id = -1
         tree.drag_offset = 0
         tree.drag_mode = types.DRAG_NONE
@@ -823,10 +833,42 @@ region text
         tree.last_click_node = -1
         tree.last_click_ms = 0
         tree.menu.visible = 0
+        tree.menu.target_node = -1
         tree.popover.visible = 0
         tree.popover.panel_node_id = -1
         tree.popover.anchor_node_id = -1
         tree.dialog.visible = 0
+        tree.chooser.visible = 0
+        tree.stripe_count = 0
+        tree.undo_head = 0
+        tree.undo_count = 0
+        tree.clip_span.off = 0
+        tree.clip_span.len = 0
+        tree.last_event.kind = types.EVENT_NONE
+        tree.last_event.node_id = -1
+        tree.last_event.handler.off = 0
+        tree.last_event.handler.len = 0
+        for si in 0 ..< types.MAX_SCROLL_ANIMS do
+            tree.scroll_anims[si as u64].node_id = -1
+            tree.scroll_anims[si as u64].active_sb = 0
+            tree.scroll_anims[si as u64].scroller.active = 0
+        end
+        for ci in 0 ..< types.MAX_CTRL_ANIMS do
+            tree.ctrl_anims[ci as u64].node_id = -1
+            tree.ctrl_anims[ci as u64].tw.flags = 0
+        end
+        if (tree.graphs as u64) ~= 0 then
+            for gi in 0 ..< tree.graph_cap do
+                tree.graphs[gi as u64].node_id = -1
+                tree.graphs[gi as u64].count = 0
+                tree.graphs[gi as u64].count2 = 0
+            end
+        end
+        if (tree.previews as u64) ~= 0 then
+            for pi in 0 ..< tree.preview_cap do
+                tree.previews[pi as u64].node_id = -1
+            end
+        end
         tree.dirty_full = 1
         tree.dirty_count = 0
 
@@ -865,6 +907,11 @@ region text
 
         local root_id, root_self = parse_open_tag(&p, -1)
         if p.err ~= types.OK then
+            tree.root = -1
+            tree.header_id = -1
+            tree.node_count = 0
+            tree.str_used = 0
+            tree.free_head = -1
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
                 out_diag.line = p.line
@@ -962,6 +1009,12 @@ region text
         end
 
         if p.err ~= types.OK then
+            // Roll back partial tree on syntax/limit failure so Tree stays clean & empty
+            tree.root = -1
+            tree.header_id = -1
+            tree.node_count = 0
+            tree.str_used = 0
+            tree.free_head = -1
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
                 out_diag.line = p.line
