@@ -32,10 +32,14 @@ _KAHLUA_LOCAL := $(firstword $(abspath $(wildcard \
 	../kahlua \
 	../../kahlua \
 	../../../user/kahlua)))
+_VAPOR_LOCAL := $(firstword $(abspath $(wildcard \
+	../vapor \
+	../../vapor)))
 
 GFX_DIR    ?= $(_GFX_LOCAL)
 VEX_DIR    ?= $(_VEX_LOCAL)
 KAHLUA_DIR ?= $(_KAHLUA_LOCAL)
+VAPOR_DIR  ?= $(_VAPOR_LOCAL)
 BUILD_DIR  ?= build
 CC         ?= cc
 AR         ?= ar
@@ -76,7 +80,7 @@ KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
 KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
 KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all desktop-app desktop-app-all test test-kahlua test-desktop example example-kahlua clean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all desktop-app desktop-app-all test test-kahlua test-desktop test-vapor example example-kahlua clean
 
 all: lib test
 
@@ -230,6 +234,11 @@ test-desktop: desktop-app-all
 	fi
 	@! cmp -s $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_x64_ssd.ppm
 	@echo "[PASS] Standalone desktop app verified across 5 native targets (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)"
+
+test-vapor: $(KLIB_A)
+	@test -n "$(VAPOR_DIR)" && test -f "$(VAPOR_DIR)/build/libvapor.a" || (echo "[FAIL] sharkkhq/vapor not built; set VAPOR_DIR=/path/to/vapor" >&2; exit 1)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include -I $(VAPOR_DIR)/include tests/vapor_milotic_test.c $(KLIB_A) $(VAPOR_DIR)/build/libvapor.a -o $(BUILD_DIR)/vapor_milotic_test
+	$(abspath $(BUILD_DIR))/vapor_milotic_test
 
 clean:
 	rm -rf $(BUILD_DIR)
