@@ -17257,7 +17257,7 @@ menu_finish:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l11: u64, l12: u64, l13: u64, l14: u8[32], l15: u8[32], l16: u64, l18: u64, l21: u8[16], e0: u64, e1: u64, e2: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l11: u64, l12: u64, l13: u64, l14: u8[32], l15: u8[32], l16: u64, l18: u64, l21: u8[16], e0: u64, e1: u64), outargs 48, align 16
             r_s0 := a0
         // @loc types.hydro:3595
             t0 := r_s0
@@ -17438,8 +17438,6 @@ menu_finish:
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
         // @loc types.hydro:3633
-            t0 = 28
-            mem64[stack + frame.e0] = t0
             t0 := r_s0
             t1 = 9433
             t0 += t1
@@ -17447,8 +17445,7 @@ menu_finish:
             t0 = sext32(t0)
             t0 <<= 1
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 28
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
@@ -17548,15 +17545,12 @@ menu_finish:
             t0 = mem8[r_s1 + 3]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = 7
-            mem64[stack + frame.e2] = t0
             t0 := r_s0
             t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e2]
+            t1 = 7
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -17611,15 +17605,12 @@ menu_finish:
             t0 = mem8[r_s1 + 5]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = 6
-            mem64[stack + frame.e2] = t0
             t0 := r_s0
             t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e2]
+            t1 = 6
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -17986,8 +17977,6 @@ menu_item_rect:
             goto .ret
             .L219:
         // @loc types.hydro:3717
-            t0 = 28
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = 9433
             t0 += t1
@@ -17995,8 +17984,7 @@ menu_item_rect:
             t0 = sext32(t0)
             t0 <<= 1
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 28
             t0 += t1
             t0 = sext32(t0)
             r_s3 := t0
@@ -18590,14 +18578,11 @@ dialog_layout:
             .L236:
             end
         // @loc types.hydro:3822
-            t0 = 18
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
             t1 = 3
             t0 *= t1
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 18
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
@@ -23155,7 +23140,7 @@ _hstr_15216:
     byte "OK", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=d9e24c3fe22b5a2cd8949d4e905677b3c94edb9b5f4b4eb693619ac75e0aa362 target=portable
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=124f166819a9743290039d4ad7828009b6ebf4cd4b9f90df9b683a56f5c3583c

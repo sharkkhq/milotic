@@ -1549,25 +1549,11 @@ bevel_width_bits:
             t0:32 := t0:32
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            t1 &= 31
-            if t1 >=u 16 then
-                t0 <<= 16
-                t1 -= 16
-            end
-            if t1 >=u 8 then
-                t0 <<= 8
-                t1 -= 8
-            end
-            if t1 >=u 4 then
-                t0 <<= 4
-                t1 -= 4
-            end
-            if t1 >=u 2 then
-                t0 <<= 2
-                t1 -= 2
-            end
-            if t1 >=u 1 then
-                t0 <<= 1
+            if_arch x86
+                mov ecx, @t1:32
+                shl @t0:32, cl
+            elseif_arch aarch64
+                lslv @t0:32, @t0:32, @t1:32
             end
             t0:32 := t0:32
             r0 := t0
@@ -7864,12 +7850,9 @@ format_i32:
             t0 -= t1
             mem64[stack + frame.l6] = t0
         // @loc render.hydro:957
-            t0 = 48
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 48
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s0 + r_s4] = t0
@@ -8745,13 +8728,10 @@ blit_skin_patch:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            movi @t0, 4278190080
-            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l30]
             movi @t1, 16777215
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            movi @t1, 4278190080
             t0 |= t1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
@@ -9328,13 +9308,10 @@ blit_skin_patch:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            movi @t0, 4278190080
-            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l59]
             t0 <<= 16
             t0:32 := t0:32
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            movi @t1, 4278190080
             t0 |= t1
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l60]
@@ -9838,13 +9815,10 @@ blit_skin_patch:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            movi @t0, 4278190080
-            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l80]
             t0 <<= 16
             t0:32 := t0:32
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            movi @t1, 4278190080
             t0 |= t1
             mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l81]
@@ -27592,25 +27566,11 @@ paint_widget_content:
             t0:32 := t0:32
             t1 := t0
             t0 = mem64[stack + frame.e1]
-            t1 &= 31
-            if t1 >=u 16 then
-                t0 <<= 16
-                t1 -= 16
-            end
-            if t1 >=u 8 then
-                t0 <<= 8
-                t1 -= 8
-            end
-            if t1 >=u 4 then
-                t0 <<= 4
-                t1 -= 4
-            end
-            if t1 >=u 2 then
-                t0 <<= 2
-                t1 -= 2
-            end
-            if t1 >=u 1 then
-                t0 <<= 1
+            if_arch x86
+                mov ecx, @t1:32
+                shl @t0:32, cl
+            elseif_arch aarch64
+                lslv @t0:32, @t0:32, @t1:32
             end
             t0:32 := t0:32
             t1 := t0
@@ -29088,25 +29048,11 @@ paint_widget_content:
             t0:32 := t0:32
             t1 := t0
             t0 = mem64[stack + frame.e1]
-            t1 &= 31
-            if t1 >=u 16 then
-                t0 <<= 16
-                t1 -= 16
-            end
-            if t1 >=u 8 then
-                t0 <<= 8
-                t1 -= 8
-            end
-            if t1 >=u 4 then
-                t0 <<= 4
-                t1 -= 4
-            end
-            if t1 >=u 2 then
-                t0 <<= 2
-                t1 -= 2
-            end
-            if t1 >=u 1 then
-                t0 <<= 1
+            if_arch x86
+                mov ecx, @t1:32
+                shl @t0:32, cl
+            elseif_arch aarch64
+                lslv @t0:32, @t0:32, @t1:32
             end
             t0:32 := t0:32
             t1 := t0
@@ -37299,15 +37245,12 @@ paint_overlay_menu:
             t0 = mem8[r_s2 + 5]
             t0 = sext32(t0)
             mem64[stack + frame.e1] = t0
-            t0 = 7
-            mem64[stack + frame.e2] = t0
             t0 := r_s1
             t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e2]
+            t1 = 7
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -45485,7 +45428,7 @@ _hstr_31016:
     byte "Open", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=d9e24c3fe22b5a2cd8949d4e905677b3c94edb9b5f4b4eb693619ac75e0aa362 target=portable
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=3a3367077da4003d9320d7c3e83da4769eddd885a0420ef57c3156e864cd942d
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
@@ -45503,7 +45446,7 @@ end
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
 // @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 // @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=0e89e8b859146ab3f6d6eaada70dcf13c3cc7949d34ccffd9b388ee6a750914a
-// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
-// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3
-// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7
+// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=86df64f639dfd035da4bbe09e4abc6c85c5f0a3d7ffd088b45395fc4b465254c
+// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=a2e69431b644940a06e68d93f03fe8913ea3595a539bc68742bc4cef4019afcd
+// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=9582b05cea9ad2b947be4ceb2369e3257516b5512596e0b8b4e6b1a5dda05469
 // @hydro-provenance-end
