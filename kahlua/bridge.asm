@@ -1015,12 +1015,9 @@ buf_append_i64:
             t0 -= t1
             r_s4 := t0
         // @loc bridge.hydro:158
-            t0 = 48
-            mem64[stack + frame.e0] = t0
             t0 := r_s4
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 48
             t0 += t1
             t0 = zext8(t0)
             addr_stack @t1, frame.l6
@@ -3549,7 +3546,7 @@ solve_toast_rect:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u8[32], l8: u64, l9: u64, l13: u64, e0: u64, e1: u64), outargs 48, align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u8[32], l8: u64, l9: u64, l13: u64, e0: u64), outargs 48, align 16
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
@@ -3608,15 +3605,12 @@ solve_toast_rect:
             t0 = mem32[r_s2 + 56]
             t0 = sext32(t0)
             mem64[stack + frame.e0] = t0
-            t0 = 7
-            mem64[stack + frame.e1] = t0
             t0 := r_s4
             t1 = 9433
             t0 += t1
             t0 = mem8[t0]
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 7
             t0 += t1
             t0 = sext32(t0)
             t1 := t0
@@ -3729,8 +3723,6 @@ solve_toast_rect:
             r_s0 := r_s3
             end
         // @loc bridge.hydro:551
-            t0 = 36
-            mem64[stack + frame.e0] = t0
             t0 := r_s4
             t1 = 9433
             t0 += t1
@@ -3738,8 +3730,7 @@ solve_toast_rect:
             t0 = sext32(t0)
             t0 <<= 1
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 36
             t0 += t1
             t0 = sext32(t0)
             mem64[stack + frame.l13] = t0
@@ -4448,7 +4439,7 @@ hid_key_name:
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s0:32 := r_s0:32
             r_s1 := a1
@@ -4460,14 +4451,11 @@ hid_key_name:
                 goto .L75
             end
         // @loc bridge.hydro:659
-            t0 = 97
-            mem64[stack + frame.e0] = t0
             t0 := r_s0
             t0 -= 4
             t0:32 := t0:32
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 97
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1] = t0
@@ -4485,14 +4473,11 @@ hid_key_name:
                 goto .L77
             end
         // @loc bridge.hydro:662
-            t0 = 49
-            mem64[stack + frame.e0] = t0
             t0 := r_s0
             t0 -= 30
             t0:32 := t0:32
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 49
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1] = t0
@@ -4673,14 +4658,11 @@ hid_key_name:
                 goto .L91
             end
         // @loc bridge.hydro:701
-            t0 = 49
-            mem64[stack + frame.e0] = t0
             t0 := r_s0
             t0 -= 89
             t0:32 := t0:32
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 49
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1] = t0
@@ -4720,12 +4702,9 @@ hid_key_name:
         // @loc bridge.hydro:709
             if r_s2 <u 10 then
         // @loc bridge.hydro:710
-            t0 = 48
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 48
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1 + 1] = t0
@@ -4738,14 +4717,11 @@ hid_key_name:
             t0 = 49
             mem8[r_s1 + 1] = t0
         // @loc bridge.hydro:714
-            t0 = 48
-            mem64[stack + frame.e0] = t0
             t0 := r_s2
             t0 -= 10
             t0:32 := t0:32
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 48
             t0 += t1
             t0 = zext8(t0)
             mem8[r_s1 + 2] = t0
@@ -20646,7 +20622,7 @@ _hstr_16167:
     byte "on_context_menu", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=d9e24c3fe22b5a2cd8949d4e905677b3c94edb9b5f4b4eb693619ac75e0aa362 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=76c03d2a120f793943f281ab2a706b6ea97165d549f2096f2e8e2b00d336974a
 // @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=6a1c18e47b80a43d0836a5ab0fa61634aab14d4c1f18e5118505201f4835407c
 // @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=e6741f5842db46f8642e43f60222ca930d48eb3b9f6e45dd085e540b3cf69445
@@ -20674,9 +20650,9 @@ end
 // @hydro-input kind=hydro path=user/lib/milotic/milotic.hydro ver=0.0.0 blake3=ed5b2da89e6d2736253a2fc714ae49d906539d4adc6de600ae91ea942974f126
 // @hydro-input kind=hydro path=user/lib/milotic/render.hydro ver=0.0.0 blake3=5f6baa590b957870290df13bc673a1ae3b755431dff0ffbd617102eab233a4a2
 // @hydro-input kind=hydro path=user/lib/milotic/render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
-// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=124f166819a9743290039d4ad7828009b6ebf4cd4b9f90df9b683a56f5c3583c
+// @hydro-input kind=hydro path=user/lib/milotic/types.hydro ver=0.0.0 blake3=31eb0d3120b9761d7dd56964da5835e327dea5a828656642646104e757b1ba16
 // @hydro-input kind=hydro path=user/lib/milotic/uiml.hydro ver=0.0.0 blake3=9d82d99849f387b0b007dc4ba3f05e4b24f22d7114b99aae0284327313cebc52
-// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=6bc4714d9961e08b85fc8934ec81744999faac86757fb0e5f4c78c02babdf5ec
-// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=0801a12dbd2c6f6303135ad32cb560522d961b9d7b748829bdf5d58fc70da3d3
-// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=6bdde931aa1f915f9e3929d9d1e04e513cc10ad45b60630f1b36e9044e945ca7
+// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=86df64f639dfd035da4bbe09e4abc6c85c5f0a3d7ffd088b45395fc4b465254c
+// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=a2e69431b644940a06e68d93f03fe8913ea3595a539bc68742bc4cef4019afcd
+// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=9582b05cea9ad2b947be4ceb2369e3257516b5512596e0b8b4e6b1a5dda05469
 // @hydro-provenance-end

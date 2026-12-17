@@ -2644,14 +2644,18 @@ region text
         local bg_bot: u32 = 0
         local neutral_backdrop: u32 = 0
         if is_light then
-            bg_top = color.lerp_linear_rgb(norm, 0xFFFFFFFF, 3932)
-            bg_bot = color.lerp_linear_rgb(norm, 0xFF000000, 3932)
+            // Subdued matte chrome gradient (~9-10 sRGB span, matching system Light HeaderBar)
+            local base: u32 = color.lerp_linear_rgb(norm, 0xFF000000, 2621)
+            bg_top = color.lerp_linear_rgb(base, 0xFFFFFFFF, 2621)
+            bg_bot = color.lerp_linear_rgb(base, 0xFF000000, 5243)
             neutral_backdrop = 0xFFE2E4EA
             tree.header_border = 0x4A000000
             tree.header_hi = 0x40FFFFFF
         else
-            bg_top = color.lerp_linear_rgb(norm, 0xFFFFFFFF, 5243)
-            bg_bot = color.lerp_linear_rgb(norm, 0xFF000000, 5243)
+            // Subdued matte dark gradient (~8-10 sRGB span, matching system Dark #35373C -> #2C2E33;
+            // linear-light white must stay tiny ~0.5% on dark surfaces due to sRGB gamma)
+            bg_top = color.lerp_linear_rgb(norm, 0xFFFFFFFF, 328)
+            bg_bot = color.lerp_linear_rgb(norm, 0xFF000000, 9830)
             neutral_backdrop = 0xFF323439
             tree.header_border = 0x58000000
             tree.header_hi = 0x12B0B0B0

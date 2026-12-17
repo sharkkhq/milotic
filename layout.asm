@@ -4504,8 +4504,6 @@ measure_w_node:
             if t0 >u 0 then
         // @loc layout.hydro:742
             a0 = mem64[stack + frame.l50]
-            t0 = 40
-            mem64[stack + frame.e0] = t0
             t0 := r_s4
             t1 = 9433
             t0 += t1
@@ -4514,8 +4512,7 @@ measure_w_node:
             t1 = 5
             t0 *= t1
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 40
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
@@ -11841,8 +11838,6 @@ measure_h_node:
             if t0 >u 0 then
         // @loc layout.hydro:1845
             a0 = mem64[stack + frame.l17]
-            t0 = 40
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l0]
             t1 = 9433
             t0 += t1
@@ -11851,8 +11846,7 @@ measure_h_node:
             t1 = 5
             t0 *= t1
             t0 = sext32(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 40
             t0 += t1
             t0 = sext32(t0)
             a1 := t0
@@ -17288,11 +17282,11 @@ _hstr_3116:
     byte "0", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=2a159512175f43ef00950a84ce76892c5eb1cf645b2151b208c4caa16e9fa8c5 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=d9e24c3fe22b5a2cd8949d4e905677b3c94edb9b5f4b4eb693619ac75e0aa362 target=portable
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=16c935687b53547d24bfe4bc9b273b8ec3a05d8821a9e9f5df9da35b25ba85af
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=124f166819a9743290039d4ad7828009b6ebf4cd4b9f90df9b683a56f5c3583c
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=31eb0d3120b9761d7dd56964da5835e327dea5a828656642646104e757b1ba16
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
