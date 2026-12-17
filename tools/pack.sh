@@ -11,6 +11,7 @@
 #                 [--target sysv_x64|aapcs64|darwin_a64|darwin_x64|win64_a64|all]
 #                 [--macos-bundle] [-o out_prefix]
 set -euo pipefail
+shopt -u patsub_replacement 2>/dev/null || true
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SAPPHIRE="${SAPPHIRE:-$ROOT/../sapphire/sapphire}"
@@ -34,21 +35,25 @@ TARGETS="sysv_x64"
 OUT_PREFIX="$ROOT/build/milotic_app"
 MACOS_BUNDLE=0
 
+need_arg() {
+    [[ $# -ge 2 ]] || { echo "[FAIL] $1 requires an argument" >&2; exit 1; }
+}
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --uiml)         UIML="$2"; shift 2 ;;
-        --css)          CSS="$2"; shift 2 ;;
-        --lua)          LUA="$2"; shift 2 ;;
-        --fonts)        FONTS="$2"; shift 2 ;;
-        --icons)        ICONS="$2"; shift 2 ;;
-        --title)        TITLE="$2"; shift 2 ;;
-        --app-id)       APP_ID="$2"; shift 2 ;;
-        --width)        WIDTH="$2"; shift 2 ;;
-        --height)       HEIGHT="$2"; shift 2 ;;
-        --chrome)       CHROME="$2"; shift 2 ;;
-        --target)       TARGETS="$2"; shift 2 ;;
+        --uiml)         need_arg "$@"; UIML="$2"; shift 2 ;;
+        --css)          need_arg "$@"; CSS="$2"; shift 2 ;;
+        --lua)          need_arg "$@"; LUA="$2"; shift 2 ;;
+        --fonts)        need_arg "$@"; FONTS="$2"; shift 2 ;;
+        --icons)        need_arg "$@"; ICONS="$2"; shift 2 ;;
+        --title)        need_arg "$@"; TITLE="$2"; shift 2 ;;
+        --app-id)       need_arg "$@"; APP_ID="$2"; shift 2 ;;
+        --width)        need_arg "$@"; WIDTH="$2"; shift 2 ;;
+        --height)       need_arg "$@"; HEIGHT="$2"; shift 2 ;;
+        --chrome)       need_arg "$@"; CHROME="$2"; shift 2 ;;
+        --target)       need_arg "$@"; TARGETS="$2"; shift 2 ;;
         --macos-bundle) MACOS_BUNDLE=1; shift ;;
-        -o|--out)       OUT_PREFIX="$2"; shift 2 ;;
+        -o|--out)       need_arg "$@"; OUT_PREFIX="$2"; shift 2 ;;
         -h|--help)      sed -n '2,15p' "$0"; exit 0 ;;
         *)              echo "[FAIL] unknown option: $1" >&2; exit 1 ;;
     esac
@@ -58,6 +63,7 @@ done
 [[ -x "$SAPPHIRE" ]] || { echo "[FAIL] sapphire not found at $SAPPHIRE" >&2; exit 1; }
 [[ -x "$KAHLUA_HOST" ]] || { echo "[FAIL] kahlua_host not found at $KAHLUA_HOST" >&2; exit 1; }
 [[ "$WIDTH" =~ ^[1-9][0-9]*$ && "$HEIGHT" =~ ^[1-9][0-9]*$ ]] || { echo "[FAIL] --width and --height must be positive integers" >&2; exit 1; }
+(( WIDTH >= 160 && WIDTH <= 16384 && HEIGHT >= 120 && HEIGHT <= 16384 )) || { echo "[FAIL] --width must be 160..16384 and --height 120..16384" >&2; exit 1; }
 
 asm_escape() {
     local s="$1"
@@ -76,9 +82,11 @@ xml_escape() {
     s="${s//</&lt;}"
     s="${s//>/&gt;}"
     s="${s//\"/&quot;}"
+    s="${s//\'/&apos;}"
     printf '%s' "$s"
 }
 
+ROOT_ASM="$(asm_escape "$ROOT")"
 TITLE_ASM="$(asm_escape "$TITLE")"
 APP_ID_ASM="$(asm_escape "$APP_ID")"
 TITLE_XML="$(xml_escape "$TITLE")"
@@ -101,6 +109,7 @@ fi
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp/opencode}/milotic_pack.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
+TMP_ASM="$(asm_escape "$TMP")"
 
 # Stage include symlinks identically to Makefile
 mkdir -p "$TMP/inc/user/lib"
@@ -147,7 +156,7 @@ if [[ -n "$ICONS" ]]; then
 fi
 
 cat > "$TMP/app_gen.asm" <<EOF
-import "$ROOT/host/app_spine.asm" as spine
+import "${ROOT_ASM}/host/app_spine.asm" as spine
 
 org spine.ORG_BASE
 
@@ -163,9 +172,9 @@ uiml_e:     byte 0
 css_s:
 ${CSS_LINE}
 css_e:      byte 0
-sdk_s:      incbin "$TMP/sdk_ui.kbc"
+sdk_s:      incbin "${TMP_ASM}/sdk_ui.kbc"
 sdk_e:
-scr_s:      incbin "$TMP/app.kbc"
+scr_s:      incbin "${TMP_ASM}/app.kbc"
 scr_e:
 ${FONTS_BLOCK}
 ${ICONS_BLOCK}

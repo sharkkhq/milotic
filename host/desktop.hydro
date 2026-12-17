@@ -82,7 +82,9 @@ struct DesktopRuntime
     last_y_pt:         i32
     last_cursor_id:    u32
     last_cursor_cust:  u32
+    last_cursor_px:    u64
     last_captured:     u32
+    platform_id:       u32
     theme_forced:      u32
     forced_theme:      u32
     chrome_mode:       u32
@@ -384,16 +386,15 @@ region text
     // ---- Directory Enumeration for Built-In Milotic File Chooser ----
 
     function populate_chooser_dir(rt: *DesktopRuntime, ui: *capi.MiloticCtx, dir_ptr: *const u8, dir_len: u32)
-        if (dir_ptr as u64) == 0 or dir_len == 0 then return end
+        if (dir_ptr as u64) == 0 or dir_len == 0 or dir_len >= 1024 then return end
         local n: u64 = dir_len as u64
-        if n > 1020 then n = 1020 end
         for i in 0 ..< n do
             rt.path_z[i] = dir_ptr[i]
         end
         rt.path_z[n] = 0
 
         local walker: osfs.DirWalker
-        if osbridge.dir_walk_init(&walker, &rt.path_z[0], &rt.dir_scratch[0], 16384 as usize, 0 as usize) < 0 then
+        if osbridge.dir_walk_init(&walker, &rt.path_z[0], &rt.dir_scratch[0], 16384 as usize, 1 as usize) < 0 then
             return
         end
         local ent: osfs.DirWalkEntry
@@ -491,23 +492,35 @@ region text
         local cimg: capi.MiloticCursorImage
         local has_cust: u32 = capi.milotic_cursor_image(ui, &cimg)
         if has_cust ~= 0 then
-            if cur_id ~= rt.last_cursor_id or rt.last_cursor_cust == 0 then
+            local px_addr: u64 = cimg.pixels as u64
+            if cur_id ~= rt.last_cursor_id or rt.last_cursor_cust == 0 or px_addr ~= rt.last_cursor_px then
                 local wimg: wabi.WinCursorImage = {
-                    pixels = cimg.pixels as u64,
+                    pixels = px_addr,
                     width = cimg.width,
                     height = cimg.height,
                     hot_x = cimg.hot_x,
                     hot_y = cimg.hot_y,
                     _pad0 = 0,
                 }
-                oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR_IMAGE, (&wimg) as u64)
-                rt.last_cursor_id = cur_id
-                rt.last_cursor_cust = 1
+                local rc: i64 = oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR_IMAGE, (&wimg) as u64)
+                if rc >= 0 then
+                    rt.last_cursor_id = cur_id
+                    rt.last_cursor_cust = 1
+                    rt.last_cursor_px = px_addr
+                else
+                    // Backend (e.g. X11) does not support custom cursor images -> fall back cleanly
+                    local shape: u32 = milotic_cursor_to_wabi(cur_id)
+                    oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR, shape as u64)
+                    rt.last_cursor_id = cur_id
+                    rt.last_cursor_cust = 0
+                    rt.last_cursor_px = 0
+                end
             end
         else
             if rt.last_cursor_cust ~= 0 then
                 oswin.op(&rt.win, wabi.WIN_OP_SET_CURSOR_IMAGE, 0)
                 rt.last_cursor_cust = 0
+                rt.last_cursor_px = 0
                 rt.last_cursor_id = 0xFFFFFFFF
             end
             if cur_id ~= rt.last_cursor_id then
@@ -588,9 +601,13 @@ region text
                 rt.running = 0
             elseif act.kind == kapi.ACTION_RESIZE then
                 if act.a > 0 and act.b > 0 then
-                    local pw: u32 = pt_to_px(act.a, rt.scale_q8)
-                    local ph: u32 = pt_to_px(act.b, rt.scale_q8)
-                    local packed: u64 = ((ph as u64) << 32) | (pw as u64)
+                    local req_w: u32 = act.a
+                    local req_h: u32 = act.b
+                    if rt.platform_id == PLAT_WIN64 then
+                        req_w = pt_to_px(act.a, rt.scale_q8)
+                        req_h = pt_to_px(act.b, rt.scale_q8)
+                    end
+                    local packed: u64 = ((req_h as u64) << 32) | (req_w as u64)
                     oswin.op(&rt.win, wabi.WIN_OP_SET_SIZE, packed)
                 end
             elseif act.kind == kapi.ACTION_APPEARANCE then
@@ -630,6 +647,9 @@ region text
     // ---- Focus Check for Suppressing Space Double-Toggle on EV_TEXT ----
 
     function is_text_input_focused(ui: *const capi.MiloticCtx): bool
+        if ui.tree.chooser.visible ~= 0 and ui.tree.chooser.anim.closing == 0 then
+            return true
+        end
         local fid: i32 = ui.tree.focused_id
         if fid < 0 or (fid as u32) >= ui.tree.node_count then return false end
         local tag: mtypes.Tag = ui.tree.nodes[fid as u64].tag
@@ -659,6 +679,7 @@ region text
         rt.scale_q8 = wabi.WIN_SCALE_1X
         rt.last_cursor_id = 0xFFFFFFFF
         rt.chrome_mode = spec.chrome_mode
+        rt.platform_id = spec.platform_id
         rt.running = 1
 
         local win_w: u32 = spec.width_pt
@@ -736,10 +757,9 @@ region text
 
         // Seed Kahlua SipHash with OS CSPRNG in live mode (deterministic in headless-ppm mode)
         if (headless_ppm as u64) == 0 then
-            local seed_buf: [16]u8
-            if osrand.fill_bytes(&seed_buf[0], 16) == 16 then
-                local sp: *const u64 = (&seed_buf[0]) as *const u64
-                kapi.milotic_kahlua_seed(kctx, sp[0], sp[1])
+            local seed_words: [2]u64
+            if osrand.fill_bytes((&seed_words[0]) as *u8, 16 as usize) == 16 then
+                kapi.milotic_kahlua_seed(kctx, seed_words[0], seed_words[1])
             end
         end
 
@@ -846,12 +866,16 @@ region text
         end
 
         // Initial HiDPI scale & OS appearance probe
-        local sc: u32 = oswin.backing_scale(&rt.win)
-        if sc >= 128 then rt.scale_q8 = sc end
+        // Note: Win32 PerMonitorV2 delivers physical px; macOS delivers Cocoa points (scale backing fb);
+        // Linux Wayland/X11 delivers surface-local 1:1 coords matching client_w x client_h.
+        if spec.platform_id ~= PLAT_LINUX then
+            local sc: u32 = oswin.backing_scale(&rt.win)
+            if sc >= 128 then rt.scale_q8 = sc end
+        end
         capi.milotic_set_scale(ui, rt.scale_q8 << 8, 100)
 
         local now_ns: u64 = ostime.clock_monotonic_ns()
-        sync_os_appearance(rt, kctx, ui, now_ns, false)
+        sync_os_appearance(rt, kctx, ui, now_ns, true)
         drain_ui_and_kahlua(rt, kctx, ui, now_ns)
         rt.need_present = 1
 
@@ -878,8 +902,17 @@ region text
             local cw: u32 = rt.win.client_w
             local ch: u32 = rt.win.client_h
             if cw > 0 and ch > 0 then
-                local vp_w_pt: i32 = px_to_pt(cw as i32, rt.scale_q8)
-                local vp_h_pt: i32 = px_to_pt(ch as i32, rt.scale_q8)
+                local vp_w_pt: i32 = cw as i32
+                local vp_h_pt: i32 = ch as i32
+                local fb_w: u32 = cw
+                local fb_h: u32 = ch
+                if rt.platform_id == PLAT_WIN64 then
+                    vp_w_pt = px_to_pt(cw as i32, rt.scale_q8)
+                    vp_h_pt = px_to_pt(ch as i32, rt.scale_q8)
+                elseif rt.platform_id == PLAT_DARWIN then
+                    fb_w = pt_to_px(cw, rt.scale_q8)
+                    fb_h = pt_to_px(ch, rt.scale_q8)
+                end
                 if vp_w_pt < 1 then vp_w_pt = 1 end
                 if vp_h_pt < 1 then vp_h_pt = 1 end
 
@@ -889,15 +922,15 @@ region text
                 end
 
                 if (tflags & capi.FRAME_REDRAW) ~= 0 or rt.need_present ~= 0 then
-                    if ensure_fb(rt, cw, ch) then
-                        kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, cw as i32, ch as i32, cw as i32)
+                    if ensure_fb(rt, fb_w, fb_h) then
+                        kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, fb_w as i32, fb_h as i32, fb_w as i32)
                         local surf: wabi.Surface = {
                             pixels = rt.fb_ptr as u64,
-                            width = cw,
-                            height = ch,
-                            stride_bytes = cw * 4,
+                            width = fb_w,
+                            height = fb_h,
+                            stride_bytes = fb_w * 4,
                             _reserved = 0,
-                            byte_len = (cw as u64) * (ch as u64) * 4,
+                            byte_len = (fb_w as u64) * (fb_h as u64) * 4,
                         }
                         local pflags: u32 = wabi.WIN_PRESENT_DEFAULT
                         if rt.chrome_mode == CHROME_NATIVE_SSD then
@@ -957,27 +990,39 @@ region text
                     capi.milotic_set_maximized(ui, is_max)
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_RESIZE then
-                    if iev.c >= 128 then
+                    if rt.platform_id ~= PLAT_LINUX and iev.c >= 128 then
                         rt.scale_q8 = iev.c as u32
                         capi.milotic_set_scale(ui, rt.scale_q8 << 8, 100)
                     end
-                    local nw_pt: i32 = px_to_pt(iev.a, rt.scale_q8)
-                    local nh_pt: i32 = px_to_pt(iev.b, rt.scale_q8)
+                    local nw_pt: i32 = iev.a
+                    local nh_pt: i32 = iev.b
+                    if rt.platform_id == PLAT_WIN64 then
+                        nw_pt = px_to_pt(iev.a, rt.scale_q8)
+                        nh_pt = px_to_pt(iev.b, rt.scale_q8)
+                    end
                     kapi.milotic_kahlua_notify_resize(kctx, nw_pt, nh_pt)
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_APPEARANCE then
                     sync_os_appearance(rt, kctx, ui, ostime.clock_monotonic_ns(), true)
                 elseif iev.kind == wabi.EV_POINTER_MOTION then
-                    local x_pt: i32 = px_to_pt(iev.a, rt.scale_q8)
-                    local y_pt: i32 = px_to_pt(iev.b, rt.scale_q8)
+                    local x_pt: i32 = iev.a
+                    local y_pt: i32 = iev.b
+                    if rt.platform_id == PLAT_WIN64 then
+                        x_pt = px_to_pt(iev.a, rt.scale_q8)
+                        y_pt = px_to_pt(iev.b, rt.scale_q8)
+                    end
                     rt.last_x_pt = x_pt
                     rt.last_y_pt = y_pt
                     capi.milotic_pointer_move(ui, x_pt, y_pt)
                 elseif iev.kind == wabi.EV_POINTER_LEAVE then
                     capi.milotic_pointer_leave(ui)
                 elseif iev.kind == wabi.EV_POINTER_BUTTON then
-                    local x_pt: i32 = px_to_pt(iev.a, rt.scale_q8)
-                    local y_pt: i32 = px_to_pt(iev.b, rt.scale_q8)
+                    local x_pt: i32 = iev.a
+                    local y_pt: i32 = iev.b
+                    if rt.platform_id == PLAT_WIN64 then
+                        x_pt = px_to_pt(iev.a, rt.scale_q8)
+                        y_pt = px_to_pt(iev.b, rt.scale_q8)
+                    end
                     rt.last_x_pt = x_pt
                     rt.last_y_pt = y_pt
                     // Translate wabi BTN_LEFT=1, BTN_MIDDLE=2, BTN_RIGHT=3 -> Milotic PRIMARY=1, SECONDARY=2, MIDDLE=3

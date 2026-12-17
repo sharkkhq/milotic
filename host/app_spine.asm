@@ -337,7 +337,7 @@ region text, align=16
 	_sp_w32_translate_dispatch:
 		do
 			let msg @ abi.arg0, r_msg @ abi.s0, fn @ abi.t0
-			frame save abi.lr, abi.s0, align 16
+			frame save abi.lr, abi.s0, outargs 32, align 16
 				r_msg := msg
 				addr @fn, iat_TranslateMessage
 				fn = mem64[fn]

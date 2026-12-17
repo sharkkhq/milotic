@@ -49,7 +49,7 @@ function on_toast()
 end
 
 function on_browse()
-    ui_show_file_chooser(0, "/", "")
+    ui_show_file_chooser(0, "/", "", "on_file_chosen")
 end
 
 function on_file_chosen(path)
