@@ -225,9 +225,26 @@ region text
         return r
     end
 
+    // True when a node sits directly on a scheme-tinted HeaderBar (stopping at opaque wells like LCD)
+    function node_in_tinted_header(tree: *const types.Tree, n: *const types.Node): bool
+        if tree.header_tint_active == 0 or tree.header_id < 0 or n.parent < 0 then
+            return false
+        end
+        local anc: i32 = n.parent
+        for depth in 0 ..< 3 do
+            if anc < 0 then return false end
+            if anc == tree.header_id then return true end
+            local an: *const types.Node = types.node_const(tree, anc)
+            if an.style.bg_kind ~= types.BG_NONE and ((an.style.bg_color0 >> 24) >= 128) then
+                return false
+            end
+            anc = an.parent
+        end
+        return false
+    end
+
     // Outer bottom specular catch-light beneath recessed wells, troughs & pressed controls
-    function paint_catch_light(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, sc: u32, op: u8)
-        local cl: u32 = css.token_color(tree, css.TOK_CATCH_LIGHT)
+    function paint_catch_light_color(ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, sc: u32, op: u8, cl: u32)
         local cl_a: u32 = blit.mul255(cl >> 24, op as u32)
         if cl_a == 0 then return end
         local cl_sh: effects.ShadowSpecEx = {
@@ -240,6 +257,45 @@ region text
             color_rgb = cl & 0x00FFFFFF,
         }
         sink.draw_shadow_ex(ctx, &cl_sh)
+    end
+
+    function paint_catch_light(tree: *const types.Tree, ctx: *const types.PaintContext, r: *const types.Rect, rad: i32, sc: u32, op: u8)
+        paint_catch_light_color(ctx, r, rad, sc, op, css.token_color(tree, css.TOK_CATCH_LIGHT))
+    end
+
+    // Header-tint-aware recessed slider trough + bottom catch-light (avoids stark white catch-light on dark tinted headers)
+    function paint_slider_trough(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, r: *const types.Rect, sc: u32, op: u8)
+        local rad: i32 = r.h >> 1
+        local bdr_px: i32 = math.scale_q16_min1(1, sc)
+        local trough_tok: u32 = css.token_color(tree, css.TOK_TROUGH_BG)
+        local bdr_tok: u32 = css.token_color(tree, css.TOK_BORDER_SUBTLE)
+        local inset_tok: u32 = css.token_color(tree, css.TOK_ENTRY_INSET_SHADOW)
+        local cl_tok: u32 = css.token_color(tree, css.TOK_CATCH_LIGHT)
+        if node_in_tinted_header(tree, n) then
+            if (tree.header_fg & 0xFF) >= 128 then
+                cl_tok = 0x0BB0B0B0
+                trough_tok = color.lerp_linear_rgb(tree.header_scheme_bg, 0xFF000000, 26214)
+                bdr_tok = 0x54000000
+                inset_tok = 0x24000000
+            else
+                cl_tok = 0x38FFFFFF
+                trough_tok = color.lerp_linear_rgb(tree.header_scheme_bg, 0xFF000000, 13107)
+                bdr_tok = 0x4A000000
+                inset_tok = 0x16000000
+            end
+        end
+        paint_catch_light_color(ctx, r, rad, sc, op, cl_tok)
+        local trough_c: u32 = apply_opacity(trough_tok, op)
+        local tr: surf.CornerBoxSpec = {
+            x = r.x, y = r.y, width = r.w, height = r.h,
+            radius_tl = rad, radius_tr = rad, radius_br = rad, radius_bl = rad,
+            fill_top_argb = trough_c, fill_bottom_argb = trough_c,
+            border_argb = apply_opacity(bdr_tok, op),
+            border_width_px = bdr_px as u32,
+            border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc),
+            inner_highlight_argb = apply_opacity(inset_tok, op),
+        }
+        sink.draw_bordered_box_ex(ctx, &tr)
     end
 
     // Shared circular tactile knob for Switch & Slider (#FBFBFB -> #DFDFE4 Light, #FAFAFA -> #EDEDED Dark)
@@ -4202,6 +4258,9 @@ region text
             local tw: i32 = iw
             local isz: i32 = math.scale_q16(types.SEARCH_ICON_PT, sc)
             local muted: u32 = apply_opacity(css.token_color(tree, css.TOK_TEXT_SECONDARY), base_op)
+            if node_in_tinted_header(tree, n) then
+                muted = apply_opacity(tree.header_fg_backdrop, base_op)
+            end
 
             if n.tag == types.Tag.SearchField then
                 local ir: types.Rect
@@ -4349,22 +4408,10 @@ region text
                 local track_y: i32 = py + ((ph - track_h) >> 1)
                 local tr_rad: i32 = track_h >> 1
 
-                // Unified recessed trough with crisp linear-light border, inset rim & outer bottom catch-light
+                // Unified recessed trough with crisp linear-light border, inset rim & header-aware catch-light
                 local sl_r: types.Rect
                 make_rect(track_x, track_y, track_w, track_h, &sl_r)
-                paint_catch_light(tree, ctx, &sl_r, tr_rad, sc, op)
-
-                local trough_c: u32 = apply_opacity(css.token_color(tree, css.TOK_TROUGH_BG), op)
-                local tr: surf.CornerBoxSpec = {
-                    x = track_x, y = track_y, width = track_w, height = track_h,
-                    radius_tl = tr_rad, radius_tr = tr_rad, radius_br = tr_rad, radius_bl = tr_rad,
-                    fill_top_argb = trough_c, fill_bottom_argb = trough_c,
-                    border_argb = apply_opacity(css.token_color(tree, css.TOK_BORDER_SUBTLE), op),
-                    border_width_px = bdr_px as u32,
-                    border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc),
-                    inner_highlight_argb = apply_opacity(css.token_color(tree, css.TOK_ENTRY_INSET_SHADOW), op),
-                }
-                sink.draw_bordered_box_ex(ctx, &tr)
+                paint_slider_trough(tree, ctx, n, &sl_r, sc, op)
 
                 // Filled accent portion inset inside trough border so border stays crisp
                 local span_v: i32 = n.max_val - n.min_val

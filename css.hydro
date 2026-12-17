@@ -2402,20 +2402,64 @@ region text
                     anc = an.parent
                 end
                 if in_header then
-                    local btn_transparent: bool = (n.tag == types.Tag.Button)
-                        and (n.style.bg_kind == types.BG_NONE or (n.style.bg_kind == types.BG_SOLID and ((n.style.bg_color0 >> 24) < 128)))
-                    local inherit_ink: bool = (n.tag == types.Tag.Label)
-                        or (n.tag == types.Tag.Icon)
-                        or (n.tag == types.Tag.BackButton)
-                        or btn_transparent
-                    if inherit_ink then
-                        local hdr: *const types.Node = types.node_const(tree, tree.header_id)
-                        local is_dim: bool = types.has_class_hash(n, types.hash_bytes("dim-label", 9))
-                            or types.has_class_hash(n, types.hash_bytes("caption", 7))
-                        if is_dim then
-                            n.style.color = tree.header_fg_backdrop
+                    local hdr_dark: bool = (tree.header_fg & 0xFF) >= 128
+                    local cl_hdr: u32 = 0x38FFFFFF
+                    if hdr_dark then cl_hdr = 0x0BB0B0B0 end
+
+                    // Adapt 1px bottom catch-light shadows (@catch-light) on tinted headers so dark
+                    // tinted headers never get a stark Light-mode 1px white underline
+                    if n.style.shadow_count >= 1 and n.style.shadow0_dx == 0 and n.style.shadow0_dy == 1 and n.style.shadow0_blur == 0 and n.style.shadow0_color ~= 0 then
+                        n.style.shadow0_color = cl_hdr
+                    end
+                    if n.style.shadow_count >= 2 and n.style.shadow1_dx == 0 and n.style.shadow1_dy == 1 and n.style.shadow1_blur == 0 and n.style.shadow1_color ~= 0 then
+                        n.style.shadow1_color = cl_hdr
+                    end
+
+                    // Adapt TextField / SearchField surfaces inside tinted headers
+                    if n.tag == types.Tag.SearchField or n.tag == types.Tag.TextField then
+                        local tf_bg: u32 = 0
+                        local tf_bdr: u32 = 0
+                        local tf_hi: u32 = 0
+                        local is_hov: bool = (n_states & types.STATE_HOVER) ~= 0
+                        local is_foc: bool = (n_states & types.STATE_FOCUS) ~= 0
+                        if hdr_dark then
+                            tf_bg = color.lerp_linear_rgb(tree.header_scheme_bg, 0xFF000000, 19660)
+                            tf_bdr = 0x54000000
+                            if is_hov then tf_bdr = 0x78000000 end
+                            tf_hi = 0x24000000
                         else
-                            n.style.color = hdr.style.color
+                            tf_bg = color.lerp_linear_rgb(tree.header_scheme_bg, 0xFFFFFFFF, 39321)
+                            tf_bdr = 0x4A000000
+                            if is_hov then tf_bdr = 0x6C000000 end
+                            tf_hi = 0x16000000
+                        end
+                        n.style.bg_kind = types.BG_SOLID
+                        n.style.bg_color0 = tf_bg
+                        n.style.bg_color1 = tf_bg
+                        n.style.color = tree.header_fg
+                        n.style.highlight_color = tf_hi
+                        if not is_foc then
+                            n.style.border_c_top = tf_bdr
+                            n.style.border_c_right = tf_bdr
+                            n.style.border_c_bottom = tf_bdr
+                            n.style.border_c_left = tf_bdr
+                        end
+                    else
+                        local btn_transparent: bool = (n.tag == types.Tag.Button)
+                            and (n.style.bg_kind == types.BG_NONE or (n.style.bg_kind == types.BG_SOLID and ((n.style.bg_color0 >> 24) < 128)))
+                        local inherit_ink: bool = (n.tag == types.Tag.Label)
+                            or (n.tag == types.Tag.Icon)
+                            or (n.tag == types.Tag.BackButton)
+                            or btn_transparent
+                        if inherit_ink then
+                            local hdr: *const types.Node = types.node_const(tree, tree.header_id)
+                            local is_dim: bool = types.has_class_hash(n, types.hash_bytes("dim-label", 9))
+                                or types.has_class_hash(n, types.hash_bytes("caption", 7))
+                            if is_dim then
+                                n.style.color = tree.header_fg_backdrop
+                            else
+                                n.style.color = hdr.style.color
+                            end
                         end
                     end
                 end
