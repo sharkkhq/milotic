@@ -1393,6 +1393,69 @@ static void test_custom_hardware_cursors(void) {
     report_suite("C10. Custom Hardware Cursor Registry, CSS custom-N & World Override");
 }
 
+static void test_chrome_controls_header_scheme_and_stripes(void) {
+    static const char *CSD_UIML =
+        "<window title=\"Chrome Test\" width=\"480\" height=\"240\" resizable=\"true\">\n"
+        "  <header-bar id=\"hb\"><label id=\"ttl\">Chrome</label></header-bar>\n"
+        "  <box class=\"content-area\">\n"
+        "    <box id=\"swatch\" class=\"card\"/>\n"
+        "  </box>\n"
+        "</window>\n";
+    static const char *CSD_CSS = "#swatch { width: 120pt; height: 48pt; }\n";
+
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c11 init");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c11 default css");
+    CHECK(milotic_append_css(ctx, CSD_CSS, 0, NULL) == MILOTIC_OK, "c11 css");
+    CHECK(milotic_load_uiml(ctx, CSD_UIML, 0, NULL) == MILOTIC_OK, "c11 uiml");
+    milotic_set_reduce_motion(ctx, 1);
+
+    /* Configure macOS traffic-lights on left + dark cobalt HeaderBar tint */
+    milotic_set_window_controls(ctx, 0, MILOTIC_WINCTRL_ORDER_CMM, 1);
+    milotic_host_policy_t pol = {0};
+    milotic_get_host_policy(ctx, &pol);
+    CHECK(pol.chrome_layout == MILOTIC_CHROME_START, "c11 left controls set CHROME_START");
+
+    milotic_set_header_scheme(ctx, 0xFF1D4ED8u);
+    int32_t sw = milotic_find(ctx, "swatch", 0);
+    CHECK(sw >= 0, "c11 find #swatch");
+    const uint32_t colors[4] = { 0xFF1E293Bu, 0xFF38BDF8u, 0xFFFB7185u, 0xFFFACC15u };
+    milotic_set_node_stripes(ctx, sw, colors, 4);
+
+    uint32_t fl = milotic_tick(ctx, 480, 240, 1000000000ULL);
+    CHECK((fl & MILOTIC_FRAME_REDRAW) != 0, "c11 redraw requested");
+
+    uint32_t *fb = (uint32_t *)calloc(480u * 240u, sizeof(uint32_t));
+    CHECK(fb != NULL, "c11 alloc fb");
+    CHECK(milotic_paint(ctx, fb, 480, 240, 480) >= 1, "c11 paint tinted CSD + stripes");
+
+    /* Verify header-bar picked up strong blue tint (B > R) */
+    uint32_t hb_px = fb[18u * 480u + 240u];
+    uint32_t hb_r = (hb_px >> 16) & 0xFFu;
+    uint32_t hb_b = hb_px & 0xFFu;
+    CHECK(hb_b > hb_r + 40u, "c11 tinted header-bar pixel is visibly blue");
+
+    /* Verify angled stripes produced multiple distinct colors inside #swatch */
+    milotic_rect_t rsw = {0};
+    CHECK(milotic_get_node_rect(ctx, sw, &rsw) == 1 && rsw.w >= 80 && rsw.h >= 32, "c11 swatch rect");
+    uint32_t px_l = fb[(size_t)(rsw.y + rsw.h / 2) * 480u + (size_t)(rsw.x + 12)];
+    uint32_t px_r = fb[(size_t)(rsw.y + rsw.h / 2) * 480u + (size_t)(rsw.x + rsw.w - 12)];
+    CHECK(px_l != px_r, "c11 angled node stripes render distinct bands");
+
+    /* Switch to right-side controls + clear tint */
+    milotic_set_window_controls(ctx, 1, MILOTIC_WINCTRL_ORDER_MMC, 0);
+    milotic_get_host_policy(ctx, &pol);
+    CHECK(pol.chrome_layout == MILOTIC_CHROME_END, "c11 right controls set CHROME_END");
+    milotic_set_header_scheme(ctx, 0);
+    milotic_set_node_stripes(ctx, sw, NULL, 0);
+
+    free(fb);
+    free(arena);
+    report_suite("C11. Window Controls, HeaderBar Scheme Tinting & Angled Node Stripes");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -1408,6 +1471,7 @@ int main(int argc, char **argv) {
     test_game_ui_features(fonts, flen);
     test_non_button_event_handlers();
     test_custom_hardware_cursors();
+    test_chrome_controls_header_scheme_and_stripes();
 
     free(icons);
     free(fonts);

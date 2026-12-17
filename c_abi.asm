@@ -39,6 +39,9 @@ alias milotic_footprint           = capi.milotic_footprint
 alias milotic_init                = capi.milotic_init
 alias milotic_set_host_policy     = capi.milotic_set_host_policy
 alias milotic_get_host_policy     = capi.milotic_get_host_policy
+alias milotic_set_window_controls = capi.milotic_set_window_controls
+alias milotic_set_header_scheme   = capi.milotic_set_header_scheme
+alias milotic_set_node_stripes    = capi.milotic_set_node_stripes
 alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
 alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
@@ -111,6 +114,9 @@ export milotic_footprint, function
 export milotic_init, function
 export milotic_set_host_policy, function
 export milotic_get_host_policy, function
+export milotic_set_window_controls, function
+export milotic_set_header_scheme, function
+export milotic_set_node_stripes, function
 export milotic_load_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function
@@ -245,27 +251,49 @@ milotic_load_default_css:
 // uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h,
 //     milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow)
 milotic_paint_quads:
-    do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
-        let a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
-        let t0 @ abi.t0
-        if_arch x86_64
-            mov r10, qword [rsp + 8]
-        elseif_arch aarch64
-            mov x9, x6
+    if_abi win64_x64
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+            let t0 @ abi.t0, t1 @ abi.t1
+            mov r10, qword [rsp + 40]
+            mov r11, qword [rsp + 48]
+            mov rax, qword [rsp + 56]
+            frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
+                mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+                mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = t0:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = t1
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = rax
+                addr_stack @a0, frame.args
+                invoke capi.milotic_paint_quads_impl
+            end
+            ret
         end
-        frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
-            mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
-            mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
-            mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
-            mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
-            mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = a4:32
-            mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = a5
-            mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = t0
-            addr_stack @a0, frame.args
-            invoke capi.milotic_paint_quads_impl
+    else
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
+            let a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let t0 @ abi.t0
+            if_arch x86_64
+                mov r10, qword [rsp + 8]
+            elseif_arch aarch64
+                mov x9, x6
+            end
+            frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
+                mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+                mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = a4:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = a5
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = t0
+                addr_stack @a0, frame.args
+                invoke capi.milotic_paint_quads_impl
+            end
+            ret
         end
-        ret
     end
 
     emit mem.text

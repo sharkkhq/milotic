@@ -42,13 +42,17 @@ export milotic_kahlua_init, function
 // Core Milotic UI C ABI exports
 alias milotic_footprint           = capi.milotic_footprint
 alias milotic_init                = capi.milotic_init
-alias milotic_set_host_policy     = capi.milotic_set_host_policy
-alias milotic_get_host_policy     = capi.milotic_get_host_policy
-alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
-alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
-alias milotic_set_media_slots     = capi.milotic_set_media_slots
-alias milotic_set_atlases         = capi.milotic_set_atlases
-alias milotic_set_skins           = capi.milotic_set_skins
+alias milotic_set_host_policy          = capi.milotic_set_host_policy
+alias milotic_get_host_policy          = capi.milotic_get_host_policy
+alias milotic_set_window_controls      = capi.milotic_set_window_controls
+alias milotic_set_header_scheme        = capi.milotic_set_header_scheme
+alias milotic_set_node_stripes         = capi.milotic_set_node_stripes
+alias milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
+alias milotic_load_icons_vpk           = capi.milotic_load_icons_vpk
+alias milotic_set_media_slots          = capi.milotic_set_media_slots
+alias milotic_set_atlases              = capi.milotic_set_atlases
+alias milotic_set_skins                = capi.milotic_set_skins
+alias milotic_compose_folder_peek_rgba = capi.milotic_compose_folder_peek_rgba
 alias milotic_set_appearance      = capi.milotic_set_appearance
 alias milotic_set_scale           = capi.milotic_set_scale
 alias milotic_set_reduce_motion   = capi.milotic_set_reduce_motion
@@ -71,6 +75,9 @@ alias milotic_paste_utf8          = capi.milotic_paste_utf8
 alias milotic_set_backdrop        = capi.milotic_set_backdrop
 alias milotic_set_maximized       = capi.milotic_set_maximized
 alias milotic_cursor              = capi.milotic_cursor
+alias milotic_register_cursor     = capi.milotic_register_cursor
+alias milotic_set_cursor_override = capi.milotic_set_cursor_override
+alias milotic_cursor_image        = capi.milotic_cursor_image
 alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
 alias milotic_poll_event          = capi.milotic_poll_event
 alias milotic_find                = capi.milotic_find
@@ -112,6 +119,12 @@ alias milotic_chooser_dismiss     = capi.milotic_chooser_dismiss
 alias milotic_kahlua_footprint           = kapi.milotic_kahlua_footprint
 alias milotic_kahlua_ui                  = kapi.milotic_kahlua_ui
 alias milotic_kahlua_set_fuel            = kapi.milotic_kahlua_set_fuel
+alias milotic_kahlua_seed                = kapi.milotic_kahlua_seed
+alias milotic_kahlua_gc_step             = kapi.milotic_kahlua_gc_step
+alias milotic_kahlua_set_limit           = kapi.milotic_kahlua_set_limit
+alias milotic_kahlua_get_limit           = kapi.milotic_kahlua_get_limit
+alias milotic_kahlua_set_jit_slab        = kapi.milotic_kahlua_set_jit_slab
+alias milotic_kahlua_load_kbc1           = kapi.milotic_kahlua_load_kbc1
 alias milotic_kahlua_eval                = kapi.milotic_kahlua_eval
 alias milotic_kahlua_last_output         = kapi.milotic_kahlua_last_output
 alias milotic_kahlua_pump                = kapi.milotic_kahlua_pump
@@ -139,11 +152,15 @@ export milotic_footprint, function
 export milotic_init, function
 export milotic_set_host_policy, function
 export milotic_get_host_policy, function
+export milotic_set_window_controls, function
+export milotic_set_header_scheme, function
+export milotic_set_node_stripes, function
 export milotic_load_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function
 export milotic_set_atlases, function
 export milotic_set_skins, function
+export milotic_compose_folder_peek_rgba, function
 export milotic_set_appearance, function
 export milotic_set_scale, function
 export milotic_set_reduce_motion, function
@@ -166,6 +183,9 @@ export milotic_paste_utf8, function
 export milotic_set_backdrop, function
 export milotic_set_maximized, function
 export milotic_cursor, function
+export milotic_register_cursor, function
+export milotic_set_cursor_override, function
+export milotic_cursor_image, function
 export milotic_has_pointer_capture, function
 export milotic_poll_event, function
 export milotic_find, function
@@ -206,6 +226,12 @@ export milotic_chooser_dismiss, function
 export milotic_kahlua_footprint, function
 export milotic_kahlua_ui, function
 export milotic_kahlua_set_fuel, function
+export milotic_kahlua_seed, function
+export milotic_kahlua_gc_step, function
+export milotic_kahlua_set_limit, function
+export milotic_kahlua_get_limit, function
+export milotic_kahlua_set_jit_slab, function
+export milotic_kahlua_load_kbc1, function
 export milotic_kahlua_eval, function
 export milotic_kahlua_last_output, function
 export milotic_kahlua_pump, function
@@ -302,27 +328,49 @@ milotic_load_default_css:
 // uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h,
 //     milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow)
 milotic_paint_quads:
-    do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
-        let a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
-        let t0 @ abi.t0
-        if_arch x86_64
-            mov r10, qword [rsp + 8]
-        elseif_arch aarch64
-            mov x9, x6
+    if_abi win64_x64
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+            let t0 @ abi.t0, t1 @ abi.t1
+            mov r10, qword [rsp + 40]
+            mov r11, qword [rsp + 48]
+            mov rax, qword [rsp + 56]
+            frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
+                mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+                mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = t0:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = t1
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = rax
+                addr_stack @a0, frame.args
+                invoke capi.milotic_paint_quads_impl
+            end
+            ret
         end
-        frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
-            mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
-            mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
-            mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
-            mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
-            mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = a4:32
-            mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = a5
-            mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = t0
-            addr_stack @a0, frame.args
-            invoke capi.milotic_paint_quads_impl
+    else
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
+            let a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let t0 @ abi.t0
+            if_arch x86_64
+                mov r10, qword [rsp + 8]
+            elseif_arch aarch64
+                mov x9, x6
+            end
+            frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
+                mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+                mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = a4:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = a5
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = t0
+                addr_stack @a0, frame.args
+                invoke capi.milotic_paint_quads_impl
+            end
+            ret
         end
-        ret
     end
 
 // const char *milotic_kahlua_sdk_lua(size_t *out_len)

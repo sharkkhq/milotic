@@ -232,9 +232,79 @@ static void test_fuel_custom_natives_and_isolation(void) {
     report_suite("K2. Custom C Host Natives, Multi-VM Isolation & Fuel Exhaustion Safety");
 }
 
+static void test_kbc1_zero_copy_seed_gc_limits_and_parity(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 524288);
+    void *a1 = malloc(fp);
+    void *a2 = malloc(fp);
+    milotic_kahlua_ctx_t *k1 = milotic_kahlua_init(a1, fp, NULL, 524288);
+    milotic_kahlua_ctx_t *k2 = milotic_kahlua_init(a2, fp, NULL, 524288);
+    CHECK(k1 && k2, "k3 init k1 & k2");
+
+    milotic_ctx_t *ui2 = milotic_kahlua_ui(k2);
+    CHECK(milotic_load_default_css(ui2, NULL) == MILOTIC_OK, "k3 default css");
+    CHECK(milotic_load_uiml(ui2, APP_UIML, 0, NULL) == MILOTIC_OK, "k3 uiml");
+
+    /* Verify synced Milotic exports in libmilotic_kahlua */
+    uint32_t cur_px[16] = { 0xFFFFFFFFu };
+    milotic_cursor_image_t cimg = { cur_px, 4, 4, 1, 1, 0, 0 };
+    CHECK(milotic_register_cursor(ui2, 40, &cimg) == MILOTIC_OK, "k3 cursor export parity");
+    milotic_set_window_controls(ui2, 0, MILOTIC_WINCTRL_ORDER_CMM, 1);
+    milotic_set_header_scheme(ui2, 0xFF223344u);
+
+    /* Compile stripped KBC1 bytecode in k1 via string.dump(..., true) and extract raw bytes */
+    CHECK(milotic_kahlua_eval(k1,
+          "local chunk = function()\n"
+          "  local t = { alpha = 19, beta = 23 }\n"
+          "  ui:get('lbl-count'):text('KBC1:' .. tostring(t.alpha + t.beta))\n"
+          "  print('KBC1-RAN')\n"
+          "end\n"
+          "local bin = string.dump(chunk, true)\n"
+          "print(bin)\n", 0, 0) == MILOTIC_KAHLUA_OK, "k3 dump stripped KBC1 in k1");
+
+    uint32_t raw_len = 0;
+    const char *raw_out = milotic_kahlua_last_output(k1, &raw_len);
+    /* print() appends trailing '\n' — trim it to obtain the exact KBC1 blob */
+    CHECK(raw_out && raw_len > 16 && raw_out[raw_len - 1] == '\n', "k3 captured KBC1 bytes");
+    size_t kbc_len = (size_t)(raw_len - 1u);
+    unsigned char *kbc_ro = (unsigned char *)malloc(kbc_len);
+    CHECK(kbc_ro != NULL, "k3 alloc kbc buffer");
+    memcpy(kbc_ro, raw_out, kbc_len);
+    CHECK(memcmp(kbc_ro, "KBC1", 4) == 0, "k3 valid KBC1 magic header");
+
+    /* Seed SipHash with distinct production key, tune limits, and run zero-copy KBC1 in k2 */
+    CHECK(milotic_kahlua_seed(k2, 0x0123456789ABCDEFULL, 0xFEDCBA9876543210ULL) == 0, "k3 SipHash seed");
+    CHECK(milotic_kahlua_set_limit(k2, MILOTIC_KAHLUA_LIMIT_STACK, 131072) == 0, "k3 set stack limit");
+    CHECK(milotic_kahlua_get_limit(k2, MILOTIC_KAHLUA_LIMIT_STACK) == 131072ULL, "k3 get stack limit");
+    CHECK(milotic_kahlua_get_limit(k2, 99u) == UINT64_MAX, "k3 invalid limit kind returns UINT64_MAX");
+
+    CHECK(milotic_kahlua_load_kbc1(k2, kbc_ro, kbc_len, 0) == MILOTIC_KAHLUA_OK, "k3 zero-copy KBC1 exec in k2");
+    uint32_t olen = 0;
+    const char *out2 = milotic_kahlua_last_output(k2, &olen);
+    CHECK(out2 && olen >= 8 && memcmp(out2, "KBC1-RAN", 8) == 0, "k3 KBC1 output verified");
+
+    int32_t lbl = milotic_find(ui2, "lbl-count", 0);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui2, lbl, &tlen);
+    CHECK(tptr && tlen == 7 && memcmp(tptr, "KBC1:42", 7) == 0, "k3 KBC1 updated Milotic UI");
+
+    /* Bounded frame GC step */
+    CHECK(milotic_kahlua_gc_step(k2, 64) >= 0, "k3 bounded gc_step");
+
+    /* Adversarial KBC1 checks: truncated buffer & bad magic must fail cleanly */
+    CHECK(milotic_kahlua_load_kbc1(k2, kbc_ro, 12, 0) != MILOTIC_KAHLUA_OK, "k3 reject truncated KBC1");
+    unsigned char bad_magic[16] = { 'B', 'A', 'D', '1', 0 };
+    CHECK(milotic_kahlua_load_kbc1(k2, bad_magic, sizeof(bad_magic), 0) != MILOTIC_KAHLUA_OK, "k3 reject bad magic");
+
+    free(kbc_ro);
+    free(a2);
+    free(a1);
+    report_suite("K3. Zero-Copy Stripped KBC1 Bytecode, SipHash Seed, GC Step, Limits & ABI Parity");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
+    test_kbc1_zero_copy_seed_gc_limits_and_parity();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

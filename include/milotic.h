@@ -104,6 +104,16 @@ enum {
     MILOTIC_CHROME_START    = 3  /* macOS CSD: Close + Maximize on left */
 };
 
+/* Window control button ordering (for milotic_set_window_controls; matches types.WINCTRL_ORDER_*) */
+enum {
+    MILOTIC_WINCTRL_ORDER_CMM = 0, /* close, minimize, maximize */
+    MILOTIC_WINCTRL_ORDER_MMC = 1, /* minimize, maximize, close */
+    MILOTIC_WINCTRL_ORDER_CXM = 2, /* close, maximize, minimize */
+    MILOTIC_WINCTRL_ORDER_XMC = 3, /* maximize, minimize, close */
+    MILOTIC_WINCTRL_ORDER_MCM = 4, /* minimize, close, maximize */
+    MILOTIC_WINCTRL_ORDER_XCM = 5  /* maximize, close, minimize */
+};
+
 /* ---- Input ABI: Pointer Buttons, Modifiers, Resize Edges, USB HID Page 0x07 ---- */
 enum {
     MILOTIC_BTN_PRIMARY        = 1,
@@ -488,6 +498,9 @@ MILOTIC_ABI uint32_t       milotic_load_default_css(milotic_ctx_t *ctx, milotic_
 /* ---- 2. Host Policy, Assets & Appearance ---- */
 MILOTIC_ABI void     milotic_set_host_policy(milotic_ctx_t *ctx, const milotic_host_policy_t *policy);
 MILOTIC_ABI void     milotic_get_host_policy(const milotic_ctx_t *ctx, milotic_host_policy_t *out_policy);
+MILOTIC_ABI void     milotic_set_window_controls(milotic_ctx_t *ctx, uint32_t side_right, uint32_t order, uint32_t traffic_lights);
+MILOTIC_ABI void     milotic_set_header_scheme(milotic_ctx_t *ctx, uint32_t bg_argb);
+MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_id, const uint32_t *colors, uint32_t count);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);

@@ -342,6 +342,21 @@ region text
         out_policy._reserved1 = 0
     end
 
+    export function milotic_set_window_controls(ctx: *MiloticCtx, side_right: u32, order: u32, traffic_lights: u32)
+        if (ctx as u64) == 0 then return end
+        milotic.set_window_controls(&ctx.tree, side_right as u8, order as u8, traffic_lights as u8)
+    end
+
+    export function milotic_set_header_scheme(ctx: *MiloticCtx, bg_argb: u32)
+        if (ctx as u64) == 0 then return end
+        milotic.set_header_scheme(&ctx.tree, bg_argb)
+    end
+
+    export function milotic_set_node_stripes(ctx: *MiloticCtx, node_id: i32, colors: *const u32, count: u32)
+        if (ctx as u64) == 0 then return end
+        milotic.set_node_stripes(&ctx.tree, node_id, colors, count)
+    end
+
     export function milotic_load_fonts_glyf(ctx: *MiloticCtx, data: *const u8, len: u64): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         if (data as u64) == 0 or len == 0 then

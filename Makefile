@@ -57,17 +57,21 @@ ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm)
 KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
 
-LIB_OBJ      := $(BUILD_DIR)/milotic.o
-LIB_A        := $(BUILD_DIR)/libmilotic.a
-LIB_SO       := $(BUILD_DIR)/libmilotic.so
-OBJ_X64      := $(BUILD_DIR)/milotic_x64.o
-OBJ_ARM64    := $(BUILD_DIR)/milotic_arm64.o
+LIB_OBJ        := $(BUILD_DIR)/milotic.o
+LIB_A          := $(BUILD_DIR)/libmilotic.a
+LIB_SO         := $(BUILD_DIR)/libmilotic.so
+OBJ_X64        := $(BUILD_DIR)/milotic_x64.o
+OBJ_ARM64      := $(BUILD_DIR)/milotic_arm64.o
+OBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_darwin_x64.o
+OBJ_WIN64_A64  := $(BUILD_DIR)/milotic_win64_a64.obj
 
-KLIB_OBJ     := $(BUILD_DIR)/milotic_kahlua.o
-KLIB_A       := $(BUILD_DIR)/libmilotic_kahlua.a
-KLIB_SO      := $(BUILD_DIR)/libmilotic_kahlua.so
-KOBJ_X64     := $(BUILD_DIR)/milotic_kahlua_x64.o
-KOBJ_ARM64   := $(BUILD_DIR)/milotic_kahlua_arm64.o
+KLIB_OBJ        := $(BUILD_DIR)/milotic_kahlua.o
+KLIB_A          := $(BUILD_DIR)/libmilotic_kahlua.a
+KLIB_SO         := $(BUILD_DIR)/libmilotic_kahlua.so
+KOBJ_X64        := $(BUILD_DIR)/milotic_kahlua_x64.o
+KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
+KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
+KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
 
 .PHONY: all hydro hydro-kahlua lib lib-all kahlua kahlua-all test test-kahlua example example-kahlua clean
 
@@ -117,7 +121,15 @@ $(OBJ_ARM64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	$(SAPPHIRE) build --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ c_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-lib-all: $(OBJ_X64) $(OBJ_ARM64) $(LIB_A) $(LIB_SO)
+$(OBJ_DARWIN_X64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ c_abi.asm
+
+$(OBJ_WIN64_A64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ c_abi.asm
+
+lib-all: $(OBJ_X64) $(OBJ_ARM64) $(OBJ_DARWIN_X64) $(OBJ_WIN64_A64) $(LIB_A) $(LIB_SO)
 
 # ---- Optional Batteries-Included Milotic + Kahlua Lua 5.5 Package ----
 
@@ -144,7 +156,15 @@ $(KOBJ_ARM64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/sys
 	$(SAPPHIRE) build --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
-kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KLIB_A) $(KLIB_SO)
+$(KOBJ_DARWIN_X64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+
+$(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+
+kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
 test: $(LIB_A) $(LIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c $(LIB_A) -o $(BUILD_DIR)/c_api_test_static

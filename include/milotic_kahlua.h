@@ -64,14 +64,36 @@ typedef MILOTIC_ABI int64_t (*milotic_kahlua_dispatch_fn)(
     uint32_t              nargs
 );
 
+/* ---- Runtime Limit Kinds (for milotic_kahlua_set_limit / get_limit; 0 = unlimited) ---- */
+enum {
+    MILOTIC_KAHLUA_LIMIT_STACK      = 0,
+    MILOTIC_KAHLUA_LIMIT_FRAMES     = 1,
+    MILOTIC_KAHLUA_LIMIT_CORO_DEPTH = 2,
+    MILOTIC_KAHLUA_LIMIT_MSGH_DEPTH = 3,
+    MILOTIC_KAHLUA_LIMIT_JIT_CODE   = 4,
+    MILOTIC_KAHLUA_LIMIT_JIT_BYTES  = 5
+};
+
+/* W^X JIT slab callbacks (write_begin returns 0 on success; seal_exec returns rx_ptr or NULL) */
+typedef MILOTIC_ABI int64_t (*milotic_kahlua_jit_write_fn)(void *ptr, size_t size);
+typedef MILOTIC_ABI void   *(*milotic_kahlua_jit_seal_fn)(void *ptr, size_t size);
+
 /* ---- 1. Lifecycle, Embedded Prelude & UI Access ---- */
 MILOTIC_ABI size_t                milotic_kahlua_footprint(const milotic_limits_t *ui_limits, size_t lua_heap_bytes);
 MILOTIC_ABI milotic_kahlua_ctx_t *milotic_kahlua_init(void *arena_mem, size_t arena_bytes, const milotic_limits_t *ui_limits, size_t lua_heap_bytes);
 MILOTIC_ABI const char           *milotic_kahlua_sdk_lua(size_t *out_len);
 MILOTIC_ABI milotic_ctx_t        *milotic_kahlua_ui(milotic_kahlua_ctx_t *kctx);
 MILOTIC_ABI void                  milotic_kahlua_set_fuel(milotic_kahlua_ctx_t *kctx, uint64_t init_fuel, uint64_t callback_fuel);
+MILOTIC_ABI int32_t               milotic_kahlua_seed(milotic_kahlua_ctx_t *kctx, uint64_t k0, uint64_t k1);
+MILOTIC_ABI int32_t               milotic_kahlua_gc_step(milotic_kahlua_ctx_t *kctx, uint64_t work_budget);
+MILOTIC_ABI int32_t               milotic_kahlua_set_limit(milotic_kahlua_ctx_t *kctx, uint32_t kind, uint64_t value);
+MILOTIC_ABI uint64_t              milotic_kahlua_get_limit(const milotic_kahlua_ctx_t *kctx, uint32_t kind);
+MILOTIC_ABI int32_t               milotic_kahlua_set_jit_slab(milotic_kahlua_ctx_t *kctx, void *slab_ptr, size_t slab_bytes, milotic_kahlua_jit_write_fn write_begin_fn, milotic_kahlua_jit_seal_fn seal_exec_fn);
 
-/* ---- 2. Fuel-Metered Lua Evaluation & Automatic Event Pumping ---- */
+/* ---- 2. Fuel-Metered Lua Evaluation, Zero-Copy KBC1 & Automatic Event Pumping ---- */
+/* Zero-copy verifies & executes stripped/unstripped KBC1 bytecode directly from caller's
+ * read-only buffer (caller keeps kbc_ptr immutable & alive for the VM's lifetime). */
+MILOTIC_ABI int32_t     milotic_kahlua_load_kbc1(milotic_kahlua_ctx_t *kctx, const void *kbc_ptr, size_t kbc_len, uint64_t fuel);
 MILOTIC_ABI int32_t     milotic_kahlua_eval(milotic_kahlua_ctx_t *kctx, const char *src, size_t len, uint64_t fuel);
 MILOTIC_ABI const char *milotic_kahlua_last_output(const milotic_kahlua_ctx_t *kctx, uint32_t *out_len);
 MILOTIC_ABI int32_t     milotic_kahlua_pump(milotic_kahlua_ctx_t *kctx);
