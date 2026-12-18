@@ -1,0 +1,417 @@
+// script/bridge_core.hydro — Shared VM-Agnostic Scripting Bridge Core for Milotic
+// Shared by Chai (Python 3.12), Espresso (ES2025 JS), and future Milotic language bindings.
+// Holds toast overlay state & rendering, pending host action draining, interval/clipboard state,
+// identifier validation, HID key naming, color parsing, and handler slot resolution.
+// Zero VM dependencies, zero libc, zero OS syscalls, zero hidden global state.
+
+module_version 1, 0, 0
+
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "../types.hydro" as mtypes
+import "../render_sink.hydro" as sink
+import "../milotic.hydro" as milotic
+
+// Host action bitmask flags
+export const ACT_CLOSE: u32       = 1 << 0
+export const ACT_RESIZE: u32      = 1 << 1
+export const ACT_APPEARANCE: u32  = 1 << 2
+export const ACT_INTERVAL: u32    = 1 << 3
+export const ACT_CLIP_COPY: u32   = 1 << 4
+export const ACT_CLIP_PASTE: u32  = 1 << 5
+export const ACT_TOAST_TIMER: u32 = 1 << 6
+
+// Drained host action kinds (wire-compatible with MiloticKahluaAction)
+export const ACTION_NONE: u32        = 0
+export const ACTION_CLOSE: u32       = 1
+export const ACTION_RESIZE: u32      = 2
+export const ACTION_APPEARANCE: u32  = 3
+export const ACTION_INTERVAL: u32    = 4
+export const ACTION_CLIP_COPY: u32   = 5
+export const ACTION_CLIP_PASTE: u32  = 6
+export const ACTION_TOAST_TIMER: u32 = 8
+
+// Shared host-native IDs (all >= 0x8000 for Chai & Espresso host-native dispatch hooks)
+export const NAT_BASE: u32                  = 0x8000
+export const NAT_UI_SET_TEXT: u32           = 0x8001
+export const NAT_UI_SET_VALUE: u32          = 0x8002
+export const NAT_UI_SET_CHECKED: u32        = 0x8003
+export const NAT_UI_SET_DISABLED: u32       = 0x8004
+export const NAT_UI_SET_ICON: u32           = 0x8005
+export const NAT_UI_ADD_CLASS: u32          = 0x8006
+export const NAT_UI_REMOVE_CLASS: u32       = 0x8007
+export const NAT_UI_SET_CLASS: u32          = 0x8008
+export const NAT_UI_SET_ACTIVE: u32         = 0x8009
+export const NAT_UI_CLEAR: u32              = 0x800A
+export const NAT_UI_ADD: u32                = 0x800B
+export const NAT_UI_FOCUS: u32              = 0x800C
+export const NAT_UI_SCROLL_TO: u32          = 0x800D
+export const NAT_UI_SET_HANDLER: u32        = 0x800E
+export const NAT_UI_GET_VIEWPORT_RECT: u32  = 0x800F
+export const NAT_UI_SET_HEADER_SCHEME: u32  = 0x8010
+export const NAT_UI_SHOW_TOAST: u32         = 0x8011
+export const NAT_UI_SET_APPEARANCE: u32     = 0x8012
+export const NAT_UI_SET_INTERVAL: u32       = 0x8013
+export const NAT_UI_CLOSE: u32              = 0x8014
+export const NAT_UI_CLIPBOARD_COPY: u32     = 0x8015
+export const NAT_UI_CLIPBOARD_PASTE: u32    = 0x8016
+export const NAT_UI_SET_WINDOW_SIZE: u32    = 0x8017
+
+export struct ScriptAction
+	kind:     u32
+	a:        u32
+	b:        u32
+	c:        u32
+	text_ptr: *const u8
+	text_len: u32
+	_pad0:    u32
+end
+const assert(sizeof(ScriptAction) == 32)
+
+export struct ScriptState
+	tree:            *mtypes.Tree
+	theme:           u32
+	accent:          u32
+	scale_q16:       u32
+	log_w:           i32
+	log_h:           i32
+	has_configured:  u8
+	need_resolve:    u8
+	need_layout:     u8
+	need_paint:      u8
+	pending_actions: u32
+	req_win_w:       u32
+	req_win_h:       u32
+	req_theme:       u32
+	req_accent:      u32
+	req_scale_q16:   u32
+	interval_ms:     u32
+	interval_cb_len: u32
+	interval_cb:     [64]u8
+	toast_active:    u8
+	toast_is_err:    u8
+	_pad0:           u16
+	toast_ms:        u32
+	toast_len:       u32
+	toast_buf:       [256]u8
+	clip_out_len:    u32
+	clip_out_buf:    [1024]u8
+	clip_in_len:     u32
+	clip_in_buf:     [1024]u8
+end
+
+region text
+
+	export function copy_bytes(dst: *u8, src: *const u8, len: u64)
+		for i in 0 ..< len do
+			dst[i] = src[i]
+		end
+	end
+
+	export function is_valid_ident(ptr: *const u8, len: u64): bool
+		if (ptr as u64) == 0 or len == 0 or len > 64 then return false end
+		local c0: u8 = ptr[0]
+		if not ((c0 >= 'a' and c0 <= 'z') or (c0 >= 'A' and c0 <= 'Z') or c0 == '_' or c0 == '$') then
+			return false
+		end
+		for i in 1 ..< len do
+			local c: u8 = ptr[i]
+			if not ((c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c == '_' or c == '$') then
+				return false
+			end
+		end
+		return true
+	end
+
+	export function resolve_handler_slot(ep: *const u8, el: u64): u32
+		if (ep as u64) == 0 or el == 0 then return 0xFFFFFFFF end
+		if mtypes.bytes_equal(ep, el, "click", 5) or mtypes.bytes_equal(ep, el, "on-click", 8) or mtypes.bytes_equal(ep, el, "on_click", 8) or mtypes.bytes_equal(ep, el, "primary", 7) or mtypes.bytes_equal(ep, el, "change", 6) or mtypes.bytes_equal(ep, el, "toggle", 6) or mtypes.bytes_equal(ep, el, "input", 5) or mtypes.bytes_equal(ep, el, "close", 5) then
+			return mtypes.HANDLER_PRIMARY
+		elseif mtypes.bytes_equal(ep, el, "submit", 6) or mtypes.bytes_equal(ep, el, "drop", 4) or mtypes.bytes_equal(ep, el, "secondary", 9) or mtypes.bytes_equal(ep, el, "on-submit", 9) or mtypes.bytes_equal(ep, el, "on_submit", 9) then
+			return mtypes.HANDLER_SECONDARY
+		elseif mtypes.bytes_equal(ep, el, "dblclick", 8) or mtypes.bytes_equal(ep, el, "double-click", 12) or mtypes.bytes_equal(ep, el, "double_click", 12) or mtypes.bytes_equal(ep, el, "on-double-click", 15) or mtypes.bytes_equal(ep, el, "on_double_click", 15) then
+			return mtypes.HANDLER_DBLCLICK
+		elseif mtypes.bytes_equal(ep, el, "context", 7) or mtypes.bytes_equal(ep, el, "context-menu", 12) or mtypes.bytes_equal(ep, el, "context_menu", 12) or mtypes.bytes_equal(ep, el, "on-context-menu", 15) or mtypes.bytes_equal(ep, el, "on_context_menu", 15) then
+			return mtypes.HANDLER_CONTEXT
+		end
+		return 0xFFFFFFFF
+	end
+
+	function hex_val(c: u8): (u32, bool)
+		if c >= '0' and c <= '9' then return (c - '0') as u32, true end
+		if c >= 'a' and c <= 'f' then return (c - 'a' + 10) as u32, true end
+		if c >= 'A' and c <= 'F' then return (c - 'A' + 10) as u32, true end
+		return 0, false
+	end
+
+	export function parse_hex_color(p: *const u8, len: u64): (u32, bool)
+		if (p as u64) == 0 or len == 0 then return 0, false end
+		local off: u64 = 0
+		if p[0] == '#' then off = 1 end
+		local rem: u64 = len - off
+		if rem ~= 6 and rem ~= 8 then return 0, false end
+		local v: u32 = 0
+		for i in 0 ..< rem do
+			local d, ok = hex_val(p[off + i])
+			if not ok then return 0, false end
+			v = (v << 4) | d
+		end
+		if rem == 6 then
+			return 0xFF000000 | v, true
+		end
+		return v, true
+	end
+
+	export function show_toast(st: *ScriptState, msg: *const u8, len: u64, duration_ms: u32, is_err: bool)
+		if (st as u64) == 0 then return end
+		local c: u64 = len
+		if c > 255 then c = 255 end
+		if (msg as u64) ~= 0 and c > 0 then
+			copy_bytes(&st.toast_buf[0], msg, c)
+		else
+			c = 0
+		end
+		st.toast_buf[c] = 0
+		st.toast_len = c as u32
+		st.toast_active = 1
+		if is_err then st.toast_is_err = 1 else st.toast_is_err = 0 end
+		local ms: u32 = duration_ms
+		if ms == 0 then ms = 3000 end
+		if ms < 500 then ms = 500 end
+		if ms > 30000 then ms = 30000 end
+		st.toast_ms = ms
+		st.pending_actions |= ACT_TOAST_TIMER
+		st.need_paint = 1
+	end
+
+	export function dismiss_toast(st: *ScriptState)
+		if (st as u64) == 0 then return end
+		if st.toast_active ~= 0 then
+			st.toast_active = 0
+			st.toast_len = 0
+			st.need_paint = 1
+		end
+	end
+
+	export function store_clipboard_in(st: *ScriptState, ptr: *const u8, len: u64)
+		if (st as u64) == 0 then return end
+		local c: u64 = len
+		if c > 1023 then c = 1023 end
+		if (ptr as u64) ~= 0 and c > 0 then
+			copy_bytes(&st.clip_in_buf[0], ptr, c)
+		else
+			c = 0
+		end
+		st.clip_in_buf[c] = 0
+		st.clip_in_len = c as u32
+	end
+
+	export function set_clipboard_out(st: *ScriptState, ptr: *const u8, len: u64)
+		if (st as u64) == 0 then return end
+		local c: u64 = len
+		if c > 1023 then c = 1023 end
+		if (ptr as u64) ~= 0 and c > 0 then
+			copy_bytes(&st.clip_out_buf[0], ptr, c)
+		else
+			c = 0
+		end
+		st.clip_out_buf[c] = 0
+		st.clip_out_len = c as u32
+		st.pending_actions |= ACT_CLIP_COPY
+	end
+
+	export function set_interval(st: *ScriptState, ms: i64, cb_p: *const u8, cb_l: u64)
+		if (st as u64) == 0 then return end
+		if ms <= 0 or not is_valid_ident(cb_p, cb_l) then
+			st.interval_ms = 0
+			st.interval_cb_len = 0
+			st.interval_cb[0] = 0
+			st.pending_actions |= ACT_INTERVAL
+			return
+		end
+		local clamped: i64 = ms
+		if clamped < 100 then clamped = 100 end
+		if clamped > 60000 then clamped = 60000 end
+		local c: u64 = cb_l
+		if c > 63 then c = 63 end
+		copy_bytes(&st.interval_cb[0], cb_p, c)
+		st.interval_cb[c] = 0
+		st.interval_cb_len = c as u32
+		st.interval_ms = clamped as u32
+		st.pending_actions |= ACT_INTERVAL
+	end
+
+	// Pass -1 for theme/accent or 0 for scale to leave unchanged
+	export function set_appearance(st: *ScriptState, theme: i32, accent: i32, scale: i32)
+		if (st as u64) == 0 or (st.tree as u64) == 0 then return end
+		local req_theme: u32 = 0xFFFFFFFF
+		local req_accent: u32 = 0xFFFFFFFF
+		local req_scale: u32 = 0
+		local next_theme: u32 = st.theme
+		local next_accent: u32 = st.accent
+		if theme >= 0 and theme <= (color.THEME_DARK as i32) then
+			req_theme = theme as u32
+			next_theme = req_theme
+		end
+		if accent >= 0 and accent < (color.ACCENT_COUNT as i32) then
+			req_accent = accent as u32
+			next_accent = req_accent
+		end
+		if scale >= 32768 and scale <= 262144 then
+			req_scale = scale as u32
+		end
+		if st.has_configured ~= 0 and (next_theme ~= st.theme or next_accent ~= st.accent) then
+			milotic.start_appearance_morph(st.tree, next_theme, next_accent, st.tree.clock_ns)
+		end
+		st.theme = next_theme; st.tree.theme = next_theme
+		st.accent = next_accent; st.tree.accent = next_accent
+		st.req_theme = req_theme; st.req_accent = req_accent; st.req_scale_q16 = req_scale
+		st.pending_actions |= ACT_APPEARANCE
+		st.need_resolve = 1
+		st.tree.dirty_full = 1
+		st.need_paint = 1
+	end
+
+	export function poll_action(st: *ScriptState, out: *ScriptAction): u32
+		if (st as u64) == 0 or (out as u64) == 0 then return 0 end
+		out.kind = ACTION_NONE
+		out.a = 0; out.b = 0; out.c = 0
+		out.text_ptr = 0 as *const u8
+		out.text_len = 0
+		local pend: u32 = st.pending_actions
+		if pend == 0 then return 0 end
+
+		if (pend & ACT_CLOSE) ~= 0 then
+			st.pending_actions &= (~ACT_CLOSE)
+			out.kind = ACTION_CLOSE
+			return 1
+		elseif (pend & ACT_RESIZE) ~= 0 then
+			st.pending_actions &= (~ACT_RESIZE)
+			out.kind = ACTION_RESIZE
+			out.a = st.req_win_w
+			out.b = st.req_win_h
+			return 1
+		elseif (pend & ACT_APPEARANCE) ~= 0 then
+			st.pending_actions &= (~ACT_APPEARANCE)
+			out.kind = ACTION_APPEARANCE
+			out.a = st.req_theme
+			out.b = st.req_accent
+			out.c = st.req_scale_q16
+			return 1
+		elseif (pend & ACT_INTERVAL) ~= 0 then
+			st.pending_actions &= (~ACT_INTERVAL)
+			out.kind = ACTION_INTERVAL
+			out.a = st.interval_ms
+			out.text_ptr = &st.interval_cb[0]
+			out.text_len = st.interval_cb_len
+			return 1
+		elseif (pend & ACT_CLIP_COPY) ~= 0 then
+			st.pending_actions &= (~ACT_CLIP_COPY)
+			out.kind = ACTION_CLIP_COPY
+			out.text_ptr = &st.clip_out_buf[0]
+			out.text_len = st.clip_out_len
+			return 1
+		elseif (pend & ACT_CLIP_PASTE) ~= 0 then
+			st.pending_actions &= (~ACT_CLIP_PASTE)
+			out.kind = ACTION_CLIP_PASTE
+			return 1
+		elseif (pend & ACT_TOAST_TIMER) ~= 0 then
+			st.pending_actions &= (~ACT_TOAST_TIMER)
+			out.kind = ACTION_TOAST_TIMER
+			out.a = st.toast_ms
+			return 1
+		end
+		return 0
+	end
+
+	export function paint_toast_overlay(st: *const ScriptState, pctx: *const mtypes.PaintContext)
+		if (st as u64) == 0 or st.toast_active == 0 or st.toast_len == 0 then return end
+		if not sink.valid(pctx) then return end
+		local vp_w: i32 = sink.viewport_w(pctx)
+		local vp_h: i32 = sink.viewport_h(pctx)
+		if vp_w < 80 or vp_h < 60 then return end
+
+		local pad_x: i32 = 16
+		local pill_h: i32 = 34
+		local text_w: i32 = (st.toast_len as i32) * 7
+		if (pctx.fonts as u64) ~= 0 then
+			local dp_m: font.DrawParams = {
+				x_q6 = 0, base_y = 0, ppem_q6 = 13 << 6, fg_argb = 0xFFFFFFFF, face = 0, flags = 0, ..0,
+			}
+			local m_q6: i32 = font.measure_text(pctx.fonts, &dp_m, &st.toast_buf[0], st.toast_len as u64)
+			if m_q6 > 0 then text_w = (m_q6 + 63) >> 6 end
+		end
+		local pill_w: i32 = text_w + pad_x * 2
+		if pill_w > vp_w - 32 then pill_w = vp_w - 32 end
+		if pill_w < 80 then pill_w = 80 end
+		local px: i32 = (vp_w - pill_w) >> 1
+		local py: i32 = vp_h - pill_h - 18
+
+		local sh: effects.ShadowSpec = {
+			x = px, y = py, width = pill_w, height = pill_h,
+			corner_radius = 10, offset_y = 4, spread = 12, alpha = 72,
+		}
+		sink.draw_shadow(pctx, &sh)
+
+		local bg: u32 = 0xEE2B2E36
+		local bdr: u32 = 0x44FFFFFF
+		if st.toast_is_err ~= 0 then
+			bg = 0xF0A62626
+			bdr = 0x66FF8888
+		end
+		local box: surf.RoundedBoxSpec = {
+			x = px, y = py, width = pill_w, height = pill_h,
+			radius_px = 10, fill_top = bg, fill_bottom = bg,
+			border_color = bdr, highlight_color = 0x22FFFFFF, ..0,
+		}
+		sink.draw_bordered_box(pctx, &box)
+
+		if (pctx.fonts as u64) ~= 0 then
+			local dp: font.DrawParams = {
+				x_q6 = (px + pad_x) << 6,
+				base_y = py + 22,
+				ppem_q6 = 13 << 6,
+				fg_argb = 0xFFFFFFFF,
+				face = 0,
+				flags = 0,
+				..0,
+			}
+			sink.draw_text(pctx, &dp, &st.toast_buf[0], st.toast_len as u64)
+		end
+	end
+
+	export function hid_key_name(hid: u32, out_buf: *u8): u64
+		if hid >= 0x04 and hid <= 0x1D then
+			out_buf[0] = ('a' + ((hid - 0x04) as u8))
+			return 1
+		elseif hid >= 0x1E and hid <= 0x26 then
+			out_buf[0] = ('1' + ((hid - 0x1E) as u8))
+			return 1
+		elseif hid == 0x27 then
+			out_buf[0] = '0'
+			return 1
+		elseif hid == 0x28 then
+			copy_bytes(out_buf, "return", 6); return 6
+		elseif hid == 0x29 then
+			copy_bytes(out_buf, "escape", 6); return 6
+		elseif hid == 0x2A then
+			copy_bytes(out_buf, "backspace", 9); return 9
+		elseif hid == 0x2B then
+			copy_bytes(out_buf, "tab", 3); return 3
+		elseif hid == 0x2C then
+			copy_bytes(out_buf, "space", 5); return 5
+		elseif hid == 0x4F then
+			copy_bytes(out_buf, "right", 5); return 5
+		elseif hid == 0x50 then
+			copy_bytes(out_buf, "left", 4); return 4
+		elseif hid == 0x51 then
+			copy_bytes(out_buf, "down", 4); return 4
+		elseif hid == 0x52 then
+			copy_bytes(out_buf, "up", 2); return 2
+		end
+		return 0
+	end
+
+end

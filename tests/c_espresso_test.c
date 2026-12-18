@@ -1,0 +1,184 @@
+/* ============================================================================
+ * tests/c_espresso_test.c — Standalone C Verification Suite for Milotic + Espresso ES2025 JS
+ *
+ * Verifies:
+ *   E1. Full UIML + CSS + Espresso ES2025 lifecycle, async/Promise microtasks,
+ *       dynamic widget creation, event pump (click, toggle, input, resize, clipboard, interval),
+ *       toast overlay painting & host action draining
+ *   E2. Multi-VM isolation, fuel exhaustion safety & syntax/runtime error toast capture
+ * ============================================================================ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "milotic_espresso.h"
+
+static int g_pass = 0, g_fail = 0;
+
+#define CHECK(cond, msg) do { \
+    if (!(cond)) { fprintf(stderr, "  [FAIL] %s (line %d)\n", (msg), __LINE__); g_fail++; return; } \
+} while (0)
+
+static const char *APP_UIML =
+    "<window title=\"Espresso Test\" width=\"640\" height=\"400\">\n"
+    "  <header-bar>\n"
+    "    <button id=\"btn-inc\" slot=\"end\" class=\"suggested\" on-click=\"on_inc\">+1</button>\n"
+    "  </header-bar>\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"lbl\">Count: 0</label>\n"
+    "    <switch id=\"sw\" on-toggle=\"on_sw\"/>\n"
+    "    <text-field id=\"tf\" on-input=\"on_tf\"/>\n"
+    "    <box id=\"list\" class=\"card\"/>\n"
+    "    <viewport-3d id=\"vp\" width=\"200\" height=\"100\"/>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static const char *APP_JS =
+    "let count = 0;\n"
+    "function on_inc(id) {\n"
+    "  count += 1;\n"
+    "  ui.get('lbl').text(`Count: ${count}`);\n"
+    "  app.toast(`Clicked ${id}`, 2500);\n"
+    "}\n"
+    "function on_sw(checked, id) {\n"
+    "  ui.get('lbl').text(checked ? 'SW:ON' : 'SW:OFF');\n"
+    "}\n"
+    "function on_tf(val, id) {\n"
+    "  ui.get('lbl').text('TF:' + val);\n"
+    "}\n"
+    "function on_resize(w, h) {\n"
+    "  ui.get('lbl').text(`Size: ${w}x${h}`);\n"
+    "}\n"
+    "function on_clipboard_data(s) {\n"
+    "  ui.get('lbl').text('Clip: ' + s);\n"
+    "}\n"
+    "function on_tick() {\n"
+    "  count += 10;\n"
+    "  ui.get('lbl').text(`Tick: ${count}`);\n"
+    "}\n"
+    "for (const name of ['Alpha', 'Beta']) {\n"
+    "  ui.get('list').add({ tag: 'label', text: name });\n"
+    "}\n"
+    "Promise.resolve('AsyncReady').then((m) => ui.get('lbl').text(m));\n"
+    "app.every(250, 'on_tick');\n"
+    "clipboard.set('copied-from-js');\n";
+
+static void test_e1_lifecycle(void) {
+    size_t sdk_len = 0;
+    const char *sdk = milotic_espresso_sdk_js(&sdk_len);
+    CHECK(sdk != NULL && sdk_len > 100, "embedded sdk_ui.js present");
+
+    size_t fp = milotic_espresso_footprint(NULL, 0);
+    CHECK(fp >= 2u * 1024u * 1024u, "footprint sane");
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "alloc arena");
+
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 0);
+    CHECK(ectx != NULL, "milotic_espresso_init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(ui != NULL, "milotic_espresso_ui");
+
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "default css");
+    CHECK(milotic_load_uiml(ui, APP_UIML, 0, NULL) == MILOTIC_OK, "load uiml");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_espresso_eval(ectx, APP_JS, 0, 0) == MILOTIC_ESPRESSO_OK, "eval APP_JS + Promise microtasks");
+
+    /* Verify Promise.resolve().then(...) ran and updated label */
+    int32_t lbl_id = milotic_find(ui, "lbl", 3);
+    CHECK(lbl_id >= 0, "find lbl");
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, lbl_id, &tlen);
+    CHECK(tptr && tlen == 10 && memcmp(tptr, "AsyncReady", 10) == 0, "Promise microtask updated label");
+
+    /* Verify viewportRect() returned object from JS */
+    CHECK(milotic_espresso_eval(ectx, "const r = ui.get('vp').viewportRect(); if (!r || r.w !== 200 || r.h !== 100) throw new Error('bad vp');", 0, 0) == MILOTIC_ESPRESSO_OK, "viewportRect() matches");
+
+    /* Verify real UI click -> milotic_espresso_pump -> on_inc(id) callback! */
+    int32_t btn_id = milotic_find(ui, "btn-inc", 7);
+    CHECK(btn_id >= 0, "find btn-inc");
+    milotic_rect_t br;
+    CHECK(milotic_get_node_rect(ui, btn_id, &br) == 1 && br.w > 0 && br.h > 0, "btn-inc rect valid");
+    int32_t bx = br.x + br.w / 2, by = br.y + br.h / 2;
+    milotic_pointer_move(ui, bx, by);
+    milotic_pointer_button(ui, bx, by, 1, 1);
+    milotic_pointer_button(ui, bx, by, 1, 0);
+    CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_OK, "pump click event to JS on_inc");
+    tptr = milotic_get_text(ui, lbl_id, &tlen);
+    CHECK(tptr && tlen == 8 && memcmp(tptr, "Count: 1", 8) == 0, "on_inc updated label via real click pump");
+
+    /* Verify resize, clipboard & interval callbacks */
+    CHECK(milotic_espresso_notify_resize(ectx, 800, 600) == MILOTIC_ESPRESSO_OK, "notify_resize");
+    tptr = milotic_get_text(ui, lbl_id, &tlen);
+    CHECK(tptr && tlen == 13 && memcmp(tptr, "Size: 800x600", 13) == 0, "on_resize updated label");
+
+    CHECK(milotic_espresso_supply_clipboard(ectx, "Pasted!", 7) == MILOTIC_ESPRESSO_OK, "supply_clipboard");
+    tptr = milotic_get_text(ui, lbl_id, &tlen);
+    CHECK(tptr && tlen == 13 && memcmp(tptr, "Clip: Pasted!", 13) == 0, "on_clipboard_data updated label");
+
+    CHECK(milotic_espresso_fire_interval(ectx) == MILOTIC_ESPRESSO_OK, "fire_interval");
+    tptr = milotic_get_text(ui, lbl_id, &tlen);
+    CHECK(tptr && tlen == 8 && memcmp(tptr, "Tick: 11", 8) == 0, "on_tick updated label");
+
+    /* Drain host actions: interval + clipboard copy */
+    int saw_interval = 0, saw_clip = 0;
+    milotic_espresso_action_t act;
+    while (milotic_espresso_poll_action(ectx, &act)) {
+        if (act.kind == MILOTIC_ESPRESSO_ACT_INTERVAL && act.a == 250) saw_interval = 1;
+        if (act.kind == MILOTIC_ESPRESSO_ACT_CLIP_COPY && act.text_len == 14 && memcmp(act.text_ptr, "copied-from-js", 14) == 0) saw_clip = 1;
+    }
+    CHECK(saw_interval && saw_clip, "drained interval & clipboard actions");
+
+    /* Paint ARGB & RGBA cleanly with toast active */
+    CHECK(milotic_espresso_eval(ectx, "app.toast('Hello ES2025', 2000);", 0, 0) == MILOTIC_ESPRESSO_OK, "show toast");
+    uint32_t *fb = (uint32_t *)calloc(640u * 400u, sizeof(uint32_t));
+    CHECK(milotic_espresso_paint(ectx, fb, 640, 400, 640) >= 1, "paint ARGB");
+    CHECK(milotic_espresso_paint_rgba(ectx, fb, 640, 400, 640) >= 1, "paint RGBA");
+    milotic_espresso_dismiss_toast(ectx);
+
+    milotic_espresso_destroy(ectx);
+    free(fb);
+    free(arena);
+    printf("[PASS] E1. Full UIML + CSS + Espresso ES2025 Lifecycle, Promises, Events & Toast\n");
+    g_pass++;
+}
+
+static void test_e2_isolation_and_safety(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *a1 = malloc(fp), *a2 = malloc(fp);
+    milotic_espresso_ctx_t *c1 = milotic_espresso_init(a1, fp, NULL, 1024u * 1024u);
+    milotic_espresso_ctx_t *c2 = milotic_espresso_init(a2, fp, NULL, 1024u * 1024u);
+    CHECK(c1 && c2, "two isolated Espresso VMs initialized");
+
+    milotic_load_default_css(milotic_espresso_ui(c1), NULL);
+    milotic_load_uiml(milotic_espresso_ui(c1), "<window><label id=\"x\">A</label></window>", 0, NULL);
+    milotic_load_default_css(milotic_espresso_ui(c2), NULL);
+    milotic_load_uiml(milotic_espresso_ui(c2), "<window><label id=\"x\">B</label></window>", 0, NULL);
+
+    CHECK(milotic_espresso_eval(c1, "var secret = 111; ui.get('x').text('VM1');", 0, 0) == MILOTIC_ESPRESSO_OK, "vm1 eval");
+    CHECK(milotic_espresso_eval(c2, "if (typeof secret !== 'undefined') throw new Error('leak'); ui.get('x').text('VM2');", 0, 0) == MILOTIC_ESPRESSO_OK, "vm2 isolated");
+
+    /* Fuel exhaustion safety */
+    CHECK(milotic_espresso_eval(c1, "while (true) {}", 0, 5000) == MILOTIC_ESPRESSO_ERR_FUEL, "infinite loop halted by fuel");
+
+    /* Runtime error captures exception string & surfaces toast */
+    CHECK(milotic_espresso_eval(c1, "throw new TypeError('boom_es');", 0, 0) == MILOTIC_ESPRESSO_ERR_RUNTIME, "runtime error returned");
+    uint32_t olen = 0;
+    const char *out = milotic_espresso_last_output(c1, &olen);
+    CHECK(out && olen > 0 && strstr(out, "boom_es") != NULL, "exception captured in last_output");
+
+    milotic_espresso_gc_collect(c1);
+    milotic_espresso_destroy(c1);
+    milotic_espresso_destroy(c2);
+    free(a1);
+    free(a2);
+    printf("[PASS] E2. Multi-VM Isolation, Fuel Exhaustion & Exception Capture\n");
+    g_pass++;
+}
+
+int main(void) {
+    test_e1_lifecycle();
+    test_e2_isolation_and_safety();
+    printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}

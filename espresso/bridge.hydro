@@ -1,0 +1,672 @@
+// espresso/bridge.hydro — Decoupled Milotic UI Bridge for Espresso (ECMAScript ES2025)
+// Calls Milotic purely through `script/milotic_ext.asm` C ABI so `milotic_espresso_bridge.o`
+// links cleanly with `milotic.o` (zero code duplication, zero single-TU symbol cap).
+
+module_version 1, 0, 0
+
+import "espresso/lib.asm" as espr
+import "espresso/core.asm" as ecore
+import "espresso/str.asm" as estr
+import "espresso/obj.asm" as eobj
+import "../script/milotic_ext.asm" as mext
+
+// Host action bitmask flags & drained action kinds (wire-compatible with MiloticKahluaAction)
+export const ACT_CLOSE: u32       = 1 << 0
+export const ACT_RESIZE: u32      = 1 << 1
+export const ACT_APPEARANCE: u32  = 1 << 2
+export const ACT_INTERVAL: u32    = 1 << 3
+export const ACT_CLIP_COPY: u32   = 1 << 4
+export const ACT_CLIP_PASTE: u32  = 1 << 5
+export const ACT_TOAST_TIMER: u32 = 1 << 6
+
+export const ACTION_NONE: u32        = 0
+export const ACTION_CLOSE: u32       = 1
+export const ACTION_RESIZE: u32      = 2
+export const ACTION_APPEARANCE: u32  = 3
+export const ACTION_INTERVAL: u32    = 4
+export const ACTION_CLIP_COPY: u32   = 5
+export const ACTION_CLIP_PASTE: u32  = 6
+export const ACTION_TOAST_TIMER: u32 = 8
+
+// Host native IDs (>= 0x8000 for Espresso host-native dispatch hook)
+export const NAT_UI_SET_TEXT: u32           = 0x8001
+export const NAT_UI_SET_VALUE: u32          = 0x8002
+export const NAT_UI_SET_CHECKED: u32        = 0x8003
+export const NAT_UI_SET_DISABLED: u32       = 0x8004
+export const NAT_UI_SET_ICON: u32           = 0x8005
+export const NAT_UI_ADD_CLASS: u32          = 0x8006
+export const NAT_UI_REMOVE_CLASS: u32       = 0x8007
+export const NAT_UI_SET_CLASS: u32          = 0x8008
+export const NAT_UI_SET_ACTIVE: u32         = 0x8009
+export const NAT_UI_CLEAR: u32              = 0x800A
+export const NAT_UI_ADD: u32                = 0x800B
+export const NAT_UI_FOCUS: u32              = 0x800C
+export const NAT_UI_SCROLL_TO: u32          = 0x800D
+export const NAT_UI_SET_HANDLER: u32        = 0x800E
+export const NAT_UI_GET_VIEWPORT_RECT: u32  = 0x800F
+export const NAT_UI_SET_HEADER_SCHEME: u32  = 0x8010
+export const NAT_UI_SHOW_TOAST: u32         = 0x8011
+export const NAT_UI_SET_APPEARANCE: u32     = 0x8012
+export const NAT_UI_SET_INTERVAL: u32       = 0x8013
+export const NAT_UI_CLOSE: u32              = 0x8014
+export const NAT_UI_CLIPBOARD_COPY: u32     = 0x8015
+export const NAT_UI_CLIPBOARD_PASTE: u32    = 0x8016
+export const NAT_UI_SET_WINDOW_SIZE: u32    = 0x8017
+
+export struct ScriptAction
+	kind:     u32
+	a:        u32
+	b:        u32
+	c:        u32
+	text_ptr: *const u8
+	text_len: u32
+	_pad0:    u32
+end
+const assert(sizeof(ScriptAction) == 32)
+
+export struct BridgeState
+	ui_ptr:          *u8
+	theme:           u32
+	accent:          u32
+	scale_q16:       u32
+	log_w:           i32
+	log_h:           i32
+	pending_actions: u32
+	req_win_w:       u32
+	req_win_h:       u32
+	req_theme:       u32
+	req_accent:      u32
+	req_scale_q16:   u32
+	interval_ms:     u32
+	interval_cb_len: u32
+	interval_cb:     [64]u8
+	toast_active:    u8
+	toast_is_err:    u8
+	_pad0:           u16
+	toast_ms:        u32
+	toast_len:       u32
+	toast_buf:       [256]u8
+	clip_out_len:    u32
+	clip_out_buf:    [1024]u8
+	clip_in_len:     u32
+	clip_in_buf:     [1024]u8
+end
+
+region text
+
+	export function copy_bytes(dst: *u8, src: *const u8, len: u64)
+		for i in 0 ..< len do dst[i] = src[i] end
+	end
+
+	function bytes_eq(a: *const u8, al: u64, b: *const u8, bl: u64): bool
+		if al ~= bl then return false end
+		for i in 0 ..< al do
+			if a[i] ~= b[i] then return false end
+		end
+		return true
+	end
+
+	export function is_valid_ident(ptr: *const u8, len: u64): bool
+		if (ptr as u64) == 0 or len == 0 or len > 64 then return false end
+		local c0: u8 = ptr[0]
+		if not ((c0 >= 'a' and c0 <= 'z') or (c0 >= 'A' and c0 <= 'Z') or c0 == '_' or c0 == '$') then return false end
+		for i in 1 ..< len do
+			local c: u8 = ptr[i]
+			if not ((c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c == '_' or c == '$') then return false end
+		end
+		return true
+	end
+
+	function lookup_tag(p: *const u8, l: u64): u32
+		if bytes_eq(p, l, "box", 3) then return 4
+		elseif bytes_eq(p, l, "label", 5) then return 20
+		elseif bytes_eq(p, l, "button", 6) then return 11
+		elseif bytes_eq(p, l, "icon", 4) then return 22
+		elseif bytes_eq(p, l, "switch", 6) then return 13
+		elseif bytes_eq(p, l, "check-box", 9) then return 14
+		elseif bytes_eq(p, l, "radio-button", 12) then return 15
+		elseif bytes_eq(p, l, "text-field", 10) then return 16
+		elseif bytes_eq(p, l, "search-field", 12) then return 17
+		elseif bytes_eq(p, l, "slider", 6) then return 18
+		elseif bytes_eq(p, l, "progress-bar", 12) then return 21
+		elseif bytes_eq(p, l, "grid", 4) then return 5
+		elseif bytes_eq(p, l, "stack", 5) then return 7
+		elseif bytes_eq(p, l, "scroll-view", 11) then return 8
+		elseif bytes_eq(p, l, "list-box", 8) then return 9
+		elseif bytes_eq(p, l, "overlay", 7) then return 10
+		elseif bytes_eq(p, l, "mode-buttons", 12) then return 12
+		elseif bytes_eq(p, l, "spin-button", 11) then return 19
+		elseif bytes_eq(p, l, "vector", 6) then return 23
+		elseif bytes_eq(p, l, "canvas", 6) then return 24
+		elseif bytes_eq(p, l, "viewport-3d", 11) then return 25
+		end
+		return 0
+	end
+
+	function resolve_handler_slot(ep: *const u8, el: u64): u32
+		if bytes_eq(ep, el, "click", 5) or bytes_eq(ep, el, "on-click", 8) or bytes_eq(ep, el, "primary", 7) or bytes_eq(ep, el, "change", 6) or bytes_eq(ep, el, "toggle", 6) or bytes_eq(ep, el, "input", 5) then
+			return 0
+		elseif bytes_eq(ep, el, "submit", 6) or bytes_eq(ep, el, "secondary", 9) then
+			return 1
+		elseif bytes_eq(ep, el, "dblclick", 8) or bytes_eq(ep, el, "double-click", 12) then
+			return 2
+		elseif bytes_eq(ep, el, "context", 7) or bytes_eq(ep, el, "context-menu", 12) then
+			return 3
+		end
+		return 0xFFFFFFFF
+	end
+
+	function hex_val(c: u8): (u32, bool)
+		if c >= '0' and c <= '9' then return (c - '0') as u32, true end
+		if c >= 'a' and c <= 'f' then return (c - 'a' + 10) as u32, true end
+		if c >= 'A' and c <= 'F' then return (c - 'A' + 10) as u32, true end
+		return 0, false
+	end
+
+	function parse_hex_color(p: *const u8, len: u64): (u32, bool)
+		if (p as u64) == 0 or len == 0 then return 0, false end
+		local off: u64 = 0
+		if p[0] == '#' then off = 1 end
+		local rem: u64 = len - off
+		if rem ~= 6 and rem ~= 8 then return 0, false end
+		local v: u32 = 0
+		for i in 0 ..< rem do
+			local d, ok = hex_val(p[off + i])
+			if not ok then return 0, false end
+			v = (v << 4) | d
+		end
+		if rem == 6 then return 0xFF000000 | v, true end
+		return v, true
+	end
+
+	export function show_toast(st: *BridgeState, msg: *const u8, len: u64, duration_ms: u32, is_err: bool)
+		local c: u64 = len
+		if c > 255 then c = 255 end
+		if (msg as u64) ~= 0 and c > 0 then copy_bytes(&st.toast_buf[0], msg, c) else c = 0 end
+		st.toast_buf[c] = 0
+		st.toast_len = c as u32
+		st.toast_active = 1
+		if is_err then st.toast_is_err = 1 else st.toast_is_err = 0 end
+		local ms: u32 = duration_ms
+		if ms == 0 then ms = 3000 end
+		if ms < 500 then ms = 500 end
+		if ms > 30000 then ms = 30000 end
+		st.toast_ms = ms
+		st.pending_actions |= ACT_TOAST_TIMER
+	end
+
+	export function dismiss_toast(st: *BridgeState)
+		st.toast_active = 0
+		st.toast_len = 0
+	end
+
+	export function store_clipboard_in(st: *BridgeState, ptr: *const u8, len: u64)
+		local c: u64 = len
+		if c > 1023 then c = 1023 end
+		if (ptr as u64) ~= 0 and c > 0 then copy_bytes(&st.clip_in_buf[0], ptr, c) else c = 0 end
+		st.clip_in_buf[c] = 0
+		st.clip_in_len = c as u32
+	end
+
+	export function poll_action(st: *BridgeState, out: *ScriptAction): u32
+		if (st as u64) == 0 or (out as u64) == 0 then return 0 end
+		out.kind = ACTION_NONE; out.a = 0; out.b = 0; out.c = 0
+		out.text_ptr = 0 as *const u8; out.text_len = 0
+		local pend: u32 = st.pending_actions
+		if pend == 0 then return 0 end
+		if (pend & ACT_CLOSE) ~= 0 then
+			st.pending_actions &= (~ACT_CLOSE); out.kind = ACTION_CLOSE; return 1
+		elseif (pend & ACT_RESIZE) ~= 0 then
+			st.pending_actions &= (~ACT_RESIZE); out.kind = ACTION_RESIZE; out.a = st.req_win_w; out.b = st.req_win_h; return 1
+		elseif (pend & ACT_APPEARANCE) ~= 0 then
+			st.pending_actions &= (~ACT_APPEARANCE); out.kind = ACTION_APPEARANCE; out.a = st.req_theme; out.b = st.req_accent; out.c = st.req_scale_q16; return 1
+		elseif (pend & ACT_INTERVAL) ~= 0 then
+			st.pending_actions &= (~ACT_INTERVAL); out.kind = ACTION_INTERVAL; out.a = st.interval_ms; out.text_ptr = &st.interval_cb[0]; out.text_len = st.interval_cb_len; return 1
+		elseif (pend & ACT_CLIP_COPY) ~= 0 then
+			st.pending_actions &= (~ACT_CLIP_COPY); out.kind = ACTION_CLIP_COPY; out.text_ptr = &st.clip_out_buf[0]; out.text_len = st.clip_out_len; return 1
+		elseif (pend & ACT_CLIP_PASTE) ~= 0 then
+			st.pending_actions &= (~ACT_CLIP_PASTE); out.kind = ACTION_CLIP_PASTE; return 1
+		elseif (pend & ACT_TOAST_TIMER) ~= 0 then
+			st.pending_actions &= (~ACT_TOAST_TIMER); out.kind = ACTION_TOAST_TIMER; out.a = st.toast_ms; return 1
+		end
+		return 0
+	end
+
+	export function register_ui_natives(vm_ptr: *u8)
+		espr.espresso_register_native(vm_ptr, "ui_set_text", 11, NAT_UI_SET_TEXT, 2)
+		espr.espresso_register_native(vm_ptr, "ui_set_value", 12, NAT_UI_SET_VALUE, 2)
+		espr.espresso_register_native(vm_ptr, "ui_set_checked", 14, NAT_UI_SET_CHECKED, 2)
+		espr.espresso_register_native(vm_ptr, "ui_set_disabled", 15, NAT_UI_SET_DISABLED, 2)
+		espr.espresso_register_native(vm_ptr, "ui_set_icon", 11, NAT_UI_SET_ICON, 2)
+		espr.espresso_register_native(vm_ptr, "ui_add_class", 12, NAT_UI_ADD_CLASS, 2)
+		espr.espresso_register_native(vm_ptr, "ui_remove_class", 15, NAT_UI_REMOVE_CLASS, 2)
+		espr.espresso_register_native(vm_ptr, "ui_set_class", 12, NAT_UI_SET_CLASS, 3)
+		espr.espresso_register_native(vm_ptr, "ui_set_active", 13, NAT_UI_SET_ACTIVE, 2)
+		espr.espresso_register_native(vm_ptr, "ui_clear", 8, NAT_UI_CLEAR, 1)
+		espr.espresso_register_native(vm_ptr, "ui_add", 6, NAT_UI_ADD, 2)
+		espr.espresso_register_native(vm_ptr, "ui_focus", 8, NAT_UI_FOCUS, 1)
+		espr.espresso_register_native(vm_ptr, "ui_scroll_to", 12, NAT_UI_SCROLL_TO, 3)
+		espr.espresso_register_native(vm_ptr, "ui_set_handler", 14, NAT_UI_SET_HANDLER, 3)
+		espr.espresso_register_native(vm_ptr, "ui_get_viewport_rect", 20, NAT_UI_GET_VIEWPORT_RECT, 1)
+		espr.espresso_register_native(vm_ptr, "ui_set_header_scheme", 20, NAT_UI_SET_HEADER_SCHEME, 1)
+		espr.espresso_register_native(vm_ptr, "ui_show_toast", 13, NAT_UI_SHOW_TOAST, 2)
+		espr.espresso_register_native(vm_ptr, "ui_set_appearance", 17, NAT_UI_SET_APPEARANCE, 3)
+		espr.espresso_register_native(vm_ptr, "ui_set_interval", 15, NAT_UI_SET_INTERVAL, 2)
+		espr.espresso_register_native(vm_ptr, "ui_close", 8, NAT_UI_CLOSE, 0)
+		espr.espresso_register_native(vm_ptr, "ui_clipboard_copy", 17, NAT_UI_CLIPBOARD_COPY, 1)
+		espr.espresso_register_native(vm_ptr, "ui_clipboard_paste", 18, NAT_UI_CLIPBOARD_PASTE, 0)
+		espr.espresso_register_native(vm_ptr, "ui_set_window_size", 18, NAT_UI_SET_WINDOW_SIZE, 2)
+	end
+
+	function val_to_utf8(vm: *ecore.VmState, v: u64): (*u8, u64)
+		if v == ecore.VAL_UNDEFINED or v == ecore.VAL_NULL then return 0 as *u8, 0 end
+		local s: *ecore.JsString = eobj.val_to_string(vm, v)
+		if (s as u64) == 0 then return 0 as *u8, 0 end
+		local p, l = estr.str_to_utf8_alloc(vm, s)
+		return p, l
+	end
+
+	function bool_to_u32(b: bool): u32
+		if b then return 1 end
+		return 0
+	end
+
+	function resolve_node(vm: *ecore.VmState, ui: *u8, v: u64): i32
+		if ecore.val_is_int32(v) then return ecore.val_as_i32(v) end
+		if ecore.val_is_str(v) then
+			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			if (p as u64) == 0 then return -1 end
+			local nid: i32 = mext.th_find(ui as *const u8, p as *const u8, l)
+			ecore.raw_free(vm, p)
+			return nid
+		end
+		return -1
+	end
+
+	function get_obj_prop(vm: *ecore.VmState, o: *ecore.JsObject, key_cstr: *const u8): u64
+		local ks: *ecore.JsString = ecore.str_intern_cstr(vm, key_cstr)
+		if (ks as u64) == 0 then return ecore.VAL_UNDEFINED end
+		local kv: u64 = ecore.val_from_str(ks)
+		local rm: u32 = ecore.gc_root_mark(vm)
+		ecore.gc_root_push_obj(vm, o)
+		ecore.gc_root_push(vm, kv)
+		local res: u64 = eobj.obj_get(vm, o, kv, ecore.val_from_obj(o))
+		ecore.gc_root_restore(vm, rm)
+		return res
+	end
+
+	function apply_obj_props(vm: *ecore.VmState, ui: *u8, o: *ecore.JsObject, nid: i32)
+		local rm: u32 = ecore.gc_root_mark(vm)
+		ecore.gc_root_push_obj(vm, o)
+		local v: u64 = get_obj_prop(vm, o, "id")
+		if ecore.val_is_str(v) then
+			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			if (p as u64) ~= 0 then mext.th_set_id(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+		end
+		v = get_obj_prop(vm, o, "class")
+		if ecore.val_is_str(v) then
+			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+		end
+		v = get_obj_prop(vm, o, "text")
+		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
+			local p, l = val_to_utf8(vm, v)
+			if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+		end
+		v = get_obj_prop(vm, o, "icon")
+		if ecore.val_is_str(v) then
+			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			if (p as u64) ~= 0 then mext.th_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+		end
+		v = get_obj_prop(vm, o, "value")
+		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
+			if ecore.val_is_number(v) then
+				local iv, ok = eobj.val_to_int32(vm, v)
+				if ok then mext.th_set_value(ui, nid, iv) end
+			else
+				local p, l = val_to_utf8(vm, v)
+				if (p as u64) ~= 0 then mext.th_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			end
+		end
+		v = get_obj_prop(vm, o, "checked")
+		if v ~= ecore.VAL_UNDEFINED then mext.th_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
+		v = get_obj_prop(vm, o, "disabled")
+		if v ~= ecore.VAL_UNDEFINED then mext.th_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
+		v = get_obj_prop(vm, o, "on_click")
+		if not ecore.val_is_str(v) then v = get_obj_prop(vm, o, "onClick") end
+		if ecore.val_is_str(v) then
+			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			if (p as u64) ~= 0 then mext.th_set_handler(ui, nid, 0, p as *const u8, l); ecore.raw_free(vm, p) end
+		end
+		ecore.gc_root_restore(vm, rm)
+	end
+
+	export function handle_ui_native(st: *BridgeState, vm: *ecore.VmState, hd: *const ecore.HostNativeDesc): u64
+		if (st as u64) == 0 or (st.ui_ptr as u64) == 0 or (vm as u64) == 0 or (hd as u64) == 0 then
+			return ecore.VAL_UNDEFINED
+		end
+		local ui: *u8 = st.ui_ptr
+		local fn_id: u32 = hd.native_id
+		local argv: *u64 = hd.argv
+		local argc: u32 = hd.argc
+
+		if fn_id == NAT_UI_SET_TEXT then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[1])
+			if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p)
+			else mext.th_set_text(ui, nid, "", 0) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_VALUE then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			if ecore.val_is_number(argv[1]) then
+				local iv, ok = eobj.val_to_int32(vm, argv[1])
+				if ok then mext.th_set_value(ui, nid, iv) end
+			else
+				local p, l = val_to_utf8(vm, argv[1])
+				if (p as u64) ~= 0 then mext.th_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_CHECKED then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid >= 0 then mext.th_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(argv[1]))) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_DISABLED then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid >= 0 then mext.th_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(argv[1]))) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_ICON then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[1])
+			if (p as u64) ~= 0 then mext.th_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_ADD_CLASS then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[1])
+			if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_REMOVE_CLASS then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[1])
+			if (p as u64) ~= 0 then mext.th_remove_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_CLASS then
+			if argc < 3 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[1])
+			if (p as u64) ~= 0 then
+				if eobj.val_to_boolean(argv[2]) then mext.th_add_class(ui, nid, p as *const u8, l)
+				else mext.th_remove_class(ui, nid, p as *const u8, l) end
+				ecore.raw_free(vm, p)
+			end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_ACTIVE then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[1])
+			if (p as u64) ~= 0 then mext.th_set_active_child(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_CLEAR then
+			if argc < 1 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid >= 0 then mext.th_clear_children(ui, nid) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_ADD then
+			if argc < 2 then return ecore.VAL_NULL end
+			local pid: i32 = resolve_node(vm, ui, argv[0])
+			if pid < 0 then return ecore.VAL_NULL end
+			if ecore.val_is_obj(argv[1]) then
+				local o: *ecore.JsObject = ecore.val_as_obj(argv[1])
+				local tv: u64 = get_obj_prop(vm, o, "tag")
+				if not ecore.val_is_str(tv) then return ecore.VAL_NULL end
+				local tp, tl = estr.str_to_utf8_alloc(vm, ecore.val_as_str(tv))
+				if (tp as u64) == 0 then return ecore.VAL_NULL end
+				local tag: u32 = lookup_tag(tp as *const u8, tl)
+				ecore.raw_free(vm, tp)
+				if tag == 0 then return ecore.VAL_NULL end
+				local nid: i32 = mext.th_add_node(ui, pid, tag)
+				if nid < 0 then return ecore.VAL_NULL end
+				apply_obj_props(vm, ui, o, nid)
+				return ecore.val_from_i32(nid)
+			elseif ecore.val_is_str(argv[1]) then
+				local tp, tl = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[1]))
+				if (tp as u64) == 0 then return ecore.VAL_NULL end
+				local tag: u32 = lookup_tag(tp as *const u8, tl)
+				ecore.raw_free(vm, tp)
+				if tag == 0 then return ecore.VAL_NULL end
+				local nid: i32 = mext.th_add_node(ui, pid, tag)
+				if nid < 0 then return ecore.VAL_NULL end
+				if argc >= 3 and ecore.val_is_str(argv[2]) then
+					local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[2]))
+					if (p as u64) ~= 0 then mext.th_set_id(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+				end
+				if argc >= 4 and ecore.val_is_str(argv[3]) then
+					local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[3]))
+					if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+				end
+				if argc >= 5 then
+					local p, l = val_to_utf8(vm, argv[4])
+					if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
+				end
+				return ecore.val_from_i32(nid)
+			end
+			return ecore.VAL_NULL
+
+		elseif fn_id == NAT_UI_FOCUS then
+			if argc < 1 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid >= 0 then mext.th_focus(ui, nid) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SCROLL_TO then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local sy, ok_y = eobj.val_to_int32(vm, argv[1])
+			if ok_y then mext.th_scroll_to(ui, nid, sy) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_HANDLER then
+			if argc < 2 then return ecore.VAL_UNDEFINED end
+			local nid: i32 = resolve_node(vm, ui, argv[0])
+			if nid < 0 then return ecore.VAL_UNDEFINED end
+			local slot: u32 = 0xFFFFFFFF
+			if ecore.val_is_int32(argv[1]) then
+				local si: i32 = ecore.val_as_i32(argv[1])
+				if si >= 0 and si <= 3 then slot = si as u32 end
+			else
+				local ep, el = val_to_utf8(vm, argv[1])
+				if (ep as u64) ~= 0 then slot = resolve_handler_slot(ep as *const u8, el); ecore.raw_free(vm, ep) end
+			end
+			if slot == 0xFFFFFFFF then return ecore.VAL_UNDEFINED end
+			if argc < 3 or argv[2] == ecore.VAL_NULL or argv[2] == ecore.VAL_UNDEFINED then
+				mext.th_set_handler(ui, nid, slot, 0 as *const u8, 0)
+			else
+				local hp, hl = val_to_utf8(vm, argv[2])
+				if (hp as u64) ~= 0 then mext.th_set_handler(ui, nid, slot, hp as *const u8, hl); ecore.raw_free(vm, hp) end
+			end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_GET_VIEWPORT_RECT then
+			if argc < 1 then return ecore.VAL_NULL end
+			local ip, il = val_to_utf8(vm, argv[0])
+			if (ip as u64) == 0 or il == 0 then
+				if (ip as u64) ~= 0 then ecore.raw_free(vm, ip) end
+				return ecore.VAL_NULL
+			end
+			local id_z: [128]u8
+			local c: u64 = il
+			if c > 127 then c = 127 end
+			copy_bytes(&id_z[0], ip as *const u8, c)
+			id_z[c] = 0
+			ecore.raw_free(vm, ip)
+			local vr: mext.MiloticViewportRect
+			if mext.th_get_viewport_rect(ui as *const u8, &id_z[0], &vr) == 0 then return ecore.VAL_NULL end
+
+			local o: *ecore.JsObject = eobj.obj_new(vm, vm.cur_realm.obj_proto)
+			if (o as u64) == 0 then return ecore.VAL_NULL end
+			local rm: u32 = ecore.gc_root_mark(vm)
+			ecore.gc_root_push_obj(vm, o)
+			eobj.obj_define_cstr(vm, o, "x", ecore.val_from_i32(vr.x), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "y", ecore.val_from_i32(vr.y), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "w", ecore.val_from_i32(vr.w), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "h", ecore.val_from_i32(vr.h), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "viewport_id", ecore.val_from_i32(vr.viewport_id as i32), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "present_mode", ecore.val_from_i32(vr.present_mode as i32), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "visible", ecore.val_from_bool(vr.visible ~= 0), ecore.ATTR_WEC)
+			eobj.obj_define_cstr(vm, o, "radius_px", ecore.val_from_i32(vr.radius_px as i32), ecore.ATTR_WEC)
+			ecore.gc_root_restore(vm, rm)
+			return ecore.val_from_obj(o)
+
+		elseif fn_id == NAT_UI_SET_HEADER_SCHEME then
+			local col: u32 = 0
+			if argc >= 1 and argv[0] ~= ecore.VAL_NULL and argv[0] ~= ecore.VAL_UNDEFINED then
+				if ecore.val_is_number(argv[0]) then
+					local uv, ok = eobj.val_to_uint32(vm, argv[0])
+					if ok then col = uv end
+				else
+					local p, l = val_to_utf8(vm, argv[0])
+					if (p as u64) ~= 0 then
+						local parsed, ok = parse_hex_color(p as *const u8, l)
+						ecore.raw_free(vm, p)
+						if not ok then return ecore.VAL_UNDEFINED end
+						col = parsed
+					end
+				end
+			end
+			mext.th_set_header_scheme(ui, col)
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SHOW_TOAST then
+			if argc < 1 then return ecore.VAL_UNDEFINED end
+			local p, l = val_to_utf8(vm, argv[0])
+			local ms: u32 = 3000
+			if argc >= 2 and argv[1] ~= ecore.VAL_UNDEFINED and argv[1] ~= ecore.VAL_NULL then
+				if ecore.val_is_number(argv[1]) then
+					local mv, ok = eobj.val_to_uint32(vm, argv[1])
+					if ok then ms = mv end
+				elseif ecore.val_is_obj(argv[1]) then
+					local dv: u64 = get_obj_prop(vm, ecore.val_as_obj(argv[1]), "duration_ms")
+					if ecore.val_is_number(dv) then
+						local mv, ok = eobj.val_to_uint32(vm, dv)
+						if ok then ms = mv end
+					end
+				end
+			end
+			if (p as u64) ~= 0 then show_toast(st, p as *const u8, l, ms, false); ecore.raw_free(vm, p) end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_APPEARANCE then
+			local th: u32 = st.theme
+			local ac: u32 = st.accent
+			st.req_theme = 0xFFFFFFFF; st.req_accent = 0xFFFFFFFF; st.req_scale_q16 = 0
+			if argc >= 1 and ecore.val_is_number(argv[0]) then
+				local v, ok = eobj.val_to_int32(vm, argv[0])
+				if ok and v >= 0 and v <= 1 then th = v as u32; st.req_theme = th end
+			end
+			if argc >= 2 and ecore.val_is_number(argv[1]) then
+				local v, ok = eobj.val_to_int32(vm, argv[1])
+				if ok and v >= 0 and v < 8 then ac = v as u32; st.req_accent = ac end
+			end
+			if argc >= 3 and ecore.val_is_number(argv[2]) then
+				local v, ok = eobj.val_to_int32(vm, argv[2])
+				if ok and v >= 32768 and v <= 262144 then st.req_scale_q16 = v as u32 end
+			end
+			st.theme = th; st.accent = ac
+			mext.th_set_appearance(ui, th, ac, 0)
+			st.pending_actions |= ACT_APPEARANCE
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_SET_INTERVAL then
+			local ms: i64 = 0
+			if argc >= 1 and ecore.val_is_number(argv[0]) then
+				local v, ok = eobj.val_to_int32(vm, argv[0])
+				if ok then ms = v as i64 end
+			end
+			if ms > 0 and argc >= 2 and ecore.val_is_str(argv[1]) then
+				local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[1]))
+				if (p as u64) ~= 0 and is_valid_ident(p as *const u8, l) then
+					if ms < 100 then ms = 100 end
+					if ms > 60000 then ms = 60000 end
+					local c: u64 = l
+					if c > 63 then c = 63 end
+					copy_bytes(&st.interval_cb[0], p as *const u8, c)
+					st.interval_cb[c] = 0
+					st.interval_cb_len = c as u32
+					st.interval_ms = ms as u32
+					st.pending_actions |= ACT_INTERVAL
+					ecore.raw_free(vm, p)
+					return ecore.VAL_UNDEFINED
+				end
+				if (p as u64) ~= 0 then ecore.raw_free(vm, p) end
+			end
+			st.interval_ms = 0; st.interval_cb_len = 0; st.interval_cb[0] = 0
+			st.pending_actions |= ACT_INTERVAL
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_CLOSE then
+			st.pending_actions |= ACT_CLOSE
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_CLIPBOARD_COPY then
+			if argc >= 1 then
+				local p, l = val_to_utf8(vm, argv[0])
+				if (p as u64) ~= 0 then
+					local c: u64 = l
+					if c > 1023 then c = 1023 end
+					copy_bytes(&st.clip_out_buf[0], p as *const u8, c)
+					st.clip_out_buf[c] = 0
+					st.clip_out_len = c as u32
+					st.pending_actions |= ACT_CLIP_COPY
+					ecore.raw_free(vm, p)
+				end
+			end
+			return ecore.VAL_UNDEFINED
+
+		elseif fn_id == NAT_UI_CLIPBOARD_PASTE then
+			st.pending_actions |= ACT_CLIP_PASTE
+			if st.clip_in_len == 0 then return ecore.VAL_NULL end
+			local s: *ecore.JsString = ecore.str_new_utf8(vm, &st.clip_in_buf[0], st.clip_in_len as u64)
+			if (s as u64) == 0 then return ecore.VAL_NULL end
+			return ecore.val_from_str(s)
+
+		elseif fn_id == NAT_UI_SET_WINDOW_SIZE then
+			if argc >= 2 and ecore.val_is_number(argv[0]) and ecore.val_is_number(argv[1]) then
+				local w, ok_w = eobj.val_to_int32(vm, argv[0])
+				local h, ok_h = eobj.val_to_int32(vm, argv[1])
+				if ok_w and ok_h and w >= 160 and h >= 120 then
+					st.req_win_w = w as u32
+					st.req_win_h = h as u32
+					st.pending_actions |= ACT_RESIZE
+				end
+			end
+			return ecore.VAL_UNDEFINED
+		end
+
+		return ecore.VAL_UNDEFINED
+	end
+
+end

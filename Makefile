@@ -36,11 +36,19 @@ _KAHLUA_LOCAL := $(firstword $(abspath $(wildcard \
 _VAPOR_LOCAL := $(firstword $(abspath $(wildcard \
 	../vapor \
 	../../vapor)))
+_CHAI_LOCAL := $(firstword $(abspath $(wildcard \
+	../chai \
+	../../chai)))
+_ESPRESSO_LOCAL := $(firstword $(abspath $(wildcard \
+	../espresso \
+	../../espresso)))
 
-GFX_DIR    ?= $(_GFX_LOCAL)
-VEX_DIR    ?= $(_VEX_LOCAL)
-KAHLUA_DIR ?= $(_KAHLUA_LOCAL)
-VAPOR_DIR  ?= $(_VAPOR_LOCAL)
+GFX_DIR      ?= $(_GFX_LOCAL)
+VEX_DIR      ?= $(_VEX_LOCAL)
+KAHLUA_DIR   ?= $(_KAHLUA_LOCAL)
+VAPOR_DIR    ?= $(_VAPOR_LOCAL)
+CHAI_DIR     ?= $(_CHAI_LOCAL)
+ESPRESSO_DIR ?= $(_ESPRESSO_LOCAL)
 BUILD_DIR  ?= build
 CC         ?= cc
 AR         ?= ar
@@ -56,11 +64,15 @@ endif
 INC_STAGE  := $(BUILD_DIR)/inc
 INC_FLAGS  := -I $(INC_STAGE) -I $(SAPPHIRE_ROOT)
 KINC_STAGE := $(BUILD_DIR)/inc/kahlua
+CINC_STAGE := $(BUILD_DIR)/inc/chai
+EINC_STAGE := $(BUILD_DIR)/inc/espresso
 
-HYDRO_SRCS        := types.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
-ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm
-KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
-KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
+HYDRO_SRCS          := types.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
+ASM_OBJS            := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm
+KAHLUA_HYDRO_SRCS   := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
+KAHLUA_ASM_OBJS     := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
+ESPRESSO_HYDRO_SRCS := espresso/bridge.hydro espresso/c_espresso_api.hydro
+ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS:.hydro=.asm) script/milotic_ext.asm
 BIFROST_HYDRO_SRCS := bifrost/milotic_shaders.hydro bifrost/renderer.hydro bifrost/session.hydro
 BIFROST_ASM_OBJS   := $(BIFROST_HYDRO_SRCS:.hydro=.asm)
 HOST_HYDRO_SRCS   := host/desktop.hydro
@@ -89,7 +101,13 @@ KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
 KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
 KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-vapor example example-kahlua clean
+EBRIDGE_OBJ     := $(BUILD_DIR)/milotic_espresso_bridge.o
+EBRIDGE_X64     := $(BUILD_DIR)/milotic_espresso_bridge_x64.o
+EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
+ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
+ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
+
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all espresso espresso-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-espresso test-vapor example example-kahlua example-espresso clean
 
 all: lib test
 
@@ -104,10 +122,24 @@ $(KINC_STAGE): | $(INC_STAGE)
 	@test -n "$(KAHLUA_DIR)" || (echo "[FAIL] sharkkhq/kahlua not found; set KAHLUA_DIR=/path/to/kahlua" >&2; exit 1)
 	@ln -sfn $(abspath $(KAHLUA_DIR))/kahlua $(KINC_STAGE)
 
+$(CINC_STAGE): | $(INC_STAGE)
+	@test -n "$(CHAI_DIR)" || (echo "[FAIL] sharkkhq/chai not found; set CHAI_DIR=/path/to/chai" >&2; exit 1)
+	@ln -sfn $(abspath $(CHAI_DIR))/chai $(CINC_STAGE)
+
+$(EINC_STAGE): | $(INC_STAGE)
+	@test -n "$(ESPRESSO_DIR)" || (echo "[FAIL] sharkkhq/espresso not found; set ESPRESSO_DIR=/path/to/espresso" >&2; exit 1)
+	@ln -sfn $(abspath $(ESPRESSO_DIR))/espresso $(EINC_STAGE)
+
 %.asm: %.hydro | $(INC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
 kahlua/%.asm: kahlua/%.hydro | $(KINC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+espresso/%.asm: espresso/%.hydro | $(EINC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+script/%.asm: script/%.hydro | $(INC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
 host/%.asm: host/%.hydro | $(KINC_STAGE)
@@ -308,6 +340,40 @@ test-vapor: $(KLIB_A)
 	@test -n "$(VAPOR_DIR)" && test -f "$(VAPOR_DIR)/build/libvapor.a" || (echo "[FAIL] sharkkhq/vapor not built; set VAPOR_DIR=/path/to/vapor" >&2; exit 1)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include -I $(VAPOR_DIR)/include tests/vapor_milotic_test.c $(KLIB_A) $(VAPOR_DIR)/build/libvapor.a -o $(BUILD_DIR)/vapor_milotic_test
 	$(abspath $(BUILD_DIR))/vapor_milotic_test
+
+# ---- Optional Batteries-Included Milotic + Espresso ES2025 JS Package ----
+
+$(EBRIDGE_OBJ): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | $(EINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ espresso/c_espresso_abi.asm
+
+$(EBRIDGE_X64): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | $(EINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ espresso/c_espresso_abi.asm
+
+$(EBRIDGE_ARM64): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_ui.js | $(EINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ espresso/c_espresso_abi.asm
+
+$(ELIB_A): $(LIB_OBJ) $(EBRIDGE_OBJ)
+	$(AR) rcs $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
+
+$(ELIB_SO): $(LIB_OBJ) $(EBRIDGE_OBJ)
+	$(CC) -shared -o $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
+
+espresso: $(ELIB_A) $(ELIB_SO)
+
+espresso-all: $(OBJ_X64) $(OBJ_ARM64) $(EBRIDGE_X64) $(EBRIDGE_ARM64) $(ELIB_A) $(ELIB_SO)
+
+test-espresso: $(ELIB_A) $(ELIB_SO)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_espresso_test.c $(ELIB_A) -o $(BUILD_DIR)/c_espresso_test_static
+	$(abspath $(BUILD_DIR))/c_espresso_test_static
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_espresso_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic_espresso -o $(BUILD_DIR)/c_espresso_test_shared
+	$(abspath $(BUILD_DIR))/c_espresso_test_shared
+
+example-espresso: $(ELIB_A)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/espresso_demo.c $(ELIB_A) -o $(BUILD_DIR)/espresso_demo
+	$(abspath $(BUILD_DIR))/espresso_demo $(BUILD_DIR)/espresso_demo.ppm
 
 clean:
 	rm -rf $(BUILD_DIR)

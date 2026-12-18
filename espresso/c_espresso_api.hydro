@@ -1,0 +1,344 @@
+// espresso/c_espresso_api.hydro — Decoupled Freestanding C ABI for Milotic + Espresso ES2025 JS
+// Links cleanly alongside `milotic.o` via `script/milotic_ext.asm` (zero duplicated Milotic code).
+
+module_version 1, 0, 0
+
+import "espresso/lib.asm" as espr
+import "espresso/core.asm" as ecore
+import "../script/milotic_ext.asm" as mext
+import "./bridge.hydro" as ebridge
+
+export const DEF_JS_HEAP_BYTES: u64     = 2097152 // 2 MiB isolated ES2025 heap
+export const DEF_INIT_FUEL: u64         = 2000000
+export const DEF_CALLBACK_FUEL: u64     = 500000
+export const ESPRESSO_ERR_REENTRANT: i32 = -2
+
+// Opaque combined Milotic + Espresso context.
+// INVARIANT: `vm` MUST be at byte offset 0 so `espresso_dispatch_entry(vm, hd)` recovers `*MiloticEspressoCtx`.
+export struct MiloticEspressoCtx
+	vm:            [768]u8
+	st:            ebridge.BridgeState
+	ui_ptr:        *u8
+	init_fuel:     u64
+	callback_fuel: u64
+	in_eval:       u8
+	last_err:      u8
+	_pad0:         u16
+	out_len:       u32
+	out_buf:       [2048]u8
+end
+
+region text
+
+	function align16(v: u64): u64
+		return (v + 15) & (~(15 as u64))
+	end
+
+	function cstr_len(p: *const u8): u64
+		if (p as u64) == 0 then return 0 end
+		local n: u64 = 0
+		while p[n] ~= 0 do n += 1 end
+		return n
+	end
+
+	function resolve_len(p: *const u8, len: u64): u64
+		if (p as u64) == 0 then return 0 end
+		if len ~= 0 then return len end
+		return cstr_len(p)
+	end
+
+	function capture_err(ectx: *MiloticEspressoCtx, err: i32)
+		local vm_ptr: *u8 = &ectx.vm[0]
+		local elen: u64 = espr.espresso_format_exception(vm_ptr, &ectx.out_buf[0], 2047)
+		if elen == 0 then
+			if err == espr.ESPRESSO_STATUS_FUEL then
+				ebridge.copy_bytes(&ectx.out_buf[0], "JS fuel exhausted", 17); elen = 17
+			elseif err == espr.ESPRESSO_STATUS_OOM then
+				ebridge.copy_bytes(&ectx.out_buf[0], "JS out of memory", 16); elen = 16
+			else
+				ebridge.copy_bytes(&ectx.out_buf[0], "JS error", 8); elen = 8
+			end
+		end
+		if elen >= 2048 then elen = 2047 end
+		ectx.out_buf[elen] = 0
+		ectx.out_len = elen as u32
+		ectx.last_err = (err & 0xFF) as u8
+		ebridge.show_toast(&ectx.st, &ectx.out_buf[0], elen, 5000, true)
+	end
+
+	export function espresso_dispatch_entry(vm_ptr: *u8, hd_ptr: *u8): u64
+		if (vm_ptr as u64) == 0 or (hd_ptr as u64) == 0 then return espr.ESPRESSO_VAL_UNDEFINED end
+		local ectx: *MiloticEspressoCtx = vm_ptr as *MiloticEspressoCtx
+		return ebridge.handle_ui_native(&ectx.st, vm_ptr as *ecore.VmState, hd_ptr as *const ecore.HostNativeDesc)
+	end
+
+	export function milotic_espresso_footprint(ui_limits: *const u8, js_heap_bytes: u64): u64
+		local jh: u64 = js_heap_bytes
+		if jh == 0 then jh = DEF_JS_HEAP_BYTES end
+		local ui_fp: u64 = mext.th_footprint(ui_limits)
+		return align16(sizeof(MiloticEspressoCtx) as u64) + align16(ui_fp) + align16(jh)
+	end
+
+	export function milotic_espresso_init_core(
+		arena: *u8,
+		bytes: u64,
+		ui_limits: *const u8,
+		js_heap_bytes: u64,
+		dispatch_fn: u64
+	): *MiloticEspressoCtx
+		if (arena as u64) == 0 then return 0 as *MiloticEspressoCtx end
+		local jh: u64 = js_heap_bytes
+		if jh == 0 then jh = DEF_JS_HEAP_BYTES end
+		local ui_fp: u64 = mext.th_footprint(ui_limits)
+		local ctx_sz: u64 = align16(sizeof(MiloticEspressoCtx) as u64)
+		local ui_sz: u64 = align16(ui_fp)
+		local need: u64 = ctx_sz + ui_sz + align16(jh)
+		if bytes < need then return 0 as *MiloticEspressoCtx end
+
+		for i in 0 ..< ctx_sz do arena[i] = 0 end
+		local ectx: *MiloticEspressoCtx = arena as *MiloticEspressoCtx
+		local ui_arena: *u8 = &arena[ctx_sz]
+		local js_arena: *u8 = &arena[ctx_sz + ui_sz]
+
+		local ui: *u8 = mext.th_init(ui_arena, ui_fp, ui_limits)
+		if (ui as u64) == 0 then return 0 as *MiloticEspressoCtx end
+
+		ectx.ui_ptr = ui
+		ectx.st.ui_ptr = ui
+		ectx.init_fuel = DEF_INIT_FUEL
+		ectx.callback_fuel = DEF_CALLBACK_FUEL
+
+		local vm_ptr: *u8 = &ectx.vm[0]
+		if espr.espresso_init(vm_ptr, js_arena, jh) ~= espr.ESPRESSO_STATUS_OK then
+			return 0 as *MiloticEspressoCtx
+		end
+		espr.espresso_set_output(vm_ptr, &ectx.out_buf[0], 2048)
+		espr.espresso_set_fuel(vm_ptr, DEF_INIT_FUEL)
+		espr.espresso_set_host_native_hook(vm_ptr, dispatch_fn)
+		ebridge.register_ui_natives(vm_ptr)
+		return ectx
+	end
+
+	export function milotic_espresso_destroy(ectx: *MiloticEspressoCtx)
+		if (ectx as u64) == 0 then return end
+		espr.espresso_destroy(&ectx.vm[0])
+	end
+
+	export function milotic_espresso_ui(ectx: *MiloticEspressoCtx): *u8
+		if (ectx as u64) == 0 then return 0 as *u8 end
+		return ectx.ui_ptr
+	end
+
+	export function milotic_espresso_set_fuel(ectx: *MiloticEspressoCtx, init_fuel: u64, callback_fuel: u64)
+		if (ectx as u64) == 0 then return end
+		if init_fuel > 0 then ectx.init_fuel = init_fuel end
+		if callback_fuel > 0 then ectx.callback_fuel = callback_fuel end
+	end
+
+	export function milotic_espresso_gc_collect(ectx: *MiloticEspressoCtx)
+		if (ectx as u64) == 0 then return end
+		espr.espresso_gc_collect(&ectx.vm[0])
+	end
+
+	export function milotic_espresso_enable_jit(ectx: *MiloticEspressoCtx, publish_fn: u64, free_fn: u64, jit_ctx: u64)
+		if (ectx as u64) == 0 then return end
+		espr.espresso_enable_jit(&ectx.vm[0], publish_fn, free_fn, jit_ctx)
+	end
+
+	export function milotic_espresso_last_output(ectx: *const MiloticEspressoCtx, out_len: *u32): *const u8
+		if (ectx as u64) == 0 then
+			if (out_len as u64) ~= 0 then out_len[0] = 0 end
+			return 0 as *const u8
+		end
+		if (out_len as u64) ~= 0 then out_len[0] = ectx.out_len end
+		return &ectx.out_buf[0]
+	end
+
+	export function milotic_espresso_eval(ectx: *MiloticEspressoCtx, src: *const u8, len: u64, fuel: u64): i32
+		if (ectx as u64) == 0 or (src as u64) == 0 then return -1 end
+		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
+		local slen: u64 = resolve_len(src, len)
+		if slen == 0 then return 0 end
+		local f: u64 = fuel
+		if f == 0 then f = ectx.init_fuel end
+
+		local vm_ptr: *u8 = &ectx.vm[0]
+		ectx.in_eval = 1
+		espr.espresso_set_output(vm_ptr, &ectx.out_buf[0], 2048)
+		espr.espresso_set_fuel(vm_ptr, f)
+		local _, err = espr.espresso_eval(vm_ptr, src, slen, 0, 0)
+		if err == 0 then
+			espr.espresso_set_fuel(vm_ptr, f)
+			err = espr.espresso_run_jobs(vm_ptr)
+		end
+		ectx.in_eval = 0
+		if err ~= 0 then
+			capture_err(ectx, err)
+		else
+			local ol: u64 = espr.espresso_get_output_len(vm_ptr)
+			if ol >= 2048 then ol = 2047 end
+			ectx.out_buf[ol] = 0
+			ectx.out_len = ol as u32
+			ectx.last_err = 0
+		end
+		return err
+	end
+
+	function call_js_global(ectx: *MiloticEspressoCtx, name_p: *const u8, name_l: u64, argv: *u64, argc: u32): i32
+		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
+		if not ebridge.is_valid_ident(name_p, name_l) then return 0 end
+		local vm_ptr: *u8 = &ectx.vm[0]
+		ectx.in_eval = 1
+		espr.espresso_set_output(vm_ptr, &ectx.out_buf[0], 2048)
+		espr.espresso_set_fuel(vm_ptr, ectx.callback_fuel)
+		local _, err = espr.espresso_call_global(vm_ptr, name_p, name_l, argv, argc)
+		if err == 0 then
+			espr.espresso_set_fuel(vm_ptr, ectx.callback_fuel)
+			err = espr.espresso_run_jobs(vm_ptr)
+		end
+		ectx.in_eval = 0
+		if err ~= 0 then
+			capture_err(ectx, err)
+		else
+			local ol: u64 = espr.espresso_get_output_len(vm_ptr)
+			if ol >= 2048 then ol = 2047 end
+			ectx.out_buf[ol] = 0
+			ectx.out_len = ol as u32
+			ectx.last_err = 0
+		end
+		return err
+	end
+
+	function make_str_val(vm: *ecore.VmState, ptr: *const u8, len: u64): (u64, bool)
+		local s: *ecore.JsString = ecore.str_new_utf8(vm, ptr, len)
+		if (s as u64) == 0 then return ecore.VAL_UNDEFINED, false end
+		return ecore.val_from_str(s), true
+	end
+
+	export function milotic_espresso_pump(ectx: *MiloticEspressoCtx): i32
+		if (ectx as u64) == 0 then return 0 end
+		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
+		local ev: mext.MiloticEvent
+		if mext.th_poll_event(ectx.ui_ptr, &ev) == 0 or ev.kind == 0 then return 0 end
+		if (ev.handler_ptr as u64) == 0 or ev.handler_len == 0 or ev.handler_len > 64 then return 0 end
+		if not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then return 0 end
+
+		local vm: *ecore.VmState = (&ectx.vm[0]) as *ecore.VmState
+		local args: [3]u64
+		local argc: u32 = 0
+		local rm: u32 = ecore.gc_root_mark(vm)
+
+		if ev.kind == 1 or ev.kind == 10 then
+			// CLICK / DOUBLE_CLICK: handler(node_id)
+			args[0] = ecore.val_from_i32(ev.node_id)
+			argc = 1
+		elseif ev.kind == 2 then
+			// TOGGLE: handler(checked, node_id)
+			args[0] = ecore.val_from_bool(ev.value ~= 0)
+			args[1] = ecore.val_from_i32(ev.node_id)
+			argc = 2
+		elseif ev.kind == 3 then
+			// CHANGE: handler(value, node_id)
+			args[0] = ecore.val_from_i32(ev.value)
+			args[1] = ecore.val_from_i32(ev.node_id)
+			argc = 2
+		elseif ev.kind == 4 or ev.kind == 5 then
+			// INPUT / SUBMIT: handler(text, node_id)
+			local tp: *const u8 = ev.text_ptr
+			if (tp as u64) == 0 then tp = "" end
+			local sv, ok = make_str_val(vm, tp, ev.text_len as u64)
+			if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+			ecore.gc_root_push(vm, sv)
+			args[0] = sv
+			args[1] = ecore.val_from_i32(ev.node_id)
+			argc = 2
+		elseif ev.kind == 11 then
+			// CONTEXT_MENU: handler(node_id, x, y)
+			args[0] = ecore.val_from_i32(ev.node_id)
+			args[1] = ecore.val_from_i32(ev.value)
+			args[2] = ecore.val_from_i32(ev.aux as i32)
+			argc = 3
+		end
+
+		local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, &args[0], argc)
+		ecore.gc_root_restore(vm, rm)
+		return rc
+	end
+
+	export function milotic_espresso_fire_interval(ectx: *MiloticEspressoCtx): i32
+		if (ectx as u64) == 0 or ectx.st.interval_cb_len == 0 then return 0 end
+		return call_js_global(ectx, &ectx.st.interval_cb[0], ectx.st.interval_cb_len as u64, 0 as *u64, 0)
+	end
+
+	export function milotic_espresso_notify_resize(ectx: *MiloticEspressoCtx, w_pt: i32, h_pt: i32): i32
+		if (ectx as u64) == 0 then return 0 end
+		ectx.st.log_w = w_pt
+		ectx.st.log_h = h_pt
+		local args: [2]u64
+		args[0] = ecore.val_from_i32(w_pt)
+		args[1] = ecore.val_from_i32(h_pt)
+		return call_js_global(ectx, "on_resize", 9, &args[0], 2)
+	end
+
+	export function milotic_espresso_notify_appearance(ectx: *MiloticEspressoCtx, theme: u32, accent: u32, scale_q16: u32): i32
+		if (ectx as u64) == 0 then return 0 end
+		ectx.st.theme = theme; ectx.st.accent = accent; ectx.st.scale_q16 = scale_q16
+		local args: [3]u64
+		args[0] = ecore.val_from_i32(theme as i32)
+		args[1] = ecore.val_from_i32(accent as i32)
+		args[2] = ecore.val_from_i32(scale_q16 as i32)
+		return call_js_global(ectx, "on_appearance_changed", 21, &args[0], 3)
+	end
+
+	export function milotic_espresso_supply_clipboard(ectx: *MiloticEspressoCtx, utf8: *const u8, len: u64): i32
+		if (ectx as u64) == 0 then return 0 end
+		local slen: u64 = resolve_len(utf8, len)
+		ebridge.store_clipboard_in(&ectx.st, utf8, slen)
+		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
+		local vm: *ecore.VmState = (&ectx.vm[0]) as *ecore.VmState
+		local rm: u32 = ecore.gc_root_mark(vm)
+		local s_ptr: *const u8 = utf8
+		if (s_ptr as u64) == 0 then s_ptr = "" end
+		local sv, ok = make_str_val(vm, s_ptr, slen)
+		if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+		ecore.gc_root_push(vm, sv)
+		local args: [1]u64
+		args[0] = sv
+		local rc: i32 = call_js_global(ectx, "on_clipboard_data", 17, &args[0], 1)
+		ecore.gc_root_restore(vm, rm)
+		return rc
+	end
+
+	export function milotic_espresso_dismiss_toast(ectx: *MiloticEspressoCtx)
+		if (ectx as u64) == 0 then return end
+		ebridge.dismiss_toast(&ectx.st)
+	end
+
+	export function milotic_espresso_poll_action(ectx: *MiloticEspressoCtx, out_act: *ebridge.ScriptAction): u32
+		if (ectx as u64) == 0 then return 0 end
+		return ebridge.poll_action(&ectx.st, out_act)
+	end
+
+	export function milotic_espresso_tick(ectx: *MiloticEspressoCtx, w_pt: i32, h_pt: i32, now_ns: u64): u32
+		if (ectx as u64) == 0 then return 0 end
+		if ectx.in_eval == 0 then
+			ectx.in_eval = 1
+			espr.espresso_set_fuel(&ectx.vm[0], ectx.callback_fuel)
+			local jerr: i32 = espr.espresso_run_jobs(&ectx.vm[0])
+			ectx.in_eval = 0
+			if jerr ~= 0 then capture_err(ectx, jerr) end
+		end
+		return mext.th_tick(ectx.ui_ptr, w_pt, h_pt, now_ns)
+	end
+
+	export function milotic_espresso_paint(ectx: *MiloticEspressoCtx, argb: *u32, w: i32, h: i32, stride: i32): u32
+		if (ectx as u64) == 0 then return 0 end
+		return mext.th_paint(ectx.ui_ptr, argb, w, h, stride)
+	end
+
+	export function milotic_espresso_paint_rgba(ectx: *MiloticEspressoCtx, rgba: *u32, w: i32, h: i32, stride: i32): u32
+		if (ectx as u64) == 0 then return 0 end
+		return mext.th_paint_rgba(ectx.ui_ptr, rgba, w, h, stride)
+	end
+
+end
