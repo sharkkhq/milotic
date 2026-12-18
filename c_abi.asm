@@ -6,6 +6,9 @@
 //   - Strictly STB_GLOBAL `milotic_*` public symbols (all internal symbols STB_LOCAL)
 
 import "std/mem.asm" as mem
+import "std/simd/mem.asm" as spmem
+import "std/simd/scan.asm" as scan
+import "std/simd/cpu.asm" as cpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
 import "std/gfx/png.asm" as png
@@ -26,6 +29,7 @@ import "./desktop_preview.asm" as mprev
 import "./render.asm" as mren
 import "./milotic.asm" as milotic
 import "./c_api.asm" as capi
+import "./simd_ops.asm" as msimd
 
 // ============================================================================
 // Public C ABI Symbol Exports (Zero-Byte Aliases -> Section-Relative STT_FUNC)
@@ -208,6 +212,8 @@ region rodata, alloc, align=16
     emit mlay.rodata
     emit mprev.rodata
     emit milotic.rodata
+    emit msimd.rodata
+    emit scan.rodata
 end
 
 // ============================================================================
@@ -296,6 +302,15 @@ milotic_paint_quads:
     end
 
     emit mem.text
+    emit spmem.text
+    emit scan.text
+    emit scan.text_simd
+    emit cpu.text
+    emit msimd.text
+    if_arch x86_64
+        emit msimd.text_dispatch
+        emit msimd.text_avx2
+    end
     emit blit.text
     emit deflate.text
     emit codec.text

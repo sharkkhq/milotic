@@ -36,6 +36,7 @@ export const CHROME_WIN_CSD: u32    = 4  // Windows/GNOME CSD (right)
 export const DEF_WIDTH_PT: u32      = 760
 export const DEF_HEIGHT_PT: u32     = 500
 export const DEF_LUA_HEAP: u64      = 2097152  // 2 MiB default Lua 5.5 heap
+export const DEF_JIT_SLAB: u64      = 1048576  // 1 MiB W^X Kahlua JIT slab
 export const DEF_GC_FRAME_WORK: u64 = 256      // Bounded incremental GC work per event burst
 
 export struct DesktopAppSpec
@@ -690,6 +691,7 @@ region text
         local headless_ppm: *const u8 = 0 as *const u8
         local cli_fonts_path: *const u8 = 0 as *const u8
         local cli_icons_path: *const u8 = 0 as *const u8
+        local no_jit: u32 = 0
 
         // 2. Parse optional CLI overrides (works identically on Linux/macOS)
         if spec.argc > 1 and (spec.argv as u64) ~= 0 then
@@ -698,6 +700,8 @@ region text
                 local arg: *const u8 = spec.argv[i]
                 if str_eq(arg, "--native-chrome") or str_eq(arg, "--ssd") then
                     rt.chrome_mode = CHROME_NATIVE_SSD
+                elseif str_eq(arg, "--no-jit") then
+                    no_jit = 1
                 elseif str_eq(arg, "--csd") then
                     rt.chrome_mode = CHROME_AUTO_CSD
                 elseif str_eq(arg, "--pantheon") then
@@ -754,6 +758,21 @@ region text
             return 4
         end
         local ui: *capi.MiloticCtx = kapi.milotic_kahlua_ui(kctx)
+
+        // Attach W^X Kahlua Tier-1 JIT slab on Linux & Win64 (clean interpreter fallback if disabled/unsupported)
+        local jit_slab: *u8 = 0 as *u8
+        local jit_slab_sz: u64 = 0
+        if no_jit == 0 and spec.platform_id ~= PLAT_DARWIN then
+            local sb: *u8 = osvm.jit_alloc(DEF_JIT_SLAB as usize)
+            if (sb as u64) ~= 0 then
+                if kapi.milotic_kahlua_set_jit_slab(kctx, sb, DEF_JIT_SLAB, osbridge.jit_write_begin_addr(), osbridge.jit_seal_addr()) == 0 then
+                    jit_slab = sb
+                    jit_slab_sz = DEF_JIT_SLAB
+                else
+                    osvm.jit_free(sb, DEF_JIT_SLAB as usize)
+                end
+            end
+        end
 
         // Seed Kahlua SipHash with OS CSPRNG in live mode (deterministic in headless-ppm mode)
         if (headless_ppm as u64) == 0 then
@@ -825,6 +844,7 @@ region text
             if (rt.fb_ptr as u64) ~= 0 then osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize) end
             if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
             if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
+            if (jit_slab as u64) ~= 0 then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
             osvm.free(arena_mem, arena_alloc as usize)
             osvm.free(rt_mem, rt_sz as usize)
             return exit_rc
@@ -854,6 +874,7 @@ region text
         if oswin.open(&rt.win, &wcfg, &rt.evq) < 0 then
             if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
             if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
+            if (jit_slab as u64) ~= 0 then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
             osvm.free(arena_mem, arena_alloc as usize)
             osvm.free(rt_mem, rt_sz as usize)
             return 7
@@ -1082,6 +1103,7 @@ region text
         if (rt.fb_ptr as u64) ~= 0 then osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize) end
         if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
         if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
+        if (jit_slab as u64) ~= 0 then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
         osvm.free(arena_mem, arena_alloc as usize)
         osvm.free(rt_mem, rt_sz as usize)
         return 0

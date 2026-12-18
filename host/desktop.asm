@@ -28,6 +28,7 @@ contract _hydro_cb_576
 	DEF_WIDTH_PT = 760
 	DEF_HEIGHT_PT = 500
 	DEF_LUA_HEAP = 2097152
+	DEF_JIT_SLAB = 1048576
 	DEF_GC_FRAME_WORK = 256
 	struct DesktopAppSpec, layout=c
 		title_z: u64 // hydro: *const u8
@@ -293,7 +294,7 @@ contract _hydro_cb_576
 	contract apply_chrome_mode
 		inputs    abi.arg0, abi.arg1, abi.arg2
 		outputs   abi.ret0
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 	contract ensure_fb
@@ -376,12 +377,12 @@ contract _hydro_cb_576
 		stack_net 0
 	end
 	region text
-	// @hydro-local str_eq a const*u8 desktop.hydro 111 2 0 0 8 7
-	// @hydro-local str_eq b const*u8 desktop.hydro 111 1 0 0 8 7
-	// @hydro-local str_eq i u64 desktop.hydro 113 2 3 0 8 6
-	// @hydro-local str_eq ca u8 desktop.hydro 115 2 2 0 1 6
-	// @hydro-local str_eq cb u8 desktop.hydro 116 2 1 0 1 6
-	// @loc desktop.hydro:111
+	// @hydro-local str_eq a const*u8 desktop.hydro 112 2 0 0 8 7
+	// @hydro-local str_eq b const*u8 desktop.hydro 112 1 0 0 8 7
+	// @hydro-local str_eq i u64 desktop.hydro 114 2 3 0 8 6
+	// @hydro-local str_eq ca u8 desktop.hydro 116 2 2 0 1 6
+	// @hydro-local str_eq cb u8 desktop.hydro 117 2 1 0 1 6
+	// @loc desktop.hydro:112
 	align 4
 	str_eq:
 		do
@@ -391,7 +392,7 @@ contract _hydro_cb_576
 			let r_s0 @ abi.s0, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			frame save abi.s0, align 16
 				r_s0 := a1
-				// @loc desktop.hydro:112
+				// @loc desktop.hydro:113
 				t0 := r_s5
 				if t0 == 0 then
 					goto .L2
@@ -404,41 +405,41 @@ contract _hydro_cb_576
 				r0 = 0
 				goto .L0
 				.L1:
-				// @loc desktop.hydro:113
-				r_s8 = 0
 				// @loc desktop.hydro:114
-				.L3:
+				r_s8 = 0
 				// @loc desktop.hydro:115
+				.L3:
+				// @loc desktop.hydro:116
 				t0 = mem8[r_s5 + r_s8]
 				r_s7 := t0
-				// @loc desktop.hydro:116
+				// @loc desktop.hydro:117
 				t0 = mem8[r_s0 + r_s8]
 				r_s6 := t0
-				// @loc desktop.hydro:117
+				// @loc desktop.hydro:118
 				if r_s7 ~= r_s6 then
 					r0 = 0
 					goto .L0
 				end
-				// @loc desktop.hydro:118
+				// @loc desktop.hydro:119
 				if r_s7 == 0 then
 					r0 = 1
 					goto .L0
 				end
-				// @loc desktop.hydro:119
+				// @loc desktop.hydro:120
 				r_s8 += 1
 				goto .L3
 				.L4:
-				// @loc desktop.hydro:121
+				// @loc desktop.hydro:122
 				r0 = 0
 				.L0:
 			end
 			ret
 		end
 
-	// @hydro-local parse_u32 s const*u8 desktop.hydro 124 2 0 0 8 7
-	// @hydro-local parse_u32 v u64 desktop.hydro 126 2 2 0 8 6
-	// @hydro-local parse_u32 i u64 desktop.hydro 127 2 3 0 8 6
-	// @loc desktop.hydro:124
+	// @hydro-local parse_u32 s const*u8 desktop.hydro 125 2 0 0 8 7
+	// @hydro-local parse_u32 v u64 desktop.hydro 127 2 2 0 8 6
+	// @hydro-local parse_u32 i u64 desktop.hydro 128 2 3 0 8 6
+	// @loc desktop.hydro:125
 	align 4
 	parse_u32:
 		do
@@ -447,17 +448,17 @@ contract _hydro_cb_576
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s5 @ abi.arg0, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			frame locals(e0: u64), align 16
-				// @loc desktop.hydro:125
+				// @loc desktop.hydro:126
 				t0 := r_s5
 				if t0 == 0 then
 					r0 = 0
 					goto .L5
 				end
-				// @loc desktop.hydro:126
-				r_s7 = 0
 				// @loc desktop.hydro:127
-				r_s8 = 0
+				r_s7 = 0
 				// @loc desktop.hydro:128
+				r_s8 = 0
+				// @loc desktop.hydro:129
 				.L6:
 				t0 = mem8[r_s5 + r_s8]
 				if t0 <u 48 then
@@ -467,7 +468,7 @@ contract _hydro_cb_576
 				if t0 >u 57 then
 					goto .L7
 				end
-				// @loc desktop.hydro:129
+				// @loc desktop.hydro:130
 				t0 := r_s7
 				t1 = 10
 				t0 *= t1
@@ -479,17 +480,17 @@ contract _hydro_cb_576
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
 				r_s7 := t0
-				// @loc desktop.hydro:130
+				// @loc desktop.hydro:131
 				t0 = 16384
 				if r_s7 >u t0 then
 					r0 = 16384
 					goto .L5
 				end
-				// @loc desktop.hydro:131
+				// @loc desktop.hydro:132
 				r_s8 += 1
 				goto .L6
 				.L7:
-				// @loc desktop.hydro:133
+				// @loc desktop.hydro:134
 				t0 := r_s7
 				t0:32 := t0:32
 				r0 := t0
@@ -498,9 +499,9 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local is_kbc1 ptr const*u8 desktop.hydro 136 2 0 0 8 7
-	// @hydro-local is_kbc1 len u64 desktop.hydro 136 2 1 0 8 7
-	// @loc desktop.hydro:136
+	// @hydro-local is_kbc1 ptr const*u8 desktop.hydro 137 2 0 0 8 7
+	// @hydro-local is_kbc1 len u64 desktop.hydro 137 2 1 0 8 7
+	// @loc desktop.hydro:137
 	align 4
 	is_kbc1:
 		do
@@ -508,7 +509,7 @@ contract _hydro_cb_576
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s5 @ abi.arg0, r_s6 @ abi.arg1
-			// @loc desktop.hydro:137
+			// @loc desktop.hydro:138
 			t0 := r_s5
 			if t0 == 0 then
 				goto .L10
@@ -520,7 +521,7 @@ contract _hydro_cb_576
 			r0 = 0
 			goto .L8
 			.L9:
-			// @loc desktop.hydro:138
+			// @loc desktop.hydro:139
 			t0 = mem8[r_s5]
 			t1 = 75
 			if_arch aarch64
@@ -578,8 +579,8 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local align_page n u64 desktop.hydro 141 2 0 0 8 7
-	// @loc desktop.hydro:141
+	// @hydro-local align_page n u64 desktop.hydro 142 2 0 0 8 7
+	// @loc desktop.hydro:142
 	align 4
 	align_page:
 		do
@@ -588,7 +589,7 @@ contract _hydro_cb_576
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s5 @ abi.arg0
 			frame locals(e0: u64), align 16
-				// @loc desktop.hydro:142
+				// @loc desktop.hydro:143
 				t0 := r_s5
 				t0 += 4095
 				mem64[stack + frame.e0] = t0
@@ -603,10 +604,10 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local px_to_pt px i32 desktop.hydro 145 1 0 0 4 7
-	// @hydro-local px_to_pt scale_q8 u32 desktop.hydro 145 2 3 0 4 7
-	// @hydro-local px_to_pt s i64 desktop.hydro 146 2 3 0 8 6
-	// @loc desktop.hydro:145
+	// @hydro-local px_to_pt px i32 desktop.hydro 146 1 0 0 4 7
+	// @hydro-local px_to_pt scale_q8 u32 desktop.hydro 146 2 3 0 4 7
+	// @hydro-local px_to_pt s i64 desktop.hydro 147 2 3 0 8 6
+	// @loc desktop.hydro:146
 	align 4
 	px_to_pt:
 		do
@@ -619,14 +620,14 @@ contract _hydro_cb_576
 				r_s0 = sext32(r_s0)
 				r_s8 := a1
 				r_s8:32 := r_s8:32
-				// @loc desktop.hydro:146
+				// @loc desktop.hydro:147
 				t0 := r_s8
 				r_s8 := t0
-				// @loc desktop.hydro:147
+				// @loc desktop.hydro:148
 				if r_s8 <s 128 then
 					r_s8 = 256
 				end
-				// @loc desktop.hydro:148
+				// @loc desktop.hydro:149
 				t0 := r_s0
 				t0 <<= 8
 				t1 := r_s8
@@ -655,11 +656,11 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local pt_to_px pt u32 desktop.hydro 151 2 0 0 4 7
-	// @hydro-local pt_to_px scale_q8 u32 desktop.hydro 151 2 1 0 4 7
-	// @hydro-local pt_to_px s u64 desktop.hydro 152 2 3 0 8 6
-	// @hydro-local pt_to_px px u64 desktop.hydro 154 2 3 0 8 6
-	// @loc desktop.hydro:151
+	// @hydro-local pt_to_px pt u32 desktop.hydro 152 2 0 0 4 7
+	// @hydro-local pt_to_px scale_q8 u32 desktop.hydro 152 2 1 0 4 7
+	// @hydro-local pt_to_px s u64 desktop.hydro 153 2 3 0 8 6
+	// @hydro-local pt_to_px px u64 desktop.hydro 155 2 3 0 8 6
+	// @loc desktop.hydro:152
 	align 4
 	pt_to_px:
 		do
@@ -669,29 +670,29 @@ contract _hydro_cb_576
 			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
 			r_s5:32 := r_s5:32
 			r_s6:32 := r_s6:32
-			// @loc desktop.hydro:152
+			// @loc desktop.hydro:153
 			t0 := r_s6
 			r_s8 := t0
-			// @loc desktop.hydro:153
+			// @loc desktop.hydro:154
 			if r_s8 <u 128 then
 				r_s8 = 256
 			end
-			// @loc desktop.hydro:154
+			// @loc desktop.hydro:155
 			t0 := r_s5
 			t0 *= r_s8
 			t0 += 128
 			t0 >>= 8
 			r_s8 := t0
-			// @loc desktop.hydro:155
+			// @loc desktop.hydro:156
 			if r_s8 <u 1 then
 				r_s8 = 1
 			end
-			// @loc desktop.hydro:156
+			// @loc desktop.hydro:157
 			t0 = 16384
 			if r_s8 >u t0 then
 				r_s8 = 16384
 			end
-			// @loc desktop.hydro:157
+			// @loc desktop.hydro:158
 			t0 := r_s8
 			t0:32 := t0:32
 			r0 := t0
@@ -699,8 +700,8 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local evdev_to_hid ev i32 desktop.hydro 162 2 0 0 4 7
-	// @loc desktop.hydro:162
+	// @hydro-local evdev_to_hid ev i32 desktop.hydro 163 2 0 0 4 7
+	// @loc desktop.hydro:163
 	align 4
 	evdev_to_hid:
 		do
@@ -709,17 +710,17 @@ contract _hydro_cb_576
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s5 @ abi.arg0
 			r_s5 = sext32(r_s5)
-			// @loc desktop.hydro:163
+			// @loc desktop.hydro:164
 			if r_s5 <=s 0 then
 				r0 = 0
 				goto .L19
 			end
-			// @loc desktop.hydro:165
+			// @loc desktop.hydro:166
 			if r_s5 == 1 then
 				r0 = 41
 				goto .L19
 			end
-			// @loc desktop.hydro:166
+			// @loc desktop.hydro:167
 			if r_s5 <s 2 then
 				goto .L20
 			end
@@ -735,172 +736,172 @@ contract _hydro_cb_576
 			r0 := t0
 			goto .L19
 			.L20:
-			// @loc desktop.hydro:167
+			// @loc desktop.hydro:168
 			if r_s5 == 11 then
 				r0 = 39
 				goto .L19
 			end
-			// @loc desktop.hydro:168
+			// @loc desktop.hydro:169
 			if r_s5 == 12 then
 				r0 = 45
 				goto .L19
 			end
-			// @loc desktop.hydro:169
+			// @loc desktop.hydro:170
 			if r_s5 == 13 then
 				r0 = 46
 				goto .L19
 			end
-			// @loc desktop.hydro:170
+			// @loc desktop.hydro:171
 			if r_s5 == 14 then
 				r0 = 42
 				goto .L19
 			end
-			// @loc desktop.hydro:171
+			// @loc desktop.hydro:172
 			if r_s5 == 15 then
 				r0 = 43
 				goto .L19
 			end
-			// @loc desktop.hydro:173
+			// @loc desktop.hydro:174
 			if r_s5 == 16 then
 				r0 = 20
 				goto .L19
 			end
-			// @loc desktop.hydro:174
+			// @loc desktop.hydro:175
 			if r_s5 == 17 then
 				r0 = 26
 				goto .L19
 			end
-			// @loc desktop.hydro:175
+			// @loc desktop.hydro:176
 			if r_s5 == 18 then
 				r0 = 8
 				goto .L19
 			end
-			// @loc desktop.hydro:176
+			// @loc desktop.hydro:177
 			if r_s5 == 19 then
 				r0 = 21
 				goto .L19
 			end
-			// @loc desktop.hydro:177
+			// @loc desktop.hydro:178
 			if r_s5 == 20 then
 				r0 = 23
 				goto .L19
 			end
-			// @loc desktop.hydro:178
+			// @loc desktop.hydro:179
 			if r_s5 == 21 then
 				r0 = 28
 				goto .L19
 			end
-			// @loc desktop.hydro:179
+			// @loc desktop.hydro:180
 			if r_s5 == 22 then
 				r0 = 24
 				goto .L19
 			end
-			// @loc desktop.hydro:180
+			// @loc desktop.hydro:181
 			if r_s5 == 23 then
 				r0 = 12
 				goto .L19
 			end
-			// @loc desktop.hydro:181
+			// @loc desktop.hydro:182
 			if r_s5 == 24 then
 				r0 = 18
 				goto .L19
 			end
-			// @loc desktop.hydro:182
+			// @loc desktop.hydro:183
 			if r_s5 == 25 then
 				r0 = 19
 				goto .L19
 			end
-			// @loc desktop.hydro:183
+			// @loc desktop.hydro:184
 			if r_s5 == 28 then
 				r0 = 40
 				goto .L19
 			end
-			// @loc desktop.hydro:185
+			// @loc desktop.hydro:186
 			if r_s5 == 30 then
 				r0 = 4
 				goto .L19
 			end
-			// @loc desktop.hydro:186
+			// @loc desktop.hydro:187
 			if r_s5 == 31 then
 				r0 = 22
 				goto .L19
 			end
-			// @loc desktop.hydro:187
+			// @loc desktop.hydro:188
 			if r_s5 == 32 then
 				r0 = 7
 				goto .L19
 			end
-			// @loc desktop.hydro:188
+			// @loc desktop.hydro:189
 			if r_s5 == 33 then
 				r0 = 9
 				goto .L19
 			end
-			// @loc desktop.hydro:189
+			// @loc desktop.hydro:190
 			if r_s5 == 34 then
 				r0 = 10
 				goto .L19
 			end
-			// @loc desktop.hydro:190
+			// @loc desktop.hydro:191
 			if r_s5 == 35 then
 				r0 = 11
 				goto .L19
 			end
-			// @loc desktop.hydro:191
+			// @loc desktop.hydro:192
 			if r_s5 == 36 then
 				r0 = 13
 				goto .L19
 			end
-			// @loc desktop.hydro:192
+			// @loc desktop.hydro:193
 			if r_s5 == 37 then
 				r0 = 14
 				goto .L19
 			end
-			// @loc desktop.hydro:193
+			// @loc desktop.hydro:194
 			if r_s5 == 38 then
 				r0 = 15
 				goto .L19
 			end
-			// @loc desktop.hydro:195
+			// @loc desktop.hydro:196
 			if r_s5 == 44 then
 				r0 = 29
 				goto .L19
 			end
-			// @loc desktop.hydro:196
+			// @loc desktop.hydro:197
 			if r_s5 == 45 then
 				r0 = 27
 				goto .L19
 			end
-			// @loc desktop.hydro:197
+			// @loc desktop.hydro:198
 			if r_s5 == 46 then
 				r0 = 6
 				goto .L19
 			end
-			// @loc desktop.hydro:198
+			// @loc desktop.hydro:199
 			if r_s5 == 47 then
 				r0 = 25
 				goto .L19
 			end
-			// @loc desktop.hydro:199
+			// @loc desktop.hydro:200
 			if r_s5 == 48 then
 				r0 = 5
 				goto .L19
 			end
-			// @loc desktop.hydro:200
+			// @loc desktop.hydro:201
 			if r_s5 == 49 then
 				r0 = 17
 				goto .L19
 			end
-			// @loc desktop.hydro:201
+			// @loc desktop.hydro:202
 			if r_s5 == 50 then
 				r0 = 16
 				goto .L19
 			end
-			// @loc desktop.hydro:202
+			// @loc desktop.hydro:203
 			if r_s5 == 57 then
 				r0 = 44
 				goto .L19
 			end
-			// @loc desktop.hydro:204
+			// @loc desktop.hydro:205
 			if r_s5 <s 59 then
 				goto .L21
 			end
@@ -916,74 +917,74 @@ contract _hydro_cb_576
 			r0 := t0
 			goto .L19
 			.L21:
-			// @loc desktop.hydro:205
+			// @loc desktop.hydro:206
 			if r_s5 == 87 then
 				r0 = 68
 				goto .L19
 			end
-			// @loc desktop.hydro:206
+			// @loc desktop.hydro:207
 			if r_s5 == 88 then
 				r0 = 69
 				goto .L19
 			end
-			// @loc desktop.hydro:208
+			// @loc desktop.hydro:209
 			if r_s5 == 96 then
 				r0 = 40
 				goto .L19
 			end
-			// @loc desktop.hydro:210
+			// @loc desktop.hydro:211
 			if r_s5 == 102 then
 				r0 = 74
 				goto .L19
 			end
-			// @loc desktop.hydro:211
+			// @loc desktop.hydro:212
 			if r_s5 == 103 then
 				r0 = 82
 				goto .L19
 			end
-			// @loc desktop.hydro:212
+			// @loc desktop.hydro:213
 			if r_s5 == 104 then
 				r0 = 75
 				goto .L19
 			end
-			// @loc desktop.hydro:213
+			// @loc desktop.hydro:214
 			if r_s5 == 105 then
 				r0 = 80
 				goto .L19
 			end
-			// @loc desktop.hydro:214
+			// @loc desktop.hydro:215
 			if r_s5 == 106 then
 				r0 = 79
 				goto .L19
 			end
-			// @loc desktop.hydro:215
+			// @loc desktop.hydro:216
 			if r_s5 == 107 then
 				r0 = 77
 				goto .L19
 			end
-			// @loc desktop.hydro:216
+			// @loc desktop.hydro:217
 			if r_s5 == 108 then
 				r0 = 81
 				goto .L19
 			end
-			// @loc desktop.hydro:217
+			// @loc desktop.hydro:218
 			if r_s5 == 109 then
 				r0 = 78
 				goto .L19
 			end
-			// @loc desktop.hydro:218
+			// @loc desktop.hydro:219
 			if r_s5 == 111 then
 				r0 = 76
 				goto .L19
 			end
-			// @loc desktop.hydro:219
+			// @loc desktop.hydro:220
 			r0 = 0
 			.L19:
 			ret
 		end
 
-	// @hydro-local milotic_cursor_to_wabi cid u32 desktop.hydro 224 2 0 0 4 7
-	// @loc desktop.hydro:224
+	// @hydro-local milotic_cursor_to_wabi cid u32 desktop.hydro 225 2 0 0 4 7
+	// @loc desktop.hydro:225
 	align 4
 	milotic_cursor_to_wabi:
 		do
@@ -992,139 +993,139 @@ contract _hydro_cb_576
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s5 @ abi.arg0
 			r_s5:32 := r_s5:32
-			// @loc desktop.hydro:225
+			// @loc desktop.hydro:226
 			if r_s5 == 0 then
 				r0 = 0
 				goto .L22
 			end
-			// @loc desktop.hydro:226
+			// @loc desktop.hydro:227
 			if r_s5 == 1 then
 				r0 = 2
 				goto .L22
 			end
-			// @loc desktop.hydro:227
+			// @loc desktop.hydro:228
 			if r_s5 == 2 then
 				r0 = 1
 				goto .L22
 			end
-			// @loc desktop.hydro:228
+			// @loc desktop.hydro:229
 			if r_s5 == 3 then
 				r0 = 16
 				goto .L22
 			end
-			// @loc desktop.hydro:229
+			// @loc desktop.hydro:230
 			if r_s5 == 4 then
 				r0 = 3
 				goto .L22
 			end
-			// @loc desktop.hydro:230
+			// @loc desktop.hydro:231
 			if r_s5 == 5 then
 				r0 = 4
 				goto .L22
 			end
-			// @loc desktop.hydro:231
+			// @loc desktop.hydro:232
 			if r_s5 == 6 then
 				r0 = 5
 				goto .L22
 			end
-			// @loc desktop.hydro:232
+			// @loc desktop.hydro:233
 			if r_s5 == 7 then
 				r0 = 6
 				goto .L22
 			end
-			// @loc desktop.hydro:233
+			// @loc desktop.hydro:234
 			if r_s5 == 8 then
 				r0 = 19
 				goto .L22
 			end
-			// @loc desktop.hydro:234
+			// @loc desktop.hydro:235
 			if r_s5 == 9 then
 				r0 = 20
 				goto .L22
 			end
-			// @loc desktop.hydro:235
+			// @loc desktop.hydro:236
 			if r_s5 == 10 then
 				r0 = 12
 				goto .L22
 			end
-			// @loc desktop.hydro:236
+			// @loc desktop.hydro:237
 			if r_s5 == 11 then
 				r0 = 15
 				goto .L22
 			end
-			// @loc desktop.hydro:237
+			// @loc desktop.hydro:238
 			if r_s5 == 12 then
 				r0 = 18
 				goto .L22
 			end
-			// @loc desktop.hydro:238
+			// @loc desktop.hydro:239
 			if r_s5 == 13 then
 				r0 = 10
 				goto .L22
 			end
-			// @loc desktop.hydro:239
+			// @loc desktop.hydro:240
 			if r_s5 == 14 then
 				r0 = 9
 				goto .L22
 			end
-			// @loc desktop.hydro:240
+			// @loc desktop.hydro:241
 			if r_s5 == 15 then
 				r0 = 8
 				goto .L22
 			end
-			// @loc desktop.hydro:241
+			// @loc desktop.hydro:242
 			if r_s5 == 16 then
 				r0 = 14
 				goto .L22
 			end
-			// @loc desktop.hydro:242
+			// @loc desktop.hydro:243
 			if r_s5 == 17 then
 				r0 = 11
 				goto .L22
 			end
-			// @loc desktop.hydro:243
+			// @loc desktop.hydro:244
 			if r_s5 == 18 then
 				r0 = 7
 				goto .L22
 			end
-			// @loc desktop.hydro:244
+			// @loc desktop.hydro:245
 			if r_s5 == 19 then
 				r0 = 17
 				goto .L22
 			end
-			// @loc desktop.hydro:245
+			// @loc desktop.hydro:246
 			if r_s5 == 20 then
 				r0 = 21
 				goto .L22
 			end
-			// @loc desktop.hydro:246
+			// @loc desktop.hydro:247
 			if r_s5 == 21 then
 				r0 = 13
 				goto .L22
 			end
-			// @loc desktop.hydro:247
+			// @loc desktop.hydro:248
 			if r_s5 == 22 then
 				r0 = 22
 				goto .L22
 			end
-			// @loc desktop.hydro:248
+			// @loc desktop.hydro:249
 			if r_s5 == 23 then
 				r0 = 23
 				goto .L22
 			end
-			// @loc desktop.hydro:249
+			// @loc desktop.hydro:250
 			r0 = 0
 			.L22:
 			ret
 		end
 
-	// @hydro-local nearest_aqua_accent argb u32 desktop.hydro 253 2 0 0 4 7
-	// @hydro-local nearest_aqua_accent r i32 desktop.hydro 255 2 1 0 4 6
-	// @hydro-local nearest_aqua_accent g i32 desktop.hydro 256 2 3 0 4 6
-	// @hydro-local nearest_aqua_accent b i32 desktop.hydro 257 2 2 0 4 6
-	// @hydro-local nearest_aqua_accent mx i32 desktop.hydro 258 2 0 0 4 6
-	// @hydro-local nearest_aqua_accent mn i32 desktop.hydro 261 1 0 0 4 6
-	// @loc desktop.hydro:253
+	// @hydro-local nearest_aqua_accent argb u32 desktop.hydro 254 2 0 0 4 7
+	// @hydro-local nearest_aqua_accent r i32 desktop.hydro 256 2 1 0 4 6
+	// @hydro-local nearest_aqua_accent g i32 desktop.hydro 257 2 3 0 4 6
+	// @hydro-local nearest_aqua_accent b i32 desktop.hydro 258 2 2 0 4 6
+	// @hydro-local nearest_aqua_accent mx i32 desktop.hydro 259 2 0 0 4 6
+	// @hydro-local nearest_aqua_accent mn i32 desktop.hydro 262 1 0 0 4 6
+	// @loc desktop.hydro:254
 	align 4
 	nearest_aqua_accent:
 		do
@@ -1134,7 +1135,7 @@ contract _hydro_cb_576
 			let r_s0 @ abi.s0, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			frame save abi.s0, align 16
 				r_s5:32 := r_s5:32
-				// @loc desktop.hydro:254
+				// @loc desktop.hydro:255
 				t0 := r_s5
 				movi @t1, 16777215
 				t0 &= t1
@@ -1142,47 +1143,47 @@ contract _hydro_cb_576
 					r0 = 0
 					goto .L23
 				end
-				// @loc desktop.hydro:255
+				// @loc desktop.hydro:256
 				t0 := r_s5
 				t0 >>= 16
 				t0 &= 255
 				t0:32 := t0:32
 				t0 = sext32(t0)
 				r_s6 := t0
-				// @loc desktop.hydro:256
+				// @loc desktop.hydro:257
 				t0 := r_s5
 				t0 >>= 8
 				t0 &= 255
 				t0:32 := t0:32
 				t0 = sext32(t0)
 				r_s8 := t0
-				// @loc desktop.hydro:257
+				// @loc desktop.hydro:258
 				t0 := r_s5
 				t0 &= 255
 				t0:32 := t0:32
 				t0 = sext32(t0)
 				r_s7 := t0
-				// @loc desktop.hydro:258
-				r_s5 := r_s6
 				// @loc desktop.hydro:259
+				r_s5 := r_s6
+				// @loc desktop.hydro:260
 				if r_s8 >s r_s5 then
 					r_s5 := r_s8
 				end
-				// @loc desktop.hydro:260
+				// @loc desktop.hydro:261
 				if r_s7 >s r_s5 then
 					r_s5 := r_s7
 				end
-				// @loc desktop.hydro:261
-				r_s0 := r_s6
 				// @loc desktop.hydro:262
+				r_s0 := r_s6
+				// @loc desktop.hydro:263
 				if r_s8 <s r_s0 then
 					r_s0 := r_s8
 				end
-				// @loc desktop.hydro:263
+				// @loc desktop.hydro:264
 				if r_s7 <s r_s0 then
 					r_s0 := r_s7
 				end
-				// @loc desktop.hydro:264
+				// @loc desktop.hydro:265
 				t0 := r_s5
 				t0 -= r_s0
 				t0 = sext32(t0)
@@ -1190,14 +1191,14 @@ contract _hydro_cb_576
 					r0 = 7
 					goto .L23
 				end
-				// @loc desktop.hydro:265
+				// @loc desktop.hydro:266
 				if r_s7 <s r_s6 then
 					goto .L24
 				end
 				if r_s7 <s r_s8 then
 					goto .L24
 				end
-				// @loc desktop.hydro:266
+				// @loc desktop.hydro:267
 				t0 := r_s8
 				t0 += 35
 				t0 = sext32(t0)
@@ -1205,18 +1206,18 @@ contract _hydro_cb_576
 					r0 = 1
 					goto .L23
 				end
-				// @loc desktop.hydro:267
+				// @loc desktop.hydro:268
 				r0 = 0
 				goto .L23
 				.L24:
-				// @loc desktop.hydro:269
+				// @loc desktop.hydro:270
 				if r_s8 <s r_s6 then
 					goto .L25
 				end
 				if r_s8 <s r_s7 then
 					goto .L25
 				end
-				// @loc desktop.hydro:270
+				// @loc desktop.hydro:271
 				t0 := r_s7
 				t0 += 60
 				t0 = sext32(t0)
@@ -1232,11 +1233,11 @@ contract _hydro_cb_576
 				r0 = 5
 				goto .L23
 				.L26:
-				// @loc desktop.hydro:271
+				// @loc desktop.hydro:272
 				r0 = 6
 				goto .L23
 				.L25:
-				// @loc desktop.hydro:274
+				// @loc desktop.hydro:275
 				if r_s8 <=s 170 then
 					goto .L27
 				end
@@ -1246,7 +1247,7 @@ contract _hydro_cb_576
 				r0 = 5
 				goto .L23
 				.L27:
-				// @loc desktop.hydro:275
+				// @loc desktop.hydro:276
 				if r_s8 <=s 95 then
 					goto .L28
 				end
@@ -1256,26 +1257,26 @@ contract _hydro_cb_576
 				r0 = 4
 				goto .L23
 				.L28:
-				// @loc desktop.hydro:276
+				// @loc desktop.hydro:277
 				if r_s7 >s 105 then
 					r0 = 2
 					goto .L23
 				end
-				// @loc desktop.hydro:277
+				// @loc desktop.hydro:278
 				r0 = 3
 				.L23:
 			end
 			ret
 		end
 
-	// @hydro-local apply_chrome_mode ui *capi.MiloticCtx desktop.hydro 282 1 1 0 8 7
-	// @hydro-local apply_chrome_mode mode u32 desktop.hydro 282 1 0 0 4 7
-	// @hydro-local apply_chrome_mode plat u32 desktop.hydro 282 1 2 0 4 7
-	// @hydro-local apply_chrome_mode path_sep u8 desktop.hydro 283 1 4 0 1 6
-	// @hydro-local apply_chrome_mode base_flags u8 desktop.hydro 286 1 3 0 1 6
-	// @hydro-local apply_chrome_mode eff u32 desktop.hydro 291 1 0 0 4 6
-	// @hydro-local apply_chrome_mode pol capi.MiloticHostPolicy desktop.hydro 302 0 0 0 8 2
-	// @loc desktop.hydro:282
+	// @hydro-local apply_chrome_mode ui *capi.MiloticCtx desktop.hydro 283 1 1 0 8 7
+	// @hydro-local apply_chrome_mode mode u32 desktop.hydro 283 1 0 0 4 7
+	// @hydro-local apply_chrome_mode plat u32 desktop.hydro 283 1 2 0 4 7
+	// @hydro-local apply_chrome_mode path_sep u8 desktop.hydro 284 1 4 0 1 6
+	// @hydro-local apply_chrome_mode base_flags u8 desktop.hydro 287 1 3 0 1 6
+	// @hydro-local apply_chrome_mode eff u32 desktop.hydro 292 1 0 0 4 6
+	// @hydro-local apply_chrome_mode pol capi.MiloticHostPolicy desktop.hydro 303 0 0 0 8 2
+	// @loc desktop.hydro:283
 	align 4
 	apply_chrome_mode:
 		do
@@ -1289,38 +1290,38 @@ contract _hydro_cb_576
 				r_s0:32 := r_s0:32
 				r_s2 := a2
 				r_s2:32 := r_s2:32
-				// @loc desktop.hydro:283
-				r_s4 = 47
 				// @loc desktop.hydro:284
+				r_s4 = 47
+				// @loc desktop.hydro:285
 				if r_s2 == 2 then
 					r_s4 = 92
 				end
-				// @loc desktop.hydro:286
-				r_s3 = 0
 				// @loc desktop.hydro:287
+				r_s3 = 0
+				// @loc desktop.hydro:288
 				if r_s2 == 1 then
-					// @loc desktop.hydro:288
+					// @loc desktop.hydro:289
 					r_s3 = 1
 				end
-				// @loc desktop.hydro:291
 				// @loc desktop.hydro:292
+				// @loc desktop.hydro:293
 				if r_s0 == 0 then
-					// @loc desktop.hydro:293
+					// @loc desktop.hydro:294
 					if r_s2 == 1 then
-						// @loc desktop.hydro:294
+						// @loc desktop.hydro:295
 						r_s0 = 3
 					else
-						// @loc desktop.hydro:295
+						// @loc desktop.hydro:296
 						if r_s2 == 2 then
-							// @loc desktop.hydro:296
+							// @loc desktop.hydro:297
 							r_s0 = 4
 						else
-							// @loc desktop.hydro:298
+							// @loc desktop.hydro:299
 							r_s0 = 2
 						end
 					end
 				end
-				// @loc desktop.hydro:302
+				// @loc desktop.hydro:303
 				addr_stack @t0, frame.l6
 				mem64[stack + frame.e0] = t0
 				t0 := r_s3
@@ -1350,9 +1351,9 @@ contract _hydro_cb_576
 				t1 = mem64[stack + frame.e0]
 				t1 += 6
 				mem16[t1] = t0
-				// @loc desktop.hydro:312
+				// @loc desktop.hydro:313
 				if r_s0 == 1 then
-					// @loc desktop.hydro:313
+					// @loc desktop.hydro:314
 					addr_stack @t0, frame.l6
 					mem64[stack + frame.e0] = t0
 					t0 := r_s3
@@ -1360,124 +1361,124 @@ contract _hydro_cb_576
 					t0 |= t1
 					t1 = mem64[stack + frame.e0]
 					mem8[t1] = t0
-					// @loc desktop.hydro:314
+					// @loc desktop.hydro:315
 					addr_stack @t0, frame.l6
 					t0 += 1
 					t1 := t0
 					t0 = 1
 					mem8[t1] = t0
-					// @loc desktop.hydro:315
+					// @loc desktop.hydro:316
 					addr_stack @t0, frame.l6
 					t0 += 2
 					t1 := t0
 					t0 = 0
 					mem8[t1] = t0
-					// @loc desktop.hydro:316
+					// @loc desktop.hydro:317
 					addr_stack @t0, frame.l6
 					t0 += 3
 					t1 := t0
 					t0 = 0
 					mem8[t1] = t0
-					// @loc desktop.hydro:317
+					// @loc desktop.hydro:318
 					a0 := r_s1
 					addr_stack @t0, frame.l6
 					a1 := t0
 					invoke capi.milotic_set_host_policy
-					// @loc desktop.hydro:318
+					// @loc desktop.hydro:319
 					r0 = 1
 					goto .L29
 				else
-					// @loc desktop.hydro:319
+					// @loc desktop.hydro:320
 					if r_s0 == 3 then
-						// @loc desktop.hydro:320
+						// @loc desktop.hydro:321
 						addr_stack @t0, frame.l6
 						t0 += 1
 						t1 := t0
 						t0 = 3
 						mem8[t1] = t0
-						// @loc desktop.hydro:321
+						// @loc desktop.hydro:322
 						addr_stack @t0, frame.l6
 						t0 += 3
 						t1 := t0
 						t0 = 10
 						mem8[t1] = t0
-						// @loc desktop.hydro:322
+						// @loc desktop.hydro:323
 						a0 := r_s1
 						addr_stack @t0, frame.l6
 						a1 := t0
 						invoke capi.milotic_set_host_policy
-						// @loc desktop.hydro:323
+						// @loc desktop.hydro:324
 						a0 := r_s1
 						a1 = 0
 						t0 = 0
 						a2 := t0
 						a3 = 1
 						invoke capi.milotic_set_window_controls
-						// @loc desktop.hydro:324
+						// @loc desktop.hydro:325
 						r0 = 0
 						goto .L29
 					else
-						// @loc desktop.hydro:325
+						// @loc desktop.hydro:326
 						if r_s0 == 4 then
-							// @loc desktop.hydro:326
+							// @loc desktop.hydro:327
 							addr_stack @t0, frame.l6
 							t0 += 1
 							t1 := t0
 							t0 = 2
 							mem8[t1] = t0
-							// @loc desktop.hydro:327
+							// @loc desktop.hydro:328
 							if r_s2 == 2 then
-								// @loc desktop.hydro:328
+								// @loc desktop.hydro:329
 								addr_stack @t0, frame.l6
 								t0 += 3
 								t1 := t0
 								t0 = 0
 								mem8[t1] = t0
 							else
-								// @loc desktop.hydro:330
+								// @loc desktop.hydro:331
 								addr_stack @t0, frame.l6
 								t0 += 3
 								t1 := t0
 								t0 = 8
 								mem8[t1] = t0
 							end
-							// @loc desktop.hydro:332
+							// @loc desktop.hydro:333
 							a0 := r_s1
 							addr_stack @t0, frame.l6
 							a1 := t0
 							invoke capi.milotic_set_host_policy
-							// @loc desktop.hydro:333
+							// @loc desktop.hydro:334
 							a0 := r_s1
 							a1 = 1
 							t0 = 1
 							a2 := t0
 							a3 = 0
 							invoke capi.milotic_set_window_controls
-							// @loc desktop.hydro:334
+							// @loc desktop.hydro:335
 							r0 = 0
 							goto .L29
 						end
 					end
 				end
-				// @loc desktop.hydro:338
+				// @loc desktop.hydro:339
 				a0 := r_s1
 				addr_stack @t0, frame.l6
 				a1 := t0
 				invoke capi.milotic_set_host_policy
-				// @loc desktop.hydro:339
+				// @loc desktop.hydro:340
 				r0 = 0
 				.L29:
 			end
 			ret
 		end
 
-	// @hydro-local ensure_fb rt *DesktopRuntime desktop.hydro 344 1 0 0 8 7
-	// @hydro-local ensure_fb w u32 desktop.hydro 344 1 1 0 4 7
-	// @hydro-local ensure_fb h u32 desktop.hydro 344 1 2 0 4 7
-	// @hydro-local ensure_fb need u64 desktop.hydro 346 1 3 0 8 6
-	// @hydro-local ensure_fb alloc_sz u64 desktop.hydro 352 1 3 0 8 6
-	// @hydro-local ensure_fb next_ptr *u8 desktop.hydro 353 1 4 0 8 6
-	// @loc desktop.hydro:344
+	// @hydro-local ensure_fb rt *DesktopRuntime desktop.hydro 345 1 0 0 8 7
+	// @hydro-local ensure_fb w u32 desktop.hydro 345 1 1 0 4 7
+	// @hydro-local ensure_fb h u32 desktop.hydro 345 1 2 0 4 7
+	// @hydro-local ensure_fb need u64 desktop.hydro 347 1 3 0 8 6
+	// @hydro-local ensure_fb alloc_sz u64 desktop.hydro 353 1 3 0 8 6
+	// @hydro-local ensure_fb next_ptr *u8 desktop.hydro 354 1 4 0 8 6
+	// @loc desktop.hydro:345
 	align 4
 	ensure_fb:
 		do
@@ -1491,7 +1492,7 @@ contract _hydro_cb_576
 				r_s1:32 := r_s1:32
 				r_s2 := a2
 				r_s2:32 := r_s2:32
-				// @loc desktop.hydro:345
+				// @loc desktop.hydro:346
 				if r_s1 <u 1 then
 					goto .L32
 				end
@@ -1510,7 +1511,7 @@ contract _hydro_cb_576
 				r0 = 0
 				goto .L30
 				.L31:
-				// @loc desktop.hydro:346
+				// @loc desktop.hydro:347
 				t0 := r_s1
 				mem64[stack + frame.e0] = t0
 				t0 := r_s2
@@ -1519,7 +1520,7 @@ contract _hydro_cb_576
 				t0 *= t1
 				t0 <<= 2
 				r_s3 := t0
-				// @loc desktop.hydro:347
+				// @loc desktop.hydro:348
 				t0 = mem64[r_s0 + 2112]
 				if t0 == 0 then
 					goto .L33
@@ -1528,17 +1529,17 @@ contract _hydro_cb_576
 				if t0 <u r_s3 then
 					goto .L33
 				end
-				// @loc desktop.hydro:348
+				// @loc desktop.hydro:349
 				t0 := r_s1
 				mem32[r_s0 + 2128] = t0
-				// @loc desktop.hydro:349
+				// @loc desktop.hydro:350
 				t0 := r_s2
 				mem32[r_s0 + 2132] = t0
-				// @loc desktop.hydro:350
+				// @loc desktop.hydro:351
 				r0 = 1
 				goto .L30
 				.L33:
-				// @loc desktop.hydro:352
+				// @loc desktop.hydro:353
 				t0 := r_s3
 				t0 += 4095
 				mem64[stack + frame.e0] = t0
@@ -1548,19 +1549,19 @@ contract _hydro_cb_576
 				t0 = mem64[stack + frame.e0]
 				t0 &= t1
 				r_s3 := t0
-				// @loc desktop.hydro:353
+				// @loc desktop.hydro:354
 				t0 := r_s3
 				a0 := t0
 				invoke osvm.alloc_rw
 				t0 := r0
 				r_s4 := t0
-				// @loc desktop.hydro:354
+				// @loc desktop.hydro:355
 				t0 := r_s4
 				if t0 == 0 then
 					r0 = 0
 					goto .L30
 				end
-				// @loc desktop.hydro:355
+				// @loc desktop.hydro:356
 				t0 = mem64[r_s0 + 2112]
 				if t0 == 0 then
 					goto .L34
@@ -1569,7 +1570,7 @@ contract _hydro_cb_576
 				if t0 <=u 0 then
 					goto .L34
 				end
-				// @loc desktop.hydro:356
+				// @loc desktop.hydro:357
 				t0 = mem64[r_s0 + 2112]
 				a0 := t0
 				t0 = mem64[r_s0 + 2120]
@@ -1577,34 +1578,34 @@ contract _hydro_cb_576
 				invoke osvm.free
 				t0 := r0
 				.L34:
-				// @loc desktop.hydro:358
+				// @loc desktop.hydro:359
 				t0 := r_s4
 				mem64[r_s0 + 2112] = t0
-				// @loc desktop.hydro:359
+				// @loc desktop.hydro:360
 				t0 := r_s3
 				mem64[r_s0 + 2120] = t0
-				// @loc desktop.hydro:360
+				// @loc desktop.hydro:361
 				t0 := r_s1
 				mem32[r_s0 + 2128] = t0
-				// @loc desktop.hydro:361
+				// @loc desktop.hydro:362
 				t0 := r_s2
 				mem32[r_s0 + 2132] = t0
-				// @loc desktop.hydro:362
+				// @loc desktop.hydro:363
 				r0 = 1
 				.L30:
 			end
 			ret
 		end
 
-	// @hydro-local load_file_alloc path const*u8 desktop.hydro 367 1 2 0 8 7
-	// @hydro-local load_file_alloc out_len *u64 desktop.hydro 367 1 3 0 8 7
-	// @hydro-local load_file_alloc out_cap *u64 desktop.hydro 367 1 4 0 8 7
-	// @hydro-local load_file_alloc fsz i64 desktop.hydro 370 1 0 0 8 6
-	// @hydro-local load_file_alloc sz u64 desktop.hydro 372 0 0 0 8 2
-	// @hydro-local load_file_alloc alloc_sz u64 desktop.hydro 373 1 1 0 8 6
-	// @hydro-local load_file_alloc mem *u8 desktop.hydro 374 1 0 0 8 6
-	// @hydro-local load_file_alloc got isize desktop.hydro 376 1 2 0 8 6
-	// @loc desktop.hydro:367
+	// @hydro-local load_file_alloc path const*u8 desktop.hydro 368 1 2 0 8 7
+	// @hydro-local load_file_alloc out_len *u64 desktop.hydro 368 1 3 0 8 7
+	// @hydro-local load_file_alloc out_cap *u64 desktop.hydro 368 1 4 0 8 7
+	// @hydro-local load_file_alloc fsz i64 desktop.hydro 371 1 0 0 8 6
+	// @hydro-local load_file_alloc sz u64 desktop.hydro 373 0 0 0 8 2
+	// @hydro-local load_file_alloc alloc_sz u64 desktop.hydro 374 1 1 0 8 6
+	// @hydro-local load_file_alloc mem *u8 desktop.hydro 375 1 0 0 8 6
+	// @hydro-local load_file_alloc got isize desktop.hydro 377 1 2 0 8 6
+	// @loc desktop.hydro:368
 	align 4
 	load_file_alloc:
 		do
@@ -1616,27 +1617,27 @@ contract _hydro_cb_576
 				r_s2 := a0
 				r_s3 := a1
 				r_s4 := a2
-				// @loc desktop.hydro:368
-				t0 = 0
-				mem64[r_s3] = t0
 				// @loc desktop.hydro:369
 				t0 = 0
-				mem64[r_s4] = t0
+				mem64[r_s3] = t0
 				// @loc desktop.hydro:370
+				t0 = 0
+				mem64[r_s4] = t0
+				// @loc desktop.hydro:371
 				a0 := r_s2
 				invoke osfs.file_size
 				t0 := r0
 				r_s0 := t0
-				// @loc desktop.hydro:371
+				// @loc desktop.hydro:372
 				if r_s0 <=s 0 then
 					t0 = 0
 					r0 := t0
 					goto .L35
 				end
-				// @loc desktop.hydro:372
+				// @loc desktop.hydro:373
 				t0 := r_s0
 				mem64[stack + frame.l4] = t0
-				// @loc desktop.hydro:373
+				// @loc desktop.hydro:374
 				t0 += 4095
 				mem64[stack + frame.e0] = t0
 				t0 = 4095
@@ -1645,20 +1646,20 @@ contract _hydro_cb_576
 				t0 = mem64[stack + frame.e0]
 				t0 &= t1
 				r_s1 := t0
-				// @loc desktop.hydro:374
+				// @loc desktop.hydro:375
 				t0 := r_s1
 				a0 := t0
 				invoke osvm.alloc_rw
 				t0 := r0
 				r_s0 := t0
-				// @loc desktop.hydro:375
+				// @loc desktop.hydro:376
 				t0 := r_s0
 				if t0 == 0 then
 					t0 = 0
 					r0 := t0
 					goto .L35
 				end
-				// @loc desktop.hydro:376
+				// @loc desktop.hydro:377
 				a0 := r_s2
 				a1 := r_s0
 				t0 = mem64[stack + frame.l4]
@@ -1666,46 +1667,46 @@ contract _hydro_cb_576
 				invoke osfs.read_file_buf
 				t0 := r0
 				r_s2 := t0
-				// @loc desktop.hydro:377
+				// @loc desktop.hydro:378
 				if r_s2 <=s 0 then
-					// @loc desktop.hydro:378
+					// @loc desktop.hydro:379
 					a0 := r_s0
 					t0 := r_s1
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:379
+					// @loc desktop.hydro:380
 					t0 = 0
 					r0 := t0
 					goto .L35
 				end
-				// @loc desktop.hydro:381
+				// @loc desktop.hydro:382
 				t0 := r_s2
 				mem64[r_s3] = t0
-				// @loc desktop.hydro:382
+				// @loc desktop.hydro:383
 				t0 := r_s1
 				mem64[r_s4] = t0
-				// @loc desktop.hydro:383
+				// @loc desktop.hydro:384
 				r0 := r_s0
 				.L35:
 			end
 			ret
 		end
 
-	// @hydro-local populate_chooser_dir rt *DesktopRuntime desktop.hydro 388 1 1 0 8 7
-	// @hydro-local populate_chooser_dir ui *capi.MiloticCtx desktop.hydro 388 1 4 0 8 7
-	// @hydro-local populate_chooser_dir dir_ptr const*u8 desktop.hydro 388 1 2 0 8 7
-	// @hydro-local populate_chooser_dir dir_len u32 desktop.hydro 388 1 0 0 4 7
-	// @hydro-local populate_chooser_dir n u64 desktop.hydro 390 1 3 0 8 6
-	// @hydro-local populate_chooser_dir i u64 desktop.hydro 391 1 0 0 8 4
-	// @hydro-local populate_chooser_dir walker osfs.DirWalker desktop.hydro 396 0 0 0 48 2
-	// @hydro-local populate_chooser_dir ent osfs.DirWalkEntry desktop.hydro 400 0 0 48 24 2
-	// @hydro-local populate_chooser_dir p const*u8 desktop.hydro 404 1 1 0 8 6
-	// @hydro-local populate_chooser_dir plen u64 desktop.hydro 405 1 3 0 8 6
-	// @hydro-local populate_chooser_dir base_off u64 desktop.hydro 406 1 2 0 8 6
-	// @hydro-local populate_chooser_dir k u64 desktop.hydro 407 1 0 0 8 6
-	// @hydro-local populate_chooser_dir is_dir u32 desktop.hydro 415 1 0 0 4 6
-	// @loc desktop.hydro:388
+	// @hydro-local populate_chooser_dir rt *DesktopRuntime desktop.hydro 389 1 1 0 8 7
+	// @hydro-local populate_chooser_dir ui *capi.MiloticCtx desktop.hydro 389 1 4 0 8 7
+	// @hydro-local populate_chooser_dir dir_ptr const*u8 desktop.hydro 389 1 2 0 8 7
+	// @hydro-local populate_chooser_dir dir_len u32 desktop.hydro 389 1 0 0 4 7
+	// @hydro-local populate_chooser_dir n u64 desktop.hydro 391 1 3 0 8 6
+	// @hydro-local populate_chooser_dir i u64 desktop.hydro 392 1 0 0 8 4
+	// @hydro-local populate_chooser_dir walker osfs.DirWalker desktop.hydro 397 0 0 0 48 2
+	// @hydro-local populate_chooser_dir ent osfs.DirWalkEntry desktop.hydro 401 0 0 48 24 2
+	// @hydro-local populate_chooser_dir p const*u8 desktop.hydro 405 1 1 0 8 6
+	// @hydro-local populate_chooser_dir plen u64 desktop.hydro 406 1 3 0 8 6
+	// @hydro-local populate_chooser_dir base_off u64 desktop.hydro 407 1 2 0 8 6
+	// @hydro-local populate_chooser_dir k u64 desktop.hydro 408 1 0 0 8 6
+	// @hydro-local populate_chooser_dir is_dir u32 desktop.hydro 416 1 0 0 4 6
+	// @loc desktop.hydro:389
 	align 4
 	populate_chooser_dir:
 		do
@@ -1719,7 +1720,7 @@ contract _hydro_cb_576
 				r_s2 := a2
 				r_s0 := a3
 				r_s0:32 := r_s0:32
-				// @loc desktop.hydro:389
+				// @loc desktop.hydro:390
 				t0 := r_s2
 				if t0 == 0 then
 					goto .L38
@@ -1733,10 +1734,10 @@ contract _hydro_cb_576
 				.L38:
 				goto .L36
 				.L37:
-				// @loc desktop.hydro:390
+				// @loc desktop.hydro:391
 				t0 := r_s0
 				r_s3 := t0
-				// @loc desktop.hydro:391
+				// @loc desktop.hydro:392
 				t0 = 0
 				r_s0 := t0
 				t0 := r_s3
@@ -1746,7 +1747,7 @@ contract _hydro_cb_576
 				if r_s0 >=u t1 then
 					goto .L41
 				end
-				// @loc desktop.hydro:392
+				// @loc desktop.hydro:393
 				t0 := r_s1
 				t1 = 22744
 				t0 += t1
@@ -1762,7 +1763,7 @@ contract _hydro_cb_576
 				r_s0 += 1
 				goto .L39
 				.L41:
-				// @loc desktop.hydro:394
+				// @loc desktop.hydro:395
 				t0 := r_s1
 				t1 = 22744
 				t0 += t1
@@ -1773,8 +1774,8 @@ contract _hydro_cb_576
 				t1 := t0
 				t0 = 0
 				mem8[t1] = t0
-				// @loc desktop.hydro:396
 				// @loc desktop.hydro:397
+				// @loc desktop.hydro:398
 				addr_stack @t0, frame.l6
 				a0 := t0
 				t0 := r_s1
@@ -1806,11 +1807,11 @@ contract _hydro_cb_576
 				invoke osbridge.dir_walk_init
 				t0 := r0
 				if t0 <s 0 then
-					// @loc desktop.hydro:398
+					// @loc desktop.hydro:399
 					goto .L36
 				end
-				// @loc desktop.hydro:400
 				// @loc desktop.hydro:401
+				// @loc desktop.hydro:402
 				.L42:
 				addr_stack @t0, frame.l6
 				a0 := t0
@@ -1821,7 +1822,7 @@ contract _hydro_cb_576
 				if t0 <=s 0 then
 					goto .L43
 				end
-				// @loc desktop.hydro:402
+				// @loc desktop.hydro:403
 				addr_stack @t0, frame.l7
 				t0 = mem64[t0]
 				if t0 == 0 then
@@ -1832,24 +1833,24 @@ contract _hydro_cb_576
 				if t0 <=u 0 then
 					goto .L44
 				end
-				// @loc desktop.hydro:404
+				// @loc desktop.hydro:405
 				addr_stack @t0, frame.l7
 				t0 = mem64[t0]
 				r_s1 := t0
-				// @loc desktop.hydro:405
+				// @loc desktop.hydro:406
 				addr_stack @t0, frame.l7
 				t0 = mem32[t0 + 8]
 				r_s3 := t0
-				// @loc desktop.hydro:406
-				r_s2 = 0
 				// @loc desktop.hydro:407
-				r_s0 = 0
+				r_s2 = 0
 				// @loc desktop.hydro:408
+				r_s0 = 0
+				// @loc desktop.hydro:409
 				.L45:
 				if r_s0 >=u r_s3 then
 					goto .L46
 				end
-				// @loc desktop.hydro:409
+				// @loc desktop.hydro:410
 				t0 = mem8[r_s1 + r_s0]
 				if t0 == 47 then
 					goto .L48
@@ -1859,26 +1860,26 @@ contract _hydro_cb_576
 					goto .L47
 				end
 				.L48:
-				// @loc desktop.hydro:410
+				// @loc desktop.hydro:411
 				t0 := r_s0
 				t0 += 1
 				r_s2 := t0
 				.L47:
-				// @loc desktop.hydro:412
+				// @loc desktop.hydro:413
 				r_s0 += 1
 				goto .L45
 				.L46:
-				// @loc desktop.hydro:414
+				// @loc desktop.hydro:415
 				if r_s2 <u r_s3 then
-					// @loc desktop.hydro:415
-					r_s0 = 0
 					// @loc desktop.hydro:416
+					r_s0 = 0
+					// @loc desktop.hydro:417
 					addr_stack @t0, frame.l7
 					t0 = mem8[t0 + 12]
 					if t0 == 4 then
 						r_s0 = 1
 					end
-					// @loc desktop.hydro:417
+					// @loc desktop.hydro:418
 					a0 := r_s4
 					t0 := r_s2
 					t1 := r_s1
@@ -1895,7 +1896,7 @@ contract _hydro_cb_576
 				.L44:
 				goto .L42
 				.L43:
-				// @loc desktop.hydro:421
+				// @loc desktop.hydro:422
 				addr_stack @t0, frame.l6
 				a0 := t0
 				invoke osbridge.dir_walk_close
@@ -1904,26 +1905,26 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local write_ppm_file path const*u8 desktop.hydro 426 0 0 0 8 3
-	// @hydro-local write_ppm_file argb const*u32 desktop.hydro 426 1 4 0 8 7
-	// @hydro-local write_ppm_file w u32 desktop.hydro 426 1 3 0 4 7
-	// @hydro-local write_ppm_file h u32 desktop.hydro 426 0 0 8 4 3
-	// @hydro-local write_ppm_file hdr [64]u8 desktop.hydro 428 0 0 16 64 2
-	// @hydro-local write_ppm_file pos u64 desktop.hydro 432 1 1 0 8 6
-	// @hydro-local write_ppm_file tmp [16]u8 desktop.hydro 434 0 0 80 16 2
-	// @hydro-local write_ppm_file tn u64 desktop.hydro 435 1 0 0 8 6
-	// @hydro-local write_ppm_file v u32 desktop.hydro 436 1 2 0 4 6
-	// @hydro-local write_ppm_file rgb_bytes u64 desktop.hydro 466 1 0 0 8 6
-	// @hydro-local write_ppm_file total u64 desktop.hydro 467 0 0 96 8 2
-	// @hydro-local write_ppm_file alloc_sz u64 desktop.hydro 468 0 0 104 8 2
-	// @hydro-local write_ppm_file out_buf *u8 desktop.hydro 469 1 2 0 8 6
-	// @hydro-local write_ppm_file i u64 desktop.hydro 471 1 0 0 8 4
-	// @hydro-local write_ppm_file dst u64 desktop.hydro 474 1 0 0 8 6
-	// @hydro-local write_ppm_file npix u64 desktop.hydro 475 0 0 112 8 2
-	// @hydro-local write_ppm_file i u64 desktop.hydro 476 1 3 0 8 4
-	// @hydro-local write_ppm_file p u32 desktop.hydro 477 1 1 0 4 6
-	// @hydro-local write_ppm_file rc i64 desktop.hydro 483 1 0 0 8 6
-	// @loc desktop.hydro:426
+	// @hydro-local write_ppm_file path const*u8 desktop.hydro 427 0 0 0 8 3
+	// @hydro-local write_ppm_file argb const*u32 desktop.hydro 427 1 4 0 8 7
+	// @hydro-local write_ppm_file w u32 desktop.hydro 427 1 3 0 4 7
+	// @hydro-local write_ppm_file h u32 desktop.hydro 427 0 0 8 4 3
+	// @hydro-local write_ppm_file hdr [64]u8 desktop.hydro 429 0 0 16 64 2
+	// @hydro-local write_ppm_file pos u64 desktop.hydro 433 1 1 0 8 6
+	// @hydro-local write_ppm_file tmp [16]u8 desktop.hydro 435 0 0 80 16 2
+	// @hydro-local write_ppm_file tn u64 desktop.hydro 436 1 0 0 8 6
+	// @hydro-local write_ppm_file v u32 desktop.hydro 437 1 2 0 4 6
+	// @hydro-local write_ppm_file rgb_bytes u64 desktop.hydro 467 1 0 0 8 6
+	// @hydro-local write_ppm_file total u64 desktop.hydro 468 0 0 96 8 2
+	// @hydro-local write_ppm_file alloc_sz u64 desktop.hydro 469 0 0 104 8 2
+	// @hydro-local write_ppm_file out_buf *u8 desktop.hydro 470 1 2 0 8 6
+	// @hydro-local write_ppm_file i u64 desktop.hydro 472 1 0 0 8 4
+	// @hydro-local write_ppm_file dst u64 desktop.hydro 475 1 0 0 8 6
+	// @hydro-local write_ppm_file npix u64 desktop.hydro 476 0 0 112 8 2
+	// @hydro-local write_ppm_file i u64 desktop.hydro 477 1 3 0 8 4
+	// @hydro-local write_ppm_file p u32 desktop.hydro 478 1 1 0 4 6
+	// @hydro-local write_ppm_file rc i64 desktop.hydro 484 1 0 0 8 6
+	// @loc desktop.hydro:427
 	align 4
 	write_ppm_file:
 		do
@@ -1939,7 +1940,7 @@ contract _hydro_cb_576
 				t0 := a3
 				t0:32 := t0:32
 				mem64[stack + frame.l3] = t0
-				// @loc desktop.hydro:427
+				// @loc desktop.hydro:428
 				t0 = mem64[stack + frame.l0]
 				if t0 == 0 then
 					goto .L51
@@ -1969,8 +1970,8 @@ contract _hydro_cb_576
 				r0 := t0
 				goto .L49
 				.L50:
-				// @loc desktop.hydro:428
 				// @loc desktop.hydro:429
+				// @loc desktop.hydro:430
 				addr_stack @t0, frame.l4
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -1979,7 +1980,7 @@ contract _hydro_cb_576
 				t1 := t0
 				t0 = 80
 				mem8[t1] = t0
-				// @loc desktop.hydro:430
+				// @loc desktop.hydro:431
 				addr_stack @t0, frame.l4
 				mem64[stack + frame.e0] = t0
 				t0 = 1
@@ -1988,7 +1989,7 @@ contract _hydro_cb_576
 				t1 := t0
 				t0 = 54
 				mem8[t1] = t0
-				// @loc desktop.hydro:431
+				// @loc desktop.hydro:432
 				addr_stack @t0, frame.l4
 				mem64[stack + frame.e0] = t0
 				t0 = 2
@@ -1997,19 +1998,19 @@ contract _hydro_cb_576
 				t1 := t0
 				t0 = 10
 				mem8[t1] = t0
-				// @loc desktop.hydro:432
+				// @loc desktop.hydro:433
 				r_s1 = 3
-				// @loc desktop.hydro:434
 				// @loc desktop.hydro:435
-				r_s0 = 0
 				// @loc desktop.hydro:436
-				r_s2 := r_s3
+				r_s0 = 0
 				// @loc desktop.hydro:437
+				r_s2 := r_s3
+				// @loc desktop.hydro:438
 				.L52:
 				if r_s2 <=u 0 then
 					goto .L53
 				end
-				// @loc desktop.hydro:438
+				// @loc desktop.hydro:439
 				t0 := r_s2
 				movi @t1, 2576980378
 				t1 *= t0
@@ -2027,7 +2028,7 @@ contract _hydro_cb_576
 				t0 = zext8(t0)
 				addr_stack @t1, frame.l6
 				mem8[t1 + r_s0] = t0
-				// @loc desktop.hydro:439
+				// @loc desktop.hydro:440
 				t0 := r_s2
 				t1 = 10
 				if t1 == 0 then
@@ -2044,39 +2045,39 @@ contract _hydro_cb_576
 				end
 				t0:32 := t0:32
 				r_s2 := t0
-				// @loc desktop.hydro:440
+				// @loc desktop.hydro:441
 				r_s0 += 1
 				goto .L52
 				.L53:
-				// @loc desktop.hydro:442
+				// @loc desktop.hydro:443
 				.L54:
 				if r_s0 <=u 0 then
 					goto .L55
 				end
-				// @loc desktop.hydro:443
-				r_s0 -= 1
 				// @loc desktop.hydro:444
+				r_s0 -= 1
+				// @loc desktop.hydro:445
 				addr_stack @t1, frame.l6
 				t0 = mem8[t1 + r_s0]
 				addr_stack @t1, frame.l4
 				mem8[t1 + r_s1] = t0
-				// @loc desktop.hydro:445
+				// @loc desktop.hydro:446
 				r_s1 += 1
 				goto .L54
 				.L55:
-				// @loc desktop.hydro:447
+				// @loc desktop.hydro:448
 				t0 = 32
 				addr_stack @t1, frame.l4
 				mem8[t1 + r_s1] = t0
 				r_s1 += 1
-				// @loc desktop.hydro:449
-				r_s2 = mem64[stack + frame.l3]
 				// @loc desktop.hydro:450
+				r_s2 = mem64[stack + frame.l3]
+				// @loc desktop.hydro:451
 				.L56:
 				if r_s2 <=u 0 then
 					goto .L57
 				end
-				// @loc desktop.hydro:451
+				// @loc desktop.hydro:452
 				t0 := r_s2
 				movi @t1, 2576980378
 				t1 *= t0
@@ -2094,7 +2095,7 @@ contract _hydro_cb_576
 				t0 = zext8(t0)
 				addr_stack @t1, frame.l6
 				mem8[t1 + r_s0] = t0
-				// @loc desktop.hydro:452
+				// @loc desktop.hydro:453
 				t0 := r_s2
 				t1 = 10
 				if t1 == 0 then
@@ -2111,38 +2112,33 @@ contract _hydro_cb_576
 				end
 				t0:32 := t0:32
 				r_s2 := t0
-				// @loc desktop.hydro:453
+				// @loc desktop.hydro:454
 				r_s0 += 1
 				goto .L56
 				.L57:
-				// @loc desktop.hydro:455
+				// @loc desktop.hydro:456
 				.L58:
 				if r_s0 <=u 0 then
 					goto .L59
 				end
-				// @loc desktop.hydro:456
-				r_s0 -= 1
 				// @loc desktop.hydro:457
+				r_s0 -= 1
+				// @loc desktop.hydro:458
 				addr_stack @t1, frame.l6
 				t0 = mem8[t1 + r_s0]
 				addr_stack @t1, frame.l4
 				mem8[t1 + r_s1] = t0
-				// @loc desktop.hydro:458
+				// @loc desktop.hydro:459
 				r_s1 += 1
 				goto .L58
 				.L59:
-				// @loc desktop.hydro:460
+				// @loc desktop.hydro:461
 				t0 = 10
 				addr_stack @t1, frame.l4
 				mem8[t1 + r_s1] = t0
 				r_s1 += 1
-				// @loc desktop.hydro:461
-				t0 = 50
-				addr_stack @t1, frame.l4
-				mem8[t1 + r_s1] = t0
-				r_s1 += 1
 				// @loc desktop.hydro:462
-				t0 = 53
+				t0 = 50
 				addr_stack @t1, frame.l4
 				mem8[t1 + r_s1] = t0
 				r_s1 += 1
@@ -2152,11 +2148,16 @@ contract _hydro_cb_576
 				mem8[t1 + r_s1] = t0
 				r_s1 += 1
 				// @loc desktop.hydro:464
+				t0 = 53
+				addr_stack @t1, frame.l4
+				mem8[t1 + r_s1] = t0
+				r_s1 += 1
+				// @loc desktop.hydro:465
 				t0 = 10
 				addr_stack @t1, frame.l4
 				mem8[t1 + r_s1] = t0
 				r_s1 += 1
-				// @loc desktop.hydro:466
+				// @loc desktop.hydro:467
 				t0 := r_s3
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l3]
@@ -2166,11 +2167,11 @@ contract _hydro_cb_576
 				t1 = 3
 				t0 *= t1
 				r_s0 := t0
-				// @loc desktop.hydro:467
+				// @loc desktop.hydro:468
 				t0 := r_s1
 				t0 += r_s0
 				mem64[stack + frame.l10] = t0
-				// @loc desktop.hydro:468
+				// @loc desktop.hydro:469
 				t0 += 4095
 				mem64[stack + frame.e0] = t0
 				t0 = 4095
@@ -2179,19 +2180,19 @@ contract _hydro_cb_576
 				t0 = mem64[stack + frame.e0]
 				t0 &= t1
 				mem64[stack + frame.l11] = t0
-				// @loc desktop.hydro:469
+				// @loc desktop.hydro:470
 				a0 := t0
 				invoke osvm.alloc_rw
 				t0 := r0
 				r_s2 := t0
-				// @loc desktop.hydro:470
+				// @loc desktop.hydro:471
 				t0 := r_s2
 				if t0 == 0 then
 					movi @t0, 18446744073709551615
 					r0 := t0
 					goto .L49
 				end
-				// @loc desktop.hydro:471
+				// @loc desktop.hydro:472
 				t0 = 0
 				r_s0 := t0
 				t0 := r_s1
@@ -2201,7 +2202,7 @@ contract _hydro_cb_576
 				if r_s0 >=u t1 then
 					goto .L62
 				end
-				// @loc desktop.hydro:472
+				// @loc desktop.hydro:473
 				addr_stack @t1, frame.l4
 				t0 = mem8[t1 + r_s0]
 				mem8[r_s2 + r_s0] = t0
@@ -2209,9 +2210,9 @@ contract _hydro_cb_576
 				r_s0 += 1
 				goto .L60
 				.L62:
-				// @loc desktop.hydro:474
-				r_s0 := r_s1
 				// @loc desktop.hydro:475
+				r_s0 := r_s1
+				// @loc desktop.hydro:476
 				t0 := r_s3
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l3]
@@ -2219,7 +2220,7 @@ contract _hydro_cb_576
 				t0 = mem64[stack + frame.e0]
 				t0 *= t1
 				mem64[stack + frame.l15] = t0
-				// @loc desktop.hydro:476
+				// @loc desktop.hydro:477
 				t0 = 0
 				r_s3 := t0
 				t0 = mem64[stack + frame.l15]
@@ -2229,17 +2230,17 @@ contract _hydro_cb_576
 				if r_s3 >=u t1 then
 					goto .L65
 				end
-				// @loc desktop.hydro:477
+				// @loc desktop.hydro:478
 				t0 = mem32[r_s4 + r_s3 * 4]
 				r_s1 := t0
-				// @loc desktop.hydro:478
+				// @loc desktop.hydro:479
 				t0 := r_s1
 				t0 >>= 16
 				t0 &= 255
 				t0:32 := t0:32
 				t0 = zext8(t0)
 				mem8[r_s2 + r_s0] = t0
-				// @loc desktop.hydro:479
+				// @loc desktop.hydro:480
 				t0 := r_s0
 				t0 += 1
 				t1 := r_s2
@@ -2252,7 +2253,7 @@ contract _hydro_cb_576
 				t0 = zext8(t0)
 				t1 = mem64[stack + frame.e1]
 				mem8[t1] = t0
-				// @loc desktop.hydro:480
+				// @loc desktop.hydro:481
 				t0 := r_s0
 				t0 += 2
 				t1 := r_s2
@@ -2264,13 +2265,13 @@ contract _hydro_cb_576
 				t0 = zext8(t0)
 				t1 = mem64[stack + frame.e1]
 				mem8[t1] = t0
-				// @loc desktop.hydro:481
+				// @loc desktop.hydro:482
 				r_s0 += 3
 				.L64:
 				r_s3 += 1
 				goto .L63
 				.L65:
-				// @loc desktop.hydro:483
+				// @loc desktop.hydro:484
 				a0 = mem64[stack + frame.l0]
 				a1 := r_s2
 				t0 = mem64[stack + frame.l10]
@@ -2278,31 +2279,31 @@ contract _hydro_cb_576
 				invoke osfs.write_file_all
 				t0 := r0
 				r_s0 := t0
-				// @loc desktop.hydro:484
+				// @loc desktop.hydro:485
 				a0 := r_s2
 				t0 = mem64[stack + frame.l11]
 				a1 := t0
 				invoke osvm.free
 				t0 := r0
-				// @loc desktop.hydro:485
+				// @loc desktop.hydro:486
 				r0 := r_s0
 				.L49:
 			end
 			ret
 		end
 
-	// @hydro-local sync_cursor_and_capture rt *DesktopRuntime desktop.hydro 490 1 0 0 8 7
-	// @hydro-local sync_cursor_and_capture ui *capi.MiloticCtx desktop.hydro 490 1 2 0 8 7
-	// @hydro-local sync_cursor_and_capture cur_id u32 desktop.hydro 491 1 1 0 4 6
-	// @hydro-local sync_cursor_and_capture cimg capi.MiloticCursorImage desktop.hydro 492 0 0 0 32 2
-	// @hydro-local sync_cursor_and_capture has_cust u32 desktop.hydro 493 1 3 0 4 6
-	// @hydro-local sync_cursor_and_capture px_addr u64 desktop.hydro 495 1 3 0 8 6
-	// @hydro-local sync_cursor_and_capture wimg wabi.WinCursorImage desktop.hydro 497 0 0 32 32 2
-	// @hydro-local sync_cursor_and_capture rc i64 desktop.hydro 505 1 4 0 8 6
-	// @hydro-local sync_cursor_and_capture shape u32 desktop.hydro 512 1 3 0 4 6
-	// @hydro-local sync_cursor_and_capture shape u32 desktop.hydro 527 1 3 0 4 6
-	// @hydro-local sync_cursor_and_capture cap u32 desktop.hydro 533 1 1 0 4 6
-	// @loc desktop.hydro:490
+	// @hydro-local sync_cursor_and_capture rt *DesktopRuntime desktop.hydro 491 1 0 0 8 7
+	// @hydro-local sync_cursor_and_capture ui *capi.MiloticCtx desktop.hydro 491 1 2 0 8 7
+	// @hydro-local sync_cursor_and_capture cur_id u32 desktop.hydro 492 1 1 0 4 6
+	// @hydro-local sync_cursor_and_capture cimg capi.MiloticCursorImage desktop.hydro 493 0 0 0 32 2
+	// @hydro-local sync_cursor_and_capture has_cust u32 desktop.hydro 494 1 3 0 4 6
+	// @hydro-local sync_cursor_and_capture px_addr u64 desktop.hydro 496 1 3 0 8 6
+	// @hydro-local sync_cursor_and_capture wimg wabi.WinCursorImage desktop.hydro 498 0 0 32 32 2
+	// @hydro-local sync_cursor_and_capture rc i64 desktop.hydro 506 1 4 0 8 6
+	// @hydro-local sync_cursor_and_capture shape u32 desktop.hydro 513 1 3 0 4 6
+	// @hydro-local sync_cursor_and_capture shape u32 desktop.hydro 528 1 3 0 4 6
+	// @hydro-local sync_cursor_and_capture cap u32 desktop.hydro 534 1 1 0 4 6
+	// @loc desktop.hydro:491
 	align 4
 	sync_cursor_and_capture:
 		do
@@ -2313,7 +2314,7 @@ contract _hydro_cb_576
 			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u8[32], l6: u8[32], e0: u64), align 16
 				r_s0 := a0
 				r_s2 := a1
-				// @loc desktop.hydro:491
+				// @loc desktop.hydro:492
 				t0 := r_s2
 				if t0 == 0 then
 					t0 = 0
@@ -2336,8 +2337,8 @@ contract _hydro_cb_576
 				t0 = mem8[t0 + 127]
 				.L67:
 				r_s1 := t0
-				// @loc desktop.hydro:492
 				// @loc desktop.hydro:493
+				// @loc desktop.hydro:494
 				a0 := r_s2
 				addr_stack @t0, frame.l3
 				a1 := t0
@@ -2345,13 +2346,13 @@ contract _hydro_cb_576
 				t0 := r0
 				t0:32 := t0:32
 				r_s3 := t0
-				// @loc desktop.hydro:494
+				// @loc desktop.hydro:495
 				if r_s3 ~= 0 then
-					// @loc desktop.hydro:495
+					// @loc desktop.hydro:496
 					addr_stack @t0, frame.l3
 					t0 = mem64[t0]
 					r_s3 := t0
-					// @loc desktop.hydro:496
+					// @loc desktop.hydro:497
 					t0 = mem32[r_s0 + 2148]
 					if r_s1 ~= t0 then
 						goto .L70
@@ -2365,7 +2366,7 @@ contract _hydro_cb_576
 						goto .L69
 					end
 					.L70:
-					// @loc desktop.hydro:497
+					// @loc desktop.hydro:498
 					addr_stack @t0, frame.l6
 					mem64[stack + frame.e0] = t0
 					t0 := r_s3
@@ -2395,7 +2396,7 @@ contract _hydro_cb_576
 					t1 = mem64[stack + frame.e0]
 					t1 += 24
 					mem64[t1] = t0
-					// @loc desktop.hydro:505
+					// @loc desktop.hydro:506
 					t0 := r_s0
 					a0 := t0
 					a1 = 9
@@ -2404,25 +2405,25 @@ contract _hydro_cb_576
 					invoke oswin.op
 					t0 := r0
 					r_s4 := t0
-					// @loc desktop.hydro:506
+					// @loc desktop.hydro:507
 					if r_s4 >=s 0 then
-						// @loc desktop.hydro:507
+						// @loc desktop.hydro:508
 						t0 := r_s1
 						mem32[r_s0 + 2148] = t0
-						// @loc desktop.hydro:508
+						// @loc desktop.hydro:509
 						t0 = 1
 						mem32[r_s0 + 2152] = t0
-						// @loc desktop.hydro:509
+						// @loc desktop.hydro:510
 						t0 := r_s3
 						mem64[r_s0 + 2160] = t0
 					else
-						// @loc desktop.hydro:512
+						// @loc desktop.hydro:513
 						a0 := r_s1
 						invoke milotic_cursor_to_wabi
 						t0 := r0
 						t0:32 := t0:32
 						r_s3 := t0
-						// @loc desktop.hydro:513
+						// @loc desktop.hydro:514
 						t0 := r_s0
 						a0 := t0
 						a1 = 5
@@ -2430,48 +2431,48 @@ contract _hydro_cb_576
 						a2 := t0
 						invoke oswin.op
 						t0 := r0
-						// @loc desktop.hydro:514
+						// @loc desktop.hydro:515
 						t0 := r_s1
 						mem32[r_s0 + 2148] = t0
-						// @loc desktop.hydro:515
+						// @loc desktop.hydro:516
 						t0 = 0
 						mem32[r_s0 + 2152] = t0
-						// @loc desktop.hydro:516
+						// @loc desktop.hydro:517
 						t0 = 0
 						mem64[r_s0 + 2160] = t0
 					end
 					.L69:
 				else
-					// @loc desktop.hydro:520
+					// @loc desktop.hydro:521
 					t0 = mem32[r_s0 + 2152]
 					if t0 ~= 0 then
-						// @loc desktop.hydro:521
+						// @loc desktop.hydro:522
 						t0 := r_s0
 						a0 := t0
 						a1 = 9
 						a2 = 0
 						invoke oswin.op
 						t0 := r0
-						// @loc desktop.hydro:522
-						t0 = 0
-						mem32[r_s0 + 2152] = t0
 						// @loc desktop.hydro:523
 						t0 = 0
-						mem64[r_s0 + 2160] = t0
+						mem32[r_s0 + 2152] = t0
 						// @loc desktop.hydro:524
+						t0 = 0
+						mem64[r_s0 + 2160] = t0
+						// @loc desktop.hydro:525
 						movi @t0, 4294967295
 						mem32[r_s0 + 2148] = t0
 					end
-					// @loc desktop.hydro:526
+					// @loc desktop.hydro:527
 					t0 = mem32[r_s0 + 2148]
 					if r_s1 ~= t0 then
-						// @loc desktop.hydro:527
+						// @loc desktop.hydro:528
 						a0 := r_s1
 						invoke milotic_cursor_to_wabi
 						t0 := r0
 						t0:32 := t0:32
 						r_s3 := t0
-						// @loc desktop.hydro:528
+						// @loc desktop.hydro:529
 						t0 := r_s0
 						a0 := t0
 						a1 = 5
@@ -2479,12 +2480,12 @@ contract _hydro_cb_576
 						a2 := t0
 						invoke oswin.op
 						t0 := r0
-						// @loc desktop.hydro:529
+						// @loc desktop.hydro:530
 						t0 := r_s1
 						mem32[r_s0 + 2148] = t0
 					end
 				end
-				// @loc desktop.hydro:533
+				// @loc desktop.hydro:534
 				t0 := r_s2
 				if t0 == 0 then
 					t0 = 0
@@ -2512,10 +2513,10 @@ contract _hydro_cb_576
 				t0 = 0
 				.L71:
 				r_s1 := t0
-				// @loc desktop.hydro:534
+				// @loc desktop.hydro:535
 				t0 = mem32[r_s0 + 2168]
 				if r_s1 ~= t0 then
-					// @loc desktop.hydro:535
+					// @loc desktop.hydro:536
 					t0 := r_s0
 					a0 := t0
 					a1 = 11
@@ -2523,7 +2524,7 @@ contract _hydro_cb_576
 					a2 := t0
 					invoke oswin.op
 					t0 := r0
-					// @loc desktop.hydro:536
+					// @loc desktop.hydro:537
 					t0 := r_s1
 					mem32[r_s0 + 2168] = t0
 				end
@@ -2532,15 +2533,15 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local sync_os_appearance rt *DesktopRuntime desktop.hydro 542 1 0 0 8 7
-	// @hydro-local sync_os_appearance kctx *kapi.MiloticKahluaCtx desktop.hydro 542 1 4 0 8 7
-	// @hydro-local sync_os_appearance ui *capi.MiloticCtx desktop.hydro 542 1 1 0 8 7
-	// @hydro-local sync_os_appearance now_ns u64 desktop.hydro 542 0 0 0 8 3
-	// @hydro-local sync_os_appearance notify_lua bool desktop.hydro 542 0 0 8 1 3
-	// @hydro-local sync_os_appearance app_info wabi.WinAppearance desktop.hydro 544 0 0 16 16 2
-	// @hydro-local sync_os_appearance theme u32 desktop.hydro 546 1 2 0 4 6
-	// @hydro-local sync_os_appearance accent u32 desktop.hydro 552 1 3 0 4 6
-	// @loc desktop.hydro:542
+	// @hydro-local sync_os_appearance rt *DesktopRuntime desktop.hydro 543 1 0 0 8 7
+	// @hydro-local sync_os_appearance kctx *kapi.MiloticKahluaCtx desktop.hydro 543 1 4 0 8 7
+	// @hydro-local sync_os_appearance ui *capi.MiloticCtx desktop.hydro 543 1 1 0 8 7
+	// @hydro-local sync_os_appearance now_ns u64 desktop.hydro 543 0 0 0 8 3
+	// @hydro-local sync_os_appearance notify_lua bool desktop.hydro 543 0 0 8 1 3
+	// @hydro-local sync_os_appearance app_info wabi.WinAppearance desktop.hydro 545 0 0 16 16 2
+	// @hydro-local sync_os_appearance theme u32 desktop.hydro 547 1 2 0 4 6
+	// @hydro-local sync_os_appearance accent u32 desktop.hydro 553 1 3 0 4 6
+	// @loc desktop.hydro:543
 	align 4
 	sync_os_appearance:
 		do
@@ -2561,13 +2562,13 @@ contract _hydro_cb_576
 				r_s4 := a1
 				r_s1 := a2
 				mem64[stack + frame.l3] = a3
-				// @loc desktop.hydro:543
+				// @loc desktop.hydro:544
 				t0 = mem32[r_s0 + 2176]
 				if t0 ~= 0 then
 					goto .L74
 				end
-				// @loc desktop.hydro:544
 				// @loc desktop.hydro:545
+				// @loc desktop.hydro:546
 				t0 := r_s0
 				a0 := t0
 				addr_stack @t0, frame.l5
@@ -2577,32 +2578,32 @@ contract _hydro_cb_576
 				if t0 <s 0 then
 					goto .L74
 				end
-				// @loc desktop.hydro:546
+				// @loc desktop.hydro:547
 				t0 = mem32[r_s1 + 15260]
 				r_s2 := t0
-				// @loc desktop.hydro:547
+				// @loc desktop.hydro:548
 				addr_stack @t0, frame.l5
 				t0 = mem32[t0]
 				if t0 == 1 then
-					// @loc desktop.hydro:548
+					// @loc desktop.hydro:549
 					r_s2 = 1
 				else
-					// @loc desktop.hydro:549
+					// @loc desktop.hydro:550
 					addr_stack @t0, frame.l5
 					t0 = mem32[t0]
 					if t0 == 2 then
-						// @loc desktop.hydro:550
+						// @loc desktop.hydro:551
 						r_s2 = 0
 					end
 				end
-				// @loc desktop.hydro:552
+				// @loc desktop.hydro:553
 				t0 = mem32[r_s1 + 15264]
 				r_s3 := t0
-				// @loc desktop.hydro:553
+				// @loc desktop.hydro:554
 				addr_stack @t0, frame.l5
 				t0 = mem32[t0 + 4]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:554
+					// @loc desktop.hydro:555
 					addr_stack @t0, frame.l5
 					t0 = mem32[t0 + 4]
 					a0 := t0
@@ -2611,22 +2612,22 @@ contract _hydro_cb_576
 					t0:32 := t0:32
 					r_s3 := t0
 				end
-				// @loc desktop.hydro:556
+				// @loc desktop.hydro:557
 				a0 := r_s1
 				addr_stack @t0, frame.l5
 				t0 = mem32[t0 + 12]
 				a1 := t0
 				invoke capi.milotic_set_reduce_motion
-				// @loc desktop.hydro:557
+				// @loc desktop.hydro:558
 				a0 := r_s1
 				a1 := r_s2
 				a2 := r_s3
 				a3 = mem64[stack + frame.l3]
 				invoke capi.milotic_set_appearance
-				// @loc desktop.hydro:558
+				// @loc desktop.hydro:559
 				t0 = mem64[stack + frame.l4]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:559
+					// @loc desktop.hydro:560
 					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					t0 := r_s2
@@ -2644,7 +2645,7 @@ contract _hydro_cb_576
 					t0 := r0
 					t0 = sext32(t0)
 				end
-				// @loc desktop.hydro:561
+				// @loc desktop.hydro:562
 				t0 = 1
 				mem32[r_s0 + 2192] = t0
 				.L74:
@@ -2652,18 +2653,18 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local drain_ui_and_kahlua rt *DesktopRuntime desktop.hydro 566 1 0 0 8 7
-	// @hydro-local drain_ui_and_kahlua kctx *kapi.MiloticKahluaCtx desktop.hydro 566 0 0 0 8 3
-	// @hydro-local drain_ui_and_kahlua ui *capi.MiloticCtx desktop.hydro 566 1 1 0 8 7
-	// @hydro-local drain_ui_and_kahlua now_ns u64 desktop.hydro 566 1 2 0 8 7
-	// @hydro-local drain_ui_and_kahlua ev capi.MiloticEvent desktop.hydro 571 0 0 8 40 2
-	// @hydro-local drain_ui_and_kahlua got isize desktop.hydro 588 1 3 0 8 6
-	// @hydro-local drain_ui_and_kahlua act kapi.MiloticKahluaAction desktop.hydro 598 0 0 48 32 2
-	// @hydro-local drain_ui_and_kahlua req_w u32 desktop.hydro 604 1 3 0 4 6
-	// @hydro-local drain_ui_and_kahlua req_h u32 desktop.hydro 605 1 4 0 4 6
-	// @hydro-local drain_ui_and_kahlua packed u64 desktop.hydro 610 1 3 0 8 6
-	// @hydro-local drain_ui_and_kahlua got isize desktop.hydro 631 1 3 0 8 6
-	// @loc desktop.hydro:566
+	// @hydro-local drain_ui_and_kahlua rt *DesktopRuntime desktop.hydro 567 1 0 0 8 7
+	// @hydro-local drain_ui_and_kahlua kctx *kapi.MiloticKahluaCtx desktop.hydro 567 0 0 0 8 3
+	// @hydro-local drain_ui_and_kahlua ui *capi.MiloticCtx desktop.hydro 567 1 1 0 8 7
+	// @hydro-local drain_ui_and_kahlua now_ns u64 desktop.hydro 567 1 2 0 8 7
+	// @hydro-local drain_ui_and_kahlua ev capi.MiloticEvent desktop.hydro 572 0 0 8 40 2
+	// @hydro-local drain_ui_and_kahlua got isize desktop.hydro 589 1 3 0 8 6
+	// @hydro-local drain_ui_and_kahlua act kapi.MiloticKahluaAction desktop.hydro 599 0 0 48 32 2
+	// @hydro-local drain_ui_and_kahlua req_w u32 desktop.hydro 605 1 3 0 4 6
+	// @hydro-local drain_ui_and_kahlua req_h u32 desktop.hydro 606 1 4 0 4 6
+	// @hydro-local drain_ui_and_kahlua packed u64 desktop.hydro 611 1 3 0 8 6
+	// @hydro-local drain_ui_and_kahlua got isize desktop.hydro 632 1 3 0 8 6
+	// @loc desktop.hydro:567
 	align 4
 	drain_ui_and_kahlua:
 		do
@@ -2676,13 +2677,13 @@ contract _hydro_cb_576
 				mem64[stack + frame.l1] = a1
 				r_s1 := a2
 				r_s2 := a3
-				// @loc desktop.hydro:568
+				// @loc desktop.hydro:569
 				a0 = mem64[stack + frame.l1]
 				invoke kapi.milotic_kahlua_pump
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc desktop.hydro:571
 				// @loc desktop.hydro:572
+				// @loc desktop.hydro:573
 				.L76:
 				a0 := r_s1
 				addr_stack @t0, frame.l4
@@ -2693,19 +2694,19 @@ contract _hydro_cb_576
 				if t0 == 0 then
 					goto .L77
 				end
-				// @loc desktop.hydro:573
+				// @loc desktop.hydro:574
 				addr_stack @t0, frame.l4
 				t0 = mem32[t0]
 				if t0 == 6 then
-					// @loc desktop.hydro:574
+					// @loc desktop.hydro:575
 					t0 = 0
 					mem32[r_s0 + 2188] = t0
 				else
-					// @loc desktop.hydro:575
+					// @loc desktop.hydro:576
 					addr_stack @t0, frame.l4
 					t0 = mem32[t0]
 					if t0 == 7 then
-						// @loc desktop.hydro:576
+						// @loc desktop.hydro:577
 						t0 := r_s0
 						a0 := t0
 						a1 = 4
@@ -2713,11 +2714,11 @@ contract _hydro_cb_576
 						invoke oswin.op
 						t0 := r0
 					else
-						// @loc desktop.hydro:577
+						// @loc desktop.hydro:578
 						addr_stack @t0, frame.l4
 						t0 = mem32[t0]
 						if t0 == 14 then
-							// @loc desktop.hydro:578
+							// @loc desktop.hydro:579
 							t0 := r_s0
 							a0 := t0
 							a1 = 3
@@ -2725,11 +2726,11 @@ contract _hydro_cb_576
 							invoke oswin.op
 							t0 := r0
 						else
-							// @loc desktop.hydro:579
+							// @loc desktop.hydro:580
 							addr_stack @t0, frame.l4
 							t0 = mem32[t0]
 							if t0 == 8 then
-								// @loc desktop.hydro:580
+								// @loc desktop.hydro:581
 								t0 := r_s0
 								a0 := t0
 								a1 = 1
@@ -2737,11 +2738,11 @@ contract _hydro_cb_576
 								invoke oswin.op
 								t0 := r0
 							else
-								// @loc desktop.hydro:581
+								// @loc desktop.hydro:582
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
 								if t0 == 9 then
-									// @loc desktop.hydro:582
+									// @loc desktop.hydro:583
 									t0 := r_s0
 									a0 := t0
 									a1 = 2
@@ -2751,11 +2752,11 @@ contract _hydro_cb_576
 									invoke oswin.op
 									t0 := r0
 								else
-									// @loc desktop.hydro:583
+									// @loc desktop.hydro:584
 									addr_stack @t0, frame.l4
 									t0 = mem32[t0]
 									if t0 == 15 then
-										// @loc desktop.hydro:584
+										// @loc desktop.hydro:585
 										addr_stack @t0, frame.l4
 										t0 = mem64[t0 + 32]
 										if t0 == 0 then
@@ -2766,7 +2767,7 @@ contract _hydro_cb_576
 										if t0 <=u 0 then
 											goto .L78
 										end
-										// @loc desktop.hydro:585
+										// @loc desktop.hydro:586
 										t0 := r_s0
 										a0 := t0
 										addr_stack @t0, frame.l4
@@ -2779,11 +2780,11 @@ contract _hydro_cb_576
 										t0 := r0
 										.L78:
 									else
-										// @loc desktop.hydro:587
+										// @loc desktop.hydro:588
 										addr_stack @t0, frame.l4
 										t0 = mem32[t0]
 										if t0 == 16 then
-											// @loc desktop.hydro:588
+											// @loc desktop.hydro:589
 											t0 := r_s0
 											a0 := t0
 											t0 := r_s0
@@ -2797,9 +2798,9 @@ contract _hydro_cb_576
 											invoke oswin.clipboard_get
 											t0 := r0
 											r_s3 := t0
-											// @loc desktop.hydro:589
+											// @loc desktop.hydro:590
 											if r_s3 >s 0 then
-												// @loc desktop.hydro:590
+												// @loc desktop.hydro:591
 												a0 := r_s1
 												t0 := r_s0
 												t0 += 2264
@@ -2815,11 +2816,11 @@ contract _hydro_cb_576
 												t0:32 := t0:32
 											end
 										else
-											// @loc desktop.hydro:592
+											// @loc desktop.hydro:593
 											addr_stack @t0, frame.l4
 											t0 = mem32[t0]
 											if t0 == 18 then
-												// @loc desktop.hydro:593
+												// @loc desktop.hydro:594
 												a0 := r_s0
 												a1 := r_s1
 												addr_stack @t0, frame.l4
@@ -2839,8 +2840,8 @@ contract _hydro_cb_576
 				end
 				goto .L76
 				.L77:
-				// @loc desktop.hydro:598
 				// @loc desktop.hydro:599
+				// @loc desktop.hydro:600
 				.L79:
 				a0 = mem64[stack + frame.l1]
 				addr_stack @t0, frame.l6
@@ -2851,41 +2852,41 @@ contract _hydro_cb_576
 				if t0 == 0 then
 					goto .L80
 				end
-				// @loc desktop.hydro:600
+				// @loc desktop.hydro:601
 				addr_stack @t0, frame.l6
 				t0 = mem32[t0]
 				if t0 == 1 then
-					// @loc desktop.hydro:601
+					// @loc desktop.hydro:602
 					t0 = 0
 					mem32[r_s0 + 2188] = t0
 				else
-					// @loc desktop.hydro:602
+					// @loc desktop.hydro:603
 					addr_stack @t0, frame.l6
 					t0 = mem32[t0]
 					if t0 == 2 then
-						// @loc desktop.hydro:603
-						addr_stack @t0, frame.l6
-						t0 = mem32[t0 + 4]
-						if t0 <=u 0 then
-							goto .L81
-						end
-						addr_stack @t0, frame.l6
-						t0 = mem32[t0 + 8]
-						if t0 <=u 0 then
-							goto .L81
-						end
 						// @loc desktop.hydro:604
 						addr_stack @t0, frame.l6
 						t0 = mem32[t0 + 4]
-						r_s3 := t0
+						if t0 <=u 0 then
+							goto .L81
+						end
+						addr_stack @t0, frame.l6
+						t0 = mem32[t0 + 8]
+						if t0 <=u 0 then
+							goto .L81
+						end
 						// @loc desktop.hydro:605
+						addr_stack @t0, frame.l6
+						t0 = mem32[t0 + 4]
+						r_s3 := t0
+						// @loc desktop.hydro:606
 						addr_stack @t0, frame.l6
 						t0 = mem32[t0 + 8]
 						r_s4 := t0
-						// @loc desktop.hydro:606
+						// @loc desktop.hydro:607
 						t0 = mem32[r_s0 + 2172]
 						if t0 == 2 then
-							// @loc desktop.hydro:607
+							// @loc desktop.hydro:608
 							addr_stack @t0, frame.l6
 							t0 = mem32[t0 + 4]
 							mem64[stack + frame.e0] = t0
@@ -2915,7 +2916,7 @@ contract _hydro_cb_576
 							t0:32 := t0:32
 							.L82:
 							r_s3 := t0
-							// @loc desktop.hydro:608
+							// @loc desktop.hydro:609
 							addr_stack @t0, frame.l6
 							t0 = mem32[t0 + 8]
 							mem64[stack + frame.e0] = t0
@@ -2946,7 +2947,7 @@ contract _hydro_cb_576
 							.L83:
 							r_s4 := t0
 						end
-						// @loc desktop.hydro:610
+						// @loc desktop.hydro:611
 						t0 := r_s4
 						t0 <<= 32
 						mem64[stack + frame.e0] = t0
@@ -2955,7 +2956,7 @@ contract _hydro_cb_576
 						t0 = mem64[stack + frame.e0]
 						t0 |= t1
 						r_s3 := t0
-						// @loc desktop.hydro:611
+						// @loc desktop.hydro:612
 						t0 := r_s0
 						a0 := t0
 						a1 = 10
@@ -2964,11 +2965,11 @@ contract _hydro_cb_576
 						t0 := r0
 						.L81:
 					else
-						// @loc desktop.hydro:613
+						// @loc desktop.hydro:614
 						addr_stack @t0, frame.l6
 						t0 = mem32[t0]
 						if t0 == 3 then
-							// @loc desktop.hydro:614
+							// @loc desktop.hydro:615
 							a0 := r_s1
 							addr_stack @t0, frame.l6
 							t0 = mem32[t0 + 4]
@@ -2978,12 +2979,12 @@ contract _hydro_cb_576
 							a2 := t0
 							a3 := r_s2
 							invoke capi.milotic_set_appearance
-							// @loc desktop.hydro:615
+							// @loc desktop.hydro:616
 							addr_stack @t0, frame.l6
 							t0 = mem32[t0 + 12]
 							t1 = 32768
 							if t0 >=u t1 then
-								// @loc desktop.hydro:616
+								// @loc desktop.hydro:617
 								a0 := r_s1
 								addr_stack @t0, frame.l6
 								t0 = mem32[t0 + 12]
@@ -2991,23 +2992,23 @@ contract _hydro_cb_576
 								a2 = 100
 								invoke capi.milotic_set_scale
 							end
-							// @loc desktop.hydro:618
+							// @loc desktop.hydro:619
 							t0 = 1
 							mem32[r_s0 + 2192] = t0
 						else
-							// @loc desktop.hydro:619
+							// @loc desktop.hydro:620
 							addr_stack @t0, frame.l6
 							t0 = mem32[t0]
 							if t0 == 4 then
-								// @loc desktop.hydro:620
-								addr_stack @t0, frame.l6
-								t0 = mem32[t0 + 4]
-								mem32[r_s0 + 2196] = t0
 								// @loc desktop.hydro:621
 								addr_stack @t0, frame.l6
 								t0 = mem32[t0 + 4]
+								mem32[r_s0 + 2196] = t0
+								// @loc desktop.hydro:622
+								addr_stack @t0, frame.l6
+								t0 = mem32[t0 + 4]
 								if t0 >u 0 then
-									// @loc desktop.hydro:622
+									// @loc desktop.hydro:623
 									addr_stack @t0, frame.l6
 									t0 = mem32[t0 + 4]
 									movi @t1, 1000000
@@ -3017,16 +3018,16 @@ contract _hydro_cb_576
 									t0 += t1
 									mem64[r_s0 + 2200] = t0
 								else
-									// @loc desktop.hydro:624
+									// @loc desktop.hydro:625
 									t0 = 0
 									mem64[r_s0 + 2200] = t0
 								end
 							else
-								// @loc desktop.hydro:626
+								// @loc desktop.hydro:627
 								addr_stack @t0, frame.l6
 								t0 = mem32[t0]
 								if t0 == 5 then
-									// @loc desktop.hydro:627
+									// @loc desktop.hydro:628
 									addr_stack @t0, frame.l6
 									t0 = mem64[t0 + 16]
 									if t0 == 0 then
@@ -3037,7 +3038,7 @@ contract _hydro_cb_576
 									if t0 <=u 0 then
 										goto .L84
 									end
-									// @loc desktop.hydro:628
+									// @loc desktop.hydro:629
 									t0 := r_s0
 									a0 := t0
 									addr_stack @t0, frame.l6
@@ -3050,11 +3051,11 @@ contract _hydro_cb_576
 									t0 := r0
 									.L84:
 								else
-									// @loc desktop.hydro:630
+									// @loc desktop.hydro:631
 									addr_stack @t0, frame.l6
 									t0 = mem32[t0]
 									if t0 == 6 then
-										// @loc desktop.hydro:631
+										// @loc desktop.hydro:632
 										t0 := r_s0
 										a0 := t0
 										t0 := r_s0
@@ -3068,9 +3069,9 @@ contract _hydro_cb_576
 										invoke oswin.clipboard_get
 										t0 := r0
 										r_s3 := t0
-										// @loc desktop.hydro:632
+										// @loc desktop.hydro:633
 										if r_s3 >s 0 then
-											// @loc desktop.hydro:633
+											// @loc desktop.hydro:634
 											a0 = mem64[stack + frame.l1]
 											t0 := r_s0
 											t0 += 2264
@@ -3086,11 +3087,11 @@ contract _hydro_cb_576
 											t0 = sext32(t0)
 										end
 									else
-										// @loc desktop.hydro:635
+										// @loc desktop.hydro:636
 										addr_stack @t0, frame.l6
 										t0 = mem32[t0]
 										if t0 == 7 then
-											// @loc desktop.hydro:636
+											// @loc desktop.hydro:637
 											a0 := r_s0
 											a1 := r_s1
 											addr_stack @t0, frame.l6
@@ -3101,15 +3102,15 @@ contract _hydro_cb_576
 											a3 := t0
 											invoke populate_chooser_dir
 										else
-											// @loc desktop.hydro:637
+											// @loc desktop.hydro:638
 											addr_stack @t0, frame.l6
 											t0 = mem32[t0]
 											if t0 == 8 then
-												// @loc desktop.hydro:638
+												// @loc desktop.hydro:639
 												addr_stack @t0, frame.l6
 												t0 = mem32[t0 + 4]
 												if t0 >u 0 then
-													// @loc desktop.hydro:639
+													// @loc desktop.hydro:640
 													addr_stack @t0, frame.l6
 													t0 = mem32[t0 + 4]
 													movi @t1, 1000000
@@ -3119,7 +3120,7 @@ contract _hydro_cb_576
 													t0 += t1
 													mem64[r_s0 + 2208] = t0
 												else
-													// @loc desktop.hydro:641
+													// @loc desktop.hydro:642
 													t0 = 0
 													mem64[r_s0 + 2208] = t0
 												end
@@ -3138,10 +3139,10 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local is_text_input_focused ui const*capi.MiloticCtx desktop.hydro 649 2 0 0 8 7
-	// @hydro-local is_text_input_focused fid i32 desktop.hydro 653 2 3 0 4 6
-	// @hydro-local is_text_input_focused tag mtypes.Tag desktop.hydro 655 2 3 0 1 6
-	// @loc desktop.hydro:649
+	// @hydro-local is_text_input_focused ui const*capi.MiloticCtx desktop.hydro 650 2 0 0 8 7
+	// @hydro-local is_text_input_focused fid i32 desktop.hydro 654 2 3 0 4 6
+	// @hydro-local is_text_input_focused tag mtypes.Tag desktop.hydro 656 2 3 0 1 6
+	// @loc desktop.hydro:650
 	align 4
 	is_text_input_focused:
 		do
@@ -3150,7 +3151,7 @@ contract _hydro_cb_576
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
 			frame locals(e0: u64), align 16
-				// @loc desktop.hydro:650
+				// @loc desktop.hydro:651
 				t0 := r_s5
 				t1 = 4312
 				t0 += t1
@@ -3167,15 +3168,15 @@ contract _hydro_cb_576
 				if t0 ~= 0 then
 					goto .L86
 				end
-				// @loc desktop.hydro:651
+				// @loc desktop.hydro:652
 				r0 = 1
 				goto .L85
 				.L86:
-				// @loc desktop.hydro:653
+				// @loc desktop.hydro:654
 				t0 := r_s5
 				t0 = smem32[t0 + 44]
 				r_s8 := t0
-				// @loc desktop.hydro:654
+				// @loc desktop.hydro:655
 				if r_s8 <s 0 then
 					goto .L88
 				end
@@ -3193,7 +3194,7 @@ contract _hydro_cb_576
 				r0 = 0
 				goto .L85
 				.L87:
-				// @loc desktop.hydro:655
+				// @loc desktop.hydro:656
 				t0 := r_s5
 				t0 = mem64[t0]
 				mem64[stack + frame.e0] = t0
@@ -3204,7 +3205,7 @@ contract _hydro_cb_576
 				t0 += t1
 				t0 = mem8[t0 + 24]
 				r_s8 := t0
-				// @loc desktop.hydro:656
+				// @loc desktop.hydro:657
 				t0 := r_s8
 				t1 = 16
 				if_arch aarch64
@@ -3235,10 +3236,10 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local run_script kctx *kapi.MiloticKahluaCtx desktop.hydro 661 1 2 0 8 7
-	// @hydro-local run_script ptr const*u8 desktop.hydro 661 1 0 0 8 7
-	// @hydro-local run_script len u64 desktop.hydro 661 1 1 0 8 7
-	// @loc desktop.hydro:661
+	// @hydro-local run_script kctx *kapi.MiloticKahluaCtx desktop.hydro 662 1 2 0 8 7
+	// @hydro-local run_script ptr const*u8 desktop.hydro 662 1 0 0 8 7
+	// @hydro-local run_script len u64 desktop.hydro 662 1 1 0 8 7
+	// @loc desktop.hydro:662
 	align 4
 	run_script:
 		do
@@ -3250,7 +3251,7 @@ contract _hydro_cb_576
 				r_s2 := a0
 				r_s0 := a1
 				r_s1 := a2
-				// @loc desktop.hydro:662
+				// @loc desktop.hydro:663
 				t0 := r_s0
 				if t0 == 0 then
 					goto .L92
@@ -3262,7 +3263,7 @@ contract _hydro_cb_576
 				r0 = 0
 				goto .L90
 				.L91:
-				// @loc desktop.hydro:663
+				// @loc desktop.hydro:664
 				t0 := r_s0
 				if t0 == 0 then
 					goto .L95
@@ -3328,7 +3329,7 @@ contract _hydro_cb_576
 				.L96:
 				.L93:
 				if t0 ~= 0 then
-					// @loc desktop.hydro:664
+					// @loc desktop.hydro:665
 					a0 := r_s2
 					a1 := r_s0
 					a2 := r_s1
@@ -3339,7 +3340,7 @@ contract _hydro_cb_576
 					r0 := t0
 					goto .L90
 				end
-				// @loc desktop.hydro:666
+				// @loc desktop.hydro:667
 				a0 := r_s2
 				a1 := r_s0
 				a2 := r_s1
@@ -3353,64 +3354,68 @@ contract _hydro_cb_576
 			ret
 		end
 
-	// @hydro-local desktop_run spec const*DesktopAppSpec desktop.hydro 671 1 3 0 8 7
-	// @hydro-local desktop_run rt_sz u64 desktop.hydro 675 0 0 0 8 2
-	// @hydro-local desktop_run rt_mem *u8 desktop.hydro 676 0 0 8 8 2
-	// @hydro-local desktop_run rt *DesktopRuntime desktop.hydro 678 1 0 0 8 6
-	// @hydro-local desktop_run win_w u32 desktop.hydro 685 1 4 0 4 6
-	// @hydro-local desktop_run win_h u32 desktop.hydro 686 0 0 16 4 2
-	// @hydro-local desktop_run headless_ppm const*u8 desktop.hydro 690 0 0 24 8 2
-	// @hydro-local desktop_run cli_fonts_path const*u8 desktop.hydro 691 0 0 32 8 2
-	// @hydro-local desktop_run cli_icons_path const*u8 desktop.hydro 692 0 0 40 8 2
-	// @hydro-local desktop_run i u64 desktop.hydro 696 1 1 0 8 6
-	// @hydro-local desktop_run arg const*u8 desktop.hydro 698 1 2 0 8 6
-	// @hydro-local desktop_run pw u32 desktop.hydro 726 0 0 48 4 2
-	// @hydro-local desktop_run ph u32 desktop.hydro 730 1 2 0 4 6
-	// @hydro-local desktop_run lua_heap u64 desktop.hydro 738 1 1 0 8 6
-	// @hydro-local desktop_run arena_fp u64 desktop.hydro 740 1 2 0 8 6
-	// @hydro-local desktop_run arena_alloc u64 desktop.hydro 741 0 0 56 8 2
-	// @hydro-local desktop_run arena_mem *u8 desktop.hydro 742 0 0 64 8 2
-	// @hydro-local desktop_run kctx *kapi.MiloticKahluaCtx desktop.hydro 748 1 2 0 8 6
-	// @hydro-local desktop_run ui *capi.MiloticCtx desktop.hydro 756 1 1 0 8 6
-	// @hydro-local desktop_run seed_words [2]u64 desktop.hydro 760 0 0 72 16 2
-	// @hydro-local desktop_run win_ssd_flag u32 desktop.hydro 798 0 0 88 4 2
-	// @hydro-local desktop_run exit_rc i64 desktop.hydro 815 0 0 96 8 2
-	// @hydro-local desktop_run cfg_flags u32 desktop.hydro 837 0 0 104 4 2
-	// @hydro-local desktop_run wcfg wabi.WinConfig desktop.hydro 842 0 0 112 48 2
-	// @hydro-local desktop_run hook function(*u8) desktop.hydro 864 1 4 0 8 6
-	// @hydro-local desktop_run sc u32 desktop.hydro 872 1 3 0 4 6
-	// @hydro-local desktop_run now_ns u64 desktop.hydro 877 0 0 160 8 2
-	// @hydro-local desktop_run cw u32 desktop.hydro 902 1 4 0 4 6
-	// @hydro-local desktop_run ch u32 desktop.hydro 903 0 0 168 4 2
-	// @hydro-local desktop_run vp_w_pt i32 desktop.hydro 905 0 0 176 4 2
-	// @hydro-local desktop_run vp_h_pt i32 desktop.hydro 906 0 0 184 4 2
-	// @hydro-local desktop_run fb_w u32 desktop.hydro 907 1 3 0 4 6
-	// @hydro-local desktop_run fb_h u32 desktop.hydro 908 0 0 192 4 2
-	// @hydro-local desktop_run tflags u32 desktop.hydro 919 1 4 0 4 6
-	// @hydro-local desktop_run surf wabi.Surface desktop.hydro 927 0 0 200 32 2
-	// @hydro-local desktop_run pflags u32 desktop.hydro 935 1 3 0 4 6
-	// @hydro-local desktop_run wait_ns u64 desktop.hydro 950 1 3 0 8 6
-	// @hydro-local desktop_run rem u64 desktop.hydro 952 1 4 0 8 6
-	// @hydro-local desktop_run rem u64 desktop.hydro 957 1 4 0 8 6
-	// @hydro-local desktop_run wrc i64 desktop.hydro 963 1 3 0 8 6
-	// @hydro-local desktop_run iev wabi.InputEvent desktop.hydro 975 0 0 232 32 2
-	// @hydro-local desktop_run had_events u32 desktop.hydro 976 0 0 264 4 2
-	// @hydro-local desktop_run is_back u32 desktop.hydro 984 1 3 0 4 6
-	// @hydro-local desktop_run is_max u32 desktop.hydro 988 1 3 0 4 6
-	// @hydro-local desktop_run nw_pt i32 desktop.hydro 997 1 3 0 4 6
-	// @hydro-local desktop_run nh_pt i32 desktop.hydro 998 1 4 0 4 6
-	// @hydro-local desktop_run x_pt i32 desktop.hydro 1008 1 3 0 4 6
-	// @hydro-local desktop_run y_pt i32 desktop.hydro 1009 1 4 0 4 6
-	// @hydro-local desktop_run x_pt i32 desktop.hydro 1020 1 4 0 4 6
-	// @hydro-local desktop_run y_pt i32 desktop.hydro 1021 0 0 272 4 2
-	// @hydro-local desktop_run mbtn u32 desktop.hydro 1029 1 3 0 4 6
-	// @hydro-local desktop_run is_down u32 desktop.hydro 1038 0 0 280 4 2
-	// @hydro-local desktop_run hid u32 desktop.hydro 1052 1 3 0 4 6
-	// @hydro-local desktop_run mods u32 desktop.hydro 1053 0 0 288 4 2
-	// @hydro-local desktop_run is_down u32 desktop.hydro 1054 1 4 0 4 6
-	// @hydro-local desktop_run cp u32 desktop.hydro 1062 1 3 0 4 6
-	// @hydro-local desktop_run mods u32 desktop.hydro 1063 1 4 0 4 6
-	// @loc desktop.hydro:671
+	// @hydro-local desktop_run spec const*DesktopAppSpec desktop.hydro 672 1 3 0 8 7
+	// @hydro-local desktop_run rt_sz u64 desktop.hydro 676 0 0 0 8 2
+	// @hydro-local desktop_run rt_mem *u8 desktop.hydro 677 0 0 8 8 2
+	// @hydro-local desktop_run rt *DesktopRuntime desktop.hydro 679 1 0 0 8 6
+	// @hydro-local desktop_run win_w u32 desktop.hydro 686 1 4 0 4 6
+	// @hydro-local desktop_run win_h u32 desktop.hydro 687 0 0 16 4 2
+	// @hydro-local desktop_run headless_ppm const*u8 desktop.hydro 691 0 0 24 8 2
+	// @hydro-local desktop_run cli_fonts_path const*u8 desktop.hydro 692 0 0 32 8 2
+	// @hydro-local desktop_run cli_icons_path const*u8 desktop.hydro 693 0 0 40 8 2
+	// @hydro-local desktop_run no_jit u32 desktop.hydro 694 0 0 48 4 2
+	// @hydro-local desktop_run i u64 desktop.hydro 698 1 1 0 8 6
+	// @hydro-local desktop_run arg const*u8 desktop.hydro 700 1 2 0 8 6
+	// @hydro-local desktop_run pw u32 desktop.hydro 730 0 0 56 4 2
+	// @hydro-local desktop_run ph u32 desktop.hydro 734 1 2 0 4 6
+	// @hydro-local desktop_run lua_heap u64 desktop.hydro 742 1 1 0 8 6
+	// @hydro-local desktop_run arena_fp u64 desktop.hydro 744 1 2 0 8 6
+	// @hydro-local desktop_run arena_alloc u64 desktop.hydro 745 0 0 64 8 2
+	// @hydro-local desktop_run arena_mem *u8 desktop.hydro 746 0 0 72 8 2
+	// @hydro-local desktop_run kctx *kapi.MiloticKahluaCtx desktop.hydro 752 1 2 0 8 6
+	// @hydro-local desktop_run ui *capi.MiloticCtx desktop.hydro 760 1 1 0 8 6
+	// @hydro-local desktop_run jit_slab *u8 desktop.hydro 763 0 0 80 8 2
+	// @hydro-local desktop_run jit_slab_sz u64 desktop.hydro 764 0 0 88 8 2
+	// @hydro-local desktop_run sb *u8 desktop.hydro 766 0 0 96 8 2
+	// @hydro-local desktop_run seed_words [2]u64 desktop.hydro 779 0 0 104 16 2
+	// @hydro-local desktop_run win_ssd_flag u32 desktop.hydro 817 0 0 120 4 2
+	// @hydro-local desktop_run exit_rc i64 desktop.hydro 834 0 0 128 8 2
+	// @hydro-local desktop_run cfg_flags u32 desktop.hydro 857 0 0 136 4 2
+	// @hydro-local desktop_run wcfg wabi.WinConfig desktop.hydro 862 0 0 144 48 2
+	// @hydro-local desktop_run hook function(*u8) desktop.hydro 885 1 4 0 8 6
+	// @hydro-local desktop_run sc u32 desktop.hydro 893 1 3 0 4 6
+	// @hydro-local desktop_run now_ns u64 desktop.hydro 898 0 0 192 8 2
+	// @hydro-local desktop_run cw u32 desktop.hydro 923 1 4 0 4 6
+	// @hydro-local desktop_run ch u32 desktop.hydro 924 0 0 200 4 2
+	// @hydro-local desktop_run vp_w_pt i32 desktop.hydro 926 0 0 208 4 2
+	// @hydro-local desktop_run vp_h_pt i32 desktop.hydro 927 0 0 216 4 2
+	// @hydro-local desktop_run fb_w u32 desktop.hydro 928 1 3 0 4 6
+	// @hydro-local desktop_run fb_h u32 desktop.hydro 929 0 0 224 4 2
+	// @hydro-local desktop_run tflags u32 desktop.hydro 940 1 4 0 4 6
+	// @hydro-local desktop_run surf wabi.Surface desktop.hydro 948 0 0 232 32 2
+	// @hydro-local desktop_run pflags u32 desktop.hydro 956 1 3 0 4 6
+	// @hydro-local desktop_run wait_ns u64 desktop.hydro 971 1 3 0 8 6
+	// @hydro-local desktop_run rem u64 desktop.hydro 973 1 4 0 8 6
+	// @hydro-local desktop_run rem u64 desktop.hydro 978 1 4 0 8 6
+	// @hydro-local desktop_run wrc i64 desktop.hydro 984 1 3 0 8 6
+	// @hydro-local desktop_run iev wabi.InputEvent desktop.hydro 996 0 0 264 32 2
+	// @hydro-local desktop_run had_events u32 desktop.hydro 997 0 0 296 4 2
+	// @hydro-local desktop_run is_back u32 desktop.hydro 1005 1 3 0 4 6
+	// @hydro-local desktop_run is_max u32 desktop.hydro 1009 1 3 0 4 6
+	// @hydro-local desktop_run nw_pt i32 desktop.hydro 1018 1 3 0 4 6
+	// @hydro-local desktop_run nh_pt i32 desktop.hydro 1019 1 4 0 4 6
+	// @hydro-local desktop_run x_pt i32 desktop.hydro 1029 1 3 0 4 6
+	// @hydro-local desktop_run y_pt i32 desktop.hydro 1030 1 4 0 4 6
+	// @hydro-local desktop_run x_pt i32 desktop.hydro 1041 1 4 0 4 6
+	// @hydro-local desktop_run y_pt i32 desktop.hydro 1042 0 0 304 4 2
+	// @hydro-local desktop_run mbtn u32 desktop.hydro 1050 1 3 0 4 6
+	// @hydro-local desktop_run is_down u32 desktop.hydro 1059 0 0 312 4 2
+	// @hydro-local desktop_run hid u32 desktop.hydro 1073 1 3 0 4 6
+	// @hydro-local desktop_run mods u32 desktop.hydro 1074 0 0 320 4 2
+	// @hydro-local desktop_run is_down u32 desktop.hydro 1075 1 4 0 4 6
+	// @hydro-local desktop_run cp u32 desktop.hydro 1083 1 3 0 4 6
+	// @hydro-local desktop_run mods u32 desktop.hydro 1084 1 4 0 4 6
+	// @loc desktop.hydro:672
 	align 4
 	desktop_run:
 		do
@@ -3418,15 +3423,15 @@ contract _hydro_cb_576
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l5: u64, l6: u64, l7: u64, l8: u64, l11: u64, l15: u64, l16: u64, l19: u8[16], l20: u64, l21: u64, l22: u64, l23: u8[48], l26: u64, l28: u64, l29: u64, l30: u64, l32: u64, l34: u8[32], l40: u8[32], l41: u64, l49: u64, l51: u64, l53: u64, e0: u64, e1: u64, e2: u64, e3: u64), outargs 48, align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l12: u64, l16: u64, l17: u64, l20: u64, l21: u64, l22: u64, l23: u8[16], l24: u64, l25: u64, l26: u64, l27: u8[48], l30: u64, l32: u64, l33: u64, l34: u64, l36: u64, l38: u8[32], l44: u8[32], l45: u64, l53: u64, l55: u64, l57: u64, e0: u64, e1: u64, e2: u64, e3: u64), outargs 48, align 16
 				r_s3 := a0
-				// @loc desktop.hydro:672
+				// @loc desktop.hydro:673
 				t0 := r_s3
 				if t0 == 0 then
 					r0 = 1
 					goto .L99
 				end
-				// @loc desktop.hydro:675
+				// @loc desktop.hydro:676
 				t0 = 23768
 				mem64[stack + frame.e0] = t0
 				t0 += 4095
@@ -3437,60 +3442,63 @@ contract _hydro_cb_576
 				t0 = mem64[stack + frame.e1]
 				t0 &= t1
 				mem64[stack + frame.l1] = t0
-				// @loc desktop.hydro:676
+				// @loc desktop.hydro:677
 				a0 := t0
 				invoke osvm.alloc_rw
 				t0 := r0
 				mem64[stack + frame.l2] = t0
-				// @loc desktop.hydro:677
+				// @loc desktop.hydro:678
 				if t0 == 0 then
 					r0 = 2
 					goto .L99
 				end
-				// @loc desktop.hydro:678
+				// @loc desktop.hydro:679
 				t0 = mem64[stack + frame.l2]
 				r_s0 := t0
-				// @loc desktop.hydro:679
+				// @loc desktop.hydro:680
 				t0 = 256
 				mem32[r_s0 + 2136] = t0
-				// @loc desktop.hydro:680
+				// @loc desktop.hydro:681
 				movi @t0, 4294967295
 				mem32[r_s0 + 2148] = t0
-				// @loc desktop.hydro:681
+				// @loc desktop.hydro:682
 				t0 = mem32[r_s3 + 136]
 				mem32[r_s0 + 2184] = t0
-				// @loc desktop.hydro:682
+				// @loc desktop.hydro:683
 				t0 = mem32[r_s3 + 140]
 				mem32[r_s0 + 2172] = t0
-				// @loc desktop.hydro:683
+				// @loc desktop.hydro:684
 				t0 = 1
 				mem32[r_s0 + 2188] = t0
-				// @loc desktop.hydro:685
+				// @loc desktop.hydro:686
 				t0 = mem32[r_s3 + 128]
 				r_s4 := t0
-				// @loc desktop.hydro:686
+				// @loc desktop.hydro:687
 				t0 = mem32[r_s3 + 132]
 				mem64[stack + frame.l5] = t0
-				// @loc desktop.hydro:687
+				// @loc desktop.hydro:688
 				if r_s4 == 0 then
 					r_s4 = 760
 				end
-				// @loc desktop.hydro:688
+				// @loc desktop.hydro:689
 				t0 = mem64[stack + frame.l5]
 				if t0 == 0 then
 					t0 = 500
 					mem64[stack + frame.l5] = t0
 				end
-				// @loc desktop.hydro:690
-				t0 = 0
-				mem64[stack + frame.l6] = t0
 				// @loc desktop.hydro:691
 				t0 = 0
-				mem64[stack + frame.l7] = t0
+				mem64[stack + frame.l6] = t0
 				// @loc desktop.hydro:692
 				t0 = 0
+				mem64[stack + frame.l7] = t0
+				// @loc desktop.hydro:693
+				t0 = 0
 				mem64[stack + frame.l8] = t0
-				// @loc desktop.hydro:695
+				// @loc desktop.hydro:694
+				t0 = 0
+				mem64[stack + frame.l9] = t0
+				// @loc desktop.hydro:697
 				t0 = mem64[r_s3 + 192]
 				if t0 <=u 1 then
 					goto .L100
@@ -3499,21 +3507,21 @@ contract _hydro_cb_576
 				if t0 == 0 then
 					goto .L100
 				end
-				// @loc desktop.hydro:696
+				// @loc desktop.hydro:698
 				r_s1 = 1
-				// @loc desktop.hydro:697
+				// @loc desktop.hydro:699
 				.L101:
 				t0 = mem64[r_s3 + 192]
 				if r_s1 >=u t0 then
 					goto .L102
 				end
-				// @loc desktop.hydro:698
+				// @loc desktop.hydro:700
 				t0 = mem64[r_s3 + 200]
 				t0 = mem64[t0 + r_s1 * 8]
 				r_s2 := t0
-				// @loc desktop.hydro:699
+				// @loc desktop.hydro:701
 				a0 := r_s2
-				addr.near @t0, _hstr_3261
+				addr.near @t0, _hstr_3267
 				a1 := t0
 				invoke str_eq
 				t0 := r0
@@ -3521,7 +3529,7 @@ contract _hydro_cb_576
 					goto .L104
 				end
 				a0 := r_s2
-				addr.near @t0, _hstr_3265
+				addr.near @t0, _hstr_3271
 				a1 := t0
 				invoke str_eq
 				t0 := r0
@@ -3529,218 +3537,230 @@ contract _hydro_cb_576
 					goto .L103
 				end
 				.L104:
-				// @loc desktop.hydro:700
+				// @loc desktop.hydro:702
 				t0 = 1
 				mem32[r_s0 + 2184] = t0
 				goto .L105
 				.L103:
-				// @loc desktop.hydro:701
+				// @loc desktop.hydro:703
 				a0 := r_s2
-				addr.near @t0, _hstr_3276
+				addr.near @t0, _hstr_3282
 				a1 := t0
 				invoke str_eq
 				t0 := r0
 				if t0 ~= 0 then
-					// @loc desktop.hydro:702
-					t0 = 0
-					mem32[r_s0 + 2184] = t0
+					// @loc desktop.hydro:704
+					t0 = 1
+					mem64[stack + frame.l9] = t0
 				else
-					// @loc desktop.hydro:703
+					// @loc desktop.hydro:705
 					a0 := r_s2
-					addr.near @t0, _hstr_3286
+					addr.near @t0, _hstr_3291
 					a1 := t0
 					invoke str_eq
 					t0 := r0
 					if t0 ~= 0 then
-						// @loc desktop.hydro:704
-						t0 = 2
+						// @loc desktop.hydro:706
+						t0 = 0
 						mem32[r_s0 + 2184] = t0
 					else
-						// @loc desktop.hydro:705
+						// @loc desktop.hydro:707
 						a0 := r_s2
-						addr.near @t0, _hstr_3296
+						addr.near @t0, _hstr_3301
 						a1 := t0
 						invoke str_eq
 						t0 := r0
 						if t0 ~= 0 then
-							// @loc desktop.hydro:706
-							t0 = 3
+							// @loc desktop.hydro:708
+							t0 = 2
 							mem32[r_s0 + 2184] = t0
 						else
-							// @loc desktop.hydro:707
+							// @loc desktop.hydro:709
 							a0 := r_s2
-							addr.near @t0, _hstr_3306
+							addr.near @t0, _hstr_3311
 							a1 := t0
 							invoke str_eq
 							t0 := r0
 							if t0 ~= 0 then
-								// @loc desktop.hydro:708
-								t0 = 4
+								// @loc desktop.hydro:710
+								t0 = 3
 								mem32[r_s0 + 2184] = t0
 							else
-								// @loc desktop.hydro:709
+								// @loc desktop.hydro:711
 								a0 := r_s2
-								addr.near @t0, _hstr_3316
+								addr.near @t0, _hstr_3321
 								a1 := t0
 								invoke str_eq
 								t0 := r0
 								if t0 ~= 0 then
-									// @loc desktop.hydro:710
-									t0 = 1
-									mem32[r_s0 + 2176] = t0
-									// @loc desktop.hydro:711
-									t0 = 0
-									mem32[r_s0 + 2180] = t0
-								else
 									// @loc desktop.hydro:712
+									t0 = 4
+									mem32[r_s0 + 2184] = t0
+								else
+									// @loc desktop.hydro:713
 									a0 := r_s2
-									addr.near @t0, _hstr_3330
+									addr.near @t0, _hstr_3331
 									a1 := t0
 									invoke str_eq
 									t0 := r0
 									if t0 ~= 0 then
-										// @loc desktop.hydro:713
-										t0 = 1
-										mem32[r_s0 + 2176] = t0
 										// @loc desktop.hydro:714
 										t0 = 1
+										mem32[r_s0 + 2176] = t0
+										// @loc desktop.hydro:715
+										t0 = 0
 										mem32[r_s0 + 2180] = t0
 									else
-										// @loc desktop.hydro:715
-										a0 := r_s2
-										addr.near @t0, _hstr_3344
-										a1 := t0
-										invoke str_eq
-										t0 := r0
-										if t0 == 0 then
-											goto .L106
-										end
-										t0 := r_s1
-										t0 += 1
-										t1 = mem64[r_s3 + 192]
-										if t0 >=u t1 then
-											goto .L106
-										end
 										// @loc desktop.hydro:716
-										r_s1 += 1
-										// @loc desktop.hydro:717
-										t0 = mem64[r_s3 + 200]
-										t0 = mem64[t0 + r_s1 * 8]
-										mem64[stack + frame.l6] = t0
-										goto .L107
-										.L106:
-										// @loc desktop.hydro:718
 										a0 := r_s2
-										addr.near @t0, _hstr_3366
+										addr.near @t0, _hstr_3345
 										a1 := t0
 										invoke str_eq
 										t0 := r0
-										if t0 == 0 then
-											goto .L108
+										if t0 ~= 0 then
+											// @loc desktop.hydro:717
+											t0 = 1
+											mem32[r_s0 + 2176] = t0
+											// @loc desktop.hydro:718
+											t0 = 1
+											mem32[r_s0 + 2180] = t0
+										else
+											// @loc desktop.hydro:719
+											a0 := r_s2
+											addr.near @t0, _hstr_3359
+											a1 := t0
+											invoke str_eq
+											t0 := r0
+											if t0 == 0 then
+												goto .L106
+											end
+											t0 := r_s1
+											t0 += 1
+											t1 = mem64[r_s3 + 192]
+											if t0 >=u t1 then
+												goto .L106
+											end
+											// @loc desktop.hydro:720
+											r_s1 += 1
+											// @loc desktop.hydro:721
+											t0 = mem64[r_s3 + 200]
+											t0 = mem64[t0 + r_s1 * 8]
+											mem64[stack + frame.l6] = t0
+											goto .L107
+											.L106:
+											// @loc desktop.hydro:722
+											a0 := r_s2
+											addr.near @t0, _hstr_3381
+											a1 := t0
+											invoke str_eq
+											t0 := r0
+											if t0 == 0 then
+												goto .L108
+											end
+											t0 := r_s1
+											t0 += 1
+											t1 = mem64[r_s3 + 192]
+											if t0 >=u t1 then
+												goto .L108
+											end
+											// @loc desktop.hydro:723
+											r_s1 += 1
+											// @loc desktop.hydro:724
+											t0 = mem64[r_s3 + 200]
+											t0 = mem64[t0 + r_s1 * 8]
+											mem64[stack + frame.l7] = t0
+											goto .L109
+											.L108:
+											// @loc desktop.hydro:725
+											a0 := r_s2
+											addr.near @t0, _hstr_3403
+											a1 := t0
+											invoke str_eq
+											t0 := r0
+											if t0 == 0 then
+												goto .L110
+											end
+											t0 := r_s1
+											t0 += 1
+											t1 = mem64[r_s3 + 192]
+											if t0 >=u t1 then
+												goto .L110
+											end
+											// @loc desktop.hydro:726
+											r_s1 += 1
+											// @loc desktop.hydro:727
+											t0 = mem64[r_s3 + 200]
+											t0 = mem64[t0 + r_s1 * 8]
+											mem64[stack + frame.l8] = t0
+											goto .L111
+											.L110:
+											// @loc desktop.hydro:728
+											a0 := r_s2
+											addr.near @t0, _hstr_3425
+											a1 := t0
+											invoke str_eq
+											t0 := r0
+											if t0 == 0 then
+												goto .L112
+											end
+											t0 := r_s1
+											t0 += 1
+											t1 = mem64[r_s3 + 192]
+											if t0 >=u t1 then
+												goto .L112
+											end
+											// @loc desktop.hydro:729
+											r_s1 += 1
+											// @loc desktop.hydro:730
+											t0 = mem64[r_s3 + 200]
+											t0 = mem64[t0 + r_s1 * 8]
+											a0 := t0
+											invoke parse_u32
+											t0 := r0
+											t0:32 := t0:32
+											mem64[stack + frame.l12] = t0
+											// @loc desktop.hydro:731
+											if t0 >=u 160 then
+												r_s4 = mem64[stack + frame.l12]
+											end
+											goto .L113
+											.L112:
+											// @loc desktop.hydro:732
+											a0 := r_s2
+											addr.near @t0, _hstr_3457
+											a1 := t0
+											invoke str_eq
+											t0 := r0
+											if t0 == 0 then
+												goto .L114
+											end
+											t0 := r_s1
+											t0 += 1
+											t1 = mem64[r_s3 + 192]
+											if t0 >=u t1 then
+												goto .L114
+											end
+											// @loc desktop.hydro:733
+											r_s1 += 1
+											// @loc desktop.hydro:734
+											t0 = mem64[r_s3 + 200]
+											t0 = mem64[t0 + r_s1 * 8]
+											a0 := t0
+											invoke parse_u32
+											t0 := r0
+											t0:32 := t0:32
+											r_s2 := t0
+											// @loc desktop.hydro:735
+											if r_s2 >=u 120 then
+												t0 := r_s2
+												mem64[stack + frame.l5] = t0
+											end
+											.L114:
+											.L113:
+											.L111:
+											.L109:
+											.L107:
 										end
-										t0 := r_s1
-										t0 += 1
-										t1 = mem64[r_s3 + 192]
-										if t0 >=u t1 then
-											goto .L108
-										end
-										// @loc desktop.hydro:719
-										r_s1 += 1
-										// @loc desktop.hydro:720
-										t0 = mem64[r_s3 + 200]
-										t0 = mem64[t0 + r_s1 * 8]
-										mem64[stack + frame.l7] = t0
-										goto .L109
-										.L108:
-										// @loc desktop.hydro:721
-										a0 := r_s2
-										addr.near @t0, _hstr_3388
-										a1 := t0
-										invoke str_eq
-										t0 := r0
-										if t0 == 0 then
-											goto .L110
-										end
-										t0 := r_s1
-										t0 += 1
-										t1 = mem64[r_s3 + 192]
-										if t0 >=u t1 then
-											goto .L110
-										end
-										// @loc desktop.hydro:722
-										r_s1 += 1
-										// @loc desktop.hydro:723
-										t0 = mem64[r_s3 + 200]
-										t0 = mem64[t0 + r_s1 * 8]
-										mem64[stack + frame.l8] = t0
-										goto .L111
-										.L110:
-										// @loc desktop.hydro:724
-										a0 := r_s2
-										addr.near @t0, _hstr_3410
-										a1 := t0
-										invoke str_eq
-										t0 := r0
-										if t0 == 0 then
-											goto .L112
-										end
-										t0 := r_s1
-										t0 += 1
-										t1 = mem64[r_s3 + 192]
-										if t0 >=u t1 then
-											goto .L112
-										end
-										// @loc desktop.hydro:725
-										r_s1 += 1
-										// @loc desktop.hydro:726
-										t0 = mem64[r_s3 + 200]
-										t0 = mem64[t0 + r_s1 * 8]
-										a0 := t0
-										invoke parse_u32
-										t0 := r0
-										t0:32 := t0:32
-										mem64[stack + frame.l11] = t0
-										// @loc desktop.hydro:727
-										if t0 >=u 160 then
-											r_s4 = mem64[stack + frame.l11]
-										end
-										goto .L113
-										.L112:
-										// @loc desktop.hydro:728
-										a0 := r_s2
-										addr.near @t0, _hstr_3442
-										a1 := t0
-										invoke str_eq
-										t0 := r0
-										if t0 == 0 then
-											goto .L114
-										end
-										t0 := r_s1
-										t0 += 1
-										t1 = mem64[r_s3 + 192]
-										if t0 >=u t1 then
-											goto .L114
-										end
-										// @loc desktop.hydro:729
-										r_s1 += 1
-										// @loc desktop.hydro:730
-										t0 = mem64[r_s3 + 200]
-										t0 = mem64[t0 + r_s1 * 8]
-										a0 := t0
-										invoke parse_u32
-										t0 := r0
-										t0:32 := t0:32
-										r_s2 := t0
-										// @loc desktop.hydro:731
-										if r_s2 >=u 120 then
-											t0 := r_s2
-											mem64[stack + frame.l5] = t0
-										end
-										.L114:
-										.L113:
-										.L111:
-										.L109:
-										.L107:
 									end
 								end
 							end
@@ -3748,26 +3768,26 @@ contract _hydro_cb_576
 					end
 				end
 				.L105:
-				// @loc desktop.hydro:733
+				// @loc desktop.hydro:737
 				r_s1 += 1
 				goto .L101
 				.L102:
 				.L100:
-				// @loc desktop.hydro:738
+				// @loc desktop.hydro:742
 				t0 = mem64[r_s3 + 144]
 				r_s1 := t0
-				// @loc desktop.hydro:739
+				// @loc desktop.hydro:743
 				if r_s1 == 0 then
 					movi @r_s1, 2097152
 				end
-				// @loc desktop.hydro:740
+				// @loc desktop.hydro:744
 				t0 = 0
 				a0 := t0
 				a1 := r_s1
 				invoke kapi.milotic_kahlua_footprint
 				t0 := r0
 				r_s2 := t0
-				// @loc desktop.hydro:741
+				// @loc desktop.hydro:745
 				t0 := r_s2
 				t0 += 4095
 				mem64[stack + frame.e0] = t0
@@ -3776,27 +3796,27 @@ contract _hydro_cb_576
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 &= t1
-				mem64[stack + frame.l15] = t0
-				// @loc desktop.hydro:742
+				mem64[stack + frame.l16] = t0
+				// @loc desktop.hydro:746
 				a0 := t0
 				invoke osvm.alloc_rw
 				t0 := r0
-				mem64[stack + frame.l16] = t0
-				// @loc desktop.hydro:743
+				mem64[stack + frame.l17] = t0
+				// @loc desktop.hydro:747
 				if t0 == 0 then
-					// @loc desktop.hydro:744
+					// @loc desktop.hydro:748
 					a0 = mem64[stack + frame.l2]
 					t0 = mem64[stack + frame.l1]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:745
+					// @loc desktop.hydro:749
 					r0 = 3
 					goto .L99
 				end
-				// @loc desktop.hydro:748
-				a0 = mem64[stack + frame.l16]
-				a1 = mem64[stack + frame.l15]
+				// @loc desktop.hydro:752
+				a0 = mem64[stack + frame.l17]
+				a1 = mem64[stack + frame.l16]
 				t0 = 0
 				a2 := t0
 				a3 := r_s1
@@ -3811,26 +3831,26 @@ contract _hydro_cb_576
 				invoke kapi.milotic_kahlua_init_core
 				t0 := r0
 				r_s2 := t0
-				// @loc desktop.hydro:751
+				// @loc desktop.hydro:755
 				t0 := r_s2
 				if t0 == 0 then
-					// @loc desktop.hydro:752
-					a0 = mem64[stack + frame.l16]
-					t0 = mem64[stack + frame.l15]
+					// @loc desktop.hydro:756
+					a0 = mem64[stack + frame.l17]
+					t0 = mem64[stack + frame.l16]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:753
+					// @loc desktop.hydro:757
 					a0 = mem64[stack + frame.l2]
 					t0 = mem64[stack + frame.l1]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:754
+					// @loc desktop.hydro:758
 					r0 = 4
 					goto .L99
 				end
-				// @loc desktop.hydro:756
+				// @loc desktop.hydro:760
 				t0 := r_s2
 				if t0 == 0 then
 					t0 = 0
@@ -3839,12 +3859,78 @@ contract _hydro_cb_576
 				t0 = mem64[r_s2 + 2664]
 				.L115:
 				r_s1 := t0
-				// @loc desktop.hydro:759
+				// @loc desktop.hydro:763
+				t0 = 0
+				mem64[stack + frame.l20] = t0
+				// @loc desktop.hydro:764
+				t0 = 0
+				mem64[stack + frame.l21] = t0
+				// @loc desktop.hydro:765
+				t0 = mem64[stack + frame.l9]
+				if t0 ~= 0 then
+					goto .L116
+				end
+				t0 = mem32[r_s3 + 140]
+				if t0 == 1 then
+					goto .L116
+				end
+				// @loc desktop.hydro:766
+				movi @t0, 1048576
+				a0 := t0
+				invoke osvm.jit_alloc
+				t0 := r0
+				mem64[stack + frame.l22] = t0
+				// @loc desktop.hydro:767
+				if t0 ~= 0 then
+					// @loc desktop.hydro:768
+					t0 := r_s2
+					mem64[stack + frame.e0] = t0
+					t0 = mem64[stack + frame.l22]
+					mem64[stack + frame.e1] = t0
+					movi @t0, 1048576
+					mem64[stack + frame.e2] = t0
+					invoke osbridge.jit_write_begin_addr
+					t0 := r0
+					mem64[stack + frame.e3] = t0
+					invoke osbridge.jit_seal_addr
+					t0 := r0
+					if_abi win64_x64
+						mov [rsp + 32], @t0
+					elseif_arch x86_64
+						mov r8, @t0
+					elseif_arch aarch64
+						mov x4, @t0
+					end
+					a0 = mem64[stack + frame.e0]
+					a1 = mem64[stack + frame.e1]
+					a2 = mem64[stack + frame.e2]
+					a3 = mem64[stack + frame.e3]
+					invoke kapi.milotic_kahlua_set_jit_slab
+					t0 := r0
+					t0 = sext32(t0)
+					if t0 == 0 then
+						// @loc desktop.hydro:769
+						t0 = mem64[stack + frame.l22]
+						mem64[stack + frame.l20] = t0
+						// @loc desktop.hydro:770
+						movi @t0, 1048576
+						mem64[stack + frame.l21] = t0
+					else
+						// @loc desktop.hydro:772
+						a0 = mem64[stack + frame.l22]
+						movi @t0, 1048576
+						a1 := t0
+						invoke osvm.jit_free
+						t0 := r0
+					end
+				end
+				.L116:
+				// @loc desktop.hydro:778
 				t0 = mem64[stack + frame.l6]
 				if t0 == 0 then
-					// @loc desktop.hydro:760
-					// @loc desktop.hydro:761
-					addr_stack @t0, frame.l19
+					// @loc desktop.hydro:779
+					// @loc desktop.hydro:780
+					addr_stack @t0, frame.l23
 					mem64[stack + frame.e0] = t0
 					t0 = 0
 					t0 <<= 3
@@ -3856,12 +3942,12 @@ contract _hydro_cb_576
 					invoke osrand.fill_bytes
 					t0 := r0
 					if t0 == 16 then
-						// @loc desktop.hydro:762
+						// @loc desktop.hydro:781
 						a0 := r_s2
-						addr_stack @t0, frame.l19
+						addr_stack @t0, frame.l23
 						t0 = mem64[t0]
 						a1 := t0
-						addr_stack @t0, frame.l19
+						addr_stack @t0, frame.l23
 						t0 = mem64[t0 + 8]
 						a2 := t0
 						invoke kapi.milotic_kahlua_seed
@@ -3869,16 +3955,16 @@ contract _hydro_cb_576
 						t0 = sext32(t0)
 					end
 				end
-				// @loc desktop.hydro:767
+				// @loc desktop.hydro:786
 				t0 = mem64[r_s3 + 16]
 				if t0 == 0 then
-					goto .L116
+					goto .L117
 				end
 				t0 = mem64[r_s3 + 24]
 				if t0 <=u 0 then
-					goto .L116
+					goto .L117
 				end
-				// @loc desktop.hydro:768
+				// @loc desktop.hydro:787
 				a0 := r_s1
 				t0 = mem64[r_s3 + 16]
 				a1 := t0
@@ -3889,17 +3975,17 @@ contract _hydro_cb_576
 				invoke capi.milotic_load_css
 				t0 := r0
 				t0:32 := t0:32
-				.L116:
-				// @loc desktop.hydro:770
+				.L117:
+				// @loc desktop.hydro:789
 				t0 = mem64[r_s3 + 32]
 				if t0 == 0 then
-					goto .L117
+					goto .L118
 				end
 				t0 = mem64[r_s3 + 40]
 				if t0 <=u 0 then
-					goto .L117
+					goto .L118
 				end
-				// @loc desktop.hydro:771
+				// @loc desktop.hydro:790
 				a0 := r_s1
 				t0 = mem64[r_s3 + 32]
 				a1 := t0
@@ -3910,17 +3996,17 @@ contract _hydro_cb_576
 				invoke capi.milotic_append_css
 				t0 := r0
 				t0:32 := t0:32
-				.L117:
-				// @loc desktop.hydro:773
+				.L118:
+				// @loc desktop.hydro:792
 				t0 = mem64[r_s3 + 48]
 				if t0 == 0 then
-					goto .L118
+					goto .L119
 				end
 				t0 = mem64[r_s3 + 56]
 				if t0 <=u 0 then
-					goto .L118
+					goto .L119
 				end
-				// @loc desktop.hydro:774
+				// @loc desktop.hydro:793
 				a0 := r_s1
 				t0 = mem64[r_s3 + 48]
 				a1 := t0
@@ -3931,11 +4017,11 @@ contract _hydro_cb_576
 				invoke capi.milotic_load_uiml
 				t0 := r0
 				t0:32 := t0:32
-				.L118:
-				// @loc desktop.hydro:778
+				.L119:
+				// @loc desktop.hydro:797
 				t0 = mem64[stack + frame.l7]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:779
+					// @loc desktop.hydro:798
 					a0 = mem64[stack + frame.l7]
 					t0 := r_s0
 					t0 += 2224
@@ -3946,10 +4032,10 @@ contract _hydro_cb_576
 					invoke load_file_alloc
 					t0 := r0
 					mem64[r_s0 + 2216] = t0
-					// @loc desktop.hydro:780
+					// @loc desktop.hydro:799
 					t0 = mem64[r_s0 + 2216]
 					if t0 ~= 0 then
-						// @loc desktop.hydro:781
+						// @loc desktop.hydro:800
 						a0 := r_s1
 						t0 = mem64[r_s0 + 2216]
 						a1 := t0
@@ -3960,16 +4046,16 @@ contract _hydro_cb_576
 						t0:32 := t0:32
 					end
 				else
-					// @loc desktop.hydro:783
+					// @loc desktop.hydro:802
 					t0 = mem64[r_s3 + 96]
 					if t0 == 0 then
-						goto .L119
+						goto .L120
 					end
 					t0 = mem64[r_s3 + 104]
 					if t0 <=u 0 then
-						goto .L119
+						goto .L120
 					end
-					// @loc desktop.hydro:784
+					// @loc desktop.hydro:803
 					a0 := r_s1
 					t0 = mem64[r_s3 + 96]
 					a1 := t0
@@ -3978,12 +4064,12 @@ contract _hydro_cb_576
 					invoke capi.milotic_load_fonts_glyf
 					t0 := r0
 					t0:32 := t0:32
-					.L119:
+					.L120:
 				end
-				// @loc desktop.hydro:788
+				// @loc desktop.hydro:807
 				t0 = mem64[stack + frame.l8]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:789
+					// @loc desktop.hydro:808
 					a0 = mem64[stack + frame.l8]
 					t0 := r_s0
 					t0 += 2248
@@ -3994,10 +4080,10 @@ contract _hydro_cb_576
 					invoke load_file_alloc
 					t0 := r0
 					mem64[r_s0 + 2240] = t0
-					// @loc desktop.hydro:790
+					// @loc desktop.hydro:809
 					t0 = mem64[r_s0 + 2240]
 					if t0 ~= 0 then
-						// @loc desktop.hydro:791
+						// @loc desktop.hydro:810
 						t0 = mem64[r_s0 + 2240]
 						mem64[stack + frame.e0] = t0
 						t0 = mem64[r_s0 + 2248]
@@ -4005,7 +4091,7 @@ contract _hydro_cb_576
 						t0 := r_s1
 						if t0 == 0 then
 							t0 = 1
-							goto .L120
+							goto .L121
 						end
 						t0 := r_s1
 						t1 = 15048
@@ -4027,19 +4113,19 @@ contract _hydro_cb_576
 						t0 = 1
 						mem32[t1] = t0
 						t0 = 0
-						.L120:
+						.L121:
 					end
 				else
-					// @loc desktop.hydro:793
+					// @loc desktop.hydro:812
 					t0 = mem64[r_s3 + 112]
 					if t0 == 0 then
-						goto .L121
+						goto .L122
 					end
 					t0 = mem64[r_s3 + 120]
 					if t0 <=u 0 then
-						goto .L121
+						goto .L122
 					end
-					// @loc desktop.hydro:794
+					// @loc desktop.hydro:813
 					t0 = mem64[r_s3 + 112]
 					mem64[stack + frame.e0] = t0
 					t0 = mem64[r_s3 + 120]
@@ -4047,7 +4133,7 @@ contract _hydro_cb_576
 					t0 := r_s1
 					if t0 == 0 then
 						t0 = 1
-						goto .L122
+						goto .L123
 					end
 					t0 := r_s1
 					t1 = 15048
@@ -4069,10 +4155,10 @@ contract _hydro_cb_576
 					t0 = 1
 					mem32[t1] = t0
 					t0 = 0
+					.L123:
 					.L122:
-					.L121:
 				end
-				// @loc desktop.hydro:798
+				// @loc desktop.hydro:817
 				a0 := r_s1
 				t0 = mem32[r_s0 + 2184]
 				a1 := t0
@@ -4081,8 +4167,8 @@ contract _hydro_cb_576
 				invoke apply_chrome_mode
 				t0 := r0
 				t0:32 := t0:32
-				mem64[stack + frame.l20] = t0
-				// @loc desktop.hydro:801
+				mem64[stack + frame.l24] = t0
+				// @loc desktop.hydro:820
 				a0 := r_s2
 				t0 = mem64[r_s3 + 64]
 				a1 := t0
@@ -4093,7 +4179,7 @@ contract _hydro_cb_576
 				t0 = sext32(t0)
 				if t0 ~= 0 then
 				end
-				// @loc desktop.hydro:804
+				// @loc desktop.hydro:823
 				a0 := r_s2
 				t0 = mem64[r_s3 + 80]
 				a1 := t0
@@ -4104,10 +4190,10 @@ contract _hydro_cb_576
 				t0 = sext32(t0)
 				if t0 ~= 0 then
 				end
-				// @loc desktop.hydro:808
+				// @loc desktop.hydro:827
 				t0 = mem32[r_s0 + 2176]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:809
+					// @loc desktop.hydro:828
 					a0 := r_s1
 					t0 = mem32[r_s0 + 2180]
 					a1 := t0
@@ -4115,24 +4201,24 @@ contract _hydro_cb_576
 					a3 = 0
 					invoke capi.milotic_set_appearance
 				end
-				// @loc desktop.hydro:813
+				// @loc desktop.hydro:832
 				t0 = mem64[stack + frame.l6]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:814
+					// @loc desktop.hydro:833
 					a0 := r_s1
 					a1 = 1
 					invoke capi.milotic_set_reduce_motion
-					// @loc desktop.hydro:815
+					// @loc desktop.hydro:834
 					t0 = 0
-					mem64[stack + frame.l21] = t0
-					// @loc desktop.hydro:816
+					mem64[stack + frame.l25] = t0
+					// @loc desktop.hydro:835
 					a0 := r_s0
 					a1 := r_s4
 					a2 = mem64[stack + frame.l5]
 					invoke ensure_fb
 					t0 := r0
 					if t0 ~= 0 then
-						// @loc desktop.hydro:817
+						// @loc desktop.hydro:836
 						a0 := r_s2
 						t0 := r_s4
 						t0 = sext32(t0)
@@ -4144,7 +4230,7 @@ contract _hydro_cb_576
 						invoke kapi.milotic_kahlua_tick
 						t0 := r0
 						t0:32 := t0:32
-						// @loc desktop.hydro:818
+						// @loc desktop.hydro:837
 						a0 := r_s2
 						t0 = mem64[r_s0 + 2112]
 						a1 := t0
@@ -4166,7 +4252,7 @@ contract _hydro_cb_576
 						invoke kapi.milotic_kahlua_paint
 						t0 := r0
 						t0:32 := t0:32
-						// @loc desktop.hydro:819
+						// @loc desktop.hydro:838
 						a0 = mem64[stack + frame.l6]
 						t0 = mem64[r_s0 + 2112]
 						a1 := t0
@@ -4175,16 +4261,16 @@ contract _hydro_cb_576
 						invoke write_ppm_file
 						t0 := r0
 						if t0 <s 0 then
-							// @loc desktop.hydro:820
+							// @loc desktop.hydro:839
 							t0 = 6
-							mem64[stack + frame.l21] = t0
+							mem64[stack + frame.l25] = t0
 						end
 					else
-						// @loc desktop.hydro:823
+						// @loc desktop.hydro:842
 						t0 = 5
-						mem64[stack + frame.l21] = t0
+						mem64[stack + frame.l25] = t0
 					end
-					// @loc desktop.hydro:825
+					// @loc desktop.hydro:844
 					t0 = mem64[r_s0 + 2112]
 					if t0 ~= 0 then
 						t0 = mem64[r_s0 + 2112]
@@ -4194,7 +4280,7 @@ contract _hydro_cb_576
 						invoke osvm.free
 						t0 := r0
 					end
-					// @loc desktop.hydro:826
+					// @loc desktop.hydro:845
 					t0 = mem64[r_s0 + 2216]
 					if t0 ~= 0 then
 						t0 = mem64[r_s0 + 2216]
@@ -4204,7 +4290,7 @@ contract _hydro_cb_576
 						invoke osvm.free
 						t0 := r0
 					end
-					// @loc desktop.hydro:827
+					// @loc desktop.hydro:846
 					t0 = mem64[r_s0 + 2240]
 					if t0 ~= 0 then
 						t0 = mem64[r_s0 + 2240]
@@ -4214,63 +4300,72 @@ contract _hydro_cb_576
 						invoke osvm.free
 						t0 := r0
 					end
-					// @loc desktop.hydro:828
-					a0 = mem64[stack + frame.l16]
-					t0 = mem64[stack + frame.l15]
+					// @loc desktop.hydro:847
+					t0 = mem64[stack + frame.l20]
+					if t0 ~= 0 then
+						a0 = mem64[stack + frame.l20]
+						t0 = mem64[stack + frame.l21]
+						a1 := t0
+						invoke osvm.jit_free
+						t0 := r0
+					end
+					// @loc desktop.hydro:848
+					a0 = mem64[stack + frame.l17]
+					t0 = mem64[stack + frame.l16]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:829
+					// @loc desktop.hydro:849
 					a0 = mem64[stack + frame.l2]
 					t0 = mem64[stack + frame.l1]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:830
-					t0 = mem64[stack + frame.l21]
+					// @loc desktop.hydro:850
+					t0 = mem64[stack + frame.l25]
 					r0 := t0
 					goto .L99
 				end
-				// @loc desktop.hydro:834
+				// @loc desktop.hydro:854
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[r_s3 + 160]
 				t1 = mem64[stack + frame.e0]
 				mem64[t1] = t0
-				// @loc desktop.hydro:835
+				// @loc desktop.hydro:855
 				t0 := r_s0
 				t0 += 8
 				t1 := t0
 				t0 = mem64[r_s3 + 168]
 				mem64[t1] = t0
-				// @loc desktop.hydro:837
+				// @loc desktop.hydro:857
 				t0 = 16
-				t1 = mem64[stack + frame.l20]
+				t1 = mem64[stack + frame.l24]
 				t0 |= t1
-				mem64[stack + frame.l22] = t0
-				// @loc desktop.hydro:838
+				mem64[stack + frame.l26] = t0
+				// @loc desktop.hydro:858
 				t0 = mem32[r_s0 + 2176]
 				if t0 == 0 then
-					goto .L123
+					goto .L124
 				end
 				t0 = mem32[r_s0 + 2180]
 				if t0 ~= 1 then
-					goto .L123
+					goto .L124
 				end
-				// @loc desktop.hydro:839
-				t0 = mem64[stack + frame.l22]
+				// @loc desktop.hydro:859
+				t0 = mem64[stack + frame.l26]
 				t1 = 4
 				t0 |= t1
-				mem64[stack + frame.l22] = t0
-				.L123:
-				// @loc desktop.hydro:842
-				addr_stack @t0, frame.l23
+				mem64[stack + frame.l26] = t0
+				.L124:
+				// @loc desktop.hydro:862
+				addr_stack @t0, frame.l27
 				mem64[stack + frame.e0] = t0
 				t0 = 48
 				t0:32 := t0:32
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
-				t0 = mem64[stack + frame.l22]
+				t0 = mem64[stack + frame.l26]
 				t1 = mem64[stack + frame.e0]
 				t1 += 4
 				mem32[t1] = t0
@@ -4302,10 +4397,10 @@ contract _hydro_cb_576
 				t1 = mem64[stack + frame.e0]
 				t1 += 44
 				mem32[t1] = t0
-				// @loc desktop.hydro:854
+				// @loc desktop.hydro:874
 				t0 := r_s0
 				a0 := t0
-				addr_stack @t0, frame.l23
+				addr_stack @t0, frame.l27
 				a1 := t0
 				t0 := r_s0
 				t0 += 48
@@ -4313,7 +4408,7 @@ contract _hydro_cb_576
 				invoke oswin.open
 				t0 := r0
 				if t0 <s 0 then
-					// @loc desktop.hydro:855
+					// @loc desktop.hydro:875
 					t0 = mem64[r_s0 + 2216]
 					if t0 ~= 0 then
 						t0 = mem64[r_s0 + 2216]
@@ -4323,7 +4418,7 @@ contract _hydro_cb_576
 						invoke osvm.free
 						t0 := r0
 					end
-					// @loc desktop.hydro:856
+					// @loc desktop.hydro:876
 					t0 = mem64[r_s0 + 2240]
 					if t0 ~= 0 then
 						t0 = mem64[r_s0 + 2240]
@@ -4333,29 +4428,38 @@ contract _hydro_cb_576
 						invoke osvm.free
 						t0 := r0
 					end
-					// @loc desktop.hydro:857
-					a0 = mem64[stack + frame.l16]
-					t0 = mem64[stack + frame.l15]
+					// @loc desktop.hydro:877
+					t0 = mem64[stack + frame.l20]
+					if t0 ~= 0 then
+						a0 = mem64[stack + frame.l20]
+						t0 = mem64[stack + frame.l21]
+						a1 := t0
+						invoke osvm.jit_free
+						t0 := r0
+					end
+					// @loc desktop.hydro:878
+					a0 = mem64[stack + frame.l17]
+					t0 = mem64[stack + frame.l16]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:858
+					// @loc desktop.hydro:879
 					a0 = mem64[stack + frame.l2]
 					t0 = mem64[stack + frame.l1]
 					a1 := t0
 					invoke osvm.free
 					t0 := r0
-					// @loc desktop.hydro:859
+					// @loc desktop.hydro:880
 					r0 = 7
 					goto .L99
 				end
-				// @loc desktop.hydro:863
+				// @loc desktop.hydro:884
 				t0 = mem64[r_s3 + 184]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:864
+					// @loc desktop.hydro:885
 					t0 = mem64[r_s3 + 184]
 					r_s4 := t0
-					// @loc desktop.hydro:865
+					// @loc desktop.hydro:886
 					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					t0 = mem64[r_s3 + 160]
@@ -4363,23 +4467,23 @@ contract _hydro_cb_576
 					t0 = mem64[stack + frame.e0]
 					invoke_ind @t0 // advise:contract _hydro_cb_576
 				end
-				// @loc desktop.hydro:871
+				// @loc desktop.hydro:892
 				t0 = mem32[r_s3 + 140]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:872
+					// @loc desktop.hydro:893
 					t0 := r_s0
 					a0 := t0
 					invoke oswin.backing_scale
 					t0 := r0
 					t0:32 := t0:32
 					r_s3 := t0
-					// @loc desktop.hydro:873
+					// @loc desktop.hydro:894
 					if r_s3 >=u 128 then
 						t0 := r_s3
 						mem32[r_s0 + 2136] = t0
 					end
 				end
-				// @loc desktop.hydro:875
+				// @loc desktop.hydro:896
 				t0 := r_s1
 				mem64[stack + frame.e0] = t0
 				t0 = mem32[r_s0 + 2136]
@@ -4390,15 +4494,15 @@ contract _hydro_cb_576
 				a0 = mem64[stack + frame.e0]
 				a1 = mem64[stack + frame.e1]
 				invoke capi.milotic_set_scale
-				// @loc desktop.hydro:877
+				// @loc desktop.hydro:898
 				invoke ostime.clock_monotonic_ns
 				t0 := r0
-				mem64[stack + frame.l26] = t0
-				// @loc desktop.hydro:878
+				mem64[stack + frame.l30] = t0
+				// @loc desktop.hydro:899
 				a0 := r_s0
 				a1 := r_s2
 				a2 := r_s1
-				a3 = mem64[stack + frame.l26]
+				a3 = mem64[stack + frame.l30]
 				t0 = 1
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -4408,115 +4512,115 @@ contract _hydro_cb_576
 					mov x4, @t0
 				end
 				invoke sync_os_appearance
-				// @loc desktop.hydro:879
+				// @loc desktop.hydro:900
 				a0 := r_s0
 				a1 := r_s2
 				a2 := r_s1
-				a3 = mem64[stack + frame.l26]
+				a3 = mem64[stack + frame.l30]
 				invoke drain_ui_and_kahlua
-				// @loc desktop.hydro:880
+				// @loc desktop.hydro:901
 				t0 = 1
 				mem32[r_s0 + 2192] = t0
-				// @loc desktop.hydro:883
-				.L124:
+				// @loc desktop.hydro:904
+				.L125:
 				t0 = mem32[r_s0 + 2188]
 				if t0 == 0 then
-					goto .L125
+					goto .L126
 				end
-				// @loc desktop.hydro:884
+				// @loc desktop.hydro:905
 				invoke ostime.clock_monotonic_ns
 				t0 := r0
-				mem64[stack + frame.l26] = t0
-				// @loc desktop.hydro:887
+				mem64[stack + frame.l30] = t0
+				// @loc desktop.hydro:908
 				t0 = mem32[r_s0 + 2196]
 				if t0 <=u 0 then
-					goto .L126
+					goto .L127
 				end
 				t0 = mem64[r_s0 + 2200]
 				if t0 <=u 0 then
-					goto .L126
+					goto .L127
 				end
-				t0 = mem64[stack + frame.l26]
+				t0 = mem64[stack + frame.l30]
 				t1 = mem64[r_s0 + 2200]
 				if t0 <u t1 then
-					goto .L126
+					goto .L127
 				end
-				// @loc desktop.hydro:888
+				// @loc desktop.hydro:909
 				t0 = mem32[r_s0 + 2196]
 				movi @t1, 1000000
 				t0 *= t1
 				t1 := t0
-				t0 = mem64[stack + frame.l26]
+				t0 = mem64[stack + frame.l30]
 				t0 += t1
 				mem64[r_s0 + 2200] = t0
-				// @loc desktop.hydro:889
+				// @loc desktop.hydro:910
 				a0 := r_s2
 				invoke kapi.milotic_kahlua_fire_interval
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc desktop.hydro:890
+				// @loc desktop.hydro:911
 				a0 := r_s0
 				a1 := r_s2
 				a2 := r_s1
-				a3 = mem64[stack + frame.l26]
+				a3 = mem64[stack + frame.l30]
 				invoke drain_ui_and_kahlua
-				// @loc desktop.hydro:891
-				t0 = 1
-				mem32[r_s0 + 2192] = t0
-				.L126:
-				// @loc desktop.hydro:895
-				t0 = mem64[r_s0 + 2208]
-				if t0 <=u 0 then
-					goto .L127
-				end
-				t0 = mem64[stack + frame.l26]
-				t1 = mem64[r_s0 + 2208]
-				if t0 <u t1 then
-					goto .L127
-				end
-				// @loc desktop.hydro:896
-				t0 = 0
-				mem64[r_s0 + 2208] = t0
-				// @loc desktop.hydro:897
-				a0 := r_s2
-				invoke kapi.milotic_kahlua_dismiss_toast
-				// @loc desktop.hydro:898
+				// @loc desktop.hydro:912
 				t0 = 1
 				mem32[r_s0 + 2192] = t0
 				.L127:
-				// @loc desktop.hydro:902
-				t0 := r_s0
-				t0 = mem32[t0 + 24]
-				r_s4 := t0
-				// @loc desktop.hydro:903
-				t0 := r_s0
-				t0 = mem32[t0 + 28]
-				mem64[stack + frame.l28] = t0
-				// @loc desktop.hydro:904
-				if r_s4 <=u 0 then
-					goto .L128
-				end
-				t0 = mem64[stack + frame.l28]
+				// @loc desktop.hydro:916
+				t0 = mem64[r_s0 + 2208]
 				if t0 <=u 0 then
 					goto .L128
 				end
-				// @loc desktop.hydro:905
+				t0 = mem64[stack + frame.l30]
+				t1 = mem64[r_s0 + 2208]
+				if t0 <u t1 then
+					goto .L128
+				end
+				// @loc desktop.hydro:917
+				t0 = 0
+				mem64[r_s0 + 2208] = t0
+				// @loc desktop.hydro:918
+				a0 := r_s2
+				invoke kapi.milotic_kahlua_dismiss_toast
+				// @loc desktop.hydro:919
+				t0 = 1
+				mem32[r_s0 + 2192] = t0
+				.L128:
+				// @loc desktop.hydro:923
+				t0 := r_s0
+				t0 = mem32[t0 + 24]
+				r_s4 := t0
+				// @loc desktop.hydro:924
+				t0 := r_s0
+				t0 = mem32[t0 + 28]
+				mem64[stack + frame.l32] = t0
+				// @loc desktop.hydro:925
+				if r_s4 <=u 0 then
+					goto .L129
+				end
+				t0 = mem64[stack + frame.l32]
+				if t0 <=u 0 then
+					goto .L129
+				end
+				// @loc desktop.hydro:926
 				t0 := r_s4
 				t0 = sext32(t0)
-				mem64[stack + frame.l29] = t0
-				// @loc desktop.hydro:906
-				t0 = mem64[stack + frame.l28]
+				mem64[stack + frame.l33] = t0
+				// @loc desktop.hydro:927
+				t0 = mem64[stack + frame.l32]
 				t0 = sext32(t0)
-				mem64[stack + frame.l30] = t0
-				// @loc desktop.hydro:907
+				mem64[stack + frame.l34] = t0
+				// @loc desktop.hydro:928
 				r_s3 := r_s4
-				// @loc desktop.hydro:908
-				t0 = mem64[stack + frame.l28]
-				mem64[stack + frame.l32] = t0
-				// @loc desktop.hydro:909
+				// @loc desktop.hydro:929
+				t0 = mem64[stack + frame.l32]
+				mem64[stack + frame.l36] = t0
+				// @loc desktop.hydro:930
 				t0 = mem32[r_s0 + 2172]
 				if t0 == 2 then
-					// @loc desktop.hydro:910
+					// @loc desktop.hydro:931
 					t0 := r_s4
 					t0 = sext32(t0)
 					mem64[stack + frame.e0] = t0
@@ -4535,24 +4639,24 @@ contract _hydro_cb_576
 					else
 						if_arch x86
 							cmp @t1, -1
-							je .L130
+							je .L131
 							mov rax, @t0
 							cqo
 							idiv @t1
 							mov @t0, rax
-							jmp .L131
-							.L130:
-							neg @t0
+							jmp .L132
 							.L131:
+							neg @t0
+							.L132:
 						elseif_arch aarch64
 							sdiv @t0, @t0, @t1
 						end
 					end
 					t0 = sext32(t0)
-					.L129:
-					mem64[stack + frame.l29] = t0
-					// @loc desktop.hydro:911
-					t0 = mem64[stack + frame.l28]
+					.L130:
+					mem64[stack + frame.l33] = t0
+					// @loc desktop.hydro:932
+					t0 = mem64[stack + frame.l32]
 					t0 = sext32(t0)
 					mem64[stack + frame.e0] = t0
 					t0 = mem32[r_s0 + 2136]
@@ -4570,27 +4674,27 @@ contract _hydro_cb_576
 					else
 						if_arch x86
 							cmp @t1, -1
-							je .L133
+							je .L134
 							mov rax, @t0
 							cqo
 							idiv @t1
 							mov @t0, rax
-							jmp .L134
-							.L133:
-							neg @t0
+							jmp .L135
 							.L134:
+							neg @t0
+							.L135:
 						elseif_arch aarch64
 							sdiv @t0, @t0, @t1
 						end
 					end
 					t0 = sext32(t0)
-					.L132:
-					mem64[stack + frame.l30] = t0
+					.L133:
+					mem64[stack + frame.l34] = t0
 				else
-					// @loc desktop.hydro:912
+					// @loc desktop.hydro:933
 					t0 = mem32[r_s0 + 2172]
 					if t0 == 1 then
-						// @loc desktop.hydro:913
+						// @loc desktop.hydro:934
 						a0 := r_s4
 						t0 = mem32[r_s0 + 2136]
 						a1 := t0
@@ -4598,74 +4702,74 @@ contract _hydro_cb_576
 						t0 := r0
 						t0:32 := t0:32
 						r_s3 := t0
-						// @loc desktop.hydro:914
-						a0 = mem64[stack + frame.l28]
+						// @loc desktop.hydro:935
+						a0 = mem64[stack + frame.l32]
 						t0 = mem32[r_s0 + 2136]
 						a1 := t0
 						invoke pt_to_px
 						t0 := r0
 						t0:32 := t0:32
-						mem64[stack + frame.l32] = t0
+						mem64[stack + frame.l36] = t0
 					end
 				end
-				// @loc desktop.hydro:916
-				t0 = mem64[stack + frame.l29]
+				// @loc desktop.hydro:937
+				t0 = mem64[stack + frame.l33]
 				if t0 <s 1 then
 					t0 = 1
-					mem64[stack + frame.l29] = t0
+					mem64[stack + frame.l33] = t0
 				end
-				// @loc desktop.hydro:917
-				t0 = mem64[stack + frame.l30]
+				// @loc desktop.hydro:938
+				t0 = mem64[stack + frame.l34]
 				if t0 <s 1 then
 					t0 = 1
-					mem64[stack + frame.l30] = t0
+					mem64[stack + frame.l34] = t0
 				end
-				// @loc desktop.hydro:919
+				// @loc desktop.hydro:940
 				a0 := r_s2
-				a1 = mem64[stack + frame.l29]
-				a2 = mem64[stack + frame.l30]
-				a3 = mem64[stack + frame.l26]
+				a1 = mem64[stack + frame.l33]
+				a2 = mem64[stack + frame.l34]
+				a3 = mem64[stack + frame.l30]
 				invoke kapi.milotic_kahlua_tick
 				t0 := r0
 				t0:32 := t0:32
 				r_s4 := t0
-				// @loc desktop.hydro:920
+				// @loc desktop.hydro:941
 				t0 := r_s4
 				t1 = 4
 				t0 &= t1
 				if t0 ~= 0 then
-					// @loc desktop.hydro:921
+					// @loc desktop.hydro:942
 					a0 := r_s0
 					a1 := r_s1
 					invoke sync_cursor_and_capture
 				end
-				// @loc desktop.hydro:924
+				// @loc desktop.hydro:945
 				t0 := r_s4
 				t0 &= 1
 				t0:32 := t0:32
 				if t0 ~= 0 then
-					goto .L136
+					goto .L137
 				end
 				t0 = mem32[r_s0 + 2192]
 				if t0 == 0 then
-					goto .L135
+					goto .L136
 				end
-				.L136:
-				// @loc desktop.hydro:925
+				.L137:
+				// @loc desktop.hydro:946
 				a0 := r_s0
 				a1 := r_s3
-				a2 = mem64[stack + frame.l32]
+				a2 = mem64[stack + frame.l36]
 				invoke ensure_fb
 				t0 := r0
 				if t0 ~= 0 then
-					// @loc desktop.hydro:926
+					// @loc desktop.hydro:947
 					a0 := r_s2
 					t0 = mem64[r_s0 + 2112]
 					a1 := t0
 					t0 := r_s3
 					t0 = sext32(t0)
 					a2 := t0
-					t0 = mem64[stack + frame.l32]
+					t0 = mem64[stack + frame.l36]
 					t0 = sext32(t0)
 					a3 := t0
 					t0 := r_s3
@@ -4680,8 +4784,8 @@ contract _hydro_cb_576
 					invoke kapi.milotic_kahlua_paint
 					t0 := r0
 					t0:32 := t0:32
-					// @loc desktop.hydro:927
-					addr_stack @t0, frame.l34
+					// @loc desktop.hydro:948
+					addr_stack @t0, frame.l38
 					mem64[stack + frame.e0] = t0
 					t0 = mem64[r_s0 + 2112]
 					t1 = mem64[stack + frame.e0]
@@ -4690,7 +4794,7 @@ contract _hydro_cb_576
 					t1 = mem64[stack + frame.e0]
 					t1 += 8
 					mem32[t1] = t0
-					t0 = mem64[stack + frame.l32]
+					t0 = mem64[stack + frame.l36]
 					t1 = mem64[stack + frame.e0]
 					t1 += 12
 					mem32[t1] = t0
@@ -4706,7 +4810,7 @@ contract _hydro_cb_576
 					mem32[t1] = t0
 					t0 := r_s3
 					mem64[stack + frame.e1] = t0
-					t0 = mem64[stack + frame.l32]
+					t0 = mem64[stack + frame.l36]
 					t1 := t0
 					t0 = mem64[stack + frame.e1]
 					t0 *= t1
@@ -4714,236 +4818,236 @@ contract _hydro_cb_576
 					t1 = mem64[stack + frame.e0]
 					t1 += 24
 					mem64[t1] = t0
-					// @loc desktop.hydro:935
+					// @loc desktop.hydro:956
 					r_s3 = 0
-					// @loc desktop.hydro:936
+					// @loc desktop.hydro:957
 					t0 = mem32[r_s0 + 2184]
 					if t0 == 1 then
-						// @loc desktop.hydro:937
+						// @loc desktop.hydro:958
 						r_s3 = 1
 					end
-					// @loc desktop.hydro:939
+					// @loc desktop.hydro:960
 					t0 := r_s0
 					a0 := t0
-					addr_stack @t0, frame.l34
+					addr_stack @t0, frame.l38
 					a1 := t0
 					t0 = 0
 					a2 := t0
 					a3 := r_s3
 					invoke oswin.present
 					t0 := r0
-					// @loc desktop.hydro:940
+					// @loc desktop.hydro:961
 					t0 = 0
 					mem32[r_s0 + 2192] = t0
 				end
-				.L135:
-				.L128:
-				// @loc desktop.hydro:945
+				.L136:
+				.L129:
+				// @loc desktop.hydro:966
 				a0 := r_s0
 				a1 := r_s1
 				invoke sync_cursor_and_capture
-				// @loc desktop.hydro:946
+				// @loc desktop.hydro:967
 				t0 = mem32[r_s0 + 2188]
 				if t0 == 0 then
-					goto .L125
+					goto .L126
 				end
-				// @loc desktop.hydro:949
+				// @loc desktop.hydro:970
 				invoke ostime.clock_monotonic_ns
 				t0 := r0
-				mem64[stack + frame.l26] = t0
-				// @loc desktop.hydro:950
+				mem64[stack + frame.l30] = t0
+				// @loc desktop.hydro:971
 				a0 := r_s1
-				a1 = mem64[stack + frame.l26]
+				a1 = mem64[stack + frame.l30]
 				invoke capi.milotic_next_anim_delay_ns
 				t0 := r0
 				r_s3 := t0
-				// @loc desktop.hydro:951
+				// @loc desktop.hydro:972
 				t0 = mem32[r_s0 + 2196]
 				if t0 <=u 0 then
-					goto .L137
+					goto .L138
 				end
 				t0 = mem64[r_s0 + 2200]
 				if t0 <=u 0 then
-					goto .L137
+					goto .L138
 				end
-				// @loc desktop.hydro:952
+				// @loc desktop.hydro:973
 				r_s4 = 1
-				// @loc desktop.hydro:953
+				// @loc desktop.hydro:974
 				t0 = mem64[r_s0 + 2200]
-				t1 = mem64[stack + frame.l26]
+				t1 = mem64[stack + frame.l30]
 				if t0 >u t1 then
 					t0 = mem64[r_s0 + 2200]
-					t1 = mem64[stack + frame.l26]
+					t1 = mem64[stack + frame.l30]
 					t0 -= t1
 					r_s4 := t0
 				end
-				// @loc desktop.hydro:954
+				// @loc desktop.hydro:975
 				if r_s3 == 0 then
-					goto .L139
+					goto .L140
 				end
 				if r_s4 >=u r_s3 then
-					goto .L138
+					goto .L139
 				end
-				.L139:
+				.L140:
 				r_s3 := r_s4
+				.L139:
 				.L138:
-				.L137:
-				// @loc desktop.hydro:956
+				// @loc desktop.hydro:977
 				t0 = mem64[r_s0 + 2208]
 				if t0 >u 0 then
-					// @loc desktop.hydro:957
+					// @loc desktop.hydro:978
 					r_s4 = 1
-					// @loc desktop.hydro:958
+					// @loc desktop.hydro:979
 					t0 = mem64[r_s0 + 2208]
-					t1 = mem64[stack + frame.l26]
+					t1 = mem64[stack + frame.l30]
 					if t0 >u t1 then
 						t0 = mem64[r_s0 + 2208]
-						t1 = mem64[stack + frame.l26]
+						t1 = mem64[stack + frame.l30]
 						t0 -= t1
 						r_s4 := t0
 					end
-					// @loc desktop.hydro:959
+					// @loc desktop.hydro:980
 					if r_s3 == 0 then
-						goto .L141
+						goto .L142
 					end
 					if r_s4 >=u r_s3 then
-						goto .L140
+						goto .L141
 					end
-					.L141:
+					.L142:
 					r_s3 := r_s4
-					.L140:
+					.L141:
 				end
-				// @loc desktop.hydro:963
+				// @loc desktop.hydro:984
 				t0 := r_s0
 				a0 := t0
 				a1 := r_s3
 				invoke oswin.wait_events
 				t0 := r0
 				r_s3 := t0
-				// @loc desktop.hydro:964
+				// @loc desktop.hydro:985
 				movi @t0, 18446744073709551613
 				if r_s3 == t0 then
-					// @loc desktop.hydro:965
+					// @loc desktop.hydro:986
 					t0 = 0
 					mem32[r_s0 + 2188] = t0
-					// @loc desktop.hydro:966
-					goto .L125
+					// @loc desktop.hydro:987
+					goto .L126
 				end
-				// @loc desktop.hydro:968
+				// @loc desktop.hydro:989
 				t0 := r_s0
 				a0 := t0
 				invoke oswin.pump
 				t0 := r0
 				movi @t1, 18446744073709551613
 				if t0 == t1 then
-					// @loc desktop.hydro:969
+					// @loc desktop.hydro:990
 					t0 = 0
 					mem32[r_s0 + 2188] = t0
-					// @loc desktop.hydro:970
-					goto .L125
+					// @loc desktop.hydro:991
+					goto .L126
 				end
-				// @loc desktop.hydro:972
+				// @loc desktop.hydro:993
 				t0 := r_s0
 				a0 := t0
 				a1 = 16384
 				a2 = 16384
 				invoke oswin.check_resize
 				t0 := r0
-				// @loc desktop.hydro:975
-				// @loc desktop.hydro:976
+				// @loc desktop.hydro:996
+				// @loc desktop.hydro:997
 				t0 = 0
-				mem64[stack + frame.l41] = t0
-				// @loc desktop.hydro:977
-				.L142:
+				mem64[stack + frame.l45] = t0
+				// @loc desktop.hydro:998
+				.L143:
 				t0 := r_s0
 				a0 := t0
-				addr_stack @t0, frame.l40
+				addr_stack @t0, frame.l44
 				a1 := t0
 				invoke oswin.next_event
 				t0 := r0
 				if t0 <=s 0 then
-					goto .L143
+					goto .L144
 				end
-				// @loc desktop.hydro:978
+				// @loc desktop.hydro:999
 				t0 = 1
-				mem64[stack + frame.l41] = t0
-				// @loc desktop.hydro:979
-				addr_stack @t0, frame.l40
+				mem64[stack + frame.l45] = t0
+				// @loc desktop.hydro:1000
+				addr_stack @t0, frame.l44
 				t0 = mem32[t0]
 				if t0 == 7 then
-					// @loc desktop.hydro:980
+					// @loc desktop.hydro:1001
 					t0 = 0
 					mem32[r_s0 + 2188] = t0
 				else
-					// @loc desktop.hydro:981
-					addr_stack @t0, frame.l40
+					// @loc desktop.hydro:1002
+					addr_stack @t0, frame.l44
 					t0 = mem32[t0]
 					if t0 == 8 then
-						// @loc desktop.hydro:982
+						// @loc desktop.hydro:1003
 						t0 = 1
 						mem32[r_s0 + 2192] = t0
 					else
-						// @loc desktop.hydro:983
-						addr_stack @t0, frame.l40
+						// @loc desktop.hydro:1004
+						addr_stack @t0, frame.l44
 						t0 = mem32[t0]
 						if t0 == 6 then
-							// @loc desktop.hydro:984
+							// @loc desktop.hydro:1005
 							r_s3 = 1
-							// @loc desktop.hydro:985
-							addr_stack @t0, frame.l40
+							// @loc desktop.hydro:1006
+							addr_stack @t0, frame.l44
 							t0 = mem32[t0 + 4]
 							t0 &= 1
 							t0:32 := t0:32
 							if t0 ~= 0 then
 								r_s3 = 0
 							end
-							// @loc desktop.hydro:986
+							// @loc desktop.hydro:1007
 							a0 := r_s1
 							a1 := r_s3
 							invoke capi.milotic_set_backdrop
 						else
-							// @loc desktop.hydro:987
-							addr_stack @t0, frame.l40
+							// @loc desktop.hydro:1008
+							addr_stack @t0, frame.l44
 							t0 = mem32[t0]
 							if t0 == 9 then
-								// @loc desktop.hydro:988
+								// @loc desktop.hydro:1009
 								r_s3 = 0
-								// @loc desktop.hydro:989
-								addr_stack @t0, frame.l40
+								// @loc desktop.hydro:1010
+								addr_stack @t0, frame.l44
 								t0 = mem32[t0 + 4]
 								t0 &= 1
 								t0:32 := t0:32
 								if t0 ~= 0 then
 									r_s3 = 1
 								end
-								// @loc desktop.hydro:990
+								// @loc desktop.hydro:1011
 								a0 := r_s1
 								a1 := r_s3
 								invoke capi.milotic_set_maximized
-								// @loc desktop.hydro:991
+								// @loc desktop.hydro:1012
 								t0 = 1
 								mem32[r_s0 + 2192] = t0
 							else
-								// @loc desktop.hydro:992
-								addr_stack @t0, frame.l40
+								// @loc desktop.hydro:1013
+								addr_stack @t0, frame.l44
 								t0 = mem32[t0]
 								if t0 == 5 then
-									// @loc desktop.hydro:993
+									// @loc desktop.hydro:1014
 									t0 = mem32[r_s0 + 2172]
 									if t0 == 0 then
-										goto .L144
+										goto .L145
 									end
-									addr_stack @t0, frame.l40
+									addr_stack @t0, frame.l44
 									t0 = smem32[t0 + 16]
 									if t0 <s 128 then
-										goto .L144
+										goto .L145
 									end
-									// @loc desktop.hydro:994
-									addr_stack @t0, frame.l40
+									// @loc desktop.hydro:1015
+									addr_stack @t0, frame.l44
 									t0 = smem32[t0 + 16]
 									t0:32 := t0:32
 									mem32[r_s0 + 2136] = t0
-									// @loc desktop.hydro:995
+									// @loc desktop.hydro:1016
 									t0 := r_s1
 									mem64[stack + frame.e0] = t0
 									t0 = mem32[r_s0 + 2136]
@@ -4954,20 +5058,20 @@ contract _hydro_cb_576
 									a0 = mem64[stack + frame.e0]
 									a1 = mem64[stack + frame.e1]
 									invoke capi.milotic_set_scale
-									.L144:
-									// @loc desktop.hydro:997
-									addr_stack @t0, frame.l40
+									.L145:
+									// @loc desktop.hydro:1018
+									addr_stack @t0, frame.l44
 									t0 = smem32[t0 + 8]
 									r_s3 := t0
-									// @loc desktop.hydro:998
-									addr_stack @t0, frame.l40
+									// @loc desktop.hydro:1019
+									addr_stack @t0, frame.l44
 									t0 = smem32[t0 + 12]
 									r_s4 := t0
-									// @loc desktop.hydro:999
+									// @loc desktop.hydro:1020
 									t0 = mem32[r_s0 + 2172]
 									if t0 == 2 then
-										// @loc desktop.hydro:1000
-										addr_stack @t0, frame.l40
+										// @loc desktop.hydro:1021
+										addr_stack @t0, frame.l44
 										t0 = smem32[t0 + 8]
 										mem64[stack + frame.e0] = t0
 										t0 = mem32[r_s0 + 2136]
@@ -4985,24 +5089,24 @@ contract _hydro_cb_576
 										else
 											if_arch x86
 												cmp @t1, -1
-												je .L146
+												je .L147
 												mov rax, @t0
 												cqo
 												idiv @t1
 												mov @t0, rax
-												jmp .L147
-												.L146:
-												neg @t0
+												jmp .L148
 												.L147:
+												neg @t0
+												.L148:
 											elseif_arch aarch64
 												sdiv @t0, @t0, @t1
 											end
 										end
 										t0 = sext32(t0)
-										.L145:
+										.L146:
 										r_s3 := t0
-										// @loc desktop.hydro:1001
-										addr_stack @t0, frame.l40
+										// @loc desktop.hydro:1022
+										addr_stack @t0, frame.l44
 										t0 = smem32[t0 + 12]
 										mem64[stack + frame.e0] = t0
 										t0 = mem32[r_s0 + 2136]
@@ -5020,39 +5124,39 @@ contract _hydro_cb_576
 										else
 											if_arch x86
 												cmp @t1, -1
-												je .L149
+												je .L150
 												mov rax, @t0
 												cqo
 												idiv @t1
 												mov @t0, rax
-												jmp .L150
-												.L149:
-												neg @t0
+												jmp .L151
 												.L150:
+												neg @t0
+												.L151:
 											elseif_arch aarch64
 												sdiv @t0, @t0, @t1
 											end
 										end
 										t0 = sext32(t0)
-										.L148:
+										.L149:
 										r_s4 := t0
 									end
-									// @loc desktop.hydro:1003
+									// @loc desktop.hydro:1024
 									a0 := r_s2
 									a1 := r_s3
 									a2 := r_s4
 									invoke kapi.milotic_kahlua_notify_resize
 									t0 := r0
 									t0 = sext32(t0)
-									// @loc desktop.hydro:1004
+									// @loc desktop.hydro:1025
 									t0 = 1
 									mem32[r_s0 + 2192] = t0
 								else
-									// @loc desktop.hydro:1005
-									addr_stack @t0, frame.l40
+									// @loc desktop.hydro:1026
+									addr_stack @t0, frame.l44
 									t0 = mem32[t0]
 									if t0 == 12 then
-										// @loc desktop.hydro:1006
+										// @loc desktop.hydro:1027
 										t0 := r_s0
 										mem64[stack + frame.e0] = t0
 										t0 := r_s2
@@ -5076,23 +5180,23 @@ contract _hydro_cb_576
 										a3 = mem64[stack + frame.e3]
 										invoke sync_os_appearance
 									else
-										// @loc desktop.hydro:1007
-										addr_stack @t0, frame.l40
+										// @loc desktop.hydro:1028
+										addr_stack @t0, frame.l44
 										t0 = mem32[t0]
 										if t0 == 2 then
-											// @loc desktop.hydro:1008
-											addr_stack @t0, frame.l40
+											// @loc desktop.hydro:1029
+											addr_stack @t0, frame.l44
 											t0 = smem32[t0 + 8]
 											r_s3 := t0
-											// @loc desktop.hydro:1009
-											addr_stack @t0, frame.l40
+											// @loc desktop.hydro:1030
+											addr_stack @t0, frame.l44
 											t0 = smem32[t0 + 12]
 											r_s4 := t0
-											// @loc desktop.hydro:1010
+											// @loc desktop.hydro:1031
 											t0 = mem32[r_s0 + 2172]
 											if t0 == 2 then
-												// @loc desktop.hydro:1011
-												addr_stack @t0, frame.l40
+												// @loc desktop.hydro:1032
+												addr_stack @t0, frame.l44
 												t0 = smem32[t0 + 8]
 												mem64[stack + frame.e0] = t0
 												t0 = mem32[r_s0 + 2136]
@@ -5110,24 +5214,24 @@ contract _hydro_cb_576
 												else
 													if_arch x86
 														cmp @t1, -1
-														je .L152
+														je .L153
 														mov rax, @t0
 														cqo
 														idiv @t1
 														mov @t0, rax
-														jmp .L153
-														.L152:
-														neg @t0
+														jmp .L154
 														.L153:
+														neg @t0
+														.L154:
 													elseif_arch aarch64
 														sdiv @t0, @t0, @t1
 													end
 												end
 												t0 = sext32(t0)
-												.L151:
+												.L152:
 												r_s3 := t0
-												// @loc desktop.hydro:1012
-												addr_stack @t0, frame.l40
+												// @loc desktop.hydro:1033
+												addr_stack @t0, frame.l44
 												t0 = smem32[t0 + 12]
 												a0 := t0
 												t0 = mem32[r_s0 + 2136]
@@ -5137,13 +5241,13 @@ contract _hydro_cb_576
 												t0 = sext32(t0)
 												r_s4 := t0
 											end
-											// @loc desktop.hydro:1014
+											// @loc desktop.hydro:1035
 											t0 := r_s3
 											mem32[r_s0 + 2140] = t0
-											// @loc desktop.hydro:1015
+											// @loc desktop.hydro:1036
 											t0 := r_s4
 											mem32[r_s0 + 2144] = t0
-											// @loc desktop.hydro:1016
+											// @loc desktop.hydro:1037
 											a0 := r_s1
 											a1 := r_s3
 											a2 := r_s4
@@ -5151,33 +5255,33 @@ contract _hydro_cb_576
 											t0 := r0
 											t0:32 := t0:32
 										else
-											// @loc desktop.hydro:1017
-											addr_stack @t0, frame.l40
+											// @loc desktop.hydro:1038
+											addr_stack @t0, frame.l44
 											t0 = mem32[t0]
 											if t0 == 11 then
-												// @loc desktop.hydro:1018
+												// @loc desktop.hydro:1039
 												a0 := r_s1
 												invoke capi.milotic_pointer_leave
 												t0 := r0
 												t0:32 := t0:32
 											else
-												// @loc desktop.hydro:1019
-												addr_stack @t0, frame.l40
+												// @loc desktop.hydro:1040
+												addr_stack @t0, frame.l44
 												t0 = mem32[t0]
 												if t0 == 3 then
-													// @loc desktop.hydro:1020
-													addr_stack @t0, frame.l40
+													// @loc desktop.hydro:1041
+													addr_stack @t0, frame.l44
 													t0 = smem32[t0 + 8]
 													r_s4 := t0
-													// @loc desktop.hydro:1021
-													addr_stack @t0, frame.l40
+													// @loc desktop.hydro:1042
+													addr_stack @t0, frame.l44
 													t0 = smem32[t0 + 12]
-													mem64[stack + frame.l49] = t0
-													// @loc desktop.hydro:1022
+													mem64[stack + frame.l53] = t0
+													// @loc desktop.hydro:1043
 													t0 = mem32[r_s0 + 2172]
 													if t0 == 2 then
-														// @loc desktop.hydro:1023
-														addr_stack @t0, frame.l40
+														// @loc desktop.hydro:1044
+														addr_stack @t0, frame.l44
 														t0 = smem32[t0 + 8]
 														a0 := t0
 														t0 = mem32[r_s0 + 2136]
@@ -5186,8 +5290,8 @@ contract _hydro_cb_576
 														t0 := r0
 														t0 = sext32(t0)
 														r_s4 := t0
-														// @loc desktop.hydro:1024
-														addr_stack @t0, frame.l40
+														// @loc desktop.hydro:1045
+														addr_stack @t0, frame.l44
 														t0 = smem32[t0 + 12]
 														a0 := t0
 														t0 = mem32[r_s0 + 2136]
@@ -5195,69 +5299,69 @@ contract _hydro_cb_576
 														invoke px_to_pt
 														t0 := r0
 														t0 = sext32(t0)
-														mem64[stack + frame.l49] = t0
+														mem64[stack + frame.l53] = t0
 													end
-													// @loc desktop.hydro:1026
+													// @loc desktop.hydro:1047
 													t0 := r_s4
 													mem32[r_s0 + 2140] = t0
-													// @loc desktop.hydro:1027
-													t0 = mem64[stack + frame.l49]
+													// @loc desktop.hydro:1048
+													t0 = mem64[stack + frame.l53]
 													mem32[r_s0 + 2144] = t0
-													// @loc desktop.hydro:1029
+													// @loc desktop.hydro:1050
 													r_s3 = 0
-													// @loc desktop.hydro:1030
-													addr_stack @t0, frame.l40
+													// @loc desktop.hydro:1051
+													addr_stack @t0, frame.l44
 													t0 = smem32[t0 + 16]
 													if t0 == 1 then
-														// @loc desktop.hydro:1031
+														// @loc desktop.hydro:1052
 														r_s3 = 1
 													else
-														// @loc desktop.hydro:1032
-														addr_stack @t0, frame.l40
+														// @loc desktop.hydro:1053
+														addr_stack @t0, frame.l44
 														t0 = smem32[t0 + 16]
 														if t0 == 3 then
-															// @loc desktop.hydro:1033
+															// @loc desktop.hydro:1054
 															r_s3 = 2
 														else
-															// @loc desktop.hydro:1034
-															addr_stack @t0, frame.l40
+															// @loc desktop.hydro:1055
+															addr_stack @t0, frame.l44
 															t0 = smem32[t0 + 16]
 															if t0 == 2 then
-																// @loc desktop.hydro:1035
+																// @loc desktop.hydro:1056
 																r_s3 = 3
 															end
 														end
 													end
-													// @loc desktop.hydro:1037
+													// @loc desktop.hydro:1058
 													if r_s3 ~= 0 then
-														// @loc desktop.hydro:1038
+														// @loc desktop.hydro:1059
 														t0 = 0
-														mem64[stack + frame.l51] = t0
-														// @loc desktop.hydro:1039
-														addr_stack @t0, frame.l40
+														mem64[stack + frame.l55] = t0
+														// @loc desktop.hydro:1060
+														addr_stack @t0, frame.l44
 														t0 = mem32[t0 + 4]
 														t0 &= 1
 														t0:32 := t0:32
 														if t0 ~= 0 then
-															// @loc desktop.hydro:1040
+															// @loc desktop.hydro:1061
 															t0 = 1
-															mem64[stack + frame.l51] = t0
-															// @loc desktop.hydro:1042
+															mem64[stack + frame.l55] = t0
+															// @loc desktop.hydro:1063
 															t0 := r_s1
 															t0 = mem32[t0 + 116]
 															if t0 ~= 0 then
-																// @loc desktop.hydro:1043
+																// @loc desktop.hydro:1064
 																a0 := r_s1
 																a1 = 0
 																invoke capi.milotic_set_backdrop
 															end
 														end
-														// @loc desktop.hydro:1046
+														// @loc desktop.hydro:1067
 														a0 := r_s1
 														a1 := r_s4
-														a2 = mem64[stack + frame.l49]
+														a2 = mem64[stack + frame.l53]
 														a3 := r_s3
-														t0 = mem64[stack + frame.l51]
+														t0 = mem64[stack + frame.l55]
 														if_abi win64_x64
 															mov [rsp + 32], @t0
 														elseif_arch x86_64
@@ -5268,7 +5372,7 @@ contract _hydro_cb_576
 														invoke capi.milotic_pointer_button
 														t0 := r0
 														t0:32 := t0:32
-														// @loc desktop.hydro:1047
+														// @loc desktop.hydro:1068
 														t0 := r_s0
 														mem64[stack + frame.e0] = t0
 														t0 := r_s2
@@ -5284,20 +5388,20 @@ contract _hydro_cb_576
 														invoke drain_ui_and_kahlua
 													end
 												else
-													// @loc desktop.hydro:1049
-													addr_stack @t0, frame.l40
+													// @loc desktop.hydro:1070
+													addr_stack @t0, frame.l44
 													t0 = mem32[t0]
 													if t0 == 4 then
-														// @loc desktop.hydro:1050
+														// @loc desktop.hydro:1071
 														a0 := r_s1
 														t0 = smem32[r_s0 + 2140]
 														a1 := t0
 														t0 = smem32[r_s0 + 2144]
 														a2 := t0
-														addr_stack @t0, frame.l40
+														addr_stack @t0, frame.l44
 														t0 = smem32[t0 + 12]
 														a3 := t0
-														addr_stack @t0, frame.l40
+														addr_stack @t0, frame.l44
 														t0 = smem32[t0 + 8]
 														if_abi win64_x64
 															mov [rsp + 32], @t0
@@ -5310,20 +5414,20 @@ contract _hydro_cb_576
 														t0 := r0
 														t0:32 := t0:32
 													else
-														// @loc desktop.hydro:1051
-														addr_stack @t0, frame.l40
+														// @loc desktop.hydro:1072
+														addr_stack @t0, frame.l44
 														t0 = mem32[t0]
 														if t0 == 1 then
-															// @loc desktop.hydro:1052
-															addr_stack @t0, frame.l40
+															// @loc desktop.hydro:1073
+															addr_stack @t0, frame.l44
 															t0 = smem32[t0 + 8]
 															a0 := t0
 															invoke evdev_to_hid
 															t0 := r0
 															t0:32 := t0:32
 															r_s3 := t0
-															// @loc desktop.hydro:1053
-															addr_stack @t0, frame.l40
+															// @loc desktop.hydro:1074
+															addr_stack @t0, frame.l44
 															t0 = smem32[t0 + 12]
 															t0:32 := t0:32
 															mem64[stack + frame.e0] = t0
@@ -5334,24 +5438,24 @@ contract _hydro_cb_576
 															t1 := t0
 															t0 = mem64[stack + frame.e0]
 															t0 &= t1
-															mem64[stack + frame.l53] = t0
-															// @loc desktop.hydro:1054
+															mem64[stack + frame.l57] = t0
+															// @loc desktop.hydro:1075
 															r_s4 = 0
-															// @loc desktop.hydro:1055
-															addr_stack @t0, frame.l40
+															// @loc desktop.hydro:1076
+															addr_stack @t0, frame.l44
 															t0 = mem32[t0 + 4]
 															t1 = 5
 															t0 &= t1
 															if t0 ~= 0 then
 																r_s4 = 1
 															end
-															// @loc desktop.hydro:1056
+															// @loc desktop.hydro:1077
 															if r_s3 ~= 0 then
-																// @loc desktop.hydro:1058
+																// @loc desktop.hydro:1079
 																a0 := r_s1
 																a1 := r_s3
 																a2 = 0
-																a3 = mem64[stack + frame.l53]
+																a3 = mem64[stack + frame.l57]
 																t0 := r_s4
 																if_abi win64_x64
 																	mov [rsp + 32], @t0
@@ -5363,7 +5467,7 @@ contract _hydro_cb_576
 																invoke capi.milotic_key
 																t0 := r0
 																t0:32 := t0:32
-																// @loc desktop.hydro:1059
+																// @loc desktop.hydro:1080
 																t0 := r_s0
 																mem64[stack + frame.e0] = t0
 																t0 := r_s2
@@ -5379,17 +5483,17 @@ contract _hydro_cb_576
 																invoke drain_ui_and_kahlua
 															end
 														else
-															// @loc desktop.hydro:1061
-															addr_stack @t0, frame.l40
+															// @loc desktop.hydro:1082
+															addr_stack @t0, frame.l44
 															t0 = mem32[t0]
 															if t0 == 10 then
-																// @loc desktop.hydro:1062
-																addr_stack @t0, frame.l40
+																// @loc desktop.hydro:1083
+																addr_stack @t0, frame.l44
 																t0 = smem32[t0 + 8]
 																t0:32 := t0:32
 																r_s3 := t0
-																// @loc desktop.hydro:1063
-																addr_stack @t0, frame.l40
+																// @loc desktop.hydro:1084
+																addr_stack @t0, frame.l44
 																t0 = smem32[t0 + 12]
 																t0:32 := t0:32
 																mem64[stack + frame.e0] = t0
@@ -5401,20 +5505,20 @@ contract _hydro_cb_576
 																t0 = mem64[stack + frame.e0]
 																t0 &= t1
 																r_s4 := t0
-																// @loc desktop.hydro:1064
+																// @loc desktop.hydro:1085
 																if r_s3 >=u 32 then
-																	// @loc desktop.hydro:1066
+																	// @loc desktop.hydro:1087
 																	if r_s3 ~= 32 then
-																		goto .L155
+																		goto .L156
 																	end
 																	a0 := r_s1
 																	invoke is_text_input_focused
 																	t0 := r0
 																	if t0 == 0 then
-																		goto .L154
+																		goto .L155
 																	end
-																	.L155:
-																	// @loc desktop.hydro:1067
+																	.L156:
+																	// @loc desktop.hydro:1088
 																	a0 := r_s1
 																	a1 = 0
 																	a2 := r_s3
@@ -5430,7 +5534,7 @@ contract _hydro_cb_576
 																	invoke capi.milotic_key
 																	t0 := r0
 																	t0:32 := t0:32
-																	// @loc desktop.hydro:1068
+																	// @loc desktop.hydro:1089
 																	t0 := r_s0
 																	mem64[stack + frame.e0] = t0
 																	t0 := r_s2
@@ -5444,7 +5548,7 @@ contract _hydro_cb_576
 																	a1 = mem64[stack + frame.e1]
 																	a2 = mem64[stack + frame.e2]
 																	invoke drain_ui_and_kahlua
-																	.L154:
+																	.L155:
 																end
 															end
 														end
@@ -5458,12 +5562,12 @@ contract _hydro_cb_576
 						end
 					end
 				end
-				goto .L142
-				.L143:
-				// @loc desktop.hydro:1074
-				t0 = mem64[stack + frame.l41]
+				goto .L143
+				.L144:
+				// @loc desktop.hydro:1095
+				t0 = mem64[stack + frame.l45]
 				if t0 ~= 0 then
-					// @loc desktop.hydro:1075
+					// @loc desktop.hydro:1096
 					t0 := r_s0
 					mem64[stack + frame.e0] = t0
 					t0 := r_s2
@@ -5477,21 +5581,21 @@ contract _hydro_cb_576
 					a1 = mem64[stack + frame.e1]
 					a2 = mem64[stack + frame.e2]
 					invoke drain_ui_and_kahlua
-					// @loc desktop.hydro:1076
+					// @loc desktop.hydro:1097
 					a0 := r_s2
 					a1 = 256
 					invoke kapi.milotic_kahlua_gc_step
 					t0 := r0
 					t0 = sext32(t0)
 				end
-				goto .L124
-				.L125:
-				// @loc desktop.hydro:1081
+				goto .L125
+				.L126:
+				// @loc desktop.hydro:1102
 				t0 := r_s0
 				a0 := t0
 				invoke oswin.close
 				t0 := r0
-				// @loc desktop.hydro:1082
+				// @loc desktop.hydro:1103
 				t0 = mem64[r_s0 + 2112]
 				if t0 ~= 0 then
 					t0 = mem64[r_s0 + 2112]
@@ -5501,7 +5605,7 @@ contract _hydro_cb_576
 					invoke osvm.free
 					t0 := r0
 				end
-				// @loc desktop.hydro:1083
+				// @loc desktop.hydro:1104
 				t0 = mem64[r_s0 + 2216]
 				if t0 ~= 0 then
 					t0 = mem64[r_s0 + 2216]
@@ -5511,7 +5615,7 @@ contract _hydro_cb_576
 					invoke osvm.free
 					t0 := r0
 				end
-				// @loc desktop.hydro:1084
+				// @loc desktop.hydro:1105
 				t0 = mem64[r_s0 + 2240]
 				if t0 ~= 0 then
 					t0 = mem64[r_s0 + 2240]
@@ -5521,19 +5625,28 @@ contract _hydro_cb_576
 					invoke osvm.free
 					t0 := r0
 				end
-				// @loc desktop.hydro:1085
-				a0 = mem64[stack + frame.l16]
-				t0 = mem64[stack + frame.l15]
+				// @loc desktop.hydro:1106
+				t0 = mem64[stack + frame.l20]
+				if t0 ~= 0 then
+					a0 = mem64[stack + frame.l20]
+					t0 = mem64[stack + frame.l21]
+					a1 := t0
+					invoke osvm.jit_free
+					t0 := r0
+				end
+				// @loc desktop.hydro:1107
+				a0 = mem64[stack + frame.l17]
+				t0 = mem64[stack + frame.l16]
 				a1 := t0
 				invoke osvm.free
 				t0 := r0
-				// @loc desktop.hydro:1086
+				// @loc desktop.hydro:1108
 				a0 = mem64[stack + frame.l2]
 				t0 = mem64[stack + frame.l1]
 				a1 := t0
 				invoke osvm.free
 				t0 := r0
-				// @loc desktop.hydro:1087
+				// @loc desktop.hydro:1109
 				r0 = 0
 				.L99:
 			end
@@ -5543,41 +5656,43 @@ contract _hydro_cb_576
 	end
 
 	region rodata
-	_hstr_3261:
+	_hstr_3267:
 		byte "--native-chrome", 0
-	_hstr_3265:
+	_hstr_3271:
 		byte "--ssd", 0
-	_hstr_3276:
+	_hstr_3282:
+		byte "--no-jit", 0
+	_hstr_3291:
 		byte "--csd", 0
-	_hstr_3286:
+	_hstr_3301:
 		byte "--pantheon", 0
-	_hstr_3296:
+	_hstr_3311:
 		byte "--macos-csd", 0
-	_hstr_3306:
+	_hstr_3321:
 		byte "--win-csd", 0
-	_hstr_3316:
+	_hstr_3331:
 		byte "--light", 0
-	_hstr_3330:
+	_hstr_3345:
 		byte "--dark", 0
-	_hstr_3344:
+	_hstr_3359:
 		byte "--headless-ppm", 0
-	_hstr_3366:
+	_hstr_3381:
 		byte "--fonts", 0
-	_hstr_3388:
+	_hstr_3403:
 		byte "--icons", 0
-	_hstr_3410:
+	_hstr_3425:
 		byte "--width", 0
-	_hstr_3442:
+	_hstr_3457:
 		byte "--height", 0
 	end
 	// @hydro-provenance v1
 	// @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
-	// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=f2b7cefb9dab334784de535bc57f7e1d4c663960cb05e691a92c4fede115470e
-	// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=374a1233b62bf3ad87907d07b6e162a1e9e05a25fb7ef0c23b830ce7980d410b
-	// @hydro-input kind=hydro path=desktop.hydro ver=0.0.0 blake3=9477e1605292a12a68531f8e443e64b84d01dd33a2b5bb864ce9c44618822cf5
+	// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=9efc594ce30574976396d5e153e847ced9f589757914524855ad1edbb70d7747
+	// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd
+	// @hydro-input kind=hydro path=desktop.hydro ver=0.0.0 blake3=2d8f3fa9f56b16a17cd8dbab6c5e475d6a731699801fd007d52877e7f496b1f5
 	// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
-	// @hydro-input kind=hydro path=kahlua/bridge.hydro ver=0.0.0 blake3=76c03d2a120f793943f281ab2a706b6ea97165d549f2096f2e8e2b00d336974a
-	// @hydro-input kind=hydro path=kahlua/c_kahlua_api.hydro ver=0.0.0 blake3=c2e11e8b13d287bb60a4bd1973945528c2300ababc001d28f8d024944ab90798
+	// @hydro-input kind=hydro path=kahlua/bridge.hydro ver=0.0.0 blake3=524c86a0edca8d262fc0b5ad9cc63671af4a32c771fea57ccbd659747901338d
+	// @hydro-input kind=hydro path=kahlua/c_kahlua_api.hydro ver=0.0.0 blake3=bf4e5e2776e8a825633c76b5e1f20804cd33cf75cef421bd12ad52621747369b
 	// @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=8f13bb50407a56546c1b9087cf91408f872cd30f525c421a6b26e5df46825ae2
 	// @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=789d1bbb29113f5c8acb1d267a70fd9b41a9be0227c41be50bb0a9a06622339f
 	// @hydro-input kind=asm path=kahlua/disasm.asm ver=0.0.0 blake3=499fed9c496a20fe9069b4b3db9e1b95a6f6a347f8c3e68931739bf4b67fbb91
@@ -5590,9 +5705,10 @@ contract _hydro_cb_576
 	// @hydro-input kind=asm path=kahlua/vm_loop.asm ver=0.0.0 blake3=d83ea30157c4135fd0912f28fcaa8db192f50dcbd090d8cd6fefb9c3837f100b
 	// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
 	// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
-	// @hydro-input kind=asm path=os_bridge.asm ver=0.0.0 blake3=1212b13e1fa063fae72d7b7fa2539b797dc00d0ca4f661ba89e74441af909898
+	// @hydro-input kind=asm path=os_bridge.asm ver=1.0.0 blake3=d1094e69344b149d30d49d178d1b57b222418578b2766a115e41f9ff892f87e1
 	// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f4b866420a1e848f3f4db0d466710aa8e968967f728774b84ac88b40be7156c5
 	// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
+	// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=caa3c7e4456d014042335f73eb0b476682d32e430bb3f1e8b8c10824e91a2e4a
 	// @hydro-input kind=asm path=std/abi/linux.asm ver=1.0.0 blake3=b8accf3457a884b8adb78f5ce6ca669439c433d749124100f874e0bc5f4ac6a9
 	// @hydro-input kind=asm path=std/abi/wayland.asm ver=1.0.0 blake3=bf47fe27a036efcf76e7722331f4501c4bad25ad4d40b5e5e547f802908cfc08
 	// @hydro-input kind=asm path=std/abi/window.asm ver=1.0.0 blake3=082fb79f0bb47d38b05fab4700e1f352bec9aef252b6b3d21cd57db78b92cf30
@@ -5617,10 +5733,11 @@ contract _hydro_cb_576
 	// @hydro-input kind=asm path=std/os/window.asm ver=1.0.0 blake3=31c2a9c817e9727001c8dea51b76bc9e5d37fc82efb25fd7b80a843f96f93b5c
 	// @hydro-input kind=asm path=std/os/x11.asm ver=1.0.0 blake3=1bc00d5f52616824f602c4cbcfd43718e3d96c9fa6944de5dddcfb1286c8c097
 	// @hydro-input kind=asm path=std/parse.asm ver=1.0.0 blake3=36cc28a9042243f4292129a1d21504cf468a97901525d5f41ecc967527bf40e1
+	// @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 	// @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 	// @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-	// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=ced974e245821227a5e06638b1a731a96b8f20e973079825e93ebfac5d246a91
-	// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=ee4241d13e3084bad541280061134a14b67c2b8f055ab2e2dfc26d09e3cf7d6b
+	// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=80977acc7410ddc35a47f120314997316963577aabeb430a93f65999340e887d
+	// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
 	// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 	// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 	// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415

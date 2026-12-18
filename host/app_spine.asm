@@ -9,10 +9,12 @@
 
 import "std/host_exe.asm" as host
 import "std/mem.asm" as mem
+import "std/simd/cpu.asm" as scpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
 import "std/gfx/png.asm" as png
 import "std/gfx/blit.asm" as blit
+import "../simd_ops.asm" as simd_ops
 import "std/abi/window.asm" as wabi
 import "std/os/window.asm" as oswin
 import "std/os/time.asm" as ostime
@@ -53,6 +55,7 @@ import "../c_api.asm" as capi
 import "kahlua/lib.asm" as klua
 import "../kahlua/bridge.asm" as mbridge
 import "../kahlua/c_kahlua_api.asm" as kapi
+import "./os_bridge.asm" as osbridge
 import "./desktop.asm" as desktop
 
 ORG_BASE  = host.ORG_BASE
@@ -522,9 +525,17 @@ region text, align=16
 	end
 
 	emit mem.text
+	emit scpu.text
+	emit simd_ops.text
+	if_arch x86_64
+		emit simd_ops.text_dispatch
+		emit simd_ops.text_avx2
+	end
 	emit blit.text
 	emit ostime.text
 	emit osvm.text
+	emit osvm.text_jit
+	emit osbridge.text
 	emit osfs.text
 	emit osrand.text
 	emit oswin.text
@@ -598,6 +609,9 @@ region text, align=16
 	emit mbridge.rodata
 	align 16
 	emit kapi.text
+	align 16
+	emit kapi.rodata
+	align 16
 	emit desktop.text
 	emit deflate.text
 	emit codec.text
@@ -616,6 +630,7 @@ _sp_sys_css_end:
 	emit deflate.rodata
 	emit codec.rodata
 	emit png.rodata
+	emit simd_ops.rodata
 	emit desktop.rodata
 end
 

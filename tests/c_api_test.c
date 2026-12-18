@@ -1456,6 +1456,105 @@ static void test_chrome_controls_header_scheme_and_stripes(void) {
     report_suite("C11. Window Controls, HeaderBar Scheme Tinting & Angled Node Stripes");
 }
 
+static uint32_t swizzle_argb_rgba_u32(uint32_t p) {
+    return (p & 0xFF00FF00u) | ((p & 0xFFu) << 16) | ((p >> 16) & 0xFFu);
+}
+
+static void test_simd_swizzle_edge_widths(void) {
+    static const char *SIMD_UIML =
+        "<window title=\"Swizzle\" width=\"64\" height=\"16\">\n"
+        "  <box class=\"content-area\">\n"
+        "    <label class=\"title-2\">Swizzle</label>\n"
+        "  </box>\n"
+        "</window>\n";
+    size_t fp = milotic_footprint(NULL);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "c12 alloc arena");
+    milotic_ctx_t *ctx = milotic_init(arena, fp, NULL);
+    CHECK(ctx != NULL, "c12 init");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "c12 default css");
+    CHECK(milotic_load_uiml(ctx, SIMD_UIML, 0, NULL) == MILOTIC_OK, "c12 uiml");
+    milotic_set_reduce_motion(ctx, 1);
+    (void)milotic_tick(ctx, 64, 16, 1000000000ULL);
+
+    const int widths[] = { 1, 2, 3, 4, 7, 8, 15, 16, 31, 32, 33 };
+    const int h = 5;
+    for (size_t wi = 0; wi < sizeof(widths) / sizeof(widths[0]); wi++) {
+        int w = widths[wi];
+        int stride = w + 3; /* deliberately unaligned row stride */
+        size_t cells = (size_t)stride * (size_t)h;
+        size_t raw_cells = cells + 11;
+        uint32_t *ref_raw = (uint32_t *)malloc(raw_cells * sizeof(uint32_t));
+        uint32_t *test_raw = (uint32_t *)malloc(raw_cells * sizeof(uint32_t));
+        CHECK(ref_raw != NULL && test_raw != NULL, "c12 alloc buffers");
+        for (size_t i = 0; i < raw_cells; i++) {
+            ref_raw[i] = 0xA5A5A5A5u;
+            test_raw[i] = 0x5A5A5A5Au;
+        }
+        size_t off = (wi % 3u) + 1u; /* 1..3 pixel offset -> 4/8/12 byte unaligned */
+        uint32_t *test = test_raw + off;
+
+        CHECK(milotic_paint(ctx, ref_raw, w, h, stride) >= 1, "c12 paint ARGB ref");
+        CHECK(milotic_paint_rgba(ctx, test, w, h, stride) >= 1, "c12 paint_rgba swizzle");
+
+        for (size_t i = 0; i < off; i++) {
+            CHECK(test_raw[i] == 0x5A5A5A5Au, "c12 guard before unaligned base");
+        }
+        for (size_t i = off + cells; i < raw_cells; i++) {
+            CHECK(test_raw[i] == 0x5A5A5A5Au, "c12 guard after row block");
+        }
+        for (int y = 0; y < h; y++) {
+            size_t row = (size_t)y * (size_t)stride;
+            for (int x = 0; x < w; x++) {
+                uint32_t a = ref_raw[row + (size_t)x];
+                uint32_t got = test[row + (size_t)x];
+                CHECK(got == swizzle_argb_rgba_u32(a),
+                      "c12 RGBA swizzle matches ARGB byte-swap");
+            }
+            for (int x = w; x < stride; x++) {
+                CHECK(test[row + (size_t)x] == 0x5A5A5A5Au,
+                      "c12 stride gap untouched");
+            }
+        }
+        /* Also verify unique-per-pixel rainbow values via paint_over_rgba (catches any SIMD lane-duplication bugs!) */
+        for (int y = 0; y < h; y++) {
+            size_t row = (size_t)y * (size_t)stride;
+            for (int x = 0; x < w; x++) {
+                uint32_t uniq = (0x80u << 24) |
+                                (((uint32_t)(x * 17 + y * 31 + 3) & 0xFFu) << 16) |
+                                (((uint32_t)(x * 7 + y * 13 + 9) & 0xFFu) << 8) |
+                                ((uint32_t)(x * 23 + y * 5 + 19) & 0xFFu);
+                ref_raw[row + (size_t)x] = uniq;
+                test[row + (size_t)x] = swizzle_argb_rgba_u32(uniq);
+            }
+        }
+        CHECK(milotic_paint_over(ctx, ref_raw, w, h, stride) >= 1, "c12 paint_over ARGB rainbow");
+        CHECK(milotic_paint_over_rgba(ctx, test, w, h, stride) >= 1, "c12 paint_over_rgba rainbow");
+        for (int y = 0; y < h; y++) {
+            size_t row = (size_t)y * (size_t)stride;
+            for (int x = 0; x < w; x++) {
+                uint32_t a = ref_raw[row + (size_t)x];
+                uint32_t got = test[row + (size_t)x];
+                CHECK(got == swizzle_argb_rgba_u32(a),
+                      "c12 unique-per-pixel rainbow RGBA swizzle matches ARGB");
+            }
+        }
+        free(ref_raw);
+        free(test_raw);
+    }
+
+    /* Width 0 must be a total no-op and never touch pixel memory. */
+    uint32_t zero_buf[8];
+    for (int i = 0; i < 8; i++) zero_buf[i] = 0x12345678u;
+    CHECK(milotic_paint_rgba(ctx, zero_buf, 0, 4, 4) == 0, "c12 width 0 returns 0");
+    for (int i = 0; i < 8; i++) {
+        CHECK(zero_buf[i] == 0x12345678u, "c12 width 0 leaves memory untouched");
+    }
+
+    free(arena);
+    report_suite("C12. SIMD ARGB<->RGBA Swizzle Edge Widths (0..33) & Unaligned Strides/Offsets");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -1472,6 +1571,7 @@ int main(int argc, char **argv) {
     test_non_button_event_handlers();
     test_custom_hardware_cursors();
     test_chrome_controls_header_scheme_and_stripes();
+    test_simd_swizzle_edge_widths();
 
     free(icons);
     free(fonts);

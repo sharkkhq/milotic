@@ -4,6 +4,7 @@
 
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
+import "std/simd/scan.asm" as scan
 import "./types.hydro" as types
 
 // Built-in dynamic semantic token IDs (stored in ColorRef._p0)
@@ -156,12 +157,30 @@ region text
                 advance(p)
                 advance(p)
                 local closed: bool = false
+                local packed: u32 = ('*' as u32) | ((13 as u32) << 8) | ((10 as u32) << 16)
                 while p.pos + 1 < p.len do
-                    if p.src[p.pos] == 13 then
+                    local rem: u64 = (p.len - p.pos) - 1
+                    local idx, found = scan.find_byte3(&p.src[p.pos], rem as usize, packed)
+                    if not found then
+                        p.pos += rem
+                        p.col += rem as u32
+                        break
+                    end
+                    local skip: u64 = idx as u64
+                    if skip > 0 then
+                        p.pos += skip
+                        p.col += skip as u32
+                    end
+                    local c: u8 = p.src[p.pos]
+                    if c == 13 then
                         p.err = types.ERR_BARE_CR
                         return false
                     end
-                    if p.src[p.pos] == '*' and p.src[p.pos + 1] == '/' then
+                    if c == 10 then
+                        advance(p)
+                        continue
+                    end
+                    if p.src[p.pos + 1] == '/' then
                         advance(p)
                         advance(p)
                         closed = true

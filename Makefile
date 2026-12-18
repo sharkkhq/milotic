@@ -17,6 +17,7 @@ _HYDRO_LOCAL := $(firstword $(abspath $(wildcard \
 SAPPHIRE      ?= $(if $(_SAPPHIRE_LOCAL),$(_SAPPHIRE_LOCAL),$(shell command -v sapphire 2>/dev/null || echo sapphire))
 HYDRO         ?= $(if $(_HYDRO_LOCAL),$(_HYDRO_LOCAL),$(shell command -v hydro 2>/dev/null || echo hydro))
 SAPPHIRE_ROOT ?= $(patsubst %/,%,$(dir $(SAPPHIRE)))
+SAPPHIRE_OPT  ?= safe
 
 # Auto-discover sharkkhq/gfx, sharkkhq/vex, and optional sharkkhq/kahlua
 _GFX_LOCAL := $(firstword $(abspath $(wildcard \
@@ -57,7 +58,7 @@ INC_FLAGS  := -I $(INC_STAGE) -I $(SAPPHIRE_ROOT)
 KINC_STAGE := $(BUILD_DIR)/inc/kahlua
 
 HYDRO_SRCS        := types.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
-ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm)
+ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm
 KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
 HOST_HYDRO_SRCS   := host/desktop.hydro
@@ -112,7 +113,7 @@ hydro-host: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS)
 
 $(LIB_OBJ): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ c_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(LIB_A): $(LIB_OBJ)
@@ -125,21 +126,21 @@ lib: $(LIB_A) $(LIB_SO)
 
 $(OBJ_X64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ c_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(OBJ_ARM64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ c_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(OBJ_DARWIN_X64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ c_abi.asm
 
 $(OBJ_WIN64_A64): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ c_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ c_abi.asm
 
 lib-all: $(OBJ_X64) $(OBJ_ARM64) $(OBJ_DARWIN_X64) $(OBJ_WIN64_A64) $(LIB_A) $(LIB_SO)
 
@@ -147,7 +148,7 @@ lib-all: $(OBJ_X64) $(OBJ_ARM64) $(OBJ_DARWIN_X64) $(OBJ_WIN64_A64) $(LIB_A) $(L
 
 $(KLIB_OBJ): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(KLIB_A): $(KLIB_OBJ)
@@ -160,21 +161,21 @@ kahlua: $(KLIB_A) $(KLIB_SO)
 
 $(KOBJ_X64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(KOBJ_ARM64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(KOBJ_DARWIN_X64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
 
 $(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/system.css kahlua/sdk_ui.lua | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ kahlua/c_kahlua_abi.asm
 
 kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
@@ -212,16 +213,16 @@ $(BUILD_DIR)/desktop_app.kbc: examples/desktop_app/app.lua
 
 desktop-app: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(BUILD_DIR)/sdk_ui.kbc $(BUILD_DIR)/desktop_app.kbc | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio examples/desktop_app/main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target $(HOST_TARGET) $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio examples/desktop_app/main.asm
 	chmod +x $(BUILD_DIR)/milotic_studio
 
 desktop-app-all: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(BUILD_DIR)/sdk_ui.kbc $(BUILD_DIR)/desktop_app.kbc | $(KINC_STAGE)
 	@mkdir -p $(BUILD_DIR)
-	$(SAPPHIRE) build --target sysv_x64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_sysv_x64 examples/desktop_app/main.asm
-	$(SAPPHIRE) build --target aapcs64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_aapcs64 examples/desktop_app/main.asm
-	$(SAPPHIRE) build --target darwin_a64 --sign-macho $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_darwin_a64 examples/desktop_app/main.asm
-	$(SAPPHIRE) build --target darwin_x64 --sign-macho $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_darwin_x64 examples/desktop_app/main.asm
-	$(SAPPHIRE) build --target win64_a64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_win64_a64.exe examples/desktop_app/main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target sysv_x64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_sysv_x64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target aapcs64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_aapcs64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target darwin_a64 --sign-macho $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_darwin_a64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target darwin_x64 --sign-macho $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_darwin_x64 examples/desktop_app/main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target win64_a64 $(INC_FLAGS) -o $(BUILD_DIR)/milotic_studio_win64_a64.exe examples/desktop_app/main.asm
 	chmod +x $(BUILD_DIR)/milotic_studio_sysv_x64 $(BUILD_DIR)/milotic_studio_aapcs64
 
 test-desktop: desktop-app-all

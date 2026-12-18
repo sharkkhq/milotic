@@ -3,6 +3,7 @@
 // Freestanding, zero hidden heap allocations, pure integer, dual-arch portable (`sysv_x64` + `aapcs64`).
 
 import "std/gfx/blit.asm" as blit
+import "std/simd/mem.asm" as smem
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/font.asm" as font
@@ -1430,6 +1431,9 @@ region text
     export function bytes_equal(a: *const u8, a_len: u64, b: *const u8, b_len: u64): bool
         if a_len ~= b_len then
             return false
+        end
+        if a_len >= 16 then
+            return smem.eq(a, b, a_len as usize)
         end
         for i in 0 ..< a_len do
             if a[i] ~= b[i] then

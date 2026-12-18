@@ -10,6 +10,7 @@ import "user/lib/gfx/font.asm" as font
 import "./types.hydro" as types
 import "./render.hydro" as ren
 import "./milotic.hydro" as milotic
+import "./simd_ops.asm" as simd_ops
 
 // Sensible default arena limits when MiloticLimits == NULL or a field is 0
 export const DEF_MAX_NODES: u32        = 1024
@@ -596,19 +597,9 @@ region text
     end
 
     function swizzle_argb_to_rgba_rect(pixels: *u32, stride: u64, x0: i32, y0: i32, x1: i32, y1: i32)
-        local py: i32 = y0
-        while py < y1 do
-            local row: u64 = (py as u64) * stride
-            local px: i32 = x0
-            while px < x1 do
-                local p: u32 = pixels[row + (px as u64)]
-                local r: u32 = (p >> 16) & 0xFF
-                local b: u32 = p & 0xFF
-                pixels[row + (px as u64)] = (p & 0xFF00FF00) | (b << 16) | r
-                px += 1
-            end
-            py += 1
-        end
+        if x1 <= x0 or y1 <= y0 then return end
+        local start: u64 = (y0 as u64) * stride + (x0 as u64)
+        simd_ops.swizzle_argb_rgba_rect(&pixels[start], stride, (x1 - x0) as u64, (y1 - y0) as u64)
     end
 
     function paint_impl(ctx: *MiloticCtx, pixels: *u32, width_px: i32, height_px: i32, stride_px: i32, flags: u32): u32
