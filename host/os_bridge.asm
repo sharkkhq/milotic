@@ -54,18 +54,34 @@ end
 region text, align=16
 
 jit_write_begin_addr:
+if_abi darwin
+	do
+		let r0 @ abi.ret0
+		r0 = 0
+		ret
+	end
+else
 	do
 		let r0 @ abi.ret0
 		addr @r0, _jit_write_begin_cb
 		ret
 	end
+end
 
 jit_seal_addr:
+if_abi darwin
+	do
+		let r0 @ abi.ret0
+		r0 = 0
+		ret
+	end
+else
 	do
 		let r0 @ abi.ret0
 		addr @r0, _jit_seal_cb
 		ret
 	end
+end
 
 align 16
 _jit_write_begin_cb:

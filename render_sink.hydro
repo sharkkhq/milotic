@@ -11,6 +11,7 @@ import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
+import "./simd_ops.asm" as simd_ops
 import "./types.hydro" as types
 
 export struct NineSliceSpec
@@ -284,9 +285,38 @@ region text
         end
     end
 
+    function simd_fill_opaque_rect(s: *blit.BlitSurface, x: i32, y: i32, w: i32, h: i32, argb: u32)
+        if (s as u64) == 0 or (s.pixels as u64) == 0 or w <= 0 or h <= 0 then return end
+        local cx0: i32 = i32_max(x, i32_max(0, s.clip_x0))
+        local cy0: i32 = i32_max(y, i32_max(0, s.clip_y0))
+        local cx1: i32 = i32_min(x + w, i32_min(s.width as i32, s.clip_x1))
+        local cy1: i32 = i32_min(y + h, i32_min(s.height as i32, s.clip_y1))
+        if cx1 <= cx0 or cy1 <= cy0 then return end
+        local rw: u64 = (cx1 - cx0) as u64
+        local rh: u64 = (cy1 - cy0) as u64
+        local pixels: *u32 = s.pixels as *u32
+        local stride: u64 = s.stride_px as u64
+        local start: u64 = (cy0 as u64) * stride + (cx0 as u64)
+        if rw * rh < 64 then
+            for py in 0 ..< rh do
+                local ro: u64 = start + py * stride
+                for px in 0 ..< rw do
+                    pixels[ro + px] = argb
+                end
+            end
+            return
+        end
+        local dims: u64 = rw | (rh << 32)
+        simd_ops.fill_u32_rect(&pixels[start], stride, dims, argb)
+    end
+
     export function draw_rounded_box(ctx: *const types.PaintContext, spec: *const surf.RoundedBoxSpec)
         if not valid(ctx) or (spec as u64) == 0 then return end
         if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            if spec.radius_px <= 0 and spec.fill_top == spec.fill_bottom and ((spec.fill_top >> 24) & 0xFF) == 0xFF then
+                simd_fill_opaque_rect(ctx.surface, spec.x, spec.y, spec.width, spec.height, spec.fill_top)
+                return
+            end
             surf.draw_rounded_box(ctx.surface, spec)
             return
         end
@@ -389,6 +419,10 @@ region text
     export function draw_bordered_box(ctx: *const types.PaintContext, spec: *const surf.RoundedBoxSpec)
         if not valid(ctx) or (spec as u64) == 0 then return end
         if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            if spec.radius_px <= 0 and spec.fill_top == spec.fill_bottom and ((spec.fill_top >> 24) & 0xFF) == 0xFF and ((spec.border_color >> 24) & 0xFF) == 0 and ((spec.highlight_color >> 24) & 0xFF) == 0 then
+                simd_fill_opaque_rect(ctx.surface, spec.x, spec.y, spec.width, spec.height, spec.fill_top)
+                return
+            end
             surf.draw_bordered_box(ctx.surface, spec)
             return
         end
@@ -432,6 +466,11 @@ region text
     export function draw_bordered_box_ex(ctx: *const types.PaintContext, spec: *const surf.CornerBoxSpec)
         if not valid(ctx) or (spec as u64) == 0 then return end
         if ctx.backend_kind ~= types.RENDER_BACKEND_GPU_QUADS then
+            local bevel_mask_cpu: u32 = (surf.BOX_FLAG_OUTSET_BEVEL | surf.BOX_FLAG_INSET_RIM) as u32
+            if spec.radius_tl <= 0 and spec.radius_tr <= 0 and spec.radius_br <= 0 and spec.radius_bl <= 0 and spec.fill_top_argb == spec.fill_bottom_argb and ((spec.fill_top_argb >> 24) & 0xFF) == 0xFF and (spec.border_width_px == 0 or ((spec.border_argb >> 24) & 0xFF) == 0) and ((spec.inner_highlight_argb >> 24) & 0xFF) == 0 and ((spec.border_sides_mask & bevel_mask_cpu) == 0) then
+                simd_fill_opaque_rect(ctx.surface, spec.x, spec.y, spec.width, spec.height, spec.fill_top_argb)
+                return
+            end
             surf.draw_bordered_box_ex(ctx.surface, spec)
             return
         end

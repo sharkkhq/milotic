@@ -1,0 +1,320 @@
+// tests/bifrost_milotic_main.asm — Standalone Bifrost Ergo + Milotic Verification Harness
+// Supports:
+//   - Default: Bifrost CPU SIMD (`cpu_x64_sse2` / `cpu_x64_avx2` / `cpu_a64_neon`)
+//   - `-D USE_AMD_GPU=1`: Live AMD RDNA2 hardware GPU (`VALIDATE_PM4 | REQUIRE_GFX`)
+
+import "std/elf64_exe.asm" as elf
+import "std/mem.asm" as smem
+import "std/simd/mem.asm" as simd_mem
+import "std/simd/scan.asm" as sscan
+import "std/simd/cpu.asm" as scpu
+import "std/enc/codec.asm" as codec
+import "std/compress/deflate.asm" as deflate
+import "std/gfx/png.asm" as png
+import "std/gfx/blit.asm" as blit
+import "std/os/linux.asm" as lnx
+import "std/os/proc.asm" as osproc
+import "std/os/vm.asm" as osvm
+import "std/fmt.asm" as fmt
+import "std/bifrost/types.asm" as bt
+import "std/bifrost/bifrost.asm" as bf
+import "std/bifrost/auto.asm" as bfa
+import "std/bifrost/ui2d.asm" as ui2d
+import "std/gpu/cpu/abi.asm" as cabi
+import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/motion.asm" as motion
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "user/vex/vector.asm" as vec
+import "../simd_ops.asm" as simd_ops
+import "../types.asm" as mtypes
+import "../render_sink.asm" as msink
+import "../uiml.asm" as muiml
+import "../css.asm" as mcss
+import "../layout.asm" as mlay
+import "../desktop_preview.asm" as mprev
+import "../render.asm" as mren
+import "../milotic.asm" as milotic
+import "../c_api.asm" as capi
+import "../bifrost/milotic_shaders.asm" as msh
+import "../bifrost/renderer.asm" as bfren
+import "./bifrost_milotic_rt.asm" as rt
+
+if_gpu cpu_x64_avx2
+	AOT_ISA_ID = cabi.CPU_ISA_AVX2
+elseif_gpu cpu_a64_neon
+	AOT_ISA_ID = cabi.CPU_ISA_NEON
+else
+	AOT_ISA_ID = cabi.CPU_ISA_SSE2
+end
+
+org 0x400000
+emit elf.wx(entry=_start, text_end=text_end, mem_end=bss_end)
+
+align 4
+_print_kv_hex:
+	do
+		let lp @ abi.s0, ll @ abi.s1, val @ abi.s2
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, t0 @ abi.t0, r0 @ abi.ret0
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(buf: u8[32]), align 16
+			lp := a0
+			ll := a1
+			val := a2
+			a0 = 1
+			a1 := lp
+			a2 := ll
+			invoke lnx.write_all
+			addr_stack @a0, frame.buf
+			a1 = 32
+			a2 := val
+			invoke fmt.u64_hex
+			a2 := r0
+			addr_stack @a1, frame.buf
+			t0 = 10
+			mem8[a1 + a2] = t0:32
+			a2 += 1
+			a0 = 1
+			invoke lnx.write_all
+		end
+		ret
+	end
+
+if_gpu amd_rdna2
+align 4
+_fill_shader_args:
+	do
+		let a0 @ abi.arg0, t0 @ abi.t0
+		t0:32 = bt.BackendKind.AUTO
+		mem32[a0 + rt.BifrostTestArgs.kind] = t0:32
+		t0:32 = bt.Power.LOW
+		mem32[a0 + rt.BifrostTestArgs.power] = t0:32
+		t0:32 = bt.DeviceFlags.VALIDATE_PM4 | bt.DeviceFlags.REQUIRE_GFX
+		mem32[a0 + rt.BifrostTestArgs.flags] = t0:32
+
+		addr @t0, sh_vs
+		mem64[a0 + rt.BifrostTestArgs.vs + bt.Program.code_ptr] = t0
+		movi @t0, sh_vs.SIZE
+		mem64[a0 + rt.BifrostTestArgs.vs + bt.Program.code_bytes] = t0
+		movi @t0, sh_vs.FULLREGS
+		mem32[a0 + rt.BifrostTestArgs.vs + bt.Program.full_regs] = t0:32
+		movi @t0, sh_vs.CONSTVEC4S
+		mem32[a0 + rt.BifrostTestArgs.vs + bt.Program.const_vec4s] = t0:32
+
+		addr @t0, sh_fs
+		mem64[a0 + rt.BifrostTestArgs.fs + bt.Program.code_ptr] = t0
+		movi @t0, sh_fs.SIZE
+		mem64[a0 + rt.BifrostTestArgs.fs + bt.Program.code_bytes] = t0
+		movi @t0, sh_fs.FULLREGS
+		mem32[a0 + rt.BifrostTestArgs.fs + bt.Program.full_regs] = t0:32
+		movi @t0, sh_fs.CONSTVEC4S
+		mem32[a0 + rt.BifrostTestArgs.fs + bt.Program.const_vec4s] = t0:32
+		ret
+	end
+else
+align 4
+_fill_shader_args:
+	do
+		let a0 @ abi.arg0, t0 @ abi.t0
+		t0:32 = bt.BackendKind.CPU
+		mem32[a0 + rt.BifrostTestArgs.kind] = t0:32
+		t0:32 = bt.ProgramKind.NATIVE
+		mem32[a0 + rt.BifrostTestArgs.vs + bt.Program.kind] = t0:32
+		mem32[a0 + rt.BifrostTestArgs.fs + bt.Program.kind] = t0:32
+		t0:32 = AOT_ISA_ID
+		mem32[a0 + rt.BifrostTestArgs.vs + bt.Program.isa_id] = t0:32
+		mem32[a0 + rt.BifrostTestArgs.fs + bt.Program.isa_id] = t0:32
+		addr @t0, sh_vs
+		mem64[a0 + rt.BifrostTestArgs.vs + bt.Program.code_ptr] = t0
+		addr @t0, sh_fs
+		mem64[a0 + rt.BifrostTestArgs.fs + bt.Program.code_ptr] = t0
+		ret
+	end
+end
+
+align 4
+_start:
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
+		let t0 @ abi.t0, r0 @ abi.ret0, err @ abi.s0, ui_mem @ abi.s1, ui_sz @ abi.s2
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(args: rt.BifrostTestArgs), align 16
+			addr_stack @a0, frame.args
+			a1 = 0
+			movi @a2, rt.BifrostTestArgs.SIZE
+			invoke smem.set
+
+			// Allocate Milotic UI arena via osvm
+			a0 = 0
+			invoke capi.milotic_footprint
+			ui_sz := r0
+			ui_sz += 4095
+			movi @t0, ~4095
+			ui_sz &= t0
+			a0 := ui_sz
+			invoke osvm.alloc_rw
+			if r0 == 0 then
+				err = 99
+				goto .fail
+			end
+			ui_mem := r0
+			mem64[stack + frame.args + rt.BifrostTestArgs.ui_arena] = ui_mem
+			mem64[stack + frame.args + rt.BifrostTestArgs.ui_bytes] = ui_sz
+
+			addr @t0, sys_css_s
+			mem64[stack + frame.args + rt.BifrostTestArgs.css_ptr] = t0
+			movi @t0, sys_css_e - sys_css_s
+			mem64[stack + frame.args + rt.BifrostTestArgs.css_len] = t0
+
+			addr @t0, g_dev_arena
+			mem64[stack + frame.args + rt.BifrostTestArgs.dev_arena] = t0
+			addr @t0, g_quads_buf
+			mem64[stack + frame.args + rt.BifrostTestArgs.quads_buf] = t0
+			addr @t0, g_batches_buf
+			mem64[stack + frame.args + rt.BifrostTestArgs.batches_buf] = t0
+			addr @t0, g_sc_stack_buf
+			mem64[stack + frame.args + rt.BifrostTestArgs.sc_stack_buf] = t0
+
+			addr_stack @a0, frame.args
+			invoke _fill_shader_args
+
+			addr_stack @a0, frame.args
+			invoke rt.run_milotic_bifrost_test
+			err := r0
+
+			a0 := ui_mem
+			a1 := ui_sz
+			invoke osvm.free
+
+			if err:32 ~= 0 then
+				goto .fail
+			end
+
+			addr @a0, msg_ok
+			a1 = 13
+			a2 = mem64[stack + frame.args + rt.BifrostTestArgs.out_hash]
+			invoke _print_kv_hex
+			a0 = 0
+			invoke osproc.exit
+
+			.fail:
+			addr @a0, msg_fail
+			a1 = 5
+			a2 := err
+			invoke _print_kv_hex
+			a0 := err
+			invoke osproc.exit
+		end
+	end
+
+if_gpu amd_rdna2
+align 256
+sh_vs: emit msh.milotic_ui_vs as amd_rdna2
+align 256
+sh_fs: emit msh.milotic_ui_fs as amd_rdna2
+elseif_gpu cpu_x64_avx2
+align 256
+sh_vs: emit msh.milotic_ui_vs as cpu_x64_avx2
+align 256
+sh_fs: emit msh.milotic_ui_fs as cpu_x64_avx2
+else
+align 256
+sh_vs: emit msh.milotic_ui_vs as cpu
+align 256
+sh_fs: emit msh.milotic_ui_fs as cpu
+end
+
+emit smem.text
+emit simd_mem.text
+emit sscan.text
+emit sscan.text_simd
+emit scpu.text
+emit simd_ops.text
+if_arch x86_64
+	emit simd_ops.text_dispatch
+	emit simd_ops.text_avx2
+end
+emit deflate.text
+emit codec.text
+emit png.text
+emit blit.text
+emit lnx.text
+emit osproc.text
+emit fmt.text
+emit bfa.core
+emit ui2d.text
+emit math.text
+align 16
+emit math.rodata
+align 16
+emit color.text
+align 16
+emit color.rodata
+align 16
+emit motion.text
+emit surf.text
+emit effects.text
+emit font.text
+emit vec.text
+align 16
+emit vec.rodata
+align 16
+emit mtypes.text
+align 16
+emit mtypes.rodata
+align 16
+emit msink.text
+align 16
+emit msink.rodata
+align 16
+emit muiml.text
+align 16
+emit muiml.rodata
+align 16
+emit mcss.text
+align 16
+emit mcss.rodata
+align 16
+emit mlay.text
+align 16
+emit mlay.rodata
+align 16
+emit mprev.text
+align 16
+emit mprev.rodata
+align 16
+emit mren.text
+align 16
+emit mren.rodata
+align 16
+emit milotic.text
+align 16
+emit milotic.rodata
+align 16
+emit capi.text
+emit bfren.text
+emit rt.text
+align 16
+emit rt.rodata
+align 16
+emit deflate.rodata
+emit codec.rodata
+emit png.rodata
+emit sscan.rodata
+emit simd_ops.rodata
+
+align 16
+sys_css_s:
+	incbin "../styles/system.css"
+sys_css_e:
+	byte 0
+msg_ok:   byte "BIFROST_HASH="
+msg_fail: byte "FAIL="
+
+text_end:
+align 4096
+g_dev_arena:
+g_quads_buf    = g_dev_arena + 65536
+g_batches_buf  = g_quads_buf + 32768
+g_sc_stack_buf = g_batches_buf + 4096
+bss_end        = g_sc_stack_buf + 4096

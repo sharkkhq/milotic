@@ -335,6 +335,9 @@ region text
 
     function report_cb_oom(kctx: *MiloticKahluaCtx): i32
         kctx.last_err = 4
+        kctx.out_len = 0
+        bridge.show_eval_error(&kctx.bridge, "out of memory", 13, 4)
+        sync_bridge_to_ui(kctx)
         return 4
     end
 

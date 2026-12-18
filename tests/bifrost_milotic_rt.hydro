@@ -1,0 +1,242 @@
+// tests/bifrost_milotic_rt.hydro — End-to-End Milotic -> Bifrost Ergo Renderer Verification
+// Feeds real Milotic UIML + Pantheon default CSS through `milotic_paint_quads` into
+// `bifrost/renderer.hydro` (Ergo `ui2d` + `milotic_ui_vs`/`milotic_ui_fs`) and verifies
+// rendered BGRA8 pixels on BOTH `driver_cpu` (dual-arch x64 + ARM64 bit-identical) and live GPU.
+
+module_version 1, 0, 0
+
+import "std/bifrost/types.asm" as bt
+import "std/bifrost/bifrost.asm" as bf
+import "std/bifrost/auto.asm" as bfa
+import "std/bifrost/ui2d.asm" as ui2d
+import "../types.hydro" as mtypes
+import "../c_api.hydro" as capi
+import "../bifrost/renderer.hydro" as bfren
+
+export struct BifrostTestArgs
+	kind:         u32
+	power:        u32
+	flags:        u32
+	_pad0:        u32
+	vs:           bt.Program
+	fs:           bt.Program
+	dev_arena:    u64
+	quads_buf:    *mtypes.UiQuadInstance
+	batches_buf:  *ui2d.UiBatch
+	sc_stack_buf: *bt.Rect
+	ui_arena:     u64
+	ui_bytes:     u64
+	css_ptr:      *const u8
+	css_len:      u64
+	out_hash:     u64
+	out_quads:    u32
+	out_drawn:    u32
+	out_vp3d_ok:  u32
+	out_backend:  u32
+end
+
+region text
+
+	function px_at(base: u64, pitch: u32, x: u32, y: u32): u32
+		local p = (base + (y as u64) * (pitch as u64) + ((x as u64) << 2)) as *const u32
+		return p[0]
+	end
+
+	function hash_bgra(base: u64, pitch: u32, w: u32, h: u32): u64
+		local hval: u64 = 0xCBF29CE484222325
+		local prime: u64 = 0x100000001B3
+		local row_bytes: u32 = w * 4
+		for y in 0 ..< h do
+			local row = (base + (y as u64) * (pitch as u64)) as *const u8
+			for i in 0 ..< row_bytes do
+				hval = (hval ^ (row[i as usize] as u64)) * prime
+			end
+		end
+		return hval
+	end
+
+	export function run_milotic_bifrost_test(args: *BifrostTestArgs): i32
+		if (args as u64) == 0 then return 1 end
+
+		// 1. Initialize Milotic UI & load Pantheon CSS + rich UIML (incl. <viewport-3d>)
+		local uiml: *const u8 = "<window title=\"Bifrost Ergo Test\" width=\"640\" height=\"400\"><header-bar><button id=\"btn-ok\" slot=\"end\" class=\"suggested\">Apply</button></header-bar><box class=\"content-area spaced\"><box class=\"card spaced\"><box class=\"row spaced\"><button class=\"suggested\">Primary</button><switch checked=\"true\"/><slider min=\"0\" max=\"100\" value=\"65\"/></box><progress-bar value=\"720\"/></box><viewport-3d id=\"vp\" width=\"240\" height=\"120\"/></box></window>"
+		local uiml_len: u64 = 0
+		while uiml[uiml_len] ~= 0 do uiml_len += 1 end
+
+		local ctx: *capi.MiloticCtx = capi.milotic_init(args.ui_arena as *u8, args.ui_bytes, 0 as *const capi.MiloticLimits)
+		if (ctx as u64) == 0 then return 2 end
+		if capi.milotic_load_css(ctx, args.css_ptr, args.css_len, 0 as *capi.MiloticDiagnostic) ~= 0 then return 3 end
+		if capi.milotic_load_uiml(ctx, uiml, uiml_len, 0 as *capi.MiloticDiagnostic) ~= 0 then return 4 end
+		capi.milotic_set_reduce_motion(ctx, 1)
+		capi.milotic_set_appearance(ctx, 0, 0, 0) // Light theme, Blue accent
+		capi.milotic_tick(ctx, 640, 400, 1000000000)
+
+		// Emit Milotic GPU quad batch
+		local qcount: u32 = 0
+		local qovf: u32 = 0
+		local pq: capi.PaintQuadsArgs = {
+			ctx          = ctx,
+			vp_w         = 640,
+			vp_h         = 400,
+			out_quads    = args.quads_buf,
+			cap          = 512,
+			out_count    = &qcount,
+			out_overflow = &qovf,
+			..0,
+		}
+		capi.milotic_paint_quads_impl(&pq)
+		if qcount < 10 or qovf ~= 0 then return 5 end
+		args.out_quads = qcount
+
+		// 2. Open Bifrost device (CPU SIMD or AUTO hardware GPU)
+		local dev: bt.Device
+		local dd: bt.DeviceDesc = {
+			kind      = args.kind,
+			power     = args.power,
+			flags     = args.flags,
+			mem       = args.dev_arena,
+			mem_bytes = 65536,
+			..0
+		}
+		if bfa.open(&dev, &dd) ~= bt.OK then return 10 end
+
+		local caps: bt.Caps
+		if bf.caps(&dev, &caps) ~= bt.OK then bf.close(&dev); return 11 end
+		args.out_backend = caps.kind
+
+		// 3. Allocate 2 MiB GPU/CPU slab for CMD IB + VB + IB + UBO + TexTbl
+		local slab: bt.Slab
+		if bf.alloc_slab(&dev, 2097152, bt.MEM_UPLOAD | bt.MEM_READBACK | bt.MEM_CMD, &slab) ~= bt.OK then
+			bf.close(&dev)
+			return 12
+		end
+		local ib_cmd: bt.Buffer
+		local vb_buf: bt.Buffer
+		local ib_buf: bt.Buffer
+		local ubo_buf: bt.Buffer
+		local tex_tbl_buf: bt.Buffer
+		bf.slice_buffer(&slab, 0, 131072, &ib_cmd)
+		bf.slice_buffer(&slab, 131072, 524288, &vb_buf)
+		bf.slice_buffer(&slab, 655360, 262144, &ib_buf)
+		bf.slice_buffer(&slab, 917504, 8192, &ubo_buf)
+		bf.slice_buffer(&slab, 925696, 8192, &tex_tbl_buf)
+
+		// 4. Create 640x400 BGRA8 render target
+		local rt: bt.Texture
+		local td_rt: bt.TextureDesc = {
+			width  = 640,
+			height = 400,
+			format = bt.FMT_BGRA8,
+			mem    = bt.MEM_GPU | bt.MEM_READBACK,
+			..0
+		}
+		if bf.new_texture(&dev, &td_rt, &rt) ~= bt.OK then
+			bf.free_slab(&dev, &slab)
+			bf.close(&dev)
+			return 13
+		end
+
+		// 5. Create Graphics Pipeline with Milotic's portable shaders
+		local pipe: bt.Handle
+		local gdesc: bt.GfxDesc = {
+			vs          = args.vs,
+			fs          = args.fs,
+			color_count = 1,
+			depth_fmt   = bt.FMT_NONE,
+			cull        = bt.CULL_NONE,
+			blend       = bt.BLEND_ALPHA,
+			vb_stride   = ui2d.VERTEX_STRIDE,
+			..0
+		}
+		gdesc.color_fmt[0] = bt.FMT_BGRA8
+		if bf.new_gfx(&dev, &gdesc, &pipe) ~= bt.OK then
+			bf.free_texture(&dev, &rt)
+			bf.free_slab(&dev, &slab)
+			bf.close(&dev)
+			return 14
+		end
+
+		// 6. Initialize BifrostRenderer & encode all Milotic quads
+		local bcfg: bfren.BifrostConfig = {
+			dev           = &dev,
+			pipe          = pipe,
+			vb_buf        = vb_buf,
+			ib_buf        = ib_buf,
+			ubo_buf       = ubo_buf,
+			tex_tbl_buf   = tex_tbl_buf,
+			batches       = args.batches_buf,
+			max_batches   = 128,
+			clear_bgra    = 0xFF102030,
+			scissor_stack = args.sc_stack_buf,
+			scissor_cap   = 64,
+			..0
+		}
+		local ren: bfren.BifrostRenderer
+		if bfren.init(&ren, &bcfg) ~= bt.OK then
+			bf.free_texture(&dev, &rt)
+			bf.free_slab(&dev, &slab)
+			bf.close(&dev)
+			return 15
+		end
+
+		local cmd: bt.Cmd
+		local fence: bt.Fence
+		if bf.begin(&dev, &cmd, &ib_cmd) ~= bt.OK then return 16 end
+
+		local rt_h: u64 = ui2d.pack_handle(rt.handle.id, rt.handle.gen)
+		local fdesc: bfren.RenderFrameDesc = {
+			quads        = args.quads_buf,
+			count        = qcount,
+			vp_w         = 640,
+			vp_h         = 400,
+			clear_mode   = 1, // LOAD_CLEAR
+			cmd          = &cmd,
+			target_tex_h = rt_h,
+		}
+		if bfren.render_frame(&ren, &fdesc) ~= bt.OK then return 17 end
+
+		if bf.barrier(&cmd, bt.BARRIER_TO_HOST) ~= bt.OK then return 18 end
+		if bf.finish(&cmd) ~= bt.OK then return 19 end
+		if bf.submit(&dev, bt.QUEUE_GFX, &cmd, &fence) ~= bt.OK then return 20 end
+		if bf.wait(&dev, &fence, 0xFFFFFFFFFFFFFFFF) ~= bt.OK then return 21 end
+
+		args.out_drawn = ren.quads_drawn
+		args.out_vp3d_ok = ren.vp3d_valid
+
+		// 7. Verify real rendered pixels (non-clear window background, blue suggested button, vp3d captured)
+		local err: i32 = 0
+		if ren.quads_drawn < 10 then err = 30 end
+		if err == 0 and ren.vp3d_valid == 0 then err = 31 end
+
+		// Window center background should be light-theme neutral (> 200 RGB), NOT clear color (0x30, 0x20, 0x10)
+		local bg_px: u32 = px_at(rt.cpu_va, rt.pitch, 320, 360)
+		local bg_r: u32 = (bg_px >> 16) & 0xFF
+		local bg_g: u32 = (bg_px >> 8) & 0xFF
+		local bg_b: u32 = bg_px & 0xFF
+		if err == 0 and (bg_r < 180 or bg_g < 180 or bg_b < 180) then err = 32 end
+
+		// Scan framebuffer for Aqua Blue suggested button pixels (B > R + 50, B > 150)
+		local blue_cnt: u32 = 0
+		for y in 0 ..< 400 do
+			for x in 0 ..< 640 do
+				local p: u32 = px_at(rt.cpu_va, rt.pitch, x as u32, y as u32)
+				local pr: u32 = (p >> 16) & 0xFF
+				local pb: u32 = p & 0xFF
+				if pb > 150 and pb > pr + 50 then
+					blue_cnt += 1
+				end
+			end
+		end
+		if err == 0 and blue_cnt < 500 then err = 33 end
+
+		if err == 0 then
+			args.out_hash = hash_bgra(rt.cpu_va, rt.pitch, 640, 400)
+		end
+
+		bf.free_texture(&dev, &rt)
+		bf.free_slab(&dev, &slab)
+		bf.close(&dev)
+		return err
+	end
+
+end

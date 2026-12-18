@@ -10,6 +10,7 @@ import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/blur_shadow.asm" as effects
 import "user/lib/gfx/font.asm" as font
 import "user/vex/vector.asm" as vec
+import "./simd_ops.asm" as simd_ops
 import "./types.hydro" as types
 import "./css.hydro" as css
 import "./render_sink.hydro" as sink
@@ -3246,17 +3247,10 @@ region text
         local S: i64 = W
         if H < S then S = H end
 
-        // Clear destination clip rect to transparent
-        local cy_clr: i32 = c_y0
-        while cy_clr < c_y1 do
-            local row_off: u64 = (cy_clr as u64) * stride
-            local cx_clr: i32 = c_x0
-            while cx_clr < c_x1 do
-                pixels[row_off + (cx_clr as u64)] = 0
-                cx_clr += 1
-            end
-            cy_clr += 1
-        end
+        // Clear destination clip rect to transparent (SIMD 16B/32B fill)
+        local clr_start: u64 = (c_y0 as u64) * stride + (c_x0 as u64)
+        local clr_dims: u64 = ((c_x1 - c_x0) as u64) | (((c_y1 - c_y0) as u64) << 32)
+        simd_ops.fill_u32_rect(&pixels[clr_start], stride, clr_dims, 0)
 
         // --------------------------------------------------------------------
         // Layer A: Back Manila Sheet + Tab (64x64 grid: tab x 5..29 y 10..57,

@@ -13,6 +13,7 @@ import "std/simd/cpu.asm" as cpu
 
 // hydro: function swizzle_argb_rgba_row(pixels: *u32, count: u64)
 // hydro: function swizzle_argb_rgba_rect(pixels: *u32, stride_px: u64, width: u64, height: u64)
+// hydro: function fill_u32_rect(pixels: *u32, stride_px: u64, dims_wh: u64, color: u32)
 
 if_arch aarch64
 	contract swizzle_argb_rgba_row
@@ -26,6 +27,13 @@ if_arch aarch64
 		inputs    x0, x1, x2, x3
 		outputs   none
 		clobbers  x0, x1, x2, x3, x9, x10, x11, x12, x13, v0, v1, v2, flags
+		stack_max 0
+		stack_net 0
+	end
+	contract fill_u32_rect
+		inputs    x0, x1, x2, x3
+		outputs   none
+		clobbers  x0, x1, x9, x10, x12, x13, v0, flags
 		stack_max 0
 		stack_net 0
 	end
@@ -59,6 +67,20 @@ elseif_arch x86_64
 			stack_max 32
 			stack_net 0
 		end
+		contract _fill_u32_rect_sse2
+			inputs    rdi, rsi, rdx, rcx, r8
+			outputs   none
+			clobbers  rdi, rcx, r9, r10, xmm0, flags
+			stack_max 0
+			stack_net 0
+		end
+		contract _fill_u32_rect_avx2
+			inputs    rdi, rsi, rdx, rcx, r8
+			outputs   none
+			clobbers  rdi, rcx, r9, r10, ymm0, flags
+			stack_max 0
+			stack_net 0
+		end
 		contract swizzle_argb_rgba_row
 			inputs    rcx, rdx
 			outputs   none
@@ -70,6 +92,13 @@ elseif_arch x86_64
 			inputs    rcx, rdx, r8, r9
 			outputs   none
 			clobbers  rax, rcx, rdx, r8..r11, xmm0..xmm3, ymm0..ymm1, flags
+			stack_max 112
+			stack_net 0
+		end
+		contract fill_u32_rect
+			inputs    rcx, rdx, r8, r9
+			outputs   none
+			clobbers  rax, rcx, rdx, r8..r11, xmm0, ymm0, flags
 			stack_max 112
 			stack_net 0
 		end
@@ -88,6 +117,20 @@ elseif_arch x86_64
 			stack_max 0
 			stack_net 0
 		end
+		contract _fill_u32_rect_sse2
+			inputs    rdi, rsi, rdx, rcx, r8
+			outputs   none
+			clobbers  rdi, rcx, r9, r10, xmm0, flags
+			stack_max 0
+			stack_net 0
+		end
+		contract _fill_u32_rect_avx2
+			inputs    rdi, rsi, rdx, rcx, r8
+			outputs   none
+			clobbers  rdi, rcx, r9, r10, ymm0, flags
+			stack_max 0
+			stack_net 0
+		end
 		contract swizzle_argb_rgba_row
 			inputs    rdi, rsi
 			outputs   none
@@ -99,6 +142,13 @@ elseif_arch x86_64
 			inputs    rdi, rsi, rdx, rcx
 			outputs   none
 			clobbers  rax, rcx, rdx, rdi, rsi, r8..r11, xmm0..xmm3, ymm0..ymm1, flags
+			stack_max 64
+			stack_net 0
+		end
+		contract fill_u32_rect
+			inputs    rdi, rsi, rdx, rcx
+			outputs   none
+			clobbers  rax, rcx, rdx, rdi, rsi, r8..r11, xmm0, ymm0, flags
 			stack_max 64
 			stack_net 0
 		end
@@ -198,6 +248,42 @@ if_arch aarch64
 		b.ne .rrow
 	.rdone:
 		ret
+
+		align 4
+		// fill_u32_rect(pixels=x0, stride_px=x1, dims_wh=x2 (w | h<<32), color=w3)
+	fill_u32_rect:
+		mov w12, w2
+		lsr x13, x2, 32
+		cbz x12, .fdone
+		cbz x13, .fdone
+		lsl x1, x1, 2
+		dup v0.4s, w3
+	.frow:
+		mov x9, x0
+		mov x10, x12
+	.floop8:
+		cmp x10, 8
+		b.lo .fcheck4
+		stp q0, q0, [x9], 32
+		sub x10, x10, 8
+		b .floop8
+	.fcheck4:
+		cmp x10, 4
+		b.lo .ftail
+		str q0, [x9], 16
+		sub x10, x10, 4
+	.ftail:
+		cbz x10, .fnext
+	.ftail_loop:
+		str w3, [x9], 4
+		subs x10, x10, 1
+		b.ne .ftail_loop
+	.fnext:
+		add x0, x0, x1
+		subs x13, x13, 1
+		b.ne .frow
+	.fdone:
+		ret
 	end
 elseif_arch x86_64
 	region text, requires=sse2, align=16
@@ -254,6 +340,36 @@ elseif_arch x86_64
 		jnz .tail_loop
 	.done:
 		ret
+
+		align 4
+		// _fill_u32_rect_sse2(pixels=rdi, stride_bytes=rsi, width=rdx, height=rcx, color=r8d)
+	_fill_u32_rect_sse2:
+		movd xmm0, r8d
+		pshufd xmm0, xmm0, 0
+	.fsrow:
+		mov r9, rdi
+		mov r10, rdx
+		cmp r10, 4
+		jb .fstail
+	.fsloop4:
+		movdqu oword [r9], xmm0
+		add r9, 16
+		sub r10, 4
+		cmp r10, 4
+		jae .fsloop4
+	.fstail:
+		test r10, r10
+		jz .fsnext
+	.fstail_loop:
+		mov dword [r9], r8d
+		add r9, 4
+		sub r10, 1
+		jnz .fstail_loop
+	.fsnext:
+		add rdi, rsi
+		sub rcx, 1
+		jnz .fsrow
+		ret
 	end
 
 	region text_dispatch, align=16
@@ -307,6 +423,39 @@ elseif_arch x86_64
 			end
 		.win_rdone:
 			ret
+
+			align 4
+			// fill_u32_rect(pixels=rcx, stride_px=rdx, dims_wh=r8, color=r9d)
+		fill_u32_rect:
+			mov eax, r8d
+			test eax, eax
+			jz .win_fdone
+			mov r10, r8
+			shr r10, 32
+			test r10, r10
+			jz .win_fdone
+			frame save rbx, rdi, rsi, r12, r13, r14, outargs 32, align 16
+				mov rbx, rcx
+				lea r12, [rdx * 4]
+				mov r13d, r8d
+				mov r14, r10
+				mov rdi, r9
+				call cpu.has_avx2
+				mov r8, rdi
+				mov rdi, rbx
+				mov rsi, r12
+				mov rdx, r13
+				mov rcx, r14
+				test eax, eax
+				jnz .win_favx2
+				call _fill_u32_rect_sse2
+				jmp .win_fepi
+			.win_favx2:
+				call _fill_u32_rect_avx2
+			.win_fepi:
+			end
+		.win_fdone:
+			ret
 		else
 		swizzle_argb_rgba_row:
 			sub rsp, 8
@@ -350,6 +499,39 @@ elseif_arch x86_64
 			.sysv_repi:
 			end
 		.sysv_rdone:
+			ret
+
+			align 4
+			// fill_u32_rect(pixels=rdi, stride_px=rsi, dims_wh=rdx, color=ecx)
+		fill_u32_rect:
+			mov eax, edx
+			test eax, eax
+			jz .sysv_fdone
+			mov r10, rdx
+			shr r10, 32
+			test r10, r10
+			jz .sysv_fdone
+			frame save rbx, r12, r13, r14, align 16
+				mov rbx, rdi
+				lea r12, [rsi * 4]
+				mov r13d, edx
+				mov r14, r10
+				mov r11d, ecx
+				call cpu.has_avx2
+				mov rdi, rbx
+				mov rsi, r12
+				mov rdx, r13
+				mov rcx, r14
+				mov r8d, r11d
+				test eax, eax
+				jnz .sysv_favx2
+				call _fill_u32_rect_sse2
+				jmp .sysv_fepi
+			.sysv_favx2:
+				call _fill_u32_rect_avx2
+			.sysv_fepi:
+			end
+		.sysv_fdone:
 			ret
 	end
 	end
@@ -400,6 +582,43 @@ elseif_arch x86_64
 		sub rsi, 1
 		jnz .tail_loop
 	.done:
+		vzeroupper
+		ret
+
+		align 4
+		// _fill_u32_rect_avx2(pixels=rdi, stride_bytes=rsi, width=rdx, height=rcx, color=r8d)
+	_fill_u32_rect_avx2:
+		vmovd xmm0, r8d
+		vpbroadcastd ymm0, xmm0
+	.farow:
+		mov r9, rdi
+		mov r10, rdx
+		cmp r10, 8
+		jb .facheck4
+	.faloop8:
+		vmovdqu ymmword [r9], ymm0
+		add r9, 32
+		sub r10, 8
+		cmp r10, 8
+		jae .faloop8
+	.facheck4:
+		cmp r10, 4
+		jb .fatail
+		vmovdqu oword [r9], xmm0
+		add r9, 16
+		sub r10, 4
+	.fatail:
+		test r10, r10
+		jz .fanext
+	.fatail_loop:
+		mov dword [r9], r8d
+		add r9, 4
+		sub r10, 1
+		jnz .fatail_loop
+	.fanext:
+		add rdi, rsi
+		sub rcx, 1
+		jnz .farow
 		vzeroupper
 		ret
 	end

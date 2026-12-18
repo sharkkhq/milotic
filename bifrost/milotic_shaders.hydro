@@ -1,0 +1,127 @@
+// bifrost/milotic_shaders.hydro — Portable Bifrost Ergo 2D UI Shaders for Milotic
+// Compiled to `bifrost/milotic_shaders.asm` via:
+//   ../sapphire/hydro compile --reproducible bifrost/milotic_shaders.hydro -o bifrost/milotic_shaders.asm
+// Emits 0 bytes on import; lowers across AMD RDNA2/3, Adreno A7xx (<= 24 VGPRs), Apple MSL,
+// Intel Xe, NVIDIA, DXIL, SPIR-V, CPU SIMD (AVX2/SSE2/NEON), and ShaderIr.
+// 100% wire-compatible with `std/bifrost/ui2d.asm` 48-byte `UiVertex` and 16-byte `UiUniforms`.
+
+module_version 1, 0, 0
+
+export struct UiUniforms
+	inv_w_2: f32 // 2.0 / vp_w
+	inv_h_2: f32 // 2.0 / vp_h
+	vp_w:    f32
+	vp_h:    f32
+end
+
+export struct UiLink
+	col:  f32x4 // per-vertex RGBA tint / gradient (r, g, b, a)
+	uv:   f32x2 // texture (u, v) or rounded-rect / shadow (half_w, half_h)
+	loc:  f32x2 // quad-local signed offset (lx, ly)
+	meta: f32x2 // (param, mode): 0=solid, 1=sprite, 2=r8 glyph, 3=disc, 4=rounded, 5=sdf glyph, 6=shadow, 7=rounded border
+end
+
+export shader vertex milotic_ui_vs
+	uniform u: UiUniforms @ 0
+	input pos: f32x4 @ in_pos
+	input col: f32x4 @ in_col
+	input uv:  f32x4 @ in_uv
+	output clip: f32x4 @ clip_pos
+	output link: UiLink @ varyings
+
+	// Forward attributes to varyings before writing clip (Adreno alias-safe)
+	link.col  = col
+	link.uv   = f32x2(uv.x, uv.y)
+	link.meta = f32x2(uv.z, uv.w)
+	link.loc  = f32x2(pos.z, pos.w)
+
+	local sy: f32 = pos.y * u.inv_h_2
+	clip.x = fma(pos.x, u.inv_w_2, -1.0)
+	clip.y = 1.0 - sy
+	clip.z = 0.0
+	clip.w = 1.0
+end
+
+export shader fragment milotic_ui_fs
+	texture tex0: texture2d @ 0
+	mrt 0, rgba
+	input v: UiLink @ varyings
+	output out_col: f32x4 @ mrt0
+
+	out_col.x = v.col.x
+	out_col.y = v.col.y
+	out_col.z = v.col.z
+	out_col.w = v.col.w
+
+	if v.meta.y > 0.5 then
+		if v.meta.y < 1.5 then
+			// Mode 1: Textured RGBA/BGRA sprite
+			local t: f32x4 = sample2d(tex0, v.uv)
+			out_col.x = out_col.x * t.x
+			out_col.y = out_col.y * t.y
+			out_col.z = out_col.z * t.z
+			out_col.w = out_col.w * t.w
+		elseif v.meta.y < 2.5 then
+			// Mode 2: R8 alpha-mask glyph
+			local g: f32x4 = sample2d(tex0, v.uv)
+			out_col.w = out_col.w * g.x
+		elseif v.meta.y < 3.5 then
+			// Mode 3: Circular disc mask (optional tex0 when param > 0.5)
+			local r2: f32 = fma(v.loc.x, v.loc.x, v.loc.y * v.loc.y)
+			local mask: f32 = clamp((1.0 - r2) * 32.0, 0.0, 1.0)
+			if v.meta.x > 0.5 then
+				local dt: f32x4 = sample2d(tex0, v.uv)
+				out_col.x = out_col.x * dt.x
+				out_col.y = out_col.y * dt.y
+				out_col.z = out_col.z * dt.z
+				out_col.w = out_col.w * dt.w
+			end
+			out_col.w = out_col.w * mask
+		elseif v.meta.y < 4.5 then
+			// Mode 4: Analytical SDF rounded rect (supports per-vertex gradients & clamped per-corner radii!)
+			local rad: f32 = min(max(v.meta.x, 0.0), min(v.uv.x, v.uv.y))
+			local qx: f32 = abs(v.loc.x) - (v.uv.x - rad)
+			local qy: f32 = abs(v.loc.y) - (v.uv.y - rad)
+			local ox: f32 = max(qx, 0.0)
+			local oy: f32 = max(qy, 0.0)
+			local d: f32 = sqrt(fma(ox, ox, oy * oy)) + min(max(qx, qy), 0.0) - rad
+			out_col.w = out_col.w * clamp(0.5 - d, 0.0, 1.0)
+		elseif v.meta.y < 5.5 then
+			// Mode 5: R8 SDF glyph (fwidth anti-aliased Hermite threshold at 0.5)
+			local s: f32x4 = sample2d(tex0, v.uv)
+			s.y = abs(ddx(s.x)) + abs(ddy(s.x))
+			s.y = max(s.y, 0.015)
+			s.z = 0.5 - s.y
+			s.x = clamp((s.x - s.z) * rcp(s.y + s.y), 0.0, 1.0)
+			s.y = fma(-2.0, s.x, 3.0)
+			out_col.w = out_col.w * (s.x * s.x * s.y)
+		elseif v.meta.y < 6.5 then
+			// Mode 6: Analytical soft rounded-box Gaussian elevation drop shadow
+			// v.uv = inner box (half_w, half_h); v.loc = offset from box center; param = blur_px (>= 1.0)
+			local blur: f32 = max(v.meta.x, 1.0)
+			local sr: f32 = min(blur * 0.5, min(v.uv.x, v.uv.y))
+			local qx: f32 = abs(v.loc.x) - (v.uv.x - sr)
+			local qy: f32 = abs(v.loc.y) - (v.uv.y - sr)
+			local ox: f32 = max(qx, 0.0)
+			local oy: f32 = max(qy, 0.0)
+			local d: f32 = sqrt(fma(ox, ox, oy * oy)) + min(max(qx, qy), 0.0) - sr
+			local t: f32 = clamp(0.5 - (d * rcp(blur + blur)), 0.0, 1.0)
+			local sm: f32 = t * t * fma(-2.0, t, 3.0)
+			out_col.w = out_col.w * (sm * sm)
+		else
+			// Mode 7: Analytical SDF rounded border stroke (hollow interior, AA outer & inner edges)
+			// param encodes: border_w = floor(param / 1024.0) (min 1.0), radius = param - border_w * 1024.0
+			local bw: f32 = floor(v.meta.x * 0.0009765625)
+			local rad: f32 = min(max(v.meta.x - bw * 1024.0, 0.0), min(v.uv.x, v.uv.y))
+			bw = max(bw, 1.0)
+			local qx: f32 = abs(v.loc.x) - (v.uv.x - rad)
+			local qy: f32 = abs(v.loc.y) - (v.uv.y - rad)
+			local ox: f32 = max(qx, 0.0)
+			local oy: f32 = max(qy, 0.0)
+			local d: f32 = sqrt(fma(ox, ox, oy * oy)) + min(max(qx, qy), 0.0) - rad
+			local c_out: f32 = clamp(0.5 - d, 0.0, 1.0)
+			local c_in: f32 = clamp(0.5 - (d + bw), 0.0, 1.0)
+			out_col.w = out_col.w * clamp(c_out - c_in, 0.0, 1.0)
+		end
+	end
+end

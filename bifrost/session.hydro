@@ -1,0 +1,286 @@
+// bifrost/session.hydro — Zero-Malloc, Zero-Global Bifrost Ergo Session for Milotic
+// Decoupled from c_api/scripting engines so `libmilotic_bifrost.{a,so}` composes cleanly
+// with `libmilotic`, `libmilotic_kahlua`, `libmilotic_chai`, and `libmilotic_espresso`.
+// Auto-probes hardware GPU (AMD RDNA2/3 via std/bifrost/auto.asm) with seamless SIMD CPU fallback.
+
+module_version 1, 0, 0
+
+import "std/bifrost/types.asm" as bt
+import "std/bifrost/bifrost.asm" as bf
+import "std/bifrost/auto.asm" as bfa
+import "std/bifrost/ui2d.asm" as ui2d
+import "user/lib/gfx/font.asm" as font
+import "../types.hydro" as mtypes
+import "./renderer.hydro" as bfren
+
+const DEV_ARENA_BYTES: u64 = 65536
+const SLAB_BYTES: u64      = 4194304 // 4 MiB: CMD(256K) + VB(2M) + IB(1M) + UBO(16K) + TexTbl(64K)
+const MAX_BATCHES: u32     = 512
+const MAX_SCISSOR: u32     = 128
+const GLYPH_ATLAS_DIM: u32 = 512
+const GLYPH_CACHE_CAP: u32 = 1024
+const SCRATCH_PX_CAP: u32  = 16384
+
+export struct SessionSpec
+	vs_cpu:      bt.Program
+	fs_cpu:      bt.Program
+	vs_amd:      bt.Program
+	fs_amd:      bt.Program
+	prefer_gpu:  u32
+	clear_bgra:  u32
+end
+
+export struct RenderDesc
+	quads:      *const mtypes.UiQuadInstance
+	count:      u32
+	vp_w:       u32
+	vp_h:       u32
+	clear_bgra: u32
+	out_bgra:   *u32
+end
+const assert(sizeof(RenderDesc) == 32)
+
+export struct BifrostSession
+	dev:           bt.Device
+	caps:          bt.Caps
+	slab:          bt.Slab
+	ib_cmd:        bt.Buffer
+	vb_buf:        bt.Buffer
+	ib_buf:        bt.Buffer
+	ubo_buf:       bt.Buffer
+	tex_tbl_buf:   bt.Buffer
+	pipe:          bt.Handle
+	glyph_tex:     bt.Texture
+	off_tex:       bt.Texture
+	off_w:         u32
+	off_h:         u32
+	off_open:      u32
+	ready:         u32
+	backend_kind:  u32
+	_pad0:         u32
+	ren:           bfren.BifrostRenderer
+	dev_arena:     [65536]u8
+	batches:       [512]ui2d.UiBatch
+	sc_stack:      [128]bt.Rect
+	glyph_entries: [1024]bfren.GlyphEntry
+	scratch_px:    [16384]u32
+end
+
+region text
+
+	export function session_footprint(): u64
+		return ((sizeof(BifrostSession) as u64) + 63) & (~(63 as u64))
+	end
+
+	function try_open_device(s: *BifrostSession, kind: u32, flags: u32, vs: *const bt.Program, fs: *const bt.Program, clear_bgra: u32): i32
+		local dd: bt.DeviceDesc = {
+			kind      = kind,
+			power     = bt.POWER_LOW,
+			flags     = flags,
+			mem       = (&s.dev_arena[0]) as u64,
+			mem_bytes = DEV_ARENA_BYTES,
+			..0
+		}
+		if bfa.open(&s.dev, &dd) ~= bt.OK then
+			return bt.ERR_UNSUPPORTED
+		end
+		if bf.caps(&s.dev, &s.caps) ~= bt.OK then
+			bf.close(&s.dev)
+			return bt.ERR_UNSUPPORTED
+		end
+		if kind == bt.BACKEND_AUTO and s.caps.kind ~= bt.BACKEND_AMD then
+			bf.close(&s.dev)
+			return bt.ERR_UNSUPPORTED
+		end
+
+		if bf.alloc_slab(&s.dev, SLAB_BYTES, bt.MEM_UPLOAD | bt.MEM_READBACK | bt.MEM_CMD, &s.slab) ~= bt.OK then
+			bf.close(&s.dev)
+			return bt.ERR_OOM
+		end
+		bf.slice_buffer(&s.slab, 0, 262144, &s.ib_cmd)
+		bf.slice_buffer(&s.slab, 262144, 2097152, &s.vb_buf)
+		bf.slice_buffer(&s.slab, 2359296, 1048576, &s.ib_buf)
+		bf.slice_buffer(&s.slab, 3407872, 16384, &s.ubo_buf)
+		bf.slice_buffer(&s.slab, 3424256, 65536, &s.tex_tbl_buf)
+
+		local td_gl: bt.TextureDesc = {
+			width  = GLYPH_ATLAS_DIM,
+			height = GLYPH_ATLAS_DIM,
+			format = bt.FMT_R8,
+			mem    = bt.MEM_GPU | bt.MEM_UPLOAD | bt.MEM_READBACK,
+			filter = 1,
+			wrap   = 1,
+			..0
+		}
+		if bf.new_texture(&s.dev, &td_gl, &s.glyph_tex) ~= bt.OK then
+			bf.free_slab(&s.dev, &s.slab)
+			bf.close(&s.dev)
+			return bt.ERR_OOM
+		end
+
+		local gdesc: bt.GfxDesc = {
+			vs          = vs.*,
+			fs          = fs.*,
+			color_count = 1,
+			depth_fmt   = bt.FMT_NONE,
+			cull        = bt.CULL_NONE,
+			blend       = bt.BLEND_ALPHA,
+			vb_stride   = ui2d.VERTEX_STRIDE,
+			..0
+		}
+		gdesc.color_fmt[0] = bt.FMT_BGRA8
+		if bf.new_gfx(&s.dev, &gdesc, &s.pipe) ~= bt.OK then
+			bf.free_texture(&s.dev, &s.glyph_tex)
+			bf.free_slab(&s.dev, &s.slab)
+			bf.close(&s.dev)
+			return bt.ERR_UNSUPPORTED
+		end
+
+		local bcfg: bfren.BifrostConfig = {
+			dev           = &s.dev,
+			pipe          = s.pipe,
+			vb_buf        = s.vb_buf,
+			ib_buf        = s.ib_buf,
+			ubo_buf       = s.ubo_buf,
+			tex_tbl_buf   = s.tex_tbl_buf,
+			batches       = &s.batches[0],
+			max_batches   = MAX_BATCHES,
+			clear_bgra    = clear_bgra,
+			scissor_stack = &s.sc_stack[0],
+			scissor_cap   = MAX_SCISSOR,
+			fonts         = 0 as *font.Service,
+			glyph_tex     = &s.glyph_tex,
+			glyph_entries = &s.glyph_entries[0],
+			glyph_cap     = GLYPH_CACHE_CAP,
+			scratch_px    = &s.scratch_px[0],
+			scratch_cap   = SCRATCH_PX_CAP,
+			..0
+		}
+		if bfren.init(&s.ren, &bcfg) ~= bt.OK then
+			bf.free_pipeline(&s.dev, ui2d.pack_handle(s.pipe.id, s.pipe.gen))
+			bf.free_texture(&s.dev, &s.glyph_tex)
+			bf.free_slab(&s.dev, &s.slab)
+			bf.close(&s.dev)
+			return bt.ERR_INVALID
+		end
+
+		s.backend_kind = s.caps.kind
+		s.ready = 1
+		return bt.OK
+	end
+
+	export function session_open(s: *BifrostSession, spec: *const SessionSpec): i32
+		if (s as u64) == 0 or (spec as u64) == 0 then return bt.ERR_INVALID end
+		s.ready = 0
+		s.off_open = 0
+		s.off_w = 0
+		s.off_h = 0
+		s.backend_kind = 0
+
+		local rc: i32 = bt.ERR_UNSUPPORTED
+		if spec.prefer_gpu ~= 0 and spec.vs_amd.code_ptr ~= 0 and spec.fs_amd.code_ptr ~= 0 then
+			rc = try_open_device(
+				s,
+				bt.BACKEND_AUTO,
+				bt.DEV_FLAG_VALIDATE_PM4 | bt.DEV_FLAG_REQUIRE_GFX,
+				&spec.vs_amd,
+				&spec.fs_amd,
+				spec.clear_bgra
+			)
+		end
+		if rc ~= bt.OK then
+			rc = try_open_device(s, bt.BACKEND_CPU, 0, &spec.vs_cpu, &spec.fs_cpu, spec.clear_bgra)
+		end
+		return rc
+	end
+
+	export function session_close(s: *BifrostSession)
+		if (s as u64) == 0 or s.ready == 0 then return end
+		if s.off_open ~= 0 then
+			bf.free_texture(&s.dev, &s.off_tex)
+			s.off_open = 0
+		end
+		bf.free_pipeline(&s.dev, ui2d.pack_handle(s.pipe.id, s.pipe.gen))
+		bf.free_texture(&s.dev, &s.glyph_tex)
+		bf.free_slab(&s.dev, &s.slab)
+		bf.close(&s.dev)
+		s.ready = 0
+	end
+
+	export function session_backend(s: *const BifrostSession): u32
+		if (s as u64) == 0 or s.ready == 0 then return 0 end
+		return s.backend_kind
+	end
+
+	export function session_last_stats(s: *const BifrostSession, out_drawn: *u32, out_skipped: *u32, out_vp3d: *u32): u32
+		if (s as u64) == 0 or s.ready == 0 then return 0 end
+		if (out_drawn as u64) ~= 0 then out_drawn[0] = s.ren.quads_drawn end
+		if (out_skipped as u64) ~= 0 then out_skipped[0] = s.ren.quads_skipped end
+		if (out_vp3d as u64) ~= 0 then out_vp3d[0] = s.ren.vp3d_valid end
+		return s.ren.quads_drawn
+	end
+
+	export function session_render(s: *BifrostSession, d: *const RenderDesc): i32
+		if (s as u64) == 0 or s.ready == 0 or (d as u64) == 0 or (d.out_bgra as u64) == 0 or d.vp_w == 0 or d.vp_h == 0 then
+			return bt.ERR_INVALID
+		end
+		if s.off_open == 0 or s.off_w ~= d.vp_w or s.off_h ~= d.vp_h then
+			if s.off_open ~= 0 then
+				bf.free_texture(&s.dev, &s.off_tex)
+				s.off_open = 0
+			end
+			local td: bt.TextureDesc = {
+				width  = d.vp_w,
+				height = d.vp_h,
+				format = bt.FMT_BGRA8,
+				mem    = bt.MEM_GPU | bt.MEM_READBACK,
+				..0
+			}
+			local rc: i32 = bf.new_texture(&s.dev, &td, &s.off_tex)
+			if rc ~= bt.OK then return rc end
+			s.off_w = d.vp_w
+			s.off_h = d.vp_h
+			s.off_open = 1
+		end
+
+		s.ren.ui.clear_bgra = d.clear_bgra
+
+		local cmd: bt.Cmd
+		local fence: bt.Fence
+		local rc: i32 = bf.begin(&s.dev, &cmd, &s.ib_cmd)
+		if rc ~= bt.OK then return rc end
+
+		local rt_h: u64 = ui2d.pack_handle(s.off_tex.handle.id, s.off_tex.handle.gen)
+		local fdesc: bfren.RenderFrameDesc = {
+			quads        = d.quads,
+			count        = d.count,
+			vp_w         = d.vp_w,
+			vp_h         = d.vp_h,
+			clear_mode   = 1,
+			cmd          = &cmd,
+			target_tex_h = rt_h,
+		}
+		rc = bfren.render_frame(&s.ren, &fdesc)
+		if rc ~= bt.OK then return rc end
+
+		rc = bf.barrier(&cmd, bt.BARRIER_TO_HOST)
+		if rc ~= bt.OK then return rc end
+		rc = bf.finish(&cmd)
+		if rc ~= bt.OK then return rc end
+		rc = bf.submit(&s.dev, bt.QUEUE_GFX, &cmd, &fence)
+		if rc ~= bt.OK then return rc end
+		rc = bf.wait(&s.dev, &fence, 0xFFFFFFFFFFFFFFFF)
+		if rc ~= bt.OK then return rc end
+
+		local pitch: u64 = s.off_tex.pitch as u64
+		for y in 0 ..< (d.vp_h as u64) do
+			local src_row: *const u32 = (s.off_tex.cpu_va + y * pitch) as *const u32
+			local dst_off: u64 = y * (d.vp_w as u64)
+			for x in 0 ..< (d.vp_w as u64) do
+				d.out_bgra[dst_off + x] = src_row[x]
+			end
+		end
+		return bt.OK
+	end
+
+end

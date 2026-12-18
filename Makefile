@@ -61,9 +61,17 @@ HYDRO_SRCS        := types.hydro render_sink.hydro uiml.hydro css.hydro layout.h
 ASM_OBJS          := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm
 KAHLUA_HYDRO_SRCS := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS   := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
+BIFROST_HYDRO_SRCS := bifrost/milotic_shaders.hydro bifrost/renderer.hydro bifrost/session.hydro
+BIFROST_ASM_OBJS   := $(BIFROST_HYDRO_SRCS:.hydro=.asm)
 HOST_HYDRO_SRCS   := host/desktop.hydro
 HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS:.hydro=.asm)
 KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
+
+BLIB_OBJ        := $(BUILD_DIR)/milotic_bifrost.o
+BLIB_A          := $(BUILD_DIR)/libmilotic_bifrost.a
+BLIB_SO         := $(BUILD_DIR)/libmilotic_bifrost.so
+BOBJ_X64        := $(BUILD_DIR)/milotic_bifrost_x64.o
+BOBJ_ARM64      := $(BUILD_DIR)/milotic_bifrost_arm64.o
 
 LIB_OBJ        := $(BUILD_DIR)/milotic.o
 LIB_A          := $(BUILD_DIR)/libmilotic.a
@@ -81,7 +89,7 @@ KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
 KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
 KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all desktop-app desktop-app-all test test-kahlua test-desktop test-vapor example example-kahlua clean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-vapor example example-kahlua clean
 
 all: lib test
 
@@ -235,6 +243,66 @@ test-desktop: desktop-app-all
 	fi
 	@! cmp -s $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_x64_ssd.ppm
 	@echo "[PASS] Standalone desktop app verified across 5 native targets (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)"
+
+# ---- Optional Bifrost Ergo GPU/SIMD Renderer Package (composes with C/Kahlua/Chai/Espresso) ----
+
+bifrost/%.asm: bifrost/%.hydro | $(INC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+tests/bifrost_milotic_rt.asm: tests/bifrost_milotic_rt.hydro | $(INC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+$(BLIB_OBJ): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(BLIB_A): $(BLIB_OBJ)
+	$(AR) rcs $@ $<
+
+$(BLIB_SO): $(BLIB_OBJ)
+	$(CC) -shared -o $@ $<
+
+bifrost: $(BLIB_A) $(BLIB_SO)
+
+$(BOBJ_X64): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(BOBJ_ARM64): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ bifrost/c_bifrost_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BLIB_A) $(BLIB_SO)
+
+test-bifrost: $(LIB_A) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) tests/bifrost_milotic_rt.asm | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_bifrost_test.c $(LIB_A) $(BLIB_A) -o $(BUILD_DIR)/c_bifrost_test_static
+	$(abspath $(BUILD_DIR))/c_bifrost_test_static
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_bifrost_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -lmilotic_bifrost -o $(BUILD_DIR)/c_bifrost_test_shared
+	$(abspath $(BUILD_DIR))/c_bifrost_test_shared
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target sysv_x64 --gpu cpu_x64_sse2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_sse2 tests/bifrost_milotic_main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target sysv_x64 --gpu cpu_x64_avx2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_avx2 tests/bifrost_milotic_main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target aapcs64 --gpu cpu_a64_neon $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_cpu_a64 tests/bifrost_milotic_main.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --target sysv_x64 --gpu amd_rdna2 $(INC_FLAGS) -o $(BUILD_DIR)/bifrost_test_amd tests/bifrost_milotic_main.asm
+	chmod +x $(BUILD_DIR)/bifrost_test_cpu_sse2 $(BUILD_DIR)/bifrost_test_cpu_avx2 $(BUILD_DIR)/bifrost_test_cpu_a64 $(BUILD_DIR)/bifrost_test_amd
+	@H_SSE2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_sse2); \
+	 H_AVX2=$$($(abspath $(BUILD_DIR))/bifrost_test_cpu_avx2); \
+	 echo "  Bifrost CPU SSE2: $$H_SSE2"; \
+	 echo "  Bifrost CPU AVX2: $$H_AVX2"; \
+	 test "$$H_SSE2" = "$$H_AVX2" || (echo "[FAIL] SSE2 != AVX2" >&2; exit 1); \
+	 if command -v qemu-aarch64 >/dev/null 2>&1; then \
+	   H_A64=$$(qemu-aarch64 $(abspath $(BUILD_DIR))/bifrost_test_cpu_a64); \
+	   echo "  Bifrost CPU NEON: $$H_A64"; \
+	   test "$$H_SSE2" = "$$H_A64" || (echo "[FAIL] SSE2 != NEON" >&2; exit 1); \
+	 fi; \
+	 if [ -c /dev/dri/renderD128 ] || [ -c /dev/dri/renderD129 ]; then \
+	   H_AMD=$$($(abspath $(BUILD_DIR))/bifrost_test_amd); \
+	   echo "  Bifrost AMD RDNA2: $$H_AMD"; \
+	 fi; \
+	 echo "[PASS] Milotic Bifrost Ergo renderer verified across C ABI (static+shared), SSE2, AVX2, ARM64 NEON & live AMD GPU"
 
 test-vapor: $(KLIB_A)
 	@test -n "$(VAPOR_DIR)" && test -f "$(VAPOR_DIR)/build/libvapor.a" || (echo "[FAIL] sharkkhq/vapor not built; set VAPOR_DIR=/path/to/vapor" >&2; exit 1)

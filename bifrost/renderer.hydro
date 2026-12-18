@@ -1,0 +1,646 @@
+// bifrost/renderer.hydro — Milotic Bifrost Ergo 2D GPU/SIMD Renderer
+// Translates Milotic's `UiQuadInstance` batch directly onto Sapphire's `std/bifrost/ergo.asm`
+// (`std/bifrost/ui2d.asm` + `bifrost/milotic_shaders.hydro`), with lazy R8 `.glyf` glyph atlas
+// caching, analytical SDF rounded boxes / gradients / hollow borders / Gaussian shadows,
+// hardware scissor stacks, and `<viewport-3d>` Ergo 3D composition hooks.
+// Zero libc, zero OS syscalls, zero hidden mutable globals, zero artificial caps.
+
+module_version 1, 0, 0
+
+import "std/gfx/blit.asm" as blit
+import "std/bifrost/types.asm" as bt
+import "std/bifrost/bifrost.asm" as bf
+import "std/bifrost/ui2d.asm" as ui2d
+import "user/lib/gfx/font.asm" as font
+import "../types.hydro" as mtypes
+
+export const MODE_SHADOW: f32 = 6.0
+export const MODE_BORDER: f32 = 7.0
+
+export struct GlyphEntry
+	key:   u64   // packed: (cp:32) | ((face:16) << 32) | ((ppem_px:16) << 48); 0 = empty
+	u0:    f32
+	v0:    f32
+	u1:    f32
+	v1:    f32
+	w:     u16
+	h:     u16
+	_pad0: u32
+end
+const assert(sizeof(GlyphEntry) == 32)
+
+export struct BifrostConfig
+	dev:           *bt.Device
+	pipe:          bt.Handle
+	vb_buf:        bt.Buffer
+	ib_buf:        bt.Buffer
+	ubo_buf:       bt.Buffer
+	tex_tbl_buf:   bt.Buffer
+	batches:       *ui2d.UiBatch
+	max_batches:   u32
+	clear_bgra:    u32
+	scissor_stack: *bt.Rect
+	scissor_cap:   u32
+	_pad0:         u32
+	fonts:         *font.Service
+	glyph_tex:     *bt.Texture
+	glyph_entries: *GlyphEntry
+	glyph_cap:     u32
+	_pad1:         u32
+	scratch_px:    *u32
+	scratch_cap:   u32
+	_pad2:         u32
+end
+
+export struct BifrostRenderer
+	ui:             ui2d.Ui2dBatcher
+	fonts:          *font.Service
+	glyph_tex:      *bt.Texture
+	glyph_entries:  *GlyphEntry
+	glyph_cap:      u32
+	atlas_x:        u32
+	atlas_y:        u32
+	atlas_row_h:    u32
+	scratch_px:     *u32
+	scratch_cap:    u32
+	glyph_hits:     u32
+	glyph_misses:   u32
+	vp3d_valid:     u32
+	vp3d_slot:      u32
+	vp3d_rect:      bt.Rect
+	quads_drawn:    u32
+	quads_skipped:  u32
+end
+
+region text
+
+	// Convert Milotic ARGB8888 (0xAARRGGBB) -> Ui2d packed RGBA (0xRRGGBBAA = ui2d.pack_rgba(r,g,b,a))
+	function argb_to_ui_rgba(argb: u32): u32
+		return ((argb & 0x00FFFFFF) << 8) | ((argb >> 24) & 0xFF)
+	end
+
+	function set_vert_argb(v: *ui2d.UiVertex, argb: u32)
+		local inv255: f32 = 0.00392156862745098 // 1.0 / 255.0
+		v.r = (((argb >> 16) & 0xFF) as f32) * inv255
+		v.g = (((argb >> 8) & 0xFF) as f32) * inv255
+		v.b = ((argb & 0xFF) as f32) * inv255
+		v.a = (((argb >> 24) & 0xFF) as f32) * inv255
+	end
+
+	function unpack_max_radius(packed: u32): f32
+		local r0: u32 = packed & 0xFF
+		local r1: u32 = (packed >> 8) & 0xFF
+		local r2: u32 = (packed >> 16) & 0xFF
+		local r3: u32 = (packed >> 24) & 0xFF
+		local m: u32 = r0
+		if r1 > m then m = r1 end
+		if r2 > m then m = r2 end
+		if r3 > m then m = r3 end
+		return m as f32
+	end
+
+	function encode_utf8(cp: u32, out: *u8): u64
+		if cp < 0x80 then
+			out[0] = cp as u8
+			return 1
+		elseif cp < 0x800 then
+			out[0] = (0xC0 | (cp >> 6)) as u8
+			out[1] = (0x80 | (cp & 0x3F)) as u8
+			return 2
+		elseif cp < 0x10000 then
+			out[0] = (0xE0 | (cp >> 12)) as u8
+			out[1] = (0x80 | ((cp >> 6) & 0x3F)) as u8
+			out[2] = (0x80 | (cp & 0x3F)) as u8
+			return 3
+		elseif cp <= 0x10FFFF then
+			out[0] = (0xF0 | (cp >> 18)) as u8
+			out[1] = (0x80 | ((cp >> 12) & 0x3F)) as u8
+			out[2] = (0x80 | ((cp >> 6) & 0x3F)) as u8
+			out[3] = (0x80 | (cp & 0x3F)) as u8
+			return 4
+		end
+		return 0
+	end
+
+	export function init(r: *BifrostRenderer, cfg: *const BifrostConfig): i32
+		if (r as u64) == 0 or (cfg as u64) == 0 then
+			return bt.ERR_INVALID
+		end
+		local ucfg: ui2d.Ui2dConfig = {
+			dev         = cfg.dev,
+			pipe        = cfg.pipe,
+			vb_buf      = cfg.vb_buf,
+			ib_buf      = cfg.ib_buf,
+			ubo_buf     = cfg.ubo_buf,
+			tex_tbl_buf = cfg.tex_tbl_buf,
+			batches     = cfg.batches,
+			max_batches = cfg.max_batches,
+			clear_bgra  = cfg.clear_bgra,
+		}
+		local rc: i32 = ui2d.init(&r.ui, &ucfg)
+		if rc ~= bt.OK then
+			return rc
+		end
+		if (cfg.scissor_stack as u64) ~= 0 and cfg.scissor_cap > 0 then
+			rc = ui2d.set_scissor_stack(&r.ui, cfg.scissor_stack, cfg.scissor_cap)
+			if rc ~= bt.OK then
+				return rc
+			end
+		end
+		r.fonts = cfg.fonts
+		r.glyph_tex = cfg.glyph_tex
+		r.glyph_entries = cfg.glyph_entries
+		r.glyph_cap = cfg.glyph_cap
+		r.atlas_x = 1
+		r.atlas_y = 1
+		r.atlas_row_h = 0
+		r.scratch_px = cfg.scratch_px
+		r.scratch_cap = cfg.scratch_cap
+		r.glyph_hits = 0
+		r.glyph_misses = 0
+		r.vp3d_valid = 0
+		r.vp3d_slot = 0
+		r.vp3d_rect = { x = 0, y = 0, w = 0, h = 0 }
+		r.quads_drawn = 0
+		r.quads_skipped = 0
+
+		// Clear glyph cache keys
+		if (r.glyph_entries as u64) ~= 0 and r.glyph_cap > 0 then
+			for i in 0 ..< (r.glyph_cap as u64) do
+				r.glyph_entries[i].key = 0
+			end
+		end
+		return bt.OK
+	end
+
+	export function clear_glyph_atlas(r: *BifrostRenderer)
+		if (r as u64) == 0 then return end
+		r.atlas_x = 1
+		r.atlas_y = 1
+		r.atlas_row_h = 0
+		if (r.glyph_entries as u64) ~= 0 and r.glyph_cap > 0 then
+			for i in 0 ..< (r.glyph_cap as u64) do
+				r.glyph_entries[i].key = 0
+			end
+		end
+	end
+
+	// Lookup or lazily rasterize a glyph into the R8 Bifrost atlas texture.
+	function resolve_glyph(r: *BifrostRenderer, face: u32, ppem_q6: u32, cp: u32, gw: u32, gh: u32): *const GlyphEntry
+		if (r.fonts as u64) == 0 or (r.glyph_tex as u64) == 0 or (r.glyph_entries as u64) == 0 or r.glyph_cap == 0 then
+			return 0 as *const GlyphEntry
+		end
+		if (r.scratch_px as u64) == 0 or r.scratch_cap == 0 or gw == 0 or gh == 0 then
+			return 0 as *const GlyphEntry
+		end
+		if r.glyph_tex.cpu_va == 0 or r.glyph_tex.width < 4 or r.glyph_tex.height < 4 then
+			return 0 as *const GlyphEntry
+		end
+
+		local key: u64 = (cp as u64) | (((face & 0xFFFF) as u64) << 32) | (((ppem_q6 & 0xFFFF) as u64) << 48)
+		if key == 0 then return 0 as *const GlyphEntry end
+
+		// Open-addressed hash probe (linear probing, bounded to 16 probes)
+		local h: u64 = (key ^ (key >> 30)) * 0xBF58476D1CE4E5B9
+		local cap64: u64 = r.glyph_cap as u64
+		local idx: u64 = h % cap64
+		local free_slot: u64 = cap64
+		for step in 0 ..< 16 do
+			local slot: u64 = (idx + step) % cap64
+			local ek: u64 = r.glyph_entries[slot].key
+			if ek == key then
+				r.glyph_hits += 1
+				return &r.glyph_entries[slot]
+			end
+			if ek == 0 then
+				free_slot = slot
+				break
+			end
+		end
+		if free_slot >= cap64 then
+			// Cache bucket saturated; evict primary slot cleanly
+			free_slot = idx
+		end
+
+		// Clamp raster tile to available scratch buffer
+		local tw: u32 = gw + 2
+		local th: u32 = gh + 2
+		if (tw as u64) * (th as u64) > (r.scratch_cap as u64) then
+			return 0 as *const GlyphEntry
+		end
+
+		// Shelf-pack into R8 atlas (1px gutter prevents bilinear bleed)
+		if r.atlas_x + tw + 1 > r.glyph_tex.width then
+			r.atlas_x = 1
+			r.atlas_y += r.atlas_row_h + 1
+			r.atlas_row_h = 0
+		end
+		if r.atlas_y + th + 1 > r.glyph_tex.height then
+			// Atlas full: reset shelf and cache keys
+			clear_glyph_atlas(r)
+			free_slot = idx
+			if r.atlas_x + tw + 1 > r.glyph_tex.width or r.atlas_y + th + 1 > r.glyph_tex.height then
+				return 0 as *const GlyphEntry
+			end
+		end
+
+		// Clear scratch tile to opaque black (0xFF000000) and draw white glyph -> R channel = coverage!
+		local n_px: u64 = (tw as u64) * (th as u64)
+		for i in 0 ..< n_px do
+			r.scratch_px[i] = 0xFF000000
+		end
+		local ssurf: blit.BlitSurface
+		blit.surface_init(&ssurf, r.scratch_px, tw, th, tw)
+		local utf8: [4]u8
+		local ulen: u64 = encode_utf8(cp, &utf8[0])
+		if ulen == 0 then return 0 as *const GlyphEntry end
+		local dp: font.DrawParams = {
+			x_q6    = 64, // 1px left padding
+			base_y  = 1,
+			ppem_q6 = ppem_q6,
+			fg_argb = 0xFFFFFFFF,
+			face    = face,
+			flags   = font.FLAG_TOP_Y as u32,
+			..0,
+		}
+		font.draw_text(r.fonts, &ssurf, &dp, &utf8[0], ulen)
+
+		// Copy R channel (0..255 coverage) into R8 atlas texture
+		local ax: u32 = r.atlas_x
+		local ay: u32 = r.atlas_y
+		local pitch: u64 = r.glyph_tex.pitch as u64
+		for y in 0 ..< th do
+			local dst_row: *u8 = (r.glyph_tex.cpu_va + ((ay + y) as u64) * pitch + (ax as u64)) as *u8
+			local src_off: u64 = (y as u64) * (tw as u64)
+			for x in 0 ..< tw do
+				dst_row[x as usize] = ((r.scratch_px[src_off + (x as u64)] >> 16) & 0xFF) as u8
+			end
+		end
+
+		r.atlas_x += tw + 1
+		if th > r.atlas_row_h then r.atlas_row_h = th end
+		r.glyph_misses += 1
+
+		local inv_w: f32 = 1.0 / (r.glyph_tex.width as f32)
+		local inv_h: f32 = 1.0 / (r.glyph_tex.height as f32)
+		local ent: *GlyphEntry = &r.glyph_entries[free_slot]
+		ent.key = key
+		ent.u0 = ((ax + 1) as f32) * inv_w
+		ent.v0 = ((ay + 1) as f32) * inv_h
+		ent.u1 = ((ax + 1 + gw) as f32) * inv_w
+		ent.v1 = ((ay + 1 + gh) as f32) * inv_h
+		ent.w = gw as u16
+		ent.h = gh as u16
+		return ent
+	end
+
+	struct BoxArgs
+		x:          f32
+		y:          f32
+		w:          f32
+		h:          f32
+		rad:        f32
+		bw:         f32
+		col0:       u32
+		col1:       u32
+		rad_packed: u32
+	end
+
+	function clamp_rad(r: f32, max_r: f32): f32
+		if r < 0.0 then return 0.0 end
+		if r > max_r then return max_r end
+		return r
+	end
+
+	function emit_rounded_grad(r: *BifrostRenderer, a: *const BoxArgs): i32
+		if a.w <= 0.0 or a.h <= 0.0 then return bt.OK end
+		local max_r: f32 = a.w * 0.5
+		if a.h * 0.5 < max_r then max_r = a.h * 0.5 end
+		local prev_v: u32 = r.ui.vert_count
+		local rr: ui2d.UiRectRounded = {
+			x         = a.x,
+			y         = a.y,
+			w         = a.w,
+			h         = a.h,
+			radius_px = clamp_rad(a.rad, max_r),
+			rgba      = argb_to_ui_rgba(a.col0),
+		}
+		local rc: i32 = ui2d.rect_rounded(&r.ui, &rr)
+		if rc ~= bt.OK then return rc end
+		if r.ui.vert_count == prev_v + 4 then
+			local vs: *ui2d.UiVertex = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
+			if a.col0 ~= a.col1 then
+				set_vert_argb(&vs[(prev_v + 2) as usize], a.col1)
+				set_vert_argb(&vs[(prev_v + 3) as usize], a.col1)
+			end
+			// Support clamped per-corner packed radii (tl | tr<<8 | br<<16 | bl<<24) via per-vertex param!
+			if a.rad_packed ~= 0 then
+				vs[(prev_v + 0) as usize].param = clamp_rad((a.rad_packed & 0xFF) as f32, max_r)
+				vs[(prev_v + 1) as usize].param = clamp_rad(((a.rad_packed >> 8) & 0xFF) as f32, max_r)
+				vs[(prev_v + 2) as usize].param = clamp_rad(((a.rad_packed >> 16) & 0xFF) as f32, max_r)
+				vs[(prev_v + 3) as usize].param = clamp_rad(((a.rad_packed >> 24) & 0xFF) as f32, max_r)
+			end
+		end
+		return bt.OK
+	end
+
+	function emit_rounded_border(r: *BifrostRenderer, a: *const BoxArgs): i32
+		if a.w <= 0.0 or a.h <= 0.0 or a.bw <= 0.0 then return bt.OK end
+		local max_r: f32 = a.w * 0.5
+		if a.h * 0.5 < max_r then max_r = a.h * 0.5 end
+		if max_r > 1023.0 then max_r = 1023.0 end
+		local prev_v: u32 = r.ui.vert_count
+		local rr: ui2d.UiRectRounded = {
+			x         = a.x,
+			y         = a.y,
+			w         = a.w,
+			h         = a.h,
+			radius_px = clamp_rad(a.rad, max_r),
+			rgba      = argb_to_ui_rgba(a.col0),
+		}
+		local rc: i32 = ui2d.rect_rounded(&r.ui, &rr)
+		if rc ~= bt.OK then return rc end
+		if r.ui.vert_count == prev_v + 4 then
+			local vs: *ui2d.UiVertex = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
+			local bw_base: f32 = a.bw * 1024.0
+			if a.rad_packed ~= 0 then
+				vs[(prev_v + 0) as usize].param = bw_base + clamp_rad((a.rad_packed & 0xFF) as f32, max_r)
+				vs[(prev_v + 1) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 8) & 0xFF) as f32, max_r)
+				vs[(prev_v + 2) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 16) & 0xFF) as f32, max_r)
+				vs[(prev_v + 3) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 24) & 0xFF) as f32, max_r)
+				for k in 0 ..< 4 do
+					vs[(prev_v + (k as u32)) as usize].mode = MODE_BORDER
+				end
+			else
+				local encoded_param: f32 = bw_base + clamp_rad(a.rad, max_r)
+				for k in 0 ..< 4 do
+					local v: *ui2d.UiVertex = &vs[(prev_v + (k as u32)) as usize]
+					v.param = encoded_param
+					v.mode = MODE_BORDER
+				end
+			end
+		end
+		return bt.OK
+	end
+
+	function emit_shadow(r: *BifrostRenderer, q: *const mtypes.UiQuadInstance): i32
+		if q.dst_w <= 0 or q.dst_h <= 0 then return bt.OK end
+		if ((q.color_argb >> 24) & 0xFF) == 0 then return bt.OK end
+		local ox: i32 = ((q.aux & 0xFFFF) as u16) as i16 as i32
+		local oy: i32 = ((q.aux >> 16) as u16) as i16 as i32
+		local blur: f32 = q.blur_px as f32
+		if blur < 1.0 then blur = 1.0 end
+		local pad: f32 = blur * 2.0
+
+		local bx: f32 = (q.dst_x + ox) as f32
+		local by: f32 = (q.dst_y + oy) as f32
+		local bw: f32 = q.dst_w as f32
+		local bh: f32 = q.dst_h as f32
+		local hw: f32 = bw * 0.5
+		local hh: f32 = bh * 0.5
+
+		local prev_v: u32 = r.ui.vert_count
+		local rr: ui2d.UiRectRounded = {
+			x         = bx - pad,
+			y         = by - pad,
+			w         = bw + pad * 2.0,
+			h         = bh + pad * 2.0,
+			radius_px = blur,
+			rgba      = argb_to_ui_rgba(q.color_argb),
+		}
+		local rc: i32 = ui2d.rect_rounded(&r.ui, &rr)
+		if rc ~= bt.OK then return rc end
+		if r.ui.vert_count == prev_v + 4 then
+			local vs: *ui2d.UiVertex = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
+			// Keep expanded lx/ly from ui2d.rect_rounded ([-hw-pad .. +hw+pad]),
+			// set uv = inner box (hw, hh), param = blur, mode = MODE_SHADOW!
+			for k in 0 ..< 4 do
+				local v: *ui2d.UiVertex = &vs[(prev_v + (k as u32)) as usize]
+				v.u = hw
+				v.v = hh
+				v.param = blur
+				v.mode = MODE_SHADOW
+			end
+		end
+		return bt.OK
+	end
+
+	function emit_line(r: *BifrostRenderer, q: *const mtypes.UiQuadInstance): i32
+		local x0: f32 = q.dst_x as f32
+		local y0: f32 = q.dst_y as f32
+		local dx: f32 = q.dst_w as f32
+		local dy: f32 = q.dst_h as f32
+		local len2: f32 = dx * dx + dy * dy
+		if len2 <= 0.0001 then return bt.OK end
+		// Accurate scale-invariant initial guess: max(|dx|,|dy|) + 0.5*min(|dx|,|dy|) (within 12% for all lengths)
+		local adx: f32 = dx
+		if adx < 0.0 then adx = -adx end
+		local ady: f32 = dy
+		if ady < 0.0 then ady = -ady end
+		local len: f32 = adx + 0.5 * ady
+		if ady > adx then len = ady + 0.5 * adx end
+		for _ in 0 ..< 4 do
+			len = 0.5 * (len + len2 / len)
+		end
+		if len <= 0.0001 then return bt.OK end
+		local lw: f32 = q.blur_px as f32
+		if lw < 1.0 then lw = 1.0 end
+		local half_w: f32 = lw * 0.5
+		local nx: f32 = (-dy / len) * half_w
+		local ny: f32 = (dx / len) * half_w
+		local x1: f32 = x0 + dx
+		local y1: f32 = y0 + dy
+
+		local prev_v: u32 = r.ui.vert_count
+		local rc: i32 = ui2d.rect(&r.ui, x0, y0, 1.0, 1.0, argb_to_ui_rgba(q.color_argb))
+		if rc ~= bt.OK then return rc end
+		if r.ui.vert_count == prev_v + 4 then
+			local vs: *ui2d.UiVertex = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
+			vs[(prev_v + 0) as usize].sx = x0 - nx
+			vs[(prev_v + 0) as usize].sy = y0 - ny
+			vs[(prev_v + 1) as usize].sx = x1 - nx
+			vs[(prev_v + 1) as usize].sy = y1 - ny
+			vs[(prev_v + 2) as usize].sx = x1 + nx
+			vs[(prev_v + 2) as usize].sy = y1 + ny
+			vs[(prev_v + 3) as usize].sx = x0 + nx
+			vs[(prev_v + 3) as usize].sy = y0 + ny
+		end
+		return bt.OK
+	end
+
+	// Translate a Milotic UiQuadInstance array into Ergo Ui2dBatcher commands (without flushing).
+	// Allows callers to compose 3D viewports or extra HUD layers before calling `flush`.
+	export function encode_quads(r: *BifrostRenderer, quads: *const mtypes.UiQuadInstance, count: u32, vp_w: u32, vp_h: u32): i32
+		if (r as u64) == 0 or vp_w == 0 or vp_h == 0 then
+			return bt.ERR_INVALID
+		end
+		local rc: i32 = ui2d.begin(&r.ui, vp_w, vp_h)
+		if rc ~= bt.OK then return rc end
+
+		r.vp3d_valid = 0
+		r.quads_drawn = 0
+		r.quads_skipped = 0
+
+		if (quads as u64) == 0 or count == 0 then
+			return bt.OK
+		end
+
+		for i in 0 ..< (count as u64) do
+			local q: *const mtypes.UiQuadInstance = &quads[i]
+			local k: u32 = q.kind
+
+			if k == mtypes.QUAD_CLIP_PUSH then
+				local cw: u32 = 0
+				local ch: u32 = 0
+				if q.dst_w > 0 then cw = q.dst_w as u32 end
+				if q.dst_h > 0 then ch = q.dst_h as u32 end
+				ui2d.push_scissor(&r.ui, q.dst_x, q.dst_y, cw, ch)
+
+			elseif k == mtypes.QUAD_CLIP_POP then
+				ui2d.pop_scissor(&r.ui)
+
+			elseif k == mtypes.QUAD_SOLID then
+				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
+					rc = ui2d.rect(&r.ui, q.dst_x as f32, q.dst_y as f32, q.dst_w as f32, q.dst_h as f32, argb_to_ui_rgba(q.color_argb))
+					if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+				end
+
+			elseif k == mtypes.QUAD_GRADIENT_H then
+				if q.dst_w > 0 and q.dst_h > 0 then
+					local c1: u32 = argb_to_ui_rgba(q.color_argb)
+					local c2: u32 = argb_to_ui_rgba(q.color2_argb)
+					local rg: ui2d.UiRectGrad = {
+						x    = q.dst_x as f32,
+						y    = q.dst_y as f32,
+						w    = q.dst_w as f32,
+						h    = q.dst_h as f32,
+						c_tl = c1,
+						c_tr = c2,
+						c_br = c2,
+						c_bl = c1,
+					}
+					rc = ui2d.rect_grad(&r.ui, &rg)
+					if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+				end
+
+			elseif k == mtypes.QUAD_ROUNDED_BOX then
+				if q.dst_w > 0 and q.dst_h > 0 then
+					local x: f32 = q.dst_x as f32
+					local y: f32 = q.dst_y as f32
+					local w: f32 = q.dst_w as f32
+					local h: f32 = q.dst_h as f32
+					local rad: f32 = unpack_max_radius(q.radius_px)
+					local has_bdr: bool = (q.flags & mtypes.QUAD_FLAG_BORDER) ~= 0
+					local fill_top: u32 = q.color_argb
+					local fill_bot: u32 = q.color2_argb
+					if has_bdr then
+						fill_bot = q.aux
+					end
+					if (((fill_top >> 24) & 0xFF) ~= 0) or (((fill_bot >> 24) & 0xFF) ~= 0) then
+						if rad <= 0.0 and fill_top == fill_bot then
+							rc = ui2d.rect(&r.ui, x, y, w, h, argb_to_ui_rgba(fill_top))
+						else
+							local ba: BoxArgs = { x = x, y = y, w = w, h = h, rad = rad, bw = 0.0, col0 = fill_top, col1 = fill_bot, rad_packed = q.radius_px }
+							rc = emit_rounded_grad(r, &ba)
+						end
+						if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+					end
+					if (q.flags & mtypes.QUAD_FLAG_BEVEL) ~= 0 and w > 4.0 and h > 3.0 then
+						local hi_c: u32 = 0x24FFFFFF
+						if (not has_bdr) and ((q.aux >> 24) & 0xFF) ~= 0 then
+							hi_c = q.aux
+						end
+						local inset: f32 = 1.0
+						if rad > 1.0 then inset = rad * 0.5 end
+						if w > inset * 2.0 then
+							ui2d.rect(&r.ui, x + inset, y + 1.0, w - inset * 2.0, 1.0, argb_to_ui_rgba(hi_c))
+						end
+					end
+					if has_bdr and q.border_px > 0 and ((q.color2_argb >> 24) & 0xFF) ~= 0 then
+						local ba: BoxArgs = { x = x, y = y, w = w, h = h, rad = rad, bw = q.border_px as f32, col0 = q.color2_argb, col1 = 0, rad_packed = q.radius_px }
+						rc = emit_rounded_border(r, &ba)
+						if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+					end
+				end
+
+			elseif k == mtypes.QUAD_SHADOW then
+				rc = emit_shadow(r, q)
+				if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+
+			elseif k == mtypes.QUAD_GLYPH then
+				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
+					local face: u32 = q.color2_argb & 0xFFFF
+					local ppem_q6: u32 = (q.color2_argb >> 16) & 0xFFFF
+					local ge: *const GlyphEntry = resolve_glyph(r, face, ppem_q6, q.aux, q.dst_w as u32, q.dst_h as u32)
+					if (ge as u64) ~= 0 then
+						if ui2d.bind_texture(&r.ui, r.glyph_tex, 1, 1) == bt.OK then
+							local gl: ui2d.UiGlyph = {
+								x           = q.dst_x as f32,
+								y           = q.dst_y as f32,
+								w           = ge.w as f32,
+								h           = ge.h as f32,
+								u0          = ge.u0,
+								v0          = ge.v0,
+								u1          = ge.u1,
+								v1          = ge.v1,
+								rgba        = argb_to_ui_rgba(q.color_argb),
+								shadow_rgba = 0,
+							}
+							rc = ui2d.glyph_r8(&r.ui, &gl)
+							if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+						end
+					end
+				end
+
+			elseif k == mtypes.QUAD_LINE then
+				rc = emit_line(r, q)
+				if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+
+			elseif k == mtypes.QUAD_VIEWPORT_3D then
+				if q.dst_w > 0 and q.dst_h > 0 then
+					r.vp3d_valid = 1
+					r.vp3d_slot = q.aux
+					r.vp3d_rect = { x = q.dst_x, y = q.dst_y, w = q.dst_w as u32, h = q.dst_h as u32 }
+				end
+
+			elseif k == mtypes.QUAD_TEXTURED or k == mtypes.QUAD_NINE_SLICE then
+				// Untextured tinted fallback if host has not bound an icon/media texture
+				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
+					local rad: f32 = unpack_max_radius(q.radius_px)
+					if rad > 0.0 then
+						local ba: BoxArgs = { x = q.dst_x as f32, y = q.dst_y as f32, w = q.dst_w as f32, h = q.dst_h as f32, rad = rad, bw = 0.0, col0 = q.color_argb, col1 = q.color_argb, rad_packed = q.radius_px }
+						rc = emit_rounded_grad(r, &ba)
+					else
+						rc = ui2d.rect(&r.ui, q.dst_x as f32, q.dst_y as f32, q.dst_w as f32, q.dst_h as f32, argb_to_ui_rgba(q.color_argb))
+					end
+					if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+				end
+			end
+		end
+
+		return bt.OK
+	end
+
+	export function flush(r: *BifrostRenderer, cmd: *bt.Cmd, target_tex_h: u64, clear_mode: u32): i32
+		if (r as u64) == 0 then return bt.ERR_INVALID end
+		return ui2d.flush(&r.ui, cmd, target_tex_h, clear_mode)
+	end
+
+	export struct RenderFrameDesc
+		quads:        *const mtypes.UiQuadInstance
+		count:        u32
+		vp_w:         u32
+		vp_h:         u32
+		clear_mode:   u32
+		cmd:          *bt.Cmd
+		target_tex_h: u64
+	end
+
+	export function render_frame(r: *BifrostRenderer, desc: *const RenderFrameDesc): i32
+		if (desc as u64) == 0 then return bt.ERR_INVALID end
+		local rc: i32 = encode_quads(r, desc.quads, desc.count, desc.vp_w, desc.vp_h)
+		if rc ~= bt.OK then return rc end
+		return ui2d.flush(&r.ui, desc.cmd, desc.target_tex_h, desc.clear_mode)
+	end
+
+end
