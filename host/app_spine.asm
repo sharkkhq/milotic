@@ -541,23 +541,62 @@ region text, align=16
 		emit wcsd.text
 	end
 	emit math.text
+	align 16
+	emit math.rodata
+	align 16
 	emit color.text
+	align 16
+	emit color.rodata
+	align 16
 	emit motion.text
 	emit surf.text
 	emit effects.text
 	emit font.text
 	emit vec.text
+	align 16
+	emit vec.rodata
+	align 16
 	emit mtypes.text
+	align 16
+	emit mtypes.rodata
+	align 16
 	emit msink.text
+	align 16
+	emit msink.rodata
+	align 16
 	emit muiml.text
+	align 16
+	emit muiml.rodata
+	align 16
 	emit mcss.text
+	align 16
+	emit mcss.rodata
+	align 16
 	emit mlay.text
+	align 16
+	emit mlay.rodata
+	align 16
 	emit mprev.text
+	align 16
+	emit mprev.rodata
+	align 16
 	emit mren.text
+	align 16
+	emit mren.rodata
+	align 16
 	emit milotic.text
+	align 16
+	emit milotic.rodata
+	align 16
 	emit capi.text
 	emit klua.text
+	align 16
+	emit klua.rodata
+	align 16
 	emit mbridge.text
+	align 16
+	emit mbridge.rodata
+	align 16
 	emit kapi.text
 	emit desktop.text
 	emit deflate.text
@@ -577,19 +616,6 @@ _sp_sys_css_end:
 	emit deflate.rodata
 	emit codec.rodata
 	emit png.rodata
-	emit math.rodata
-	emit color.rodata
-	emit vec.rodata
-	emit mtypes.rodata
-	emit msink.rodata
-	emit muiml.rodata
-	emit mcss.rodata
-	emit mlay.rodata
-	emit mprev.rodata
-	emit mren.rodata
-	emit milotic.rodata
-	emit mbridge.rodata
-	emit klua.rodata
 	emit desktop.rodata
 end
 

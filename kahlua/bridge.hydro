@@ -1577,7 +1577,7 @@ region text
             local ia: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
             if klua.kahlua_val_tag(ia) ~= (klua.KAHLUA_TAG_TABLE as u32) then return 0 end
             items_tbl = klua.kahlua_val_as_table(ia)
-            resolve_anchor_val(b, a0, &spec, 4)
+            local _, _ = resolve_anchor_val(b, a0, &spec, 4)
             trail_idx = 2
             parse_trail = true
         else
@@ -1620,7 +1620,7 @@ region text
 
         if (items_tbl as u64) == 0 then return 0 end
         if (opts_tbl as u64) ~= 0 then
-            apply_place_opts(b, opts_tbl, &spec, 4, 0xFFFF)
+            local _, _ = apply_place_opts(b, opts_tbl, &spec, 4, 0xFFFF)
         end
 
         local cnt: i64 = klua.kahlua_table_len(items_tbl)
