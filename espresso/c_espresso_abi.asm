@@ -62,10 +62,37 @@ milotic_espresso_sdk_js:
 	end
 
 milotic_espresso_init:
+if_abi win64_x64
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+		let t0 @ abi.t0, r0 @ abi.ret0, r_s0 @ abi.s0
+		frame save abi.lr, abi.s0, outargs 48, align 16
+			addr @t0, eapi.espresso_dispatch_entry
+			mov qword [rsp + 32], @t0
+			invoke eapi.milotic_espresso_init_core
+			if r0 ~= 0 then
+				r_s0 := r0
+				a0 := r_s0
+				addr @a1, sdk_js_start
+				movi @a2, sdk_js_end - sdk_js_start
+				a3 = 0
+				invoke eapi.milotic_espresso_eval
+				if r0 ~= 0 then
+					a0 := r_s0
+					invoke eapi.milotic_espresso_destroy
+					r0 = 0
+				else
+					r0 := r_s0
+				end
+			end
+		end
+		ret
+	end
+else
 	do
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4
 		let r0 @ abi.ret0, r_s0 @ abi.s0
-		frame save abi.lr, abi.s0, outargs 32, align 16
+		frame save abi.lr, abi.s0, align 16
 			addr @a4, eapi.espresso_dispatch_entry
 			invoke eapi.milotic_espresso_init_core
 			if r0 ~= 0 then
@@ -86,6 +113,7 @@ milotic_espresso_init:
 		end
 		ret
 	end
+end
 
 	align 16
 sdk_js_start:

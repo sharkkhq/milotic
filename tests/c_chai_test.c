@@ -1,0 +1,350 @@
+/* ============================================================================
+ * tests/c_chai_test.c — Standalone C Verification Suite for libmilotic_chai
+ *
+ * Proves end-to-end packaging of Milotic UI + Chai Python 3.12 VM on any ELF OS:
+ *   1. Zero-malloc single-arena init, embedded system.css + sdk_ui.py, multi-VM isolation
+ *   2. Declarative UIML + CSS + main.py using ui.get(id), app.toast/every/close
+ *   3. Automatic UI event -> Python callback pumping (on-click, on-toggle, on-input,
+ *      on_resize, on_clipboard_data, interval timer, on_tick)
+ *   4. Portable host action draining (CLOSE, RESIZE, APPEARANCE, INTERVAL, CLIP_COPY, TOAST_TIMER)
+ *   5. Fuel exhaustion protection + syntax/runtime error toast capture
+ *   6. Zero-undefined-symbol freestanding ABI
+ * ============================================================================ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "milotic_chai.h"
+
+static int g_pass = 0;
+static int g_fail = 0;
+
+
+static int contains_bytes(const char *hay, size_t hlen, const char *needle, size_t nlen) {
+    if (!hay || nlen == 0 || hlen < nlen) return 0;
+    for (size_t i = 0; i + nlen <= hlen; i++) {
+        if (memcmp(hay + i, needle, nlen) == 0) return 1;
+    }
+    return 0;
+}
+
+#define CHECK(cond, msg)                                                       \
+    do {                                                                       \
+        if (!(cond)) {                                                         \
+            fprintf(stderr, "  [FAIL] %s (line %d)\n", (msg), __LINE__);       \
+            g_fail++;                                                          \
+            return;                                                            \
+        }                                                                      \
+    } while (0)
+
+static void report_suite(const char *name) {
+    printf("[PASS] %s\n", name);
+    g_pass++;
+}
+
+static const char *APP_UIML =
+    "<window title=\"Chai Portable\" width=\"640\" height=\"400\" resizable=\"true\">\n"
+    "  <header-bar>\n"
+    "    <button id=\"btn-inc\" slot=\"end\" class=\"suggested\" on-click=\"on_inc\">Count</button>\n"
+    "  </header-bar>\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"lbl-count\" class=\"title-2\">0</label>\n"
+    "    <label id=\"lbl-mode\" class=\"title-3\">Mode: OFF</label>\n"
+    "    <box id=\"dyn-list\" class=\"spaced\"/>\n"
+    "    <text-field id=\"txt-input\" placeholder=\"Type\" on-input=\"on_input\"/>\n"
+    "    <viewport-3d id=\"vp-3d\" viewport-id=\"17\" present-mode=\"mailbox\" width=\"240\" height=\"135\"/>\n"
+    "    <switch id=\"sw-mode\" on-toggle=\"on_mode\"/>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static const char *APP_PY =
+    "count = 0\n"
+    "ticks = 0\n"
+    "def on_inc(id):\n"
+    "    global count\n"
+    "    count += 1\n"
+    "    ui.get('lbl-count').text('Count: ' + str(count))\n"
+    "    rows = ui.get('dyn-list')\n"
+    "    rows.clear()\n"
+    "    rows.add({'tag': 'label', 'id': 'row-1', 'text': 'Row ' + str(count)})\n"
+    "    app.toast('Clicked ' + str(count), 1500)\n"
+    "def on_mode(checked, id):\n"
+    "    if checked:\n"
+    "        ui.get('lbl-mode').text('Mode: ON')\n"
+    "        app.set_appearance(1, 1)\n"
+    "    else:\n"
+    "        ui.get('lbl-mode').text('Mode: OFF')\n"
+    "        app.set_appearance(0, 1)\n"
+    "def on_input(value, id):\n"
+    "    ui.get('lbl-mode').text('Input: ' + value)\n"
+    "def on_tick():\n"
+    "    global ticks\n"
+    "    ticks += 1\n"
+    "    ui.get('lbl-count').text('Tick: ' + str(ticks))\n"
+    "def on_resize(w, h):\n"
+    "    ui.get('lbl-count').text('Size: ' + str(w) + 'x' + str(h))\n"
+    "def on_clipboard_data(s):\n"
+    "    ui.get('lbl-count').text('Clip: ' + s)\n"
+    "def on_appearance_changed(theme, accent, scale):\n"
+    "    ui.get('lbl-mode').text('Theme: ' + str(theme))\n"
+    "app.every(250, 'on_tick')\n"
+    "app.set_window_size(720, 480)\n"
+    "clipboard.set('hello-from-chai')\n";
+
+static void test_chai_app_lifecycle_and_actions(void) {
+    size_t fp = milotic_chai_footprint(NULL, 0);
+    CHECK(fp > 1024 * 1024 && fp < 16 * 1024 * 1024, "reasonable Milotic+Chai footprint");
+
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, 0);
+    CHECK(ctx != NULL, "milotic_chai_init ok");
+
+    size_t sdk_len = 0;
+    const char *sdk = milotic_chai_sdk_py(&sdk_len);
+    CHECK(sdk != NULL && sdk_len > 500, "embedded sdk_ui.py present");
+
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(ui != NULL, "milotic_chai_ui returns milotic_ctx_t*");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "load default css");
+    CHECK(milotic_load_uiml(ui, APP_UIML, 0, NULL) == MILOTIC_OK, "load UIML");
+
+    /* Tick initial layout, then evaluate main.py */
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+    CHECK(milotic_chai_eval(ctx, APP_PY, 0, 0) == MILOTIC_CHAI_OK, "eval main.py");
+
+    /* Drain portable host actions emitted during main.py init */
+    int saw_resize = 0, saw_interval = 0, saw_clip = 0;
+    milotic_chai_action_t act = {0};
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_RESIZE && act.a == 720 && act.b == 480) saw_resize = 1;
+        if (act.kind == MILOTIC_ACTION_INTERVAL && act.a == 250 && act.text_len == 7 &&
+            memcmp(act.text_ptr, "on_tick", 7) == 0) saw_interval = 1;
+        if (act.kind == MILOTIC_ACTION_CLIP_COPY && act.text_len == 15 &&
+            memcmp(act.text_ptr, "hello-from-chai", 15) == 0) saw_clip = 1;
+    }
+    CHECK(saw_resize && saw_interval && saw_clip, "drained RESIZE, INTERVAL & CLIP_COPY actions");
+
+    /* Fire interval timer callback -> Python mutates #lbl-count */
+    CHECK(milotic_chai_fire_interval(ctx) == MILOTIC_CHAI_OK, "fire interval callback");
+    int32_t lbl = milotic_find(ui, "lbl-count", 0);
+    CHECK(lbl >= 0, "find #lbl-count");
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 7 && memcmp(tptr, "Tick: 1", 7) == 0, "interval updated #lbl-count");
+
+    /* Notify resize & clipboard callbacks */
+    CHECK(milotic_chai_notify_resize(ctx, 800, 600) == MILOTIC_CHAI_OK, "notify resize");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 13 && memcmp(tptr, "Size: 800x600", 13) == 0, "on_resize updated label");
+
+    CHECK(milotic_chai_supply_clipboard(ctx, "Pasted!", 0) == MILOTIC_CHAI_OK, "supply clipboard");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 13 && memcmp(tptr, "Clip: Pasted!", 13) == 0, "on_clipboard_data updated label");
+
+    CHECK(milotic_chai_notify_appearance(ctx, 1, 2, 65536) == MILOTIC_CHAI_OK, "notify appearance");
+    int32_t lbl_mode_a = milotic_find(ui, "lbl-mode", 0);
+    tptr = milotic_get_text(ui, lbl_mode_a, &tlen);
+    CHECK(tptr && tlen == 8 && memcmp(tptr, "Theme: 1", 8) == 0, "on_appearance_changed updated label");
+
+    /* Click #btn-inc button via pointer press+release + automatic milotic_chai_pump */
+    milotic_chai_tick(ctx, 640, 400, 1016000000ULL);
+    int32_t btn = milotic_find(ui, "btn-inc", 0);
+    CHECK(btn >= 0, "find #btn-inc");
+    milotic_rect_t rb = {0};
+    CHECK(milotic_get_node_rect(ui, btn, &rb) == 1 && rb.w > 0 && rb.h > 0, "rect for #btn-inc");
+    int bx = rb.x + rb.w / 2, by = rb.y + rb.h / 2;
+    milotic_pointer_button(ui, bx, by, MILOTIC_BTN_PRIMARY, 1);
+    uint32_t evk = milotic_pointer_button(ui, bx, by, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_CLICK, "clicked #btn-inc");
+    CHECK(milotic_chai_pump(ctx) == MILOTIC_CHAI_OK, "milotic_chai_pump dispatched on_inc");
+    tptr = milotic_get_text(ui, lbl, &tlen);
+    CHECK(tptr && tlen == 8 && memcmp(tptr, "Count: 1", 8) == 0, "on_inc updated #lbl-count");
+
+    /* Dynamic Python dict spec add created #row-1 in #dyn-list */
+    int32_t row1 = milotic_find(ui, "row-1", 0);
+    CHECK(row1 >= 0, "find dynamically added #row-1");
+    tptr = milotic_get_text(ui, row1, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "Row 1", 5) == 0, "dynamic label text correct");
+
+    /* Verify toast timer action was raised by app.toast('Clicked 1', 1500) */
+    int saw_toast = 0;
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_TOAST_TIMER && act.a == 1500) saw_toast = 1;
+    }
+    CHECK(saw_toast == 1, "app.toast raised TOAST_TIMER(1500)");
+
+    /* Toggle #sw-mode -> on_mode executes + appearance action raised */
+    milotic_chai_tick(ctx, 640, 400, 1032000000ULL);
+    int32_t sw = milotic_find(ui, "sw-mode", 0);
+    CHECK(sw >= 0, "find #sw-mode");
+    milotic_rect_t rs = {0};
+    CHECK(milotic_get_node_rect(ui, sw, &rs) == 1 && rs.w > 0 && rs.h > 0, "rect for #sw-mode");
+    int sx = rs.x + rs.w / 2, sy = rs.y + rs.h / 2;
+    milotic_pointer_button(ui, sx, sy, MILOTIC_BTN_PRIMARY, 1);
+    evk = milotic_pointer_button(ui, sx, sy, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_TOGGLE, "toggled #sw-mode");
+    CHECK(milotic_chai_pump(ctx) == MILOTIC_CHAI_OK, "milotic_chai_pump dispatched on_mode");
+    int32_t lbl_mode = milotic_find(ui, "lbl-mode", 0);
+    CHECK(lbl_mode >= 0, "find #lbl-mode");
+    tptr = milotic_get_text(ui, lbl_mode, &tlen);
+    CHECK(tptr && tlen == 8 && memcmp(tptr, "Mode: ON", 8) == 0, "on_mode updated #lbl-mode");
+    int saw_appearance = 0;
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_APPEARANCE && act.a == 1) saw_appearance = 1;
+    }
+    CHECK(saw_appearance == 1, "app.set_appearance raised APPEARANCE(1)");
+
+    /* Text input event via focus + paste -> on_input(value, id) */
+    int32_t tf = milotic_find(ui, "txt-input", 0);
+    CHECK(tf >= 0, "find #txt-input");
+    milotic_focus(ui, tf);
+    evk = milotic_paste_utf8(ui, "Hello", 0);
+    CHECK(evk == MILOTIC_EVENT_INPUT, "pasted into text field emits EVENT_INPUT");
+    CHECK(milotic_chai_pump(ctx) == MILOTIC_CHAI_OK, "milotic_chai_pump dispatched on_input");
+    tptr = milotic_get_text(ui, lbl_mode, &tlen);
+    CHECK(tptr && tlen == 12 && memcmp(tptr, "Input: Hello", 12) == 0, "on_input updated #lbl-mode");
+
+    /* Paint frame including toast overlay (ARGB & RGBA) */
+    milotic_chai_tick(ctx, 640, 400, 1050000000ULL);
+    uint32_t *fb = (uint32_t *)malloc(640u * 400u * sizeof(uint32_t));
+    CHECK(fb != NULL, "alloc fb");
+    CHECK(milotic_chai_paint(ctx, fb, 640, 400, 640) >= 1, "paint ARGB with toast");
+    CHECK(milotic_chai_paint_rgba(ctx, fb, 640, 400, 640) >= 1, "paint RGBA with toast");
+    milotic_chai_dismiss_toast(ctx);
+
+    /* Widget fluent chain + viewport rect dict + app.close + clipboard.get */
+    CHECK(milotic_chai_eval(ctx,
+          "w = ui.get('lbl-count')\n"
+          "w.add_class('title-1').remove_class('title-1').set_class('title-1', True)\n"
+          "w.disabled(False).checked(False).icon('star').value('5')\n"
+          "w.focus().scroll_to(0, 0)\n"
+          "ui.get('dyn-list').add('label', 'row-2', '', 'Pos')\n"
+          "r = ui.get('vp-3d').viewport_rect()\n"
+          "assert r is not None and r['w'] == 240 and r['h'] == 135\n"
+          "assert r['viewport_id'] == 17 and r['present_mode'] == 1\n"
+          "assert r['visible'] is True and r['radius_px'] == 0\n"
+          "assert ui.get('no-such-vp').viewport_rect() is None\n"
+          "assert clipboard.get() == 'Pasted!'\n"
+          "app.set_header_scheme('#112233')\n"
+          "app.close()\n", 0, 0) == MILOTIC_CHAI_OK, "eval widget chain, viewport rect, clipboard.get + app.close");
+    int saw_close = 0, saw_paste_req = 0;
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_CLOSE) saw_close = 1;
+        if (act.kind == MILOTIC_ACTION_CLIP_PASTE) saw_paste_req = 1;
+    }
+    CHECK(saw_close == 1, "drained CLOSE action");
+    CHECK(saw_paste_req == 1, "clipboard.get raised CLIP_PASTE action");
+    int32_t row2 = milotic_find(ui, "row-2", 0);
+    CHECK(row2 >= 0, "find positional-added #row-2");
+    tptr = milotic_get_text(ui, row2, &tlen);
+    CHECK(tptr && tlen == 3 && memcmp(tptr, "Pos", 3) == 0, "positional ui_add text correct");
+
+    /* Error capture: syntax, runtime, and fuel exhaustion all surface error toasts */
+    CHECK(milotic_chai_eval(ctx, "def broken(:\n", 0, 0) == MILOTIC_CHAI_ERR_SYNTAX, "syntax error code");
+    uint32_t elen = 0;
+    const char *eout = milotic_chai_last_output(ctx, &elen);
+    CHECK(eout && elen > 0 && contains_bytes(eout, elen, "SyntaxError", 11), "syntax error output captured");
+    int err_toast = 0;
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_TOAST_TIMER) err_toast = 1;
+    }
+    CHECK(err_toast == 1, "syntax error raised error toast");
+    milotic_chai_dismiss_toast(ctx);
+
+    CHECK(milotic_chai_eval(ctx, "print('before')\n1/0\n", 0, 0) == MILOTIC_CHAI_ERR_RUNTIME, "runtime error code");
+    eout = milotic_chai_last_output(ctx, &elen);
+    CHECK(eout && elen > 0, "runtime error output captured");
+    err_toast = 0;
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_TOAST_TIMER) err_toast = 1;
+    }
+    CHECK(err_toast == 1, "runtime error raised error toast");
+    milotic_chai_dismiss_toast(ctx);
+
+    CHECK(milotic_chai_eval(ctx, "while True:\n    pass\n", 0, 5000) == MILOTIC_CHAI_ERR_FUEL,
+          "fuel meter stopped infinite loop cleanly");
+    eout = milotic_chai_last_output(ctx, &elen);
+    CHECK(eout && elen > 0 && contains_bytes(eout, elen, "FuelExhausted", 13), "fuel error output captured");
+    err_toast = 0;
+    while (milotic_chai_poll_action(ctx, &act)) {
+        if (act.kind == MILOTIC_ACTION_TOAST_TIMER) err_toast = 1;
+    }
+    CHECK(err_toast == 1, "fuel error raised error toast");
+    milotic_chai_dismiss_toast(ctx);
+
+    /* Adversarial regressions: NULL/invalid RGBA paint must never crash; bool False/True must not coerce to node IDs */
+    CHECK(milotic_chai_paint_rgba(ctx, NULL, 640, 400, 640) == 0, "null rgba paint rejected safely");
+    CHECK(milotic_chai_eval(ctx, "ui_set_text(False, 'NOPE')\nui_set_text(True, 'NOPE')\n", 0, 0) == MILOTIC_CHAI_OK,
+          "bool node arg ignored safely");
+    milotic_chai_dismiss_toast(ctx);
+
+    /* Python print output capture */
+    CHECK(milotic_chai_eval(ctx, "print('PY-OK')", 0, 0) == MILOTIC_CHAI_OK, "eval print");
+    eout = milotic_chai_last_output(ctx, &elen);
+    CHECK(eout && elen >= 6 && memcmp(eout, "PY-OK\n", 6) == 0, "last_output captured print");
+
+    free(fb);
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C1. Full UIML + CSS + Chai Python App Lifecycle, Event Pump, Toast & Host Actions");
+}
+
+static void test_multi_vm_isolation_and_safety(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *a1 = malloc(fp);
+    void *a2 = malloc(fp);
+    CHECK(a1 && a2, "alloc two arenas");
+    milotic_chai_ctx_t *k1 = milotic_chai_init(a1, fp, NULL, heap);
+    milotic_chai_ctx_t *k2 = milotic_chai_init(a2, fp, NULL, heap);
+    CHECK(k1 && k2 && k1 != k2, "two isolated Milotic+Chai instances");
+
+    milotic_ctx_t *u1 = milotic_chai_ui(k1);
+    milotic_ctx_t *u2 = milotic_chai_ui(k2);
+    CHECK(milotic_load_default_css(u1, NULL) == MILOTIC_OK, "k1 css");
+    CHECK(milotic_load_default_css(u2, NULL) == MILOTIC_OK, "k2 css");
+    CHECK(milotic_load_uiml(u1, APP_UIML, 0, NULL) == MILOTIC_OK, "k1 uiml");
+    CHECK(milotic_load_uiml(u2, APP_UIML, 0, NULL) == MILOTIC_OK, "k2 uiml");
+    milotic_chai_tick(k1, 640, 400, 1000000000ULL);
+    milotic_chai_tick(k2, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_chai_set_hash_seed(k2, 0x0123456789ABCDEFULL, 0xFEDCBA9876543210ULL) == 0,
+          "k2 SipHash seed");
+    milotic_chai_set_fuel(k2, 1000000, 400000);
+    milotic_chai_set_jit_hooks(k2, NULL, NULL, NULL, NULL);
+    milotic_chai_gc_collect(k2);
+
+    CHECK(milotic_chai_eval(k1,
+          "RES = 42\n"
+          "ui.get('lbl-count').text('One')\n", 0, 0) == MILOTIC_CHAI_OK, "k1 sets state + label");
+    CHECK(milotic_chai_eval(k2,
+          "assert 'RES' not in globals()\n"
+          "ui.get('lbl-count').text('Two')\n"
+          "print('RES' in globals())\n", 0, 0) == MILOTIC_CHAI_OK, "k2 isolated Python globals");
+    uint32_t olen = 0;
+    const char *out = milotic_chai_last_output(k2, &olen);
+    CHECK(out && olen >= 6 && memcmp(out, "False\n", 6) == 0, "k2 globals isolated");
+
+    int32_t l1 = milotic_find(u1, "lbl-count", 0);
+    int32_t l2 = milotic_find(u2, "lbl-count", 0);
+    uint32_t t1 = 0, t2 = 0;
+    const char *p1 = milotic_get_text(u1, l1, &t1);
+    const char *p2 = milotic_get_text(u2, l2, &t2);
+    CHECK(p1 && t1 == 3 && memcmp(p1, "One", 3) == 0, "k1 label isolated");
+    CHECK(p2 && t2 == 3 && memcmp(p2, "Two", 3) == 0, "k2 label isolated");
+
+    milotic_chai_destroy(k2);
+    milotic_chai_destroy(k1);
+    free(a2);
+    free(a1);
+    report_suite("C2. Multi-VM Isolation (Offset-0 vm), Seed/GC/Fuel/JIT Hooks & Clean Destroy");
+}
+
+int main(void) {
+    test_chai_app_lifecycle_and_actions();
+    test_multi_vm_isolation_and_safety();
+    printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
+    return (g_fail == 0) ? 0 : 1;
+}

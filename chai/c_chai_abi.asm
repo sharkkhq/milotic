@@ -1,0 +1,481 @@
+// chai/c_chai_abi.asm — Freestanding Dual-Arch Batteries-Included C ABI Object
+// Bundles Milotic UI + Chai Python 3.12 VM + Portable UI Bridge + embedded styles/system.css
+// + embedded chai/sdk_ui.py into a single relocatable ELF64 object (libmilotic_chai.a / .so):
+//   - Zero libc calls, zero OS syscalls, zero global mutable state
+//   - Strictly STB_GLOBAL `milotic_*` & `milotic_chai_*` symbols (all internals STB_LOCAL)
+
+import "std/simd/cpu.asm" as scpu
+import "std/gfx/png.asm" as png
+import "std/simd/mem.asm" as spmem
+import "std/gfx/blit.asm" as blit
+import "../simd_ops.asm" as simd_ops
+import "user/lib/gfx/math.asm" as math
+import "user/lib/gfx/color.asm" as color
+import "user/lib/gfx/motion.asm" as motion
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
+import "user/lib/gfx/font.asm" as font
+import "user/vex/vector.asm" as vec
+import "../types.asm" as mtypes
+import "../render_sink.asm" as msink
+import "../uiml.asm" as muiml
+import "../css.asm" as mcss
+import "../layout.asm" as mlay
+import "../desktop_preview.asm" as mprev
+import "../render.asm" as mren
+import "../milotic.asm" as milotic
+import "../c_api.asm" as capi
+import "../script/bridge_core.asm" as score
+import "chai/lib.asm" as chai
+import "./bridge.asm" as chbridge
+import "./c_chai_api.asm" as chapi
+
+// ============================================================================
+// Public C ABI Exports: All `milotic_*` (UI) + All `milotic_chai_*` (Python 3.12)
+// ============================================================================
+
+export milotic_default_css, function
+export milotic_load_default_css, function
+export milotic_paint_quads, function
+export milotic_chai_sdk_py, function
+export milotic_chai_init, function
+
+// Core Milotic UI C ABI exports
+alias milotic_footprint           = capi.milotic_footprint
+alias milotic_init                = capi.milotic_init
+alias milotic_set_host_policy          = capi.milotic_set_host_policy
+alias milotic_get_host_policy          = capi.milotic_get_host_policy
+alias milotic_set_window_controls      = capi.milotic_set_window_controls
+alias milotic_set_header_scheme        = capi.milotic_set_header_scheme
+alias milotic_set_node_stripes         = capi.milotic_set_node_stripes
+alias milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
+alias milotic_load_icons_vpk           = capi.milotic_load_icons_vpk
+alias milotic_set_media_slots          = capi.milotic_set_media_slots
+alias milotic_set_atlases              = capi.milotic_set_atlases
+alias milotic_set_skins                = capi.milotic_set_skins
+alias milotic_compose_folder_peek_rgba = capi.milotic_compose_folder_peek_rgba
+alias milotic_set_appearance      = capi.milotic_set_appearance
+alias milotic_set_scale           = capi.milotic_set_scale
+alias milotic_set_reduce_motion   = capi.milotic_set_reduce_motion
+alias milotic_load_uiml           = capi.milotic_load_uiml
+alias milotic_load_css            = capi.milotic_load_css
+alias milotic_append_css          = capi.milotic_append_css
+alias milotic_tick                = capi.milotic_tick
+alias milotic_next_anim_delay_ns  = capi.milotic_next_anim_delay_ns
+alias milotic_dirty_rects         = capi.milotic_dirty_rects
+alias milotic_paint               = capi.milotic_paint
+alias milotic_paint_rgba          = capi.milotic_paint_rgba
+alias milotic_paint_over          = capi.milotic_paint_over
+alias milotic_paint_over_rgba     = capi.milotic_paint_over_rgba
+alias milotic_pointer_move        = capi.milotic_pointer_move
+alias milotic_pointer_leave       = capi.milotic_pointer_leave
+alias milotic_pointer_button      = capi.milotic_pointer_button
+alias milotic_scroll              = capi.milotic_scroll
+alias milotic_key                 = capi.milotic_key
+alias milotic_paste_utf8          = capi.milotic_paste_utf8
+alias milotic_set_backdrop        = capi.milotic_set_backdrop
+alias milotic_set_maximized       = capi.milotic_set_maximized
+alias milotic_cursor              = capi.milotic_cursor
+alias milotic_register_cursor     = capi.milotic_register_cursor
+alias milotic_set_cursor_override = capi.milotic_set_cursor_override
+alias milotic_cursor_image        = capi.milotic_cursor_image
+alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
+alias milotic_poll_event          = capi.milotic_poll_event
+alias milotic_find                = capi.milotic_find
+alias milotic_get_node_rect       = capi.milotic_get_node_rect
+alias milotic_get_viewport_rect   = capi.milotic_get_viewport_rect
+alias milotic_add_node            = capi.milotic_add_node
+alias milotic_clear_children      = capi.milotic_clear_children
+alias milotic_set_id              = capi.milotic_set_id
+alias milotic_set_text            = capi.milotic_set_text
+alias milotic_set_text_value      = capi.milotic_set_text_value
+alias milotic_get_text            = capi.milotic_get_text
+alias milotic_get_text_value      = capi.milotic_get_text_value
+alias milotic_set_value           = capi.milotic_set_value
+alias milotic_get_value           = capi.milotic_get_value
+alias milotic_set_checked         = capi.milotic_set_checked
+alias milotic_get_checked         = capi.milotic_get_checked
+alias milotic_add_class           = capi.milotic_add_class
+alias milotic_remove_class        = capi.milotic_remove_class
+alias milotic_set_disabled        = capi.milotic_set_disabled
+alias milotic_set_icon            = capi.milotic_set_icon
+alias milotic_set_tooltip         = capi.milotic_set_tooltip
+alias milotic_set_handler         = capi.milotic_set_handler
+alias milotic_set_active_child    = capi.milotic_set_active_child
+alias milotic_focus               = capi.milotic_focus
+alias milotic_scroll_to           = capi.milotic_scroll_to
+alias milotic_menu_begin          = capi.milotic_menu_begin
+alias milotic_menu_add_item       = capi.milotic_menu_add_item
+alias milotic_menu_finish         = capi.milotic_menu_finish
+alias milotic_menu_dismiss        = capi.milotic_menu_dismiss
+alias milotic_popover_show        = capi.milotic_popover_show
+alias milotic_popover_dismiss     = capi.milotic_popover_dismiss
+alias milotic_dialog_open         = capi.milotic_dialog_open
+alias milotic_dialog_dismiss      = capi.milotic_dialog_dismiss
+alias milotic_chooser_open        = capi.milotic_chooser_open
+alias milotic_chooser_add_entry   = capi.milotic_chooser_add_entry
+alias milotic_chooser_dismiss     = capi.milotic_chooser_dismiss
+
+// Milotic + Chai C ABI exports
+alias milotic_chai_footprint         = chapi.milotic_chai_footprint
+alias milotic_chai_destroy           = chapi.milotic_chai_destroy
+alias milotic_chai_ui                = chapi.milotic_chai_ui
+alias milotic_chai_set_fuel          = chapi.milotic_chai_set_fuel
+alias milotic_chai_set_hash_seed     = chapi.milotic_chai_set_hash_seed
+alias milotic_chai_gc_collect        = chapi.milotic_chai_gc_collect
+alias milotic_chai_set_jit_hooks     = chapi.milotic_chai_set_jit_hooks
+alias milotic_chai_eval              = chapi.milotic_chai_eval
+alias milotic_chai_last_output       = chapi.milotic_chai_last_output
+alias milotic_chai_pump              = chapi.milotic_chai_pump
+alias milotic_chai_fire_interval     = chapi.milotic_chai_fire_interval
+alias milotic_chai_notify_resize     = chapi.milotic_chai_notify_resize
+alias milotic_chai_notify_appearance = chapi.milotic_chai_notify_appearance
+alias milotic_chai_supply_clipboard  = chapi.milotic_chai_supply_clipboard
+alias milotic_chai_dismiss_toast     = chapi.milotic_chai_dismiss_toast
+alias milotic_chai_tick              = chapi.milotic_chai_tick
+alias milotic_chai_paint             = chapi.milotic_chai_paint
+alias milotic_chai_paint_rgba        = chapi.milotic_chai_paint_rgba
+alias milotic_chai_poll_action       = chapi.milotic_chai_poll_action
+
+export milotic_footprint, function
+export milotic_init, function
+export milotic_set_host_policy, function
+export milotic_get_host_policy, function
+export milotic_set_window_controls, function
+export milotic_set_header_scheme, function
+export milotic_set_node_stripes, function
+export milotic_load_fonts_glyf, function
+export milotic_load_icons_vpk, function
+export milotic_set_media_slots, function
+export milotic_set_atlases, function
+export milotic_set_skins, function
+export milotic_compose_folder_peek_rgba, function
+export milotic_set_appearance, function
+export milotic_set_scale, function
+export milotic_set_reduce_motion, function
+export milotic_load_uiml, function
+export milotic_load_css, function
+export milotic_append_css, function
+export milotic_tick, function
+export milotic_next_anim_delay_ns, function
+export milotic_dirty_rects, function
+export milotic_paint, function
+export milotic_paint_rgba, function
+export milotic_paint_over, function
+export milotic_paint_over_rgba, function
+export milotic_pointer_move, function
+export milotic_pointer_leave, function
+export milotic_pointer_button, function
+export milotic_scroll, function
+export milotic_key, function
+export milotic_paste_utf8, function
+export milotic_set_backdrop, function
+export milotic_set_maximized, function
+export milotic_cursor, function
+export milotic_register_cursor, function
+export milotic_set_cursor_override, function
+export milotic_cursor_image, function
+export milotic_has_pointer_capture, function
+export milotic_poll_event, function
+export milotic_find, function
+export milotic_get_node_rect, function
+export milotic_get_viewport_rect, function
+export milotic_add_node, function
+export milotic_clear_children, function
+export milotic_set_id, function
+export milotic_set_text, function
+export milotic_set_text_value, function
+export milotic_get_text, function
+export milotic_get_text_value, function
+export milotic_set_value, function
+export milotic_get_value, function
+export milotic_set_checked, function
+export milotic_get_checked, function
+export milotic_add_class, function
+export milotic_remove_class, function
+export milotic_set_disabled, function
+export milotic_set_icon, function
+export milotic_set_tooltip, function
+export milotic_set_handler, function
+export milotic_set_active_child, function
+export milotic_focus, function
+export milotic_scroll_to, function
+export milotic_menu_begin, function
+export milotic_menu_add_item, function
+export milotic_menu_finish, function
+export milotic_menu_dismiss, function
+export milotic_popover_show, function
+export milotic_popover_dismiss, function
+export milotic_dialog_open, function
+export milotic_dialog_dismiss, function
+export milotic_chooser_open, function
+export milotic_chooser_add_entry, function
+export milotic_chooser_dismiss, function
+
+export milotic_chai_footprint, function
+export milotic_chai_destroy, function
+export milotic_chai_ui, function
+export milotic_chai_set_fuel, function
+export milotic_chai_set_hash_seed, function
+export milotic_chai_gc_collect, function
+export milotic_chai_set_jit_hooks, function
+export milotic_chai_eval, function
+export milotic_chai_last_output, function
+export milotic_chai_pump, function
+export milotic_chai_fire_interval, function
+export milotic_chai_notify_resize, function
+export milotic_chai_notify_appearance, function
+export milotic_chai_supply_clipboard, function
+export milotic_chai_dismiss_toast, function
+export milotic_chai_tick, function
+export milotic_chai_paint, function
+export milotic_chai_paint_rgba, function
+export milotic_chai_poll_action, function
+
+// ============================================================================
+// Read-Only Data: Embedded system.css + sdk_ui.py
+// ============================================================================
+
+
+// ============================================================================
+// Executable Text: Embedded CSS/SDK Entry Points + Emitted Libraries
+// Module `.rodata` is co-located right after each module's `.text` so
+// AArch64 `addr.near` (adr ±1 MiB) stays in range even for large bundles.
+// ============================================================================
+
+region text, alloc, exec, align=16
+
+align 16
+sys_css_start:
+    incbin "../styles/system.css"
+sys_css_end:
+    byte 0
+align 16
+sdk_py_start:
+    incbin "./sdk_ui.py"
+sdk_py_end:
+    byte 0
+
+align 4
+
+// const char *milotic_default_css(size_t *out_len)
+milotic_default_css:
+    do
+        let out_len @ abi.arg0
+        let len_val @ abi.t0
+        let r0      @ abi.ret0
+        movi @len_val, sys_css_end - sys_css_start
+        if out_len ~= 0 then
+            mem64[out_len] = len_val
+        end
+        addr @r0, sys_css_start
+        ret
+    end
+
+// uint32_t milotic_load_default_css(milotic_ctx_t *ctx, milotic_diagnostic_t *out_diag)
+milotic_load_default_css:
+    do
+        let ctx      @ abi.arg0
+        let out_diag @ abi.arg1
+        let a1       @ abi.arg1
+        let a2       @ abi.arg2
+        let a3       @ abi.arg3
+        frame save abi.lr, outargs 32, align 16
+            a3 := out_diag
+            addr @a1, sys_css_start
+            movi @a2, sys_css_end - sys_css_start
+            invoke capi.milotic_load_css
+        end
+        ret
+    end
+
+// uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h,
+//     milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow)
+milotic_paint_quads:
+    if_abi win64_x64
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+            let t0 @ abi.t0, t1 @ abi.t1
+            mov r10, qword [rsp + 40]
+            mov r11, qword [rsp + 48]
+            mov rax, qword [rsp + 56]
+            frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]), outargs 32, align 16
+                mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+                mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = t0:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = t1
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = rax
+                addr_stack @a0, frame.args
+                invoke capi.milotic_paint_quads_impl
+            end
+            ret
+        end
+    else
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
+            let a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let t0 @ abi.t0
+            if_arch x86_64
+                mov r10, qword [rsp + 8]
+            elseif_arch aarch64
+                mov x9, x6
+            end
+            frame save abi.lr, locals(args: u8[capi.PaintQuadsArgs.SIZE]) align 16
+                mem64[stack + frame.args + capi.PaintQuadsArgs.ctx] = a0
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_w] = a1:32
+                mem32[stack + frame.args + capi.PaintQuadsArgs.vp_h] = a2:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_quads] = a3
+                mem32[stack + frame.args + capi.PaintQuadsArgs.cap] = a4:32
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_count] = a5
+                mem64[stack + frame.args + capi.PaintQuadsArgs.out_overflow] = t0
+                addr_stack @a0, frame.args
+                invoke capi.milotic_paint_quads_impl
+            end
+            ret
+        end
+    end
+
+// const char *milotic_chai_sdk_py(size_t *out_len)
+milotic_chai_sdk_py:
+    do
+        let out_len @ abi.arg0
+        let len_val @ abi.t0
+        let r0      @ abi.ret0
+        movi @len_val, sdk_py_end - sdk_py_start
+        if out_len ~= 0 then
+            mem64[out_len] = len_val
+        end
+        addr @r0, sdk_py_start
+        ret
+    end
+
+// milotic_chai_ctx_t *milotic_chai_init(void *arena, size_t bytes, const milotic_limits_t *lim, size_t heap)
+milotic_chai_init:
+if_abi win64_x64
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let t0 @ abi.t0, r0 @ abi.ret0, r_s0 @ abi.s0
+        frame save abi.lr, abi.s0, outargs 48, align 16
+            addr @t0, chapi.chai_dispatch_entry
+            mov qword [rsp + 32], @t0
+            invoke chapi.milotic_chai_init_core
+            if r0 ~= 0 then
+                r_s0 := r0
+                a0 := r_s0
+                addr @a1, sdk_py_start
+                movi @a2, sdk_py_end - sdk_py_start
+                a3 = 0
+                invoke chapi.milotic_chai_eval
+                if r0 ~= 0 then
+                    a0 := r_s0
+                    invoke chapi.milotic_chai_destroy
+                    r0 = 0
+                else
+                    r0 := r_s0
+                end
+            end
+        end
+        ret
+    end
+else
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4
+        let r0 @ abi.ret0
+        let r_s0 @ abi.s0
+        frame save abi.lr, abi.s0, align 16
+            addr @a4, chapi.chai_dispatch_entry
+            invoke chapi.milotic_chai_init_core
+            if r0 ~= 0 then
+                r_s0 := r0
+                a0 := r_s0
+                addr @a1, sdk_py_start
+                movi @a2, sdk_py_end - sdk_py_start
+                a3 = 0
+                invoke chapi.milotic_chai_eval
+                if r0 ~= 0 then
+                    a0 := r_s0
+                    invoke chapi.milotic_chai_destroy
+                    r0 = 0
+                else
+                    r0 := r_s0
+                end
+            end
+        end
+        ret
+    end
+end
+
+    align 4
+    emit scpu.text
+    align 4
+    emit spmem.text
+    align 4
+    emit simd_ops.text
+    if_arch x86_64
+        emit simd_ops.text_dispatch
+        emit simd_ops.text_avx2
+    end
+    emit simd_ops.rodata
+    align 4
+    emit blit.text
+    align 4
+    emit png.text
+    emit png.rodata
+    align 4
+    emit math.text
+    emit math.rodata
+    align 4
+    emit color.text
+    emit color.rodata
+    align 4
+    emit motion.text
+    align 4
+    emit surf.text
+    align 4
+    emit effects.text
+    align 4
+    emit font.text
+    align 4
+    emit vec.text
+    emit vec.rodata
+    align 4
+    emit mtypes.text
+    emit mtypes.rodata
+    align 4
+    emit msink.text
+    emit msink.rodata
+    align 4
+    emit muiml.text
+    emit muiml.rodata
+    align 4
+    emit mcss.text
+    emit mcss.rodata
+    align 4
+    emit mlay.text
+    emit mlay.rodata
+    align 4
+    emit mprev.text
+    emit mprev.rodata
+    align 4
+    emit mren.text
+    emit mren.rodata
+    align 4
+    emit milotic.text
+    emit milotic.rodata
+    align 4
+    emit capi.text
+    align 4
+    emit score.text
+    emit score.rodata
+    align 4
+    emit chai.text
+    emit chai.rodata
+    align 4
+    emit chbridge.text
+    emit chbridge.rodata
+    align 4
+    emit chapi.text
+    emit chapi.rodata
+end

@@ -217,49 +217,99 @@ region text
 
 	export function milotic_espresso_pump(ectx: *MiloticEspressoCtx): i32
 		if (ectx as u64) == 0 then return 0 end
-		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
 		local ev: mext.MiloticEvent
-		if mext.th_poll_event(ectx.ui_ptr, &ev) == 0 or ev.kind == 0 then return 0 end
-		if (ev.handler_ptr as u64) == 0 or ev.handler_len == 0 or ev.handler_len > 64 then return 0 end
-		if not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then return 0 end
+		// Peek BEFORE consuming so window-manager & host-only events are NEVER dropped!
+		if mext.th_peek_event(ectx.ui_ptr as *const u8, &ev) == 0 or ev.kind == 0 then return 0 end
+		local kind: u32 = ev.kind
+		if kind == 6 or kind == 7 or kind == 8 or kind == 9 or kind == 14 or kind == 16 or kind == 18 then
+			return 0
+		end
+		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
 
 		local vm: *ecore.VmState = (&ectx.vm[0]) as *ecore.VmState
 		local args: [3]u64
 		local argc: u32 = 0
 		local rm: u32 = ecore.gc_root_mark(vm)
 
-		if ev.kind == 1 or ev.kind == 10 then
-			// CLICK / DOUBLE_CLICK: handler(node_id)
-			args[0] = ecore.val_from_i32(ev.node_id)
+		if kind == 12 then
+			// EVENT_MENU_ITEM: handler(item_id, index_1based) or handler(index_1based)
+			if (ev.handler_ptr as u64) == 0 or not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then
+				ecore.gc_root_restore(vm, rm); return 0
+			end
+			if (ev.text_ptr as u64) ~= 0 and ev.text_len > 0 then
+				local sv, ok = make_str_val(vm, ev.text_ptr, ev.text_len as u64)
+				if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+				ecore.gc_root_push(vm, sv)
+				args[0] = sv
+				args[1] = ecore.val_from_i32(ev.value + 1)
+				argc = 2
+			else
+				args[0] = ecore.val_from_i32(ev.value + 1)
+				argc = 1
+			end
+			mext.th_poll_event(ectx.ui_ptr, &ev)
+			local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, &args[0], argc)
+			ecore.gc_root_restore(vm, rm)
+			return rc
+		end
+
+		if kind == 13 then
+			// EVENT_DIALOG_CONFIRM: handler()
+			if (ev.handler_ptr as u64) == 0 or not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then
+				ecore.gc_root_restore(vm, rm); return 0
+			end
+			mext.th_poll_event(ectx.ui_ptr, &ev)
+			local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, 0 as *u64, 0)
+			ecore.gc_root_restore(vm, rm)
+			return rc
+		end
+
+		if (ev.handler_ptr as u64) == 0 or ev.handler_len == 0 or ev.handler_len > 64 then
+			ecore.gc_root_restore(vm, rm); return 0
+		end
+		if not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then
+			ecore.gc_root_restore(vm, rm); return 0
+		end
+
+		// Resolve target node's string id (100% parity with Kahlua & Chai!)
+		local id_len32: u32 = 0
+		local id_ptr: *const u8 = mext.th_get_id(ectx.ui_ptr as *const u8, ev.node_id, &id_len32)
+		if (id_ptr as u64) == 0 then id_ptr = ""; id_len32 = 0 end
+		local id_val, ok_id = make_str_val(vm, id_ptr, id_len32 as u64)
+		if not ok_id then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+		ecore.gc_root_push(vm, id_val)
+
+		if kind == 1 or kind == 10 then
+			args[0] = id_val
 			argc = 1
-		elseif ev.kind == 2 then
-			// TOGGLE: handler(checked, node_id)
+		elseif kind == 2 then
 			args[0] = ecore.val_from_bool(ev.value ~= 0)
-			args[1] = ecore.val_from_i32(ev.node_id)
+			args[1] = id_val
 			argc = 2
-		elseif ev.kind == 3 then
-			// CHANGE: handler(value, node_id)
+		elseif kind == 3 then
 			args[0] = ecore.val_from_i32(ev.value)
-			args[1] = ecore.val_from_i32(ev.node_id)
+			args[1] = id_val
 			argc = 2
-		elseif ev.kind == 4 or ev.kind == 5 then
-			// INPUT / SUBMIT: handler(text, node_id)
+		elseif kind == 4 or kind == 5 or (kind == 15 and ev.aux == 1) then
 			local tp: *const u8 = ev.text_ptr
 			if (tp as u64) == 0 then tp = "" end
 			local sv, ok = make_str_val(vm, tp, ev.text_len as u64)
 			if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
 			ecore.gc_root_push(vm, sv)
 			args[0] = sv
-			args[1] = ecore.val_from_i32(ev.node_id)
+			args[1] = id_val
 			argc = 2
-		elseif ev.kind == 11 then
-			// CONTEXT_MENU: handler(node_id, x, y)
-			args[0] = ecore.val_from_i32(ev.node_id)
+		elseif kind == 11 then
+			args[0] = id_val
 			args[1] = ecore.val_from_i32(ev.value)
 			args[2] = ecore.val_from_i32(ev.aux as i32)
 			argc = 3
 		end
 
+		// Consume event only now (leave CLIPBOARD_COPY pending so host can copy clip_span!)
+		if kind ~= 15 then
+			mext.th_poll_event(ectx.ui_ptr, &ev)
+		end
 		local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, &args[0], argc)
 		ecore.gc_root_restore(vm, rm)
 		return rc
@@ -331,14 +381,36 @@ region text
 		return mext.th_tick(ectx.ui_ptr, w_pt, h_pt, now_ns)
 	end
 
+	function paint_toast_if_active(ectx: *MiloticEspressoCtx, pixels: *u32, w: i32, h: i32, stride: i32, is_rgba: bool)
+		if ectx.st.toast_active == 0 or ectx.st.toast_len == 0 or (pixels as u64) == 0 then return end
+		local fl: u32 = 0
+		if is_rgba then fl |= 1 end
+		if ectx.st.toast_is_err ~= 0 then fl |= 2 end
+		local ts: mext.MiloticToastSpec = {
+			pixels    = pixels,
+			width     = w,
+			height    = h,
+			stride_px = stride,
+			flags     = fl,
+			text_ptr  = &ectx.st.toast_buf[0],
+			text_len  = ectx.st.toast_len,
+			_pad0     = 0,
+		}
+		mext.th_paint_toast_pill(ectx.ui_ptr, &ts)
+	end
+
 	export function milotic_espresso_paint(ectx: *MiloticEspressoCtx, argb: *u32, w: i32, h: i32, stride: i32): u32
 		if (ectx as u64) == 0 then return 0 end
-		return mext.th_paint(ectx.ui_ptr, argb, w, h, stride)
+		local painted: u32 = mext.th_paint(ectx.ui_ptr, argb, w, h, stride)
+		paint_toast_if_active(ectx, argb, w, h, stride, false)
+		return painted
 	end
 
 	export function milotic_espresso_paint_rgba(ectx: *MiloticEspressoCtx, rgba: *u32, w: i32, h: i32, stride: i32): u32
 		if (ectx as u64) == 0 then return 0 end
-		return mext.th_paint_rgba(ectx.ui_ptr, rgba, w, h, stride)
+		local painted: u32 = mext.th_paint_rgba(ectx.ui_ptr, rgba, w, h, stride)
+		paint_toast_if_active(ectx, rgba, w, h, stride, true)
+		return painted
 	end
 
 end

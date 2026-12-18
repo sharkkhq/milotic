@@ -258,11 +258,29 @@ region text
 		espr.espresso_register_native(vm_ptr, "ui_set_window_size", 18, NAT_UI_SET_WINDOW_SIZE, 2)
 	end
 
+	// Safely convert any JS value to temporary UTF-8 buffer (roots `s` across `raw_alloc` GC!).
 	function val_to_utf8(vm: *ecore.VmState, v: u64): (*u8, u64)
 		if v == ecore.VAL_UNDEFINED or v == ecore.VAL_NULL then return 0 as *u8, 0 end
+		local rm: u32 = ecore.gc_root_mark(vm)
+		ecore.gc_root_push(vm, v)
 		local s: *ecore.JsString = eobj.val_to_string(vm, v)
-		if (s as u64) == 0 then return 0 as *u8, 0 end
+		if (s as u64) == 0 or vm.has_exception ~= 0 then
+			ecore.gc_root_restore(vm, rm)
+			return 0 as *u8, 0
+		end
+		ecore.gc_root_push_str(vm, s)
 		local p, l = estr.str_to_utf8_alloc(vm, s)
+		ecore.gc_root_restore(vm, rm)
+		return p, l
+	end
+
+	function str_val_to_utf8(vm: *ecore.VmState, v: u64): (*u8, u64)
+		if not ecore.val_is_str(v) then return 0 as *u8, 0 end
+		local rm: u32 = ecore.gc_root_mark(vm)
+		local s: *ecore.JsString = ecore.val_as_str(v)
+		ecore.gc_root_push_str(vm, s)
+		local p, l = estr.str_to_utf8_alloc(vm, s)
+		ecore.gc_root_restore(vm, rm)
 		return p, l
 	end
 
@@ -299,43 +317,56 @@ region text
 		local rm: u32 = ecore.gc_root_mark(vm)
 		ecore.gc_root_push_obj(vm, o)
 		local v: u64 = get_obj_prop(vm, o, "id")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if ecore.val_is_str(v) then
-			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			local p, l = str_val_to_utf8(vm, v)
 			if (p as u64) ~= 0 then mext.th_set_id(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		v = get_obj_prop(vm, o, "class")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if ecore.val_is_str(v) then
-			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			local p, l = str_val_to_utf8(vm, v)
 			if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		v = get_obj_prop(vm, o, "text")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
 			local p, l = val_to_utf8(vm, v)
+			if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 			if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		v = get_obj_prop(vm, o, "icon")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if ecore.val_is_str(v) then
-			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			local p, l = str_val_to_utf8(vm, v)
 			if (p as u64) ~= 0 then mext.th_set_icon(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		v = get_obj_prop(vm, o, "value")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
 			if ecore.val_is_number(v) then
 				local iv, ok = eobj.val_to_int32(vm, v)
 				if ok then mext.th_set_value(ui, nid, iv) end
 			else
 				local p, l = val_to_utf8(vm, v)
+				if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 				if (p as u64) ~= 0 then mext.th_set_text_value(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
 			end
 		end
 		v = get_obj_prop(vm, o, "checked")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED then mext.th_set_checked(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
 		v = get_obj_prop(vm, o, "disabled")
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED then mext.th_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
 		v = get_obj_prop(vm, o, "on_click")
-		if not ecore.val_is_str(v) then v = get_obj_prop(vm, o, "onClick") end
+		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
+		if not ecore.val_is_str(v) then
+			v = get_obj_prop(vm, o, "onClick")
+			if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
+		end
 		if ecore.val_is_str(v) then
-			local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(v))
+			local p, l = str_val_to_utf8(vm, v)
 			if (p as u64) ~= 0 then mext.th_set_handler(ui, nid, 0, p as *const u8, l); ecore.raw_free(vm, p) end
 		end
 		ecore.gc_root_restore(vm, rm)
@@ -355,6 +386,7 @@ region text
 			local nid: i32 = resolve_node(vm, ui, argv[0])
 			if nid < 0 then return ecore.VAL_UNDEFINED end
 			local p, l = val_to_utf8(vm, argv[1])
+			if vm.has_exception ~= 0 then return ecore.VAL_UNDEFINED end
 			if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p)
 			else mext.th_set_text(ui, nid, "", 0) end
 			return ecore.VAL_UNDEFINED
@@ -441,8 +473,8 @@ region text
 			if ecore.val_is_obj(argv[1]) then
 				local o: *ecore.JsObject = ecore.val_as_obj(argv[1])
 				local tv: u64 = get_obj_prop(vm, o, "tag")
-				if not ecore.val_is_str(tv) then return ecore.VAL_NULL end
-				local tp, tl = estr.str_to_utf8_alloc(vm, ecore.val_as_str(tv))
+				if vm.has_exception ~= 0 or not ecore.val_is_str(tv) then return ecore.VAL_NULL end
+				local tp, tl = str_val_to_utf8(vm, tv)
 				if (tp as u64) == 0 then return ecore.VAL_NULL end
 				local tag: u32 = lookup_tag(tp as *const u8, tl)
 				ecore.raw_free(vm, tp)

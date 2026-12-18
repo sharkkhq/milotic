@@ -37,6 +37,7 @@ static const char *APP_JS =
     "let count = 0;\n"
     "function on_inc(id) {\n"
     "  count += 1;\n"
+    "  if (id !== 'btn-inc') throw new Error('expected string id btn-inc, got ' + id);\n"
     "  ui.get('lbl').text(`Count: ${count}`);\n"
     "  app.toast(`Clicked ${id}`, 2500);\n"
     "}\n"
@@ -129,15 +130,36 @@ static void test_e1_lifecycle(void) {
     }
     CHECK(saw_interval && saw_clip, "drained interval & clipboard actions");
 
-    /* Paint ARGB & RGBA cleanly with toast active */
+    /* Paint ARGB & RGBA with toast active and verify toast pill actually drew visible dark pill pixels! */
+    uint32_t *fb0 = (uint32_t *)calloc(640u * 400u, sizeof(uint32_t));
+    uint32_t *fb1 = (uint32_t *)calloc(640u * 400u, sizeof(uint32_t));
+    milotic_espresso_dismiss_toast(ectx);
+    CHECK(milotic_espresso_paint(ectx, fb0, 640, 400, 640) >= 1, "paint ARGB without toast");
     CHECK(milotic_espresso_eval(ectx, "app.toast('Hello ES2025', 2000);", 0, 0) == MILOTIC_ESPRESSO_OK, "show toast");
-    uint32_t *fb = (uint32_t *)calloc(640u * 400u, sizeof(uint32_t));
-    CHECK(milotic_espresso_paint(ectx, fb, 640, 400, 640) >= 1, "paint ARGB");
-    CHECK(milotic_espresso_paint_rgba(ectx, fb, 640, 400, 640) >= 1, "paint RGBA");
+    CHECK(milotic_espresso_paint(ectx, fb1, 640, 400, 640) >= 1, "paint ARGB with toast");
+    CHECK(memcmp(fb0, fb1, 640u * 400u * sizeof(uint32_t)) != 0, "toast overlay visibly painted onto framebuffer");
+    CHECK(milotic_espresso_paint_rgba(ectx, fb1, 640, 400, 640) >= 1, "paint RGBA with toast");
     milotic_espresso_dismiss_toast(ectx);
 
+    /* Verify Symbol() passed to text() throws cleanly without wiping existing label text */
+    CHECK(milotic_espresso_eval(ectx, "ui.get('lbl').text('KEEP_ME');", 0, 0) == MILOTIC_ESPRESSO_OK, "set KEEP_ME");
+    CHECK(milotic_espresso_eval(ectx, "ui.get('lbl').text(Symbol('s'));", 0, 0) == MILOTIC_ESPRESSO_ERR_RUNTIME, "Symbol() text throws");
+    tptr = milotic_get_text(ui, lbl_id, &tlen);
+    CHECK(tptr && tlen == 7 && memcmp(tptr, "KEEP_ME", 7) == 0, "throwing text() preserved existing label");
+
+    /* Verify WM events (close button click -> EVENT_CLOSE_REQUESTED) are NOT consumed by milotic_espresso_pump! */
+    milotic_pointer_move(ui, 18, 18);
+    milotic_pointer_button(ui, 18, 18, 1, 1);
+    milotic_pointer_button(ui, 18, 18, 1, 0);
+    CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_OK, "pump leaves WM event intact");
+    milotic_event_t wm_ev;
+    memset(&wm_ev, 0, sizeof(wm_ev));
+    CHECK(milotic_poll_event(ui, &wm_ev) == 1 && wm_ev.kind == MILOTIC_EVENT_CLOSE_REQUESTED,
+          "host milotic_poll_event still receives EVENT_CLOSE_REQUESTED");
+
     milotic_espresso_destroy(ectx);
-    free(fb);
+    free(fb0);
+    free(fb1);
     free(arena);
     printf("[PASS] E1. Full UIML + CSS + Espresso ES2025 Lifecycle, Promises, Events & Toast\n");
     g_pass++;

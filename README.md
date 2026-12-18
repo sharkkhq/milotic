@@ -14,29 +14,37 @@
 
 | Path | Role |
 | :--- | :--- |
-| `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro` | Portable Hydro UI toolkit core (+ precompiled `.asm` outputs) |
+| `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro`, `simd_ops.asm` | Portable Hydro UI toolkit core + 6-ABI proven SIMD pixel/scan hot paths |
 | `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
-| `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, Kahlua-free) |
-| `kahlua/bridge.hydro`, `kahlua/sdk_ui.lua`, `kahlua/c_kahlua_*.{hydro,asm}`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) with zero-copy stripped `KBC1` bytecode support |
+| `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, scripting-free) |
+| `bifrost/`, `include/milotic_bifrost.h` | Optional Bifrost Ergo GPU/SIMD renderer (`libmilotic_bifrost.a` / `.so`, AMD RDNA2/3 + SSE2/AVX2/NEON CPU fallback) |
+| `kahlua/`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) with W^X JIT & zero-copy `KBC1` bytecode |
+| `chai/`, `include/milotic_chai.h` | Optional batteries-included Milotic + Chai Python 3.12 package (`libmilotic_chai.a` / `.so`) with Tier-1.5 JIT |
+| `espresso/`, `include/milotic_espresso.h` | Optional batteries-included Milotic + Espresso ES2025 JS package (`libmilotic_espresso.a` / `.so`) with Promise microtasks |
 | `host/desktop.hydro`, `host/app_spine.asm`, `host/os_bridge.asm`, `tools/pack.sh` | Cross-platform standalone native desktop runner & packager (Linux Wayland/X11, macOS AppKit/Mach-O, Windows Win32/DWM PE32+) with optional custom CSD or native OS SSD chrome |
 | `docs/uiml-and-css.md` | Normative UIML v1 & Scoped CSS v1 specification |
 | `docs/porting.md` | Platform porting guide (Linux/Wayland/X11/SDL, macOS, Windows, bare-metal) |
-| `tests/c_api_test.c`, `tests/c_kahlua_test.c` | Standalone C verification suites (static PIE + shared `.so`) |
-| `examples/render_ppm.c`, `examples/kahlua_demo.c`, `examples/desktop_app/` | Zero-dependency C examples & packaged Ruby-style desktop app (UIML + CSS + stripped KBC1) |
+| `tests/c_api_test.c`, `tests/c_bifrost_test.c`, `tests/c_kahlua_test.c`, `tests/c_chai_test.c`, `tests/c_espresso_test.c` | Standalone C verification suites (static PIE + shared `.so`) |
+| `examples/{render_ppm,kahlua_demo,chai_demo,espresso_demo}.c`, `examples/desktop_app/` | Zero-dependency C examples & packaged Ruby-style desktop app (UIML + CSS + stripped KBC1) |
 
 ## Standalone Quickstart (C / Rust / Any OS)
 
 Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain), [`sharkkhq/gfx`](https://github.com/sharkkhq/gfx), and [`sharkkhq/vex`](https://github.com/sharkkhq/vex) (plus optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) for `make kahlua` — all 100% syscall-free).
 
 ```sh
-# 1. Core Milotic (Kahlua-free): libmilotic.a + libmilotic.so + C tests
+# 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
 make GFX_DIR=../gfx VEX_DIR=../vex
 
-# 2. Optional Milotic + Kahlua Lua 5.5 package: libmilotic_kahlua.a + .so + tests
-make kahlua-all test-kahlua GFX_DIR=../gfx VEX_DIR=../vex KAHLUA_DIR=../kahlua
+# 2. Optional Bifrost Ergo GPU/SIMD renderer: libmilotic_bifrost.a + .so + GPU/CPU tests
+make bifrost-all test-bifrost
 
-# 3. Render zero-asset demo PPM images
-make example example-kahlua GFX_DIR=../gfx VEX_DIR=../vex KAHLUA_DIR=../kahlua
+# 3. Optional scripting bindings: Kahlua (Lua 5.5), Chai (Python 3.12), Espresso (ES2025 JS)
+make kahlua-all test-kahlua
+make chai-all test-chai
+make espresso-all test-espresso
+
+# 4. Render zero-asset demo PPM images
+make example example-kahlua example-chai example-espresso
 
 # 4. Build & verify standalone cross-OS desktop app (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)
 make test-desktop

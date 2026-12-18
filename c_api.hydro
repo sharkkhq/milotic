@@ -7,7 +7,10 @@ import "std/gfx/blit.asm" as blit
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/font.asm" as font
+import "user/lib/gfx/surface.asm" as surf
+import "user/lib/gfx/blur_shadow.asm" as effects
 import "./types.hydro" as types
+import "./render_sink.hydro" as sink
 import "./render.hydro" as ren
 import "./milotic.hydro" as milotic
 import "./simd_ops.asm" as simd_ops
@@ -28,6 +31,18 @@ export const FRAME_ANIMATING: u32      = 1 << 1
 export const FRAME_CURSOR_CHANGED: u32 = 1 << 2
 
 // Stable C ABI structs (layout=c, explicit padding, compile-time size proofs)
+export struct MiloticToastSpec
+    pixels:    *u32
+    width:     i32
+    height:    i32
+    stride_px: i32
+    flags:     u32       // bit0 = RGBA output, bit1 = error red style
+    text_ptr:  *const u8
+    text_len:  u32
+    _pad0:     u32
+end
+const assert(sizeof(MiloticToastSpec) == 40)
+
 export struct MiloticFolderPeekSpec
     dst_pixels:    *u32
     dst_w:         u32
@@ -862,13 +877,11 @@ region text
         return 0
     end
 
-    export function milotic_poll_event(ctx: *MiloticCtx, out_ev: *MiloticEvent): u32
+    export function milotic_peek_event(ctx: *const MiloticCtx, out_ev: *MiloticEvent): u32
         if (ctx as u64) == 0 or (out_ev as u64) == 0 then return 0 end
         if ctx.event_pending == 0 or ctx.tree.last_event.kind == types.EVENT_NONE then
-            ctx.event_pending = 0
             return 0
         end
-        ctx.event_pending = 0
         local ev: *const types.UiEvent = &ctx.tree.last_event
         out_ev.kind = ev.kind
         out_ev.node_id = ev.node_id
@@ -898,7 +911,10 @@ region text
                 out_ev.handler_ptr = &it.callback[0]
                 out_ev.handler_len = it.cb_len as u32
             end
-            if it.label_len > 0 then
+            if it.id_len > 0 then
+                out_ev.text_ptr = &it.item_id[0]
+                out_ev.text_len = it.id_len as u32
+            elseif it.label_len > 0 then
                 out_ev.text_ptr = &it.label[0]
                 out_ev.text_len = it.label_len as u32
             end
@@ -913,6 +929,92 @@ region text
             end
         end
         return 1
+    end
+
+    export function milotic_poll_event(ctx: *MiloticCtx, out_ev: *MiloticEvent): u32
+        if (ctx as u64) == 0 or (out_ev as u64) == 0 then return 0 end
+        if milotic_peek_event(ctx, out_ev) == 0 then
+            ctx.event_pending = 0
+            return 0
+        end
+        ctx.event_pending = 0
+        return 1
+    end
+
+    export function milotic_paint_toast_pill(ctx: *MiloticCtx, spec: *const MiloticToastSpec)
+        if (ctx as u64) == 0 or (spec as u64) == 0 or (spec.pixels as u64) == 0 then return end
+        if spec.width < 80 or spec.height < 60 or (spec.text_ptr as u64) == 0 or spec.text_len == 0 then return end
+        local st_px: i32 = spec.stride_px
+        if st_px == 0 then st_px = spec.width end
+        if st_px < spec.width then return end
+
+        local s: blit.BlitSurface
+        blit.surface_init(&s, spec.pixels, spec.width as u32, spec.height as u32, st_px as u32)
+        local pctx: types.PaintContext = {
+            surface = &s,
+            fonts   = 0 as *font.Service,
+            ..0,
+        }
+        if ctx.fonts_loaded ~= 0 then pctx.fonts = &ctx.fonts end
+
+        local pad_x: i32 = 16
+        local pill_h: i32 = 34
+        local text_w: i32 = (spec.text_len as i32) * 7
+        if (pctx.fonts as u64) ~= 0 then
+            local dp_m: font.DrawParams = {
+                x_q6 = 0, base_y = 0, ppem_q6 = 13 << 6, fg_argb = 0xFFFFFFFF, face = 0, flags = 0, ..0,
+            }
+            local m_q6: i32 = font.measure_text(pctx.fonts, &dp_m, spec.text_ptr, spec.text_len as u64)
+            if m_q6 > 0 then text_w = (m_q6 + 63) >> 6 end
+        end
+        local pill_w: i32 = text_w + pad_x * 2
+        if pill_w > spec.width - 32 then pill_w = spec.width - 32 end
+        if pill_w < 80 then pill_w = 80 end
+        local px: i32 = (spec.width - pill_w) >> 1
+        local py: i32 = spec.height - pill_h - 18
+
+        local is_rgba: bool = (spec.flags & 1) ~= 0
+        local bx0: i32 = px - 14
+        local by0: i32 = py - 10
+        local bx1: i32 = px + pill_w + 14
+        local by1: i32 = py + pill_h + 18
+        if bx0 < 0 then bx0 = 0 end
+        if by0 < 0 then by0 = 0 end
+        if bx1 > spec.width then bx1 = spec.width end
+        if by1 > spec.height then by1 = spec.height end
+        if is_rgba then
+            swizzle_argb_to_rgba_rect(spec.pixels, st_px as u64, bx0, by0, bx1, by1)
+        end
+
+        local sh: effects.ShadowSpec = {
+            x = px, y = py, width = pill_w, height = pill_h,
+            corner_radius = 10, offset_y = 4, spread = 12, alpha = 72,
+        }
+        sink.draw_shadow(&pctx, &sh)
+
+        local bg: u32 = 0xEE2B2E36
+        local bdr: u32 = 0x44FFFFFF
+        if (spec.flags & 2) ~= 0 then
+            bg = 0xF0A62626
+            bdr = 0x66FF8888
+        end
+        local box: surf.RoundedBoxSpec = {
+            x = px, y = py, width = pill_w, height = pill_h,
+            radius_px = 10, fill_top = bg, fill_bottom = bg,
+            border_color = bdr, highlight_color = 0x22FFFFFF, ..0,
+        }
+        sink.draw_bordered_box(&pctx, &box)
+
+        if (pctx.fonts as u64) ~= 0 then
+            local dp: font.DrawParams = {
+                x_q6 = (px + pad_x) << 6, base_y = py + 22, ppem_q6 = 13 << 6,
+                fg_argb = 0xFFFFFFFF, face = 0, flags = 0, ..0,
+            }
+            sink.draw_text(&pctx, &dp, spec.text_ptr, spec.text_len as u64)
+        end
+        if is_rgba then
+            swizzle_argb_to_rgba_rect(spec.pixels, st_px as u64, bx0, by0, bx1, by1)
+        end
     end
 
     // ========================================================================
@@ -974,6 +1076,17 @@ region text
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         local slen: u64 = resolve_len_or_cstr(ptr, len)
         return types.set_text_value(&ctx.tree, node_id, ptr, slen)
+    end
+
+    export function milotic_get_id(ctx: *const MiloticCtx, node_id: i32, out_len: *u32): *const u8
+        if (ctx as u64) == 0 or node_id < 0 or (node_id as u32) >= ctx.tree.node_count then
+            if (out_len as u64) ~= 0 then out_len[0] = 0 end
+            return 0 as *const u8
+        end
+        local n: *const types.Node = types.node_const(&ctx.tree, node_id)
+        if (out_len as u64) ~= 0 then out_len[0] = n.id.len end
+        if n.id.len == 0 then return 0 as *const u8 end
+        return types.span_ptr(&ctx.tree, &n.id)
     end
 
     export function milotic_get_text(ctx: *const MiloticCtx, node_id: i32, out_len: *u32): *const u8

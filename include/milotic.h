@@ -540,10 +540,12 @@ MILOTIC_ABI uint32_t milotic_register_cursor(milotic_ctx_t *ctx, uint32_t cursor
 MILOTIC_ABI void     milotic_set_cursor_override(milotic_ctx_t *ctx, int32_t cursor_id);
 MILOTIC_ABI uint32_t milotic_cursor_image(const milotic_ctx_t *ctx, milotic_cursor_image_t *out_img);
 MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_peek_event(const milotic_ctx_t *ctx, milotic_event_t *out_ev);
 MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
 
 /* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
 MILOTIC_ABI int32_t     milotic_find(const milotic_ctx_t *ctx, const char *id_ptr, size_t id_len);
+MILOTIC_ABI const char *milotic_get_id(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
 MILOTIC_ABI uint32_t    milotic_get_node_rect(const milotic_ctx_t *ctx, int32_t node_id, milotic_rect_t *out_rect);
 MILOTIC_ABI uint32_t    milotic_get_viewport_rect(const milotic_ctx_t *ctx, const char *id, milotic_viewport_rect_t *out);
 MILOTIC_ABI int32_t     milotic_add_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag);

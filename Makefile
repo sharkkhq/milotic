@@ -71,6 +71,8 @@ HYDRO_SRCS          := types.hydro render_sink.hydro uiml.hydro css.hydro layout
 ASM_OBJS            := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm
 KAHLUA_HYDRO_SRCS   := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS     := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
+CHAI_HYDRO_SRCS     := chai/bridge.hydro chai/c_chai_api.hydro
+CHAI_ASM_OBJS       := $(CHAI_HYDRO_SRCS:.hydro=.asm) script/bridge_core.asm
 ESPRESSO_HYDRO_SRCS := espresso/bridge.hydro espresso/c_espresso_api.hydro
 ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS:.hydro=.asm) script/milotic_ext.asm
 BIFROST_HYDRO_SRCS := bifrost/milotic_shaders.hydro bifrost/renderer.hydro bifrost/session.hydro
@@ -101,13 +103,19 @@ KOBJ_ARM64      := $(BUILD_DIR)/milotic_kahlua_arm64.o
 KOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_kahlua_darwin_x64.o
 KOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_kahlua_win64_a64.obj
 
+CLIB_OBJ        := $(BUILD_DIR)/milotic_chai.o
+CLIB_A          := $(BUILD_DIR)/libmilotic_chai.a
+CLIB_SO         := $(BUILD_DIR)/libmilotic_chai.so
+COBJ_X64        := $(BUILD_DIR)/milotic_chai_x64.o
+COBJ_ARM64      := $(BUILD_DIR)/milotic_chai_arm64.o
+
 EBRIDGE_OBJ     := $(BUILD_DIR)/milotic_espresso_bridge.o
 EBRIDGE_X64     := $(BUILD_DIR)/milotic_espresso_bridge_x64.o
 EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
 ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all espresso espresso-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-espresso test-vapor example example-kahlua example-espresso clean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all chai chai-all espresso espresso-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean
 
 all: lib test
 
@@ -134,6 +142,9 @@ $(EINC_STAGE): | $(INC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
 kahlua/%.asm: kahlua/%.hydro | $(KINC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+chai/%.asm: chai/%.hydro | $(CINC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
 espresso/%.asm: espresso/%.hydro | $(EINC_STAGE)
@@ -356,7 +367,7 @@ $(EBRIDGE_ARM64): espresso/c_espresso_abi.asm $(ESPRESSO_ASM_OBJS) espresso/sdk_
 	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ espresso/c_espresso_abi.asm
 
 $(ELIB_A): $(LIB_OBJ) $(EBRIDGE_OBJ)
-	$(AR) rcs $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
+	rm -f $@ && $(AR) rcs $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
 
 $(ELIB_SO): $(LIB_OBJ) $(EBRIDGE_OBJ)
 	$(CC) -shared -o $@ $(LIB_OBJ) $(EBRIDGE_OBJ)
@@ -374,6 +385,43 @@ test-espresso: $(ELIB_A) $(ELIB_SO)
 example-espresso: $(ELIB_A)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/espresso_demo.c $(ELIB_A) -o $(BUILD_DIR)/espresso_demo
 	$(abspath $(BUILD_DIR))/espresso_demo $(BUILD_DIR)/espresso_demo.ppm
+
+# ---- Optional Batteries-Included Milotic + Chai Python 3.12 Package ----
+
+$(CLIB_OBJ): chai/c_chai_abi.asm $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | $(CINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ chai/c_chai_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(COBJ_X64): chai/c_chai_abi.asm $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | $(CINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ chai/c_chai_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(COBJ_ARM64): chai/c_chai_abi.asm $(ASM_OBJS) $(CHAI_ASM_OBJS) styles/system.css chai/sdk_ui.py | $(CINC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ chai/c_chai_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(CLIB_A): $(CLIB_OBJ)
+	rm -f $@ && $(AR) rcs $@ $<
+
+$(CLIB_SO): $(CLIB_OBJ)
+	$(CC) -shared -o $@ $<
+
+chai: $(CLIB_A) $(CLIB_SO)
+
+chai-all: $(COBJ_X64) $(COBJ_ARM64) $(CLIB_A) $(CLIB_SO)
+
+test-chai: $(CLIB_A) $(CLIB_SO)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_chai_test.c $(CLIB_A) -o $(BUILD_DIR)/c_chai_test_static
+	$(abspath $(BUILD_DIR))/c_chai_test_static
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_chai_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic_chai -o $(BUILD_DIR)/c_chai_test_shared
+	$(abspath $(BUILD_DIR))/c_chai_test_shared
+
+example-chai: $(CLIB_A)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/chai_demo.c $(CLIB_A) -o $(BUILD_DIR)/chai_demo
+	$(abspath $(BUILD_DIR))/chai_demo $(BUILD_DIR)/chai_demo.ppm
 
 clean:
 	rm -rf $(BUILD_DIR)

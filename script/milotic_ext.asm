@@ -30,6 +30,18 @@ struct MiloticViewportRect, layout=c
 end
 assert MiloticViewportRect.SIZE == 32
 
+struct MiloticToastSpec, layout=c
+	pixels:    u64 // hydro: *u32
+	width:     i32
+	height:    i32
+	stride_px: i32
+	flags:     u32
+	text_ptr:  u64 // hydro: *const u8
+	text_len:  u32
+	_pad0:     u32
+end
+assert MiloticToastSpec.SIZE == 40
+
 extern milotic_footprint, function
 extern milotic_init, function
 extern milotic_set_appearance, function
@@ -37,8 +49,11 @@ extern milotic_set_header_scheme, function
 extern milotic_tick, function
 extern milotic_paint, function
 extern milotic_paint_rgba, function
+extern milotic_peek_event, function
 extern milotic_poll_event, function
+extern milotic_paint_toast_pill, function
 extern milotic_find, function
+extern milotic_get_id, function
 extern milotic_get_viewport_rect, function
 extern milotic_add_node, function
 extern milotic_clear_children, function
@@ -63,8 +78,11 @@ extern milotic_scroll_to, function
 // hydro: function th_tick(ctx: *u8, vp_w: i32, vp_h: i32, now_ns: u64): u32
 // hydro: function th_paint(ctx: *u8, pixels: *u32, w: i32, h: i32, stride: i32): u32
 // hydro: function th_paint_rgba(ctx: *u8, pixels: *u32, w: i32, h: i32, stride: i32): u32
+// hydro: function th_peek_event(ctx: *const u8, out_ev: *MiloticEvent): u32
 // hydro: function th_poll_event(ctx: *u8, out_ev: *MiloticEvent): u32
+// hydro: function th_paint_toast_pill(ctx: *u8, spec: *const MiloticToastSpec)
 // hydro: function th_find(ctx: *const u8, id_ptr: *const u8, id_len: u64): i32
+// hydro: function th_get_id(ctx: *const u8, node_id: i32, out_len: *u32): *const u8
 // hydro: function th_get_viewport_rect(ctx: *const u8, id_z: *const u8, out_r: *MiloticViewportRect): u32
 // hydro: function th_add_node(ctx: *u8, parent_id: i32, tag: u32): i32
 // hydro: function th_clear_children(ctx: *u8, parent_id: i32): u32
@@ -111,13 +129,25 @@ th_paint_rgba:
 	do
 		tail_invoke milotic_paint_rgba
 	end
+th_peek_event:
+	do
+		tail_invoke milotic_peek_event
+	end
 th_poll_event:
 	do
 		tail_invoke milotic_poll_event
 	end
+th_paint_toast_pill:
+	do
+		tail_invoke milotic_paint_toast_pill
+	end
 th_find:
 	do
 		tail_invoke milotic_find
+	end
+th_get_id:
+	do
+		tail_invoke milotic_get_id
 	end
 th_get_viewport_rect:
 	do

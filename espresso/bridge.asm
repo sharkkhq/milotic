@@ -309,6 +309,12 @@ contract val_to_utf8
 	clobbers  abi.volatile, flags
 	stack_net 0
 end
+contract str_val_to_utf8
+	inputs    abi.arg0, abi.arg1
+	outputs   abi.ret0, abi.ret1
+	clobbers  abi.volatile, flags
+	stack_net 0
+end
 if_arch x86
 	contract bool_to_u32
 		inputs    abi.arg0
@@ -2005,29 +2011,30 @@ register_ui_natives:
 		ret
 	end
 
-// @hydro-local val_to_utf8 vm *ecore.VmState bridge.hydro 261 1 1 0 8 7
-// @hydro-local val_to_utf8 v u64 bridge.hydro 261 1 0 0 8 7
-// @hydro-local val_to_utf8 s *ecore.JsString bridge.hydro 263 1 0 0 8 6
-// @hydro-local val_to_utf8 p *u8 bridge.hydro 265 1 0 0 8 6
-// @hydro-local val_to_utf8 l u64 bridge.hydro 265 1 1 0 8 6
-// @loc bridge.hydro:261
+// @hydro-local val_to_utf8 vm *ecore.VmState bridge.hydro 262 1 0 0 8 7
+// @hydro-local val_to_utf8 v u64 bridge.hydro 262 1 1 0 8 7
+// @hydro-local val_to_utf8 rm u32 bridge.hydro 264 1 2 0 4 6
+// @hydro-local val_to_utf8 s *ecore.JsString bridge.hydro 266 1 1 0 8 6
+// @hydro-local val_to_utf8 p *u8 bridge.hydro 272 1 1 0 8 6
+// @hydro-local val_to_utf8 l u64 bridge.hydro 272 1 3 0 8 6
+// @loc bridge.hydro:262
 align 4
 val_to_utf8:
 	do
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1
-		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
-			r_s1 := a0
-			r_s0 := a1
-			// @loc bridge.hydro:262
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+			r_s0 := a0
+			r_s1 := a1
+			// @loc bridge.hydro:263
 			movi @t0, 18444773748872577024
-			if r_s0 == t0 then
+			if r_s1 == t0 then
 				goto .L59
 			end
 			movi @t0, 18444773748872577025
-			if r_s0 ~= t0 then
+			if r_s1 ~= t0 then
 				goto .L58
 			end
 			.L59:
@@ -2038,32 +2045,62 @@ val_to_utf8:
 			r0 = mem64[stack + frame.e0]
 			goto .L57
 			.L58:
-			// @loc bridge.hydro:263
-			a0 := r_s1
-			a1 := r_s0
+			// @loc bridge.hydro:264
+			a0 := r_s0
+			invoke ecore.gc_root_mark
+			t0 := r0
+			t0:32 := t0:32
+			r_s2 := t0
+			// @loc bridge.hydro:265
+			a0 := r_s0
+			a1 := r_s1
+			invoke ecore.gc_root_push
+			// @loc bridge.hydro:266
+			a0 := r_s0
+			a1 := r_s1
 			invoke eobj.val_to_string
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:264
-			t0 := r_s0
-			if t0 == 0 then
-				t0 = 0
-				mem64[stack + frame.e0] = t0
-				t0 = 0
-				r1 := t0
-				r0 = mem64[stack + frame.e0]
-				goto .L57
-			end
-			// @loc bridge.hydro:265
-			a0 := r_s1
-			a1 := r_s0
-			invoke estr.str_to_utf8_alloc
-			r_s0 := r0
-			r_s1 := r1
-			// @loc bridge.hydro:266
-			t0 := r_s0
-			mem64[stack + frame.e0] = t0
+			r_s1 := t0
+			// @loc bridge.hydro:267
 			t0 := r_s1
+			if t0 == 0 then
+				goto .L61
+			end
+			t0 = mem32[r_s0 + 224]
+			if t0 == 0 then
+				goto .L60
+			end
+			.L61:
+			// @loc bridge.hydro:268
+			a0 := r_s0
+			a1 := r_s2
+			invoke ecore.gc_root_restore
+			// @loc bridge.hydro:269
+			t0 = 0
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			r1 := t0
+			r0 = mem64[stack + frame.e0]
+			goto .L57
+			.L60:
+			// @loc bridge.hydro:271
+			a0 := r_s0
+			a1 := r_s1
+			invoke ecore.gc_root_push_str
+			// @loc bridge.hydro:272
+			a0 := r_s0
+			a1 := r_s1
+			invoke estr.str_to_utf8_alloc
+			r_s1 := r0
+			r_s3 := r1
+			// @loc bridge.hydro:273
+			a0 := r_s0
+			a1 := r_s2
+			invoke ecore.gc_root_restore
+			// @loc bridge.hydro:274
+			t0 := r_s1
+			mem64[stack + frame.e0] = t0
+			t0 := r_s3
 			r1 := t0
 			r0 = mem64[stack + frame.e0]
 			.L57:
@@ -2071,8 +2108,75 @@ val_to_utf8:
 		ret
 	end
 
-// @hydro-local bool_to_u32 b bool bridge.hydro 269 2 0 0 1 7
-// @loc bridge.hydro:269
+// @hydro-local str_val_to_utf8 vm *ecore.VmState bridge.hydro 277 1 0 0 8 7
+// @hydro-local str_val_to_utf8 v u64 bridge.hydro 277 1 1 0 8 7
+// @hydro-local str_val_to_utf8 rm u32 bridge.hydro 279 1 2 0 4 6
+// @hydro-local str_val_to_utf8 s *ecore.JsString bridge.hydro 280 1 1 0 8 6
+// @hydro-local str_val_to_utf8 p *u8 bridge.hydro 282 1 1 0 8 6
+// @hydro-local str_val_to_utf8 l u64 bridge.hydro 282 1 3 0 8 6
+// @loc bridge.hydro:277
+align 4
+str_val_to_utf8:
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+		let r0 @ abi.ret0, r1 @ abi.ret1
+		let t0 @ abi.t0, t1 @ abi.t1
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+			r_s0 := a0
+			r_s1 := a1
+			// @loc bridge.hydro:278
+			a0 := r_s1
+			invoke ecore.val_is_str
+			t0 := r0
+			if t0 ~= 0 then
+				goto .L63
+			end
+			t0 = 0
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			r1 := t0
+			r0 = mem64[stack + frame.e0]
+			goto .L62
+			.L63:
+			// @loc bridge.hydro:279
+			a0 := r_s0
+			invoke ecore.gc_root_mark
+			t0 := r0
+			t0:32 := t0:32
+			r_s2 := t0
+			// @loc bridge.hydro:280
+			a0 := r_s1
+			invoke ecore.val_as_str
+			t0 := r0
+			r_s1 := t0
+			// @loc bridge.hydro:281
+			a0 := r_s0
+			a1 := r_s1
+			invoke ecore.gc_root_push_str
+			// @loc bridge.hydro:282
+			a0 := r_s0
+			a1 := r_s1
+			invoke estr.str_to_utf8_alloc
+			r_s1 := r0
+			r_s3 := r1
+			// @loc bridge.hydro:283
+			a0 := r_s0
+			a1 := r_s2
+			invoke ecore.gc_root_restore
+			// @loc bridge.hydro:284
+			t0 := r_s1
+			mem64[stack + frame.e0] = t0
+			t0 := r_s3
+			r1 := t0
+			r0 = mem64[stack + frame.e0]
+			.L62:
+		end
+		ret
+	end
+
+// @hydro-local bool_to_u32 b bool bridge.hydro 287 2 0 0 1 7
+// @loc bridge.hydro:287
 align 4
 bool_to_u32:
 	do
@@ -2080,24 +2184,24 @@ bool_to_u32:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s5 @ abi.arg0
-		// @loc bridge.hydro:270
+		// @loc bridge.hydro:288
 		if r_s5 ~= 0 then
 			r0 = 1
-			goto .L60
+			goto .L64
 		end
-		// @loc bridge.hydro:271
+		// @loc bridge.hydro:289
 		r0 = 0
-		.L60:
+		.L64:
 		ret
 	end
 
-// @hydro-local resolve_node vm *ecore.VmState bridge.hydro 274 1 1 0 8 7
-// @hydro-local resolve_node ui *u8 bridge.hydro 274 1 2 0 8 7
-// @hydro-local resolve_node v u64 bridge.hydro 274 1 0 0 8 7
-// @hydro-local resolve_node p *u8 bridge.hydro 277 1 0 0 8 6
-// @hydro-local resolve_node l u64 bridge.hydro 277 1 3 0 8 6
-// @hydro-local resolve_node nid i32 bridge.hydro 279 1 2 0 4 6
-// @loc bridge.hydro:274
+// @hydro-local resolve_node vm *ecore.VmState bridge.hydro 292 1 1 0 8 7
+// @hydro-local resolve_node ui *u8 bridge.hydro 292 1 2 0 8 7
+// @hydro-local resolve_node v u64 bridge.hydro 292 1 0 0 8 7
+// @hydro-local resolve_node p *u8 bridge.hydro 295 1 0 0 8 6
+// @hydro-local resolve_node l u64 bridge.hydro 295 1 3 0 8 6
+// @hydro-local resolve_node nid i32 bridge.hydro 297 1 2 0 4 6
+// @loc bridge.hydro:292
 align 4
 resolve_node:
 	do
@@ -2109,7 +2213,7 @@ resolve_node:
 			r_s1 := a0
 			r_s2 := a1
 			r_s0 := a2
-			// @loc bridge.hydro:275
+			// @loc bridge.hydro:293
 			a0 := r_s0
 			invoke ecore.val_is_int32
 			t0 := r0
@@ -2119,14 +2223,14 @@ resolve_node:
 				t0 := r0
 				t0 = sext32(t0)
 				r0 := t0
-				goto .L61
+				goto .L65
 			end
-			// @loc bridge.hydro:276
+			// @loc bridge.hydro:294
 			a0 := r_s0
 			invoke ecore.val_is_str
 			t0 := r0
 			if t0 ~= 0 then
-				// @loc bridge.hydro:277
+				// @loc bridge.hydro:295
 				t0 := r_s1
 				mem64[stack + frame.e0] = t0
 				a0 := r_s0
@@ -2137,14 +2241,14 @@ resolve_node:
 				invoke estr.str_to_utf8_alloc
 				r_s0 := r0
 				r_s3 := r1
-				// @loc bridge.hydro:278
+				// @loc bridge.hydro:296
 				t0 := r_s0
 				if t0 == 0 then
 					movi @t0, 18446744073709551615
 					r0 := t0
-					goto .L61
+					goto .L65
 				end
-				// @loc bridge.hydro:279
+				// @loc bridge.hydro:297
 				t0 := r_s2
 				a0 := t0
 				t0 := r_s0
@@ -2154,30 +2258,30 @@ resolve_node:
 				t0 := r0
 				t0 = sext32(t0)
 				r_s2 := t0
-				// @loc bridge.hydro:280
+				// @loc bridge.hydro:298
 				a0 := r_s1
 				a1 := r_s0
 				invoke ecore.raw_free
-				// @loc bridge.hydro:281
+				// @loc bridge.hydro:299
 				r0 := r_s2
-				goto .L61
+				goto .L65
 			end
-			// @loc bridge.hydro:283
+			// @loc bridge.hydro:301
 			movi @t0, 18446744073709551615
 			r0 := t0
-			.L61:
+			.L65:
 		end
 		ret
 	end
 
-// @hydro-local get_obj_prop vm *ecore.VmState bridge.hydro 286 1 0 0 8 7
-// @hydro-local get_obj_prop o *ecore.JsObject bridge.hydro 286 1 1 0 8 7
-// @hydro-local get_obj_prop key_cstr const*u8 bridge.hydro 286 1 2 0 8 7
-// @hydro-local get_obj_prop ks *ecore.JsString bridge.hydro 287 1 2 0 8 6
-// @hydro-local get_obj_prop kv u64 bridge.hydro 289 1 2 0 8 6
-// @hydro-local get_obj_prop rm u32 bridge.hydro 290 1 3 0 4 6
-// @hydro-local get_obj_prop res u64 bridge.hydro 293 1 1 0 8 6
-// @loc bridge.hydro:286
+// @hydro-local get_obj_prop vm *ecore.VmState bridge.hydro 304 1 0 0 8 7
+// @hydro-local get_obj_prop o *ecore.JsObject bridge.hydro 304 1 1 0 8 7
+// @hydro-local get_obj_prop key_cstr const*u8 bridge.hydro 304 1 2 0 8 7
+// @hydro-local get_obj_prop ks *ecore.JsString bridge.hydro 305 1 2 0 8 6
+// @hydro-local get_obj_prop kv u64 bridge.hydro 307 1 2 0 8 6
+// @hydro-local get_obj_prop rm u32 bridge.hydro 308 1 3 0 4 6
+// @hydro-local get_obj_prop res u64 bridge.hydro 311 1 1 0 8 6
+// @loc bridge.hydro:304
 align 4
 get_obj_prop:
 	do
@@ -2189,39 +2293,39 @@ get_obj_prop:
 			r_s0 := a0
 			r_s1 := a1
 			r_s2 := a2
-			// @loc bridge.hydro:287
+			// @loc bridge.hydro:305
 			a0 := r_s0
 			a1 := r_s2
 			invoke ecore.str_intern_cstr
 			t0 := r0
 			r_s2 := t0
-			// @loc bridge.hydro:288
+			// @loc bridge.hydro:306
 			t0 := r_s2
 			if t0 == 0 then
 				movi @t0, 18444773748872577024
 				r0 := t0
-				goto .L62
+				goto .L66
 			end
-			// @loc bridge.hydro:289
+			// @loc bridge.hydro:307
 			a0 := r_s2
 			invoke ecore.val_from_str
 			t0 := r0
 			r_s2 := t0
-			// @loc bridge.hydro:290
+			// @loc bridge.hydro:308
 			a0 := r_s0
 			invoke ecore.gc_root_mark
 			t0 := r0
 			t0:32 := t0:32
 			r_s3 := t0
-			// @loc bridge.hydro:291
+			// @loc bridge.hydro:309
 			a0 := r_s0
 			a1 := r_s1
 			invoke ecore.gc_root_push_obj
-			// @loc bridge.hydro:292
+			// @loc bridge.hydro:310
 			a0 := r_s0
 			a1 := r_s2
 			invoke ecore.gc_root_push
-			// @loc bridge.hydro:293
+			// @loc bridge.hydro:311
 			t0 := r_s0
 			mem64[stack + frame.e0] = t0
 			t0 := r_s1
@@ -2238,38 +2342,38 @@ get_obj_prop:
 			invoke eobj.obj_get
 			t0 := r0
 			r_s1 := t0
-			// @loc bridge.hydro:294
+			// @loc bridge.hydro:312
 			a0 := r_s0
 			a1 := r_s3
 			invoke ecore.gc_root_restore
-			// @loc bridge.hydro:295
+			// @loc bridge.hydro:313
 			r0 := r_s1
-			.L62:
+			.L66:
 		end
 		ret
 	end
 
-// @hydro-local apply_obj_props vm *ecore.VmState bridge.hydro 298 1 1 0 8 7
-// @hydro-local apply_obj_props ui *u8 bridge.hydro 298 1 3 0 8 7
-// @hydro-local apply_obj_props o *ecore.JsObject bridge.hydro 298 1 2 0 8 7
-// @hydro-local apply_obj_props nid i32 bridge.hydro 298 1 4 0 4 7
-// @hydro-local apply_obj_props rm u32 bridge.hydro 299 0 0 0 4 2
-// @hydro-local apply_obj_props v u64 bridge.hydro 301 1 0 0 8 6
-// @hydro-local apply_obj_props p *u8 bridge.hydro 303 0 0 8 8 2
-// @hydro-local apply_obj_props l u64 bridge.hydro 303 0 0 16 8 2
-// @hydro-local apply_obj_props p *u8 bridge.hydro 308 0 0 24 8 2
-// @hydro-local apply_obj_props l u64 bridge.hydro 308 0 0 32 8 2
-// @hydro-local apply_obj_props p *u8 bridge.hydro 313 0 0 40 8 2
-// @hydro-local apply_obj_props l u64 bridge.hydro 313 0 0 48 8 2
-// @hydro-local apply_obj_props p *u8 bridge.hydro 318 0 0 56 8 2
-// @hydro-local apply_obj_props l u64 bridge.hydro 318 0 0 64 8 2
-// @hydro-local apply_obj_props iv i32 bridge.hydro 324 0 0 72 4 2
-// @hydro-local apply_obj_props ok bool bridge.hydro 324 0 0 80 1 2
-// @hydro-local apply_obj_props p *u8 bridge.hydro 327 0 0 88 8 2
-// @hydro-local apply_obj_props l u64 bridge.hydro 327 0 0 96 8 2
-// @hydro-local apply_obj_props p *u8 bridge.hydro 338 1 0 0 8 6
-// @hydro-local apply_obj_props l u64 bridge.hydro 338 1 2 0 8 6
-// @loc bridge.hydro:298
+// @hydro-local apply_obj_props vm *ecore.VmState bridge.hydro 316 1 0 0 8 7
+// @hydro-local apply_obj_props ui *u8 bridge.hydro 316 1 4 0 8 7
+// @hydro-local apply_obj_props o *ecore.JsObject bridge.hydro 316 1 3 0 8 7
+// @hydro-local apply_obj_props nid i32 bridge.hydro 316 0 0 0 4 3
+// @hydro-local apply_obj_props rm u32 bridge.hydro 317 1 2 0 4 6
+// @hydro-local apply_obj_props v u64 bridge.hydro 319 1 1 0 8 6
+// @hydro-local apply_obj_props p *u8 bridge.hydro 322 0 0 8 8 2
+// @hydro-local apply_obj_props l u64 bridge.hydro 322 0 0 16 8 2
+// @hydro-local apply_obj_props p *u8 bridge.hydro 328 0 0 24 8 2
+// @hydro-local apply_obj_props l u64 bridge.hydro 328 0 0 32 8 2
+// @hydro-local apply_obj_props p *u8 bridge.hydro 334 0 0 40 8 2
+// @hydro-local apply_obj_props l u64 bridge.hydro 334 0 0 48 8 2
+// @hydro-local apply_obj_props p *u8 bridge.hydro 341 0 0 56 8 2
+// @hydro-local apply_obj_props l u64 bridge.hydro 341 0 0 64 8 2
+// @hydro-local apply_obj_props iv i32 bridge.hydro 348 0 0 72 4 2
+// @hydro-local apply_obj_props ok bool bridge.hydro 348 0 0 80 1 2
+// @hydro-local apply_obj_props p *u8 bridge.hydro 351 0 0 88 8 2
+// @hydro-local apply_obj_props l u64 bridge.hydro 351 0 0 96 8 2
+// @hydro-local apply_obj_props p *u8 bridge.hydro 369 1 1 0 8 6
+// @hydro-local apply_obj_props l u64 bridge.hydro 369 1 3 0 8 6
+// @loc bridge.hydro:316
 align 4
 apply_obj_props:
 	do
@@ -2277,269 +2381,319 @@ apply_obj_props:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
-			r_s1 := a0
-			r_s3 := a1
-			r_s2 := a2
-			r_s4 := a3
-			r_s4 = sext32(r_s4)
-			// @loc bridge.hydro:299
-			a0 := r_s1
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, e0: u64, e1: u64, e2: u64), outargs 48, align 16
+			r_s0 := a0
+			r_s4 := a1
+			r_s3 := a2
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
+			// @loc bridge.hydro:317
+			a0 := r_s0
 			invoke ecore.gc_root_mark
 			t0 := r0
 			t0:32 := t0:32
-			mem64[stack + frame.l4] = t0
-			// @loc bridge.hydro:300
-			a0 := r_s1
-			a1 := r_s2
+			r_s2 := t0
+			// @loc bridge.hydro:318
+			a0 := r_s0
+			a1 := r_s3
 			invoke ecore.gc_root_push_obj
-			// @loc bridge.hydro:301
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_1768
+			// @loc bridge.hydro:319
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_1863
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:302
-			a0 := r_s0
+			r_s1 := t0
+			// @loc bridge.hydro:320
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:321
+			a0 := r_s1
 			invoke ecore.val_is_str
 			t0 := r0
 			if t0 ~= 0 then
-				// @loc bridge.hydro:303
-				t0 := r_s1
-				mem64[stack + frame.e0] = t0
+				// @loc bridge.hydro:322
 				a0 := r_s0
-				invoke ecore.val_as_str
-				t0 := r0
-				a1 := t0
-				a0 = mem64[stack + frame.e0]
-				invoke estr.str_to_utf8_alloc
+				a1 := r_s1
+				invoke str_val_to_utf8
 				mem64[stack + frame.l6] = r0
 				mem64[stack + frame.l7] = r1
-				// @loc bridge.hydro:304
+				// @loc bridge.hydro:323
 				t0 = mem64[stack + frame.l6]
 				if t0 ~= 0 then
-					a0 := r_s3
-					a1 := r_s4
+					a0 := r_s4
+					a1 = mem64[stack + frame.l3]
 					t0 = mem64[stack + frame.l6]
 					a2 := t0
 					a3 = mem64[stack + frame.l7]
 					invoke mext.th_set_id
 					t0 := r0
 					t0:32 := t0:32
-					a0 := r_s1
+					a0 := r_s0
 					a1 = mem64[stack + frame.l6]
 					invoke ecore.raw_free
 				end
 			end
-			// @loc bridge.hydro:306
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_1815
+			// @loc bridge.hydro:325
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_1919
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:307
-			a0 := r_s0
+			r_s1 := t0
+			// @loc bridge.hydro:326
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:327
+			a0 := r_s1
 			invoke ecore.val_is_str
 			t0 := r0
 			if t0 ~= 0 then
-				// @loc bridge.hydro:308
-				t0 := r_s1
-				mem64[stack + frame.e0] = t0
+				// @loc bridge.hydro:328
 				a0 := r_s0
-				invoke ecore.val_as_str
-				t0 := r0
-				a1 := t0
-				a0 = mem64[stack + frame.e0]
-				invoke estr.str_to_utf8_alloc
+				a1 := r_s1
+				invoke str_val_to_utf8
 				mem64[stack + frame.l8] = r0
 				mem64[stack + frame.l9] = r1
-				// @loc bridge.hydro:309
+				// @loc bridge.hydro:329
 				t0 = mem64[stack + frame.l8]
 				if t0 ~= 0 then
-					a0 := r_s3
-					a1 := r_s4
+					a0 := r_s4
+					a1 = mem64[stack + frame.l3]
 					t0 = mem64[stack + frame.l8]
 					a2 := t0
 					a3 = mem64[stack + frame.l9]
 					invoke mext.th_add_class
 					t0 := r0
 					t0:32 := t0:32
-					a0 := r_s1
+					a0 := r_s0
 					a1 = mem64[stack + frame.l8]
 					invoke ecore.raw_free
 				end
 			end
-			// @loc bridge.hydro:311
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_1862
+			// @loc bridge.hydro:331
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_1975
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:312
+			r_s1 := t0
+			// @loc bridge.hydro:332
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:333
 			movi @t0, 18444773748872577024
-			if r_s0 == t0 then
-				goto .L64
+			if r_s1 == t0 then
+				goto .L68
 			end
 			movi @t0, 18444773748872577025
-			if r_s0 == t0 then
-				goto .L64
+			if r_s1 == t0 then
+				goto .L68
 			end
-			// @loc bridge.hydro:313
-			a0 := r_s1
-			a1 := r_s0
+			// @loc bridge.hydro:334
+			a0 := r_s0
+			a1 := r_s1
 			invoke val_to_utf8
 			mem64[stack + frame.l10] = r0
 			mem64[stack + frame.l11] = r1
-			// @loc bridge.hydro:314
+			// @loc bridge.hydro:335
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:336
 			t0 = mem64[stack + frame.l10]
 			if t0 ~= 0 then
-				a0 := r_s3
-				a1 := r_s4
+				a0 := r_s4
+				a1 = mem64[stack + frame.l3]
 				t0 = mem64[stack + frame.l10]
 				a2 := t0
 				a3 = mem64[stack + frame.l11]
 				invoke mext.th_set_text
 				t0 := r0
 				t0:32 := t0:32
-				a0 := r_s1
+				a0 := r_s0
 				a1 = mem64[stack + frame.l10]
 				invoke ecore.raw_free
 			end
-			.L64:
-			// @loc bridge.hydro:316
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_1910
+			.L68:
+			// @loc bridge.hydro:338
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_2049
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:317
-			a0 := r_s0
+			r_s1 := t0
+			// @loc bridge.hydro:339
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:340
+			a0 := r_s1
 			invoke ecore.val_is_str
 			t0 := r0
 			if t0 ~= 0 then
-				// @loc bridge.hydro:318
-				t0 := r_s1
-				mem64[stack + frame.e0] = t0
+				// @loc bridge.hydro:341
 				a0 := r_s0
-				invoke ecore.val_as_str
-				t0 := r0
-				a1 := t0
-				a0 = mem64[stack + frame.e0]
-				invoke estr.str_to_utf8_alloc
+				a1 := r_s1
+				invoke str_val_to_utf8
 				mem64[stack + frame.l12] = r0
 				mem64[stack + frame.l13] = r1
-				// @loc bridge.hydro:319
+				// @loc bridge.hydro:342
 				t0 = mem64[stack + frame.l12]
 				if t0 ~= 0 then
-					a0 := r_s3
-					a1 := r_s4
+					a0 := r_s4
+					a1 = mem64[stack + frame.l3]
 					t0 = mem64[stack + frame.l12]
 					a2 := t0
 					a3 = mem64[stack + frame.l13]
 					invoke mext.th_set_icon
 					t0 := r0
 					t0:32 := t0:32
-					a0 := r_s1
+					a0 := r_s0
 					a1 = mem64[stack + frame.l12]
 					invoke ecore.raw_free
 				end
 			end
-			// @loc bridge.hydro:321
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_1957
+			// @loc bridge.hydro:344
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_2105
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:322
+			r_s1 := t0
+			// @loc bridge.hydro:345
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:346
 			movi @t0, 18444773748872577024
-			if r_s0 == t0 then
-				goto .L65
+			if r_s1 == t0 then
+				goto .L69
 			end
 			movi @t0, 18444773748872577025
-			if r_s0 == t0 then
-				goto .L65
+			if r_s1 == t0 then
+				goto .L69
 			end
-			// @loc bridge.hydro:323
-			a0 := r_s0
+			// @loc bridge.hydro:347
+			a0 := r_s1
 			invoke ecore.val_is_number
 			t0 := r0
 			if t0 ~= 0 then
-				// @loc bridge.hydro:324
-				a0 := r_s1
-				a1 := r_s0
+				// @loc bridge.hydro:348
+				a0 := r_s0
+				a1 := r_s1
 				invoke eobj.val_to_int32
 				t0 := r0
 				t0 = sext32(t0)
 				mem64[stack + frame.l14] = t0
 				mem64[stack + frame.l15] = r1
-				// @loc bridge.hydro:325
+				// @loc bridge.hydro:349
 				t0 := r1
 				if t0 ~= 0 then
-					a0 := r_s3
-					a1 := r_s4
+					a0 := r_s4
+					a1 = mem64[stack + frame.l3]
 					a2 = mem64[stack + frame.l14]
 					invoke mext.th_set_value
 					t0 := r0
 					t0:32 := t0:32
 				end
 			else
-				// @loc bridge.hydro:327
-				a0 := r_s1
-				a1 := r_s0
+				// @loc bridge.hydro:351
+				a0 := r_s0
+				a1 := r_s1
 				invoke val_to_utf8
 				mem64[stack + frame.l16] = r0
 				mem64[stack + frame.l17] = r1
-				// @loc bridge.hydro:328
+				// @loc bridge.hydro:352
+				t0 = mem32[r_s0 + 224]
+				if t0 ~= 0 then
+					a0 := r_s0
+					a1 := r_s2
+					invoke ecore.gc_root_restore
+					goto .L67
+				end
+				// @loc bridge.hydro:353
 				t0 = mem64[stack + frame.l16]
 				if t0 ~= 0 then
-					a0 := r_s3
-					a1 := r_s4
+					a0 := r_s4
+					a1 = mem64[stack + frame.l3]
 					t0 = mem64[stack + frame.l16]
 					a2 := t0
 					a3 = mem64[stack + frame.l17]
 					invoke mext.th_set_text_value
 					t0 := r0
 					t0:32 := t0:32
-					a0 := r_s1
+					a0 := r_s0
 					a1 = mem64[stack + frame.l16]
 					invoke ecore.raw_free
 				end
 			end
-			.L65:
-			// @loc bridge.hydro:331
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_2029
+			.L69:
+			// @loc bridge.hydro:356
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_2203
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:332
-			movi @t0, 18444773748872577024
-			if r_s0 ~= t0 then
-				t0 := r_s3
-				mem64[stack + frame.e0] = t0
-				t0 := r_s4
-				mem64[stack + frame.e1] = t0
+			r_s1 := t0
+			// @loc bridge.hydro:357
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
 				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:358
+			movi @t0, 18444773748872577024
+			if r_s1 ~= t0 then
+				t0 := r_s4
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[stack + frame.l3]
+				mem64[stack + frame.e1] = t0
+				a0 := r_s1
 				invoke eobj.val_to_boolean
 				t0 := r0
 				if t0 ~= 0 then
 					t0 = 1
-					goto .L66
+					goto .L70
 				end
 				t0 = 0
-				.L66:
+				.L70:
 				a2 := t0
 				a0 = mem64[stack + frame.e0]
 				a1 = mem64[stack + frame.e1]
@@ -2547,30 +2701,38 @@ apply_obj_props:
 				t0 := r0
 				t0:32 := t0:32
 			end
-			// @loc bridge.hydro:333
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_2054
+			// @loc bridge.hydro:359
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_2241
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:334
-			movi @t0, 18444773748872577024
-			if r_s0 ~= t0 then
-				t0 := r_s3
-				mem64[stack + frame.e0] = t0
-				t0 := r_s4
-				mem64[stack + frame.e1] = t0
+			r_s1 := t0
+			// @loc bridge.hydro:360
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
 				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:361
+			movi @t0, 18444773748872577024
+			if r_s1 ~= t0 then
+				t0 := r_s4
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[stack + frame.l3]
+				mem64[stack + frame.e1] = t0
+				a0 := r_s1
 				invoke eobj.val_to_boolean
 				t0 := r0
 				if t0 ~= 0 then
 					t0 = 1
-					goto .L67
+					goto .L71
 				end
 				t0 = 0
-				.L67:
+				.L71:
 				a2 := t0
 				a0 = mem64[stack + frame.e0]
 				a1 = mem64[stack + frame.e1]
@@ -2578,54 +2740,66 @@ apply_obj_props:
 				t0 := r0
 				t0:32 := t0:32
 			end
-			// @loc bridge.hydro:335
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_2079
+			// @loc bridge.hydro:362
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_2279
 			a2 := t0
 			invoke get_obj_prop
 			t0 := r0
-			r_s0 := t0
-			// @loc bridge.hydro:336
-			a0 := r_s0
-			invoke ecore.val_is_str
-			t0 := r0
+			r_s1 := t0
+			// @loc bridge.hydro:363
+			t0 = mem32[r_s0 + 224]
 			if t0 ~= 0 then
-				goto .L68
-			end
-			a0 := r_s1
-			a1 := r_s2
-			addr.near @t0, _hstr_2092
-			a2 := t0
-			invoke get_obj_prop
-			t0 := r0
-			r_s0 := t0
-			.L68:
-			// @loc bridge.hydro:337
-			a0 := r_s0
-			invoke ecore.val_is_str
-			t0 := r0
-			if t0 ~= 0 then
-				// @loc bridge.hydro:338
-				t0 := r_s1
-				mem64[stack + frame.e0] = t0
 				a0 := r_s0
-				invoke ecore.val_as_str
-				t0 := r0
-				a1 := t0
-				a0 = mem64[stack + frame.e0]
-				invoke estr.str_to_utf8_alloc
-				r_s0 := r0
-				r_s2 := r1
-				// @loc bridge.hydro:339
-				t0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			// @loc bridge.hydro:364
+			a0 := r_s1
+			invoke ecore.val_is_str
+			t0 := r0
+			if t0 ~= 0 then
+				goto .L72
+			end
+			// @loc bridge.hydro:365
+			a0 := r_s0
+			a1 := r_s3
+			addr.near @t0, _hstr_2305
+			a2 := t0
+			invoke get_obj_prop
+			t0 := r0
+			r_s1 := t0
+			// @loc bridge.hydro:366
+			t0 = mem32[r_s0 + 224]
+			if t0 ~= 0 then
+				a0 := r_s0
+				a1 := r_s2
+				invoke ecore.gc_root_restore
+				goto .L67
+			end
+			.L72:
+			// @loc bridge.hydro:368
+			a0 := r_s1
+			invoke ecore.val_is_str
+			t0 := r0
+			if t0 ~= 0 then
+				// @loc bridge.hydro:369
+				a0 := r_s0
+				a1 := r_s1
+				invoke str_val_to_utf8
+				r_s1 := r0
+				r_s3 := r1
+				// @loc bridge.hydro:370
+				t0 := r_s1
 				if t0 ~= 0 then
-					a0 := r_s3
-					a1 := r_s4
+					a0 := r_s4
+					a1 = mem64[stack + frame.l3]
 					a2 = 0
-					t0 := r_s0
+					t0 := r_s1
 					a3 := t0
-					t0 := r_s2
+					t0 := r_s3
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -2636,126 +2810,126 @@ apply_obj_props:
 					invoke mext.th_set_handler
 					t0 := r0
 					t0:32 := t0:32
-					a0 := r_s1
-					a1 := r_s0
+					a0 := r_s0
+					a1 := r_s1
 					invoke ecore.raw_free
 				end
 			end
-			// @loc bridge.hydro:341
-			a0 := r_s1
-			a1 = mem64[stack + frame.l4]
+			// @loc bridge.hydro:372
+			a0 := r_s0
+			a1 := r_s2
 			invoke ecore.gc_root_restore
-			.L63:
+			.L67:
 		end
 		ret
 	end
 
-// @hydro-local handle_ui_native st *BridgeState bridge.hydro 344 1 3 0 8 7
-// @hydro-local handle_ui_native vm *ecore.VmState bridge.hydro 344 1 0 0 8 7
-// @hydro-local handle_ui_native hd const*ecore.HostNativeDesc bridge.hydro 344 1 4 0 8 7
-// @hydro-local handle_ui_native ui *u8 bridge.hydro 348 1 2 0 8 6
-// @hydro-local handle_ui_native fn_id u32 bridge.hydro 349 0 0 0 4 2
-// @hydro-local handle_ui_native argv *u64 bridge.hydro 350 1 1 0 8 6
-// @hydro-local handle_ui_native argc u32 bridge.hydro 351 1 4 0 4 6
-// @hydro-local handle_ui_native nid i32 bridge.hydro 355 0 0 8 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 357 0 0 16 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 357 0 0 24 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 364 0 0 32 4 2
-// @hydro-local handle_ui_native iv i32 bridge.hydro 367 0 0 40 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 367 0 0 48 1 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 370 0 0 56 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 370 0 0 64 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 377 0 0 72 4 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 383 0 0 80 4 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 389 0 0 88 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 391 0 0 96 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 391 0 0 104 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 397 0 0 112 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 399 0 0 120 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 399 0 0 128 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 405 0 0 136 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 407 0 0 144 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 407 0 0 152 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 413 0 0 160 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 415 0 0 168 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 415 0 0 176 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 425 0 0 184 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 427 0 0 192 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 427 0 0 200 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 433 0 0 208 4 2
-// @hydro-local handle_ui_native pid i32 bridge.hydro 439 0 0 216 4 2
-// @hydro-local handle_ui_native o *ecore.JsObject bridge.hydro 442 0 0 224 8 2
-// @hydro-local handle_ui_native tv u64 bridge.hydro 443 0 0 232 8 2
-// @hydro-local handle_ui_native tp *u8 bridge.hydro 445 0 0 240 8 2
-// @hydro-local handle_ui_native tl u64 bridge.hydro 445 0 0 248 8 2
-// @hydro-local handle_ui_native tag u32 bridge.hydro 447 0 0 256 4 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 450 0 0 264 4 2
-// @hydro-local handle_ui_native tp *u8 bridge.hydro 455 0 0 272 8 2
-// @hydro-local handle_ui_native tl u64 bridge.hydro 455 0 0 280 8 2
-// @hydro-local handle_ui_native tag u32 bridge.hydro 457 0 0 288 4 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 460 0 0 296 4 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 463 0 0 304 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 463 0 0 312 8 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 467 0 0 320 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 467 0 0 328 8 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 471 0 0 336 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 471 0 0 344 8 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 480 0 0 352 4 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 486 0 0 360 4 2
-// @hydro-local handle_ui_native sy i32 bridge.hydro 488 0 0 368 4 2
-// @hydro-local handle_ui_native ok_y bool bridge.hydro 488 0 0 376 1 2
-// @hydro-local handle_ui_native nid i32 bridge.hydro 494 0 0 384 4 2
-// @hydro-local handle_ui_native slot u32 bridge.hydro 496 0 0 392 4 2
-// @hydro-local handle_ui_native si i32 bridge.hydro 498 0 0 400 4 2
-// @hydro-local handle_ui_native ep *u8 bridge.hydro 501 0 0 408 8 2
-// @hydro-local handle_ui_native el u64 bridge.hydro 501 0 0 416 8 2
-// @hydro-local handle_ui_native hp *u8 bridge.hydro 508 0 0 424 8 2
-// @hydro-local handle_ui_native hl u64 bridge.hydro 508 0 0 432 8 2
-// @hydro-local handle_ui_native ip *u8 bridge.hydro 515 0 0 440 8 2
-// @hydro-local handle_ui_native il u64 bridge.hydro 515 0 0 448 8 2
-// @hydro-local handle_ui_native id_z [128]u8 bridge.hydro 520 0 0 456 128 2
-// @hydro-local handle_ui_native c u64 bridge.hydro 521 0 0 584 8 2
-// @hydro-local handle_ui_native vr mext.MiloticViewportRect bridge.hydro 526 0 0 592 32 2
-// @hydro-local handle_ui_native o *ecore.JsObject bridge.hydro 529 0 0 624 8 2
-// @hydro-local handle_ui_native rm u32 bridge.hydro 531 0 0 632 4 2
-// @hydro-local handle_ui_native col u32 bridge.hydro 545 0 0 640 4 2
-// @hydro-local handle_ui_native uv u32 bridge.hydro 548 0 0 648 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 548 0 0 656 1 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 551 0 0 664 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 551 0 0 672 8 2
-// @hydro-local handle_ui_native parsed u32 bridge.hydro 553 0 0 680 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 553 0 0 688 1 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 565 0 0 696 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 565 0 0 704 8 2
-// @hydro-local handle_ui_native ms u32 bridge.hydro 566 0 0 712 4 2
-// @hydro-local handle_ui_native mv u32 bridge.hydro 569 0 0 720 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 569 0 0 728 1 2
-// @hydro-local handle_ui_native dv u64 bridge.hydro 572 0 0 736 8 2
-// @hydro-local handle_ui_native mv u32 bridge.hydro 574 0 0 744 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 574 0 0 752 1 2
-// @hydro-local handle_ui_native th u32 bridge.hydro 583 0 0 760 4 2
-// @hydro-local handle_ui_native ac u32 bridge.hydro 584 0 0 768 4 2
-// @hydro-local handle_ui_native v i32 bridge.hydro 587 0 0 776 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 587 0 0 784 1 2
-// @hydro-local handle_ui_native v i32 bridge.hydro 591 0 0 792 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 591 0 0 800 1 2
-// @hydro-local handle_ui_native v i32 bridge.hydro 595 0 0 808 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 595 0 0 816 1 2
-// @hydro-local handle_ui_native ms i64 bridge.hydro 604 1 2 0 8 6
-// @hydro-local handle_ui_native v i32 bridge.hydro 606 0 0 824 4 2
-// @hydro-local handle_ui_native ok bool bridge.hydro 606 0 0 832 1 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 610 0 0 840 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 610 0 0 848 8 2
-// @hydro-local handle_ui_native c u64 bridge.hydro 614 0 0 856 8 2
-// @hydro-local handle_ui_native p *u8 bridge.hydro 636 0 0 864 8 2
-// @hydro-local handle_ui_native l u64 bridge.hydro 636 1 2 0 8 6
-// @hydro-local handle_ui_native c u64 bridge.hydro 638 1 2 0 8 6
-// @hydro-local handle_ui_native s *ecore.JsString bridge.hydro 652 1 2 0 8 6
-// @hydro-local handle_ui_native w i32 bridge.hydro 658 1 2 0 4 6
-// @hydro-local handle_ui_native ok_w bool bridge.hydro 658 1 4 0 1 6
-// @hydro-local handle_ui_native h i32 bridge.hydro 659 1 0 0 4 6
-// @hydro-local handle_ui_native ok_h bool bridge.hydro 659 1 1 0 1 6
-// @loc bridge.hydro:344
+// @hydro-local handle_ui_native st *BridgeState bridge.hydro 375 1 3 0 8 7
+// @hydro-local handle_ui_native vm *ecore.VmState bridge.hydro 375 1 0 0 8 7
+// @hydro-local handle_ui_native hd const*ecore.HostNativeDesc bridge.hydro 375 1 4 0 8 7
+// @hydro-local handle_ui_native ui *u8 bridge.hydro 379 1 2 0 8 6
+// @hydro-local handle_ui_native fn_id u32 bridge.hydro 380 0 0 0 4 2
+// @hydro-local handle_ui_native argv *u64 bridge.hydro 381 1 1 0 8 6
+// @hydro-local handle_ui_native argc u32 bridge.hydro 382 1 4 0 4 6
+// @hydro-local handle_ui_native nid i32 bridge.hydro 386 0 0 8 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 388 0 0 16 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 388 0 0 24 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 396 0 0 32 4 2
+// @hydro-local handle_ui_native iv i32 bridge.hydro 399 0 0 40 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 399 0 0 48 1 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 402 0 0 56 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 402 0 0 64 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 409 0 0 72 4 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 415 0 0 80 4 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 421 0 0 88 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 423 0 0 96 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 423 0 0 104 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 429 0 0 112 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 431 0 0 120 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 431 0 0 128 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 437 0 0 136 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 439 0 0 144 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 439 0 0 152 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 445 0 0 160 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 447 0 0 168 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 447 0 0 176 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 457 0 0 184 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 459 0 0 192 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 459 0 0 200 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 465 0 0 208 4 2
+// @hydro-local handle_ui_native pid i32 bridge.hydro 471 0 0 216 4 2
+// @hydro-local handle_ui_native o *ecore.JsObject bridge.hydro 474 0 0 224 8 2
+// @hydro-local handle_ui_native tv u64 bridge.hydro 475 0 0 232 8 2
+// @hydro-local handle_ui_native tp *u8 bridge.hydro 477 0 0 240 8 2
+// @hydro-local handle_ui_native tl u64 bridge.hydro 477 0 0 248 8 2
+// @hydro-local handle_ui_native tag u32 bridge.hydro 479 0 0 256 4 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 482 0 0 264 4 2
+// @hydro-local handle_ui_native tp *u8 bridge.hydro 487 0 0 272 8 2
+// @hydro-local handle_ui_native tl u64 bridge.hydro 487 0 0 280 8 2
+// @hydro-local handle_ui_native tag u32 bridge.hydro 489 0 0 288 4 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 492 0 0 296 4 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 495 0 0 304 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 495 0 0 312 8 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 499 0 0 320 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 499 0 0 328 8 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 503 0 0 336 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 503 0 0 344 8 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 512 0 0 352 4 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 518 0 0 360 4 2
+// @hydro-local handle_ui_native sy i32 bridge.hydro 520 0 0 368 4 2
+// @hydro-local handle_ui_native ok_y bool bridge.hydro 520 0 0 376 1 2
+// @hydro-local handle_ui_native nid i32 bridge.hydro 526 0 0 384 4 2
+// @hydro-local handle_ui_native slot u32 bridge.hydro 528 0 0 392 4 2
+// @hydro-local handle_ui_native si i32 bridge.hydro 530 0 0 400 4 2
+// @hydro-local handle_ui_native ep *u8 bridge.hydro 533 0 0 408 8 2
+// @hydro-local handle_ui_native el u64 bridge.hydro 533 0 0 416 8 2
+// @hydro-local handle_ui_native hp *u8 bridge.hydro 540 0 0 424 8 2
+// @hydro-local handle_ui_native hl u64 bridge.hydro 540 0 0 432 8 2
+// @hydro-local handle_ui_native ip *u8 bridge.hydro 547 0 0 440 8 2
+// @hydro-local handle_ui_native il u64 bridge.hydro 547 0 0 448 8 2
+// @hydro-local handle_ui_native id_z [128]u8 bridge.hydro 552 0 0 456 128 2
+// @hydro-local handle_ui_native c u64 bridge.hydro 553 0 0 584 8 2
+// @hydro-local handle_ui_native vr mext.MiloticViewportRect bridge.hydro 558 0 0 592 32 2
+// @hydro-local handle_ui_native o *ecore.JsObject bridge.hydro 561 0 0 624 8 2
+// @hydro-local handle_ui_native rm u32 bridge.hydro 563 0 0 632 4 2
+// @hydro-local handle_ui_native col u32 bridge.hydro 577 0 0 640 4 2
+// @hydro-local handle_ui_native uv u32 bridge.hydro 580 0 0 648 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 580 0 0 656 1 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 583 0 0 664 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 583 0 0 672 8 2
+// @hydro-local handle_ui_native parsed u32 bridge.hydro 585 0 0 680 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 585 0 0 688 1 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 597 0 0 696 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 597 0 0 704 8 2
+// @hydro-local handle_ui_native ms u32 bridge.hydro 598 0 0 712 4 2
+// @hydro-local handle_ui_native mv u32 bridge.hydro 601 0 0 720 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 601 0 0 728 1 2
+// @hydro-local handle_ui_native dv u64 bridge.hydro 604 0 0 736 8 2
+// @hydro-local handle_ui_native mv u32 bridge.hydro 606 0 0 744 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 606 0 0 752 1 2
+// @hydro-local handle_ui_native th u32 bridge.hydro 615 0 0 760 4 2
+// @hydro-local handle_ui_native ac u32 bridge.hydro 616 0 0 768 4 2
+// @hydro-local handle_ui_native v i32 bridge.hydro 619 0 0 776 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 619 0 0 784 1 2
+// @hydro-local handle_ui_native v i32 bridge.hydro 623 0 0 792 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 623 0 0 800 1 2
+// @hydro-local handle_ui_native v i32 bridge.hydro 627 0 0 808 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 627 0 0 816 1 2
+// @hydro-local handle_ui_native ms i64 bridge.hydro 636 1 2 0 8 6
+// @hydro-local handle_ui_native v i32 bridge.hydro 638 0 0 824 4 2
+// @hydro-local handle_ui_native ok bool bridge.hydro 638 0 0 832 1 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 642 0 0 840 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 642 0 0 848 8 2
+// @hydro-local handle_ui_native c u64 bridge.hydro 646 0 0 856 8 2
+// @hydro-local handle_ui_native p *u8 bridge.hydro 668 0 0 864 8 2
+// @hydro-local handle_ui_native l u64 bridge.hydro 668 1 2 0 8 6
+// @hydro-local handle_ui_native c u64 bridge.hydro 670 1 2 0 8 6
+// @hydro-local handle_ui_native s *ecore.JsString bridge.hydro 684 1 2 0 8 6
+// @hydro-local handle_ui_native w i32 bridge.hydro 690 1 2 0 4 6
+// @hydro-local handle_ui_native ok_w bool bridge.hydro 690 1 4 0 1 6
+// @hydro-local handle_ui_native h i32 bridge.hydro 691 1 0 0 4 6
+// @hydro-local handle_ui_native ok_h bool bridge.hydro 691 1 1 0 1 6
+// @loc bridge.hydro:375
 align 4
 handle_ui_native:
 	do
@@ -2767,52 +2941,52 @@ handle_ui_native:
 			r_s3 := a0
 			r_s0 := a1
 			r_s4 := a2
-			// @loc bridge.hydro:345
+			// @loc bridge.hydro:376
 			t0 := r_s3
 			if t0 == 0 then
-				goto .L71
+				goto .L75
 			end
 			t0 = mem64[r_s3]
 			if t0 == 0 then
-				goto .L71
+				goto .L75
 			end
 			t0 := r_s0
 			if t0 == 0 then
-				goto .L71
+				goto .L75
 			end
 			t0 := r_s4
 			if t0 ~= 0 then
-				goto .L70
+				goto .L74
 			end
-			.L71:
-			// @loc bridge.hydro:346
+			.L75:
+			// @loc bridge.hydro:377
 			movi @t0, 18444773748872577024
 			r0 := t0
-			goto .L69
-			.L70:
-			// @loc bridge.hydro:348
+			goto .L73
+			.L74:
+			// @loc bridge.hydro:379
 			t0 = mem64[r_s3]
 			r_s2 := t0
-			// @loc bridge.hydro:349
+			// @loc bridge.hydro:380
 			t0 = mem32[r_s4]
 			mem64[stack + frame.l4] = t0
-			// @loc bridge.hydro:350
+			// @loc bridge.hydro:381
 			t0 = mem64[r_s4 + 16]
 			r_s1 := t0
-			// @loc bridge.hydro:351
+			// @loc bridge.hydro:382
 			t0 = mem32[r_s4 + 4]
 			r_s4 := t0
-			// @loc bridge.hydro:353
+			// @loc bridge.hydro:384
 			t0 = mem64[stack + frame.l4]
 			t1 = 32769
 			if t0 == t1 then
-				// @loc bridge.hydro:354
+				// @loc bridge.hydro:385
 				if r_s4 <u 2 then
 					movi @t0, 18444773748872577024
 					r0 := t0
-					goto .L69
+					goto .L73
 				end
-				// @loc bridge.hydro:355
+				// @loc bridge.hydro:386
 				a0 := r_s0
 				a1 := r_s2
 				t0 = mem64[r_s1]
@@ -2821,20 +2995,27 @@ handle_ui_native:
 				t0 := r0
 				t0 = sext32(t0)
 				mem64[stack + frame.l7] = t0
-				// @loc bridge.hydro:356
+				// @loc bridge.hydro:387
 				if t0 <s 0 then
 					movi @t0, 18444773748872577024
 					r0 := t0
-					goto .L69
+					goto .L73
 				end
-				// @loc bridge.hydro:357
+				// @loc bridge.hydro:388
 				a0 := r_s0
 				t0 = mem64[r_s1 + 8]
 				a1 := t0
 				invoke val_to_utf8
 				mem64[stack + frame.l8] = r0
 				mem64[stack + frame.l9] = r1
-				// @loc bridge.hydro:358
+				// @loc bridge.hydro:389
+				t0 = mem32[r_s0 + 224]
+				if t0 ~= 0 then
+					movi @t0, 18444773748872577024
+					r0 := t0
+					goto .L73
+				end
+				// @loc bridge.hydro:390
 				t0 = mem64[stack + frame.l8]
 				if t0 ~= 0 then
 					a0 := r_s2
@@ -2849,32 +3030,32 @@ handle_ui_native:
 					a1 = mem64[stack + frame.l8]
 					invoke ecore.raw_free
 				else
-					// @loc bridge.hydro:359
+					// @loc bridge.hydro:391
 					a0 := r_s2
 					a1 = mem64[stack + frame.l7]
-					addr.near @t0, _hstr_2270
+					addr.near @t0, _hstr_2501
 					a2 := t0
 					a3 = 0
 					invoke mext.th_set_text
 					t0 := r0
 					t0:32 := t0:32
 				end
-				// @loc bridge.hydro:360
+				// @loc bridge.hydro:392
 				movi @t0, 18444773748872577024
 				r0 := t0
-				goto .L69
+				goto .L73
 			else
-				// @loc bridge.hydro:362
+				// @loc bridge.hydro:394
 				t0 = mem64[stack + frame.l4]
 				t1 = 32770
 				if t0 == t1 then
-					// @loc bridge.hydro:363
+					// @loc bridge.hydro:395
 					if r_s4 <u 2 then
 						movi @t0, 18444773748872577024
 						r0 := t0
-						goto .L69
+						goto .L73
 					end
-					// @loc bridge.hydro:364
+					// @loc bridge.hydro:396
 					a0 := r_s0
 					a1 := r_s2
 					t0 = mem64[r_s1]
@@ -2883,19 +3064,19 @@ handle_ui_native:
 					t0 := r0
 					t0 = sext32(t0)
 					mem64[stack + frame.l10] = t0
-					// @loc bridge.hydro:365
+					// @loc bridge.hydro:397
 					if t0 <s 0 then
 						movi @t0, 18444773748872577024
 						r0 := t0
-						goto .L69
+						goto .L73
 					end
-					// @loc bridge.hydro:366
+					// @loc bridge.hydro:398
 					t0 = mem64[r_s1 + 8]
 					a0 := t0
 					invoke ecore.val_is_number
 					t0 := r0
 					if t0 ~= 0 then
-						// @loc bridge.hydro:367
+						// @loc bridge.hydro:399
 						a0 := r_s0
 						t0 = mem64[r_s1 + 8]
 						a1 := t0
@@ -2904,7 +3085,7 @@ handle_ui_native:
 						t0 = sext32(t0)
 						mem64[stack + frame.l11] = t0
 						mem64[stack + frame.l12] = r1
-						// @loc bridge.hydro:368
+						// @loc bridge.hydro:400
 						t0 := r1
 						if t0 ~= 0 then
 							a0 := r_s2
@@ -2915,14 +3096,14 @@ handle_ui_native:
 							t0:32 := t0:32
 						end
 					else
-						// @loc bridge.hydro:370
+						// @loc bridge.hydro:402
 						a0 := r_s0
 						t0 = mem64[r_s1 + 8]
 						a1 := t0
 						invoke val_to_utf8
 						mem64[stack + frame.l13] = r0
 						mem64[stack + frame.l14] = r1
-						// @loc bridge.hydro:371
+						// @loc bridge.hydro:403
 						t0 = mem64[stack + frame.l13]
 						if t0 ~= 0 then
 							a0 := r_s2
@@ -2938,22 +3119,22 @@ handle_ui_native:
 							invoke ecore.raw_free
 						end
 					end
-					// @loc bridge.hydro:373
+					// @loc bridge.hydro:405
 					movi @t0, 18444773748872577024
 					r0 := t0
-					goto .L69
+					goto .L73
 				else
-					// @loc bridge.hydro:375
+					// @loc bridge.hydro:407
 					t0 = mem64[stack + frame.l4]
 					t1 = 32771
 					if t0 == t1 then
-						// @loc bridge.hydro:376
+						// @loc bridge.hydro:408
 						if r_s4 <u 2 then
 							movi @t0, 18444773748872577024
 							r0 := t0
-							goto .L69
+							goto .L73
 						end
-						// @loc bridge.hydro:377
+						// @loc bridge.hydro:409
 						a0 := r_s0
 						a1 := r_s2
 						t0 = mem64[r_s1]
@@ -2962,7 +3143,7 @@ handle_ui_native:
 						t0 := r0
 						t0 = sext32(t0)
 						mem64[stack + frame.l15] = t0
-						// @loc bridge.hydro:378
+						// @loc bridge.hydro:410
 						if t0 >=s 0 then
 							t0 := r_s2
 							mem64[stack + frame.e0] = t0
@@ -2975,10 +3156,10 @@ handle_ui_native:
 							mem64[stack + frame.e2] = t0
 							if t0 ~= 0 then
 								t0 = 1
-								goto .L72
+								goto .L76
 							end
 							t0 = 0
-							.L72:
+							.L76:
 							a2 := t0
 							a0 = mem64[stack + frame.e0]
 							a1 = mem64[stack + frame.e1]
@@ -2986,22 +3167,22 @@ handle_ui_native:
 							t0 := r0
 							t0:32 := t0:32
 						end
-						// @loc bridge.hydro:379
+						// @loc bridge.hydro:411
 						movi @t0, 18444773748872577024
 						r0 := t0
-						goto .L69
+						goto .L73
 					else
-						// @loc bridge.hydro:381
+						// @loc bridge.hydro:413
 						t0 = mem64[stack + frame.l4]
 						t1 = 32772
 						if t0 == t1 then
-							// @loc bridge.hydro:382
+							// @loc bridge.hydro:414
 							if r_s4 <u 2 then
 								movi @t0, 18444773748872577024
 								r0 := t0
-								goto .L69
+								goto .L73
 							end
-							// @loc bridge.hydro:383
+							// @loc bridge.hydro:415
 							a0 := r_s0
 							a1 := r_s2
 							t0 = mem64[r_s1]
@@ -3010,7 +3191,7 @@ handle_ui_native:
 							t0 := r0
 							t0 = sext32(t0)
 							mem64[stack + frame.l16] = t0
-							// @loc bridge.hydro:384
+							// @loc bridge.hydro:416
 							if t0 >=s 0 then
 								t0 := r_s2
 								mem64[stack + frame.e0] = t0
@@ -3023,10 +3204,10 @@ handle_ui_native:
 								mem64[stack + frame.e2] = t0
 								if t0 ~= 0 then
 									t0 = 1
-									goto .L73
+									goto .L77
 								end
 								t0 = 0
-								.L73:
+								.L77:
 								a2 := t0
 								a0 = mem64[stack + frame.e0]
 								a1 = mem64[stack + frame.e1]
@@ -3034,22 +3215,22 @@ handle_ui_native:
 								t0 := r0
 								t0:32 := t0:32
 							end
-							// @loc bridge.hydro:385
+							// @loc bridge.hydro:417
 							movi @t0, 18444773748872577024
 							r0 := t0
-							goto .L69
+							goto .L73
 						else
-							// @loc bridge.hydro:387
+							// @loc bridge.hydro:419
 							t0 = mem64[stack + frame.l4]
 							t1 = 32773
 							if t0 == t1 then
-								// @loc bridge.hydro:388
+								// @loc bridge.hydro:420
 								if r_s4 <u 2 then
 									movi @t0, 18444773748872577024
 									r0 := t0
-									goto .L69
+									goto .L73
 								end
-								// @loc bridge.hydro:389
+								// @loc bridge.hydro:421
 								a0 := r_s0
 								a1 := r_s2
 								t0 = mem64[r_s1]
@@ -3058,20 +3239,20 @@ handle_ui_native:
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l17] = t0
-								// @loc bridge.hydro:390
+								// @loc bridge.hydro:422
 								if t0 <s 0 then
 									movi @t0, 18444773748872577024
 									r0 := t0
-									goto .L69
+									goto .L73
 								end
-								// @loc bridge.hydro:391
+								// @loc bridge.hydro:423
 								a0 := r_s0
 								t0 = mem64[r_s1 + 8]
 								a1 := t0
 								invoke val_to_utf8
 								mem64[stack + frame.l18] = r0
 								mem64[stack + frame.l19] = r1
-								// @loc bridge.hydro:392
+								// @loc bridge.hydro:424
 								t0 = mem64[stack + frame.l18]
 								if t0 ~= 0 then
 									a0 := r_s2
@@ -3086,22 +3267,22 @@ handle_ui_native:
 									a1 = mem64[stack + frame.l18]
 									invoke ecore.raw_free
 								end
-								// @loc bridge.hydro:393
+								// @loc bridge.hydro:425
 								movi @t0, 18444773748872577024
 								r0 := t0
-								goto .L69
+								goto .L73
 							else
-								// @loc bridge.hydro:395
+								// @loc bridge.hydro:427
 								t0 = mem64[stack + frame.l4]
 								t1 = 32774
 								if t0 == t1 then
-									// @loc bridge.hydro:396
+									// @loc bridge.hydro:428
 									if r_s4 <u 2 then
 										movi @t0, 18444773748872577024
 										r0 := t0
-										goto .L69
+										goto .L73
 									end
-									// @loc bridge.hydro:397
+									// @loc bridge.hydro:429
 									a0 := r_s0
 									a1 := r_s2
 									t0 = mem64[r_s1]
@@ -3110,20 +3291,20 @@ handle_ui_native:
 									t0 := r0
 									t0 = sext32(t0)
 									mem64[stack + frame.l20] = t0
-									// @loc bridge.hydro:398
+									// @loc bridge.hydro:430
 									if t0 <s 0 then
 										movi @t0, 18444773748872577024
 										r0 := t0
-										goto .L69
+										goto .L73
 									end
-									// @loc bridge.hydro:399
+									// @loc bridge.hydro:431
 									a0 := r_s0
 									t0 = mem64[r_s1 + 8]
 									a1 := t0
 									invoke val_to_utf8
 									mem64[stack + frame.l21] = r0
 									mem64[stack + frame.l22] = r1
-									// @loc bridge.hydro:400
+									// @loc bridge.hydro:432
 									t0 = mem64[stack + frame.l21]
 									if t0 ~= 0 then
 										a0 := r_s2
@@ -3138,22 +3319,22 @@ handle_ui_native:
 										a1 = mem64[stack + frame.l21]
 										invoke ecore.raw_free
 									end
-									// @loc bridge.hydro:401
+									// @loc bridge.hydro:433
 									movi @t0, 18444773748872577024
 									r0 := t0
-									goto .L69
+									goto .L73
 								else
-									// @loc bridge.hydro:403
+									// @loc bridge.hydro:435
 									t0 = mem64[stack + frame.l4]
 									t1 = 32775
 									if t0 == t1 then
-										// @loc bridge.hydro:404
+										// @loc bridge.hydro:436
 										if r_s4 <u 2 then
 											movi @t0, 18444773748872577024
 											r0 := t0
-											goto .L69
+											goto .L73
 										end
-										// @loc bridge.hydro:405
+										// @loc bridge.hydro:437
 										a0 := r_s0
 										a1 := r_s2
 										t0 = mem64[r_s1]
@@ -3162,20 +3343,20 @@ handle_ui_native:
 										t0 := r0
 										t0 = sext32(t0)
 										mem64[stack + frame.l23] = t0
-										// @loc bridge.hydro:406
+										// @loc bridge.hydro:438
 										if t0 <s 0 then
 											movi @t0, 18444773748872577024
 											r0 := t0
-											goto .L69
+											goto .L73
 										end
-										// @loc bridge.hydro:407
+										// @loc bridge.hydro:439
 										a0 := r_s0
 										t0 = mem64[r_s1 + 8]
 										a1 := t0
 										invoke val_to_utf8
 										mem64[stack + frame.l24] = r0
 										mem64[stack + frame.l25] = r1
-										// @loc bridge.hydro:408
+										// @loc bridge.hydro:440
 										t0 = mem64[stack + frame.l24]
 										if t0 ~= 0 then
 											a0 := r_s2
@@ -3190,22 +3371,22 @@ handle_ui_native:
 											a1 = mem64[stack + frame.l24]
 											invoke ecore.raw_free
 										end
-										// @loc bridge.hydro:409
+										// @loc bridge.hydro:441
 										movi @t0, 18444773748872577024
 										r0 := t0
-										goto .L69
+										goto .L73
 									else
-										// @loc bridge.hydro:411
+										// @loc bridge.hydro:443
 										t0 = mem64[stack + frame.l4]
 										t1 = 32776
 										if t0 == t1 then
-											// @loc bridge.hydro:412
+											// @loc bridge.hydro:444
 											if r_s4 <u 3 then
 												movi @t0, 18444773748872577024
 												r0 := t0
-												goto .L69
+												goto .L73
 											end
-											// @loc bridge.hydro:413
+											// @loc bridge.hydro:445
 											a0 := r_s0
 											a1 := r_s2
 											t0 = mem64[r_s1]
@@ -3214,23 +3395,23 @@ handle_ui_native:
 											t0 := r0
 											t0 = sext32(t0)
 											mem64[stack + frame.l26] = t0
-											// @loc bridge.hydro:414
+											// @loc bridge.hydro:446
 											if t0 <s 0 then
 												movi @t0, 18444773748872577024
 												r0 := t0
-												goto .L69
+												goto .L73
 											end
-											// @loc bridge.hydro:415
+											// @loc bridge.hydro:447
 											a0 := r_s0
 											t0 = mem64[r_s1 + 8]
 											a1 := t0
 											invoke val_to_utf8
 											mem64[stack + frame.l27] = r0
 											mem64[stack + frame.l28] = r1
-											// @loc bridge.hydro:416
+											// @loc bridge.hydro:448
 											t0 = mem64[stack + frame.l27]
 											if t0 ~= 0 then
-												// @loc bridge.hydro:417
+												// @loc bridge.hydro:449
 												t0 = mem64[r_s1 + 16]
 												a0 := t0
 												invoke eobj.val_to_boolean
@@ -3245,7 +3426,7 @@ handle_ui_native:
 													t0 := r0
 													t0:32 := t0:32
 												else
-													// @loc bridge.hydro:418
+													// @loc bridge.hydro:450
 													a0 := r_s2
 													a1 = mem64[stack + frame.l26]
 													t0 = mem64[stack + frame.l27]
@@ -3255,27 +3436,27 @@ handle_ui_native:
 													t0 := r0
 													t0:32 := t0:32
 												end
-												// @loc bridge.hydro:419
+												// @loc bridge.hydro:451
 												a0 := r_s0
 												a1 = mem64[stack + frame.l27]
 												invoke ecore.raw_free
 											end
-											// @loc bridge.hydro:421
+											// @loc bridge.hydro:453
 											movi @t0, 18444773748872577024
 											r0 := t0
-											goto .L69
+											goto .L73
 										else
-											// @loc bridge.hydro:423
+											// @loc bridge.hydro:455
 											t0 = mem64[stack + frame.l4]
 											t1 = 32777
 											if t0 == t1 then
-												// @loc bridge.hydro:424
+												// @loc bridge.hydro:456
 												if r_s4 <u 2 then
 													movi @t0, 18444773748872577024
 													r0 := t0
-													goto .L69
+													goto .L73
 												end
-												// @loc bridge.hydro:425
+												// @loc bridge.hydro:457
 												a0 := r_s0
 												a1 := r_s2
 												t0 = mem64[r_s1]
@@ -3284,20 +3465,20 @@ handle_ui_native:
 												t0 := r0
 												t0 = sext32(t0)
 												mem64[stack + frame.l29] = t0
-												// @loc bridge.hydro:426
+												// @loc bridge.hydro:458
 												if t0 <s 0 then
 													movi @t0, 18444773748872577024
 													r0 := t0
-													goto .L69
+													goto .L73
 												end
-												// @loc bridge.hydro:427
+												// @loc bridge.hydro:459
 												a0 := r_s0
 												t0 = mem64[r_s1 + 8]
 												a1 := t0
 												invoke val_to_utf8
 												mem64[stack + frame.l30] = r0
 												mem64[stack + frame.l31] = r1
-												// @loc bridge.hydro:428
+												// @loc bridge.hydro:460
 												t0 = mem64[stack + frame.l30]
 												if t0 ~= 0 then
 													a0 := r_s2
@@ -3312,22 +3493,22 @@ handle_ui_native:
 													a1 = mem64[stack + frame.l30]
 													invoke ecore.raw_free
 												end
-												// @loc bridge.hydro:429
+												// @loc bridge.hydro:461
 												movi @t0, 18444773748872577024
 												r0 := t0
-												goto .L69
+												goto .L73
 											else
-												// @loc bridge.hydro:431
+												// @loc bridge.hydro:463
 												t0 = mem64[stack + frame.l4]
 												t1 = 32778
 												if t0 == t1 then
-													// @loc bridge.hydro:432
+													// @loc bridge.hydro:464
 													if r_s4 <u 1 then
 														movi @t0, 18444773748872577024
 														r0 := t0
-														goto .L69
+														goto .L73
 													end
-													// @loc bridge.hydro:433
+													// @loc bridge.hydro:465
 													a0 := r_s0
 													a1 := r_s2
 													t0 = mem64[r_s1]
@@ -3336,7 +3517,7 @@ handle_ui_native:
 													t0 := r0
 													t0 = sext32(t0)
 													mem64[stack + frame.l32] = t0
-													// @loc bridge.hydro:434
+													// @loc bridge.hydro:466
 													if t0 >=s 0 then
 														a0 := r_s2
 														a1 = mem64[stack + frame.l32]
@@ -3344,22 +3525,22 @@ handle_ui_native:
 														t0 := r0
 														t0:32 := t0:32
 													end
-													// @loc bridge.hydro:435
+													// @loc bridge.hydro:467
 													movi @t0, 18444773748872577024
 													r0 := t0
-													goto .L69
+													goto .L73
 												else
-													// @loc bridge.hydro:437
+													// @loc bridge.hydro:469
 													t0 = mem64[stack + frame.l4]
 													t1 = 32779
 													if t0 == t1 then
-														// @loc bridge.hydro:438
+														// @loc bridge.hydro:470
 														if r_s4 <u 2 then
 															movi @t0, 18444773748872577025
 															r0 := t0
-															goto .L69
+															goto .L73
 														end
-														// @loc bridge.hydro:439
+														// @loc bridge.hydro:471
 														a0 := r_s0
 														a1 := r_s2
 														t0 = mem64[r_s1]
@@ -3368,62 +3549,62 @@ handle_ui_native:
 														t0 := r0
 														t0 = sext32(t0)
 														mem64[stack + frame.l33] = t0
-														// @loc bridge.hydro:440
+														// @loc bridge.hydro:472
 														if t0 <s 0 then
 															movi @t0, 18444773748872577025
 															r0 := t0
-															goto .L69
+															goto .L73
 														end
-														// @loc bridge.hydro:441
+														// @loc bridge.hydro:473
 														t0 = mem64[r_s1 + 8]
 														a0 := t0
 														invoke ecore.val_is_obj
 														t0 := r0
 														if t0 ~= 0 then
-															// @loc bridge.hydro:442
+															// @loc bridge.hydro:474
 															t0 = mem64[r_s1 + 8]
 															a0 := t0
 															invoke ecore.val_as_obj
 															t0 := r0
 															mem64[stack + frame.l34] = t0
-															// @loc bridge.hydro:443
+															// @loc bridge.hydro:475
 															a0 := r_s0
 															a1 = mem64[stack + frame.l34]
-															addr.near @t0, _hstr_2890
+															addr.near @t0, _hstr_3121
 															a2 := t0
 															invoke get_obj_prop
 															t0 := r0
 															mem64[stack + frame.l35] = t0
-															// @loc bridge.hydro:444
-															a0 := t0
+															// @loc bridge.hydro:476
+															t0 = mem32[r_s0 + 224]
+															if t0 ~= 0 then
+																goto .L79
+															end
+															a0 = mem64[stack + frame.l35]
 															invoke ecore.val_is_str
 															t0 := r0
 															if t0 ~= 0 then
-																goto .L74
+																goto .L78
 															end
+															.L79:
 															movi @t0, 18444773748872577025
 															r0 := t0
-															goto .L69
-															.L74:
-															// @loc bridge.hydro:445
-															t0 := r_s0
-															mem64[stack + frame.e0] = t0
-															a0 = mem64[stack + frame.l35]
-															invoke ecore.val_as_str
-															t0 := r0
-															a1 := t0
-															a0 = mem64[stack + frame.e0]
-															invoke estr.str_to_utf8_alloc
+															goto .L73
+															.L78:
+															// @loc bridge.hydro:477
+															a0 := r_s0
+															a1 = mem64[stack + frame.l35]
+															invoke str_val_to_utf8
 															mem64[stack + frame.l36] = r0
 															mem64[stack + frame.l37] = r1
-															// @loc bridge.hydro:446
+															// @loc bridge.hydro:478
 															t0 = mem64[stack + frame.l36]
 															if t0 == 0 then
 																movi @t0, 18444773748872577025
 																r0 := t0
-																goto .L69
+																goto .L73
 															end
-															// @loc bridge.hydro:447
+															// @loc bridge.hydro:479
 															t0 = mem64[stack + frame.l36]
 															a0 := t0
 															a1 = mem64[stack + frame.l37]
@@ -3431,18 +3612,18 @@ handle_ui_native:
 															t0 := r0
 															t0:32 := t0:32
 															mem64[stack + frame.l38] = t0
-															// @loc bridge.hydro:448
+															// @loc bridge.hydro:480
 															a0 := r_s0
 															a1 = mem64[stack + frame.l36]
 															invoke ecore.raw_free
-															// @loc bridge.hydro:449
+															// @loc bridge.hydro:481
 															t0 = mem64[stack + frame.l38]
 															if t0 == 0 then
 																movi @t0, 18444773748872577025
 																r0 := t0
-																goto .L69
+																goto .L73
 															end
-															// @loc bridge.hydro:450
+															// @loc bridge.hydro:482
 															a0 := r_s2
 															a1 = mem64[stack + frame.l33]
 															a2 = mem64[stack + frame.l38]
@@ -3450,30 +3631,30 @@ handle_ui_native:
 															t0 := r0
 															t0 = sext32(t0)
 															mem64[stack + frame.l39] = t0
-															// @loc bridge.hydro:451
+															// @loc bridge.hydro:483
 															if t0 <s 0 then
 																movi @t0, 18444773748872577025
 																r0 := t0
-																goto .L69
+																goto .L73
 															end
-															// @loc bridge.hydro:452
+															// @loc bridge.hydro:484
 															a0 := r_s0
 															a1 := r_s2
 															a2 = mem64[stack + frame.l34]
 															a3 = mem64[stack + frame.l39]
 															invoke apply_obj_props
-															// @loc bridge.hydro:453
+															// @loc bridge.hydro:485
 															a0 = mem64[stack + frame.l39]
 															invoke ecore.val_from_i32
-															goto .L69
+															goto .L73
 														else
-															// @loc bridge.hydro:454
+															// @loc bridge.hydro:486
 															t0 = mem64[r_s1 + 8]
 															a0 := t0
 															invoke ecore.val_is_str
 															t0 := r0
 															if t0 ~= 0 then
-																// @loc bridge.hydro:455
+																// @loc bridge.hydro:487
 																t0 := r_s0
 																mem64[stack + frame.e0] = t0
 																t0 = mem64[r_s1 + 8]
@@ -3485,14 +3666,14 @@ handle_ui_native:
 																invoke estr.str_to_utf8_alloc
 																mem64[stack + frame.l40] = r0
 																mem64[stack + frame.l41] = r1
-																// @loc bridge.hydro:456
+																// @loc bridge.hydro:488
 																t0 = mem64[stack + frame.l40]
 																if t0 == 0 then
 																	movi @t0, 18444773748872577025
 																	r0 := t0
-																	goto .L69
+																	goto .L73
 																end
-																// @loc bridge.hydro:457
+																// @loc bridge.hydro:489
 																t0 = mem64[stack + frame.l40]
 																a0 := t0
 																a1 = mem64[stack + frame.l41]
@@ -3500,18 +3681,18 @@ handle_ui_native:
 																t0 := r0
 																t0:32 := t0:32
 																mem64[stack + frame.l42] = t0
-																// @loc bridge.hydro:458
+																// @loc bridge.hydro:490
 																a0 := r_s0
 																a1 = mem64[stack + frame.l40]
 																invoke ecore.raw_free
-																// @loc bridge.hydro:459
+																// @loc bridge.hydro:491
 																t0 = mem64[stack + frame.l42]
 																if t0 == 0 then
 																	movi @t0, 18444773748872577025
 																	r0 := t0
-																	goto .L69
+																	goto .L73
 																end
-																// @loc bridge.hydro:460
+																// @loc bridge.hydro:492
 																a0 := r_s2
 																a1 = mem64[stack + frame.l33]
 																a2 = mem64[stack + frame.l42]
@@ -3519,24 +3700,24 @@ handle_ui_native:
 																t0 := r0
 																t0 = sext32(t0)
 																mem64[stack + frame.l43] = t0
-																// @loc bridge.hydro:461
+																// @loc bridge.hydro:493
 																if t0 <s 0 then
 																	movi @t0, 18444773748872577025
 																	r0 := t0
-																	goto .L69
+																	goto .L73
 																end
-																// @loc bridge.hydro:462
+																// @loc bridge.hydro:494
 																if r_s4 <u 3 then
-																	goto .L75
+																	goto .L80
 																end
 																t0 = mem64[r_s1 + 16]
 																a0 := t0
 																invoke ecore.val_is_str
 																t0 := r0
 																if t0 == 0 then
-																	goto .L75
+																	goto .L80
 																end
-																// @loc bridge.hydro:463
+																// @loc bridge.hydro:495
 																t0 := r_s0
 																mem64[stack + frame.e0] = t0
 																t0 = mem64[r_s1 + 16]
@@ -3548,7 +3729,7 @@ handle_ui_native:
 																invoke estr.str_to_utf8_alloc
 																mem64[stack + frame.l44] = r0
 																mem64[stack + frame.l45] = r1
-																// @loc bridge.hydro:464
+																// @loc bridge.hydro:496
 																t0 = mem64[stack + frame.l44]
 																if t0 ~= 0 then
 																	a0 := r_s2
@@ -3563,19 +3744,19 @@ handle_ui_native:
 																	a1 = mem64[stack + frame.l44]
 																	invoke ecore.raw_free
 																end
-																.L75:
-																// @loc bridge.hydro:466
+																.L80:
+																// @loc bridge.hydro:498
 																if r_s4 <u 4 then
-																	goto .L76
+																	goto .L81
 																end
 																t0 = mem64[r_s1 + 24]
 																a0 := t0
 																invoke ecore.val_is_str
 																t0 := r0
 																if t0 == 0 then
-																	goto .L76
+																	goto .L81
 																end
-																// @loc bridge.hydro:467
+																// @loc bridge.hydro:499
 																t0 := r_s0
 																mem64[stack + frame.e0] = t0
 																t0 = mem64[r_s1 + 24]
@@ -3587,7 +3768,7 @@ handle_ui_native:
 																invoke estr.str_to_utf8_alloc
 																mem64[stack + frame.l46] = r0
 																mem64[stack + frame.l47] = r1
-																// @loc bridge.hydro:468
+																// @loc bridge.hydro:500
 																t0 = mem64[stack + frame.l46]
 																if t0 ~= 0 then
 																	a0 := r_s2
@@ -3602,17 +3783,17 @@ handle_ui_native:
 																	a1 = mem64[stack + frame.l46]
 																	invoke ecore.raw_free
 																end
-																.L76:
-																// @loc bridge.hydro:470
+																.L81:
+																// @loc bridge.hydro:502
 																if r_s4 >=u 5 then
-																	// @loc bridge.hydro:471
+																	// @loc bridge.hydro:503
 																	a0 := r_s0
 																	t0 = mem64[r_s1 + 32]
 																	a1 := t0
 																	invoke val_to_utf8
 																	mem64[stack + frame.l48] = r0
 																	mem64[stack + frame.l49] = r1
-																	// @loc bridge.hydro:472
+																	// @loc bridge.hydro:504
 																	t0 = mem64[stack + frame.l48]
 																	if t0 ~= 0 then
 																		a0 := r_s2
@@ -3628,28 +3809,28 @@ handle_ui_native:
 																		invoke ecore.raw_free
 																	end
 																end
-																// @loc bridge.hydro:474
+																// @loc bridge.hydro:506
 																a0 = mem64[stack + frame.l43]
 																invoke ecore.val_from_i32
-																goto .L69
+																goto .L73
 															end
 														end
-														// @loc bridge.hydro:476
+														// @loc bridge.hydro:508
 														movi @t0, 18444773748872577025
 														r0 := t0
-														goto .L69
+														goto .L73
 													else
-														// @loc bridge.hydro:478
+														// @loc bridge.hydro:510
 														t0 = mem64[stack + frame.l4]
 														t1 = 32780
 														if t0 == t1 then
-															// @loc bridge.hydro:479
+															// @loc bridge.hydro:511
 															if r_s4 <u 1 then
 																movi @t0, 18444773748872577024
 																r0 := t0
-																goto .L69
+																goto .L73
 															end
-															// @loc bridge.hydro:480
+															// @loc bridge.hydro:512
 															a0 := r_s0
 															a1 := r_s2
 															t0 = mem64[r_s1]
@@ -3658,7 +3839,7 @@ handle_ui_native:
 															t0 := r0
 															t0 = sext32(t0)
 															mem64[stack + frame.l50] = t0
-															// @loc bridge.hydro:481
+															// @loc bridge.hydro:513
 															if t0 >=s 0 then
 																a0 := r_s2
 																a1 = mem64[stack + frame.l50]
@@ -3666,22 +3847,22 @@ handle_ui_native:
 																t0 := r0
 																t0:32 := t0:32
 															end
-															// @loc bridge.hydro:482
+															// @loc bridge.hydro:514
 															movi @t0, 18444773748872577024
 															r0 := t0
-															goto .L69
+															goto .L73
 														else
-															// @loc bridge.hydro:484
+															// @loc bridge.hydro:516
 															t0 = mem64[stack + frame.l4]
 															t1 = 32781
 															if t0 == t1 then
-																// @loc bridge.hydro:485
+																// @loc bridge.hydro:517
 																if r_s4 <u 2 then
 																	movi @t0, 18444773748872577024
 																	r0 := t0
-																	goto .L69
+																	goto .L73
 																end
-																// @loc bridge.hydro:486
+																// @loc bridge.hydro:518
 																a0 := r_s0
 																a1 := r_s2
 																t0 = mem64[r_s1]
@@ -3690,13 +3871,13 @@ handle_ui_native:
 																t0 := r0
 																t0 = sext32(t0)
 																mem64[stack + frame.l51] = t0
-																// @loc bridge.hydro:487
+																// @loc bridge.hydro:519
 																if t0 <s 0 then
 																	movi @t0, 18444773748872577024
 																	r0 := t0
-																	goto .L69
+																	goto .L73
 																end
-																// @loc bridge.hydro:488
+																// @loc bridge.hydro:520
 																a0 := r_s0
 																t0 = mem64[r_s1 + 8]
 																a1 := t0
@@ -3705,7 +3886,7 @@ handle_ui_native:
 																t0 = sext32(t0)
 																mem64[stack + frame.l52] = t0
 																mem64[stack + frame.l53] = r1
-																// @loc bridge.hydro:489
+																// @loc bridge.hydro:521
 																t0 := r1
 																if t0 ~= 0 then
 																	a0 := r_s2
@@ -3713,22 +3894,22 @@ handle_ui_native:
 																	a2 = mem64[stack + frame.l52]
 																	invoke mext.th_scroll_to
 																end
-																// @loc bridge.hydro:490
+																// @loc bridge.hydro:522
 																movi @t0, 18444773748872577024
 																r0 := t0
-																goto .L69
+																goto .L73
 															else
-																// @loc bridge.hydro:492
+																// @loc bridge.hydro:524
 																t0 = mem64[stack + frame.l4]
 																t1 = 32782
 																if t0 == t1 then
-																	// @loc bridge.hydro:493
+																	// @loc bridge.hydro:525
 																	if r_s4 <u 2 then
 																		movi @t0, 18444773748872577024
 																		r0 := t0
-																		goto .L69
+																		goto .L73
 																	end
-																	// @loc bridge.hydro:494
+																	// @loc bridge.hydro:526
 																	a0 := r_s0
 																	a1 := r_s2
 																	t0 = mem64[r_s1]
@@ -3737,49 +3918,49 @@ handle_ui_native:
 																	t0 := r0
 																	t0 = sext32(t0)
 																	mem64[stack + frame.l54] = t0
-																	// @loc bridge.hydro:495
+																	// @loc bridge.hydro:527
 																	if t0 <s 0 then
 																		movi @t0, 18444773748872577024
 																		r0 := t0
-																		goto .L69
+																		goto .L73
 																	end
-																	// @loc bridge.hydro:496
+																	// @loc bridge.hydro:528
 																	movi @t0, 4294967295
 																	mem64[stack + frame.l55] = t0
-																	// @loc bridge.hydro:497
+																	// @loc bridge.hydro:529
 																	t0 = mem64[r_s1 + 8]
 																	a0 := t0
 																	invoke ecore.val_is_int32
 																	t0 := r0
 																	if t0 ~= 0 then
-																		// @loc bridge.hydro:498
+																		// @loc bridge.hydro:530
 																		t0 = mem64[r_s1 + 8]
 																		a0 := t0
 																		invoke ecore.val_as_i32
 																		t0 := r0
 																		t0 = sext32(t0)
 																		mem64[stack + frame.l56] = t0
-																		// @loc bridge.hydro:499
+																		// @loc bridge.hydro:531
 																		if t0 <s 0 then
-																			goto .L77
+																			goto .L82
 																		end
 																		t0 = mem64[stack + frame.l56]
 																		if t0 >s 3 then
-																			goto .L77
+																			goto .L82
 																		end
 																		t0 = mem64[stack + frame.l56]
 																		t0:32 := t0:32
 																		mem64[stack + frame.l55] = t0
-																		.L77:
+																		.L82:
 																	else
-																		// @loc bridge.hydro:501
+																		// @loc bridge.hydro:533
 																		a0 := r_s0
 																		t0 = mem64[r_s1 + 8]
 																		a1 := t0
 																		invoke val_to_utf8
 																		mem64[stack + frame.l57] = r0
 																		mem64[stack + frame.l58] = r1
-																		// @loc bridge.hydro:502
+																		// @loc bridge.hydro:534
 																		t0 = mem64[stack + frame.l57]
 																		if t0 ~= 0 then
 																			t0 = mem64[stack + frame.l57]
@@ -3794,30 +3975,30 @@ handle_ui_native:
 																			invoke ecore.raw_free
 																		end
 																	end
-																	// @loc bridge.hydro:504
+																	// @loc bridge.hydro:536
 																	t0 = mem64[stack + frame.l55]
 																	movi @t1, 4294967295
 																	if t0 == t1 then
 																		movi @t0, 18444773748872577024
 																		r0 := t0
-																		goto .L69
+																		goto .L73
 																	end
-																	// @loc bridge.hydro:505
+																	// @loc bridge.hydro:537
 																	if r_s4 <u 3 then
-																		goto .L79
+																		goto .L84
 																	end
 																	t0 = mem64[r_s1 + 16]
 																	movi @t1, 18444773748872577025
 																	if t0 == t1 then
-																		goto .L79
+																		goto .L84
 																	end
 																	t0 = mem64[r_s1 + 16]
 																	movi @t1, 18444773748872577024
 																	if t0 ~= t1 then
-																		goto .L78
+																		goto .L83
 																	end
-																	.L79:
-																	// @loc bridge.hydro:506
+																	.L84:
+																	// @loc bridge.hydro:538
 																	a0 := r_s2
 																	a1 = mem64[stack + frame.l54]
 																	a2 = mem64[stack + frame.l55]
@@ -3834,16 +4015,16 @@ handle_ui_native:
 																	invoke mext.th_set_handler
 																	t0 := r0
 																	t0:32 := t0:32
-																	goto .L80
-																	.L78:
-																	// @loc bridge.hydro:508
+																	goto .L85
+																	.L83:
+																	// @loc bridge.hydro:540
 																	a0 := r_s0
 																	t0 = mem64[r_s1 + 16]
 																	a1 := t0
 																	invoke val_to_utf8
 																	mem64[stack + frame.l59] = r0
 																	mem64[stack + frame.l60] = r1
-																	// @loc bridge.hydro:509
+																	// @loc bridge.hydro:541
 																	t0 = mem64[stack + frame.l59]
 																	if t0 ~= 0 then
 																		a0 := r_s2
@@ -3866,61 +4047,61 @@ handle_ui_native:
 																		a1 = mem64[stack + frame.l59]
 																		invoke ecore.raw_free
 																	end
-																	.L80:
-																	// @loc bridge.hydro:511
+																	.L85:
+																	// @loc bridge.hydro:543
 																	movi @t0, 18444773748872577024
 																	r0 := t0
-																	goto .L69
+																	goto .L73
 																else
-																	// @loc bridge.hydro:513
+																	// @loc bridge.hydro:545
 																	t0 = mem64[stack + frame.l4]
 																	t1 = 32783
 																	if t0 == t1 then
-																		// @loc bridge.hydro:514
+																		// @loc bridge.hydro:546
 																		if r_s4 <u 1 then
 																			movi @t0, 18444773748872577025
 																			r0 := t0
-																			goto .L69
+																			goto .L73
 																		end
-																		// @loc bridge.hydro:515
+																		// @loc bridge.hydro:547
 																		a0 := r_s0
 																		t0 = mem64[r_s1]
 																		a1 := t0
 																		invoke val_to_utf8
 																		mem64[stack + frame.l61] = r0
 																		mem64[stack + frame.l62] = r1
-																		// @loc bridge.hydro:516
+																		// @loc bridge.hydro:548
 																		t0 = mem64[stack + frame.l61]
 																		if t0 == 0 then
-																			goto .L82
+																			goto .L87
 																		end
 																		t0 = mem64[stack + frame.l62]
 																		if t0 ~= 0 then
-																			goto .L81
+																			goto .L86
 																		end
-																		.L82:
-																		// @loc bridge.hydro:517
+																		.L87:
+																		// @loc bridge.hydro:549
 																		t0 = mem64[stack + frame.l61]
 																		if t0 ~= 0 then
 																			a0 := r_s0
 																			a1 = mem64[stack + frame.l61]
 																			invoke ecore.raw_free
 																		end
-																		// @loc bridge.hydro:518
+																		// @loc bridge.hydro:550
 																		movi @t0, 18444773748872577025
 																		r0 := t0
-																		goto .L69
-																		.L81:
-																		// @loc bridge.hydro:520
-																		// @loc bridge.hydro:521
+																		goto .L73
+																		.L86:
+																		// @loc bridge.hydro:552
+																		// @loc bridge.hydro:553
 																		t0 = mem64[stack + frame.l62]
 																		mem64[stack + frame.l64] = t0
-																		// @loc bridge.hydro:522
+																		// @loc bridge.hydro:554
 																		if t0 >u 127 then
 																			t0 = 127
 																			mem64[stack + frame.l64] = t0
 																		end
-																		// @loc bridge.hydro:523
+																		// @loc bridge.hydro:555
 																		addr_stack @t0, frame.l63
 																		mem64[stack + frame.e0] = t0
 																		t0 = 0
@@ -3931,7 +4112,7 @@ handle_ui_native:
 																		a1 := t0
 																		a2 = mem64[stack + frame.l64]
 																		invoke copy_bytes
-																		// @loc bridge.hydro:524
+																		// @loc bridge.hydro:556
 																		addr_stack @t0, frame.l63
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l64]
@@ -3940,12 +4121,12 @@ handle_ui_native:
 																		t1 := t0
 																		t0 = 0
 																		mem8[t1] = t0
-																		// @loc bridge.hydro:525
+																		// @loc bridge.hydro:557
 																		a0 := r_s0
 																		a1 = mem64[stack + frame.l61]
 																		invoke ecore.raw_free
-																		// @loc bridge.hydro:526
-																		// @loc bridge.hydro:527
+																		// @loc bridge.hydro:558
+																		// @loc bridge.hydro:559
 																		t0 := r_s2
 																		a0 := t0
 																		addr_stack @t0, frame.l63
@@ -3962,9 +4143,9 @@ handle_ui_native:
 																		if t0 == 0 then
 																			movi @t0, 18444773748872577025
 																			r0 := t0
-																			goto .L69
+																			goto .L73
 																		end
-																		// @loc bridge.hydro:529
+																		// @loc bridge.hydro:561
 																		a0 := r_s0
 																		t0 = mem64[r_s0 + 760]
 																		t0 = mem64[t0 + 32]
@@ -3972,28 +4153,28 @@ handle_ui_native:
 																		invoke eobj.obj_new
 																		t0 := r0
 																		mem64[stack + frame.l66] = t0
-																		// @loc bridge.hydro:530
+																		// @loc bridge.hydro:562
 																		if t0 == 0 then
 																			movi @t0, 18444773748872577025
 																			r0 := t0
-																			goto .L69
+																			goto .L73
 																		end
-																		// @loc bridge.hydro:531
+																		// @loc bridge.hydro:563
 																		a0 := r_s0
 																		invoke ecore.gc_root_mark
 																		t0 := r0
 																		t0:32 := t0:32
 																		mem64[stack + frame.l67] = t0
-																		// @loc bridge.hydro:532
+																		// @loc bridge.hydro:564
 																		a0 := r_s0
 																		a1 = mem64[stack + frame.l66]
 																		invoke ecore.gc_root_push_obj
-																		// @loc bridge.hydro:533
+																		// @loc bridge.hydro:565
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3589
+																		addr.near @t0, _hstr_3821
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = smem32[t0]
@@ -4015,12 +4196,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:534
+																		// @loc bridge.hydro:566
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3603
+																		addr.near @t0, _hstr_3835
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = smem32[t0 + 4]
@@ -4042,12 +4223,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:535
+																		// @loc bridge.hydro:567
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3617
+																		addr.near @t0, _hstr_3849
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = smem32[t0 + 8]
@@ -4069,12 +4250,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:536
+																		// @loc bridge.hydro:568
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3631
+																		addr.near @t0, _hstr_3863
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = smem32[t0 + 12]
@@ -4096,12 +4277,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:537
+																		// @loc bridge.hydro:569
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3645
+																		addr.near @t0, _hstr_3877
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = mem32[t0 + 16]
@@ -4124,12 +4305,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:538
+																		// @loc bridge.hydro:570
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3661
+																		addr.near @t0, _hstr_3893
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = mem32[t0 + 20]
@@ -4152,12 +4333,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:539
+																		// @loc bridge.hydro:571
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3677
+																		addr.near @t0, _hstr_3909
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = mem32[t0 + 24]
@@ -4188,12 +4369,12 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:540
+																		// @loc bridge.hydro:572
 																		t0 := r_s0
 																		mem64[stack + frame.e0] = t0
 																		t0 = mem64[stack + frame.l66]
 																		mem64[stack + frame.e1] = t0
-																		addr.near @t0, _hstr_3693
+																		addr.near @t0, _hstr_3925
 																		mem64[stack + frame.e2] = t0
 																		addr_stack @t0, frame.l65
 																		t0 = mem32[t0 + 28]
@@ -4216,43 +4397,43 @@ handle_ui_native:
 																		a3 = mem64[stack + frame.e3]
 																		invoke eobj.obj_define_cstr
 																		t0 := r0
-																		// @loc bridge.hydro:541
+																		// @loc bridge.hydro:573
 																		a0 := r_s0
 																		a1 = mem64[stack + frame.l67]
 																		invoke ecore.gc_root_restore
-																		// @loc bridge.hydro:542
+																		// @loc bridge.hydro:574
 																		a0 = mem64[stack + frame.l66]
 																		invoke ecore.val_from_obj
-																		goto .L69
+																		goto .L73
 																	else
-																		// @loc bridge.hydro:544
+																		// @loc bridge.hydro:576
 																		t0 = mem64[stack + frame.l4]
 																		t1 = 32784
 																		if t0 == t1 then
-																			// @loc bridge.hydro:545
+																			// @loc bridge.hydro:577
 																			t0 = 0
 																			mem64[stack + frame.l68] = t0
-																			// @loc bridge.hydro:546
+																			// @loc bridge.hydro:578
 																			if r_s4 <u 1 then
-																				goto .L83
+																				goto .L88
 																			end
 																			t0 = mem64[r_s1]
 																			movi @t1, 18444773748872577025
 																			if t0 == t1 then
-																				goto .L83
+																				goto .L88
 																			end
 																			t0 = mem64[r_s1]
 																			movi @t1, 18444773748872577024
 																			if t0 == t1 then
-																				goto .L83
+																				goto .L88
 																			end
-																			// @loc bridge.hydro:547
+																			// @loc bridge.hydro:579
 																			t0 = mem64[r_s1]
 																			a0 := t0
 																			invoke ecore.val_is_number
 																			t0 := r0
 																			if t0 ~= 0 then
-																				// @loc bridge.hydro:548
+																				// @loc bridge.hydro:580
 																				a0 := r_s0
 																				t0 = mem64[r_s1]
 																				a1 := t0
@@ -4261,24 +4442,24 @@ handle_ui_native:
 																				t0:32 := t0:32
 																				mem64[stack + frame.l69] = t0
 																				mem64[stack + frame.l70] = r1
-																				// @loc bridge.hydro:549
+																				// @loc bridge.hydro:581
 																				t0 := r1
 																				if t0 ~= 0 then
 																					t0 = mem64[stack + frame.l69]
 																					mem64[stack + frame.l68] = t0
 																				end
 																			else
-																				// @loc bridge.hydro:551
+																				// @loc bridge.hydro:583
 																				a0 := r_s0
 																				t0 = mem64[r_s1]
 																				a1 := t0
 																				invoke val_to_utf8
 																				mem64[stack + frame.l71] = r0
 																				mem64[stack + frame.l72] = r1
-																				// @loc bridge.hydro:552
+																				// @loc bridge.hydro:584
 																				t0 = mem64[stack + frame.l71]
 																				if t0 ~= 0 then
-																					// @loc bridge.hydro:553
+																					// @loc bridge.hydro:585
 																					t0 = mem64[stack + frame.l71]
 																					a0 := t0
 																					a1 = mem64[stack + frame.l72]
@@ -4287,75 +4468,75 @@ handle_ui_native:
 																					t0:32 := t0:32
 																					mem64[stack + frame.l73] = t0
 																					mem64[stack + frame.l74] = r1
-																					// @loc bridge.hydro:554
+																					// @loc bridge.hydro:586
 																					a0 := r_s0
 																					a1 = mem64[stack + frame.l71]
 																					invoke ecore.raw_free
-																					// @loc bridge.hydro:555
+																					// @loc bridge.hydro:587
 																					t0 = mem64[stack + frame.l74]
 																					if t0 ~= 0 then
-																						goto .L84
+																						goto .L89
 																					end
 																					movi @t0, 18444773748872577024
 																					r0 := t0
-																					goto .L69
-																					.L84:
-																					// @loc bridge.hydro:556
+																					goto .L73
+																					.L89:
+																					// @loc bridge.hydro:588
 																					t0 = mem64[stack + frame.l73]
 																					mem64[stack + frame.l68] = t0
 																				end
 																			end
-																			.L83:
-																			// @loc bridge.hydro:560
+																			.L88:
+																			// @loc bridge.hydro:592
 																			a0 := r_s2
 																			a1 = mem64[stack + frame.l68]
 																			invoke mext.th_set_header_scheme
-																			// @loc bridge.hydro:561
+																			// @loc bridge.hydro:593
 																			movi @t0, 18444773748872577024
 																			r0 := t0
-																			goto .L69
+																			goto .L73
 																		else
-																			// @loc bridge.hydro:563
+																			// @loc bridge.hydro:595
 																			t0 = mem64[stack + frame.l4]
 																			t1 = 32785
 																			if t0 == t1 then
-																				// @loc bridge.hydro:564
+																				// @loc bridge.hydro:596
 																				if r_s4 <u 1 then
 																					movi @t0, 18444773748872577024
 																					r0 := t0
-																					goto .L69
+																					goto .L73
 																				end
-																				// @loc bridge.hydro:565
+																				// @loc bridge.hydro:597
 																				a0 := r_s0
 																				t0 = mem64[r_s1]
 																				a1 := t0
 																				invoke val_to_utf8
 																				mem64[stack + frame.l75] = r0
 																				mem64[stack + frame.l76] = r1
-																				// @loc bridge.hydro:566
+																				// @loc bridge.hydro:598
 																				t0 = 3000
 																				mem64[stack + frame.l77] = t0
-																				// @loc bridge.hydro:567
+																				// @loc bridge.hydro:599
 																				if r_s4 <u 2 then
-																					goto .L85
+																					goto .L90
 																				end
 																				t0 = mem64[r_s1 + 8]
 																				movi @t1, 18444773748872577024
 																				if t0 == t1 then
-																					goto .L85
+																					goto .L90
 																				end
 																				t0 = mem64[r_s1 + 8]
 																				movi @t1, 18444773748872577025
 																				if t0 == t1 then
-																					goto .L85
+																					goto .L90
 																				end
-																				// @loc bridge.hydro:568
+																				// @loc bridge.hydro:600
 																				t0 = mem64[r_s1 + 8]
 																				a0 := t0
 																				invoke ecore.val_is_number
 																				t0 := r0
 																				if t0 ~= 0 then
-																					// @loc bridge.hydro:569
+																					// @loc bridge.hydro:601
 																					a0 := r_s0
 																					t0 = mem64[r_s1 + 8]
 																					a1 := t0
@@ -4364,20 +4545,20 @@ handle_ui_native:
 																					t0:32 := t0:32
 																					mem64[stack + frame.l78] = t0
 																					mem64[stack + frame.l79] = r1
-																					// @loc bridge.hydro:570
+																					// @loc bridge.hydro:602
 																					t0 := r1
 																					if t0 ~= 0 then
 																						t0 = mem64[stack + frame.l78]
 																						mem64[stack + frame.l77] = t0
 																					end
 																				else
-																					// @loc bridge.hydro:571
+																					// @loc bridge.hydro:603
 																					t0 = mem64[r_s1 + 8]
 																					a0 := t0
 																					invoke ecore.val_is_obj
 																					t0 := r0
 																					if t0 ~= 0 then
-																						// @loc bridge.hydro:572
+																						// @loc bridge.hydro:604
 																						t0 := r_s0
 																						mem64[stack + frame.e0] = t0
 																						t0 = mem64[r_s1 + 8]
@@ -4385,19 +4566,19 @@ handle_ui_native:
 																						invoke ecore.val_as_obj
 																						t0 := r0
 																						mem64[stack + frame.e1] = t0
-																						addr.near @t0, _hstr_3897
+																						addr.near @t0, _hstr_4129
 																						a2 := t0
 																						a0 = mem64[stack + frame.e0]
 																						a1 = mem64[stack + frame.e1]
 																						invoke get_obj_prop
 																						t0 := r0
 																						mem64[stack + frame.l80] = t0
-																						// @loc bridge.hydro:573
+																						// @loc bridge.hydro:605
 																						a0 := t0
 																						invoke ecore.val_is_number
 																						t0 := r0
 																						if t0 ~= 0 then
-																							// @loc bridge.hydro:574
+																							// @loc bridge.hydro:606
 																							a0 := r_s0
 																							a1 = mem64[stack + frame.l80]
 																							invoke eobj.val_to_uint32
@@ -4405,7 +4586,7 @@ handle_ui_native:
 																							t0:32 := t0:32
 																							mem64[stack + frame.l81] = t0
 																							mem64[stack + frame.l82] = r1
-																							// @loc bridge.hydro:575
+																							// @loc bridge.hydro:607
 																							t0 := r1
 																							if t0 ~= 0 then
 																								t0 = mem64[stack + frame.l81]
@@ -4414,8 +4595,8 @@ handle_ui_native:
 																						end
 																					end
 																				end
-																				.L85:
-																				// @loc bridge.hydro:579
+																				.L90:
+																				// @loc bridge.hydro:611
 																				t0 = mem64[stack + frame.l75]
 																				if t0 ~= 0 then
 																					a0 := r_s3
@@ -4436,40 +4617,40 @@ handle_ui_native:
 																					a1 = mem64[stack + frame.l75]
 																					invoke ecore.raw_free
 																				end
-																				// @loc bridge.hydro:580
+																				// @loc bridge.hydro:612
 																				movi @t0, 18444773748872577024
 																				r0 := t0
-																				goto .L69
+																				goto .L73
 																			else
-																				// @loc bridge.hydro:582
+																				// @loc bridge.hydro:614
 																				t0 = mem64[stack + frame.l4]
 																				t1 = 32786
 																				if t0 == t1 then
-																					// @loc bridge.hydro:583
+																					// @loc bridge.hydro:615
 																					t0 = mem32[r_s3 + 8]
 																					mem64[stack + frame.l83] = t0
-																					// @loc bridge.hydro:584
+																					// @loc bridge.hydro:616
 																					t0 = mem32[r_s3 + 12]
 																					mem64[stack + frame.l84] = t0
-																					// @loc bridge.hydro:585
+																					// @loc bridge.hydro:617
 																					movi @t0, 4294967295
 																					mem32[r_s3 + 40] = t0
 																					movi @t0, 4294967295
 																					mem32[r_s3 + 44] = t0
 																					t0 = 0
 																					mem32[r_s3 + 48] = t0
-																					// @loc bridge.hydro:586
+																					// @loc bridge.hydro:618
 																					if r_s4 <u 1 then
-																						goto .L86
+																						goto .L91
 																					end
 																					t0 = mem64[r_s1]
 																					a0 := t0
 																					invoke ecore.val_is_number
 																					t0 := r0
 																					if t0 == 0 then
-																						goto .L86
+																						goto .L91
 																					end
-																					// @loc bridge.hydro:587
+																					// @loc bridge.hydro:619
 																					a0 := r_s0
 																					t0 = mem64[r_s1]
 																					a1 := t0
@@ -4478,37 +4659,37 @@ handle_ui_native:
 																					t0 = sext32(t0)
 																					mem64[stack + frame.l85] = t0
 																					mem64[stack + frame.l86] = r1
-																					// @loc bridge.hydro:588
+																					// @loc bridge.hydro:620
 																					t0 := r1
 																					if t0 == 0 then
-																						goto .L87
+																						goto .L92
 																					end
 																					t0 = mem64[stack + frame.l85]
 																					if t0 <s 0 then
-																						goto .L87
+																						goto .L92
 																					end
 																					t0 = mem64[stack + frame.l85]
 																					if t0 >s 1 then
-																						goto .L87
+																						goto .L92
 																					end
 																					t0 = mem64[stack + frame.l85]
 																					t0:32 := t0:32
 																					mem64[stack + frame.l83] = t0
 																					mem32[r_s3 + 40] = t0
-																					.L87:
-																					.L86:
-																					// @loc bridge.hydro:590
+																					.L92:
+																					.L91:
+																					// @loc bridge.hydro:622
 																					if r_s4 <u 2 then
-																						goto .L88
+																						goto .L93
 																					end
 																					t0 = mem64[r_s1 + 8]
 																					a0 := t0
 																					invoke ecore.val_is_number
 																					t0 := r0
 																					if t0 == 0 then
-																						goto .L88
+																						goto .L93
 																					end
-																					// @loc bridge.hydro:591
+																					// @loc bridge.hydro:623
 																					a0 := r_s0
 																					t0 = mem64[r_s1 + 8]
 																					a1 := t0
@@ -4517,37 +4698,37 @@ handle_ui_native:
 																					t0 = sext32(t0)
 																					mem64[stack + frame.l87] = t0
 																					mem64[stack + frame.l88] = r1
-																					// @loc bridge.hydro:592
+																					// @loc bridge.hydro:624
 																					t0 := r1
 																					if t0 == 0 then
-																						goto .L89
+																						goto .L94
 																					end
 																					t0 = mem64[stack + frame.l87]
 																					if t0 <s 0 then
-																						goto .L89
+																						goto .L94
 																					end
 																					t0 = mem64[stack + frame.l87]
 																					if t0 >=s 8 then
-																						goto .L89
+																						goto .L94
 																					end
 																					t0 = mem64[stack + frame.l87]
 																					t0:32 := t0:32
 																					mem64[stack + frame.l84] = t0
 																					mem32[r_s3 + 44] = t0
-																					.L89:
-																					.L88:
-																					// @loc bridge.hydro:594
+																					.L94:
+																					.L93:
+																					// @loc bridge.hydro:626
 																					if r_s4 <u 3 then
-																						goto .L90
+																						goto .L95
 																					end
 																					t0 = mem64[r_s1 + 16]
 																					a0 := t0
 																					invoke ecore.val_is_number
 																					t0 := r0
 																					if t0 == 0 then
-																						goto .L90
+																						goto .L95
 																					end
-																					// @loc bridge.hydro:595
+																					// @loc bridge.hydro:627
 																					a0 := r_s0
 																					t0 = mem64[r_s1 + 16]
 																					a1 := t0
@@ -4556,65 +4737,65 @@ handle_ui_native:
 																					t0 = sext32(t0)
 																					mem64[stack + frame.l89] = t0
 																					mem64[stack + frame.l90] = r1
-																					// @loc bridge.hydro:596
+																					// @loc bridge.hydro:628
 																					t0 := r1
 																					if t0 == 0 then
-																						goto .L91
+																						goto .L96
 																					end
 																					t0 = mem64[stack + frame.l89]
 																					t1 = 32768
 																					if t0 <s t1 then
-																						goto .L91
+																						goto .L96
 																					end
 																					t0 = mem64[stack + frame.l89]
 																					movi @t1, 262144
 																					if t0 >s t1 then
-																						goto .L91
+																						goto .L96
 																					end
 																					t0 = mem64[stack + frame.l89]
 																					t0:32 := t0:32
 																					mem32[r_s3 + 48] = t0
-																					.L91:
-																					.L90:
-																					// @loc bridge.hydro:598
+																					.L96:
+																					.L95:
+																					// @loc bridge.hydro:630
 																					t0 = mem64[stack + frame.l83]
 																					mem32[r_s3 + 8] = t0
 																					t0 = mem64[stack + frame.l84]
 																					mem32[r_s3 + 12] = t0
-																					// @loc bridge.hydro:599
+																					// @loc bridge.hydro:631
 																					a0 := r_s2
 																					a1 = mem64[stack + frame.l83]
 																					a2 = mem64[stack + frame.l84]
 																					a3 = 0
 																					invoke mext.th_set_appearance
-																					// @loc bridge.hydro:600
+																					// @loc bridge.hydro:632
 																					t0 = mem32[r_s3 + 28]
 																					t1 = 4
 																					t0 |= t1
 																					mem32[r_s3 + 28] = t0
-																					// @loc bridge.hydro:601
+																					// @loc bridge.hydro:633
 																					movi @t0, 18444773748872577024
 																					r0 := t0
-																					goto .L69
+																					goto .L73
 																				else
-																					// @loc bridge.hydro:603
+																					// @loc bridge.hydro:635
 																					t0 = mem64[stack + frame.l4]
 																					t1 = 32787
 																					if t0 == t1 then
-																						// @loc bridge.hydro:604
+																						// @loc bridge.hydro:636
 																						r_s2 = 0
-																						// @loc bridge.hydro:605
+																						// @loc bridge.hydro:637
 																						if r_s4 <u 1 then
-																							goto .L92
+																							goto .L97
 																						end
 																						t0 = mem64[r_s1]
 																						a0 := t0
 																						invoke ecore.val_is_number
 																						t0 := r0
 																						if t0 == 0 then
-																							goto .L92
+																							goto .L97
 																						end
-																						// @loc bridge.hydro:606
+																						// @loc bridge.hydro:638
 																						a0 := r_s0
 																						t0 = mem64[r_s1]
 																						a1 := t0
@@ -4623,28 +4804,28 @@ handle_ui_native:
 																						t0 = sext32(t0)
 																						mem64[stack + frame.l92] = t0
 																						mem64[stack + frame.l93] = r1
-																						// @loc bridge.hydro:607
+																						// @loc bridge.hydro:639
 																						t0 := r1
 																						if t0 ~= 0 then
 																							t0 = mem64[stack + frame.l92]
 																							r_s2 := t0
 																						end
-																						.L92:
-																						// @loc bridge.hydro:609
+																						.L97:
+																						// @loc bridge.hydro:641
 																						if r_s2 <=s 0 then
-																							goto .L93
+																							goto .L98
 																						end
 																						if r_s4 <u 2 then
-																							goto .L93
+																							goto .L98
 																						end
 																						t0 = mem64[r_s1 + 8]
 																						a0 := t0
 																						invoke ecore.val_is_str
 																						t0 := r0
 																						if t0 == 0 then
-																							goto .L93
+																							goto .L98
 																						end
-																						// @loc bridge.hydro:610
+																						// @loc bridge.hydro:642
 																						t0 := r_s0
 																						mem64[stack + frame.e0] = t0
 																						t0 = mem64[r_s1 + 8]
@@ -4656,10 +4837,10 @@ handle_ui_native:
 																						invoke estr.str_to_utf8_alloc
 																						mem64[stack + frame.l94] = r0
 																						mem64[stack + frame.l95] = r1
-																						// @loc bridge.hydro:611
+																						// @loc bridge.hydro:643
 																						t0 = mem64[stack + frame.l94]
 																						if t0 == 0 then
-																							goto .L94
+																							goto .L99
 																						end
 																						t0 = mem64[stack + frame.l94]
 																						a0 := t0
@@ -4667,26 +4848,26 @@ handle_ui_native:
 																						invoke is_valid_ident
 																						t0 := r0
 																						if t0 == 0 then
-																							goto .L94
+																							goto .L99
 																						end
-																						// @loc bridge.hydro:612
+																						// @loc bridge.hydro:644
 																						if r_s2 <s 100 then
 																							r_s2 = 100
 																						end
-																						// @loc bridge.hydro:613
+																						// @loc bridge.hydro:645
 																						t0 = 60000
 																						if r_s2 >s t0 then
 																							r_s2 = 60000
 																						end
-																						// @loc bridge.hydro:614
+																						// @loc bridge.hydro:646
 																						t0 = mem64[stack + frame.l95]
 																						mem64[stack + frame.l96] = t0
-																						// @loc bridge.hydro:615
+																						// @loc bridge.hydro:647
 																						if t0 >u 63 then
 																							t0 = 63
 																							mem64[stack + frame.l96] = t0
 																						end
-																						// @loc bridge.hydro:616
+																						// @loc bridge.hydro:648
 																						t0 := r_s3
 																						t0 += 60
 																						mem64[stack + frame.e0] = t0
@@ -4698,7 +4879,7 @@ handle_ui_native:
 																						a1 := t0
 																						a2 = mem64[stack + frame.l96]
 																						invoke copy_bytes
-																						// @loc bridge.hydro:617
+																						// @loc bridge.hydro:649
 																						t0 := r_s3
 																						t0 += 60
 																						mem64[stack + frame.e0] = t0
@@ -4708,37 +4889,37 @@ handle_ui_native:
 																						t1 := t0
 																						t0 = 0
 																						mem8[t1] = t0
-																						// @loc bridge.hydro:618
+																						// @loc bridge.hydro:650
 																						t0 = mem64[stack + frame.l96]
 																						t0:32 := t0:32
 																						mem32[r_s3 + 56] = t0
-																						// @loc bridge.hydro:619
+																						// @loc bridge.hydro:651
 																						t0 := r_s2
 																						t0:32 := t0:32
 																						mem32[r_s3 + 52] = t0
-																						// @loc bridge.hydro:620
+																						// @loc bridge.hydro:652
 																						t0 = mem32[r_s3 + 28]
 																						t1 = 8
 																						t0 |= t1
 																						mem32[r_s3 + 28] = t0
-																						// @loc bridge.hydro:621
+																						// @loc bridge.hydro:653
 																						a0 := r_s0
 																						a1 = mem64[stack + frame.l94]
 																						invoke ecore.raw_free
-																						// @loc bridge.hydro:622
+																						// @loc bridge.hydro:654
 																						movi @t0, 18444773748872577024
 																						r0 := t0
-																						goto .L69
-																						.L94:
-																						// @loc bridge.hydro:624
+																						goto .L73
+																						.L99:
+																						// @loc bridge.hydro:656
 																						t0 = mem64[stack + frame.l94]
 																						if t0 ~= 0 then
 																							a0 := r_s0
 																							a1 = mem64[stack + frame.l94]
 																							invoke ecore.raw_free
 																						end
-																						.L93:
-																						// @loc bridge.hydro:626
+																						.L98:
+																						// @loc bridge.hydro:658
 																						t0 = 0
 																						mem32[r_s3 + 52] = t0
 																						t0 = 0
@@ -4752,52 +4933,52 @@ handle_ui_native:
 																						t1 := t0
 																						t0 = 0
 																						mem8[t1] = t0
-																						// @loc bridge.hydro:627
+																						// @loc bridge.hydro:659
 																						t0 = mem32[r_s3 + 28]
 																						t1 = 8
 																						t0 |= t1
 																						mem32[r_s3 + 28] = t0
-																						// @loc bridge.hydro:628
+																						// @loc bridge.hydro:660
 																						movi @t0, 18444773748872577024
 																						r0 := t0
-																						goto .L69
+																						goto .L73
 																					else
-																						// @loc bridge.hydro:630
+																						// @loc bridge.hydro:662
 																						t0 = mem64[stack + frame.l4]
 																						t1 = 32788
 																						if t0 == t1 then
-																							// @loc bridge.hydro:631
+																							// @loc bridge.hydro:663
 																							t0 = mem32[r_s3 + 28]
 																							t1 = 1
 																							t0 |= t1
 																							mem32[r_s3 + 28] = t0
-																							// @loc bridge.hydro:632
+																							// @loc bridge.hydro:664
 																							movi @t0, 18444773748872577024
 																							r0 := t0
-																							goto .L69
+																							goto .L73
 																						else
-																							// @loc bridge.hydro:634
+																							// @loc bridge.hydro:666
 																							t0 = mem64[stack + frame.l4]
 																							t1 = 32789
 																							if t0 == t1 then
-																								// @loc bridge.hydro:635
+																								// @loc bridge.hydro:667
 																								if r_s4 >=u 1 then
-																									// @loc bridge.hydro:636
+																									// @loc bridge.hydro:668
 																									a0 := r_s0
 																									t0 = mem64[r_s1]
 																									a1 := t0
 																									invoke val_to_utf8
 																									mem64[stack + frame.l97] = r0
 																									r_s2 := r1
-																									// @loc bridge.hydro:637
+																									// @loc bridge.hydro:669
 																									t0 = mem64[stack + frame.l97]
 																									if t0 ~= 0 then
-																										// @loc bridge.hydro:638
-																										// @loc bridge.hydro:639
+																										// @loc bridge.hydro:670
+																										// @loc bridge.hydro:671
 																										if r_s2 >u 1023 then
 																											r_s2 = 1023
 																										end
-																										// @loc bridge.hydro:640
+																										// @loc bridge.hydro:672
 																										t0 := r_s3
 																										t0 += 396
 																										mem64[stack + frame.e0] = t0
@@ -4809,7 +4990,7 @@ handle_ui_native:
 																										a1 := t0
 																										a2 := r_s2
 																										invoke copy_bytes
-																										// @loc bridge.hydro:641
+																										// @loc bridge.hydro:673
 																										t0 := r_s3
 																										t0 += 396
 																										mem64[stack + frame.e0] = t0
@@ -4819,43 +5000,43 @@ handle_ui_native:
 																										t1 := t0
 																										t0 = 0
 																										mem8[t1] = t0
-																										// @loc bridge.hydro:642
+																										// @loc bridge.hydro:674
 																										t0 := r_s2
 																										t0:32 := t0:32
 																										mem32[r_s3 + 392] = t0
-																										// @loc bridge.hydro:643
+																										// @loc bridge.hydro:675
 																										t0 = mem32[r_s3 + 28]
 																										t1 = 16
 																										t0 |= t1
 																										mem32[r_s3 + 28] = t0
-																										// @loc bridge.hydro:644
+																										// @loc bridge.hydro:676
 																										a0 := r_s0
 																										a1 = mem64[stack + frame.l97]
 																										invoke ecore.raw_free
 																									end
 																								end
-																								// @loc bridge.hydro:647
+																								// @loc bridge.hydro:679
 																								movi @t0, 18444773748872577024
 																								r0 := t0
-																								goto .L69
+																								goto .L73
 																							else
-																								// @loc bridge.hydro:649
+																								// @loc bridge.hydro:681
 																								t0 = mem64[stack + frame.l4]
 																								t1 = 32790
 																								if t0 == t1 then
-																									// @loc bridge.hydro:650
+																									// @loc bridge.hydro:682
 																									t0 = mem32[r_s3 + 28]
 																									t1 = 32
 																									t0 |= t1
 																									mem32[r_s3 + 28] = t0
-																									// @loc bridge.hydro:651
+																									// @loc bridge.hydro:683
 																									t0 = mem32[r_s3 + 1420]
 																									if t0 == 0 then
 																										movi @t0, 18444773748872577025
 																										r0 := t0
-																										goto .L69
+																										goto .L73
 																									end
-																									// @loc bridge.hydro:652
+																									// @loc bridge.hydro:684
 																									a0 := r_s0
 																									t0 := r_s3
 																									t0 += 1424
@@ -4869,41 +5050,41 @@ handle_ui_native:
 																									invoke ecore.str_new_utf8
 																									t0 := r0
 																									r_s2 := t0
-																									// @loc bridge.hydro:653
+																									// @loc bridge.hydro:685
 																									t0 := r_s2
 																									if t0 == 0 then
 																										movi @t0, 18444773748872577025
 																										r0 := t0
-																										goto .L69
+																										goto .L73
 																									end
-																									// @loc bridge.hydro:654
+																									// @loc bridge.hydro:686
 																									a0 := r_s2
 																									invoke ecore.val_from_str
-																									goto .L69
+																									goto .L73
 																								else
-																									// @loc bridge.hydro:656
+																									// @loc bridge.hydro:688
 																									t0 = mem64[stack + frame.l4]
 																									t1 = 32791
 																									if t0 == t1 then
-																										// @loc bridge.hydro:657
+																										// @loc bridge.hydro:689
 																										if r_s4 <u 2 then
-																											goto .L95
+																											goto .L100
 																										end
 																										t0 = mem64[r_s1]
 																										a0 := t0
 																										invoke ecore.val_is_number
 																										t0 := r0
 																										if t0 == 0 then
-																											goto .L95
+																											goto .L100
 																										end
 																										t0 = mem64[r_s1 + 8]
 																										a0 := t0
 																										invoke ecore.val_is_number
 																										t0 := r0
 																										if t0 == 0 then
-																											goto .L95
+																											goto .L100
 																										end
-																										// @loc bridge.hydro:658
+																										// @loc bridge.hydro:690
 																										a0 := r_s0
 																										t0 = mem64[r_s1]
 																										a1 := t0
@@ -4912,7 +5093,7 @@ handle_ui_native:
 																										t0 = sext32(t0)
 																										r_s2 := t0
 																										r_s4 := r1
-																										// @loc bridge.hydro:659
+																										// @loc bridge.hydro:691
 																										a0 := r_s0
 																										t0 = mem64[r_s1 + 8]
 																										a1 := t0
@@ -4921,38 +5102,38 @@ handle_ui_native:
 																										t0 = sext32(t0)
 																										r_s0 := t0
 																										r_s1 := r1
-																										// @loc bridge.hydro:660
+																										// @loc bridge.hydro:692
 																										if r_s4 == 0 then
-																											goto .L96
+																											goto .L101
 																										end
 																										if r_s1 == 0 then
-																											goto .L96
+																											goto .L101
 																										end
 																										if r_s2 <s 160 then
-																											goto .L96
+																											goto .L101
 																										end
 																										if r_s0 <s 120 then
-																											goto .L96
+																											goto .L101
 																										end
-																										// @loc bridge.hydro:661
+																										// @loc bridge.hydro:693
 																										t0 := r_s2
 																										t0:32 := t0:32
 																										mem32[r_s3 + 32] = t0
-																										// @loc bridge.hydro:662
+																										// @loc bridge.hydro:694
 																										t0 := r_s0
 																										t0:32 := t0:32
 																										mem32[r_s3 + 36] = t0
-																										// @loc bridge.hydro:663
+																										// @loc bridge.hydro:695
 																										t0 = mem32[r_s3 + 28]
 																										t1 = 2
 																										t0 |= t1
 																										mem32[r_s3 + 28] = t0
-																										.L96:
-																										.L95:
-																										// @loc bridge.hydro:666
+																										.L101:
+																										.L100:
+																										// @loc bridge.hydro:698
 																										movi @t0, 18444773748872577024
 																										r0 := t0
-																										goto .L69
+																										goto .L73
 																									end
 																								end
 																							end
@@ -4976,10 +5157,10 @@ handle_ui_native:
 					end
 				end
 			end
-			// @loc bridge.hydro:669
+			// @loc bridge.hydro:701
 			movi @t0, 18444773748872577024
 			r0 := t0
-			.L69:
+			.L73:
 		end
 		ret
 	end
@@ -5099,50 +5280,50 @@ _hstr_1499:
 	byte "ui_clipboard_paste", 0
 _hstr_1508:
 	byte "ui_set_window_size", 0
-_hstr_1768:
+_hstr_1863:
 	byte "id", 0
-_hstr_1815:
+_hstr_1919:
 	byte "class", 0
-_hstr_1862:
+_hstr_1975:
 	byte "text", 0
-_hstr_1910:
+_hstr_2049:
 	byte "icon", 0
-_hstr_1957:
+_hstr_2105:
 	byte "value", 0
-_hstr_2029:
+_hstr_2203:
 	byte "checked", 0
-_hstr_2054:
+_hstr_2241:
 	byte "disabled", 0
-_hstr_2079:
+_hstr_2279:
 	byte "on_click", 0
-_hstr_2092:
+_hstr_2305:
 	byte "onClick", 0
-_hstr_2270:
+_hstr_2501:
 	byte 0
-_hstr_2890:
+_hstr_3121:
 	byte "tag", 0
-_hstr_3589:
+_hstr_3821:
 	byte "x", 0
-_hstr_3603:
+_hstr_3835:
 	byte "y", 0
-_hstr_3617:
+_hstr_3849:
 	byte "w", 0
-_hstr_3631:
+_hstr_3863:
 	byte "h", 0
-_hstr_3645:
+_hstr_3877:
 	byte "viewport_id", 0
-_hstr_3661:
+_hstr_3893:
 	byte "present_mode", 0
-_hstr_3677:
+_hstr_3909:
 	byte "visible", 0
-_hstr_3693:
+_hstr_3925:
 	byte "radius_px", 0
-_hstr_3897:
+_hstr_4129:
 	byte "duration_ms", 0
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
-// @hydro-input kind=hydro path=bridge.hydro ver=1.0.0 blake3=1f702fa6b5f8aeaa97878349f17aaa0f970b0d562fab5184e11bb18f5ee3c9f2
+// @hydro-input kind=hydro path=bridge.hydro ver=1.0.0 blake3=0be36afcf0f782eee906fb440ac0db03d1f46ce0d8b90c628d4f1c898216ad09
 // @hydro-input kind=asm path=espresso/bigint.asm ver=1.0.0 blake3=bc64546f206595f53bbc2607d2f7f0c4b43d0ad9e73261e2899fb757f0e88822
 // @hydro-input kind=asm path=espresso/builtin_arr.asm ver=1.0.0 blake3=e66e2e1863011a892017fe935764c17c92512fc1a2bca0ce033192a39fb80392
 // @hydro-input kind=asm path=espresso/builtin_bin.asm ver=1.0.0 blake3=1b02fc443d774af5f5ab8ac2e82c739db26e74cc8138c888571021e540ef2adc
@@ -5174,7 +5355,7 @@ end
 // @hydro-input kind=asm path=espresso/uprops.asm ver=1.0.0 blake3=5301d5112bfee88d03529e77543ffeb554a916b355f983f1b973d80c475487ac
 // @hydro-input kind=asm path=espresso/vm.asm ver=1.0.0 blake3=eff782850b9782c9fa447f91a54bb1b696270d1b125ed032604b9f50c59831bb
 // @hydro-input kind=asm path=espresso/vm_fast.asm ver=1.0.0 blake3=a616a2e71f74317542050a51e6608058c50e0268d5fa29d2b9db448e62b47660
-// @hydro-input kind=asm path=script/milotic_ext.asm ver=1.0.0 blake3=5ec562cbdfdf82f310b0076924b531ba4343d66b62975dc916a2d3ff69249a92
+// @hydro-input kind=asm path=script/milotic_ext.asm ver=1.0.0 blake3=85abe4081c885b2c04e5bb3b4ced8b30a66a8b16bf497a5c441789328911e265
 // @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
 // @hydro-input kind=asm path=std/fmt_float.asm ver=1.0.0 blake3=8042697b58ad273cf06625f996fb4850c51b6133685aad3e72cc2bad539e3488
 // @hydro-input kind=asm path=std/math_f16.asm ver=1.0.0 blake3=8c38d43c6dd9d91eeea2812f7822ed7214b6133a8b26caa59e83d00ad44599ba
