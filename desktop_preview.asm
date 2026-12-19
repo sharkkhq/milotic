@@ -261,14 +261,14 @@ if_abi win64_x64
 	contract draw_box
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract draw_box
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -276,14 +276,14 @@ if_abi win64_x64
 	contract draw_box_hi
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract draw_box_hi
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -291,14 +291,14 @@ if_abi win64_x64
 	contract draw_win_shadow
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract draw_win_shadow
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -306,14 +306,14 @@ if_abi win64_x64
 	contract draw_dock_shadow
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract draw_dock_shadow
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -321,14 +321,14 @@ if_abi win64_x64
 	contract draw_icon
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   abi.ret0
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract draw_icon
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
 		outputs   abi.ret0
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -336,14 +336,14 @@ if_abi win64_x64
 	contract draw_text_line
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract draw_text_line
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -380,25 +380,25 @@ end
 contract paint_procedural_wallpaper
 	inputs    abi.arg0, abi.arg1
 	outputs   none
-	clobbers  abi.volatile_gp, flags
+	clobbers  abi.volatile, flags
 	stack_net 0
 end
 contract paint_backdrop
 	inputs    abi.arg0
 	outputs   none
-	clobbers  abi.volatile_gp, flags
+	clobbers  abi.volatile, flags
 	stack_net 0
 end
 contract paint_wingull_bar
 	inputs    abi.arg0, abi.arg1
 	outputs   abi.ret0
-	clobbers  abi.volatile_gp, flags
+	clobbers  abi.volatile, flags
 	stack_net 0
 end
 contract paint_csd_window
 	inputs    abi.arg0, abi.arg1
 	outputs   none
-	clobbers  abi.volatile_gp, flags
+	clobbers  abi.volatile, flags
 	stack_net 0
 end
 if_arch x86
@@ -419,27 +419,27 @@ end
 contract paint_pelipper_dock
 	inputs    abi.arg0, abi.arg1
 	outputs   none
-	clobbers  abi.volatile_gp, flags
+	clobbers  abi.volatile, flags
 	stack_net 0
 end
 contract apply_night_light_postpass
 	inputs    abi.arg0
 	outputs   none
-	clobbers  abi.volatile_gp, flags
+	clobbers  abi.volatile, flags
 	stack_net 0
 end
 if_abi win64_x64
 	contract paint_scene_hot_corners
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract paint_scene_hot_corners
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
@@ -448,20 +448,20 @@ if_abi win64_x64
 	contract paint
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 else
 	contract paint
 		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
 		outputs   none
-		clobbers  abi.volatile_gp, flags
+		clobbers  abi.volatile, flags
 		stack_net 0
 	end
 end
 region text
-// @hydro-local i32_max a i32 desktop_preview.hydro 64 2 0 0 4 7
-// @hydro-local i32_max b i32 desktop_preview.hydro 64 2 1 0 4 7
+// @hydro-local i32_max a i32 desktop_preview.hydro 64 0 0 0 4 3
+// @hydro-local i32_max b i32 desktop_preview.hydro 64 0 0 8 4 3
 // @loc desktop_preview.hydro:64
 align 4
 i32_max:
@@ -469,22 +469,31 @@ i32_max:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s5 @ abi.arg0, r_s6 @ abi.arg1
-		r_s5 = sext32(r_s5)
-		r_s6 = sext32(r_s6)
-		// @loc desktop_preview.hydro:65
-		if r_s5 >s r_s6 then
-			r0 := r_s5
-			goto .L0
+		frame locals(l0: u64, l1: u64), align 16
+			t0 := a0
+			t0 = sext32(t0)
+			mem64[stack + frame.l0] = t0
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			// @loc desktop_preview.hydro:65
+			t0 = mem64[stack + frame.l0]
+			t1 = mem64[stack + frame.l1]
+			if t0 >s t1 then
+				t0 = mem64[stack + frame.l0]
+				r0 := t0
+				goto .L0
+			end
+			// @loc desktop_preview.hydro:66
+			t0 = mem64[stack + frame.l1]
+			r0 := t0
+			.L0:
 		end
-		// @loc desktop_preview.hydro:66
-		r0 := r_s6
-		.L0:
 		ret
 	end
 
-// @hydro-local i32_min a i32 desktop_preview.hydro 69 2 0 0 4 7
-// @hydro-local i32_min b i32 desktop_preview.hydro 69 2 1 0 4 7
+// @hydro-local i32_min a i32 desktop_preview.hydro 69 0 0 0 4 3
+// @hydro-local i32_min b i32 desktop_preview.hydro 69 0 0 8 4 3
 // @loc desktop_preview.hydro:69
 align 4
 i32_min:
@@ -492,23 +501,32 @@ i32_min:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s5 @ abi.arg0, r_s6 @ abi.arg1
-		r_s5 = sext32(r_s5)
-		r_s6 = sext32(r_s6)
-		// @loc desktop_preview.hydro:70
-		if r_s5 <s r_s6 then
-			r0 := r_s5
-			goto .L1
+		frame locals(l0: u64, l1: u64), align 16
+			t0 := a0
+			t0 = sext32(t0)
+			mem64[stack + frame.l0] = t0
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			// @loc desktop_preview.hydro:70
+			t0 = mem64[stack + frame.l0]
+			t1 = mem64[stack + frame.l1]
+			if t0 <s t1 then
+				t0 = mem64[stack + frame.l0]
+				r0 := t0
+				goto .L1
+			end
+			// @loc desktop_preview.hydro:71
+			t0 = mem64[stack + frame.l1]
+			r0 := t0
+			.L1:
 		end
-		// @loc desktop_preview.hydro:71
-		r0 := r_s6
-		.L1:
 		ret
 	end
 
-// @hydro-local i32_clamp v i32 desktop_preview.hydro 74 2 0 0 4 7
-// @hydro-local i32_clamp lo i32 desktop_preview.hydro 74 2 1 0 4 7
-// @hydro-local i32_clamp hi i32 desktop_preview.hydro 74 2 2 0 4 7
+// @hydro-local i32_clamp v i32 desktop_preview.hydro 74 0 0 0 4 3
+// @hydro-local i32_clamp lo i32 desktop_preview.hydro 74 0 0 8 4 3
+// @hydro-local i32_clamp hi i32 desktop_preview.hydro 74 0 0 16 4 3
 // @loc desktop_preview.hydro:74
 align 4
 i32_clamp:
@@ -516,31 +534,45 @@ i32_clamp:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2
-		r_s5 = sext32(r_s5)
-		r_s6 = sext32(r_s6)
-		r_s7 = sext32(r_s7)
-		// @loc desktop_preview.hydro:75
-		if r_s5 <s r_s6 then
-			r0 := r_s6
-			goto .L2
+		frame locals(l0: u64, l1: u64, l2: u64), align 16
+			t0 := a0
+			t0 = sext32(t0)
+			mem64[stack + frame.l0] = t0
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			// @loc desktop_preview.hydro:75
+			t0 = mem64[stack + frame.l0]
+			t1 = mem64[stack + frame.l1]
+			if t0 <s t1 then
+				t0 = mem64[stack + frame.l1]
+				r0 := t0
+				goto .L2
+			end
+			// @loc desktop_preview.hydro:76
+			t0 = mem64[stack + frame.l0]
+			t1 = mem64[stack + frame.l2]
+			if t0 >s t1 then
+				t0 = mem64[stack + frame.l2]
+				r0 := t0
+				goto .L2
+			end
+			// @loc desktop_preview.hydro:77
+			t0 = mem64[stack + frame.l0]
+			r0 := t0
+			.L2:
 		end
-		// @loc desktop_preview.hydro:76
-		if r_s5 >s r_s7 then
-			r0 := r_s7
-			goto .L2
-		end
-		// @loc desktop_preview.hydro:77
-		r0 := r_s5
-		.L2:
 		ret
 	end
 
-// @hydro-local lerp_i32 a i32 desktop_preview.hydro 80 1 0 0 4 7
-// @hydro-local lerp_i32 b i32 desktop_preview.hydro 80 1 1 0 4 7
-// @hydro-local lerp_i32 t_q16 i32 desktop_preview.hydro 80 1 2 0 4 7
-// @hydro-local lerp_i32 t i32 desktop_preview.hydro 81 1 2 0 4 6
-// @hydro-local lerp_i32 d i64 desktop_preview.hydro 82 1 1 0 8 6
+// @hydro-local lerp_i32 a i32 desktop_preview.hydro 80 0 0 0 4 3
+// @hydro-local lerp_i32 b i32 desktop_preview.hydro 80 0 0 8 4 3
+// @hydro-local lerp_i32 t_q16 i32 desktop_preview.hydro 80 0 0 16 4 3
+// @hydro-local lerp_i32 t i32 desktop_preview.hydro 81 0 0 24 4 2
+// @hydro-local lerp_i32 d i64 desktop_preview.hydro 82 0 0 32 8 2
 // @loc desktop_preview.hydro:80
 align 4
 lerp_i32:
@@ -548,43 +580,47 @@ lerp_i32:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
-			r_s0 := a0
-			r_s0 = sext32(r_s0)
-			r_s1 := a1
-			r_s1 = sext32(r_s1)
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
+		frame save abi.lr, locals(l0: u64, l1: u64, l2: u64, l3: u64, l4: u64), align 16
+			t0 := a0
+			t0 = sext32(t0)
+			mem64[stack + frame.l0] = t0
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
 			// @loc desktop_preview.hydro:81
-			if r_s2 <s 0 then
+			if t0 <s 0 then
 				t0 = 0
 				goto .L4
 			end
-			movi @t0, 65536
-			if r_s2 >s t0 then
+			t0 = mem64[stack + frame.l2]
+			movi @t1, 65536
+			if t0 >s t1 then
 				movi @t0, 65536
 				goto .L4
 			end
-			t0 := r_s2
+			t0 = mem64[stack + frame.l2]
 			.L4:
-			r_s2 := t0
+			mem64[stack + frame.l3] = t0
 			// @loc desktop_preview.hydro:82
-			t0 := r_s1
-			t0 -= r_s0
+			t0 = mem64[stack + frame.l1]
+			t1 = mem64[stack + frame.l0]
+			t0 -= t1
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l4] = t0
 			// @loc desktop_preview.hydro:83
-			t0 := r_s2
+			t0 = mem64[stack + frame.l3]
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l4]
 			t0 *= t1
 			t1 = 32768
 			t0 += t1
 			t0 >>>= 16
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s0
+			t0 = mem64[stack + frame.l0]
 			t0 += t1
 			t0 = sext32(t0)
 			r0 := t0
@@ -604,8 +640,7 @@ apply_op:
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1
 		frame save abi.lr, abi.s0, abi.s1, align 16
-			r_s0 := a0
-			r_s0:32 := r_s0:32
+			r_s0:32 := a0:32
 			r_s1 := a1
 			r_s1 = zext8(r_s1)
 			// @loc desktop_preview.hydro:87
@@ -620,7 +655,7 @@ apply_op:
 			end
 			// @loc desktop_preview.hydro:89
 			a0 := r_s0
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
 			t0 := r0
@@ -663,13 +698,12 @@ eff_op:
 			goto .L6
 			.L7:
 			// @loc desktop_preview.hydro:95
-			t0 := r_s0
+			t0:32 := r_s0:32
 			a0 := t0
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke blit.mul255
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t0 = zext8(t0)
 			r0 := t0
 			.L6:
@@ -678,10 +712,10 @@ eff_op:
 	end
 
 // @hydro-local set_rect r *types.Rect desktop_preview.hydro 98 2 0 0 8 7
-// @hydro-local set_rect x i32 desktop_preview.hydro 98 2 1 0 4 7
-// @hydro-local set_rect y i32 desktop_preview.hydro 98 2 2 0 4 7
-// @hydro-local set_rect w i32 desktop_preview.hydro 98 2 3 0 4 7
-// @hydro-local set_rect h i32 desktop_preview.hydro 98 1 0 0 4 7
+// @hydro-local set_rect x i32 desktop_preview.hydro 98 0 0 0 4 3
+// @hydro-local set_rect y i32 desktop_preview.hydro 98 0 0 8 4 3
+// @hydro-local set_rect w i32 desktop_preview.hydro 98 0 0 16 4 3
+// @hydro-local set_rect h i32 desktop_preview.hydro 98 0 0 24 4 3
 // @loc desktop_preview.hydro:98
 align 4
 set_rect:
@@ -689,7 +723,7 @@ set_rect:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+		let r_s5 @ abi.arg0
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 		elseif_arch x86_64
@@ -697,23 +731,29 @@ set_rect:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.s0, align 16
+		frame locals(l1: u64, l2: u64, l3: u64, l4: u64), align 16
 			t0 = sext32(t0)
-			r_s0 := t0
-			r_s6 = sext32(r_s6)
-			r_s7 = sext32(r_s7)
-			r_s8 = sext32(r_s8)
+			mem64[stack + frame.l4] = t0
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc desktop_preview.hydro:99
-			t0 := r_s6
+			t0 = mem64[stack + frame.l1]
 			mem32[r_s5] = t0
 			// @loc desktop_preview.hydro:100
-			t0 := r_s7
+			t0 = mem64[stack + frame.l2]
 			mem32[r_s5 + 4] = t0
 			// @loc desktop_preview.hydro:101
-			t0 := r_s8
+			t0 = mem64[stack + frame.l3]
 			mem32[r_s5 + 8] = t0
 			// @loc desktop_preview.hydro:102
-			t0 := r_s0
+			t0 = mem64[stack + frame.l4]
 			mem32[r_s5 + 12] = t0
 			.L9:
 		end
@@ -732,12 +772,9 @@ phase_q16:
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
-			r_s1 := a0
-			r_s1:32 := r_s1:32
-			r_s0 := a1
-			r_s0:32 := r_s0:32
-			r_s2 := a2
-			r_s2:32 := r_s2:32
+			r_s1:32 := a0:32
+			r_s0:32 := a1:32
+			r_s2:32 := a2:32
 			// @loc desktop_preview.hydro:107
 			if r_s1 <=u r_s0 then
 				r0 = 0
@@ -757,13 +794,11 @@ phase_q16:
 			.L11:
 			// @loc desktop_preview.hydro:109
 			t0 := r_s1
-			t0 -= r_s0
-			t0:32 := t0:32
+			t0:32 -= r_s0:32
 			t0 <<= 16
 			mem64[stack + frame.e0] = t0
 			t0 := r_s2
-			t0 -= r_s0
-			t0:32 := t0:32
+			t0:32 -= r_s0:32
 			a1 := t0
 			a0 = mem64[stack + frame.e0]
 			invoke math.divide_unsigned_64
@@ -792,8 +827,7 @@ dock_expand_q16:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s1:32 := a1:32
 			// @loc desktop_preview.hydro:114
 			if r_s1 ~= 0 then
 				// @loc desktop_preview.hydro:115
@@ -878,8 +912,7 @@ dock_expand_q16:
 					goto .L16
 					.L17:
 					t0 := r_s0
-					t0 -= 900
-					t0:32 := t0:32
+					t0:32 -= 900
 					t0 <<= 16
 					mem64[stack + frame.e0] = t0
 					t0 = 750
@@ -922,8 +955,7 @@ dock_expand_q16:
 							goto .L19
 							.L20:
 							t0 := r_s0
-							t0 -= 2750
-							t0:32 := t0:32
+							t0:32 -= 2750
 							t0 <<= 16
 							mem64[stack + frame.e0] = t0
 							t0 = 700
@@ -935,8 +967,7 @@ dock_expand_q16:
 							.L19:
 							a0 := t0
 							invoke motion.ease_in_out_cubic
-							t0 := r0
-							t0:32 := t0:32
+							t0:32 := r0:32
 							r_s0 := t0
 							// @loc desktop_preview.hydro:133
 							movi @t0, 65536
@@ -946,8 +977,7 @@ dock_expand_q16:
 							end
 							// @loc desktop_preview.hydro:134
 							movi @t0, 65536
-							t0 -= r_s0
-							t0:32 := t0:32
+							t0:32 -= r_s0:32
 							r0 := t0
 							goto .L13
 						end
@@ -974,8 +1004,7 @@ dock_wants_hide:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1
 		frame save abi.lr, abi.s0, abi.s1, align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s1:32 := a1:32
 			// @loc desktop_preview.hydro:141
 			t0 = mem8[r_s0 + 4]
 			if t0 ~= 2 then
@@ -994,8 +1023,7 @@ dock_wants_hide:
 			a0 := r_s0
 			a1 := r_s1
 			invoke dock_expand_q16
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s0 := t0
 			// @loc desktop_preview.hydro:145
 			t0 := r_s0
@@ -1016,11 +1044,11 @@ dock_wants_hide:
 
 // @hydro-local draw_box ctx const*types.PaintContext desktop_preview.hydro 148 1 1 0 8 7
 // @hydro-local draw_box r const*types.Rect desktop_preview.hydro 148 1 0 0 8 7
-// @hydro-local draw_box rad i32 desktop_preview.hydro 148 1 3 0 4 7
-// @hydro-local draw_box top_c u32 desktop_preview.hydro 148 1 4 0 4 7
-// @hydro-local draw_box bot_c u32 desktop_preview.hydro 148 0 0 0 4 3
+// @hydro-local draw_box rad i32 desktop_preview.hydro 148 0 0 8 4 3
+// @hydro-local draw_box top_c u32 desktop_preview.hydro 148 1 3 0 4 7
+// @hydro-local draw_box bot_c u32 desktop_preview.hydro 148 1 4 0 4 7
 // @hydro-local draw_box bdr_c u32 desktop_preview.hydro 148 1 2 0 4 7
-// @hydro-local draw_box spec surf.RoundedBoxSpec desktop_preview.hydro 150 0 0 8 40 2
+// @hydro-local draw_box spec surf.RoundedBoxSpec desktop_preview.hydro 150 0 0 16 40 2
 // @loc desktop_preview.hydro:148
 align 4
 draw_box:
@@ -1039,18 +1067,18 @@ draw_box:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u8[40], e0: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l2: u64, l6: u8[40]), align 16
 			t0:32 := t0:32
-			mem64[stack + frame.l4] = t0
+			r_s4 := t0
 			t0 := t1
 			t0:32 := t0:32
 			r_s2 := t0
 			r_s1 := a0
 			r_s0 := a1
-			r_s3 := a2
-			r_s3 = sext32(r_s3)
-			r_s4 := a3
-			r_s4:32 := r_s4:32
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			r_s3:32 := a3:32
 			// @loc desktop_preview.hydro:149
 			t0 = smem32[r_s0 + 8]
 			if t0 <=s 0 then
@@ -1081,7 +1109,7 @@ draw_box:
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l2]
 			t1 = mem64[stack + frame.e0]
 			t1 += 16
 			mem32[t1] = t0
@@ -1089,11 +1117,11 @@ draw_box:
 			t1 = mem64[stack + frame.e0]
 			t1 += 20
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 := r_s3
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem32[t1] = t0
-			t0 = mem64[stack + frame.l4]
+			t0 := r_s4
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
 			mem32[t1] = t0
@@ -1126,11 +1154,11 @@ draw_box:
 
 // @hydro-local draw_box_hi ctx const*types.PaintContext desktop_preview.hydro 166 1 2 0 8 7
 // @hydro-local draw_box_hi r const*types.Rect desktop_preview.hydro 166 1 0 0 8 7
-// @hydro-local draw_box_hi rad i32 desktop_preview.hydro 166 1 3 0 4 7
+// @hydro-local draw_box_hi rad i32 desktop_preview.hydro 166 0 0 8 4 3
 // @hydro-local draw_box_hi fill_c u32 desktop_preview.hydro 166 1 1 0 4 7
-// @hydro-local draw_box_hi bdr_c u32 desktop_preview.hydro 166 1 4 0 4 7
-// @hydro-local draw_box_hi hi_c u32 desktop_preview.hydro 166 0 0 0 4 3
-// @hydro-local draw_box_hi spec surf.RoundedBoxSpec desktop_preview.hydro 168 0 0 8 40 2
+// @hydro-local draw_box_hi bdr_c u32 desktop_preview.hydro 166 1 3 0 4 7
+// @hydro-local draw_box_hi hi_c u32 desktop_preview.hydro 166 1 4 0 4 7
+// @hydro-local draw_box_hi spec surf.RoundedBoxSpec desktop_preview.hydro 168 0 0 16 40 2
 // @loc desktop_preview.hydro:166
 align 4
 draw_box_hi:
@@ -1149,18 +1177,18 @@ draw_box_hi:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u8[40], e0: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l2: u64, l6: u8[40]), align 16
 			t0:32 := t0:32
-			r_s4 := t0
+			r_s3 := t0
 			t0 := t1
 			t0:32 := t0:32
-			mem64[stack + frame.l5] = t0
+			r_s4 := t0
 			r_s2 := a0
 			r_s0 := a1
-			r_s3 := a2
-			r_s3 = sext32(r_s3)
-			r_s1 := a3
-			r_s1:32 := r_s1:32
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			r_s1:32 := a3:32
 			// @loc desktop_preview.hydro:167
 			t0 = smem32[r_s0 + 8]
 			if t0 <=s 0 then
@@ -1191,7 +1219,7 @@ draw_box_hi:
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l2]
 			t1 = mem64[stack + frame.e0]
 			t1 += 16
 			mem32[t1] = t0
@@ -1207,11 +1235,11 @@ draw_box_hi:
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 := r_s3
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem32[t1] = t0
-			t0 = mem64[stack + frame.l5]
+			t0 := r_s4
 			t1 = mem64[stack + frame.e0]
 			t1 += 36
 			mem32[t1] = t0
@@ -1227,12 +1255,12 @@ draw_box_hi:
 
 // @hydro-local draw_win_shadow ctx const*types.PaintContext desktop_preview.hydro 180 1 3 0 8 7
 // @hydro-local draw_win_shadow r const*types.Rect desktop_preview.hydro 180 1 0 0 8 7
-// @hydro-local draw_win_shadow rad i32 desktop_preview.hydro 180 1 4 0 4 7
-// @hydro-local draw_win_shadow dark bool desktop_preview.hydro 180 0 0 0 1 3
+// @hydro-local draw_win_shadow rad i32 desktop_preview.hydro 180 0 0 16 4 3
+// @hydro-local draw_win_shadow dark bool desktop_preview.hydro 180 0 0 24 1 3
 // @hydro-local draw_win_shadow op u8 desktop_preview.hydro 180 1 1 0 1 7
 // @hydro-local draw_win_shadow a_out u32 desktop_preview.hydro 181 1 2 0 4 6
-// @hydro-local draw_win_shadow a_in u32 desktop_preview.hydro 182 0 0 8 4 2
-// @hydro-local draw_win_shadow spec surf.RoundedBoxSpec desktop_preview.hydro 187 0 0 16 40 2
+// @hydro-local draw_win_shadow a_in u32 desktop_preview.hydro 182 1 4 0 4 6
+// @hydro-local draw_win_shadow spec surf.RoundedBoxSpec desktop_preview.hydro 187 0 0 32 40 2
 // @loc desktop_preview.hydro:180
 align 4
 draw_win_shadow:
@@ -1248,27 +1276,26 @@ draw_win_shadow:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l6: u64, l7: u8[40], e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l7: u8[40]), align 16
 			t0 = zext8(t0)
 			r_s1 := t0
 			r_s3 := a0
 			r_s0 := a1
-			r_s4 := a2
-			r_s4 = sext32(r_s4)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
 			mem64[stack + frame.l3] = a3
 			// @loc desktop_preview.hydro:181
 			r_s2 = 22
 			// @loc desktop_preview.hydro:182
-			t0 = 38
-			mem64[stack + frame.l6] = t0
+			r_s4 = 38
 			// @loc desktop_preview.hydro:183
 			t0 = mem64[stack + frame.l3]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:184
 				r_s2 = 36
 				// @loc desktop_preview.hydro:185
-				t0 = 58
-				mem64[stack + frame.l6] = t0
+				r_s4 = 58
 			end
 			// @loc desktop_preview.hydro:187
 			addr_stack @t0, frame.l7
@@ -1296,7 +1323,7 @@ draw_win_shadow:
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l2]
 			t0 += 2
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
@@ -1307,8 +1334,7 @@ draw_win_shadow:
 			t1 += 20
 			mem32[t1] = t0
 			t0 := r_s2
-			t0 <<= 24
-			t0:32 := t0:32
+			t0:32 <<= 24
 			mem64[stack + frame.e1] = t0
 			if t0 == 0 then
 				t0 = 0
@@ -1319,18 +1345,16 @@ draw_win_shadow:
 				goto .L32
 			end
 			a0 = mem64[stack + frame.e1]
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L32:
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem32[t1] = t0
 			t0 := r_s2
-			t0 <<= 24
-			t0:32 := t0:32
+			t0:32 <<= 24
 			mem64[stack + frame.e1] = t0
 			if t0 == 0 then
 				t0 = 0
@@ -1341,11 +1365,10 @@ draw_win_shadow:
 				goto .L33
 			end
 			a0 = mem64[stack + frame.e1]
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L33:
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
@@ -1402,7 +1425,7 @@ draw_win_shadow:
 			addr_stack @t0, frame.l7
 			t0 += 16
 			mem64[stack + frame.e0] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l2]
 			t0 += 1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
@@ -1411,9 +1434,8 @@ draw_win_shadow:
 			addr_stack @t0, frame.l7
 			t0 += 24
 			mem64[stack + frame.e0] = t0
-			t0 = mem64[stack + frame.l6]
-			t0 <<= 24
-			t0:32 := t0:32
+			t0 := r_s4
+			t0:32 <<= 24
 			mem64[stack + frame.e1] = t0
 			if t0 == 0 then
 				t0 = 0
@@ -1424,11 +1446,10 @@ draw_win_shadow:
 				goto .L34
 			end
 			a0 = mem64[stack + frame.e1]
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L34:
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
@@ -1452,12 +1473,12 @@ draw_win_shadow:
 
 // @hydro-local draw_dock_shadow ctx const*types.PaintContext desktop_preview.hydro 207 1 3 0 8 7
 // @hydro-local draw_dock_shadow r const*types.Rect desktop_preview.hydro 207 1 0 0 8 7
-// @hydro-local draw_dock_shadow rad i32 desktop_preview.hydro 207 1 4 0 4 7
-// @hydro-local draw_dock_shadow dark bool desktop_preview.hydro 207 0 0 0 1 3
+// @hydro-local draw_dock_shadow rad i32 desktop_preview.hydro 207 0 0 16 4 3
+// @hydro-local draw_dock_shadow dark bool desktop_preview.hydro 207 0 0 24 1 3
 // @hydro-local draw_dock_shadow op u8 desktop_preview.hydro 207 1 1 0 1 7
 // @hydro-local draw_dock_shadow a_out u32 desktop_preview.hydro 208 1 2 0 4 6
-// @hydro-local draw_dock_shadow a_in u32 desktop_preview.hydro 209 0 0 8 4 2
-// @hydro-local draw_dock_shadow spec surf.RoundedBoxSpec desktop_preview.hydro 214 0 0 16 40 2
+// @hydro-local draw_dock_shadow a_in u32 desktop_preview.hydro 209 1 4 0 4 6
+// @hydro-local draw_dock_shadow spec surf.RoundedBoxSpec desktop_preview.hydro 214 0 0 32 40 2
 // @loc desktop_preview.hydro:207
 align 4
 draw_dock_shadow:
@@ -1473,27 +1494,26 @@ draw_dock_shadow:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l6: u64, l7: u8[40], e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l7: u8[40]), align 16
 			t0 = zext8(t0)
 			r_s1 := t0
 			r_s3 := a0
 			r_s0 := a1
-			r_s4 := a2
-			r_s4 = sext32(r_s4)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
 			mem64[stack + frame.l3] = a3
 			// @loc desktop_preview.hydro:208
 			r_s2 = 12
 			// @loc desktop_preview.hydro:209
-			t0 = 22
-			mem64[stack + frame.l6] = t0
+			r_s4 = 22
 			// @loc desktop_preview.hydro:210
 			t0 = mem64[stack + frame.l3]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:211
 				r_s2 = 20
 				// @loc desktop_preview.hydro:212
-				t0 = 34
-				mem64[stack + frame.l6] = t0
+				r_s4 = 34
 			end
 			// @loc desktop_preview.hydro:214
 			addr_stack @t0, frame.l7
@@ -1521,7 +1541,7 @@ draw_dock_shadow:
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l2]
 			t0 += 2
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
@@ -1532,8 +1552,7 @@ draw_dock_shadow:
 			t1 += 20
 			mem32[t1] = t0
 			t0 := r_s2
-			t0 <<= 24
-			t0:32 := t0:32
+			t0:32 <<= 24
 			mem64[stack + frame.e1] = t0
 			if t0 == 0 then
 				t0 = 0
@@ -1544,18 +1563,16 @@ draw_dock_shadow:
 				goto .L36
 			end
 			a0 = mem64[stack + frame.e1]
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L36:
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem32[t1] = t0
 			t0 := r_s2
-			t0 <<= 24
-			t0:32 := t0:32
+			t0:32 <<= 24
 			mem64[stack + frame.e1] = t0
 			if t0 == 0 then
 				t0 = 0
@@ -1566,11 +1583,10 @@ draw_dock_shadow:
 				goto .L37
 			end
 			a0 = mem64[stack + frame.e1]
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L37:
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
@@ -1627,7 +1643,7 @@ draw_dock_shadow:
 			addr_stack @t0, frame.l7
 			t0 += 16
 			mem64[stack + frame.e0] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l2]
 			t0 += 1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
@@ -1636,9 +1652,8 @@ draw_dock_shadow:
 			addr_stack @t0, frame.l7
 			t0 += 24
 			mem64[stack + frame.e0] = t0
-			t0 = mem64[stack + frame.l6]
-			t0 <<= 24
-			t0:32 := t0:32
+			t0 := r_s4
+			t0:32 <<= 24
 			mem64[stack + frame.e1] = t0
 			if t0 == 0 then
 				t0 = 0
@@ -1649,11 +1664,10 @@ draw_dock_shadow:
 				goto .L38
 			end
 			a0 = mem64[stack + frame.e1]
-			t0 := r_s1
+			t0:32 := r_s1:32
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L38:
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
@@ -1723,19 +1737,19 @@ draw_icon:
 
 // @hydro-local draw_text_line ctx const*types.PaintContext desktop_preview.hydro 238 1 2 0 8 7
 // @hydro-local draw_text_line dst const*types.Rect desktop_preview.hydro 238 1 0 0 8 7
-// @hydro-local draw_text_line ptr const*u8 desktop_preview.hydro 238 0 0 0 8 3
-// @hydro-local draw_text_line len u64 desktop_preview.hydro 238 0 0 8 8 3
+// @hydro-local draw_text_line ptr const*u8 desktop_preview.hydro 238 1 4 0 8 7
+// @hydro-local draw_text_line len u64 desktop_preview.hydro 238 1 3 0 8 7
 // @hydro-local draw_text_line cfg const*MiniTextCfg desktop_preview.hydro 238 1 1 0 8 7
-// @hydro-local draw_text_line is_gpu bool desktop_preview.hydro 239 1 3 0 1 6
-// @hydro-local draw_text_line prev_clip types.ClipRect desktop_preview.hydro 243 0 0 16 16 2
-// @hydro-local draw_text_line lm font.LineMetrics desktop_preview.hydro 248 0 0 32 24 2
-// @hydro-local draw_text_line asc i32 desktop_preview.hydro 249 1 4 0 4 6
-// @hydro-local draw_text_line lh i32 desktop_preview.hydro 250 1 3 0 4 6
-// @hydro-local draw_text_line cap_h i32 desktop_preview.hydro 251 0 0 56 4 2
-// @hydro-local draw_text_line base_y i32 desktop_preview.hydro 257 1 3 0 4 6
-// @hydro-local draw_text_line dp font.DrawParams desktop_preview.hydro 264 0 0 64 32 2
-// @hydro-local draw_text_line tw_q6 i32 desktop_preview.hydro 273 1 3 0 4 6
-// @hydro-local draw_text_line tw i32 desktop_preview.hydro 277 1 3 0 4 6
+// @hydro-local draw_text_line is_gpu bool desktop_preview.hydro 239 0 0 16 1 2
+// @hydro-local draw_text_line prev_clip types.ClipRect desktop_preview.hydro 243 0 0 72 16 2
+// @hydro-local draw_text_line lm font.LineMetrics desktop_preview.hydro 248 0 0 88 24 2
+// @hydro-local draw_text_line asc i32 desktop_preview.hydro 249 0 0 24 4 2
+// @hydro-local draw_text_line lh i32 desktop_preview.hydro 250 0 0 32 4 2
+// @hydro-local draw_text_line cap_h i32 desktop_preview.hydro 251 0 0 40 4 2
+// @hydro-local draw_text_line base_y i32 desktop_preview.hydro 257 0 0 48 4 2
+// @hydro-local draw_text_line dp font.DrawParams desktop_preview.hydro 264 0 0 112 32 2
+// @hydro-local draw_text_line tw_q6 i32 desktop_preview.hydro 273 0 0 56 4 2
+// @hydro-local draw_text_line tw i32 desktop_preview.hydro 277 0 0 64 4 2
 // @loc desktop_preview.hydro:238
 align 4
 draw_text_line:
@@ -1751,12 +1765,12 @@ draw_text_line:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l6: u8[16], l7: u8[24], l10: u64, l12: u8[32], e0: u64, e1: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l8: u64, l9: u64, l10: u64, l11: u64, l13: u64, l14: u64, l6: u8[16], l7: u8[24], l12: u8[32]), outargs 48, align 16
 			r_s1 := t0
 			r_s2 := a0
 			r_s0 := a1
-			mem64[stack + frame.l2] = a2
-			mem64[stack + frame.l3] = a3
+			r_s4 := a2
+			r_s3 := a3
 			// @loc desktop_preview.hydro:239
 			t0 := r_s2
 			t1 = 0
@@ -1782,9 +1796,9 @@ draw_text_line:
 				movzx @t0:32, r10b
 			end
 			.L41:
-			r_s3 := t0
+			mem64[stack + frame.l5] = t0
 			// @loc desktop_preview.hydro:240
-			if r_s3 ~= 0 then
+			if t0 ~= 0 then
 				goto .L44
 			end
 			t0 = mem64[r_s2 + 8]
@@ -1792,8 +1806,7 @@ draw_text_line:
 				goto .L43
 			end
 			.L44:
-			t0 = mem64[stack + frame.l3]
-			if t0 == 0 then
+			if r_s3 == 0 then
 				goto .L43
 			end
 			t0 = smem32[r_s0 + 8]
@@ -1806,8 +1819,7 @@ draw_text_line:
 			end
 			t0 = mem32[r_s1 + 8]
 			t0 >>= 24
-			t0 &= 255
-			t0:32 := t0:32
+			t0:32 &= 255
 			if t0 ~= 0 then
 				goto .L42
 			end
@@ -1859,12 +1871,11 @@ draw_text_line:
 			t0 = mem32[r_s1]
 			t0 >>= 6
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:250
-			t0 := r_s4
 			t0 += 2
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l9] = t0
 			// @loc desktop_preview.hydro:251
 			t0 = 0
 			mem64[stack + frame.l10] = t0
@@ -1889,14 +1900,14 @@ draw_text_line:
 			// @loc desktop_preview.hydro:253
 			addr_stack @t0, frame.l7
 			t0 = smem32[t0]
-			r_s4 := t0
+			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:254
 			addr_stack @t0, frame.l7
 			t0 = smem32[t0 + 8]
 			if t0 >s 0 then
 				addr_stack @t0, frame.l7
 				t0 = smem32[t0 + 8]
-				r_s3 := t0
+				mem64[stack + frame.l9] = t0
 			end
 			// @loc desktop_preview.hydro:255
 			addr_stack @t0, frame.l7
@@ -1911,16 +1922,18 @@ draw_text_line:
 			t0 = smem32[r_s0 + 4]
 			mem64[stack + frame.e0] = t0
 			t0 = smem32[r_s0 + 12]
-			t0 -= r_s3
+			t1 = mem64[stack + frame.l9]
+			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 += r_s4
+			t1 = mem64[stack + frame.l8]
+			t0 += t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:258
 			t0 = mem64[stack + frame.l10]
 			if t0 >s 0 then
@@ -1936,28 +1949,34 @@ draw_text_line:
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l11] = t0
 				// @loc desktop_preview.hydro:260
 				t0 = smem32[r_s0 + 4]
-				t0 += r_s4
+				t1 = mem64[stack + frame.l8]
+				t0 += t1
 				t0 = sext32(t0)
-				if r_s3 <s t0 then
+				t1 := t0
+				t0 = mem64[stack + frame.l11]
+				if t0 <s t1 then
 					t0 = smem32[r_s0 + 4]
-					t0 += r_s4
+					t1 = mem64[stack + frame.l8]
+					t0 += t1
 					t0 = sext32(t0)
-					r_s3 := t0
+					mem64[stack + frame.l11] = t0
 				end
 				// @loc desktop_preview.hydro:261
 				t0 = smem32[r_s0 + 4]
 				t1 = smem32[r_s0 + 12]
 				t0 += t1
 				t0 = sext32(t0)
-				if r_s3 >s t0 then
+				t1 := t0
+				t0 = mem64[stack + frame.l11]
+				if t0 >s t1 then
 					t0 = smem32[r_s0 + 4]
 					t1 = smem32[r_s0 + 12]
 					t0 += t1
 					t0 = sext32(t0)
-					r_s3 := t0
+					mem64[stack + frame.l11] = t0
 				end
 			end
 			// @loc desktop_preview.hydro:264
@@ -1982,7 +2001,7 @@ draw_text_line:
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l11]
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
@@ -1994,20 +2013,19 @@ draw_text_line:
 			t0 = mem8[r_s1 + 12]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:273
-				t0 = mem64[stack + frame.l3]
+				t0 := r_s3
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
 				t0 = mem32[r_s1]
 				t1 = 3
-				t0 *= t1
-				t0:32 := t0:32
+				t0:32 *= t1:32
 				t0 >>= 2
 				t0 = sext32(t0)
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 *= t1
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l13] = t0
 				// @loc desktop_preview.hydro:274
 				t0 = mem64[r_s2 + 8]
 				if t0 ~= 0 then
@@ -2016,19 +2034,19 @@ draw_text_line:
 					a0 := t0
 					addr_stack @t0, frame.l12
 					a1 := t0
-					a2 = mem64[stack + frame.l2]
-					a3 = mem64[stack + frame.l3]
+					a2 := r_s4
+					a3 := r_s3
 					invoke font.measure_text
 					t0 := r0
 					t0 = sext32(t0)
-					r_s3 := t0
+					mem64[stack + frame.l13] = t0
 				end
 				// @loc desktop_preview.hydro:277
-				t0 := r_s3
+				t0 = mem64[stack + frame.l13]
 				t0 += 63
 				t0 = sext32(t0)
 				t0 >>>= 6
-				r_s3 := t0
+				mem64[stack + frame.l14] = t0
 				// @loc desktop_preview.hydro:278
 				t0 = mem8[r_s1 + 12]
 				if t0 == 1 then
@@ -2039,7 +2057,8 @@ draw_text_line:
 					t0 = smem32[r_s0]
 					mem64[stack + frame.e1] = t0
 					t0 = smem32[r_s0 + 8]
-					t0 -= r_s3
+					t1 = mem64[stack + frame.l14]
+					t0 -= t1
 					t0 = sext32(t0)
 					t0 >>>= 1
 					t1 := t0
@@ -2059,7 +2078,8 @@ draw_text_line:
 					t1 = smem32[r_s0 + 8]
 					t0 += t1
 					t0 = sext32(t0)
-					t0 -= r_s3
+					t1 = mem64[stack + frame.l14]
+					t0 -= t1
 					t0 = sext32(t0)
 					t0 <<= 6
 					t0 = sext32(t0)
@@ -2071,8 +2091,8 @@ draw_text_line:
 			a0 := r_s2
 			addr_stack @t0, frame.l12
 			a1 := t0
-			a2 = mem64[stack + frame.l2]
-			a3 = mem64[stack + frame.l3]
+			a2 := r_s4
+			a3 := r_s3
 			invoke sink.draw_text
 			t0 := r0
 			t0 = sext32(t0)
@@ -2105,8 +2125,7 @@ format_kelvin:
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
-			r_s1 := a0
-			r_s1:32 := r_s1:32
+			r_s1:32 := a0:32
 			r_s0 := a1
 			// @loc desktop_preview.hydro:291
 			// @loc desktop_preview.hydro:292
@@ -2116,12 +2135,10 @@ format_kelvin:
 			// @loc desktop_preview.hydro:293
 			t0 := r_s1
 			t1 = 25
-			t0 *= t1
-			t0:32 := t0:32
+			t0:32 *= t1:32
 			t1 := t0
 			t0 = 6500
-			t0 -= t1
-			t0:32 := t0:32
+			t0:32 -= t1:32
 			r_s1 := t0
 			// @loc desktop_preview.hydro:294
 			t0 := r_s1
@@ -2134,12 +2151,10 @@ format_kelvin:
 			// @loc desktop_preview.hydro:295
 			t0 := r_s2
 			t1 = 1000
-			t0 *= t1
-			t0:32 := t0:32
+			t0:32 *= t1:32
 			t1 := t0
 			t0 := r_s1
-			t0 -= t1
-			t0:32 := t0:32
+			t0:32 -= t1:32
 			r_s1 := t0
 			// @loc desktop_preview.hydro:296
 			t0 := r_s1
@@ -2152,12 +2167,10 @@ format_kelvin:
 			// @loc desktop_preview.hydro:297
 			t0 := r_s3
 			t1 = 100
-			t0 *= t1
-			t0:32 := t0:32
+			t0:32 *= t1:32
 			t1 := t0
 			t0 := r_s1
-			t0 -= t1
-			t0:32 := t0:32
+			t0:32 -= t1:32
 			r_s1 := t0
 			// @loc desktop_preview.hydro:298
 			t0 := r_s1
@@ -2170,35 +2183,29 @@ format_kelvin:
 			// @loc desktop_preview.hydro:299
 			t0 := r_s4
 			t1 = 10
-			t0 *= t1
-			t0:32 := t0:32
+			t0:32 *= t1:32
 			t1 := t0
 			t0 := r_s1
-			t0 -= t1
-			t0:32 := t0:32
+			t0:32 -= t1:32
 			r_s1 := t0
 			// @loc desktop_preview.hydro:300
 			t0 := r_s2
-			t0 += 48
-			t0:32 := t0:32
+			t0:32 += 48
 			t0 = zext8(t0)
 			mem8[r_s0] = t0
 			// @loc desktop_preview.hydro:301
 			t0 := r_s3
-			t0 += 48
-			t0:32 := t0:32
+			t0:32 += 48
 			t0 = zext8(t0)
 			mem8[r_s0 + 1] = t0
 			// @loc desktop_preview.hydro:302
 			t0 := r_s4
-			t0 += 48
-			t0:32 := t0:32
+			t0:32 += 48
 			t0 = zext8(t0)
 			mem8[r_s0 + 2] = t0
 			// @loc desktop_preview.hydro:303
 			t0 := r_s1
-			t0 += 48
-			t0:32 := t0:32
+			t0:32 += 48
 			t0 = zext8(t0)
 			mem8[r_s0 + 3] = t0
 			// @loc desktop_preview.hydro:304
@@ -2228,18 +2235,15 @@ calibrated_solid_accent:
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
-			r_s0 := a0
-			r_s0:32 := r_s0:32
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s0:32 := a0:32
+			r_s1:32 := a1:32
 			// @loc desktop_preview.hydro:311
 			a0 := r_s0
 			t0 = 2
 			t0:32 := t0:32
 			a1 := t0
 			invoke color.accent_shade
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s2 := t0
 			// @loc desktop_preview.hydro:312
 			t0 = 1
@@ -2251,8 +2255,7 @@ calibrated_solid_accent:
 				t0:32 := t0:32
 				a1 := t0
 				invoke color.accent_shade
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				r_s1 := t0
 				// @loc desktop_preview.hydro:314
 				a0 := r_s1
@@ -2270,8 +2273,7 @@ calibrated_solid_accent:
 			t0:32 := t0:32
 			a1 := t0
 			invoke color.accent_shade
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s0 := t0
 			// @loc desktop_preview.hydro:317
 			a0 := r_s0
@@ -2287,37 +2289,37 @@ calibrated_solid_accent:
 	end
 
 // @hydro-local paint_procedural_wallpaper pc const*PreviewCtx desktop_preview.hydro 321 1 0 0 8 7
-// @hydro-local paint_procedural_wallpaper daylight bool desktop_preview.hydro 321 1 4 0 1 7
-// @hydro-local paint_procedural_wallpaper s const*types.PaintContext desktop_preview.hydro 322 0 0 0 8 2
-// @hydro-local paint_procedural_wallpaper dark bool desktop_preview.hydro 323 0 0 8 1 2
+// @hydro-local paint_procedural_wallpaper daylight bool desktop_preview.hydro 321 0 0 40 1 3
+// @hydro-local paint_procedural_wallpaper s const*types.PaintContext desktop_preview.hydro 322 1 2 0 8 6
+// @hydro-local paint_procedural_wallpaper dark bool desktop_preview.hydro 323 0 0 48 1 2
 // @hydro-local paint_procedural_wallpaper sky_top u32 desktop_preview.hydro 324 1 1 0 4 6
-// @hydro-local paint_procedural_wallpaper sky_bot u32 desktop_preview.hydro 325 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper far_hill u32 desktop_preview.hydro 326 1 3 0 4 6
-// @hydro-local paint_procedural_wallpaper near_hill u32 desktop_preview.hydro 327 0 0 16 4 2
-// @hydro-local paint_procedural_wallpaper rr types.Rect desktop_preview.hydro 341 0 0 24 16 2
-// @hydro-local paint_procedural_wallpaper horizon_y i32 desktop_preview.hydro 346 0 0 40 4 2
-// @hydro-local paint_procedural_wallpaper peak1_x i32 desktop_preview.hydro 347 0 0 48 4 2
-// @hydro-local paint_procedural_wallpaper peak2_x i32 desktop_preview.hydro 348 0 0 56 4 2
-// @hydro-local paint_procedural_wallpaper far_h i32 desktop_preview.hydro 349 1 4 0 4 6
-// @hydro-local paint_procedural_wallpaper near_h i32 desktop_preview.hydro 350 0 0 64 4 2
-// @hydro-local paint_procedural_wallpaper step i32 desktop_preview.hydro 351 0 0 72 4 2
-// @hydro-local paint_procedural_wallpaper col_x i32 desktop_preview.hydro 352 1 1 0 4 6
-// @hydro-local paint_procedural_wallpaper far_c u32 desktop_preview.hydro 353 0 0 80 4 2
-// @hydro-local paint_procedural_wallpaper near_c u32 desktop_preview.hydro 354 0 0 88 4 2
-// @hydro-local paint_procedural_wallpaper spec surf.RoundedBoxSpec desktop_preview.hydro 355 0 0 96 40 2
-// @hydro-local paint_procedural_wallpaper d1 i32 desktop_preview.hydro 362 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper d2 i32 desktop_preview.hydro 364 1 3 0 4 6
-// @hydro-local paint_procedural_wallpaper h1 i32 desktop_preview.hydro 366 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper h2 i32 desktop_preview.hydro 367 1 3 0 4 6
-// @hydro-local paint_procedural_wallpaper fh i32 desktop_preview.hydro 368 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper fy i32 desktop_preview.hydro 369 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper bw i32 desktop_preview.hydro 370 1 3 0 4 6
-// @hydro-local paint_procedural_wallpaper d3 i32 desktop_preview.hydro 379 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper d4 i32 desktop_preview.hydro 381 1 3 0 4 6
-// @hydro-local paint_procedural_wallpaper nh1 i32 desktop_preview.hydro 383 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper nh2 i32 desktop_preview.hydro 384 1 3 0 4 6
-// @hydro-local paint_procedural_wallpaper nh i32 desktop_preview.hydro 385 1 2 0 4 6
-// @hydro-local paint_procedural_wallpaper ny i32 desktop_preview.hydro 386 1 2 0 4 6
+// @hydro-local paint_procedural_wallpaper sky_bot u32 desktop_preview.hydro 325 1 3 0 4 6
+// @hydro-local paint_procedural_wallpaper far_hill u32 desktop_preview.hydro 326 1 4 0 4 6
+// @hydro-local paint_procedural_wallpaper near_hill u32 desktop_preview.hydro 327 0 0 56 4 2
+// @hydro-local paint_procedural_wallpaper rr types.Rect desktop_preview.hydro 341 0 0 224 16 2
+// @hydro-local paint_procedural_wallpaper horizon_y i32 desktop_preview.hydro 346 0 0 64 4 2
+// @hydro-local paint_procedural_wallpaper peak1_x i32 desktop_preview.hydro 347 0 0 72 4 2
+// @hydro-local paint_procedural_wallpaper peak2_x i32 desktop_preview.hydro 348 0 0 80 4 2
+// @hydro-local paint_procedural_wallpaper far_h i32 desktop_preview.hydro 349 0 0 88 4 2
+// @hydro-local paint_procedural_wallpaper near_h i32 desktop_preview.hydro 350 0 0 96 4 2
+// @hydro-local paint_procedural_wallpaper step i32 desktop_preview.hydro 351 0 0 104 4 2
+// @hydro-local paint_procedural_wallpaper col_x i32 desktop_preview.hydro 352 0 0 112 4 2
+// @hydro-local paint_procedural_wallpaper far_c u32 desktop_preview.hydro 353 1 1 0 4 6
+// @hydro-local paint_procedural_wallpaper near_c u32 desktop_preview.hydro 354 1 3 0 4 6
+// @hydro-local paint_procedural_wallpaper spec surf.RoundedBoxSpec desktop_preview.hydro 355 0 0 240 40 2
+// @hydro-local paint_procedural_wallpaper d1 i32 desktop_preview.hydro 362 0 0 120 4 2
+// @hydro-local paint_procedural_wallpaper d2 i32 desktop_preview.hydro 364 0 0 128 4 2
+// @hydro-local paint_procedural_wallpaper h1 i32 desktop_preview.hydro 366 0 0 136 4 2
+// @hydro-local paint_procedural_wallpaper h2 i32 desktop_preview.hydro 367 0 0 144 4 2
+// @hydro-local paint_procedural_wallpaper fh i32 desktop_preview.hydro 368 0 0 152 4 2
+// @hydro-local paint_procedural_wallpaper fy i32 desktop_preview.hydro 369 0 0 160 4 2
+// @hydro-local paint_procedural_wallpaper bw i32 desktop_preview.hydro 370 0 0 168 4 2
+// @hydro-local paint_procedural_wallpaper d3 i32 desktop_preview.hydro 379 0 0 176 4 2
+// @hydro-local paint_procedural_wallpaper d4 i32 desktop_preview.hydro 381 0 0 184 4 2
+// @hydro-local paint_procedural_wallpaper nh1 i32 desktop_preview.hydro 383 0 0 192 4 2
+// @hydro-local paint_procedural_wallpaper nh2 i32 desktop_preview.hydro 384 0 0 200 4 2
+// @hydro-local paint_procedural_wallpaper nh i32 desktop_preview.hydro 385 0 0 208 4 2
+// @hydro-local paint_procedural_wallpaper ny i32 desktop_preview.hydro 386 0 0 216 4 2
 // @loc desktop_preview.hydro:321
 align 4
 paint_procedural_wallpaper:
@@ -2326,14 +2328,14 @@ paint_procedural_wallpaper:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l7: u64, l8: u8[16], l9: u64, l10: u64, l11: u64, l13: u64, l14: u64, l16: u64, l17: u64, l18: u8[40], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l1: u64, l3: u64, l7: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l8: u8[16], l18: u8[40]), outargs 48, align 16
 			r_s0 := a0
-			r_s4 := a1
+			mem64[stack + frame.l1] = a1
 			// @loc desktop_preview.hydro:322
 			t0 = mem64[r_s0 + 8]
-			mem64[stack + frame.l2] = t0
+			r_s2 := t0
 			// @loc desktop_preview.hydro:323
-			t0 := r_s4
+			t0 = mem64[stack + frame.l1]
 			if_arch aarch64
 				cmp @t0, 0
 				cset @t0:32, eq
@@ -2364,20 +2366,21 @@ paint_procedural_wallpaper:
 			// @loc desktop_preview.hydro:324
 			movi @r_s1, 4284327144
 			// @loc desktop_preview.hydro:325
-			movi @r_s2, 4291158261
+			movi @r_s3, 4291158261
 			// @loc desktop_preview.hydro:326
-			movi @r_s3, 4285239221
+			movi @r_s4, 4285239221
 			// @loc desktop_preview.hydro:327
 			movi @t0, 4282276990
 			mem64[stack + frame.l7] = t0
 			// @loc desktop_preview.hydro:328
-			if r_s4 ~= 0 then
+			t0 = mem64[stack + frame.l1]
+			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:329
 				movi @r_s1, 4283143132
 				// @loc desktop_preview.hydro:330
-				movi @r_s2, 4291814903
+				movi @r_s3, 4291814903
 				// @loc desktop_preview.hydro:331
-				movi @r_s3, 4285305528
+				movi @r_s4, 4285305528
 				// @loc desktop_preview.hydro:332
 				movi @t0, 4282146692
 				mem64[stack + frame.l7] = t0
@@ -2388,9 +2391,9 @@ paint_procedural_wallpaper:
 					// @loc desktop_preview.hydro:334
 					movi @r_s1, 4279179305
 					// @loc desktop_preview.hydro:335
-					movi @r_s2, 4280628820
+					movi @r_s3, 4280628820
 					// @loc desktop_preview.hydro:336
-					movi @r_s3, 4279970114
+					movi @r_s4, 4279970114
 					// @loc desktop_preview.hydro:337
 					movi @t0, 4279376944
 					mem64[stack + frame.l7] = t0
@@ -2429,7 +2432,7 @@ paint_procedural_wallpaper:
 			mem32[t1] = t0
 			.L51:
 			// @loc desktop_preview.hydro:343
-			t0 = mem64[stack + frame.l2]
+			t0 := r_s2
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l8
 			mem64[stack + frame.e1] = t0
@@ -2450,27 +2453,25 @@ paint_procedural_wallpaper:
 			t0 = mem64[stack + frame.e3]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L52:
 			mem64[stack + frame.e3] = t0
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e4] = t0
-			if r_s2 == 0 then
+			if r_s3 == 0 then
 				t0 = 0
 				goto .L53
 			end
 			t0 = mem64[stack + frame.e4]
 			if t0 == 255 then
-				t0 := r_s2
+				t0 := r_s3
 				goto .L53
 			end
-			a0 := r_s2
+			a0 := r_s3
 			t0 = mem64[stack + frame.e4]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L53:
 			mem64[stack + frame.e4] = t0
 			t0 = 0
@@ -2616,7 +2617,7 @@ paint_procedural_wallpaper:
 			end
 			t0 = mem64[stack + frame.e0]
 			.L54:
-			r_s4 := t0
+			mem64[stack + frame.l12] = t0
 			// @loc desktop_preview.hydro:350
 			t0 = smem32[r_s0 + 40]
 			t1 = 15
@@ -2682,27 +2683,26 @@ paint_procedural_wallpaper:
 			mem64[stack + frame.l14] = t0
 			// @loc desktop_preview.hydro:352
 			t0 = smem32[r_s0 + 28]
-			r_s1 := t0
+			mem64[stack + frame.l15] = t0
 			// @loc desktop_preview.hydro:353
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e0] = t0
-			if r_s3 == 0 then
+			if r_s4 == 0 then
 				t0 = 0
 				goto .L57
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
-				t0 := r_s3
+				t0 := r_s4
 				goto .L57
 			end
-			a0 := r_s3
+			a0 := r_s4
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L57:
-			mem64[stack + frame.l16] = t0
+			r_s1 := t0
 			// @loc desktop_preview.hydro:354
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e0] = t0
@@ -2720,10 +2720,9 @@ paint_procedural_wallpaper:
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L58:
-			mem64[stack + frame.l17] = t0
+			r_s3 := t0
 			// @loc desktop_preview.hydro:355
 			addr_stack @t0, frame.l18
 			mem64[stack + frame.e0] = t0
@@ -2752,11 +2751,11 @@ paint_procedural_wallpaper:
 			t1 = mem64[stack + frame.e0]
 			t1 += 20
 			mem32[t1] = t0
-			t0 = mem64[stack + frame.l16]
+			t0 := r_s1
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem32[t1] = t0
-			t0 = mem64[stack + frame.l16]
+			t0 := r_s1
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
 			mem32[t1] = t0
@@ -2774,38 +2773,41 @@ paint_procedural_wallpaper:
 			t1 = smem32[r_s0 + 36]
 			t0 += t1
 			t0 = sext32(t0)
-			if r_s1 >=s t0 then
+			t1 := t0
+			t0 = mem64[stack + frame.l15]
+			if t0 >=s t1 then
 				goto .L60
 			end
 			// @loc desktop_preview.hydro:362
-			t0 := r_s1
+			t0 = mem64[stack + frame.l15]
 			t1 = mem64[stack + frame.l10]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l19] = t0
 			// @loc desktop_preview.hydro:363
-			if r_s2 <s 0 then
-				t0 := r_s2
+			if t0 <s 0 then
+				t0 = mem64[stack + frame.l19]
 				t0 = -t0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l19] = t0
 			end
 			// @loc desktop_preview.hydro:364
-			t0 := r_s1
+			t0 = mem64[stack + frame.l15]
 			t1 = mem64[stack + frame.l11]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l20] = t0
 			// @loc desktop_preview.hydro:365
-			if r_s3 <s 0 then
-				t0 := r_s3
+			if t0 <s 0 then
+				t0 = mem64[stack + frame.l20]
 				t0 = -t0
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l20] = t0
 			end
 			// @loc desktop_preview.hydro:366
-			t0 := r_s2
-			t0 *= r_s4
+			t0 = mem64[stack + frame.l19]
+			t1 = mem64[stack + frame.l12]
+			t0 *= t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
 			t0 = smem32[r_s0 + 36]
@@ -2861,12 +2863,12 @@ paint_procedural_wallpaper:
 			end
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l12]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l21] = t0
 			// @loc desktop_preview.hydro:367
-			t0 := r_s4
+			t0 = mem64[stack + frame.l12]
 			t1 = 82
 			t0 *= t1
 			t0 = sext32(t0)
@@ -2889,8 +2891,9 @@ paint_procedural_wallpaper:
 			end
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
-			t0 := r_s3
-			t0 *= r_s4
+			t0 = mem64[stack + frame.l20]
+			t1 = mem64[stack + frame.l12]
+			t0 *= t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e1] = t0
 			t0 = smem32[r_s0 + 36]
@@ -2949,27 +2952,30 @@ paint_procedural_wallpaper:
 			t0 = mem64[stack + frame.e0]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l22] = t0
 			// @loc desktop_preview.hydro:368
 			t0 = 0
 			mem64[stack + frame.e0] = t0
-			if r_s2 >s r_s3 then
-				t0 := r_s2
+			t0 = mem64[stack + frame.l21]
+			t1 = mem64[stack + frame.l22]
+			if t0 >s t1 then
+				t0 = mem64[stack + frame.l21]
 				goto .L67
 			end
-			t0 := r_s3
+			t0 = mem64[stack + frame.l22]
 			.L67:
 			a1 := t0
 			a0 = mem64[stack + frame.e0]
 			invoke i32_max
 			t0 := r0
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l23] = t0
 			// @loc desktop_preview.hydro:369
 			t0 = mem64[stack + frame.l9]
-			t0 -= r_s2
+			t1 = mem64[stack + frame.l23]
+			t0 -= t1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l24] = t0
 			// @loc desktop_preview.hydro:370
 			t0 = mem64[stack + frame.l14]
 			t0 += 1
@@ -2979,29 +2985,30 @@ paint_procedural_wallpaper:
 			t1 = smem32[r_s0 + 36]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s1
+			t1 = mem64[stack + frame.l15]
+			t0 -= t1
 			t0 = sext32(t0)
 			a1 := t0
 			invoke i32_min
 			t0 := r0
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l25] = t0
 			// @loc desktop_preview.hydro:371
 			addr_stack @t0, frame.l18
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l15]
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:372
 			addr_stack @t0, frame.l18
 			t0 += 4
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l24]
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:373
 			addr_stack @t0, frame.l18
 			t0 += 8
 			t1 := t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l25]
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:374
 			addr_stack @t0, frame.l18
@@ -3011,7 +3018,8 @@ paint_procedural_wallpaper:
 			t1 = smem32[r_s0 + 40]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s2
+			t1 = mem64[stack + frame.l24]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
@@ -3019,16 +3027,16 @@ paint_procedural_wallpaper:
 			addr_stack @t0, frame.l18
 			t0 += 24
 			t1 := t0
-			t0 = mem64[stack + frame.l16]
+			t0 := r_s1
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:376
 			addr_stack @t0, frame.l18
 			t0 += 28
 			t1 := t0
-			t0 = mem64[stack + frame.l16]
+			t0 := r_s1
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:377
-			a0 = mem64[stack + frame.l2]
+			a0 := r_s2
 			addr_stack @t0, frame.l18
 			a1 := t0
 			invoke sink.draw_rounded_box
@@ -3062,16 +3070,16 @@ paint_procedural_wallpaper:
 			t0 += t1
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l15]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l26] = t0
 			// @loc desktop_preview.hydro:380
-			if r_s2 <s 0 then
-				t0 := r_s2
+			if t0 <s 0 then
+				t0 = mem64[stack + frame.l26]
 				t0 = -t0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l26] = t0
 			end
 			// @loc desktop_preview.hydro:381
 			t0 = smem32[r_s0 + 28]
@@ -3103,19 +3111,19 @@ paint_procedural_wallpaper:
 			t0 += t1
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l15]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l27] = t0
 			// @loc desktop_preview.hydro:382
-			if r_s3 <s 0 then
-				t0 := r_s3
+			if t0 <s 0 then
+				t0 = mem64[stack + frame.l27]
 				t0 = -t0
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l27] = t0
 			end
 			// @loc desktop_preview.hydro:383
-			t0 := r_s2
+			t0 = mem64[stack + frame.l26]
 			t1 = mem64[stack + frame.l13]
 			t0 *= t1
 			t0 = sext32(t0)
@@ -3174,7 +3182,7 @@ paint_procedural_wallpaper:
 			t0 = mem64[stack + frame.l13]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l28] = t0
 			// @loc desktop_preview.hydro:384
 			t0 = mem64[stack + frame.l13]
 			t1 = 70
@@ -3199,7 +3207,7 @@ paint_procedural_wallpaper:
 			end
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l27]
 			t1 = mem64[stack + frame.l13]
 			t0 *= t1
 			t0 = sext32(t0)
@@ -3258,12 +3266,12 @@ paint_procedural_wallpaper:
 			t0 = mem64[stack + frame.e0]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l29] = t0
 			// @loc desktop_preview.hydro:385
 			t0 = 0
 			mem64[stack + frame.e0] = t0
-			a0 := r_s2
-			a1 := r_s3
+			a0 = mem64[stack + frame.l28]
+			a1 = mem64[stack + frame.l29]
 			invoke i32_max
 			t0 := r0
 			t0 = sext32(t0)
@@ -3272,7 +3280,7 @@ paint_procedural_wallpaper:
 			invoke i32_max
 			t0 := r0
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l30] = t0
 			// @loc desktop_preview.hydro:386
 			t0 = smem32[r_s0 + 32]
 			mem64[stack + frame.e0] = t0
@@ -3302,14 +3310,15 @@ paint_procedural_wallpaper:
 			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s2
+			t1 = mem64[stack + frame.l30]
+			t0 -= t1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l31] = t0
 			// @loc desktop_preview.hydro:387
 			addr_stack @t0, frame.l18
 			t0 += 4
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l31]
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:388
 			addr_stack @t0, frame.l18
@@ -3319,7 +3328,8 @@ paint_procedural_wallpaper:
 			t1 = smem32[r_s0 + 40]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s2
+			t1 = mem64[stack + frame.l31]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
@@ -3327,23 +3337,25 @@ paint_procedural_wallpaper:
 			addr_stack @t0, frame.l18
 			t0 += 24
 			t1 := t0
-			t0 = mem64[stack + frame.l17]
+			t0 := r_s3
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:390
 			addr_stack @t0, frame.l18
 			t0 += 28
 			t1 := t0
-			t0 = mem64[stack + frame.l17]
+			t0 := r_s3
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:391
-			a0 = mem64[stack + frame.l2]
+			a0 := r_s2
 			addr_stack @t0, frame.l18
 			a1 := t0
 			invoke sink.draw_rounded_box
 			// @loc desktop_preview.hydro:393
-			t0 = mem64[stack + frame.l14]
-			r_s1 += t0
-			r_s1 = sext32(r_s1)
+			t0 = mem64[stack + frame.l15]
+			t1 = mem64[stack + frame.l14]
+			t0 += t1
+			t0 = sext32(t0)
+			mem64[stack + frame.l15] = t0
 			goto .L59
 			.L60:
 			.L49:
@@ -3353,37 +3365,37 @@ paint_procedural_wallpaper:
 
 // @hydro-local paint_backdrop pc const*PreviewCtx desktop_preview.hydro 397 1 0 0 8 7
 // @hydro-local paint_backdrop s const*types.PaintContext desktop_preview.hydro 398 1 4 0 8 6
-// @hydro-local paint_backdrop pv const*types.PreviewSpec desktop_preview.hydro 399 0 0 0 8 2
-// @hydro-local paint_backdrop daylight_nl bool desktop_preview.hydro 400 0 0 8 1 2
-// @hydro-local paint_backdrop rr types.Rect desktop_preview.hydro 401 0 0 16 16 2
+// @hydro-local paint_backdrop pv const*types.PreviewSpec desktop_preview.hydro 399 0 0 40 8 2
+// @hydro-local paint_backdrop daylight_nl bool desktop_preview.hydro 400 0 0 48 1 2
+// @hydro-local paint_backdrop rr types.Rect desktop_preview.hydro 401 0 0 168 16 2
 // @hydro-local paint_backdrop fill_c u32 desktop_preview.hydro 405 1 1 0 4 6
 // @hydro-local paint_backdrop fc u32 desktop_preview.hydro 411 1 1 0 4 6
 // @hydro-local paint_backdrop found_slot const*types.MediaSlot desktop_preview.hydro 414 1 2 0 8 6
-// @hydro-local paint_backdrop found_idx u32 desktop_preview.hydro 415 0 0 32 4 2
+// @hydro-local paint_backdrop found_idx u32 desktop_preview.hydro 415 0 0 56 4 2
 // @hydro-local paint_backdrop i u32 desktop_preview.hydro 417 1 3 0 4 4
 // @hydro-local paint_backdrop sl const*types.MediaSlot desktop_preview.hydro 418 1 1 0 8 6
-// @hydro-local paint_backdrop mw i64 desktop_preview.hydro 428 1 1 0 8 6
-// @hydro-local paint_backdrop mh i64 desktop_preview.hydro 429 1 3 0 8 6
-// @hydro-local paint_backdrop bflags u32 desktop_preview.hydro 430 0 0 40 4 2
-// @hydro-local paint_backdrop matte u32 desktop_preview.hydro 435 0 0 48 4 2
-// @hydro-local paint_backdrop mc u32 desktop_preview.hydro 437 0 0 56 4 2
-// @hydro-local paint_backdrop cw i32 desktop_preview.hydro 439 0 0 64 4 2
-// @hydro-local paint_backdrop ch i32 desktop_preview.hydro 440 0 0 72 4 2
-// @hydro-local paint_backdrop dw i32 desktop_preview.hydro 441 0 0 80 4 2
-// @hydro-local paint_backdrop dh i32 desktop_preview.hydro 442 0 0 88 4 2
-// @hydro-local paint_backdrop tq sink.TexturedQuadSpec desktop_preview.hydro 449 0 0 96 48 2
-// @hydro-local paint_backdrop bspec surf.RetinaBlitSpec desktop_preview.hydro 464 0 0 144 48 2
-// @hydro-local paint_backdrop cw i32 desktop_preview.hydro 480 0 0 192 4 2
-// @hydro-local paint_backdrop ch i32 desktop_preview.hydro 481 0 0 200 4 2
-// @hydro-local paint_backdrop sx i32 desktop_preview.hydro 482 0 0 208 4 2
-// @hydro-local paint_backdrop sy i32 desktop_preview.hydro 483 0 0 216 4 2
-// @hydro-local paint_backdrop u0 u16 desktop_preview.hydro 492 0 0 224 2 2
-// @hydro-local paint_backdrop v0 u16 desktop_preview.hydro 493 0 0 232 2 2
-// @hydro-local paint_backdrop u1 u16 desktop_preview.hydro 494 1 1 0 2 6
-// @hydro-local paint_backdrop v1 u16 desktop_preview.hydro 495 1 3 0 2 6
-// @hydro-local paint_backdrop tq sink.TexturedQuadSpec desktop_preview.hydro 496 0 0 240 48 2
-// @hydro-local paint_backdrop off_bytes u64 desktop_preview.hydro 508 1 1 0 8 6
-// @hydro-local paint_backdrop bspec surf.RetinaBlitSpec desktop_preview.hydro 509 0 0 288 48 2
+// @hydro-local paint_backdrop mw i64 desktop_preview.hydro 428 0 0 64 8 2
+// @hydro-local paint_backdrop mh i64 desktop_preview.hydro 429 0 0 72 8 2
+// @hydro-local paint_backdrop bflags u32 desktop_preview.hydro 430 1 1 0 4 6
+// @hydro-local paint_backdrop matte u32 desktop_preview.hydro 435 1 3 0 4 6
+// @hydro-local paint_backdrop mc u32 desktop_preview.hydro 437 1 3 0 4 6
+// @hydro-local paint_backdrop cw i32 desktop_preview.hydro 439 0 0 80 4 2
+// @hydro-local paint_backdrop ch i32 desktop_preview.hydro 440 0 0 88 4 2
+// @hydro-local paint_backdrop dw i32 desktop_preview.hydro 441 0 0 96 4 2
+// @hydro-local paint_backdrop dh i32 desktop_preview.hydro 442 0 0 104 4 2
+// @hydro-local paint_backdrop tq sink.TexturedQuadSpec desktop_preview.hydro 449 0 0 184 48 2
+// @hydro-local paint_backdrop bspec surf.RetinaBlitSpec desktop_preview.hydro 464 0 0 232 48 2
+// @hydro-local paint_backdrop cw i32 desktop_preview.hydro 480 0 0 112 4 2
+// @hydro-local paint_backdrop ch i32 desktop_preview.hydro 481 0 0 120 4 2
+// @hydro-local paint_backdrop sx i32 desktop_preview.hydro 482 0 0 128 4 2
+// @hydro-local paint_backdrop sy i32 desktop_preview.hydro 483 0 0 136 4 2
+// @hydro-local paint_backdrop u0 u16 desktop_preview.hydro 492 1 3 0 2 6
+// @hydro-local paint_backdrop v0 u16 desktop_preview.hydro 493 0 0 144 2 2
+// @hydro-local paint_backdrop u1 u16 desktop_preview.hydro 494 0 0 152 2 2
+// @hydro-local paint_backdrop v1 u16 desktop_preview.hydro 495 0 0 160 2 2
+// @hydro-local paint_backdrop tq sink.TexturedQuadSpec desktop_preview.hydro 496 0 0 280 48 2
+// @hydro-local paint_backdrop off_bytes u64 desktop_preview.hydro 508 1 3 0 8 6
+// @hydro-local paint_backdrop bspec surf.RetinaBlitSpec desktop_preview.hydro 509 0 0 328 48 2
 // @hydro-local paint_backdrop vc u32 desktop_preview.hydro 532 1 1 0 4 6
 // @loc desktop_preview.hydro:397
 align 4
@@ -3393,7 +3405,7 @@ paint_backdrop:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u8[16], l8: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u8[48], l21: u8[48], l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l30: u8[48], l32: u8[48], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l2: u64, l3: u64, l8: u64, l11: u64, l12: u64, l16: u64, l17: u64, l18: u64, l19: u64, l22: u64, l23: u64, l24: u64, l25: u64, l27: u64, l28: u64, l29: u64, l4: u8[16], l20: u8[48], l21: u8[48], l30: u8[48], l32: u8[48]), outargs 48, align 16
 			r_s0 := a0
 			// @loc desktop_preview.hydro:398
 			t0 = mem64[r_s0 + 8]
@@ -3467,14 +3479,13 @@ paint_backdrop:
 				t0 = mem32[r_s0 + 52]
 				a1 := t0
 				invoke calibrated_solid_accent
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				r_s1 := t0
 			else
 				// @loc desktop_preview.hydro:409
 				t0 := r_s1
 				movi @t1, 4278190080
-				t0 |= t1
+				t0:32 |= t1:32
 				r_s1 := t0
 			end
 			// @loc desktop_preview.hydro:411
@@ -3493,8 +3504,7 @@ paint_backdrop:
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L75:
 			r_s1 := t0
 			// @loc desktop_preview.hydro:412
@@ -3556,8 +3566,7 @@ paint_backdrop:
 			t0 = mem64[t0 + 96]
 			mem64[stack + frame.e1] = t0
 			t0 := r_s3
-			t1 = 32
-			t0 *= t1
+			t0 <<= 5
 			t1 = mem64[stack + frame.e1]
 			t0 += t1
 			r_s1 := t0
@@ -3592,8 +3601,7 @@ paint_backdrop:
 			goto .L80
 			.L81:
 			.L79:
-			r_s3 += 1
-			r_s3:32 := r_s3:32
+			r_s3:32 += 1
 			goto .L78
 			.L80:
 			.L77:
@@ -3602,14 +3610,14 @@ paint_backdrop:
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:428
 				t0 = mem32[r_s2 + 8]
-				r_s1 := t0
+				mem64[stack + frame.l11] = t0
 				// @loc desktop_preview.hydro:429
 				t0 = mem32[r_s2 + 12]
-				r_s3 := t0
+				mem64[stack + frame.l12] = t0
 				// @loc desktop_preview.hydro:430
 				t0 = 2
 				t0:32 := t0:32
-				mem64[stack + frame.l13] = t0
+				r_s1 := t0
 				// @loc desktop_preview.hydro:431
 				t0 = mem8[r_s0 + 76]
 				if t0 <u 255 then
@@ -3617,8 +3625,8 @@ paint_backdrop:
 					t0 = 4
 					t0:32 := t0:32
 					t1 := t0
-					t0 = mem64[stack + frame.l13]
-					t0 |= t1
+					t0 := r_s1
+					t0:32 |= t1:32
 					mem64[stack + frame.e0] = t0
 					t0 = mem8[r_s0 + 76]
 					mem64[stack + frame.e1] = t0
@@ -3634,8 +3642,8 @@ paint_backdrop:
 					end
 					t1 := t0
 					t0 = mem64[stack + frame.e0]
-					t0 |= t1
-					mem64[stack + frame.l13] = t0
+					t0:32 |= t1:32
+					r_s1 := t0
 				end
 				// @loc desktop_preview.hydro:434
 				t0 = mem64[stack + frame.l2]
@@ -3648,8 +3656,7 @@ paint_backdrop:
 					goto .L82
 				end
 				// @loc desktop_preview.hydro:435
-				movi @t0, 4279901734
-				mem64[stack + frame.l14] = t0
+				movi @r_s3, 4279901734
 				// @loc desktop_preview.hydro:436
 				t0 = mem32[r_s0 + 52]
 				mem64[stack + frame.e0] = t0
@@ -3658,38 +3665,35 @@ paint_backdrop:
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				if t0 == t1 then
-					movi @t0, 4280823354
-					mem64[stack + frame.l14] = t0
+					movi @r_s3, 4280823354
 				end
 				// @loc desktop_preview.hydro:437
 				t0 = mem8[r_s0 + 76]
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l14]
-				if t0 == 0 then
+				if r_s3 == 0 then
 					t0 = 0
 					goto .L83
 				end
 				t0 = mem64[stack + frame.e0]
 				if t0 == 255 then
-					t0 = mem64[stack + frame.l14]
+					t0 := r_s3
 					goto .L83
 				end
-				a0 = mem64[stack + frame.l14]
+				a0 := r_s3
 				t0 = mem64[stack + frame.e0]
 				a1 := t0
 				invoke color.scale_alpha
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				.L83:
-				mem64[stack + frame.l15] = t0
+				r_s3 := t0
 				// @loc desktop_preview.hydro:438
 				a0 := r_s4
 				addr_stack @t0, frame.l4
 				a1 := t0
 				t0 = smem32[r_s0 + 44]
 				a2 := t0
-				a3 = mem64[stack + frame.l15]
-				t0 = mem64[stack + frame.l15]
+				a3 := r_s3
+				t0 := r_s3
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -3780,18 +3784,21 @@ paint_backdrop:
 				mem64[stack + frame.l19] = t0
 				// @loc desktop_preview.hydro:443
 				t0 = mem64[stack + frame.l16]
-				t0 *= r_s3
+				t1 = mem64[stack + frame.l12]
+				t0 *= t1
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l17]
-				t0 *= r_s1
+				t1 = mem64[stack + frame.l11]
+				t0 *= t1
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				if t0 <=s t1 then
 					// @loc desktop_preview.hydro:444
 					t0 = mem64[stack + frame.l16]
-					t0 *= r_s3
+					t1 = mem64[stack + frame.l12]
+					t0 *= t1
 					a0 := t0
-					a1 := r_s1
+					a1 = mem64[stack + frame.l11]
 					invoke math.divide_signed_64
 					t0 := r0
 					t0 = sext32(t0)
@@ -3808,9 +3815,10 @@ paint_backdrop:
 				else
 					// @loc desktop_preview.hydro:446
 					t0 = mem64[stack + frame.l17]
-					t0 *= r_s1
+					t1 = mem64[stack + frame.l11]
+					t0 *= t1
 					a0 := t0
-					a1 := r_s3
+					a1 = mem64[stack + frame.l12]
 					invoke math.divide_signed_64
 					t0 := r0
 					t0 = sext32(t0)
@@ -3875,16 +3883,14 @@ paint_backdrop:
 				t0 = mem64[r_s4 + 112]
 				t0 = mem32[t0 + 56]
 				t1 = mem64[stack + frame.l8]
-				t0 += t1
-				t0:32 := t0:32
+				t0:32 += t1:32
 				t1 = mem64[stack + frame.e0]
 				t1 += 16
 				mem32[t1] = t0
 				t0 = mem8[r_s0 + 76]
-				t0 <<= 24
-				t0:32 := t0:32
+				t0:32 <<= 24
 				movi @t1, 16777215
-				t0 |= t1
+				t0:32 |= t1:32
 				t1 = mem64[stack + frame.e0]
 				t1 += 20
 				mem32[t1] = t0
@@ -3932,8 +3938,7 @@ paint_backdrop:
 				a1 = mem64[stack + frame.e2]
 				a2 = mem64[stack + frame.e3]
 				invoke sink.pack_radii
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				t1 = mem64[stack + frame.e0]
 				t1 += 28
 				mem32[t1] = t0
@@ -4033,7 +4038,7 @@ paint_backdrop:
 				t1 = mem64[stack + frame.e0]
 				t1 += 36
 				mem32[t1] = t0
-				t0 = mem64[stack + frame.l13]
+				t0 := r_s1
 				t1 = mem64[stack + frame.e0]
 				t1 += 40
 				mem32[t1] = t0
@@ -4067,12 +4072,12 @@ paint_backdrop:
 				// @loc desktop_preview.hydro:484
 				t0 = smem32[r_s0 + 40]
 				t1 := t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l11]
 				t0 *= t1
 				mem64[stack + frame.e0] = t0
 				t0 = smem32[r_s0 + 36]
 				t1 := t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l12]
 				t0 *= t1
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
@@ -4080,7 +4085,7 @@ paint_backdrop:
 					// @loc desktop_preview.hydro:485
 					t0 = smem32[r_s0 + 36]
 					t1 := t0
-					t0 := r_s3
+					t0 = mem64[stack + frame.l12]
 					t0 *= t1
 					a0 := t0
 					t0 = smem32[r_s0 + 40]
@@ -4112,7 +4117,7 @@ paint_backdrop:
 					mem64[stack + frame.e0] = t0
 					t0 = smem32[r_s0 + 40]
 					t1 := t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l11]
 					t0 *= t1
 					a0 := t0
 					t0 = smem32[r_s0 + 36]
@@ -4149,18 +4154,18 @@ paint_backdrop:
 				t1 = 65535
 				t0 *= t1
 				a0 := t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l11]
 				a1 := t0
 				invoke math.divide_unsigned_64
 				t0 := r0
 				t0 = zext16(t0)
-				mem64[stack + frame.l26] = t0
+				r_s3 := t0
 				// @loc desktop_preview.hydro:493
 				t0 = mem64[stack + frame.l25]
 				t1 = 65535
 				t0 *= t1
 				a0 := t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l12]
 				a1 := t0
 				invoke math.divide_unsigned_64
 				t0 := r0
@@ -4174,12 +4179,12 @@ paint_backdrop:
 				t1 = 65535
 				t0 *= t1
 				a0 := t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l11]
 				a1 := t0
 				invoke math.divide_unsigned_64
 				t0 := r0
 				t0 = zext16(t0)
-				r_s1 := t0
+				mem64[stack + frame.l28] = t0
 				// @loc desktop_preview.hydro:495
 				t0 = mem64[stack + frame.l25]
 				t1 = mem64[stack + frame.l23]
@@ -4188,12 +4193,12 @@ paint_backdrop:
 				t1 = 65535
 				t0 *= t1
 				a0 := t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l12]
 				a1 := t0
 				invoke math.divide_unsigned_64
 				t0 := r0
 				t0 = zext16(t0)
-				r_s3 := t0
+				mem64[stack + frame.l29] = t0
 				// @loc desktop_preview.hydro:496
 				addr_stack @t0, frame.l30
 				mem64[stack + frame.e0] = t0
@@ -4215,16 +4220,14 @@ paint_backdrop:
 				t0 = mem64[r_s4 + 112]
 				t0 = mem32[t0 + 56]
 				t1 = mem64[stack + frame.l8]
-				t0 += t1
-				t0:32 := t0:32
+				t0:32 += t1:32
 				t1 = mem64[stack + frame.e0]
 				t1 += 16
 				mem32[t1] = t0
 				t0 = mem8[r_s0 + 76]
-				t0 <<= 24
-				t0:32 := t0:32
+				t0:32 <<= 24
 				movi @t1, 16777215
-				t0 |= t1
+				t0:32 |= t1:32
 				t1 = mem64[stack + frame.e0]
 				t1 += 20
 				mem32[t1] = t0
@@ -4241,8 +4244,7 @@ paint_backdrop:
 				t0 = smem32[r_s0 + 44]
 				a3 := t0
 				invoke sink.pack_radii
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				t1 = mem64[stack + frame.e0]
 				t1 += 28
 				mem32[t1] = t0
@@ -4250,7 +4252,7 @@ paint_backdrop:
 				t1 = mem64[stack + frame.e0]
 				t1 += 32
 				mem32[t1] = t0
-				t0 = mem64[stack + frame.l26]
+				t0 := r_s3
 				t1 = mem64[stack + frame.e0]
 				t1 += 36
 				mem16[t1] = t0
@@ -4258,11 +4260,11 @@ paint_backdrop:
 				t1 = mem64[stack + frame.e0]
 				t1 += 38
 				mem16[t1] = t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l28]
 				t1 = mem64[stack + frame.e0]
 				t1 += 40
 				mem16[t1] = t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l29]
 				t1 = mem64[stack + frame.e0]
 				t1 += 42
 				mem16[t1] = t0
@@ -4290,12 +4292,12 @@ paint_backdrop:
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 <<= 2
-				r_s1 := t0
+				r_s3 := t0
 				// @loc desktop_preview.hydro:509
 				addr_stack @t0, frame.l32
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[r_s2 + 16]
-				t0 += r_s1
+				t0 += r_s3
 				t1 = mem64[stack + frame.e0]
 				mem64[t1] = t0
 				t0 = mem64[stack + frame.l22]
@@ -4332,7 +4334,7 @@ paint_backdrop:
 				t1 = mem64[stack + frame.e0]
 				t1 += 36
 				mem32[t1] = t0
-				t0 = mem64[stack + frame.l13]
+				t0 := r_s1
 				t1 = mem64[stack + frame.e0]
 				t1 += 40
 				mem32[t1] = t0
@@ -4379,8 +4381,7 @@ paint_backdrop:
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s1 := t0
 			// @loc desktop_preview.hydro:533
 			a0 := r_s4
@@ -4413,30 +4414,30 @@ paint_backdrop:
 	end
 
 // @hydro-local paint_wingull_bar pc const*PreviewCtx desktop_preview.hydro 538 1 0 0 8 7
-// @hydro-local paint_wingull_bar ui_sc u32 desktop_preview.hydro 538 0 0 0 4 3
-// @hydro-local paint_wingull_bar s const*types.PaintContext desktop_preview.hydro 539 0 0 8 8 2
+// @hydro-local paint_wingull_bar ui_sc u32 desktop_preview.hydro 538 1 4 0 4 7
+// @hydro-local paint_wingull_bar s const*types.PaintContext desktop_preview.hydro 539 1 2 0 8 6
 // @hydro-local paint_wingull_bar pv const*types.PreviewSpec desktop_preview.hydro 540 1 1 0 8 6
-// @hydro-local paint_wingull_bar base_h i32 desktop_preview.hydro 541 1 4 0 4 6
-// @hydro-local paint_wingull_bar bar_h i32 desktop_preview.hydro 542 1 2 0 4 6
+// @hydro-local paint_wingull_bar base_h i32 desktop_preview.hydro 541 0 0 40 4 2
+// @hydro-local paint_wingull_bar bar_h i32 desktop_preview.hydro 542 0 0 48 4 2
 // @hydro-local paint_wingull_bar sp_q8 u32 desktop_preview.hydro 544 1 3 0 4 6
-// @hydro-local paint_wingull_bar t_q16 i32 desktop_preview.hydro 550 1 3 0 4 6
-// @hydro-local paint_wingull_bar a_top u32 desktop_preview.hydro 551 1 4 0 4 6
-// @hydro-local paint_wingull_bar a_bot u32 desktop_preview.hydro 552 1 3 0 4 6
-// @hydro-local paint_wingull_bar r types.Rect desktop_preview.hydro 553 0 0 16 16 2
-// @hydro-local paint_wingull_bar font_pt i32 desktop_preview.hydro 558 1 3 0 4 6
-// @hydro-local paint_wingull_bar tcfg MiniTextCfg desktop_preview.hydro 559 0 0 32 16 2
-// @hydro-local paint_wingull_bar pad_x i32 desktop_preview.hydro 566 1 4 0 4 6
-// @hydro-local paint_wingull_bar kbuf [8]u8 desktop_preview.hydro 575 0 0 48 8 2
+// @hydro-local paint_wingull_bar t_q16 i32 desktop_preview.hydro 550 0 0 56 4 2
+// @hydro-local paint_wingull_bar a_top u32 desktop_preview.hydro 551 1 3 0 4 6
+// @hydro-local paint_wingull_bar a_bot u32 desktop_preview.hydro 552 0 0 64 4 2
+// @hydro-local paint_wingull_bar r types.Rect desktop_preview.hydro 553 0 0 144 16 2
+// @hydro-local paint_wingull_bar font_pt i32 desktop_preview.hydro 558 0 0 72 4 2
+// @hydro-local paint_wingull_bar tcfg MiniTextCfg desktop_preview.hydro 559 0 0 160 16 2
+// @hydro-local paint_wingull_bar pad_x i32 desktop_preview.hydro 566 0 0 80 4 2
+// @hydro-local paint_wingull_bar kbuf [8]u8 desktop_preview.hydro 575 0 0 88 8 2
 // @hydro-local paint_wingull_bar lvl u32 desktop_preview.hydro 576 1 1 0 4 6
 // @hydro-local paint_wingull_bar klen u64 desktop_preview.hydro 577 1 1 0 8 6
-// @hydro-local paint_wingull_bar isz i32 desktop_preview.hydro 586 1 1 0 4 6
-// @hydro-local paint_wingull_bar igap i32 desktop_preview.hydro 587 0 0 56 4 2
-// @hydro-local paint_wingull_bar iy i32 desktop_preview.hydro 588 1 3 0 4 6
-// @hydro-local paint_wingull_bar ix2 i32 desktop_preview.hydro 589 0 0 64 4 2
-// @hydro-local paint_wingull_bar ix1 i32 desktop_preview.hydro 590 0 0 72 4 2
-// @hydro-local paint_wingull_bar ix0 i32 desktop_preview.hydro 591 0 0 80 4 2
-// @hydro-local paint_wingull_bar icon_fg u32 desktop_preview.hydro 592 0 0 88 4 2
-// @hydro-local paint_wingull_bar fb_c u32 desktop_preview.hydro 593 1 4 0 4 6
+// @hydro-local paint_wingull_bar isz i32 desktop_preview.hydro 586 0 0 96 4 2
+// @hydro-local paint_wingull_bar igap i32 desktop_preview.hydro 587 0 0 104 4 2
+// @hydro-local paint_wingull_bar iy i32 desktop_preview.hydro 588 0 0 112 4 2
+// @hydro-local paint_wingull_bar ix2 i32 desktop_preview.hydro 589 0 0 120 4 2
+// @hydro-local paint_wingull_bar ix1 i32 desktop_preview.hydro 590 0 0 128 4 2
+// @hydro-local paint_wingull_bar ix0 i32 desktop_preview.hydro 591 0 0 136 4 2
+// @hydro-local paint_wingull_bar icon_fg u32 desktop_preview.hydro 592 1 3 0 4 6
+// @hydro-local paint_wingull_bar fb_c u32 desktop_preview.hydro 593 1 1 0 4 6
 // @loc desktop_preview.hydro:538
 align 4
 paint_wingull_bar:
@@ -4445,14 +4446,12 @@ paint_wingull_bar:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l10: u8[16], l12: u8[16], l14: u64, l18: u64, l20: u64, l21: u64, l22: u64, l23: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l4: u64, l5: u64, l7: u64, l9: u64, l11: u64, l13: u64, l14: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l10: u8[16], l12: u8[16]), outargs 48, align 16
 			r_s0 := a0
-			t0 := a1
-			t0:32 := t0:32
-			mem64[stack + frame.l1] = t0
+			r_s4:32 := a1:32
 			// @loc desktop_preview.hydro:539
 			t0 = mem64[r_s0 + 8]
-			mem64[stack + frame.l2] = t0
+			r_s2 := t0
 			// @loc desktop_preview.hydro:540
 			t0 = mem64[r_s0 + 16]
 			r_s1 := t0
@@ -4491,9 +4490,9 @@ paint_wingull_bar:
 			end
 			t0 = mem64[stack + frame.e0]
 			.L101:
-			r_s4 := t0
+			mem64[stack + frame.l4] = t0
 			// @loc desktop_preview.hydro:542
-			r_s2 := r_s4
+			mem64[stack + frame.l5] = t0
 			// @loc desktop_preview.hydro:543
 			t0 = mem8[r_s1 + 4]
 			if t0 == 4 then
@@ -4506,7 +4505,7 @@ paint_wingull_bar:
 					r_s3 = 25600
 				end
 				// @loc desktop_preview.hydro:546
-				t0 := r_s4
+				t0 = mem64[stack + frame.l4]
 				mem64[stack + frame.e0] = t0
 				t0 := r_s3
 				t1 := t0
@@ -4520,7 +4519,7 @@ paint_wingull_bar:
 				invoke math.divide_unsigned_64
 				t0 := r0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l5] = t0
 			end
 			// @loc desktop_preview.hydro:548
 			t0 = smem32[r_s0 + 40]
@@ -4555,18 +4554,20 @@ paint_wingull_bar:
 			t0 = mem64[stack + frame.e0]
 			.L102:
 			mem64[stack + frame.e0] = t0
-			if r_s2 <s 10 then
+			t0 = mem64[stack + frame.l5]
+			if t0 <s 10 then
 				t0 = 10
 				goto .L103
 			end
-			t0 = mem64[stack + frame.e0]
-			if r_s2 >s t0 then
+			t0 = mem64[stack + frame.l5]
+			t1 = mem64[stack + frame.e0]
+			if t0 >s t1 then
 				t0 = mem64[stack + frame.e0]
 				goto .L103
 			end
-			t0 := r_s2
+			t0 = mem64[stack + frame.l5]
 			.L103:
-			r_s2 := t0
+			mem64[stack + frame.l5] = t0
 			// @loc desktop_preview.hydro:550
 			t0 = smem32[r_s1 + 64]
 			mem64[stack + frame.e0] = t0
@@ -4582,25 +4583,53 @@ paint_wingull_bar:
 			end
 			t0 = mem64[stack + frame.e0]
 			.L104:
-			r_s3 := t0
+			mem64[stack + frame.l7] = t0
 			// @loc desktop_preview.hydro:551
-			a0 = 255
-			a1 = 88
-			a2 := r_s3
-			invoke lerp_i32
+			a0 := t0
+			a1 = 0
+			movi @a2, 65536
+			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			t0:32 := t0:32
-			r_s4 := t0
-			// @loc desktop_preview.hydro:552
-			a0 = 255
-			a1 = 10
-			a2 := r_s3
-			invoke lerp_i32
-			t0 := r0
+			mem64[stack + frame.e0] = t0
+			movi @t0, 18446744073709551449
+			mem64[stack + frame.e1] = t0
+			t0 = mem64[stack + frame.e0]
+			t1 := t0
+			t0 = mem64[stack + frame.e1]
+			t0 *= t1
+			t1 = 32768
+			t0 += t1
+			t0 >>>= 16
 			t0 = sext32(t0)
+			t0 += 255
+			t0 = sext32(t0)
+			.L105:
 			t0:32 := t0:32
 			r_s3 := t0
+			// @loc desktop_preview.hydro:552
+			a0 = mem64[stack + frame.l7]
+			a1 = 0
+			movi @a2, 65536
+			invoke i32_clamp
+			t0 := r0
+			t0 = sext32(t0)
+			mem64[stack + frame.e0] = t0
+			movi @t0, 18446744073709551371
+			mem64[stack + frame.e1] = t0
+			t0 = mem64[stack + frame.e0]
+			t1 := t0
+			t0 = mem64[stack + frame.e1]
+			t0 *= t1
+			t1 = 32768
+			t0 += t1
+			t0 >>>= 16
+			t0 = sext32(t0)
+			t0 += 255
+			t0 = sext32(t0)
+			.L106:
+			t0:32 := t0:32
+			mem64[stack + frame.l9] = t0
 			// @loc desktop_preview.hydro:553
 			// @loc desktop_preview.hydro:554
 			addr_stack @t0, frame.l10
@@ -4628,63 +4657,46 @@ paint_wingull_bar:
 			t0 = mem64[stack + frame.e0]
 			t0 += 12
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l5]
 			mem32[t1] = t0
-			.L105:
+			.L107:
 			// @loc desktop_preview.hydro:555
-			t0 = mem64[stack + frame.l2]
+			t0 := r_s2
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l10
 			mem64[stack + frame.e1] = t0
 			t0 = 0
 			mem64[stack + frame.e2] = t0
-			t0 := r_s4
-			t0 <<= 24
-			t0:32 := t0:32
+			t0 := r_s3
+			t0:32 <<= 24
 			mem64[stack + frame.e3] = t0
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e4] = t0
 			t0 = mem64[stack + frame.e3]
 			if t0 == 0 then
 				t0 = 0
-				goto .L106
+				goto .L108
 			end
 			t0 = mem64[stack + frame.e4]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.e3]
-				goto .L106
+				goto .L108
 			end
 			a0 = mem64[stack + frame.e3]
 			t0 = mem64[stack + frame.e4]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L106:
+			t0:32 := r0:32
+			.L108:
 			mem64[stack + frame.e3] = t0
-			t0 := r_s3
-			t0 <<= 24
-			t0:32 := t0:32
+			t0 = mem64[stack + frame.l9]
+			t0:32 <<= 24
 			mem64[stack + frame.e4] = t0
 			t0 = mem8[r_s0 + 76]
-			mem64[stack + frame.e5] = t0
-			t0 = mem64[stack + frame.e4]
-			if t0 == 0 then
-				t0 = 0
-				goto .L107
-			end
-			t0 = mem64[stack + frame.e5]
-			if t0 == 255 then
-				t0 = mem64[stack + frame.e4]
-				goto .L107
-			end
-			a0 = mem64[stack + frame.e4]
-			t0 = mem64[stack + frame.e5]
 			a1 := t0
-			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L107:
+			a0 = mem64[stack + frame.e4]
+			invoke apply_op
+			t0:32 := r0:32
 			mem64[stack + frame.e4] = t0
 			t0 = 0
 			if_abi win64_x64
@@ -4708,7 +4720,7 @@ paint_wingull_bar:
 			end
 			invoke draw_box
 			// @loc desktop_preview.hydro:558
-			t0 := r_s2
+			t0 = mem64[stack + frame.l5]
 			t0 <<= 6
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
@@ -4723,10 +4735,10 @@ paint_wingull_bar:
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = 1
-				goto .L108
+				goto .L109
 			end
 			t0 = mem64[stack + frame.e1]
-			.L108:
+			.L109:
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			if t1 == 0 then
@@ -4734,54 +4746,48 @@ paint_wingull_bar:
 			else
 				if_arch x86
 					cmp @t1, -1
-					je .L109
+					je .L110
 					mov rax, @t0
 					cqo
 					idiv @t1
 					mov @t0, rax
-					jmp .L110
-					.L109:
-					neg @t0
+					jmp .L111
 					.L110:
+					neg @t0
+					.L111:
 				elseif_arch aarch64
 					sdiv @t0, @t0, @t1
 				end
 			end
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
-			if t0 <s 8 then
-				t0 = 8
-				goto .L111
-			end
-			t0 = mem64[stack + frame.e0]
-			if t0 >s 15 then
-				t0 = 15
-				goto .L111
-			end
-			t0 = mem64[stack + frame.e0]
-			.L111:
-			r_s3 := t0
+			t0 = 8
+			mem64[stack + frame.e1] = t0
+			a2 = 15
+			a0 = mem64[stack + frame.e0]
+			a1 = mem64[stack + frame.e1]
+			invoke i32_clamp
+			t0 := r0
+			t0 = sext32(t0)
+			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:559
 			addr_stack @t0, frame.l12
 			mem64[stack + frame.e0] = t0
-			a0 := r_s3
+			t0 = 8
+			mem64[stack + frame.e1] = t0
+			a0 = mem64[stack + frame.l11]
 			t0 = mem32[r_s0 + 48]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
 			t0 = sext32(t0)
-			mem64[stack + frame.e1] = t0
-			t0 = 8
-			t1 = mem64[stack + frame.e1]
-			if t0 >s t1 then
-				t0 = 8
-				goto .L112
-			end
-			t0 = mem64[stack + frame.e1]
-			.L112:
+			a1 := t0
+			a0 = mem64[stack + frame.e1]
+			invoke i32_max
+			t0 := r0
+			t0 = sext32(t0)
 			t0:32 := t0:32
-			t0 <<= 6
-			t0:32 := t0:32
+			t0:32 <<= 6
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			t0 = 2
@@ -4793,8 +4799,7 @@ paint_wingull_bar:
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
@@ -4814,7 +4819,7 @@ paint_wingull_bar:
 			t0 = 5
 			mem64[stack + frame.e0] = t0
 			a0 = 6
-			a1 = mem64[stack + frame.l1]
+			a1 := r_s4
 			invoke math.scale_q16
 			t0 := r0
 			t0 = sext32(t0)
@@ -4823,12 +4828,13 @@ paint_wingull_bar:
 			invoke i32_max
 			t0 := r0
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:569
 			addr_stack @t0, frame.l10
 			mem64[stack + frame.e0] = t0
 			t0 = smem32[r_s0 + 28]
-			t0 += r_s4
+			t1 = mem64[stack + frame.l13]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e1] = t0
 			t0 = smem32[r_s0 + 32]
@@ -4856,7 +4862,7 @@ paint_wingull_bar:
 			end
 			t0 = sext32(t0)
 			mem64[stack + frame.e3] = t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l5]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -4874,7 +4880,7 @@ paint_wingull_bar:
 			a0 := t0
 			addr_stack @t0, frame.l10
 			a1 := t0
-			addr.near @t0, _hstr_3034
+			addr @t0, _hstr_3034
 			a2 := t0
 			a3 = 12
 			addr_stack @t0, frame.l12
@@ -4945,7 +4951,7 @@ paint_wingull_bar:
 				t0 = smem32[r_s0 + 36]
 				t0 >>>= 1
 				mem64[stack + frame.e3] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l5]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -5031,7 +5037,7 @@ paint_wingull_bar:
 				end
 				t0 = sext32(t0)
 				mem64[stack + frame.e3] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l5]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -5049,7 +5055,7 @@ paint_wingull_bar:
 				a0 := t0
 				addr_stack @t0, frame.l10
 				a1 := t0
-				addr.near @t0, _hstr_3131
+				addr @t0, _hstr_3131
 				a2 := t0
 				a3 = 5
 				addr_stack @t0, frame.l12
@@ -5063,7 +5069,7 @@ paint_wingull_bar:
 				invoke draw_text_line
 			end
 			// @loc desktop_preview.hydro:586
-			t0 := r_s2
+			t0 = mem64[stack + frame.l5]
 			t1 = 68
 			t0 *= t1
 			t0 = sext32(t0)
@@ -5094,11 +5100,11 @@ paint_wingull_bar:
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l17] = t0
 			// @loc desktop_preview.hydro:587
 			t0 = 3
 			mem64[stack + frame.e0] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l17]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -5126,34 +5132,39 @@ paint_wingull_bar:
 			// @loc desktop_preview.hydro:588
 			t0 = smem32[r_s0 + 32]
 			mem64[stack + frame.e0] = t0
-			t0 := r_s2
-			t0 -= r_s1
+			t0 = mem64[stack + frame.l5]
+			t1 = mem64[stack + frame.l17]
+			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l19] = t0
 			// @loc desktop_preview.hydro:589
 			t0 = smem32[r_s0 + 28]
 			t1 = smem32[r_s0 + 36]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s4
+			t1 = mem64[stack + frame.l13]
+			t0 -= t1
 			t0 = sext32(t0)
-			t0 -= r_s1
+			t1 = mem64[stack + frame.l17]
+			t0 -= t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l20] = t0
 			// @loc desktop_preview.hydro:590
-			t0 -= r_s1
+			t1 = mem64[stack + frame.l17]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l18]
 			t0 -= t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l21] = t0
 			// @loc desktop_preview.hydro:591
-			t0 -= r_s1
+			t1 = mem64[stack + frame.l17]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l18]
 			t0 -= t1
@@ -5164,24 +5175,22 @@ paint_wingull_bar:
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
-			mem64[stack + frame.l23] = t0
+			t0:32 := r0:32
+			r_s3 := t0
 			// @loc desktop_preview.hydro:593
 			movi @a0, 3439329279
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
-			r_s4 := t0
+			t0:32 := r0:32
+			r_s1 := t0
 			// @loc desktop_preview.hydro:595
 			addr_stack @t0, frame.l10
 			a0 := t0
 			a1 = mem64[stack + frame.l20]
-			a2 := r_s3
-			a3 := r_s1
-			t0 := r_s1
+			a2 = mem64[stack + frame.l19]
+			a3 = mem64[stack + frame.l17]
+			t0 = mem64[stack + frame.l17]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5193,12 +5202,12 @@ paint_wingull_bar:
 			// @loc desktop_preview.hydro:596
 			t0 = mem64[r_s0 + 8]
 			a0 := t0
-			addr.near @t0, _hstr_3217
+			addr @t0, _hstr_3217
 			a1 := t0
 			a2 = 24
 			addr_stack @t0, frame.l10
 			a3 := t0
-			t0 = mem64[stack + frame.l23]
+			t0 := r_s3
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5209,7 +5218,7 @@ paint_wingull_bar:
 			invoke draw_icon
 			t0 := r0
 			if t0 ~= 0 then
-				goto .L113
+				goto .L112
 			end
 			// @loc desktop_preview.hydro:597
 			addr_stack @t0, frame.l10
@@ -5218,12 +5227,12 @@ paint_wingull_bar:
 			t0 += 2
 			t0 = sext32(t0)
 			mem64[stack + frame.e1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l19]
 			t0 += 2
 			t0 = sext32(t0)
 			mem64[stack + frame.e2] = t0
 			a0 = 3
-			t0 := r_s1
+			t0 = mem64[stack + frame.l17]
 			t0 -= 4
 			t0 = sext32(t0)
 			a1 := t0
@@ -5232,7 +5241,7 @@ paint_wingull_bar:
 			t0 = sext32(t0)
 			mem64[stack + frame.e3] = t0
 			a0 = 3
-			t0 := r_s1
+			t0 = mem64[stack + frame.l17]
 			t0 -= 4
 			t0 = sext32(t0)
 			a1 := t0
@@ -5252,16 +5261,126 @@ paint_wingull_bar:
 			a3 = mem64[stack + frame.e3]
 			invoke set_rect
 			// @loc desktop_preview.hydro:598
-			t0 = mem64[stack + frame.l2]
+			t0 := r_s2
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l10
 			mem64[stack + frame.e1] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l17]
 			t0 >>>= 1
 			mem64[stack + frame.e2] = t0
-			t0 := r_s4
+			t0 := r_s1
 			mem64[stack + frame.e3] = t0
-			t0 := r_s4
+			t0 := r_s1
+			mem64[stack + frame.e4] = t0
+			t0 = 0
+			if_abi win64_x64
+				mov [rsp + 40], @t0
+			elseif_arch x86_64
+				mov r9, @t0
+			elseif_arch aarch64
+				mov x5, @t0
+			end
+			a0 = mem64[stack + frame.e0]
+			a1 = mem64[stack + frame.e1]
+			a2 = mem64[stack + frame.e2]
+			a3 = mem64[stack + frame.e3]
+			t0 = mem64[stack + frame.e4]
+			if_abi win64_x64
+				mov [rsp + 32], @t0
+			elseif_arch x86_64
+				mov r8, @t0
+			elseif_arch aarch64
+				mov x4, @t0
+			end
+			invoke draw_box
+			.L112:
+			// @loc desktop_preview.hydro:600
+			addr_stack @t0, frame.l10
+			a0 := t0
+			a1 = mem64[stack + frame.l21]
+			a2 = mem64[stack + frame.l19]
+			a3 = mem64[stack + frame.l17]
+			t0 = mem64[stack + frame.l17]
+			if_abi win64_x64
+				mov [rsp + 32], @t0
+			elseif_arch x86_64
+				mov r8, @t0
+			elseif_arch aarch64
+				mov x4, @t0
+			end
+			invoke set_rect
+			// @loc desktop_preview.hydro:601
+			t0 = mem64[r_s0 + 8]
+			a0 := t0
+			addr @t0, _hstr_3273
+			a1 := t0
+			a2 = 21
+			addr_stack @t0, frame.l10
+			a3 := t0
+			t0 := r_s3
+			if_abi win64_x64
+				mov [rsp + 32], @t0
+			elseif_arch x86_64
+				mov r8, @t0
+			elseif_arch aarch64
+				mov x4, @t0
+			end
+			invoke draw_icon
+			t0 := r0
+			if t0 ~= 0 then
+				goto .L113
+			end
+			// @loc desktop_preview.hydro:602
+			addr_stack @t0, frame.l10
+			mem64[stack + frame.e0] = t0
+			t0 = mem64[stack + frame.l21]
+			t0 += 2
+			t0 = sext32(t0)
+			mem64[stack + frame.e1] = t0
+			t0 = mem64[stack + frame.l19]
+			t0 += 2
+			t0 = sext32(t0)
+			mem64[stack + frame.e2] = t0
+			a0 = 3
+			t0 = mem64[stack + frame.l17]
+			t0 -= 4
+			t0 = sext32(t0)
+			a1 := t0
+			invoke i32_max
+			t0 := r0
+			t0 = sext32(t0)
+			mem64[stack + frame.e3] = t0
+			a0 = 3
+			t0 = mem64[stack + frame.l17]
+			t0 -= 4
+			t0 = sext32(t0)
+			a1 := t0
+			invoke i32_max
+			t0 := r0
+			t0 = sext32(t0)
+			if_abi win64_x64
+				mov [rsp + 32], @t0
+			elseif_arch x86_64
+				mov r8, @t0
+			elseif_arch aarch64
+				mov x4, @t0
+			end
+			a0 = mem64[stack + frame.e0]
+			a1 = mem64[stack + frame.e1]
+			a2 = mem64[stack + frame.e2]
+			a3 = mem64[stack + frame.e3]
+			invoke set_rect
+			// @loc desktop_preview.hydro:603
+			t0 := r_s2
+			mem64[stack + frame.e0] = t0
+			addr_stack @t0, frame.l10
+			mem64[stack + frame.e1] = t0
+			t0 = mem64[stack + frame.l17]
+			t0 >>>= 1
+			mem64[stack + frame.e2] = t0
+			t0 := r_s1
+			mem64[stack + frame.e3] = t0
+			t0 := r_s1
 			mem64[stack + frame.e4] = t0
 			t0 = 0
 			if_abi win64_x64
@@ -5285,13 +5404,13 @@ paint_wingull_bar:
 			end
 			invoke draw_box
 			.L113:
-			// @loc desktop_preview.hydro:600
+			// @loc desktop_preview.hydro:605
 			addr_stack @t0, frame.l10
 			a0 := t0
-			a1 = mem64[stack + frame.l21]
-			a2 := r_s3
-			a3 := r_s1
-			t0 := r_s1
+			a1 = mem64[stack + frame.l22]
+			a2 = mem64[stack + frame.l19]
+			a3 = mem64[stack + frame.l17]
+			t0 = mem64[stack + frame.l17]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5300,15 +5419,15 @@ paint_wingull_bar:
 				mov x4, @t0
 			end
 			invoke set_rect
-			// @loc desktop_preview.hydro:601
+			// @loc desktop_preview.hydro:606
 			t0 = mem64[r_s0 + 8]
 			a0 := t0
-			addr.near @t0, _hstr_3273
+			addr @t0, _hstr_3329
 			a1 := t0
-			a2 = 21
+			a2 = 22
 			addr_stack @t0, frame.l10
 			a3 := t0
-			t0 = mem64[stack + frame.l23]
+			t0 := r_s3
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5321,116 +5440,6 @@ paint_wingull_bar:
 			if t0 ~= 0 then
 				goto .L114
 			end
-			// @loc desktop_preview.hydro:602
-			addr_stack @t0, frame.l10
-			mem64[stack + frame.e0] = t0
-			t0 = mem64[stack + frame.l21]
-			t0 += 2
-			t0 = sext32(t0)
-			mem64[stack + frame.e1] = t0
-			t0 := r_s3
-			t0 += 2
-			t0 = sext32(t0)
-			mem64[stack + frame.e2] = t0
-			a0 = 3
-			t0 := r_s1
-			t0 -= 4
-			t0 = sext32(t0)
-			a1 := t0
-			invoke i32_max
-			t0 := r0
-			t0 = sext32(t0)
-			mem64[stack + frame.e3] = t0
-			a0 = 3
-			t0 := r_s1
-			t0 -= 4
-			t0 = sext32(t0)
-			a1 := t0
-			invoke i32_max
-			t0 := r0
-			t0 = sext32(t0)
-			if_abi win64_x64
-				mov [rsp + 32], @t0
-			elseif_arch x86_64
-				mov r8, @t0
-			elseif_arch aarch64
-				mov x4, @t0
-			end
-			a0 = mem64[stack + frame.e0]
-			a1 = mem64[stack + frame.e1]
-			a2 = mem64[stack + frame.e2]
-			a3 = mem64[stack + frame.e3]
-			invoke set_rect
-			// @loc desktop_preview.hydro:603
-			t0 = mem64[stack + frame.l2]
-			mem64[stack + frame.e0] = t0
-			addr_stack @t0, frame.l10
-			mem64[stack + frame.e1] = t0
-			t0 := r_s1
-			t0 >>>= 1
-			mem64[stack + frame.e2] = t0
-			t0 := r_s4
-			mem64[stack + frame.e3] = t0
-			t0 := r_s4
-			mem64[stack + frame.e4] = t0
-			t0 = 0
-			if_abi win64_x64
-				mov [rsp + 40], @t0
-			elseif_arch x86_64
-				mov r9, @t0
-			elseif_arch aarch64
-				mov x5, @t0
-			end
-			a0 = mem64[stack + frame.e0]
-			a1 = mem64[stack + frame.e1]
-			a2 = mem64[stack + frame.e2]
-			a3 = mem64[stack + frame.e3]
-			t0 = mem64[stack + frame.e4]
-			if_abi win64_x64
-				mov [rsp + 32], @t0
-			elseif_arch x86_64
-				mov r8, @t0
-			elseif_arch aarch64
-				mov x4, @t0
-			end
-			invoke draw_box
-			.L114:
-			// @loc desktop_preview.hydro:605
-			addr_stack @t0, frame.l10
-			a0 := t0
-			a1 = mem64[stack + frame.l22]
-			a2 := r_s3
-			a3 := r_s1
-			t0 := r_s1
-			if_abi win64_x64
-				mov [rsp + 32], @t0
-			elseif_arch x86_64
-				mov r8, @t0
-			elseif_arch aarch64
-				mov x4, @t0
-			end
-			invoke set_rect
-			// @loc desktop_preview.hydro:606
-			t0 = mem64[r_s0 + 8]
-			a0 := t0
-			addr.near @t0, _hstr_3329
-			a1 := t0
-			a2 = 22
-			addr_stack @t0, frame.l10
-			a3 := t0
-			t0 = mem64[stack + frame.l23]
-			if_abi win64_x64
-				mov [rsp + 32], @t0
-			elseif_arch x86_64
-				mov r8, @t0
-			elseif_arch aarch64
-				mov x4, @t0
-			end
-			invoke draw_icon
-			t0 := r0
-			if t0 ~= 0 then
-				goto .L115
-			end
 			// @loc desktop_preview.hydro:607
 			addr_stack @t0, frame.l10
 			mem64[stack + frame.e0] = t0
@@ -5438,12 +5447,12 @@ paint_wingull_bar:
 			t0 += 2
 			t0 = sext32(t0)
 			mem64[stack + frame.e1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l19]
 			t0 += 2
 			t0 = sext32(t0)
 			mem64[stack + frame.e2] = t0
 			a0 = 3
-			t0 := r_s1
+			t0 = mem64[stack + frame.l17]
 			t0 -= 4
 			t0 = sext32(t0)
 			a1 := t0
@@ -5452,7 +5461,7 @@ paint_wingull_bar:
 			t0 = sext32(t0)
 			mem64[stack + frame.e3] = t0
 			a0 = 3
-			t0 := r_s1
+			t0 = mem64[stack + frame.l17]
 			t0 -= 4
 			t0 = sext32(t0)
 			a1 := t0
@@ -5472,12 +5481,12 @@ paint_wingull_bar:
 			a3 = mem64[stack + frame.e3]
 			invoke set_rect
 			// @loc desktop_preview.hydro:608
-			a0 = mem64[stack + frame.l2]
+			a0 := r_s2
 			addr_stack @t0, frame.l10
 			a1 := t0
 			a2 = 2
-			a3 := r_s4
-			t0 := r_s4
+			a3 := r_s1
+			t0 := r_s1
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5494,91 +5503,92 @@ paint_wingull_bar:
 				mov x5, @t0
 			end
 			invoke draw_box
-			.L115:
+			.L114:
 			// @loc desktop_preview.hydro:611
-			r0 := r_s2
+			t0 = mem64[stack + frame.l5]
+			r0 := t0
 			.L100:
 		end
 		ret
 	end
 
-// @hydro-local paint_csd_window pc const*PreviewCtx desktop_preview.hydro 615 1 2 0 8 7
-// @hydro-local paint_csd_window w const*MiniWinSpec desktop_preview.hydro 615 1 1 0 8 7
-// @hydro-local paint_csd_window s const*types.PaintContext desktop_preview.hydro 617 1 3 0 8 6
-// @hydro-local paint_csd_window dark bool desktop_preview.hydro 618 0 0 0 1 2
-// @hydro-local paint_csd_window body_c u32 desktop_preview.hydro 620 1 0 0 4 6
+// @hydro-local paint_csd_window pc const*PreviewCtx desktop_preview.hydro 615 1 1 0 8 7
+// @hydro-local paint_csd_window w const*MiniWinSpec desktop_preview.hydro 615 1 0 0 8 7
+// @hydro-local paint_csd_window s const*types.PaintContext desktop_preview.hydro 617 1 2 0 8 6
+// @hydro-local paint_csd_window dark bool desktop_preview.hydro 618 0 0 40 1 2
+// @hydro-local paint_csd_window body_c u32 desktop_preview.hydro 620 1 3 0 4 6
 // @hydro-local paint_csd_window hdr_top u32 desktop_preview.hydro 621 1 4 0 4 6
-// @hydro-local paint_csd_window hdr_bot u32 desktop_preview.hydro 622 0 0 8 4 2
-// @hydro-local paint_csd_window side_c u32 desktop_preview.hydro 623 0 0 16 4 2
-// @hydro-local paint_csd_window bdr_c u32 desktop_preview.hydro 624 0 0 24 4 2
-// @hydro-local paint_csd_window div_c u32 desktop_preview.hydro 625 0 0 32 4 2
-// @hydro-local paint_csd_window title_c u32 desktop_preview.hydro 626 0 0 40 4 2
-// @hydro-local paint_csd_window skel_c u32 desktop_preview.hydro 627 0 0 48 4 2
-// @hydro-local paint_csd_window skel2_c u32 desktop_preview.hydro 628 0 0 56 4 2
-// @hydro-local paint_csd_window ctrl_c u32 desktop_preview.hydro 629 0 0 64 4 2
-// @hydro-local paint_csd_window ac500 u32 desktop_preview.hydro 671 0 0 72 4 2
-// @hydro-local paint_csd_window ac700 u32 desktop_preview.hydro 672 0 0 80 4 2
-// @hydro-local paint_csd_window ac_bg u32 desktop_preview.hydro 673 0 0 88 4 2
-// @hydro-local paint_csd_window ac_on u32 desktop_preview.hydro 674 0 0 96 4 2
-// @hydro-local paint_csd_window r types.Rect desktop_preview.hydro 677 0 0 104 16 2
-// @hydro-local paint_csd_window hh i32 desktop_preview.hydro 683 0 0 120 4 2
-// @hydro-local paint_csd_window dot_lo i32 desktop_preview.hydro 690 1 0 0 4 6
-// @hydro-local paint_csd_window dot_hi i32 desktop_preview.hydro 691 1 4 0 4 6
-// @hydro-local paint_csd_window dot_d i32 desktop_preview.hydro 693 1 4 0 4 6
-// @hydro-local paint_csd_window dot_gap i32 desktop_preview.hydro 694 0 0 128 4 2
-// @hydro-local paint_csd_window cluster_w i32 desktop_preview.hydro 695 0 0 136 4 2
-// @hydro-local paint_csd_window btn_pad i32 desktop_preview.hydro 696 0 0 144 4 2
-// @hydro-local paint_csd_window btn_y i32 desktop_preview.hydro 697 0 0 152 4 2
-// @hydro-local paint_csd_window cluster_x i32 desktop_preview.hydro 698 0 0 160 4 2
-// @hydro-local paint_csd_window slot u64 desktop_preview.hydro 702 0 0 168 8 0
-// @hydro-local paint_csd_window btn u8 desktop_preview.hydro 703 0 0 176 1 2
-// @hydro-local paint_csd_window d_fill u32 desktop_preview.hydro 704 0 0 184 4 2
-// @hydro-local paint_csd_window d_rim u32 desktop_preview.hydro 705 1 0 0 4 6
-// @hydro-local paint_csd_window dx i32 desktop_preview.hydro 721 0 0 192 4 2
-// @hydro-local paint_csd_window df u32 desktop_preview.hydro 723 0 0 200 4 2
-// @hydro-local paint_csd_window t_pt i32 desktop_preview.hydro 732 1 0 0 4 6
-// @hydro-local paint_csd_window tcfg MiniTextCfg desktop_preview.hydro 733 0 0 208 16 2
-// @hydro-local paint_csd_window title_inset i32 desktop_preview.hydro 740 1 0 0 4 6
-// @hydro-local paint_csd_window bx i32 desktop_preview.hydro 747 0 0 224 4 2
-// @hydro-local paint_csd_window by i32 desktop_preview.hydro 748 0 0 232 4 2
-// @hydro-local paint_csd_window bw i32 desktop_preview.hydro 749 0 0 240 4 2
-// @hydro-local paint_csd_window bh i32 desktop_preview.hydro 750 0 0 248 4 2
-// @hydro-local paint_csd_window pad i32 desktop_preview.hydro 753 1 4 0 4 6
-// @hydro-local paint_csd_window bar_h i32 desktop_preview.hydro 754 1 0 0 4 6
-// @hydro-local paint_csd_window rx i32 desktop_preview.hydro 757 0 0 256 4 2
-// @hydro-local paint_csd_window rw i32 desktop_preview.hydro 758 0 0 264 4 2
-// @hydro-local paint_csd_window cx i32 desktop_preview.hydro 771 0 0 272 4 2
-// @hydro-local paint_csd_window cw i32 desktop_preview.hydro 772 0 0 280 4 2
-// @hydro-local paint_csd_window cy i32 desktop_preview.hydro 773 0 0 288 4 2
-// @hydro-local paint_csd_window body_pt i32 desktop_preview.hydro 775 0 0 296 4 2
-// @hydro-local paint_csd_window line_h i32 desktop_preview.hydro 776 0 0 304 4 2
-// @hydro-local paint_csd_window li u64 desktop_preview.hydro 792 0 0 312 8 0
-// @hydro-local paint_csd_window lw i32 desktop_preview.hydro 794 0 0 320 4 2
-// @hydro-local paint_csd_window dbtn_h i32 desktop_preview.hydro 802 0 0 328 4 2
-// @hydro-local paint_csd_window dbtn_w i32 desktop_preview.hydro 803 0 0 336 4 2
-// @hydro-local paint_csd_window dbtn_x i32 desktop_preview.hydro 804 0 0 344 4 2
-// @hydro-local paint_csd_window dbtn_y i32 desktop_preview.hydro 805 0 0 352 4 2
-// @hydro-local paint_csd_window sb_w i32 desktop_preview.hydro 819 0 0 360 4 2
-// @hydro-local paint_csd_window row_h i32 desktop_preview.hydro 826 0 0 368 4 2
-// @hydro-local paint_csd_window rpad i32 desktop_preview.hydro 827 0 0 376 4 2
-// @hydro-local paint_csd_window ry0 i32 desktop_preview.hydro 828 0 0 384 4 2
-// @hydro-local paint_csd_window ri u64 desktop_preview.hydro 837 0 0 392 8 0
-// @hydro-local paint_csd_window ry i32 desktop_preview.hydro 838 0 0 400 4 2
-// @hydro-local paint_csd_window rw_s i32 desktop_preview.hydro 840 0 0 408 4 2
-// @hydro-local paint_csd_window px i32 desktop_preview.hydro 848 0 0 416 4 2
-// @hydro-local paint_csd_window pw i32 desktop_preview.hydro 849 0 0 424 4 2
-// @hydro-local paint_csd_window py i32 desktop_preview.hydro 850 0 0 432 4 2
-// @hydro-local paint_csd_window sbtn_h i32 desktop_preview.hydro 861 0 0 440 4 2
-// @hydro-local paint_csd_window sbtn_w i32 desktop_preview.hydro 862 0 0 448 4 2
-// @hydro-local paint_csd_window sbtn_x i32 desktop_preview.hydro 863 0 0 456 4 2
-// @hydro-local paint_csd_window sbtn_y i32 desktop_preview.hydro 864 0 0 464 4 2
-// @hydro-local paint_csd_window sw_h i32 desktop_preview.hydro 866 1 1 0 4 6
-// @hydro-local paint_csd_window sw_w i32 desktop_preview.hydro 867 0 0 472 4 2
-// @hydro-local paint_csd_window sw_top_min i32 desktop_preview.hydro 868 0 0 480 4 2
-// @hydro-local paint_csd_window sw_space i32 desktop_preview.hydro 869 0 0 488 4 2
-// @hydro-local paint_csd_window sw_y i32 desktop_preview.hydro 870 0 0 496 4 2
-// @hydro-local paint_csd_window sw_x i32 desktop_preview.hydro 874 0 0 504 4 2
-// @hydro-local paint_csd_window knob_d i32 desktop_preview.hydro 877 1 0 0 4 6
+// @hydro-local paint_csd_window hdr_bot u32 desktop_preview.hydro 622 0 0 48 4 2
+// @hydro-local paint_csd_window side_c u32 desktop_preview.hydro 623 0 0 56 4 2
+// @hydro-local paint_csd_window bdr_c u32 desktop_preview.hydro 624 0 0 64 4 2
+// @hydro-local paint_csd_window div_c u32 desktop_preview.hydro 625 0 0 72 4 2
+// @hydro-local paint_csd_window title_c u32 desktop_preview.hydro 626 0 0 80 4 2
+// @hydro-local paint_csd_window skel_c u32 desktop_preview.hydro 627 0 0 88 4 2
+// @hydro-local paint_csd_window skel2_c u32 desktop_preview.hydro 628 0 0 96 4 2
+// @hydro-local paint_csd_window ctrl_c u32 desktop_preview.hydro 629 0 0 104 4 2
+// @hydro-local paint_csd_window ac500 u32 desktop_preview.hydro 671 0 0 112 4 2
+// @hydro-local paint_csd_window ac700 u32 desktop_preview.hydro 672 0 0 120 4 2
+// @hydro-local paint_csd_window ac_bg u32 desktop_preview.hydro 673 0 0 128 4 2
+// @hydro-local paint_csd_window ac_on u32 desktop_preview.hydro 674 0 0 136 4 2
+// @hydro-local paint_csd_window r types.Rect desktop_preview.hydro 677 0 0 560 16 2
+// @hydro-local paint_csd_window hh i32 desktop_preview.hydro 683 0 0 144 4 2
+// @hydro-local paint_csd_window dot_lo i32 desktop_preview.hydro 690 0 0 152 4 2
+// @hydro-local paint_csd_window dot_hi i32 desktop_preview.hydro 691 0 0 160 4 2
+// @hydro-local paint_csd_window dot_d i32 desktop_preview.hydro 693 0 0 168 4 2
+// @hydro-local paint_csd_window dot_gap i32 desktop_preview.hydro 694 0 0 176 4 2
+// @hydro-local paint_csd_window cluster_w i32 desktop_preview.hydro 695 0 0 184 4 2
+// @hydro-local paint_csd_window btn_pad i32 desktop_preview.hydro 696 0 0 192 4 2
+// @hydro-local paint_csd_window btn_y i32 desktop_preview.hydro 697 0 0 200 4 2
+// @hydro-local paint_csd_window cluster_x i32 desktop_preview.hydro 698 0 0 208 4 2
+// @hydro-local paint_csd_window slot u64 desktop_preview.hydro 702 0 0 216 8 0
+// @hydro-local paint_csd_window btn u8 desktop_preview.hydro 703 0 0 224 1 2
+// @hydro-local paint_csd_window d_fill u32 desktop_preview.hydro 704 1 4 0 4 6
+// @hydro-local paint_csd_window d_rim u32 desktop_preview.hydro 705 1 3 0 4 6
+// @hydro-local paint_csd_window dx i32 desktop_preview.hydro 721 0 0 232 4 2
+// @hydro-local paint_csd_window df u32 desktop_preview.hydro 723 1 4 0 4 6
+// @hydro-local paint_csd_window t_pt i32 desktop_preview.hydro 732 0 0 240 4 2
+// @hydro-local paint_csd_window tcfg MiniTextCfg desktop_preview.hydro 733 0 0 576 16 2
+// @hydro-local paint_csd_window title_inset i32 desktop_preview.hydro 740 0 0 248 4 2
+// @hydro-local paint_csd_window bx i32 desktop_preview.hydro 747 0 0 256 4 2
+// @hydro-local paint_csd_window by i32 desktop_preview.hydro 748 0 0 264 4 2
+// @hydro-local paint_csd_window bw i32 desktop_preview.hydro 749 0 0 272 4 2
+// @hydro-local paint_csd_window bh i32 desktop_preview.hydro 750 0 0 280 4 2
+// @hydro-local paint_csd_window pad i32 desktop_preview.hydro 753 0 0 288 4 2
+// @hydro-local paint_csd_window bar_h i32 desktop_preview.hydro 754 0 0 296 4 2
+// @hydro-local paint_csd_window rx i32 desktop_preview.hydro 757 0 0 304 4 2
+// @hydro-local paint_csd_window rw i32 desktop_preview.hydro 758 0 0 312 4 2
+// @hydro-local paint_csd_window cx i32 desktop_preview.hydro 771 0 0 320 4 2
+// @hydro-local paint_csd_window cw i32 desktop_preview.hydro 772 0 0 328 4 2
+// @hydro-local paint_csd_window cy i32 desktop_preview.hydro 773 0 0 336 4 2
+// @hydro-local paint_csd_window body_pt i32 desktop_preview.hydro 775 0 0 344 4 2
+// @hydro-local paint_csd_window line_h i32 desktop_preview.hydro 776 0 0 352 4 2
+// @hydro-local paint_csd_window li u64 desktop_preview.hydro 792 1 3 0 8 4
+// @hydro-local paint_csd_window lw i32 desktop_preview.hydro 794 0 0 360 4 2
+// @hydro-local paint_csd_window dbtn_h i32 desktop_preview.hydro 802 0 0 368 4 2
+// @hydro-local paint_csd_window dbtn_w i32 desktop_preview.hydro 803 0 0 376 4 2
+// @hydro-local paint_csd_window dbtn_x i32 desktop_preview.hydro 804 0 0 384 4 2
+// @hydro-local paint_csd_window dbtn_y i32 desktop_preview.hydro 805 0 0 392 4 2
+// @hydro-local paint_csd_window sb_w i32 desktop_preview.hydro 819 0 0 400 4 2
+// @hydro-local paint_csd_window row_h i32 desktop_preview.hydro 826 0 0 408 4 2
+// @hydro-local paint_csd_window rpad i32 desktop_preview.hydro 827 0 0 416 4 2
+// @hydro-local paint_csd_window ry0 i32 desktop_preview.hydro 828 0 0 424 4 2
+// @hydro-local paint_csd_window ri u64 desktop_preview.hydro 837 1 3 0 8 4
+// @hydro-local paint_csd_window ry i32 desktop_preview.hydro 838 0 0 432 4 2
+// @hydro-local paint_csd_window rw_s i32 desktop_preview.hydro 840 0 0 440 4 2
+// @hydro-local paint_csd_window px i32 desktop_preview.hydro 848 0 0 448 4 2
+// @hydro-local paint_csd_window pw i32 desktop_preview.hydro 849 0 0 456 4 2
+// @hydro-local paint_csd_window py i32 desktop_preview.hydro 850 0 0 464 4 2
+// @hydro-local paint_csd_window sbtn_h i32 desktop_preview.hydro 861 0 0 472 4 2
+// @hydro-local paint_csd_window sbtn_w i32 desktop_preview.hydro 862 0 0 480 4 2
+// @hydro-local paint_csd_window sbtn_x i32 desktop_preview.hydro 863 0 0 488 4 2
+// @hydro-local paint_csd_window sbtn_y i32 desktop_preview.hydro 864 0 0 496 4 2
+// @hydro-local paint_csd_window sw_h i32 desktop_preview.hydro 866 0 0 504 4 2
+// @hydro-local paint_csd_window sw_w i32 desktop_preview.hydro 867 0 0 512 4 2
+// @hydro-local paint_csd_window sw_top_min i32 desktop_preview.hydro 868 0 0 520 4 2
+// @hydro-local paint_csd_window sw_space i32 desktop_preview.hydro 869 0 0 528 4 2
+// @hydro-local paint_csd_window sw_y i32 desktop_preview.hydro 870 0 0 536 4 2
+// @hydro-local paint_csd_window sw_x i32 desktop_preview.hydro 874 0 0 544 4 2
+// @hydro-local paint_csd_window knob_d i32 desktop_preview.hydro 877 0 0 552 4 2
 // @loc desktop_preview.hydro:615
 align 4
 paint_csd_window:
@@ -5587,26 +5597,26 @@ paint_csd_window:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u8[16], l19: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l32: u64, l33: u64, l35: u8[16], l37: u64, l38: u64, l39: u64, l40: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
-			r_s2 := a0
-			r_s1 := a1
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l3: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l32: u64, l34: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l18: u8[16], l35: u8[16]), outargs 48, align 16
+			r_s1 := a0
+			r_s0 := a1
 			// @loc desktop_preview.hydro:616
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			if t0 <s 24 then
-				goto .L118
-			end
-			t0 = smem32[r_s1 + 12]
-			if t0 >=s 20 then
 				goto .L117
 			end
-			.L118:
-			goto .L116
+			t0 = smem32[r_s0 + 12]
+			if t0 >=s 20 then
+				goto .L116
+			end
 			.L117:
+			goto .L115
+			.L116:
 			// @loc desktop_preview.hydro:617
-			t0 = mem64[r_s2 + 8]
-			r_s3 := t0
+			t0 = mem64[r_s1 + 8]
+			r_s2 := t0
 			// @loc desktop_preview.hydro:618
-			t0 = mem8[r_s1 + 29]
+			t0 = mem8[r_s0 + 29]
 			t1 = 0
 			if_arch aarch64
 				cmp @t0, @t1
@@ -5617,9 +5627,9 @@ paint_csd_window:
 				movzx @t0:32, r10b
 			end
 			if t0 == 0 then
-				goto .L119
+				goto .L118
 			end
-			t0 = mem32[r_s2 + 52]
+			t0 = mem32[r_s1 + 52]
 			mem64[stack + frame.e0] = t0
 			t0 = 1
 			t0:32 := t0:32
@@ -5633,10 +5643,10 @@ paint_csd_window:
 				sete r10b
 				movzx @t0:32, r10b
 			end
-			.L119:
+			.L118:
 			mem64[stack + frame.l3] = t0
 			// @loc desktop_preview.hydro:620
-			movi @r_s0, 4293519851
+			movi @r_s3, 4293519851
 			// @loc desktop_preview.hydro:621
 			movi @r_s4, 4293125093
 			// @loc desktop_preview.hydro:622
@@ -5664,10 +5674,10 @@ paint_csd_window:
 			movi @t0, 4291086544
 			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:630
-			t0 = mem8[r_s1 + 28]
+			t0 = mem8[r_s0 + 28]
 			if t0 == 0 then
 				// @loc desktop_preview.hydro:631
-				movi @r_s0, 4293519851
+				movi @r_s3, 4293519851
 				// @loc desktop_preview.hydro:632
 				movi @r_s4, 4293717230
 				// @loc desktop_preview.hydro:633
@@ -5684,10 +5694,10 @@ paint_csd_window:
 			t0 = mem64[stack + frame.l3]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:638
-				t0 = mem8[r_s1 + 28]
+				t0 = mem8[r_s0 + 28]
 				if t0 ~= 0 then
 					// @loc desktop_preview.hydro:639
-					movi @r_s0, 4281085491
+					movi @r_s3, 4281085491
 					// @loc desktop_preview.hydro:640
 					movi @r_s4, 4280690733
 					// @loc desktop_preview.hydro:641
@@ -5710,7 +5720,7 @@ paint_csd_window:
 					mem64[stack + frame.l13] = t0
 				else
 					// @loc desktop_preview.hydro:648
-					movi @r_s0, 4280559147
+					movi @r_s3, 4280559147
 					// @loc desktop_preview.hydro:649
 					movi @r_s4, 4280230182
 					// @loc desktop_preview.hydro:650
@@ -5740,234 +5750,220 @@ paint_csd_window:
 				mem64[stack + frame.l9] = t0
 			end
 			// @loc desktop_preview.hydro:661
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
-			if r_s0 == 0 then
+			if r_s3 == 0 then
 				t0 = 0
-				goto .L120
+				goto .L119
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
-				t0 := r_s0
-				goto .L120
+				t0 := r_s3
+				goto .L119
 			end
-			a0 := r_s0
+			a0 := r_s3
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L120:
-			r_s0 := t0
+			t0:32 := r0:32
+			.L119:
+			r_s3 := t0
 			// @loc desktop_preview.hydro:662
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			if r_s4 == 0 then
 				t0 = 0
-				goto .L121
+				goto .L120
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 := r_s4
-				goto .L121
+				goto .L120
 			end
 			a0 := r_s4
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L121:
+			t0:32 := r0:32
+			.L120:
 			r_s4 := t0
 			// @loc desktop_preview.hydro:663
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l6]
 			if t0 == 0 then
 				t0 = 0
-				goto .L122
+				goto .L121
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l6]
-				goto .L122
+				goto .L121
 			end
 			a0 = mem64[stack + frame.l6]
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L122:
+			t0:32 := r0:32
+			.L121:
 			mem64[stack + frame.l6] = t0
 			// @loc desktop_preview.hydro:664
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l7]
 			if t0 == 0 then
 				t0 = 0
-				goto .L123
+				goto .L122
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l7]
-				goto .L123
+				goto .L122
 			end
 			a0 = mem64[stack + frame.l7]
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L123:
+			t0:32 := r0:32
+			.L122:
 			mem64[stack + frame.l7] = t0
 			// @loc desktop_preview.hydro:665
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l8]
 			if t0 == 0 then
 				t0 = 0
-				goto .L124
+				goto .L123
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l8]
-				goto .L124
+				goto .L123
 			end
 			a0 = mem64[stack + frame.l8]
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L124:
+			t0:32 := r0:32
+			.L123:
 			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:666
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l9]
 			if t0 == 0 then
 				t0 = 0
-				goto .L125
+				goto .L124
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l9]
-				goto .L125
+				goto .L124
 			end
 			a0 = mem64[stack + frame.l9]
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L125:
+			t0:32 := r0:32
+			.L124:
 			mem64[stack + frame.l9] = t0
 			// @loc desktop_preview.hydro:667
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l10]
 			if t0 == 0 then
 				t0 = 0
-				goto .L126
+				goto .L125
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l10]
-				goto .L126
+				goto .L125
 			end
 			a0 = mem64[stack + frame.l10]
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L126:
+			t0:32 := r0:32
+			.L125:
 			mem64[stack + frame.l10] = t0
 			// @loc desktop_preview.hydro:668
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l11]
 			if t0 == 0 then
 				t0 = 0
-				goto .L127
+				goto .L126
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l11]
-				goto .L127
+				goto .L126
 			end
 			a0 = mem64[stack + frame.l11]
 			t0 = mem64[stack + frame.e0]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L127:
+			t0:32 := r0:32
+			.L126:
 			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:669
 			a0 = mem64[stack + frame.l12]
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l12] = t0
 			// @loc desktop_preview.hydro:670
 			a0 = mem64[stack + frame.l13]
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:671
-			t0 = mem32[r_s2 + 60]
+			t0 = mem32[r_s1 + 60]
 			a0 := t0
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l14] = t0
 			// @loc desktop_preview.hydro:672
-			t0 = mem32[r_s2 + 64]
+			t0 = mem32[r_s1 + 64]
 			a0 := t0
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l15] = t0
 			// @loc desktop_preview.hydro:673
-			t0 = mem32[r_s2 + 72]
+			t0 = mem32[r_s1 + 72]
 			a0 := t0
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l16] = t0
 			// @loc desktop_preview.hydro:674
-			t0 = mem32[r_s2 + 68]
+			t0 = mem32[r_s1 + 68]
 			a0 := t0
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l17] = t0
 			// @loc desktop_preview.hydro:677
 			// @loc desktop_preview.hydro:678
 			addr_stack @t0, frame.l18
 			a0 := t0
-			t0 = smem32[r_s1]
+			t0 = smem32[r_s0]
 			a1 := t0
-			t0 = smem32[r_s1 + 4]
+			t0 = smem32[r_s0 + 4]
 			a2 := t0
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			a3 := t0
-			t0 = smem32[r_s1 + 12]
+			t0 = smem32[r_s0 + 12]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5977,13 +5973,13 @@ paint_csd_window:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:679
-			a0 := r_s3
+			a0 := r_s2
 			addr_stack @t0, frame.l18
 			a1 := t0
-			t0 = smem32[r_s1 + 20]
+			t0 = smem32[r_s0 + 20]
 			a2 := t0
 			a3 = mem64[stack + frame.l3]
-			t0 = mem8[r_s2 + 76]
+			t0 = mem8[r_s1 + 76]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -5993,13 +5989,13 @@ paint_csd_window:
 			end
 			invoke draw_win_shadow
 			// @loc desktop_preview.hydro:680
-			a0 := r_s3
+			a0 := r_s2
 			addr_stack @t0, frame.l18
 			a1 := t0
-			t0 = smem32[r_s1 + 20]
+			t0 = smem32[r_s0 + 20]
 			a2 := t0
-			a3 := r_s0
-			t0 := r_s0
+			a3 := r_s3
+			t0 := r_s3
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -6017,13 +6013,13 @@ paint_csd_window:
 			end
 			invoke draw_box
 			// @loc desktop_preview.hydro:683
-			t0 = smem32[r_s1 + 16]
+			t0 = smem32[r_s0 + 16]
 			mem64[stack + frame.e0] = t0
 			t0 = 10
 			mem64[stack + frame.e1] = t0
 			t0 = 10
 			mem64[stack + frame.e2] = t0
-			t0 = smem32[r_s1 + 12]
+			t0 = smem32[r_s0 + 12]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -6057,15 +6053,15 @@ paint_csd_window:
 			// @loc desktop_preview.hydro:684
 			addr_stack @t0, frame.l18
 			a0 := t0
-			t0 = smem32[r_s1]
+			t0 = smem32[r_s0]
 			t0 += 1
 			t0 = sext32(t0)
 			a1 := t0
-			t0 = smem32[r_s1 + 4]
+			t0 = smem32[r_s0 + 4]
 			t0 += 1
 			t0 = sext32(t0)
 			a2 := t0
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			t0 -= 2
 			t0 = sext32(t0)
 			a3 := t0
@@ -6079,12 +6075,12 @@ paint_csd_window:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:685
-			t0 := r_s3
+			t0 := r_s2
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l18
 			mem64[stack + frame.e1] = t0
 			a0 = 0
-			t0 = smem32[r_s1 + 20]
+			t0 = smem32[r_s0 + 20]
 			t0 -= 1
 			t0 = sext32(t0)
 			a1 := t0
@@ -6120,16 +6116,16 @@ paint_csd_window:
 			// @loc desktop_preview.hydro:686
 			addr_stack @t0, frame.l18
 			a0 := t0
-			t0 = smem32[r_s1]
+			t0 = smem32[r_s0]
 			t0 += 1
 			t0 = sext32(t0)
 			a1 := t0
-			t0 = smem32[r_s1 + 4]
+			t0 = smem32[r_s0 + 4]
 			t1 = mem64[stack + frame.l19]
 			t0 += t1
 			t0 = sext32(t0)
 			a2 := t0
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			t0 -= 2
 			t0 = sext32(t0)
 			a3 := t0
@@ -6143,7 +6139,7 @@ paint_csd_window:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:687
-			a0 := r_s3
+			a0 := r_s2
 			addr_stack @t0, frame.l18
 			a1 := t0
 			a2 = 0
@@ -6169,7 +6165,7 @@ paint_csd_window:
 			t0 = 4
 			mem64[stack + frame.e0] = t0
 			a0 = 4
-			t0 = mem32[r_s2 + 48]
+			t0 = mem32[r_s1 + 48]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -6179,14 +6175,14 @@ paint_csd_window:
 			invoke i32_max
 			t0 := r0
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l20] = t0
 			// @loc desktop_preview.hydro:691
 			t0 = 10
 			mem64[stack + frame.e0] = t0
 			t0 = 6
 			mem64[stack + frame.e1] = t0
 			a0 = 6
-			t0 = mem32[r_s2 + 48]
+			t0 = mem32[r_s1 + 48]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -6201,10 +6197,13 @@ paint_csd_window:
 			invoke i32_min
 			t0 := r0
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l21] = t0
 			// @loc desktop_preview.hydro:692
-			if r_s0 >s r_s4 then
-				r_s0 := r_s4
+			t0 = mem64[stack + frame.l20]
+			t1 = mem64[stack + frame.l21]
+			if t0 >s t1 then
+				t0 = mem64[stack + frame.l21]
+				mem64[stack + frame.l20] = t0
 			end
 			// @loc desktop_preview.hydro:693
 			t0 = mem64[stack + frame.l19]
@@ -6230,20 +6229,20 @@ paint_csd_window:
 			end
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
-			t0 := r_s0
+			t0 = mem64[stack + frame.l20]
 			mem64[stack + frame.e1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l21]
 			a2 := t0
 			a0 = mem64[stack + frame.e0]
 			a1 = mem64[stack + frame.e1]
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l22] = t0
 			// @loc desktop_preview.hydro:694
 			t0 = 2
 			mem64[stack + frame.e0] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l22]
 			t1 = 55
 			t0 *= t1
 			t0 = sext32(t0)
@@ -6272,7 +6271,7 @@ paint_csd_window:
 			t0 = sext32(t0)
 			mem64[stack + frame.l23] = t0
 			// @loc desktop_preview.hydro:695
-			t0 := r_s4
+			t0 = mem64[stack + frame.l22]
 			t1 = 3
 			t0 *= t1
 			t0 = sext32(t0)
@@ -6314,12 +6313,13 @@ paint_csd_window:
 			t0 = sext32(t0)
 			mem64[stack + frame.l25] = t0
 			// @loc desktop_preview.hydro:697
-			t0 = smem32[r_s1 + 4]
+			t0 = smem32[r_s0 + 4]
 			t0 += 1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l19]
-			t0 -= r_s4
+			t1 = mem64[stack + frame.l22]
+			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
 			t1 := t0
@@ -6328,18 +6328,18 @@ paint_csd_window:
 			t0 = sext32(t0)
 			mem64[stack + frame.l26] = t0
 			// @loc desktop_preview.hydro:698
-			t0 = smem32[r_s1]
+			t0 = smem32[r_s0]
 			t1 = mem64[stack + frame.l25]
 			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l27] = t0
 			// @loc desktop_preview.hydro:699
-			t0 = mem64[r_s2 + 16]
+			t0 = mem64[r_s1 + 16]
 			t0 = mem8[t0 + 23]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:700
-				t0 = smem32[r_s1]
-				t1 = smem32[r_s1 + 8]
+				t0 = smem32[r_s0]
+				t1 = smem32[r_s0 + 8]
 				t0 += t1
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.l25]
@@ -6353,13 +6353,13 @@ paint_csd_window:
 			// @loc desktop_preview.hydro:702
 			t0 = 0
 			mem64[stack + frame.l28] = t0
-			.L128:
+			.L127:
 			t0 = mem64[stack + frame.l28]
 			if t0 >=u 3 then
-				goto .L130
+				goto .L129
 			end
 			// @loc desktop_preview.hydro:703
-			t0 = mem64[r_s2 + 16]
+			t0 = mem64[r_s1 + 16]
 			t0 = mem8[t0 + 69]
 			a0 := t0
 			t0 = mem64[stack + frame.l28]
@@ -6370,60 +6370,55 @@ paint_csd_window:
 			t0 = zext8(t0)
 			mem64[stack + frame.l29] = t0
 			// @loc desktop_preview.hydro:704
-			movi @t0, 4291349458
-			mem64[stack + frame.l30] = t0
+			movi @r_s4, 4291349458
 			// @loc desktop_preview.hydro:705
-			movi @r_s0, 4290691010
+			movi @r_s3, 4290691010
 			// @loc desktop_preview.hydro:706
-			t0 = mem8[r_s1 + 28]
+			t0 = mem8[r_s0 + 28]
 			if t0 == 0 then
 				// @loc desktop_preview.hydro:707
 				t0 = mem64[stack + frame.l3]
 				if t0 ~= 0 then
 					// @loc desktop_preview.hydro:708
-					movi @t0, 4282664784
-					mem64[stack + frame.l30] = t0
+					movi @r_s4, 4282664784
 					// @loc desktop_preview.hydro:709
-					movi @r_s0, 4281875008
+					movi @r_s3, 4281875008
 				end
 			else
 				// @loc desktop_preview.hydro:711
 				t0 = mem64[stack + frame.l29]
 				if t0 == 1 then
 					// @loc desktop_preview.hydro:712
-					movi @t0, 4294926167
-					mem64[stack + frame.l30] = t0
+					movi @r_s4, 4294926167
 					// @loc desktop_preview.hydro:713
 					t0 = mem64[stack + frame.l3]
 					if t0 ~= 0 then
-						movi @r_s0, 4291904316
+						movi @r_s3, 4291904316
 					else
-						movi @r_s0, 4292887614
+						movi @r_s3, 4292887614
 					end
 				else
 					// @loc desktop_preview.hydro:714
 					t0 = mem64[stack + frame.l29]
 					if t0 == 3 then
 						// @loc desktop_preview.hydro:715
-						movi @t0, 4294884398
-						mem64[stack + frame.l30] = t0
+						movi @r_s4, 4294884398
 						// @loc desktop_preview.hydro:716
 						t0 = mem64[stack + frame.l3]
 						if t0 ~= 0 then
-							movi @r_s0, 4291399710
+							movi @r_s3, 4291399710
 						else
-							movi @r_s0, 4292780323
+							movi @r_s3, 4292780323
 						end
 					else
 						// @loc desktop_preview.hydro:718
-						movi @t0, 4280862784
-						mem64[stack + frame.l30] = t0
+						movi @r_s4, 4280862784
 						// @loc desktop_preview.hydro:719
 						t0 = mem64[stack + frame.l3]
 						if t0 ~= 0 then
-							movi @r_s0, 4279802406
+							movi @r_s3, 4279802406
 						else
-							movi @r_s0, 4279937833
+							movi @r_s3, 4279937833
 						end
 					end
 				end
@@ -6432,7 +6427,7 @@ paint_csd_window:
 			t0 = mem64[stack + frame.l28]
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l22]
 			t1 = mem64[stack + frame.l23]
 			t0 += t1
 			t0 = sext32(t0)
@@ -6450,8 +6445,8 @@ paint_csd_window:
 			a0 := t0
 			a1 = mem64[stack + frame.l32]
 			a2 = mem64[stack + frame.l26]
-			a3 := r_s4
-			t0 := r_s4
+			a3 = mem64[stack + frame.l22]
+			t0 = mem64[stack + frame.l22]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -6461,33 +6456,32 @@ paint_csd_window:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:723
-			a0 = mem64[stack + frame.l30]
-			t0 = mem8[r_s2 + 76]
+			a0 := r_s4
+			t0 = mem8[r_s1 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
-			mem64[stack + frame.l33] = t0
+			t0:32 := r0:32
+			r_s4 := t0
 			// @loc desktop_preview.hydro:724
-			if r_s4 >=s 8 then
+			t0 = mem64[stack + frame.l22]
+			if t0 >=s 8 then
 				// @loc desktop_preview.hydro:725
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l22]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
-				t0 = mem64[stack + frame.l33]
+				t0 := r_s4
 				mem64[stack + frame.e3] = t0
-				t0 = mem64[stack + frame.l33]
+				t0 := r_s4
 				mem64[stack + frame.e4] = t0
-				a0 := r_s0
-				t0 = mem8[r_s2 + 76]
+				a0 := r_s3
+				t0 = mem8[r_s1 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				if_abi win64_x64
 					mov [rsp + 40], @t0
 				elseif_arch x86_64
@@ -6510,16 +6504,16 @@ paint_csd_window:
 				invoke draw_box
 			else
 				// @loc desktop_preview.hydro:727
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l22]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
-				t0 = mem64[stack + frame.l33]
+				t0 := r_s4
 				mem64[stack + frame.e3] = t0
-				t0 = mem64[stack + frame.l33]
+				t0 := r_s4
 				mem64[stack + frame.e4] = t0
 				t0 = 0
 				if_abi win64_x64
@@ -6543,12 +6537,12 @@ paint_csd_window:
 				end
 				invoke draw_box
 			end
-			.L129:
+			.L128:
 			t0 = mem64[stack + frame.l28]
 			t0 += 1
 			mem64[stack + frame.l28] = t0
-			goto .L128
-			.L130:
+			goto .L127
+			.L129:
 			// @loc desktop_preview.hydro:732
 			t0 = mem64[stack + frame.l19]
 			t1 = 58
@@ -6558,7 +6552,7 @@ paint_csd_window:
 			t0 = 1
 			mem64[stack + frame.e1] = t0
 			a0 = 100
-			t0 = mem32[r_s2 + 48]
+			t0 = mem32[r_s1 + 48]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -6575,15 +6569,15 @@ paint_csd_window:
 			else
 				if_arch x86
 					cmp @t1, -1
-					je .L131
+					je .L130
 					mov rax, @t0
 					cqo
 					idiv @t1
 					mov @t0, rax
-					jmp .L132
-					.L131:
+					jmp .L131
+					.L130:
 					neg @t0
-					.L132:
+					.L131:
 				elseif_arch aarch64
 					sdiv @t0, @t0, @t1
 				end
@@ -6598,14 +6592,14 @@ paint_csd_window:
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l34] = t0
 			// @loc desktop_preview.hydro:733
 			addr_stack @t0, frame.l35
 			mem64[stack + frame.e0] = t0
 			t0 = 8
 			mem64[stack + frame.e1] = t0
-			a0 := r_s0
-			t0 = mem32[r_s2 + 48]
+			a0 = mem64[stack + frame.l34]
+			t0 = mem32[r_s1 + 48]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -6616,8 +6610,7 @@ paint_csd_window:
 			t0 := r0
 			t0 = sext32(t0)
 			t0:32 := t0:32
-			t0 <<= 6
-			t0:32 := t0:32
+			t0:32 <<= 6
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			t0 = 2
@@ -6648,15 +6641,15 @@ paint_csd_window:
 			t0 = sext32(t0)
 			t0 += 4
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l36] = t0
 			// @loc desktop_preview.hydro:741
-			t0 = mem64[r_s1 + 40]
+			t0 = mem64[r_s0 + 40]
 			if t0 <=u 0 then
-				goto .L133
+				goto .L132
 			end
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			mem64[stack + frame.e0] = t0
-			t0 := r_s0
+			t0 = mem64[stack + frame.l36]
 			t0 <<= 1
 			t0 = sext32(t0)
 			t0 += 8
@@ -6664,22 +6657,23 @@ paint_csd_window:
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			if t0 <=s t1 then
-				goto .L133
+				goto .L132
 			end
 			// @loc desktop_preview.hydro:742
 			addr_stack @t0, frame.l18
 			a0 := t0
-			t0 = smem32[r_s1]
-			t0 += r_s0
+			t0 = smem32[r_s0]
+			t1 = mem64[stack + frame.l36]
+			t0 += t1
 			t0 = sext32(t0)
 			a1 := t0
-			t0 = smem32[r_s1 + 4]
+			t0 = smem32[r_s0 + 4]
 			t0 += 1
 			t0 = sext32(t0)
 			a2 := t0
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			mem64[stack + frame.e0] = t0
-			t0 := r_s0
+			t0 = mem64[stack + frame.l36]
 			t0 <<= 1
 			t0 = sext32(t0)
 			t1 := t0
@@ -6697,13 +6691,13 @@ paint_csd_window:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:743
-			t0 = mem64[r_s2 + 8]
+			t0 = mem64[r_s1 + 8]
 			a0 := t0
 			addr_stack @t0, frame.l18
 			a1 := t0
-			t0 = mem64[r_s1 + 32]
+			t0 = mem64[r_s0 + 32]
 			a2 := t0
-			t0 = mem64[r_s1 + 40]
+			t0 = mem64[r_s0 + 40]
 			a3 := t0
 			addr_stack @t0, frame.l35
 			if_abi win64_x64
@@ -6714,14 +6708,14 @@ paint_csd_window:
 				mov x4, @t0
 			end
 			invoke draw_text_line
-			.L133:
+			.L132:
 			// @loc desktop_preview.hydro:747
-			t0 = smem32[r_s1]
+			t0 = smem32[r_s0]
 			t0 += 1
 			t0 = sext32(t0)
 			mem64[stack + frame.l37] = t0
 			// @loc desktop_preview.hydro:748
-			t0 = smem32[r_s1 + 4]
+			t0 = smem32[r_s0 + 4]
 			t1 = mem64[stack + frame.l19]
 			t0 += t1
 			t0 = sext32(t0)
@@ -6729,12 +6723,12 @@ paint_csd_window:
 			t0 = sext32(t0)
 			mem64[stack + frame.l38] = t0
 			// @loc desktop_preview.hydro:749
-			t0 = smem32[r_s1 + 8]
+			t0 = smem32[r_s0 + 8]
 			t0 -= 2
 			t0 = sext32(t0)
 			mem64[stack + frame.l39] = t0
 			// @loc desktop_preview.hydro:750
-			t0 = smem32[r_s1 + 12]
+			t0 = smem32[r_s0 + 12]
 			t1 = mem64[stack + frame.l19]
 			t0 -= t1
 			t0 = sext32(t0)
@@ -6743,15 +6737,15 @@ paint_csd_window:
 			mem64[stack + frame.l40] = t0
 			// @loc desktop_preview.hydro:751
 			if t0 <s 10 then
-				goto .L135
+				goto .L134
 			end
 			t0 = mem64[stack + frame.l39]
 			if t0 >=s 16 then
-				goto .L134
+				goto .L133
 			end
-			.L135:
-			goto .L116
 			.L134:
+			goto .L115
+			.L133:
 			// @loc desktop_preview.hydro:753
 			t0 = mem64[stack + frame.l40]
 			t1 = 9
@@ -6784,7 +6778,7 @@ paint_csd_window:
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l41] = t0
 			// @loc desktop_preview.hydro:754
 			t0 = mem64[stack + frame.l40]
 			t1 = 5
@@ -6817,18 +6811,19 @@ paint_csd_window:
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l42] = t0
 			// @loc desktop_preview.hydro:756
-			t0 = mem8[r_s1 + 30]
+			t0 = mem8[r_s0 + 30]
 			if t0 == 3 then
 				// @loc desktop_preview.hydro:757
 				t0 = mem64[stack + frame.l37]
-				t0 += r_s4
+				t1 = mem64[stack + frame.l41]
+				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.l43] = t0
 				// @loc desktop_preview.hydro:758
 				a0 = 8
-				t0 := r_s4
+				t0 = mem64[stack + frame.l41]
 				t0 <<= 1
 				t0 = sext32(t0)
 				t1 := t0
@@ -6846,7 +6841,8 @@ paint_csd_window:
 				t0 = mem64[stack + frame.l43]
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[stack + frame.l38]
-				t0 += r_s4
+				t1 = mem64[stack + frame.l41]
+				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l44]
@@ -6872,7 +6868,7 @@ paint_csd_window:
 				end
 				t0 = sext32(t0)
 				mem64[stack + frame.e3] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -6886,11 +6882,11 @@ paint_csd_window:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:760
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l11]
@@ -6924,10 +6920,11 @@ paint_csd_window:
 				t0 = mem64[stack + frame.l43]
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[stack + frame.l38]
-				t0 += r_s4
+				t1 = mem64[stack + frame.l41]
+				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.e2] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t1 = 3
 				t0 *= t1
 				t0 = sext32(t0)
@@ -6959,7 +6956,7 @@ paint_csd_window:
 				end
 				t0 = sext32(t0)
 				mem64[stack + frame.e3] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -6973,11 +6970,11 @@ paint_csd_window:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:762
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l12]
@@ -7006,11 +7003,11 @@ paint_csd_window:
 				end
 				invoke draw_box
 				// @loc desktop_preview.hydro:763
-				t0 := r_s4
+				t0 = mem64[stack + frame.l41]
 				t0 <<= 1
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t1 = 6
 				t0 *= t1
 				t0 = sext32(t0)
@@ -7027,10 +7024,11 @@ paint_csd_window:
 					t0 = mem64[stack + frame.l43]
 					mem64[stack + frame.e1] = t0
 					t0 = mem64[stack + frame.l38]
-					t0 += r_s4
+					t1 = mem64[stack + frame.l41]
+					t0 += t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					t1 = 6
 					t0 *= t1
 					t0 = sext32(t0)
@@ -7062,7 +7060,7 @@ paint_csd_window:
 					end
 					t0 = sext32(t0)
 					mem64[stack + frame.e3] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -7076,11 +7074,11 @@ paint_csd_window:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:765
-					t0 := r_s3
+					t0 := r_s2
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l18
 					mem64[stack + frame.e1] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
 					t0 = mem64[stack + frame.l12]
@@ -7110,26 +7108,27 @@ paint_csd_window:
 					invoke draw_box
 				end
 				// @loc desktop_preview.hydro:767
-				goto .L116
+				goto .L115
 			end
 			// @loc desktop_preview.hydro:770
-			t0 = mem8[r_s1 + 30]
+			t0 = mem8[r_s0 + 30]
 			if t0 == 1 then
-				goto .L137
-			end
-			t0 = mem8[r_s1 + 30]
-			if t0 ~= 2 then
 				goto .L136
 			end
-			.L137:
+			t0 = mem8[r_s0 + 30]
+			if t0 ~= 2 then
+				goto .L135
+			end
+			.L136:
 			// @loc desktop_preview.hydro:771
 			t0 = mem64[stack + frame.l37]
-			t0 += r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l45] = t0
 			// @loc desktop_preview.hydro:772
 			a0 = 12
-			t0 := r_s4
+			t0 = mem64[stack + frame.l41]
 			t0 <<= 1
 			t0 = sext32(t0)
 			t1 := t0
@@ -7143,15 +7142,16 @@ paint_csd_window:
 			mem64[stack + frame.l46] = t0
 			// @loc desktop_preview.hydro:773
 			t0 = mem64[stack + frame.l38]
-			t0 += r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l47] = t0
 			// @loc desktop_preview.hydro:774
-			t0 = mem8[r_s1 + 30]
+			t0 = mem8[r_s0 + 30]
 			if t0 == 2 then
 				// @loc desktop_preview.hydro:775
 				a0 = 8
-				t0 = mem32[r_s1 + 24]
+				t0 = mem32[r_s0 + 24]
 				a1 := t0
 				invoke math.scale_q16
 				t0 := r0
@@ -7202,8 +7202,7 @@ paint_csd_window:
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l48]
 				t0:32 := t0:32
-				t0 <<= 6
-				t0:32 := t0:32
+				t0:32 <<= 6
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
 				// @loc desktop_preview.hydro:778
@@ -7242,11 +7241,11 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:782
-				t0 = mem64[r_s2 + 8]
+				t0 = mem64[r_s1 + 8]
 				a0 := t0
 				addr_stack @t0, frame.l18
 				a1 := t0
-				addr.near @t0, _hstr_4382
+				addr @t0, _hstr_4382
 				a2 := t0
 				a3 = 32
 				addr_stack @t0, frame.l35
@@ -7261,7 +7260,7 @@ paint_csd_window:
 				// @loc desktop_preview.hydro:783
 				t0 = 3
 				mem64[stack + frame.e0] = t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l41]
 				t1 = 0
 				if t0 <s 0 then
 					t1 = 1
@@ -7294,14 +7293,16 @@ paint_csd_window:
 				t0 = sext32(t0)
 				mem64[stack + frame.l47] = t0
 				// @loc desktop_preview.hydro:784
-				t0 += r_s0
+				t1 = mem64[stack + frame.l42]
+				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l38]
 				t1 = mem64[stack + frame.l40]
 				t0 += t1
 				t0 = sext32(t0)
-				t0 -= r_s4
+				t1 = mem64[stack + frame.l41]
+				t0 -= t1
 				t0 = sext32(t0)
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
@@ -7336,7 +7337,7 @@ paint_csd_window:
 					end
 					t0 = sext32(t0)
 					mem64[stack + frame.e3] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -7350,11 +7351,11 @@ paint_csd_window:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:786
-					t0 := r_s3
+					t0 := r_s2
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l18
 					mem64[stack + frame.e1] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
 					t0 = mem64[stack + frame.l11]
@@ -7414,7 +7415,7 @@ paint_csd_window:
 				end
 				t0 = sext32(t0)
 				mem64[stack + frame.e3] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 += 1
 				t0 = sext32(t0)
 				if_abi win64_x64
@@ -7430,11 +7431,11 @@ paint_csd_window:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:790
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l11]
@@ -7463,7 +7464,7 @@ paint_csd_window:
 				end
 				invoke draw_box
 				// @loc desktop_preview.hydro:791
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t1 = 3
 				t0 *= t1
 				t0 = sext32(t0)
@@ -7476,29 +7477,30 @@ paint_csd_window:
 				mem64[stack + frame.l47] = t0
 				// @loc desktop_preview.hydro:792
 				t0 = 0
-				mem64[stack + frame.l50] = t0
-				.L138:
-				t0 = mem64[stack + frame.l50]
-				if t0 >=u 3 then
-					goto .L140
+				r_s3 := t0
+				.L137:
+				if r_s3 >=u 3 then
+					goto .L139
 				end
 				// @loc desktop_preview.hydro:793
 				t0 = mem64[stack + frame.l47]
-				t0 += r_s0
+				t1 = mem64[stack + frame.l42]
+				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l38]
 				t1 = mem64[stack + frame.l40]
 				t0 += t1
 				t0 = sext32(t0)
-				t0 -= r_s4
+				t1 = mem64[stack + frame.l41]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 -= 12
 				t0 = sext32(t0)
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				if t0 >=s t1 then
-					goto .L140
+					goto .L139
 				end
 				// @loc desktop_preview.hydro:794
 				t0 = mem64[stack + frame.l46]
@@ -7525,8 +7527,7 @@ paint_csd_window:
 				t0 = sext32(t0)
 				mem64[stack + frame.l51] = t0
 				// @loc desktop_preview.hydro:795
-				t0 = mem64[stack + frame.l50]
-				if t0 == 2 then
+				if r_s3 == 2 then
 					t0 = mem64[stack + frame.l46]
 					t0 <<= 6
 					t0 = sext32(t0)
@@ -7556,7 +7557,7 @@ paint_csd_window:
 				a1 = mem64[stack + frame.l45]
 				a2 = mem64[stack + frame.l47]
 				a3 = mem64[stack + frame.l51]
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -7566,11 +7567,11 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:797
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l12]
@@ -7599,7 +7600,7 @@ paint_csd_window:
 				end
 				invoke draw_box
 				// @loc desktop_preview.hydro:798
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 <<= 1
 				t0 = sext32(t0)
 				t0 += 2
@@ -7609,16 +7610,14 @@ paint_csd_window:
 				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.l47] = t0
+				.L138:
+				r_s3 += 1
+				goto .L137
 				.L139:
-				t0 = mem64[stack + frame.l50]
-				t0 += 1
-				mem64[stack + frame.l50] = t0
-				goto .L138
-				.L140:
 			end
 			// @loc desktop_preview.hydro:802
 			a0 = 13
-			t0 = mem32[r_s1 + 24]
+			t0 = mem32[r_s0 + 24]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -7661,7 +7660,7 @@ paint_csd_window:
 			mem64[stack + frame.l52] = t0
 			// @loc desktop_preview.hydro:803
 			a0 = 36
-			t0 = mem32[r_s1 + 24]
+			t0 = mem32[r_s0 + 24]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -7706,7 +7705,8 @@ paint_csd_window:
 			t1 = mem64[stack + frame.l39]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l53]
 			t0 -= t1
@@ -7717,7 +7717,8 @@ paint_csd_window:
 			t1 = mem64[stack + frame.l40]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l52]
 			t0 -= t1
@@ -7746,7 +7747,7 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:808
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
@@ -7837,8 +7838,7 @@ paint_csd_window:
 				t0 := r0
 				t0 = sext32(t0)
 				t0:32 := t0:32
-				t0 <<= 6
-				t0:32 := t0:32
+				t0:32 <<= 6
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
 				// @loc desktop_preview.hydro:810
@@ -7862,11 +7862,11 @@ paint_csd_window:
 				t0 = 1
 				mem8[t1] = t0
 				// @loc desktop_preview.hydro:813
-				t0 = mem64[r_s2 + 8]
+				t0 = mem64[r_s1 + 8]
 				a0 := t0
 				addr_stack @t0, frame.l18
 				a1 := t0
-				addr.near @t0, _hstr_4654
+				addr @t0, _hstr_4654
 				a2 := t0
 				a3 = 4
 				addr_stack @t0, frame.l35
@@ -7880,8 +7880,8 @@ paint_csd_window:
 				invoke draw_text_line
 			end
 			// @loc desktop_preview.hydro:815
-			goto .L116
-			.L136:
+			goto .L115
+			.L135:
 			// @loc desktop_preview.hydro:819
 			t0 = mem64[stack + frame.l39]
 			t1 = 30
@@ -7924,7 +7924,7 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:822
-				a0 := r_s3
+				a0 := r_s2
 				addr_stack @t0, frame.l18
 				a1 := t0
 				a2 = 0
@@ -7966,7 +7966,7 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:824
-				a0 := r_s3
+				a0 := r_s2
 				addr_stack @t0, frame.l18
 				a1 := t0
 				a2 = 0
@@ -7990,7 +7990,7 @@ paint_csd_window:
 				invoke draw_box
 				// @loc desktop_preview.hydro:826
 				a0 = 11
-				t0 = mem32[r_s1 + 24]
+				t0 = mem32[r_s0 + 24]
 				a1 := t0
 				invoke math.scale_q16
 				t0 := r0
@@ -8008,7 +8008,7 @@ paint_csd_window:
 				// @loc desktop_preview.hydro:827
 				t0 = 3
 				mem64[stack + frame.e0] = t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l41]
 				t1 = 0
 				if t0 <s 0 then
 					t1 = 1
@@ -8072,7 +8072,7 @@ paint_csd_window:
 					end
 					invoke set_rect
 					// @loc desktop_preview.hydro:831
-					a0 := r_s3
+					a0 := r_s2
 					addr_stack @t0, frame.l18
 					a1 := t0
 					a2 = 2
@@ -8118,7 +8118,7 @@ paint_csd_window:
 					end
 					invoke set_rect
 					// @loc desktop_preview.hydro:833
-					a0 := r_s3
+					a0 := r_s2
 					addr_stack @t0, frame.l18
 					a1 := t0
 					a2 = 1
@@ -8148,7 +8148,8 @@ paint_csd_window:
 					t0 = sext32(t0)
 					mem64[stack + frame.e1] = t0
 					t0 = mem64[stack + frame.l57]
-					t0 -= r_s0
+					t1 = mem64[stack + frame.l42]
+					t0 -= t1
 					t0 = sext32(t0)
 					t0 >>>= 1
 					t1 := t0
@@ -8165,7 +8166,7 @@ paint_csd_window:
 					t0 := r0
 					t0 = sext32(t0)
 					mem64[stack + frame.e3] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -8179,11 +8180,11 @@ paint_csd_window:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:835
-					t0 := r_s3
+					t0 := r_s2
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l18
 					mem64[stack + frame.e1] = t0
-					t0 := r_s0
+					t0 = mem64[stack + frame.l42]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
 					t0 = mem64[stack + frame.l14]
@@ -8214,14 +8215,13 @@ paint_csd_window:
 				end
 				// @loc desktop_preview.hydro:837
 				t0 = 1
-				mem64[stack + frame.l60] = t0
-				.L141:
-				t0 = mem64[stack + frame.l60]
-				if t0 >=u 3 then
-					goto .L143
+				r_s3 := t0
+				.L140:
+				if r_s3 >=u 3 then
+					goto .L142
 				end
 				// @loc desktop_preview.hydro:838
-				t0 = mem64[stack + frame.l60]
+				t0 := r_s3
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l57]
@@ -8250,7 +8250,7 @@ paint_csd_window:
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				if t0 >=s t1 then
-					goto .L143
+					goto .L142
 				end
 				// @loc desktop_preview.hydro:840
 				t0 = 5
@@ -8259,7 +8259,7 @@ paint_csd_window:
 				t0 -= 12
 				t0 = sext32(t0)
 				mem64[stack + frame.e1] = t0
-				t0 = mem64[stack + frame.l60]
+				t0 := r_s3
 				t0 = sext32(t0)
 				t1 = 12
 				t0 *= t1
@@ -8304,7 +8304,8 @@ paint_csd_window:
 				t0 = sext32(t0)
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[stack + frame.l57]
-				t0 -= r_s0
+				t1 = mem64[stack + frame.l42]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 >>>= 1
 				t1 := t0
@@ -8314,7 +8315,7 @@ paint_csd_window:
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l62]
 				mem64[stack + frame.e3] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -8328,11 +8329,11 @@ paint_csd_window:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:842
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l11]
@@ -8360,12 +8361,10 @@ paint_csd_window:
 					mov x4, @t0
 				end
 				invoke draw_box
+				.L141:
+				r_s3 += 1
+				goto .L140
 				.L142:
-				t0 = mem64[stack + frame.l60]
-				t0 += 1
-				mem64[stack + frame.l60] = t0
-				goto .L141
-				.L143:
 			else
 				// @loc desktop_preview.hydro:845
 				t0 = 0
@@ -8376,7 +8375,8 @@ paint_csd_window:
 			t1 = mem64[stack + frame.l56]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 += r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l63] = t0
 			// @loc desktop_preview.hydro:849
@@ -8386,7 +8386,7 @@ paint_csd_window:
 			t0 -= t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l41]
 			t0 <<= 1
 			t0 = sext32(t0)
 			t1 := t0
@@ -8400,7 +8400,8 @@ paint_csd_window:
 			mem64[stack + frame.l64] = t0
 			// @loc desktop_preview.hydro:850
 			t0 = mem64[stack + frame.l38]
-			t0 += r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l65] = t0
 			// @loc desktop_preview.hydro:852
@@ -8433,7 +8434,7 @@ paint_csd_window:
 			end
 			t0 = sext32(t0)
 			mem64[stack + frame.e3] = t0
-			t0 := r_s0
+			t0 = mem64[stack + frame.l42]
 			t0 += 1
 			t0 = sext32(t0)
 			if_abi win64_x64
@@ -8449,11 +8450,11 @@ paint_csd_window:
 			a3 = mem64[stack + frame.e3]
 			invoke set_rect
 			// @loc desktop_preview.hydro:853
-			t0 := r_s3
+			t0 := r_s2
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l18
 			mem64[stack + frame.e1] = t0
-			t0 := r_s0
+			t0 = mem64[stack + frame.l42]
 			t0 >>>= 1
 			mem64[stack + frame.e2] = t0
 			t0 = mem64[stack + frame.l11]
@@ -8482,13 +8483,13 @@ paint_csd_window:
 			end
 			invoke draw_box
 			// @loc desktop_preview.hydro:854
-			t0 := r_s0
+			t0 = mem64[stack + frame.l42]
 			t0 += 1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
 			t0 = 2
 			mem64[stack + frame.e1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l41]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -8521,14 +8522,16 @@ paint_csd_window:
 			t0 = sext32(t0)
 			mem64[stack + frame.l65] = t0
 			// @loc desktop_preview.hydro:855
-			t0 += r_s0
+			t1 = mem64[stack + frame.l42]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l38]
 			t1 = mem64[stack + frame.l40]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
@@ -8563,7 +8566,7 @@ paint_csd_window:
 				end
 				t0 = sext32(t0)
 				mem64[stack + frame.e3] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -8577,11 +8580,11 @@ paint_csd_window:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:857
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l12]
@@ -8645,7 +8648,7 @@ paint_csd_window:
 			mem64[stack + frame.l66] = t0
 			// @loc desktop_preview.hydro:862
 			a0 = 34
-			t0 = mem32[r_s1 + 24]
+			t0 = mem32[r_s0 + 24]
 			a1 := t0
 			invoke math.scale_q16
 			t0 := r0
@@ -8699,7 +8702,8 @@ paint_csd_window:
 			t1 = mem64[stack + frame.l40]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l66]
 			t0 -= t1
@@ -8737,9 +8741,8 @@ paint_csd_window:
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l70] = t0
 			// @loc desktop_preview.hydro:867
-			t0 := r_s1
 			t1 = 18
 			t0 *= t1
 			t0 = sext32(t0)
@@ -8764,12 +8767,13 @@ paint_csd_window:
 			mem64[stack + frame.l71] = t0
 			// @loc desktop_preview.hydro:868
 			t0 = mem64[stack + frame.l65]
-			t0 += r_s0
+			t1 = mem64[stack + frame.l42]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
 			t0 = 2
 			mem64[stack + frame.e1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l41]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -8809,7 +8813,8 @@ paint_csd_window:
 			t0 = 0
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l73]
-			t0 -= r_s1
+			t1 = mem64[stack + frame.l70]
+			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
 			a1 := t0
@@ -8823,7 +8828,8 @@ paint_csd_window:
 			t0 = sext32(t0)
 			mem64[stack + frame.l74] = t0
 			// @loc desktop_preview.hydro:871
-			t0 += r_s1
+			t1 = mem64[stack + frame.l70]
+			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l69]
@@ -8837,8 +8843,9 @@ paint_csd_window:
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l63]
 				mem64[stack + frame.e1] = t0
-				t0 := r_s1
-				t0 -= r_s0
+				t0 = mem64[stack + frame.l70]
+				t1 = mem64[stack + frame.l42]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 >>>= 1
 				t1 := t0
@@ -8858,7 +8865,7 @@ paint_csd_window:
 				t0 := r0
 				t0 = sext32(t0)
 				mem64[stack + frame.e3] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -8872,11 +8879,11 @@ paint_csd_window:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:873
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l42]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l11]
@@ -8919,7 +8926,7 @@ paint_csd_window:
 				a1 = mem64[stack + frame.l75]
 				a2 = mem64[stack + frame.l74]
 				a3 = mem64[stack + frame.l71]
-				t0 := r_s1
+				t0 = mem64[stack + frame.l70]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -8929,11 +8936,11 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:876
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l70]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l14]
@@ -8963,14 +8970,14 @@ paint_csd_window:
 				invoke draw_box
 				// @loc desktop_preview.hydro:877
 				a0 = 4
-				t0 := r_s1
+				t0 = mem64[stack + frame.l70]
 				t0 -= 2
 				t0 = sext32(t0)
 				a1 := t0
 				invoke i32_max
 				t0 := r0
 				t0 = sext32(t0)
-				r_s0 := t0
+				mem64[stack + frame.l76] = t0
 				// @loc desktop_preview.hydro:878
 				addr_stack @t0, frame.l18
 				a0 := t0
@@ -8978,7 +8985,8 @@ paint_csd_window:
 				t1 = mem64[stack + frame.l71]
 				t0 += t1
 				t0 = sext32(t0)
-				t0 -= r_s0
+				t1 = mem64[stack + frame.l76]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 -= 1
 				t0 = sext32(t0)
@@ -8987,8 +8995,8 @@ paint_csd_window:
 				t0 += 1
 				t0 = sext32(t0)
 				a2 := t0
-				a3 := r_s0
-				t0 := r_s0
+				a3 = mem64[stack + frame.l76]
+				t0 = mem64[stack + frame.l76]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -8998,26 +9006,24 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:879
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
-				t0 := r_s0
+				t0 = mem64[stack + frame.l76]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				movi @a0, 4294967295
-				t0 = mem8[r_s2 + 76]
+				t0 = mem8[r_s1 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e3] = t0
 				movi @a0, 4294111986
-				t0 = mem8[r_s2 + 76]
+				t0 = mem8[r_s1 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e4] = t0
 				t0 = 0
 				if_abi win64_x64
@@ -9043,7 +9049,8 @@ paint_csd_window:
 			end
 			// @loc desktop_preview.hydro:882
 			t0 = mem64[stack + frame.l38]
-			t0 += r_s4
+			t1 = mem64[stack + frame.l41]
+			t0 += t1
 			t0 = sext32(t0)
 			t1 := t0
 			t0 = mem64[stack + frame.l69]
@@ -9064,7 +9071,7 @@ paint_csd_window:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:884
-				t0 := r_s3
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l18
 				mem64[stack + frame.e1] = t0
@@ -9155,8 +9162,7 @@ paint_csd_window:
 				t0 := r0
 				t0 = sext32(t0)
 				t0:32 := t0:32
-				t0 <<= 6
-				t0:32 := t0:32
+				t0:32 <<= 6
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
 				// @loc desktop_preview.hydro:886
@@ -9180,11 +9186,11 @@ paint_csd_window:
 				t0 = 1
 				mem8[t1] = t0
 				// @loc desktop_preview.hydro:889
-				t0 = mem64[r_s2 + 8]
+				t0 = mem64[r_s1 + 8]
 				a0 := t0
 				addr_stack @t0, frame.l18
 				a1 := t0
-				addr.near @t0, _hstr_5284
+				addr @t0, _hstr_5284
 				a2 := t0
 				a3 = 4
 				addr_stack @t0, frame.l35
@@ -9197,23 +9203,23 @@ paint_csd_window:
 				end
 				invoke draw_text_line
 			end
-			.L116:
+			.L115:
 		end
 		ret
 	end
 
 // @hydro-local compute_dock_metrics pc const*PreviewCtx desktop_preview.hydro 894 1 0 0 8 7
-// @hydro-local compute_dock_metrics ui_sc u32 desktop_preview.hydro 894 1 2 0 4 7
-// @hydro-local compute_dock_metrics out_icon_px *i32 desktop_preview.hydro 894 1 3 0 8 7
-// @hydro-local compute_dock_metrics out_dock_h *i32 desktop_preview.hydro 894 1 4 0 8 7
-// @hydro-local compute_dock_metrics pv const*types.PreviewSpec desktop_preview.hydro 895 1 1 0 8 6
-// @hydro-local compute_dock_metrics sz_q8 i32 desktop_preview.hydro 896 1 1 0 4 6
-// @hydro-local compute_dock_metrics base_pt i32 desktop_preview.hydro 898 1 1 0 4 6
-// @hydro-local compute_dock_metrics icon_px i32 desktop_preview.hydro 899 1 1 0 4 6
-// @hydro-local compute_dock_metrics pad_v i32 desktop_preview.hydro 900 0 0 0 4 2
-// @hydro-local compute_dock_metrics dock_h i32 desktop_preview.hydro 901 0 0 8 4 2
-// @hydro-local compute_dock_metrics margin_b i32 desktop_preview.hydro 902 1 2 0 4 6
-// @hydro-local compute_dock_metrics rest_y i32 desktop_preview.hydro 903 1 0 0 4 6
+// @hydro-local compute_dock_metrics ui_sc u32 desktop_preview.hydro 894 1 1 0 4 7
+// @hydro-local compute_dock_metrics out_icon_px *i32 desktop_preview.hydro 894 1 2 0 8 7
+// @hydro-local compute_dock_metrics out_dock_h *i32 desktop_preview.hydro 894 1 3 0 8 7
+// @hydro-local compute_dock_metrics pv const*types.PreviewSpec desktop_preview.hydro 895 1 4 0 8 6
+// @hydro-local compute_dock_metrics sz_q8 i32 desktop_preview.hydro 896 0 0 16 4 2
+// @hydro-local compute_dock_metrics base_pt i32 desktop_preview.hydro 898 0 0 24 4 2
+// @hydro-local compute_dock_metrics icon_px i32 desktop_preview.hydro 899 0 0 32 4 2
+// @hydro-local compute_dock_metrics pad_v i32 desktop_preview.hydro 900 0 0 40 4 2
+// @hydro-local compute_dock_metrics dock_h i32 desktop_preview.hydro 901 0 0 48 4 2
+// @hydro-local compute_dock_metrics margin_b i32 desktop_preview.hydro 902 0 0 56 4 2
+// @hydro-local compute_dock_metrics rest_y i32 desktop_preview.hydro 903 0 0 64 4 2
 // @loc desktop_preview.hydro:894
 align 4
 compute_dock_metrics:
@@ -9222,25 +9228,25 @@ compute_dock_metrics:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l8: u64, l9: u64, e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64), align 16
 			r_s0 := a0
-			r_s2 := a1
-			r_s2:32 := r_s2:32
-			r_s3 := a2
-			r_s4 := a3
+			r_s1:32 := a1:32
+			r_s2 := a2
+			r_s3 := a3
 			// @loc desktop_preview.hydro:895
 			t0 = mem64[r_s0 + 16]
-			r_s1 := t0
+			r_s4 := t0
 			// @loc desktop_preview.hydro:896
-			t0 = mem16[r_s1 + 58]
-			r_s1 := t0
+			t0 = mem16[r_s4 + 58]
+			mem64[stack + frame.l5] = t0
 			// @loc desktop_preview.hydro:897
-			t0 = 9216
-			if r_s1 <s t0 then
-				r_s1 = 12288
+			t1 = 9216
+			if t0 <s t1 then
+				t0 = 12288
+				mem64[stack + frame.l5] = t0
 			end
 			// @loc desktop_preview.hydro:898
-			t0 := r_s1
+			t0 = mem64[stack + frame.l5]
 			t1 = 9216
 			t0 -= t1
 			t0 = sext32(t0)
@@ -9267,10 +9273,10 @@ compute_dock_metrics:
 			t0 = sext32(t0)
 			t0 += 11
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l6] = t0
 			// @loc desktop_preview.hydro:899
-			a0 := r_s1
-			a1 := r_s2
+			a0 := t0
+			a1 := r_s1
 			invoke math.scale_q16
 			t0 := r0
 			t0 = sext32(t0)
@@ -9301,19 +9307,18 @@ compute_dock_metrics:
 			t0 = mem64[stack + frame.e0]
 			if t0 <s 11 then
 				t0 = 11
-				goto .L145
+				goto .L144
 			end
 			t0 = mem64[stack + frame.e0]
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = mem64[stack + frame.e1]
-				goto .L145
+				goto .L144
 			end
 			t0 = mem64[stack + frame.e0]
-			.L145:
-			r_s1 := t0
+			.L144:
+			mem64[stack + frame.l7] = t0
 			// @loc desktop_preview.hydro:900
-			t0 := r_s1
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -9337,16 +9342,16 @@ compute_dock_metrics:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 3
-				goto .L146
+				goto .L145
 			end
 			t0 = mem64[stack + frame.e0]
-			.L146:
+			.L145:
 			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:901
 			t0 <<= 1
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l7]
 			t0 += t1
 			t0 = sext32(t0)
 			t0 += 2
@@ -9354,7 +9359,7 @@ compute_dock_metrics:
 			mem64[stack + frame.l9] = t0
 			// @loc desktop_preview.hydro:902
 			a0 = 4
-			a1 := r_s2
+			a1 := r_s1
 			invoke math.scale_q16
 			t0 := r0
 			t0 = sext32(t0)
@@ -9363,79 +9368,81 @@ compute_dock_metrics:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 3
-				goto .L147
+				goto .L146
 			end
 			t0 = mem64[stack + frame.e0]
-			.L147:
-			r_s2 := t0
+			.L146:
+			mem64[stack + frame.l10] = t0
 			// @loc desktop_preview.hydro:903
 			t0 = smem32[r_s0 + 32]
 			t1 = smem32[r_s0 + 40]
 			t0 += t1
 			t0 = sext32(t0)
-			t0 -= r_s2
+			t1 = mem64[stack + frame.l10]
+			t0 -= t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l9]
 			t0 -= t1
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:904
-			t0 := r_s3
+			t0 := r_s2
 			if t0 ~= 0 then
-				t0 := r_s1
-				mem32[r_s3] = t0
+				t0 = mem64[stack + frame.l7]
+				mem32[r_s2] = t0
 			end
 			// @loc desktop_preview.hydro:905
-			t0 := r_s4
+			t0 := r_s3
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l9]
-				mem32[r_s4] = t0
+				mem32[r_s3] = t0
 			end
 			// @loc desktop_preview.hydro:906
-			r0 := r_s0
-			.L144:
+			t0 = mem64[stack + frame.l11]
+			r0 := t0
+			.L143:
 		end
 		ret
 	end
 
 // @hydro-local paint_pelipper_dock pc const*PreviewCtx desktop_preview.hydro 910 1 0 0 8 7
 // @hydro-local paint_pelipper_dock ui_sc u32 desktop_preview.hydro 910 1 1 0 4 7
-// @hydro-local paint_pelipper_dock s const*types.PaintContext desktop_preview.hydro 911 0 0 0 8 2
+// @hydro-local paint_pelipper_dock s const*types.PaintContext desktop_preview.hydro 911 1 4 0 8 6
 // @hydro-local paint_pelipper_dock pv const*types.PreviewSpec desktop_preview.hydro 912 1 2 0 8 6
-// @hydro-local paint_pelipper_dock icon_px i32 desktop_preview.hydro 913 0 0 8 4 2
-// @hydro-local paint_pelipper_dock dock_h i32 desktop_preview.hydro 914 0 0 16 4 2
-// @hydro-local paint_pelipper_dock rest_y i32 desktop_preview.hydro 915 1 3 0 4 6
-// @hydro-local paint_pelipper_dock slide_q16 i32 desktop_preview.hydro 917 1 4 0 4 6
-// @hydro-local paint_pelipper_dock eased_slide i32 desktop_preview.hydro 918 1 4 0 4 6
-// @hydro-local paint_pelipper_dock slide_dist i32 desktop_preview.hydro 919 1 1 0 4 6
-// @hydro-local paint_pelipper_dock dock_y i32 desktop_preview.hydro 920 0 0 24 4 2
-// @hydro-local paint_pelipper_dock gap i32 desktop_preview.hydro 925 0 0 32 4 2
-// @hydro-local paint_pelipper_dock pad_h i32 desktop_preview.hydro 926 1 4 0 4 6
-// @hydro-local paint_pelipper_dock ws_q16 i32 desktop_preview.hydro 927 0 0 40 4 2
-// @hydro-local paint_pelipper_dock ws_extra i32 desktop_preview.hydro 928 1 2 0 4 6
-// @hydro-local paint_pelipper_dock apps_w i32 desktop_preview.hydro 929 1 1 0 4 6
-// @hydro-local paint_pelipper_dock dock_w i32 desktop_preview.hydro 930 1 1 0 4 6
-// @hydro-local paint_pelipper_dock dock_x i32 desktop_preview.hydro 932 1 3 0 4 6
-// @hydro-local paint_pelipper_dock dock_r i32 desktop_preview.hydro 933 0 0 48 4 2
-// @hydro-local paint_pelipper_dock dark bool desktop_preview.hydro 935 0 0 56 1 2
-// @hydro-local paint_pelipper_dock cap_top u32 desktop_preview.hydro 936 0 0 64 4 2
-// @hydro-local paint_pelipper_dock cap_bot u32 desktop_preview.hydro 937 0 0 72 4 2
-// @hydro-local paint_pelipper_dock cap_bdr u32 desktop_preview.hydro 938 0 0 80 4 2
-// @hydro-local paint_pelipper_dock cap_hi u32 desktop_preview.hydro 939 0 0 88 4 2
-// @hydro-local paint_pelipper_dock div_c u32 desktop_preview.hydro 940 0 0 96 4 2
-// @hydro-local paint_pelipper_dock r types.Rect desktop_preview.hydro 949 0 0 104 16 2
-// @hydro-local paint_pelipper_dock dspec surf.RoundedBoxSpec desktop_preview.hydro 952 0 0 120 40 2
-// @hydro-local paint_pelipper_dock ix i32 desktop_preview.hydro 963 1 4 0 4 6
-// @hydro-local paint_pelipper_dock iy i32 desktop_preview.hydro 964 0 0 160 4 2
-// @hydro-local paint_pelipper_dock ws_sz i32 desktop_preview.hydro 967 1 1 0 4 6
-// @hydro-local paint_pelipper_dock ws_y i32 desktop_preview.hydro 968 1 3 0 4 6
-// @hydro-local paint_pelipper_dock div_x i32 desktop_preview.hydro 973 1 1 0 4 6
-// @hydro-local paint_pelipper_dock ac500 u32 desktop_preview.hydro 979 0 0 168 4 2
+// @hydro-local paint_pelipper_dock icon_px i32 desktop_preview.hydro 913 0 0 40 4 2
+// @hydro-local paint_pelipper_dock dock_h i32 desktop_preview.hydro 914 0 0 48 4 2
+// @hydro-local paint_pelipper_dock rest_y i32 desktop_preview.hydro 915 0 0 56 4 2
+// @hydro-local paint_pelipper_dock slide_q16 i32 desktop_preview.hydro 917 0 0 64 4 2
+// @hydro-local paint_pelipper_dock eased_slide i32 desktop_preview.hydro 918 0 0 72 4 2
+// @hydro-local paint_pelipper_dock slide_dist i32 desktop_preview.hydro 919 0 0 80 4 2
+// @hydro-local paint_pelipper_dock dock_y i32 desktop_preview.hydro 920 0 0 88 4 2
+// @hydro-local paint_pelipper_dock gap i32 desktop_preview.hydro 925 0 0 96 4 2
+// @hydro-local paint_pelipper_dock pad_h i32 desktop_preview.hydro 926 0 0 104 4 2
+// @hydro-local paint_pelipper_dock ws_q16 i32 desktop_preview.hydro 927 0 0 112 4 2
+// @hydro-local paint_pelipper_dock ws_extra i32 desktop_preview.hydro 928 0 0 120 4 2
+// @hydro-local paint_pelipper_dock apps_w i32 desktop_preview.hydro 929 0 0 128 4 2
+// @hydro-local paint_pelipper_dock dock_w i32 desktop_preview.hydro 930 0 0 136 4 2
+// @hydro-local paint_pelipper_dock dock_x i32 desktop_preview.hydro 932 0 0 144 4 2
+// @hydro-local paint_pelipper_dock dock_r i32 desktop_preview.hydro 933 0 0 152 4 2
+// @hydro-local paint_pelipper_dock dark bool desktop_preview.hydro 935 1 2 0 1 6
+// @hydro-local paint_pelipper_dock cap_top u32 desktop_preview.hydro 936 1 3 0 4 6
+// @hydro-local paint_pelipper_dock cap_bot u32 desktop_preview.hydro 937 0 0 160 4 2
+// @hydro-local paint_pelipper_dock cap_bdr u32 desktop_preview.hydro 938 0 0 168 4 2
+// @hydro-local paint_pelipper_dock cap_hi u32 desktop_preview.hydro 939 0 0 176 4 2
+// @hydro-local paint_pelipper_dock div_c u32 desktop_preview.hydro 940 1 1 0 4 6
+// @hydro-local paint_pelipper_dock r types.Rect desktop_preview.hydro 949 0 0 240 16 2
+// @hydro-local paint_pelipper_dock dspec surf.RoundedBoxSpec desktop_preview.hydro 952 0 0 256 40 2
+// @hydro-local paint_pelipper_dock ix i32 desktop_preview.hydro 963 0 0 184 4 2
+// @hydro-local paint_pelipper_dock iy i32 desktop_preview.hydro 964 0 0 192 4 2
+// @hydro-local paint_pelipper_dock ws_sz i32 desktop_preview.hydro 967 0 0 200 4 2
+// @hydro-local paint_pelipper_dock ws_y i32 desktop_preview.hydro 968 0 0 208 4 2
+// @hydro-local paint_pelipper_dock div_x i32 desktop_preview.hydro 973 0 0 216 4 2
+// @hydro-local paint_pelipper_dock ac500 u32 desktop_preview.hydro 979 0 0 224 4 2
 // @hydro-local paint_pelipper_dock di u64 desktop_preview.hydro 980 1 1 0 8 4
 // @hydro-local paint_pelipper_dock drew bool desktop_preview.hydro 981 1 2 0 1 6
 // @hydro-local paint_pelipper_dock fb_c u32 desktop_preview.hydro 982 1 3 0 4 6
 // @hydro-local paint_pelipper_dock fc u32 desktop_preview.hydro 1001 1 2 0 4 6
-// @hydro-local paint_pelipper_dock dot_d i32 desktop_preview.hydro 1005 1 2 0 4 6
+// @hydro-local paint_pelipper_dock dot_d i32 desktop_preview.hydro 1005 0 0 232 4 2
 // @loc desktop_preview.hydro:910
 align 4
 paint_pelipper_dock:
@@ -9444,22 +9451,21 @@ paint_pelipper_dock:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l4: u64, l5: u64, l10: u64, l11: u64, l13: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u8[16], l26: u8[40], l28: u64, l32: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l21: u64, l22: u64, l23: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l37: u64, l25: u8[16], l26: u8[40]), outargs 48, align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s1:32 := a1:32
 			// @loc desktop_preview.hydro:911
 			t0 = mem64[r_s0 + 8]
-			mem64[stack + frame.l2] = t0
+			r_s4 := t0
 			// @loc desktop_preview.hydro:912
 			t0 = mem64[r_s0 + 16]
 			r_s2 := t0
 			// @loc desktop_preview.hydro:913
 			t0 = 14
-			mem64[stack + frame.l4] = t0
+			mem32[stack + frame.l4] = t0
 			// @loc desktop_preview.hydro:914
 			t0 = 22
-			mem64[stack + frame.l5] = t0
+			mem32[stack + frame.l5] = t0
 			// @loc desktop_preview.hydro:915
 			a0 := r_s0
 			a1 := r_s1
@@ -9470,34 +9476,32 @@ paint_pelipper_dock:
 			invoke compute_dock_metrics
 			t0 := r0
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l6] = t0
 			// @loc desktop_preview.hydro:917
 			t0 = smem32[r_s2 + 52]
 			mem64[stack + frame.e0] = t0
 			if t0 <s 0 then
 				t0 = 0
-				goto .L149
+				goto .L148
 			end
 			t0 = mem64[stack + frame.e0]
 			movi @t1, 65536
 			if t0 >s t1 then
 				movi @t0, 65536
-				goto .L149
+				goto .L148
 			end
 			t0 = mem64[stack + frame.e0]
-			.L149:
-			r_s4 := t0
+			.L148:
+			mem64[stack + frame.l7] = t0
 			// @loc desktop_preview.hydro:918
-			t0 := r_s4
 			t0:32 := t0:32
 			a0 := t0
 			invoke motion.ease_out_cubic
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:919
-			t0 = mem64[stack + frame.l5]
+			t0 = smem32[stack + frame.l5]
 			mem64[stack + frame.e0] = t0
 			a0 = 8
 			a1 := r_s1
@@ -9509,26 +9513,25 @@ paint_pelipper_dock:
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = 6
-				goto .L150
+				goto .L149
 			end
 			t0 = mem64[stack + frame.e1]
-			.L150:
+			.L149:
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l9] = t0
 			// @loc desktop_preview.hydro:920
-			t0 := r_s1
 			mem64[stack + frame.e0] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l8]
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			t0 *= t1
 			t0 >>>= 16
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l6]
 			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.l10] = t0
@@ -9541,10 +9544,10 @@ paint_pelipper_dock:
 			t0 = mem64[stack + frame.l10]
 			if t0 >=s t1 then
 				// @loc desktop_preview.hydro:922
-				goto .L148
+				goto .L147
 			end
 			// @loc desktop_preview.hydro:925
-			t0 = mem64[stack + frame.l4]
+			t0 = smem32[stack + frame.l4]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -9568,13 +9571,13 @@ paint_pelipper_dock:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 3
-				goto .L151
+				goto .L150
 			end
 			t0 = mem64[stack + frame.e0]
-			.L151:
+			.L150:
 			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:926
-			t0 = mem64[stack + frame.l4]
+			t0 = smem32[stack + frame.l4]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -9598,29 +9601,29 @@ paint_pelipper_dock:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 5
-				goto .L152
+				goto .L151
 			end
 			t0 = mem64[stack + frame.e0]
-			.L152:
-			r_s4 := t0
+			.L151:
+			mem64[stack + frame.l12] = t0
 			// @loc desktop_preview.hydro:927
 			t0 = smem32[r_s2 + 60]
 			mem64[stack + frame.e0] = t0
 			if t0 <s 0 then
 				t0 = 0
-				goto .L153
+				goto .L152
 			end
 			t0 = mem64[stack + frame.e0]
 			movi @t1, 65536
 			if t0 >s t1 then
 				movi @t0, 65536
-				goto .L153
+				goto .L152
 			end
 			t0 = mem64[stack + frame.e0]
-			.L153:
+			.L152:
 			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:928
-			t0 = mem64[stack + frame.l4]
+			t0 = smem32[stack + frame.l4]
 			t1 = mem64[stack + frame.l11]
 			t0 += t1
 			t0 = sext32(t0)
@@ -9633,10 +9636,10 @@ paint_pelipper_dock:
 			t0 *= t1
 			t0 >>>= 16
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l14] = t0
 			// @loc desktop_preview.hydro:929
 			t0 = 5
-			t1 = mem64[stack + frame.l4]
+			t1 = smem32[stack + frame.l4]
 			t0 *= t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e0] = t0
@@ -9647,40 +9650,45 @@ paint_pelipper_dock:
 			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l15] = t0
 			// @loc desktop_preview.hydro:930
-			t0 := r_s4
+			t0 = mem64[stack + frame.l12]
 			t0 <<= 1
 			t0 = sext32(t0)
-			t0 += r_s2
+			t1 = mem64[stack + frame.l14]
+			t0 += t1
 			t0 = sext32(t0)
-			t0 += r_s1
+			t1 = mem64[stack + frame.l15]
+			t0 += t1
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l16] = t0
 			// @loc desktop_preview.hydro:931
 			t0 = smem32[r_s0 + 36]
 			t0 -= 8
 			t0 = sext32(t0)
-			if r_s1 >s t0 then
+			t1 := t0
+			t0 = mem64[stack + frame.l16]
+			if t0 >s t1 then
 				t0 = smem32[r_s0 + 36]
 				t0 -= 8
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l16] = t0
 			end
 			// @loc desktop_preview.hydro:932
 			t0 = smem32[r_s0 + 28]
 			mem64[stack + frame.e0] = t0
 			t0 = smem32[r_s0 + 36]
-			t0 -= r_s1
+			t1 = mem64[stack + frame.l16]
+			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l17] = t0
 			// @loc desktop_preview.hydro:933
-			t0 = mem64[stack + frame.l5]
+			t0 = smem32[stack + frame.l5]
 			t1 = 44
 			t0 *= t1
 			t0 = sext32(t0)
@@ -9707,10 +9715,10 @@ paint_pelipper_dock:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 5
-				goto .L154
+				goto .L153
 			end
 			t0 = mem64[stack + frame.e0]
-			.L154:
+			.L153:
 			mem64[stack + frame.l18] = t0
 			// @loc desktop_preview.hydro:935
 			t0 = mem32[r_s0 + 52]
@@ -9727,10 +9735,9 @@ paint_pelipper_dock:
 				sete r10b
 				movzx @t0:32, r10b
 			end
-			mem64[stack + frame.l19] = t0
+			r_s2 := t0
 			// @loc desktop_preview.hydro:936
-			movi @t0, 2868574970
-			mem64[stack + frame.l20] = t0
+			movi @r_s3, 2868574970
 			// @loc desktop_preview.hydro:937
 			movi @t0, 2666195690
 			mem64[stack + frame.l21] = t0
@@ -9741,14 +9748,11 @@ paint_pelipper_dock:
 			movi @t0, 1761607679
 			mem64[stack + frame.l23] = t0
 			// @loc desktop_preview.hydro:940
-			movi @t0, 536870912
-			mem64[stack + frame.l24] = t0
+			movi @r_s1, 536870912
 			// @loc desktop_preview.hydro:941
-			t0 = mem64[stack + frame.l19]
-			if t0 ~= 0 then
+			if r_s2 ~= 0 then
 				// @loc desktop_preview.hydro:942
-				movi @t0, 2989239340
-				mem64[stack + frame.l20] = t0
+				movi @r_s3, 2989239340
 				// @loc desktop_preview.hydro:943
 				movi @t0, 2921209374
 				mem64[stack + frame.l21] = t0
@@ -9759,18 +9763,17 @@ paint_pelipper_dock:
 				movi @t0, 587202559
 				mem64[stack + frame.l23] = t0
 				// @loc desktop_preview.hydro:946
-				movi @t0, 687865855
-				mem64[stack + frame.l24] = t0
+				movi @r_s1, 687865855
 			end
 			// @loc desktop_preview.hydro:949
 			// @loc desktop_preview.hydro:950
 			addr_stack @t0, frame.l25
 			mem64[stack + frame.e0] = t0
-			t0 = mem64[stack + frame.l5]
+			t0 = smem32[stack + frame.l5]
 			mem64[stack + frame.e1] = t0
 			t0 = mem64[stack + frame.e0]
 			t1 := t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l17]
 			mem32[t1] = t0
 			t0 = mem64[stack + frame.e0]
 			t0 += 4
@@ -9780,20 +9783,20 @@ paint_pelipper_dock:
 			t0 = mem64[stack + frame.e0]
 			t0 += 8
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l16]
 			mem32[t1] = t0
 			t0 = mem64[stack + frame.e0]
 			t0 += 12
 			t1 := t0
 			t0 = mem64[stack + frame.e1]
 			mem32[t1] = t0
-			.L155:
+			.L154:
 			// @loc desktop_preview.hydro:951
-			a0 = mem64[stack + frame.l2]
+			a0 := r_s4
 			addr_stack @t0, frame.l25
 			a1 := t0
 			a2 = mem64[stack + frame.l18]
-			a3 = mem64[stack + frame.l19]
+			a3 := r_s2
 			t0 = mem8[r_s0 + 76]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
@@ -9806,18 +9809,18 @@ paint_pelipper_dock:
 			// @loc desktop_preview.hydro:952
 			addr_stack @t0, frame.l26
 			mem64[stack + frame.e0] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l17]
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			t0 = mem64[stack + frame.l10]
 			t1 = mem64[stack + frame.e0]
 			t1 += 4
 			mem32[t1] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l16]
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
-			t0 = mem64[stack + frame.l5]
+			t0 = smem32[stack + frame.l5]
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
@@ -9831,23 +9834,21 @@ paint_pelipper_dock:
 			mem32[t1] = t0
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e1] = t0
-			t0 = mem64[stack + frame.l20]
-			if t0 == 0 then
+			if r_s3 == 0 then
 				t0 = 0
-				goto .L156
+				goto .L155
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 == 255 then
-				t0 = mem64[stack + frame.l20]
-				goto .L156
+				t0 := r_s3
+				goto .L155
 			end
-			a0 = mem64[stack + frame.l20]
+			a0 := r_s3
 			t0 = mem64[stack + frame.e1]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L156:
+			t0:32 := r0:32
+			.L155:
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem32[t1] = t0
@@ -9856,20 +9857,19 @@ paint_pelipper_dock:
 			t0 = mem64[stack + frame.l21]
 			if t0 == 0 then
 				t0 = 0
-				goto .L157
+				goto .L156
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l21]
-				goto .L157
+				goto .L156
 			end
 			a0 = mem64[stack + frame.l21]
 			t0 = mem64[stack + frame.e1]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L157:
+			t0:32 := r0:32
+			.L156:
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
 			mem32[t1] = t0
@@ -9878,20 +9878,19 @@ paint_pelipper_dock:
 			t0 = mem64[stack + frame.l22]
 			if t0 == 0 then
 				t0 = 0
-				goto .L158
+				goto .L157
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.l22]
-				goto .L158
+				goto .L157
 			end
 			a0 = mem64[stack + frame.l22]
 			t0 = mem64[stack + frame.e1]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L158:
+			t0:32 := r0:32
+			.L157:
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem32[t1] = t0
@@ -9899,24 +9898,24 @@ paint_pelipper_dock:
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t1 = mem64[stack + frame.e0]
 			t1 += 36
 			mem32[t1] = t0
 			// @loc desktop_preview.hydro:961
-			a0 = mem64[stack + frame.l2]
+			a0 := r_s4
 			addr_stack @t0, frame.l26
 			a1 := t0
 			invoke sink.draw_bordered_box
 			// @loc desktop_preview.hydro:963
-			t0 := r_s3
-			t0 += r_s4
+			t0 = mem64[stack + frame.l17]
+			t1 = mem64[stack + frame.l12]
+			t0 += t1
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l27] = t0
 			// @loc desktop_preview.hydro:964
-			t0 = mem64[stack + frame.l5]
-			t1 = mem64[stack + frame.l4]
+			t0 = smem32[stack + frame.l5]
+			t1 = smem32[stack + frame.l4]
 			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
@@ -9928,9 +9927,10 @@ paint_pelipper_dock:
 			t0 = sext32(t0)
 			mem64[stack + frame.l28] = t0
 			// @loc desktop_preview.hydro:966
-			if r_s2 >=s 6 then
+			t0 = mem64[stack + frame.l14]
+			if t0 >=s 6 then
 				// @loc desktop_preview.hydro:967
-				t0 = mem64[stack + frame.l4]
+				t0 = smem32[stack + frame.l4]
 				t1 = mem64[stack + frame.l13]
 				t0 *= t1
 				t0 = sext32(t0)
@@ -9938,17 +9938,18 @@ paint_pelipper_dock:
 				mem64[stack + frame.e0] = t0
 				t0 = 4
 				mem64[stack + frame.e1] = t0
-				t0 = mem64[stack + frame.l4]
+				t0 = smem32[stack + frame.l4]
 				a2 := t0
 				a0 = mem64[stack + frame.e0]
 				a1 = mem64[stack + frame.e1]
 				invoke i32_clamp
 				t0 := r0
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l29] = t0
 				// @loc desktop_preview.hydro:968
-				t0 = mem64[stack + frame.l5]
-				t0 -= r_s1
+				t0 = smem32[stack + frame.l5]
+				t1 = mem64[stack + frame.l29]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 >>>= 1
 				t1 := t0
@@ -9957,14 +9958,14 @@ paint_pelipper_dock:
 				t0 = sext32(t0)
 				t0 -= 1
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l30] = t0
 				// @loc desktop_preview.hydro:969
 				addr_stack @t0, frame.l25
 				a0 := t0
-				a1 := r_s4
-				a2 := r_s3
-				a3 := r_s1
-				t0 := r_s1
+				a1 = mem64[stack + frame.l27]
+				a2 = mem64[stack + frame.l30]
+				a3 = mem64[stack + frame.l29]
+				t0 = mem64[stack + frame.l29]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -9976,7 +9977,7 @@ paint_pelipper_dock:
 				// @loc desktop_preview.hydro:970
 				t0 = mem64[r_s0 + 8]
 				mem64[stack + frame.e0] = t0
-				addr.near @t0, _hstr_5773
+				addr @t0, _hstr_5773
 				mem64[stack + frame.e1] = t0
 				addr_stack @t0, frame.l25
 				mem64[stack + frame.e2] = t0
@@ -9994,18 +9995,18 @@ paint_pelipper_dock:
 				end
 				invoke sink.draw_icon
 				t0 := r0
-				.L160:
+				.L159:
 				if t0 ~= 0 then
-					goto .L159
+					goto .L158
 				end
 				// @loc desktop_preview.hydro:971
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s4
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l25
 				mem64[stack + frame.e1] = t0
 				t0 = 2
 				mem64[stack + frame.e2] = t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l29]
 				t1 = 0
 				if t0 <s 0 then
 					t1 = 1
@@ -10034,15 +10035,13 @@ paint_pelipper_dock:
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e3] = t0
 				movi @a0, 4281232568
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e4] = t0
 				t0 = 0
 				if_abi win64_x64
@@ -10065,24 +10064,25 @@ paint_pelipper_dock:
 					mov x4, @t0
 				end
 				invoke draw_box
-				.L159:
+				.L158:
 				// @loc desktop_preview.hydro:973
-				t0 := r_s4
-				t0 += r_s2
+				t0 = mem64[stack + frame.l27]
+				t1 = mem64[stack + frame.l14]
+				t0 += t1
 				t0 = sext32(t0)
 				t0 -= 3
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l31] = t0
 				// @loc desktop_preview.hydro:974
 				addr_stack @t0, frame.l25
 				a0 := t0
-				a1 := r_s1
+				a1 = mem64[stack + frame.l31]
 				t0 = mem64[stack + frame.l10]
 				t0 += 4
 				t0 = sext32(t0)
 				a2 := t0
 				a3 = 1
-				t0 = mem64[stack + frame.l5]
+				t0 = smem32[stack + frame.l5]
 				t0 -= 8
 				t0 = sext32(t0)
 				if_abi win64_x64
@@ -10094,25 +10094,23 @@ paint_pelipper_dock:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:975
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s4
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l25
 				mem64[stack + frame.e1] = t0
 				t0 = 0
 				mem64[stack + frame.e2] = t0
-				a0 = mem64[stack + frame.l24]
+				a0 := r_s1
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e3] = t0
-				a0 = mem64[stack + frame.l24]
+				a0 := r_s1
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e4] = t0
 				t0 = 0
 				if_abi win64_x64
@@ -10136,8 +10134,11 @@ paint_pelipper_dock:
 				end
 				invoke draw_box
 				// @loc desktop_preview.hydro:976
-				r_s4 += r_s2
-				r_s4 = sext32(r_s4)
+				t0 = mem64[stack + frame.l27]
+				t1 = mem64[stack + frame.l14]
+				t0 += t1
+				t0 = sext32(t0)
+				mem64[stack + frame.l27] = t0
 			end
 			// @loc desktop_preview.hydro:979
 			t0 = mem32[r_s0 + 60]
@@ -10145,15 +10146,14 @@ paint_pelipper_dock:
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l32] = t0
 			// @loc desktop_preview.hydro:980
 			t0 = 0
 			r_s1 := t0
-			.L161:
+			.L160:
 			if r_s1 >=u 5 then
-				goto .L163
+				goto .L162
 			end
 			// @loc desktop_preview.hydro:981
 			r_s2 = 0
@@ -10162,10 +10162,10 @@ paint_pelipper_dock:
 			// @loc desktop_preview.hydro:983
 			addr_stack @t0, frame.l25
 			a0 := t0
-			a1 := r_s4
+			a1 = mem64[stack + frame.l27]
 			a2 = mem64[stack + frame.l28]
-			a3 = mem64[stack + frame.l4]
-			t0 = mem64[stack + frame.l4]
+			a3 = smem32[stack + frame.l4]
+			t0 = smem32[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -10179,7 +10179,7 @@ paint_pelipper_dock:
 				// @loc desktop_preview.hydro:985
 				t0 = mem64[r_s0 + 8]
 				a0 := t0
-				addr.near @t0, _hstr_5881
+				addr @t0, _hstr_5881
 				a1 := t0
 				a2 = 18
 				addr_stack @t0, frame.l25
@@ -10203,7 +10203,7 @@ paint_pelipper_dock:
 					// @loc desktop_preview.hydro:988
 					t0 = mem64[r_s0 + 8]
 					a0 := t0
-					addr.near @t0, _hstr_5900
+					addr @t0, _hstr_5900
 					a1 := t0
 					a2 = 19
 					addr_stack @t0, frame.l25
@@ -10227,7 +10227,7 @@ paint_pelipper_dock:
 						// @loc desktop_preview.hydro:991
 						t0 = mem64[r_s0 + 8]
 						a0 := t0
-						addr.near @t0, _hstr_5919
+						addr @t0, _hstr_5919
 						a1 := t0
 						a2 = 18
 						addr_stack @t0, frame.l25
@@ -10251,7 +10251,7 @@ paint_pelipper_dock:
 							// @loc desktop_preview.hydro:994
 							t0 = mem64[r_s0 + 8]
 							a0 := t0
-							addr.near @t0, _hstr_5938
+							addr @t0, _hstr_5938
 							a1 := t0
 							a2 = 23
 							addr_stack @t0, frame.l25
@@ -10273,7 +10273,7 @@ paint_pelipper_dock:
 							// @loc desktop_preview.hydro:997
 							t0 = mem64[r_s0 + 8]
 							a0 := t0
-							addr.near @t0, _hstr_5954
+							addr @t0, _hstr_5954
 							a1 := t0
 							a2 = 22
 							addr_stack @t0, frame.l25
@@ -10297,24 +10297,23 @@ paint_pelipper_dock:
 			end
 			// @loc desktop_preview.hydro:1000
 			if r_s2 ~= 0 then
-				goto .L164
+				goto .L163
 			end
 			// @loc desktop_preview.hydro:1001
 			a0 := r_s3
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s2 := t0
 			// @loc desktop_preview.hydro:1002
-			t0 = mem64[stack + frame.l2]
+			t0 := r_s4
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l25
 			mem64[stack + frame.e1] = t0
 			t0 = 2
 			mem64[stack + frame.e2] = t0
-			t0 = mem64[stack + frame.l4]
+			t0 = smem32[stack + frame.l4]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -10347,8 +10346,7 @@ paint_pelipper_dock:
 			t0 = mem8[r_s0 + 76]
 			a1 := t0
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if_abi win64_x64
 				mov [rsp + 40], @t0
 			elseif_arch x86_64
@@ -10369,11 +10367,11 @@ paint_pelipper_dock:
 				mov x4, @t0
 			end
 			invoke draw_box
-			.L164:
+			.L163:
 			// @loc desktop_preview.hydro:1004
 			if r_s1 == 2 then
 				// @loc desktop_preview.hydro:1005
-				t0 = mem64[stack + frame.l4]
+				t0 = smem32[stack + frame.l4]
 				t1 = 0
 				if t0 <s 0 then
 					t1 = 1
@@ -10401,31 +10399,33 @@ paint_pelipper_dock:
 				invoke i32_clamp
 				t0 := r0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l37] = t0
 				// @loc desktop_preview.hydro:1006
 				addr_stack @t0, frame.l25
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l4]
-				t0 -= r_s2
+				t0 = smem32[stack + frame.l4]
+				t1 = mem64[stack + frame.l37]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 >>>= 1
 				t1 := t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l27]
 				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[stack + frame.l10]
-				t1 = mem64[stack + frame.l5]
+				t1 = smem32[stack + frame.l5]
 				t0 += t1
 				t0 = sext32(t0)
-				t0 -= r_s2
+				t1 = mem64[stack + frame.l37]
+				t0 -= t1
 				t0 = sext32(t0)
 				t0 -= 1
 				t0 = sext32(t0)
 				mem64[stack + frame.e2] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l37]
 				mem64[stack + frame.e3] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l37]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -10439,11 +10439,11 @@ paint_pelipper_dock:
 				a3 = mem64[stack + frame.e3]
 				invoke set_rect
 				// @loc desktop_preview.hydro:1007
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s4
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l25
 				mem64[stack + frame.e1] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l37]
 				t0 >>>= 1
 				mem64[stack + frame.e2] = t0
 				t0 = mem64[stack + frame.l32]
@@ -10473,17 +10473,20 @@ paint_pelipper_dock:
 				invoke draw_box
 			end
 			// @loc desktop_preview.hydro:1009
-			t0 = mem64[stack + frame.l4]
+			t0 = smem32[stack + frame.l4]
 			t1 = mem64[stack + frame.l11]
 			t0 += t1
 			t0 = sext32(t0)
-			r_s4 += t0
-			r_s4 = sext32(r_s4)
-			.L162:
+			t1 := t0
+			t0 = mem64[stack + frame.l27]
+			t0 += t1
+			t0 = sext32(t0)
+			mem64[stack + frame.l27] = t0
+			.L161:
 			r_s1 += 1
-			goto .L161
-			.L163:
-			.L148:
+			goto .L160
+			.L162:
+			.L147:
 		end
 		ret
 	end
@@ -10491,36 +10494,36 @@ paint_pelipper_dock:
 // @hydro-local apply_night_light_postpass pc const*PreviewCtx desktop_preview.hydro 1014 1 1 0 8 7
 // @hydro-local apply_night_light_postpass strength u32 desktop_preview.hydro 1016 1 0 0 4 6
 // @hydro-local apply_night_light_postpass s *blit.BlitSurface desktop_preview.hydro 1020 1 3 0 8 6
-// @hydro-local apply_night_light_postpass x0 i32 desktop_preview.hydro 1021 0 0 0 4 2
-// @hydro-local apply_night_light_postpass y0 i32 desktop_preview.hydro 1022 0 0 8 4 2
-// @hydro-local apply_night_light_postpass x1 i32 desktop_preview.hydro 1023 0 0 16 4 2
-// @hydro-local apply_night_light_postpass y1 i32 desktop_preview.hydro 1024 0 0 24 4 2
+// @hydro-local apply_night_light_postpass x0 i32 desktop_preview.hydro 1021 0 0 16 4 2
+// @hydro-local apply_night_light_postpass y0 i32 desktop_preview.hydro 1022 0 0 24 4 2
+// @hydro-local apply_night_light_postpass x1 i32 desktop_preview.hydro 1023 0 0 32 4 2
+// @hydro-local apply_night_light_postpass y1 i32 desktop_preview.hydro 1024 0 0 40 4 2
 // @hydro-local apply_night_light_postpass gmul u32 desktop_preview.hydro 1027 1 4 0 4 6
-// @hydro-local apply_night_light_postpass bmul u32 desktop_preview.hydro 1028 0 0 32 4 2
-// @hydro-local apply_night_light_postpass g_lut [256]u8 desktop_preview.hydro 1029 0 0 40 256 2
-// @hydro-local apply_night_light_postpass b_lut [256]u8 desktop_preview.hydro 1030 0 0 296 256 2
+// @hydro-local apply_night_light_postpass bmul u32 desktop_preview.hydro 1028 0 0 48 4 2
+// @hydro-local apply_night_light_postpass g_lut [256]u8 desktop_preview.hydro 1029 0 0 168 256 2
+// @hydro-local apply_night_light_postpass b_lut [256]u8 desktop_preview.hydro 1030 0 0 424 256 2
 // @hydro-local apply_night_light_postpass i u64 desktop_preview.hydro 1031 1 0 0 8 4
 // @hydro-local apply_night_light_postpass lin u32 desktop_preview.hydro 1032 1 2 0 4 6
-// @hydro-local apply_night_light_postpass pixels *u32 desktop_preview.hydro 1037 0 0 552 8 2
-// @hydro-local apply_night_light_postpass stride u64 desktop_preview.hydro 1038 0 0 560 8 2
-// @hydro-local apply_night_light_postpass rad i32 desktop_preview.hydro 1039 0 0 568 4 2
-// @hydro-local apply_night_light_postpass rr i32 desktop_preview.hydro 1040 0 0 576 4 2
-// @hydro-local apply_night_light_postpass rx0 i32 desktop_preview.hydro 1041 0 0 584 4 2
-// @hydro-local apply_night_light_postpass rx1 i32 desktop_preview.hydro 1042 0 0 592 4 2
-// @hydro-local apply_night_light_postpass ry0 i32 desktop_preview.hydro 1043 0 0 600 4 2
-// @hydro-local apply_night_light_postpass ry1 i32 desktop_preview.hydro 1044 0 0 608 4 2
-// @hydro-local apply_night_light_postpass py i32 desktop_preview.hydro 1046 0 0 616 4 2
-// @hydro-local apply_night_light_postpass row_off u64 desktop_preview.hydro 1048 0 0 624 8 2
-// @hydro-local apply_night_light_postpass dy i32 desktop_preview.hydro 1049 1 3 0 4 6
-// @hydro-local apply_night_light_postpass dy2 i32 desktop_preview.hydro 1057 1 4 0 4 6
-// @hydro-local apply_night_light_postpass px i32 desktop_preview.hydro 1058 1 0 0 4 6
-// @hydro-local apply_night_light_postpass inside bool desktop_preview.hydro 1060 1 1 0 1 6
-// @hydro-local apply_night_light_postpass dx i32 desktop_preview.hydro 1063 1 2 0 4 6
-// @hydro-local apply_night_light_postpass dx i32 desktop_preview.hydro 1066 1 2 0 4 6
-// @hydro-local apply_night_light_postpass idx u64 desktop_preview.hydro 1071 1 2 0 8 6
-// @hydro-local apply_night_light_postpass p u32 desktop_preview.hydro 1072 1 1 0 4 6
-// @hydro-local apply_night_light_postpass g u32 desktop_preview.hydro 1073 0 0 632 4 2
-// @hydro-local apply_night_light_postpass b u32 desktop_preview.hydro 1074 0 0 640 4 2
+// @hydro-local apply_night_light_postpass pixels *u32 desktop_preview.hydro 1037 1 2 0 8 6
+// @hydro-local apply_night_light_postpass stride u64 desktop_preview.hydro 1038 0 0 56 8 2
+// @hydro-local apply_night_light_postpass rad i32 desktop_preview.hydro 1039 0 0 64 4 2
+// @hydro-local apply_night_light_postpass rr i32 desktop_preview.hydro 1040 0 0 72 4 2
+// @hydro-local apply_night_light_postpass rx0 i32 desktop_preview.hydro 1041 0 0 80 4 2
+// @hydro-local apply_night_light_postpass rx1 i32 desktop_preview.hydro 1042 0 0 88 4 2
+// @hydro-local apply_night_light_postpass ry0 i32 desktop_preview.hydro 1043 0 0 96 4 2
+// @hydro-local apply_night_light_postpass ry1 i32 desktop_preview.hydro 1044 0 0 104 4 2
+// @hydro-local apply_night_light_postpass py i32 desktop_preview.hydro 1046 0 0 112 4 2
+// @hydro-local apply_night_light_postpass row_off u64 desktop_preview.hydro 1048 0 0 120 8 2
+// @hydro-local apply_night_light_postpass dy i32 desktop_preview.hydro 1049 0 0 128 4 2
+// @hydro-local apply_night_light_postpass dy2 i32 desktop_preview.hydro 1057 0 0 136 4 2
+// @hydro-local apply_night_light_postpass px i32 desktop_preview.hydro 1058 0 0 144 4 2
+// @hydro-local apply_night_light_postpass inside bool desktop_preview.hydro 1060 1 0 0 1 6
+// @hydro-local apply_night_light_postpass dx i32 desktop_preview.hydro 1063 0 0 152 4 2
+// @hydro-local apply_night_light_postpass dx i32 desktop_preview.hydro 1066 0 0 160 4 2
+// @hydro-local apply_night_light_postpass idx u64 desktop_preview.hydro 1071 1 1 0 8 6
+// @hydro-local apply_night_light_postpass p u32 desktop_preview.hydro 1072 1 0 0 4 6
+// @hydro-local apply_night_light_postpass g u32 desktop_preview.hydro 1073 1 3 0 4 6
+// @hydro-local apply_night_light_postpass b u32 desktop_preview.hydro 1074 1 4 0 4 6
 // @loc desktop_preview.hydro:1014
 align 4
 apply_night_light_postpass:
@@ -10529,21 +10532,21 @@ apply_night_light_postpass:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l5: u64, l6: u64, l8: u64, l9: u8[256], l10: u8[256], l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l31: u64, l32: u64, e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l3: u64, l4: u64, l5: u64, l6: u64, l8: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l27: u64, l28: u64, l9: u8[256], l10: u8[256]), align 16
 			r_s1 := a0
 			// @loc desktop_preview.hydro:1015
 			t0 = mem64[r_s1 + 8]
 			mem64[stack + frame.e0] = t0
 			if t0 == 0 then
-				goto .L166
+				goto .L165
 			end
 			t0 = mem64[stack + frame.e0]
 			t0 = mem32[t0 + 108]
 			if t0 ~= 1 then
-				goto .L166
+				goto .L165
 			end
-			goto .L165
-			.L166:
+			goto .L164
+			.L165:
 			// @loc desktop_preview.hydro:1016
 			t0 = mem64[r_s1 + 16]
 			t0 = mem16[t0 + 56]
@@ -10551,7 +10554,7 @@ apply_night_light_postpass:
 			r_s0 := t0
 			// @loc desktop_preview.hydro:1017
 			if r_s0 == 0 then
-				goto .L165
+				goto .L164
 			end
 			// @loc desktop_preview.hydro:1018
 			if r_s0 >u 100 then
@@ -10570,10 +10573,10 @@ apply_night_light_postpass:
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = mem64[stack + frame.e0]
-				goto .L167
+				goto .L166
 			end
 			t0 = mem64[stack + frame.e1]
-			.L167:
+			.L166:
 			mem64[stack + frame.l3] = t0
 			// @loc desktop_preview.hydro:1022
 			t0 = smem32[r_s1 + 32]
@@ -10584,10 +10587,10 @@ apply_night_light_postpass:
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = mem64[stack + frame.e0]
-				goto .L168
+				goto .L167
 			end
 			t0 = mem64[stack + frame.e1]
-			.L168:
+			.L167:
 			mem64[stack + frame.l4] = t0
 			// @loc desktop_preview.hydro:1023
 			t0 = smem32[r_s1 + 28]
@@ -10601,10 +10604,10 @@ apply_night_light_postpass:
 			t1 = mem64[stack + frame.e1]
 			if t0 <s t1 then
 				t0 = mem64[stack + frame.e0]
-				goto .L169
+				goto .L168
 			end
 			t0 = mem64[stack + frame.e1]
-			.L169:
+			.L168:
 			mem64[stack + frame.l5] = t0
 			// @loc desktop_preview.hydro:1024
 			t0 = smem32[r_s1 + 32]
@@ -10618,25 +10621,25 @@ apply_night_light_postpass:
 			t1 = mem64[stack + frame.e1]
 			if t0 <s t1 then
 				t0 = mem64[stack + frame.e0]
-				goto .L170
+				goto .L169
 			end
 			t0 = mem64[stack + frame.e1]
-			.L170:
+			.L169:
 			mem64[stack + frame.l6] = t0
 			// @loc desktop_preview.hydro:1025
 			t0 = mem64[stack + frame.l3]
 			t1 = mem64[stack + frame.l5]
 			if t0 >=s t1 then
-				goto .L172
+				goto .L171
 			end
 			t0 = mem64[stack + frame.l4]
 			t1 = mem64[stack + frame.l6]
 			if t0 <s t1 then
-				goto .L171
+				goto .L170
 			end
-			.L172:
-			goto .L165
 			.L171:
+			goto .L164
+			.L170:
 			// @loc desktop_preview.hydro:1027
 			t0 := r_s0
 			t1 = 108
@@ -10648,8 +10651,7 @@ apply_night_light_postpass:
 			t0:32 := t0:32
 			t1 := t0
 			t0 = 256
-			t0 -= t1
-			t0:32 := t0:32
+			t0:32 -= t1:32
 			r_s4 := t0
 			// @loc desktop_preview.hydro:1028
 			t0 := r_s0
@@ -10662,62 +10664,53 @@ apply_night_light_postpass:
 			t0:32 := t0:32
 			t1 := t0
 			t0 = 256
-			t0 -= t1
-			t0:32 := t0:32
+			t0:32 -= t1:32
 			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:1029
 			// @loc desktop_preview.hydro:1030
 			// @loc desktop_preview.hydro:1031
 			t0 = 0
 			r_s0 := t0
-			.L173:
+			.L172:
 			if r_s0 >=u 256 then
-				goto .L175
+				goto .L174
 			end
 			// @loc desktop_preview.hydro:1032
-			t0 := r_s0
-			t0:32 := t0:32
+			t0:32 := r_s0:32
 			a0 := t0
 			invoke color.to_linear12
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s2 := t0
 			// @loc desktop_preview.hydro:1033
 			t0 := r_s2
-			t0 *= r_s4
-			t0:32 := t0:32
-			t0 += 128
-			t0:32 := t0:32
+			t0:32 *= r_s4:32
+			t0:32 += 128
 			t0 >>= 8
 			a0 := t0
 			invoke color.from_linear12
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t0 = zext8(t0)
 			addr_stack @t1, frame.l9
 			mem8[t1 + r_s0] = t0
 			// @loc desktop_preview.hydro:1034
 			t0 := r_s2
 			t1 = mem64[stack + frame.l8]
-			t0 *= t1
-			t0:32 := t0:32
-			t0 += 128
-			t0:32 := t0:32
+			t0:32 *= t1:32
+			t0:32 += 128
 			t0 >>= 8
 			a0 := t0
 			invoke color.from_linear12
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t0 = zext8(t0)
 			addr_stack @t1, frame.l10
 			mem8[t1 + r_s0] = t0
-			.L174:
+			.L173:
 			r_s0 += 1
-			goto .L173
-			.L175:
+			goto .L172
+			.L174:
 			// @loc desktop_preview.hydro:1037
 			t0 = mem64[r_s3]
-			mem64[stack + frame.l13] = t0
+			r_s2 := t0
 			// @loc desktop_preview.hydro:1038
 			t0 = mem32[r_s3 + 16]
 			mem64[stack + frame.l14] = t0
@@ -10767,11 +10760,11 @@ apply_night_light_postpass:
 			t0 = mem64[stack + frame.l4]
 			mem64[stack + frame.l21] = t0
 			// @loc desktop_preview.hydro:1047
-			.L176:
+			.L175:
 			t0 = mem64[stack + frame.l21]
 			t1 = mem64[stack + frame.l6]
 			if t0 >=s t1 then
-				goto .L177
+				goto .L176
 			end
 			// @loc desktop_preview.hydro:1048
 			t0 = mem64[stack + frame.l21]
@@ -10779,7 +10772,8 @@ apply_night_light_postpass:
 			t0 *= t1
 			mem64[stack + frame.l22] = t0
 			// @loc desktop_preview.hydro:1049
-			r_s3 = 0
+			t0 = 0
+			mem64[stack + frame.l23] = t0
 			// @loc desktop_preview.hydro:1050
 			t0 = mem64[stack + frame.l15]
 			if t0 >s 0 then
@@ -10792,7 +10786,7 @@ apply_night_light_postpass:
 					t1 = mem64[stack + frame.l21]
 					t0 -= t1
 					t0 = sext32(t0)
-					r_s3 := t0
+					mem64[stack + frame.l23] = t0
 				else
 					// @loc desktop_preview.hydro:1053
 					t0 = mem64[stack + frame.l21]
@@ -10803,191 +10797,196 @@ apply_night_light_postpass:
 						t1 = mem64[stack + frame.l20]
 						t0 -= t1
 						t0 = sext32(t0)
-						r_s3 := t0
+						mem64[stack + frame.l23] = t0
 					end
 				end
 			end
 			// @loc desktop_preview.hydro:1057
-			t0 := r_s3
-			t0 *= r_s3
+			t0 = mem64[stack + frame.l23]
+			t1 := t0
+			t0 *= t1
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l24] = t0
 			// @loc desktop_preview.hydro:1058
-			r_s0 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l3]
+			mem64[stack + frame.l25] = t0
 			// @loc desktop_preview.hydro:1059
-			.L178:
-			t0 = mem64[stack + frame.l5]
-			if r_s0 >=s t0 then
-				goto .L179
+			.L177:
+			t0 = mem64[stack + frame.l25]
+			t1 = mem64[stack + frame.l5]
+			if t0 >=s t1 then
+				goto .L178
 			end
 			// @loc desktop_preview.hydro:1060
-			r_s1 = 1
+			r_s0 = 1
 			// @loc desktop_preview.hydro:1061
-			if r_s3 >s 0 then
+			t0 = mem64[stack + frame.l23]
+			if t0 >s 0 then
 				// @loc desktop_preview.hydro:1062
-				t0 = mem64[stack + frame.l17]
-				if r_s0 <s t0 then
+				t0 = mem64[stack + frame.l25]
+				t1 = mem64[stack + frame.l17]
+				if t0 <s t1 then
 					// @loc desktop_preview.hydro:1063
 					t0 = mem64[stack + frame.l17]
-					t0 -= r_s0
+					t1 = mem64[stack + frame.l25]
+					t0 -= t1
 					t0 = sext32(t0)
-					r_s2 := t0
+					mem64[stack + frame.l27] = t0
 					// @loc desktop_preview.hydro:1064
-					t0 := r_s2
-					t0 *= r_s2
+					t1 := t0
+					t0 *= t1
 					t0 = sext32(t0)
-					t0 += r_s4
+					t1 = mem64[stack + frame.l24]
+					t0 += t1
 					t0 = sext32(t0)
 					t1 = mem64[stack + frame.l16]
 					if t0 >s t1 then
-						r_s1 = 0
+						r_s0 = 0
 					end
 				else
 					// @loc desktop_preview.hydro:1065
-					t0 = mem64[stack + frame.l18]
-					if r_s0 >s t0 then
+					t0 = mem64[stack + frame.l25]
+					t1 = mem64[stack + frame.l18]
+					if t0 >s t1 then
 						// @loc desktop_preview.hydro:1066
-						t0 := r_s0
+						t0 = mem64[stack + frame.l25]
 						t1 = mem64[stack + frame.l18]
 						t0 -= t1
 						t0 = sext32(t0)
-						r_s2 := t0
+						mem64[stack + frame.l28] = t0
 						// @loc desktop_preview.hydro:1067
-						t0 := r_s2
-						t0 *= r_s2
+						t1 := t0
+						t0 *= t1
 						t0 = sext32(t0)
-						t0 += r_s4
+						t1 = mem64[stack + frame.l24]
+						t0 += t1
 						t0 = sext32(t0)
 						t1 = mem64[stack + frame.l16]
 						if t0 >s t1 then
-							r_s1 = 0
+							r_s0 = 0
 						end
 					end
 				end
 			end
 			// @loc desktop_preview.hydro:1070
-			if r_s1 ~= 0 then
+			if r_s0 ~= 0 then
 				// @loc desktop_preview.hydro:1071
-				t0 := r_s0
+				t0 = mem64[stack + frame.l25]
 				t1 := t0
 				t0 = mem64[stack + frame.l22]
 				t0 += t1
-				r_s2 := t0
-				// @loc desktop_preview.hydro:1072
-				t1 = mem64[stack + frame.l13]
-				t0 = mem32[t1 + r_s2 * 4]
 				r_s1 := t0
+				// @loc desktop_preview.hydro:1072
+				t0 = mem32[r_s2 + r_s1 * 4]
+				r_s0 := t0
 				// @loc desktop_preview.hydro:1073
-				t0 := r_s1
+				t0 := r_s0
 				t0 >>= 8
-				t0 &= 255
-				t0:32 := t0:32
+				t0:32 &= 255
 				addr_stack @t1, frame.l9
 				t0 = mem8[t1 + t0]
-				mem64[stack + frame.l31] = t0
+				r_s3 := t0
 				// @loc desktop_preview.hydro:1074
-				t0 := r_s1
-				t0 &= 255
-				t0:32 := t0:32
+				t0 := r_s0
+				t0:32 &= 255
 				addr_stack @t1, frame.l10
 				t0 = mem8[t1 + t0]
-				mem64[stack + frame.l32] = t0
+				r_s4 := t0
 				// @loc desktop_preview.hydro:1075
-				t0 := r_s1
+				t0 := r_s0
 				movi @t1, 4294901760
-				t0 &= t1
+				t0:32 &= t1:32
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l31]
-				t0 <<= 8
-				t0:32 := t0:32
+				t0 := r_s3
+				t0:32 <<= 8
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
-				t0 |= t1
-				t1 = mem64[stack + frame.l32]
-				t0 |= t1
-				t1 = mem64[stack + frame.l13]
-				mem32[t1 + r_s2 * 4] = t0
+				t0:32 |= t1:32
+				t0:32 |= r_s4:32
+				mem32[r_s2 + r_s1 * 4] = t0
 			end
 			// @loc desktop_preview.hydro:1077
-			r_s0 += 1
-			r_s0 = sext32(r_s0)
-			goto .L178
-			.L179:
+			t0 = mem64[stack + frame.l25]
+			t0 += 1
+			t0 = sext32(t0)
+			mem64[stack + frame.l25] = t0
+			goto .L177
+			.L178:
 			// @loc desktop_preview.hydro:1079
 			t0 = mem64[stack + frame.l21]
 			t0 += 1
 			t0 = sext32(t0)
 			mem64[stack + frame.l21] = t0
-			goto .L176
-			.L177:
-			.L165:
+			goto .L175
+			.L176:
+			.L164:
 		end
 		ret
 	end
 
 // @hydro-local paint_scene_hot_corners pc const*PreviewCtx desktop_preview.hydro 1084 1 0 0 8 7
-// @hydro-local paint_scene_hot_corners bar_h i32 desktop_preview.hydro 1084 0 0 0 4 3
-// @hydro-local paint_scene_hot_corners wy i32 desktop_preview.hydro 1084 0 0 8 4 3
-// @hydro-local paint_scene_hot_corners avail_h i32 desktop_preview.hydro 1084 0 0 16 4 3
-// @hydro-local paint_scene_hot_corners dock_rest_y i32 desktop_preview.hydro 1084 0 0 24 4 3
-// @hydro-local paint_scene_hot_corners s const*types.PaintContext desktop_preview.hydro 1085 0 0 32 8 2
-// @hydro-local paint_scene_hot_corners pv const*types.PreviewSpec desktop_preview.hydro 1086 1 4 0 8 6
-// @hydro-local paint_scene_hot_corners r types.Rect desktop_preview.hydro 1087 0 0 40 16 2
-// @hydro-local paint_scene_hot_corners dc u8 desktop_preview.hydro 1089 0 0 56 1 2
-// @hydro-local paint_scene_hot_corners action u8 desktop_preview.hydro 1090 1 2 0 1 6
-// @hydro-local paint_scene_hot_corners move_q16 i32 desktop_preview.hydro 1098 0 0 64 4 2
-// @hydro-local paint_scene_hot_corners act_q16 i32 desktop_preview.hydro 1099 1 1 0 4 6
-// @hydro-local paint_scene_hot_corners pulse_q16 i32 desktop_preview.hydro 1100 0 0 72 4 2
-// @hydro-local paint_scene_hot_corners show_cursor bool desktop_preview.hydro 1101 0 0 80 1 2
-// @hydro-local paint_scene_hot_corners period u32 desktop_preview.hydro 1109 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners el_ms u64 desktop_preview.hydro 1111 0 0 88 8 2
-// @hydro-local paint_scene_hot_corners q u64 desktop_preview.hydro 1112 0 0 96 8 2
-// @hydro-local paint_scene_hot_corners ms u32 desktop_preview.hydro 1113 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners rev i32 desktop_preview.hydro 1128 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners dim_c u32 desktop_preview.hydro 1136 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners bw0 i32 desktop_preview.hydro 1141 0 0 104 4 2
-// @hydro-local paint_scene_hot_corners bh0 i32 desktop_preview.hydro 1142 0 0 112 4 2
-// @hydro-local paint_scene_hot_corners bx0 i32 desktop_preview.hydro 1143 0 0 120 4 2
-// @hydro-local paint_scene_hot_corners by0 i32 desktop_preview.hydro 1144 0 0 128 4 2
-// @hydro-local paint_scene_hot_corners fw0 i32 desktop_preview.hydro 1146 0 0 136 4 2
-// @hydro-local paint_scene_hot_corners fh0 i32 desktop_preview.hydro 1147 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners fx0 i32 desktop_preview.hydro 1148 0 0 144 4 2
-// @hydro-local paint_scene_hot_corners fy0 i32 desktop_preview.hydro 1149 0 0 152 4 2
-// @hydro-local paint_scene_hot_corners back_w MiniWinSpec desktop_preview.hydro 1151 0 0 160 48 2
-// @hydro-local paint_scene_hot_corners front_w MiniWinSpec desktop_preview.hydro 1159 0 0 208 48 2
-// @hydro-local paint_scene_hot_corners tw i32 desktop_preview.hydro 1169 0 0 256 4 2
-// @hydro-local paint_scene_hot_corners th i32 desktop_preview.hydro 1170 0 0 264 4 2
-// @hydro-local paint_scene_hot_corners ty i32 desktop_preview.hydro 1171 0 0 272 4 2
-// @hydro-local paint_scene_hot_corners pop_w i32 desktop_preview.hydro 1193 1 2 0 4 6
-// @hydro-local paint_scene_hot_corners pop_h i32 desktop_preview.hydro 1194 0 0 280 4 2
-// @hydro-local paint_scene_hot_corners pop_x i32 desktop_preview.hydro 1195 0 0 288 4 2
-// @hydro-local paint_scene_hot_corners pop_y i32 desktop_preview.hydro 1196 0 0 296 4 2
-// @hydro-local paint_scene_hot_corners pop_op u8 desktop_preview.hydro 1197 0 0 304 1 2
+// @hydro-local paint_scene_hot_corners bar_h i32 desktop_preview.hydro 1084 0 0 40 4 3
+// @hydro-local paint_scene_hot_corners wy i32 desktop_preview.hydro 1084 0 0 48 4 3
+// @hydro-local paint_scene_hot_corners avail_h i32 desktop_preview.hydro 1084 0 0 56 4 3
+// @hydro-local paint_scene_hot_corners dock_rest_y i32 desktop_preview.hydro 1084 0 0 64 4 3
+// @hydro-local paint_scene_hot_corners s const*types.PaintContext desktop_preview.hydro 1085 1 4 0 8 6
+// @hydro-local paint_scene_hot_corners pv const*types.PreviewSpec desktop_preview.hydro 1086 1 3 0 8 6
+// @hydro-local paint_scene_hot_corners r types.Rect desktop_preview.hydro 1087 0 0 392 16 2
+// @hydro-local paint_scene_hot_corners dc u8 desktop_preview.hydro 1089 0 0 72 1 2
+// @hydro-local paint_scene_hot_corners action u8 desktop_preview.hydro 1090 1 1 0 1 6
+// @hydro-local paint_scene_hot_corners move_q16 i32 desktop_preview.hydro 1098 0 0 80 4 2
+// @hydro-local paint_scene_hot_corners act_q16 i32 desktop_preview.hydro 1099 0 0 88 4 2
+// @hydro-local paint_scene_hot_corners pulse_q16 i32 desktop_preview.hydro 1100 0 0 96 4 2
+// @hydro-local paint_scene_hot_corners show_cursor bool desktop_preview.hydro 1101 0 0 104 1 2
+// @hydro-local paint_scene_hot_corners period u32 desktop_preview.hydro 1109 1 2 0 4 6
+// @hydro-local paint_scene_hot_corners el_ms u64 desktop_preview.hydro 1111 0 0 112 8 2
+// @hydro-local paint_scene_hot_corners q u64 desktop_preview.hydro 1112 0 0 120 8 2
+// @hydro-local paint_scene_hot_corners ms u32 desktop_preview.hydro 1113 1 2 0 4 6
+// @hydro-local paint_scene_hot_corners rev i32 desktop_preview.hydro 1128 0 0 128 4 2
+// @hydro-local paint_scene_hot_corners dim_c u32 desktop_preview.hydro 1136 1 2 0 4 6
+// @hydro-local paint_scene_hot_corners bw0 i32 desktop_preview.hydro 1141 0 0 136 4 2
+// @hydro-local paint_scene_hot_corners bh0 i32 desktop_preview.hydro 1142 0 0 144 4 2
+// @hydro-local paint_scene_hot_corners bx0 i32 desktop_preview.hydro 1143 0 0 152 4 2
+// @hydro-local paint_scene_hot_corners by0 i32 desktop_preview.hydro 1144 0 0 160 4 2
+// @hydro-local paint_scene_hot_corners fw0 i32 desktop_preview.hydro 1146 0 0 168 4 2
+// @hydro-local paint_scene_hot_corners fh0 i32 desktop_preview.hydro 1147 0 0 176 4 2
+// @hydro-local paint_scene_hot_corners fx0 i32 desktop_preview.hydro 1148 0 0 184 4 2
+// @hydro-local paint_scene_hot_corners fy0 i32 desktop_preview.hydro 1149 0 0 192 4 2
+// @hydro-local paint_scene_hot_corners back_w MiniWinSpec desktop_preview.hydro 1151 0 0 408 48 2
+// @hydro-local paint_scene_hot_corners front_w MiniWinSpec desktop_preview.hydro 1159 0 0 456 48 2
+// @hydro-local paint_scene_hot_corners tw i32 desktop_preview.hydro 1169 0 0 200 4 2
+// @hydro-local paint_scene_hot_corners th i32 desktop_preview.hydro 1170 0 0 208 4 2
+// @hydro-local paint_scene_hot_corners ty i32 desktop_preview.hydro 1171 0 0 216 4 2
+// @hydro-local paint_scene_hot_corners pop_w i32 desktop_preview.hydro 1193 0 0 224 4 2
+// @hydro-local paint_scene_hot_corners pop_h i32 desktop_preview.hydro 1194 0 0 232 4 2
+// @hydro-local paint_scene_hot_corners pop_x i32 desktop_preview.hydro 1195 0 0 240 4 2
+// @hydro-local paint_scene_hot_corners pop_y i32 desktop_preview.hydro 1196 0 0 248 4 2
+// @hydro-local paint_scene_hot_corners pop_op u8 desktop_preview.hydro 1197 0 0 256 1 2
 // @hydro-local paint_scene_hot_corners pop_bg u32 desktop_preview.hydro 1198 1 1 0 4 6
-// @hydro-local paint_scene_hot_corners pop_bdr u32 desktop_preview.hydro 1199 1 3 0 4 6
+// @hydro-local paint_scene_hot_corners pop_bdr u32 desktop_preview.hydro 1199 1 2 0 4 6
 // @hydro-local paint_scene_hot_corners pbg u32 desktop_preview.hydro 1206 1 1 0 4 6
-// @hydro-local paint_scene_hot_corners tile_s i32 desktop_preview.hydro 1208 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners gx0 i32 desktop_preview.hydro 1209 0 0 312 4 2
-// @hydro-local paint_scene_hot_corners gy0 i32 desktop_preview.hydro 1210 0 0 320 4 2
+// @hydro-local paint_scene_hot_corners tile_s i32 desktop_preview.hydro 1208 0 0 264 4 2
+// @hydro-local paint_scene_hot_corners gx0 i32 desktop_preview.hydro 1209 0 0 272 4 2
+// @hydro-local paint_scene_hot_corners gy0 i32 desktop_preview.hydro 1210 0 0 280 4 2
 // @hydro-local paint_scene_hot_corners gi u64 desktop_preview.hydro 1211 1 1 0 8 4
-// @hydro-local paint_scene_hot_corners col i32 desktop_preview.hydro 1212 0 0 328 4 2
-// @hydro-local paint_scene_hot_corners row i32 desktop_preview.hydro 1213 0 0 336 4 2
+// @hydro-local paint_scene_hot_corners col i32 desktop_preview.hydro 1212 0 0 288 4 2
+// @hydro-local paint_scene_hot_corners row i32 desktop_preview.hydro 1213 0 0 296 4 2
 // @hydro-local paint_scene_hot_corners tc u32 desktop_preview.hydro 1214 1 2 0 4 6
 // @hydro-local paint_scene_hot_corners ftc u32 desktop_preview.hydro 1220 1 2 0 4 6
-// @hydro-local paint_scene_hot_corners gsz i32 desktop_preview.hydro 1228 1 1 0 4 6
-// @hydro-local paint_scene_hot_corners c_base u32 desktop_preview.hydro 1229 1 2 0 4 6
-// @hydro-local paint_scene_hot_corners c_pulse u32 desktop_preview.hydro 1230 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1232 0 0 344 4 2
-// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1238 0 0 352 4 2
-// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1244 0 0 360 4 2
-// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1250 1 2 0 4 6
-// @hydro-local paint_scene_hot_corners csz i32 desktop_preview.hydro 1259 1 1 0 4 6
-// @hydro-local paint_scene_hot_corners sx i32 desktop_preview.hydro 1260 1 4 0 4 6
-// @hydro-local paint_scene_hot_corners sy i32 desktop_preview.hydro 1261 0 0 368 4 2
-// @hydro-local paint_scene_hot_corners tx i32 desktop_preview.hydro 1262 1 2 0 4 6
-// @hydro-local paint_scene_hot_corners ty i32 desktop_preview.hydro 1263 1 3 0 4 6
-// @hydro-local paint_scene_hot_corners cx i32 desktop_preview.hydro 1267 1 2 0 4 6
-// @hydro-local paint_scene_hot_corners cy i32 desktop_preview.hydro 1268 1 3 0 4 6
+// @hydro-local paint_scene_hot_corners gsz i32 desktop_preview.hydro 1228 0 0 304 4 2
+// @hydro-local paint_scene_hot_corners c_base u32 desktop_preview.hydro 1229 1 1 0 4 6
+// @hydro-local paint_scene_hot_corners c_pulse u32 desktop_preview.hydro 1230 1 2 0 4 6
+// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1232 0 0 312 4 2
+// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1238 0 0 320 4 2
+// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1244 0 0 328 4 2
+// @hydro-local paint_scene_hot_corners cc u32 desktop_preview.hydro 1250 1 1 0 4 6
+// @hydro-local paint_scene_hot_corners csz i32 desktop_preview.hydro 1259 0 0 336 4 2
+// @hydro-local paint_scene_hot_corners sx i32 desktop_preview.hydro 1260 0 0 344 4 2
+// @hydro-local paint_scene_hot_corners sy i32 desktop_preview.hydro 1261 0 0 352 4 2
+// @hydro-local paint_scene_hot_corners tx i32 desktop_preview.hydro 1262 0 0 360 4 2
+// @hydro-local paint_scene_hot_corners ty i32 desktop_preview.hydro 1263 0 0 368 4 2
+// @hydro-local paint_scene_hot_corners cx i32 desktop_preview.hydro 1267 0 0 376 4 2
+// @hydro-local paint_scene_hot_corners cy i32 desktop_preview.hydro 1268 0 0 384 4 2
 // @loc desktop_preview.hydro:1084
 align 4
 paint_scene_hot_corners:
@@ -11003,7 +11002,7 @@ paint_scene_hot_corners:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l7: u8[16], l8: u64, l10: u64, l12: u64, l13: u64, l15: u64, l16: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l26: u64, l27: u64, l28: u8[48], l29: u8[48], l30: u64, l31: u64, l32: u64, l34: u64, l35: u64, l36: u64, l37: u64, l42: u64, l43: u64, l45: u64, l46: u64, l52: u64, l53: u64, l54: u64, l58: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l1: u64, l2: u64, l3: u64, l4: u64, l8: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l18: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l41: u64, l42: u64, l43: u64, l45: u64, l46: u64, l49: u64, l52: u64, l53: u64, l54: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l7: u8[16], l28: u8[48], l29: u8[48]), outargs 48, align 16
 			t0 = sext32(t0)
 			mem64[stack + frame.l4] = t0
 			r_s0 := a0
@@ -11018,42 +11017,42 @@ paint_scene_hot_corners:
 			mem64[stack + frame.l3] = t0
 			// @loc desktop_preview.hydro:1085
 			t0 = mem64[r_s0 + 8]
-			mem64[stack + frame.l5] = t0
+			r_s4 := t0
 			// @loc desktop_preview.hydro:1086
 			t0 = mem64[r_s0 + 16]
-			r_s4 := t0
+			r_s3 := t0
 			// @loc desktop_preview.hydro:1087
 			// @loc desktop_preview.hydro:1089
-			t0 = mem8[r_s4 + 20]
+			t0 = mem8[r_s3 + 20]
 			t0 &= 3
 			t0 = zext8(t0)
 			mem64[stack + frame.l8] = t0
 			// @loc desktop_preview.hydro:1090
-			r_s2 = 0
+			r_s1 = 0
 			// @loc desktop_preview.hydro:1091
-			t0 = mem8[r_s4 + 15]
+			t0 = mem8[r_s3 + 15]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:1092
 				t0 = mem64[stack + frame.l8]
 				if t0 == 0 then
-					t0 = mem8[r_s4 + 16]
-					r_s2 := t0
+					t0 = mem8[r_s3 + 16]
+					r_s1 := t0
 				else
 					// @loc desktop_preview.hydro:1093
 					t0 = mem64[stack + frame.l8]
 					if t0 == 1 then
-						t0 = mem8[r_s4 + 17]
-						r_s2 := t0
+						t0 = mem8[r_s3 + 17]
+						r_s1 := t0
 					else
 						// @loc desktop_preview.hydro:1094
 						t0 = mem64[stack + frame.l8]
 						if t0 == 2 then
-							t0 = mem8[r_s4 + 18]
-							r_s2 := t0
+							t0 = mem8[r_s3 + 18]
+							r_s1 := t0
 						else
 							// @loc desktop_preview.hydro:1095
-							t0 = mem8[r_s4 + 19]
-							r_s2 := t0
+							t0 = mem8[r_s3 + 19]
+							r_s1 := t0
 						end
 					end
 				end
@@ -11062,7 +11061,8 @@ paint_scene_hot_corners:
 			t0 = 0
 			mem64[stack + frame.l10] = t0
 			// @loc desktop_preview.hydro:1099
-			r_s1 = 0
+			t0 = 0
+			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:1100
 			t0 = 0
 			mem64[stack + frame.l12] = t0
@@ -11070,12 +11070,12 @@ paint_scene_hot_corners:
 			t0 = 0
 			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:1102
-			t0 = mem8[r_s4 + 15]
+			t0 = mem8[r_s3 + 15]
 			if t0 == 0 then
-				goto .L181
+				goto .L180
 			end
-			if r_s2 == 0 then
-				goto .L181
+			if r_s1 == 0 then
+				goto .L180
 			end
 			// @loc desktop_preview.hydro:1103
 			t0 = 1
@@ -11088,35 +11088,36 @@ paint_scene_hot_corners:
 				movi @t0, 65536
 				mem64[stack + frame.l10] = t0
 				// @loc desktop_preview.hydro:1106
-				movi @r_s1, 65536
+				movi @t0, 65536
+				mem64[stack + frame.l11] = t0
 				// @loc desktop_preview.hydro:1107
 				t0 = 45000
 				mem64[stack + frame.l12] = t0
 			else
 				// @loc desktop_preview.hydro:1108
-				t0 = mem8[r_s4 + 21]
+				t0 = mem8[r_s3 + 21]
 				if t0 == 0 then
-					goto .L182
+					goto .L181
 				end
-				t0 = mem64[r_s4 + 32]
+				t0 = mem64[r_s3 + 32]
 				if t0 == 0 then
-					goto .L182
+					goto .L181
 				end
-				t0 = mem64[r_s4 + 40]
-				t1 = mem64[r_s4 + 32]
+				t0 = mem64[r_s3 + 40]
+				t1 = mem64[r_s3 + 32]
 				if t0 <=u t1 then
-					goto .L182
+					goto .L181
 				end
 				// @loc desktop_preview.hydro:1109
-				t0 = mem32[r_s4 + 48]
-				r_s3 := t0
+				t0 = mem32[r_s3 + 48]
+				r_s2 := t0
 				// @loc desktop_preview.hydro:1110
-				if r_s3 <u 1000 then
-					r_s3 = 3800
+				if r_s2 <u 1000 then
+					r_s2 = 3800
 				end
 				// @loc desktop_preview.hydro:1111
-				t0 = mem64[r_s4 + 40]
-				t1 = mem64[r_s4 + 32]
+				t0 = mem64[r_s3 + 40]
+				t1 = mem64[r_s3 + 32]
 				t0 -= t1
 				a0 := t0
 				movi @a1, 1000000
@@ -11125,13 +11126,13 @@ paint_scene_hot_corners:
 				mem64[stack + frame.l15] = t0
 				// @loc desktop_preview.hydro:1112
 				a0 := t0
-				t0 := r_s3
+				t0 := r_s2
 				a1 := t0
 				invoke math.divide_unsigned_64
 				t0 := r0
 				mem64[stack + frame.l16] = t0
 				// @loc desktop_preview.hydro:1113
-				t0 := r_s3
+				t0 := r_s2
 				t1 := t0
 				t0 = mem64[stack + frame.l16]
 				t0 *= t1
@@ -11139,138 +11140,132 @@ paint_scene_hot_corners:
 				t0 = mem64[stack + frame.l15]
 				t0 -= t1
 				t0:32 := t0:32
-				r_s3 := t0
+				r_s2 := t0
 				// @loc desktop_preview.hydro:1114
-				if r_s3 <u 500 then
+				if r_s2 <u 500 then
 					// @loc desktop_preview.hydro:1115
 					t0 = 0
 					mem64[stack + frame.l10] = t0
 				else
 					// @loc desktop_preview.hydro:1116
-					if r_s3 <u 1150 then
+					if r_s2 <u 1150 then
 						// @loc desktop_preview.hydro:1117
-						a0 := r_s3
+						a0 := r_s2
 						a1 = 500
 						a2 = 1150
 						invoke phase_q16
-						t0 := r0
-						t0:32 := t0:32
+						t0:32 := r0:32
 						a0 := t0
 						invoke motion.ease_in_out_cubic
-						t0 := r0
-						t0:32 := t0:32
+						t0:32 := r0:32
 						t0 = sext32(t0)
 						mem64[stack + frame.l10] = t0
 					else
 						// @loc desktop_preview.hydro:1118
-						if r_s3 <u 2500 then
+						if r_s2 <u 2500 then
 							// @loc desktop_preview.hydro:1119
 							movi @t0, 65536
 							mem64[stack + frame.l10] = t0
 							// @loc desktop_preview.hydro:1120
-							if r_s3 <u 1550 then
+							if r_s2 <u 1550 then
 								// @loc desktop_preview.hydro:1121
-								a0 := r_s3
+								a0 := r_s2
 								a1 = 1150
 								a2 = 1550
 								invoke phase_q16
-								t0 := r0
-								t0:32 := t0:32
+								t0:32 := r0:32
 								a0 := t0
 								invoke motion.ease_out_cubic
-								t0 := r0
-								t0:32 := t0:32
+								t0:32 := r0:32
 								t0 = sext32(t0)
-								r_s1 := t0
+								mem64[stack + frame.l11] = t0
 								// @loc desktop_preview.hydro:1122
-								a0 := r_s3
+								a0 := r_s2
 								a1 = 1100
 								a2 = 1380
 								invoke phase_q16
-								t0 := r0
-								t0:32 := t0:32
+								t0:32 := r0:32
 								a0 := t0
 								invoke motion.ease_out_cubic
-								t0 := r0
-								t0:32 := t0:32
+								t0:32 := r0:32
 								t0 = sext32(t0)
 								mem64[stack + frame.l12] = t0
 							else
 								// @loc desktop_preview.hydro:1124
-								movi @r_s1, 65536
+								movi @t0, 65536
+								mem64[stack + frame.l11] = t0
 								// @loc desktop_preview.hydro:1125
 								t0 = 28000
 								mem64[stack + frame.l12] = t0
 							end
 						else
 							// @loc desktop_preview.hydro:1127
-							if r_s3 <u 3100 then
+							if r_s2 <u 3100 then
 								// @loc desktop_preview.hydro:1128
-								a0 := r_s3
+								a0 := r_s2
 								a1 = 2500
 								a2 = 3100
 								invoke phase_q16
-								t0 := r0
-								t0:32 := t0:32
+								t0:32 := r0:32
 								a0 := t0
 								invoke motion.ease_in_out_cubic
-								t0 := r0
-								t0:32 := t0:32
+								t0:32 := r0:32
 								t0 = sext32(t0)
-								r_s3 := t0
+								mem64[stack + frame.l18] = t0
 								// @loc desktop_preview.hydro:1129
 								movi @t0, 65536
-								t0 -= r_s3
+								t1 = mem64[stack + frame.l18]
+								t0 -= t1
 								t0 = sext32(t0)
 								mem64[stack + frame.l10] = t0
 								// @loc desktop_preview.hydro:1130
 								movi @t0, 65536
-								t0 -= r_s3
+								t1 = mem64[stack + frame.l18]
+								t0 -= t1
 								t0 = sext32(t0)
-								r_s1 := t0
+								mem64[stack + frame.l11] = t0
 							end
 						end
 					end
 				end
-				.L182:
+				.L181:
 			end
-			.L181:
+			.L180:
 			// @loc desktop_preview.hydro:1135
-			if r_s2 ~= 1 then
-				goto .L183
+			if r_s1 ~= 1 then
+				goto .L182
 			end
-			if r_s1 <=s 0 then
-				goto .L183
+			t0 = mem64[stack + frame.l11]
+			if t0 <=s 0 then
+				goto .L182
 			end
 			// @loc desktop_preview.hydro:1136
-			t0 := r_s1
+			t0 = mem64[stack + frame.l11]
 			t1 = 110
 			t0 *= t1
 			t0 >>= 16
 			t0:32 := t0:32
-			t0 <<= 24
-			t0:32 := t0:32
+			t0:32 <<= 24
 			mem64[stack + frame.e0] = t0
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e1] = t0
 			t0 = mem64[stack + frame.e0]
 			if t0 == 0 then
 				t0 = 0
-				goto .L184
+				goto .L183
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 == 255 then
 				t0 = mem64[stack + frame.e0]
-				goto .L184
+				goto .L183
 			end
 			a0 = mem64[stack + frame.e0]
 			t0 = mem64[stack + frame.e1]
 			a1 := t0
 			invoke color.scale_alpha
-			t0 := r0
-			t0:32 := t0:32
-			.L184:
-			r_s3 := t0
+			t0:32 := r0:32
+			.L183:
+			r_s2 := t0
 			// @loc desktop_preview.hydro:1137
 			addr_stack @t0, frame.l7
 			mem64[stack + frame.e0] = t0
@@ -11307,14 +11302,14 @@ paint_scene_hot_corners:
 			t1 := t0
 			t0 = mem64[stack + frame.e4]
 			mem32[t1] = t0
-			.L185:
+			.L184:
 			// @loc desktop_preview.hydro:1138
-			a0 = mem64[stack + frame.l5]
+			a0 := r_s4
 			addr_stack @t0, frame.l7
 			a1 := t0
 			a2 = 0
-			a3 := r_s3
-			t0 := r_s3
+			a3 := r_s2
+			t0 := r_s2
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -11331,7 +11326,7 @@ paint_scene_hot_corners:
 				mov x5, @t0
 			end
 			invoke draw_box
-			.L183:
+			.L182:
 			// @loc desktop_preview.hydro:1141
 			t0 = smem32[r_s0 + 36]
 			t1 = 46
@@ -11484,7 +11479,7 @@ paint_scene_hot_corners:
 				t0 = -t0
 			end
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l25] = t0
 			// @loc desktop_preview.hydro:1148
 			t0 = smem32[r_s0 + 28]
 			mem64[stack + frame.e0] = t0
@@ -11586,15 +11581,15 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e1] = t0
 			if t0 <s 10 then
 				t0 = 10
-				goto .L186
+				goto .L185
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 >s 15 then
 				t0 = 15
-				goto .L186
+				goto .L185
 			end
 			t0 = mem64[stack + frame.e1]
-			.L186:
+			.L185:
 			t1 = mem64[stack + frame.e0]
 			t1 += 16
 			mem32[t1] = t0
@@ -11609,10 +11604,10 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = 3
-				goto .L187
+				goto .L186
 			end
 			t0 = mem64[stack + frame.e1]
-			.L187:
+			.L186:
 			t1 = mem64[stack + frame.e0]
 			t1 += 20
 			mem32[t1] = t0
@@ -11636,7 +11631,7 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e0]
 			t1 += 31
 			mem8[t1] = t0
-			addr.near @t0, _hstr_6878
+			addr @t0, _hstr_6878
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem64[t1] = t0
@@ -11658,11 +11653,11 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l25]
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l25]
 			t1 = 19
 			t0 *= t1
 			t0 = sext32(t0)
@@ -11687,15 +11682,15 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e1] = t0
 			if t0 <s 10 then
 				t0 = 10
-				goto .L188
+				goto .L187
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 >s 15 then
 				t0 = 15
-				goto .L188
+				goto .L187
 			end
 			t0 = mem64[stack + frame.e1]
-			.L188:
+			.L187:
 			t1 = mem64[stack + frame.e0]
 			t1 += 16
 			mem32[t1] = t0
@@ -11710,10 +11705,10 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e1]
 			if t0 >s t1 then
 				t0 = 4
-				goto .L189
+				goto .L188
 			end
 			t0 = mem64[stack + frame.e1]
-			.L189:
+			.L188:
 			t1 = mem64[stack + frame.e0]
 			t1 += 20
 			mem32[t1] = t0
@@ -11737,7 +11732,7 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e0]
 			t1 += 31
 			mem8[t1] = t0
-			addr.near @t0, _hstr_6924
+			addr @t0, _hstr_6924
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem64[t1] = t0
@@ -11746,11 +11741,12 @@ paint_scene_hot_corners:
 			t1 += 40
 			mem64[t1] = t0
 			// @loc desktop_preview.hydro:1168
-			if r_s2 ~= 1 then
-				goto .L190
+			if r_s1 ~= 1 then
+				goto .L189
 			end
-			if r_s1 <=s 0 then
-				goto .L190
+			t0 = mem64[stack + frame.l11]
+			if t0 <=s 0 then
+				goto .L189
 			end
 			// @loc desktop_preview.hydro:1169
 			t0 = smem32[r_s0 + 36]
@@ -11844,7 +11840,7 @@ paint_scene_hot_corners:
 			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e2] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l11]
 			a2 := t0
 			a0 = mem64[stack + frame.e1]
 			a1 = mem64[stack + frame.e2]
@@ -11859,7 +11855,7 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e0] = t0
 			a0 = mem64[stack + frame.l23]
 			a1 = mem64[stack + frame.l32]
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -11871,7 +11867,7 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e0] = t0
 			a0 = mem64[stack + frame.l20]
 			a1 = mem64[stack + frame.l30]
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -11883,7 +11879,7 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e0] = t0
 			a0 = mem64[stack + frame.l21]
 			a1 = mem64[stack + frame.l31]
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -11923,7 +11919,7 @@ paint_scene_hot_corners:
 			t0 += t1
 			t0 = sext32(t0)
 			mem64[stack + frame.e2] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l11]
 			a2 := t0
 			a0 = mem64[stack + frame.e1]
 			a1 = mem64[stack + frame.e2]
@@ -11938,7 +11934,7 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e0] = t0
 			a0 = mem64[stack + frame.l27]
 			a1 = mem64[stack + frame.l32]
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -11950,7 +11946,7 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e0] = t0
 			a0 = mem64[stack + frame.l24]
 			a1 = mem64[stack + frame.l30]
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -11960,22 +11956,23 @@ paint_scene_hot_corners:
 			addr_stack @t0, frame.l29
 			t0 += 12
 			mem64[stack + frame.e0] = t0
-			a0 := r_s3
+			a0 = mem64[stack + frame.l25]
 			a1 = mem64[stack + frame.l31]
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
-			goto .L191
-			.L190:
+			goto .L190
+			.L189:
 			// @loc desktop_preview.hydro:1180
-			if r_s2 ~= 3 then
-				goto .L192
+			if r_s1 ~= 3 then
+				goto .L191
 			end
-			if r_s1 <=s 0 then
-				goto .L192
+			t0 = mem64[stack + frame.l11]
+			if t0 <=s 0 then
+				goto .L191
 			end
 			// @loc desktop_preview.hydro:1181
 			addr_stack @t0, frame.l29
@@ -11985,7 +11982,7 @@ paint_scene_hot_corners:
 			t0 += 3
 			t0 = sext32(t0)
 			a1 := t0
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -12003,7 +12000,7 @@ paint_scene_hot_corners:
 			t0 += 2
 			t0 = sext32(t0)
 			a1 := t0
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -12018,7 +12015,7 @@ paint_scene_hot_corners:
 			t0 -= 6
 			t0 = sext32(t0)
 			a1 := t0
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -12028,7 +12025,7 @@ paint_scene_hot_corners:
 			addr_stack @t0, frame.l29
 			t0 += 12
 			mem64[stack + frame.e0] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l25]
 			mem64[stack + frame.e1] = t0
 			t0 = smem32[r_s0 + 32]
 			t1 = mem64[stack + frame.l1]
@@ -12045,12 +12042,12 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e2]
 			if t0 >s t1 then
 				t0 = 28
-				goto .L193
+				goto .L192
 			end
 			t0 = mem64[stack + frame.e2]
-			.L193:
+			.L192:
 			mem64[stack + frame.e2] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l11]
 			a2 := t0
 			a0 = mem64[stack + frame.e1]
 			a1 = mem64[stack + frame.e2]
@@ -12059,8 +12056,8 @@ paint_scene_hot_corners:
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
-			.L192:
 			.L191:
+			.L190:
 			// @loc desktop_preview.hydro:1187
 			a0 := r_s0
 			addr_stack @t0, frame.l28
@@ -12077,11 +12074,12 @@ paint_scene_hot_corners:
 			a1 := t0
 			invoke paint_pelipper_dock
 			// @loc desktop_preview.hydro:1192
-			if r_s2 ~= 2 then
-				goto .L194
+			if r_s1 ~= 2 then
+				goto .L193
 			end
-			if r_s1 <=s 2048 then
-				goto .L194
+			t0 = mem64[stack + frame.l11]
+			if t0 <=s 2048 then
+				goto .L193
 			end
 			// @loc desktop_preview.hydro:1193
 			t0 = smem32[r_s0 + 36]
@@ -12106,7 +12104,7 @@ paint_scene_hot_corners:
 				t0 = -t0
 			end
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l33] = t0
 			// @loc desktop_preview.hydro:1194
 			t0 = mem64[stack + frame.l3]
 			t1 = 68
@@ -12146,7 +12144,7 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e0] = t0
 			a0 = 6
 			a1 = 0
-			a2 := r_s1
+			a2 = mem64[stack + frame.l11]
 			invoke lerp_i32
 			t0 := r0
 			t0 = sext32(t0)
@@ -12158,7 +12156,7 @@ paint_scene_hot_corners:
 			// @loc desktop_preview.hydro:1197
 			t0 = mem8[r_s0 + 76]
 			mem64[stack + frame.e0] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l11]
 			t1 = 255
 			t0 *= t1
 			t0 = sext32(t0)
@@ -12167,34 +12165,33 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e1] = t0
 			if t0 == 255 then
 				t0 = mem64[stack + frame.e0]
-				goto .L195
+				goto .L194
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 0 then
-				goto .L197
+				goto .L196
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 ~= 0 then
-				goto .L196
+				goto .L195
 			end
-			.L197:
-			t0 = 0
-			goto .L195
 			.L196:
+			t0 = 0
+			goto .L194
+			.L195:
 			t0 = mem64[stack + frame.e0]
 			a0 := t0
 			t0 = mem64[stack + frame.e1]
 			a1 := t0
 			invoke blit.mul255
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t0 = zext8(t0)
-			.L195:
+			.L194:
 			mem64[stack + frame.l37] = t0
 			// @loc desktop_preview.hydro:1198
 			movi @r_s1, 4126866170
 			// @loc desktop_preview.hydro:1199
-			movi @r_s3, 939524096
+			movi @r_s2, 939524096
 			// @loc desktop_preview.hydro:1200
 			t0 = mem32[r_s0 + 52]
 			mem64[stack + frame.e0] = t0
@@ -12206,7 +12203,7 @@ paint_scene_hot_corners:
 				// @loc desktop_preview.hydro:1201
 				movi @r_s1, 4113181746
 				// @loc desktop_preview.hydro:1202
-				movi @r_s3, 2147483648
+				movi @r_s2, 2147483648
 			end
 			// @loc desktop_preview.hydro:1204
 			addr_stack @t0, frame.l7
@@ -12222,16 +12219,16 @@ paint_scene_hot_corners:
 			t0 = mem64[stack + frame.e0]
 			t0 += 8
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l33]
 			mem32[t1] = t0
 			t0 = mem64[stack + frame.e0]
 			t0 += 12
 			t1 := t0
 			t0 = mem64[stack + frame.l34]
 			mem32[t1] = t0
-			.L198:
+			.L197:
 			// @loc desktop_preview.hydro:1205
-			a0 = mem64[stack + frame.l5]
+			a0 := r_s4
 			addr_stack @t0, frame.l7
 			a1 := t0
 			a2 = 5
@@ -12263,11 +12260,10 @@ paint_scene_hot_corners:
 			a0 := r_s1
 			a1 = mem64[stack + frame.l37]
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s1 := t0
 			// @loc desktop_preview.hydro:1207
-			t0 = mem64[stack + frame.l5]
+			t0 := r_s4
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l7
 			mem64[stack + frame.e1] = t0
@@ -12277,11 +12273,10 @@ paint_scene_hot_corners:
 			mem64[stack + frame.e3] = t0
 			t0 := r_s1
 			mem64[stack + frame.e4] = t0
-			a0 := r_s3
+			a0 := r_s2
 			a1 = mem64[stack + frame.l37]
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if_abi win64_x64
 				mov [rsp + 40], @t0
 			elseif_arch x86_64
@@ -12303,7 +12298,7 @@ paint_scene_hot_corners:
 			end
 			invoke draw_box
 			// @loc desktop_preview.hydro:1208
-			t0 := r_s2
+			t0 = mem64[stack + frame.l33]
 			t0 -= 20
 			t0 = sext32(t0)
 			t1 = 0
@@ -12333,16 +12328,15 @@ paint_scene_hot_corners:
 			invoke i32_clamp
 			t0 := r0
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l41] = t0
 			// @loc desktop_preview.hydro:1209
-			t0 := r_s3
 			t1 = 3
 			t0 *= t1
 			t0 = sext32(t0)
 			t0 += 8
 			t0 = sext32(t0)
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l33]
 			t0 -= t1
 			t0 = sext32(t0)
 			t0 >>>= 1
@@ -12359,9 +12353,9 @@ paint_scene_hot_corners:
 			// @loc desktop_preview.hydro:1211
 			t0 = 0
 			r_s1 := t0
-			.L199:
+			.L198:
 			if r_s1 >=u 6 then
-				goto .L201
+				goto .L200
 			end
 			// @loc desktop_preview.hydro:1212
 			t0 := r_s1
@@ -12448,13 +12442,12 @@ paint_scene_hot_corners:
 			a0 := r_s2
 			a1 = mem64[stack + frame.l37]
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s2 := t0
 			// @loc desktop_preview.hydro:1221
 			addr_stack @t0, frame.l7
 			a0 := t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l41]
 			t0 += 4
 			t0 = sext32(t0)
 			t1 := t0
@@ -12466,7 +12459,7 @@ paint_scene_hot_corners:
 			t0 += t1
 			t0 = sext32(t0)
 			a1 := t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l41]
 			t0 += 5
 			t0 = sext32(t0)
 			t1 := t0
@@ -12478,8 +12471,8 @@ paint_scene_hot_corners:
 			t0 += t1
 			t0 = sext32(t0)
 			a2 := t0
-			a3 := r_s3
-			t0 := r_s3
+			a3 = mem64[stack + frame.l41]
+			t0 = mem64[stack + frame.l41]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -12489,11 +12482,11 @@ paint_scene_hot_corners:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:1222
-			t0 = mem64[stack + frame.l5]
+			t0 := r_s4
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l7
 			mem64[stack + frame.e1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l41]
 			t1 = 0
 			if t0 <s 0 then
 				t1 = 1
@@ -12517,10 +12510,10 @@ paint_scene_hot_corners:
 			t1 = mem64[stack + frame.e2]
 			if t0 >s t1 then
 				t0 = 2
-				goto .L202
+				goto .L201
 			end
 			t0 = mem64[stack + frame.e2]
-			.L202:
+			.L201:
 			mem64[stack + frame.e2] = t0
 			t0 := r_s2
 			mem64[stack + frame.e3] = t0
@@ -12547,13 +12540,13 @@ paint_scene_hot_corners:
 				mov x4, @t0
 			end
 			invoke draw_box
-			.L200:
+			.L199:
 			r_s1 += 1
-			goto .L199
-			.L201:
-			.L194:
+			goto .L198
+			.L200:
+			.L193:
 			// @loc desktop_preview.hydro:1227
-			t0 = mem8[r_s4 + 15]
+			t0 = mem8[r_s3 + 15]
 			if t0 ~= 0 then
 				// @loc desktop_preview.hydro:1228
 				a0 = 18
@@ -12571,24 +12564,23 @@ paint_scene_hot_corners:
 				invoke i32_clamp
 				t0 := r0
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l49] = t0
 				// @loc desktop_preview.hydro:1229
 				t0 = mem32[r_s0 + 60]
 				movi @t1, 16777215
-				t0 &= t1
+				t0:32 &= t1:32
 				movi @t1, 1275068416
-				t0 |= t1
+				t0:32 |= t1:32
 				a0 := t0
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
-				r_s2 := t0
+				t0:32 := r0:32
+				r_s1 := t0
 				// @loc desktop_preview.hydro:1230
 				t0 = mem32[r_s0 + 60]
 				movi @t1, 16777215
-				t0 &= t1
+				t0:32 &= t1:32
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l12]
 				t1 = 140
@@ -12598,43 +12590,41 @@ paint_scene_hot_corners:
 				t0 += 76
 				t0 = sext32(t0)
 				t0:32 := t0:32
-				t0 <<= 24
-				t0:32 := t0:32
+				t0:32 <<= 24
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
-				t0 |= t1
+				t0:32 |= t1:32
 				mem64[stack + frame.e0] = t0
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				a0 = mem64[stack + frame.e0]
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
-				r_s3 := t0
+				t0:32 := r0:32
+				r_s2 := t0
 				// @loc desktop_preview.hydro:1231
-				t0 = mem8[r_s4 + 16]
+				t0 = mem8[r_s3 + 16]
 				if t0 ~= 0 then
 					// @loc desktop_preview.hydro:1232
-					t0 := r_s2
+					t0 := r_s1
 					mem64[stack + frame.l52] = t0
 					// @loc desktop_preview.hydro:1233
 					t0 = mem64[stack + frame.l8]
 					if t0 ~= 0 then
-						goto .L203
+						goto .L202
 					end
 					t0 = mem64[stack + frame.l12]
 					if t0 <=s 0 then
-						goto .L203
+						goto .L202
 					end
-					t0 := r_s3
+					t0 := r_s2
 					mem64[stack + frame.l52] = t0
-					.L203:
+					.L202:
 					// @loc desktop_preview.hydro:1234
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e0] = t0
 					t0 = smem32[r_s0 + 28]
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e1]
@@ -12643,16 +12633,16 @@ paint_scene_hot_corners:
 					mem64[stack + frame.e1] = t0
 					t0 = smem32[r_s0 + 32]
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e2]
 					t0 -= t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					mem64[stack + frame.e3] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -12666,11 +12656,11 @@ paint_scene_hot_corners:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:1235
-					t0 = mem64[stack + frame.l5]
+					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
 					t0 = mem64[stack + frame.l52]
@@ -12700,23 +12690,23 @@ paint_scene_hot_corners:
 					invoke draw_box
 				end
 				// @loc desktop_preview.hydro:1237
-				t0 = mem8[r_s4 + 17]
+				t0 = mem8[r_s3 + 17]
 				if t0 ~= 0 then
 					// @loc desktop_preview.hydro:1238
-					t0 := r_s2
+					t0 := r_s1
 					mem64[stack + frame.l53] = t0
 					// @loc desktop_preview.hydro:1239
 					t0 = mem64[stack + frame.l8]
 					if t0 ~= 1 then
-						goto .L204
+						goto .L203
 					end
 					t0 = mem64[stack + frame.l12]
 					if t0 <=s 0 then
-						goto .L204
+						goto .L203
 					end
-					t0 := r_s3
+					t0 := r_s2
 					mem64[stack + frame.l53] = t0
-					.L204:
+					.L203:
 					// @loc desktop_preview.hydro:1240
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e0] = t0
@@ -12725,7 +12715,7 @@ paint_scene_hot_corners:
 					t0 += t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e1]
@@ -12734,16 +12724,16 @@ paint_scene_hot_corners:
 					mem64[stack + frame.e1] = t0
 					t0 = smem32[r_s0 + 32]
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e2]
 					t0 -= t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					mem64[stack + frame.e3] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -12757,11 +12747,11 @@ paint_scene_hot_corners:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:1241
-					t0 = mem64[stack + frame.l5]
+					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
 					t0 = mem64[stack + frame.l53]
@@ -12791,29 +12781,29 @@ paint_scene_hot_corners:
 					invoke draw_box
 				end
 				// @loc desktop_preview.hydro:1243
-				t0 = mem8[r_s4 + 18]
+				t0 = mem8[r_s3 + 18]
 				if t0 ~= 0 then
 					// @loc desktop_preview.hydro:1244
-					t0 := r_s2
+					t0 := r_s1
 					mem64[stack + frame.l54] = t0
 					// @loc desktop_preview.hydro:1245
 					t0 = mem64[stack + frame.l8]
 					if t0 ~= 2 then
-						goto .L205
+						goto .L204
 					end
 					t0 = mem64[stack + frame.l12]
 					if t0 <=s 0 then
-						goto .L205
+						goto .L204
 					end
-					t0 := r_s3
+					t0 := r_s2
 					mem64[stack + frame.l54] = t0
-					.L205:
+					.L204:
 					// @loc desktop_preview.hydro:1246
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e0] = t0
 					t0 = smem32[r_s0 + 28]
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e1]
@@ -12825,16 +12815,16 @@ paint_scene_hot_corners:
 					t0 += t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e2]
 					t0 -= t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					mem64[stack + frame.e3] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -12848,11 +12838,11 @@ paint_scene_hot_corners:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:1247
-					t0 = mem64[stack + frame.l5]
+					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
 					t0 = mem64[stack + frame.l54]
@@ -12882,20 +12872,20 @@ paint_scene_hot_corners:
 					invoke draw_box
 				end
 				// @loc desktop_preview.hydro:1249
-				t0 = mem8[r_s4 + 19]
+				t0 = mem8[r_s3 + 19]
 				if t0 ~= 0 then
 					// @loc desktop_preview.hydro:1250
 					// @loc desktop_preview.hydro:1251
 					t0 = mem64[stack + frame.l8]
 					if t0 ~= 3 then
-						goto .L206
+						goto .L205
 					end
 					t0 = mem64[stack + frame.l12]
 					if t0 <=s 0 then
-						goto .L206
+						goto .L205
 					end
-					r_s2 := r_s3
-					.L206:
+					r_s1 := r_s2
+					.L205:
 					// @loc desktop_preview.hydro:1252
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e0] = t0
@@ -12904,7 +12894,7 @@ paint_scene_hot_corners:
 					t0 += t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e1]
@@ -12916,16 +12906,16 @@ paint_scene_hot_corners:
 					t0 += t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					t1 := t0
 					t0 = mem64[stack + frame.e2]
 					t0 -= t1
 					t0 = sext32(t0)
 					mem64[stack + frame.e2] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					mem64[stack + frame.e3] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					if_abi win64_x64
 						mov [rsp + 32], @t0
 					elseif_arch x86_64
@@ -12939,16 +12929,16 @@ paint_scene_hot_corners:
 					a3 = mem64[stack + frame.e3]
 					invoke set_rect
 					// @loc desktop_preview.hydro:1253
-					t0 = mem64[stack + frame.l5]
+					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					addr_stack @t0, frame.l7
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l49]
 					t0 >>>= 1
 					mem64[stack + frame.e2] = t0
-					t0 := r_s2
+					t0 := r_s1
 					mem64[stack + frame.e3] = t0
-					t0 := r_s2
+					t0 := r_s1
 					mem64[stack + frame.e4] = t0
 					t0 = 0
 					if_abi win64_x64
@@ -12992,7 +12982,7 @@ paint_scene_hot_corners:
 				invoke i32_clamp
 				t0 := r0
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l56] = t0
 				// @loc desktop_preview.hydro:1260
 				t0 = smem32[r_s0 + 28]
 				mem64[stack + frame.e0] = t0
@@ -13002,7 +12992,7 @@ paint_scene_hot_corners:
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = sext32(t0)
-				r_s4 := t0
+				mem64[stack + frame.l57] = t0
 				// @loc desktop_preview.hydro:1261
 				t0 = smem32[r_s0 + 32]
 				mem64[stack + frame.e0] = t0
@@ -13017,12 +13007,12 @@ paint_scene_hot_corners:
 				t0 = smem32[r_s0 + 28]
 				t0 += 3
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l59] = t0
 				// @loc desktop_preview.hydro:1263
 				t0 = smem32[r_s0 + 32]
 				t0 += 3
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l60] = t0
 				// @loc desktop_preview.hydro:1264
 				t0 = mem64[stack + frame.l8]
 				if t0 == 1 then
@@ -13030,15 +13020,16 @@ paint_scene_hot_corners:
 					t1 = smem32[r_s0 + 36]
 					t0 += t1
 					t0 = sext32(t0)
-					t0 -= r_s1
+					t1 = mem64[stack + frame.l56]
+					t0 -= t1
 					t0 = sext32(t0)
 					t0 += 2
 					t0 = sext32(t0)
-					r_s2 := t0
+					mem64[stack + frame.l59] = t0
 					t0 = smem32[r_s0 + 32]
 					t0 += 3
 					t0 = sext32(t0)
-					r_s3 := t0
+					mem64[stack + frame.l60] = t0
 				else
 					// @loc desktop_preview.hydro:1265
 					t0 = mem64[stack + frame.l8]
@@ -13046,16 +13037,17 @@ paint_scene_hot_corners:
 						t0 = smem32[r_s0 + 28]
 						t0 += 3
 						t0 = sext32(t0)
-						r_s2 := t0
+						mem64[stack + frame.l59] = t0
 						t0 = smem32[r_s0 + 32]
 						t1 = smem32[r_s0 + 40]
 						t0 += t1
 						t0 = sext32(t0)
-						t0 -= r_s1
+						t1 = mem64[stack + frame.l56]
+						t0 -= t1
 						t0 = sext32(t0)
 						t0 += 2
 						t0 = sext32(t0)
-						r_s3 := t0
+						mem64[stack + frame.l60] = t0
 					else
 						// @loc desktop_preview.hydro:1266
 						t0 = mem64[stack + frame.l8]
@@ -13064,46 +13056,48 @@ paint_scene_hot_corners:
 							t1 = smem32[r_s0 + 36]
 							t0 += t1
 							t0 = sext32(t0)
-							t0 -= r_s1
+							t1 = mem64[stack + frame.l56]
+							t0 -= t1
 							t0 = sext32(t0)
 							t0 += 2
 							t0 = sext32(t0)
-							r_s2 := t0
+							mem64[stack + frame.l59] = t0
 							t0 = smem32[r_s0 + 32]
 							t1 = smem32[r_s0 + 40]
 							t0 += t1
 							t0 = sext32(t0)
-							t0 -= r_s1
+							t1 = mem64[stack + frame.l56]
+							t0 -= t1
 							t0 = sext32(t0)
 							t0 += 2
 							t0 = sext32(t0)
-							r_s3 := t0
+							mem64[stack + frame.l60] = t0
 						end
 					end
 				end
 				// @loc desktop_preview.hydro:1267
-				a0 := r_s4
-				a1 := r_s2
+				a0 = mem64[stack + frame.l57]
+				a1 = mem64[stack + frame.l59]
 				a2 = mem64[stack + frame.l10]
 				invoke lerp_i32
 				t0 := r0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l61] = t0
 				// @loc desktop_preview.hydro:1268
 				a0 = mem64[stack + frame.l58]
-				a1 := r_s3
+				a1 = mem64[stack + frame.l60]
 				a2 = mem64[stack + frame.l10]
 				invoke lerp_i32
 				t0 := r0
 				t0 = sext32(t0)
-				r_s3 := t0
+				mem64[stack + frame.l62] = t0
 				// @loc desktop_preview.hydro:1269
 				addr_stack @t0, frame.l7
 				a0 := t0
-				a1 := r_s2
-				a2 := r_s3
-				a3 := r_s1
-				t0 := r_s1
+				a1 = mem64[stack + frame.l61]
+				a2 = mem64[stack + frame.l62]
+				a3 = mem64[stack + frame.l56]
+				t0 = mem64[stack + frame.l56]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -13115,7 +13109,7 @@ paint_scene_hot_corners:
 				// @loc desktop_preview.hydro:1270
 				t0 = mem64[r_s0 + 8]
 				a0 := t0
-				addr.near @t0, _hstr_7796
+				addr @t0, _hstr_7796
 				a1 := t0
 				a2 = 14
 				addr_stack @t0, frame.l7
@@ -13131,13 +13125,13 @@ paint_scene_hot_corners:
 				invoke draw_icon
 				t0 := r0
 				if t0 ~= 0 then
-					goto .L207
+					goto .L206
 				end
 				// @loc desktop_preview.hydro:1271
 				addr_stack @t0, frame.l7
 				a0 := t0
-				a1 := r_s2
-				a2 := r_s3
+				a1 = mem64[stack + frame.l61]
+				a2 = mem64[stack + frame.l62]
 				a3 = 7
 				t0 = 7
 				if_abi win64_x64
@@ -13149,7 +13143,7 @@ paint_scene_hot_corners:
 				end
 				invoke set_rect
 				// @loc desktop_preview.hydro:1272
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s4
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l7
 				mem64[stack + frame.e1] = t0
@@ -13159,22 +13153,19 @@ paint_scene_hot_corners:
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e3] = t0
 				movi @a0, 4293454056
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.e4] = t0
 				movi @a0, 3422552064
 				t0 = mem8[r_s0 + 76]
 				a1 := t0
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				if_abi win64_x64
 					mov [rsp + 40], @t0
 				elseif_arch x86_64
@@ -13195,75 +13186,75 @@ paint_scene_hot_corners:
 					mov x4, @t0
 				end
 				invoke draw_box
-				.L207:
+				.L206:
 			end
-			.L180:
+			.L179:
 		end
 		ret
 	end
 
-// @hydro-local paint tree const*types.Tree desktop_preview.hydro 1278 0 0 0 8 3
-// @hydro-local paint ctx const*types.PaintContext desktop_preview.hydro 1278 0 0 8 8 3
-// @hydro-local paint node_id i32 desktop_preview.hydro 1278 0 0 16 4 3
+// @hydro-local paint tree const*types.Tree desktop_preview.hydro 1278 0 0 40 8 3
+// @hydro-local paint ctx const*types.PaintContext desktop_preview.hydro 1278 1 3 0 8 7
+// @hydro-local paint node_id i32 desktop_preview.hydro 1278 0 0 48 4 3
 // @hydro-local paint pv const*types.PreviewSpec desktop_preview.hydro 1278 1 1 0 8 7
 // @hydro-local paint sc u32 desktop_preview.hydro 1278 1 0 0 4 7
-// @hydro-local paint xf const*types.PaintXform desktop_preview.hydro 1278 1 4 0 8 7
-// @hydro-local paint n const*types.Node desktop_preview.hydro 1282 1 3 0 8 6
+// @hydro-local paint xf const*types.PaintXform desktop_preview.hydro 1278 0 0 56 8 3
+// @hydro-local paint n const*types.Node desktop_preview.hydro 1282 0 0 64 8 2
 // @hydro-local paint st const*types.ComputedStyle desktop_preview.hydro 1283 1 2 0 8 6
-// @hydro-local paint op u8 desktop_preview.hydro 1284 0 0 24 1 2
-// @hydro-local paint pad_l i32 desktop_preview.hydro 1287 0 0 32 4 2
-// @hydro-local paint pad_r i32 desktop_preview.hydro 1288 0 0 40 4 2
-// @hydro-local paint pad_t i32 desktop_preview.hydro 1289 0 0 48 4 2
-// @hydro-local paint pad_b i32 desktop_preview.hydro 1290 0 0 56 4 2
-// @hydro-local paint ox i32 desktop_preview.hydro 1291 0 0 64 4 2
-// @hydro-local paint oy i32 desktop_preview.hydro 1292 0 0 72 4 2
-// @hydro-local paint ow i32 desktop_preview.hydro 1293 0 0 80 4 2
-// @hydro-local paint oh i32 desktop_preview.hydro 1294 0 0 88 4 2
-// @hydro-local paint rad_px i32 desktop_preview.hydro 1297 1 3 0 4 6
-// @hydro-local paint rx i32 desktop_preview.hydro 1300 1 4 0 4 6
-// @hydro-local paint ry i32 desktop_preview.hydro 1301 0 0 96 4 2
-// @hydro-local paint rw i32 desktop_preview.hydro 1302 1 2 0 4 6
-// @hydro-local paint rh i32 desktop_preview.hydro 1303 0 0 104 4 2
-// @hydro-local paint inner_rad i32 desktop_preview.hydro 1304 0 0 112 4 2
-// @hydro-local paint r types.Rect desktop_preview.hydro 1305 0 0 120 16 2
-// @hydro-local paint bz i32 desktop_preview.hydro 1308 0 0 136 4 2
-// @hydro-local paint eff_theme u32 desktop_preview.hydro 1318 0 0 144 4 2
-// @hydro-local paint eff_accent u32 desktop_preview.hydro 1321 1 3 0 4 6
-// @hydro-local paint a500 u32 desktop_preview.hydro 1325 0 0 152 4 2
-// @hydro-local paint a700 u32 desktop_preview.hydro 1326 0 0 160 4 2
-// @hydro-local paint a_on u32 desktop_preview.hydro 1327 0 0 168 4 2
-// @hydro-local paint a_bg u32 desktop_preview.hydro 1328 0 0 176 4 2
-// @hydro-local paint pc PreviewCtx desktop_preview.hydro 1333 0 0 184 80 2
-// @hydro-local paint prev_clip types.ClipRect desktop_preview.hydro 1351 0 0 264 16 2
-// @hydro-local paint ui_sc u32 desktop_preview.hydro 1358 0 0 280 4 2
-// @hydro-local paint sp_q8 u32 desktop_preview.hydro 1360 1 3 0 4 6
-// @hydro-local paint dock_icon_px i32 desktop_preview.hydro 1366 0 0 288 4 2
-// @hydro-local paint dock_h i32 desktop_preview.hydro 1367 0 0 296 4 2
-// @hydro-local paint dock_rest_y i32 desktop_preview.hydro 1368 0 0 304 4 2
-// @hydro-local paint bar_h i32 desktop_preview.hydro 1369 0 0 312 4 2
-// @hydro-local paint wy i32 desktop_preview.hydro 1370 0 0 320 4 2
-// @hydro-local paint avail_h i32 desktop_preview.hydro 1371 1 3 0 4 6
-// @hydro-local paint bh i32 desktop_preview.hydro 1375 0 0 328 4 2
-// @hydro-local paint fh i32 desktop_preview.hydro 1376 0 0 336 4 2
-// @hydro-local paint back_w MiniWinSpec desktop_preview.hydro 1377 0 0 344 48 2
-// @hydro-local paint front_w MiniWinSpec desktop_preview.hydro 1387 0 0 392 48 2
-// @hydro-local paint wh_wp i32 desktop_preview.hydro 1402 0 0 440 4 2
-// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1403 0 0 448 48 2
-// @hydro-local paint exp_q16 i32 desktop_preview.hydro 1417 0 0 496 4 2
-// @hydro-local paint win_y i32 desktop_preview.hydro 1418 0 0 504 4 2
-// @hydro-local paint calm_bot i32 desktop_preview.hydro 1419 0 0 512 4 2
-// @hydro-local paint max_bot i32 desktop_preview.hydro 1420 0 0 520 4 2
-// @hydro-local paint cur_bot i32 desktop_preview.hydro 1424 0 0 528 4 2
-// @hydro-local paint cur_h i32 desktop_preview.hydro 1425 0 0 536 4 2
-// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1426 0 0 544 48 2
-// @hydro-local paint wh_nl i32 desktop_preview.hydro 1440 0 0 592 4 2
-// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1441 0 0 600 48 2
-// @hydro-local paint w_base i32 desktop_preview.hydro 1455 0 0 648 4 2
-// @hydro-local paint h_base i32 desktop_preview.hydro 1456 0 0 656 4 2
+// @hydro-local paint op u8 desktop_preview.hydro 1284 1 4 0 1 6
+// @hydro-local paint pad_l i32 desktop_preview.hydro 1287 0 0 72 4 2
+// @hydro-local paint pad_r i32 desktop_preview.hydro 1288 0 0 80 4 2
+// @hydro-local paint pad_t i32 desktop_preview.hydro 1289 0 0 88 4 2
+// @hydro-local paint pad_b i32 desktop_preview.hydro 1290 0 0 96 4 2
+// @hydro-local paint ox i32 desktop_preview.hydro 1291 0 0 104 4 2
+// @hydro-local paint oy i32 desktop_preview.hydro 1292 0 0 112 4 2
+// @hydro-local paint ow i32 desktop_preview.hydro 1293 0 0 120 4 2
+// @hydro-local paint oh i32 desktop_preview.hydro 1294 0 0 128 4 2
+// @hydro-local paint rad_px i32 desktop_preview.hydro 1297 0 0 136 4 2
+// @hydro-local paint rx i32 desktop_preview.hydro 1300 0 0 144 4 2
+// @hydro-local paint ry i32 desktop_preview.hydro 1301 0 0 152 4 2
+// @hydro-local paint rw i32 desktop_preview.hydro 1302 0 0 160 4 2
+// @hydro-local paint rh i32 desktop_preview.hydro 1303 0 0 168 4 2
+// @hydro-local paint inner_rad i32 desktop_preview.hydro 1304 0 0 176 4 2
+// @hydro-local paint r types.Rect desktop_preview.hydro 1305 0 0 400 16 2
+// @hydro-local paint bz i32 desktop_preview.hydro 1308 0 0 184 4 2
+// @hydro-local paint eff_theme u32 desktop_preview.hydro 1318 0 0 192 4 2
+// @hydro-local paint eff_accent u32 desktop_preview.hydro 1321 1 2 0 4 6
+// @hydro-local paint a500 u32 desktop_preview.hydro 1325 0 0 200 4 2
+// @hydro-local paint a700 u32 desktop_preview.hydro 1326 0 0 208 4 2
+// @hydro-local paint a_on u32 desktop_preview.hydro 1327 0 0 216 4 2
+// @hydro-local paint a_bg u32 desktop_preview.hydro 1328 0 0 224 4 2
+// @hydro-local paint pc PreviewCtx desktop_preview.hydro 1333 0 0 416 80 2
+// @hydro-local paint prev_clip types.ClipRect desktop_preview.hydro 1351 0 0 496 16 2
+// @hydro-local paint ui_sc u32 desktop_preview.hydro 1358 1 2 0 4 6
+// @hydro-local paint sp_q8 u32 desktop_preview.hydro 1360 0 0 232 4 2
+// @hydro-local paint dock_icon_px i32 desktop_preview.hydro 1366 0 0 240 4 2
+// @hydro-local paint dock_h i32 desktop_preview.hydro 1367 0 0 248 4 2
+// @hydro-local paint dock_rest_y i32 desktop_preview.hydro 1368 0 0 256 4 2
+// @hydro-local paint bar_h i32 desktop_preview.hydro 1369 0 0 264 4 2
+// @hydro-local paint wy i32 desktop_preview.hydro 1370 0 0 272 4 2
+// @hydro-local paint avail_h i32 desktop_preview.hydro 1371 0 0 280 4 2
+// @hydro-local paint bh i32 desktop_preview.hydro 1375 0 0 288 4 2
+// @hydro-local paint fh i32 desktop_preview.hydro 1376 0 0 296 4 2
+// @hydro-local paint back_w MiniWinSpec desktop_preview.hydro 1377 0 0 512 48 2
+// @hydro-local paint front_w MiniWinSpec desktop_preview.hydro 1387 0 0 560 48 2
+// @hydro-local paint wh_wp i32 desktop_preview.hydro 1402 0 0 304 4 2
+// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1403 0 0 608 48 2
+// @hydro-local paint exp_q16 i32 desktop_preview.hydro 1417 0 0 312 4 2
+// @hydro-local paint win_y i32 desktop_preview.hydro 1418 0 0 320 4 2
+// @hydro-local paint calm_bot i32 desktop_preview.hydro 1419 0 0 328 4 2
+// @hydro-local paint max_bot i32 desktop_preview.hydro 1420 0 0 336 4 2
+// @hydro-local paint cur_bot i32 desktop_preview.hydro 1424 0 0 344 4 2
+// @hydro-local paint cur_h i32 desktop_preview.hydro 1425 0 0 352 4 2
+// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1426 0 0 656 48 2
+// @hydro-local paint wh_nl i32 desktop_preview.hydro 1440 0 0 360 4 2
+// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1441 0 0 704 48 2
+// @hydro-local paint w_base i32 desktop_preview.hydro 1455 0 0 368 4 2
+// @hydro-local paint h_base i32 desktop_preview.hydro 1456 0 0 376 4 2
 // @hydro-local paint sp_q8 u32 desktop_preview.hydro 1457 1 0 0 4 6
-// @hydro-local paint sw_px i32 desktop_preview.hydro 1459 0 0 664 4 2
-// @hydro-local paint sh_px i32 desktop_preview.hydro 1460 1 0 0 4 6
-// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1461 0 0 672 48 2
+// @hydro-local paint sw_px i32 desktop_preview.hydro 1459 0 0 384 4 2
+// @hydro-local paint sh_px i32 desktop_preview.hydro 1460 0 0 392 4 2
+// @hydro-local paint win_w MiniWinSpec desktop_preview.hydro 1461 0 0 752 48 2
 // @hydro-local paint frame_c u32 desktop_preview.hydro 1484 1 0 0 4 6
 // @loc desktop_preview.hydro:1278
 align 4
@@ -13283,13 +13274,13 @@ paint:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l19: u64, l21: u64, l22: u64, l23: u8[16], l24: u64, l25: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u8[80], l32: u8[16], l33: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l41: u64, l42: u64, l43: u8[48], l44: u8[48], l45: u64, l46: u8[48], l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u8[48], l54: u64, l55: u8[48], l56: u64, l57: u64, l59: u64, l61: u8[48], e0: u64, e1: u64, e2: u64, e3: u64, e4: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, l0: u64, l2: u64, l5: u64, l6: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l24: u64, l25: u64, l27: u64, l28: u64, l29: u64, l30: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l45: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l54: u64, l56: u64, l57: u64, l59: u64, l60: u64, l23: u8[16], l31: u8[80], l32: u8[16], l43: u8[48], l44: u8[48], l46: u8[48], l53: u8[48], l55: u8[48], l61: u8[48]), outargs 48, align 16
 			t0:32 := t0:32
 			r_s0 := t0
 			t0 := t1
-			r_s4 := t0
+			mem64[stack + frame.l5] = t0
 			mem64[stack + frame.l0] = a0
-			mem64[stack + frame.l1] = a1
+			r_s3 := a1
 			t0 := a2
 			t0 = sext32(t0)
 			mem64[stack + frame.l2] = t0
@@ -13297,18 +13288,16 @@ paint:
 			// @loc desktop_preview.hydro:1279
 			t0 := r_s1
 			if t0 == 0 then
-				goto .L210
+				goto .L209
 			end
-			t0 = mem64[stack + frame.l1]
+			t0 := r_s3
 			if t0 == 0 then
 				t0 = 0
-				goto .L211
+				goto .L210
 			end
-			t0 = mem64[stack + frame.l1]
-			t0 = mem32[t0 + 108]
+			t0 = mem32[r_s3 + 108]
 			if t0 == 1 then
-				t0 = mem64[stack + frame.l1]
-				t0 = mem64[t0 + 112]
+				t0 = mem64[r_s3 + 112]
 				t1 = 0
 				if_arch aarch64
 					cmp @t0, @t1
@@ -13318,10 +13307,9 @@ paint:
 					setne r10b
 					movzx @t0:32, r10b
 				end
-				goto .L211
+				goto .L210
 			end
-			t0 = mem64[stack + frame.l1]
-			t0 = mem64[t0]
+			t0 = mem64[r_s3]
 			t1 = 0
 			if_arch aarch64
 				cmp @t0, @t1
@@ -13331,58 +13319,57 @@ paint:
 				setne r10b
 				movzx @t0:32, r10b
 			end
-			.L211:
-			if t0 ~= 0 then
-				goto .L209
-			end
 			.L210:
-			// @loc desktop_preview.hydro:1280
-			goto .L208
+			if t0 ~= 0 then
+				goto .L208
+			end
 			.L209:
+			// @loc desktop_preview.hydro:1280
+			goto .L207
+			.L208:
 			// @loc desktop_preview.hydro:1282
 			a0 = mem64[stack + frame.l0]
 			a1 = mem64[stack + frame.l2]
 			invoke types.node_const
 			t0 := r0
-			r_s3 := t0
+			mem64[stack + frame.l6] = t0
 			// @loc desktop_preview.hydro:1283
-			t0 := r_s3
 			t0 += 276
 			r_s2 := t0
 			// @loc desktop_preview.hydro:1284
 			t0 = mem8[r_s2 + 16]
 			mem64[stack + frame.e0] = t0
-			t0 = mem8[r_s4 + 8]
+			t0 = mem64[stack + frame.l5]
+			t0 = mem8[t0 + 8]
 			mem64[stack + frame.e1] = t0
 			if t0 == 255 then
 				t0 = mem64[stack + frame.e0]
-				goto .L212
+				goto .L211
 			end
 			t0 = mem64[stack + frame.e0]
 			if t0 == 0 then
-				goto .L214
+				goto .L213
 			end
 			t0 = mem64[stack + frame.e1]
 			if t0 ~= 0 then
-				goto .L213
+				goto .L212
 			end
-			.L214:
-			t0 = 0
-			goto .L212
 			.L213:
+			t0 = 0
+			goto .L211
+			.L212:
 			t0 = mem64[stack + frame.e0]
 			a0 := t0
 			t0 = mem64[stack + frame.e1]
 			a1 := t0
 			invoke blit.mul255
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			t0 = zext8(t0)
-			.L212:
-			mem64[stack + frame.l8] = t0
+			.L211:
+			r_s4 := t0
 			// @loc desktop_preview.hydro:1285
-			if t0 == 0 then
-				goto .L208
+			if r_s4 == 0 then
+				goto .L207
 			end
 			// @loc desktop_preview.hydro:1287
 			t0 := r_s2
@@ -13457,10 +13444,14 @@ paint:
 			t0 = sext32(t0)
 			mem64[stack + frame.l12] = t0
 			// @loc desktop_preview.hydro:1291
-			t0 := r_s3
+			t0 = mem64[stack + frame.l6]
 			t0 += 260
 			t0 = smem32[t0]
-			t1 = smem32[r_s4]
+			mem64[stack + frame.e0] = t0
+			t0 = mem64[stack + frame.l5]
+			t0 = smem32[t0]
+			t1 := t0
+			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l9]
@@ -13468,10 +13459,14 @@ paint:
 			t0 = sext32(t0)
 			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:1292
-			t0 := r_s3
+			t0 = mem64[stack + frame.l6]
 			t0 += 260
 			t0 = smem32[t0 + 4]
-			t1 = smem32[r_s4 + 4]
+			mem64[stack + frame.e0] = t0
+			t0 = mem64[stack + frame.l5]
+			t0 = smem32[t0 + 4]
+			t1 := t0
+			t0 = mem64[stack + frame.e0]
 			t0 += t1
 			t0 = sext32(t0)
 			t1 = mem64[stack + frame.l11]
@@ -13479,7 +13474,7 @@ paint:
 			t0 = sext32(t0)
 			mem64[stack + frame.l14] = t0
 			// @loc desktop_preview.hydro:1293
-			t0 := r_s3
+			t0 = mem64[stack + frame.l6]
 			t0 += 260
 			t0 = smem32[t0 + 8]
 			t1 = mem64[stack + frame.l9]
@@ -13493,13 +13488,13 @@ paint:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 0
-				goto .L215
+				goto .L214
 			end
 			t0 = mem64[stack + frame.e0]
-			.L215:
+			.L214:
 			mem64[stack + frame.l15] = t0
 			// @loc desktop_preview.hydro:1294
-			t0 := r_s3
+			t0 = mem64[stack + frame.l6]
 			t0 += 260
 			t0 = smem32[t0 + 12]
 			t1 = mem64[stack + frame.l11]
@@ -13513,23 +13508,23 @@ paint:
 			t1 = mem64[stack + frame.e0]
 			if t0 >s t1 then
 				t0 = 0
-				goto .L216
+				goto .L215
 			end
 			t0 = mem64[stack + frame.e0]
-			.L216:
+			.L215:
 			mem64[stack + frame.l16] = t0
 			// @loc desktop_preview.hydro:1295
 			t0 = mem64[stack + frame.l15]
 			if t0 <s 48 then
-				goto .L218
+				goto .L217
 			end
 			t0 = mem64[stack + frame.l16]
 			if t0 >=s 32 then
-				goto .L217
+				goto .L216
 			end
-			.L218:
-			goto .L208
 			.L217:
+			goto .L207
+			.L216:
 			// @loc desktop_preview.hydro:1297
 			t0 := r_s2
 			t0 += 168
@@ -13539,9 +13534,9 @@ paint:
 			invoke math.scale_q16
 			t0 := r0
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l17] = t0
 			// @loc desktop_preview.hydro:1298
-			if r_s3 <=s 0 then
+			if t0 <=s 0 then
 				a0 = 6
 				a1 := r_s0
 				invoke math.scale_q16
@@ -13552,24 +13547,26 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				if t0 >s t1 then
 					t0 = 4
-					goto .L219
+					goto .L218
 				end
 				t0 = mem64[stack + frame.e0]
-				.L219:
-				r_s3 := t0
+				.L218:
+				mem64[stack + frame.l17] = t0
 			end
 			// @loc desktop_preview.hydro:1300
-			r_s4 = mem64[stack + frame.l13]
+			t0 = mem64[stack + frame.l13]
+			mem64[stack + frame.l18] = t0
 			// @loc desktop_preview.hydro:1301
 			t0 = mem64[stack + frame.l14]
 			mem64[stack + frame.l19] = t0
 			// @loc desktop_preview.hydro:1302
-			r_s2 = mem64[stack + frame.l15]
+			t0 = mem64[stack + frame.l15]
+			mem64[stack + frame.l20] = t0
 			// @loc desktop_preview.hydro:1303
 			t0 = mem64[stack + frame.l16]
 			mem64[stack + frame.l21] = t0
 			// @loc desktop_preview.hydro:1304
-			t0 := r_s3
+			t0 = mem64[stack + frame.l17]
 			mem64[stack + frame.l22] = t0
 			// @loc desktop_preview.hydro:1305
 			// @loc desktop_preview.hydro:1307
@@ -13586,10 +13583,10 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				if t0 >s t1 then
 					t0 = 3
-					goto .L220
+					goto .L219
 				end
 				t0 = mem64[stack + frame.e0]
-				.L220:
+				.L219:
 				mem64[stack + frame.l24] = t0
 				// @loc desktop_preview.hydro:1309
 				addr_stack @t0, frame.l23
@@ -13612,57 +13609,52 @@ paint:
 				t1 := t0
 				t0 = mem64[stack + frame.l16]
 				mem32[t1] = t0
-				.L221:
+				.L220:
 				// @loc desktop_preview.hydro:1310
-				t0 = mem64[stack + frame.l1]
+				t0 := r_s3
 				mem64[stack + frame.e0] = t0
 				addr_stack @t0, frame.l23
 				mem64[stack + frame.e1] = t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l17]
 				t0 += 2
 				t0 = sext32(t0)
 				mem64[stack + frame.e2] = t0
 				movi @t0, 4279638304
 				if t0 == 0 then
 					t0 = 0
-					goto .L222
+					goto .L221
 				end
-				t0 = mem64[stack + frame.l8]
-				if t0 == 255 then
+				if r_s4 == 255 then
 					movi @t0, 4279638304
-					goto .L222
+					goto .L221
 				end
 				movi @a0, 4279638304
-				t0 = mem64[stack + frame.l8]
+				t0:32 := r_s4:32
 				a1 := t0
 				invoke color.scale_alpha
-				t0 := r0
-				t0:32 := t0:32
-				.L222:
+				t0:32 := r0:32
+				.L221:
 				mem64[stack + frame.e3] = t0
 				movi @t0, 4282007372
 				if t0 == 0 then
 					t0 = 0
-					goto .L223
+					goto .L222
 				end
-				t0 = mem64[stack + frame.l8]
-				if t0 == 255 then
+				if r_s4 == 255 then
 					movi @t0, 4282007372
-					goto .L223
+					goto .L222
 				end
 				movi @a0, 4282007372
-				t0 = mem64[stack + frame.l8]
+				t0:32 := r_s4:32
 				a1 := t0
 				invoke color.scale_alpha
-				t0 := r0
-				t0:32 := t0:32
-				.L223:
+				t0:32 := r0:32
+				.L222:
 				mem64[stack + frame.e4] = t0
 				movi @a0, 822083583
-				a1 = mem64[stack + frame.l8]
+				a1 := r_s4
 				invoke apply_op
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				if_abi win64_x64
 					mov [rsp + 40], @t0
 				elseif_arch x86_64
@@ -13688,7 +13680,7 @@ paint:
 				t1 = mem64[stack + frame.l24]
 				t0 += t1
 				t0 = sext32(t0)
-				r_s4 := t0
+				mem64[stack + frame.l18] = t0
 				// @loc desktop_preview.hydro:1312
 				t0 = mem64[stack + frame.l14]
 				t1 = mem64[stack + frame.l24]
@@ -13708,11 +13700,11 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				if t0 >s t1 then
 					t0 = 32
-					goto .L224
+					goto .L223
 				end
 				t0 = mem64[stack + frame.e0]
-				.L224:
-				r_s2 := t0
+				.L223:
+				mem64[stack + frame.l20] = t0
 				// @loc desktop_preview.hydro:1314
 				a0 = 24
 				t0 = mem64[stack + frame.l24]
@@ -13729,7 +13721,7 @@ paint:
 				mem64[stack + frame.l21] = t0
 				// @loc desktop_preview.hydro:1315
 				a0 = 2
-				t0 := r_s3
+				t0 = mem64[stack + frame.l17]
 				t0 -= 1
 				t0 = sext32(t0)
 				a1 := t0
@@ -13760,7 +13752,7 @@ paint:
 			// @loc desktop_preview.hydro:1321
 			t0 = mem64[stack + frame.l0]
 			t0 = mem32[t0 + 100]
-			r_s3 := t0
+			r_s2 := t0
 			// @loc desktop_preview.hydro:1322
 			t0 = mem8[r_s1 + 6]
 			mem64[stack + frame.e0] = t0
@@ -13771,38 +13763,35 @@ paint:
 			if t0 <u t1 then
 				// @loc desktop_preview.hydro:1323
 				t0 = mem8[r_s1 + 6]
-				r_s3 := t0
+				r_s2 := t0
 			end
 			// @loc desktop_preview.hydro:1325
-			a0 := r_s3
+			a0 := r_s2
 			t0 = 2
 			t0:32 := t0:32
 			a1 := t0
 			invoke color.accent_shade
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l27] = t0
 			// @loc desktop_preview.hydro:1326
-			a0 := r_s3
+			a0 := r_s2
 			t0 = 3
 			t0:32 := t0:32
 			a1 := t0
 			invoke color.accent_shade
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l28] = t0
 			// @loc desktop_preview.hydro:1327
 			a0 = mem64[stack + frame.l27]
 			invoke color.contrast_ink
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l29] = t0
 			// @loc desktop_preview.hydro:1328
 			t0 = mem64[stack + frame.l27]
 			movi @t1, 16777215
-			t0 &= t1
+			t0:32 &= t1:32
 			movi @t1, 637534208
-			t0 |= t1
+			t0:32 |= t1:32
 			mem64[stack + frame.l30] = t0
 			// @loc desktop_preview.hydro:1329
 			t0 = 1
@@ -13813,9 +13802,9 @@ paint:
 				// @loc desktop_preview.hydro:1330
 				t0 = mem64[stack + frame.l27]
 				movi @t1, 16777215
-				t0 &= t1
+				t0:32 &= t1:32
 				movi @t1, 939524096
-				t0 |= t1
+				t0:32 |= t1:32
 				mem64[stack + frame.l30] = t0
 			end
 			// @loc desktop_preview.hydro:1333
@@ -13824,7 +13813,7 @@ paint:
 			t0 = mem64[stack + frame.l0]
 			t1 = mem64[stack + frame.e0]
 			mem64[t1] = t0
-			t0 = mem64[stack + frame.l1]
+			t0 := r_s3
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem64[t1] = t0
@@ -13836,7 +13825,7 @@ paint:
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l18]
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
 			mem32[t1] = t0
@@ -13844,7 +13833,7 @@ paint:
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem32[t1] = t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l20]
 			t1 = mem64[stack + frame.e0]
 			t1 += 36
 			mem32[t1] = t0
@@ -13864,7 +13853,7 @@ paint:
 			t1 = mem64[stack + frame.e0]
 			t1 += 52
 			mem32[t1] = t0
-			t0 := r_s3
+			t0 := r_s2
 			t1 = mem64[stack + frame.e0]
 			t1 += 56
 			mem32[t1] = t0
@@ -13884,7 +13873,7 @@ paint:
 			t1 = mem64[stack + frame.e0]
 			t1 += 72
 			mem32[t1] = t0
-			t0 = mem64[stack + frame.l8]
+			t0 := r_s4
 			t1 = mem64[stack + frame.e0]
 			t1 += 76
 			mem8[t1] = t0
@@ -13898,11 +13887,12 @@ paint:
 			mem16[t1] = t0
 			// @loc desktop_preview.hydro:1351
 			// @loc desktop_preview.hydro:1352
-			a0 = mem64[stack + frame.l1]
-			a1 := r_s4
+			a0 := r_s3
+			a1 = mem64[stack + frame.l18]
 			a2 = mem64[stack + frame.l19]
-			t0 := r_s4
-			t0 += r_s2
+			t0 = mem64[stack + frame.l18]
+			t1 = mem64[stack + frame.l20]
+			t0 += t1
 			t0 = sext32(t0)
 			a3 := t0
 			t0 = mem64[stack + frame.l19]
@@ -13927,32 +13917,32 @@ paint:
 			invoke sink.push_clip
 			t0 := r0
 			if t0 ~= 0 then
-				goto .L225
+				goto .L224
 			end
-			goto .L208
-			.L225:
+			goto .L207
+			.L224:
 			// @loc desktop_preview.hydro:1355
 			addr_stack @t0, frame.l31
 			a0 := t0
 			invoke paint_backdrop
 			// @loc desktop_preview.hydro:1358
-			t0 := r_s0
-			mem64[stack + frame.l33] = t0
+			r_s2 := r_s0
 			// @loc desktop_preview.hydro:1359
 			t0 = mem8[r_s1 + 4]
 			if t0 == 4 then
 				// @loc desktop_preview.hydro:1360
 				t0 = mem16[r_s1 + 26]
-				r_s3 := t0
+				mem64[stack + frame.l34] = t0
 				// @loc desktop_preview.hydro:1361
-				t0 = 25600
-				if r_s3 <u t0 then
-					r_s3 = 25600
+				t1 = 25600
+				if t0 <u t1 then
+					t0 = 25600
+					mem64[stack + frame.l34] = t0
 				end
 				// @loc desktop_preview.hydro:1362
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l34]
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 *= t1
@@ -13964,18 +13954,18 @@ paint:
 				invoke math.divide_unsigned_64
 				t0 := r0
 				t0:32 := t0:32
-				mem64[stack + frame.l33] = t0
+				r_s2 := t0
 			end
 			// @loc desktop_preview.hydro:1366
 			t0 = 14
-			mem64[stack + frame.l35] = t0
+			mem32[stack + frame.l35] = t0
 			// @loc desktop_preview.hydro:1367
 			t0 = 22
-			mem64[stack + frame.l36] = t0
+			mem32[stack + frame.l36] = t0
 			// @loc desktop_preview.hydro:1368
 			addr_stack @t0, frame.l31
 			a0 := t0
-			a1 = mem64[stack + frame.l33]
+			a1 := r_s2
 			addr_stack @t0, frame.l35
 			a2 := t0
 			addr_stack @t0, frame.l36
@@ -13987,7 +13977,7 @@ paint:
 			// @loc desktop_preview.hydro:1369
 			addr_stack @t0, frame.l31
 			a0 := t0
-			a1 = mem64[stack + frame.l33]
+			a1 := r_s2
 			invoke paint_wingull_bar
 			t0 := r0
 			t0 = sext32(t0)
@@ -14077,12 +14067,12 @@ paint:
 			invoke i32_max
 			t0 := r0
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l40] = t0
 			// @loc desktop_preview.hydro:1374
 			t0 = mem8[r_s1 + 4]
 			if t0 == 0 then
 				// @loc desktop_preview.hydro:1375
-				t0 := r_s3
+				t0 = mem64[stack + frame.l40]
 				t1 = 68
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14106,7 +14096,7 @@ paint:
 				t0 = sext32(t0)
 				mem64[stack + frame.l41] = t0
 				// @loc desktop_preview.hydro:1376
-				t0 := r_s3
+				t0 = mem64[stack + frame.l40]
 				t1 = 86
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14132,7 +14122,7 @@ paint:
 				// @loc desktop_preview.hydro:1377
 				addr_stack @t0, frame.l43
 				mem64[stack + frame.e0] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l20]
 				t1 = 9
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14155,12 +14145,12 @@ paint:
 				end
 				t0 = sext32(t0)
 				t1 := t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l18]
 				t0 += t1
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l40]
 				t1 = 3
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14189,7 +14179,7 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				t1 += 4
 				mem32[t1] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l20]
 				t1 = 48
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14287,7 +14277,7 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				t1 += 31
 				mem8[t1] = t0
-				addr.near @t0, _hstr_8473
+				addr @t0, _hstr_8473
 				t1 = mem64[stack + frame.e0]
 				t1 += 32
 				mem64[t1] = t0
@@ -14298,7 +14288,7 @@ paint:
 				// @loc desktop_preview.hydro:1387
 				addr_stack @t0, frame.l44
 				mem64[stack + frame.e0] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l20]
 				t1 = 24
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14321,12 +14311,12 @@ paint:
 				end
 				t0 = sext32(t0)
 				t1 := t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l18]
 				t0 += t1
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l40]
 				t1 = 12
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14355,7 +14345,7 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				t1 += 4
 				mem32[t1] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l20]
 				t1 = 62
 				t0 *= t1
 				t0 = sext32(t0)
@@ -14453,7 +14443,7 @@ paint:
 				t1 = mem64[stack + frame.e0]
 				t1 += 31
 				mem8[t1] = t0
-				addr.near @t0, _hstr_8533
+				addr @t0, _hstr_8533
 				t1 = mem64[stack + frame.e0]
 				t1 += 32
 				mem64[t1] = t0
@@ -14483,7 +14473,7 @@ paint:
 				t0 = mem8[r_s1 + 4]
 				if t0 == 1 then
 					// @loc desktop_preview.hydro:1402
-					t0 := r_s3
+					t0 = mem64[stack + frame.l40]
 					t1 = 76
 					t0 *= t1
 					t0 = sext32(t0)
@@ -14509,7 +14499,7 @@ paint:
 					// @loc desktop_preview.hydro:1403
 					addr_stack @t0, frame.l46
 					mem64[stack + frame.e0] = t0
-					t0 := r_s2
+					t0 = mem64[stack + frame.l20]
 					t1 = 44
 					t0 *= t1
 					t0 = sext32(t0)
@@ -14532,12 +14522,12 @@ paint:
 					end
 					t0 = sext32(t0)
 					t1 := t0
-					t0 := r_s4
+					t0 = mem64[stack + frame.l18]
 					t0 += t1
 					t0 = sext32(t0)
 					t1 = mem64[stack + frame.e0]
 					mem32[t1] = t0
-					t0 := r_s3
+					t0 = mem64[stack + frame.l40]
 					t1 = 14
 					t0 *= t1
 					t0 = sext32(t0)
@@ -14566,7 +14556,7 @@ paint:
 					t1 = mem64[stack + frame.e0]
 					t1 += 4
 					mem32[t1] = t0
-					t0 := r_s2
+					t0 = mem64[stack + frame.l20]
 					t1 = 46
 					t0 *= t1
 					t0 = sext32(t0)
@@ -14664,7 +14654,7 @@ paint:
 					t1 = mem64[stack + frame.e0]
 					t1 += 31
 					mem8[t1] = t0
-					addr.near @t0, _hstr_8627
+					addr @t0, _hstr_8627
 					t1 = mem64[stack + frame.e0]
 					t1 += 32
 					mem64[t1] = t0
@@ -14693,12 +14683,11 @@ paint:
 						t0 = mem32[t0 + 9404]
 						a1 := t0
 						invoke dock_expand_q16
-						t0 := r0
-						t0:32 := t0:32
+						t0:32 := r0:32
 						t0 = sext32(t0)
 						mem64[stack + frame.l47] = t0
 						// @loc desktop_preview.hydro:1418
-						t0 := r_s3
+						t0 = mem64[stack + frame.l40]
 						t0 <<= 2
 						t0 = sext32(t0)
 						t1 = 0
@@ -14834,7 +14823,7 @@ paint:
 						// @loc desktop_preview.hydro:1426
 						addr_stack @t0, frame.l53
 						mem64[stack + frame.e0] = t0
-						t0 := r_s2
+						t0 = mem64[stack + frame.l20]
 						t0 <<= 4
 						t0 = sext32(t0)
 						t1 = 0
@@ -14856,7 +14845,7 @@ paint:
 						end
 						t0 = sext32(t0)
 						t1 := t0
-						t0 := r_s4
+						t0 = mem64[stack + frame.l18]
 						t0 += t1
 						t0 = sext32(t0)
 						t1 = mem64[stack + frame.e0]
@@ -14865,7 +14854,7 @@ paint:
 						t1 = mem64[stack + frame.e0]
 						t1 += 4
 						mem32[t1] = t0
-						t0 := r_s2
+						t0 = mem64[stack + frame.l20]
 						t1 = 68
 						t0 *= t1
 						t0 = sext32(t0)
@@ -14963,7 +14952,7 @@ paint:
 						t1 = mem64[stack + frame.e0]
 						t1 += 31
 						mem8[t1] = t0
-						addr.near @t0, _hstr_8783
+						addr @t0, _hstr_8783
 						t1 = mem64[stack + frame.e0]
 						t1 += 32
 						mem64[t1] = t0
@@ -14987,7 +14976,7 @@ paint:
 						t0 = mem8[r_s1 + 4]
 						if t0 == 3 then
 							// @loc desktop_preview.hydro:1440
-							t0 := r_s3
+							t0 = mem64[stack + frame.l40]
 							t1 = 84
 							t0 *= t1
 							t0 = sext32(t0)
@@ -15013,7 +15002,7 @@ paint:
 							// @loc desktop_preview.hydro:1441
 							addr_stack @t0, frame.l55
 							mem64[stack + frame.e0] = t0
-							t0 := r_s2
+							t0 = mem64[stack + frame.l20]
 							t1 = 18
 							t0 *= t1
 							t0 = sext32(t0)
@@ -15036,12 +15025,12 @@ paint:
 							end
 							t0 = sext32(t0)
 							t1 := t0
-							t0 := r_s4
+							t0 = mem64[stack + frame.l18]
 							t0 += t1
 							t0 = sext32(t0)
 							t1 = mem64[stack + frame.e0]
 							mem32[t1] = t0
-							t0 := r_s3
+							t0 = mem64[stack + frame.l40]
 							t0 <<= 3
 							t0 = sext32(t0)
 							t1 = 0
@@ -15069,7 +15058,7 @@ paint:
 							t1 = mem64[stack + frame.e0]
 							t1 += 4
 							mem32[t1] = t0
-							t0 := r_s2
+							t0 = mem64[stack + frame.l20]
 							t0 <<= 6
 							t0 = sext32(t0)
 							t1 = 0
@@ -15166,7 +15155,7 @@ paint:
 							t1 = mem64[stack + frame.e0]
 							t1 += 31
 							mem8[t1] = t0
-							addr.near @t0, _hstr_8870
+							addr @t0, _hstr_8870
 							t1 = mem64[stack + frame.e0]
 							t1 += 32
 							mem64[t1] = t0
@@ -15190,7 +15179,7 @@ paint:
 							t0 = mem8[r_s1 + 4]
 							if t0 == 4 then
 								// @loc desktop_preview.hydro:1455
-								t0 := r_s2
+								t0 = mem64[stack + frame.l20]
 								t1 = 50
 								t0 *= t1
 								t0 = sext32(t0)
@@ -15214,7 +15203,7 @@ paint:
 								t0 = sext32(t0)
 								mem64[stack + frame.l56] = t0
 								// @loc desktop_preview.hydro:1456
-								t0 := r_s3
+								t0 = mem64[stack + frame.l40]
 								t1 = 66
 								t0 *= t1
 								t0 = sext32(t0)
@@ -15263,7 +15252,7 @@ paint:
 								mem64[stack + frame.e0] = t0
 								t0 = mem64[stack + frame.l56]
 								mem64[stack + frame.e1] = t0
-								t0 := r_s2
+								t0 = mem64[stack + frame.l20]
 								t0 -= 12
 								t0 = sext32(t0)
 								a2 := t0
@@ -15291,30 +15280,31 @@ paint:
 								mem64[stack + frame.e0] = t0
 								t0 = mem64[stack + frame.l57]
 								mem64[stack + frame.e1] = t0
-								t0 := r_s3
+								t0 = mem64[stack + frame.l40]
 								a2 := t0
 								a0 = mem64[stack + frame.e0]
 								a1 = mem64[stack + frame.e1]
 								invoke i32_clamp
 								t0 := r0
 								t0 = sext32(t0)
-								r_s0 := t0
+								mem64[stack + frame.l60] = t0
 								// @loc desktop_preview.hydro:1461
 								addr_stack @t0, frame.l61
 								mem64[stack + frame.e0] = t0
-								t0 := r_s2
+								t0 = mem64[stack + frame.l20]
 								t1 = mem64[stack + frame.l59]
 								t0 -= t1
 								t0 = sext32(t0)
 								t0 >>>= 1
 								t1 := t0
-								t0 := r_s4
+								t0 = mem64[stack + frame.l18]
 								t0 += t1
 								t0 = sext32(t0)
 								t1 = mem64[stack + frame.e0]
 								mem32[t1] = t0
-								t0 := r_s3
-								t0 -= r_s0
+								t0 = mem64[stack + frame.l40]
+								t1 = mem64[stack + frame.l60]
+								t0 -= t1
 								t0 = sext32(t0)
 								t0 >>>= 1
 								t1 := t0
@@ -15328,11 +15318,11 @@ paint:
 								t1 = mem64[stack + frame.e0]
 								t1 += 8
 								mem32[t1] = t0
-								t0 := r_s0
+								t0 = mem64[stack + frame.l60]
 								t1 = mem64[stack + frame.e0]
 								t1 += 12
 								mem32[t1] = t0
-								t0 := r_s0
+								t0 = mem64[stack + frame.l60]
 								t1 = 19
 								t0 *= t1
 								t0 = sext32(t0)
@@ -15369,7 +15359,7 @@ paint:
 								t0 = 4
 								mem64[stack + frame.e1] = t0
 								a0 = 5
-								a1 = mem64[stack + frame.l33]
+								a1 := r_s2
 								invoke math.scale_q16
 								t0 := r0
 								t0 = sext32(t0)
@@ -15381,7 +15371,7 @@ paint:
 								t1 = mem64[stack + frame.e0]
 								t1 += 20
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l33]
+								t0 := r_s2
 								t1 = mem64[stack + frame.e0]
 								t1 += 24
 								mem32[t1] = t0
@@ -15401,7 +15391,7 @@ paint:
 								t1 = mem64[stack + frame.e0]
 								t1 += 31
 								mem8[t1] = t0
-								addr.near @t0, _hstr_9026
+								addr @t0, _hstr_9026
 								t1 = mem64[stack + frame.e0]
 								t1 += 32
 								mem64[t1] = t0
@@ -15418,7 +15408,7 @@ paint:
 								// @loc desktop_preview.hydro:1472
 								addr_stack @t0, frame.l31
 								a0 := t0
-								a1 = mem64[stack + frame.l33]
+								a1 := r_s2
 								invoke paint_pelipper_dock
 							else
 								// @loc desktop_preview.hydro:1475
@@ -15426,7 +15416,7 @@ paint:
 								a0 := t0
 								a1 = mem64[stack + frame.l38]
 								a2 = mem64[stack + frame.l39]
-								a3 := r_s3
+								a3 = mem64[stack + frame.l40]
 								t0 = mem64[stack + frame.l37]
 								if_abi win64_x64
 									mov [rsp + 32], @t0
@@ -15462,9 +15452,9 @@ paint:
 			// @loc desktop_preview.hydro:1486
 			addr_stack @t0, frame.l23
 			a0 := t0
-			a1 := r_s4
+			a1 = mem64[stack + frame.l18]
 			a2 = mem64[stack + frame.l19]
-			a3 := r_s2
+			a3 = mem64[stack + frame.l20]
 			t0 = mem64[stack + frame.l21]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
@@ -15475,7 +15465,7 @@ paint:
 			end
 			invoke set_rect
 			// @loc desktop_preview.hydro:1487
-			t0 = mem64[stack + frame.l1]
+			t0 := r_s3
 			mem64[stack + frame.e0] = t0
 			addr_stack @t0, frame.l23
 			mem64[stack + frame.e1] = t0
@@ -15486,10 +15476,9 @@ paint:
 			t0 = 0
 			mem64[stack + frame.e4] = t0
 			a0 := r_s0
-			a1 = mem64[stack + frame.l8]
+			a1 := r_s4
 			invoke apply_op
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if_abi win64_x64
 				mov [rsp + 40], @t0
 			elseif_arch x86_64
@@ -15511,11 +15500,11 @@ paint:
 			end
 			invoke draw_box
 			// @loc desktop_preview.hydro:1489
-			a0 = mem64[stack + frame.l1]
+			a0 := r_s3
 			addr_stack @t0, frame.l32
 			a1 := t0
 			invoke sink.pop_clip
-			.L208:
+			.L207:
 		end
 		ret
 	end
@@ -15571,15 +15560,18 @@ _hstr_9026:
 	byte "Documents", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
-// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
+// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
-// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
+// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
+// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=2766570f4683ad05494e8b38326ced92becf47426653b8c02863a7a24ce70296
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=ced974e245821227a5e06638b1a731a96b8f20e973079825e93ebfac5d246a91
+// @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
+// @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415

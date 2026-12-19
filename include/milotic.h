@@ -455,6 +455,13 @@ enum {
 };
 
 enum {
+    MILOTIC_TEX_ID_GLYPH_ATLAS = 1u,
+    MILOTIC_TEX_ID_ICON_ATLAS  = 2u,
+    MILOTIC_TEX_ID_MEDIA_BASE  = 16u,
+    MILOTIC_TEX_ID_ATLAS_BASE  = 256u
+};
+
+enum {
     MILOTIC_QUAD_FLAG_PREMUL     = 1u << 0,
     MILOTIC_QUAD_FLAG_BILINEAR   = 1u << 1,
     MILOTIC_QUAD_FLAG_BORDER     = 1u << 2,

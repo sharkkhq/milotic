@@ -941,8 +941,9 @@ export struct UiQuadBatch
 end
 const assert(sizeof(UiQuadBatch) == 1096)
 
-export const ATLAS_FMT_ARGB8: u32 = 0
-export const ATLAS_FMT_RGBA8: u32 = 1
+export const ATLAS_FMT_ARGB8: u32  = 0
+export const ATLAS_FMT_RGBA8: u32  = 1
+export const ATLAS_TEX_BASE: u32   = 256
 
 export struct AtlasSlot
     pixels:    *const u32

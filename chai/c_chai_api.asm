@@ -639,7 +639,7 @@ sync_bridge_to_ui:
 		// @loc c_chai_api.hydro:101
 		t0 = mem32[r_s8 + 32]
 		t1 = 4
-		t0 &= t1
+		t0:32 &= t1:32
 		if t0 ~= 0 then
 			// @loc c_chai_api.hydro:102
 			t0 = mem32[r_s8 + 8]
@@ -652,15 +652,15 @@ sync_bridge_to_ui:
 		ret
 	end
 
-// @hydro-local show_eval_error kctx *MiloticChaiCtx c_chai_api.hydro 111 0 0 0 8 3
+// @hydro-local show_eval_error kctx *MiloticChaiCtx c_chai_api.hydro 111 0 0 8 8 3
 // @hydro-local show_eval_error err_ptr const*u8 c_chai_api.hydro 111 1 2 0 8 7
 // @hydro-local show_eval_error err_len u64 c_chai_api.hydro 111 1 1 0 8 7
-// @hydro-local show_eval_error err_code i32 c_chai_api.hydro 111 0 0 8 4 3
-// @hydro-local show_eval_error msg [256]u8 c_chai_api.hydro 112 0 0 16 256 2
+// @hydro-local show_eval_error err_code i32 c_chai_api.hydro 111 0 0 16 4 3
+// @hydro-local show_eval_error msg [256]u8 c_chai_api.hydro 112 0 0 32 256 2
 // @hydro-local show_eval_error pos u64 c_chai_api.hydro 113 1 0 0 8 6
 // @hydro-local show_eval_error end_i u64 c_chai_api.hydro 116 1 1 0 8 6
 // @hydro-local show_eval_error start_i u64 c_chai_api.hydro 120 1 4 0 8 6
-// @hydro-local show_eval_error i u64 c_chai_api.hydro 124 0 0 272 8 0
+// @hydro-local show_eval_error i u64 c_chai_api.hydro 124 0 0 24 8 0
 // @hydro-local show_eval_error ch u8 c_chai_api.hydro 126 1 3 0 1 6
 // @loc c_chai_api.hydro:111
 align 4
@@ -670,7 +670,7 @@ show_eval_error:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l3: u64, l4: u8[256], l8: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l0: u64, l3: u64, l8: u64, l4: u8[256]), outargs 48, align 16
 			mem64[stack + frame.l0] = a0
 			r_s2 := a1
 			r_s1 := a2
@@ -687,7 +687,7 @@ show_eval_error:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			a0 := t0
-			addr.near @t0, _hstr_363
+			addr @t0, _hstr_363
 			a1 := t0
 			a2 = 14
 			invoke score.copy_bytes
@@ -807,7 +807,7 @@ show_eval_error:
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					a0 := t0
-					addr.near @t0, _hstr_494
+					addr @t0, _hstr_494
 					a1 := t0
 					a2 = 15
 					invoke score.copy_bytes
@@ -824,7 +824,7 @@ show_eval_error:
 						t1 = mem64[stack + frame.e0]
 						t0 += t1
 						a0 := t0
-						addr.near @t0, _hstr_512
+						addr @t0, _hstr_512
 						a1 := t0
 						a2 = 15
 						invoke score.copy_bytes
@@ -841,7 +841,7 @@ show_eval_error:
 							t1 = mem64[stack + frame.e0]
 							t0 += t1
 							a0 := t0
-							addr.near @t0, _hstr_530
+							addr @t0, _hstr_530
 							a1 := t0
 							a2 = 14
 							invoke score.copy_bytes
@@ -858,7 +858,7 @@ show_eval_error:
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								a0 := t0
-								addr.near @t0, _hstr_548
+								addr @t0, _hstr_548
 								a1 := t0
 								a2 = 13
 								invoke score.copy_bytes
@@ -872,7 +872,7 @@ show_eval_error:
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								a0 := t0
-								addr.near @t0, _hstr_563
+								addr @t0, _hstr_563
 								a1 := t0
 								a2 = 13
 								invoke score.copy_bytes
@@ -1104,15 +1104,15 @@ milotic_chai_footprint:
 // @hydro-local milotic_chai_init_core arena_bytes u64 c_chai_api.hydro 196 1 0 0 8 7
 // @hydro-local milotic_chai_init_core ui_limits const*capi.MiloticLimits c_chai_api.hydro 197 1 4 0 8 7
 // @hydro-local milotic_chai_init_core heap_bytes u64 c_chai_api.hydro 198 1 2 0 8 7
-// @hydro-local milotic_chai_init_core dispatch_fn u64 c_chai_api.hydro 199 0 0 0 8 3
+// @hydro-local milotic_chai_init_core dispatch_fn u64 c_chai_api.hydro 199 0 0 16 8 3
 // @hydro-local milotic_chai_init_core hb u64 c_chai_api.hydro 204 1 2 0 8 6
-// @hydro-local milotic_chai_init_core ui_fp u64 c_chai_api.hydro 206 0 0 8 8 2
+// @hydro-local milotic_chai_init_core ui_fp u64 c_chai_api.hydro 206 0 0 24 8 2
 // @hydro-local milotic_chai_init_core hdr_sz u64 c_chai_api.hydro 207 1 3 0 8 6
-// @hydro-local milotic_chai_init_core ui_sz u64 c_chai_api.hydro 208 0 0 16 8 2
-// @hydro-local milotic_chai_init_core total u64 c_chai_api.hydro 209 0 0 24 8 2
+// @hydro-local milotic_chai_init_core ui_sz u64 c_chai_api.hydro 208 0 0 32 8 2
+// @hydro-local milotic_chai_init_core total u64 c_chai_api.hydro 209 0 0 40 8 2
 // @hydro-local milotic_chai_init_core i u64 c_chai_api.hydro 214 1 0 0 8 4
 // @hydro-local milotic_chai_init_core kctx *MiloticChaiCtx c_chai_api.hydro 218 1 0 0 8 6
-// @hydro-local milotic_chai_init_core ui_arena *u8 c_chai_api.hydro 219 0 0 32 8 2
+// @hydro-local milotic_chai_init_core ui_arena *u8 c_chai_api.hydro 219 0 0 48 8 2
 // @hydro-local milotic_chai_init_core chai_heap *u8 c_chai_api.hydro 220 1 3 0 8 6
 // @hydro-local milotic_chai_init_core ui *capi.MiloticCtx c_chai_api.hydro 222 1 1 0 8 6
 // @loc c_chai_api.hydro:194
@@ -1130,7 +1130,7 @@ milotic_chai_init_core:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u64, l8: u64, l9: u64, l12: u64, e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l4: u64, l6: u64, l8: u64, l9: u64, l12: u64), align 16
 			mem64[stack + frame.l4] = t0
 			r_s1 := a0
 			r_s0 := a1
@@ -1570,8 +1570,8 @@ milotic_chai_set_jit_hooks:
 // @hydro-local milotic_chai_eval fuel u64 c_chai_api.hydro 291 1 4 0 8 7
 // @hydro-local milotic_chai_eval slen u64 c_chai_api.hydro 296 1 3 0 8 6
 // @hydro-local milotic_chai_eval f u64 c_chai_api.hydro 298 1 2 0 8 6
-// @hydro-local milotic_chai_eval res u64 c_chai_api.hydro 305 0 0 0 8 2
-// @hydro-local milotic_chai_eval err i32 c_chai_api.hydro 305 1 2 0 4 6
+// @hydro-local milotic_chai_eval res u64 c_chai_api.hydro 305 0 0 8 8 2
+// @hydro-local milotic_chai_eval err i32 c_chai_api.hydro 305 0 0 16 4 2
 // @hydro-local milotic_chai_eval out_l u64 c_chai_api.hydro 306 1 1 0 8 6
 // @loc c_chai_api.hydro:291
 align 4
@@ -1581,7 +1581,7 @@ milotic_chai_eval:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l6: u64, e0: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l6: u64, l7: u64), align 16
 			r_s0 := a0
 			r_s1 := a1
 			r_s2 := a2
@@ -1680,11 +1680,12 @@ milotic_chai_eval:
 			mem64[stack + frame.l6] = r0
 			t0 := r1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l7] = t0
 			// @loc c_chai_api.hydro:306
 			r_s1 = 0
 			// @loc c_chai_api.hydro:307
-			if r_s2 ~= 0 then
+			t0 = mem64[stack + frame.l7]
+			if t0 ~= 0 then
 				// @loc c_chai_api.hydro:308
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
@@ -1730,20 +1731,20 @@ milotic_chai_eval:
 			t0 = 0
 			mem8[t1] = t0
 			// @loc c_chai_api.hydro:314
-			t0 := r_s1
-			t0:32 := t0:32
+			t0:32 := r_s1:32
 			mem32[r_s0 + 3252] = t0
 			// @loc c_chai_api.hydro:315
 			t0 = 0
 			mem8[r_s0 + 3248] = t0
 			// @loc c_chai_api.hydro:316
-			t0 := r_s2
+			t0 = mem64[stack + frame.l7]
 			t0 &= 255
 			t0 = sext32(t0)
 			t0 = zext8(t0)
 			mem8[r_s0 + 3249] = t0
 			// @loc c_chai_api.hydro:317
-			if r_s2 ~= 0 then
+			t0 = mem64[stack + frame.l7]
+			if t0 ~= 0 then
 				// @loc c_chai_api.hydro:318
 				a0 := r_s0
 				t0 := r_s0
@@ -1754,14 +1755,15 @@ milotic_chai_eval:
 				t0 += t1
 				a1 := t0
 				a2 := r_s1
-				a3 := r_s2
+				a3 = mem64[stack + frame.l7]
 				invoke show_eval_error
 			end
 			// @loc c_chai_api.hydro:320
 			a0 := r_s0
 			invoke sync_bridge_to_ui
 			// @loc c_chai_api.hydro:321
-			r0 := r_s2
+			t0 = mem64[stack + frame.l7]
+			r0 := t0
 			.L34:
 		end
 		ret
@@ -1812,16 +1814,16 @@ milotic_chai_last_output:
 	end
 
 // @hydro-local invoke_global_fn kctx *MiloticChaiCtx c_chai_api.hydro 333 1 0 0 8 7
-// @hydro-local invoke_global_fn name_p const*u8 c_chai_api.hydro 333 0 0 0 8 3
-// @hydro-local invoke_global_fn name_len u64 c_chai_api.hydro 333 0 0 8 8 3
+// @hydro-local invoke_global_fn name_p const*u8 c_chai_api.hydro 333 0 0 8 8 3
+// @hydro-local invoke_global_fn name_len u64 c_chai_api.hydro 333 0 0 16 8 3
 // @hydro-local invoke_global_fn args const*u64 c_chai_api.hydro 333 1 3 0 8 7
 // @hydro-local invoke_global_fn argc u32 c_chai_api.hydro 333 1 4 0 4 7
 // @hydro-local invoke_global_fn fuel u64 c_chai_api.hydro 333 1 1 0 8 7
 // @hydro-local invoke_global_fn vm *ccore.VmState c_chai_api.hydro 337 1 2 0 8 6
-// @hydro-local invoke_global_fn rm u32 c_chai_api.hydro 342 0 0 16 4 2
+// @hydro-local invoke_global_fn rm u32 c_chai_api.hydro 342 0 0 24 4 2
 // @hydro-local invoke_global_fn i u32 c_chai_api.hydro 344 1 1 0 4 6
-// @hydro-local invoke_global_fn res u64 c_chai_api.hydro 354 0 0 24 8 2
-// @hydro-local invoke_global_fn err i32 c_chai_api.hydro 354 1 3 0 4 6
+// @hydro-local invoke_global_fn res u64 c_chai_api.hydro 354 0 0 32 8 2
+// @hydro-local invoke_global_fn err i32 c_chai_api.hydro 354 0 0 40 4 2
 // @hydro-local invoke_global_fn out_l u64 c_chai_api.hydro 356 1 1 0 8 6
 // @loc c_chai_api.hydro:333
 align 4
@@ -1841,7 +1843,7 @@ invoke_global_fn:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l7: u64, l9: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l1: u64, l2: u64, l7: u64, l9: u64, l10: u64), outargs 48, align 16
 			t0:32 := t0:32
 			r_s4 := t0
 			t0 := t1
@@ -1899,8 +1901,7 @@ invoke_global_fn:
 			// @loc c_chai_api.hydro:342
 			a0 := r_s2
 			invoke ccore.gc_root_mark
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			mem64[stack + frame.l7] = t0
 			// @loc c_chai_api.hydro:343
 			t0 := r_s3
@@ -1935,8 +1936,7 @@ invoke_global_fn:
 				goto .L39
 				.L42:
 				// @loc c_chai_api.hydro:351
-				r_s1 += 1
-				r_s1:32 := r_s1:32
+				r_s1:32 += 1
 				goto .L40
 				.L41:
 			end
@@ -1962,7 +1962,7 @@ invoke_global_fn:
 			mem64[stack + frame.l9] = r0
 			t0 := r1
 			t0 = sext32(t0)
-			r_s3 := t0
+			mem64[stack + frame.l10] = t0
 			// @loc c_chai_api.hydro:355
 			a0 := r_s2
 			a1 = mem64[stack + frame.l7]
@@ -1970,7 +1970,8 @@ invoke_global_fn:
 			// @loc c_chai_api.hydro:356
 			r_s1 = 0
 			// @loc c_chai_api.hydro:357
-			if r_s3 ~= 0 then
+			t0 = mem64[stack + frame.l10]
+			if t0 ~= 0 then
 				// @loc c_chai_api.hydro:358
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
@@ -2016,11 +2017,10 @@ invoke_global_fn:
 			t0 = 0
 			mem8[t1] = t0
 			// @loc c_chai_api.hydro:364
-			t0 := r_s1
-			t0:32 := t0:32
+			t0:32 := r_s1:32
 			mem32[r_s0 + 3252] = t0
 			// @loc c_chai_api.hydro:365
-			t0 := r_s3
+			t0 = mem64[stack + frame.l10]
 			t0 &= 255
 			t0 = sext32(t0)
 			t0 = zext8(t0)
@@ -2029,7 +2029,8 @@ invoke_global_fn:
 			t0 = 0
 			mem8[r_s0 + 3248] = t0
 			// @loc c_chai_api.hydro:367
-			if r_s3 ~= 0 then
+			t0 = mem64[stack + frame.l10]
+			if t0 ~= 0 then
 				// @loc c_chai_api.hydro:368
 				a0 := r_s0
 				t0 := r_s0
@@ -2040,14 +2041,15 @@ invoke_global_fn:
 				t0 += t1
 				a1 := t0
 				a2 := r_s1
-				a3 := r_s3
+				a3 = mem64[stack + frame.l10]
 				invoke show_eval_error
 			end
 			// @loc c_chai_api.hydro:370
 			a0 := r_s0
 			invoke sync_bridge_to_ui
 			// @loc c_chai_api.hydro:371
-			r0 := r_s3
+			t0 = mem64[stack + frame.l10]
+			r0 := t0
 			.L39:
 		end
 		ret
@@ -2075,7 +2077,7 @@ make_str_val:
 			if t0 == 0 then
 				// @loc c_chai_api.hydro:377
 				a0 := r_s1
-				addr.near @t0, _hstr_1687
+				addr @t0, _hstr_1687
 				a1 := t0
 				a2 = 0
 				invoke ccore.str_new_bytes
@@ -2085,8 +2087,7 @@ make_str_val:
 				// @loc c_chai_api.hydro:379
 				a0 := r_s1
 				a1 := r_s2
-				t0 := r_s3
-				t0:32 := t0:32
+				t0:32 := r_s3:32
 				a2 := t0
 				invoke ccore.str_new_bytes
 				t0 := r0
@@ -2112,53 +2113,53 @@ make_str_val:
 // @hydro-local milotic_chai_pump ui *capi.MiloticCtx c_chai_api.hydro 393 1 1 0 8 6
 // @hydro-local milotic_chai_pump kind u32 c_chai_api.hydro 398 1 3 0 4 6
 // @hydro-local milotic_chai_pump vm *ccore.VmState c_chai_api.hydro 402 1 0 0 8 6
-// @hydro-local milotic_chai_pump mi i32 c_chai_api.hydro 405 1 4 0 4 6
-// @hydro-local milotic_chai_pump it const*mtypes.MenuItem c_chai_api.hydro 407 0 0 0 8 2
-// @hydro-local milotic_chai_pump cb_p const*u8 c_chai_api.hydro 408 0 0 8 8 2
-// @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 409 0 0 16 8 2
-// @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 412 0 0 24 4 2
-// @hydro-local milotic_chai_pump args [2]u64 c_chai_api.hydro 413 0 0 32 16 2
-// @hydro-local milotic_chai_pump nargs u32 c_chai_api.hydro 414 0 0 48 4 2
-// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 416 0 0 56 8 2
-// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 430 1 4 0 4 6
+// @hydro-local milotic_chai_pump mi i32 c_chai_api.hydro 405 0 0 8 4 2
+// @hydro-local milotic_chai_pump it const*mtypes.MenuItem c_chai_api.hydro 407 1 4 0 8 6
+// @hydro-local milotic_chai_pump cb_p const*u8 c_chai_api.hydro 408 0 0 16 8 2
+// @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 409 0 0 24 8 2
+// @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 412 0 0 32 4 2
+// @hydro-local milotic_chai_pump args [2]u64 c_chai_api.hydro 413 0 0 280 16 2
+// @hydro-local milotic_chai_pump nargs u32 c_chai_api.hydro 414 0 0 40 4 2
+// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 416 1 4 0 8 6
+// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 430 0 0 48 4 2
 // @hydro-local milotic_chai_pump cb_p const*u8 c_chai_api.hydro 436 1 4 0 8 6
-// @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 437 0 0 64 8 2
-// @hydro-local milotic_chai_pump cb_p const*u8 c_chai_api.hydro 445 0 0 72 8 2
-// @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 446 0 0 80 8 2
-// @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 449 0 0 88 4 2
+// @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 437 0 0 56 8 2
+// @hydro-local milotic_chai_pump cb_p const*u8 c_chai_api.hydro 445 0 0 64 8 2
+// @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 446 0 0 72 8 2
+// @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 449 0 0 80 4 2
 // @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 450 1 4 0 8 6
-// @hydro-local milotic_chai_pump args [1]u64 c_chai_api.hydro 456 0 0 96 8 2
-// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 459 1 4 0 4 6
+// @hydro-local milotic_chai_pump args [1]u64 c_chai_api.hydro 456 0 0 88 8 2
+// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 459 0 0 96 4 2
 // @hydro-local milotic_chai_pump cb_p const*u8 c_chai_api.hydro 465 1 4 0 8 6
 // @hydro-local milotic_chai_pump cb_l u64 c_chai_api.hydro 466 0 0 104 8 2
 // @hydro-local milotic_chai_pump args [1]u64 c_chai_api.hydro 469 0 0 112 8 2
-// @hydro-local milotic_chai_pump kbuf [16]u8 c_chai_api.hydro 476 0 0 120 16 2
+// @hydro-local milotic_chai_pump kbuf [16]u8 c_chai_api.hydro 476 0 0 296 16 2
 // @hydro-local milotic_chai_pump klen u64 c_chai_api.hydro 477 1 4 0 8 6
-// @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 480 0 0 136 4 2
+// @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 480 0 0 120 4 2
 // @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 481 1 4 0 8 6
-// @hydro-local milotic_chai_pump args [2]u64 c_chai_api.hydro 487 0 0 144 16 2
-// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 491 1 4 0 4 6
-// @hydro-local milotic_chai_pump ev_node_id i32 c_chai_api.hydro 496 1 4 0 4 6
-// @hydro-local milotic_chai_pump ev_value i32 c_chai_api.hydro 497 0 0 160 4 2
-// @hydro-local milotic_chai_pump ev_aux u32 c_chai_api.hydro 498 0 0 168 4 2
-// @hydro-local milotic_chai_pump hlen u64 c_chai_api.hydro 499 0 0 176 8 2
-// @hydro-local milotic_chai_pump hptr const*u8 c_chai_api.hydro 501 0 0 184 8 2
-// @hydro-local milotic_chai_pump id_ptr const*u8 c_chai_api.hydro 505 0 0 192 8 2
-// @hydro-local milotic_chai_pump id_len u64 c_chai_api.hydro 506 0 0 200 8 2
-// @hydro-local milotic_chai_pump val_ptr const*u8 c_chai_api.hydro 507 0 0 208 8 2
-// @hydro-local milotic_chai_pump val_len u64 c_chai_api.hydro 508 0 0 216 8 2
+// @hydro-local milotic_chai_pump args [2]u64 c_chai_api.hydro 487 0 0 312 16 2
+// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 491 0 0 128 4 2
+// @hydro-local milotic_chai_pump ev_node_id i32 c_chai_api.hydro 496 0 0 136 4 2
+// @hydro-local milotic_chai_pump ev_value i32 c_chai_api.hydro 497 0 0 144 4 2
+// @hydro-local milotic_chai_pump ev_aux u32 c_chai_api.hydro 498 0 0 152 4 2
+// @hydro-local milotic_chai_pump hlen u64 c_chai_api.hydro 499 0 0 160 8 2
+// @hydro-local milotic_chai_pump hptr const*u8 c_chai_api.hydro 501 0 0 168 8 2
+// @hydro-local milotic_chai_pump id_ptr const*u8 c_chai_api.hydro 505 0 0 176 8 2
+// @hydro-local milotic_chai_pump id_len u64 c_chai_api.hydro 506 0 0 184 8 2
+// @hydro-local milotic_chai_pump val_ptr const*u8 c_chai_api.hydro 507 0 0 192 8 2
+// @hydro-local milotic_chai_pump val_len u64 c_chai_api.hydro 508 0 0 200 8 2
 // @hydro-local milotic_chai_pump n const*mtypes.Node c_chai_api.hydro 510 1 4 0 8 6
 // @hydro-local milotic_chai_pump rm u32 c_chai_api.hydro 521 1 4 0 4 6
-// @hydro-local milotic_chai_pump args [3]u64 c_chai_api.hydro 522 0 0 224 24 2
-// @hydro-local milotic_chai_pump nargs u32 c_chai_api.hydro 523 0 0 248 4 2
-// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 526 0 0 256 8 2
-// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 534 0 0 264 8 2
-// @hydro-local milotic_chai_pump bv u64 c_chai_api.hydro 544 0 0 272 8 2
-// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 546 0 0 280 8 2
-// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 555 0 0 288 8 2
-// @hydro-local milotic_chai_pump vsv u64 c_chai_api.hydro 564 0 0 296 8 2
-// @hydro-local milotic_chai_pump isv u64 c_chai_api.hydro 569 0 0 304 8 2
-// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 582 1 1 0 4 6
+// @hydro-local milotic_chai_pump args [3]u64 c_chai_api.hydro 522 0 0 328 24 2
+// @hydro-local milotic_chai_pump nargs u32 c_chai_api.hydro 523 0 0 208 4 2
+// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 526 0 0 216 8 2
+// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 534 0 0 224 8 2
+// @hydro-local milotic_chai_pump bv u64 c_chai_api.hydro 544 0 0 232 8 2
+// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 546 0 0 240 8 2
+// @hydro-local milotic_chai_pump sv u64 c_chai_api.hydro 555 0 0 248 8 2
+// @hydro-local milotic_chai_pump vsv u64 c_chai_api.hydro 564 0 0 256 8 2
+// @hydro-local milotic_chai_pump isv u64 c_chai_api.hydro 569 0 0 264 8 2
+// @hydro-local milotic_chai_pump err i32 c_chai_api.hydro 582 0 0 272 4 2
 // @loc c_chai_api.hydro:391
 align 4
 milotic_chai_pump:
@@ -2167,7 +2168,7 @@ milotic_chai_pump:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, l7: u64, l8: u64, l9: u8[16], l10: u64, l11: u64, l14: u64, l15: u64, l16: u64, l17: u64, l19: u64, l22: u64, l23: u64, l24: u8[16], l26: u64, l28: u8[16], l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l41: u8[24], l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l4: u64, l6: u64, l7: u64, l8: u64, l10: u64, l12: u64, l14: u64, l15: u64, l16: u64, l17: u64, l19: u64, l20: u64, l22: u64, l23: u64, l26: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l9: u8[16], l24: u8[16], l28: u8[16], l41: u8[24]), outargs 48, align 16
 			r_s2 := a0
 			// @loc c_chai_api.hydro:392
 			t0 := r_s2
@@ -2248,12 +2249,12 @@ milotic_chai_pump:
 				t0 := r_s1
 				t0 += 464
 				t0 = smem32[t0 + 8]
-				r_s4 := t0
+				mem64[stack + frame.l4] = t0
 				// @loc c_chai_api.hydro:406
-				if r_s4 <s 0 then
+				if t0 <s 0 then
 					goto .L50
 				end
-				t0 := r_s4
+				t0 = mem64[stack + frame.l4]
 				t0:32 := t0:32
 				mem64[stack + frame.e0] = t0
 				t0 := r_s1
@@ -2273,13 +2274,14 @@ milotic_chai_pump:
 				t0 += 496
 				t0 += 72
 				mem64[stack + frame.e0] = t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l4]
 				t1 = 192
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
-				mem64[stack + frame.l5] = t0
+				r_s4 := t0
 				// @loc c_chai_api.hydro:408
+				t0 := r_s4
 				t0 += 112
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -2287,8 +2289,7 @@ milotic_chai_pump:
 				t0 += t1
 				mem64[stack + frame.l6] = t0
 				// @loc c_chai_api.hydro:409
-				t0 = mem64[stack + frame.l5]
-				t0 = mem8[t0 + 6]
+				t0 = mem8[r_s4 + 6]
 				mem64[stack + frame.l7] = t0
 				// @loc c_chai_api.hydro:410
 				a0 = mem64[stack + frame.l6]
@@ -2311,35 +2312,32 @@ milotic_chai_pump:
 				// @loc c_chai_api.hydro:412
 				a0 := r_s0
 				invoke ccore.gc_root_mark
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.l8] = t0
 				// @loc c_chai_api.hydro:413
 				// @loc c_chai_api.hydro:414
 				t0 = 0
 				mem64[stack + frame.l10] = t0
 				// @loc c_chai_api.hydro:415
-				t0 = mem64[stack + frame.l5]
-				t0 = mem8[t0 + 7]
+				t0 = mem8[r_s4 + 7]
 				if t0 >u 0 then
 					// @loc c_chai_api.hydro:416
 					a0 := r_s0
-					t0 = mem64[stack + frame.l5]
+					t0 := r_s4
 					t0 += 160
 					mem64[stack + frame.e0] = t0
 					t0 = 0
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					a1 := t0
-					t0 = mem64[stack + frame.l5]
-					t0 = mem8[t0 + 7]
+					t0 = mem8[r_s4 + 7]
 					a2 := t0
 					invoke make_str_val
 					t0 := r0
-					mem64[stack + frame.l11] = t0
+					r_s4 := t0
 					// @loc c_chai_api.hydro:417
-					movi @t1, 18444773748872577030
-					if t0 == t1 then
+					movi @t0, 18444773748872577030
+					if r_s4 == t0 then
 						// @loc c_chai_api.hydro:418
 						a0 := r_s0
 						a1 = mem64[stack + frame.l8]
@@ -2351,7 +2349,7 @@ milotic_chai_pump:
 					end
 					// @loc c_chai_api.hydro:421
 					a0 := r_s0
-					a1 = mem64[stack + frame.l11]
+					a1 := r_s4
 					invoke ccore.gc_root_push
 					t0 := r0
 					// @loc c_chai_api.hydro:422
@@ -2362,7 +2360,7 @@ milotic_chai_pump:
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					t1 := t0
-					t0 = mem64[stack + frame.l11]
+					t0 := r_s4
 					mem64[t1] = t0
 					// @loc c_chai_api.hydro:423
 					addr_stack @t0, frame.l9
@@ -2372,7 +2370,7 @@ milotic_chai_pump:
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 := r_s4
+					t0 = mem64[stack + frame.l4]
 					t0 += 1
 					t0 = sext32(t0)
 					a0 := t0
@@ -2392,7 +2390,7 @@ milotic_chai_pump:
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 := r_s4
+					t0 = mem64[stack + frame.l4]
 					t0 += 1
 					t0 = sext32(t0)
 					a0 := t0
@@ -2441,13 +2439,14 @@ milotic_chai_pump:
 				invoke invoke_global_fn
 				t0 := r0
 				t0 = sext32(t0)
-				r_s4 := t0
+				mem64[stack + frame.l12] = t0
 				// @loc c_chai_api.hydro:431
 				a0 := r_s0
 				a1 = mem64[stack + frame.l8]
 				invoke ccore.gc_root_restore
 				// @loc c_chai_api.hydro:432
-				r0 := r_s4
+				t0 = mem64[stack + frame.l12]
+				r0 := t0
 				goto .L44
 			end
 			// @loc c_chai_api.hydro:435
@@ -2555,8 +2554,7 @@ milotic_chai_pump:
 				// @loc c_chai_api.hydro:449
 				a0 := r_s0
 				invoke ccore.gc_root_mark
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.l17] = t0
 				// @loc c_chai_api.hydro:450
 				a0 := r_s0
@@ -2642,13 +2640,14 @@ milotic_chai_pump:
 				invoke invoke_global_fn
 				t0 := r0
 				t0 = sext32(t0)
-				r_s4 := t0
+				mem64[stack + frame.l20] = t0
 				// @loc c_chai_api.hydro:460
 				a0 := r_s0
 				a1 = mem64[stack + frame.l17]
 				invoke ccore.gc_root_restore
 				// @loc c_chai_api.hydro:461
-				r0 := r_s4
+				t0 = mem64[stack + frame.l20]
+				r0 := t0
 				goto .L44
 			end
 			// @loc c_chai_api.hydro:464
@@ -2768,8 +2767,7 @@ milotic_chai_pump:
 				// @loc c_chai_api.hydro:480
 				a0 := r_s0
 				invoke ccore.gc_root_mark
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				mem64[stack + frame.l26] = t0
 				// @loc c_chai_api.hydro:481
 				a0 := r_s0
@@ -2836,7 +2834,7 @@ milotic_chai_pump:
 				mem8[t1] = t0
 				// @loc c_chai_api.hydro:491
 				a0 := r_s2
-				addr.near @t0, _hstr_2367
+				addr @t0, _hstr_2367
 				a1 := t0
 				a2 = 6
 				addr_stack @t0, frame.l28
@@ -2865,20 +2863,21 @@ milotic_chai_pump:
 				invoke invoke_global_fn
 				t0 := r0
 				t0 = sext32(t0)
-				r_s4 := t0
+				mem64[stack + frame.l29] = t0
 				// @loc c_chai_api.hydro:492
 				a0 := r_s0
 				a1 = mem64[stack + frame.l26]
 				invoke ccore.gc_root_restore
 				// @loc c_chai_api.hydro:493
-				r0 := r_s4
+				t0 = mem64[stack + frame.l29]
+				r0 := t0
 				goto .L44
 			end
 			// @loc c_chai_api.hydro:496
 			t0 := r_s1
 			t0 += 464
 			t0 = smem32[t0 + 4]
-			r_s4 := t0
+			mem64[stack + frame.l30] = t0
 			// @loc c_chai_api.hydro:497
 			t0 := r_s1
 			t0 += 464
@@ -2936,22 +2935,23 @@ milotic_chai_pump:
 				goto .L44
 			end
 			// @loc c_chai_api.hydro:505
-			addr.near @t0, _hstr_2459
+			addr @t0, _hstr_2459
 			mem64[stack + frame.l35] = t0
 			// @loc c_chai_api.hydro:506
 			t0 = 0
 			mem64[stack + frame.l36] = t0
 			// @loc c_chai_api.hydro:507
-			addr.near @t0, _hstr_2469
+			addr @t0, _hstr_2469
 			mem64[stack + frame.l37] = t0
 			// @loc c_chai_api.hydro:508
 			t0 = 0
 			mem64[stack + frame.l38] = t0
 			// @loc c_chai_api.hydro:509
-			if r_s4 <s 0 then
+			t0 = mem64[stack + frame.l30]
+			if t0 <s 0 then
 				goto .L58
 			end
-			t0 := r_s4
+			t0 = mem64[stack + frame.l30]
 			t0:32 := t0:32
 			mem64[stack + frame.e0] = t0
 			t0 := r_s1
@@ -2964,7 +2964,7 @@ milotic_chai_pump:
 			// @loc c_chai_api.hydro:510
 			t0 := r_s1
 			a0 := t0
-			a1 := r_s4
+			a1 = mem64[stack + frame.l30]
 			invoke mtypes.node_const
 			t0 := r0
 			r_s4 := t0
@@ -3012,8 +3012,7 @@ milotic_chai_pump:
 			// @loc c_chai_api.hydro:521
 			a0 := r_s0
 			invoke ccore.gc_root_mark
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s4 := t0
 			// @loc c_chai_api.hydro:522
 			// @loc c_chai_api.hydro:523
@@ -3409,13 +3408,14 @@ milotic_chai_pump:
 			invoke invoke_global_fn
 			t0 := r0
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l50] = t0
 			// @loc c_chai_api.hydro:583
 			a0 := r_s0
 			a1 := r_s4
 			invoke ccore.gc_root_restore
 			// @loc c_chai_api.hydro:584
-			r0 := r_s1
+			t0 = mem64[stack + frame.l50]
+			r0 := t0
 			.L44:
 		end
 		ret
@@ -3492,9 +3492,9 @@ milotic_chai_fire_interval:
 	end
 
 // @hydro-local milotic_chai_notify_resize kctx *MiloticChaiCtx c_chai_api.hydro 594 1 0 0 8 7
-// @hydro-local milotic_chai_notify_resize viewport_w_pt i32 c_chai_api.hydro 594 1 1 0 4 7
-// @hydro-local milotic_chai_notify_resize viewport_h_pt i32 c_chai_api.hydro 594 1 2 0 4 7
-// @hydro-local milotic_chai_notify_resize args [2]u64 c_chai_api.hydro 599 0 0 0 16 2
+// @hydro-local milotic_chai_notify_resize viewport_w_pt i32 c_chai_api.hydro 594 0 0 8 4 3
+// @hydro-local milotic_chai_notify_resize viewport_h_pt i32 c_chai_api.hydro 594 0 0 16 4 3
+// @hydro-local milotic_chai_notify_resize args [2]u64 c_chai_api.hydro 599 0 0 24 16 2
 // @loc c_chai_api.hydro:594
 align 4
 milotic_chai_notify_resize:
@@ -3502,13 +3502,15 @@ milotic_chai_notify_resize:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l3: u8[16], e0: u64), outargs 48, align 16
+		let r_s0 @ abi.s0
+		frame save abi.lr, abi.s0, locals(e0: u64, l1: u64, l2: u64, l3: u8[16]), outargs 48, align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1 = sext32(r_s1)
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
 			// @loc c_chai_api.hydro:595
 			t0 := r_s0
 			if t0 == 0 then
@@ -3520,14 +3522,14 @@ milotic_chai_notify_resize:
 			t0 += 768
 			t0 += 20
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l1]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:597
 			t0 := r_s0
 			t0 += 768
 			t0 += 24
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l2]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:598
 			t0 = mem8[r_s0 + 3248]
@@ -3545,7 +3547,7 @@ milotic_chai_notify_resize:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			mem64[stack + frame.e0] = t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l1]
 			a0 := t0
 			invoke ccore.val_from_i48
 			t0 := r0
@@ -3559,7 +3561,7 @@ milotic_chai_notify_resize:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			mem64[stack + frame.e0] = t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l2]
 			a0 := t0
 			invoke ccore.val_from_i48
 			t0 := r0
@@ -3567,7 +3569,7 @@ milotic_chai_notify_resize:
 			mem64[t1] = t0
 			// @loc c_chai_api.hydro:602
 			a0 := r_s0
-			addr.near @t0, _hstr_3030
+			addr @t0, _hstr_3030
 			a1 := t0
 			a2 = 9
 			addr_stack @t0, frame.l3
@@ -3603,7 +3605,7 @@ milotic_chai_notify_resize:
 // @hydro-local milotic_chai_notify_appearance theme u32 c_chai_api.hydro 605 1 1 0 4 7
 // @hydro-local milotic_chai_notify_appearance accent u32 c_chai_api.hydro 605 1 2 0 4 7
 // @hydro-local milotic_chai_notify_appearance scale_q16 u32 c_chai_api.hydro 605 1 3 0 4 7
-// @hydro-local milotic_chai_notify_appearance args [3]u64 c_chai_api.hydro 611 0 0 0 24 2
+// @hydro-local milotic_chai_notify_appearance args [3]u64 c_chai_api.hydro 611 0 0 8 24 2
 // @loc c_chai_api.hydro:605
 align 4
 milotic_chai_notify_appearance:
@@ -3612,14 +3614,11 @@ milotic_chai_notify_appearance:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l4: u8[24], e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u8[24]), outargs 48, align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
-			r_s2 := a2
-			r_s2:32 := r_s2:32
-			r_s3 := a3
-			r_s3:32 := r_s3:32
+			r_s1:32 := a1:32
+			r_s2:32 := a2:32
+			r_s3:32 := a3:32
 			// @loc c_chai_api.hydro:606
 			t0 := r_s0
 			if t0 == 0 then
@@ -3699,7 +3698,7 @@ milotic_chai_notify_appearance:
 			mem64[t1] = t0
 			// @loc c_chai_api.hydro:615
 			a0 := r_s0
-			addr.near @t0, _hstr_3121
+			addr @t0, _hstr_3121
 			a1 := t0
 			a2 = 21
 			addr_stack @t0, frame.l4
@@ -3739,8 +3738,8 @@ milotic_chai_notify_appearance:
 // @hydro-local milotic_chai_supply_clipboard rm u32 c_chai_api.hydro 624 1 4 0 4 6
 // @hydro-local milotic_chai_supply_clipboard sp const*u8 c_chai_api.hydro 625 1 2 0 8 6
 // @hydro-local milotic_chai_supply_clipboard sv u64 c_chai_api.hydro 627 1 2 0 8 6
-// @hydro-local milotic_chai_supply_clipboard args [1]u64 c_chai_api.hydro 632 0 0 0 8 2
-// @hydro-local milotic_chai_supply_clipboard err i32 c_chai_api.hydro 634 1 0 0 4 6
+// @hydro-local milotic_chai_supply_clipboard args [1]u64 c_chai_api.hydro 632 0 0 8 8 2
+// @hydro-local milotic_chai_supply_clipboard err i32 c_chai_api.hydro 634 0 0 16 4 2
 // @loc c_chai_api.hydro:618
 align 4
 milotic_chai_supply_clipboard:
@@ -3749,7 +3748,7 @@ milotic_chai_supply_clipboard:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l8: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l8: u64, l9: u64), outargs 48, align 16
 			r_s0 := a0
 			r_s2 := a1
 			r_s1 := a2
@@ -3798,14 +3797,13 @@ milotic_chai_supply_clipboard:
 			// @loc c_chai_api.hydro:624
 			a0 := r_s1
 			invoke ccore.gc_root_mark
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s4 := t0
 			// @loc c_chai_api.hydro:625
 			// @loc c_chai_api.hydro:626
 			t0 := r_s2
 			if t0 == 0 then
-				addr.near @t0, _hstr_3204
+				addr @t0, _hstr_3204
 				r_s2 := t0
 			end
 			// @loc c_chai_api.hydro:627
@@ -3850,7 +3848,7 @@ milotic_chai_supply_clipboard:
 			mem64[t1] = t0
 			// @loc c_chai_api.hydro:634
 			a0 := r_s0
-			addr.near @t0, _hstr_3251
+			addr @t0, _hstr_3251
 			a1 := t0
 			a2 = 17
 			addr_stack @t0, frame.l8
@@ -3879,13 +3877,14 @@ milotic_chai_supply_clipboard:
 			invoke invoke_global_fn
 			t0 := r0
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l9] = t0
 			// @loc c_chai_api.hydro:635
 			a0 := r_s1
 			a1 := r_s4
 			invoke ccore.gc_root_restore
 			// @loc c_chai_api.hydro:636
-			r0 := r_s0
+			t0 = mem64[stack + frame.l9]
+			r0 := t0
 			.L79:
 		end
 		ret
@@ -3946,9 +3945,9 @@ milotic_chai_dismiss_toast:
 	end
 
 // @hydro-local milotic_chai_tick kctx *MiloticChaiCtx c_chai_api.hydro 650 1 0 0 8 7
-// @hydro-local milotic_chai_tick viewport_w_pt i32 c_chai_api.hydro 650 1 1 0 4 7
-// @hydro-local milotic_chai_tick viewport_h_pt i32 c_chai_api.hydro 650 1 2 0 4 7
-// @hydro-local milotic_chai_tick now_ns u64 c_chai_api.hydro 650 1 3 0 8 7
+// @hydro-local milotic_chai_tick viewport_w_pt i32 c_chai_api.hydro 650 0 0 0 4 3
+// @hydro-local milotic_chai_tick viewport_h_pt i32 c_chai_api.hydro 650 0 0 8 4 3
+// @hydro-local milotic_chai_tick now_ns u64 c_chai_api.hydro 650 1 1 0 8 7
 // @hydro-local milotic_chai_tick flags u32 c_chai_api.hydro 652 1 1 0 4 6
 // @loc c_chai_api.hydro:650
 align 4
@@ -3957,14 +3956,16 @@ milotic_chai_tick:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, align 16
+		let r_s0 @ abi.s0, r_s1 @ abi.s1
+		frame save abi.lr, abi.s0, abi.s1, locals(l1: u64, l2: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1 = sext32(r_s1)
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
-			r_s3 := a3
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			r_s1 := a3
 			// @loc c_chai_api.hydro:651
 			t0 := r_s0
 			if t0 == 0 then
@@ -3974,12 +3975,11 @@ milotic_chai_tick:
 			// @loc c_chai_api.hydro:652
 			t0 = mem64[r_s0 + 3224]
 			a0 := t0
-			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
+			a1 = mem64[stack + frame.l1]
+			a2 = mem64[stack + frame.l2]
+			a3 := r_s1
 			invoke capi.milotic_tick
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s1 := t0
 			// @loc c_chai_api.hydro:653
 			a0 := r_s0
@@ -3993,12 +3993,12 @@ milotic_chai_tick:
 
 // @hydro-local paint_toast_if_active kctx *MiloticChaiCtx c_chai_api.hydro 657 1 0 0 8 7
 // @hydro-local paint_toast_if_active pixels *u32 c_chai_api.hydro 657 1 2 0 8 7
-// @hydro-local paint_toast_if_active width_px i32 c_chai_api.hydro 657 1 3 0 4 7
-// @hydro-local paint_toast_if_active height_px i32 c_chai_api.hydro 657 1 4 0 4 7
-// @hydro-local paint_toast_if_active stride_px i32 c_chai_api.hydro 657 0 0 0 4 3
-// @hydro-local paint_toast_if_active is_rgba bool c_chai_api.hydro 657 0 0 8 1 3
+// @hydro-local paint_toast_if_active width_px i32 c_chai_api.hydro 657 0 0 16 4 3
+// @hydro-local paint_toast_if_active height_px i32 c_chai_api.hydro 657 0 0 24 4 3
+// @hydro-local paint_toast_if_active stride_px i32 c_chai_api.hydro 657 0 0 32 4 3
+// @hydro-local paint_toast_if_active is_rgba bool c_chai_api.hydro 657 1 3 0 1 7
 // @hydro-local paint_toast_if_active fl u32 c_chai_api.hydro 659 1 1 0 4 6
-// @hydro-local paint_toast_if_active ts capi.MiloticToastSpec c_chai_api.hydro 662 0 0 16 40 2
+// @hydro-local paint_toast_if_active ts capi.MiloticToastSpec c_chai_api.hydro 662 0 0 40 40 2
 // @loc c_chai_api.hydro:657
 align 4
 paint_toast_if_active:
@@ -4006,7 +4006,7 @@ paint_toast_if_active:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 			mov @t1, [rsp + 48]
@@ -4017,17 +4017,19 @@ paint_toast_if_active:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l7: u8[40], e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l7: u8[40]), align 16
 			t0 = sext32(t0)
 			mem64[stack + frame.l4] = t0
 			t0 := t1
-			mem64[stack + frame.l5] = t0
+			r_s3 := t0
 			r_s0 := a0
 			r_s2 := a1
-			r_s3 := a2
-			r_s3 = sext32(r_s3)
-			r_s4 := a3
-			r_s4 = sext32(r_s4)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_chai_api.hydro:658
 			t0 := r_s0
 			t0 += 768
@@ -4051,10 +4053,9 @@ paint_toast_if_active:
 			// @loc c_chai_api.hydro:659
 			r_s1 = 0
 			// @loc c_chai_api.hydro:660
-			t0 = mem64[stack + frame.l5]
-			if t0 ~= 0 then
+			if r_s3 ~= 0 then
 				t0 = 1
-				r_s1 |= t0
+				r_s1:32 |= t0:32
 			end
 			// @loc c_chai_api.hydro:661
 			t0 := r_s0
@@ -4062,7 +4063,7 @@ paint_toast_if_active:
 			t0 = mem8[t0 + 129]
 			if t0 ~= 0 then
 				t0 = 2
-				r_s1 |= t0
+				r_s1:32 |= t0:32
 			end
 			// @loc c_chai_api.hydro:662
 			addr_stack @t0, frame.l7
@@ -4070,11 +4071,11 @@ paint_toast_if_active:
 			t0 := r_s2
 			t1 = mem64[stack + frame.e0]
 			mem64[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l2]
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l3]
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
@@ -4119,10 +4120,10 @@ paint_toast_if_active:
 
 // @hydro-local milotic_chai_paint kctx *MiloticChaiCtx c_chai_api.hydro 675 1 0 0 8 7
 // @hydro-local milotic_chai_paint argb_pixels *u32 c_chai_api.hydro 675 1 1 0 8 7
-// @hydro-local milotic_chai_paint width_px i32 c_chai_api.hydro 675 1 2 0 4 7
-// @hydro-local milotic_chai_paint height_px i32 c_chai_api.hydro 675 1 3 0 4 7
-// @hydro-local milotic_chai_paint stride_px i32 c_chai_api.hydro 675 1 4 0 4 7
-// @hydro-local milotic_chai_paint painted u32 c_chai_api.hydro 677 0 0 0 4 2
+// @hydro-local milotic_chai_paint width_px i32 c_chai_api.hydro 675 0 0 8 4 3
+// @hydro-local milotic_chai_paint height_px i32 c_chai_api.hydro 675 0 0 16 4 3
+// @hydro-local milotic_chai_paint stride_px i32 c_chai_api.hydro 675 0 0 24 4 3
+// @hydro-local milotic_chai_paint painted u32 c_chai_api.hydro 677 1 2 0 4 6
 // @loc c_chai_api.hydro:675
 align 4
 milotic_chai_paint:
@@ -4130,7 +4131,7 @@ milotic_chai_paint:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 		elseif_arch x86_64
@@ -4138,15 +4139,17 @@ milotic_chai_paint:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l2: u64, l3: u64, l4: u64), outargs 48, align 16
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l4] = t0
 			r_s0 := a0
 			r_s1 := a1
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
-			r_s3 := a3
-			r_s3 = sext32(r_s3)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_chai_api.hydro:676
 			t0 := r_s0
 			if t0 == 0 then
@@ -4157,9 +4160,9 @@ milotic_chai_paint:
 			t0 = mem64[r_s0 + 3224]
 			a0 := t0
 			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
-			t0 := r_s4
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -4176,18 +4179,17 @@ milotic_chai_paint:
 				mov x5, @t0
 			end
 			invoke capi.paint_impl
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L90:
-			mem64[stack + frame.l5] = t0
+			r_s2 := t0
 			// @loc c_chai_api.hydro:678
-			if t0 ~= 0 then
+			if r_s2 ~= 0 then
 				// @loc c_chai_api.hydro:679
 				a0 := r_s0
 				a1 := r_s1
-				a2 := r_s2
-				a3 := r_s3
-				t0 := r_s4
+				a2 = mem64[stack + frame.l2]
+				a3 = mem64[stack + frame.l3]
+				t0 = mem64[stack + frame.l4]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -4206,8 +4208,7 @@ milotic_chai_paint:
 				invoke paint_toast_if_active
 			end
 			// @loc c_chai_api.hydro:681
-			t0 = mem64[stack + frame.l5]
-			r0 := t0
+			r0 := r_s2
 			.L89:
 		end
 		ret
@@ -4215,10 +4216,10 @@ milotic_chai_paint:
 
 // @hydro-local milotic_chai_paint_rgba kctx *MiloticChaiCtx c_chai_api.hydro 684 1 0 0 8 7
 // @hydro-local milotic_chai_paint_rgba rgba_pixels *u32 c_chai_api.hydro 684 1 1 0 8 7
-// @hydro-local milotic_chai_paint_rgba width_px i32 c_chai_api.hydro 684 1 2 0 4 7
-// @hydro-local milotic_chai_paint_rgba height_px i32 c_chai_api.hydro 684 1 3 0 4 7
-// @hydro-local milotic_chai_paint_rgba stride_px i32 c_chai_api.hydro 684 1 4 0 4 7
-// @hydro-local milotic_chai_paint_rgba painted u32 c_chai_api.hydro 686 0 0 0 4 2
+// @hydro-local milotic_chai_paint_rgba width_px i32 c_chai_api.hydro 684 0 0 8 4 3
+// @hydro-local milotic_chai_paint_rgba height_px i32 c_chai_api.hydro 684 0 0 16 4 3
+// @hydro-local milotic_chai_paint_rgba stride_px i32 c_chai_api.hydro 684 0 0 24 4 3
+// @hydro-local milotic_chai_paint_rgba painted u32 c_chai_api.hydro 686 1 2 0 4 6
 // @loc c_chai_api.hydro:684
 align 4
 milotic_chai_paint_rgba:
@@ -4226,7 +4227,7 @@ milotic_chai_paint_rgba:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 		elseif_arch x86_64
@@ -4234,15 +4235,17 @@ milotic_chai_paint_rgba:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l2: u64, l3: u64, l4: u64), outargs 48, align 16
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l4] = t0
 			r_s0 := a0
 			r_s1 := a1
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
-			r_s3 := a3
-			r_s3 = sext32(r_s3)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_chai_api.hydro:685
 			t0 := r_s0
 			if t0 == 0 then
@@ -4253,9 +4256,9 @@ milotic_chai_paint_rgba:
 			t0 = mem64[r_s0 + 3224]
 			a0 := t0
 			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
-			t0 := r_s4
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -4272,18 +4275,17 @@ milotic_chai_paint_rgba:
 				mov x5, @t0
 			end
 			invoke capi.paint_impl
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L92:
-			mem64[stack + frame.l5] = t0
+			r_s2 := t0
 			// @loc c_chai_api.hydro:687
-			if t0 ~= 0 then
+			if r_s2 ~= 0 then
 				// @loc c_chai_api.hydro:688
 				a0 := r_s0
 				a1 := r_s1
-				a2 := r_s2
-				a3 := r_s3
-				t0 := r_s4
+				a2 = mem64[stack + frame.l2]
+				a3 = mem64[stack + frame.l3]
+				t0 = mem64[stack + frame.l4]
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -4302,8 +4304,7 @@ milotic_chai_paint_rgba:
 				invoke paint_toast_if_active
 			end
 			// @loc c_chai_api.hydro:690
-			t0 = mem64[stack + frame.l5]
-			r0 := t0
+			r0 := r_s2
 			.L91:
 		end
 		ret
@@ -4345,8 +4346,7 @@ milotic_chai_poll_action:
 			addr_stack @t0, frame.l2
 			a1 := t0
 			invoke score.poll_action
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s1 := t0
 			// @loc c_chai_api.hydro:701
 			if r_s1 == 0 then
@@ -4424,7 +4424,7 @@ _hstr_3251:
 	byte "on_clipboard_data", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=d737f5a773d09cb319aa480f1ec0ae4e2ed08ff09d18a620f200eb30d71f3eda
 // @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=7e28a05ca93be8a28ce366fd03e94b2a714383f8fbabe499675792bc731c209b
 // @hydro-input kind=hydro path=c_chai_api.hydro ver=0.0.0 blake3=142269cfeade46be1a3a059e40ce8939375cb1f6f2cf3b8e2d83bb422a4df6ad
@@ -4446,29 +4446,29 @@ end
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
 // @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=9b1dbb0b9fe92d5842c41afb095e6428b14b0c286a1c6ac7a28808f3869de8b2
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7a44df77c398f1547915e116bf832599f7ec4e43bcdb20533707d3c560846a17
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
 // @hydro-input kind=hydro path=script/bridge_core.hydro ver=1.0.0 blake3=114fc1a61484195f73ecf1283043fd057f970836e62e8ded6ad902bf32ea5c91
 // @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
-// @hydro-input kind=asm path=std/compress/bzip2.asm ver=1.0.0 blake3=8cc42106a0ca418e4cf58f4bca59ae88ab19606a59d43946e9f9353674f1aa6a
+// @hydro-input kind=asm path=std/compress/bzip2.asm ver=1.0.0 blake3=b94abe763035d9b662a0a4fe93cf785816632d59ede46923d76fe248d61a6d17
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
 // @hydro-input kind=asm path=std/compress/gzip.asm ver=1.0.0 blake3=b462ee6eb53c7c8de750a007a5f2865eb1015e5b783234ab4ac66d02f1e29751
 // @hydro-input kind=asm path=std/crypto/blake2b.asm ver=1.0.0 blake3=c5c948c9605170b5193854d839b828d4578db2b0283b07afc8e9d4d9ce6832d9
 // @hydro-input kind=asm path=std/crypto/sha256.asm ver=1.0.0 blake3=211ac8ebb9ff1f2524b28f859dd51f2d34f477c8dc05dfa68db90a7e2e1b56df
 // @hydro-input kind=asm path=std/crypto/sha512.asm ver=1.0.0 blake3=c330a69d81b069af0367621f562405ec0e1b448fa3900d9c79128f11428eb8df
 // @hydro-input kind=asm path=std/enc/bitstream.asm ver=1.0.0 blake3=b6945f71c0425c968f83224cd36f401854c7e1963e7e523271daba0a144d88c8
-// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
+// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 // @hydro-input kind=asm path=std/fmt_float.asm ver=1.0.0 blake3=8042697b58ad273cf06625f996fb4850c51b6133685aad3e72cc2bad539e3488
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
-// @hydro-input kind=asm path=std/hash/crc32.asm ver=1.0.0 blake3=3d563ad46c187fe4726fe6e193dbb3096dd25361868c575486417d4bca33327f
+// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=2766570f4683ad05494e8b38326ced92becf47426653b8c02863a7a24ce70296
+// @hydro-input kind=asm path=std/hash/crc32.asm ver=1.0.0 blake3=9e829757f1fc11ff3bb7944b7e18e9e03d066ee8b7d8e1c5227f49e037f53cc0
 // @hydro-input kind=asm path=std/math_f64.asm ver=1.0.0 blake3=7ba7e1bf3485eec78f467e8b45172b84264f8a0948fe7a03bac9b788eac79ace
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
 // @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 // @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-// @hydro-input kind=asm path=std/unicode.asm ver=1.0.0 blake3=4d080e869c88b7bae7d0611c764a73d47c329d6d0ffd6d0c6d7739f5c36ab736
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=80977acc7410ddc35a47f120314997316963577aabeb430a93f65999340e887d
+// @hydro-input kind=asm path=std/unicode.asm ver=1.0.0 blake3=a3d68e8a048cc7f293f61e4850a69bfb05ca96e76573c6707c16efb4993624e9
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6

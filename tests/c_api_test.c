@@ -1228,6 +1228,33 @@ static void test_game_ui_features(const unsigned char *fonts, size_t flen) {
     CHECK((bpx >> 24) == 0xFFu && (bpx & 0xFFu) == 0xE6u && ((bpx >> 8) & 0xFFu) == 0x20u && ((bpx >> 16) & 0xFFu) == 0x40u,
           "c8 paint_over_rgba swizzles #E62040 widget to exact RGBA 0xFF4020E6");
 
+    /* 6. GPU Quad-Batch CSS skin emission (stretch & 9-slice, including GPU-only NULL-pixel atlas) */
+    milotic_quad_instance_t skin_quads[256];
+    uint32_t sq_cnt = 0, sq_ovf = 0;
+    CHECK(milotic_paint_quads(ctx, 320, 200, skin_quads, 256, &sq_cnt, &sq_ovf) == 1 && sq_ovf == 0,
+          "c8 gpu paint_quads skin 3 stretch");
+    uint32_t skin3_tex = 0;
+    for (uint32_t qi = 0; qi < sq_cnt; qi++) {
+        if (skin_quads[qi].kind == MILOTIC_QUAD_TEXTURED && skin_quads[qi].tex_id == MILOTIC_TEX_ID_ATLAS_BASE + 0u)
+            skin3_tex++;
+    }
+    CHECK(skin3_tex == 1, "c8 gpu skin 3 stretch emits 1 QUAD_TEXTURED on ATLAS_BASE+0");
+
+    /* Unfocus -> back to skin 1 (9-slice on atlas 0) with NULL pixels (GPU-only atlas!) */
+    atlases[0].pixels = NULL;
+    milotic_set_atlases(ctx, atlases, 2);
+    milotic_focus(ctx, -1);
+    milotic_tick(ctx, 320, 200, 1064000000ULL);
+    sq_cnt = 0; sq_ovf = 0;
+    CHECK(milotic_paint_quads(ctx, 320, 200, skin_quads, 256, &sq_cnt, &sq_ovf) == 1 && sq_ovf == 0,
+          "c8 gpu paint_quads skin 1 9-slice (GPU-only NULL pixel atlas)");
+    uint32_t skin1_tex = 0;
+    for (uint32_t qi = 0; qi < sq_cnt; qi++) {
+        if (skin_quads[qi].kind == MILOTIC_QUAD_TEXTURED && skin_quads[qi].tex_id == MILOTIC_TEX_ID_ATLAS_BASE + 0u)
+            skin1_tex++;
+    }
+    CHECK(skin1_tex == 9, "c8 gpu skin 1 9-slice emits 9 QUAD_TEXTURED patches on ATLAS_BASE+0");
+
     free(fb);
     free(arena);
     report_suite("C8. Password Masking, Focus/Rect Query, Direct Paint-Over & Declarative CSS Atlas Skinning");

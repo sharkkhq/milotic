@@ -1218,6 +1218,46 @@ region text
         end
     end
 
+    // Emit a single skin patch either to CPU BlitSurface or as a GPU QUAD_TEXTURED sub-rect
+    // meta = (atlas_idx:16) | ((eff_a:8) << 16)
+    function emit_skin_patch(ctx: *const types.PaintContext, meta: u32, sr: *const types.Rect, dr: *const types.Rect)
+        if sr.w <= 0 or sr.h <= 0 or dr.w <= 0 or dr.h <= 0 then return end
+        local atlas_idx: u32 = meta & 0xFFFF
+        local eff_a: u8 = ((meta >> 16) & 0xFF) as u8
+        local at: *const types.AtlasSlot = &ctx.atlases[atlas_idx as u64]
+        if not sink.is_gpu(ctx) then
+            blit_skin_patch(ctx.surface, at, sr, dr, eff_a)
+            return
+        end
+        if at.width == 0 or at.height == 0 then return end
+        local aw: u64 = at.width as u64
+        local ah: u64 = at.height as u64
+        local sx0: i64 = sr.x as i64
+        local sy0: i64 = sr.y as i64
+        local sx1: i64 = sx0 + (sr.w as i64)
+        local sy1: i64 = sy0 + (sr.h as i64)
+        if sx0 < 0 then sx0 = 0 end
+        if sy0 < 0 then sy0 = 0 end
+        if sx1 > (aw as i64) then sx1 = aw as i64 end
+        if sy1 > (ah as i64) then sy1 = ah as i64 end
+        if sx1 <= sx0 or sy1 <= sy0 then return end
+        local u0: u16 = math.divide_unsigned_64((sx0 as u64) * 65535, aw) as u16
+        local v0: u16 = math.divide_unsigned_64((sy0 as u64) * 65535, ah) as u16
+        local u1: u16 = math.divide_unsigned_64((sx1 as u64) * 65535, aw) as u16
+        local v1: u16 = math.divide_unsigned_64((sy1 as u64) * 65535, ah) as u16
+        local tq: sink.TexturedQuadSpec = {
+            dst_x = dr.x, dst_y = dr.y, dst_w = dr.w, dst_h = dr.h,
+            tex_id = types.ATLAS_TEX_BASE + atlas_idx,
+            tint_argb = ((eff_a as u32) << 24) | 0x00FFFFFF,
+            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+            radius_px = 0,
+            aux = atlas_idx,
+            uv_x0 = u0, uv_y0 = v0, uv_x1 = u1, uv_y1 = v1,
+            _pad0 = 0,
+        }
+        sink.draw_textured_quad(ctx, &tq)
+    end
+
     // Paint a registered SkinFrame (STRETCH, SLICE_3H, or SLICE_9) from ctx.atlases[] into dst
     function paint_skin_frame(ctx: *const types.PaintContext, skin_id: u16, dst: *const types.Rect, op: u8): bool
         if skin_id == 0 or (ctx.skins as u64) == 0 or (ctx.atlases as u64) == 0 then return false end
@@ -1226,15 +1266,18 @@ region text
         local sf: *const types.SkinFrame = &ctx.skins[idx as u64]
         if sf.mode == types.SKIN_NONE or (sf.atlas_idx as u32) >= ctx.atlas_count then return false end
         local at: *const types.AtlasSlot = &ctx.atlases[sf.atlas_idx as u64]
-        if (at.pixels as u64) == 0 or at.width == 0 or at.height == 0 or sf.sw == 0 or sf.sh == 0 then return false end
-        if sink.is_gpu(ctx) then return false end
-        local s: *blit.BlitSurface = ctx.surface
-        if (s as u64) == 0 or (s.pixels as u64) == 0 then return false end
+        local is_gpu: bool = sink.is_gpu(ctx)
+        if ((not is_gpu) and (at.pixels as u64) == 0) or at.width == 0 or at.height == 0 or sf.sw == 0 or sf.sh == 0 then return false end
+        if not is_gpu then
+            local s: *blit.BlitSurface = ctx.surface
+            if (s as u64) == 0 or (s.pixels as u64) == 0 then return false end
+        end
 
         local sf_a: u32 = sf.alpha as u32
         if sf_a == 0 then sf_a = 255 end
         local eff_a: u8 = div255_u32(sf_a * (op as u32)) as u8
         if eff_a == 0 then return true end
+        local meta: u32 = (sf.atlas_idx as u32) | ((eff_a as u32) << 16)
 
         local sx: i32 = sf.sx as i32
         local sy: i32 = sf.sy as i32
@@ -1250,7 +1293,7 @@ region text
         if sf.mode == types.SKIN_STRETCH then
             make_rect(sx, sy, sw, sh, &sr_r)
             make_rect(dx, dy, dw, dh, &dr_r)
-            blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+            emit_skin_patch(ctx, meta, &sr_r, &dr_r)
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
                 fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
             end
@@ -1273,17 +1316,17 @@ region text
             if sl > 0 and dl > 0 then
                 make_rect(sx, sy, sl, sh, &sr_r)
                 make_rect(dx, dy, dl, dh, &dr_r)
-                blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+                emit_skin_patch(ctx, meta, &sr_r, &dr_r)
             end
             if sm > 0 and dm > 0 then
                 make_rect(sx + sl, sy, sm, sh, &sr_r)
                 make_rect(dx + dl, dy, dm, dh, &dr_r)
-                blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+                emit_skin_patch(ctx, meta, &sr_r, &dr_r)
             end
             if sr_w > 0 and dr_w > 0 then
                 make_rect(sx + sl + sm, sy, sr_w, sh, &sr_r)
                 make_rect(dx + dl + dm, dy, dr_w, dh, &dr_r)
-                blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+                emit_skin_patch(ctx, meta, &sr_r, &dr_r)
             end
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
                 fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
@@ -1340,7 +1383,7 @@ region text
                         if sws[rx] > 0 and dws[rx] > 0 then
                             make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &sr_r)
                             make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &dr_r)
-                            blit_skin_patch(s, at, &sr_r, &dr_r, eff_a)
+                            emit_skin_patch(ctx, meta, &sr_r, &dr_r)
                             if rx == 1 and ry == 1 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
                                 fill_solid_rect(ctx, dxs[1], dys[1], dws[1], dhs[1], apply_opacity(sf.tint_argb, op))
                             end

@@ -7,7 +7,7 @@ import "../../host/app_spine.asm" as spine
 org spine.ORG_BASE
 
 emit spine.header(entry=spine._start, text_end=text_end, data_start=data_start, data_end=data_end, mem_end=mem_end)
-emit spine.entry(title=app_title, app_id=app_id, uiml=uiml_s, uiml_end=uiml_e, css=css_s, css_end=css_e, sdk=sdk_s, sdk_end=sdk_e, script=scr_s, script_end=scr_e, width=780, height=520, chrome=0)
+emit spine.entry(title=app_title, app_id=app_id, uiml=uiml_s, uiml_end=uiml_e, css=css_s, css_end=css_e, sdk=sdk_s, sdk_end=sdk_e, script=scr_s, script_end=scr_e, bss=app_bss, width=780, height=520, chrome=0)
 emit spine.text
 
 align 16
@@ -34,6 +34,6 @@ data_end:
 emit spine.linkedit
 
 region bss, nobits, address=data_end
-	emit spine.bss
+	app_bss: reserve u8[spine.BSS_BYTES], align=16
 mem_end:
 end

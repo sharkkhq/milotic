@@ -406,7 +406,7 @@ resolve_len:
 	end
 
 // @hydro-local capture_err ectx *MiloticEspressoCtx c_espresso_api.hydro 50 1 0 0 8 7
-// @hydro-local capture_err err i32 c_espresso_api.hydro 50 1 2 0 4 7
+// @hydro-local capture_err err i32 c_espresso_api.hydro 50 0 0 8 4 3
 // @hydro-local capture_err vm_ptr *u8 c_espresso_api.hydro 51 1 1 0 8 6
 // @hydro-local capture_err elen u64 c_espresso_api.hydro 52 1 1 0 8 6
 // @loc c_espresso_api.hydro:50
@@ -416,11 +416,12 @@ capture_err:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), outargs 48, align 16
+		let r_s0 @ abi.s0, r_s1 @ abi.s1
+		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l1: u64), outargs 48, align 16
 			r_s0 := a0
-			r_s2 := a1
-			r_s2 = sext32(r_s2)
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
 			// @loc c_espresso_api.hydro:51
 			t0 := r_s0
 			mem64[stack + frame.e0] = t0
@@ -444,7 +445,8 @@ capture_err:
 			// @loc c_espresso_api.hydro:53
 			if r_s1 == 0 then
 				// @loc c_espresso_api.hydro:54
-				if r_s2 == 3 then
+				t0 = mem64[stack + frame.l1]
+				if t0 == 3 then
 					// @loc c_espresso_api.hydro:55
 					t0 := r_s0
 					t0 += 3248
@@ -453,14 +455,15 @@ capture_err:
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					a0 := t0
-					addr.near @t0, _hstr_165
+					addr @t0, _hstr_165
 					a1 := t0
 					a2 = 17
 					invoke ebridge.copy_bytes
 					r_s1 = 17
 				else
 					// @loc c_espresso_api.hydro:56
-					if r_s2 == 4 then
+					t0 = mem64[stack + frame.l1]
+					if t0 == 4 then
 						// @loc c_espresso_api.hydro:57
 						t0 := r_s0
 						t0 += 3248
@@ -469,7 +472,7 @@ capture_err:
 						t1 = mem64[stack + frame.e0]
 						t0 += t1
 						a0 := t0
-						addr.near @t0, _hstr_185
+						addr @t0, _hstr_185
 						a1 := t0
 						a2 = 16
 						invoke ebridge.copy_bytes
@@ -483,7 +486,7 @@ capture_err:
 						t1 = mem64[stack + frame.e0]
 						t0 += t1
 						a0 := t0
-						addr.near @t0, _hstr_201
+						addr @t0, _hstr_201
 						a1 := t0
 						a2 = 8
 						invoke ebridge.copy_bytes
@@ -506,11 +509,10 @@ capture_err:
 			t0 = 0
 			mem8[t1] = t0
 			// @loc c_espresso_api.hydro:64
-			t0 := r_s1
-			t0:32 := t0:32
+			t0:32 := r_s1:32
 			mem32[r_s0 + 3244] = t0
 			// @loc c_espresso_api.hydro:65
-			t0 := r_s2
+			t0 = mem64[stack + frame.l1]
 			t0 &= 255
 			t0 = sext32(t0)
 			t0 = zext8(t0)
@@ -656,15 +658,15 @@ milotic_espresso_footprint:
 // @hydro-local milotic_espresso_init_core bytes u64 c_espresso_api.hydro 84 1 0 0 8 7
 // @hydro-local milotic_espresso_init_core ui_limits const*u8 c_espresso_api.hydro 85 1 4 0 8 7
 // @hydro-local milotic_espresso_init_core js_heap_bytes u64 c_espresso_api.hydro 86 1 2 0 8 7
-// @hydro-local milotic_espresso_init_core dispatch_fn u64 c_espresso_api.hydro 87 0 0 0 8 3
+// @hydro-local milotic_espresso_init_core dispatch_fn u64 c_espresso_api.hydro 87 0 0 16 8 3
 // @hydro-local milotic_espresso_init_core jh u64 c_espresso_api.hydro 90 1 2 0 8 6
-// @hydro-local milotic_espresso_init_core ui_fp u64 c_espresso_api.hydro 92 0 0 8 8 2
+// @hydro-local milotic_espresso_init_core ui_fp u64 c_espresso_api.hydro 92 0 0 24 8 2
 // @hydro-local milotic_espresso_init_core ctx_sz u64 c_espresso_api.hydro 93 1 3 0 8 6
-// @hydro-local milotic_espresso_init_core ui_sz u64 c_espresso_api.hydro 94 0 0 16 8 2
-// @hydro-local milotic_espresso_init_core need u64 c_espresso_api.hydro 95 0 0 24 8 2
+// @hydro-local milotic_espresso_init_core ui_sz u64 c_espresso_api.hydro 94 0 0 32 8 2
+// @hydro-local milotic_espresso_init_core need u64 c_espresso_api.hydro 95 0 0 40 8 2
 // @hydro-local milotic_espresso_init_core i u64 c_espresso_api.hydro 98 1 0 0 8 4
 // @hydro-local milotic_espresso_init_core ectx *MiloticEspressoCtx c_espresso_api.hydro 99 1 0 0 8 6
-// @hydro-local milotic_espresso_init_core ui_arena *u8 c_espresso_api.hydro 100 0 0 32 8 2
+// @hydro-local milotic_espresso_init_core ui_arena *u8 c_espresso_api.hydro 100 0 0 48 8 2
 // @hydro-local milotic_espresso_init_core js_arena *u8 c_espresso_api.hydro 101 1 3 0 8 6
 // @hydro-local milotic_espresso_init_core ui *u8 c_espresso_api.hydro 103 1 1 0 8 6
 // @hydro-local milotic_espresso_init_core vm_ptr *u8 c_espresso_api.hydro 111 1 1 0 8 6
@@ -683,7 +685,7 @@ milotic_espresso_init_core:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u64, l8: u64, l9: u64, l12: u64, e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l4: u64, l6: u64, l8: u64, l9: u64, l12: u64), align 16
 			mem64[stack + frame.l4] = t0
 			r_s1 := a0
 			r_s0 := a1
@@ -1053,13 +1055,13 @@ milotic_espresso_last_output:
 	end
 
 // @hydro-local milotic_espresso_eval ectx *MiloticEspressoCtx c_espresso_api.hydro 157 1 0 0 8 7
-// @hydro-local milotic_espresso_eval src const*u8 c_espresso_api.hydro 157 1 2 0 8 7
+// @hydro-local milotic_espresso_eval src const*u8 c_espresso_api.hydro 157 1 3 0 8 7
 // @hydro-local milotic_espresso_eval len u64 c_espresso_api.hydro 157 1 1 0 8 7
-// @hydro-local milotic_espresso_eval fuel u64 c_espresso_api.hydro 157 1 3 0 8 7
+// @hydro-local milotic_espresso_eval fuel u64 c_espresso_api.hydro 157 1 2 0 8 7
 // @hydro-local milotic_espresso_eval slen u64 c_espresso_api.hydro 160 1 4 0 8 6
-// @hydro-local milotic_espresso_eval f u64 c_espresso_api.hydro 162 1 3 0 8 6
+// @hydro-local milotic_espresso_eval f u64 c_espresso_api.hydro 162 1 2 0 8 6
 // @hydro-local milotic_espresso_eval vm_ptr *u8 c_espresso_api.hydro 165 1 1 0 8 6
-// @hydro-local milotic_espresso_eval err i32 c_espresso_api.hydro 169 1 2 0 4 6
+// @hydro-local milotic_espresso_eval err i32 c_espresso_api.hydro 169 0 0 8 4 2
 // @hydro-local milotic_espresso_eval ol u64 c_espresso_api.hydro 178 1 1 0 8 6
 // @loc c_espresso_api.hydro:157
 align 4
@@ -1069,17 +1071,17 @@ milotic_espresso_eval:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64), outargs 48, align 16
 			r_s0 := a0
-			r_s2 := a1
+			r_s3 := a1
 			r_s1 := a2
-			r_s3 := a3
+			r_s2 := a3
 			// @loc c_espresso_api.hydro:158
 			t0 := r_s0
 			if t0 == 0 then
 				goto .L22
 			end
-			t0 := r_s2
+			t0 := r_s3
 			if t0 ~= 0 then
 				goto .L21
 			end
@@ -1096,7 +1098,7 @@ milotic_espresso_eval:
 				goto .L20
 			end
 			// @loc c_espresso_api.hydro:160
-			t0 := r_s2
+			t0 := r_s3
 			if t0 == 0 then
 				t0 = 0
 				goto .L23
@@ -1105,7 +1107,7 @@ milotic_espresso_eval:
 				t0 := r_s1
 				goto .L23
 			end
-			a0 := r_s2
+			a0 := r_s3
 			invoke cstr_len
 			t0 := r0
 			.L23:
@@ -1117,9 +1119,9 @@ milotic_espresso_eval:
 			end
 			// @loc c_espresso_api.hydro:162
 			// @loc c_espresso_api.hydro:163
-			if r_s3 == 0 then
+			if r_s2 == 0 then
 				t0 = mem64[r_s0 + 3224]
-				r_s3 := t0
+				r_s2 := t0
 			end
 			// @loc c_espresso_api.hydro:165
 			t0 := r_s0
@@ -1144,11 +1146,11 @@ milotic_espresso_eval:
 			invoke espr.espresso_set_output
 			// @loc c_espresso_api.hydro:168
 			a0 := r_s1
-			a1 := r_s3
+			a1 := r_s2
 			invoke espr.espresso_set_fuel
 			// @loc c_espresso_api.hydro:169
 			a0 := r_s1
-			a1 := r_s2
+			a1 := r_s3
 			a2 := r_s4
 			a3 = 0
 			t0 = 0
@@ -1162,28 +1164,29 @@ milotic_espresso_eval:
 			invoke espr.espresso_eval
 			t0 := r1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l7] = t0
 			// @loc c_espresso_api.hydro:170
-			if r_s2 == 0 then
+			if t0 == 0 then
 				// @loc c_espresso_api.hydro:171
 				a0 := r_s1
-				a1 := r_s3
+				a1 := r_s2
 				invoke espr.espresso_set_fuel
 				// @loc c_espresso_api.hydro:172
 				a0 := r_s1
 				invoke espr.espresso_run_jobs
 				t0 := r0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l7] = t0
 			end
 			// @loc c_espresso_api.hydro:174
 			t0 = 0
 			mem8[r_s0 + 3240] = t0
 			// @loc c_espresso_api.hydro:175
-			if r_s2 ~= 0 then
+			t0 = mem64[stack + frame.l7]
+			if t0 ~= 0 then
 				// @loc c_espresso_api.hydro:176
 				a0 := r_s0
-				a1 := r_s2
+				a1 = mem64[stack + frame.l7]
 				invoke capture_err
 			else
 				// @loc c_espresso_api.hydro:178
@@ -1206,15 +1209,15 @@ milotic_espresso_eval:
 				t0 = 0
 				mem8[t1] = t0
 				// @loc c_espresso_api.hydro:181
-				t0 := r_s1
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				mem32[r_s0 + 3244] = t0
 				// @loc c_espresso_api.hydro:182
 				t0 = 0
 				mem8[r_s0 + 3241] = t0
 			end
 			// @loc c_espresso_api.hydro:184
-			r0 := r_s2
+			t0 = mem64[stack + frame.l7]
+			r0 := t0
 			.L20:
 		end
 		ret
@@ -1224,9 +1227,9 @@ milotic_espresso_eval:
 // @hydro-local call_js_global name_p const*u8 c_espresso_api.hydro 187 1 2 0 8 7
 // @hydro-local call_js_global name_l u64 c_espresso_api.hydro 187 1 3 0 8 7
 // @hydro-local call_js_global argv *u64 c_espresso_api.hydro 187 1 4 0 8 7
-// @hydro-local call_js_global argc u32 c_espresso_api.hydro 187 0 0 0 4 3
+// @hydro-local call_js_global argc u32 c_espresso_api.hydro 187 0 0 8 4 3
 // @hydro-local call_js_global vm_ptr *u8 c_espresso_api.hydro 190 1 1 0 8 6
-// @hydro-local call_js_global err i32 c_espresso_api.hydro 194 1 2 0 4 6
+// @hydro-local call_js_global err i32 c_espresso_api.hydro 194 0 0 16 4 2
 // @hydro-local call_js_global ol u64 c_espresso_api.hydro 203 1 1 0 8 6
 // @loc c_espresso_api.hydro:187
 align 4
@@ -1243,7 +1246,7 @@ call_js_global:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l4: u64, l6: u64), outargs 48, align 16
 			t0:32 := t0:32
 			mem64[stack + frame.l4] = t0
 			r_s0 := a0
@@ -1310,9 +1313,9 @@ call_js_global:
 			invoke espr.espresso_call_global
 			t0 := r1
 			t0 = sext32(t0)
-			r_s2 := t0
+			mem64[stack + frame.l6] = t0
 			// @loc c_espresso_api.hydro:195
-			if r_s2 == 0 then
+			if t0 == 0 then
 				// @loc c_espresso_api.hydro:196
 				a0 := r_s1
 				t0 = mem64[r_s0 + 3232]
@@ -1323,16 +1326,17 @@ call_js_global:
 				invoke espr.espresso_run_jobs
 				t0 := r0
 				t0 = sext32(t0)
-				r_s2 := t0
+				mem64[stack + frame.l6] = t0
 			end
 			// @loc c_espresso_api.hydro:199
 			t0 = 0
 			mem8[r_s0 + 3240] = t0
 			// @loc c_espresso_api.hydro:200
-			if r_s2 ~= 0 then
+			t0 = mem64[stack + frame.l6]
+			if t0 ~= 0 then
 				// @loc c_espresso_api.hydro:201
 				a0 := r_s0
-				a1 := r_s2
+				a1 = mem64[stack + frame.l6]
 				invoke capture_err
 			else
 				// @loc c_espresso_api.hydro:203
@@ -1355,15 +1359,15 @@ call_js_global:
 				t0 = 0
 				mem8[t1] = t0
 				// @loc c_espresso_api.hydro:206
-				t0 := r_s1
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				mem32[r_s0 + 3244] = t0
 				// @loc c_espresso_api.hydro:207
 				t0 = 0
 				mem8[r_s0 + 3241] = t0
 			end
 			// @loc c_espresso_api.hydro:209
-			r0 := r_s2
+			t0 = mem64[stack + frame.l6]
+			r0 := t0
 			.L24:
 		end
 		ret
@@ -1416,24 +1420,24 @@ make_str_val:
 	end
 
 // @hydro-local milotic_espresso_pump ectx *MiloticEspressoCtx c_espresso_api.hydro 218 1 2 0 8 7
-// @hydro-local milotic_espresso_pump ev mext.MiloticEvent c_espresso_api.hydro 220 0 0 0 40 2
+// @hydro-local milotic_espresso_pump ev mext.MiloticEvent c_espresso_api.hydro 220 0 0 104 40 2
 // @hydro-local milotic_espresso_pump kind u32 c_espresso_api.hydro 223 1 0 0 4 6
 // @hydro-local milotic_espresso_pump vm *ecore.VmState c_espresso_api.hydro 229 1 1 0 8 6
-// @hydro-local milotic_espresso_pump args [3]u64 c_espresso_api.hydro 230 0 0 40 24 2
+// @hydro-local milotic_espresso_pump args [3]u64 c_espresso_api.hydro 230 0 0 144 24 2
 // @hydro-local milotic_espresso_pump argc u32 c_espresso_api.hydro 231 1 4 0 4 6
 // @hydro-local milotic_espresso_pump rm u32 c_espresso_api.hydro 232 1 3 0 4 6
-// @hydro-local milotic_espresso_pump sv u64 c_espresso_api.hydro 240 0 0 64 8 2
-// @hydro-local milotic_espresso_pump ok bool c_espresso_api.hydro 240 0 0 72 1 2
-// @hydro-local milotic_espresso_pump rc i32 c_espresso_api.hydro 251 0 0 80 4 2
-// @hydro-local milotic_espresso_pump rc i32 c_espresso_api.hydro 262 0 0 88 4 2
-// @hydro-local milotic_espresso_pump id_len32 u32 c_espresso_api.hydro 275 0 0 96 4 2
-// @hydro-local milotic_espresso_pump id_ptr const*u8 c_espresso_api.hydro 276 0 0 104 8 2
-// @hydro-local milotic_espresso_pump id_val u64 c_espresso_api.hydro 278 0 0 112 8 2
-// @hydro-local milotic_espresso_pump ok_id bool c_espresso_api.hydro 278 0 0 120 1 2
-// @hydro-local milotic_espresso_pump tp const*u8 c_espresso_api.hydro 294 0 0 128 8 2
-// @hydro-local milotic_espresso_pump sv u64 c_espresso_api.hydro 296 0 0 136 8 2
-// @hydro-local milotic_espresso_pump ok bool c_espresso_api.hydro 296 0 0 144 1 2
-// @hydro-local milotic_espresso_pump rc i32 c_espresso_api.hydro 313 1 0 0 4 6
+// @hydro-local milotic_espresso_pump sv u64 c_espresso_api.hydro 240 0 0 8 8 2
+// @hydro-local milotic_espresso_pump ok bool c_espresso_api.hydro 240 0 0 16 1 2
+// @hydro-local milotic_espresso_pump rc i32 c_espresso_api.hydro 251 0 0 24 4 2
+// @hydro-local milotic_espresso_pump rc i32 c_espresso_api.hydro 262 0 0 32 4 2
+// @hydro-local milotic_espresso_pump id_len32 u32 c_espresso_api.hydro 275 0 0 40 4 2
+// @hydro-local milotic_espresso_pump id_ptr const*u8 c_espresso_api.hydro 276 0 0 48 8 2
+// @hydro-local milotic_espresso_pump id_val u64 c_espresso_api.hydro 278 0 0 56 8 2
+// @hydro-local milotic_espresso_pump ok_id bool c_espresso_api.hydro 278 0 0 64 1 2
+// @hydro-local milotic_espresso_pump tp const*u8 c_espresso_api.hydro 294 0 0 72 8 2
+// @hydro-local milotic_espresso_pump sv u64 c_espresso_api.hydro 296 0 0 80 8 2
+// @hydro-local milotic_espresso_pump ok bool c_espresso_api.hydro 296 0 0 88 1 2
+// @hydro-local milotic_espresso_pump rc i32 c_espresso_api.hydro 313 0 0 96 4 2
 // @loc c_espresso_api.hydro:218
 align 4
 milotic_espresso_pump:
@@ -1442,7 +1446,7 @@ milotic_espresso_pump:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u8[40], l4: u8[24], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l1: u8[40], l4: u8[24]), outargs 48, align 16
 			r_s2 := a0
 			// @loc c_espresso_api.hydro:219
 			t0 := r_s2
@@ -1457,8 +1461,7 @@ milotic_espresso_pump:
 			addr_stack @t0, frame.l1
 			a1 := t0
 			invoke mext.th_peek_event
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if t0 == 0 then
 				goto .L29
 			end
@@ -1522,8 +1525,7 @@ milotic_espresso_pump:
 			// @loc c_espresso_api.hydro:232
 			a0 := r_s1
 			invoke ecore.gc_root_mark
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s3 := t0
 			// @loc c_espresso_api.hydro:234
 			if r_s0 == 12 then
@@ -1649,8 +1651,7 @@ milotic_espresso_pump:
 				addr_stack @t0, frame.l1
 				a1 := t0
 				invoke mext.th_poll_event
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				// @loc c_espresso_api.hydro:251
 				a0 := r_s2
 				addr_stack @t0, frame.l1
@@ -1720,8 +1721,7 @@ milotic_espresso_pump:
 				addr_stack @t0, frame.l1
 				a1 := t0
 				invoke mext.th_poll_event
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 				// @loc c_espresso_api.hydro:262
 				a0 := r_s2
 				addr_stack @t0, frame.l1
@@ -1798,7 +1798,7 @@ milotic_espresso_pump:
 			.L41:
 			// @loc c_espresso_api.hydro:275
 			t0 = 0
-			mem64[stack + frame.l11] = t0
+			mem32[stack + frame.l11] = t0
 			// @loc c_espresso_api.hydro:276
 			t0 = mem64[r_s2 + 3216]
 			a0 := t0
@@ -1812,15 +1812,15 @@ milotic_espresso_pump:
 			mem64[stack + frame.l12] = t0
 			// @loc c_espresso_api.hydro:277
 			if t0 == 0 then
-				addr.near @t0, _hstr_1461
+				addr @t0, _hstr_1461
 				mem64[stack + frame.l12] = t0
 				t0 = 0
-				mem64[stack + frame.l11] = t0
+				mem32[stack + frame.l11] = t0
 			end
 			// @loc c_espresso_api.hydro:278
 			a0 := r_s1
 			a1 = mem64[stack + frame.l12]
-			t0 = mem64[stack + frame.l11]
+			t0 = mem32[stack + frame.l11]
 			a2 := t0
 			invoke make_str_val
 			mem64[stack + frame.l13] = r0
@@ -1956,7 +1956,7 @@ milotic_espresso_pump:
 					mem64[stack + frame.l15] = t0
 					// @loc c_espresso_api.hydro:295
 					if t0 == 0 then
-						addr.near @t0, _hstr_1593
+						addr @t0, _hstr_1593
 						mem64[stack + frame.l15] = t0
 					end
 					// @loc c_espresso_api.hydro:296
@@ -2068,8 +2068,7 @@ milotic_espresso_pump:
 				addr_stack @t0, frame.l1
 				a1 := t0
 				invoke mext.th_poll_event
-				t0 := r0
-				t0:32 := t0:32
+				t0:32 := r0:32
 			end
 			// @loc c_espresso_api.hydro:313
 			a0 := r_s2
@@ -2097,13 +2096,14 @@ milotic_espresso_pump:
 			invoke call_js_global
 			t0 := r0
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l18] = t0
 			// @loc c_espresso_api.hydro:314
 			a0 := r_s1
 			a1 := r_s3
 			invoke ecore.gc_root_restore
 			// @loc c_espresso_api.hydro:315
-			r0 := r_s0
+			t0 = mem64[stack + frame.l18]
+			r0 := t0
 			.L27:
 		end
 		ret
@@ -2166,9 +2166,9 @@ milotic_espresso_fire_interval:
 	end
 
 // @hydro-local milotic_espresso_notify_resize ectx *MiloticEspressoCtx c_espresso_api.hydro 323 1 0 0 8 7
-// @hydro-local milotic_espresso_notify_resize w_pt i32 c_espresso_api.hydro 323 1 1 0 4 7
-// @hydro-local milotic_espresso_notify_resize h_pt i32 c_espresso_api.hydro 323 1 2 0 4 7
-// @hydro-local milotic_espresso_notify_resize args [2]u64 c_espresso_api.hydro 327 0 0 0 16 2
+// @hydro-local milotic_espresso_notify_resize w_pt i32 c_espresso_api.hydro 323 0 0 8 4 3
+// @hydro-local milotic_espresso_notify_resize h_pt i32 c_espresso_api.hydro 323 0 0 16 4 3
+// @hydro-local milotic_espresso_notify_resize args [2]u64 c_espresso_api.hydro 327 0 0 24 16 2
 // @loc c_espresso_api.hydro:323
 align 4
 milotic_espresso_notify_resize:
@@ -2176,13 +2176,15 @@ milotic_espresso_notify_resize:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l3: u8[16], e0: u64), outargs 48, align 16
+		let r_s0 @ abi.s0
+		frame save abi.lr, abi.s0, locals(e0: u64, l1: u64, l2: u64, l3: u8[16]), outargs 48, align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1 = sext32(r_s1)
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
 			// @loc c_espresso_api.hydro:324
 			t0 := r_s0
 			if t0 == 0 then
@@ -2194,14 +2196,14 @@ milotic_espresso_notify_resize:
 			t0 += 768
 			t0 += 20
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l1]
 			mem32[t1] = t0
 			// @loc c_espresso_api.hydro:326
 			t0 := r_s0
 			t0 += 768
 			t0 += 24
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l2]
 			mem32[t1] = t0
 			// @loc c_espresso_api.hydro:327
 			// @loc c_espresso_api.hydro:328
@@ -2212,7 +2214,7 @@ milotic_espresso_notify_resize:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			mem64[stack + frame.e0] = t0
-			a0 := r_s1
+			a0 = mem64[stack + frame.l1]
 			invoke ecore.val_from_i32
 			t0 := r0
 			t1 = mem64[stack + frame.e0]
@@ -2225,14 +2227,14 @@ milotic_espresso_notify_resize:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			mem64[stack + frame.e0] = t0
-			a0 := r_s2
+			a0 = mem64[stack + frame.l2]
 			invoke ecore.val_from_i32
 			t0 := r0
 			t1 = mem64[stack + frame.e0]
 			mem64[t1] = t0
 			// @loc c_espresso_api.hydro:330
 			a0 := r_s0
-			addr.near @t0, _hstr_1807
+			addr @t0, _hstr_1807
 			a1 := t0
 			a2 = 9
 			addr_stack @t0, frame.l3
@@ -2260,7 +2262,7 @@ milotic_espresso_notify_resize:
 // @hydro-local milotic_espresso_notify_appearance theme u32 c_espresso_api.hydro 333 1 1 0 4 7
 // @hydro-local milotic_espresso_notify_appearance accent u32 c_espresso_api.hydro 333 1 2 0 4 7
 // @hydro-local milotic_espresso_notify_appearance scale_q16 u32 c_espresso_api.hydro 333 1 3 0 4 7
-// @hydro-local milotic_espresso_notify_appearance args [3]u64 c_espresso_api.hydro 336 0 0 0 24 2
+// @hydro-local milotic_espresso_notify_appearance args [3]u64 c_espresso_api.hydro 336 0 0 8 24 2
 // @loc c_espresso_api.hydro:333
 align 4
 milotic_espresso_notify_appearance:
@@ -2269,14 +2271,11 @@ milotic_espresso_notify_appearance:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l4: u8[24], e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u8[24]), outargs 48, align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
-			r_s2 := a2
-			r_s2:32 := r_s2:32
-			r_s3 := a3
-			r_s3:32 := r_s3:32
+			r_s1:32 := a1:32
+			r_s2:32 := a2:32
+			r_s3:32 := a3:32
 			// @loc c_espresso_api.hydro:334
 			t0 := r_s0
 			if t0 == 0 then
@@ -2350,7 +2349,7 @@ milotic_espresso_notify_appearance:
 			mem64[t1] = t0
 			// @loc c_espresso_api.hydro:340
 			a0 := r_s0
-			addr.near @t0, _hstr_1888
+			addr @t0, _hstr_1888
 			a1 := t0
 			a2 = 21
 			addr_stack @t0, frame.l4
@@ -2383,8 +2382,8 @@ milotic_espresso_notify_appearance:
 // @hydro-local milotic_espresso_supply_clipboard s_ptr const*u8 c_espresso_api.hydro 350 1 2 0 8 6
 // @hydro-local milotic_espresso_supply_clipboard sv u64 c_espresso_api.hydro 352 1 2 0 8 6
 // @hydro-local milotic_espresso_supply_clipboard ok bool c_espresso_api.hydro 352 1 3 0 1 6
-// @hydro-local milotic_espresso_supply_clipboard args [1]u64 c_espresso_api.hydro 355 0 0 0 8 2
-// @hydro-local milotic_espresso_supply_clipboard rc i32 c_espresso_api.hydro 357 1 0 0 4 6
+// @hydro-local milotic_espresso_supply_clipboard args [1]u64 c_espresso_api.hydro 355 0 0 8 8 2
+// @hydro-local milotic_espresso_supply_clipboard rc i32 c_espresso_api.hydro 357 0 0 16 4 2
 // @loc c_espresso_api.hydro:343
 align 4
 milotic_espresso_supply_clipboard:
@@ -2393,7 +2392,7 @@ milotic_espresso_supply_clipboard:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l9: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l9: u64, l10: u64), outargs 48, align 16
 			r_s0 := a0
 			r_s2 := a1
 			r_s1 := a2
@@ -2442,14 +2441,13 @@ milotic_espresso_supply_clipboard:
 			// @loc c_espresso_api.hydro:349
 			a0 := r_s1
 			invoke ecore.gc_root_mark
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s4 := t0
 			// @loc c_espresso_api.hydro:350
 			// @loc c_espresso_api.hydro:351
 			t0 := r_s2
 			if t0 == 0 then
-				addr.near @t0, _hstr_1970
+				addr @t0, _hstr_1970
 				r_s2 := t0
 			end
 			// @loc c_espresso_api.hydro:352
@@ -2489,7 +2487,7 @@ milotic_espresso_supply_clipboard:
 			mem64[t1] = t0
 			// @loc c_espresso_api.hydro:357
 			a0 := r_s0
-			addr.near @t0, _hstr_2017
+			addr @t0, _hstr_2017
 			a1 := t0
 			a2 = 17
 			addr_stack @t0, frame.l9
@@ -2510,13 +2508,14 @@ milotic_espresso_supply_clipboard:
 			invoke call_js_global
 			t0 := r0
 			t0 = sext32(t0)
-			r_s0 := t0
+			mem64[stack + frame.l10] = t0
 			// @loc c_espresso_api.hydro:358
 			a0 := r_s1
 			a1 := r_s4
 			invoke ecore.gc_root_restore
 			// @loc c_espresso_api.hydro:359
-			r0 := r_s0
+			t0 = mem64[stack + frame.l10]
+			r0 := t0
 			.L55:
 		end
 		ret
@@ -2591,10 +2590,10 @@ milotic_espresso_poll_action:
 	end
 
 // @hydro-local milotic_espresso_tick ectx *MiloticEspressoCtx c_espresso_api.hydro 372 1 0 0 8 7
-// @hydro-local milotic_espresso_tick w_pt i32 c_espresso_api.hydro 372 1 2 0 4 7
-// @hydro-local milotic_espresso_tick h_pt i32 c_espresso_api.hydro 372 1 3 0 4 7
-// @hydro-local milotic_espresso_tick now_ns u64 c_espresso_api.hydro 372 1 4 0 8 7
-// @hydro-local milotic_espresso_tick jerr i32 c_espresso_api.hydro 377 1 1 0 4 6
+// @hydro-local milotic_espresso_tick w_pt i32 c_espresso_api.hydro 372 0 0 8 4 3
+// @hydro-local milotic_espresso_tick h_pt i32 c_espresso_api.hydro 372 0 0 16 4 3
+// @hydro-local milotic_espresso_tick now_ns u64 c_espresso_api.hydro 372 1 1 0 8 7
+// @hydro-local milotic_espresso_tick jerr i32 c_espresso_api.hydro 377 0 0 24 4 2
 // @loc c_espresso_api.hydro:372
 align 4
 milotic_espresso_tick:
@@ -2602,14 +2601,16 @@ milotic_espresso_tick:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
+		let r_s0 @ abi.s0, r_s1 @ abi.s1
+		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l1: u64, l2: u64, l4: u64), align 16
 			r_s0 := a0
-			r_s2 := a1
-			r_s2 = sext32(r_s2)
-			r_s3 := a2
-			r_s3 = sext32(r_s3)
-			r_s4 := a3
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			r_s1 := a3
 			// @loc c_espresso_api.hydro:373
 			t0 := r_s0
 			if t0 == 0 then
@@ -2642,23 +2643,24 @@ milotic_espresso_tick:
 				invoke espr.espresso_run_jobs
 				t0 := r0
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l4] = t0
 				// @loc c_espresso_api.hydro:378
 				t0 = 0
 				mem8[r_s0 + 3240] = t0
 				// @loc c_espresso_api.hydro:379
-				if r_s1 ~= 0 then
+				t0 = mem64[stack + frame.l4]
+				if t0 ~= 0 then
 					a0 := r_s0
-					a1 := r_s1
+					a1 = mem64[stack + frame.l4]
 					invoke capture_err
 				end
 			end
 			// @loc c_espresso_api.hydro:381
 			t0 = mem64[r_s0 + 3216]
 			a0 := t0
-			a1 := r_s2
-			a2 := r_s3
-			a3 := r_s4
+			a1 = mem64[stack + frame.l1]
+			a2 = mem64[stack + frame.l2]
+			a3 := r_s1
 			invoke mext.th_tick
 			t0 := r0
 			t0:32 := t0:32
@@ -2670,12 +2672,12 @@ milotic_espresso_tick:
 
 // @hydro-local paint_toast_if_active ectx *MiloticEspressoCtx c_espresso_api.hydro 384 1 0 0 8 7
 // @hydro-local paint_toast_if_active pixels *u32 c_espresso_api.hydro 384 1 2 0 8 7
-// @hydro-local paint_toast_if_active w i32 c_espresso_api.hydro 384 1 3 0 4 7
-// @hydro-local paint_toast_if_active h i32 c_espresso_api.hydro 384 1 4 0 4 7
-// @hydro-local paint_toast_if_active stride i32 c_espresso_api.hydro 384 0 0 0 4 3
-// @hydro-local paint_toast_if_active is_rgba bool c_espresso_api.hydro 384 0 0 8 1 3
+// @hydro-local paint_toast_if_active w i32 c_espresso_api.hydro 384 0 0 16 4 3
+// @hydro-local paint_toast_if_active h i32 c_espresso_api.hydro 384 0 0 24 4 3
+// @hydro-local paint_toast_if_active stride i32 c_espresso_api.hydro 384 0 0 32 4 3
+// @hydro-local paint_toast_if_active is_rgba bool c_espresso_api.hydro 384 1 3 0 1 7
 // @hydro-local paint_toast_if_active fl u32 c_espresso_api.hydro 386 1 1 0 4 6
-// @hydro-local paint_toast_if_active ts mext.MiloticToastSpec c_espresso_api.hydro 389 0 0 16 40 2
+// @hydro-local paint_toast_if_active ts mext.MiloticToastSpec c_espresso_api.hydro 389 0 0 40 40 2
 // @loc c_espresso_api.hydro:384
 align 4
 paint_toast_if_active:
@@ -2683,7 +2685,7 @@ paint_toast_if_active:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 			mov @t1, [rsp + 48]
@@ -2694,17 +2696,19 @@ paint_toast_if_active:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l7: u8[40], e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l7: u8[40]), align 16
 			t0 = sext32(t0)
 			mem64[stack + frame.l4] = t0
 			t0 := t1
-			mem64[stack + frame.l5] = t0
+			r_s3 := t0
 			r_s0 := a0
 			r_s2 := a1
-			r_s3 := a2
-			r_s3 = sext32(r_s3)
-			r_s4 := a3
-			r_s4 = sext32(r_s4)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_espresso_api.hydro:385
 			t0 := r_s0
 			t0 += 768
@@ -2728,10 +2732,9 @@ paint_toast_if_active:
 			// @loc c_espresso_api.hydro:386
 			r_s1 = 0
 			// @loc c_espresso_api.hydro:387
-			t0 = mem64[stack + frame.l5]
-			if t0 ~= 0 then
+			if r_s3 ~= 0 then
 				t0 = 1
-				r_s1 |= t0
+				r_s1:32 |= t0:32
 			end
 			// @loc c_espresso_api.hydro:388
 			t0 := r_s0
@@ -2739,7 +2742,7 @@ paint_toast_if_active:
 			t0 = mem8[t0 + 125]
 			if t0 ~= 0 then
 				t0 = 2
-				r_s1 |= t0
+				r_s1:32 |= t0:32
 			end
 			// @loc c_espresso_api.hydro:389
 			addr_stack @t0, frame.l7
@@ -2747,11 +2750,11 @@ paint_toast_if_active:
 			t0 := r_s2
 			t1 = mem64[stack + frame.e0]
 			mem64[t1] = t0
-			t0 := r_s3
+			t0 = mem64[stack + frame.l2]
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
-			t0 := r_s4
+			t0 = mem64[stack + frame.l3]
 			t1 = mem64[stack + frame.e0]
 			t1 += 12
 			mem32[t1] = t0
@@ -2796,10 +2799,10 @@ paint_toast_if_active:
 
 // @hydro-local milotic_espresso_paint ectx *MiloticEspressoCtx c_espresso_api.hydro 402 1 0 0 8 7
 // @hydro-local milotic_espresso_paint argb *u32 c_espresso_api.hydro 402 1 1 0 8 7
-// @hydro-local milotic_espresso_paint w i32 c_espresso_api.hydro 402 1 2 0 4 7
-// @hydro-local milotic_espresso_paint h i32 c_espresso_api.hydro 402 1 3 0 4 7
-// @hydro-local milotic_espresso_paint stride i32 c_espresso_api.hydro 402 1 4 0 4 7
-// @hydro-local milotic_espresso_paint painted u32 c_espresso_api.hydro 404 0 0 0 4 2
+// @hydro-local milotic_espresso_paint w i32 c_espresso_api.hydro 402 0 0 0 4 3
+// @hydro-local milotic_espresso_paint h i32 c_espresso_api.hydro 402 0 0 8 4 3
+// @hydro-local milotic_espresso_paint stride i32 c_espresso_api.hydro 402 0 0 16 4 3
+// @hydro-local milotic_espresso_paint painted u32 c_espresso_api.hydro 404 1 2 0 4 6
 // @loc c_espresso_api.hydro:402
 align 4
 milotic_espresso_paint:
@@ -2807,7 +2810,7 @@ milotic_espresso_paint:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 		elseif_arch x86_64
@@ -2815,15 +2818,17 @@ milotic_espresso_paint:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l2: u64, l3: u64, l4: u64), outargs 48, align 16
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l4] = t0
 			r_s0 := a0
 			r_s1 := a1
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
-			r_s3 := a3
-			r_s3 = sext32(r_s3)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_espresso_api.hydro:403
 			t0 := r_s0
 			if t0 == 0 then
@@ -2834,9 +2839,9 @@ milotic_espresso_paint:
 			t0 = mem64[r_s0 + 3216]
 			a0 := t0
 			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
-			t0 := r_s4
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -2845,15 +2850,14 @@ milotic_espresso_paint:
 				mov x4, @t0
 			end
 			invoke mext.th_paint
-			t0 := r0
-			t0:32 := t0:32
-			mem64[stack + frame.l5] = t0
+			t0:32 := r0:32
+			r_s2 := t0
 			// @loc c_espresso_api.hydro:405
 			a0 := r_s0
 			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
-			t0 := r_s4
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -2871,8 +2875,7 @@ milotic_espresso_paint:
 			end
 			invoke paint_toast_if_active
 			// @loc c_espresso_api.hydro:406
-			t0 = mem64[stack + frame.l5]
-			r0 := t0
+			r0 := r_s2
 			.L65:
 		end
 		ret
@@ -2880,10 +2883,10 @@ milotic_espresso_paint:
 
 // @hydro-local milotic_espresso_paint_rgba ectx *MiloticEspressoCtx c_espresso_api.hydro 409 1 0 0 8 7
 // @hydro-local milotic_espresso_paint_rgba rgba *u32 c_espresso_api.hydro 409 1 1 0 8 7
-// @hydro-local milotic_espresso_paint_rgba w i32 c_espresso_api.hydro 409 1 2 0 4 7
-// @hydro-local milotic_espresso_paint_rgba h i32 c_espresso_api.hydro 409 1 3 0 4 7
-// @hydro-local milotic_espresso_paint_rgba stride i32 c_espresso_api.hydro 409 1 4 0 4 7
-// @hydro-local milotic_espresso_paint_rgba painted u32 c_espresso_api.hydro 411 0 0 0 4 2
+// @hydro-local milotic_espresso_paint_rgba w i32 c_espresso_api.hydro 409 0 0 0 4 3
+// @hydro-local milotic_espresso_paint_rgba h i32 c_espresso_api.hydro 409 0 0 8 4 3
+// @hydro-local milotic_espresso_paint_rgba stride i32 c_espresso_api.hydro 409 0 0 16 4 3
+// @hydro-local milotic_espresso_paint_rgba painted u32 c_espresso_api.hydro 411 1 2 0 4 6
 // @loc c_espresso_api.hydro:409
 align 4
 milotic_espresso_paint_rgba:
@@ -2891,7 +2894,7 @@ milotic_espresso_paint_rgba:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 		elseif_arch x86_64
@@ -2899,15 +2902,17 @@ milotic_espresso_paint_rgba:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l2: u64, l3: u64, l4: u64), outargs 48, align 16
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l4] = t0
 			r_s0 := a0
 			r_s1 := a1
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
-			r_s3 := a3
-			r_s3 = sext32(r_s3)
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_espresso_api.hydro:410
 			t0 := r_s0
 			if t0 == 0 then
@@ -2918,9 +2923,9 @@ milotic_espresso_paint_rgba:
 			t0 = mem64[r_s0 + 3216]
 			a0 := t0
 			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
-			t0 := r_s4
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -2929,15 +2934,14 @@ milotic_espresso_paint_rgba:
 				mov x4, @t0
 			end
 			invoke mext.th_paint_rgba
-			t0 := r0
-			t0:32 := t0:32
-			mem64[stack + frame.l5] = t0
+			t0:32 := r0:32
+			r_s2 := t0
 			// @loc c_espresso_api.hydro:412
 			a0 := r_s0
 			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
-			t0 := r_s4
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -2955,8 +2959,7 @@ milotic_espresso_paint_rgba:
 			end
 			invoke paint_toast_if_active
 			// @loc c_espresso_api.hydro:413
-			t0 = mem64[stack + frame.l5]
-			r0 := t0
+			r0 := r_s2
 			.L66:
 		end
 		ret
@@ -2985,7 +2988,7 @@ _hstr_2017:
 	byte "on_clipboard_data", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=1.0.0 blake3=0be36afcf0f782eee906fb440ac0db03d1f46ce0d8b90c628d4f1c898216ad09
 // @hydro-input kind=hydro path=c_espresso_api.hydro ver=1.0.0 blake3=ef0dab05689b74dc42f39d32330b641b4aa6608705ed2695a223ee4a7c7e4537
 // @hydro-input kind=asm path=espresso/bigint.asm ver=1.0.0 blake3=bc64546f206595f53bbc2607d2f7f0c4b43d0ad9e73261e2899fb757f0e88822
@@ -3020,7 +3023,7 @@ end
 // @hydro-input kind=asm path=espresso/vm.asm ver=1.0.0 blake3=eff782850b9782c9fa447f91a54bb1b696270d1b125ed032604b9f50c59831bb
 // @hydro-input kind=asm path=espresso/vm_fast.asm ver=1.0.0 blake3=a616a2e71f74317542050a51e6608058c50e0268d5fa29d2b9db448e62b47660
 // @hydro-input kind=asm path=script/milotic_ext.asm ver=1.0.0 blake3=85abe4081c885b2c04e5bb3b4ced8b30a66a8b16bf497a5c441789328911e265
-// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
+// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 // @hydro-input kind=asm path=std/fmt_float.asm ver=1.0.0 blake3=8042697b58ad273cf06625f996fb4850c51b6133685aad3e72cc2bad539e3488
 // @hydro-input kind=asm path=std/math_f16.asm ver=1.0.0 blake3=8c38d43c6dd9d91eeea2812f7822ed7214b6133a8b26caa59e83d00ad44599ba
 // @hydro-input kind=asm path=std/math_f64.asm ver=1.0.0 blake3=7ba7e1bf3485eec78f467e8b45172b84264f8a0948fe7a03bac9b788eac79ace

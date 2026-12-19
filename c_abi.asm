@@ -238,7 +238,7 @@ milotic_default_css:
         if out_len ~= 0 then
             mem64[out_len] = len_val
         end
-        addr.near @r0, sys_css_start
+        addr @r0, sys_css_start
         ret
     end
 
@@ -252,7 +252,7 @@ milotic_load_default_css:
         let a3       @ abi.arg3
         frame save abi.lr align 16
             a3 := out_diag
-            addr.near @a1, sys_css_start
+            addr @a1, sys_css_start
             movi @a2, sys_css_end - sys_css_start
             invoke capi.milotic_load_css
         end

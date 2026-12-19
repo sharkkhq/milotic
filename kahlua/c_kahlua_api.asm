@@ -718,7 +718,7 @@ sync_bridge_to_ui:
 		// @loc c_kahlua_api.hydro:101
 		t0 = mem32[r_s8 + 36]
 		t1 = 4
-		t0 &= t1
+		t0:32 &= t1:32
 		if t0 ~= 0 then
 			// @loc c_kahlua_api.hydro:102
 			t0 = mem32[r_s8 + 8]
@@ -736,9 +736,9 @@ sync_bridge_to_ui:
 // @hydro-local kahlua_dispatch_entry nargs u32 c_kahlua_api.hydro 108 1 3 0 4 7
 // @hydro-local kahlua_dispatch_entry kctx *MiloticKahluaCtx c_kahlua_api.hydro 110 1 0 0 8 6
 // @hydro-local kahlua_dispatch_entry fsvc const*font.Service c_kahlua_api.hydro 113 1 4 0 8 6
-// @hydro-local kahlua_dispatch_entry nret i64 c_kahlua_api.hydro 117 1 4 0 8 6
-// @hydro-local kahlua_dispatch_entry handled bool c_kahlua_api.hydro 117 0 0 0 1 2
-// @hydro-local kahlua_dispatch_entry cnret i64 c_kahlua_api.hydro 124 1 1 0 8 6
+// @hydro-local kahlua_dispatch_entry nret i64 c_kahlua_api.hydro 117 0 0 0 8 2
+// @hydro-local kahlua_dispatch_entry handled bool c_kahlua_api.hydro 117 1 4 0 1 6
+// @hydro-local kahlua_dispatch_entry cnret i64 c_kahlua_api.hydro 124 0 0 8 8 2
 // @loc c_kahlua_api.hydro:108
 align 4
 kahlua_dispatch_entry:
@@ -747,12 +747,10 @@ kahlua_dispatch_entry:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l6: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l7: u64), outargs 48, align 16
 			r_s1 := a0
-			r_s2 := a1
-			r_s2:32 := r_s2:32
-			r_s3 := a2
-			r_s3:32 := r_s3:32
+			r_s2:32 := a1:32
+			r_s3:32 := a2:32
 			// @loc c_kahlua_api.hydro:109
 			t0 := r_s1
 			if t0 == 0 then
@@ -794,16 +792,16 @@ kahlua_dispatch_entry:
 				mov x4, @t0
 			end
 			invoke bridge.handle_ui_native
-			r_s4 := r0
-			mem64[stack + frame.l6] = r1
+			mem64[stack + frame.l5] = r0
+			r_s4 := r1
 			// @loc c_kahlua_api.hydro:118
-			t0 := r1
-			if t0 ~= 0 then
+			if r_s4 ~= 0 then
 				// @loc c_kahlua_api.hydro:119
 				a0 := r_s0
 				invoke sync_bridge_to_ui
 				// @loc c_kahlua_api.hydro:120
-				r0 := r_s4
+				t0 = mem64[stack + frame.l5]
+				r0 := t0
 				goto .L8
 			end
 			// @loc c_kahlua_api.hydro:123
@@ -817,12 +815,13 @@ kahlua_dispatch_entry:
 				a3 := r_s3
 				invoke krt.rt_host_call
 				t0 := r0
-				r_s1 := t0
+				mem64[stack + frame.l7] = t0
 				// @loc c_kahlua_api.hydro:125
 				a0 := r_s0
 				invoke sync_bridge_to_ui
 				// @loc c_kahlua_api.hydro:126
-				r0 := r_s1
+				t0 = mem64[stack + frame.l7]
+				r0 := t0
 				goto .L8
 			end
 			// @loc c_kahlua_api.hydro:128
@@ -901,15 +900,15 @@ milotic_kahlua_footprint:
 // @hydro-local milotic_kahlua_init_core arena_bytes u64 c_kahlua_api.hydro 144 1 0 0 8 7
 // @hydro-local milotic_kahlua_init_core ui_limits const*capi.MiloticLimits c_kahlua_api.hydro 145 1 4 0 8 7
 // @hydro-local milotic_kahlua_init_core lua_heap_bytes u64 c_kahlua_api.hydro 146 1 2 0 8 7
-// @hydro-local milotic_kahlua_init_core dispatch_fn u64 c_kahlua_api.hydro 147 0 0 0 8 3
+// @hydro-local milotic_kahlua_init_core dispatch_fn u64 c_kahlua_api.hydro 147 0 0 16 8 3
 // @hydro-local milotic_kahlua_init_core lh u64 c_kahlua_api.hydro 152 1 2 0 8 6
-// @hydro-local milotic_kahlua_init_core ui_fp u64 c_kahlua_api.hydro 154 0 0 8 8 2
+// @hydro-local milotic_kahlua_init_core ui_fp u64 c_kahlua_api.hydro 154 0 0 24 8 2
 // @hydro-local milotic_kahlua_init_core hdr_sz u64 c_kahlua_api.hydro 155 1 3 0 8 6
-// @hydro-local milotic_kahlua_init_core ui_sz u64 c_kahlua_api.hydro 156 0 0 16 8 2
-// @hydro-local milotic_kahlua_init_core total u64 c_kahlua_api.hydro 157 0 0 24 8 2
+// @hydro-local milotic_kahlua_init_core ui_sz u64 c_kahlua_api.hydro 156 0 0 32 8 2
+// @hydro-local milotic_kahlua_init_core total u64 c_kahlua_api.hydro 157 0 0 40 8 2
 // @hydro-local milotic_kahlua_init_core i u64 c_kahlua_api.hydro 162 1 0 0 8 4
 // @hydro-local milotic_kahlua_init_core kctx *MiloticKahluaCtx c_kahlua_api.hydro 166 1 0 0 8 6
-// @hydro-local milotic_kahlua_init_core ui_arena *u8 c_kahlua_api.hydro 167 0 0 32 8 2
+// @hydro-local milotic_kahlua_init_core ui_arena *u8 c_kahlua_api.hydro 167 0 0 48 8 2
 // @hydro-local milotic_kahlua_init_core lua_heap *u8 c_kahlua_api.hydro 168 1 3 0 8 6
 // @hydro-local milotic_kahlua_init_core ui *capi.MiloticCtx c_kahlua_api.hydro 170 1 1 0 8 6
 // @loc c_kahlua_api.hydro:142
@@ -927,7 +926,7 @@ milotic_kahlua_init_core:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u64, l8: u64, l9: u64, l12: u64, e0: u64, e1: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l4: u64, l6: u64, l8: u64, l9: u64, l12: u64), align 16
 			mem64[stack + frame.l4] = t0
 			r_s1 := a0
 			r_s0 := a1
@@ -1244,8 +1243,7 @@ milotic_kahlua_set_limit:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s1:32 := a1:32
 			r_s2 := a2
 			// @loc c_kahlua_api.hydro:209
 			t0 := r_s0
@@ -1284,8 +1282,7 @@ milotic_kahlua_get_limit:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1
 		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s1:32 := a1:32
 			// @loc c_kahlua_api.hydro:214
 			t0 := r_s0
 			if t0 == 0 then
@@ -1368,13 +1365,13 @@ milotic_kahlua_set_jit_slab:
 	end
 
 // @hydro-local milotic_kahlua_load_kbc1 kctx *MiloticKahluaCtx c_kahlua_api.hydro 233 1 0 0 8 7
-// @hydro-local milotic_kahlua_load_kbc1 kbc_ptr const*u8 c_kahlua_api.hydro 233 1 1 0 8 7
+// @hydro-local milotic_kahlua_load_kbc1 kbc_ptr const*u8 c_kahlua_api.hydro 233 1 2 0 8 7
 // @hydro-local milotic_kahlua_load_kbc1 kbc_len u64 c_kahlua_api.hydro 233 1 3 0 8 7
-// @hydro-local milotic_kahlua_load_kbc1 fuel u64 c_kahlua_api.hydro 233 1 2 0 8 7
-// @hydro-local milotic_kahlua_load_kbc1 f u64 c_kahlua_api.hydro 238 1 2 0 8 6
-// @hydro-local milotic_kahlua_load_kbc1 fn_val [16]u8 c_kahlua_api.hydro 243 0 0 0 16 2
-// @hydro-local milotic_kahlua_load_kbc1 err i32 c_kahlua_api.hydro 245 1 1 0 4 6
-// @hydro-local milotic_kahlua_load_kbc1 out_l u64 c_kahlua_api.hydro 249 1 2 0 8 6
+// @hydro-local milotic_kahlua_load_kbc1 fuel u64 c_kahlua_api.hydro 233 1 1 0 8 7
+// @hydro-local milotic_kahlua_load_kbc1 f u64 c_kahlua_api.hydro 238 1 1 0 8 6
+// @hydro-local milotic_kahlua_load_kbc1 fn_val [16]u8 c_kahlua_api.hydro 243 0 0 16 16 2
+// @hydro-local milotic_kahlua_load_kbc1 err i32 c_kahlua_api.hydro 245 0 0 8 4 2
+// @hydro-local milotic_kahlua_load_kbc1 out_l u64 c_kahlua_api.hydro 249 1 1 0 8 6
 // @loc c_kahlua_api.hydro:233
 align 4
 milotic_kahlua_load_kbc1:
@@ -1383,17 +1380,17 @@ milotic_kahlua_load_kbc1:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l5: u8[16], e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l6: u64, l5: u8[16]), outargs 48, align 16
 			r_s0 := a0
-			r_s1 := a1
+			r_s2 := a1
 			r_s3 := a2
-			r_s2 := a3
+			r_s1 := a3
 			// @loc c_kahlua_api.hydro:234
 			t0 := r_s0
 			if t0 == 0 then
 				goto .L23
 			end
-			t0 := r_s1
+			t0 := r_s2
 			if t0 == 0 then
 				goto .L23
 			end
@@ -1415,9 +1412,9 @@ milotic_kahlua_load_kbc1:
 			end
 			// @loc c_kahlua_api.hydro:238
 			// @loc c_kahlua_api.hydro:239
-			if r_s2 == 0 then
+			if r_s1 == 0 then
 				t0 = mem64[r_s0 + 2672]
-				r_s2 := t0
+				r_s1 := t0
 			end
 			// @loc c_kahlua_api.hydro:241
 			t0 = 1
@@ -1449,7 +1446,7 @@ milotic_kahlua_load_kbc1:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			a0 := t0
-			a1 := r_s1
+			a1 := r_s2
 			a2 := r_s3
 			addr_stack @t0, frame.l5
 			mem64[stack + frame.e0] = t0
@@ -1460,9 +1457,9 @@ milotic_kahlua_load_kbc1:
 			invoke klua.kahlua_load_kbc1
 			t0 := r0
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l6] = t0
 			// @loc c_kahlua_api.hydro:246
-			if r_s1 == 0 then
+			if t0 == 0 then
 				// @loc c_kahlua_api.hydro:247
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
@@ -1479,7 +1476,7 @@ milotic_kahlua_load_kbc1:
 				t0 = 0
 				a2 := t0
 				a3 = 0
-				t0 := r_s2
+				t0 := r_s1
 				if_abi win64_x64
 					mov [rsp + 32], @t0
 				elseif_arch x86_64
@@ -1490,7 +1487,7 @@ milotic_kahlua_load_kbc1:
 				invoke klua.kahlua_call_val
 				t0 := r0
 				t0 = sext32(t0)
-				r_s1 := t0
+				mem64[stack + frame.l6] = t0
 			end
 			// @loc c_kahlua_api.hydro:249
 			t0 := r_s0
@@ -1501,22 +1498,22 @@ milotic_kahlua_load_kbc1:
 			a0 := t0
 			invoke klua.kahlua_get_out_len
 			t0 := r0
-			r_s2 := t0
+			r_s1 := t0
 			// @loc c_kahlua_api.hydro:250
 			t0 = 0
 			mem8[r_s0 + 2704] = t0
 			// @loc c_kahlua_api.hydro:251
-			t0 := r_s2
-			t0:32 := t0:32
+			t0:32 := r_s1:32
 			mem32[r_s0 + 2708] = t0
 			// @loc c_kahlua_api.hydro:252
-			t0 := r_s1
+			t0 = mem64[stack + frame.l6]
 			t0 &= 255
 			t0 = sext32(t0)
 			t0 = zext8(t0)
 			mem8[r_s0 + 2705] = t0
 			// @loc c_kahlua_api.hydro:253
-			if r_s1 ~= 0 then
+			t0 = mem64[stack + frame.l6]
+			if t0 ~= 0 then
 				// @loc c_kahlua_api.hydro:254
 				t0 := r_s0
 				t0 += 256
@@ -1528,15 +1525,16 @@ milotic_kahlua_load_kbc1:
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				a1 := t0
-				a2 := r_s2
-				a3 := r_s1
+				a2 := r_s1
+				a3 = mem64[stack + frame.l6]
 				invoke bridge.show_eval_error
 			end
 			// @loc c_kahlua_api.hydro:256
 			a0 := r_s0
 			invoke sync_bridge_to_ui
 			// @loc c_kahlua_api.hydro:257
-			r0 := r_s1
+			t0 = mem64[stack + frame.l6]
+			r0 := t0
 			.L21:
 		end
 		ret
@@ -1548,8 +1546,8 @@ milotic_kahlua_load_kbc1:
 // @hydro-local milotic_kahlua_eval fuel u64 c_kahlua_api.hydro 260 1 4 0 8 7
 // @hydro-local milotic_kahlua_eval slen u64 c_kahlua_api.hydro 265 1 3 0 8 6
 // @hydro-local milotic_kahlua_eval f u64 c_kahlua_api.hydro 267 1 2 0 8 6
-// @hydro-local milotic_kahlua_eval out_l u64 c_kahlua_api.hydro 272 1 2 0 8 6
-// @hydro-local milotic_kahlua_eval err i32 c_kahlua_api.hydro 272 1 1 0 4 6
+// @hydro-local milotic_kahlua_eval out_l u64 c_kahlua_api.hydro 272 1 1 0 8 6
+// @hydro-local milotic_kahlua_eval err i32 c_kahlua_api.hydro 272 0 0 8 4 2
 // @loc c_kahlua_api.hydro:260
 align 4
 milotic_kahlua_eval:
@@ -1558,7 +1556,7 @@ milotic_kahlua_eval:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64), outargs 48, align 16
 			r_s0 := a0
 			r_s1 := a1
 			r_s2 := a2
@@ -1650,25 +1648,25 @@ milotic_kahlua_eval:
 				mov x5, @t0
 			end
 			invoke klua.kahlua_eval
-			r_s2 := r0
+			r_s1 := r0
 			t0 := r1
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l7] = t0
 			// @loc c_kahlua_api.hydro:273
 			t0 = 0
 			mem8[r_s0 + 2704] = t0
 			// @loc c_kahlua_api.hydro:274
-			t0 := r_s2
-			t0:32 := t0:32
+			t0:32 := r_s1:32
 			mem32[r_s0 + 2708] = t0
 			// @loc c_kahlua_api.hydro:275
-			t0 := r_s1
+			t0 = mem64[stack + frame.l7]
 			t0 &= 255
 			t0 = sext32(t0)
 			t0 = zext8(t0)
 			mem8[r_s0 + 2705] = t0
 			// @loc c_kahlua_api.hydro:276
-			if r_s1 ~= 0 then
+			t0 = mem64[stack + frame.l7]
+			if t0 ~= 0 then
 				// @loc c_kahlua_api.hydro:277
 				t0 := r_s0
 				t0 += 256
@@ -1680,15 +1678,16 @@ milotic_kahlua_eval:
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				a1 := t0
-				a2 := r_s2
-				a3 := r_s1
+				a2 := r_s1
+				a3 = mem64[stack + frame.l7]
 				invoke bridge.show_eval_error
 			end
 			// @loc c_kahlua_api.hydro:279
 			a0 := r_s0
 			invoke sync_bridge_to_ui
 			// @loc c_kahlua_api.hydro:280
-			r0 := r_s1
+			t0 = mem64[stack + frame.l7]
+			r0 := t0
 			.L24:
 		end
 		ret
@@ -1803,8 +1802,7 @@ lookup_global_fn:
 			// @loc c_kahlua_api.hydro:298
 			a0 := r_s2
 			invoke klua.kahlua_val_tag
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s0 := t0
 			// @loc c_kahlua_api.hydro:299
 			t0 = 6
@@ -1845,8 +1843,8 @@ lookup_global_fn:
 // @hydro-local invoke_global_fn fn_val const*u8 c_kahlua_api.hydro 302 1 1 0 8 7
 // @hydro-local invoke_global_fn args const*u8 c_kahlua_api.hydro 302 1 2 0 8 7
 // @hydro-local invoke_global_fn nargs u32 c_kahlua_api.hydro 302 1 3 0 4 7
-// @hydro-local invoke_global_fn err i32 c_kahlua_api.hydro 309 1 1 0 4 6
-// @hydro-local invoke_global_fn out_l u64 c_kahlua_api.hydro 311 1 2 0 8 6
+// @hydro-local invoke_global_fn err i32 c_kahlua_api.hydro 309 0 0 8 4 2
+// @hydro-local invoke_global_fn out_l u64 c_kahlua_api.hydro 311 1 1 0 8 6
 // @loc c_kahlua_api.hydro:302
 align 4
 invoke_global_fn:
@@ -1855,12 +1853,11 @@ invoke_global_fn:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u64), outargs 48, align 16
 			r_s0 := a0
 			r_s1 := a1
 			r_s2 := a2
-			r_s3 := a3
-			r_s3:32 := r_s3:32
+			r_s3:32 := a3:32
 			// @loc c_kahlua_api.hydro:303
 			t0 = mem8[r_s0 + 2704]
 			if t0 ~= 0 then
@@ -1912,7 +1909,7 @@ invoke_global_fn:
 			invoke klua.kahlua_call_val
 			t0 := r0
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l4] = t0
 			// @loc c_kahlua_api.hydro:310
 			t0 = 0
 			mem8[r_s0 + 2704] = t0
@@ -1925,19 +1922,19 @@ invoke_global_fn:
 			a0 := t0
 			invoke klua.kahlua_get_out_len
 			t0 := r0
-			r_s2 := t0
+			r_s1 := t0
 			// @loc c_kahlua_api.hydro:312
-			t0 := r_s2
-			t0:32 := t0:32
+			t0:32 := r_s1:32
 			mem32[r_s0 + 2708] = t0
 			// @loc c_kahlua_api.hydro:313
-			t0 := r_s1
+			t0 = mem64[stack + frame.l4]
 			t0 &= 255
 			t0 = sext32(t0)
 			t0 = zext8(t0)
 			mem8[r_s0 + 2705] = t0
 			// @loc c_kahlua_api.hydro:314
-			if r_s1 ~= 0 then
+			t0 = mem64[stack + frame.l4]
+			if t0 ~= 0 then
 				// @loc c_kahlua_api.hydro:315
 				t0 := r_s0
 				t0 += 256
@@ -1949,15 +1946,16 @@ invoke_global_fn:
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				a1 := t0
-				a2 := r_s2
-				a3 := r_s1
+				a2 := r_s1
+				a3 = mem64[stack + frame.l4]
 				invoke bridge.show_eval_error
 			end
 			// @loc c_kahlua_api.hydro:317
 			a0 := r_s0
 			invoke sync_bridge_to_ui
 			// @loc c_kahlua_api.hydro:318
-			r0 := r_s1
+			t0 = mem64[stack + frame.l4]
+			r0 := t0
 			.L35:
 		end
 		ret
@@ -1968,7 +1966,7 @@ invoke_global_fn:
 // @hydro-local set_two_str_args p0 const*u8 c_kahlua_api.hydro 321 1 2 0 8 7
 // @hydro-local set_two_str_args l0 u64 c_kahlua_api.hydro 321 1 3 0 8 7
 // @hydro-local set_two_str_args p1 const*u8 c_kahlua_api.hydro 321 1 4 0 8 7
-// @hydro-local set_two_str_args l1 u64 c_kahlua_api.hydro 321 0 0 0 8 3
+// @hydro-local set_two_str_args l1 u64 c_kahlua_api.hydro 321 0 0 8 8 3
 // @hydro-local set_two_str_args s0_hdr *u8 c_kahlua_api.hydro 325 1 2 0 8 6
 // @hydro-local set_two_str_args ok1 bool c_kahlua_api.hydro 329 1 1 0 1 6
 // @loc c_kahlua_api.hydro:321
@@ -1989,7 +1987,7 @@ set_two_str_args:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l5: u64), align 16
 			r_s4 := t0
 			t0 := t1
 			mem64[stack + frame.l5] = t0
@@ -2070,7 +2068,7 @@ report_cb_oom:
 			t0 := r_s0
 			t0 += 256
 			a0 := t0
-			addr.near @t0, _hstr_1529
+			addr @t0, _hstr_1529
 			a1 := t0
 			a2 = 13
 			a3 = 4
@@ -2089,21 +2087,21 @@ report_cb_oom:
 // @hydro-local milotic_kahlua_pump ui *capi.MiloticCtx c_kahlua_api.hydro 348 1 0 0 8 6
 // @hydro-local milotic_kahlua_pump ev const*mtypes.UiEvent c_kahlua_api.hydro 352 1 3 0 8 6
 // @hydro-local milotic_kahlua_pump kind u32 c_kahlua_api.hydro 353 1 2 0 4 6
-// @hydro-local milotic_kahlua_pump fn_val [16]u8 c_kahlua_api.hydro 360 0 0 0 16 2
-// @hydro-local milotic_kahlua_pump args [48]u8 c_kahlua_api.hydro 361 0 0 16 48 2
+// @hydro-local milotic_kahlua_pump fn_val [16]u8 c_kahlua_api.hydro 360 0 0 96 16 2
+// @hydro-local milotic_kahlua_pump args [48]u8 c_kahlua_api.hydro 361 0 0 112 48 2
 // @hydro-local milotic_kahlua_pump nargs u32 c_kahlua_api.hydro 362 1 4 0 4 6
-// @hydro-local milotic_kahlua_pump vm_ptr *u8 c_kahlua_api.hydro 363 0 0 64 8 2
-// @hydro-local milotic_kahlua_pump it const*mtypes.MenuItem c_kahlua_api.hydro 367 0 0 72 8 2
-// @hydro-local milotic_kahlua_pump kbuf [16]u8 c_kahlua_api.hydro 416 0 0 80 16 2
-// @hydro-local milotic_kahlua_pump klen u64 c_kahlua_api.hydro 417 0 0 96 8 2
-// @hydro-local milotic_kahlua_pump hptr const*u8 c_kahlua_api.hydro 431 0 0 104 8 2
-// @hydro-local milotic_kahlua_pump hlen u64 c_kahlua_api.hydro 432 0 0 112 8 2
-// @hydro-local milotic_kahlua_pump id_ptr const*u8 c_kahlua_api.hydro 441 0 0 120 8 2
-// @hydro-local milotic_kahlua_pump id_len u64 c_kahlua_api.hydro 442 0 0 128 8 2
-// @hydro-local milotic_kahlua_pump val_ptr const*u8 c_kahlua_api.hydro 443 0 0 136 8 2
-// @hydro-local milotic_kahlua_pump val_len u64 c_kahlua_api.hydro 444 0 0 144 8 2
-// @hydro-local milotic_kahlua_pump n const*mtypes.Node c_kahlua_api.hydro 446 0 0 152 8 2
-// @hydro-local milotic_kahlua_pump bv u32 c_kahlua_api.hydro 466 0 0 160 4 2
+// @hydro-local milotic_kahlua_pump vm_ptr *u8 c_kahlua_api.hydro 363 0 0 8 8 2
+// @hydro-local milotic_kahlua_pump it const*mtypes.MenuItem c_kahlua_api.hydro 367 0 0 16 8 2
+// @hydro-local milotic_kahlua_pump kbuf [16]u8 c_kahlua_api.hydro 416 0 0 160 16 2
+// @hydro-local milotic_kahlua_pump klen u64 c_kahlua_api.hydro 417 0 0 24 8 2
+// @hydro-local milotic_kahlua_pump hptr const*u8 c_kahlua_api.hydro 431 0 0 32 8 2
+// @hydro-local milotic_kahlua_pump hlen u64 c_kahlua_api.hydro 432 0 0 40 8 2
+// @hydro-local milotic_kahlua_pump id_ptr const*u8 c_kahlua_api.hydro 441 0 0 48 8 2
+// @hydro-local milotic_kahlua_pump id_len u64 c_kahlua_api.hydro 442 0 0 56 8 2
+// @hydro-local milotic_kahlua_pump val_ptr const*u8 c_kahlua_api.hydro 443 0 0 64 8 2
+// @hydro-local milotic_kahlua_pump val_len u64 c_kahlua_api.hydro 444 0 0 72 8 2
+// @hydro-local milotic_kahlua_pump n const*mtypes.Node c_kahlua_api.hydro 446 0 0 80 8 2
+// @hydro-local milotic_kahlua_pump bv u32 c_kahlua_api.hydro 466 0 0 88 4 2
 // @loc c_kahlua_api.hydro:346
 align 4
 milotic_kahlua_pump:
@@ -2112,7 +2110,7 @@ milotic_kahlua_pump:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u8[16], l5: u8[48], l7: u64, l8: u64, l9: u8[16], l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64, l8: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l4: u8[16], l5: u8[48], l9: u8[16]), outargs 48, align 16
 			r_s1 := a0
 			// @loc c_kahlua_api.hydro:347
 			t0 := r_s1
@@ -2699,7 +2697,7 @@ milotic_kahlua_pump:
 				end
 				// @loc c_kahlua_api.hydro:420
 				a0 := r_s1
-				addr.near @t0, _hstr_2128
+				addr @t0, _hstr_2128
 				a1 := t0
 				a2 = 6
 				addr_stack @t0, frame.l4
@@ -2861,13 +2859,13 @@ milotic_kahlua_pump:
 			goto .L39
 			.L61:
 			// @loc c_kahlua_api.hydro:441
-			addr.near @t0, _hstr_2272
+			addr @t0, _hstr_2272
 			mem64[stack + frame.l13] = t0
 			// @loc c_kahlua_api.hydro:442
 			t0 = 0
 			mem64[stack + frame.l14] = t0
 			// @loc c_kahlua_api.hydro:443
-			addr.near @t0, _hstr_2279
+			addr @t0, _hstr_2279
 			mem64[stack + frame.l15] = t0
 			// @loc c_kahlua_api.hydro:444
 			t0 = 0
@@ -3176,7 +3174,7 @@ milotic_kahlua_pump:
 	end
 
 // @hydro-local milotic_kahlua_fire_interval kctx *MiloticKahluaCtx c_kahlua_api.hydro 487 1 0 0 8 7
-// @hydro-local milotic_kahlua_fire_interval fn_val [16]u8 c_kahlua_api.hydro 491 0 0 0 16 2
+// @hydro-local milotic_kahlua_fire_interval fn_val [16]u8 c_kahlua_api.hydro 491 0 0 8 16 2
 // @loc c_kahlua_api.hydro:487
 align 4
 milotic_kahlua_fire_interval:
@@ -3185,7 +3183,7 @@ milotic_kahlua_fire_interval:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0
-		frame save abi.lr, abi.s0, locals(l1: u8[16], e0: u64), align 16
+		frame save abi.lr, abi.s0, locals(e0: u64, l1: u8[16]), align 16
 			r_s0 := a0
 			// @loc c_kahlua_api.hydro:488
 			t0 := r_s0
@@ -3256,10 +3254,10 @@ milotic_kahlua_fire_interval:
 	end
 
 // @hydro-local milotic_kahlua_notify_resize kctx *MiloticKahluaCtx c_kahlua_api.hydro 498 1 0 0 8 7
-// @hydro-local milotic_kahlua_notify_resize viewport_w_pt i32 c_kahlua_api.hydro 498 1 1 0 4 7
-// @hydro-local milotic_kahlua_notify_resize viewport_h_pt i32 c_kahlua_api.hydro 498 1 2 0 4 7
-// @hydro-local milotic_kahlua_notify_resize fn_val [16]u8 c_kahlua_api.hydro 503 0 0 0 16 2
-// @hydro-local milotic_kahlua_notify_resize args [32]u8 c_kahlua_api.hydro 505 0 0 16 32 2
+// @hydro-local milotic_kahlua_notify_resize viewport_w_pt i32 c_kahlua_api.hydro 498 0 0 8 4 3
+// @hydro-local milotic_kahlua_notify_resize viewport_h_pt i32 c_kahlua_api.hydro 498 0 0 16 4 3
+// @hydro-local milotic_kahlua_notify_resize fn_val [16]u8 c_kahlua_api.hydro 503 0 0 24 16 2
+// @hydro-local milotic_kahlua_notify_resize args [32]u8 c_kahlua_api.hydro 505 0 0 40 32 2
 // @loc c_kahlua_api.hydro:498
 align 4
 milotic_kahlua_notify_resize:
@@ -3267,13 +3265,15 @@ milotic_kahlua_notify_resize:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l3: u8[16], l4: u8[32], e0: u64), align 16
+		let r_s0 @ abi.s0
+		frame save abi.lr, abi.s0, locals(e0: u64, l1: u64, l2: u64, l3: u8[16], l4: u8[32]), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1 = sext32(r_s1)
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
 			// @loc c_kahlua_api.hydro:499
 			t0 := r_s0
 			if t0 == 0 then
@@ -3285,14 +3285,14 @@ milotic_kahlua_notify_resize:
 			t0 += 256
 			t0 += 20
 			t1 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l1]
 			mem32[t1] = t0
 			// @loc c_kahlua_api.hydro:501
 			t0 := r_s0
 			t0 += 256
 			t0 += 24
 			t1 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l2]
 			mem32[t1] = t0
 			// @loc c_kahlua_api.hydro:502
 			t0 = mem8[r_s0 + 2704]
@@ -3304,7 +3304,7 @@ milotic_kahlua_notify_resize:
 			// @loc c_kahlua_api.hydro:503
 			// @loc c_kahlua_api.hydro:504
 			a0 := r_s0
-			addr.near @t0, _hstr_2709
+			addr @t0, _hstr_2709
 			a1 := t0
 			a2 = 9
 			addr_stack @t0, frame.l3
@@ -3329,7 +3329,7 @@ milotic_kahlua_notify_resize:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			a0 := t0
-			t0 := r_s1
+			t0 = mem64[stack + frame.l1]
 			a1 := t0
 			invoke klua.kahlua_val_set_int
 			// @loc c_kahlua_api.hydro:507
@@ -3339,7 +3339,7 @@ milotic_kahlua_notify_resize:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			a0 := t0
-			t0 := r_s2
+			t0 = mem64[stack + frame.l2]
 			a1 := t0
 			invoke klua.kahlua_val_set_int
 			// @loc c_kahlua_api.hydro:508
@@ -3367,8 +3367,8 @@ milotic_kahlua_notify_resize:
 // @hydro-local milotic_kahlua_notify_appearance theme u32 c_kahlua_api.hydro 511 1 1 0 4 7
 // @hydro-local milotic_kahlua_notify_appearance accent u32 c_kahlua_api.hydro 511 1 2 0 4 7
 // @hydro-local milotic_kahlua_notify_appearance scale_q16 u32 c_kahlua_api.hydro 511 1 3 0 4 7
-// @hydro-local milotic_kahlua_notify_appearance fn_val [16]u8 c_kahlua_api.hydro 517 0 0 0 16 2
-// @hydro-local milotic_kahlua_notify_appearance args [48]u8 c_kahlua_api.hydro 519 0 0 16 48 2
+// @hydro-local milotic_kahlua_notify_appearance fn_val [16]u8 c_kahlua_api.hydro 517 0 0 8 16 2
+// @hydro-local milotic_kahlua_notify_appearance args [48]u8 c_kahlua_api.hydro 519 0 0 24 48 2
 // @loc c_kahlua_api.hydro:511
 align 4
 milotic_kahlua_notify_appearance:
@@ -3377,14 +3377,11 @@ milotic_kahlua_notify_appearance:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l4: u8[16], l5: u8[48], e0: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u8[16], l5: u8[48]), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
-			r_s2 := a2
-			r_s2:32 := r_s2:32
-			r_s3 := a3
-			r_s3:32 := r_s3:32
+			r_s1:32 := a1:32
+			r_s2:32 := a2:32
+			r_s3:32 := a3:32
 			// @loc c_kahlua_api.hydro:512
 			t0 := r_s0
 			if t0 == 0 then
@@ -3422,7 +3419,7 @@ milotic_kahlua_notify_appearance:
 			// @loc c_kahlua_api.hydro:517
 			// @loc c_kahlua_api.hydro:518
 			a0 := r_s0
-			addr.near @t0, _hstr_2810
+			addr @t0, _hstr_2810
 			a1 := t0
 			a2 = 21
 			addr_stack @t0, frame.l4
@@ -3495,8 +3492,8 @@ milotic_kahlua_notify_appearance:
 // @hydro-local milotic_kahlua_supply_clipboard utf8 const*u8 c_kahlua_api.hydro 526 1 1 0 8 7
 // @hydro-local milotic_kahlua_supply_clipboard len u64 c_kahlua_api.hydro 526 1 2 0 8 7
 // @hydro-local milotic_kahlua_supply_clipboard slen u64 c_kahlua_api.hydro 528 1 2 0 8 6
-// @hydro-local milotic_kahlua_supply_clipboard fn_val [16]u8 c_kahlua_api.hydro 531 0 0 0 16 2
-// @hydro-local milotic_kahlua_supply_clipboard args [16]u8 c_kahlua_api.hydro 533 0 0 16 16 2
+// @hydro-local milotic_kahlua_supply_clipboard fn_val [16]u8 c_kahlua_api.hydro 531 0 0 8 16 2
+// @hydro-local milotic_kahlua_supply_clipboard args [16]u8 c_kahlua_api.hydro 533 0 0 24 16 2
 // @hydro-local milotic_kahlua_supply_clipboard s_ptr const*u8 c_kahlua_api.hydro 534 1 1 0 8 6
 // @loc c_kahlua_api.hydro:526
 align 4
@@ -3506,7 +3503,7 @@ milotic_kahlua_supply_clipboard:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l4: u8[16], l5: u8[16], e0: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l4: u8[16], l5: u8[16]), align 16
 			r_s0 := a0
 			r_s1 := a1
 			r_s2 := a2
@@ -3548,7 +3545,7 @@ milotic_kahlua_supply_clipboard:
 			// @loc c_kahlua_api.hydro:531
 			// @loc c_kahlua_api.hydro:532
 			a0 := r_s0
-			addr.near @t0, _hstr_2921
+			addr @t0, _hstr_2921
 			a1 := t0
 			a2 = 17
 			addr_stack @t0, frame.l4
@@ -3570,7 +3567,7 @@ milotic_kahlua_supply_clipboard:
 			// @loc c_kahlua_api.hydro:535
 			t0 := r_s1
 			if t0 == 0 then
-				addr.near @t0, _hstr_2948
+				addr @t0, _hstr_2948
 				r_s1 := t0
 			end
 			// @loc c_kahlua_api.hydro:536
@@ -3651,9 +3648,9 @@ milotic_kahlua_dismiss_toast:
 	end
 
 // @hydro-local milotic_kahlua_tick kctx *MiloticKahluaCtx c_kahlua_api.hydro 551 1 0 0 8 7
-// @hydro-local milotic_kahlua_tick viewport_w_pt i32 c_kahlua_api.hydro 551 1 1 0 4 7
-// @hydro-local milotic_kahlua_tick viewport_h_pt i32 c_kahlua_api.hydro 551 1 2 0 4 7
-// @hydro-local milotic_kahlua_tick now_ns u64 c_kahlua_api.hydro 551 1 3 0 8 7
+// @hydro-local milotic_kahlua_tick viewport_w_pt i32 c_kahlua_api.hydro 551 0 0 0 4 3
+// @hydro-local milotic_kahlua_tick viewport_h_pt i32 c_kahlua_api.hydro 551 0 0 8 4 3
+// @hydro-local milotic_kahlua_tick now_ns u64 c_kahlua_api.hydro 551 1 1 0 8 7
 // @hydro-local milotic_kahlua_tick flags u32 c_kahlua_api.hydro 553 1 1 0 4 6
 // @loc c_kahlua_api.hydro:551
 align 4
@@ -3662,14 +3659,16 @@ milotic_kahlua_tick:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, align 16
+		let r_s0 @ abi.s0, r_s1 @ abi.s1
+		frame save abi.lr, abi.s0, abi.s1, locals(l1: u64, l2: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1 = sext32(r_s1)
-			r_s2 := a2
-			r_s2 = sext32(r_s2)
-			r_s3 := a3
+			t0 := a1
+			t0 = sext32(t0)
+			mem64[stack + frame.l1] = t0
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			r_s1 := a3
 			// @loc c_kahlua_api.hydro:552
 			t0 := r_s0
 			if t0 == 0 then
@@ -3679,12 +3678,11 @@ milotic_kahlua_tick:
 			// @loc c_kahlua_api.hydro:553
 			t0 = mem64[r_s0 + 2664]
 			a0 := t0
-			a1 := r_s1
-			a2 := r_s2
-			a3 := r_s3
+			a1 = mem64[stack + frame.l1]
+			a2 = mem64[stack + frame.l2]
+			a3 := r_s1
 			invoke capi.milotic_tick
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			r_s1 := t0
 			// @loc c_kahlua_api.hydro:554
 			a0 := r_s0
@@ -3694,15 +3692,14 @@ milotic_kahlua_tick:
 			t0 += 256
 			a0 := t0
 			invoke bridge.tick_toast_close
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if t0 ~= 0 then
 				// @loc c_kahlua_api.hydro:556
 				a0 := r_s0
 				invoke sync_bridge_to_ui
 				// @loc c_kahlua_api.hydro:557
 				t0 = 1
-				r_s1 |= t0
+				r_s1:32 |= t0:32
 			end
 			// @loc c_kahlua_api.hydro:559
 			r0 := r_s1
@@ -3712,11 +3709,11 @@ milotic_kahlua_tick:
 	end
 
 // @hydro-local milotic_kahlua_paint kctx *MiloticKahluaCtx c_kahlua_api.hydro 562 1 0 0 8 7
-// @hydro-local milotic_kahlua_paint argb_pixels *u32 c_kahlua_api.hydro 562 1 3 0 8 7
-// @hydro-local milotic_kahlua_paint width_px i32 c_kahlua_api.hydro 562 1 1 0 4 7
-// @hydro-local milotic_kahlua_paint height_px i32 c_kahlua_api.hydro 562 1 2 0 4 7
-// @hydro-local milotic_kahlua_paint stride_px i32 c_kahlua_api.hydro 562 1 4 0 4 7
-// @hydro-local milotic_kahlua_paint painted u32 c_kahlua_api.hydro 564 1 3 0 4 6
+// @hydro-local milotic_kahlua_paint argb_pixels *u32 c_kahlua_api.hydro 562 1 1 0 8 7
+// @hydro-local milotic_kahlua_paint width_px i32 c_kahlua_api.hydro 562 0 0 8 4 3
+// @hydro-local milotic_kahlua_paint height_px i32 c_kahlua_api.hydro 562 0 0 16 4 3
+// @hydro-local milotic_kahlua_paint stride_px i32 c_kahlua_api.hydro 562 0 0 24 4 3
+// @hydro-local milotic_kahlua_paint painted u32 c_kahlua_api.hydro 564 1 1 0 4 6
 // @loc c_kahlua_api.hydro:562
 align 4
 milotic_kahlua_paint:
@@ -3724,7 +3721,7 @@ milotic_kahlua_paint:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		let r_s0 @ abi.s0, r_s1 @ abi.s1
 		if_abi win64_x64
 			mov @t0, [rsp + 40]
 		elseif_arch x86_64
@@ -3732,15 +3729,17 @@ milotic_kahlua_paint:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64, l3: u64, l4: u64), outargs 48, align 16
 			t0 = sext32(t0)
-			r_s4 := t0
+			mem64[stack + frame.l4] = t0
 			r_s0 := a0
-			r_s3 := a1
-			r_s1 := a2
-			r_s1 = sext32(r_s1)
-			r_s2 := a3
-			r_s2 = sext32(r_s2)
+			r_s1 := a1
+			t0 := a2
+			t0 = sext32(t0)
+			mem64[stack + frame.l2] = t0
+			t0 := a3
+			t0 = sext32(t0)
+			mem64[stack + frame.l3] = t0
 			// @loc c_kahlua_api.hydro:563
 			t0 := r_s0
 			if t0 == 0 then
@@ -3750,10 +3749,10 @@ milotic_kahlua_paint:
 			// @loc c_kahlua_api.hydro:564
 			t0 = mem64[r_s0 + 2664]
 			a0 := t0
-			a1 := r_s3
-			a2 := r_s1
-			a3 := r_s2
-			t0 := r_s4
+			a1 := r_s1
+			a2 = mem64[stack + frame.l2]
+			a3 = mem64[stack + frame.l3]
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -3770,10 +3769,9 @@ milotic_kahlua_paint:
 				mov x5, @t0
 			end
 			invoke capi.paint_impl
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L86:
-			r_s3 := t0
+			r_s1 := t0
 			// @loc c_kahlua_api.hydro:565
 			t0 := r_s0
 			t0 += 256
@@ -3797,8 +3795,8 @@ milotic_kahlua_paint:
 			a0 := t0
 			a1 = 0
 			a2 = 0
-			a3 := r_s1
-			t0 := r_s2
+			a3 = mem64[stack + frame.l2]
+			t0 = mem64[stack + frame.l3]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -3818,26 +3816,26 @@ milotic_kahlua_paint:
 			invoke bridge.paint_toast_fallback
 			.L87:
 			// @loc c_kahlua_api.hydro:570
-			r0 := r_s3
+			r0 := r_s1
 			.L85:
 		end
 		ret
 	end
 
 // @hydro-local milotic_kahlua_paint_rgba kctx *MiloticKahluaCtx c_kahlua_api.hydro 573 1 0 0 8 7
-// @hydro-local milotic_kahlua_paint_rgba rgba_pixels *u32 c_kahlua_api.hydro 573 1 3 0 8 7
-// @hydro-local milotic_kahlua_paint_rgba width_px i32 c_kahlua_api.hydro 573 0 0 0 4 3
-// @hydro-local milotic_kahlua_paint_rgba height_px i32 c_kahlua_api.hydro 573 0 0 8 4 3
-// @hydro-local milotic_kahlua_paint_rgba stride_px i32 c_kahlua_api.hydro 573 1 1 0 4 7
-// @hydro-local milotic_kahlua_paint_rgba painted u32 c_kahlua_api.hydro 575 0 0 16 4 2
-// @hydro-local milotic_kahlua_paint_rgba st_px i32 c_kahlua_api.hydro 582 1 0 0 4 6
-// @hydro-local milotic_kahlua_paint_rgba stride u64 c_kahlua_api.hydro 584 0 0 24 8 2
-// @hydro-local milotic_kahlua_paint_rgba py i32 c_kahlua_api.hydro 585 0 0 32 4 2
-// @hydro-local milotic_kahlua_paint_rgba row u64 c_kahlua_api.hydro 587 1 2 0 8 6
-// @hydro-local milotic_kahlua_paint_rgba px i32 c_kahlua_api.hydro 588 1 0 0 4 6
-// @hydro-local milotic_kahlua_paint_rgba p u32 c_kahlua_api.hydro 590 1 1 0 4 6
-// @hydro-local milotic_kahlua_paint_rgba r u32 c_kahlua_api.hydro 591 1 4 0 4 6
-// @hydro-local milotic_kahlua_paint_rgba b u32 c_kahlua_api.hydro 592 0 0 40 4 2
+// @hydro-local milotic_kahlua_paint_rgba rgba_pixels *u32 c_kahlua_api.hydro 573 1 2 0 8 7
+// @hydro-local milotic_kahlua_paint_rgba width_px i32 c_kahlua_api.hydro 573 0 0 16 4 3
+// @hydro-local milotic_kahlua_paint_rgba height_px i32 c_kahlua_api.hydro 573 0 0 24 4 3
+// @hydro-local milotic_kahlua_paint_rgba stride_px i32 c_kahlua_api.hydro 573 0 0 32 4 3
+// @hydro-local milotic_kahlua_paint_rgba painted u32 c_kahlua_api.hydro 575 0 0 40 4 2
+// @hydro-local milotic_kahlua_paint_rgba st_px i32 c_kahlua_api.hydro 582 0 0 48 4 2
+// @hydro-local milotic_kahlua_paint_rgba stride u64 c_kahlua_api.hydro 584 0 0 56 8 2
+// @hydro-local milotic_kahlua_paint_rgba py i32 c_kahlua_api.hydro 585 0 0 64 4 2
+// @hydro-local milotic_kahlua_paint_rgba row u64 c_kahlua_api.hydro 587 1 1 0 8 6
+// @hydro-local milotic_kahlua_paint_rgba px i32 c_kahlua_api.hydro 588 0 0 72 4 2
+// @hydro-local milotic_kahlua_paint_rgba p u32 c_kahlua_api.hydro 590 1 0 0 4 6
+// @hydro-local milotic_kahlua_paint_rgba r u32 c_kahlua_api.hydro 591 1 3 0 4 6
+// @hydro-local milotic_kahlua_paint_rgba b u32 c_kahlua_api.hydro 592 1 4 0 4 6
 // @loc c_kahlua_api.hydro:573
 align 4
 milotic_kahlua_paint_rgba:
@@ -3853,11 +3851,11 @@ milotic_kahlua_paint_rgba:
 		elseif_arch aarch64
 			mov @t0, x4
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l5: u64, l7: u64, l8: u64, l13: u64, e0: u64, e1: u64), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l10: u64), outargs 48, align 16
 			t0 = sext32(t0)
-			r_s1 := t0
+			mem64[stack + frame.l4] = t0
 			r_s0 := a0
-			r_s3 := a1
+			r_s2 := a1
 			t0 := a2
 			t0 = sext32(t0)
 			mem64[stack + frame.l2] = t0
@@ -3874,10 +3872,10 @@ milotic_kahlua_paint_rgba:
 			t0 = mem64[r_s0 + 2664]
 			mem64[stack + frame.e0] = t0
 			a0 := t0
-			a1 := r_s3
+			a1 := r_s2
 			a2 = mem64[stack + frame.l2]
 			a3 = mem64[stack + frame.l3]
-			t0 := r_s1
+			t0 = mem64[stack + frame.l4]
 			if_abi win64_x64
 				mov [rsp + 32], @t0
 			elseif_arch x86_64
@@ -3894,8 +3892,7 @@ milotic_kahlua_paint_rgba:
 				mov x5, @t0
 			end
 			invoke capi.paint_impl
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			.L89:
 			mem64[stack + frame.l5] = t0
 			// @loc c_kahlua_api.hydro:576
@@ -3942,14 +3939,16 @@ milotic_kahlua_paint_rgba:
 			invoke bridge.paint_toast_fallback
 			.L90:
 			// @loc c_kahlua_api.hydro:582
-			r_s0 := r_s1
+			t0 = mem64[stack + frame.l4]
+			mem64[stack + frame.l6] = t0
 			// @loc c_kahlua_api.hydro:583
-			t0 = mem64[stack + frame.l2]
-			if r_s0 <s t0 then
-				r_s0 = mem64[stack + frame.l2]
+			t1 = mem64[stack + frame.l2]
+			if t0 <s t1 then
+				t0 = mem64[stack + frame.l2]
+				mem64[stack + frame.l6] = t0
 			end
 			// @loc c_kahlua_api.hydro:584
-			t0 := r_s0
+			t0 = mem64[stack + frame.l6]
 			mem64[stack + frame.l7] = t0
 			// @loc c_kahlua_api.hydro:585
 			t0 = 0
@@ -3965,58 +3964,59 @@ milotic_kahlua_paint_rgba:
 			t0 = mem64[stack + frame.l8]
 			t1 = mem64[stack + frame.l7]
 			t0 *= t1
-			r_s2 := t0
+			r_s1 := t0
 			// @loc c_kahlua_api.hydro:588
-			r_s0 = 0
+			t0 = 0
+			mem64[stack + frame.l10] = t0
 			// @loc c_kahlua_api.hydro:589
 			.L93:
-			t0 = mem64[stack + frame.l2]
-			if r_s0 >=s t0 then
+			t0 = mem64[stack + frame.l10]
+			t1 = mem64[stack + frame.l2]
+			if t0 >=s t1 then
 				goto .L94
 			end
 			// @loc c_kahlua_api.hydro:590
-			t0 := r_s0
+			t0 = mem64[stack + frame.l10]
 			t1 := t0
-			t0 := r_s2
+			t0 := r_s1
 			t0 += t1
-			t0 = mem32[r_s3 + t0 * 4]
-			r_s1 := t0
+			t0 = mem32[r_s2 + t0 * 4]
+			r_s0 := t0
 			// @loc c_kahlua_api.hydro:591
-			t0 := r_s1
-			t0 >>= 16
-			t0 &= 255
-			t0:32 := t0:32
-			r_s4 := t0
-			// @loc c_kahlua_api.hydro:592
-			t0 := r_s1
-			t0 &= 255
-			t0:32 := t0:32
-			mem64[stack + frame.l13] = t0
-			// @loc c_kahlua_api.hydro:593
 			t0 := r_s0
+			t0 >>= 16
+			t0:32 &= 255
+			r_s3 := t0
+			// @loc c_kahlua_api.hydro:592
+			t0 := r_s0
+			t0:32 &= 255
+			r_s4 := t0
+			// @loc c_kahlua_api.hydro:593
+			t0 = mem64[stack + frame.l10]
 			t1 := t0
-			t0 := r_s2
+			t0 := r_s1
 			t0 += t1
 			t0 <<= 2
-			t1 := r_s3
+			t1 := r_s2
 			t0 += t1
 			mem64[stack + frame.e0] = t0
-			t0 := r_s1
+			t0 := r_s0
 			movi @t1, 4278255360
-			t0 &= t1
+			t0:32 &= t1:32
 			mem64[stack + frame.e1] = t0
-			t0 = mem64[stack + frame.l13]
-			t0 <<= 16
-			t0:32 := t0:32
+			t0 := r_s4
+			t0:32 <<= 16
 			t1 := t0
 			t0 = mem64[stack + frame.e1]
-			t0 |= t1
-			t0 |= r_s4
+			t0:32 |= t1:32
+			t0:32 |= r_s3:32
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_kahlua_api.hydro:594
-			r_s0 += 1
-			r_s0 = sext32(r_s0)
+			t0 = mem64[stack + frame.l10]
+			t0 += 1
+			t0 = sext32(t0)
+			mem64[stack + frame.l10] = t0
 			goto .L93
 			.L94:
 			// @loc c_kahlua_api.hydro:596
@@ -4096,13 +4096,12 @@ milotic_kahlua_poll_action:
 			mem32[r_s6 + 28] = t0
 			// @loc c_kahlua_api.hydro:620
 			t0 := r_s7
-			t0 &= 1
-			t0:32 := t0:32
+			t0:32 &= 1
 			if t0 ~= 0 then
 				// @loc c_kahlua_api.hydro:621
 				t0 = mem32[r_s8 + 36]
 				movi @t1, 4294967294
-				t0 &= t1
+				t0:32 &= t1:32
 				mem32[r_s8 + 36] = t0
 				// @loc c_kahlua_api.hydro:622
 				t0 = 1
@@ -4114,12 +4113,12 @@ milotic_kahlua_poll_action:
 				// @loc c_kahlua_api.hydro:624
 				t0 := r_s7
 				t1 = 2
-				t0 &= t1
+				t0:32 &= t1:32
 				if t0 ~= 0 then
 					// @loc c_kahlua_api.hydro:625
 					t0 = mem32[r_s8 + 36]
 					movi @t1, 4294967293
-					t0 &= t1
+					t0:32 &= t1:32
 					mem32[r_s8 + 36] = t0
 					// @loc c_kahlua_api.hydro:626
 					t0 = 2
@@ -4137,12 +4136,12 @@ milotic_kahlua_poll_action:
 					// @loc c_kahlua_api.hydro:630
 					t0 := r_s7
 					t1 = 4
-					t0 &= t1
+					t0:32 &= t1:32
 					if t0 ~= 0 then
 						// @loc c_kahlua_api.hydro:631
 						t0 = mem32[r_s8 + 36]
 						movi @t1, 4294967291
-						t0 &= t1
+						t0:32 &= t1:32
 						mem32[r_s8 + 36] = t0
 						// @loc c_kahlua_api.hydro:632
 						t0 = 3
@@ -4163,12 +4162,12 @@ milotic_kahlua_poll_action:
 						// @loc c_kahlua_api.hydro:637
 						t0 := r_s7
 						t1 = 8
-						t0 &= t1
+						t0:32 &= t1:32
 						if t0 ~= 0 then
 							// @loc c_kahlua_api.hydro:638
 							t0 = mem32[r_s8 + 36]
 							movi @t1, 4294967287
-							t0 &= t1
+							t0:32 &= t1:32
 							mem32[r_s8 + 36] = t0
 							// @loc c_kahlua_api.hydro:639
 							t0 = 4
@@ -4194,12 +4193,12 @@ milotic_kahlua_poll_action:
 							// @loc c_kahlua_api.hydro:644
 							t0 := r_s7
 							t1 = 16
-							t0 &= t1
+							t0:32 &= t1:32
 							if t0 ~= 0 then
 								// @loc c_kahlua_api.hydro:645
 								t0 = mem32[r_s8 + 36]
 								movi @t1, 4294967279
-								t0 &= t1
+								t0:32 &= t1:32
 								mem32[r_s8 + 36] = t0
 								// @loc c_kahlua_api.hydro:646
 								t0 = 5
@@ -4222,12 +4221,12 @@ milotic_kahlua_poll_action:
 								// @loc c_kahlua_api.hydro:650
 								t0 := r_s7
 								t1 = 32
-								t0 &= t1
+								t0:32 &= t1:32
 								if t0 ~= 0 then
 									// @loc c_kahlua_api.hydro:651
 									t0 = mem32[r_s8 + 36]
 									movi @t1, 4294967263
-									t0 &= t1
+									t0:32 &= t1:32
 									mem32[r_s8 + 36] = t0
 									// @loc c_kahlua_api.hydro:652
 									t0 = 6
@@ -4239,12 +4238,12 @@ milotic_kahlua_poll_action:
 									// @loc c_kahlua_api.hydro:654
 									t0 := r_s7
 									t1 = 64
-									t0 &= t1
+									t0:32 &= t1:32
 									if t0 ~= 0 then
 										// @loc c_kahlua_api.hydro:655
 										t0 = mem32[r_s8 + 36]
 										movi @t1, 4294967231
-										t0 &= t1
+										t0:32 &= t1:32
 										mem32[r_s8 + 36] = t0
 										// @loc c_kahlua_api.hydro:656
 										t0 = 7
@@ -4278,12 +4277,12 @@ milotic_kahlua_poll_action:
 										// @loc c_kahlua_api.hydro:661
 										t0 := r_s7
 										t1 = 128
-										t0 &= t1
+										t0:32 &= t1:32
 										if t0 ~= 0 then
 											// @loc c_kahlua_api.hydro:662
 											t0 = mem32[r_s8 + 36]
 											movi @t1, 4294967167
-											t0 &= t1
+											t0:32 &= t1:32
 											mem32[r_s8 + 36] = t0
 											// @loc c_kahlua_api.hydro:663
 											t0 = 8
@@ -4381,8 +4380,7 @@ milotic_kahlua_register_native:
 			r_s1 := a0
 			r_s0 := a1
 			r_s2 := a2
-			r_s3 := a3
-			r_s3:32 := r_s3:32
+			r_s3:32 := a3:32
 			// @loc c_kahlua_api.hydro:688
 			t0 := r_s1
 			if t0 == 0 then
@@ -4447,10 +4445,8 @@ milotic_kahlua_arg_str:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
 			r_s1 := a0
-			r_s2 := a1
-			r_s2:32 := r_s2:32
-			r_s3 := a2
-			r_s3:32 := r_s3:32
+			r_s2:32 := a1:32
+			r_s3:32 := a2:32
 			r_s0 := a3
 			// @loc c_kahlua_api.hydro:694
 			t0 := r_s1
@@ -4487,8 +4483,7 @@ milotic_kahlua_arg_str:
 			// @loc c_kahlua_api.hydro:699
 			t0 := r_s0
 			if t0 ~= 0 then
-				t0 := r_s2
-				t0:32 := t0:32
+				t0:32 := r_s2:32
 				mem32[r_s0] = t0
 			end
 			// @loc c_kahlua_api.hydro:700
@@ -4499,9 +4494,9 @@ milotic_kahlua_arg_str:
 	end
 
 // @hydro-local milotic_kahlua_arg_int kctx *MiloticKahluaCtx c_kahlua_api.hydro 703 1 0 0 8 7
-// @hydro-local milotic_kahlua_arg_int nargs u32 c_kahlua_api.hydro 703 1 2 0 4 7
-// @hydro-local milotic_kahlua_arg_int idx u32 c_kahlua_api.hydro 703 1 3 0 4 7
-// @hydro-local milotic_kahlua_arg_int default_val i64 c_kahlua_api.hydro 703 1 1 0 8 7
+// @hydro-local milotic_kahlua_arg_int nargs u32 c_kahlua_api.hydro 703 1 1 0 4 7
+// @hydro-local milotic_kahlua_arg_int idx u32 c_kahlua_api.hydro 703 1 2 0 4 7
+// @hydro-local milotic_kahlua_arg_int default_val i64 c_kahlua_api.hydro 703 0 0 8 8 3
 // @loc c_kahlua_api.hydro:703
 align 4
 milotic_kahlua_arg_int:
@@ -4509,18 +4504,17 @@ milotic_kahlua_arg_int:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l3: u64), align 16
 			r_s0 := a0
-			r_s2 := a1
-			r_s2:32 := r_s2:32
-			r_s3 := a2
-			r_s3:32 := r_s3:32
-			r_s1 := a3
+			r_s1:32 := a1:32
+			r_s2:32 := a2:32
+			mem64[stack + frame.l3] = a3
 			// @loc c_kahlua_api.hydro:704
 			t0 := r_s0
 			if t0 == 0 then
-				r0 := r_s1
+				t0 = mem64[stack + frame.l3]
+				r0 := t0
 				goto .L107
 			end
 			// @loc c_kahlua_api.hydro:705
@@ -4530,9 +4524,9 @@ milotic_kahlua_arg_int:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			a0 := t0
-			a1 := r_s2
-			a2 := r_s3
-			a3 := r_s1
+			a1 := r_s1
+			a2 := r_s2
+			a3 = mem64[stack + frame.l3]
 			invoke bridge.extract_int_arg
 			.L107:
 		end
@@ -4552,10 +4546,8 @@ milotic_kahlua_arg_bool:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
-			r_s2 := a2
-			r_s2:32 := r_s2:32
+			r_s1:32 := a1:32
+			r_s2:32 := a2:32
 			// @loc c_kahlua_api.hydro:709
 			t0 := r_s0
 			if t0 == 0 then
@@ -4601,8 +4593,7 @@ milotic_kahlua_ret_nil:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1
 		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
+			r_s1:32 := a1:32
 			// @loc c_kahlua_api.hydro:714
 			t0 := r_s0
 			if t0 == 0 then
@@ -4636,10 +4627,8 @@ milotic_kahlua_ret_bool:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
-			r_s2 := a2
-			r_s2:32 := r_s2:32
+			r_s1:32 := a1:32
+			r_s2:32 := a2:32
 			// @loc c_kahlua_api.hydro:719
 			t0 := r_s0
 			if t0 == 0 then
@@ -4663,7 +4652,7 @@ milotic_kahlua_ret_bool:
 
 // @hydro-local milotic_kahlua_ret_int kctx *MiloticKahluaCtx c_kahlua_api.hydro 723 1 0 0 8 7
 // @hydro-local milotic_kahlua_ret_int nargs u32 c_kahlua_api.hydro 723 1 1 0 4 7
-// @hydro-local milotic_kahlua_ret_int val i64 c_kahlua_api.hydro 723 1 2 0 8 7
+// @hydro-local milotic_kahlua_ret_int val i64 c_kahlua_api.hydro 723 0 0 8 8 3
 // @loc c_kahlua_api.hydro:723
 align 4
 milotic_kahlua_ret_int:
@@ -4671,12 +4660,11 @@ milotic_kahlua_ret_int:
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
+		let r_s0 @ abi.s0, r_s1 @ abi.s1
+		frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64), align 16
 			r_s0 := a0
-			r_s1 := a1
-			r_s1:32 := r_s1:32
-			r_s2 := a2
+			r_s1:32 := a1:32
+			mem64[stack + frame.l2] = a2
 			// @loc c_kahlua_api.hydro:724
 			t0 := r_s0
 			if t0 == 0 then
@@ -4691,7 +4679,7 @@ milotic_kahlua_ret_int:
 			t0 += t1
 			a0 := t0
 			a1 := r_s1
-			a2 := r_s2
+			a2 = mem64[stack + frame.l2]
 			invoke bridge.push_int_result
 			.L113:
 		end
@@ -4713,8 +4701,7 @@ milotic_kahlua_ret_str:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
 			r_s0 := a0
-			r_s2 := a1
-			r_s2:32 := r_s2:32
+			r_s2:32 := a1:32
 			r_s1 := a2
 			r_s3 := a3
 			// @loc c_kahlua_api.hydro:729
@@ -4775,9 +4762,9 @@ _hstr_2948:
 	byte 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
+// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=524c86a0edca8d262fc0b5ad9cc63671af4a32c771fea57ccbd659747901338d
-// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=9efc594ce30574976396d5e153e847ced9f589757914524855ad1edbb70d7747
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=7e28a05ca93be8a28ce366fd03e94b2a714383f8fbabe499675792bc731c209b
 // @hydro-input kind=hydro path=c_kahlua_api.hydro ver=0.0.0 blake3=4872ee3eec60af4b224b093bd4960ff089cbb11d5a366b563ef878b22b99c8b0
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
@@ -4793,14 +4780,14 @@ end
 // @hydro-input kind=asm path=kahlua/vm_loop.asm ver=0.0.0 blake3=d83ea30157c4135fd0912f28fcaa8db192f50dcbd090d8cd6fefb9c3837f100b
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
 // @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f4b866420a1e848f3f4db0d466710aa8e968967f728774b84ac88b40be7156c5
-// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
-// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=caa3c7e4456d014042335f73eb0b476682d32e430bb3f1e8b8c10824e91a2e4a
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7a44df77c398f1547915e116bf832599f7ec4e43bcdb20533707d3c560846a17
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
+// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
 // @hydro-input kind=asm path=std/alloc/seg.asm ver=1.0.0 blake3=0390787c94ae007480c0a9c079119a75529eafb57f8d433ea05ddd38d1658876
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
-// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
+// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
+// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=2766570f4683ad05494e8b38326ced92becf47426653b8c02863a7a24ce70296
 // @hydro-input kind=asm path=std/math_f64.asm ver=1.0.0 blake3=7ba7e1bf3485eec78f467e8b45172b84264f8a0948fe7a03bac9b788eac79ace
 // @hydro-input kind=asm path=std/math_f64_bits.asm ver=1.0.0 blake3=bff23530d766f4a51b234506f4da27164651d1fa10f144f08b10d567aa2ef7ae
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
@@ -4808,7 +4795,7 @@ end
 // @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 // @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=80977acc7410ddc35a47f120314997316963577aabeb430a93f65999340e887d
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6

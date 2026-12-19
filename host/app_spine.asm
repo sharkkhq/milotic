@@ -60,6 +60,8 @@ import "./desktop.asm" as desktop
 
 ORG_BASE  = host.ORG_BASE
 PAGE_SIZE = host.PAGE_SIZE
+PROC_OFF  = ((oswin.WIN_BACKEND_BYTES + 15) >> 4) << 4
+BSS_BYTES = PROC_OFF + 512
 
 if_abi win64
 	dll_import _sp_k32, "KERNEL32.dll"
@@ -139,7 +141,7 @@ region header(entry, text_end, data_start, data_end, mem_end)
 end
 
 // ---- 2. Entry Point & Spec Construction ----
-region entry(title, app_id, uiml, uiml_end, css, css_end, sdk, sdk_end, script, script_end, fonts=empty_blob, fonts_end=empty_blob, icons=empty_blob, icons_end=empty_blob, width=760, height=500, chrome=0, lua_heap=2097152)
+region entry(title, app_id, uiml, uiml_end, css, css_end, sdk, sdk_end, script, script_end, bss, fonts=empty_blob, fonts_end=empty_blob, icons=empty_blob, icons_end=empty_blob, width=760, height=500, chrome=0, lua_heap=2097152)
 _start:
 	if_abi win64
 		if_arch aarch64
@@ -237,7 +239,7 @@ _sp_main:
 			movi @t0, lua_heap
 			mem64[r_spec + desktop.DesktopAppSpec.lua_heap_bytes] = t0
 
-			addr @t0, _sp_win_backend
+			addr @t0, bss
 			mem64[r_spec + desktop.DesktopAppSpec.win_backend_ptr] = t0
 			movi @t0, oswin.WIN_BACKEND_BYTES
 			mem64[r_spec + desktop.DesktopAppSpec.win_backend_bytes] = t0
@@ -298,7 +300,9 @@ region text, align=16
 				r_bk := backend
 				addr @src, host._host_gui_got_start
 				src += 112
-				addr @dst, _sp_mac_ext_procs
+				dst := r_bk
+				movi @a1, PROC_OFF
+				dst += a1
 				a1 = mem64[src + 0]
 				mem64[dst + 0] = a1
 				a1 = 0
@@ -321,13 +325,16 @@ region text, align=16
 		align 16
 	_sp_plat_setup:
 		do
-			let r_spec @ abi.arg0, r_sp @ abi.s0, t0 @ abi.t0
-			frame save abi.lr, abi.s0, align 16
+			let r_spec @ abi.arg0, r_sp @ abi.s0, r_bk @ abi.s1, t0 @ abi.t0
+			frame save abi.lr, abi.s0, abi.s1, align 16
 				r_sp := r_spec
+				r_bk = mem64[r_sp + desktop.DesktopAppSpec.win_backend_ptr]
+				r_spec := r_bk
 				invoke _sp_win64_init_procs
 				t0 = desktop.PLAT_WIN64
 				mem32[r_sp + desktop.DesktopAppSpec.platform_id] = t0:32
-				addr @t0, _sp_w32_procs
+				movi @t0, PROC_OFF
+				t0 += r_bk
 				mem64[r_sp + desktop.DesktopAppSpec.platform_ctx] = t0
 				t0 = 0
 				mem64[r_sp + desktop.DesktopAppSpec.after_open_hook] = t0
@@ -359,10 +366,13 @@ region text, align=16
 	_sp_win64_init_procs:
 		do
 			let a0 @ abi.arg0, a1 @ abi.arg1
-			let p @ abi.s0, v @ abi.t0, slot @ abi.t1
-			frame save abi.lr, abi.s0, align 16
-				// 1. Win32CsdProcs (128B)
-				addr @p, _sp_w32_procs
+			let p @ abi.s0, r_bk @ abi.s1, v @ abi.t0, slot @ abi.t1
+			frame save abi.lr, abi.s0, abi.s1, align 16
+				r_bk := a0
+				// 1. Win32CsdProcs (128B) at r_bk + PROC_OFF
+				p := r_bk
+				movi @v, PROC_OFF
+				p += v
 				addr @slot, iat_DwmSetWindowAttribute
 				v = mem64[slot]
 				mem64[p + 0] = v
@@ -411,8 +421,10 @@ region text, align=16
 				addr @v, _sp_w32_translate_dispatch
 				mem64[p + 120] = v
 
-				// 2. Win32CsdExtProcs (168B)
-				addr @p, _sp_w32_ext_procs
+				// 2. Win32CsdExtProcs (168B) at r_bk + PROC_OFF + 128
+				p := r_bk
+				movi @v, PROC_OFF + 128
+				p += v
 				addr @slot, iat_RegisterClassExA
 				v = mem64[slot]
 				mem64[p + 0] = v
@@ -477,8 +489,10 @@ region text, align=16
 				v = mem64[slot]
 				mem64[p + 160] = v
 
-				// 3. Win32CsdToolkitProcs (96B)
-				addr @p, _sp_w32_tk_procs
+				// 3. Win32CsdToolkitProcs (96B) at r_bk + PROC_OFF + 296
+				p := r_bk
+				movi @v, PROC_OFF + 296
+				p += v
 				addr @slot, iat_MsgWaitForMultipleObjects
 				v = mem64[slot]
 				mem64[p + 0] = v
@@ -513,11 +527,15 @@ region text, align=16
 				v = mem64[slot]
 				mem64[p + 80] = v
 
-				addr @a0, _sp_win_backend
-				addr @a1, _sp_w32_ext_procs
+				a0 := r_bk
+				a1 := r_bk
+				movi @v, PROC_OFF + 128
+				a1 += v
 				invoke wcsd.set_ext_procs
-				addr @a0, _sp_win_backend
-				addr @a1, _sp_w32_tk_procs
+				a0 := r_bk
+				a1 := r_bk
+				movi @v, PROC_OFF + 296
+				a1 += v
 				invoke wcsd.set_toolkit_procs
 			end
 			ret
@@ -689,25 +707,5 @@ end
 region linkedit
 	if_abi darwin
 		emit host.linkedit_gui
-	end
-end
-
-// ---- 8. Zero-Initialized BSS (Window Backend Storage + Platform Proc Tables) ----
-region bss, nobits
-	align 16
-_sp_win_backend:
-	reserve u8[oswin.WIN_BACKEND_BYTES]
-	if_abi darwin
-		align 16
-	_sp_mac_ext_procs:
-		reserve u8[48]
-	elseif_abi win64
-		align 16
-	_sp_w32_procs:
-		reserve u8[128]
-	_sp_w32_ext_procs:
-		reserve u8[168]
-	_sp_w32_tk_procs:
-		reserve u8[96]
 	end
 end

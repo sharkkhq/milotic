@@ -5,6 +5,7 @@ import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
 import "std/bifrost/ui2d.asm" as ui2d
+import "../types.asm" as mtypes
 import "../c_api.asm" as capi
 import "../bifrost/renderer.asm" as bfren
 struct BifrostTestArgs, layout=c
@@ -101,9 +102,9 @@ px_at:
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 		frame locals(e0: u64), align 16
-			r_s6:32 := r_s6:32
-			r_s7:32 := r_s7:32
-			r_s8:32 := r_s8:32
+			r_s6:32 := a1:32
+			r_s7:32 := a2:32
+			r_s8:32 := a3:32
 			// @loc bifrost_milotic_rt.hydro:41
 			t0 := r_s8
 			mem64[stack + frame.e0] = t0
@@ -149,20 +150,16 @@ hash_bgra:
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 		frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64), align 16
 			r_s1 := a0
-			r_s2 := a1
-			r_s2:32 := r_s2:32
-			r_s0 := a2
-			r_s0:32 := r_s0:32
-			r_s4 := a3
-			r_s4:32 := r_s4:32
+			r_s2:32 := a1:32
+			r_s0:32 := a2:32
+			r_s4:32 := a3:32
 			// @loc bifrost_milotic_rt.hydro:46
 			movi @r_s7, 14695981039346656037
 			// @loc bifrost_milotic_rt.hydro:47
 			movi @r_s5, 1099511628211
 			// @loc bifrost_milotic_rt.hydro:48
 			t0 := r_s0
-			t0 <<= 2
-			t0:32 := t0:32
+			t0:32 <<= 2
 			r_s3 := t0
 			// @loc bifrost_milotic_rt.hydro:49
 			t0 = 0
@@ -204,13 +201,11 @@ hash_bgra:
 			t0 *= r_s5
 			r_s7 := t0
 			.L6:
-			r_s8 += 1
-			r_s8:32 := r_s8:32
+			r_s8:32 += 1
 			goto .L5
 			.L7:
 			.L3:
-			r_s0 += 1
-			r_s0:32 := r_s0:32
+			r_s0:32 += 1
 			goto .L2
 			.L4:
 			// @loc bifrost_milotic_rt.hydro:55
@@ -220,33 +215,33 @@ hash_bgra:
 		ret
 	end
 
-// @hydro-local run_milotic_bifrost_test args *BifrostTestArgs bifrost_milotic_rt.hydro 58 0 0 0 8 3
+// @hydro-local run_milotic_bifrost_test args *BifrostTestArgs bifrost_milotic_rt.hydro 58 0 0 48 8 3
 // @hydro-local run_milotic_bifrost_test uiml const*u8 bifrost_milotic_rt.hydro 62 1 2 0 8 6
 // @hydro-local run_milotic_bifrost_test uiml_len u64 bifrost_milotic_rt.hydro 63 1 0 0 8 6
 // @hydro-local run_milotic_bifrost_test ctx *capi.MiloticCtx bifrost_milotic_rt.hydro 66 1 1 0 8 6
-// @hydro-local run_milotic_bifrost_test qcount u32 bifrost_milotic_rt.hydro 75 0 0 8 4 2
-// @hydro-local run_milotic_bifrost_test qovf u32 bifrost_milotic_rt.hydro 76 0 0 16 4 2
-// @hydro-local run_milotic_bifrost_test pq capi.PaintQuadsArgs bifrost_milotic_rt.hydro 77 0 0 24 48 2
-// @hydro-local run_milotic_bifrost_test dev bt.Device bifrost_milotic_rt.hydro 92 0 0 72 96 2
-// @hydro-local run_milotic_bifrost_test dd bt.DeviceDesc bifrost_milotic_rt.hydro 93 0 0 168 80 2
-// @hydro-local run_milotic_bifrost_test caps bt.Caps bifrost_milotic_rt.hydro 103 0 0 248 64 2
-// @hydro-local run_milotic_bifrost_test slab bt.Slab bifrost_milotic_rt.hydro 108 0 0 312 48 2
-// @hydro-local run_milotic_bifrost_test ib_cmd bt.Buffer bifrost_milotic_rt.hydro 113 0 0 360 48 2
-// @hydro-local run_milotic_bifrost_test vb_buf bt.Buffer bifrost_milotic_rt.hydro 114 0 0 408 48 2
-// @hydro-local run_milotic_bifrost_test ib_buf bt.Buffer bifrost_milotic_rt.hydro 115 0 0 456 48 2
-// @hydro-local run_milotic_bifrost_test ubo_buf bt.Buffer bifrost_milotic_rt.hydro 116 0 0 504 48 2
-// @hydro-local run_milotic_bifrost_test tex_tbl_buf bt.Buffer bifrost_milotic_rt.hydro 117 0 0 552 48 2
-// @hydro-local run_milotic_bifrost_test rt bt.Texture bifrost_milotic_rt.hydro 125 0 0 600 48 2
-// @hydro-local run_milotic_bifrost_test td_rt bt.TextureDesc bifrost_milotic_rt.hydro 126 0 0 648 48 2
-// @hydro-local run_milotic_bifrost_test pipe bt.Handle bifrost_milotic_rt.hydro 140 0 0 696 8 2
-// @hydro-local run_milotic_bifrost_test gdesc bt.GfxDesc bifrost_milotic_rt.hydro 141 0 0 704 192 2
-// @hydro-local run_milotic_bifrost_test bcfg bfren.BifrostConfig bifrost_milotic_rt.hydro 160 0 0 896 288 2
-// @hydro-local run_milotic_bifrost_test ren bfren.BifrostRenderer bifrost_milotic_rt.hydro 174 0 0 1184 672 2
-// @hydro-local run_milotic_bifrost_test cmd bt.Cmd bifrost_milotic_rt.hydro 182 0 0 1856 88 2
-// @hydro-local run_milotic_bifrost_test fence bt.Fence bifrost_milotic_rt.hydro 183 0 0 1944 32 2
+// @hydro-local run_milotic_bifrost_test qcount u32 bifrost_milotic_rt.hydro 75 0 0 56 4 2
+// @hydro-local run_milotic_bifrost_test qovf u32 bifrost_milotic_rt.hydro 76 0 0 64 4 2
+// @hydro-local run_milotic_bifrost_test pq capi.PaintQuadsArgs bifrost_milotic_rt.hydro 77 0 0 88 48 2
+// @hydro-local run_milotic_bifrost_test dev bt.Device bifrost_milotic_rt.hydro 92 0 0 136 96 2
+// @hydro-local run_milotic_bifrost_test dd bt.DeviceDesc bifrost_milotic_rt.hydro 93 0 0 232 80 2
+// @hydro-local run_milotic_bifrost_test caps bt.Caps bifrost_milotic_rt.hydro 103 0 0 312 64 2
+// @hydro-local run_milotic_bifrost_test slab bt.Slab bifrost_milotic_rt.hydro 108 0 0 376 48 2
+// @hydro-local run_milotic_bifrost_test ib_cmd bt.Buffer bifrost_milotic_rt.hydro 113 0 0 424 48 2
+// @hydro-local run_milotic_bifrost_test vb_buf bt.Buffer bifrost_milotic_rt.hydro 114 0 0 472 48 2
+// @hydro-local run_milotic_bifrost_test ib_buf bt.Buffer bifrost_milotic_rt.hydro 115 0 0 520 48 2
+// @hydro-local run_milotic_bifrost_test ubo_buf bt.Buffer bifrost_milotic_rt.hydro 116 0 0 568 48 2
+// @hydro-local run_milotic_bifrost_test tex_tbl_buf bt.Buffer bifrost_milotic_rt.hydro 117 0 0 616 48 2
+// @hydro-local run_milotic_bifrost_test rt bt.Texture bifrost_milotic_rt.hydro 125 0 0 664 48 2
+// @hydro-local run_milotic_bifrost_test td_rt bt.TextureDesc bifrost_milotic_rt.hydro 126 0 0 712 48 2
+// @hydro-local run_milotic_bifrost_test pipe bt.Handle bifrost_milotic_rt.hydro 140 0 0 72 8 2
+// @hydro-local run_milotic_bifrost_test gdesc bt.GfxDesc bifrost_milotic_rt.hydro 141 0 0 760 192 2
+// @hydro-local run_milotic_bifrost_test bcfg bfren.BifrostConfig bifrost_milotic_rt.hydro 160 0 0 952 288 2
+// @hydro-local run_milotic_bifrost_test ren bfren.BifrostRenderer bifrost_milotic_rt.hydro 174 0 0 1240 672 2
+// @hydro-local run_milotic_bifrost_test cmd bt.Cmd bifrost_milotic_rt.hydro 182 0 0 1912 88 2
+// @hydro-local run_milotic_bifrost_test fence bt.Fence bifrost_milotic_rt.hydro 183 0 0 2000 32 2
 // @hydro-local run_milotic_bifrost_test rt_h u64 bifrost_milotic_rt.hydro 186 1 0 0 8 6
-// @hydro-local run_milotic_bifrost_test fdesc bfren.RenderFrameDesc bifrost_milotic_rt.hydro 187 0 0 1976 40 2
-// @hydro-local run_milotic_bifrost_test err i32 bifrost_milotic_rt.hydro 207 0 0 2016 4 2
+// @hydro-local run_milotic_bifrost_test fdesc bfren.RenderFrameDesc bifrost_milotic_rt.hydro 187 0 0 2032 40 2
+// @hydro-local run_milotic_bifrost_test err i32 bifrost_milotic_rt.hydro 207 0 0 80 4 2
 // @hydro-local run_milotic_bifrost_test bg_px u32 bifrost_milotic_rt.hydro 212 1 0 0 4 6
 // @hydro-local run_milotic_bifrost_test bg_r u32 bifrost_milotic_rt.hydro 213 1 1 0 4 6
 // @hydro-local run_milotic_bifrost_test bg_g u32 bifrost_milotic_rt.hydro 214 1 2 0 4 6
@@ -265,7 +260,7 @@ run_milotic_bifrost_test:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l4: u64, l5: u64, l6: u8[48], l7: u8[96], l8: u8[80], l9: u8[64], l10: u8[48], l11: u8[48], l12: u8[48], l13: u8[48], l14: u8[48], l15: u8[48], l16: u8[48], l17: u8[48], l18: u64, l19: u8[192], l20: u8[288], l21: u8[672], l22: u8[88], l23: u8[32], l25: u8[40], l26: u64, e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64, l0: u64, l4: u64, l5: u64, l18: u64, l26: u64, l6: u8[48], l7: u8[96], l8: u8[80], l9: u8[64], l10: u8[48], l11: u8[48], l12: u8[48], l13: u8[48], l14: u8[48], l15: u8[48], l16: u8[48], l17: u8[48], l19: u8[192], l20: u8[288], l21: u8[672], l22: u8[88], l23: u8[32], l25: u8[40]), align 16
 			mem64[stack + frame.l0] = a0
 			// @loc bifrost_milotic_rt.hydro:59
 			t0 := a0
@@ -274,7 +269,7 @@ run_milotic_bifrost_test:
 				goto .L8
 			end
 			// @loc bifrost_milotic_rt.hydro:62
-			addr.near @t0, _hstr_173
+			addr @t0, _hstr_173
 			r_s2 := t0
 			// @loc bifrost_milotic_rt.hydro:63
 			r_s0 = 0
@@ -316,8 +311,7 @@ run_milotic_bifrost_test:
 			t0 = 0
 			a3 := t0
 			invoke capi.milotic_load_css
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if t0 ~= 0 then
 				r0 = 3
 				goto .L8
@@ -329,8 +323,7 @@ run_milotic_bifrost_test:
 			t0 = 0
 			a3 := t0
 			invoke capi.milotic_load_uiml
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			if t0 ~= 0 then
 				r0 = 4
 				goto .L8
@@ -351,14 +344,13 @@ run_milotic_bifrost_test:
 			a2 = 400
 			movi @a3, 1000000000
 			invoke capi.milotic_tick
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			// @loc bifrost_milotic_rt.hydro:75
 			t0 = 0
-			mem64[stack + frame.l4] = t0
+			mem32[stack + frame.l4] = t0
 			// @loc bifrost_milotic_rt.hydro:76
 			t0 = 0
-			mem64[stack + frame.l5] = t0
+			mem32[stack + frame.l5] = t0
 			// @loc bifrost_milotic_rt.hydro:77
 			addr_stack @t0, frame.l6
 			mem64[stack + frame.e0] = t0
@@ -402,14 +394,13 @@ run_milotic_bifrost_test:
 			addr_stack @t0, frame.l6
 			a0 := t0
 			invoke capi.milotic_paint_quads_impl
-			t0 := r0
-			t0:32 := t0:32
+			t0:32 := r0:32
 			// @loc bifrost_milotic_rt.hydro:88
-			t0 = mem64[stack + frame.l4]
+			t0 = mem32[stack + frame.l4]
 			if t0 <u 10 then
 				goto .L12
 			end
-			t0 = mem64[stack + frame.l5]
+			t0 = mem32[stack + frame.l5]
 			if t0 == 0 then
 				goto .L11
 			end
@@ -421,7 +412,7 @@ run_milotic_bifrost_test:
 			t0 = mem64[stack + frame.l0]
 			t0 += 216
 			t1 := t0
-			t0 = mem64[stack + frame.l4]
+			t0 = mem32[stack + frame.l4]
 			mem32[t1] = t0
 			// @loc bifrost_milotic_rt.hydro:92
 			// @loc bifrost_milotic_rt.hydro:93
@@ -927,7 +918,7 @@ run_milotic_bifrost_test:
 			t0 = mem64[t0 + 152]
 			t1 = mem64[stack + frame.e0]
 			mem64[t1] = t0
-			t0 = mem64[stack + frame.l4]
+			t0 = mem32[stack + frame.l4]
 			t1 = mem64[stack + frame.e0]
 			t1 += 8
 			mem32[t1] = t0
@@ -1077,19 +1068,16 @@ run_milotic_bifrost_test:
 			// @loc bifrost_milotic_rt.hydro:213
 			t0 := r_s0
 			t0 >>= 16
-			t0 &= 255
-			t0:32 := t0:32
+			t0:32 &= 255
 			r_s1 := t0
 			// @loc bifrost_milotic_rt.hydro:214
 			t0 := r_s0
 			t0 >>= 8
-			t0 &= 255
-			t0:32 := t0:32
+			t0:32 &= 255
 			r_s2 := t0
 			// @loc bifrost_milotic_rt.hydro:215
 			t0 := r_s0
-			t0 &= 255
-			t0:32 := t0:32
+			t0:32 &= 255
 			r_s0 := t0
 			// @loc bifrost_milotic_rt.hydro:216
 			t0 = mem64[stack + frame.l26]
@@ -1132,11 +1120,9 @@ run_milotic_bifrost_test:
 			addr_stack @t0, frame.l16
 			t0 = mem32[t0 + 32]
 			mem64[stack + frame.e1] = t0
-			t0 := r_s0
-			t0:32 := t0:32
+			t0:32 := r_s0:32
 			mem64[stack + frame.e2] = t0
-			t0 := r_s4
-			t0:32 := t0:32
+			t0:32 := r_s4:32
 			mem64[stack + frame.e3] = t0
 			mem64[stack + frame.e5] = t0
 			t0 = mem64[stack + frame.e1]
@@ -1158,27 +1144,23 @@ run_milotic_bifrost_test:
 			// @loc bifrost_milotic_rt.hydro:223
 			t0 := r_s1
 			t0 >>= 16
-			t0 &= 255
-			t0:32 := t0:32
+			t0:32 &= 255
 			r_s3 := t0
 			// @loc bifrost_milotic_rt.hydro:224
 			t0 := r_s1
-			t0 &= 255
-			t0:32 := t0:32
+			t0:32 &= 255
 			r_s1 := t0
 			// @loc bifrost_milotic_rt.hydro:225
 			if r_s1 <=u 150 then
 				goto .L27
 			end
 			t0 := r_s3
-			t0 += 50
-			t0:32 := t0:32
+			t0:32 += 50
 			if r_s1 <=u t0 then
 				goto .L27
 			end
 			// @loc bifrost_milotic_rt.hydro:226
-			r_s2 += 1
-			r_s2:32 := r_s2:32
+			r_s2:32 += 1
 			.L27:
 			.L24:
 			r_s0 += 1
@@ -1256,40 +1238,41 @@ _hstr_173:
 	byte "<window title=", 34, "Bifrost Ergo Test", 34, " width=", 34, "640", 34, " height=", 34, "400", 34, "><header-bar><button id=", 34, "btn-ok", 34, " slot=", 34, "end", 34, " class=", 34, "suggested", 34, ">Apply</button></header-bar><box class=", 34, "content-area spaced", 34, "><box class=", 34, "card spaced", 34, "><box class=", 34, "row spaced", 34, "><button class=", 34, "suggested", 34, ">Primary</button><switch checked=", 34, "true", 34, "/><slider min=", 34, "0", 34, " max=", 34, "100", 34, " value=", 34, "65", 34, "/></box><progress-bar value=", 34, "720", 34, "/></box><viewport-3d id=", 34, "vp", 34, " width=", 34, "240", 34, " height=", 34, "120", 34, "/></box></window>", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=71f7e9b6249212881a1db6c05634a04d1666ee3d67e1d8a1ec5d7c9263681b46 target=portable
-// @hydro-input kind=hydro path=bifrost/renderer.hydro ver=1.0.0 blake3=1cc4db3bd1651fad1c3d0f6628bd5a6e74d776d89c4abe6c4054c8d1a07e5182
+// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
+// @hydro-input kind=hydro path=bifrost/renderer.hydro ver=1.0.0 blake3=268795468d906ae83a0ab29d19ae4ce788c68cec400393368677b7b18916c98d
 // @hydro-input kind=hydro path=bifrost_milotic_rt.hydro ver=1.0.0 blake3=1e90c1f32283c4716a8a843f28b48b52612344cd37ab9f1dba9b447b197c5b52
-// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=9efc594ce30574976396d5e153e847ced9f589757914524855ad1edbb70d7747
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=7e28a05ca93be8a28ce366fd03e94b2a714383f8fbabe499675792bc731c209b
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 // @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
 // @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=f4b866420a1e848f3f4db0d466710aa8e968967f728774b84ac88b40be7156c5
-// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=8c7fd7dd1f96ebefbefb899978fcfb9301001bd1afe76a3c8ad89cf5c27886f1
-// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=caa3c7e4456d014042335f73eb0b476682d32e430bb3f1e8b8c10824e91a2e4a
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7a44df77c398f1547915e116bf832599f7ec4e43bcdb20533707d3c560846a17
+// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
+// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
 // @hydro-input kind=asm path=std/abi/drm.asm ver=1.0.0 blake3=a761b24d9dc54c75898086db508acae38b3ccd726810e7668aee7e2fe2fe2bef
 // @hydro-input kind=asm path=std/abi/linux.asm ver=1.0.0 blake3=b8accf3457a884b8adb78f5ce6ca669439c433d749124100f874e0bc5f4ac6a9
 // @hydro-input kind=asm path=std/atomic.asm ver=1.0.0 blake3=608c5233af7a15885bf147a7730c5dd30b9a0789d99f6e869b136f9c3cc18d9f
-// @hydro-input kind=asm path=std/bifrost/auto.asm ver=1.0.0 blake3=627e8cd551e5b5d79cf446d31919612bdc061cecd6f60fc5242b594607260775
-// @hydro-input kind=asm path=std/bifrost/bifrost.asm ver=1.0.0 blake3=247ae9cea1316ff1cef8cae0227e22e80194d184f7d7047013231183d3764017
-// @hydro-input kind=asm path=std/bifrost/core.asm ver=1.0.0 blake3=b34d1a2bd5b747b96cbd665d02a3a300deb30fef2a85781bc75c9a8afe1b5f7d
+// @hydro-input kind=asm path=std/bifrost/auto.asm ver=1.0.0 blake3=43fd5a3bb9cdcae1b43a48ce00b02e8704014017fc8f14357b205ebb21ff229a
+// @hydro-input kind=asm path=std/bifrost/bifrost.asm ver=1.0.0 blake3=bb8f3cfc2ad0ce5ec9bee078cb1f97b65cb78410290e704fdf44aab3a3abbdb3
+// @hydro-input kind=asm path=std/bifrost/core.asm ver=1.0.0 blake3=ee63ceaafe4aa7bfcf3d48dca1f2eb8f924b97638dfcf4adff12d3af9988e23a
 // @hydro-input kind=asm path=std/bifrost/cpu_interp.asm ver=1.0.0 blake3=60e934da7c4706ce13f7a3c57be19a8413f623a7a694f8c97d50eb48f5099c21
-// @hydro-input kind=asm path=std/bifrost/driver_adreno.asm ver=1.0.0 blake3=243c1d0559df8f060eae0d389c4a94bb25b06698993ac1ca9a60dda4d222d338
-// @hydro-input kind=asm path=std/bifrost/driver_amd.asm ver=1.0.0 blake3=273632c053f7b6a05811dc32ca9617ae2da83ebbfe6e3f1eb0f5f1a17cae7dbc
-// @hydro-input kind=asm path=std/bifrost/driver_cpu.asm ver=1.0.0 blake3=8320d7a647edc22cbc18b7b8a4eb05e52b4ef263d962a216e75c0b744df23489
-// @hydro-input kind=asm path=std/bifrost/driver_gpu_ops.asm ver=1.0.0 blake3=e29749dded15d401aa944f6fa93334ae43705192d07c152c9344f4392b97f4b1
-// @hydro-input kind=asm path=std/bifrost/driver_intel.asm ver=1.0.0 blake3=8517edb88d57eca1b76dd7ba9db33faefc96f5f33531634533bc9c4876457bab
-// @hydro-input kind=asm path=std/bifrost/driver_metal.asm ver=1.0.0 blake3=44ff3e25e0fda28c298d91171f8165f07209b22d3f49f9c1c41efe7057aec764
+// @hydro-input kind=asm path=std/bifrost/driver_adreno.asm ver=1.0.0 blake3=f3e99ca1322bb7d93f81ac4823bddc24fcf4c7e452e75de1218a059b7791ebdb
+// @hydro-input kind=asm path=std/bifrost/driver_amd.asm ver=1.0.0 blake3=9a3f4098e29257193a451174a9389ea57f53eb26a463ca371e7314b0217445a9
+// @hydro-input kind=asm path=std/bifrost/driver_cpu.asm ver=1.0.0 blake3=2aa7f00729f67fe43a0ff2ca37a86bc463e00cfaf1315c48f30a3fafa588c439
+// @hydro-input kind=asm path=std/bifrost/driver_gpu_ops.asm ver=1.0.0 blake3=474b8f00a39b806a4eb21d1b88d96ac4b9d0638516a690e2ef0b6c5504e5a727
+// @hydro-input kind=asm path=std/bifrost/driver_intel.asm ver=1.0.0 blake3=cf999b7e9efa9095d71d5715469c28a436fd241414fd854f862190d3c65bc3a3
+// @hydro-input kind=asm path=std/bifrost/driver_metal.asm ver=1.0.0 blake3=29cb5b13130ef98e5b61938e2d79e9bff4e46251cad916726f9de48ea538a5e3
 // @hydro-input kind=asm path=std/bifrost/driver_nvidia.asm ver=1.0.0 blake3=177f1da194684f41e25bc75c8a259824b8d550a0d507c4dd73941a60be918b95
-// @hydro-input kind=asm path=std/bifrost/sim.asm ver=1.0.0 blake3=68de60029bce7cdc032d62a1340af5047a7c84f8ab474bcb31e2395554351a66
+// @hydro-input kind=asm path=std/bifrost/sim.asm ver=1.0.0 blake3=1ba93a5c9ac7ba2fdf1815161c8a59ce591bc35c19d41c82b75a6caef5cd4e1d
 // @hydro-input kind=asm path=std/bifrost/swapchain.asm ver=1.0.0 blake3=c58c60df221e66b852527d96936d83149c9f8defe484c32468a7d67f115ba80b
-// @hydro-input kind=asm path=std/bifrost/transport.asm ver=1.0.0 blake3=c47a427f0e79cff23118be67d33bf1ee1b12955f136861e935cf1209fa438dfb
-// @hydro-input kind=asm path=std/bifrost/types.asm ver=1.0.0 blake3=df01a6fbab31ad72634c3b680ce60190c89cea52d6408dff3d5d59915a5a0af8
-// @hydro-input kind=asm path=std/bifrost/ui2d.asm ver=1.0.0 blake3=3469a250c737738f46e110b1dece7c8e6d9f51e3c165c8a9d057da48d1f3f631
+// @hydro-input kind=asm path=std/bifrost/transport.asm ver=1.0.0 blake3=e45481804d57f8746dbde104fbbad2dbfc54291d665054d300edc7c7e37b6566
+// @hydro-input kind=asm path=std/bifrost/types.asm ver=1.0.0 blake3=8d86f2de5f4c62ac82ea094b7c47823a152fa0a9c4b2cc85123eda7abd6ca364
+// @hydro-input kind=asm path=std/bifrost/ui2d.asm ver=1.0.0 blake3=60206b2c28ceed6d558b3c3c6905b513b8d2b031c135d66c839fa5cbd2e4216a
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
-// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=eae9cd5b3f22d7790dac5dc4bf2e22d5cfc91ab477b1c3ef2feb2eaa39bda0e3
+// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=7c2cace90717e871aad783673b60a63000ce7302427e246c302f980be409a4bc
+// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=2766570f4683ad05494e8b38326ced92becf47426653b8c02863a7a24ce70296
+// @hydro-input kind=asm path=std/gfx/tex_codec.asm ver=1.0.0 blake3=1b898f1f33b2b7523eec76ba30d25be57485fac799812ed614f14398b7c59b1f
 // @hydro-input kind=asm path=std/gpu/amd/cmd.asm ver=1.0.0 blake3=3485dc803710f520bc7dfab9c35c6751942ceb25e5f23cc824fad823176f27d4
 // @hydro-input kind=asm path=std/gpu/amd/cmd_gfx.asm ver=1.0.0 blake3=ac04d833fc2137d89c4543867c69a992e550d6e5b672cd93bca550059bb5a984
 // @hydro-input kind=asm path=std/gpu/amd/compute.asm ver=1.0.0 blake3=454608622efc2e5e78fe704b2b5de053eec6edb0e32bfae35caf37557bef2aa3
@@ -1299,15 +1282,15 @@ end
 // @hydro-input kind=asm path=std/gpu/amd/pm4.asm ver=1.0.0 blake3=ddbc2fee7b96f15da6a8dd2f1cf4957d176b2225decee22f88479977877ed2ac
 // @hydro-input kind=asm path=std/gpu/amd/pm4_regs.asm ver=1.0.0 blake3=e7ae35e241edad7ed25590cc6dbd688d8993ebccd604d0602224310cb3c0925c
 // @hydro-input kind=asm path=std/gpu/amd/pm4_verify.asm ver=1.0.0 blake3=dbf60e7414722fb286ea48a258fd24e54e4ad3fc74131ff80a3d73d838aab404
-// @hydro-input kind=asm path=std/gpu/backend/amd_drm.asm ver=1.0.0 blake3=688c29869c5078f308b3881ce960fcb275d307fd511f62abbd987273dbe74f45
-// @hydro-input kind=asm path=std/gpu/backend/intel_drm.asm ver=1.0.0 blake3=0475421bb3647467ec3c7ba2a635998d84923cb0e265d76b2c8c64211f85fa51
-// @hydro-input kind=asm path=std/gpu/backend/nvidia_drm.asm ver=1.0.0 blake3=67648aba0aa4c77af3e180eefd21c383f321d4b97015e1132f5e1c3d4f7f134c
-// @hydro-input kind=asm path=std/gpu/cpu/abi.asm ver=1.0.0 blake3=6720006035e8b82b514b926923c5645c9be55e2d61328f95ebae90edfab6cf3e
+// @hydro-input kind=asm path=std/gpu/backend/amd_drm.asm ver=1.0.0 blake3=15498474e054aa6a5133f32db29fba7e4c09edb6577a0b0b802871a36dde0fc2
+// @hydro-input kind=asm path=std/gpu/backend/intel_drm.asm ver=1.0.0 blake3=419cb222a18217d31bd1a6180f9c4a9fd128ce30b56f57bbcb689d63d0e2bdb7
+// @hydro-input kind=asm path=std/gpu/backend/nvidia_drm.asm ver=1.0.0 blake3=0018b1c3e330df4421ac64bbc7abf8fe12c43e1d9b96aea4fdef8102c174b82a
+// @hydro-input kind=asm path=std/gpu/cpu/abi.asm ver=1.0.0 blake3=7819865407545383b2308055f68bcc2b7d10340bda6adbb89c107fb5bcc741d5
 // @hydro-input kind=asm path=std/gpu/drm/amdgpu_rt.asm ver=1.0.0 blake3=226b4508cc115236be7326f08130c3470c0cc0a8b748f071d0292a592fab8c58
 // @hydro-input kind=asm path=std/gpu/intel/cmd.asm ver=1.0.0 blake3=6808fb93952b1d32414926459c3451a5740f8b426936753b044200a234179352
 // @hydro-input kind=asm path=std/gpu/intel/compute.asm ver=1.0.0 blake3=52ec10d3f27da9f590038d6598a09e8f8579d96bfa0b94532a0042bb01c66c99
 // @hydro-input kind=asm path=std/gpu/intel/gfx.asm ver=1.0.0 blake3=4dd256157a280d00bf98813242c0fb915d5c8802e312658b7792cbf45a769a8b
-// @hydro-input kind=asm path=std/gpu/intel/mi_regs.asm ver=1.0.0 blake3=bed4f7eab4ac8b9ad2598b18ab9f80da3f5d0e67d8fd6f5fe29db2fed997049b
+// @hydro-input kind=asm path=std/gpu/intel/mi_regs.asm ver=1.0.0 blake3=46e998a8cc555aa48f2e8aefe1de6dccd5e6b18a3e96087f4764a09870ce9e57
 // @hydro-input kind=asm path=std/gpu/mem.asm ver=1.0.0 blake3=9657b7abacb593f59e1d60b17961ba3b64ea4a72e52b4c67db7ddb9f9e9a1406
 // @hydro-input kind=asm path=std/gpu/nvidia/cmd.asm ver=1.0.0 blake3=db2da79d6789df154f74f1a67a939d32b15f8e3c6e42ead724a41cd349907da0
 // @hydro-input kind=asm path=std/gpu/nvidia/compute.asm ver=1.0.0 blake3=ba040c040f5f954ca4ec40937a33d1ac927926b32520fc58df2c7769b177405c
@@ -1319,16 +1302,16 @@ end
 // @hydro-input kind=asm path=std/math_f64_bits.asm ver=1.0.0 blake3=bff23530d766f4a51b234506f4da27164651d1fa10f144f08b10d567aa2ef7ae
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
 // @hydro-input kind=asm path=std/os/linux.asm ver=1.0.0 blake3=5b6cbcf8787ec599468c32f553f4592448ed7338934fd159d32e13898be290e3
-// @hydro-input kind=asm path=std/os/pool.asm ver=1.0.0 blake3=d2eb6551ca793e3c2716aaf84cd9c8d08034eac73a452418e720e2d5101a0ced
+// @hydro-input kind=asm path=std/os/pool.asm ver=1.0.0 blake3=1cf23020afdc5357901f8392bab2db91c44176ec1820aaa0bb5d30391e799033
 // @hydro-input kind=asm path=std/os/sync.asm ver=1.0.0 blake3=43ef97ed7347d418346ba79403cfda28df299271acf08e3c8320df8c6a6c8cf0
-// @hydro-input kind=asm path=std/os/sync_linux.asm ver=1.0.0 blake3=5accecdd2d53c72d639e9c527d19a8bf80fee76928c76507e39fcfa3c17fe52c
+// @hydro-input kind=asm path=std/os/sync_linux.asm ver=1.0.0 blake3=dbde987dd7d403c5aab8568f24e53321c5f71b364e2d398393fc6f546fc3f217
 // @hydro-input kind=asm path=std/os/thread.asm ver=1.0.0 blake3=2804abf734497fbad2c0e97037004edb655315494a918388457c00e8cc3ed053
-// @hydro-input kind=asm path=std/os/thread_linux.asm ver=1.0.0 blake3=f2d820a54f737f4b0e6d66fa2f3e1af806f37c3c059764e8d27c1cc897d2a71e
+// @hydro-input kind=asm path=std/os/thread_linux.asm ver=1.0.0 blake3=221f16b6c391189836eda94c29f520c76f148ba1548050538df68d05f8a5b631
 // @hydro-input kind=asm path=std/os/vm.asm ver=1.0.0 blake3=016c7199836493814a845d9e5c2cd3ec312b8eb021594215faeea2ac26a9ed58
 // @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 // @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=80977acc7410ddc35a47f120314997316963577aabeb430a93f65999340e887d
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
