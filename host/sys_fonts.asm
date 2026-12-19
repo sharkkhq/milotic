@@ -2,7 +2,6 @@
 
 import "std/os/fs.asm" as osfs
 import "../c_api.asm" as capi
-MAX_FONT_BYTES = 67108864
 contract try_one_path
 	inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 	outputs   abi.ret0
@@ -24,15 +23,15 @@ contract unload_system_fonts
 	stack_net 0
 end
 region text
-// @hydro-local try_one_path ctx *capi.MiloticCtx sys_fonts.hydro 13 1 4 0 8 7
-// @hydro-local try_one_path path const*u8 sys_fonts.hydro 13 1 0 0 8 7
-// @hydro-local try_one_path out_addr *u64 sys_fonts.hydro 13 1 2 0 8 7
-// @hydro-local try_one_path out_len *u64 sys_fonts.hydro 13 1 3 0 8 7
-// @hydro-local try_one_path addr_res i64 sys_fonts.hydro 14 0 0 0 8 2
-// @hydro-local try_one_path fsize u64 sys_fonts.hydro 14 1 0 0 8 6
-// @hydro-local try_one_path addr u64 sys_fonts.hydro 18 1 1 0 8 6
-// @hydro-local try_one_path rc u32 sys_fonts.hydro 19 1 4 0 4 6
-// @loc sys_fonts.hydro:13
+// @hydro-local try_one_path ctx *capi.MiloticCtx sys_fonts.hydro 11 1 2 0 8 7
+// @hydro-local try_one_path path const*u8 sys_fonts.hydro 11 1 0 0 8 7
+// @hydro-local try_one_path out_addr *u64 sys_fonts.hydro 11 1 3 0 8 7
+// @hydro-local try_one_path out_len *u64 sys_fonts.hydro 11 1 4 0 8 7
+// @hydro-local try_one_path addr_res i64 sys_fonts.hydro 12 0 0 0 8 2
+// @hydro-local try_one_path fsize u64 sys_fonts.hydro 12 1 0 0 8 6
+// @hydro-local try_one_path addr u64 sys_fonts.hydro 19 1 1 0 8 6
+// @hydro-local try_one_path rc u32 sys_fonts.hydro 20 1 2 0 4 6
+// @loc sys_fonts.hydro:11
 align 4
 try_one_path:
 	do
@@ -41,17 +40,18 @@ try_one_path:
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64), align 16
-			r_s4 := a0
+			r_s2 := a0
 			r_s0 := a1
-			r_s2 := a2
-			r_s3 := a3
-			// @loc sys_fonts.hydro:14
+			r_s3 := a2
+			r_s4 := a3
+			// @loc sys_fonts.hydro:12
 			a0 := r_s0
-			movi @a1, 67108864
+			t0 = 0
+			a1 := t0
 			invoke osfs.mmap_file_ro
 			mem64[stack + frame.l4] = r0
 			r_s0 := r1
-			// @loc sys_fonts.hydro:15
+			// @loc sys_fonts.hydro:13
 			t0 = mem64[stack + frame.l4]
 			if t0 <=s 0 then
 				goto .L2
@@ -60,56 +60,66 @@ try_one_path:
 				goto .L1
 			end
 			.L2:
-			// @loc sys_fonts.hydro:16
+			// @loc sys_fonts.hydro:14
+			t0 = mem64[stack + frame.l4]
+			if t0 <=s 0 then
+				goto .L3
+			end
+			if r_s0 <=u 0 then
+				goto .L3
+			end
+			// @loc sys_fonts.hydro:15
+			t0 = mem64[stack + frame.l4]
+			a0 := t0
+			t0 := r_s0
+			a1 := t0
+			invoke osfs.unmap_file_ro
+			t0 := r0
+			.L3:
+			// @loc sys_fonts.hydro:17
 			r0 = 0
 			goto .L0
 			.L1:
-			// @loc sys_fonts.hydro:18
+			// @loc sys_fonts.hydro:19
 			t0 = mem64[stack + frame.l4]
 			r_s1 := t0
-			// @loc sys_fonts.hydro:19
-			a0 := r_s4
+			// @loc sys_fonts.hydro:20
+			a0 := r_s2
 			t0 := r_s1
 			a1 := t0
 			a2 := r_s0
 			invoke capi.milotic_load_fonts_glyf
 			t0:32 := r0:32
-			r_s4 := t0
-			// @loc sys_fonts.hydro:20
-			if r_s4 == 0 then
-				// @loc sys_fonts.hydro:21
-				t0 := r_s2
-				if t0 ~= 0 then
-					t0 := r_s1
-					mem64[r_s2] = t0
-				end
+			r_s2 := t0
+			// @loc sys_fonts.hydro:21
+			if r_s2 == 0 then
 				// @loc sys_fonts.hydro:22
-				t0 := r_s3
-				if t0 ~= 0 then
-					t0 := r_s0
-					mem64[r_s3] = t0
-				end
+				t0 := r_s1
+				mem64[r_s3] = t0
 				// @loc sys_fonts.hydro:23
+				t0 := r_s0
+				mem64[r_s4] = t0
+				// @loc sys_fonts.hydro:24
 				r0 = 1
 				goto .L0
 			end
-			// @loc sys_fonts.hydro:25
+			// @loc sys_fonts.hydro:26
 			a0 := r_s1
 			t0 := r_s0
 			a1 := t0
 			invoke osfs.unmap_file_ro
 			t0 := r0
-			// @loc sys_fonts.hydro:26
+			// @loc sys_fonts.hydro:27
 			r0 = 0
 			.L0:
 		end
 		ret
 	end
 
-// @hydro-local try_load_system_fonts ctx *capi.MiloticCtx sys_fonts.hydro 29 1 2 0 8 7
-// @hydro-local try_load_system_fonts out_addr *u64 sys_fonts.hydro 29 1 0 0 8 7
-// @hydro-local try_load_system_fonts out_len *u64 sys_fonts.hydro 29 1 1 0 8 7
-// @loc sys_fonts.hydro:29
+// @hydro-local try_load_system_fonts ctx *capi.MiloticCtx sys_fonts.hydro 30 1 2 0 8 7
+// @hydro-local try_load_system_fonts out_addr *u64 sys_fonts.hydro 30 1 0 0 8 7
+// @hydro-local try_load_system_fonts out_len *u64 sys_fonts.hydro 30 1 1 0 8 7
+// @loc sys_fonts.hydro:30
 align 4
 try_load_system_fonts:
 	do
@@ -121,51 +131,34 @@ try_load_system_fonts:
 			r_s2 := a0
 			r_s0 := a1
 			r_s1 := a2
-			// @loc sys_fonts.hydro:30
-			t0 := r_s0
-			if t0 ~= 0 then
-				t0 = 0
-				mem64[r_s0] = t0
-			end
 			// @loc sys_fonts.hydro:31
+			t0 := r_s0
+			if t0 == 0 then
+				goto .L6
+			end
 			t0 := r_s1
 			if t0 ~= 0 then
-				t0 = 0
-				mem64[r_s1] = t0
+				goto .L5
 			end
+			.L6:
+			r0 = 0
+			goto .L4
+			.L5:
 			// @loc sys_fonts.hydro:32
+			t0 = 0
+			mem64[r_s0] = t0
+			// @loc sys_fonts.hydro:33
+			t0 = 0
+			mem64[r_s1] = t0
+			// @loc sys_fonts.hydro:34
 			t0 := r_s2
 			if t0 == 0 then
 				r0 = 0
-				goto .L3
-			end
-			// @loc sys_fonts.hydro:34
-			a0 := r_s2
-			addr @t0, _hstr_147
-			a1 := t0
-			a2 := r_s0
-			a3 := r_s1
-			invoke try_one_path
-			t0 := r0
-			if t0 ~= 0 then
-				r0 = 1
-				goto .L3
-			end
-			// @loc sys_fonts.hydro:35
-			a0 := r_s2
-			addr @t0, _hstr_157
-			a1 := t0
-			a2 := r_s0
-			a3 := r_s1
-			invoke try_one_path
-			t0 := r0
-			if t0 ~= 0 then
-				r0 = 1
-				goto .L3
+				goto .L4
 			end
 			// @loc sys_fonts.hydro:36
 			a0 := r_s2
-			addr @t0, _hstr_167
+			addr @t0, _hstr_152
 			a1 := t0
 			a2 := r_s0
 			a3 := r_s1
@@ -173,11 +166,11 @@ try_load_system_fonts:
 			t0 := r0
 			if t0 ~= 0 then
 				r0 = 1
-				goto .L3
+				goto .L4
 			end
 			// @loc sys_fonts.hydro:37
 			a0 := r_s2
-			addr @t0, _hstr_177
+			addr @t0, _hstr_162
 			a1 := t0
 			a2 := r_s0
 			a3 := r_s1
@@ -185,18 +178,42 @@ try_load_system_fonts:
 			t0 := r0
 			if t0 ~= 0 then
 				r0 = 1
-				goto .L3
+				goto .L4
 			end
 			// @loc sys_fonts.hydro:38
+			a0 := r_s2
+			addr @t0, _hstr_172
+			a1 := t0
+			a2 := r_s0
+			a3 := r_s1
+			invoke try_one_path
+			t0 := r0
+			if t0 ~= 0 then
+				r0 = 1
+				goto .L4
+			end
+			// @loc sys_fonts.hydro:39
+			a0 := r_s2
+			addr @t0, _hstr_182
+			a1 := t0
+			a2 := r_s0
+			a3 := r_s1
+			invoke try_one_path
+			t0 := r0
+			if t0 ~= 0 then
+				r0 = 1
+				goto .L4
+			end
+			// @loc sys_fonts.hydro:40
 			r0 = 0
-			.L3:
+			.L4:
 		end
 		ret
 	end
 
-// @hydro-local unload_system_fonts addr u64 sys_fonts.hydro 41 1 0 0 8 7
-// @hydro-local unload_system_fonts len u64 sys_fonts.hydro 41 1 1 0 8 7
-// @loc sys_fonts.hydro:41
+// @hydro-local unload_system_fonts addr u64 sys_fonts.hydro 43 1 0 0 8 7
+// @hydro-local unload_system_fonts len u64 sys_fonts.hydro 43 1 1 0 8 7
+// @loc sys_fonts.hydro:43
 align 4
 unload_system_fonts:
 	do
@@ -207,21 +224,21 @@ unload_system_fonts:
 		frame save abi.lr, abi.s0, abi.s1, align 16
 			r_s0 := a0
 			r_s1 := a1
-			// @loc sys_fonts.hydro:42
+			// @loc sys_fonts.hydro:44
 			if r_s0 == 0 then
-				goto .L5
+				goto .L8
 			end
 			if r_s1 == 0 then
-				goto .L5
+				goto .L8
 			end
-			// @loc sys_fonts.hydro:43
+			// @loc sys_fonts.hydro:45
 			a0 := r_s0
 			t0 := r_s1
 			a1 := t0
 			invoke osfs.unmap_file_ro
 			t0 := r0
-			.L5:
-			.L4:
+			.L8:
+			.L7:
 		end
 		ret
 	end
@@ -229,13 +246,13 @@ unload_system_fonts:
 end
 
 region rodata
-_hstr_147:
+_hstr_152:
 	byte "/System/Fonts/fonts.glyf", 0
-_hstr_157:
+_hstr_162:
 	byte "/usr/share/milotic/fonts.glyf", 0
-_hstr_167:
+_hstr_172:
 	byte "/usr/local/share/milotic/fonts.glyf", 0
-_hstr_177:
+_hstr_182:
 	byte "/Library/Fonts/milotic.glyf", 0
 end
 // @hydro-provenance v1
@@ -259,7 +276,7 @@ end
 // @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 // @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-// @hydro-input kind=hydro path=sys_fonts.hydro ver=0.0.0 blake3=ff63f2d1eab682776c786fe3c1496d6232b4f9ad34ba05a1f69d50251037dd96
+// @hydro-input kind=hydro path=sys_fonts.hydro ver=0.0.0 blake3=31c2918d75c3b6a31a079d0047cbe547d7e73d2fcd6f689730bc72420bc63b52
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1b47225e28bab1b3e5de667ebba7bbc6d8c365d081e3000a393f3e5e3c51558d
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c7ccc5c3af0ccd5b381c9dd48902dee3d1a25f437596a5cffd591d8ea39a28dd
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859

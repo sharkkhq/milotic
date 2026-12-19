@@ -6,20 +6,21 @@
 import "std/os/fs.asm" as osfs
 import "../c_api.hydro" as capi
 
-const MAX_FONT_BYTES: usize = 67108864 // 64 MiB safety cap
-
 region text
 
 	function try_one_path(ctx: *capi.MiloticCtx, path: *const u8, out_addr: *u64, out_len: *u64): bool
-		local addr_res, fsize = osfs.mmap_file_ro(path, MAX_FONT_BYTES)
+		local addr_res, fsize = osfs.mmap_file_ro(path, 0 as usize)
 		if addr_res <= 0 or fsize == 0 then
+			if addr_res > 0 and fsize > 0 then
+				osfs.unmap_file_ro(addr_res as u64, fsize as usize)
+			end
 			return false
 		end
 		local addr: u64 = addr_res as u64
 		local rc: u32 = capi.milotic_load_fonts_glyf(ctx, addr as *const u8, fsize)
 		if rc == 0 then
-			if (out_addr as u64) ~= 0 then out_addr[0] = addr end
-			if (out_len as u64) ~= 0 then out_len[0] = fsize end
+			out_addr[0] = addr
+			out_len[0] = fsize
 			return true
 		end
 		osfs.unmap_file_ro(addr, fsize as usize)
@@ -27,8 +28,9 @@ region text
 	end
 
 	export function try_load_system_fonts(ctx: *capi.MiloticCtx, out_addr: *u64, out_len: *u64): bool
-		if (out_addr as u64) ~= 0 then out_addr[0] = 0 end
-		if (out_len as u64) ~= 0 then out_len[0] = 0 end
+		if (out_addr as u64) == 0 or (out_len as u64) == 0 then return false end
+		out_addr[0] = 0
+		out_len[0] = 0
 		if (ctx as u64) == 0 then return false end
 
 		if try_one_path(ctx, "/System/Fonts/fonts.glyf", out_addr, out_len) then return true end
