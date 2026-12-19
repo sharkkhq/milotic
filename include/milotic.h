@@ -411,6 +411,14 @@ enum {
     MILOTIC_SKIN_SLICE_9  = 3
 };
 
+/* SkinFrame behavior flags (matches types.SKIN_F_*) */
+enum {
+    MILOTIC_SKIN_F_CIRCLE_CLIP = 1,
+    MILOTIC_SKIN_F_UV_WRAP_X   = 2,
+    MILOTIC_SKIN_F_UV_WRAP_Y   = 4,
+    MILOTIC_SKIN_F_OVERLAY     = 8
+};
+
 /* 24-byte atlas texture slot descriptor (matches types.AtlasSlot byte-for-byte) */
 typedef struct milotic_atlas_slot {
     const uint32_t *pixels;    /* +0x00 ARGB8888 or RGBA8888 pixel buffer */
@@ -434,9 +442,10 @@ typedef struct milotic_skin_frame {
     uint16_t inset_r;   /* +0x10 source right slice inset in px */
     uint16_t inset_b;   /* +0x12 source bottom slice inset in px */
     uint16_t dst_inset; /* +0x14 0 = use source insets; >0 = override destination inset px */
-    uint16_t _pad0;     /* +0x16 */
+    uint16_t flags;     /* +0x16 MILOTIC_SKIN_F_* bitmask */
     uint32_t tint_argb; /* +0x18 optional scrim ARGB8888 drawn over skin if alpha > 0 */
-    uint32_t _pad1;     /* +0x1C */
+    int16_t  uv_off_x;  /* +0x1C horizontal UV scroll offset in atlas px */
+    int16_t  uv_off_y;  /* +0x1E vertical UV scroll offset in atlas px */
 } milotic_skin_frame_t;
 
 /* ---- GPU Quad-Batch Primitive Kinds & Flags (matches types.QUAD_*) ---- */
@@ -507,7 +516,18 @@ MILOTIC_ABI void     milotic_set_host_policy(milotic_ctx_t *ctx, const milotic_h
 MILOTIC_ABI void     milotic_get_host_policy(const milotic_ctx_t *ctx, milotic_host_policy_t *out_policy);
 MILOTIC_ABI void     milotic_set_window_controls(milotic_ctx_t *ctx, uint32_t side_right, uint32_t order, uint32_t traffic_lights);
 MILOTIC_ABI void     milotic_set_header_scheme(milotic_ctx_t *ctx, uint32_t bg_argb);
+/* Cooldown/duration sweep overlay modes (matches types.SWEEP_*) */
+enum {
+    MILOTIC_SWEEP_VERTICAL = 0,
+    MILOTIC_SWEEP_RADIAL   = 1
+};
+
 MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_id, const uint32_t *colors, uint32_t count);
+MILOTIC_ABI uint32_t milotic_set_node_pos(milotic_ctx_t *ctx, int32_t node_id, int32_t x_pt, int32_t y_pt);
+MILOTIC_ABI uint32_t milotic_set_node_size(milotic_ctx_t *ctx, int32_t node_id, int32_t w_pt, int32_t h_pt);
+MILOTIC_ABI uint32_t milotic_raise_node(milotic_ctx_t *ctx, int32_t node_id);
+MILOTIC_ABI void     milotic_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
+MILOTIC_ABI void     milotic_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);

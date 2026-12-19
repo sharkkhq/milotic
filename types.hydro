@@ -157,6 +157,9 @@ export const WFLAG_LINE_BREAK: u16   = 0x0080
 export const WFLAG_FIRST_CLICK: u16  = 1 << 9
 export const WFLAG_PASSWORD: u16     = 1 << 10
 export const WFLAG_HAS_STRIPES: u16  = 1 << 11
+export const WFLAG_FLOATING: u16     = 1 << 12 // Explicit (float_x, float_y) inside <overlay> (#3/#8)
+export const WFLAG_MOVABLE: u16      = 1 << 13 // User-draggable floating sub-window (#8)
+export const WFLAG_HAS_SWEEP: u16    = 1 << 14 // Node has an active SweepSpec cooldown/badge (#9)
 
 // Pointer event flags (matches Emerald protocol.asm POINTER_FLAG_*)
 export const POINTER_FLAG_ACTIVATING: u32 = 1
@@ -365,6 +368,7 @@ export const PROP_TEXT_OVERFLOW: u16   = 35
 export const PROP_CURSOR: u16          = 36
 export const PROP_SKIN: u16            = 37
 export const PROP_BACKDROP_FILTER: u16 = 38
+export const PROP_FILL_SKIN: u16       = 39
 
 // UI Event Kinds emitted by interaction state machine
 export const EVENT_NONE: u32            = 0
@@ -396,10 +400,15 @@ export const DIALOG_SCOPE_APP: u8       = 1
 export const DIALOG_SCOPE_SYSTEM: u8    = 2
 
 // Active pointer drag modes
-export const DRAG_NONE: u8        = 0
-export const DRAG_SPLIT: u8       = 1
-export const DRAG_SCROLLBAR: u8   = 2
-export const DRAG_SCROLLBAR_H: u8 = 3
+export const DRAG_NONE: u8         = 0
+export const DRAG_SPLIT: u8        = 1
+export const DRAG_SCROLLBAR: u8    = 2
+export const DRAG_SCROLLBAR_H: u8  = 3
+export const DRAG_FLOAT_MOVE: u8   = 4
+export const DRAG_FLOAT_RESIZE: u8 = 5
+
+export const SWEEP_VERTICAL: u8    = 0
+export const SWEEP_RADIAL: u8      = 1
 
 // Overlay menu item kinds & flags
 export const MAX_MENU_ITEMS: u32        = 16
@@ -673,6 +682,8 @@ export struct ComputedStyle
     shadow_count:    u8
     backdrop_blur:   u16
     skin_id:         u16
+    fill_skin_id:    u16
+    _pad_cs0:        u16
     backdrop_sat_q8: u16
     backdrop_bri_q8: u16
     gap_row:         i32
@@ -756,6 +767,8 @@ export struct Node
     attr_min_h:    i32
     attr_cols:     i32
     attr_gap:      i32
+    float_x:       i32
+    float_y:       i32
     scroll_y:      i32
     content_h:     i32
     scroll_x:      i32
@@ -959,6 +972,11 @@ export const SKIN_STRETCH: u8  = 1
 export const SKIN_SLICE_3H: u8 = 2
 export const SKIN_SLICE_9: u8  = 3
 
+export const SKIN_F_CIRCLE_CLIP: u16 = 1   // Clip blitted skin to inscribed circle/ellipse of dst
+export const SKIN_F_UV_WRAP_X: u16   = 2   // Wrap horizontal source U coordinate modulo sw inside [sx, sx+sw)
+export const SKIN_F_UV_WRAP_Y: u16   = 4   // Wrap vertical source V coordinate modulo sh inside [sy, sy+sh)
+export const SKIN_F_OVERLAY: u16     = 8   // On <progress-bar>, paint skin OVER fill bar instead of behind track
+
 export struct SkinFrame
     atlas_idx: u16
     mode:      u8
@@ -972,9 +990,10 @@ export struct SkinFrame
     inset_r:   u16
     inset_b:   u16
     dst_inset: u16
-    _pad0:     u16
+    flags:     u16
     tint_argb: u32
-    _pad1:     u32
+    uv_off_x:  i16
+    uv_off_y:  i16
 end
 const assert(sizeof(SkinFrame) == 32)
 
@@ -1308,6 +1327,19 @@ export struct StripeSpec
 end
 const assert(sizeof(StripeSpec) == 28)
 
+export const SWEEP_MAX_SLOTS: u32 = 64
+
+export struct SweepSpec
+    node_id:   i32
+    permille:  u16
+    mode:      u8
+    badge_len: u8
+    tint_argb: u32
+    badge:     [16]u8
+    _pad:      u32
+end
+const assert(sizeof(SweepSpec) == 32)
+
 export struct Tree
     nodes:           *Node
     node_cap:        u32
@@ -1408,6 +1440,9 @@ export struct Tree
     header_hi:              u32
     stripe_count:           u32
     stripes:                [32]StripeSpec
+    drag_offset_y:          i32
+    sweep_count:            u32
+    sweeps:                 [64]SweepSpec
 end
 
 // ============================================================================
@@ -1501,6 +1536,13 @@ region text
         tree.tooltip_node_id = -1
         tree.drag_node_id = -1
         tree.drag_offset = 0
+        tree.drag_offset_y = 0
+        tree.sweep_count = 0
+        for swi in 0 ..< SWEEP_MAX_SLOTS do
+            tree.sweeps[swi as u64].node_id = -1
+            tree.sweeps[swi as u64].permille = 0
+            tree.sweeps[swi as u64].badge_len = 0
+        end
         tree.last_click_node = -1
         tree.last_click_x = 0
         tree.last_click_y = 0
@@ -2102,6 +2144,8 @@ region text
         st.shadow_count = 0
         st.backdrop_blur = 0
         st.skin_id = 0
+        st.fill_skin_id = 0
+        st._pad_cs0 = 0
         st.backdrop_sat_q8 = 256
         st.backdrop_bri_q8 = 256
         st.gap_row = 0
@@ -2464,6 +2508,8 @@ region text
         n.attr_min_h = 0
         n.attr_cols = 0
         n.attr_gap = 0
+        n.float_x = 0
+        n.float_y = 0
         n.scroll_y = 0
         n.content_h = 0
         n.scroll_x = 0
@@ -2571,6 +2617,10 @@ region text
             if (ch.widget_flags & WFLAG_HAS_STRIPES) ~= 0 then
                 remove_node_stripes(tree, cur)
                 ch.widget_flags &= (~WFLAG_HAS_STRIPES)
+            end
+            if (ch.widget_flags & WFLAG_HAS_SWEEP) ~= 0 then
+                remove_node_sweep(tree, cur)
+                ch.widget_flags &= (~WFLAG_HAS_SWEEP)
             end
             if tree.drag_node_id == cur then
                 tree.drag_node_id = -1
@@ -2713,6 +2763,146 @@ region text
         else
             tree.dirty_full = 1
         end
+    end
+
+    export function remove_node_sweep(tree: *Tree, node_id: i32): bool
+        if (tree as u64) == 0 or node_id < 0 then return false end
+        local cnt: u32 = tree.sweep_count
+        for i in 0 ..< cnt do
+            if tree.sweeps[i as u64].node_id == node_id then
+                local last: u32 = cnt - 1
+                if i < last then
+                    tree.sweeps[i as u64] = tree.sweeps[last as u64]
+                end
+                tree.sweeps[last as u64].node_id = -1
+                tree.sweeps[last as u64].permille = 0
+                tree.sweeps[last as u64].badge_len = 0
+                tree.sweep_count = last
+                return true
+            end
+        end
+        return false
+    end
+
+    export function set_node_sweep(tree: *Tree, node_id: i32, permille: u32, mode: u32, tint_argb: u32)
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return end
+        local n: *Node = node_ptr(tree, node_id)
+        local pm: u32 = permille
+        if pm > 1000 then pm = 1000 end
+        local idx: i32 = -1
+        local scnt: u32 = tree.sweep_count
+        for i in 0 ..< scnt do
+            if tree.sweeps[i as u64].node_id == node_id then
+                idx = i as i32
+                break
+            end
+        end
+        if pm == 0 then
+            if idx >= 0 and tree.sweeps[idx as u64].badge_len > 0 then
+                tree.sweeps[idx as u64].permille = 0
+                mark_dirty(tree, node_id)
+            else
+                local removed: bool = remove_node_sweep(tree, node_id)
+                local had: bool = (n.widget_flags & WFLAG_HAS_SWEEP) ~= 0
+                n.widget_flags &= (~WFLAG_HAS_SWEEP)
+                if removed or had then mark_dirty(tree, node_id) end
+            end
+            return
+        end
+        if idx < 0 then
+            if scnt >= SWEEP_MAX_SLOTS then return end
+            idx = scnt as i32
+            tree.sweep_count = scnt + 1
+            tree.sweeps[idx as u64].node_id = node_id
+            tree.sweeps[idx as u64].badge_len = 0
+        end
+        local sp: *SweepSpec = &tree.sweeps[idx as u64]
+        sp.permille = pm as u16
+        sp.mode = (mode & 1) as u8
+        sp.tint_argb = tint_argb
+        n.widget_flags |= WFLAG_HAS_SWEEP
+        mark_dirty(tree, node_id)
+    end
+
+    export function set_node_badge(tree: *Tree, node_id: i32, ptr: *const u8, len: u64)
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return end
+        local n: *Node = node_ptr(tree, node_id)
+        local blen: u64 = len
+        if (ptr as u64) == 0 then blen = 0 end
+        if blen > 15 then blen = 15 end
+        local idx: i32 = -1
+        local scnt: u32 = tree.sweep_count
+        for i in 0 ..< scnt do
+            if tree.sweeps[i as u64].node_id == node_id then
+                idx = i as i32
+                break
+            end
+        end
+        if blen == 0 then
+            if idx >= 0 and tree.sweeps[idx as u64].permille > 0 then
+                tree.sweeps[idx as u64].badge_len = 0
+                mark_dirty(tree, node_id)
+            else
+                local removed: bool = remove_node_sweep(tree, node_id)
+                local had: bool = (n.widget_flags & WFLAG_HAS_SWEEP) ~= 0
+                n.widget_flags &= (~WFLAG_HAS_SWEEP)
+                if removed or had then mark_dirty(tree, node_id) end
+            end
+            return
+        end
+        if idx < 0 then
+            if scnt >= SWEEP_MAX_SLOTS then return end
+            idx = scnt as i32
+            tree.sweep_count = scnt + 1
+            tree.sweeps[idx as u64].node_id = node_id
+            tree.sweeps[idx as u64].permille = 0
+            tree.sweeps[idx as u64].mode = SWEEP_VERTICAL
+            tree.sweeps[idx as u64].tint_argb = 0
+        end
+        local sp: *SweepSpec = &tree.sweeps[idx as u64]
+        for k in 0 ..< blen do
+            sp.badge[k] = ptr[k]
+        end
+        sp.badge[blen] = 0
+        sp.badge_len = blen as u8
+        n.widget_flags |= WFLAG_HAS_SWEEP
+        mark_dirty(tree, node_id)
+    end
+
+    // Raise a child node to the topmost Z-order (last_child) of its parent in O(1) time (#8)
+    export function raise_child(tree: *Tree, child_id: i32): bool
+        if (tree as u64) == 0 or child_id < 0 or (child_id as u32) >= tree.node_count then return false end
+        local ch: *Node = node_ptr(tree, child_id)
+        local pid: i32 = ch.parent
+        if pid < 0 or (pid as u32) >= tree.node_count then return false end
+        local p: *Node = node_ptr(tree, pid)
+        if p.last_child == child_id then return false end
+        // Never reorder the base child (first_child) of an <overlay> above its overlay siblings!
+        if p.tag == Tag.Overlay and p.first_child == child_id then return false end
+        local prev_id: i32 = ch.prev_sibling
+        local next_id: i32 = ch.next_sibling
+        if prev_id >= 0 then
+            node_ptr(tree, prev_id).next_sibling = next_id
+        else
+            p.first_child = next_id
+        end
+        if next_id >= 0 then
+            node_ptr(tree, next_id).prev_sibling = prev_id
+        end
+        local old_last: i32 = p.last_child
+        ch.prev_sibling = old_last
+        ch.next_sibling = -1
+        if old_last >= 0 then
+            node_ptr(tree, old_last).next_sibling = child_id
+        else
+            p.first_child = child_id
+        end
+        p.last_child = child_id
+        if p.tag ~= Tag.Overlay then
+            tree.need_relayout = 1
+        end
+        tree.dirty_full = 1
+        return true
     end
 
     export function remove_node_stripes(tree: *Tree, node_id: i32): bool

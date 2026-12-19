@@ -2447,9 +2447,9 @@ parse_attr_value:
 // @hydro-local apply_attr tok bool uiml.hydro 432 0 0 96 1 2
 // @hydro-local apply_attr cerr u32 uiml.hydro 474 0 0 104 4 2
 // @hydro-local apply_attr sz i32 uiml.hydro 503 0 0 112 4 2
-// @hydro-local apply_attr tpl u8 uiml.hydro 599 0 0 120 1 2
-// @hydro-local apply_attr tok bool uiml.hydro 599 0 0 128 1 2
-// @hydro-local apply_attr st i32 uiml.hydro 611 0 0 136 4 2
+// @hydro-local apply_attr tpl u8 uiml.hydro 614 0 0 120 1 2
+// @hydro-local apply_attr tok bool uiml.hydro 614 0 0 128 1 2
+// @hydro-local apply_attr st i32 uiml.hydro 626 0 0 136 4 2
 // @loc uiml.hydro:369
 align 4
 apply_attr:
@@ -3554,7 +3554,7 @@ apply_attr:
 													a1 := r_s2
 													addr @t0, _hstr_2405
 													a2 := t0
-													a3 = 9
+													a3 = 7
 													invoke types.bytes_equal
 													t0 := r0
 													if t0 ~= 0 then
@@ -3563,278 +3563,254 @@ apply_attr:
 														a1 := r_s4
 														addr @t0, _hstr_2413
 														a2 := t0
-														a3 = 4
+														a3 = 5
 														invoke types.bytes_equal
 														t0 := r0
 														if t0 ~= 0 then
 															// @loc uiml.hydro:529
 															t0 = mem16[r_s0 + 28]
-															t1 = 4
+															t1 = 57343
+															t0 &= t1
+															mem16[r_s0 + 28] = t0
+														else
+															// @loc uiml.hydro:531
+															t0 = mem16[r_s0 + 28]
+															t1 = 8192
 															t0 |= t1
 															mem16[r_s0 + 28] = t0
 														end
-														// @loc uiml.hydro:531
+														// @loc uiml.hydro:533
 														r0 = 1
 														goto .L99
 													else
-														// @loc uiml.hydro:532
+														// @loc uiml.hydro:534
 														a0 := r_s1
 														a1 := r_s2
-														addr @t0, _hstr_2430
+														addr @t0, _hstr_2437
 														a2 := t0
-														a3 = 11
+														a3 = 1
 														invoke types.bytes_equal
 														t0 := r0
 														if t0 ~= 0 then
-															// @loc uiml.hydro:533
+															// @loc uiml.hydro:535
 															a0 := r_s3
 															a1 := r_s4
-															addr @t0, _hstr_2438
-															a2 := t0
-															a3 = 4
-															invoke types.bytes_equal
+															invoke parse_i32
 															t0 := r0
-															if t0 ~= 0 then
-																// @loc uiml.hydro:534
-																t0 = mem16[r_s0 + 28]
-																t1 = 512
-																t0 |= t1
-																mem16[r_s0 + 28] = t0
-															else
-																// @loc uiml.hydro:536
-																t0 = mem16[r_s0 + 28]
-																t1 = 65023
-																t0 &= t1
-																mem16[r_s0 + 28] = t0
-															end
-															// @loc uiml.hydro:538
+															t0 = sext32(t0)
+															mem32[r_s0 + 208] = t0
+															// @loc uiml.hydro:536
+															t0 = mem16[r_s0 + 28]
+															t1 = 4096
+															t0 |= t1
+															mem16[r_s0 + 28] = t0
+															// @loc uiml.hydro:537
 															r0 = 1
 															goto .L99
 														else
-															// @loc uiml.hydro:539
+															// @loc uiml.hydro:538
 															a0 := r_s1
 															a1 := r_s2
-															addr @t0, _hstr_2462
+															addr @t0, _hstr_2460
 															a2 := t0
-															a3 = 8
+															a3 = 1
 															invoke types.bytes_equal
 															t0 := r0
 															if t0 ~= 0 then
-																// @loc uiml.hydro:540
+																// @loc uiml.hydro:539
 																a0 := r_s3
 																a1 := r_s4
-																addr @t0, _hstr_2470
-																a2 := t0
-																a3 = 4
-																invoke types.bytes_equal
+																invoke parse_i32
 																t0 := r0
-																if t0 ~= 0 then
-																	// @loc uiml.hydro:541
-																	t0 = mem16[r_s0 + 28]
-																	t1 = 1024
-																	t0 |= t1
-																	mem16[r_s0 + 28] = t0
-																else
-																	// @loc uiml.hydro:543
-																	t0 = mem16[r_s0 + 28]
-																	t1 = 64511
-																	t0 &= t1
-																	mem16[r_s0 + 28] = t0
-																end
-																// @loc uiml.hydro:545
+																t0 = sext32(t0)
+																mem32[r_s0 + 212] = t0
+																// @loc uiml.hydro:540
+																t0 = mem16[r_s0 + 28]
+																t1 = 4096
+																t0 |= t1
+																mem16[r_s0 + 28] = t0
+																// @loc uiml.hydro:541
 																r0 = 1
 																goto .L99
 															else
-																// @loc uiml.hydro:546
+																// @loc uiml.hydro:542
 																a0 := r_s1
 																a1 := r_s2
-																addr @t0, _hstr_2494
+																addr @t0, _hstr_2483
 																a2 := t0
 																a3 = 9
 																invoke types.bytes_equal
 																t0 := r0
 																if t0 ~= 0 then
-																	// @loc uiml.hydro:547
+																	// @loc uiml.hydro:543
 																	a0 := r_s3
 																	a1 := r_s4
-																	addr @t0, _hstr_2502
+																	addr @t0, _hstr_2491
 																	a2 := t0
-																	a3 = 3
+																	a3 = 4
 																	invoke types.bytes_equal
 																	t0 := r0
 																	if t0 ~= 0 then
-																		goto .L117
+																		// @loc uiml.hydro:544
+																		t0 = mem16[r_s0 + 28]
+																		t1 = 4
+																		t0 |= t1
+																		mem16[r_s0 + 28] = t0
 																	end
-																	a0 := r_s3
-																	a1 := r_s4
-																	addr @t0, _hstr_2509
-																	a2 := t0
-																	a3 = 10
-																	invoke types.bytes_equal
-																	t0 := r0
-																	if t0 == 0 then
-																		goto .L116
-																	end
-																	.L117:
-																	// @loc uiml.hydro:548
-																	t0 = mem16[r_s0 + 28]
-																	t1 = 64
-																	t0 |= t1
-																	mem16[r_s0 + 28] = t0
-																	.L116:
-																	// @loc uiml.hydro:550
+																	// @loc uiml.hydro:546
 																	r0 = 1
 																	goto .L99
 																else
-																	// @loc uiml.hydro:551
+																	// @loc uiml.hydro:547
 																	a0 := r_s1
 																	a1 := r_s2
-																	addr @t0, _hstr_2527
+																	addr @t0, _hstr_2508
 																	a2 := t0
-																	a3 = 8
+																	a3 = 11
 																	invoke types.bytes_equal
 																	t0 := r0
 																	if t0 ~= 0 then
-																		// @loc uiml.hydro:552
+																		// @loc uiml.hydro:548
 																		a0 := r_s3
 																		a1 := r_s4
-																		invoke parse_i32
-																		t0 := r0
-																		t0 = sext32(t0)
-																		mem32[r_s0 + 180] = t0
-																		// @loc uiml.hydro:553
-																		t0 = mem16[r_s0 + 28]
-																		t1 = 32
-																		t0 |= t1
-																		mem16[r_s0 + 28] = t0
-																		// @loc uiml.hydro:554
-																		r0 = 1
-																		goto .L99
-																	else
-																		// @loc uiml.hydro:555
-																		a0 := r_s1
-																		a1 := r_s2
-																		addr @t0, _hstr_2550
+																		addr @t0, _hstr_2516
 																		a2 := t0
-																		a3 = 7
+																		a3 = 4
 																		invoke types.bytes_equal
 																		t0 := r0
 																		if t0 ~= 0 then
-																			// @loc uiml.hydro:556
+																			// @loc uiml.hydro:549
+																			t0 = mem16[r_s0 + 28]
+																			t1 = 512
+																			t0 |= t1
+																			mem16[r_s0 + 28] = t0
+																		else
+																			// @loc uiml.hydro:551
+																			t0 = mem16[r_s0 + 28]
+																			t1 = 65023
+																			t0 &= t1
+																			mem16[r_s0 + 28] = t0
+																		end
+																		// @loc uiml.hydro:553
+																		r0 = 1
+																		goto .L99
+																	else
+																		// @loc uiml.hydro:554
+																		a0 := r_s1
+																		a1 := r_s2
+																		addr @t0, _hstr_2540
+																		a2 := t0
+																		a3 = 8
+																		invoke types.bytes_equal
+																		t0 := r0
+																		if t0 ~= 0 then
+																			// @loc uiml.hydro:555
 																			a0 := r_s3
 																			a1 := r_s4
-																			invoke parse_i32
-																			t0 := r0
-																			t0 = sext32(t0)
-																			mem32[r_s0 + 200] = t0
-																			// @loc uiml.hydro:557
-																			r0 = 1
-																			goto .L99
-																		else
-																			// @loc uiml.hydro:558
-																			a0 := r_s1
-																			a1 := r_s2
-																			addr @t0, _hstr_2568
+																			addr @t0, _hstr_2548
 																			a2 := t0
-																			a3 = 3
+																			a3 = 4
 																			invoke types.bytes_equal
 																			t0 := r0
 																			if t0 ~= 0 then
-																				// @loc uiml.hydro:559
+																				// @loc uiml.hydro:556
+																				t0 = mem16[r_s0 + 28]
+																				t1 = 1024
+																				t0 |= t1
+																				mem16[r_s0 + 28] = t0
+																			else
+																				// @loc uiml.hydro:558
+																				t0 = mem16[r_s0 + 28]
+																				t1 = 64511
+																				t0 &= t1
+																				mem16[r_s0 + 28] = t0
+																			end
+																			// @loc uiml.hydro:560
+																			r0 = 1
+																			goto .L99
+																		else
+																			// @loc uiml.hydro:561
+																			a0 := r_s1
+																			a1 := r_s2
+																			addr @t0, _hstr_2572
+																			a2 := t0
+																			a3 = 9
+																			invoke types.bytes_equal
+																			t0 := r0
+																			if t0 ~= 0 then
+																				// @loc uiml.hydro:562
 																				a0 := r_s3
 																				a1 := r_s4
-																				invoke parse_i32
-																				t0 := r0
-																				t0 = sext32(t0)
-																				mem32[r_s0 + 204] = t0
-																				// @loc uiml.hydro:560
-																				r0 = 1
-																				goto .L99
-																			else
-																				// @loc uiml.hydro:561
-																				a0 := r_s1
-																				a1 := r_s2
-																				addr @t0, _hstr_2586
+																				addr @t0, _hstr_2580
 																				a2 := t0
-																				a3 = 6
+																				a3 = 3
 																				invoke types.bytes_equal
 																				t0 := r0
 																				if t0 ~= 0 then
-																					goto .L119
+																					goto .L117
 																				end
-																				a0 := r_s1
-																				a1 := r_s2
-																				addr @t0, _hstr_2593
+																				a0 := r_s3
+																				a1 := r_s4
+																				addr @t0, _hstr_2587
 																				a2 := t0
-																				a3 = 5
+																				a3 = 10
 																				invoke types.bytes_equal
 																				t0 := r0
 																				if t0 == 0 then
-																					goto .L118
+																					goto .L116
 																				end
-																				.L119:
-																				// @loc uiml.hydro:562
-																				t0 := r_s0
-																				t0 += 84
-																				t1 := t0
-																				t0 = mem64[stack + frame.l4]
-																				mem32[t1] = t0
+																				.L117:
 																				// @loc uiml.hydro:563
-																				t0 := r_s0
-																				t0 += 84
-																				t0 += 4
-																				t1 := t0
-																				t0 = mem64[stack + frame.l5]
-																				mem32[t1] = t0
-																				// @loc uiml.hydro:564
+																				t0 = mem16[r_s0 + 28]
+																				t1 = 64
+																				t0 |= t1
+																				mem16[r_s0 + 28] = t0
+																				.L116:
+																				// @loc uiml.hydro:565
 																				r0 = 1
 																				goto .L99
-																				goto .L120
-																				.L118:
-																				// @loc uiml.hydro:565
+																			else
+																				// @loc uiml.hydro:566
 																				a0 := r_s1
 																				a1 := r_s2
-																				addr @t0, _hstr_2615
+																				addr @t0, _hstr_2605
 																				a2 := t0
 																				a3 = 8
 																				invoke types.bytes_equal
 																				t0 := r0
 																				if t0 ~= 0 then
-																					// @loc uiml.hydro:566
+																					// @loc uiml.hydro:567
 																					a0 := r_s3
 																					a1 := r_s4
 																					invoke parse_i32
 																					t0 := r0
 																					t0 = sext32(t0)
 																					mem32[r_s0 + 180] = t0
-																					// @loc uiml.hydro:567
+																					// @loc uiml.hydro:568
+																					t0 = mem16[r_s0 + 28]
+																					t1 = 32
+																					t0 |= t1
+																					mem16[r_s0 + 28] = t0
+																					// @loc uiml.hydro:569
 																					r0 = 1
 																					goto .L99
 																				else
-																					// @loc uiml.hydro:568
+																					// @loc uiml.hydro:570
 																					a0 := r_s1
 																					a1 := r_s2
-																					addr @t0, _hstr_2633
+																					addr @t0, _hstr_2628
 																					a2 := t0
 																					a3 = 7
 																					invoke types.bytes_equal
 																					t0 := r0
 																					if t0 ~= 0 then
-																						// @loc uiml.hydro:569
+																						// @loc uiml.hydro:571
 																						a0 := r_s3
 																						a1 := r_s4
-																						addr @t0, _hstr_2641
-																						a2 := t0
-																						a3 = 4
-																						invoke types.bytes_equal
+																						invoke parse_i32
 																						t0 := r0
-																						if t0 ~= 0 then
-																							// @loc uiml.hydro:570
-																							t0 = mem8[r_s0 + 26]
-																							t1 = 8
-																							t0 |= t1
-																							mem8[r_s0 + 26] = t0
-																						end
+																						t0 = sext32(t0)
+																						mem32[r_s0 + 200] = t0
 																						// @loc uiml.hydro:572
 																						r0 = 1
 																						goto .L99
@@ -3842,435 +3818,546 @@ apply_attr:
 																						// @loc uiml.hydro:573
 																						a0 := r_s1
 																						a1 := r_s2
-																						addr @t0, _hstr_2658
+																						addr @t0, _hstr_2646
 																						a2 := t0
-																						a3 = 5
+																						a3 = 3
 																						invoke types.bytes_equal
 																						t0 := r0
 																						if t0 ~= 0 then
 																							// @loc uiml.hydro:574
 																							a0 := r_s3
 																							a1 := r_s4
-																							addr @t0, _hstr_2666
-																							a2 := t0
-																							a3 = 4
-																							invoke types.bytes_equal
+																							invoke parse_i32
 																							t0 := r0
-																							if t0 ~= 0 then
-																								// @loc uiml.hydro:575
-																								t0 = mem16[r_s0 + 28]
-																								t1 = 1
-																								t0 |= t1
-																								mem16[r_s0 + 28] = t0
-																							end
-																							// @loc uiml.hydro:577
+																							t0 = sext32(t0)
+																							mem32[r_s0 + 204] = t0
+																							// @loc uiml.hydro:575
 																							r0 = 1
 																							goto .L99
 																						else
-																							// @loc uiml.hydro:578
+																							// @loc uiml.hydro:576
 																							a0 := r_s1
 																							a1 := r_s2
-																							addr @t0, _hstr_2683
+																							addr @t0, _hstr_2664
+																							a2 := t0
+																							a3 = 6
+																							invoke types.bytes_equal
+																							t0 := r0
+																							if t0 ~= 0 then
+																								goto .L119
+																							end
+																							a0 := r_s1
+																							a1 := r_s2
+																							addr @t0, _hstr_2671
 																							a2 := t0
 																							a3 = 5
 																							invoke types.bytes_equal
 																							t0 := r0
+																							if t0 == 0 then
+																								goto .L118
+																							end
+																							.L119:
+																							// @loc uiml.hydro:577
+																							t0 := r_s0
+																							t0 += 84
+																							t1 := t0
+																							t0 = mem64[stack + frame.l4]
+																							mem32[t1] = t0
+																							// @loc uiml.hydro:578
+																							t0 := r_s0
+																							t0 += 84
+																							t0 += 4
+																							t1 := t0
+																							t0 = mem64[stack + frame.l5]
+																							mem32[t1] = t0
+																							// @loc uiml.hydro:579
+																							r0 = 1
+																							goto .L99
+																							goto .L120
+																							.L118:
+																							// @loc uiml.hydro:580
+																							a0 := r_s1
+																							a1 := r_s2
+																							addr @t0, _hstr_2693
+																							a2 := t0
+																							a3 = 8
+																							invoke types.bytes_equal
+																							t0 := r0
 																							if t0 ~= 0 then
-																								// @loc uiml.hydro:579
-																								t0 := r_s0
-																								t0 += 108
-																								t1 := t0
-																								t0 = mem64[stack + frame.l4]
-																								mem32[t1] = t0
-																								// @loc uiml.hydro:580
-																								t0 := r_s0
-																								t0 += 108
-																								t0 += 4
-																								t1 := t0
-																								t0 = mem64[stack + frame.l5]
-																								mem32[t1] = t0
 																								// @loc uiml.hydro:581
+																								a0 := r_s3
+																								a1 := r_s4
+																								invoke parse_i32
+																								t0 := r0
+																								t0 = sext32(t0)
+																								mem32[r_s0 + 180] = t0
+																								// @loc uiml.hydro:582
 																								r0 = 1
 																								goto .L99
 																							else
-																								// @loc uiml.hydro:582
+																								// @loc uiml.hydro:583
 																								a0 := r_s1
 																								a1 := r_s2
-																								addr @t0, _hstr_2704
+																								addr @t0, _hstr_2711
 																								a2 := t0
-																								a3 = 5
+																								a3 = 7
 																								invoke types.bytes_equal
 																								t0 := r0
 																								if t0 ~= 0 then
-																									// @loc uiml.hydro:583
-																									t0 := r_s0
-																									t0 += 84
-																									t1 := t0
-																									t0 = mem64[stack + frame.l4]
-																									mem32[t1] = t0
 																									// @loc uiml.hydro:584
-																									t0 := r_s0
-																									t0 += 84
-																									t0 += 4
-																									t1 := t0
-																									t0 = mem64[stack + frame.l5]
-																									mem32[t1] = t0
-																									// @loc uiml.hydro:585
-																									t0 = mem64[stack + frame.l5]
-																									mem32[r_s0 + 160] = t0
-																									// @loc uiml.hydro:586
-																									t0 = mem8[r_s0 + 24]
-																									if t0 == 18 then
-																										goto .L122
-																									end
-																									t0 = mem8[r_s0 + 24]
-																									if t0 ~= 19 then
-																										goto .L121
-																									end
-																									.L122:
-																									// @loc uiml.hydro:587
 																									a0 := r_s3
 																									a1 := r_s4
-																									invoke parse_i32
-																									t0 := r0
-																									t0 = sext32(t0)
-																									mem32[r_s0 + 180] = t0
-																									.L121:
-																									// @loc uiml.hydro:589
-																									r0 = 1
-																									goto .L99
-																								else
-																									// @loc uiml.hydro:590
-																									a0 := r_s1
-																									a1 := r_s2
-																									addr @t0, _hstr_2751
+																									addr @t0, _hstr_2719
 																									a2 := t0
-																									a3 = 11
+																									a3 = 4
 																									invoke types.bytes_equal
 																									t0 := r0
 																									if t0 ~= 0 then
-																										// @loc uiml.hydro:591
-																										t0 := r_s0
-																										t0 += 92
-																										t1 := t0
-																										t0 = mem64[stack + frame.l4]
-																										mem32[t1] = t0
-																										// @loc uiml.hydro:592
-																										t0 := r_s0
-																										t0 += 92
-																										t0 += 4
-																										t1 := t0
-																										t0 = mem64[stack + frame.l5]
-																										mem32[t1] = t0
-																										// @loc uiml.hydro:593
-																										r0 = 1
-																										goto .L99
-																									else
-																										// @loc uiml.hydro:594
-																										a0 := r_s1
-																										a1 := r_s2
-																										addr @t0, _hstr_2772
+																										// @loc uiml.hydro:585
+																										t0 = mem8[r_s0 + 26]
+																										t1 = 8
+																										t0 |= t1
+																										mem8[r_s0 + 26] = t0
+																									end
+																									// @loc uiml.hydro:587
+																									r0 = 1
+																									goto .L99
+																								else
+																									// @loc uiml.hydro:588
+																									a0 := r_s1
+																									a1 := r_s2
+																									addr @t0, _hstr_2736
+																									a2 := t0
+																									a3 = 5
+																									invoke types.bytes_equal
+																									t0 := r0
+																									if t0 ~= 0 then
+																										// @loc uiml.hydro:589
+																										a0 := r_s3
+																										a1 := r_s4
+																										addr @t0, _hstr_2744
 																										a2 := t0
-																										a3 = 7
+																										a3 = 4
 																										invoke types.bytes_equal
 																										t0 := r0
 																										if t0 ~= 0 then
-																											// @loc uiml.hydro:595
+																											// @loc uiml.hydro:590
+																											t0 = mem16[r_s0 + 28]
+																											t1 = 1
+																											t0 |= t1
+																											mem16[r_s0 + 28] = t0
+																										end
+																										// @loc uiml.hydro:592
+																										r0 = 1
+																										goto .L99
+																									else
+																										// @loc uiml.hydro:593
+																										a0 := r_s1
+																										a1 := r_s2
+																										addr @t0, _hstr_2761
+																										a2 := t0
+																										a3 = 5
+																										invoke types.bytes_equal
+																										t0 := r0
+																										if t0 ~= 0 then
+																											// @loc uiml.hydro:594
 																											t0 := r_s0
-																											t0 += 148
+																											t0 += 108
 																											t1 := t0
 																											t0 = mem64[stack + frame.l4]
 																											mem32[t1] = t0
-																											// @loc uiml.hydro:596
+																											// @loc uiml.hydro:595
 																											t0 := r_s0
-																											t0 += 148
+																											t0 += 108
 																											t0 += 4
 																											t1 := t0
 																											t0 = mem64[stack + frame.l5]
 																											mem32[t1] = t0
-																											// @loc uiml.hydro:597
+																											// @loc uiml.hydro:596
 																											r0 = 1
 																											goto .L99
 																										else
-																											// @loc uiml.hydro:598
+																											// @loc uiml.hydro:597
 																											a0 := r_s1
 																											a1 := r_s2
-																											addr @t0, _hstr_2793
+																											addr @t0, _hstr_2782
 																											a2 := t0
-																											a3 = 17
+																											a3 = 5
 																											invoke types.bytes_equal
 																											t0 := r0
 																											if t0 ~= 0 then
+																												// @loc uiml.hydro:598
+																												t0 := r_s0
+																												t0 += 84
+																												t1 := t0
+																												t0 = mem64[stack + frame.l4]
+																												mem32[t1] = t0
 																												// @loc uiml.hydro:599
+																												t0 := r_s0
+																												t0 += 84
+																												t0 += 4
+																												t1 := t0
+																												t0 = mem64[stack + frame.l5]
+																												mem32[t1] = t0
+																												// @loc uiml.hydro:600
+																												t0 = mem64[stack + frame.l5]
+																												mem32[r_s0 + 160] = t0
+																												// @loc uiml.hydro:601
+																												t0 = mem8[r_s0 + 24]
+																												if t0 == 18 then
+																													goto .L122
+																												end
+																												t0 = mem8[r_s0 + 24]
+																												if t0 ~= 19 then
+																													goto .L121
+																												end
+																												.L122:
+																												// @loc uiml.hydro:602
 																												a0 := r_s3
 																												a1 := r_s4
-																												invoke types.parse_placement
+																												invoke parse_i32
 																												t0 := r0
-																												t0 = zext8(t0)
-																												mem64[stack + frame.l19] = t0
-																												mem64[stack + frame.l20] = r1
-																												// @loc uiml.hydro:600
-																												t0 := r1
-																												if t0 ~= 0 then
-																													// @loc uiml.hydro:601
-																													t0 = mem64[stack + frame.l19]
-																													mem8[r_s0 + 156] = t0
-																												end
-																												// @loc uiml.hydro:603
+																												t0 = sext32(t0)
+																												mem32[r_s0 + 180] = t0
+																												.L121:
+																												// @loc uiml.hydro:604
 																												r0 = 1
 																												goto .L99
 																											else
-																												// @loc uiml.hydro:604
+																												// @loc uiml.hydro:605
 																												a0 := r_s1
 																												a1 := r_s2
-																												addr @t0, _hstr_2818
+																												addr @t0, _hstr_2829
 																												a2 := t0
-																												a3 = 3
+																												a3 = 11
 																												invoke types.bytes_equal
 																												t0 := r0
 																												if t0 ~= 0 then
-																													// @loc uiml.hydro:605
-																													a0 := r_s3
-																													a1 := r_s4
-																													invoke parse_i32
-																													t0 := r0
-																													t0 = sext32(t0)
-																													mem32[r_s0 + 168] = t0
 																													// @loc uiml.hydro:606
+																													t0 := r_s0
+																													t0 += 92
+																													t1 := t0
+																													t0 = mem64[stack + frame.l4]
+																													mem32[t1] = t0
+																													// @loc uiml.hydro:607
+																													t0 := r_s0
+																													t0 += 92
+																													t0 += 4
+																													t1 := t0
+																													t0 = mem64[stack + frame.l5]
+																													mem32[t1] = t0
+																													// @loc uiml.hydro:608
 																													r0 = 1
 																													goto .L99
 																												else
-																													// @loc uiml.hydro:607
+																													// @loc uiml.hydro:609
 																													a0 := r_s1
 																													a1 := r_s2
-																													addr @t0, _hstr_2836
+																													addr @t0, _hstr_2850
 																													a2 := t0
-																													a3 = 3
+																													a3 = 7
 																													invoke types.bytes_equal
 																													t0 := r0
 																													if t0 ~= 0 then
-																														// @loc uiml.hydro:608
-																														a0 := r_s3
-																														a1 := r_s4
-																														invoke parse_i32
-																														t0 := r0
-																														t0 = sext32(t0)
-																														mem32[r_s0 + 172] = t0
-																														// @loc uiml.hydro:609
+																														// @loc uiml.hydro:610
+																														t0 := r_s0
+																														t0 += 148
+																														t1 := t0
+																														t0 = mem64[stack + frame.l4]
+																														mem32[t1] = t0
+																														// @loc uiml.hydro:611
+																														t0 := r_s0
+																														t0 += 148
+																														t0 += 4
+																														t1 := t0
+																														t0 = mem64[stack + frame.l5]
+																														mem32[t1] = t0
+																														// @loc uiml.hydro:612
 																														r0 = 1
 																														goto .L99
 																													else
-																														// @loc uiml.hydro:610
+																														// @loc uiml.hydro:613
 																														a0 := r_s1
 																														a1 := r_s2
-																														addr @t0, _hstr_2854
+																														addr @t0, _hstr_2871
 																														a2 := t0
-																														a3 = 4
+																														a3 = 17
 																														invoke types.bytes_equal
 																														t0 := r0
 																														if t0 ~= 0 then
-																															// @loc uiml.hydro:611
+																															// @loc uiml.hydro:614
 																															a0 := r_s3
 																															a1 := r_s4
-																															invoke parse_i32
+																															invoke types.parse_placement
 																															t0 := r0
-																															t0 = sext32(t0)
-																															mem64[stack + frame.l21] = t0
-																															// @loc uiml.hydro:612
-																															if t0 >s 0 then
-																																// @loc uiml.hydro:613
-																																t0 = mem64[stack + frame.l21]
-																																mem32[r_s0 + 176] = t0
-																															end
+																															t0 = zext8(t0)
+																															mem64[stack + frame.l19] = t0
+																															mem64[stack + frame.l20] = r1
 																															// @loc uiml.hydro:615
+																															t0 := r1
+																															if t0 ~= 0 then
+																																// @loc uiml.hydro:616
+																																t0 = mem64[stack + frame.l19]
+																																mem8[r_s0 + 156] = t0
+																															end
+																															// @loc uiml.hydro:618
 																															r0 = 1
 																															goto .L99
 																														else
-																															// @loc uiml.hydro:616
+																															// @loc uiml.hydro:619
 																															a0 := r_s1
 																															a1 := r_s2
-																															addr @t0, _hstr_2880
+																															addr @t0, _hstr_2896
 																															a2 := t0
-																															a3 = 8
+																															a3 = 3
 																															invoke types.bytes_equal
 																															t0 := r0
 																															if t0 ~= 0 then
-																																// @loc uiml.hydro:617
+																																// @loc uiml.hydro:620
 																																a0 := r_s3
 																																a1 := r_s4
-																																invoke parse_fraction_permille
+																																invoke parse_i32
 																																t0 := r0
 																																t0 = sext32(t0)
-																																mem32[r_s0 + 180] = t0
-																																// @loc uiml.hydro:618
+																																mem32[r_s0 + 168] = t0
+																																// @loc uiml.hydro:621
 																																r0 = 1
 																																goto .L99
 																															else
-																																// @loc uiml.hydro:619
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2898
-																																a2 := t0
-																																a3 = 8
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 ~= 0 then
-																																	goto .L124
-																																end
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2905
-																																a2 := t0
-																																a3 = 9
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 ~= 0 then
-																																	goto .L124
-																																end
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2913
-																																a2 := t0
-																																a3 = 9
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 ~= 0 then
-																																	goto .L124
-																																end
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2921
-																																a2 := t0
-																																a3 = 8
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 ~= 0 then
-																																	goto .L124
-																																end
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2929
-																																a2 := t0
-																																a3 = 8
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 == 0 then
-																																	goto .L123
-																																end
-																																.L124:
-																																// @loc uiml.hydro:620
-																																t0 := r_s0
-																																t0 += 116
-																																t1 := t0
-																																t0 = mem64[stack + frame.l4]
-																																mem32[t1] = t0
-																																// @loc uiml.hydro:621
-																																t0 := r_s0
-																																t0 += 116
-																																t0 += 4
-																																t1 := t0
-																																t0 = mem64[stack + frame.l5]
-																																mem32[t1] = t0
 																																// @loc uiml.hydro:622
-																																r0 = 1
-																																goto .L99
-																																goto .L125
-																																.L123:
-																																// @loc uiml.hydro:623
 																																a0 := r_s1
 																																a1 := r_s2
-																																addr @t0, _hstr_2951
+																																addr @t0, _hstr_2914
 																																a2 := t0
-																																a3 = 9
+																																a3 = 3
 																																invoke types.bytes_equal
 																																t0 := r0
 																																if t0 ~= 0 then
-																																	goto .L127
-																																end
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2958
-																																a2 := t0
-																																a3 = 7
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 == 0 then
-																																	goto .L126
-																																end
-																																.L127:
-																																// @loc uiml.hydro:624
-																																t0 := r_s0
-																																t0 += 124
-																																t1 := t0
-																																t0 = mem64[stack + frame.l4]
-																																mem32[t1] = t0
-																																// @loc uiml.hydro:625
-																																t0 := r_s0
-																																t0 += 124
-																																t0 += 4
-																																t1 := t0
-																																t0 = mem64[stack + frame.l5]
-																																mem32[t1] = t0
-																																// @loc uiml.hydro:626
-																																r0 = 1
-																																goto .L99
-																																goto .L128
-																																.L126:
-																																// @loc uiml.hydro:627
-																																a0 := r_s1
-																																a1 := r_s2
-																																addr @t0, _hstr_2980
-																																a2 := t0
-																																a3 = 15
-																																invoke types.bytes_equal
-																																t0 := r0
-																																if t0 ~= 0 then
-																																	// @loc uiml.hydro:628
-																																	t0 := r_s0
-																																	t0 += 132
-																																	t1 := t0
-																																	t0 = mem64[stack + frame.l4]
-																																	mem32[t1] = t0
-																																	// @loc uiml.hydro:629
-																																	t0 := r_s0
-																																	t0 += 132
-																																	t0 += 4
-																																	t1 := t0
-																																	t0 = mem64[stack + frame.l5]
-																																	mem32[t1] = t0
-																																	// @loc uiml.hydro:630
+																																	// @loc uiml.hydro:623
+																																	a0 := r_s3
+																																	a1 := r_s4
+																																	invoke parse_i32
+																																	t0 := r0
+																																	t0 = sext32(t0)
+																																	mem32[r_s0 + 172] = t0
+																																	// @loc uiml.hydro:624
 																																	r0 = 1
 																																	goto .L99
 																																else
-																																	// @loc uiml.hydro:631
+																																	// @loc uiml.hydro:625
 																																	a0 := r_s1
 																																	a1 := r_s2
-																																	addr @t0, _hstr_3001
+																																	addr @t0, _hstr_2932
 																																	a2 := t0
-																																	a3 = 15
+																																	a3 = 4
 																																	invoke types.bytes_equal
 																																	t0 := r0
 																																	if t0 ~= 0 then
-																																		// @loc uiml.hydro:632
-																																		t0 := r_s0
-																																		t0 += 140
-																																		t1 := t0
-																																		t0 = mem64[stack + frame.l4]
-																																		mem32[t1] = t0
-																																		// @loc uiml.hydro:633
-																																		t0 := r_s0
-																																		t0 += 140
-																																		t0 += 4
-																																		t1 := t0
-																																		t0 = mem64[stack + frame.l5]
-																																		mem32[t1] = t0
-																																		// @loc uiml.hydro:634
+																																		// @loc uiml.hydro:626
+																																		a0 := r_s3
+																																		a1 := r_s4
+																																		invoke parse_i32
+																																		t0 := r0
+																																		t0 = sext32(t0)
+																																		mem64[stack + frame.l21] = t0
+																																		// @loc uiml.hydro:627
+																																		if t0 >s 0 then
+																																			// @loc uiml.hydro:628
+																																			t0 = mem64[stack + frame.l21]
+																																			mem32[r_s0 + 176] = t0
+																																		end
+																																		// @loc uiml.hydro:630
 																																		r0 = 1
 																																		goto .L99
+																																	else
+																																		// @loc uiml.hydro:631
+																																		a0 := r_s1
+																																		a1 := r_s2
+																																		addr @t0, _hstr_2958
+																																		a2 := t0
+																																		a3 = 8
+																																		invoke types.bytes_equal
+																																		t0 := r0
+																																		if t0 ~= 0 then
+																																			// @loc uiml.hydro:632
+																																			a0 := r_s3
+																																			a1 := r_s4
+																																			invoke parse_fraction_permille
+																																			t0 := r0
+																																			t0 = sext32(t0)
+																																			mem32[r_s0 + 180] = t0
+																																			// @loc uiml.hydro:633
+																																			r0 = 1
+																																			goto .L99
+																																		else
+																																			// @loc uiml.hydro:634
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_2976
+																																			a2 := t0
+																																			a3 = 8
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 ~= 0 then
+																																				goto .L124
+																																			end
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_2983
+																																			a2 := t0
+																																			a3 = 9
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 ~= 0 then
+																																				goto .L124
+																																			end
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_2991
+																																			a2 := t0
+																																			a3 = 9
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 ~= 0 then
+																																				goto .L124
+																																			end
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_2999
+																																			a2 := t0
+																																			a3 = 8
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 ~= 0 then
+																																				goto .L124
+																																			end
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_3007
+																																			a2 := t0
+																																			a3 = 8
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 == 0 then
+																																				goto .L123
+																																			end
+																																			.L124:
+																																			// @loc uiml.hydro:635
+																																			t0 := r_s0
+																																			t0 += 116
+																																			t1 := t0
+																																			t0 = mem64[stack + frame.l4]
+																																			mem32[t1] = t0
+																																			// @loc uiml.hydro:636
+																																			t0 := r_s0
+																																			t0 += 116
+																																			t0 += 4
+																																			t1 := t0
+																																			t0 = mem64[stack + frame.l5]
+																																			mem32[t1] = t0
+																																			// @loc uiml.hydro:637
+																																			r0 = 1
+																																			goto .L99
+																																			goto .L125
+																																			.L123:
+																																			// @loc uiml.hydro:638
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_3029
+																																			a2 := t0
+																																			a3 = 9
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 ~= 0 then
+																																				goto .L127
+																																			end
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_3036
+																																			a2 := t0
+																																			a3 = 7
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 == 0 then
+																																				goto .L126
+																																			end
+																																			.L127:
+																																			// @loc uiml.hydro:639
+																																			t0 := r_s0
+																																			t0 += 124
+																																			t1 := t0
+																																			t0 = mem64[stack + frame.l4]
+																																			mem32[t1] = t0
+																																			// @loc uiml.hydro:640
+																																			t0 := r_s0
+																																			t0 += 124
+																																			t0 += 4
+																																			t1 := t0
+																																			t0 = mem64[stack + frame.l5]
+																																			mem32[t1] = t0
+																																			// @loc uiml.hydro:641
+																																			r0 = 1
+																																			goto .L99
+																																			goto .L128
+																																			.L126:
+																																			// @loc uiml.hydro:642
+																																			a0 := r_s1
+																																			a1 := r_s2
+																																			addr @t0, _hstr_3058
+																																			a2 := t0
+																																			a3 = 15
+																																			invoke types.bytes_equal
+																																			t0 := r0
+																																			if t0 ~= 0 then
+																																				// @loc uiml.hydro:643
+																																				t0 := r_s0
+																																				t0 += 132
+																																				t1 := t0
+																																				t0 = mem64[stack + frame.l4]
+																																				mem32[t1] = t0
+																																				// @loc uiml.hydro:644
+																																				t0 := r_s0
+																																				t0 += 132
+																																				t0 += 4
+																																				t1 := t0
+																																				t0 = mem64[stack + frame.l5]
+																																				mem32[t1] = t0
+																																				// @loc uiml.hydro:645
+																																				r0 = 1
+																																				goto .L99
+																																			else
+																																				// @loc uiml.hydro:646
+																																				a0 := r_s1
+																																				a1 := r_s2
+																																				addr @t0, _hstr_3079
+																																				a2 := t0
+																																				a3 = 15
+																																				invoke types.bytes_equal
+																																				t0 := r0
+																																				if t0 ~= 0 then
+																																					// @loc uiml.hydro:647
+																																					t0 := r_s0
+																																					t0 += 140
+																																					t1 := t0
+																																					t0 = mem64[stack + frame.l4]
+																																					mem32[t1] = t0
+																																					// @loc uiml.hydro:648
+																																					t0 := r_s0
+																																					t0 += 140
+																																					t0 += 4
+																																					t1 := t0
+																																					t0 = mem64[stack + frame.l5]
+																																					mem32[t1] = t0
+																																					// @loc uiml.hydro:649
+																																					r0 = 1
+																																					goto .L99
+																																				end
+																																			end
+																																			.L128:
+																																			.L125:
+																																		end
 																																	end
 																																end
-																																.L128:
-																																.L125:
 																															end
 																														end
 																													end
@@ -4280,10 +4367,10 @@ apply_attr:
 																									end
 																								end
 																							end
+																							.L120:
 																						end
 																					end
 																				end
-																				.L120:
 																			end
 																		end
 																	end
@@ -4303,32 +4390,32 @@ apply_attr:
 					end
 				end
 			end
-			// @loc uiml.hydro:637
+			// @loc uiml.hydro:652
 			r0 = 1
 			.L99:
 		end
 		ret
 	end
 
-// @hydro-local parse_open_tag p *Parser uiml.hydro 641 1 0 0 8 7
-// @hydro-local parse_open_tag parent_id i32 uiml.hydro 641 0 0 16 4 3
-// @hydro-local parse_open_tag t_start u64 uiml.hydro 644 1 2 0 8 6
-// @hydro-local parse_open_tag t_len u64 uiml.hydro 644 1 1 0 8 6
-// @hydro-local parse_open_tag t_ptr const*u8 uiml.hydro 649 1 2 0 8 6
-// @hydro-local parse_open_tag tag types.Tag uiml.hydro 650 1 1 0 1 6
-// @hydro-local parse_open_tag node_id i32 uiml.hydro 656 0 0 24 4 2
-// @hydro-local parse_open_tag seen_hashes [32]u32 uiml.hydro 663 0 0 40 128 2
-// @hydro-local parse_open_tag seen_count u32 uiml.hydro 664 1 3 0 4 6
-// @hydro-local parse_open_tag had_ws bool uiml.hydro 667 1 1 0 1 6
-// @hydro-local parse_open_tag c u8 uiml.hydro 679 1 2 0 1 6
-// @hydro-local parse_open_tag a_start u64 uiml.hydro 698 1 1 0 8 6
-// @hydro-local parse_open_tag a_len u64 uiml.hydro 698 1 4 0 8 6
-// @hydro-local parse_open_tag a_ptr const*u8 uiml.hydro 703 0 0 32 8 2
-// @hydro-local parse_open_tag a_hash u32 uiml.hydro 704 1 2 0 4 6
-// @hydro-local parse_open_tag k u32 uiml.hydro 705 1 1 0 4 4
-// @hydro-local parse_open_tag val_off u32 uiml.hydro 725 1 1 0 4 6
-// @hydro-local parse_open_tag val_len u32 uiml.hydro 725 1 2 0 4 6
-// @loc uiml.hydro:641
+// @hydro-local parse_open_tag p *Parser uiml.hydro 656 1 0 0 8 7
+// @hydro-local parse_open_tag parent_id i32 uiml.hydro 656 0 0 16 4 3
+// @hydro-local parse_open_tag t_start u64 uiml.hydro 659 1 2 0 8 6
+// @hydro-local parse_open_tag t_len u64 uiml.hydro 659 1 1 0 8 6
+// @hydro-local parse_open_tag t_ptr const*u8 uiml.hydro 664 1 2 0 8 6
+// @hydro-local parse_open_tag tag types.Tag uiml.hydro 665 1 1 0 1 6
+// @hydro-local parse_open_tag node_id i32 uiml.hydro 671 0 0 24 4 2
+// @hydro-local parse_open_tag seen_hashes [32]u32 uiml.hydro 678 0 0 40 128 2
+// @hydro-local parse_open_tag seen_count u32 uiml.hydro 679 1 3 0 4 6
+// @hydro-local parse_open_tag had_ws bool uiml.hydro 682 1 1 0 1 6
+// @hydro-local parse_open_tag c u8 uiml.hydro 694 1 2 0 1 6
+// @hydro-local parse_open_tag a_start u64 uiml.hydro 713 1 1 0 8 6
+// @hydro-local parse_open_tag a_len u64 uiml.hydro 713 1 4 0 8 6
+// @hydro-local parse_open_tag a_ptr const*u8 uiml.hydro 718 0 0 32 8 2
+// @hydro-local parse_open_tag a_hash u32 uiml.hydro 719 1 2 0 4 6
+// @hydro-local parse_open_tag k u32 uiml.hydro 720 1 1 0 4 4
+// @hydro-local parse_open_tag val_off u32 uiml.hydro 740 1 1 0 4 6
+// @hydro-local parse_open_tag val_len u32 uiml.hydro 740 1 2 0 4 6
+// @loc uiml.hydro:656
 align 4
 parse_open_tag:
 	do
@@ -4341,7 +4428,7 @@ parse_open_tag:
 			t0 := a1
 			t0 = sext32(t0)
 			mem64[stack + frame.l1] = t0
-			// @loc uiml.hydro:643
+			// @loc uiml.hydro:658
 			t0 = mem64[r_s0]
 			mem64[stack + frame.e1] = t0
 			t0 = mem64[r_s0 + 16]
@@ -4366,17 +4453,17 @@ parse_open_tag:
 			end
 			t0 = mem64[stack + frame.e0]
 			.L130:
-			// @loc uiml.hydro:644
+			// @loc uiml.hydro:659
 			a0 := r_s0
 			invoke parse_ident
 			r_s2 := r0
 			r_s1 := r1
-			// @loc uiml.hydro:645
+			// @loc uiml.hydro:660
 			if r_s1 == 0 then
-				// @loc uiml.hydro:646
+				// @loc uiml.hydro:661
 				t0 = 5
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:647
+				// @loc uiml.hydro:662
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4384,23 +4471,23 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:649
+			// @loc uiml.hydro:664
 			t0 = mem64[r_s0]
 			t0 += r_s2
 			r_s2 := t0
-			// @loc uiml.hydro:650
+			// @loc uiml.hydro:665
 			a0 := r_s2
 			a1 := r_s1
 			invoke types.lookup_tag
 			t0 := r0
 			t0 = zext8(t0)
 			r_s1 := t0
-			// @loc uiml.hydro:651
+			// @loc uiml.hydro:666
 			if r_s1 == 0 then
-				// @loc uiml.hydro:652
+				// @loc uiml.hydro:667
 				t0 = 6
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:653
+				// @loc uiml.hydro:668
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4408,7 +4495,7 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:656
+			// @loc uiml.hydro:671
 			t0 = mem64[r_s0 + 40]
 			a0 := t0
 			a1 = mem64[stack + frame.l1]
@@ -4417,12 +4504,12 @@ parse_open_tag:
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc uiml.hydro:657
+			// @loc uiml.hydro:672
 			if t0 <s 0 then
-				// @loc uiml.hydro:658
+				// @loc uiml.hydro:673
 				t0 = 14
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:659
+				// @loc uiml.hydro:674
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4430,19 +4517,19 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:663
-			// @loc uiml.hydro:664
+			// @loc uiml.hydro:678
+			// @loc uiml.hydro:679
 			r_s3 = 0
-			// @loc uiml.hydro:666
+			// @loc uiml.hydro:681
 			.L131:
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
 			if t0 >=u t1 then
 				goto .L132
 			end
-			// @loc uiml.hydro:667
+			// @loc uiml.hydro:682
 			r_s1 = 0
-			// @loc uiml.hydro:668
+			// @loc uiml.hydro:683
 			.L133:
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
@@ -4468,7 +4555,7 @@ parse_open_tag:
 				goto .L134
 			end
 			.L135:
-			// @loc uiml.hydro:669
+			// @loc uiml.hydro:684
 			t0 = mem64[r_s0]
 			mem64[stack + frame.e1] = t0
 			t0 = mem64[r_s0 + 16]
@@ -4493,11 +4580,11 @@ parse_open_tag:
 			end
 			t0 = mem64[stack + frame.e0]
 			.L136:
-			// @loc uiml.hydro:670
+			// @loc uiml.hydro:685
 			r_s1 = 1
 			goto .L133
 			.L134:
-			// @loc uiml.hydro:672
+			// @loc uiml.hydro:687
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
 			if t0 >=u t1 then
@@ -4522,7 +4609,7 @@ parse_open_tag:
 			if t0 ~= 0 then
 				goto .L137
 			end
-			// @loc uiml.hydro:673
+			// @loc uiml.hydro:688
 			movi @t0, 18446744073709551615
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -4530,14 +4617,14 @@ parse_open_tag:
 			r0 = mem64[stack + frame.e0]
 			goto .L129
 			.L137:
-			// @loc uiml.hydro:675
+			// @loc uiml.hydro:690
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
 			if t0 >=u t1 then
-				// @loc uiml.hydro:676
+				// @loc uiml.hydro:691
 				t0 = 7
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:677
+				// @loc uiml.hydro:692
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4545,7 +4632,7 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:679
+			// @loc uiml.hydro:694
 			t0 = mem64[r_s0]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[r_s0 + 16]
@@ -4553,9 +4640,9 @@ parse_open_tag:
 			t0 += t1
 			t0 = mem8[t0]
 			r_s2 := t0
-			// @loc uiml.hydro:680
+			// @loc uiml.hydro:695
 			if r_s2 == 62 then
-				// @loc uiml.hydro:681
+				// @loc uiml.hydro:696
 				t0 = mem64[r_s0]
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[r_s0 + 16]
@@ -4580,7 +4667,7 @@ parse_open_tag:
 				end
 				t0 = mem64[stack + frame.e0]
 				.L140:
-				// @loc uiml.hydro:682
+				// @loc uiml.hydro:697
 				t0 = mem64[stack + frame.l6]
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4588,9 +4675,9 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:684
+			// @loc uiml.hydro:699
 			if r_s2 == 47 then
-				// @loc uiml.hydro:685
+				// @loc uiml.hydro:700
 				t0 = mem64[r_s0]
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[r_s0 + 16]
@@ -4615,7 +4702,7 @@ parse_open_tag:
 				end
 				t0 = mem64[stack + frame.e0]
 				.L141:
-				// @loc uiml.hydro:686
+				// @loc uiml.hydro:701
 				t0 = mem64[r_s0 + 16]
 				t1 = mem64[r_s0 + 8]
 				if t0 >=u t1 then
@@ -4631,10 +4718,10 @@ parse_open_tag:
 					goto .L142
 				end
 				.L143:
-				// @loc uiml.hydro:687
+				// @loc uiml.hydro:702
 				t0 = 5
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:688
+				// @loc uiml.hydro:703
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4642,12 +4729,12 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 				.L142:
-				// @loc uiml.hydro:690
+				// @loc uiml.hydro:705
 				a0 := r_s0
 				invoke advance
 				t0 := r0
 				t0 = zext8(t0)
-				// @loc uiml.hydro:691
+				// @loc uiml.hydro:706
 				t0 = mem64[stack + frame.l6]
 				mem64[stack + frame.e0] = t0
 				t0 = 1
@@ -4655,14 +4742,14 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:693
+			// @loc uiml.hydro:708
 			if r_s1 ~= 0 then
 				goto .L144
 			end
-			// @loc uiml.hydro:694
+			// @loc uiml.hydro:709
 			t0 = 5
 			mem32[r_s0 + 32] = t0
-			// @loc uiml.hydro:695
+			// @loc uiml.hydro:710
 			movi @t0, 18446744073709551615
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -4670,17 +4757,17 @@ parse_open_tag:
 			r0 = mem64[stack + frame.e0]
 			goto .L129
 			.L144:
-			// @loc uiml.hydro:698
+			// @loc uiml.hydro:713
 			a0 := r_s0
 			invoke parse_ident
 			r_s1 := r0
 			r_s4 := r1
-			// @loc uiml.hydro:699
+			// @loc uiml.hydro:714
 			if r_s4 == 0 then
-				// @loc uiml.hydro:700
+				// @loc uiml.hydro:715
 				t0 = 5
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:701
+				// @loc uiml.hydro:716
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4688,17 +4775,17 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:703
+			// @loc uiml.hydro:718
 			t0 = mem64[r_s0]
 			t0 += r_s1
 			mem64[stack + frame.l13] = t0
-			// @loc uiml.hydro:704
+			// @loc uiml.hydro:719
 			a0 := t0
 			a1 := r_s4
 			invoke types.hash_bytes
 			t0:32 := r0:32
 			r_s2 := t0
-			// @loc uiml.hydro:705
+			// @loc uiml.hydro:720
 			t0 = 0
 			r_s1 := t0
 			t0 := r_s3
@@ -4708,15 +4795,15 @@ parse_open_tag:
 			if r_s1 >=u t1 then
 				goto .L147
 			end
-			// @loc uiml.hydro:706
+			// @loc uiml.hydro:721
 			t0 := r_s1
 			addr_stack @t1, frame.l7
 			t0 = mem32[t1 + t0 * 4]
 			if t0 == r_s2 then
-				// @loc uiml.hydro:707
+				// @loc uiml.hydro:722
 				t0 = 10
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:708
+				// @loc uiml.hydro:723
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e1] = t0
 				t0 = 0
@@ -4728,9 +4815,9 @@ parse_open_tag:
 			r_s1:32 += 1
 			goto .L145
 			.L147:
-			// @loc uiml.hydro:711
+			// @loc uiml.hydro:726
 			if r_s3 <u 32 then
-				// @loc uiml.hydro:712
+				// @loc uiml.hydro:727
 				addr_stack @t0, frame.l7
 				mem64[stack + frame.e0] = t0
 				t0 := r_s3
@@ -4740,10 +4827,10 @@ parse_open_tag:
 				t1 := t0
 				t0 := r_s2
 				mem32[t1] = t0
-				// @loc uiml.hydro:713
+				// @loc uiml.hydro:728
 				r_s3:32 += 1
 			end
-			// @loc uiml.hydro:716
+			// @loc uiml.hydro:731
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
 			if t0 >=u t1 then
@@ -4759,10 +4846,10 @@ parse_open_tag:
 				goto .L148
 			end
 			.L149:
-			// @loc uiml.hydro:717
+			// @loc uiml.hydro:732
 			t0 = 5
 			mem32[r_s0 + 32] = t0
-			// @loc uiml.hydro:718
+			// @loc uiml.hydro:733
 			movi @t0, 18446744073709551615
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -4770,12 +4857,12 @@ parse_open_tag:
 			r0 = mem64[stack + frame.e0]
 			goto .L129
 			.L148:
-			// @loc uiml.hydro:720
+			// @loc uiml.hydro:735
 			a0 := r_s0
 			invoke advance
 			t0 := r0
 			t0 = zext8(t0)
-			// @loc uiml.hydro:721
+			// @loc uiml.hydro:736
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
 			if t0 >=u t1 then
@@ -4791,10 +4878,10 @@ parse_open_tag:
 				goto .L150
 			end
 			.L151:
-			// @loc uiml.hydro:722
+			// @loc uiml.hydro:737
 			t0 = 9
 			mem32[r_s0 + 32] = t0
-			// @loc uiml.hydro:723
+			// @loc uiml.hydro:738
 			movi @t0, 18446744073709551615
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -4802,17 +4889,17 @@ parse_open_tag:
 			r0 = mem64[stack + frame.e0]
 			goto .L129
 			.L150:
-			// @loc uiml.hydro:725
+			// @loc uiml.hydro:740
 			a0 := r_s0
 			invoke parse_attr_value
 			t0:32 := r0:32
 			r_s1 := t0
 			t0:32 := r1:32
 			r_s2 := t0
-			// @loc uiml.hydro:726
+			// @loc uiml.hydro:741
 			t0 = mem32[r_s0 + 32]
 			if t0 ~= 0 then
-				// @loc uiml.hydro:727
+				// @loc uiml.hydro:742
 				movi @t0, 18446744073709551615
 				mem64[stack + frame.e0] = t0
 				t0 = 0
@@ -4820,7 +4907,7 @@ parse_open_tag:
 				r0 = mem64[stack + frame.e0]
 				goto .L129
 			end
-			// @loc uiml.hydro:729
+			// @loc uiml.hydro:744
 			a0 := r_s0
 			a1 = mem64[stack + frame.l6]
 			a2 = mem64[stack + frame.l13]
@@ -4846,7 +4933,7 @@ parse_open_tag:
 			if t0 ~= 0 then
 				goto .L152
 			end
-			// @loc uiml.hydro:730
+			// @loc uiml.hydro:745
 			movi @t0, 18446744073709551615
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -4856,10 +4943,10 @@ parse_open_tag:
 			.L152:
 			goto .L131
 			.L132:
-			// @loc uiml.hydro:734
+			// @loc uiml.hydro:749
 			t0 = 7
 			mem32[r_s0 + 32] = t0
-			// @loc uiml.hydro:735
+			// @loc uiml.hydro:750
 			movi @t0, 18446744073709551615
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -4870,18 +4957,18 @@ parse_open_tag:
 		ret
 	end
 
-// @hydro-local parse_text_run p *Parser uiml.hydro 739 1 0 0 8 7
-// @hydro-local parse_text_run parent_id i32 uiml.hydro 739 0 0 16 4 3
-// @hydro-local parse_text_run start_off u32 uiml.hydro 740 0 0 24 4 2
-// @hydro-local parse_text_run has_non_ws bool uiml.hydro 741 1 3 0 1 6
-// @hydro-local parse_text_run c u8 uiml.hydro 743 1 1 0 1 6
-// @hydro-local parse_text_run dec u8 uiml.hydro 749 1 2 0 1 6
-// @hydro-local parse_text_run ok bool uiml.hydro 749 1 4 0 1 6
-// @hydro-local parse_text_run parent *types.Node uiml.hydro 778 1 3 0 8 6
-// @hydro-local parse_text_run end_off u32 uiml.hydro 786 1 2 0 4 6
-// @hydro-local parse_text_run lo u32 uiml.hydro 787 1 1 0 4 6
-// @hydro-local parse_text_run hi u32 uiml.hydro 788 1 2 0 4 6
-// @loc uiml.hydro:739
+// @hydro-local parse_text_run p *Parser uiml.hydro 754 1 0 0 8 7
+// @hydro-local parse_text_run parent_id i32 uiml.hydro 754 0 0 16 4 3
+// @hydro-local parse_text_run start_off u32 uiml.hydro 755 0 0 24 4 2
+// @hydro-local parse_text_run has_non_ws bool uiml.hydro 756 1 3 0 1 6
+// @hydro-local parse_text_run c u8 uiml.hydro 758 1 1 0 1 6
+// @hydro-local parse_text_run dec u8 uiml.hydro 764 1 2 0 1 6
+// @hydro-local parse_text_run ok bool uiml.hydro 764 1 4 0 1 6
+// @hydro-local parse_text_run parent *types.Node uiml.hydro 793 1 3 0 8 6
+// @hydro-local parse_text_run end_off u32 uiml.hydro 801 1 2 0 4 6
+// @hydro-local parse_text_run lo u32 uiml.hydro 802 1 1 0 4 6
+// @hydro-local parse_text_run hi u32 uiml.hydro 803 1 2 0 4 6
+// @loc uiml.hydro:754
 align 4
 parse_text_run:
 	do
@@ -4894,13 +4981,13 @@ parse_text_run:
 			t0 := a1
 			t0 = sext32(t0)
 			mem64[stack + frame.l1] = t0
-			// @loc uiml.hydro:740
+			// @loc uiml.hydro:755
 			t0 = mem64[r_s0 + 40]
 			t0 = mem32[t0 + 28]
 			mem64[stack + frame.l2] = t0
-			// @loc uiml.hydro:741
+			// @loc uiml.hydro:756
 			r_s3 = 0
-			// @loc uiml.hydro:742
+			// @loc uiml.hydro:757
 			.L154:
 			t0 = mem64[r_s0 + 16]
 			t1 = mem64[r_s0 + 8]
@@ -4916,7 +5003,7 @@ parse_text_run:
 			if t0 == 60 then
 				goto .L155
 			end
-			// @loc uiml.hydro:743
+			// @loc uiml.hydro:758
 			t0 = mem64[r_s0]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[r_s0 + 16]
@@ -4924,33 +5011,33 @@ parse_text_run:
 			t0 += t1
 			t0 = mem8[t0]
 			r_s1 := t0
-			// @loc uiml.hydro:744
+			// @loc uiml.hydro:759
 			if r_s1 == 13 then
-				// @loc uiml.hydro:745
+				// @loc uiml.hydro:760
 				t0 = 4
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:746
+				// @loc uiml.hydro:761
 				r0 = 0
 				goto .L153
 			end
-			// @loc uiml.hydro:748
+			// @loc uiml.hydro:763
 			if r_s1 == 38 then
-				// @loc uiml.hydro:749
+				// @loc uiml.hydro:764
 				a0 := r_s0
 				invoke decode_entity
 				t0 := r0
 				t0 = zext8(t0)
 				r_s2 := t0
 				r_s4 := r1
-				// @loc uiml.hydro:750
+				// @loc uiml.hydro:765
 				if r_s4 ~= 0 then
 					goto .L156
 				end
-				// @loc uiml.hydro:751
+				// @loc uiml.hydro:766
 				r0 = 0
 				goto .L153
 				.L156:
-				// @loc uiml.hydro:753
+				// @loc uiml.hydro:768
 				if r_s2 == 32 then
 					goto .L157
 				end
@@ -4960,10 +5047,10 @@ parse_text_run:
 				if r_s2 == 10 then
 					goto .L157
 				end
-				// @loc uiml.hydro:754
+				// @loc uiml.hydro:769
 				r_s3 = 1
 				.L157:
-				// @loc uiml.hydro:756
+				// @loc uiml.hydro:771
 				t0 = mem64[r_s0 + 40]
 				mem64[stack + frame.e0] = t0
 				t0 = mem32[t0 + 28]
@@ -4998,15 +5085,15 @@ parse_text_run:
 				if t0 ~= 0 then
 					goto .L158
 				end
-				// @loc uiml.hydro:757
+				// @loc uiml.hydro:772
 				t0 = 17
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:758
+				// @loc uiml.hydro:773
 				r0 = 0
 				goto .L153
 				.L158:
 			else
-				// @loc uiml.hydro:761
+				// @loc uiml.hydro:776
 				t0 = mem64[r_s0]
 				mem64[stack + frame.e1] = t0
 				t0 = mem64[r_s0 + 16]
@@ -5031,7 +5118,7 @@ parse_text_run:
 				end
 				t0 = mem64[stack + frame.e0]
 				.L160:
-				// @loc uiml.hydro:762
+				// @loc uiml.hydro:777
 				if r_s1 == 32 then
 					goto .L161
 				end
@@ -5041,10 +5128,10 @@ parse_text_run:
 				if r_s1 == 10 then
 					goto .L161
 				end
-				// @loc uiml.hydro:763
+				// @loc uiml.hydro:778
 				r_s3 = 1
 				.L161:
-				// @loc uiml.hydro:765
+				// @loc uiml.hydro:780
 				t0 = mem64[r_s0 + 40]
 				mem64[stack + frame.e0] = t0
 				t0 = mem32[t0 + 28]
@@ -5079,38 +5166,38 @@ parse_text_run:
 				if t0 ~= 0 then
 					goto .L162
 				end
-				// @loc uiml.hydro:766
+				// @loc uiml.hydro:781
 				t0 = 17
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:767
+				// @loc uiml.hydro:782
 				r0 = 0
 				goto .L153
 				.L162:
 			end
 			goto .L154
 			.L155:
-			// @loc uiml.hydro:772
+			// @loc uiml.hydro:787
 			if r_s3 ~= 0 then
 				goto .L164
 			end
-			// @loc uiml.hydro:774
+			// @loc uiml.hydro:789
 			t0 = mem64[r_s0 + 40]
 			t0 += 28
 			t1 := t0
 			t0 = mem64[stack + frame.l2]
 			mem32[t1] = t0
-			// @loc uiml.hydro:775
+			// @loc uiml.hydro:790
 			r0 = 1
 			goto .L153
 			.L164:
-			// @loc uiml.hydro:778
+			// @loc uiml.hydro:793
 			t0 = mem64[r_s0 + 40]
 			a0 := t0
 			a1 = mem64[stack + frame.l1]
 			invoke types.node_ptr
 			t0 := r0
 			r_s3 := t0
-			// @loc uiml.hydro:779
+			// @loc uiml.hydro:794
 			t0 = mem8[r_s3 + 24]
 			mem64[stack + frame.e0] = t0
 			if t0 == 20 then
@@ -5145,27 +5232,27 @@ parse_text_run:
 			if t0 ~= 0 then
 				goto .L165
 			end
-			// @loc uiml.hydro:780
+			// @loc uiml.hydro:795
 			t0 = mem64[r_s0 + 40]
 			t0 += 28
 			t1 := t0
 			t0 = mem64[stack + frame.l2]
 			mem32[t1] = t0
-			// @loc uiml.hydro:781
+			// @loc uiml.hydro:796
 			t0 = 12
 			mem32[r_s0 + 32] = t0
-			// @loc uiml.hydro:782
+			// @loc uiml.hydro:797
 			r0 = 0
 			goto .L153
 			.L165:
-			// @loc uiml.hydro:786
+			// @loc uiml.hydro:801
 			t0 = mem64[r_s0 + 40]
 			t0 = mem32[t0 + 28]
 			r_s2 := t0
-			// @loc uiml.hydro:787
+			// @loc uiml.hydro:802
 			r_s1 = mem64[stack + frame.l2]
-			// @loc uiml.hydro:788
-			// @loc uiml.hydro:789
+			// @loc uiml.hydro:803
+			// @loc uiml.hydro:804
 			.L171:
 			if r_s1 >=u r_s2 then
 				goto .L172
@@ -5190,11 +5277,11 @@ parse_text_run:
 				goto .L172
 			end
 			.L173:
-			// @loc uiml.hydro:790
+			// @loc uiml.hydro:805
 			r_s1:32 += 1
 			goto .L171
 			.L172:
-			// @loc uiml.hydro:792
+			// @loc uiml.hydro:807
 			.L174:
 			if r_s2 <=u r_s1 then
 				goto .L175
@@ -5220,17 +5307,17 @@ parse_text_run:
 				goto .L175
 			end
 			.L176:
-			// @loc uiml.hydro:793
+			// @loc uiml.hydro:808
 			r_s2:32 -= 1
 			goto .L174
 			.L175:
-			// @loc uiml.hydro:795
+			// @loc uiml.hydro:810
 			t0 := r_s3
 			t0 += 76
 			t1 := t0
 			t0 := r_s1
 			mem32[t1] = t0
-			// @loc uiml.hydro:796
+			// @loc uiml.hydro:811
 			t0 := r_s3
 			t0 += 76
 			t0 += 4
@@ -5239,39 +5326,39 @@ parse_text_run:
 			t0:32 -= r_s1:32
 			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
-			// @loc uiml.hydro:797
+			// @loc uiml.hydro:812
 			r0 = 1
 			.L153:
 		end
 		ret
 	end
 
-// @hydro-local parse tree *types.Tree uiml.hydro 801 1 0 0 8 7
-// @hydro-local parse src const*u8 uiml.hydro 801 1 3 0 8 7
-// @hydro-local parse src_len u64 uiml.hydro 801 1 4 0 8 7
-// @hydro-local parse out_diag *types.Diagnostic uiml.hydro 801 1 2 0 8 7
-// @hydro-local parse si u32 uiml.hydro 870 1 1 0 4 4
-// @hydro-local parse ci u32 uiml.hydro 875 1 1 0 4 4
-// @hydro-local parse gi u32 uiml.hydro 880 1 1 0 4 4
-// @hydro-local parse pi u32 uiml.hydro 887 1 1 0 4 4
-// @hydro-local parse p Parser uiml.hydro 894 0 0 56 48 2
-// @hydro-local parse open_nodes [32]i32 uiml.hydro 923 0 0 104 128 2
-// @hydro-local parse open_tags [32]types.Tag uiml.hydro 924 0 0 232 32 2
-// @hydro-local parse depth u32 uiml.hydro 925 1 1 0 4 6
-// @hydro-local parse root_id i32 uiml.hydro 927 0 0 24 4 2
-// @hydro-local parse root_self bool uiml.hydro 927 1 3 0 1 6
-// @hydro-local parse rn *types.Node uiml.hydro 943 1 3 0 8 6
-// @hydro-local parse c u8 uiml.hydro 954 1 3 0 1 6
-// @hydro-local parse ct_start u64 uiml.hydro 971 1 4 0 8 6
-// @hydro-local parse ct_len u64 uiml.hydro 971 1 3 0 8 6
-// @hydro-local parse ct_ptr const*u8 uiml.hydro 976 1 4 0 8 6
-// @hydro-local parse ctag types.Tag uiml.hydro 977 1 3 0 1 6
-// @hydro-local parse cur_parent i32 uiml.hydro 995 0 0 32 4 2
-// @hydro-local parse cid i32 uiml.hydro 1004 0 0 40 4 2
-// @hydro-local parse cself bool uiml.hydro 1004 1 3 0 1 6
-// @hydro-local parse cn *types.Node uiml.hydro 1009 1 3 0 8 6
-// @hydro-local parse cur_parent i32 uiml.hydro 1015 0 0 48 4 2
-// @loc uiml.hydro:801
+// @hydro-local parse tree *types.Tree uiml.hydro 816 1 0 0 8 7
+// @hydro-local parse src const*u8 uiml.hydro 816 1 3 0 8 7
+// @hydro-local parse src_len u64 uiml.hydro 816 1 4 0 8 7
+// @hydro-local parse out_diag *types.Diagnostic uiml.hydro 816 1 2 0 8 7
+// @hydro-local parse si u32 uiml.hydro 887 1 1 0 4 4
+// @hydro-local parse ci u32 uiml.hydro 892 1 1 0 4 4
+// @hydro-local parse gi u32 uiml.hydro 897 1 1 0 4 4
+// @hydro-local parse pi u32 uiml.hydro 904 1 1 0 4 4
+// @hydro-local parse p Parser uiml.hydro 911 0 0 56 48 2
+// @hydro-local parse open_nodes [32]i32 uiml.hydro 940 0 0 104 128 2
+// @hydro-local parse open_tags [32]types.Tag uiml.hydro 941 0 0 232 32 2
+// @hydro-local parse depth u32 uiml.hydro 942 1 1 0 4 6
+// @hydro-local parse root_id i32 uiml.hydro 944 0 0 24 4 2
+// @hydro-local parse root_self bool uiml.hydro 944 1 3 0 1 6
+// @hydro-local parse rn *types.Node uiml.hydro 960 1 3 0 8 6
+// @hydro-local parse c u8 uiml.hydro 971 1 3 0 1 6
+// @hydro-local parse ct_start u64 uiml.hydro 988 1 4 0 8 6
+// @hydro-local parse ct_len u64 uiml.hydro 988 1 3 0 8 6
+// @hydro-local parse ct_ptr const*u8 uiml.hydro 993 1 4 0 8 6
+// @hydro-local parse ctag types.Tag uiml.hydro 994 1 3 0 1 6
+// @hydro-local parse cur_parent i32 uiml.hydro 1012 0 0 32 4 2
+// @hydro-local parse cid i32 uiml.hydro 1021 0 0 40 4 2
+// @hydro-local parse cself bool uiml.hydro 1021 1 3 0 1 6
+// @hydro-local parse cn *types.Node uiml.hydro 1026 1 3 0 8 6
+// @hydro-local parse cur_parent i32 uiml.hydro 1032 0 0 48 4 2
+// @loc uiml.hydro:816
 align 4
 parse:
 	do
@@ -5284,7 +5371,7 @@ parse:
 			r_s3 := a1
 			r_s4 := a2
 			r_s2 := a3
-			// @loc uiml.hydro:802
+			// @loc uiml.hydro:817
 			t0 := r_s0
 			if t0 == 0 then
 				goto .L179
@@ -5294,54 +5381,54 @@ parse:
 				goto .L178
 			end
 			.L179:
-			// @loc uiml.hydro:803
+			// @loc uiml.hydro:818
 			r0 = 1
 			goto .L177
 			.L178:
-			// @loc uiml.hydro:805
+			// @loc uiml.hydro:820
 			t0 := r_s2
 			if t0 ~= 0 then
-				// @loc uiml.hydro:806
+				// @loc uiml.hydro:821
 				t0 = 0
 				mem32[r_s2] = t0
-				// @loc uiml.hydro:807
+				// @loc uiml.hydro:822
 				t0 = 1
 				mem32[r_s2 + 4] = t0
-				// @loc uiml.hydro:808
+				// @loc uiml.hydro:823
 				t0 = 1
 				mem32[r_s2 + 8] = t0
-				// @loc uiml.hydro:809
+				// @loc uiml.hydro:824
 				t0 = 0
 				mem32[r_s2 + 12] = t0
 			end
-			// @loc uiml.hydro:811
+			// @loc uiml.hydro:826
 			if r_s4 == 0 then
-				// @loc uiml.hydro:812
+				// @loc uiml.hydro:827
 				t0 := r_s2
 				if t0 ~= 0 then
-					// @loc uiml.hydro:813
+					// @loc uiml.hydro:828
 					t0 = 5
 					mem32[r_s2] = t0
 				end
-				// @loc uiml.hydro:815
+				// @loc uiml.hydro:830
 				r0 = 5
 				goto .L177
 			end
-			// @loc uiml.hydro:817
+			// @loc uiml.hydro:832
 			movi @t0, 262144
 			if r_s4 >u t0 then
-				// @loc uiml.hydro:818
+				// @loc uiml.hydro:833
 				t0 := r_s2
 				if t0 ~= 0 then
-					// @loc uiml.hydro:819
+					// @loc uiml.hydro:834
 					t0 = 2
 					mem32[r_s2] = t0
 				end
-				// @loc uiml.hydro:821
+				// @loc uiml.hydro:836
 				r0 = 2
 				goto .L177
 			end
-			// @loc uiml.hydro:825
+			// @loc uiml.hydro:840
 			if r_s4 <u 3 then
 				goto .L180
 			end
@@ -5357,177 +5444,183 @@ parse:
 			if t0 ~= 191 then
 				goto .L180
 			end
-			// @loc uiml.hydro:826
+			// @loc uiml.hydro:841
 			t0 := r_s2
 			if t0 ~= 0 then
-				// @loc uiml.hydro:827
+				// @loc uiml.hydro:842
 				t0 = 3
 				mem32[r_s2] = t0
 			end
-			// @loc uiml.hydro:829
+			// @loc uiml.hydro:844
 			r0 = 3
 			goto .L177
 			.L180:
-			// @loc uiml.hydro:833
-			t0 = 0
-			mem32[r_s0 + 12] = t0
-			// @loc uiml.hydro:834
-			t0 = 0
-			mem32[r_s0 + 28] = t0
-			// @loc uiml.hydro:835
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 32] = t0
-			// @loc uiml.hydro:836
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 36] = t0
-			// @loc uiml.hydro:837
-			movi @t0, 18446744073709551615
-			mem8[r_s0 + 131] = t0
-			// @loc uiml.hydro:838
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 132] = t0
-			// @loc uiml.hydro:839
-			t0 = 0
-			mem8[r_s0 + 136] = t0
-			// @loc uiml.hydro:840
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 40] = t0
-			// @loc uiml.hydro:841
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 44] = t0
-			// @loc uiml.hydro:842
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 48] = t0
-			// @loc uiml.hydro:843
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 52] = t0
-			// @loc uiml.hydro:844
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 56] = t0
-			// @loc uiml.hydro:845
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 9424] = t0
-			// @loc uiml.hydro:846
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 9428] = t0
-			// @loc uiml.hydro:847
-			movi @t0, 18446744073709551615
-			mem32[r_s0 + 60] = t0
 			// @loc uiml.hydro:848
 			t0 = 0
-			mem32[r_s0 + 64] = t0
+			mem32[r_s0 + 12] = t0
 			// @loc uiml.hydro:849
 			t0 = 0
-			mem8[r_s0 + 128] = t0
+			mem32[r_s0 + 28] = t0
 			// @loc uiml.hydro:850
-			t0 = 0
-			mem8[r_s0 + 127] = t0
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 32] = t0
 			// @loc uiml.hydro:851
-			t0 = 0
-			mem8[r_s0 + 129] = t0
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 36] = t0
 			// @loc uiml.hydro:852
 			movi @t0, 18446744073709551615
-			mem32[r_s0 + 68] = t0
+			mem8[r_s0 + 131] = t0
 			// @loc uiml.hydro:853
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 132] = t0
+			// @loc uiml.hydro:854
+			t0 = 0
+			mem8[r_s0 + 136] = t0
+			// @loc uiml.hydro:855
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 40] = t0
+			// @loc uiml.hydro:856
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 44] = t0
+			// @loc uiml.hydro:857
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 48] = t0
+			// @loc uiml.hydro:858
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 52] = t0
+			// @loc uiml.hydro:859
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 56] = t0
+			// @loc uiml.hydro:860
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 9424] = t0
+			// @loc uiml.hydro:861
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 9428] = t0
+			// @loc uiml.hydro:862
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 60] = t0
+			// @loc uiml.hydro:863
+			t0 = 0
+			mem32[r_s0 + 64] = t0
+			// @loc uiml.hydro:864
+			t0 = 0
+			mem32[r_s0 + 12544] = t0
+			// @loc uiml.hydro:865
+			t0 = 0
+			mem8[r_s0 + 128] = t0
+			// @loc uiml.hydro:866
+			t0 = 0
+			mem8[r_s0 + 127] = t0
+			// @loc uiml.hydro:867
+			t0 = 0
+			mem8[r_s0 + 129] = t0
+			// @loc uiml.hydro:868
+			movi @t0, 18446744073709551615
+			mem32[r_s0 + 68] = t0
+			// @loc uiml.hydro:869
 			t0 = 0
 			mem64[r_s0 + 152] = t0
-			// @loc uiml.hydro:854
+			// @loc uiml.hydro:870
 			t0 := r_s0
 			t0 += 496
 			t1 := t0
 			t0 = 0
 			mem8[t1] = t0
-			// @loc uiml.hydro:855
+			// @loc uiml.hydro:871
 			t0 := r_s0
 			t0 += 496
 			t0 += 8
 			t1 := t0
 			movi @t0, 18446744073709551615
 			mem32[t1] = t0
-			// @loc uiml.hydro:856
+			// @loc uiml.hydro:872
 			t0 := r_s0
 			t0 += 3672
 			t1 := t0
 			t0 = 0
 			mem8[t1] = t0
-			// @loc uiml.hydro:857
+			// @loc uiml.hydro:873
 			t0 := r_s0
 			t0 += 3672
 			t0 += 4
 			t1 := t0
 			movi @t0, 18446744073709551615
 			mem32[t1] = t0
-			// @loc uiml.hydro:858
+			// @loc uiml.hydro:874
 			t0 := r_s0
 			t0 += 3672
 			t0 += 8
 			t1 := t0
 			movi @t0, 18446744073709551615
 			mem32[t1] = t0
-			// @loc uiml.hydro:859
+			// @loc uiml.hydro:875
 			t0 := r_s0
 			t0 += 3776
 			t1 := t0
 			t0 = 0
 			mem8[t1] = t0
-			// @loc uiml.hydro:860
+			// @loc uiml.hydro:876
 			t0 := r_s0
 			t1 = 4312
 			t0 += t1
 			t1 := t0
 			t0 = 0
 			mem8[t1] = t0
-			// @loc uiml.hydro:861
+			// @loc uiml.hydro:877
 			t0 = 0
 			mem32[r_s0 + 11644] = t0
-			// @loc uiml.hydro:862
+			// @loc uiml.hydro:878
+			t0 = 0
+			mem32[r_s0 + 12548] = t0
+			// @loc uiml.hydro:879
 			t0 := r_s0
 			t1 = 10452
 			t0 += t1
 			t1 := t0
 			t0 = 0
 			mem16[t1] = t0
-			// @loc uiml.hydro:863
+			// @loc uiml.hydro:880
 			t0 := r_s0
 			t1 = 10454
 			t0 += t1
 			t1 := t0
 			t0 = 0
 			mem16[t1] = t0
-			// @loc uiml.hydro:864
+			// @loc uiml.hydro:881
 			t0 := r_s0
 			t0 += 160
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:865
+			// @loc uiml.hydro:882
 			t0 := r_s0
 			t0 += 160
 			t0 += 4
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:866
+			// @loc uiml.hydro:883
 			t0 := r_s0
 			t0 += 464
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:867
+			// @loc uiml.hydro:884
 			t0 := r_s0
 			t0 += 464
 			t0 += 4
 			t1 := t0
 			movi @t0, 18446744073709551615
 			mem32[t1] = t0
-			// @loc uiml.hydro:868
+			// @loc uiml.hydro:885
 			t0 := r_s0
 			t0 += 464
 			t0 += 16
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:869
+			// @loc uiml.hydro:886
 			t0 := r_s0
 			t0 += 464
 			t0 += 16
@@ -5535,14 +5628,14 @@ parse:
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:870
+			// @loc uiml.hydro:887
 			t0 = 0
 			r_s1 := t0
 			.L181:
 			if r_s1 >=u 4 then
 				goto .L183
 			end
-			// @loc uiml.hydro:871
+			// @loc uiml.hydro:888
 			t0 := r_s0
 			t1 = 9536
 			t0 += t1
@@ -5555,7 +5648,7 @@ parse:
 			t1 := t0
 			movi @t0, 18446744073709551615
 			mem32[t1] = t0
-			// @loc uiml.hydro:872
+			// @loc uiml.hydro:889
 			t0 := r_s0
 			t1 = 9536
 			t0 += t1
@@ -5569,7 +5662,7 @@ parse:
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:873
+			// @loc uiml.hydro:890
 			t0 := r_s0
 			t1 = 9536
 			t0 += t1
@@ -5588,14 +5681,14 @@ parse:
 			r_s1:32 += 1
 			goto .L181
 			.L183:
-			// @loc uiml.hydro:875
+			// @loc uiml.hydro:892
 			t0 = 0
 			r_s1 := t0
 			.L184:
 			if r_s1 >=u 16 then
 				goto .L186
 			end
-			// @loc uiml.hydro:876
+			// @loc uiml.hydro:893
 			t0 := r_s0
 			t1 = 9760
 			t0 += t1
@@ -5608,7 +5701,7 @@ parse:
 			t1 := t0
 			movi @t0, 18446744073709551615
 			mem32[t1] = t0
-			// @loc uiml.hydro:877
+			// @loc uiml.hydro:894
 			t0 := r_s0
 			t1 = 9760
 			t0 += t1
@@ -5627,10 +5720,10 @@ parse:
 			r_s1:32 += 1
 			goto .L184
 			.L186:
-			// @loc uiml.hydro:879
+			// @loc uiml.hydro:896
 			t0 = mem64[r_s0 + 9392]
 			if t0 ~= 0 then
-				// @loc uiml.hydro:880
+				// @loc uiml.hydro:897
 				t0 = 0
 				r_s1 := t0
 				t0 = mem32[r_s0 + 9400]
@@ -5640,7 +5733,7 @@ parse:
 				if r_s1 >=u t1 then
 					goto .L189
 				end
-				// @loc uiml.hydro:881
+				// @loc uiml.hydro:898
 				t0 = mem64[r_s0 + 9392]
 				mem64[stack + frame.e1] = t0
 				t0 := r_s1
@@ -5651,7 +5744,7 @@ parse:
 				t1 := t0
 				movi @t0, 18446744073709551615
 				mem32[t1] = t0
-				// @loc uiml.hydro:882
+				// @loc uiml.hydro:899
 				t0 = mem64[r_s0 + 9392]
 				mem64[stack + frame.e1] = t0
 				t0 := r_s1
@@ -5663,7 +5756,7 @@ parse:
 				t1 := t0
 				t0 = 0
 				mem32[t1] = t0
-				// @loc uiml.hydro:883
+				// @loc uiml.hydro:900
 				t0 = mem64[r_s0 + 9392]
 				mem64[stack + frame.e1] = t0
 				t0 := r_s1
@@ -5680,10 +5773,10 @@ parse:
 				goto .L187
 				.L189:
 			end
-			// @loc uiml.hydro:886
+			// @loc uiml.hydro:903
 			t0 = mem64[r_s0 + 10400]
 			if t0 ~= 0 then
-				// @loc uiml.hydro:887
+				// @loc uiml.hydro:904
 				t0 = 0
 				r_s1 := t0
 				t0 = mem32[r_s0 + 10408]
@@ -5693,7 +5786,7 @@ parse:
 				if r_s1 >=u t1 then
 					goto .L192
 				end
-				// @loc uiml.hydro:888
+				// @loc uiml.hydro:905
 				t0 = mem64[r_s0 + 10400]
 				mem64[stack + frame.e1] = t0
 				t0 := r_s1
@@ -5709,55 +5802,55 @@ parse:
 				goto .L190
 				.L192:
 			end
-			// @loc uiml.hydro:891
+			// @loc uiml.hydro:908
 			t0 = 1
 			mem32[r_s0 + 200] = t0
-			// @loc uiml.hydro:892
+			// @loc uiml.hydro:909
 			t0 = 0
 			mem32[r_s0 + 204] = t0
-			// @loc uiml.hydro:894
-			// @loc uiml.hydro:895
+			// @loc uiml.hydro:911
+			// @loc uiml.hydro:912
 			addr_stack @t0, frame.l8
 			t1 := t0
 			t0 := r_s3
 			mem64[t1] = t0
-			// @loc uiml.hydro:896
+			// @loc uiml.hydro:913
 			addr_stack @t0, frame.l8
 			t0 += 8
 			t1 := t0
 			t0 := r_s4
 			mem64[t1] = t0
-			// @loc uiml.hydro:897
+			// @loc uiml.hydro:914
 			addr_stack @t0, frame.l8
 			t0 += 16
 			t1 := t0
 			t0 = 0
 			mem64[t1] = t0
-			// @loc uiml.hydro:898
+			// @loc uiml.hydro:915
 			addr_stack @t0, frame.l8
 			t0 += 24
 			t1 := t0
 			t0 = 1
 			mem32[t1] = t0
-			// @loc uiml.hydro:899
+			// @loc uiml.hydro:916
 			addr_stack @t0, frame.l8
 			t0 += 28
 			t1 := t0
 			t0 = 1
 			mem32[t1] = t0
-			// @loc uiml.hydro:900
+			// @loc uiml.hydro:917
 			addr_stack @t0, frame.l8
 			t0 += 32
 			t1 := t0
 			t0 = 0
 			mem32[t1] = t0
-			// @loc uiml.hydro:901
+			// @loc uiml.hydro:918
 			addr_stack @t0, frame.l8
 			t0 += 40
 			t1 := t0
 			t0 := r_s0
 			mem64[t1] = t0
-			// @loc uiml.hydro:903
+			// @loc uiml.hydro:920
 			addr_stack @t0, frame.l8
 			a0 := t0
 			invoke skip_ws_and_comments
@@ -5765,29 +5858,29 @@ parse:
 			if t0 ~= 0 then
 				goto .L193
 			end
-			// @loc uiml.hydro:904
+			// @loc uiml.hydro:921
 			t0 := r_s2
 			if t0 ~= 0 then
-				// @loc uiml.hydro:905
+				// @loc uiml.hydro:922
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 32]
 				mem32[r_s2] = t0
-				// @loc uiml.hydro:906
+				// @loc uiml.hydro:923
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 24]
 				mem32[r_s2 + 4] = t0
-				// @loc uiml.hydro:907
+				// @loc uiml.hydro:924
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 28]
 				mem32[r_s2 + 8] = t0
 			end
-			// @loc uiml.hydro:909
+			// @loc uiml.hydro:926
 			addr_stack @t0, frame.l8
 			t0 = mem32[t0 + 32]
 			r0 := t0
 			goto .L177
 			.L193:
-			// @loc uiml.hydro:912
+			// @loc uiml.hydro:929
 			addr_stack @t0, frame.l8
 			t0 = mem64[t0 + 16]
 			mem64[stack + frame.e0] = t0
@@ -5810,39 +5903,39 @@ parse:
 				goto .L194
 			end
 			.L195:
-			// @loc uiml.hydro:913
+			// @loc uiml.hydro:930
 			addr_stack @t0, frame.l8
 			t0 += 32
 			t1 := t0
 			t0 = 5
 			mem32[t1] = t0
-			// @loc uiml.hydro:914
+			// @loc uiml.hydro:931
 			t0 := r_s2
 			if t0 ~= 0 then
-				// @loc uiml.hydro:915
+				// @loc uiml.hydro:932
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 32]
 				mem32[r_s2] = t0
-				// @loc uiml.hydro:916
+				// @loc uiml.hydro:933
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 24]
 				mem32[r_s2 + 4] = t0
-				// @loc uiml.hydro:917
+				// @loc uiml.hydro:934
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 28]
 				mem32[r_s2 + 8] = t0
 			end
-			// @loc uiml.hydro:919
+			// @loc uiml.hydro:936
 			addr_stack @t0, frame.l8
 			t0 = mem32[t0 + 32]
 			r0 := t0
 			goto .L177
 			.L194:
-			// @loc uiml.hydro:923
-			// @loc uiml.hydro:924
-			// @loc uiml.hydro:925
+			// @loc uiml.hydro:940
+			// @loc uiml.hydro:941
+			// @loc uiml.hydro:942
 			r_s1 = 0
-			// @loc uiml.hydro:927
+			// @loc uiml.hydro:944
 			addr_stack @t0, frame.l8
 			a0 := t0
 			movi @a1, 18446744073709551615
@@ -5851,58 +5944,58 @@ parse:
 			t0 = sext32(t0)
 			mem64[stack + frame.l12] = t0
 			r_s3 := r1
-			// @loc uiml.hydro:928
+			// @loc uiml.hydro:945
 			addr_stack @t0, frame.l8
 			t0 = mem32[t0 + 32]
 			if t0 ~= 0 then
-				// @loc uiml.hydro:929
+				// @loc uiml.hydro:946
 				movi @t0, 18446744073709551615
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:930
+				// @loc uiml.hydro:947
 				movi @t0, 18446744073709551615
 				mem32[r_s0 + 48] = t0
-				// @loc uiml.hydro:931
+				// @loc uiml.hydro:948
 				t0 = 0
 				mem32[r_s0 + 12] = t0
-				// @loc uiml.hydro:932
+				// @loc uiml.hydro:949
 				t0 = 0
 				mem32[r_s0 + 28] = t0
-				// @loc uiml.hydro:933
+				// @loc uiml.hydro:950
 				movi @t0, 18446744073709551615
 				mem32[r_s0 + 52] = t0
-				// @loc uiml.hydro:934
+				// @loc uiml.hydro:951
 				t0 := r_s2
 				if t0 ~= 0 then
-					// @loc uiml.hydro:935
+					// @loc uiml.hydro:952
 					addr_stack @t0, frame.l8
 					t0 = mem32[t0 + 32]
 					mem32[r_s2] = t0
-					// @loc uiml.hydro:936
+					// @loc uiml.hydro:953
 					addr_stack @t0, frame.l8
 					t0 = mem32[t0 + 24]
 					mem32[r_s2 + 4] = t0
-					// @loc uiml.hydro:937
+					// @loc uiml.hydro:954
 					addr_stack @t0, frame.l8
 					t0 = mem32[t0 + 28]
 					mem32[r_s2 + 8] = t0
 				end
-				// @loc uiml.hydro:939
+				// @loc uiml.hydro:956
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 32]
 				r0 := t0
 				goto .L177
 			end
-			// @loc uiml.hydro:942
+			// @loc uiml.hydro:959
 			if r_s3 ~= 0 then
 				goto .L196
 			end
-			// @loc uiml.hydro:943
+			// @loc uiml.hydro:960
 			a0 := r_s0
 			a1 = mem64[stack + frame.l12]
 			invoke types.node_ptr
 			t0 := r0
 			r_s3 := t0
-			// @loc uiml.hydro:944
+			// @loc uiml.hydro:961
 			addr_stack @t0, frame.l9
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -5912,7 +6005,7 @@ parse:
 			t1 := t0
 			t0 = mem64[stack + frame.l12]
 			mem32[t1] = t0
-			// @loc uiml.hydro:945
+			// @loc uiml.hydro:962
 			addr_stack @t0, frame.l10
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -5921,15 +6014,15 @@ parse:
 			t1 := t0
 			t0 = mem8[r_s3 + 24]
 			mem8[t1] = t0
-			// @loc uiml.hydro:946
+			// @loc uiml.hydro:963
 			r_s1 = 1
 			.L196:
-			// @loc uiml.hydro:949
+			// @loc uiml.hydro:966
 			.L197:
 			if r_s1 <=u 0 then
 				goto .L198
 			end
-			// @loc uiml.hydro:950
+			// @loc uiml.hydro:967
 			addr_stack @t0, frame.l8
 			t0 = mem64[t0 + 16]
 			mem64[stack + frame.e0] = t0
@@ -5938,16 +6031,16 @@ parse:
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
 			if t0 >=u t1 then
-				// @loc uiml.hydro:951
+				// @loc uiml.hydro:968
 				addr_stack @t0, frame.l8
 				t0 += 32
 				t1 := t0
 				t0 = 7
 				mem32[t1] = t0
-				// @loc uiml.hydro:952
+				// @loc uiml.hydro:969
 				goto .L198
 			end
-			// @loc uiml.hydro:954
+			// @loc uiml.hydro:971
 			addr_stack @t0, frame.l8
 			t0 = mem64[t0]
 			mem64[stack + frame.e0] = t0
@@ -5957,20 +6050,20 @@ parse:
 			t0 += t1
 			t0 = mem8[t0]
 			r_s3 := t0
-			// @loc uiml.hydro:955
+			// @loc uiml.hydro:972
 			if r_s3 == 13 then
-				// @loc uiml.hydro:956
+				// @loc uiml.hydro:973
 				addr_stack @t0, frame.l8
 				t0 += 32
 				t1 := t0
 				t0 = 4
 				mem32[t1] = t0
-				// @loc uiml.hydro:957
+				// @loc uiml.hydro:974
 				goto .L198
 			end
-			// @loc uiml.hydro:959
+			// @loc uiml.hydro:976
 			if r_s3 == 60 then
-				// @loc uiml.hydro:961
+				// @loc uiml.hydro:978
 				addr_stack @t0, frame.l8
 				t0 = mem64[t0 + 16]
 				t0 += 3
@@ -6018,7 +6111,7 @@ parse:
 				if t0 ~= 45 then
 					goto .L199
 				end
-				// @loc uiml.hydro:962
+				// @loc uiml.hydro:979
 				addr_stack @t0, frame.l8
 				a0 := t0
 				invoke skip_ws_and_comments
@@ -6026,13 +6119,13 @@ parse:
 				if t0 ~= 0 then
 					goto .L200
 				end
-				// @loc uiml.hydro:963
+				// @loc uiml.hydro:980
 				goto .L198
 				.L200:
-				// @loc uiml.hydro:965
+				// @loc uiml.hydro:982
 				goto .L197
 				.L199:
-				// @loc uiml.hydro:968
+				// @loc uiml.hydro:985
 				addr_stack @t0, frame.l8
 				t0 = mem64[t0 + 16]
 				t0 += 1
@@ -6056,164 +6149,6 @@ parse:
 				if t0 ~= 47 then
 					goto .L201
 				end
-				// @loc uiml.hydro:969
-				addr_stack @t0, frame.l8
-				mem64[stack + frame.e0] = t0
-				t0 = mem64[t0]
-				mem64[stack + frame.e2] = t0
-				t0 = mem64[stack + frame.e0]
-				t0 = mem64[t0 + 16]
-				t1 = mem64[stack + frame.e2]
-				t0 += t1
-				t0 = mem8[t0]
-				mem64[stack + frame.e1] = t0
-				t0 = mem64[stack + frame.e0]
-				t0 += 16
-				mem64[stack + frame.e2] = t0
-				t0 = mem64[t0]
-				t0 += 1
-				t1 = mem64[stack + frame.e2]
-				mem64[t1] = t0
-				t0 = mem64[stack + frame.e1]
-				if t0 == 10 then
-					t0 = mem64[stack + frame.e0]
-					t0 += 24
-					mem64[stack + frame.e2] = t0
-					t0 = mem32[t0]
-					t0:32 += 1
-					t1 = mem64[stack + frame.e2]
-					mem32[t1] = t0
-					t0 = mem64[stack + frame.e0]
-					t0 += 28
-					t1 := t0
-					t0 = 1
-					mem32[t1] = t0
-				else
-					t0 = mem64[stack + frame.e0]
-					t0 += 28
-					mem64[stack + frame.e2] = t0
-					t0 = mem32[t0]
-					t0:32 += 1
-					t1 = mem64[stack + frame.e2]
-					mem32[t1] = t0
-				end
-				t0 = mem64[stack + frame.e1]
-				.L202:
-				// @loc uiml.hydro:970
-				addr_stack @t0, frame.l8
-				mem64[stack + frame.e0] = t0
-				t0 = mem64[t0]
-				mem64[stack + frame.e2] = t0
-				t0 = mem64[stack + frame.e0]
-				t0 = mem64[t0 + 16]
-				t1 = mem64[stack + frame.e2]
-				t0 += t1
-				t0 = mem8[t0]
-				mem64[stack + frame.e1] = t0
-				t0 = mem64[stack + frame.e0]
-				t0 += 16
-				mem64[stack + frame.e2] = t0
-				t0 = mem64[t0]
-				t0 += 1
-				t1 = mem64[stack + frame.e2]
-				mem64[t1] = t0
-				t0 = mem64[stack + frame.e1]
-				if t0 == 10 then
-					t0 = mem64[stack + frame.e0]
-					t0 += 24
-					mem64[stack + frame.e2] = t0
-					t0 = mem32[t0]
-					t0:32 += 1
-					t1 = mem64[stack + frame.e2]
-					mem32[t1] = t0
-					t0 = mem64[stack + frame.e0]
-					t0 += 28
-					t1 := t0
-					t0 = 1
-					mem32[t1] = t0
-				else
-					t0 = mem64[stack + frame.e0]
-					t0 += 28
-					mem64[stack + frame.e2] = t0
-					t0 = mem32[t0]
-					t0:32 += 1
-					t1 = mem64[stack + frame.e2]
-					mem32[t1] = t0
-				end
-				t0 = mem64[stack + frame.e1]
-				.L203:
-				// @loc uiml.hydro:971
-				addr_stack @t0, frame.l8
-				a0 := t0
-				invoke parse_ident
-				r_s4 := r0
-				r_s3 := r1
-				// @loc uiml.hydro:972
-				if r_s3 == 0 then
-					// @loc uiml.hydro:973
-					addr_stack @t0, frame.l8
-					t0 += 32
-					t1 := t0
-					t0 = 5
-					mem32[t1] = t0
-					// @loc uiml.hydro:974
-					goto .L198
-				end
-				// @loc uiml.hydro:976
-				addr_stack @t0, frame.l8
-				t0 = mem64[t0]
-				t0 += r_s4
-				r_s4 := t0
-				// @loc uiml.hydro:977
-				a0 := r_s4
-				a1 := r_s3
-				invoke types.lookup_tag
-				t0 := r0
-				t0 = zext8(t0)
-				r_s3 := t0
-				// @loc uiml.hydro:978
-				if r_s3 == 0 then
-					// @loc uiml.hydro:979
-					addr_stack @t0, frame.l8
-					t0 += 32
-					t1 := t0
-					t0 = 6
-					mem32[t1] = t0
-					// @loc uiml.hydro:980
-					goto .L198
-				end
-				// @loc uiml.hydro:982
-				addr_stack @t0, frame.l8
-				t0 = mem64[t0 + 16]
-				mem64[stack + frame.e0] = t0
-				addr_stack @t0, frame.l8
-				t0 = mem64[t0 + 8]
-				t1 := t0
-				t0 = mem64[stack + frame.e0]
-				if t0 >=u t1 then
-					goto .L205
-				end
-				addr_stack @t0, frame.l8
-				t0 = mem64[t0]
-				mem64[stack + frame.e0] = t0
-				addr_stack @t0, frame.l8
-				t0 = mem64[t0 + 16]
-				t1 = mem64[stack + frame.e0]
-				t0 += t1
-				t0 = mem8[t0]
-				if t0 == 62 then
-					goto .L204
-				end
-				.L205:
-				// @loc uiml.hydro:983
-				addr_stack @t0, frame.l8
-				t0 += 32
-				t1 := t0
-				t0 = 5
-				mem32[t1] = t0
-				// @loc uiml.hydro:984
-				goto .L198
-				.L204:
 				// @loc uiml.hydro:986
 				addr_stack @t0, frame.l8
 				mem64[stack + frame.e0] = t0
@@ -6256,60 +6191,218 @@ parse:
 					mem32[t1] = t0
 				end
 				t0 = mem64[stack + frame.e1]
-				.L206:
+				.L202:
 				// @loc uiml.hydro:987
-				t0 := r_s1
-				t0:32 -= 1
-				addr_stack @t1, frame.l10
-				t0 = mem8[t1 + t0]
-				if r_s3 ~= t0 then
-					// @loc uiml.hydro:988
-					addr_stack @t0, frame.l8
-					t0 += 32
-					t1 := t0
-					t0 = 8
+				addr_stack @t0, frame.l8
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[t0]
+				mem64[stack + frame.e2] = t0
+				t0 = mem64[stack + frame.e0]
+				t0 = mem64[t0 + 16]
+				t1 = mem64[stack + frame.e2]
+				t0 += t1
+				t0 = mem8[t0]
+				mem64[stack + frame.e1] = t0
+				t0 = mem64[stack + frame.e0]
+				t0 += 16
+				mem64[stack + frame.e2] = t0
+				t0 = mem64[t0]
+				t0 += 1
+				t1 = mem64[stack + frame.e2]
+				mem64[t1] = t0
+				t0 = mem64[stack + frame.e1]
+				if t0 == 10 then
+					t0 = mem64[stack + frame.e0]
+					t0 += 24
+					mem64[stack + frame.e2] = t0
+					t0 = mem32[t0]
+					t0:32 += 1
+					t1 = mem64[stack + frame.e2]
 					mem32[t1] = t0
-					// @loc uiml.hydro:989
-					goto .L198
+					t0 = mem64[stack + frame.e0]
+					t0 += 28
+					t1 := t0
+					t0 = 1
+					mem32[t1] = t0
+				else
+					t0 = mem64[stack + frame.e0]
+					t0 += 28
+					mem64[stack + frame.e2] = t0
+					t0 = mem32[t0]
+					t0:32 += 1
+					t1 = mem64[stack + frame.e2]
+					mem32[t1] = t0
 				end
-				// @loc uiml.hydro:991
-				r_s1:32 -= 1
-				// @loc uiml.hydro:992
-				goto .L197
-				.L201:
-				// @loc uiml.hydro:995
-				t0 := r_s1
-				t0:32 -= 1
-				addr_stack @t1, frame.l9
-				t0 = smem32[t1 + t0 * 4]
-				mem64[stack + frame.l20] = t0
-				// @loc uiml.hydro:996
-				t0 := r_s1
-				t0:32 -= 1
-				addr_stack @t1, frame.l10
-				t0 = mem8[t1 + t0]
-				if t0 == 25 then
-					// @loc uiml.hydro:997
+				t0 = mem64[stack + frame.e1]
+				.L203:
+				// @loc uiml.hydro:988
+				addr_stack @t0, frame.l8
+				a0 := t0
+				invoke parse_ident
+				r_s4 := r0
+				r_s3 := r1
+				// @loc uiml.hydro:989
+				if r_s3 == 0 then
+					// @loc uiml.hydro:990
 					addr_stack @t0, frame.l8
 					t0 += 32
 					t1 := t0
 					t0 = 5
 					mem32[t1] = t0
-					// @loc uiml.hydro:998
+					// @loc uiml.hydro:991
 					goto .L198
 				end
+				// @loc uiml.hydro:993
+				addr_stack @t0, frame.l8
+				t0 = mem64[t0]
+				t0 += r_s4
+				r_s4 := t0
+				// @loc uiml.hydro:994
+				a0 := r_s4
+				a1 := r_s3
+				invoke types.lookup_tag
+				t0 := r0
+				t0 = zext8(t0)
+				r_s3 := t0
+				// @loc uiml.hydro:995
+				if r_s3 == 0 then
+					// @loc uiml.hydro:996
+					addr_stack @t0, frame.l8
+					t0 += 32
+					t1 := t0
+					t0 = 6
+					mem32[t1] = t0
+					// @loc uiml.hydro:997
+					goto .L198
+				end
+				// @loc uiml.hydro:999
+				addr_stack @t0, frame.l8
+				t0 = mem64[t0 + 16]
+				mem64[stack + frame.e0] = t0
+				addr_stack @t0, frame.l8
+				t0 = mem64[t0 + 8]
+				t1 := t0
+				t0 = mem64[stack + frame.e0]
+				if t0 >=u t1 then
+					goto .L205
+				end
+				addr_stack @t0, frame.l8
+				t0 = mem64[t0]
+				mem64[stack + frame.e0] = t0
+				addr_stack @t0, frame.l8
+				t0 = mem64[t0 + 16]
+				t1 = mem64[stack + frame.e0]
+				t0 += t1
+				t0 = mem8[t0]
+				if t0 == 62 then
+					goto .L204
+				end
+				.L205:
 				// @loc uiml.hydro:1000
+				addr_stack @t0, frame.l8
+				t0 += 32
+				t1 := t0
+				t0 = 5
+				mem32[t1] = t0
+				// @loc uiml.hydro:1001
+				goto .L198
+				.L204:
+				// @loc uiml.hydro:1003
+				addr_stack @t0, frame.l8
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[t0]
+				mem64[stack + frame.e2] = t0
+				t0 = mem64[stack + frame.e0]
+				t0 = mem64[t0 + 16]
+				t1 = mem64[stack + frame.e2]
+				t0 += t1
+				t0 = mem8[t0]
+				mem64[stack + frame.e1] = t0
+				t0 = mem64[stack + frame.e0]
+				t0 += 16
+				mem64[stack + frame.e2] = t0
+				t0 = mem64[t0]
+				t0 += 1
+				t1 = mem64[stack + frame.e2]
+				mem64[t1] = t0
+				t0 = mem64[stack + frame.e1]
+				if t0 == 10 then
+					t0 = mem64[stack + frame.e0]
+					t0 += 24
+					mem64[stack + frame.e2] = t0
+					t0 = mem32[t0]
+					t0:32 += 1
+					t1 = mem64[stack + frame.e2]
+					mem32[t1] = t0
+					t0 = mem64[stack + frame.e0]
+					t0 += 28
+					t1 := t0
+					t0 = 1
+					mem32[t1] = t0
+				else
+					t0 = mem64[stack + frame.e0]
+					t0 += 28
+					mem64[stack + frame.e2] = t0
+					t0 = mem32[t0]
+					t0:32 += 1
+					t1 = mem64[stack + frame.e2]
+					mem32[t1] = t0
+				end
+				t0 = mem64[stack + frame.e1]
+				.L206:
+				// @loc uiml.hydro:1004
+				t0 := r_s1
+				t0:32 -= 1
+				addr_stack @t1, frame.l10
+				t0 = mem8[t1 + t0]
+				if r_s3 ~= t0 then
+					// @loc uiml.hydro:1005
+					addr_stack @t0, frame.l8
+					t0 += 32
+					t1 := t0
+					t0 = 8
+					mem32[t1] = t0
+					// @loc uiml.hydro:1006
+					goto .L198
+				end
+				// @loc uiml.hydro:1008
+				r_s1:32 -= 1
+				// @loc uiml.hydro:1009
+				goto .L197
+				.L201:
+				// @loc uiml.hydro:1012
+				t0 := r_s1
+				t0:32 -= 1
+				addr_stack @t1, frame.l9
+				t0 = smem32[t1 + t0 * 4]
+				mem64[stack + frame.l20] = t0
+				// @loc uiml.hydro:1013
+				t0 := r_s1
+				t0:32 -= 1
+				addr_stack @t1, frame.l10
+				t0 = mem8[t1 + t0]
+				if t0 == 25 then
+					// @loc uiml.hydro:1014
+					addr_stack @t0, frame.l8
+					t0 += 32
+					t1 := t0
+					t0 = 5
+					mem32[t1] = t0
+					// @loc uiml.hydro:1015
+					goto .L198
+				end
+				// @loc uiml.hydro:1017
 				if r_s1 >=u 32 then
-					// @loc uiml.hydro:1001
+					// @loc uiml.hydro:1018
 					addr_stack @t0, frame.l8
 					t0 += 32
 					t1 := t0
 					t0 = 13
 					mem32[t1] = t0
-					// @loc uiml.hydro:1002
+					// @loc uiml.hydro:1019
 					goto .L198
 				end
-				// @loc uiml.hydro:1004
+				// @loc uiml.hydro:1021
 				addr_stack @t0, frame.l8
 				a0 := t0
 				a1 = mem64[stack + frame.l20]
@@ -6318,24 +6411,24 @@ parse:
 				t0 = sext32(t0)
 				mem64[stack + frame.l21] = t0
 				r_s3 := r1
-				// @loc uiml.hydro:1005
+				// @loc uiml.hydro:1022
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 32]
 				if t0 ~= 0 then
-					// @loc uiml.hydro:1006
+					// @loc uiml.hydro:1023
 					goto .L198
 				end
-				// @loc uiml.hydro:1008
+				// @loc uiml.hydro:1025
 				if r_s3 ~= 0 then
 					goto .L207
 				end
-				// @loc uiml.hydro:1009
+				// @loc uiml.hydro:1026
 				a0 := r_s0
 				a1 = mem64[stack + frame.l21]
 				invoke types.node_ptr
 				t0 := r0
 				r_s3 := t0
-				// @loc uiml.hydro:1010
+				// @loc uiml.hydro:1027
 				addr_stack @t0, frame.l9
 				mem64[stack + frame.e0] = t0
 				t0 := r_s1
@@ -6345,7 +6438,7 @@ parse:
 				t1 := t0
 				t0 = mem64[stack + frame.l21]
 				mem32[t1] = t0
-				// @loc uiml.hydro:1011
+				// @loc uiml.hydro:1028
 				addr_stack @t0, frame.l10
 				mem64[stack + frame.e0] = t0
 				t0 := r_s1
@@ -6354,17 +6447,17 @@ parse:
 				t1 := t0
 				t0 = mem8[r_s3 + 24]
 				mem8[t1] = t0
-				// @loc uiml.hydro:1012
+				// @loc uiml.hydro:1029
 				r_s1:32 += 1
 				.L207:
 			else
-				// @loc uiml.hydro:1015
+				// @loc uiml.hydro:1032
 				t0 := r_s1
 				t0:32 -= 1
 				addr_stack @t1, frame.l9
 				t0 = smem32[t1 + t0 * 4]
 				mem64[stack + frame.l24] = t0
-				// @loc uiml.hydro:1016
+				// @loc uiml.hydro:1033
 				addr_stack @t0, frame.l8
 				a0 := t0
 				a1 = mem64[stack + frame.l24]
@@ -6373,23 +6466,23 @@ parse:
 				if t0 ~= 0 then
 					goto .L208
 				end
-				// @loc uiml.hydro:1017
+				// @loc uiml.hydro:1034
 				goto .L198
 				.L208:
 			end
 			goto .L197
 			.L198:
-			// @loc uiml.hydro:1022
+			// @loc uiml.hydro:1039
 			addr_stack @t0, frame.l8
 			t0 = mem32[t0 + 32]
 			if t0 == 0 then
-				// @loc uiml.hydro:1023
+				// @loc uiml.hydro:1040
 				addr_stack @t0, frame.l8
 				a0 := t0
 				invoke skip_ws_and_comments
 				t0 := r0
 				if t0 ~= 0 then
-					// @loc uiml.hydro:1024
+					// @loc uiml.hydro:1041
 					addr_stack @t0, frame.l8
 					t0 = mem64[t0 + 16]
 					mem64[stack + frame.e0] = t0
@@ -6398,7 +6491,7 @@ parse:
 					t1 := t0
 					t0 = mem64[stack + frame.e0]
 					if t0 <u t1 then
-						// @loc uiml.hydro:1025
+						// @loc uiml.hydro:1042
 						addr_stack @t0, frame.l8
 						t0 += 32
 						t1 := t0
@@ -6407,48 +6500,48 @@ parse:
 					end
 				end
 			end
-			// @loc uiml.hydro:1030
+			// @loc uiml.hydro:1047
 			addr_stack @t0, frame.l8
 			t0 = mem32[t0 + 32]
 			if t0 ~= 0 then
-				// @loc uiml.hydro:1032
+				// @loc uiml.hydro:1049
 				movi @t0, 18446744073709551615
 				mem32[r_s0 + 32] = t0
-				// @loc uiml.hydro:1033
+				// @loc uiml.hydro:1050
 				movi @t0, 18446744073709551615
 				mem32[r_s0 + 48] = t0
-				// @loc uiml.hydro:1034
+				// @loc uiml.hydro:1051
 				t0 = 0
 				mem32[r_s0 + 12] = t0
-				// @loc uiml.hydro:1035
+				// @loc uiml.hydro:1052
 				t0 = 0
 				mem32[r_s0 + 28] = t0
-				// @loc uiml.hydro:1036
+				// @loc uiml.hydro:1053
 				movi @t0, 18446744073709551615
 				mem32[r_s0 + 52] = t0
-				// @loc uiml.hydro:1037
+				// @loc uiml.hydro:1054
 				t0 := r_s2
 				if t0 ~= 0 then
-					// @loc uiml.hydro:1038
+					// @loc uiml.hydro:1055
 					addr_stack @t0, frame.l8
 					t0 = mem32[t0 + 32]
 					mem32[r_s2] = t0
-					// @loc uiml.hydro:1039
+					// @loc uiml.hydro:1056
 					addr_stack @t0, frame.l8
 					t0 = mem32[t0 + 24]
 					mem32[r_s2 + 4] = t0
-					// @loc uiml.hydro:1040
+					// @loc uiml.hydro:1057
 					addr_stack @t0, frame.l8
 					t0 = mem32[t0 + 28]
 					mem32[r_s2 + 8] = t0
 				end
-				// @loc uiml.hydro:1042
+				// @loc uiml.hydro:1059
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 32]
 				r0 := t0
 				goto .L177
 			end
-			// @loc uiml.hydro:1045
+			// @loc uiml.hydro:1062
 			r0 = 0
 			.L177:
 		end
@@ -6569,78 +6662,86 @@ _hstr_2373:
 _hstr_2381:
 	byte "false", 0
 _hstr_2405:
-	byte "frameless", 0
+	byte "movable", 0
 _hstr_2413:
+	byte "false", 0
+_hstr_2437:
+	byte "x", 0
+_hstr_2460:
+	byte "y", 0
+_hstr_2483:
+	byte "frameless", 0
+_hstr_2491:
 	byte "true", 0
-_hstr_2430:
+_hstr_2508:
 	byte "first-click", 0
-_hstr_2438:
+_hstr_2516:
 	byte "true", 0
-_hstr_2462:
+_hstr_2540:
 	byte "password", 0
-_hstr_2470:
+_hstr_2548:
 	byte "true", 0
-_hstr_2494:
+_hstr_2572:
 	byte "direction", 0
-_hstr_2502:
+_hstr_2580:
 	byte "row", 0
-_hstr_2509:
+_hstr_2587:
 	byte "horizontal", 0
-_hstr_2527:
+_hstr_2605:
 	byte "position", 0
-_hstr_2550:
+_hstr_2628:
 	byte "columns", 0
-_hstr_2568:
+_hstr_2646:
 	byte "gap", 0
-_hstr_2586:
+_hstr_2664:
 	byte "active", 0
-_hstr_2593:
+_hstr_2671:
 	byte "items", 0
-_hstr_2615:
+_hstr_2693:
 	byte "selected", 0
-_hstr_2633:
+_hstr_2711:
 	byte "checked", 0
-_hstr_2641:
+_hstr_2719:
 	byte "true", 0
-_hstr_2658:
+_hstr_2736:
 	byte "mixed", 0
-_hstr_2666:
+_hstr_2744:
 	byte "true", 0
-_hstr_2683:
+_hstr_2761:
 	byte "group", 0
-_hstr_2704:
+_hstr_2782:
 	byte "value", 0
-_hstr_2751:
+_hstr_2829:
 	byte "placeholder", 0
-_hstr_2772:
+_hstr_2850:
 	byte "tooltip", 0
-_hstr_2793:
+_hstr_2871:
 	byte "tooltip-placement", 0
-_hstr_2818:
+_hstr_2896:
 	byte "min", 0
-_hstr_2836:
+_hstr_2914:
 	byte "max", 0
-_hstr_2854:
+_hstr_2932:
 	byte "step", 0
-_hstr_2880:
-	byte "fraction", 0
-_hstr_2898:
-	byte "on-click", 0
-_hstr_2905:
-	byte "on-change", 0
-_hstr_2913:
-	byte "on-toggle", 0
-_hstr_2921:
-	byte "on-input", 0
-_hstr_2929:
-	byte "on-close", 0
-_hstr_2951:
-	byte "on-submit", 0
 _hstr_2958:
+	byte "fraction", 0
+_hstr_2976:
+	byte "on-click", 0
+_hstr_2983:
+	byte "on-change", 0
+_hstr_2991:
+	byte "on-toggle", 0
+_hstr_2999:
+	byte "on-input", 0
+_hstr_3007:
+	byte "on-close", 0
+_hstr_3029:
+	byte "on-submit", 0
+_hstr_3036:
 	byte "on-drop", 0
-_hstr_2980:
+_hstr_3058:
 	byte "on-double-click", 0
-_hstr_3001:
+_hstr_3079:
 	byte "on-context-menu", 0
 end
 // @hydro-provenance v1
@@ -6649,8 +6750,8 @@ end
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 // @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
-// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1b47225e28bab1b3e5de667ebba7bbc6d8c365d081e3000a393f3e5e3c51558d
+// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c7ccc5c3af0ccd5b381c9dd48902dee3d1a25f437596a5cffd591d8ea39a28dd
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415
 // @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3

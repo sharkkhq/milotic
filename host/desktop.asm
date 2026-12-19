@@ -35,7 +35,7 @@ contract _hydro_cb_186
 						clobbers  abi.volatile, flags
 						stack_net 0
 					end
-					contract _hydro_cb_602
+					contract _hydro_cb_606
 						callback
 							inputs    abi.arg0
 							outputs   none
@@ -2884,16 +2884,25 @@ contract _hydro_cb_186
 										t0 = 0
 										goto .L76
 									end
-									t0 = smem32[r_s2 + 15284]
+									t0 := r_s2
+									t1 = 17340
+									t0 += t1
+									t0 = smem32[t0]
 									if t0 <s 0 then
 										goto .L77
 									end
-									t0 = smem32[r_s2 + 15284]
+									t0 := r_s2
+									t1 = 17340
+									t0 += t1
+									t0 = smem32[t0]
 									t0:32 := t0:32
 									if t0 >=u 128 then
 										goto .L77
 									end
-									t0 = smem32[r_s2 + 15284]
+									t0 := r_s2
+									t1 = 17340
+									t0 += t1
+									t0 = smem32[t0]
 									t0:32 := t0:32
 									goto .L76
 									.L77:
@@ -3140,7 +3149,10 @@ contract _hydro_cb_186
 										goto .L83
 									end
 									// @loc desktop.hydro:614
-									t0 = mem32[r_s1 + 15260]
+									t0 := r_s1
+									t1 = 17316
+									t0 += t1
+									t0 = mem32[t0]
 									r_s2 := t0
 									// @loc desktop.hydro:615
 									addr_stack @t0, frame.l5
@@ -3158,7 +3170,10 @@ contract _hydro_cb_186
 										end
 									end
 									// @loc desktop.hydro:620
-									t0 = mem32[r_s1 + 15264]
+									t0 := r_s1
+									t1 = 17320
+									t0 += t1
+									t0 = mem32[t0]
 									r_s3 := t0
 									// @loc desktop.hydro:621
 									addr_stack @t0, frame.l5
@@ -3264,7 +3279,7 @@ contract _hydro_cb_186
 									t0:32 := r0:32
 									if t0 == 0 then
 										t0 := r_s1
-										t1 = 15281
+										t1 = 17337
 										t0 += t1
 										t1 := t0
 										t0 = 0
@@ -3273,7 +3288,7 @@ contract _hydro_cb_186
 										goto .L87
 									end
 									t0 := r_s1
-									t1 = 15281
+									t1 = 17337
 									t0 += t1
 									t1 := t0
 									t0 = 0
@@ -3786,7 +3801,7 @@ contract _hydro_cb_186
 									t0 = mem64[t0]
 									mem64[stack + frame.e0] = t0
 									t0 = mem64[stack + frame.l1]
-									t1 = 624
+									t1 = 636
 									t0 *= t1
 									t1 = mem64[stack + frame.e0]
 									t0 += t1
@@ -4708,14 +4723,14 @@ contract _hydro_cb_186
 												goto .L136
 											end
 											t0 := r_s1
-											t1 = 15048
+											t1 = 17104
 											t0 += t1
 											t0 += 16
 											t1 := t0
 											t0 = mem64[stack + frame.e0]
 											mem64[t1] = t0
 											t0 := r_s1
-											t1 = 15048
+											t1 = 17104
 											t0 += t1
 											t0 += 24
 											t1 := t0
@@ -4750,14 +4765,14 @@ contract _hydro_cb_186
 											goto .L138
 										end
 										t0 := r_s1
-										t1 = 15048
+										t1 = 17104
 										t0 += t1
 										t0 += 16
 										t1 := t0
 										t0 = mem64[stack + frame.e0]
 										mem64[t1] = t0
 										t0 := r_s1
-										t1 = 15048
+										t1 = 17104
 										t0 += t1
 										t0 += 24
 										t1 := t0
@@ -5110,7 +5125,7 @@ contract _hydro_cb_186
 										t0 = mem64[r_s3 + 160]
 										a0 := t0
 										t0 = mem64[stack + frame.e0]
-										invoke_ind @t0 // advise:contract _hydro_cb_602
+										invoke_ind @t0 // advise:contract _hydro_cb_606
 									end
 									// @loc desktop.hydro:970
 									t0 = mem32[r_s3 + 140]
@@ -6311,8 +6326,8 @@ contract _hydro_cb_186
 						end
 						// @hydro-provenance v1
 						// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
-						// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=7e28a05ca93be8a28ce366fd03e94b2a714383f8fbabe499675792bc731c209b
-						// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd
+						// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=e23d67dbb7b0a230d6bd397c6a84d7a62218ae502ccbc72cf0b8ee58b2b53781
+						// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=28f658672a721ae35a2c3c8a1257491f3b78c839e8e70bd5dd1e20b2a455531d
 						// @hydro-input kind=hydro path=desktop.hydro ver=0.0.0 blake3=fddaa62fd1994d34d580746020cd319428a5e8371e2faeda59a78f93bdd290ea
 						// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 						// @hydro-input kind=hydro path=kahlua/bridge.hydro ver=0.0.0 blake3=524c86a0edca8d262fc0b5ad9cc63671af4a32c771fea57ccbd659747901338d
@@ -6327,10 +6342,10 @@ contract _hydro_cb_186
 						// @hydro-input kind=asm path=kahlua/std.asm ver=0.0.0 blake3=61dbec4ee5e4fa4a9adb49499b8ad06c5170efffd6a8e0e37bcb73743cee3504
 						// @hydro-input kind=asm path=kahlua/vm.asm ver=0.0.0 blake3=a90f27268dd7a32d7b14051b84b7e4d1b35a93db7b0edb1cdb602b2612887220
 						// @hydro-input kind=asm path=kahlua/vm_loop.asm ver=0.0.0 blake3=d83ea30157c4135fd0912f28fcaa8db192f50dcbd090d8cd6fefb9c3837f100b
-						// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
-						// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
+						// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1bfd0641156ae96aee1dd56986e1fee3cf622616b393d3097b681a02e5a18051
+						// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=8a18fa69bf4c28694569a792fb2c5c7c4c04714a1b5b64ac50612e0927fcd397
 						// @hydro-input kind=asm path=os_bridge.asm ver=1.0.0 blake3=c16a3413cea3d55822ae28f93d73b2d12ebc24a811635af70f98dcf7de7a3114
-						// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7a44df77c398f1547915e116bf832599f7ec4e43bcdb20533707d3c560846a17
+						// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=c278bf77e52a837df44462ca66dd9affd1cbe46d6631803073d0f44dc9075616
 						// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
 						// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
 						// @hydro-input kind=asm path=std/abi/linux.asm ver=1.0.0 blake3=b8accf3457a884b8adb78f5ce6ca669439c433d749124100f874e0bc5f4ac6a9
@@ -6351,7 +6366,7 @@ contract _hydro_cb_186
 						// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
 						// @hydro-input kind=asm path=std/os/fs.asm ver=1.0.0 blake3=7e4f19bc586ed5a05194c4cd3a29ea493e8b8e27c799cec6ecbecd34157cd743
 						// @hydro-input kind=asm path=std/os/linux.asm ver=1.0.0 blake3=5b6cbcf8787ec599468c32f553f4592448ed7338934fd159d32e13898be290e3
-						// @hydro-input kind=asm path=std/os/linux_fs.asm ver=1.0.0 blake3=d123eea63a46021639279662470ea3a0c16aaff61b392b9bd460dcbb7ac76c7b
+						// @hydro-input kind=asm path=std/os/linux_fs.asm ver=1.0.0 blake3=8dae537b5950b1f4dc0966b2d48981a1599edce6bed44cd090b362b5244fdf54
 						// @hydro-input kind=asm path=std/os/linux_window.asm ver=1.0.0 blake3=b174585331480a655383941d579770f522226cdc69008d57b31171eb72268ea7
 						// @hydro-input kind=asm path=std/os/time.asm ver=1.0.0 blake3=ecb84335738fd1eb7579a1fd08569134a370a7f2726ea99d308095035ce58670
 						// @hydro-input kind=asm path=std/os/vm.asm ver=1.0.0 blake3=016c7199836493814a845d9e5c2cd3ec312b8eb021594215faeea2ac26a9ed58
@@ -6362,8 +6377,8 @@ contract _hydro_cb_186
 						// @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 						// @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 						// @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-						// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
-						// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
+						// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1b47225e28bab1b3e5de667ebba7bbc6d8c365d081e3000a393f3e5e3c51558d
+						// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c7ccc5c3af0ccd5b381c9dd48902dee3d1a25f437596a5cffd591d8ea39a28dd
 						// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 						// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 						// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415

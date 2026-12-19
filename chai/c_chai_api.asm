@@ -526,43 +526,69 @@ sync_ui_to_bridge:
 			t0 := r_s5
 			t0 += 768
 			t0 += 8
-			t1 := t0
-			t0 = mem32[r_s8 + 15260]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s8
+			t1 = 17316
+			t0 += t1
+			t0 = mem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:85
 			t0 := r_s5
 			t0 += 768
 			t0 += 12
-			t1 := t0
-			t0 = mem32[r_s8 + 15264]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s8
+			t1 = 17320
+			t0 += t1
+			t0 = mem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:86
 			t0 := r_s5
 			t0 += 768
 			t0 += 16
-			t1 := t0
-			t0 = mem32[r_s8 + 15268]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s8
+			t1 = 17324
+			t0 += t1
+			t0 = mem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:87
 			t0 := r_s5
 			t0 += 768
 			t0 += 20
-			t1 := t0
-			t0 = smem32[r_s8 + 15272]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s8
+			t1 = 17328
+			t0 += t1
+			t0 = smem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:88
 			t0 := r_s5
 			t0 += 768
 			t0 += 24
-			t1 := t0
-			t0 = smem32[r_s8 + 15276]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s8
+			t1 = 17332
+			t0 += t1
+			t0 = smem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:89
-			t0 = smem32[r_s8 + 15272]
+			t0 := r_s8
+			t1 = 17328
+			t0 += t1
+			t0 = smem32[t0]
 			if t0 <=s 0 then
 				goto .L6
 			end
-			t0 = smem32[r_s8 + 15276]
+			t0 := r_s8
+			t1 = 17332
+			t0 += t1
+			t0 = smem32[t0]
 			if t0 <=s 0 then
 				goto .L6
 			end
@@ -642,11 +668,19 @@ sync_bridge_to_ui:
 		t0:32 &= t1:32
 		if t0 ~= 0 then
 			// @loc c_chai_api.hydro:102
+			t0 := r_s7
+			t1 = 17316
+			t0 += t1
+			t1 := t0
 			t0 = mem32[r_s8 + 8]
-			mem32[r_s7 + 15260] = t0
+			mem32[t1] = t0
 			// @loc c_chai_api.hydro:103
+			t0 := r_s7
+			t1 = 17320
+			t0 += t1
+			t1 := t0
 			t0 = mem32[r_s8 + 12]
-			mem32[r_s7 + 15264] = t0
+			mem32[t1] = t0
 		end
 		.L7:
 		ret
@@ -1266,36 +1300,56 @@ milotic_chai_init_core:
 			t0 := r_s0
 			t0 += 768
 			t0 += 8
-			t1 := t0
-			t0 = mem32[r_s1 + 15260]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 17316
+			t0 += t1
+			t0 = mem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:232
 			t0 := r_s0
 			t0 += 768
 			t0 += 12
-			t1 := t0
-			t0 = mem32[r_s1 + 15264]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 17320
+			t0 += t1
+			t0 = mem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:233
 			t0 := r_s0
 			t0 += 768
 			t0 += 16
-			t1 := t0
-			t0 = mem32[r_s1 + 15268]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 17324
+			t0 += t1
+			t0 = mem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:234
 			t0 := r_s0
 			t0 += 768
 			t0 += 20
-			t1 := t0
-			t0 = smem32[r_s1 + 15272]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 17328
+			t0 += t1
+			t0 = smem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:235
 			t0 := r_s0
 			t0 += 768
 			t0 += 24
-			t1 := t0
-			t0 = smem32[r_s1 + 15276]
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 17332
+			t0 += t1
+			t0 = smem32[t0]
+			t1 = mem64[stack + frame.e0]
 			mem32[t1] = t0
 			// @loc c_chai_api.hydro:236
 			t0 := r_s0
@@ -2187,7 +2241,7 @@ milotic_chai_pump:
 			end
 			// @loc c_chai_api.hydro:395
 			t0 := r_s1
-			t1 = 15281
+			t1 = 17337
 			t0 += t1
 			t0 = mem8[t0]
 			if t0 == 0 then
@@ -2404,7 +2458,7 @@ milotic_chai_pump:
 				end
 				// @loc c_chai_api.hydro:429
 				t0 := r_s1
-				t1 = 15281
+				t1 = 17337
 				t0 += t1
 				t1 := t0
 				t0 = 0
@@ -2485,7 +2539,7 @@ milotic_chai_pump:
 				end
 				// @loc c_chai_api.hydro:440
 				t0 := r_s1
-				t1 = 15281
+				t1 = 17337
 				t0 += t1
 				t1 := t0
 				t0 = 0
@@ -2605,7 +2659,7 @@ milotic_chai_pump:
 				mem64[t1] = t0
 				// @loc c_chai_api.hydro:458
 				t0 := r_s1
-				t1 = 15281
+				t1 = 17337
 				t0 += t1
 				t1 := t0
 				t0 = 0
@@ -2699,7 +2753,7 @@ milotic_chai_pump:
 				mem64[t1] = t0
 				// @loc c_chai_api.hydro:471
 				t0 := r_s1
-				t1 = 15281
+				t1 = 17337
 				t0 += t1
 				t1 := t0
 				t0 = 0
@@ -2827,7 +2881,7 @@ milotic_chai_pump:
 				mem64[t1] = t0
 				// @loc c_chai_api.hydro:490
 				t0 := r_s1
-				t1 = 15281
+				t1 = 17337
 				t0 += t1
 				t1 := t0
 				t0 = 0
@@ -3372,7 +3426,7 @@ milotic_chai_pump:
 			if r_s3 ~= 15 then
 				// @loc c_chai_api.hydro:580
 				t0 := r_s1
-				t1 = 15281
+				t1 = 17337
 				t0 += t1
 				t1 := t0
 				t0 = 0
@@ -4426,7 +4480,7 @@ end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
 // @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=d737f5a773d09cb319aa480f1ec0ae4e2ed08ff09d18a620f200eb30d71f3eda
-// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=7e28a05ca93be8a28ce366fd03e94b2a714383f8fbabe499675792bc731c209b
+// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=e23d67dbb7b0a230d6bd397c6a84d7a62218ae502ccbc72cf0b8ee58b2b53781
 // @hydro-input kind=hydro path=c_chai_api.hydro ver=0.0.0 blake3=142269cfeade46be1a3a059e40ce8939375cb1f6f2cf3b8e2d83bb422a4df6ad
 // @hydro-input kind=asm path=chai/bigint.asm ver=1.0.0 blake3=bdf4bfe8c8d708f19d315f210b360c08a91d425ccd1004c99a78bf7b6007c337
 // @hydro-input kind=asm path=chai/cbc.asm ver=1.0.0 blake3=58cbbc9c74fd779eab4a0de307d010c196b0b230042ae16bf9e1bd4e484e9a0b
@@ -4442,11 +4496,11 @@ end
 // @hydro-input kind=asm path=chai/rt.asm ver=1.0.0 blake3=1ce9e9e3350343673897b47f823b47ae8d08fe9931c5c510036a20ea6002a6b1
 // @hydro-input kind=asm path=chai/stdlib.asm ver=1.0.0 blake3=ff011860a9485612e91fa5f934b4f1fdf832673e1989241e17cf48a3c50f4f78
 // @hydro-input kind=asm path=chai/vm.asm ver=1.0.0 blake3=16be6e5743dde250c090517d09f40ace6247d484226f256c07d5e402bfe106d8
-// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd
+// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=28f658672a721ae35a2c3c8a1257491f3b78c839e8e70bd5dd1e20b2a455531d
 // @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
-// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
-// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
-// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7a44df77c398f1547915e116bf832599f7ec4e43bcdb20533707d3c560846a17
+// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1bfd0641156ae96aee1dd56986e1fee3cf622616b393d3097b681a02e5a18051
+// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=8a18fa69bf4c28694569a792fb2c5c7c4c04714a1b5b64ac50612e0927fcd397
+// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=c278bf77e52a837df44462ca66dd9affd1cbe46d6631803073d0f44dc9075616
 // @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
 // @hydro-input kind=hydro path=script/bridge_core.hydro ver=1.0.0 blake3=114fc1a61484195f73ecf1283043fd057f970836e62e8ded6ad902bf32ea5c91
 // @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
@@ -4468,8 +4522,8 @@ end
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 // @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
 // @hydro-input kind=asm path=std/unicode.asm ver=1.0.0 blake3=a3d68e8a048cc7f293f61e4850a69bfb05ca96e76573c6707c16efb4993624e9
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
-// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1b47225e28bab1b3e5de667ebba7bbc6d8c365d081e3000a393f3e5e3c51558d
+// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=c7ccc5c3af0ccd5b381c9dd48902dee3d1a25f437596a5cffd591d8ea39a28dd
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415

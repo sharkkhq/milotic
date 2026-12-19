@@ -1582,6 +1582,223 @@ static void test_simd_swizzle_edge_widths(void) {
     report_suite("C12. SIMD ARGB<->RGBA Swizzle Edge Widths (0..33) & Unaligned Strides/Offsets");
 }
 
+static void test_skinned_progress_clip_and_uv_scroll(void) {
+    size_t asz = milotic_footprint(NULL);
+    void *arena = calloc(1, asz);
+    CHECK(arena != NULL, "c13 arena alloc");
+    milotic_ctx_t *ctx = milotic_init(arena, asz, NULL);
+    CHECK(ctx != NULL, "c13 milotic_init");
+
+    /* Build 64x32 ARGB8 atlas:
+     *   [0..16,  0..16]: solid dark gray track (#FF303030)
+     *   [16..32, 0..16]: solid bright green fill (#FF20D040)
+     *   [32..48, 0..16]: overlay 3H bezel: left 4px & right 4px solid gold (#FFE0C040), middle 8px transparent (0)
+     *   [48..64, 0..16]: UV wrap stripe: left 8px red (#FFFF2020), right 8px blue (#FF2040FF)
+     */
+    uint32_t atlas_px[64 * 32];
+    memset(atlas_px, 0, sizeof(atlas_px));
+    for (int y = 0; y < 16; y++) {
+        for (int x = 0; x < 16; x++) atlas_px[y * 64 + x] = 0xFF303030u;
+        for (int x = 16; x < 32; x++) atlas_px[y * 64 + x] = 0xFF20D040u;
+        for (int x = 32; x < 36; x++) atlas_px[y * 64 + x] = 0xFFE0C040u;
+        for (int x = 44; x < 48; x++) atlas_px[y * 64 + x] = 0xFFE0C040u;
+        for (int x = 48; x < 56; x++) atlas_px[y * 64 + x] = 0xFFFF2020u;
+        for (int x = 56; x < 64; x++) atlas_px[y * 64 + x] = 0xFF2040FFu;
+    }
+
+    milotic_atlas_slot_t atlases[1];
+    atlases[0].pixels = atlas_px;
+    atlases[0].width = 64;
+    atlases[0].height = 32;
+    atlases[0].stride_px = 64;
+    atlases[0].fmt = MILOTIC_ATLAS_FMT_ARGB8;
+    milotic_set_atlases(ctx, atlases, 1);
+
+    milotic_skin_frame_t skins[6];
+    memset(skins, 0, sizeof(skins));
+    /* skin 1: track stretch */
+    skins[0].atlas_idx = 0; skins[0].mode = MILOTIC_SKIN_STRETCH; skins[0].alpha = 255;
+    skins[0].sx = 0; skins[0].sy = 0; skins[0].sw = 16; skins[0].sh = 16;
+    /* skin 2: fill stretch */
+    skins[1].atlas_idx = 0; skins[1].mode = MILOTIC_SKIN_STRETCH; skins[1].alpha = 255;
+    skins[1].sx = 16; skins[1].sy = 0; skins[1].sw = 16; skins[1].sh = 16;
+    /* skin 3: overlay 3H bezel */
+    skins[2].atlas_idx = 0; skins[2].mode = MILOTIC_SKIN_SLICE_3H; skins[2].alpha = 255;
+    skins[2].sx = 32; skins[2].sy = 0; skins[2].sw = 16; skins[2].sh = 16;
+    skins[2].inset_l = 4; skins[2].inset_r = 4; skins[2].flags = MILOTIC_SKIN_F_OVERLAY;
+    /* skin 4: circular-clipped green disc */
+    skins[3].atlas_idx = 0; skins[3].mode = MILOTIC_SKIN_STRETCH; skins[3].alpha = 255;
+    skins[3].sx = 16; skins[3].sy = 0; skins[3].sw = 16; skins[3].sh = 16;
+    skins[3].flags = MILOTIC_SKIN_F_CIRCLE_CLIP;
+    /* skin 5: UV-wrapped horizontal scrolling stripe (offset by 8px -> blue left, red right!) */
+    skins[4].atlas_idx = 0; skins[4].mode = MILOTIC_SKIN_STRETCH; skins[4].alpha = 255;
+    skins[4].sx = 48; skins[4].sy = 0; skins[4].sw = 16; skins[4].sh = 16;
+    skins[4].flags = MILOTIC_SKIN_F_UV_WRAP_X; skins[4].uv_off_x = 8;
+    /* skin 6: plain green stretch (for CSS border-radius clipping test) */
+    skins[5].atlas_idx = 0; skins[5].mode = MILOTIC_SKIN_STRETCH; skins[5].alpha = 255;
+    skins[5].sx = 16; skins[5].sy = 0; skins[5].sw = 16; skins[5].sh = 16;
+    milotic_set_skins(ctx, skins, 6);
+
+    const char *css_src =
+        "window { background: #101018; padding: 8pt; gap: 6pt; }"
+        ".pb-skin { width: 100pt; height: 12pt; skin: 1; fill-skin: 2; border: 0pt transparent; }"
+        ".pb-vital { width: 100pt; height: 12pt; background: #440000; color: #FE0417; padding: 1pt 4pt; skin: 3; }"
+        ".disc { width: 32pt; height: 32pt; skin: 4; }"
+        ".ribbon { width: 32pt; height: 16pt; skin: 5; }"
+        ".rounded { width: 32pt; height: 32pt; skin: 6; border-radius: 10pt; }";
+    milotic_diagnostic_t diag;
+    CHECK(milotic_load_css(ctx, css_src, strlen(css_src), &diag) == MILOTIC_OK, "c13 load_css");
+
+    const char *uiml =
+        "<window width=\"200\" height=\"180\">"
+        "  <progress-bar id=\"pb1\" class=\"pb-skin\" fraction=\"0.5\"/>"
+        "  <progress-bar id=\"pb2\" class=\"pb-vital\" fraction=\"0.5\"/>"
+        "  <box id=\"disc\" class=\"disc\"/>"
+        "  <box id=\"rib\" class=\"ribbon\"/>"
+        "  <box id=\"rnd\" class=\"rounded\"/>"
+        "</window>";
+    CHECK(milotic_load_uiml(ctx, uiml, strlen(uiml), &diag) == MILOTIC_OK, "c13 load_uiml");
+    milotic_tick(ctx, 200, 180, 1000000ULL);
+
+    uint32_t *fb = (uint32_t *)calloc(200u * 180u, sizeof(uint32_t));
+    CHECK(fb != NULL, "c13 fb alloc");
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) >= 1, "c13 paint");
+
+    milotic_rect_t r;
+    int id_pb1 = milotic_find(ctx, "pb1", 3);
+    CHECK(id_pb1 >= 0 && milotic_get_node_rect(ctx, id_pb1, &r) == 1, "c13 pb1 rect");
+    CHECK(fb[(r.y + 6) * 200 + (r.x + 10)] == 0xFF20D040u, "c13 pb1 left half uses fill-skin green");
+    CHECK(fb[(r.y + 6) * 200 + (r.x + 80)] == 0xFF303030u, "c13 pb1 right half uses track skin gray");
+
+    int id_pb2 = milotic_find(ctx, "pb2", 3);
+    CHECK(id_pb2 >= 0 && milotic_get_node_rect(ctx, id_pb2, &r) == 1, "c13 pb2 rect");
+    CHECK(fb[(r.y + 6) * 200 + (r.x + 1)]  == 0xFFE0C040u, "c13 pb2 left edge has SKIN_F_OVERLAY gold bezel");
+    CHECK(fb[(r.y + 6) * 200 + (r.x + 98)] == 0xFFE0C040u, "c13 pb2 right edge has SKIN_F_OVERLAY gold bezel");
+    CHECK(fb[(r.y + 6) * 200 + (r.x + 20)] == 0xFFFE0417u, "c13 pb2 left inner half has custom red fill color");
+    CHECK(fb[(r.y + 6) * 200 + (r.x + 80)] == 0xFF440000u, "c13 pb2 right inner half has dark trough color");
+
+    int id_disc = milotic_find(ctx, "disc", 4);
+    CHECK(id_disc >= 0 && milotic_get_node_rect(ctx, id_disc, &r) == 1, "c13 disc rect");
+    CHECK(fb[(r.y + 0)  * 200 + (r.x + 0)]  == 0xFF101018u, "c13 SKIN_F_CIRCLE_CLIP clips outer corner");
+    CHECK(fb[(r.y + 16) * 200 + (r.x + 16)] == 0xFF20D040u, "c13 SKIN_F_CIRCLE_CLIP keeps center pixel");
+
+    int id_rib = milotic_find(ctx, "rib", 3);
+    CHECK(id_rib >= 0 && milotic_get_node_rect(ctx, id_rib, &r) == 1, "c13 rib rect");
+    CHECK(fb[(r.y + 8) * 200 + (r.x + 4)]  == 0xFF2040FFu, "c13 SKIN_F_UV_WRAP_X scrolls blue into left half");
+    CHECK(fb[(r.y + 8) * 200 + (r.x + 24)] == 0xFFFF2020u, "c13 SKIN_F_UV_WRAP_X wraps red into right half");
+
+    int id_rnd = milotic_find(ctx, "rnd", 3);
+    CHECK(id_rnd >= 0 && milotic_get_node_rect(ctx, id_rnd, &r) == 1, "c13 rnd rect");
+    CHECK(fb[(r.y + 0)  * 200 + (r.x + 0)]  == 0xFF101018u, "c13 border-radius clips skinned corner");
+    CHECK(fb[(r.y + 16) * 200 + (r.x + 16)] == 0xFF20D040u, "c13 border-radius keeps skinned interior");
+
+    free(fb);
+    free(arena);
+    report_suite("C13. Skinned <progress-bar> (#1) & SkinFrame Circle/Radius Clip + UV Wrap Scroll (#4)");
+}
+
+static void test_overlay_floating_windows_and_sweeps(void) {
+    size_t asz = milotic_footprint(NULL);
+    void *arena = calloc(1, asz);
+    CHECK(arena != NULL, "c14 arena alloc");
+    milotic_ctx_t *ctx = milotic_init(arena, asz, NULL);
+    CHECK(ctx != NULL, "c14 init");
+
+    const char *css_src =
+        "window { background: #101018; }"
+        "overlay { width: 100%; height: 100%; }"
+        ".base { width: 100%; height: 100%; }"
+        ".overhang { width: 20pt; height: 20pt; background: #FF2040; }"
+        ".win-a { width: 80pt; height: 60pt; background: #2060FF; }"
+        ".win-b { width: 80pt; height: 60pt; background: #20C040; }"
+        ".slot { width: 32pt; height: 32pt; background: #FFFFFF; }";
+    milotic_diagnostic_t diag;
+    CHECK(milotic_load_css(ctx, css_src, strlen(css_src), &diag) == MILOTIC_OK, "c14 load_css");
+
+    const char *uiml =
+        "<window width=\"240\" height=\"180\">"
+        "  <overlay>"
+        "    <box class=\"base\"/>"
+        "    <box id=\"ovh\" class=\"overhang\" x=\"-6\" y=\"-4\"/>"
+        "    <box id=\"win-a\" class=\"win-a\" x=\"20\" y=\"20\" movable=\"true\" resizable=\"true\"/>"
+        "    <box id=\"win-b\" class=\"win-b\" x=\"50\" y=\"40\" movable=\"true\"/>"
+        "    <box id=\"slot-v\" class=\"slot\" x=\"160\" y=\"20\"/>"
+        "    <box id=\"slot-r\" class=\"slot\" x=\"160\" y=\"80\"/>"
+        "  </overlay>"
+        "</window>";
+    CHECK(milotic_load_uiml(ctx, uiml, strlen(uiml), &diag) == MILOTIC_OK, "c14 load_uiml");
+    milotic_tick(ctx, 240, 180, 1000000ULL);
+
+    /* 1. Verify negative overhang (#3) */
+    milotic_rect_t r;
+    int id_ovh = milotic_find(ctx, "ovh", 3);
+    CHECK(id_ovh >= 0 && milotic_get_node_rect(ctx, id_ovh, &r) == 1, "c14 ovh rect");
+    CHECK(r.x == -6 && r.y == -4 && r.w == 20 && r.h == 20, "c14 negative overhang (-6,-4) preserved");
+
+    /* 2. Verify Z-order bring-to-front + drag move + bottom-right resize (#8) */
+    int id_a = milotic_find(ctx, "win-a", 5);
+    int id_b = milotic_find(ctx, "win-b", 5);
+    CHECK(id_a >= 0 && id_b >= 0, "c14 win-a & win-b found");
+
+    uint32_t *fb = (uint32_t *)calloc(240u * 180u, sizeof(uint32_t));
+    CHECK(fb != NULL, "c14 fb alloc");
+    CHECK(milotic_paint(ctx, fb, 240, 180, 240) >= 1, "c14 initial paint");
+    /* Overlap pixel (60, 50) starts green (win-b is on top of win-a) */
+    CHECK(fb[50 * 240 + 60] == 0xFF20C040u, "c14 win-b initially on top at (60,50)");
+
+    /* Click win-a at non-overlapping (25, 25) and drag by (+10, +15) -> raises win-a AND moves to (30, 35) */
+    milotic_pointer_button(ctx, 25, 25, MILOTIC_BTN_PRIMARY, 1);
+    milotic_pointer_move(ctx, 35, 40);
+    milotic_pointer_button(ctx, 35, 40, MILOTIC_BTN_PRIMARY, 0);
+    milotic_tick(ctx, 240, 180, 2000000ULL);
+    CHECK(milotic_get_node_rect(ctx, id_a, &r) == 1 && r.x == 30 && r.y == 35, "c14 drag moved win-a to (30,35)");
+    CHECK(milotic_paint(ctx, fb, 240, 180, 240) >= 1, "c14 post-raise paint");
+    CHECK(fb[50 * 240 + 60] == 0xFF2060FFu, "c14 click raised win-a above win-b at (60,50)");
+
+    /* Drag win-a bottom-right resize corner (30+80-2=108, 35+60-2=93) by (+20, +10) -> size 100x70 */
+    milotic_pointer_button(ctx, 108, 93, MILOTIC_BTN_PRIMARY, 1);
+    milotic_pointer_move(ctx, 128, 103);
+    milotic_pointer_button(ctx, 128, 103, MILOTIC_BTN_PRIMARY, 0);
+    milotic_tick(ctx, 240, 180, 3000000ULL);
+    CHECK(milotic_get_node_rect(ctx, id_a, &r) == 1 && r.w == 100 && r.h == 70, "c14 corner drag resized win-a to 100x70");
+
+    /* Programmatic pos/size/raise API */
+    CHECK(milotic_set_node_pos(ctx, id_b, 12, 14) == 1, "c14 set_node_pos");
+    CHECK(milotic_set_node_size(ctx, id_b, 64, 48) == 1, "c14 set_node_size");
+    CHECK(milotic_raise_node(ctx, id_b) == 1, "c14 raise_node win-b");
+    milotic_tick(ctx, 240, 180, 4000000ULL);
+    CHECK(milotic_get_node_rect(ctx, id_b, &r) == 1 && r.x == 12 && r.y == 14 && r.w == 64 && r.h == 48, "c14 programmatic pos/size applied");
+
+    /* 3. Verify vertical & radial cooldown sweep overlays (#9) */
+    int id_sv = milotic_find(ctx, "slot-v", 6);
+    int id_sr = milotic_find(ctx, "slot-r", 6);
+    CHECK(id_sv >= 0 && id_sr >= 0, "c14 sweep slots found");
+    milotic_set_node_sweep(ctx, id_sv, 500, MILOTIC_SWEEP_VERTICAL, 0xFF000000u);
+    milotic_set_node_badge(ctx, id_sv, "4s", 2);
+    milotic_set_node_sweep(ctx, id_sr, 250, MILOTIC_SWEEP_RADIAL, 0xFF000000u); /* top-right quadrant [0..250) dark */
+    milotic_tick(ctx, 240, 180, 5000000ULL);
+    CHECK(milotic_paint(ctx, fb, 240, 180, 240) >= 1, "c14 sweep paint");
+
+    CHECK(milotic_get_node_rect(ctx, id_sv, &r) == 1, "c14 slot-v rect");
+    CHECK(fb[(r.y + 4)  * 240 + (r.x + 16)] == 0xFF000000u, "c14 vertical sweep darkens top half");
+    CHECK(fb[(r.y + 26) * 240 + (r.x + 16)] == 0xFFFFFFFFu, "c14 vertical sweep leaves bottom half clear");
+
+    CHECK(milotic_get_node_rect(ctx, id_sr, &r) == 1, "c14 slot-r rect");
+    CHECK(fb[(r.y + 6)  * 240 + (r.x + 24)] == 0xFF000000u, "c14 radial sweep 25% darkens Q0 top-right");
+    CHECK(fb[(r.y + 24) * 240 + (r.x + 8)]  == 0xFFFFFFFFu, "c14 radial sweep 25% leaves Q2 bottom-left clear");
+
+    /* Clear sweep + badge */
+    milotic_set_node_sweep(ctx, id_sv, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_node_badge(ctx, id_sv, NULL, 0);
+    milotic_tick(ctx, 240, 180, 6000000ULL);
+    CHECK(milotic_paint(ctx, fb, 240, 180, 240) >= 1, "c14 cleared sweep paint");
+    CHECK(fb[(r.y - 60 + 4) * 240 + (r.x + 16)] == 0xFFFFFFFFu, "c14 cleared sweep restores white pixel");
+
+    free(fb);
+    free(arena);
+    report_suite("C14. <overlay> Overhang (#3), Floating Sub-Windows Drag/Resize/Z-Order (#8) & Cooldown Sweeps (#9)");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -1599,6 +1816,8 @@ int main(int argc, char **argv) {
     test_custom_hardware_cursors();
     test_chrome_controls_header_scheme_and_stripes();
     test_simd_swizzle_edge_widths();
+    test_skinned_progress_clip_and_uv_scroll();
+    test_overlay_floating_windows_and_sweeps();
 
     free(icons);
     free(fonts);

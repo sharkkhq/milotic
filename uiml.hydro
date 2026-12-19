@@ -524,6 +524,21 @@ region text
                 n.widget_flags |= types.WFLAG_RESIZABLE
             end
             return true
+        elseif types.bytes_equal(name_ptr, name_len, "movable", 7) then
+            if types.bytes_equal(vptr, vlen, "false", 5) then
+                n.widget_flags &= (~types.WFLAG_MOVABLE)
+            else
+                n.widget_flags |= types.WFLAG_MOVABLE
+            end
+            return true
+        elseif types.bytes_equal(name_ptr, name_len, "x", 1) then
+            n.float_x = parse_i32(vptr, vlen)
+            n.widget_flags |= types.WFLAG_FLOATING
+            return true
+        elseif types.bytes_equal(name_ptr, name_len, "y", 1) then
+            n.float_y = parse_i32(vptr, vlen)
+            n.widget_flags |= types.WFLAG_FLOATING
+            return true
         elseif types.bytes_equal(name_ptr, name_len, "frameless", 9) then
             if types.bytes_equal(vptr, vlen, "true", 4) then
                 n.widget_flags |= types.WFLAG_FRAMELESS
@@ -846,6 +861,7 @@ region text
         tree.toast_node_id = -1
         tree.drag_node_id = -1
         tree.drag_offset = 0
+        tree.drag_offset_y = 0
         tree.drag_mode = types.DRAG_NONE
         tree.active_cursor = types.CURSOR_DEFAULT
         tree.need_relayout = 0
@@ -859,6 +875,7 @@ region text
         tree.dialog.visible = 0
         tree.chooser.visible = 0
         tree.stripe_count = 0
+        tree.sweep_count = 0
         tree.undo_head = 0
         tree.undo_count = 0
         tree.clip_span.off = 0

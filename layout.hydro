@@ -1726,11 +1726,22 @@ region text
                             local pre_r: types.Rect
                             types.solve_anchored_rect(sp, ow, on.pref_h, tree.viewport_w, tree.viewport_h, &pre_r)
                             assign_x_w(tree, ov, pre_r.x, ow)
+                        elseif (on.widget_flags & types.WFLAG_FLOATING) ~= 0 then
+                            // Explicit signed (float_x, float_y) child inside <overlay> (#3 overhang / #8 floating sub-window)
+                            local ow: i32 = clamp_size(resolve_len(&on.style.width, iw, on.pref_w), &on.style.min_width, &on.style.max_width, iw)
+                            assign_x_w(tree, ov, ix + on.float_x, ow)
                         else
                             local ow: i32 = clamp_size(resolve_len(&on.style.width, iw, on.pref_w), &on.style.min_width, &on.style.max_width, iw)
-                            local max_ow: i32 = i32_max(0, iw - on.style.margin.left - on.style.margin.right)
-                            if ow > max_ow and max_ow > 0 then ow = max_ow end
                             local ox: i32 = ix + ((iw - ow) >> 1)
+                            if on.style.margin.left ~= 0 and on.style.margin.right == 0 then
+                                ox = ix + on.style.margin.left
+                            elseif on.style.margin.right ~= 0 and on.style.margin.left == 0 then
+                                ox = ix + iw - ow - on.style.margin.right
+                            else
+                                local max_ow: i32 = i32_max(0, iw - on.style.margin.left - on.style.margin.right)
+                                if ow > max_ow and max_ow > 0 then ow = max_ow end
+                                ox = ix + ((iw - ow) >> 1)
+                            end
                             assign_x_w(tree, ov, ox, ow)
                         end
                     else
@@ -2486,13 +2497,14 @@ region text
                                 shift_subtree_x(tree, ov, solved.x - on.box_pt.x)
                             end
                             assign_y_h(tree, ov, solved.y, oh)
+                        elseif (on.widget_flags & types.WFLAG_FLOATING) ~= 0 then
+                            assign_y_h(tree, ov, iy + on.float_y, oh)
                         else
                             local oy: i32 = iy
-                            if oh < ih then
+                            if on.style.margin.top ~= 0 and on.style.margin.bottom == 0 then
+                                oy = iy + on.style.margin.top
+                            elseif oh < ih then
                                 oy = iy + ih - oh - i32_max(on.style.margin.bottom, types.OVERLAY_BOTTOM_PAD_PT)
-                                if on.style.margin.top > 0 and on.style.margin.bottom == 0 then
-                                    oy = iy + on.style.margin.top
-                                end
                             end
                             assign_y_h(tree, ov, oy, oh)
                         end

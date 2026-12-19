@@ -373,6 +373,46 @@ region text
         milotic.set_node_stripes(&ctx.tree, node_id, colors, count)
     end
 
+    export function milotic_set_node_pos(ctx: *MiloticCtx, node_id: i32, x_pt: i32, y_pt: i32): u32
+        if (ctx as u64) == 0 or node_id < 0 or (node_id as u32) >= ctx.tree.node_count then return 0 end
+        local n: *types.Node = types.node_ptr(&ctx.tree, node_id)
+        n.float_x = x_pt
+        n.float_y = y_pt
+        n.widget_flags |= types.WFLAG_FLOATING
+        ctx.tree.need_relayout = 1
+        ctx.tree.dirty_full = 1
+        return 1
+    end
+
+    export function milotic_set_node_size(ctx: *MiloticCtx, node_id: i32, w_pt: i32, h_pt: i32): u32
+        if (ctx as u64) == 0 or node_id < 0 or (node_id as u32) >= ctx.tree.node_count or w_pt <= 0 or h_pt <= 0 then return 0 end
+        local n: *types.Node = types.node_ptr(&ctx.tree, node_id)
+        n.attr_w = w_pt
+        n.attr_h = h_pt
+        n.widget_flags |= types.WFLAG_RESIZABLE
+        ctx.tree.need_resolve = 1
+        ctx.tree.need_relayout = 1
+        ctx.tree.dirty_full = 1
+        return 1
+    end
+
+    export function milotic_raise_node(ctx: *MiloticCtx, node_id: i32): u32
+        if (ctx as u64) == 0 then return 0 end
+        if types.raise_child(&ctx.tree, node_id) then return 1 end
+        return 0
+    end
+
+    export function milotic_set_node_sweep(ctx: *MiloticCtx, node_id: i32, permille: u32, mode: u32, tint_argb: u32)
+        if (ctx as u64) == 0 then return end
+        types.set_node_sweep(&ctx.tree, node_id, permille, mode, tint_argb)
+    end
+
+    export function milotic_set_node_badge(ctx: *MiloticCtx, node_id: i32, ptr: *const u8, len: u64)
+        if (ctx as u64) == 0 then return end
+        local slen: u64 = resolve_len_or_cstr(ptr, len)
+        types.set_node_badge(&ctx.tree, node_id, ptr, slen)
+    end
+
     export function milotic_load_fonts_glyf(ctx: *MiloticCtx, data: *const u8, len: u64): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         if (data as u64) == 0 or len == 0 then

@@ -1124,6 +1124,7 @@ region text
             if types.bytes_equal(ptr, len, "display", 7) then return types.PROP_DISPLAY end
             if types.bytes_equal(ptr, len, "direction", 9) then return types.PROP_DIRECTION end
         elseif b0 == 'f' then
+            if types.bytes_equal(ptr, len, "fill-skin", 9) then return types.PROP_FILL_SKIN end
             if types.bytes_equal(ptr, len, "font-size", 9) then return types.PROP_FONT_SIZE end
             if types.bytes_equal(ptr, len, "font-family", 11) then return types.PROP_FONT_FAMILY end
             if types.bytes_equal(ptr, len, "font-weight", 11) then return types.PROP_FONT_WEIGHT end
@@ -1789,7 +1790,7 @@ region text
                 else ok = false end
             end
 
-        elseif prop == types.PROP_SKIN then
+        elseif prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
                 if (not okv) or sv < 0 or sv > 65535 then ok = false
@@ -2211,6 +2212,8 @@ region text
             st.cursor = d.flags as u8
         elseif prop == types.PROP_SKIN then
             st.skin_id = d.flags
+        elseif prop == types.PROP_FILL_SKIN then
+            st.fill_skin_id = d.flags
         end
     end
 
@@ -2250,7 +2253,7 @@ region text
                 st.min_height.val = n.attr_min_h
             end
         end
-        if n.tag == types.Tag.Viewport3D then
+        if n.tag == types.Tag.Viewport3D or (n.tag ~= types.Tag.Window and (n.widget_flags & (types.WFLAG_FLOATING | types.WFLAG_MOVABLE | types.WFLAG_RESIZABLE)) ~= 0) then
             if n.attr_w > 0 then
                 st.width.kind = types.LEN_PT
                 st.width.val = n.attr_w
@@ -2417,6 +2420,18 @@ region text
             for k in 0 ..< dcnt do
                 local d: *const types.StyleDecl = &sheet.decls[(dstart + k) as u64]
                 apply_decl(tree, sheet, &n.style, d, theme, accent)
+            end
+        end
+
+        // Inline size override for floating/resizable sub-windows (milotic_set_node_size / DRAG_FLOAT_RESIZE #8)
+        if n.tag ~= types.Tag.Window and (n.widget_flags & (types.WFLAG_FLOATING | types.WFLAG_RESIZABLE)) ~= 0 then
+            if n.attr_w > 0 then
+                n.style.width.kind = types.LEN_PT
+                n.style.width.val = n.attr_w
+            end
+            if n.attr_h > 0 then
+                n.style.height.kind = types.LEN_PT
+                n.style.height.val = n.attr_h
             end
         end
 

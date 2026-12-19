@@ -13334,7 +13334,7 @@ paint:
 			t0 := r0
 			mem64[stack + frame.l6] = t0
 			// @loc desktop_preview.hydro:1283
-			t0 += 276
+			t0 += 284
 			r_s2 := t0
 			// @loc desktop_preview.hydro:1284
 			t0 = mem8[r_s2 + 16]
@@ -13373,11 +13373,11 @@ paint:
 			end
 			// @loc desktop_preview.hydro:1287
 			t0 := r_s2
-			t0 += 84
+			t0 += 88
 			t0 = smem32[t0 + 12]
 			mem64[stack + frame.e0] = t0
 			t0 := r_s2
-			t0 += 136
+			t0 += 140
 			t0 = smem32[t0 + 12]
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
@@ -13391,11 +13391,11 @@ paint:
 			mem64[stack + frame.l9] = t0
 			// @loc desktop_preview.hydro:1288
 			t0 := r_s2
-			t0 += 84
+			t0 += 88
 			t0 = smem32[t0 + 4]
 			mem64[stack + frame.e0] = t0
 			t0 := r_s2
-			t0 += 136
+			t0 += 140
 			t0 = smem32[t0 + 4]
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
@@ -13409,11 +13409,11 @@ paint:
 			mem64[stack + frame.l10] = t0
 			// @loc desktop_preview.hydro:1289
 			t0 := r_s2
-			t0 += 84
+			t0 += 88
 			t0 = smem32[t0]
 			mem64[stack + frame.e0] = t0
 			t0 := r_s2
-			t0 += 136
+			t0 += 140
 			t0 = smem32[t0]
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
@@ -13427,11 +13427,11 @@ paint:
 			mem64[stack + frame.l11] = t0
 			// @loc desktop_preview.hydro:1290
 			t0 := r_s2
-			t0 += 84
+			t0 += 88
 			t0 = smem32[t0 + 8]
 			mem64[stack + frame.e0] = t0
 			t0 := r_s2
-			t0 += 136
+			t0 += 140
 			t0 = smem32[t0 + 8]
 			t1 := t0
 			t0 = mem64[stack + frame.e0]
@@ -13445,7 +13445,7 @@ paint:
 			mem64[stack + frame.l12] = t0
 			// @loc desktop_preview.hydro:1291
 			t0 = mem64[stack + frame.l6]
-			t0 += 260
+			t0 += 268
 			t0 = smem32[t0]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l5]
@@ -13460,7 +13460,7 @@ paint:
 			mem64[stack + frame.l13] = t0
 			// @loc desktop_preview.hydro:1292
 			t0 = mem64[stack + frame.l6]
-			t0 += 260
+			t0 += 268
 			t0 = smem32[t0 + 4]
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[stack + frame.l5]
@@ -13475,7 +13475,7 @@ paint:
 			mem64[stack + frame.l14] = t0
 			// @loc desktop_preview.hydro:1293
 			t0 = mem64[stack + frame.l6]
-			t0 += 260
+			t0 += 268
 			t0 = smem32[t0 + 8]
 			t1 = mem64[stack + frame.l9]
 			t0 -= t1
@@ -13495,7 +13495,7 @@ paint:
 			mem64[stack + frame.l15] = t0
 			// @loc desktop_preview.hydro:1294
 			t0 = mem64[stack + frame.l6]
-			t0 += 260
+			t0 += 268
 			t0 = smem32[t0 + 12]
 			t1 = mem64[stack + frame.l11]
 			t0 -= t1
@@ -13527,7 +13527,7 @@ paint:
 			.L216:
 			// @loc desktop_preview.hydro:1297
 			t0 := r_s2
-			t0 += 168
+			t0 += 172
 			t0 = smem32[t0]
 			a0 := t0
 			a1 := r_s0
@@ -15571,7 +15571,7 @@ end
 // @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
 // @hydro-input kind=asm path=std/simd/cpu.asm ver=1.0.0 blake3=73df4ca3bfae8cf60cae567dc2130a8794573828acdbae7a8e1479217ec75cf1
 // @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
-// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
+// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=1b47225e28bab1b3e5de667ebba7bbc6d8c365d081e3000a393f3e5e3c51558d
 // @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 // @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=e3c5a82ec04157b7c41742209356b6ce3f018b1bd399b600828b9344a22a3415

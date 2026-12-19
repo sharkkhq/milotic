@@ -1218,39 +1218,252 @@ region text
         end
     end
 
-    // Emit a single skin patch either to CPU BlitSurface or as a GPU QUAD_TEXTURED sub-rect
-    // meta = (atlas_idx:16) | ((eff_a:8) << 16)
-    function emit_skin_patch(ctx: *const types.PaintContext, meta: u32, sr: *const types.Rect, dr: *const types.Rect)
-        if sr.w <= 0 or sr.h <= 0 or dr.w <= 0 or dr.h <= 0 then return end
-        local atlas_idx: u32 = meta & 0xFFFF
-        local eff_a: u8 = ((meta >> 16) & 0xFF) as u8
+    function skin_wrap_mod(v: i32, span: i32): i32
+        if span <= 0 then return 0 end
+        local m: i32 = v % span
+        if m < 0 then m += span end
+        return m
+    end
+
+    // Returns true if pixel center (px + 0.5, py + 0.5) lies inside the rounded-rect or inscribed ellipse of clip_box
+    function skin_clip_inside(px: i32, py: i32, clip_box: *const types.Rect, clip_rad: i32, is_circle: bool): bool
+        local bx: i32 = clip_box.x
+        local by: i32 = clip_box.y
+        local bw: i32 = clip_box.w
+        local bh: i32 = clip_box.h
+        if bw <= 0 or bh <= 0 then return false end
+        if is_circle then
+            local dx2: i64 = ((px << 1) + 1 - ((bx << 1) + bw)) as i64
+            local dy2: i64 = ((py << 1) + 1 - ((by << 1) + bh)) as i64
+            local rx2: i64 = bw as i64
+            local ry2: i64 = bh as i64
+            local rx2_sq: i64 = rx2 * rx2
+            local ry2_sq: i64 = ry2 * ry2
+            return (dx2 * dx2) * ry2_sq + (dy2 * dy2) * rx2_sq <= rx2_sq * ry2_sq
+        end
+        if clip_rad <= 0 then return true end
+        local r: i32 = i32_min(clip_rad, i32_min(bw >> 1, bh >> 1))
+        if r <= 0 then return true end
+        local lx: i32 = px - bx
+        local ly: i32 = py - by
+        local cx: i32 = 0
+        local cy: i32 = 0
+        if lx < r then
+            cx = r
+        elseif lx >= bw - r then
+            cx = bw - r
+        else
+            return true
+        end
+        if ly < r then
+            cy = r
+        elseif ly >= bh - r then
+            cy = bh - r
+        else
+            return true
+        end
+        local dx2: i64 = ((lx << 1) + 1 - (cx << 1)) as i64
+        local dy2: i64 = ((ly << 1) + 1 - (cy << 1)) as i64
+        local r2: i64 = (r << 1) as i64
+        return dx2 * dx2 + dy2 * dy2 <= r2 * r2
+    end
+
+    struct SkinPatchArgs
+        sr:       types.Rect
+        dr:       types.Rect
+        clip_box: types.Rect
+        meta:     u32
+        clip_rad: i32
+        flags:    u16
+        uv_off_x: i16
+        uv_off_y: i16
+        _pad_sp:  u16
+    end
+
+    // Extended CPU skin patch blitter supporting circular/rounded clipping and sub-rect UV scroll/wrap
+    function blit_skin_patch_ex(s: *blit.BlitSurface, at: *const types.AtlasSlot, a: *const SkinPatchArgs)
+        local eff_a: u8 = ((a.meta >> 16) & 0xFF) as u8
+        local is_circle: bool = (a.flags & types.SKIN_F_CIRCLE_CLIP) ~= 0
+        local wrap_x: bool = (a.flags & types.SKIN_F_UV_WRAP_X) ~= 0
+        local wrap_y: bool = (a.flags & types.SKIN_F_UV_WRAP_Y) ~= 0
+        if (not is_circle) and a.clip_rad <= 0 and (not wrap_x) and (not wrap_y) and a.uv_off_x == 0 and a.uv_off_y == 0 then
+            blit_skin_patch(s, at, &a.sr, &a.dr, eff_a)
+            return
+        end
+        if a.sr.w <= 0 or a.sr.h <= 0 or a.dr.w <= 0 or a.dr.h <= 0 or eff_a == 0 then return end
+        local cx0: i32 = i32_max(i32_max(0, s.clip_x0), a.dr.x)
+        local cy0: i32 = i32_max(i32_max(0, s.clip_y0), a.dr.y)
+        local cx1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), a.dr.x + a.dr.w)
+        local cy1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), a.dr.y + a.dr.h)
+        if cx0 >= cx1 or cy0 >= cy1 then return end
+
+        local at_w: i32 = at.width as i32
+        local at_h: i32 = at.height as i32
+        if at_w <= 0 or at_h <= 0 then return end
+        local at_stride: u64 = at.stride_px as u64
+        if at_stride < (at.width as u64) then at_stride = at.width as u64 end
+        local src_px: *const u32 = at.pixels
+        local dst_px: *u32 = s.pixels as *u32
+        local dst_stride: u64 = s.stride_px as u64
+        local is_rgba: bool = (at.fmt == types.ATLAS_FMT_RGBA8)
+
+        local sx_min: i32 = i32_max(0, a.sr.x)
+        local sy_min: i32 = i32_max(0, a.sr.y)
+        local sx_max: i32 = i32_min(at_w - 1, a.sr.x + a.sr.w - 1)
+        local sy_max: i32 = i32_min(at_h - 1, a.sr.y + a.sr.h - 1)
+        if sx_min > sx_max or sy_min > sy_max then return end
+
+        local u_step: i64 = math.divide_signed_64((a.sr.w as i64) << 16, a.dr.w as i64)
+        local v_step: i64 = math.divide_signed_64((a.sr.h as i64) << 16, a.dr.h as i64)
+        local u_init: i64 = ((cx0 - a.dr.x) as i64) * u_step + (u_step >> 1) - 32768
+        local v_cur: i64 = ((cy0 - a.dr.y) as i64) * v_step + (v_step >> 1) - 32768
+        local off_x: i32 = a.uv_off_x as i32
+        local off_y: i32 = a.uv_off_y as i32
+
+        local py: i32 = cy0
+        while py < cy1 do
+            local drow: u64 = (py as u64) * dst_stride
+            local lv: i32 = ((v_cur + 32768) >> 16) as i32 + off_y
+            local sy_i: i32 = 0
+            if wrap_y then
+                sy_i = a.sr.y + skin_wrap_mod(lv, a.sr.h)
+            else
+                sy_i = a.sr.y + lv
+            end
+            sy_i = i32_max(sy_min, i32_min(sy_max, sy_i))
+
+            local u_cur: i64 = u_init
+            local px: i32 = cx0
+            while px < cx1 do
+                if (not is_circle and a.clip_rad <= 0) or skin_clip_inside(px, py, &a.clip_box, a.clip_rad, is_circle) then
+                    local lu: i32 = ((u_cur + 32768) >> 16) as i32 + off_x
+                    local sx_i: i32 = 0
+                    if wrap_x then
+                        sx_i = a.sr.x + skin_wrap_mod(lu, a.sr.w)
+                    else
+                        sx_i = a.sr.x + lu
+                    end
+                    sx_i = i32_max(sx_min, i32_min(sx_max, sx_i))
+                    local sp: u32 = atlas_fetch_argb(src_px, at_stride, sx_i, sy_i, is_rgba)
+                    local sa: u32 = (sp >> 24) & 0xFF
+                    if eff_a < 255 then sa = div255_u32(sa * (eff_a as u32)) end
+                    if sa == 255 then
+                        dst_px[drow + (px as u64)] = 0xFF000000 | (sp & 0x00FFFFFF)
+                    elseif sa > 0 then
+                        local dp: u32 = dst_px[drow + (px as u64)]
+                        local da: u32 = (dp >> 24) & 0xFF
+                        local inv: u32 = 255 - sa
+                        local out_r: u32 = div255_u32(((sp >> 16) & 0xFF) * sa + ((dp >> 16) & 0xFF) * inv)
+                        local out_g: u32 = div255_u32(((sp >> 8) & 0xFF) * sa + ((dp >> 8) & 0xFF) * inv)
+                        local out_b: u32 = div255_u32((sp & 0xFF) * sa + (dp & 0xFF) * inv)
+                        local out_a: u32 = sa + div255_u32(da * inv)
+                        if out_a > 255 then out_a = 255 end
+                        dst_px[drow + (px as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                    end
+                end
+                u_cur += u_step
+                px += 1
+            end
+            v_cur += v_step
+            py += 1
+        end
+    end
+
+    // Emit a single skin patch either to CPU BlitSurface or as GPU QUAD_TEXTURED sub-rect(s)
+    function emit_skin_patch_ex(ctx: *const types.PaintContext, a: *const SkinPatchArgs)
+        if a.sr.w <= 0 or a.sr.h <= 0 or a.dr.w <= 0 or a.dr.h <= 0 then return end
+        local atlas_idx: u32 = a.meta & 0xFFFF
+        local eff_a: u8 = ((a.meta >> 16) & 0xFF) as u8
         local at: *const types.AtlasSlot = &ctx.atlases[atlas_idx as u64]
         if not sink.is_gpu(ctx) then
-            blit_skin_patch(ctx.surface, at, sr, dr, eff_a)
+            blit_skin_patch_ex(ctx.surface, at, a)
             return
         end
         if at.width == 0 or at.height == 0 then return end
+        local gpu_rad: i32 = a.clip_rad
+        if (a.flags & types.SKIN_F_CIRCLE_CLIP) ~= 0 then
+            gpu_rad = i32_min(a.clip_box.w >> 1, a.clip_box.h >> 1)
+        end
+        if gpu_rad < 0 then gpu_rad = 0 end
         local aw: u64 = at.width as u64
         local ah: u64 = at.height as u64
-        local sx0: i64 = sr.x as i64
-        local sy0: i64 = sr.y as i64
-        local sx1: i64 = sx0 + (sr.w as i64)
-        local sy1: i64 = sy0 + (sr.h as i64)
-        if sx0 < 0 then sx0 = 0 end
-        if sy0 < 0 then sy0 = 0 end
-        if sx1 > (aw as i64) then sx1 = aw as i64 end
-        if sy1 > (ah as i64) then sy1 = ah as i64 end
+        if (a.flags & types.SKIN_F_UV_WRAP_X) ~= 0 and a.uv_off_x ~= 0 and a.sr.w > 1 then
+            local off: i32 = skin_wrap_mod(a.uv_off_x as i32, a.sr.w)
+            if off > 0 then
+                local w1: i32 = a.sr.w - off
+                local dw1: i32 = math.divide_signed_64((a.dr.w as i64) * (w1 as i64), a.sr.w as i64) as i32
+                local dw2: i32 = a.dr.w - dw1
+                if dw1 > 0 then
+                    local a1: SkinPatchArgs = a.*
+                    make_rect(a.sr.x + off, a.sr.y, w1, a.sr.h, &a1.sr)
+                    make_rect(a.dr.x, a.dr.y, dw1, a.dr.h, &a1.dr)
+                    a1.flags = a.flags & (~types.SKIN_F_UV_WRAP_X)
+                    a1.uv_off_x = 0
+                    emit_skin_patch_ex(ctx, &a1)
+                end
+                if dw2 > 0 then
+                    local a2: SkinPatchArgs = a.*
+                    make_rect(a.sr.x, a.sr.y, off, a.sr.h, &a2.sr)
+                    make_rect(a.dr.x + dw1, a.dr.y, dw2, a.dr.h, &a2.dr)
+                    a2.flags = a.flags & (~types.SKIN_F_UV_WRAP_X)
+                    a2.uv_off_x = 0
+                    emit_skin_patch_ex(ctx, &a2)
+                end
+                return
+            end
+        end
+        if (a.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 and a.uv_off_y ~= 0 and a.sr.h > 1 then
+            local off_y: i32 = skin_wrap_mod(a.uv_off_y as i32, a.sr.h)
+            if off_y > 0 then
+                local h1: i32 = a.sr.h - off_y
+                local dh1: i32 = math.divide_signed_64((a.dr.h as i64) * (h1 as i64), a.sr.h as i64) as i32
+                local dh2: i32 = a.dr.h - dh1
+                if dh1 > 0 then
+                    local a1: SkinPatchArgs = a.*
+                    make_rect(a.sr.x, a.sr.y + off_y, a.sr.w, h1, &a1.sr)
+                    make_rect(a.dr.x, a.dr.y, a.dr.w, dh1, &a1.dr)
+                    a1.flags = a.flags & (~types.SKIN_F_UV_WRAP_Y)
+                    a1.uv_off_y = 0
+                    emit_skin_patch_ex(ctx, &a1)
+                end
+                if dh2 > 0 then
+                    local a2: SkinPatchArgs = a.*
+                    make_rect(a.sr.x, a.sr.y, a.sr.w, off_y, &a2.sr)
+                    make_rect(a.dr.x, a.dr.y + dh1, a.dr.w, dh2, &a2.dr)
+                    a2.flags = a.flags & (~types.SKIN_F_UV_WRAP_Y)
+                    a2.uv_off_y = 0
+                    emit_skin_patch_ex(ctx, &a2)
+                end
+                return
+            end
+        end
+        local min_sx: i64 = a.sr.x as i64
+        local min_sy: i64 = a.sr.y as i64
+        local max_sx: i64 = min_sx + (a.sr.w as i64)
+        local max_sy: i64 = min_sy + (a.sr.h as i64)
+        if min_sx < 0 then min_sx = 0 end
+        if min_sy < 0 then min_sy = 0 end
+        if max_sx > (aw as i64) then max_sx = aw as i64 end
+        if max_sy > (ah as i64) then max_sy = ah as i64 end
+        local sx0: i64 = (a.sr.x as i64) + (a.uv_off_x as i64)
+        local sy0: i64 = (a.sr.y as i64) + (a.uv_off_y as i64)
+        local sx1: i64 = sx0 + (a.sr.w as i64)
+        local sy1: i64 = sy0 + (a.sr.h as i64)
+        if sx0 < min_sx then sx0 = min_sx end
+        if sy0 < min_sy then sy0 = min_sy end
+        if sx1 > max_sx then sx1 = max_sx end
+        if sy1 > max_sy then sy1 = max_sy end
         if sx1 <= sx0 or sy1 <= sy0 then return end
         local u0: u16 = math.divide_unsigned_64((sx0 as u64) * 65535, aw) as u16
         local v0: u16 = math.divide_unsigned_64((sy0 as u64) * 65535, ah) as u16
         local u1: u16 = math.divide_unsigned_64((sx1 as u64) * 65535, aw) as u16
         local v1: u16 = math.divide_unsigned_64((sy1 as u64) * 65535, ah) as u16
         local tq: sink.TexturedQuadSpec = {
-            dst_x = dr.x, dst_y = dr.y, dst_w = dr.w, dst_h = dr.h,
+            dst_x = a.dr.x, dst_y = a.dr.y, dst_w = a.dr.w, dst_h = a.dr.h,
             tex_id = types.ATLAS_TEX_BASE + atlas_idx,
             tint_argb = ((eff_a as u32) << 24) | 0x00FFFFFF,
             flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
-            radius_px = 0,
+            radius_px = gpu_rad as u32,
             aux = atlas_idx,
             uv_x0 = u0, uv_y0 = v0, uv_x1 = u1, uv_y1 = v1,
             _pad0 = 0,
@@ -1258,8 +1471,25 @@ region text
         sink.draw_textured_quad(ctx, &tq)
     end
 
+    // Paint optional skin tint scrim honoring SKIN_F_CIRCLE_CLIP & clip_rad (#4)
+    function paint_skin_tint(ctx: *const types.PaintContext, dst: *const types.Rect, argb: u32, clip_rad: i32, flags: u16)
+        local rad: i32 = clip_rad
+        if (flags & types.SKIN_F_CIRCLE_CLIP) ~= 0 then
+            rad = i32_min(dst.w >> 1, dst.h >> 1)
+        end
+        if rad > 0 then
+            local rb: surf.RoundedBoxSpec = {
+                x = dst.x, y = dst.y, width = dst.w, height = dst.h,
+                radius_px = rad, fill_top = argb, fill_bottom = argb, ..0,
+            }
+            sink.draw_rounded_box(ctx, &rb)
+        else
+            fill_solid_rect(ctx, dst.x, dst.y, dst.w, dst.h, argb)
+        end
+    end
+
     // Paint a registered SkinFrame (STRETCH, SLICE_3H, or SLICE_9) from ctx.atlases[] into dst
-    function paint_skin_frame(ctx: *const types.PaintContext, skin_id: u16, dst: *const types.Rect, op: u8): bool
+    function paint_skin_frame(ctx: *const types.PaintContext, skin_id: u16, dst: *const types.Rect, op: u8, clip_rad: i32): bool
         if skin_id == 0 or (ctx.skins as u64) == 0 or (ctx.atlases as u64) == 0 then return false end
         local idx: u32 = (skin_id - 1) as u32
         if idx >= ctx.skin_count then return false end
@@ -1277,7 +1507,15 @@ region text
         if sf_a == 0 then sf_a = 255 end
         local eff_a: u8 = div255_u32(sf_a * (op as u32)) as u8
         if eff_a == 0 then return true end
-        local meta: u32 = (sf.atlas_idx as u32) | ((eff_a as u32) << 16)
+
+        local pa: SkinPatchArgs
+        pa.clip_box = dst.*
+        pa.meta = (sf.atlas_idx as u32) | ((eff_a as u32) << 16)
+        pa.clip_rad = clip_rad
+        pa.flags = sf.flags
+        pa.uv_off_x = sf.uv_off_x
+        pa.uv_off_y = sf.uv_off_y
+        pa._pad_sp = 0
 
         local sx: i32 = sf.sx as i32
         local sy: i32 = sf.sy as i32
@@ -1287,15 +1525,13 @@ region text
         local dy: i32 = dst.y
         local dw: i32 = dst.w
         local dh: i32 = dst.h
-        local sr_r: types.Rect
-        local dr_r: types.Rect
 
         if sf.mode == types.SKIN_STRETCH then
-            make_rect(sx, sy, sw, sh, &sr_r)
-            make_rect(dx, dy, dw, dh, &dr_r)
-            emit_skin_patch(ctx, meta, &sr_r, &dr_r)
+            make_rect(sx, sy, sw, sh, &pa.sr)
+            make_rect(dx, dy, dw, dh, &pa.dr)
+            emit_skin_patch_ex(ctx, &pa)
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
-                fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
+                paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
             end
         elseif sf.mode == types.SKIN_SLICE_3H then
             local sl: i32 = i32_min(sf.inset_l as i32, sw)
@@ -1314,22 +1550,25 @@ region text
             end
             local dm: i32 = dw - dl - dr_w
             if sl > 0 and dl > 0 then
-                make_rect(sx, sy, sl, sh, &sr_r)
-                make_rect(dx, dy, dl, dh, &dr_r)
-                emit_skin_patch(ctx, meta, &sr_r, &dr_r)
+                make_rect(sx, sy, sl, sh, &pa.sr)
+                make_rect(dx, dy, dl, dh, &pa.dr)
+                pa.uv_off_x = 0; pa.uv_off_y = 0
+                emit_skin_patch_ex(ctx, &pa)
             end
             if sm > 0 and dm > 0 then
-                make_rect(sx + sl, sy, sm, sh, &sr_r)
-                make_rect(dx + dl, dy, dm, dh, &dr_r)
-                emit_skin_patch(ctx, meta, &sr_r, &dr_r)
+                make_rect(sx + sl, sy, sm, sh, &pa.sr)
+                make_rect(dx + dl, dy, dm, dh, &pa.dr)
+                pa.uv_off_x = sf.uv_off_x; pa.uv_off_y = sf.uv_off_y
+                emit_skin_patch_ex(ctx, &pa)
             end
             if sr_w > 0 and dr_w > 0 then
-                make_rect(sx + sl + sm, sy, sr_w, sh, &sr_r)
-                make_rect(dx + dl + dm, dy, dr_w, dh, &dr_r)
-                emit_skin_patch(ctx, meta, &sr_r, &dr_r)
+                make_rect(sx + sl + sm, sy, sr_w, sh, &pa.sr)
+                make_rect(dx + dl + dm, dy, dr_w, dh, &pa.dr)
+                pa.uv_off_x = 0; pa.uv_off_y = 0
+                emit_skin_patch_ex(ctx, &pa)
             end
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
-                fill_solid_rect(ctx, dx, dy, dw, dh, apply_opacity(sf.tint_argb, op))
+                paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
             end
         elseif sf.mode == types.SKIN_SLICE_9 then
             local sl: i32 = i32_min(sf.inset_l as i32, sw)
@@ -1376,14 +1615,15 @@ region text
             dws[0] = dl;           dws[1] = dmw;           dws[2] = dr_w
             dys[0] = dy;           dys[1] = dy + dt;       dys[2] = dy + dt + dmh
             dhs[0] = dt;           dhs[1] = dmh;           dhs[2] = db
+            pa.uv_off_x = 0; pa.uv_off_y = 0
 
             for ry in 0 ..< 3 do
                 if shs[ry] > 0 and dhs[ry] > 0 then
                     for rx in 0 ..< 3 do
                         if sws[rx] > 0 and dws[rx] > 0 then
-                            make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &sr_r)
-                            make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &dr_r)
-                            emit_skin_patch(ctx, meta, &sr_r, &dr_r)
+                            make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &pa.sr)
+                            make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &pa.dr)
+                            emit_skin_patch_ex(ctx, &pa)
                             if rx == 1 and ry == 1 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
                                 fill_solid_rect(ctx, dxs[1], dys[1], dws[1], dhs[1], apply_opacity(sf.tint_argb, op))
                             end
@@ -1396,6 +1636,194 @@ region text
         end
 
         return true
+    end
+
+    // Skinned <progress-bar> (sharkkhq/milotic#1): supports track skin, fill-skin,
+    // custom background/color fills, padding insets, sharp/rounded radius, and SKIN_F_OVERLAY bezels.
+    function paint_skinned_progress_bar(ctx: *const types.PaintContext, n: *const types.Node, sc: u32, op: u8, px: i32, py: i32)
+        local st: *const types.ComputedStyle = &n.style
+        local pw: i32 = n.box_px.w
+        local ph: i32 = n.box_px.h
+        if pw <= 0 or ph <= 0 then return end
+        local pb_r: types.Rect
+        make_rect(px, py, pw, ph, &pb_r)
+        local bdr_px: i32 = math.scale_q16(st.border_w.top, sc)
+        if bdr_px < 0 then bdr_px = 0 end
+        local rad_px: i32 = math.scale_q16(st.radius.top, sc)
+        if rad_px < 0 then rad_px = 0 end
+        local pad_l: i32 = math.scale_q16(st.padding.left, sc)
+        local pad_t: i32 = math.scale_q16(st.padding.top, sc)
+        local pad_r: i32 = math.scale_q16(st.padding.right, sc)
+        local pad_b: i32 = math.scale_q16(st.padding.bottom, sc)
+        if pad_l < 0 then pad_l = 0 end
+        if pad_t < 0 then pad_t = 0 end
+        if pad_r < 0 then pad_r = 0 end
+        if pad_b < 0 then pad_b = 0 end
+
+        local is_overlay: bool = false
+        if st.skin_id > 0 and (ctx.skins as u64) ~= 0 and ((st.skin_id - 1) as u32) < ctx.skin_count then
+            is_overlay = (ctx.skins[(st.skin_id - 1) as u64].flags & types.SKIN_F_OVERLAY) ~= 0
+        end
+
+        if st.skin_id > 0 and not is_overlay then
+            local _ts: bool = paint_skin_frame(ctx, st.skin_id, &pb_r, op, rad_px)
+        end
+
+        local in_x: i32 = px + bdr_px + pad_l
+        local in_y: i32 = py + bdr_px + pad_t
+        local in_w_tot: i32 = i32_max(0, pw - (bdr_px << 1) - pad_l - pad_r)
+        local in_h: i32 = i32_max(0, ph - (bdr_px << 1) - pad_t - pad_b)
+
+        if st.bg_kind ~= types.BG_NONE and st.bg_color0 ~= 0 and in_w_tot > 0 and in_h > 0 then
+            fill_solid_rect(ctx, in_x, in_y, in_w_tot, in_h, apply_opacity(st.bg_color0, op))
+        end
+
+        local fx: i32 = in_x
+        local fw: i32 = 0
+        if in_w_tot > 0 and in_h > 0 then
+            if n.num_val < 0 then
+                fw = math.divide_signed_64((in_w_tot as i64) * 35, 100) as i32
+                if fw < in_h then fw = i32_min(in_w_tot, in_h) end
+                fx = in_x + ((in_w_tot - fw) >> 1)
+            else
+                local frac: i32 = n.num_val
+                if frac > types.PROGRESS_MAX_PERMILLE then frac = types.PROGRESS_MAX_PERMILLE end
+                fw = math.divide_signed_64((in_w_tot as i64) * (frac as i64), types.PROGRESS_MAX_PERMILLE as i64) as i32
+            end
+        end
+        if fw > 0 and in_h > 0 then
+            if st.fill_skin_id > 0 then
+                local fl_r: types.Rect
+                make_rect(fx, in_y, fw, in_h, &fl_r)
+                local _fs: bool = paint_skin_frame(ctx, st.fill_skin_id, &fl_r, op, rad_px)
+            elseif st.color ~= 0 then
+                fill_solid_rect(ctx, fx, in_y, fw, in_h, apply_opacity(st.color, op))
+            end
+        end
+
+        if st.skin_id > 0 and is_overlay then
+            local _os: bool = paint_skin_frame(ctx, st.skin_id, &pb_r, op, rad_px)
+        end
+
+        if bdr_px > 0 and st.border_c_top ~= 0 then
+            local bc: u32 = apply_opacity(st.border_c_top, op)
+            fill_solid_rect(ctx, px, py, pw, bdr_px, bc)
+            fill_solid_rect(ctx, px, py + ph - bdr_px, pw, bdr_px, bc)
+            fill_solid_rect(ctx, px, py, bdr_px, ph, bc)
+            fill_solid_rect(ctx, px + pw - bdr_px, py, bdr_px, ph, bc)
+        end
+    end
+    // Paint optional icon cooldown/duration sweep overlay & bottom-right stack badge (#9)
+    function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
+        if (n.widget_flags & types.WFLAG_HAS_SWEEP) == 0 or tree.sweep_count == 0 then return end
+        local idx: i32 = -1
+        local cnt: u32 = tree.sweep_count
+        for i in 0 ..< cnt do
+            if tree.sweeps[i as u64].node_id == node_id then
+                idx = i as i32
+                break
+            end
+        end
+        if idx < 0 then return end
+        local sp: *const types.SweepSpec = &tree.sweeps[idx as u64]
+        local px: i32 = n.box_px.x + xf.dx_px
+        local py: i32 = n.box_px.y + xf.dy_px
+        local pw: i32 = n.box_px.w
+        local ph: i32 = n.box_px.h
+        if pw <= 0 or ph <= 0 then return end
+        local op: u8 = eff_opacity(n.style.opacity, xf.alpha_u8)
+        if op == 0 then return end
+
+        local pm: u32 = sp.permille as u32
+        if pm > 1000 then pm = 1000 end
+        if pm > 0 then
+            local tint: u32 = sp.tint_argb
+            if tint == 0 then tint = 0xA8040610 end
+            tint = apply_opacity(tint, op)
+            if sp.mode == types.SWEEP_RADIAL and (not sink.is_gpu(ctx)) and (ctx.surface as u64) ~= 0 and (ctx.surface.pixels as u64) ~= 0 then
+                // Clockwise 12-o'clock radial pie sweep (integer octant angle -> 0..1000 permille)
+                local s: *blit.BlitSurface = ctx.surface
+                local cx0: i32 = i32_max(i32_max(0, s.clip_x0), px)
+                local cy0: i32 = i32_max(i32_max(0, s.clip_y0), py)
+                local cx1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), px + pw)
+                local cy1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), py + ph)
+                local mid_x2: i32 = (px << 1) + pw
+                local mid_y2: i32 = (py << 1) + ph
+                local sa: u32 = (tint >> 24) & 0xFF
+                local sr: u32 = (tint >> 16) & 0xFF
+                local sg: u32 = (tint >> 8) & 0xFF
+                local sb: u32 = tint & 0xFF
+                local inv: u32 = 255 - sa
+                local dst_px: *u32 = s.pixels as *u32
+                local dst_stride: u64 = s.stride_px as u64
+                local y: i32 = cy0
+                while y < cy1 do
+                    local drow: u64 = (y as u64) * dst_stride
+                    local dy: i32 = ((y << 1) + 1) - mid_y2
+                    local x: i32 = cx0
+                    while x < cx1 do
+                        local dx: i32 = ((x << 1) + 1) - mid_x2
+                        local ax: i32 = dx; if ax < 0 then ax = -ax end
+                        local ay: i32 = dy; if ay < 0 then ay = -ay end
+                        local sum: i32 = ax + ay
+                        local ang: u32 = 0
+                        if sum > 0 then
+                            // Approximate clockwise fraction [0..1000) from 12 o'clock (-Y):
+                            // Q0 (dx>=0, dy<0): [0..250), Q1 (dx>=0, dy>=0): [250..500),
+                            // Q2 (dx<0, dy>=0): [500..750), Q3 (dx<0, dy<0): [750..1000)
+                            if dx >= 0 and dy < 0 then
+                                ang = (math.divide_signed_64((ax as i64) * 250, sum as i64)) as u32
+                            elseif dx >= 0 and dy >= 0 then
+                                ang = 250 + ((math.divide_signed_64((ay as i64) * 250, sum as i64)) as u32)
+                            elseif dx < 0 and dy >= 0 then
+                                ang = 500 + ((math.divide_signed_64((ax as i64) * 250, sum as i64)) as u32)
+                            else
+                                ang = 750 + ((math.divide_signed_64((ay as i64) * 250, sum as i64)) as u32)
+                            end
+                        end
+                        if ang < pm then
+                            local dp: u32 = dst_px[drow + (x as u64)]
+                            local da: u32 = (dp >> 24) & 0xFF
+                            local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
+                            local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
+                            local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
+                            local out_a: u32 = sa + div255_u32(da * inv)
+                            if out_a > 255 then out_a = 255 end
+                            dst_px[drow + (x as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
+                        end
+                        x += 1
+                    end
+                    y += 1
+                end
+            else
+                // Vertical top-to-bottom sweep curtain + crisp horizon line
+                local h_cov: i32 = math.divide_signed_64((ph as i64) * (pm as i64), 1000) as i32
+                if h_cov > 0 then
+                    fill_solid_rect(ctx, px, py, pw, h_cov, tint)
+                    if h_cov < ph then
+                        fill_solid_rect(ctx, px, py + h_cov, pw, 1, apply_opacity(0xCCFFE49C, op))
+                    end
+                end
+            end
+        end
+
+        if sp.badge_len > 0 and (ctx.fonts as u64) ~= 0 then
+            local bh: i32 = math.scale_q16(12, sc)
+            if bh < 10 then bh = 10 end
+            local b_st: types.ComputedStyle
+            types.reset_style(&b_st)
+            b_st.font_size = 10
+            b_st.font_weight = types.WEIGHT_BOLD
+            b_st.shadow_count = 1
+            b_st.shadow0_dx = 1
+            b_st.shadow0_dy = 1
+            b_st.shadow0_color = apply_opacity(0xF0000000, op)
+            local ts: TextDrawSpec
+            make_text_spec(&ts, px + 2, py + ph - bh - 1, i32_max(1, pw - 4), bh, apply_opacity(0xFFFFFFFF, op))
+            ts.scale_q16 = sc
+            ts.align = types.ALIGN_END
+            draw_text_in_rect(ctx, &b_st, &sp.badge[0], sp.badge_len as u64, &ts)
+        end
     end
 
     // Paint elevation shadows, background (solid or linear-gradient), per-corner radii, multi-pixel borders, and inner highlight
@@ -1505,7 +1933,7 @@ region text
         if (not suppress_box) and st.skin_id > 0 then
             local sk_r: types.Rect
             make_rect(px, py, pw, ph, &sk_r)
-            if paint_skin_frame(ctx, st.skin_id, &sk_r, op) then
+            if paint_skin_frame(ctx, st.skin_id, &sk_r, op, rad_px) then
                 return
             end
         end
@@ -4487,63 +4915,71 @@ region text
         when .ProgressBar then
             local op: u8 = base_op
             if op > 0 then
-                local bdr_px: i32 = math.scale_q16_min1(1, sc)
-                local rad: i32 = ph >> 1
-
-                // Unified recessed trough with inset rim & outer bottom catch-light
-                local pb_r: types.Rect
-                make_rect(px, py, pw, ph, &pb_r)
-                paint_catch_light(tree, ctx, &pb_r, rad, sc, op)
-
-                local trough_c: u32 = apply_opacity(css.token_color(tree, css.TOK_TROUGH_BG), op)
-                local tr: surf.CornerBoxSpec = {
-                    x = px, y = py, width = pw, height = ph,
-                    radius_tl = rad, radius_tr = rad, radius_br = rad, radius_bl = rad,
-                    fill_top_argb = trough_c, fill_bottom_argb = trough_c,
-                    border_argb = apply_opacity(css.token_color(tree, css.TOK_BORDER_SUBTLE), op),
-                    border_width_px = bdr_px as u32,
-                    border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc),
-                    inner_highlight_argb = apply_opacity(css.token_color(tree, css.TOK_ENTRY_INSET_SHADOW), op),
-                }
-                sink.draw_bordered_box_ex(ctx, &tr)
-
-                local in_x: i32 = px + bdr_px
-                local in_y: i32 = py + bdr_px
-                local in_w_tot: i32 = i32_max(0, pw - (bdr_px << 1))
-                local in_h: i32 = i32_max(1, ph - (bdr_px << 1))
-                local fx: i32 = in_x
-                local fw: i32 = 0
-                if n.num_val < 0 then
-                    fw = math.divide_signed_64((in_w_tot as i64) * 35, 100) as i32
-                    if fw < in_h then fw = i32_min(in_w_tot, in_h) end
-                    fx = in_x + ((in_w_tot - fw) >> 1)
+                local has_valid_skin: bool = (ctx.skins as u64) ~= 0 and (
+                    (st.skin_id > 0 and ((st.skin_id - 1) as u32) < ctx.skin_count) or
+                    (st.fill_skin_id > 0 and ((st.fill_skin_id - 1) as u32) < ctx.skin_count)
+                )
+                if has_valid_skin then
+                    paint_skinned_progress_bar(ctx, n, sc, op, px, py)
                 else
-                    local frac: i32 = n.num_val
-                    if frac > types.PROGRESS_MAX_PERMILLE then frac = types.PROGRESS_MAX_PERMILLE end
-                    fw = math.divide_signed_64((in_w_tot as i64) * (frac as i64), types.PROGRESS_MAX_PERMILLE as i64) as i32
-                end
-                if fw > 0 then
-                    local fl: surf.RoundedBoxSpec
-                    fl.x = fx
-                    fl.y = in_y
-                    fl.width = fw
-                    fl.height = in_h
-                    fl.radius_px = in_h >> 1
-                    fl._pad = 0
-                    if st.bg_kind ~= types.BG_NONE and st.bg_color0 ~= 0 then
-                        fl.fill_top = apply_opacity(st.bg_color0, op)
-                        if st.bg_color1 ~= 0 then
-                            fl.fill_bottom = apply_opacity(st.bg_color1, op)
-                        else
-                            fl.fill_bottom = fl.fill_top
-                        end
+                    local bdr_px: i32 = math.scale_q16_min1(1, sc)
+                    local rad: i32 = ph >> 1
+
+                    // Unified recessed trough with inset rim & outer bottom catch-light
+                    local pb_r: types.Rect
+                    make_rect(px, py, pw, ph, &pb_r)
+                    paint_catch_light(tree, ctx, &pb_r, rad, sc, op)
+
+                    local trough_c: u32 = apply_opacity(css.token_color(tree, css.TOK_TROUGH_BG), op)
+                    local tr: surf.CornerBoxSpec = {
+                        x = px, y = py, width = pw, height = ph,
+                        radius_tl = rad, radius_tr = rad, radius_br = rad, radius_bl = rad,
+                        fill_top_argb = trough_c, fill_bottom_argb = trough_c,
+                        border_argb = apply_opacity(css.token_color(tree, css.TOK_BORDER_SUBTLE), op),
+                        border_width_px = bdr_px as u32,
+                        border_sides_mask = (surf.BORDER_SIDE_ALL as u32) | (surf.BOX_FLAG_INSET_RIM as u32) | bevel_width_bits(sc),
+                        inner_highlight_argb = apply_opacity(css.token_color(tree, css.TOK_ENTRY_INSET_SHADOW), op),
+                    }
+                    sink.draw_bordered_box_ex(ctx, &tr)
+
+                    local in_x: i32 = px + bdr_px
+                    local in_y: i32 = py + bdr_px
+                    local in_w_tot: i32 = i32_max(0, pw - (bdr_px << 1))
+                    local in_h: i32 = i32_max(1, ph - (bdr_px << 1))
+                    local fx: i32 = in_x
+                    local fw: i32 = 0
+                    if n.num_val < 0 then
+                        fw = math.divide_signed_64((in_w_tot as i64) * 35, 100) as i32
+                        if fw < in_h then fw = i32_min(in_w_tot, in_h) end
+                        fx = in_x + ((in_w_tot - fw) >> 1)
                     else
-                        fl.fill_top = apply_opacity(eff_acc500, op)
-                        fl.fill_bottom = apply_opacity(eff_acc700, op)
+                        local frac: i32 = n.num_val
+                        if frac > types.PROGRESS_MAX_PERMILLE then frac = types.PROGRESS_MAX_PERMILLE end
+                        fw = math.divide_signed_64((in_w_tot as i64) * (frac as i64), types.PROGRESS_MAX_PERMILLE as i64) as i32
                     end
-                    fl.border_color = 0
-                    fl.highlight_color = apply_opacity(css.token_color(tree, css.TOK_FILL_HIGHLIGHT), op)
-                    sink.draw_bordered_box(ctx, &fl)
+                    if fw > 0 then
+                        local fl: surf.RoundedBoxSpec
+                        fl.x = fx
+                        fl.y = in_y
+                        fl.width = fw
+                        fl.height = in_h
+                        fl.radius_px = in_h >> 1
+                        fl._pad = 0
+                        if st.bg_kind ~= types.BG_NONE and st.bg_color0 ~= 0 then
+                            fl.fill_top = apply_opacity(st.bg_color0, op)
+                            if st.bg_color1 ~= 0 then
+                                fl.fill_bottom = apply_opacity(st.bg_color1, op)
+                            else
+                                fl.fill_bottom = fl.fill_top
+                            end
+                        else
+                            fl.fill_top = apply_opacity(eff_acc500, op)
+                            fl.fill_bottom = apply_opacity(eff_acc700, op)
+                        end
+                        fl.border_color = 0
+                        fl.highlight_color = apply_opacity(css.token_color(tree, css.TOK_FILL_HIGHLIGHT), op)
+                        sink.draw_bordered_box(ctx, &fl)
+                    end
                 end
             end
 
@@ -5791,6 +6227,9 @@ region text
                             paint_popover_caret(tree, ctx, n, sc, &cur_xf)
                         end
                         paint_widget_content(tree, ctx, cur, sc, &cur_xf)
+                        if (n.widget_flags & types.WFLAG_HAS_SWEEP) ~= 0 then
+                            paint_node_sweep(tree, ctx, cur, n, sc, &cur_xf)
+                        end
                         paint_focus_ring(tree, ctx, n, sc, &cur_xf)
                     end
 

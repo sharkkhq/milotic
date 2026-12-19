@@ -2248,6 +2248,18 @@ region text
                     if point_in_rect(x_pt, y_pt, &ch.box_pt) then
                         found = c
                         break
+                    elseif ch.tag == types.Tag.Overlay and ch.first_child >= 0 then
+                        // Allow overhanging floating children inside <overlay> outside parent box_pt (#3)
+                        local ovc: i32 = ch.last_child
+                        while ovc >= 0 and ovc ~= ch.first_child do
+                            local ovn: *const types.Node = types.node_const(tree, ovc)
+                            if ovn.style.display ~= types.DISPLAY_NONE and (ovn.widget_flags & types.WFLAG_HIDDEN) == 0 and point_in_rect(x_pt, y_pt, &ovn.box_pt) then
+                                found = ovc
+                                break
+                            end
+                            ovc = ovn.prev_sibling
+                        end
+                        if found >= 0 then break end
                     end
                 end
                 c = ch.prev_sibling
@@ -3022,6 +3034,8 @@ region text
     export function cancel_active_interaction(tree: *types.Tree)
         if tree.drag_mode ~= types.DRAG_NONE then
             tree.drag_mode = types.DRAG_NONE
+            tree.drag_offset = 0
+            tree.drag_offset_y = 0
             tree.drag_node_id = -1
             tree.drag_offset = 0
             tree.dirty_full = 1
@@ -3199,6 +3213,53 @@ region text
         elseif tree.drag_mode == types.DRAG_SCROLLBAR_H then
             tree.active_cursor = types.CURSOR_DEFAULT
             update_scrollbar_from_x(tree, tree.drag_node_id, x_pt)
+            return types.EVENT_NONE
+        elseif tree.drag_mode == types.DRAG_FLOAT_MOVE then
+            local fid: i32 = tree.drag_node_id
+            if fid >= 0 and (fid as u32) < tree.node_count then
+                local fn: *types.Node = types.node_ptr(tree, fid)
+                local px_off: i32 = 0
+                local py_off: i32 = 0
+                if fn.parent >= 0 and (fn.parent as u32) < tree.node_count then
+                    local pn: *const types.Node = types.node_const(tree, fn.parent)
+                    px_off = pn.box_pt.x
+                    py_off = pn.box_pt.y
+                end
+                local nx: i32 = (x_pt - tree.drag_offset) - px_off
+                local ny: i32 = (y_pt - tree.drag_offset_y) - py_off
+                local keep_w: i32 = 32
+                if fn.box_pt.w < keep_w then keep_w = fn.box_pt.w end
+                local min_x: i32 = -(fn.box_pt.w - keep_w) - px_off
+                local max_x: i32 = (tree.viewport_w - keep_w) - px_off
+                local min_y: i32 = -py_off
+                local max_y: i32 = (tree.viewport_h - 24) - py_off
+                if nx < min_x then nx = min_x elseif nx > max_x then nx = max_x end
+                if ny < min_y then ny = min_y elseif ny > max_y then ny = max_y end
+                fn.float_x = nx
+                fn.float_y = ny
+                fn.widget_flags |= types.WFLAG_FLOATING
+                tree.need_relayout = 1
+                tree.dirty_full = 1
+            end
+            return types.EVENT_NONE
+        elseif tree.drag_mode == types.DRAG_FLOAT_RESIZE then
+            local fid: i32 = tree.drag_node_id
+            if fid >= 0 and (fid as u32) < tree.node_count then
+                local fn: *types.Node = types.node_ptr(tree, fid)
+                local nw: i32 = x_pt - fn.box_pt.x + tree.drag_offset
+                local nh: i32 = y_pt - fn.box_pt.y + tree.drag_offset_y
+                local min_w: i32 = 48
+                local min_h: i32 = 32
+                if fn.attr_min_w > min_w then min_w = fn.attr_min_w end
+                if fn.attr_min_h > min_h then min_h = fn.attr_min_h end
+                if nw < min_w then nw = min_w elseif nw > tree.viewport_w then nw = tree.viewport_w end
+                if nh < min_h then nh = min_h elseif nh > tree.viewport_h then nh = tree.viewport_h end
+                fn.attr_w = nw
+                fn.attr_h = nh
+                tree.need_resolve = 1
+                tree.need_relayout = 1
+                tree.dirty_full = 1
+            end
             return types.EVENT_NONE
         end
 
@@ -3708,9 +3769,57 @@ region text
                 end
             end
 
-            // 5. Hit-test widgets
+            // 5. Hit-test widgets (plus raise & drag/resize for floating <overlay> sub-windows #8)
             local hit: i32 = hit_test(tree, x_pt, y_pt)
+            local fwin: i32 = -1
+            local walk: i32 = hit
+            while walk >= 0 and (walk as u32) < tree.node_count do
+                local wn: *const types.Node = types.node_const(tree, walk)
+                if wn.parent >= 0 and (wn.parent as u32) < tree.node_count then
+                    local wp: *const types.Node = types.node_const(tree, wn.parent)
+                    if wp.tag == types.Tag.Overlay and wp.first_child ~= walk and ((wn.widget_flags & (types.WFLAG_MOVABLE | types.WFLAG_FLOATING | types.WFLAG_RESIZABLE)) ~= 0) then
+                        fwin = walk
+                        break
+                    end
+                end
+                walk = wn.parent
+            end
+            if fwin >= 0 then
+                local _rz: bool = types.raise_child(tree, fwin)
+                local fw: *types.Node = types.node_ptr(tree, fwin)
+                local can_res: bool = (fw.widget_flags & types.WFLAG_RESIZABLE) ~= 0
+                local in_br: bool = (x_pt >= fw.box_pt.x + fw.box_pt.w - 12) and (y_pt >= fw.box_pt.y + fw.box_pt.h - 12)
+                if can_res and in_br then
+                    tree.drag_mode = types.DRAG_FLOAT_RESIZE
+                    tree.drag_node_id = fwin
+                    tree.drag_offset = (fw.box_pt.x + fw.box_pt.w) - x_pt
+                    tree.drag_offset_y = (fw.box_pt.y + fw.box_pt.h) - y_pt
+                    return types.EVENT_NONE
+                end
+            end
             local target: i32 = find_interactive_target(tree, hit)
+            if fwin >= 0 and (target < 0 or (target == fwin and types.node_const(tree, fwin).on_primary.len == 0)) then
+                local fw: *types.Node = types.node_ptr(tree, fwin)
+                if (fw.widget_flags & types.WFLAG_MOVABLE) ~= 0 then
+                    if (fw.widget_flags & types.WFLAG_FLOATING) == 0 then
+                        local p_x: i32 = 0
+                        local p_y: i32 = 0
+                        if fw.parent >= 0 and (fw.parent as u32) < tree.node_count then
+                            local pn: *const types.Node = types.node_const(tree, fw.parent)
+                            p_x = pn.box_pt.x
+                            p_y = pn.box_pt.y
+                        end
+                        fw.float_x = fw.box_pt.x - p_x
+                        fw.float_y = fw.box_pt.y - p_y
+                        fw.widget_flags |= types.WFLAG_FLOATING
+                    end
+                    tree.drag_mode = types.DRAG_FLOAT_MOVE
+                    tree.drag_node_id = fwin
+                    tree.drag_offset = x_pt - fw.box_pt.x
+                    tree.drag_offset_y = y_pt - fw.box_pt.y
+                    return types.EVENT_NONE
+                end
+            end
             if target < 0 then
                 set_focused_node(tree, -1)
                 return types.EVENT_NONE
@@ -3775,6 +3884,8 @@ region text
             // End active SplitPane / Scrollbar drag on release
             if tree.drag_mode ~= types.DRAG_NONE then
                 tree.drag_mode = types.DRAG_NONE
+            tree.drag_offset = 0
+            tree.drag_offset_y = 0
                 tree.drag_node_id = -1
                 tree.drag_offset = 0
                 tree.dirty_full = 1
