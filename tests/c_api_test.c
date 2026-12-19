@@ -1017,17 +1017,22 @@ static void test_viewport_3d(void) {
           "c7 removing ancestor opacity: 0 restores visible == 1");
 
     /* Scrolled completely off-screen below #adv-sv (scroll_y == 0) -> visible == 0, w == 0, h == 0 */
+    CHECK(milotic_get_scroll_y(ctx, adv_sv_id) == 0, "c7 initial scroll_y == 0");
+    CHECK(milotic_get_scroll_y(ctx, -1) == 0 && milotic_get_scroll_y(NULL, adv_sv_id) == 0,
+          "c7 milotic_get_scroll_y safe on NULL/invalid node_id");
     CHECK(milotic_get_viewport_rect(ctx, "vp-sc", &vadv) == 1 && vadv.visible == 0u && vadv.w == 0 && vadv.h == 0,
           "c7 scrolled-off-screen <viewport-3d> clipped to visible=0, w=0, h=0");
 
     /* Partially scrolled into #adv-sv (scroll_y == 160 -> top 40px visible inside 100px scroll-view) */
     milotic_scroll_to(ctx, adv_sv_id, 160);
+    CHECK(milotic_get_scroll_y(ctx, adv_sv_id) == 160, "c7 milotic_get_scroll_y == 160 after scroll_to(160)");
     milotic_tick(ctx, 640, 400, 1176000000ULL);
     CHECK(milotic_get_viewport_rect(ctx, "vp-sc", &vadv) == 1 && vadv.visible == 1u && vadv.w == 120 && vadv.h == 40,
           "c7 partially scrolled <viewport-3d> clipped to scroll-view bounds (h == 40)");
 
     /* Fully scrolled into #adv-sv (scroll_y == 220 -> full 120x80 visible) */
     milotic_scroll_to(ctx, adv_sv_id, 220);
+    CHECK(milotic_get_scroll_y(ctx, adv_sv_id) == 220, "c7 milotic_get_scroll_y == 220 after scroll_to(220)");
     milotic_tick(ctx, 640, 400, 1192000000ULL);
     CHECK(milotic_get_viewport_rect(ctx, "vp-sc", &vadv) == 1 && vadv.visible == 1u && vadv.w == 120 && vadv.h == 80,
           "c7 fully scrolled <viewport-3d> visible with full 120x80 rect");

@@ -110,6 +110,7 @@ alias milotic_set_handler         = capi.milotic_set_handler
 alias milotic_set_active_child    = capi.milotic_set_active_child
 alias milotic_focus               = capi.milotic_focus
 alias milotic_scroll_to           = capi.milotic_scroll_to
+alias milotic_get_scroll_y        = capi.milotic_get_scroll_y
 alias milotic_menu_begin          = capi.milotic_menu_begin
 alias milotic_menu_add_item       = capi.milotic_menu_add_item
 alias milotic_menu_finish         = capi.milotic_menu_finish
@@ -193,6 +194,7 @@ export milotic_set_handler, function
 export milotic_set_active_child, function
 export milotic_focus, function
 export milotic_scroll_to, function
+export milotic_get_scroll_y, function
 export milotic_menu_begin, function
 export milotic_menu_add_item, function
 export milotic_menu_finish, function

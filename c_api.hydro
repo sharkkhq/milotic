@@ -1270,6 +1270,11 @@ region text
         milotic.scroll_to(&ctx.tree, node_id, scroll_y_pt)
     end
 
+    export function milotic_get_scroll_y(ctx: *const MiloticCtx, node_id: i32): i32
+        if (ctx as u64) == 0 or node_id < 0 or (node_id as u32) >= ctx.tree.node_count then return 0 end
+        return types.node_const(&ctx.tree, node_id).scroll_y
+    end
+
     // ========================================================================
     // 7. Overlays (Menu, Popover, Dialog, File Chooser)
     // ========================================================================

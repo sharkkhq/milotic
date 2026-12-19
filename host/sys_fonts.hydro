@@ -1,0 +1,47 @@
+// host/sys_fonts.hydro — Portable System .glyf Font Discovery Helper
+// Probes standard OS font locations via osfs.mmap_file_ro and loads the first
+// valid .glyf bundle into a MiloticCtx. On failure, unmaps cleanly and returns
+// false so callers can fall back to embedded_assets.load_default_fonts(ctx).
+
+import "std/os/fs.asm" as osfs
+import "../c_api.hydro" as capi
+
+const MAX_FONT_BYTES: usize = 67108864 // 64 MiB safety cap
+
+region text
+
+	function try_one_path(ctx: *capi.MiloticCtx, path: *const u8, out_addr: *u64, out_len: *u64): bool
+		local addr_res, fsize = osfs.mmap_file_ro(path, MAX_FONT_BYTES)
+		if addr_res <= 0 or fsize == 0 then
+			return false
+		end
+		local addr: u64 = addr_res as u64
+		local rc: u32 = capi.milotic_load_fonts_glyf(ctx, addr as *const u8, fsize)
+		if rc == 0 then
+			if (out_addr as u64) ~= 0 then out_addr[0] = addr end
+			if (out_len as u64) ~= 0 then out_len[0] = fsize end
+			return true
+		end
+		osfs.unmap_file_ro(addr, fsize as usize)
+		return false
+	end
+
+	export function try_load_system_fonts(ctx: *capi.MiloticCtx, out_addr: *u64, out_len: *u64): bool
+		if (out_addr as u64) ~= 0 then out_addr[0] = 0 end
+		if (out_len as u64) ~= 0 then out_len[0] = 0 end
+		if (ctx as u64) == 0 then return false end
+
+		if try_one_path(ctx, "/System/Fonts/fonts.glyf", out_addr, out_len) then return true end
+		if try_one_path(ctx, "/usr/share/milotic/fonts.glyf", out_addr, out_len) then return true end
+		if try_one_path(ctx, "/usr/local/share/milotic/fonts.glyf", out_addr, out_len) then return true end
+		if try_one_path(ctx, "/Library/Fonts/milotic.glyf", out_addr, out_len) then return true end
+		return false
+	end
+
+	export function unload_system_fonts(addr: u64, len: u64)
+		if addr ~= 0 and len ~= 0 then
+			osfs.unmap_file_ro(addr, len as usize)
+		end
+	end
+
+end

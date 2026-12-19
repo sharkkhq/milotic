@@ -595,6 +595,7 @@ MILOTIC_ABI uint32_t    milotic_set_handler(milotic_ctx_t *ctx, int32_t node_id,
 MILOTIC_ABI uint32_t    milotic_set_active_child(milotic_ctx_t *ctx, int32_t stack_id, const char *child_id_ptr, size_t child_id_len);
 MILOTIC_ABI uint32_t    milotic_focus(milotic_ctx_t *ctx, int32_t node_id);
 MILOTIC_ABI void        milotic_scroll_to(milotic_ctx_t *ctx, int32_t node_id, int32_t scroll_y_pt);
+MILOTIC_ABI int32_t     milotic_get_scroll_y(const milotic_ctx_t *ctx, int32_t node_id);
 
 /* ---- 7. Overlays (Menu, Popover, Dialog, File Chooser) ---- */
 MILOTIC_ABI void     milotic_menu_begin(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
