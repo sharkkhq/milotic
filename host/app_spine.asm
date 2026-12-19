@@ -13,6 +13,7 @@ import "std/simd/cpu.asm" as scpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
 import "std/gfx/png.asm" as png
+import "std/image/png.asm" as imgpng
 import "std/gfx/blit.asm" as blit
 import "../simd_ops.asm" as simd_ops
 import "std/abi/window.asm" as wabi
@@ -634,6 +635,7 @@ region text, align=16
 	emit deflate.text
 	emit codec.text
 	emit png.text
+	emit imgpng.text
 end
 
 // ---- 4. Read-Only Data Region (Embedded system.css + Library Rodata) ----

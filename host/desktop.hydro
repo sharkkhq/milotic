@@ -16,6 +16,8 @@ import "std/os/time.asm" as ostime
 import "std/os/vm.asm" as osvm
 import "std/os/fs.asm" as osfs
 import "std/crypto/random.asm" as osrand
+import "std/image/types.asm" as it
+import "std/image/png.asm" as imgpng
 import "./os_bridge.asm" as osbridge
 import "../types.hydro" as mtypes
 import "../c_api.hydro" as capi
@@ -486,6 +488,71 @@ region text
         return rc
     end
 
+    // ---- Write PNG via Sapphire std/image/png.asm for --headless-png ----
+
+    function write_png_file(path: *const u8, argb: *const u32, w: u32, h: u32): i64
+        if (path as u64) == 0 or (argb as u64) == 0 or w == 0 or h == 0 or w > 16384 or h > 16384 then return -1 end
+        local npix: u64 = (w as u64) * (h as u64)
+        local rgba_sz: u64 = npix * 4
+        local rgba_aligned: u64 = (rgba_sz + 15) & (~(15 as u64))
+        local scr_sz: u64 = imgpng.encode_scratch_size(w, h, it.FMT_RGBA8 as u32) as u64
+        local scr_aligned: u64 = (scr_sz + 15) & (~(15 as u64))
+        local out_cap: u64 = imgpng.encode_bound(w, h, 0) as u64
+        if out_cap == 0 then return -1 end
+        local alloc_sz: u64 = align_page(rgba_aligned + scr_aligned + out_cap)
+        local mem: *u8 = osvm.alloc_rw(alloc_sz as usize)
+        if (mem as u64) == 0 then return -1 end
+
+        local rgba: *u8 = mem
+        local scr: *u8 = &mem[rgba_aligned]
+        local out_buf: *u8 = &mem[rgba_aligned + scr_aligned]
+
+        for i in 0 ..< npix do
+            local p: u32 = argb[i]
+            local o: u64 = i * 4
+            local a: u32 = (p >> 24) & 0xFF
+            local r: u32 = (p >> 16) & 0xFF
+            local g: u32 = (p >> 8) & 0xFF
+            local b: u32 = p & 0xFF
+            if a > 0 and a < 255 then
+                r = (r * 255 + (a >> 1)) / a
+                g = (g * 255 + (a >> 1)) / a
+                b = (b * 255 + (a >> 1)) / a
+                if r > 255 then r = 255 end
+                if g > 255 then g = 255 end
+                if b > 255 then b = 255 end
+            end
+            rgba[o + 0] = r as u8
+            rgba[o + 1] = g as u8
+            rgba[o + 2] = b as u8
+            rgba[o + 3] = a as u8
+        end
+
+        local png_len: usize = 0
+        local ed: it.EncodeDesc = {
+            src          = rgba,
+            dst          = out_buf,
+            dst_capacity = out_cap as usize,
+            scratch_ptr  = scr,
+            scratch_len  = scr_sz as usize,
+            out_bytes    = &png_len,
+            width        = w,
+            height       = h,
+            stride_bytes = w * 4,
+            src_format   = it.FMT_RGBA8 as u32,
+            quality      = 0,
+            flags        = 0,
+            ..0
+        }
+        local erc: i32 = imgpng.encode(&ed)
+        local rc: i64 = -1
+        if erc == (it.OK as i32) and png_len > 0 then
+            rc = osfs.write_file_all(path, out_buf, png_len)
+        end
+        osvm.free(mem, alloc_sz as usize)
+        return rc
+    end
+
     // ---- Cursor & Pointer-Capture Sync with OS Window ----
 
     function sync_cursor_and_capture(rt: *DesktopRuntime, ui: *capi.MiloticCtx)
@@ -689,6 +756,7 @@ region text
         if win_h == 0 then win_h = DEF_HEIGHT_PT end
 
         local headless_ppm: *const u8 = 0 as *const u8
+        local headless_png: *const u8 = 0 as *const u8
         local cli_fonts_path: *const u8 = 0 as *const u8
         local cli_icons_path: *const u8 = 0 as *const u8
         local no_jit: u32 = 0
@@ -719,6 +787,9 @@ region text
                 elseif str_eq(arg, "--headless-ppm") and (i + 1) < spec.argc then
                     i += 1
                     headless_ppm = spec.argv[i]
+                elseif str_eq(arg, "--headless-png") and (i + 1) < spec.argc then
+                    i += 1
+                    headless_png = spec.argv[i]
                 elseif str_eq(arg, "--fonts") and (i + 1) < spec.argc then
                     i += 1
                     cli_fonts_path = spec.argv[i]
@@ -774,8 +845,8 @@ region text
             end
         end
 
-        // Seed Kahlua SipHash with OS CSPRNG in live mode (deterministic in headless-ppm mode)
-        if (headless_ppm as u64) == 0 then
+        // Seed Kahlua SipHash with OS CSPRNG in live mode (deterministic in headless mode)
+        if (headless_ppm as u64) == 0 and (headless_png as u64) == 0 then
             local seed_words: [2]u64
             if osrand.fill_bytes((&seed_words[0]) as *u8, 16 as usize) == 16 then
                 kapi.milotic_kahlua_seed(kctx, seed_words[0], seed_words[1])
@@ -828,15 +899,22 @@ region text
             capi.milotic_set_appearance(ui, rt.forced_theme, 0, 0)
         end
 
-        // 5. Fast deterministic --headless-ppm path (zero display server required!)
-        if (headless_ppm as u64) ~= 0 then
+        // 5. Fast deterministic --headless-ppm / --headless-png path (zero display server required!)
+        if (headless_ppm as u64) ~= 0 or (headless_png as u64) ~= 0 then
             capi.milotic_set_reduce_motion(ui, 1)
             local exit_rc: i64 = 0
             if ensure_fb(rt, win_w, win_h) then
                 kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
                 kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, win_w as i32, win_h as i32, win_w as i32)
-                if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
-                    exit_rc = 6
+                if (headless_ppm as u64) ~= 0 then
+                    if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
+                        exit_rc = 6
+                    end
+                end
+                if (headless_png as u64) ~= 0 and exit_rc == 0 then
+                    if write_png_file(headless_png, rt.fb_ptr, win_w, win_h) < 0 then
+                        exit_rc = 6
+                    end
                 end
             else
                 exit_rc = 5

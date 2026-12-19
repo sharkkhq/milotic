@@ -77,6 +77,8 @@ ESPRESSO_HYDRO_SRCS := espresso/bridge.hydro espresso/c_espresso_api.hydro
 ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS:.hydro=.asm) script/milotic_ext.asm
 BIFROST_HYDRO_SRCS := bifrost/milotic_shaders.hydro bifrost/renderer.hydro bifrost/session.hydro
 BIFROST_ASM_OBJS   := $(BIFROST_HYDRO_SRCS:.hydro=.asm)
+MEDIA_HYDRO_SRCS   := media/media.hydro
+MEDIA_ASM_OBJS     := $(MEDIA_HYDRO_SRCS:.hydro=.asm)
 HOST_HYDRO_SRCS   := host/desktop.hydro
 HOST_ASM_OBJS     := $(HOST_HYDRO_SRCS:.hydro=.asm)
 KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
@@ -86,6 +88,14 @@ BLIB_A          := $(BUILD_DIR)/libmilotic_bifrost.a
 BLIB_SO         := $(BUILD_DIR)/libmilotic_bifrost.so
 BOBJ_X64        := $(BUILD_DIR)/milotic_bifrost_x64.o
 BOBJ_ARM64      := $(BUILD_DIR)/milotic_bifrost_arm64.o
+
+MLIB_OBJ        := $(BUILD_DIR)/milotic_media.o
+MLIB_A          := $(BUILD_DIR)/libmilotic_media.a
+MLIB_SO         := $(BUILD_DIR)/libmilotic_media.so
+MOBJ_X64        := $(BUILD_DIR)/milotic_media_x64.o
+MOBJ_ARM64      := $(BUILD_DIR)/milotic_media_arm64.o
+MOBJ_DARWIN_X64 := $(BUILD_DIR)/milotic_media_darwin_x64.o
+MOBJ_WIN64_A64  := $(BUILD_DIR)/milotic_media_win64_a64.obj
 
 LIB_OBJ        := $(BUILD_DIR)/milotic.o
 LIB_A          := $(BUILD_DIR)/libmilotic.a
@@ -115,7 +125,7 @@ EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
 ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all chai chai-all espresso espresso-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean
 
 all: lib test
 
@@ -277,15 +287,61 @@ desktop-app-all: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(BUILD_DIR)/sd
 	chmod +x $(BUILD_DIR)/milotic_studio_sysv_x64 $(BUILD_DIR)/milotic_studio_aapcs64
 
 test-desktop: desktop-app-all
-	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_csd.ppm --macos-csd --light
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_csd.ppm --headless-png $(BUILD_DIR)/studio_x64_csd.png --macos-csd --light
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_ssd.ppm --native-chrome --dark
 	@if command -v qemu-aarch64 >/dev/null 2>&1; then \
-		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --headless-ppm $(BUILD_DIR)/studio_a64_csd.ppm --macos-csd --light; \
+		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --headless-ppm $(BUILD_DIR)/studio_a64_csd.ppm --headless-png $(BUILD_DIR)/studio_a64_csd.png --macos-csd --light; \
 		cmp $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_a64_csd.ppm; \
-		echo "[PASS] x86_64 & ARM64 QEMU rendered bit-identical CSD frames"; \
+		cmp $(BUILD_DIR)/studio_x64_csd.png $(BUILD_DIR)/studio_a64_csd.png; \
+		echo "[PASS] x86_64 & ARM64 QEMU rendered bit-identical CSD PPM & PNG frames"; \
 	fi
 	@! cmp -s $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_x64_ssd.ppm
 	@echo "[PASS] Standalone desktop app verified across 5 native targets (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)"
+
+# ---- Optional Freestanding Media, Image, Compression & SPK Archive Package ----
+
+media/%.asm: media/%.hydro | $(INC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
+$(MLIB_OBJ): media/c_media_abi.asm $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(MLIB_A): $(MLIB_OBJ)
+	rm -f $@ && $(AR) rcs $@ $<
+
+$(MLIB_SO): $(MLIB_OBJ)
+	$(CC) -shared -o $@ $<
+
+media: $(MLIB_A) $(MLIB_SO)
+
+$(MOBJ_X64): media/c_media_abi.asm $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target sysv_x64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(MOBJ_ARM64): media/c_media_abi.asm $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target aapcs64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
+
+$(MOBJ_DARWIN_X64): media/c_media_abi.asm $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target darwin_x64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+
+$(MOBJ_WIN64_A64): media/c_media_abi.asm $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	@mkdir -p $(BUILD_DIR)
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target win64_a64 $(INC_FLAGS) -o $@ media/c_media_abi.asm
+
+media-all: $(MOBJ_X64) $(MOBJ_ARM64) $(MOBJ_DARWIN_X64) $(MOBJ_WIN64_A64) $(MLIB_A) $(MLIB_SO)
+
+test-media: $(LIB_A) $(MLIB_A) $(MLIB_SO)
+	@mkdir -p $(BUILD_DIR)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_media_test.c $(LIB_A) $(MLIB_A) -o $(BUILD_DIR)/c_media_test_static
+	$(abspath $(BUILD_DIR))/c_media_test_static
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_media_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -lmilotic_media -o $(BUILD_DIR)/c_media_test_shared
+	$(abspath $(BUILD_DIR))/c_media_test_shared
 
 # ---- Optional Bifrost Ergo GPU/SIMD Renderer Package (composes with C/Kahlua/Chai/Espresso) ----
 

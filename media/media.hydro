@@ -1,0 +1,1413 @@
+// media/media.hydro — Freestanding Zero-Malloc Media, Image, Compression & SPK C ABI
+// Powered by Sapphire's 6-ABI std/image/, std/compress/, and std/storage/spk.asm.
+// Zero libc, zero OS syscalls, zero global mutable state, zero artificial caps.
+
+module_version 1, 0, 0
+
+import "std/mem.asm" as smem
+import "std/image/types.asm" as it
+import "std/image/image.asm" as img
+import "std/image/pixel.asm" as px
+import "std/image/png.asm" as png
+import "std/image/jpeg.asm" as jpeg
+import "std/image/webp.asm" as webp
+import "std/image/qoi.asm" as qoi
+import "std/image/gif.asm" as gif
+import "std/image/bmp.asm" as bmp
+import "std/image/ico.asm" as ico
+import "std/image/tga.asm" as tga
+import "std/image/pnm.asm" as pnm
+import "std/compress/deflate.asm" as deflate
+import "std/compress/gzip.asm" as gzip
+import "std/compress/lz4.asm" as lz4
+import "std/compress/lz4_frame.asm" as lz4f
+import "std/compress/zstd.asm" as zstd
+import "std/storage/spk.asm" as spk
+import "std/gfx/tex.asm" as tex
+import "std/gfx/tex_codec.asm" as tcodec
+import "std/gfx/mex.asm" as mex
+import "../types.hydro" as mtypes
+import "../c_api.hydro" as capi
+
+export const FMT_ARGB8_PREMUL: u32 = 100
+
+export const COMP_AUTO: u32        = 0
+export const COMP_ZSTD: u32        = 1
+export const COMP_GZIP: u32        = 2
+export const COMP_ZLIB: u32        = 3
+export const COMP_LZ4_FRAME: u32   = 4
+export const COMP_LZ4_RAW: u32     = 5
+export const COMP_DEFLATE_RAW: u32 = 6
+
+export struct CompressDesc
+	src:          *const u8
+	src_len:      u64
+	dst:          *u8
+	dst_capacity: u64
+	scratch:      *u8
+	scratch_len:  u64
+	out_bytes:    *u64
+	codec:        u32
+	max_ratio:    u32
+end
+const assert(sizeof(CompressDesc) == 64)
+
+export struct SpkEntryInfo
+	dir_idx:          u32
+	blob_idx:         u32
+	logical_bytes:    u64
+	stored_bytes:     u64
+	asset_magic_kind: u16
+	codec:            u8
+	flags:            u8
+	_pad0:            u32
+end
+const assert(sizeof(SpkEntryInfo) == 32)
+
+export struct SpkOpenDesc
+	data:        *const u8
+	len:         u64
+	out_archive: *spk.SpkArchive
+	scratch:     *u8
+	scratch_len: u64
+end
+const assert(sizeof(SpkOpenDesc) == 40)
+
+export struct TexDecodeMipDesc
+	data:          *const u8
+	len:           u64
+	dst:           *u8
+	dst_capacity:  u64
+	zstd_scratch:  *u8
+	out_bytes:     *u64
+	mip_level:     u32
+	out_width:     u32
+	out_height:    u32
+	out_row_pitch: u32
+end
+const assert(sizeof(TexDecodeMipDesc) == 64)
+
+export struct TexBlockDesc
+	src:          *const u8
+	src_len:      u64
+	dst:          *u8
+	dst_capacity: u64
+	out_bytes:    *u64
+	width:        u32
+	height:       u32
+	fmt:          u16
+	_pad0:        u16
+	_pad1:        u32
+end
+const assert(sizeof(TexBlockDesc) == 56)
+
+export struct MexBuildDesc
+	opts:          *const mex.MexBuildOpts
+	sections:      *const mex.MexBuildSection
+	out_buf:       *u8
+	out_cap:       u64
+	out_bytes:     *u64
+	section_count: u32
+	_pad0:         u32
+end
+const assert(sizeof(MexBuildDesc) == 48)
+
+region text
+
+	function align16_checked(v: u64): (u64, bool)
+		if v > 0xFFFFFFFFFFFFFFF0 then return 0, false end
+		return (v + 15) & (~(15 as u64)), true
+	end
+
+	function safe_mul_u64(a: u64, b: u64): (u64, bool)
+		if a == 0 or b == 0 then return 0, true end
+		if a > (0xFFFFFFFFFFFFFFFF / b) then return 0, false end
+		return a * b, true
+	end
+
+	function safe_add_u64(a: u64, b: u64): (u64, bool)
+		if a > (0xFFFFFFFFFFFFFFFF - b) then return 0, false end
+		return a + b, true
+	end
+
+	function safe_rgba_bytes(w: u32, h: u32): (u64, bool)
+		if w == 0 or h == 0 then return 0, false end
+		local px_cnt, ok1 = safe_mul_u64(w as u64, h as u64)
+		if not ok1 then return 0, false end
+		local b, ok2 = safe_mul_u64(px_cnt, 4)
+		return b, ok2
+	end
+
+	function cstr_len(p: *const u8): u64
+		if (p as u64) == 0 then return 0 end
+		local n: u64 = 0
+		while p[n] ~= 0 do n += 1 end
+		return n
+	end
+
+	function mul255(c: u32, a: u32): u32
+		local t: u32 = c * a + 128
+		return (t + (t >> 8)) >> 8
+	end
+
+	function unpremul_chan(c: u32, a: u32): u8
+		if a == 0 then return 0 end
+		if a >= 255 then return (c & 0xFF) as u8 end
+		local v: u32 = (c * 255 + (a >> 1)) / a
+		if v > 255 then v = 255 end
+		return v as u8
+	end
+
+	function rd_u32_le(p: *const u8, off: u64): u32
+		return (p[off] as u32)
+			| ((p[off + 1] as u32) << 8)
+			| ((p[off + 2] as u32) << 16)
+			| ((p[off + 3] as u32) << 24)
+	end
+
+	function rd_u64_le(p: *const u8, off: u64): u64
+		return (rd_u32_le(p, off) as u64) | ((rd_u32_le(p, off + 4) as u64) << 32)
+	end
+
+	// ========================================================================
+	// 1. Multi-Format Image Probe, Header, Decode, Encode & Milotic Bridges
+	// ========================================================================
+
+	function has_tga2_footer(src: *const u8, src_len: u64): bool
+		if src_len < 26 then return false end
+		local off: u64 = src_len - 18
+		// "TRUEVISION-XFILE.\0"
+		return src[off + 0] == 84 and src[off + 1] == 82 and src[off + 2] == 85 and src[off + 3] == 69
+			and src[off + 4] == 86 and src[off + 5] == 73 and src[off + 6] == 83 and src[off + 7] == 73
+			and src[off + 8] == 79 and src[off + 9] == 78 and src[off + 10] == 45 and src[off + 11] == 88
+			and src[off + 12] == 70 and src[off + 13] == 73 and src[off + 14] == 76 and src[off + 15] == 69
+			and src[off + 16] == 46 and src[off + 17] == 0
+	end
+
+	export function milotic_image_probe(src: *const u8, src_len: u64): u32
+		if (src as u64) == 0 or src_len == 0 then
+			return it.CODEC_UNKNOWN as u32
+		end
+		// Disambiguate TGA 2.0 (whose uncompressed header starts with 00 00 02 00 like .CUR)
+		if has_tga2_footer(src, src_len) and tga.probe(src, src_len as usize) then
+			return it.CODEC_TGA as u32
+		end
+		if src_len >= 4 and rd_u32_le(src, 0) == (tex.TEX1_MAGIC as u32) then
+			return it.CODEC_TEX1 as u32
+		end
+		local cid: u32 = img.probe_bytes(src, src_len as usize)
+		if cid ~= (it.CODEC_UNKNOWN as u32) then
+			return cid
+		end
+		if tga.probe(src, src_len as usize) then
+			return it.CODEC_TGA as u32
+		end
+		if pnm.probe(src, src_len as usize) then
+			return it.CODEC_PNM as u32
+		end
+		return it.CODEC_UNKNOWN as u32
+	end
+
+	function tex_fmt_to_img_fmt(tfmt: u16): u32
+		if tfmt == (tex.TEX_FMT_RGBA8 as u16) then return it.FMT_RGBA8 as u32 end
+		if tfmt == (tex.TEX_FMT_BC1 as u16) then return it.FMT_BC1 as u32 end
+		if tfmt == (tex.TEX_FMT_BC3 as u16) then return it.FMT_BC3 as u32 end
+		if tfmt == (tex.TEX_FMT_BC4 as u16) then return it.FMT_BC4 as u32 end
+		if tfmt == (tex.TEX_FMT_BC5 as u16) then return it.FMT_BC5 as u32 end
+		if tfmt == (tex.TEX_FMT_BC7 as u16) then return it.FMT_BC7 as u32 end
+		if tfmt == (tex.TEX_FMT_ASTC_4X4 as u16) then return it.FMT_ASTC_4X4 as u32 end
+		return it.FMT_UNKNOWN as u32
+	end
+
+	function tex_decode_header_info(src: *const u8, src_len: u64, out_info: *it.ImageInfo): i32
+		local hdr: tex.TexHeader
+		local rc: i64 = tex.open_header(src, src_len as usize, &hdr)
+		if rc ~= (tex.OK as i64) then return it.ERR_CORRUPT as i32 end
+		local ifmt: u32 = tex_fmt_to_img_fmt(hdr.pixel_format)
+		if ifmt == (it.FMT_UNKNOWN as u32) then return it.ERR_UNSUPPORTED as i32 end
+		out_info.width = hdr.width
+		out_info.height = hdr.height
+		out_info.depth_or_layers = hdr.depth_or_layers
+		out_info.mip_count = hdr.mip_count as u32
+		out_info.frame_count = 1
+		out_info.codec = it.CODEC_TEX1 as u32
+		out_info.pixel_format = ifmt
+		if hdr.color_space == (tex.TEX_CS_LINEAR as u8) then
+			out_info.color_space = it.CS_LINEAR as u16
+			out_info.transfer = it.TRANSFER_LINEAR as u16
+		end
+		out_info.bit_depth = 8
+		out_info.channels = 4
+		out_info.orientation = it.ORIENT_NORMAL as u8
+		out_info.flags = it.IMG_FLAG_HAS_ALPHA as u8
+		if (hdr.flags & (tex.TEX_F_PREMULTIPLIED_ALPHA as u32)) ~= 0 then
+			out_info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8
+		end
+		local lay: tex.TexMipLayout
+		if tex.mip_layout_hdr(&hdr, 0, &lay) ~= (tex.OK as i64) then return it.ERR_CORRUPT as i32 end
+		local scr: u64 = tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64
+		if hdr.pixel_format ~= (tex.TEX_FMT_RGBA8 as u16) then
+			local blk_al, ok_a = align16_checked(lay.total_bytes as u64)
+			if not ok_a then return it.ERR_OVERFLOW as i32 end
+			local tot, ok_t = safe_add_u64(scr, blk_al)
+			if not ok_t then return it.ERR_OVERFLOW as i32 end
+			scr = tot
+		end
+		out_info.scratch_needed = scr
+		out_info.decoded_bytes = lay.total_bytes as u64
+		return it.OK as i32
+	end
+
+	function tex_decode_image(desc: *const it.DecodeDesc, out_info: *it.ImageInfo): i32
+		local hdr: tex.TexHeader
+		if tex.open_header(desc.src, desc.src_len, &hdr) ~= (tex.OK as i64) then
+			return it.ERR_CORRUPT as i32
+		end
+		if desc.mip_level >= (hdr.mip_count as u32) then
+			return it.ERR_INVALID as i32
+		end
+		local mdesc: tex.TexMipDesc
+		if tex.get_mip_desc(desc.src, desc.src_len, &hdr, desc.mip_level as u8, &mdesc) ~= (tex.OK as i64) then
+			return it.ERR_CORRUPT as i32
+		end
+		local lay: tex.TexMipLayout
+		if tex.mip_layout_hdr(&hdr, desc.mip_level as u8, &lay) ~= (tex.OK as i64) then
+			return it.ERR_CORRUPT as i32
+		end
+		out_info.width = lay.width
+		out_info.height = lay.height
+		out_info.pixel_format = tex_fmt_to_img_fmt(hdr.pixel_format)
+
+		local zscr: *u8 = desc.scratch_ptr
+		local zscr_len: u64 = desc.scratch_len as u64
+		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) then
+			if (zscr as u64) == 0 or zscr_len < (tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64) then
+				return it.ERR_BUFFER as i32
+			end
+		end
+
+		if hdr.pixel_format == (tex.TEX_FMT_RGBA8 as u16) or ((desc.flags & (it.DEC_FLAG_KEEP_BLOCKS as u32)) ~= 0) then
+			local n: i64 = tex.decode_mip(desc.src, desc.src_len, &mdesc, desc.dst, desc.dst_capacity, zscr)
+			if n ~= (tex.OK as i64) then
+				if n == (tex.ERR_NOSPC as i64) then return it.ERR_BUFFER as i32 end
+				return it.ERR_CORRUPT as i32
+			end
+			out_info.decoded_bytes = mdesc.uncompressed_bytes as u64
+			return it.OK as i32
+		end
+
+		// Block-compressed TEX1 -> decode compressed blocks into scratch, then decode blocks -> RGBA8 in dst
+		local z_used: u64 = 0
+		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) then
+			z_used = tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64
+		end
+		local blk_bytes: u64 = mdesc.uncompressed_bytes as u64
+		local need_scr, ok_s = safe_add_u64(z_used, blk_bytes)
+		if (not ok_s) or (desc.scratch_ptr as u64) == 0 or (desc.scratch_len as u64) < need_scr then
+			return it.ERR_BUFFER as i32
+		end
+		local blk_buf: *u8 = &desc.scratch_ptr[z_used]
+		local got: i64 = tex.decode_mip(desc.src, desc.src_len, &mdesc, blk_buf, blk_bytes as usize, zscr)
+		if got ~= (tex.OK as i64) then
+			return it.ERR_CORRUPT as i32
+		end
+		local bd: tcodec.TexBlockDecodeReq = {
+			blocks     = blk_buf,
+			blocks_len = blk_bytes as usize,
+			dst_rgba   = desc.dst,
+			dst_cap    = desc.dst_capacity,
+			width      = lay.width,
+			height     = lay.height,
+			fmt        = hdr.pixel_format,
+			..0
+		}
+		local drc: i64 = tcodec.decode_blocks(&bd)
+		if drc ~= 0 then
+			if drc == -3 then return it.ERR_BUFFER as i32 end
+			return it.ERR_CORRUPT as i32
+		end
+		out_info.pixel_format = it.FMT_RGBA8 as u32
+		out_info.decoded_bytes = (lay.width as u64) * (lay.height as u64) * 4
+		return it.OK as i32
+	end
+
+	function dispatch_decode_header(cid: u32, src: *const u8, src_len: u64, out_info: *it.ImageInfo): i32
+		if cid == (it.CODEC_PNG as u32) then
+			return png.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_JPEG as u32) then
+			return jpeg.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_WEBP as u32) then
+			return webp.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_QOI as u32) then
+			return qoi.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_GIF as u32) then
+			return gif.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_BMP as u32) then
+			return bmp.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_ICO as u32) or cid == (it.CODEC_CUR as u32) then
+			return ico.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_TGA as u32) then
+			return tga.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_PNM as u32) or cid == (it.CODEC_PAM as u32) then
+			return pnm.decode_header(src, src_len as usize, out_info)
+		elseif cid == (it.CODEC_TEX1 as u32) then
+			return tex_decode_header_info(src, src_len, out_info)
+		end
+		return it.ERR_UNSUPPORTED as i32
+	end
+
+	function dispatch_decode(cid: u32, desc: *const it.DecodeDesc): i32
+		if cid == (it.CODEC_PNG as u32) then
+			return png.decode(desc)
+		elseif cid == (it.CODEC_JPEG as u32) then
+			return jpeg.decode(desc)
+		elseif cid == (it.CODEC_WEBP as u32) then
+			return webp.decode(desc)
+		elseif cid == (it.CODEC_QOI as u32) then
+			return qoi.decode(desc)
+		elseif cid == (it.CODEC_GIF as u32) then
+			return gif.decode(desc)
+		elseif cid == (it.CODEC_BMP as u32) then
+			return bmp.decode(desc)
+		elseif cid == (it.CODEC_ICO as u32) or cid == (it.CODEC_CUR as u32) then
+			return ico.decode(desc)
+		elseif cid == (it.CODEC_TGA as u32) then
+			return tga.decode(desc)
+		elseif cid == (it.CODEC_PNM as u32) or cid == (it.CODEC_PAM as u32) then
+			return pnm.decode(desc)
+		end
+		return it.ERR_UNSUPPORTED as i32
+	end
+
+	export function milotic_image_decode_header(src: *const u8, src_len: u64, out_info: *it.ImageInfo): i32
+		if (src as u64) == 0 or src_len == 0 or (out_info as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		smem.set(out_info as *u8, 0, sizeof(it.ImageInfo) as usize)
+		local cid: u32 = milotic_image_probe(src, src_len)
+		if cid == (it.CODEC_UNKNOWN as u32) then
+			return it.ERR_UNSUPPORTED as i32
+		end
+		local rc: i32 = dispatch_decode_header(cid, src, src_len, out_info)
+		if rc ~= (it.OK as i32) then
+			return rc
+		end
+		if out_info.codec == 0 then
+			out_info.codec = cid
+		end
+		local rgba_sz, ok = safe_rgba_bytes(out_info.width, out_info.height)
+		if not ok then
+			return it.ERR_OVERFLOW as i32
+		end
+		if out_info.decoded_bytes < rgba_sz then
+			out_info.decoded_bytes = rgba_sz
+		end
+		// If EXIF orientation requires transform, ensure caller's scratch covers pixel buffer too
+		if out_info.orientation >= 2 and out_info.orientation <= 8 then
+			if out_info.scratch_needed < rgba_sz then
+				out_info.scratch_needed = rgba_sz
+			end
+		end
+		return it.OK as i32
+	end
+
+	function convert_rgba_inplace(dst: *u8, px_count: u64, desired: u32, premul: bool)
+		if desired == (it.FMT_RGBA8 as u32) then
+			if not premul then return end
+			for i in 0 ..< px_count do
+				local o: u64 = i * 4
+				local a: u32 = dst[o + 3] as u32
+				if a == 0 then
+					dst[o + 0] = 0
+					dst[o + 1] = 0
+					dst[o + 2] = 0
+				elseif a < 255 then
+					dst[o + 0] = mul255(dst[o + 0] as u32, a) as u8
+					dst[o + 1] = mul255(dst[o + 1] as u32, a) as u8
+					dst[o + 2] = mul255(dst[o + 2] as u32, a) as u8
+				end
+			end
+			return
+		end
+		if desired == (it.FMT_BGRA8 as u32) or desired == FMT_ARGB8_PREMUL then
+			local do_pm: bool = premul or (desired == FMT_ARGB8_PREMUL)
+			for i in 0 ..< px_count do
+				local o: u64 = i * 4
+				local r: u32 = dst[o + 0] as u32
+				local g: u32 = dst[o + 1] as u32
+				local b: u32 = dst[o + 2] as u32
+				local a: u32 = dst[o + 3] as u32
+				if do_pm then
+					if a == 0 then
+						r = 0; g = 0; b = 0
+					elseif a < 255 then
+						r = mul255(r, a)
+						g = mul255(g, a)
+						b = mul255(b, a)
+					end
+				end
+				dst[o + 0] = b as u8
+				dst[o + 1] = g as u8
+				dst[o + 2] = r as u8
+				dst[o + 3] = a as u8
+			end
+			return
+		end
+		if desired == (it.FMT_RGB8 as u32) then
+			for i in 0 ..< px_count do
+				local so: u64 = i * 4
+				local doff: u64 = i * 3
+				local r: u32 = dst[so + 0] as u32
+				local g: u32 = dst[so + 1] as u32
+				local b: u32 = dst[so + 2] as u32
+				if premul then
+					local a: u32 = dst[so + 3] as u32
+					if a == 0 then
+						r = 0; g = 0; b = 0
+					elseif a < 255 then
+						r = mul255(r, a)
+						g = mul255(g, a)
+						b = mul255(b, a)
+					end
+				end
+				dst[doff + 0] = r as u8
+				dst[doff + 1] = g as u8
+				dst[doff + 2] = b as u8
+			end
+		end
+	end
+
+	export function milotic_image_decode(desc: *const it.DecodeDesc): i32
+		if (desc as u64) == 0 or (desc.src as u64) == 0 or desc.src_len == 0 or (desc.dst as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		local desired: u32 = desc.desired_format
+		if desired == 0 then desired = it.FMT_RGBA8 as u32 end
+		if desired ~= (it.FMT_RGBA8 as u32)
+			and desired ~= (it.FMT_RGB8 as u32)
+			and desired ~= (it.FMT_BGRA8 as u32)
+			and desired ~= FMT_ARGB8_PREMUL
+		then
+			return it.ERR_UNSUPPORTED as i32
+		end
+
+		local allowed_flags: u32 = (it.DEC_FLAG_APPLY_ORIENT | it.DEC_FLAG_KEEP_BLOCKS | it.DEC_FLAG_PREMUL_ALPHA) as u32
+		if (desc.flags & (~allowed_flags)) ~= 0 then
+			return it.ERR_UNSUPPORTED as i32
+		end
+
+		local cid: u32 = milotic_image_probe(desc.src, desc.src_len as u64)
+		if cid == (it.CODEC_UNKNOWN as u32) then
+			return it.ERR_UNSUPPORTED as i32
+		end
+		if ((desc.flags & (it.DEC_FLAG_KEEP_BLOCKS as u32)) ~= 0) and cid ~= (it.CODEC_TEX1 as u32) then
+			return it.ERR_UNSUPPORTED as i32
+		end
+
+		local info: it.ImageInfo
+		local hrc: i32 = milotic_image_decode_header(desc.src, desc.src_len as u64, &info)
+		if hrc ~= (it.OK as i32) then
+			return hrc
+		end
+		local rgba_sz, ok_sz = safe_rgba_bytes(info.width, info.height)
+		if not ok_sz then
+			return it.ERR_OVERFLOW as i32
+		end
+
+		if cid == (it.CODEC_TEX1 as u32) then
+			local trc: i32 = tex_decode_image(desc, &info)
+			if trc ~= (it.OK as i32) then return trc end
+			if (desc.flags & (it.DEC_FLAG_KEEP_BLOCKS as u32)) == 0 then
+				local px_cnt, ok_p = safe_mul_u64(info.width as u64, info.height as u64)
+				if not ok_p then return it.ERR_OVERFLOW as i32 end
+				local want_premul: bool = ((desc.flags & (it.DEC_FLAG_PREMUL_ALPHA as u32)) ~= 0) or (desired == FMT_ARGB8_PREMUL)
+				convert_rgba_inplace(desc.dst, px_cnt, desired, want_premul)
+				if desired == FMT_ARGB8_PREMUL then
+					info.pixel_format = it.FMT_BGRA8 as u32
+					info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8
+				elseif desired == (it.FMT_BGRA8 as u32) then
+					info.pixel_format = it.FMT_BGRA8 as u32
+					if want_premul then info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8 end
+				elseif desired == (it.FMT_RGB8 as u32) then
+					info.pixel_format = it.FMT_RGB8 as u32
+					info.decoded_bytes = px_cnt * 3
+				end
+			end
+			if (desc.info_out as u64) ~= 0 then desc.info_out.* = info end
+			return it.OK as i32
+		end
+
+		if info.scratch_needed > 0 and ((desc.scratch_ptr as u64) == 0 or (desc.scratch_len as u64) < info.scratch_needed) then
+			return it.ERR_BUFFER as i32
+		end
+
+		// Always decode via native FMT_RGBA8 unless caller asked for straight RGB8 with a tight RGB8 buffer
+		local inner_fmt: u32 = it.FMT_RGBA8 as u32
+		local did_rgb_direct: bool = false
+		local want_premul_req: bool = ((desc.flags & (it.DEC_FLAG_PREMUL_ALPHA as u32)) ~= 0) or (desired == FMT_ARGB8_PREMUL)
+		if desired == (it.FMT_RGB8 as u32) and (not want_premul_req) and (desc.dst_capacity as u64) < rgba_sz then
+			local rgb_sz, ok_rgb = safe_mul_u64((info.width as u64) * (info.height as u64), 3)
+			if (not ok_rgb) or (desc.dst_capacity as u64) < rgb_sz then
+				return it.ERR_BUFFER as i32
+			end
+			inner_fmt = it.FMT_RGB8 as u32
+			did_rgb_direct = true
+		elseif (desc.dst_capacity as u64) < rgba_sz then
+			return it.ERR_BUFFER as i32
+		end
+
+		local inner: it.DecodeDesc = {
+			src            = desc.src,
+			src_len        = desc.src_len,
+			dst            = desc.dst,
+			dst_capacity   = desc.dst_capacity,
+			scratch_ptr    = desc.scratch_ptr,
+			scratch_len    = desc.scratch_len,
+			info_out       = &info,
+			frame_out      = desc.frame_out,
+			frame_index    = desc.frame_index,
+			desired_format = inner_fmt,
+			mip_level      = desc.mip_level,
+			flags          = 0,
+		}
+		local rc: i32 = dispatch_decode(cid, &inner)
+		if rc ~= (it.OK as i32) then
+			return rc
+		end
+		if info.codec == 0 then info.codec = cid end
+
+		// Validate post-decode dimensions & byte count (e.g., animated frame or ICO entry dims)
+		local dec_w: u32 = info.width
+		local dec_h: u32 = info.height
+		local px_cnt, ok_p = safe_mul_u64(dec_w as u64, dec_h as u64)
+		if not ok_p or dec_w == 0 or dec_h == 0 then
+			return it.ERR_OVERFLOW as i32
+		end
+		local bpp: u32 = 4
+		if did_rgb_direct then bpp = 3 end
+		local dec_bytes, ok_b = safe_mul_u64(px_cnt, bpp as u64)
+		if (not ok_b) or (desc.dst_capacity as u64) < dec_bytes then
+			return it.ERR_BUFFER as i32
+		end
+
+		// Optional EXIF orientation transform using caller-owned scratch
+		if (desc.flags & (it.DEC_FLAG_APPLY_ORIENT as u32)) ~= 0 and info.orientation >= 2 and info.orientation <= 8 then
+			if (desc.scratch_ptr as u64) == 0 or (desc.scratch_len as u64) < dec_bytes then
+				return it.ERR_BUFFER as i32
+			end
+			local ow: u32 = dec_w
+			local oh: u32 = dec_h
+			local od: px.OrientDesc = {
+				src          = desc.dst,
+				src_len      = dec_bytes as usize,
+				dst          = desc.scratch_ptr,
+				dst_capacity = desc.scratch_len,
+				out_width    = &ow,
+				out_height   = &oh,
+				width        = dec_w,
+				height       = dec_h,
+				bpp          = bpp,
+				orientation  = info.orientation as u32,
+			}
+			local orc: i32 = px.apply_orientation(&od)
+			if orc ~= (it.OK as i32) then
+				return orc
+			end
+			smem.copy(desc.dst, desc.scratch_ptr, dec_bytes as usize)
+			info.width = ow
+			info.height = oh
+			info.orientation = it.ORIENT_NORMAL as u8
+		end
+
+		if did_rgb_direct then
+			info.pixel_format = it.FMT_RGB8 as u32
+			info.flags &= (~(it.IMG_FLAG_PREMUL_ALPHA as u8))
+			info.decoded_bytes = px_cnt * 3
+		else
+			local want_premul: bool = ((desc.flags & (it.DEC_FLAG_PREMUL_ALPHA as u32)) ~= 0) or (desired == FMT_ARGB8_PREMUL)
+			convert_rgba_inplace(desc.dst, px_cnt, desired, want_premul)
+			if desired == FMT_ARGB8_PREMUL then
+				info.pixel_format = it.FMT_BGRA8 as u32
+				info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8
+				info.decoded_bytes = px_cnt * 4
+			elseif desired == (it.FMT_BGRA8 as u32) then
+				info.pixel_format = it.FMT_BGRA8 as u32
+				if want_premul then info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8 end
+				info.decoded_bytes = px_cnt * 4
+			elseif desired == (it.FMT_RGB8 as u32) then
+				info.pixel_format = it.FMT_RGB8 as u32
+				if want_premul then info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8 end
+				info.decoded_bytes = px_cnt * 3
+			else
+				info.pixel_format = it.FMT_RGBA8 as u32
+				if want_premul then info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8 end
+				info.decoded_bytes = px_cnt * 4
+			end
+		end
+
+		if (desc.info_out as u64) ~= 0 then
+			desc.info_out.* = info
+		end
+		return it.OK as i32
+	end
+
+	export function milotic_image_encode_bound(codec: u32, width: u32, height: u32, flags: u32): u64
+		if width == 0 or height == 0 then return 0 end
+		if codec == (it.CODEC_PNG as u32) then
+			return png.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_JPEG as u32) then
+			return jpeg.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_WEBP as u32) then
+			return webp.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_QOI as u32) then
+			return qoi.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_GIF as u32) then
+			return gif.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_BMP as u32) then
+			return bmp.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_ICO as u32) or codec == (it.CODEC_CUR as u32) then
+			return ico.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_TGA as u32) then
+			return tga.encode_bound(width, height, flags) as u64
+		elseif codec == (it.CODEC_PNM as u32) or codec == (it.CODEC_PAM as u32) then
+			return pnm.encode_bound(width, height, flags) as u64
+		end
+		return 0
+	end
+
+	function codec_encode_scratch(codec: u32, width: u32, height: u32): u64
+		if codec == (it.CODEC_PNG as u32) then
+			return png.encode_scratch_size(width, height, it.FMT_RGBA8 as u32) as u64
+		elseif codec == (it.CODEC_WEBP as u32) then
+			return webp.encode_scratch_size(width, height) as u64
+		elseif codec == (it.CODEC_GIF as u32) then
+			return gif.encode_scratch_size(width, height) as u64
+		end
+		return 0
+	end
+
+	export function milotic_image_encode_scratch(codec: u32, width: u32, height: u32, src_format: u32): u64
+		if width == 0 or height == 0 then return 0 end
+		local base: u64 = codec_encode_scratch(codec, width, height)
+		local extra: u64 = 0
+		if src_format == (it.FMT_BGRA8 as u32) or src_format == FMT_ARGB8_PREMUL then
+			local rgba_sz, ok1 = safe_rgba_bytes(width, height)
+			if not ok1 then return 0 end
+			local aligned, ok2 = align16_checked(rgba_sz)
+			if not ok2 then return 0 end
+			extra = aligned
+		end
+		local total, ok3 = safe_add_u64(extra, base)
+		if not ok3 then return 0 end
+		return total
+	end
+
+	function is_supported_encode_codec(codec: u32): bool
+		return codec == (it.CODEC_PNG as u32)
+			or codec == (it.CODEC_JPEG as u32)
+			or codec == (it.CODEC_WEBP as u32)
+			or codec == (it.CODEC_QOI as u32)
+			or codec == (it.CODEC_GIF as u32)
+			or codec == (it.CODEC_BMP as u32)
+			or codec == (it.CODEC_ICO as u32)
+			or codec == (it.CODEC_CUR as u32)
+			or codec == (it.CODEC_TGA as u32)
+			or codec == (it.CODEC_PNM as u32)
+			or codec == (it.CODEC_PAM as u32)
+	end
+
+	export function milotic_image_encode(codec: u32, desc: *const it.EncodeDesc): i32
+		if (desc as u64) == 0 or (desc.out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		desc.out_bytes[0] = 0
+		if (desc.src as u64) == 0 or (desc.dst as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		if not is_supported_encode_codec(codec) then
+			return it.ERR_UNSUPPORTED as i32
+		end
+		if desc.width == 0 or desc.height == 0 then
+			return it.ERR_INVALID as i32
+		end
+		local fmt: u32 = desc.src_format
+		if fmt == 0 then fmt = it.FMT_RGBA8 as u32 end
+		if fmt ~= (it.FMT_RGBA8 as u32)
+			and fmt ~= (it.FMT_RGB8 as u32)
+			and fmt ~= (it.FMT_BGRA8 as u32)
+			and fmt ~= FMT_ARGB8_PREMUL
+		then
+			return it.ERR_UNSUPPORTED as i32
+		end
+
+		local src_bpp: u32 = 4
+		if fmt == (it.FMT_RGB8 as u32) then src_bpp = 3 end
+		local row_bytes, ok_rb = safe_mul_u64(desc.width as u64, src_bpp as u64)
+		if not ok_rb or row_bytes > 0xFFFFFFFF then
+			return it.ERR_OVERFLOW as i32
+		end
+		local src_stride: u64 = desc.stride_bytes as u64
+		if src_stride == 0 then
+			src_stride = row_bytes
+		elseif src_stride < row_bytes then
+			return it.ERR_INVALID as i32
+		end
+
+		local ed: it.EncodeDesc = desc.*
+		if ed.quality == 0 then ed.quality = 85 end
+		ed.src_format = fmt
+		ed.stride_bytes = src_stride as u32
+
+		// Convert BGRA8 / ARGB8_PREMUL (never mutating caller's const src) into front of caller's scratch as tight RGBA8
+		if fmt == (it.FMT_BGRA8 as u32) or fmt == FMT_ARGB8_PREMUL then
+			local rgba_sz, ok1 = safe_rgba_bytes(desc.width, desc.height)
+			if not ok1 then return it.ERR_OVERFLOW as i32 end
+			local conv_off, ok2 = align16_checked(rgba_sz)
+			if not ok2 then return it.ERR_OVERFLOW as i32 end
+			if (desc.scratch_ptr as u64) == 0 or (desc.scratch_len as u64) < conv_off then
+				return it.ERR_BUFFER as i32
+			end
+			local tmp: *u8 = desc.scratch_ptr
+			local is_pm: bool = (fmt == FMT_ARGB8_PREMUL)
+			local w64: u64 = desc.width as u64
+			local h64: u64 = desc.height as u64
+			for y in 0 ..< h64 do
+				local srow: *const u8 = &desc.src[y * src_stride]
+				local drow: *u8 = &tmp[y * (w64 * 4)]
+				for x in 0 ..< w64 do
+					local o: u64 = x * 4
+					local b: u32 = srow[o + 0] as u32
+					local g: u32 = srow[o + 1] as u32
+					local r: u32 = srow[o + 2] as u32
+					local a: u32 = srow[o + 3] as u32
+					if is_pm then
+						drow[o + 0] = unpremul_chan(r, a)
+						drow[o + 1] = unpremul_chan(g, a)
+						drow[o + 2] = unpremul_chan(b, a)
+					else
+						drow[o + 0] = r as u8
+						drow[o + 1] = g as u8
+						drow[o + 2] = b as u8
+					end
+					drow[o + 3] = a as u8
+				end
+			end
+			ed.src = tmp
+			ed.src_format = it.FMT_RGBA8 as u32
+			ed.stride_bytes = (w64 * 4) as u32
+			ed.scratch_ptr = &desc.scratch_ptr[conv_off]
+			ed.scratch_len = ((desc.scratch_len as u64) - conv_off) as usize
+		end
+
+		if codec == (it.CODEC_PNG as u32) then
+			return png.encode(&ed)
+		elseif codec == (it.CODEC_JPEG as u32) then
+			return jpeg.encode(&ed)
+		elseif codec == (it.CODEC_WEBP as u32) then
+			return webp.encode(&ed)
+		elseif codec == (it.CODEC_QOI as u32) then
+			return qoi.encode(&ed)
+		elseif codec == (it.CODEC_GIF as u32) then
+			return gif.encode(&ed)
+		elseif codec == (it.CODEC_BMP as u32) then
+			return bmp.encode(&ed)
+		elseif codec == (it.CODEC_ICO as u32) then
+			return ico.encode(&ed)
+		elseif codec == (it.CODEC_CUR as u32) then
+			return ico.encode_cur(&ed)
+		elseif codec == (it.CODEC_TGA as u32) then
+			return tga.encode(&ed)
+		elseif codec == (it.CODEC_PNM as u32) or codec == (it.CODEC_PAM as u32) then
+			return pnm.encode(&ed)
+		end
+		return it.ERR_UNSUPPORTED as i32
+	end
+
+	export function milotic_image_composite_frame(desc: *const px.CompositeDesc): i32
+		if (desc as u64) == 0 then return it.ERR_INVALID as i32 end
+		return px.composite_frame(desc)
+	end
+
+	export function milotic_image_dispose_frame(desc: *const px.CompositeDesc): i32
+		if (desc as u64) == 0 then return it.ERR_INVALID as i32 end
+		return px.dispose_frame(desc)
+	end
+
+	export function milotic_image_to_cursor(info: *const it.ImageInfo, premul_argb: *const u32, cursor_id: u32, out_cursor: *capi.MiloticCursorImage): i32
+		if (info as u64) == 0 or (premul_argb as u64) == 0 or (out_cursor as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		if info.width == 0 or info.height == 0 then
+			return it.ERR_INVALID as i32
+		end
+		local hx: i32 = info.hotspot_x as i32
+		local hy: i32 = info.hotspot_y as i32
+		if hx >= (info.width as i32) then hx = 0 end
+		if hy >= (info.height as i32) then hy = 0 end
+		out_cursor.pixels = premul_argb
+		out_cursor.width = info.width
+		out_cursor.height = info.height
+		out_cursor.hot_x = hx
+		out_cursor.hot_y = hy
+		out_cursor.cursor_id = cursor_id
+		out_cursor._pad0 = 0
+		return it.OK as i32
+	end
+
+	export function milotic_image_to_media_slot(info: *const it.ImageInfo, premul_argb: *const u32, node_id: i32, out_slot: *mtypes.MediaSlot): i32
+		if (info as u64) == 0 or (premul_argb as u64) == 0 or (out_slot as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		local bytes, ok = safe_rgba_bytes(info.width, info.height)
+		if not ok then
+			return it.ERR_OVERFLOW as i32
+		end
+		out_slot.node_id = node_id
+		out_slot.kind = mtypes.MEDIA_SLOT_RGBA
+		out_slot.fit_mode = mtypes.MEDIA_FIT_CONTAIN
+		out_slot.tilt_deg10 = 0
+		out_slot.w = info.width
+		out_slot.h = info.height
+		out_slot.data = premul_argb as *const u8
+		out_slot.len = bytes
+		return it.OK as i32
+	end
+
+	// ========================================================================
+	// 2. Freestanding Compression & Decompression
+	// ========================================================================
+
+	export function milotic_compress_probe(src: *const u8, src_len: u64): u32
+		if (src as u64) == 0 or src_len < 2 then return COMP_AUTO end
+		if src_len >= 4 then
+			local m: u32 = rd_u32_le(src, 0)
+			if m == (zstd.ZSTD_MAGIC as u32) or (m >= (zstd.ZSTD_SKIP_MAGIC_LO as u32) and m <= (zstd.ZSTD_SKIP_MAGIC_HI as u32)) then
+				return COMP_ZSTD
+			end
+			if m == (lz4f.LZ4F_MAGIC as u32) then
+				return COMP_LZ4_FRAME
+			end
+		end
+		if src[0] == 0x1F and src[1] == 0x8B then
+			return COMP_GZIP
+		end
+		local cmf: u32 = src[0] as u32
+		local flg: u32 = src[1] as u32
+		if (cmf & 0x0F) == 8 and (cmf >> 4) <= 7 and (((cmf << 8) | flg) % 31) == 0 then
+			return COMP_ZLIB
+		end
+		return COMP_AUTO
+	end
+
+	export function milotic_compress_scratch(codec: u32, is_encode: u32): u64
+		if codec == COMP_ZSTD then
+			if is_encode ~= 0 then
+				return zstd.ZSTD_COMPRESS_SCRATCH_SZ as u64
+			end
+			return zstd.ZSTD_DECOMPRESS_SCRATCH_SZ as u64
+		elseif codec == COMP_GZIP then
+			if is_encode ~= 0 then
+				return deflate.DEFLATE_SCRATCH_BYTES as u64
+			end
+			return deflate.DEFLATE_WINDOW_BYTES as u64
+		elseif codec == COMP_ZLIB then
+			if is_encode ~= 0 then
+				return deflate.DEFLATE_SCRATCH_BYTES as u64
+			end
+			// zlib_decompress_bounded uses DeflateStream (1200B) + 32 KiB circular window
+			return (sizeof(deflate.DeflateStream) as u64) + (deflate.DEFLATE_WINDOW_BYTES as u64)
+		elseif codec == COMP_DEFLATE_RAW then
+			return deflate.DEFLATE_SCRATCH_BYTES as u64
+		elseif codec == COMP_LZ4_FRAME then
+			if is_encode ~= 0 then
+				return lz4.LZ4_SCRATCH_BYTES as u64
+			end
+			return 0
+		elseif codec == COMP_LZ4_RAW then
+			if is_encode ~= 0 then
+				return lz4.LZ4_SCRATCH_BYTES as u64
+			end
+			return 0
+		end
+		return 0
+	end
+
+	export function milotic_compress_bound(codec: u32, src_len: u64): u64
+		if codec == COMP_ZSTD then
+			return zstd.compress_bound(src_len as usize) as u64
+		elseif codec == COMP_LZ4_FRAME then
+			return lz4f.frame_compress_bound(src_len as usize) as u64
+		elseif codec == COMP_LZ4_RAW then
+			return lz4.compress_bound(src_len as usize) as u64
+		elseif codec == COMP_GZIP or codec == COMP_ZLIB or codec == COMP_DEFLATE_RAW then
+			// Stored-block worst case: src_len + 5 bytes per 65535B block + 32B framing headroom
+			local blocks: u64 = (src_len / 65535) + 1
+			local ovh, ok1 = safe_mul_u64(blocks, 5)
+			if not ok1 then return 0 end
+			local t1, ok2 = safe_add_u64(src_len, ovh)
+			if not ok2 then return 0 end
+			local t2, ok3 = safe_add_u64(t1, 32)
+			if not ok3 then return 0 end
+			return t2
+		end
+		return 0
+	end
+
+	export function milotic_decompress_content_size(codec: u32, src: *const u8, src_len: u64, out_size: *u64): i32
+		if (src as u64) == 0 or src_len == 0 or (out_size as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		out_size[0] = 0
+		local c: u32 = codec
+		if c == COMP_AUTO then
+			c = milotic_compress_probe(src, src_len)
+		end
+		if c == COMP_ZSTD then
+			local sz, st = zstd.content_size(src, src_len as usize)
+			if st == (zstd.ZSTD_OK as i64) then
+				out_size[0] = sz
+				return 1
+			elseif st == (zstd.ZSTD_SIZE_UNKNOWN as i64) then
+				return 0
+			end
+			return it.ERR_CORRUPT as i32
+		elseif c == COMP_GZIP then
+			local hdr: gzip.GzipHeader
+			if not gzip.parse_header(src, src_len as usize, &hdr) then
+				return it.ERR_CORRUPT as i32
+			end
+			if src_len < (hdr.payload_off as u64) + 8 then
+				return it.ERR_CORRUPT as i32
+			end
+			out_size[0] = rd_u32_le(src, src_len - 4) as u64
+			return 1
+		elseif c == COMP_LZ4_FRAME then
+			if src_len < 7 or rd_u32_le(src, 0) ~= (lz4f.LZ4F_MAGIC as u32) then
+				return it.ERR_CORRUPT as i32
+			end
+			local flg: u32 = src[4] as u32
+			if (flg & (lz4f.LZ4F_FLAG_C_SIZE as u32)) == 0 then
+				return 0
+			end
+			if src_len < 15 then
+				return it.ERR_CORRUPT as i32
+			end
+			out_size[0] = rd_u64_le(src, 6)
+			return 1
+		elseif c == COMP_ZLIB or c == COMP_LZ4_RAW or c == COMP_DEFLATE_RAW then
+			return 0
+		end
+		return it.ERR_UNSUPPORTED as i32
+	end
+
+	export function milotic_compress(desc: *const CompressDesc): i32
+		if (desc as u64) == 0 or (desc.dst as u64) == 0 or (desc.out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		if desc.src_len > 0 and (desc.src as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		desc.out_bytes[0] = 0
+		local c: u32 = desc.codec
+		local need_scr: u64 = milotic_compress_scratch(c, 1)
+		if need_scr > 0 and ((desc.scratch as u64) == 0 or desc.scratch_len < need_scr) then
+			return it.ERR_BUFFER as i32
+		end
+
+		if c == COMP_ZSTD then
+			local n, st = zstd.compress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
+			if st ~= (zstd.ZSTD_OK as i64) then
+				if st == (zstd.ZSTD_ERR_DST_TOO_SMALL as i64) then return it.ERR_BUFFER as i32 end
+				return it.ERR_INVALID as i32
+			end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_GZIP then
+			local opts: gzip.GzipCompressOpts = {
+				src     = desc.src as u64,
+				src_len = desc.src_len as usize,
+				dst     = desc.dst as u64,
+				dst_cap = desc.dst_capacity as usize,
+				scratch = desc.scratch as u64,
+				os_byte = gzip.OS_UNKNOWN as u8,
+				..0
+			}
+			local n: isize = gzip.compress_scratch(&opts)
+			if n < 0 then
+				if n == (gzip.ERR_OVERFLOW as isize) then return it.ERR_BUFFER as i32 end
+				return it.ERR_INVALID as i32
+			end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_ZLIB then
+			local n, ok = deflate.zlib_compress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
+			if not ok then return it.ERR_BUFFER as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_DEFLATE_RAW then
+			local n, ok = deflate.compress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
+			if not ok then return it.ERR_BUFFER as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_LZ4_FRAME then
+			local fp: lz4f.Lz4FrameEncParams = {
+				src         = desc.src as u64,
+				src_len     = desc.src_len,
+				dst         = desc.dst as u64,
+				dst_cap     = desc.dst_capacity,
+				scratch     = desc.scratch as u64,
+				scratch_len = desc.scratch_len,
+				flags       = (lz4f.LZ4F_ENC_CONTENT_CHECKSUM | lz4f.LZ4F_ENC_CONTENT_SIZE) as u32,
+				level       = 0,
+			}
+			local n, ok = lz4f.frame_compress(&fp)
+			if not ok then return it.ERR_BUFFER as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_LZ4_RAW then
+			local cfg: lz4.Lz4CompressConfig = {
+				src     = desc.src as u64,
+				src_len = desc.src_len,
+				dst     = desc.dst as u64,
+				dst_cap = desc.dst_capacity,
+				scratch = desc.scratch as u64,
+			}
+			local n, ok = lz4.compress_cfg(&cfg)
+			if not ok then return it.ERR_BUFFER as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		end
+		return it.ERR_UNSUPPORTED as i32
+	end
+
+	export function milotic_decompress(desc: *const CompressDesc): i32
+		if (desc as u64) == 0 or (desc.src as u64) == 0 or desc.src_len == 0 or (desc.out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		if desc.dst_capacity > 0 and (desc.dst as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		desc.out_bytes[0] = 0
+
+		local c: u32 = desc.codec
+		if c == COMP_AUTO then
+			c = milotic_compress_probe(desc.src, desc.src_len)
+			if c == COMP_AUTO then
+				return it.ERR_UNSUPPORTED as i32
+			end
+		end
+		local need_scr: u64 = milotic_compress_scratch(c, 0)
+		if need_scr > 0 and ((desc.scratch as u64) == 0 or desc.scratch_len < need_scr) then
+			return it.ERR_BUFFER as i32
+		end
+
+		local max_ratio: u32 = desc.max_ratio
+		if max_ratio == 0 then max_ratio = 256 end
+
+		if c == COMP_ZSTD then
+			local n, st = zstd.decompress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
+			if st ~= (zstd.ZSTD_OK as i64) then
+				if st == (zstd.ZSTD_ERR_DST_TOO_SMALL as i64) then return it.ERR_BUFFER as i32 end
+				if st == (zstd.ZSTD_ERR_TRUNCATED as i64) then return it.ERR_EOF as i32 end
+				return it.ERR_CORRUPT as i32
+			end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_GZIP then
+			local opts: gzip.GzipDecompressOpts = {
+				src       = desc.src as u64,
+				src_len   = desc.src_len as usize,
+				dst       = desc.dst as u64,
+				dst_cap   = desc.dst_capacity as usize,
+				win32k    = desc.scratch as u64,
+				max_ratio = max_ratio,
+				..0
+			}
+			local n: isize = gzip.decompress_scratch(&opts)
+			if n < 0 then
+				if n == (gzip.ERR_OVERFLOW as isize) then return it.ERR_BUFFER as i32 end
+				if n == (gzip.ERR_BOMB as isize) then return it.ERR_BOMB as i32 end
+				return it.ERR_CORRUPT as i32
+			end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_ZLIB then
+			local n: isize = deflate.zlib_decompress_bounded(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, max_ratio as usize, desc.scratch)
+			if n < 0 then
+				if n == (deflate.ERR_OVERFLOW as isize) then return it.ERR_BUFFER as i32 end
+				if n == (deflate.ERR_BOMB as isize) then return it.ERR_BOMB as i32 end
+				return it.ERR_CORRUPT as i32
+			end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_DEFLATE_RAW then
+			local n, ok = deflate.decompress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
+			if not ok then return it.ERR_CORRUPT as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_LZ4_FRAME then
+			local known_sz: u64 = 0
+			local krc: i32 = milotic_decompress_content_size(COMP_LZ4_FRAME, desc.src, desc.src_len, &known_sz)
+			if krc < 0 then return krc end
+			if krc == 1 and known_sz > desc.dst_capacity then
+				return it.ERR_BUFFER as i32
+			end
+			local out_n: u64 = 0
+			local dp: lz4f.Lz4FrameDecParams = {
+				src     = desc.src as u64,
+				src_len = desc.src_len,
+				dst     = desc.dst as u64,
+				dst_cap = desc.dst_capacity,
+				out_len = (&out_n) as u64,
+			}
+			local n, ok = lz4f.frame_decompress(&dp)
+			if not ok then return it.ERR_CORRUPT as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		elseif c == COMP_LZ4_RAW then
+			local n, ok = lz4.decompress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize)
+			if not ok then return it.ERR_CORRUPT as i32 end
+			desc.out_bytes[0] = n as u64
+			return it.OK as i32
+		end
+		return it.ERR_UNSUPPORTED as i32
+	end
+
+	// ========================================================================
+	// 3. Verified SPK Asset Packs (BLAKE3 + CRC32C + LZ4/Zstd)
+	// ========================================================================
+
+	function map_spk_err(rc: i32): i32
+		if rc == (spk.SPK_OK as i32) then return it.OK as i32 end
+		if rc == (spk.SPK_ERR_NOT_FOUND as i32) then return it.ERR_NOT_FOUND as i32 end
+		if rc == (spk.SPK_ERR_NO_SPACE as i32) then return it.ERR_BUFFER as i32 end
+		if rc == (spk.SPK_ERR_CORRUPT as i32) then return it.ERR_CORRUPT as i32 end
+		if rc == (spk.SPK_ERR_UNSUPPORTED as i32) then return it.ERR_UNSUPPORTED as i32 end
+		return it.ERR_INVALID as i32
+	end
+
+	export function milotic_spk_scratch(codec: u32, chunk_bytes: u32): u64
+		local cb: u64 = chunk_bytes as u64
+		if cb == 0 then cb = spk.SPK_CHUNK_BYTES_DEFAULT as u64 end
+		local cb_al: u64 = (cb + 7) & (~(7 as u64))
+		local b3_min: u64 = spk.SPK_BLAKE3_CTX_BYTES as u64
+		if codec == (spk.SPK_COMP_ZSTD as u32) then
+			return cb_al + (spk.SPK_ZSTD_DEC_SCRATCH_BYTES as u64)
+		elseif codec == (spk.SPK_COMP_LZ4 as u32) then
+			if cb_al > b3_min then return cb_al end
+			return b3_min
+		end
+		return b3_min
+	end
+
+	export function milotic_spk_open(desc: *const SpkOpenDesc): i32
+		if (desc as u64) == 0 or (desc.data as u64) == 0 or desc.len == 0 or (desc.out_archive as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		return map_spk_err(spk.spk_validate(desc.data, desc.len as usize, desc.out_archive, desc.scratch, desc.scratch_len as usize))
+	end
+
+	export function milotic_spk_find(arch: *const spk.SpkArchive, path: *const u8, path_len: u64, out_entry: *SpkEntryInfo): i32
+		if (arch as u64) == 0 or (path as u64) == 0 or (out_entry as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		local plen: u64 = path_len
+		if plen == 0 then plen = cstr_len(path) end
+		if plen == 0 then return it.ERR_INVALID as i32 end
+
+		local dir_idx: u32 = 0
+		local rc: i32 = spk.spk_find(arch, path, plen as usize, &dir_idx)
+		if rc ~= (spk.SPK_OK as i32) then
+			return map_spk_err(rc)
+		end
+		local de: spk.SpkDirEntry
+		rc = spk.spk_get_dir(arch, dir_idx, &de)
+		if rc ~= (spk.SPK_OK as i32) then
+			return map_spk_err(rc)
+		end
+		if (de.flags & (spk.SPK_DIR_F_TOMBSTONE as u32)) ~= 0 then
+			return it.ERR_NOT_FOUND as i32
+		end
+		local be: spk.SpkBlobEntry
+		rc = spk.spk_get_blob(arch, de.blob_index, &be)
+		if rc ~= (spk.SPK_OK as i32) then
+			return map_spk_err(rc)
+		end
+		out_entry.dir_idx = dir_idx
+		out_entry.blob_idx = de.blob_index
+		out_entry.logical_bytes = be.logical_bytes
+		out_entry.stored_bytes = be.stored_bytes
+		out_entry.asset_magic_kind = de.asset_magic_kind
+		out_entry.codec = be.codec
+		out_entry.flags = be.flags
+		out_entry._pad0 = 0
+		return it.OK as i32
+	end
+
+	export function milotic_spk_read(arch: *const spk.SpkArchive, req: *const spk.SpkReadRange): i32
+		if (arch as u64) == 0 or (req as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		return map_spk_err(spk.spk_read_range(arch, req))
+	end
+
+	export function milotic_spk_build_init(b: *spk.SpkBuilder, cfg: *const spk.SpkBuildConfig): i32
+		if (b as u64) == 0 or (cfg as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		return map_spk_err(spk.spk_build_init(b, cfg))
+	end
+
+	export function milotic_spk_build_add(b: *spk.SpkBuilder, req: *const spk.SpkBuildAddReq): i32
+		if (b as u64) == 0 or (req as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		return map_spk_err(spk.spk_build_add(b, req))
+	end
+
+	export function milotic_spk_build_finish(b: *spk.SpkBuilder, out_bytes: *u64): i32
+		if (b as u64) == 0 or (out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		out_bytes[0] = 0
+		local n: usize = 0
+		local rc: i32 = spk.spk_build_finish(b, &n)
+		if rc ~= (spk.SPK_OK as i32) then
+			return map_spk_err(rc)
+		end
+		out_bytes[0] = n as u64
+		return it.OK as i32
+	end
+
+	// ========================================================================
+	// 4. Sapphire TEX1 Texture Container & GPU Block Codecs
+	// ========================================================================
+
+	function map_tex_err(rc: i64): i32
+		if rc == (tex.OK as i64) then return it.OK as i32 end
+		if rc == (tex.ERR_NOSPC as i64) then return it.ERR_BUFFER as i32 end
+		if rc == (tex.ERR_NOENT as i64) then return it.ERR_NOT_FOUND as i32 end
+		if rc == (tex.ERR_CORRUPT as i64) then return it.ERR_CORRUPT as i32 end
+		return it.ERR_INVALID as i32
+	end
+
+	export function milotic_tex_open(data: *const u8, len: u64, out_hdr: *tex.TexHeader): i32
+		if (data as u64) == 0 or len == 0 or (out_hdr as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		return map_tex_err(tex.open_header(data, len as usize, out_hdr))
+	end
+
+	export function milotic_tex_validate(data: *const u8, len: u64, scratch_b3: *u8): i32
+		if (data as u64) == 0 or len == 0 or (scratch_b3 as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		return map_tex_err(tex.validate(data, len as usize, scratch_b3))
+	end
+
+	export function milotic_tex_decode_mip(desc: *TexDecodeMipDesc): i32
+		if (desc as u64) == 0 or (desc.data as u64) == 0 or desc.len == 0 or (desc.dst as u64) == 0 or (desc.out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		desc.out_bytes[0] = 0
+		local hdr: tex.TexHeader
+		local rc: i64 = tex.open_header(desc.data, desc.len as usize, &hdr)
+		if rc ~= (tex.OK as i64) then return map_tex_err(rc) end
+		if desc.mip_level >= (hdr.mip_count as u32) then return it.ERR_INVALID as i32 end
+		local mdesc: tex.TexMipDesc
+		rc = tex.get_mip_desc(desc.data, desc.len as usize, &hdr, desc.mip_level as u8, &mdesc)
+		if rc ~= (tex.OK as i64) then return map_tex_err(rc) end
+		local lay: tex.TexMipLayout
+		rc = tex.mip_layout_hdr(&hdr, desc.mip_level as u8, &lay)
+		if rc ~= (tex.OK as i64) then return map_tex_err(rc) end
+		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) and (desc.zstd_scratch as u64) == 0 then
+			return it.ERR_BUFFER as i32
+		end
+		local drc: i64 = tex.decode_mip(desc.data, desc.len as usize, &mdesc, desc.dst, desc.dst_capacity as usize, desc.zstd_scratch)
+		if drc ~= (tex.OK as i64) then return map_tex_err(drc) end
+		desc.out_bytes[0] = mdesc.uncompressed_bytes as u64
+		desc.out_width = lay.width
+		desc.out_height = lay.height
+		desc.out_row_pitch = lay.row_pitch_bytes
+		return it.OK as i32
+	end
+
+	export function milotic_tex_encode(req: *const tex.TexEncodeReq): i32
+		if (req as u64) == 0 then return it.ERR_INVALID as i32 end
+		return map_tex_err(tex.encode(req))
+	end
+
+	export function milotic_tex_encode_blocks(desc: *const TexBlockDesc): i32
+		if (desc as u64) == 0 or (desc.src as u64) == 0 or (desc.dst as u64) == 0 or (desc.out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		desc.out_bytes[0] = 0
+		local need_src, ok_s = safe_rgba_bytes(desc.width, desc.height)
+		if (not ok_s) or desc.src_len < need_src then
+			return it.ERR_INVALID as i32
+		end
+		local n, rc = tcodec.encode_blocks(desc.fmt, desc.src, desc.width, desc.height, desc.dst, desc.dst_capacity as usize)
+		if rc ~= 0 then return map_tex_err(rc) end
+		desc.out_bytes[0] = n as u64
+		return it.OK as i32
+	end
+
+	export function milotic_tex_decode_blocks(desc: *const TexBlockDesc): i32
+		if (desc as u64) == 0 or (desc.src as u64) == 0 or (desc.dst as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		local out_rgba, ok_s = safe_rgba_bytes(desc.width, desc.height)
+		if not ok_s then return it.ERR_OVERFLOW as i32 end
+		if desc.dst_capacity < out_rgba then return it.ERR_BUFFER as i32 end
+		local req: tcodec.TexBlockDecodeReq = {
+			blocks     = desc.src,
+			blocks_len = desc.src_len as usize,
+			dst_rgba   = desc.dst,
+			dst_cap    = desc.dst_capacity as usize,
+			width      = desc.width,
+			height     = desc.height,
+			fmt        = desc.fmt,
+			..0
+		}
+		local rc: i64 = tcodec.decode_blocks(&req)
+		if rc ~= 0 then return map_tex_err(rc) end
+		if (desc.out_bytes as u64) ~= 0 then
+			desc.out_bytes[0] = out_rgba
+		end
+		return it.OK as i32
+	end
+
+	// ========================================================================
+	// 5. Sapphire MEX1 3D Asset Container (<viewport-3d> Assets)
+	// ========================================================================
+
+	function map_mex_err(rc: i32): i32
+		if rc == (mex.MEX_OK as i32) then return it.OK as i32 end
+		if rc == (mex.MEX_ERR_NOSPACE as i32) then return it.ERR_BUFFER as i32 end
+		if rc == (mex.MEX_ERR_CORRUPT as i32) then return it.ERR_CORRUPT as i32 end
+		if rc == (mex.MEX_ERR_RANGE as i32) then return it.ERR_NOT_FOUND as i32 end
+		return it.ERR_INVALID as i32
+	end
+
+	export function milotic_mex_validate(data: *const u8, len: u64, scratch: *u8, scratch_len: u64): i32
+		if (data as u64) == 0 or len == 0 then return it.ERR_INVALID as i32 end
+		return map_mex_err(mex.mex_validate_mexb(data, len as usize, scratch, scratch_len as usize))
+	end
+
+	export function milotic_mex_find_section(data: *const u8, len: u64, kind: u32, out_sec: *mex.MexSectionDesc): i32
+		if (data as u64) == 0 or len == 0 or (out_sec as u64) == 0 then return it.ERR_INVALID as i32 end
+		return map_mex_err(mex.mex_find_section(data, len as usize, kind, out_sec))
+	end
+
+	export function milotic_mex_build(desc: *const MexBuildDesc): i32
+		if (desc as u64) == 0 or (desc.opts as u64) == 0 or (desc.out_buf as u64) == 0 or (desc.out_bytes as u64) == 0 then
+			return it.ERR_INVALID as i32
+		end
+		desc.out_bytes[0] = 0
+		local n, rc = mex.mex_build_mexb(desc.opts, desc.sections, desc.section_count, desc.out_buf, desc.out_cap as usize)
+		if rc ~= (mex.MEX_OK as i32) then return map_mex_err(rc) end
+		desc.out_bytes[0] = n as u64
+		return it.OK as i32
+	end
+
+end
