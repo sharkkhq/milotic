@@ -15,6 +15,7 @@ import "std/compress/lzw.asm" as lzw
 import "std/compress/lz4.asm" as lz4
 import "std/compress/lz4_frame.asm" as lz4f
 import "std/compress/zstd.asm" as zstd
+import "std/compress/corphish.asm" as crph
 import "std/parse/riff.asm" as riff
 import "std/parse/tiff_ifd.asm" as tif
 import "std/gfx/jpeg.asm" as gjpeg
@@ -114,43 +115,45 @@ export milotic_mex_find_section, function
 export milotic_mex_build, function
 
 region rodata, alloc, align=16
-	emit deflate.rodata
-	emit crc32.rodata
-	emit crc32c.rodata
-	emit xxh.rodata
+	emit_once deflate.rodata
+	emit_once crc32.rodata
+	emit_once crc32c.rodata
+	emit_once xxh.rodata
+	emit_once crph.rodata
 end
 
 region text, alloc, exec, align=16
-	emit smem.text
-	emit crc32.text
-	emit crc32c.text
-	emit xxh.text
-	emit blake3.text
-	emit deflate.text
-	emit gzip.text
-	emit lzw.text
-	emit lz4.text
-	emit lz4f.text
-	emit zstd.text
-	emit riff.text
-	emit tif.text
-	emit gjpeg.text
-	emit img.text
-	emit px.text
-	emit png.text
-	emit jpeg.text
-	emit vp8.text
-	emit webp.text
-	emit qoi.text
-	emit gif.text
-	emit bmp.text
-	emit ico.text
-	emit tga.text
-	emit pnm.text
-	emit spk.text
-	emit tex.text
-	emit tcodec.text
-	emit mmat.text
-	emit mex.text
-	emit mmed.text
+	emit_once smem.text
+	emit_once crc32.text
+	emit_once crc32c.text
+	emit_once xxh.text
+	emit_once blake3.text
+	emit_once deflate.text
+	emit_once gzip.text
+	emit_once lzw.text
+	emit_once lz4.text
+	emit_once lz4f.text
+	emit_once zstd.text
+	emit_once crph.text
+	emit_once riff.text
+	emit_once tif.text
+	emit_once gjpeg.text
+	emit_once img.text
+	emit_once px.text
+	emit_once png.text
+	emit_once jpeg.text
+	emit_once vp8.text
+	emit_once webp.text
+	emit_once qoi.text
+	emit_once gif.text
+	emit_once bmp.text
+	emit_once ico.text
+	emit_once tga.text
+	emit_once pnm.text
+	emit_once spk.text
+	emit_once tex.text
+	emit_once tcodec.text
+	emit_once mmat.text
+	emit_once mex.text
+	emit_once mmed.text
 end

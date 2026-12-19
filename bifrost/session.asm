@@ -101,7 +101,7 @@ struct BifrostSession, layout=c
 	scratch_px: u32[16384] // hydro: [16384]u32
 	font_cache: u8[196608] // hydro: [196608]u8
 end
-assert BifrostSession.SIZE == 398976
+assert BifrostSession.SIZE == 398984
 assert BifrostSession.dev == 0
 assert BifrostSession.caps == 96
 assert BifrostSession.slab == 160
@@ -120,17 +120,17 @@ assert BifrostSession.ready == 564
 assert BifrostSession.backend_kind == 568
 assert BifrostSession._pad0 == 572
 assert BifrostSession.ren == 576
-assert BifrostSession.fonts == 1264
-assert BifrostSession.fonts_loaded == 1656
-assert BifrostSession._pad_font == 1660
-assert BifrostSession.tex_entries == 1664
-assert BifrostSession.tex_objs == 7808
-assert BifrostSession.dev_arena == 20096
-assert BifrostSession.batches == 85632
-assert BifrostSession.sc_stack == 102016
-assert BifrostSession.glyph_entries == 104064
-assert BifrostSession.scratch_px == 136832
-assert BifrostSession.font_cache == 202368
+assert BifrostSession.fonts == 1272
+assert BifrostSession.fonts_loaded == 1664
+assert BifrostSession._pad_font == 1668
+assert BifrostSession.tex_entries == 1672
+assert BifrostSession.tex_objs == 7816
+assert BifrostSession.dev_arena == 20104
+assert BifrostSession.batches == 85640
+assert BifrostSession.sc_stack == 102024
+assert BifrostSession.glyph_entries == 104072
+assert BifrostSession.scratch_px == 136840
+assert BifrostSession.font_cache == 202376
 
 // hydro: function session_footprint(): u64
 if_arch x86
@@ -262,7 +262,7 @@ session_footprint:
 		let t0 @ abi.t0, t1 @ abi.t1
 		frame locals(e0: u64), align 16
 			// @loc session.hydro:93
-			movi @t0, 398976
+			movi @t0, 398984
 			t0 += 63
 			mem64[stack + frame.e0] = t0
 			t0 = 63
@@ -338,7 +338,7 @@ try_open_device:
 			t1 += 12
 			mem32[t1] = t0
 			t0 := r_s0
-			t1 = 20096
+			t1 = 20104
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -768,7 +768,7 @@ try_open_device:
 			a0 = mem64[t0 + 40]
 			mem64[t1 + 40] = a0
 			t0 := r_s0
-			movi @t1, 85632
+			movi @t1, 85640
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -787,7 +787,7 @@ try_open_device:
 			t1 += 220
 			mem32[t1] = t0
 			t0 := r_s0
-			movi @t1, 102016
+			movi @t1, 102024
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -811,7 +811,7 @@ try_open_device:
 			t1 += 248
 			mem64[t1] = t0
 			t0 := r_s0
-			movi @t1, 104064
+			movi @t1, 104072
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -826,7 +826,7 @@ try_open_device:
 			t1 += 264
 			mem32[t1] = t0
 			t0 := r_s0
-			movi @t1, 136832
+			movi @t1, 136840
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -841,7 +841,7 @@ try_open_device:
 			t1 += 280
 			mem32[t1] = t0
 			t0 := r_s0
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 = 0
 			t1 = 24
@@ -914,7 +914,7 @@ try_open_device:
 			end
 			// @loc session.hydro:190
 			t0 = 0
-			mem32[r_s0 + 1656] = t0
+			mem32[r_s0 + 1664] = t0
 			// @loc session.hydro:191
 			t0 := r_s0
 			t0 += 96
@@ -976,7 +976,7 @@ session_open:
 			mem32[r_s0 + 568] = t0
 			// @loc session.hydro:203
 			t0 = 0
-			mem32[r_s0 + 1656] = t0
+			mem32[r_s0 + 1664] = t0
 			// @loc session.hydro:204
 			t0 = 0
 			r_s1 := t0
@@ -989,7 +989,7 @@ session_open:
 			end
 			// @loc session.hydro:205
 			t0 := r_s0
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s1
 			t1 = 24
@@ -1001,7 +1001,7 @@ session_open:
 			mem32[t1] = t0
 			// @loc session.hydro:206
 			t0 := r_s0
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s1
 			t1 = 24
@@ -1014,7 +1014,7 @@ session_open:
 			mem32[t1] = t0
 			// @loc session.hydro:207
 			t0 := r_s0
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s1
 			t1 = 24
@@ -1027,7 +1027,7 @@ session_open:
 			mem32[t1] = t0
 			// @loc session.hydro:208
 			t0 := r_s0
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s1
 			t1 = 24
@@ -1040,7 +1040,7 @@ session_open:
 			mem32[t1] = t0
 			// @loc session.hydro:209
 			t0 := r_s0
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s1
 			t1 = 24
@@ -1182,7 +1182,7 @@ session_close:
 			end
 			// @loc session.hydro:232
 			t0 := r_s1
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s2
 			t1 = 24
@@ -1280,7 +1280,7 @@ session_close:
 			t0 = sext32(t0)
 			// @loc session.hydro:250
 			t0 = 0
-			mem32[r_s1 + 1656] = t0
+			mem32[r_s1 + 1664] = t0
 			// @loc session.hydro:251
 			t0 := r_s1
 			t0 += 576
@@ -2169,7 +2169,7 @@ session_upload_texture:
 			end
 			// @loc session.hydro:373
 			t0 := r_s2
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s1
 			t1 = 24
@@ -2339,7 +2339,7 @@ session_upload_texture:
 			if t0 <u r_s4 then
 				// @loc session.hydro:415
 				t0 := r_s2
-				t0 += 1664
+				t0 += 1672
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l10]
 				t1 = 24
@@ -2360,7 +2360,7 @@ session_upload_texture:
 			end
 			// @loc session.hydro:420
 			t0 := r_s2
-			t1 = 7808
+			t1 = 7816
 			t0 += t1
 			mem64[stack + frame.e0] = t0
 			t0 := r_s1
@@ -2385,7 +2385,7 @@ session_upload_texture:
 			mem64[t1 + 40] = a0
 			// @loc session.hydro:421
 			t0 := r_s2
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e0] = t0
 			t0 := r_s1
 			t1 = 24
@@ -2404,7 +2404,7 @@ session_upload_texture:
 			mem32[r_s3 + 8] = t0
 			// @loc session.hydro:425
 			t0 := r_s2
-			t1 = 7808
+			t1 = 7816
 			t0 += t1
 			mem64[stack + frame.e0] = t0
 			t0 := r_s1
@@ -2489,7 +2489,7 @@ session_free_texture:
 			end
 			// @loc session.hydro:434
 			t0 := r_s1
-			t0 += 1664
+			t0 += 1672
 			mem64[stack + frame.e1] = t0
 			t0 := r_s2
 			t1 = 24
@@ -2584,7 +2584,7 @@ session_load_fonts:
 			.L74:
 			// @loc session.hydro:451
 			t0 = 0
-			mem32[r_s0 + 1656] = t0
+			mem32[r_s0 + 1664] = t0
 			// @loc session.hydro:452
 			t0 := r_s0
 			t0 += 576
@@ -2604,12 +2604,12 @@ session_load_fonts:
 			.L73:
 			// @loc session.hydro:456
 			t0 := r_s0
-			t0 += 1264
+			t0 += 1272
 			a0 := t0
 			a1 := r_s1
 			a2 := r_s2
 			t0 := r_s0
-			movi @t1, 202368
+			movi @t1, 202376
 			t0 += t1
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -2632,7 +2632,7 @@ session_load_fonts:
 			if r_s1 ~= 0 then
 				// @loc session.hydro:458
 				t0 = 0
-				mem32[r_s0 + 1656] = t0
+				mem32[r_s0 + 1664] = t0
 				// @loc session.hydro:459
 				t0 := r_s0
 				t0 += 576
@@ -2652,14 +2652,14 @@ session_load_fonts:
 			end
 			// @loc session.hydro:463
 			t0 = 1
-			mem32[r_s0 + 1656] = t0
+			mem32[r_s0 + 1664] = t0
 			// @loc session.hydro:464
 			t0 := r_s0
 			t0 += 576
 			t0 += 576
 			mem64[stack + frame.e0] = t0
 			t0 := r_s0
-			t0 += 1264
+			t0 += 1272
 			t1 = mem64[stack + frame.e0]
 			mem64[t1] = t0
 			// @loc session.hydro:465
@@ -2678,7 +2678,7 @@ end
 
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
-// @hydro-input kind=hydro path=renderer.hydro ver=1.0.0 blake3=da613ca29837c537592556d62696d58485a331301f1f613b8e8a0466526744ba
+// @hydro-input kind=hydro path=renderer.hydro ver=1.0.0 blake3=b3b0f6bdfebb93736d108ee0548592fdc94b723ffe0339c617acd5304623b909
 // @hydro-input kind=hydro path=session.hydro ver=1.0.0 blake3=5b686f5bad8c0c8b095248499225b7b57616b5233a46ff439575c63c3c0f6493
 // @hydro-input kind=asm path=std/abi/drm.asm ver=1.0.0 blake3=a761b24d9dc54c75898086db508acae38b3ccd726810e7668aee7e2fe2fe2bef
 // @hydro-input kind=asm path=std/abi/linux.asm ver=1.0.0 blake3=b8accf3457a884b8adb78f5ce6ca669439c433d749124100f874e0bc5f4ac6a9

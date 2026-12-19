@@ -64,7 +64,7 @@ static void test_m1_abi_sizes(void) {
     CHECK(sizeof(milotic_tex_mip_input_t) == 24, "milotic_tex_mip_input_t == 24B");
     CHECK(sizeof(milotic_tex_encode_opts_t) == 52, "milotic_tex_encode_opts_t == 52B");
     CHECK(sizeof(milotic_tex_encode_req_t) == 64, "milotic_tex_encode_req_t == 64B");
-    CHECK(sizeof(milotic_tex_decode_mip_desc_t) == 64, "milotic_tex_decode_mip_desc_t == 64B");
+    CHECK(sizeof(milotic_tex_decode_mip_desc_t) == 72, "milotic_tex_decode_mip_desc_t == 72B");
     CHECK(sizeof(milotic_tex_block_desc_t) == 56, "milotic_tex_block_desc_t == 56B");
     CHECK(sizeof(milotic_mex_section_t) == 32, "milotic_mex_section_t == 32B");
     CHECK(sizeof(milotic_mex_build_section_t) == 32, "milotic_mex_build_section_t == 32B");
@@ -435,6 +435,12 @@ static void test_m5_compression(void) {
         CHECK(milotic_decompress(&dd) == MILOTIC_MEDIA_OK && dec_len == css_len, "m5 decompress length matches");
         CHECK(memcmp(out, css, css_len) == 0, "m5 decompress bytes bit-identical");
 
+        /* max_ratio bomb guard: ratio=1 must reject high-ratio compressed CSS! */
+        dd.src_len = comp_len;
+        dd.max_ratio = 1;
+        CHECK(milotic_decompress(&dd) == MILOTIC_MEDIA_ERR_BOMB, "m5 max_ratio=1 triggers ERR_BOMB");
+        dd.max_ratio = 0;
+
         /* Truncated stream must fail cleanly (no crash) */
         if (comp_len > 8 && c != MILOTIC_COMP_LZ4_RAW) {
             dd.src_len = comp_len / 2u;
@@ -672,16 +678,47 @@ static void test_m8_tex1_and_mex1(void) {
     CHECK(milotic_image_decode(&dd) == MILOTIC_MEDIA_OK && (tinfo.flags & MILOTIC_IMG_FLAG_PREMUL_ALPHA),
           "m8 image_decode TEX1 BC7 -> ARGB8_PREMUL");
 
-    /* Direct mip decode */
+    /* Direct mip decode + undersized zstd_scratch_len rejection (P1 regression) */
     uint8_t mip_out[256];
     size_t mip_bytes = 0;
     milotic_tex_decode_mip_desc_t md;
     memset(&md, 0, sizeof(md));
     md.data = tex_buf; md.len = tex_len;
     md.dst = mip_out; md.dst_capacity = sizeof(mip_out);
-    md.zstd_scratch = comp_scr; md.out_bytes = &mip_bytes;
+    md.zstd_scratch = comp_scr; md.zstd_scratch_len = 1024u; md.out_bytes = &mip_bytes;
+    CHECK(milotic_tex_decode_mip(&md) == MILOTIC_MEDIA_ERR_BUFFER, "m8 undersized zstd_scratch_len rejected");
+    md.zstd_scratch_len = 262144u;
     CHECK(milotic_tex_decode_mip(&md) == MILOTIC_MEDIA_OK && mip_bytes == sizeof(bc7_blocks) &&
           memcmp(mip_out, bc7_blocks, sizeof(bc7_blocks)) == 0, "m8 tex_decode_mip exact");
+
+    /* Pre-multiplied RGBA8 TEX1 must NOT be double-premultiplied on decode to ARGB8_PREMUL (P1 regression) */
+    uint8_t pm_rgba[4 * 4 * 4];
+    for (int i = 0; i < 16; i++) {
+        pm_rgba[i * 4 + 0] = 100; pm_rgba[i * 4 + 1] = 60; pm_rgba[i * 4 + 2] = 20; pm_rgba[i * 4 + 3] = 128;
+    }
+    milotic_tex_encode_opts_t pm_opts;
+    memset(&pm_opts, 0, sizeof(pm_opts));
+    pm_opts.pixel_format = MILOTIC_TEX_FMT_RGBA8;
+    pm_opts.dimension = 1; pm_opts.color_space = 1; pm_opts.mip_count = 1;
+    pm_opts.page_shift = 12; pm_opts.flags = 1u; /* TEX_F_PREMULTIPLIED_ALPHA */
+    pm_opts.width = 4; pm_opts.height = 4; pm_opts.depth_or_layers = 1;
+    milotic_tex_mip_input_t pm_mip = { pm_rgba, sizeof(pm_rgba), MILOTIC_TEX_COMP_NONE, {0} };
+    size_t pm_tex_len = 0;
+    milotic_tex_encode_req_t pm_req;
+    memset(&pm_req, 0, sizeof(pm_req));
+    pm_req.opts = &pm_opts; pm_req.mips = &pm_mip;
+    pm_req.dst = tex_buf; pm_req.dst_cap = 65536u;
+    pm_req.b3_scratch = b3_scr; pm_req.out_bytes = &pm_tex_len;
+    CHECK(milotic_tex_encode(&pm_req) == MILOTIC_MEDIA_OK, "m8 encode premul RGBA8 TEX1");
+    uint8_t pm_out[4 * 4 * 4];
+    memset(&dd, 0, sizeof(dd));
+    dd.src = tex_buf; dd.src_len = pm_tex_len;
+    dd.dst = pm_out; dd.dst_capacity = sizeof(pm_out);
+    dd.scratch = comp_scr; dd.scratch_len = 262144u;
+    dd.info_out = &tinfo; dd.desired_format = MILOTIC_IMG_FMT_ARGB8_PREMUL;
+    CHECK(milotic_image_decode(&dd) == MILOTIC_MEDIA_OK, "m8 decode premul TEX1 -> ARGB8_PREMUL");
+    CHECK(pm_out[0] == 20 && pm_out[1] == 60 && pm_out[2] == 100 && pm_out[3] == 128,
+          "m8 premul TEX1 NOT double-premultiplied");
 
     /* 4. Build, validate, query & tamper-check a MEX1 3D asset container */
     uint8_t mats_hdr[64];

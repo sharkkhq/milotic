@@ -178,7 +178,7 @@ $(LIB_OBJ): c_abi.asm $(ASM_OBJS) styles/system.css | $(INC_STAGE)
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(LIB_A): $(LIB_OBJ)
-	$(AR) rcs $@ $<
+	rm -f $@ && $(AR) rcs $@ $<
 
 $(LIB_SO): $(LIB_OBJ)
 	$(CC) -shared -o $@ $<
@@ -213,7 +213,7 @@ $(KLIB_OBJ): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles/syste
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(KLIB_A): $(KLIB_OBJ)
-	$(AR) rcs $@ $<
+	rm -f $@ && $(AR) rcs $@ $<
 
 $(KLIB_SO): $(KLIB_OBJ)
 	$(CC) -shared -o $@ $<
@@ -345,10 +345,13 @@ test-media: $(LIB_A) $(MLIB_A) $(MLIB_SO)
 
 # ---- Optional Bifrost Ergo GPU/SIMD Renderer Package (composes with C/Kahlua/Chai/Espresso) ----
 
+bifrost/session.asm: bifrost/session.hydro bifrost/renderer.hydro | $(INC_STAGE)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+
 bifrost/%.asm: bifrost/%.hydro | $(INC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
-tests/bifrost_milotic_rt.asm: tests/bifrost_milotic_rt.hydro | $(INC_STAGE)
+tests/bifrost_milotic_rt.asm: tests/bifrost_milotic_rt.hydro bifrost/renderer.hydro | $(INC_STAGE)
 	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
 
 $(BLIB_OBJ): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
@@ -357,7 +360,7 @@ $(BLIB_OBJ): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
 	@test -z "$$($(NM) -u $@)" || (echo "[FAIL] unexpected undefined symbols in $@" >&2; $(NM) -u $@ >&2; exit 1)
 
 $(BLIB_A): $(BLIB_OBJ)
-	$(AR) rcs $@ $<
+	rm -f $@ && $(AR) rcs $@ $<
 
 $(BLIB_SO): $(BLIB_OBJ)
 	$(CC) -shared -o $@ $<

@@ -74,18 +74,19 @@ end
 const assert(sizeof(SpkOpenDesc) == 40)
 
 export struct TexDecodeMipDesc
-	data:          *const u8
-	len:           u64
-	dst:           *u8
-	dst_capacity:  u64
-	zstd_scratch:  *u8
-	out_bytes:     *u64
-	mip_level:     u32
-	out_width:     u32
-	out_height:    u32
-	out_row_pitch: u32
+	data:             *const u8
+	len:              u64
+	dst:              *u8
+	dst_capacity:     u64
+	zstd_scratch:     *u8
+	zstd_scratch_len: u64
+	out_bytes:        *u64
+	mip_level:        u32
+	out_width:        u32
+	out_height:       u32
+	out_row_pitch:    u32
 end
-const assert(sizeof(TexDecodeMipDesc) == 64)
+const assert(sizeof(TexDecodeMipDesc) == 72)
 
 export struct TexBlockDesc
 	src:          *const u8
@@ -430,7 +431,7 @@ region text
 			return
 		end
 		if desired == (it.FMT_BGRA8 as u32) or desired == FMT_ARGB8_PREMUL then
-			local do_pm: bool = premul or (desired == FMT_ARGB8_PREMUL)
+			local do_pm: bool = premul
 			for i in 0 ..< px_count do
 				local o: u64 = i * 4
 				local r: u32 = dst[o + 0] as u32
@@ -521,7 +522,9 @@ region text
 				local px_cnt, ok_p = safe_mul_u64(info.width as u64, info.height as u64)
 				if not ok_p then return it.ERR_OVERFLOW as i32 end
 				local want_premul: bool = ((desc.flags & (it.DEC_FLAG_PREMUL_ALPHA as u32)) ~= 0) or (desired == FMT_ARGB8_PREMUL)
-				convert_rgba_inplace(desc.dst, px_cnt, desired, want_premul)
+				local already_premul: bool = (info.flags & (it.IMG_FLAG_PREMUL_ALPHA as u8)) ~= 0
+				local need_pm: bool = want_premul and (not already_premul)
+				convert_rgba_inplace(desc.dst, px_cnt, desired, need_pm)
 				if desired == FMT_ARGB8_PREMUL then
 					info.pixel_format = it.FMT_BGRA8 as u32
 					info.flags |= it.IMG_FLAG_PREMUL_ALPHA as u8
@@ -1103,13 +1106,25 @@ region text
 
 		local max_ratio: u32 = desc.max_ratio
 		if max_ratio == 0 then max_ratio = 256 end
+		local max_allowed, ok_lim = safe_mul_u64(desc.src_len, max_ratio as u64)
+		local enforce_ratio: bool = (desc.max_ratio ~= 0) and ok_lim
 
 		if c == COMP_ZSTD then
+			if enforce_ratio then
+				local known_sz: u64 = 0
+				local krc: i32 = milotic_decompress_content_size(COMP_ZSTD, desc.src, desc.src_len, &known_sz)
+				if krc == 1 and known_sz > max_allowed then
+					return it.ERR_BOMB as i32
+				end
+			end
 			local n, st = zstd.decompress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
 			if st ~= (zstd.ZSTD_OK as i64) then
 				if st == (zstd.ZSTD_ERR_DST_TOO_SMALL as i64) then return it.ERR_BUFFER as i32 end
 				if st == (zstd.ZSTD_ERR_TRUNCATED as i64) then return it.ERR_EOF as i32 end
 				return it.ERR_CORRUPT as i32
+			end
+			if enforce_ratio and (n as u64) > max_allowed then
+				return it.ERR_BOMB as i32
 			end
 			desc.out_bytes[0] = n as u64
 			return it.OK as i32
@@ -1143,14 +1158,22 @@ region text
 		elseif c == COMP_DEFLATE_RAW then
 			local n, ok = deflate.decompress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize, desc.scratch)
 			if not ok then return it.ERR_CORRUPT as i32 end
+			if enforce_ratio and (n as u64) > max_allowed then
+				return it.ERR_BOMB as i32
+			end
 			desc.out_bytes[0] = n as u64
 			return it.OK as i32
 		elseif c == COMP_LZ4_FRAME then
 			local known_sz: u64 = 0
 			local krc: i32 = milotic_decompress_content_size(COMP_LZ4_FRAME, desc.src, desc.src_len, &known_sz)
 			if krc < 0 then return krc end
-			if krc == 1 and known_sz > desc.dst_capacity then
-				return it.ERR_BUFFER as i32
+			if krc == 1 then
+				if enforce_ratio and known_sz > max_allowed then
+					return it.ERR_BOMB as i32
+				end
+				if known_sz > desc.dst_capacity then
+					return it.ERR_BUFFER as i32
+				end
 			end
 			local out_n: u64 = 0
 			local dp: lz4f.Lz4FrameDecParams = {
@@ -1162,11 +1185,17 @@ region text
 			}
 			local n, ok = lz4f.frame_decompress(&dp)
 			if not ok then return it.ERR_CORRUPT as i32 end
+			if enforce_ratio and (n as u64) > max_allowed then
+				return it.ERR_BOMB as i32
+			end
 			desc.out_bytes[0] = n as u64
 			return it.OK as i32
 		elseif c == COMP_LZ4_RAW then
 			local n, ok = lz4.decompress(desc.src, desc.src_len as usize, desc.dst, desc.dst_capacity as usize)
 			if not ok then return it.ERR_CORRUPT as i32 end
+			if enforce_ratio and (n as u64) > max_allowed then
+				return it.ERR_BOMB as i32
+			end
 			desc.out_bytes[0] = n as u64
 			return it.OK as i32
 		end
@@ -1320,7 +1349,7 @@ region text
 		local lay: tex.TexMipLayout
 		rc = tex.mip_layout_hdr(&hdr, desc.mip_level as u8, &lay)
 		if rc ~= (tex.OK as i64) then return map_tex_err(rc) end
-		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) and (desc.zstd_scratch as u64) == 0 then
+		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) and ((desc.zstd_scratch as u64) == 0 or desc.zstd_scratch_len < (tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64)) then
 			return it.ERR_BUFFER as i32
 		end
 		local drc: i64 = tex.decode_mip(desc.data, desc.len as usize, &mdesc, desc.dst, desc.dst_capacity as usize, desc.zstd_scratch)

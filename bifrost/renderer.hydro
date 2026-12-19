@@ -80,12 +80,14 @@ export struct BifrostRenderer
 	glyph_misses:   u32
 	vp3d_valid:     u32
 	vp3d_slot:      u32
-	vp3d_rect:      bt.Rect
-	quads_drawn:    u32
-	quads_skipped:  u32
-	tex_entries:    *TexEntry
-	tex_cap:        u32
-	_pad_tex:       u32
+	vp3d_rect:          bt.Rect
+	quads_drawn:        u32
+	quads_skipped:      u32
+	tex_entries:        *TexEntry
+	tex_cap:            u32
+	glyphs_in_frame:    u32
+	atlas_full_pending: u32
+	_pad_tex:           u32
 end
 
 region text
@@ -181,6 +183,9 @@ region text
 		r.quads_skipped = 0
 		r.tex_entries = cfg.tex_entries
 		r.tex_cap = cfg.tex_cap
+		r.glyphs_in_frame = 0
+		r.atlas_full_pending = 0
+		r._pad_tex = 0
 
 		// Clear texture binding table & glyph cache keys
 		if (r.tex_entries as u64) ~= 0 and r.tex_cap > 0 then
@@ -293,7 +298,12 @@ region text
 			rowh = 0
 		end
 		if ay + th64 + 1 > h_tex then
-			// Atlas full: reset shelf and cache keys
+			// Never overwrite live atlas pixels mid-frame while earlier batched QUAD_GLYPH vertices reference them!
+			if r.glyphs_in_frame > 0 then
+				r.atlas_full_pending = 1
+				return 0 as *const GlyphEntry
+			end
+			// Safe at frame boundary: reset shelf and cache keys
 			clear_glyph_atlas(r)
 			free_slot = idx
 			ax = r.atlas_x as u64
@@ -552,6 +562,11 @@ region text
 		r.vp3d_valid = 0
 		r.quads_drawn = 0
 		r.quads_skipped = 0
+		r.glyphs_in_frame = 0
+		if r.atlas_full_pending ~= 0 then
+			clear_glyph_atlas(r)
+			r.atlas_full_pending = 0
+		end
 
 		if (quads as u64) == 0 or count == 0 then
 			return bt.OK
@@ -640,7 +655,7 @@ region text
 				if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
 
 			elseif k == mtypes.QUAD_GLYPH then
-				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
+				if (r.fonts as u64) ~= 0 and q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
 					local face: u32 = q.color2_argb & 0xFFFF
 					local ppem_q6: u32 = (q.color2_argb >> 16) & 0xFFFF
 					local ge: *const GlyphEntry = resolve_glyph(r, face, ppem_q6, q.aux, q.dst_w as u32, q.dst_h as u32)
@@ -659,8 +674,17 @@ region text
 								shadow_rgba = 0,
 							}
 							rc = ui2d.glyph_r8(&r.ui, &gl)
-							if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+							if rc == bt.OK then
+								r.glyphs_in_frame += 1
+								r.quads_drawn += 1
+							else
+								r.quads_skipped += 1
+							end
+						else
+							r.quads_skipped += 1
 						end
+					else
+						r.quads_skipped += 1
 					end
 				end
 

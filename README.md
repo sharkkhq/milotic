@@ -17,7 +17,8 @@
 | `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro`, `simd_ops.asm` | Portable Hydro UI toolkit core + 6-ABI proven SIMD pixel/scan hot paths |
 | `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
 | `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, scripting-free) |
-| `bifrost/`, `include/milotic_bifrost.h` | Optional Bifrost Ergo GPU/SIMD renderer (`libmilotic_bifrost.a` / `.so`, AMD RDNA2/3 + SSE2/AVX2/NEON CPU fallback) |
+| `bifrost/`, `include/milotic_bifrost.h` | Optional Bifrost Ergo GPU/SIMD renderer (`libmilotic_bifrost.a` / `.so`, AMD RDNA2/3 + runtime AVX2/SSE2/NEON CPU fallback, GPU textures, 9-slice, BCn/ASTC, R8 glyph atlas) |
+| `media/`, `include/milotic_media.h` | Optional freestanding media, compression & asset-pack library (`libmilotic_media.a` / `.so`: PNG/JPEG/WebP/QOI/GIF/BMP/ICO/CUR/TGA/PNM/TEX1, BC1–BC7/ASTC4x4, Zstd/Gzip/Zlib/LZ4/Deflate, verified SPK & MEX1) |
 | `kahlua/`, `include/milotic_kahlua.h` | Optional batteries-included Milotic + Kahlua Lua 5.5 package (`libmilotic_kahlua.a` / `.so`) with W^X JIT & zero-copy `KBC1` bytecode |
 | `chai/`, `include/milotic_chai.h` | Optional batteries-included Milotic + Chai Python 3.12 package (`libmilotic_chai.a` / `.so`) with Tier-1.5 JIT |
 | `espresso/`, `include/milotic_espresso.h` | Optional batteries-included Milotic + Espresso ES2025 JS package (`libmilotic_espresso.a` / `.so`) with Promise microtasks |
@@ -35,8 +36,9 @@ Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hyd
 # 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
 make GFX_DIR=../gfx VEX_DIR=../vex
 
-# 2. Optional Bifrost Ergo GPU/SIMD renderer: libmilotic_bifrost.a + .so + GPU/CPU tests
+# 2. Optional Bifrost Ergo GPU/SIMD renderer & Media/Compression/SPK/TEX1/MEX1 libraries
 make bifrost-all test-bifrost
+make media-all test-media
 
 # 3. Optional scripting bindings: Kahlua (Lua 5.5), Chai (Python 3.12), Espresso (ES2025 JS)
 make kahlua-all test-kahlua

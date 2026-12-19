@@ -216,9 +216,10 @@ MILOTIC_ABI int32_t  milotic_decompress(const milotic_compress_desc_t *desc);
 
 /* ---- 3. Verified SPK Asset Packs (BLAKE3 + CRC32C + LZ4/Zstd) ---- */
 enum {
-    MILOTIC_SPK_COMP_NONE = 0,
-    MILOTIC_SPK_COMP_LZ4  = 1,
-    MILOTIC_SPK_COMP_ZSTD = 2
+    MILOTIC_SPK_COMP_NONE     = 0,
+    MILOTIC_SPK_COMP_LZ4      = 1,
+    MILOTIC_SPK_COMP_ZSTD     = 2,
+    MILOTIC_SPK_COMP_CORPHISH = 3
 };
 
 enum {
@@ -320,9 +321,10 @@ enum {
 };
 
 enum {
-    MILOTIC_TEX_COMP_NONE = 0,
-    MILOTIC_TEX_COMP_LZ4  = 1,
-    MILOTIC_TEX_COMP_ZSTD = 2
+    MILOTIC_TEX_COMP_NONE     = 0,
+    MILOTIC_TEX_COMP_LZ4      = 1,
+    MILOTIC_TEX_COMP_ZSTD     = 2,
+    MILOTIC_TEX_COMP_CORPHISH = 3
 };
 
 /* 128-byte TEX1 header (matches std/gfx/tex.asm TexHeader byte-for-byte) */
@@ -397,13 +399,14 @@ typedef struct milotic_tex_encode_req {
     size_t                          *out_bytes;
 } milotic_tex_encode_req_t;
 
-/* 64-byte TEX1 mip decode descriptor */
+/* 72-byte TEX1 mip decode descriptor */
 typedef struct milotic_tex_decode_mip_desc {
     const uint8_t *data;
     size_t         len;
     uint8_t       *dst;
     size_t         dst_capacity;
-    uint8_t       *zstd_scratch; /* >= 147456B if Zstd-compressed */
+    uint8_t       *zstd_scratch;     /* >= 147456B (8B aligned) if Zstd-compressed */
+    size_t         zstd_scratch_len;
     size_t        *out_bytes;
     uint32_t       mip_level;
     uint32_t       out_width;

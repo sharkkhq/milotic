@@ -131,23 +131,25 @@ contract _hydro_cb_45
 						dst: u64 // hydro: *u8
 						dst_capacity: u64
 						zstd_scratch: u64 // hydro: *u8
+						zstd_scratch_len: u64
 						out_bytes: u64 // hydro: *u64
 						mip_level: u32
 						out_width: u32
 						out_height: u32
 						out_row_pitch: u32
 					end
-					assert TexDecodeMipDesc.SIZE == 64
+					assert TexDecodeMipDesc.SIZE == 72
 					assert TexDecodeMipDesc.data == 0
 					assert TexDecodeMipDesc.len == 8
 					assert TexDecodeMipDesc.dst == 16
 					assert TexDecodeMipDesc.dst_capacity == 24
 					assert TexDecodeMipDesc.zstd_scratch == 32
-					assert TexDecodeMipDesc.out_bytes == 40
-					assert TexDecodeMipDesc.mip_level == 48
-					assert TexDecodeMipDesc.out_width == 52
-					assert TexDecodeMipDesc.out_height == 56
-					assert TexDecodeMipDesc.out_row_pitch == 60
+					assert TexDecodeMipDesc.zstd_scratch_len == 40
+					assert TexDecodeMipDesc.out_bytes == 48
+					assert TexDecodeMipDesc.mip_level == 56
+					assert TexDecodeMipDesc.out_width == 60
+					assert TexDecodeMipDesc.out_height == 64
+					assert TexDecodeMipDesc.out_row_pitch == 68
 
 					struct TexBlockDesc, layout=c
 						src: u64 // hydro: *const u8
@@ -794,8 +796,8 @@ contract _hydro_cb_45
 						stack_net 0
 					end
 					region text
-					// @hydro-local align16_checked v u64 media.hydro 117 2 0 0 8 7
-					// @loc media.hydro:117
+					// @hydro-local align16_checked v u64 media.hydro 118 2 0 0 8 7
+					// @loc media.hydro:118
 					align 4
 					align16_checked:
 						do
@@ -804,7 +806,7 @@ contract _hydro_cb_45
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0
 							frame locals(e0: u64), align 16
-								// @loc media.hydro:118
+								// @loc media.hydro:119
 								movi @t0, 18446744073709551600
 								if r_s5 >u t0 then
 									t0 = 0
@@ -814,7 +816,7 @@ contract _hydro_cb_45
 									r0 = mem64[stack + frame.e0]
 									goto .L0
 								end
-								// @loc media.hydro:119
+								// @loc media.hydro:120
 								t0 := r_s5
 								t0 += 15
 								mem64[stack + frame.e0] = t0
@@ -832,9 +834,9 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local safe_mul_u64 a u64 media.hydro 122 2 3 0 8 7
-					// @hydro-local safe_mul_u64 b u64 media.hydro 122 1 0 0 8 7
-					// @loc media.hydro:122
+					// @hydro-local safe_mul_u64 a u64 media.hydro 123 2 3 0 8 7
+					// @hydro-local safe_mul_u64 b u64 media.hydro 123 1 0 0 8 7
+					// @loc media.hydro:123
 					align 4
 					safe_mul_u64:
 						do
@@ -845,7 +847,7 @@ contract _hydro_cb_45
 							frame save abi.s0, locals(e0: u64), align 16
 								r_s8 := a0
 								r_s0 := a1
-								// @loc media.hydro:123
+								// @loc media.hydro:124
 								if r_s8 == 0 then
 									goto .L3
 								end
@@ -860,7 +862,7 @@ contract _hydro_cb_45
 								r0 = mem64[stack + frame.e0]
 								goto .L1
 								.L2:
-								// @loc media.hydro:124
+								// @loc media.hydro:125
 								movi @t0, 18446744073709551615
 								t1 := r_s0
 								if t1 == 0 then
@@ -883,7 +885,7 @@ contract _hydro_cb_45
 									r0 = mem64[stack + frame.e0]
 									goto .L1
 								end
-								// @loc media.hydro:125
+								// @loc media.hydro:126
 								t0 := r_s8
 								t0 *= r_s0
 								mem64[stack + frame.e0] = t0
@@ -895,9 +897,9 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local safe_add_u64 a u64 media.hydro 128 2 0 0 8 7
-					// @hydro-local safe_add_u64 b u64 media.hydro 128 2 1 0 8 7
-					// @loc media.hydro:128
+					// @hydro-local safe_add_u64 a u64 media.hydro 129 2 0 0 8 7
+					// @hydro-local safe_add_u64 b u64 media.hydro 129 2 1 0 8 7
+					// @loc media.hydro:129
 					align 4
 					safe_add_u64:
 						do
@@ -906,7 +908,7 @@ contract _hydro_cb_45
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0, r_s6 @ abi.arg1
 							frame locals(e0: u64), align 16
-								// @loc media.hydro:129
+								// @loc media.hydro:130
 								movi @t0, 18446744073709551615
 								t0 -= r_s6
 								if r_s5 >u t0 then
@@ -917,7 +919,7 @@ contract _hydro_cb_45
 									r0 = mem64[stack + frame.e0]
 									goto .L4
 								end
-								// @loc media.hydro:130
+								// @loc media.hydro:131
 								t0 := r_s5
 								t0 += r_s6
 								mem64[stack + frame.e0] = t0
@@ -929,13 +931,13 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local safe_rgba_bytes w u32 media.hydro 133 1 0 0 4 7
-					// @hydro-local safe_rgba_bytes h u32 media.hydro 133 1 1 0 4 7
-					// @hydro-local safe_rgba_bytes px_cnt u64 media.hydro 135 1 0 0 8 6
-					// @hydro-local safe_rgba_bytes ok1 bool media.hydro 135 1 1 0 1 6
-					// @hydro-local safe_rgba_bytes b u64 media.hydro 137 1 0 0 8 6
-					// @hydro-local safe_rgba_bytes ok2 bool media.hydro 137 1 1 0 1 6
-					// @loc media.hydro:133
+					// @hydro-local safe_rgba_bytes w u32 media.hydro 134 1 0 0 4 7
+					// @hydro-local safe_rgba_bytes h u32 media.hydro 134 1 1 0 4 7
+					// @hydro-local safe_rgba_bytes px_cnt u64 media.hydro 136 1 0 0 8 6
+					// @hydro-local safe_rgba_bytes ok1 bool media.hydro 136 1 1 0 1 6
+					// @hydro-local safe_rgba_bytes b u64 media.hydro 138 1 0 0 8 6
+					// @hydro-local safe_rgba_bytes ok2 bool media.hydro 138 1 1 0 1 6
+					// @loc media.hydro:134
 					align 4
 					safe_rgba_bytes:
 						do
@@ -946,7 +948,7 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
 								r_s0:32 := a0:32
 								r_s1:32 := a1:32
-								// @loc media.hydro:134
+								// @loc media.hydro:135
 								if r_s0 == 0 then
 									goto .L7
 								end
@@ -961,7 +963,7 @@ contract _hydro_cb_45
 								r0 = mem64[stack + frame.e0]
 								goto .L5
 								.L6:
-								// @loc media.hydro:135
+								// @loc media.hydro:136
 								t0 := r_s0
 								a0 := t0
 								t0 := r_s1
@@ -969,7 +971,7 @@ contract _hydro_cb_45
 								invoke safe_mul_u64
 								r_s0 := r0
 								r_s1 := r1
-								// @loc media.hydro:136
+								// @loc media.hydro:137
 								if r_s1 ~= 0 then
 									goto .L8
 								end
@@ -980,13 +982,13 @@ contract _hydro_cb_45
 								r0 = mem64[stack + frame.e0]
 								goto .L5
 								.L8:
-								// @loc media.hydro:137
+								// @loc media.hydro:138
 								a0 := r_s0
 								a1 = 4
 								invoke safe_mul_u64
 								r_s0 := r0
 								r_s1 := r1
-								// @loc media.hydro:138
+								// @loc media.hydro:139
 								t0 := r_s0
 								mem64[stack + frame.e0] = t0
 								t0 := r_s1
@@ -997,9 +999,9 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local cstr_len p const*u8 media.hydro 141 2 0 0 8 7
-					// @hydro-local cstr_len n u64 media.hydro 143 2 3 0 8 6
-					// @loc media.hydro:141
+					// @hydro-local cstr_len p const*u8 media.hydro 142 2 0 0 8 7
+					// @hydro-local cstr_len n u64 media.hydro 144 2 3 0 8 6
+					// @loc media.hydro:142
 					align 4
 					cstr_len:
 						do
@@ -1007,15 +1009,15 @@ contract _hydro_cb_45
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-							// @loc media.hydro:142
+							// @loc media.hydro:143
 							t0 := r_s5
 							if t0 == 0 then
 								r0 = 0
 								goto .L9
 							end
-							// @loc media.hydro:143
-							r_s8 = 0
 							// @loc media.hydro:144
+							r_s8 = 0
+							// @loc media.hydro:145
 							.L10:
 							t0 = mem8[r_s5 + r_s8]
 							if t0 == 0 then
@@ -1024,16 +1026,16 @@ contract _hydro_cb_45
 							r_s8 += 1
 							goto .L10
 							.L11:
-							// @loc media.hydro:145
+							// @loc media.hydro:146
 							r0 := r_s8
 							.L9:
 							ret
 						end
 
-					// @hydro-local mul255 c u32 media.hydro 148 2 0 0 4 7
-					// @hydro-local mul255 a u32 media.hydro 148 2 1 0 4 7
-					// @hydro-local mul255 t u32 media.hydro 149 2 3 0 4 6
-					// @loc media.hydro:148
+					// @hydro-local mul255 c u32 media.hydro 149 2 0 0 4 7
+					// @hydro-local mul255 a u32 media.hydro 149 2 1 0 4 7
+					// @hydro-local mul255 t u32 media.hydro 150 2 3 0 4 6
+					// @loc media.hydro:149
 					align 4
 					mul255:
 						do
@@ -1043,12 +1045,12 @@ contract _hydro_cb_45
 							let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
 							r_s5:32 := a0:32
 							r_s6:32 := a1:32
-							// @loc media.hydro:149
+							// @loc media.hydro:150
 							t0 := r_s5
 							t0:32 *= r_s6:32
 							t0:32 += 128
 							r_s8 := t0
-							// @loc media.hydro:150
+							// @loc media.hydro:151
 							t0 := r_s8
 							t0 >>= 8
 							t1 := t0
@@ -1060,10 +1062,10 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local unpremul_chan c u32 media.hydro 153 1 0 0 4 7
-					// @hydro-local unpremul_chan a u32 media.hydro 153 2 3 0 4 7
-					// @hydro-local unpremul_chan v u32 media.hydro 156 2 3 0 4 6
-					// @loc media.hydro:153
+					// @hydro-local unpremul_chan c u32 media.hydro 154 1 0 0 4 7
+					// @hydro-local unpremul_chan a u32 media.hydro 154 2 3 0 4 7
+					// @hydro-local unpremul_chan v u32 media.hydro 157 2 3 0 4 6
+					// @loc media.hydro:154
 					align 4
 					unpremul_chan:
 						do
@@ -1074,12 +1076,12 @@ contract _hydro_cb_45
 							frame save abi.s0, locals(e0: u64), align 16
 								r_s0:32 := a0:32
 								r_s8:32 := a1:32
-								// @loc media.hydro:154
+								// @loc media.hydro:155
 								if r_s8 == 0 then
 									r0 = 0
 									goto .L13
 								end
-								// @loc media.hydro:155
+								// @loc media.hydro:156
 								if r_s8 >=u 255 then
 									t0 := r_s0
 									t0:32 &= 255
@@ -1087,7 +1089,7 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L13
 								end
-								// @loc media.hydro:156
+								// @loc media.hydro:157
 								t0 := r_s0
 								t1 = 255
 								t0:32 *= t1:32
@@ -1112,11 +1114,11 @@ contract _hydro_cb_45
 								end
 								t0:32 := t0:32
 								r_s8 := t0
-								// @loc media.hydro:157
+								// @loc media.hydro:158
 								if r_s8 >u 255 then
 									r_s8 = 255
 								end
-								// @loc media.hydro:158
+								// @loc media.hydro:159
 								t0 := r_s8
 								t0 = zext8(t0)
 								r0 := t0
@@ -1125,9 +1127,9 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local rd_u32_le p const*u8 media.hydro 161 2 0 0 8 7
-					// @hydro-local rd_u32_le off u64 media.hydro 161 2 1 0 8 7
-					// @loc media.hydro:161
+					// @hydro-local rd_u32_le p const*u8 media.hydro 162 2 0 0 8 7
+					// @hydro-local rd_u32_le off u64 media.hydro 162 2 1 0 8 7
+					// @loc media.hydro:162
 					align 4
 					rd_u32_le:
 						do
@@ -1136,7 +1138,7 @@ contract _hydro_cb_45
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0, r_s6 @ abi.arg1
 							frame locals(e0: u64), align 16
-								// @loc media.hydro:162
+								// @loc media.hydro:163
 								t0 = mem8[r_s5 + r_s6]
 								mem64[stack + frame.e0] = t0
 								t0 := r_s6
@@ -1168,9 +1170,9 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local rd_u64_le p const*u8 media.hydro 168 1 0 0 8 7
-					// @hydro-local rd_u64_le off u64 media.hydro 168 1 1 0 8 7
-					// @loc media.hydro:168
+					// @hydro-local rd_u64_le p const*u8 media.hydro 169 1 0 0 8 7
+					// @hydro-local rd_u64_le off u64 media.hydro 169 1 1 0 8 7
+					// @loc media.hydro:169
 					align 4
 					rd_u64_le:
 						do
@@ -1181,7 +1183,7 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, e1: u64, e2: u64), align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:169
+								// @loc media.hydro:170
 								t0 = mem8[r_s0 + r_s1]
 								mem64[stack + frame.e0] = t0
 								t0 := r_s1
@@ -1246,10 +1248,10 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local has_tga2_footer src const*u8 media.hydro 176 2 0 0 8 7
-					// @hydro-local has_tga2_footer src_len u64 media.hydro 176 2 1 0 8 7
-					// @hydro-local has_tga2_footer off u64 media.hydro 178 2 3 0 8 6
-					// @loc media.hydro:176
+					// @hydro-local has_tga2_footer src const*u8 media.hydro 177 2 0 0 8 7
+					// @hydro-local has_tga2_footer src_len u64 media.hydro 177 2 1 0 8 7
+					// @hydro-local has_tga2_footer off u64 media.hydro 179 2 3 0 8 6
+					// @loc media.hydro:177
 					align 4
 					has_tga2_footer:
 						do
@@ -1257,16 +1259,16 @@ contract _hydro_cb_45
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
-							// @loc media.hydro:177
+							// @loc media.hydro:178
 							if r_s6 <u 26 then
 								r0 = 0
 								goto .L16
 							end
-							// @loc media.hydro:178
+							// @loc media.hydro:179
 							t0 := r_s6
 							t0 -= 18
 							r_s8 := t0
-							// @loc media.hydro:180
+							// @loc media.hydro:181
 							t0 := r_s8
 							t0 = mem8[r_s5 + t0]
 							t1 = 84
@@ -1555,10 +1557,10 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_probe src const*u8 media.hydro 187 1 0 0 8 7
-					// @hydro-local milotic_image_probe src_len u64 media.hydro 187 1 1 0 8 7
-					// @hydro-local milotic_image_probe cid u32 media.hydro 198 1 2 0 4 6
-					// @loc media.hydro:187
+					// @hydro-local milotic_image_probe src const*u8 media.hydro 188 1 0 0 8 7
+					// @hydro-local milotic_image_probe src_len u64 media.hydro 188 1 1 0 8 7
+					// @hydro-local milotic_image_probe cid u32 media.hydro 199 1 2 0 4 6
+					// @loc media.hydro:188
 					align 4
 					milotic_image_probe:
 						do
@@ -1569,7 +1571,7 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:188
+								// @loc media.hydro:189
 								t0 := r_s0
 								if t0 == 0 then
 									goto .L36
@@ -1578,13 +1580,13 @@ contract _hydro_cb_45
 									goto .L35
 								end
 								.L36:
-								// @loc media.hydro:189
+								// @loc media.hydro:190
 								t0 = 0
 								t0:32 := t0:32
 								r0 := t0
 								goto .L34
 								.L35:
-								// @loc media.hydro:192
+								// @loc media.hydro:193
 								a0 := r_s0
 								a1 := r_s1
 								invoke has_tga2_footer
@@ -1600,13 +1602,13 @@ contract _hydro_cb_45
 								if t0 == 0 then
 									goto .L37
 								end
-								// @loc media.hydro:193
+								// @loc media.hydro:194
 								t0 = 7
 								t0:32 := t0:32
 								r0 := t0
 								goto .L34
 								.L37:
-								// @loc media.hydro:195
+								// @loc media.hydro:196
 								if r_s1 <u 4 then
 									goto .L38
 								end
@@ -1637,54 +1639,54 @@ contract _hydro_cb_45
 								if t0 ~= t1 then
 									goto .L38
 								end
-								// @loc media.hydro:196
+								// @loc media.hydro:197
 								t0 = 35
 								t0:32 := t0:32
 								r0 := t0
 								goto .L34
 								.L38:
-								// @loc media.hydro:198
+								// @loc media.hydro:199
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
 								invoke img.probe_bytes
 								t0:32 := r0:32
 								r_s2 := t0
-								// @loc media.hydro:199
+								// @loc media.hydro:200
 								t0 = 0
 								t0:32 := t0:32
 								if r_s2 ~= t0 then
-									// @loc media.hydro:200
+									// @loc media.hydro:201
 									r0 := r_s2
 									goto .L34
 								end
-								// @loc media.hydro:202
+								// @loc media.hydro:203
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
 								invoke tga.probe
 								t0 := r0
 								if t0 ~= 0 then
-									// @loc media.hydro:203
+									// @loc media.hydro:204
 									t0 = 7
 									t0:32 := t0:32
 									r0 := t0
 									goto .L34
 								end
-								// @loc media.hydro:205
+								// @loc media.hydro:206
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
 								invoke pnm.probe
 								t0 := r0
 								if t0 ~= 0 then
-									// @loc media.hydro:206
+									// @loc media.hydro:207
 									t0 = 8
 									t0:32 := t0:32
 									r0 := t0
 									goto .L34
 								end
-								// @loc media.hydro:208
+								// @loc media.hydro:209
 								t0 = 0
 								t0:32 := t0:32
 								r0 := t0
@@ -1693,8 +1695,8 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local tex_fmt_to_img_fmt tfmt u16 media.hydro 211 2 0 0 2 7
-					// @loc media.hydro:211
+					// @hydro-local tex_fmt_to_img_fmt tfmt u16 media.hydro 212 2 0 0 2 7
+					// @loc media.hydro:212
 					align 4
 					tex_fmt_to_img_fmt:
 						do
@@ -1703,7 +1705,7 @@ contract _hydro_cb_45
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0
 							r_s5 = zext16(r_s5)
-							// @loc media.hydro:212
+							// @loc media.hydro:213
 							t0 = 9
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1712,7 +1714,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:213
+							// @loc media.hydro:214
 							t0 = 1
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1721,7 +1723,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:214
+							// @loc media.hydro:215
 							t0 = 3
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1730,7 +1732,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:215
+							// @loc media.hydro:216
 							t0 = 4
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1739,7 +1741,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:216
+							// @loc media.hydro:217
 							t0 = 5
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1748,7 +1750,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:217
+							// @loc media.hydro:218
 							t0 = 7
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1757,7 +1759,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:218
+							// @loc media.hydro:219
 							t0 = 8
 							t0 = zext16(t0)
 							if r_s5 == t0 then
@@ -1766,7 +1768,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L39
 							end
-							// @loc media.hydro:219
+							// @loc media.hydro:220
 							t0 = 0
 							t0:32 := t0:32
 							r0 := t0
@@ -1774,19 +1776,19 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local tex_decode_header_info src const*u8 media.hydro 222 1 1 0 8 7
-					// @hydro-local tex_decode_header_info src_len u64 media.hydro 222 1 2 0 8 7
-					// @hydro-local tex_decode_header_info out_info *it.ImageInfo media.hydro 222 1 0 0 8 7
-					// @hydro-local tex_decode_header_info hdr tex.TexHeader media.hydro 223 0 0 24 128 2
-					// @hydro-local tex_decode_header_info rc i64 media.hydro 224 0 0 16 8 2
-					// @hydro-local tex_decode_header_info ifmt u32 media.hydro 226 1 1 0 4 6
-					// @hydro-local tex_decode_header_info lay tex.TexMipLayout media.hydro 246 0 0 152 24 2
-					// @hydro-local tex_decode_header_info scr u64 media.hydro 248 1 1 0 8 6
-					// @hydro-local tex_decode_header_info blk_al u64 media.hydro 250 1 2 0 8 6
-					// @hydro-local tex_decode_header_info ok_a bool media.hydro 250 1 3 0 1 6
-					// @hydro-local tex_decode_header_info tot u64 media.hydro 252 1 2 0 8 6
-					// @hydro-local tex_decode_header_info ok_t bool media.hydro 252 1 3 0 1 6
-					// @loc media.hydro:222
+					// @hydro-local tex_decode_header_info src const*u8 media.hydro 223 1 1 0 8 7
+					// @hydro-local tex_decode_header_info src_len u64 media.hydro 223 1 2 0 8 7
+					// @hydro-local tex_decode_header_info out_info *it.ImageInfo media.hydro 223 1 0 0 8 7
+					// @hydro-local tex_decode_header_info hdr tex.TexHeader media.hydro 224 0 0 24 128 2
+					// @hydro-local tex_decode_header_info rc i64 media.hydro 225 0 0 16 8 2
+					// @hydro-local tex_decode_header_info ifmt u32 media.hydro 227 1 1 0 4 6
+					// @hydro-local tex_decode_header_info lay tex.TexMipLayout media.hydro 247 0 0 152 24 2
+					// @hydro-local tex_decode_header_info scr u64 media.hydro 249 1 1 0 8 6
+					// @hydro-local tex_decode_header_info blk_al u64 media.hydro 251 1 2 0 8 6
+					// @hydro-local tex_decode_header_info ok_a bool media.hydro 251 1 3 0 1 6
+					// @hydro-local tex_decode_header_info tot u64 media.hydro 253 1 2 0 8 6
+					// @hydro-local tex_decode_header_info ok_t bool media.hydro 253 1 3 0 1 6
+					// @loc media.hydro:223
 					align 4
 					tex_decode_header_info:
 						do
@@ -1798,8 +1800,8 @@ contract _hydro_cb_45
 								r_s1 := a0
 								r_s2 := a1
 								r_s0 := a2
-								// @loc media.hydro:223
 								// @loc media.hydro:224
+								// @loc media.hydro:225
 								a0 := r_s1
 								t0 := r_s2
 								a1 := t0
@@ -1808,7 +1810,7 @@ contract _hydro_cb_45
 								invoke tex.open_header
 								t0 := r0
 								mem64[stack + frame.l4] = t0
-								// @loc media.hydro:225
+								// @loc media.hydro:226
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l4]
@@ -1818,14 +1820,14 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L40
 								end
-								// @loc media.hydro:226
+								// @loc media.hydro:227
 								addr_stack @t0, frame.l3
 								t0 = mem16[t0 + 6]
 								a0 := t0
 								invoke tex_fmt_to_img_fmt
 								t0:32 := r0:32
 								r_s1 := t0
-								// @loc media.hydro:227
+								// @loc media.hydro:228
 								t0 = 0
 								t0:32 := t0:32
 								if r_s1 == t0 then
@@ -1834,33 +1836,33 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L40
 								end
-								// @loc media.hydro:228
+								// @loc media.hydro:229
 								addr_stack @t0, frame.l3
 								t0 = mem32[t0 + 12]
 								mem32[r_s0] = t0
-								// @loc media.hydro:229
+								// @loc media.hydro:230
 								addr_stack @t0, frame.l3
 								t0 = mem32[t0 + 16]
 								mem32[r_s0 + 4] = t0
-								// @loc media.hydro:230
+								// @loc media.hydro:231
 								addr_stack @t0, frame.l3
 								t0 = mem32[t0 + 20]
 								mem32[r_s0 + 8] = t0
-								// @loc media.hydro:231
+								// @loc media.hydro:232
 								addr_stack @t0, frame.l3
 								t0 = mem8[t0 + 26]
 								mem32[r_s0 + 12] = t0
-								// @loc media.hydro:232
+								// @loc media.hydro:233
 								t0 = 1
 								mem32[r_s0 + 16] = t0
-								// @loc media.hydro:233
+								// @loc media.hydro:234
 								t0 = 35
 								t0:32 := t0:32
 								mem32[r_s0 + 24] = t0
-								// @loc media.hydro:234
+								// @loc media.hydro:235
 								t0 := r_s1
 								mem32[r_s0 + 28] = t0
-								// @loc media.hydro:235
+								// @loc media.hydro:236
 								addr_stack @t0, frame.l3
 								t0 = mem8[t0 + 25]
 								mem64[stack + frame.e0] = t0
@@ -1869,30 +1871,30 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 == t1 then
-									// @loc media.hydro:236
+									// @loc media.hydro:237
 									t0 = 1
 									t0 = zext16(t0)
 									mem16[r_s0 + 32] = t0
-									// @loc media.hydro:237
+									// @loc media.hydro:238
 									t0 = 1
 									t0 = zext16(t0)
 									mem16[r_s0 + 34] = t0
 								end
-								// @loc media.hydro:239
+								// @loc media.hydro:240
 								t0 = 8
 								mem8[r_s0 + 36] = t0
-								// @loc media.hydro:240
+								// @loc media.hydro:241
 								t0 = 4
 								mem8[r_s0 + 37] = t0
-								// @loc media.hydro:241
-								t0 = 1
-								t0 = zext8(t0)
-								mem8[r_s0 + 38] = t0
 								// @loc media.hydro:242
 								t0 = 1
 								t0 = zext8(t0)
-								mem8[r_s0 + 39] = t0
+								mem8[r_s0 + 38] = t0
 								// @loc media.hydro:243
+								t0 = 1
+								t0 = zext8(t0)
+								mem8[r_s0 + 39] = t0
+								// @loc media.hydro:244
 								addr_stack @t0, frame.l3
 								t0 = mem32[t0 + 8]
 								mem64[stack + frame.e0] = t0
@@ -1902,7 +1904,7 @@ contract _hydro_cb_45
 								t0 = mem64[stack + frame.e0]
 								t0:32 &= t1:32
 								if t0 ~= 0 then
-									// @loc media.hydro:244
+									// @loc media.hydro:245
 									t0 := r_s0
 									t0 += 39
 									mem64[stack + frame.e0] = t0
@@ -1916,8 +1918,8 @@ contract _hydro_cb_45
 									t1 = mem64[stack + frame.e0]
 									mem8[t1] = t0
 								end
-								// @loc media.hydro:246
 								// @loc media.hydro:247
+								// @loc media.hydro:248
 								addr_stack @t0, frame.l3
 								a0 := t0
 								a1 = 0
@@ -1935,10 +1937,10 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L40
 								end
-								// @loc media.hydro:248
+								// @loc media.hydro:249
 								movi @t0, 147456
 								r_s1 := t0
-								// @loc media.hydro:249
+								// @loc media.hydro:250
 								addr_stack @t0, frame.l3
 								t0 = mem16[t0 + 6]
 								mem64[stack + frame.e0] = t0
@@ -1947,14 +1949,14 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 ~= t1 then
-									// @loc media.hydro:250
+									// @loc media.hydro:251
 									addr_stack @t0, frame.l6
 									t0 = mem32[t0 + 20]
 									a0 := t0
 									invoke align16_checked
 									r_s2 := r0
 									r_s3 := r1
-									// @loc media.hydro:251
+									// @loc media.hydro:252
 									if r_s3 ~= 0 then
 										goto .L41
 									end
@@ -1963,13 +1965,13 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L40
 									.L41:
-									// @loc media.hydro:252
+									// @loc media.hydro:253
 									a0 := r_s1
 									a1 := r_s2
 									invoke safe_add_u64
 									r_s2 := r0
 									r_s3 := r1
-									// @loc media.hydro:253
+									// @loc media.hydro:254
 									if r_s3 ~= 0 then
 										goto .L42
 									end
@@ -1978,17 +1980,17 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L40
 									.L42:
-									// @loc media.hydro:254
+									// @loc media.hydro:255
 									r_s1 := r_s2
 								end
-								// @loc media.hydro:256
+								// @loc media.hydro:257
 								t0 := r_s1
 								mem64[r_s0 + 48] = t0
-								// @loc media.hydro:257
+								// @loc media.hydro:258
 								addr_stack @t0, frame.l6
 								t0 = mem32[t0 + 20]
 								mem64[r_s0 + 56] = t0
-								// @loc media.hydro:258
+								// @loc media.hydro:259
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
@@ -1997,23 +1999,23 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local tex_decode_image desc const*it.DecodeDesc media.hydro 261 1 0 0 8 7
-					// @hydro-local tex_decode_image out_info *it.ImageInfo media.hydro 261 1 1 0 8 7
-					// @hydro-local tex_decode_image hdr tex.TexHeader media.hydro 262 0 0 48 128 2
-					// @hydro-local tex_decode_image mdesc tex.TexMipDesc media.hydro 269 0 0 176 32 2
-					// @hydro-local tex_decode_image lay tex.TexMipLayout media.hydro 273 0 0 208 24 2
-					// @hydro-local tex_decode_image zscr *u8 media.hydro 281 1 2 0 8 6
-					// @hydro-local tex_decode_image zscr_len u64 media.hydro 282 1 3 0 8 6
-					// @hydro-local tex_decode_image n i64 media.hydro 290 0 0 8 8 2
-					// @hydro-local tex_decode_image z_used u64 media.hydro 300 1 3 0 8 6
-					// @hydro-local tex_decode_image blk_bytes u64 media.hydro 304 1 4 0 8 6
-					// @hydro-local tex_decode_image need_scr u64 media.hydro 305 0 0 16 8 2
-					// @hydro-local tex_decode_image ok_s bool media.hydro 305 0 0 24 1 2
-					// @hydro-local tex_decode_image blk_buf *u8 media.hydro 309 1 3 0 8 6
-					// @hydro-local tex_decode_image got i64 media.hydro 310 0 0 32 8 2
-					// @hydro-local tex_decode_image bd tcodec.TexBlockDecodeReq media.hydro 314 0 0 232 48 2
-					// @hydro-local tex_decode_image drc i64 media.hydro 324 0 0 40 8 2
-					// @loc media.hydro:261
+					// @hydro-local tex_decode_image desc const*it.DecodeDesc media.hydro 262 1 0 0 8 7
+					// @hydro-local tex_decode_image out_info *it.ImageInfo media.hydro 262 1 1 0 8 7
+					// @hydro-local tex_decode_image hdr tex.TexHeader media.hydro 263 0 0 48 128 2
+					// @hydro-local tex_decode_image mdesc tex.TexMipDesc media.hydro 270 0 0 176 32 2
+					// @hydro-local tex_decode_image lay tex.TexMipLayout media.hydro 274 0 0 208 24 2
+					// @hydro-local tex_decode_image zscr *u8 media.hydro 282 1 2 0 8 6
+					// @hydro-local tex_decode_image zscr_len u64 media.hydro 283 1 3 0 8 6
+					// @hydro-local tex_decode_image n i64 media.hydro 291 0 0 8 8 2
+					// @hydro-local tex_decode_image z_used u64 media.hydro 301 1 3 0 8 6
+					// @hydro-local tex_decode_image blk_bytes u64 media.hydro 305 1 4 0 8 6
+					// @hydro-local tex_decode_image need_scr u64 media.hydro 306 0 0 16 8 2
+					// @hydro-local tex_decode_image ok_s bool media.hydro 306 0 0 24 1 2
+					// @hydro-local tex_decode_image blk_buf *u8 media.hydro 310 1 3 0 8 6
+					// @hydro-local tex_decode_image got i64 media.hydro 311 0 0 32 8 2
+					// @hydro-local tex_decode_image bd tcodec.TexBlockDecodeReq media.hydro 315 0 0 232 48 2
+					// @hydro-local tex_decode_image drc i64 media.hydro 325 0 0 40 8 2
+					// @loc media.hydro:262
 					align 4
 					tex_decode_image:
 						do
@@ -2024,8 +2026,8 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64, l10: u64, l11: u64, l13: u64, l15: u64, l2: u8[128], l3: u8[32], l4: u8[24], l14: u8[48]), outargs 48, align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:262
 								// @loc media.hydro:263
+								// @loc media.hydro:264
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -2039,13 +2041,13 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 ~= t1 then
-									// @loc media.hydro:264
+									// @loc media.hydro:265
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:266
+								// @loc media.hydro:267
 								t0 = mem32[r_s0 + 72]
 								mem64[stack + frame.e0] = t0
 								addr_stack @t0, frame.l2
@@ -2053,14 +2055,14 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 >=u t1 then
-									// @loc media.hydro:267
+									// @loc media.hydro:268
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:269
 								// @loc media.hydro:270
+								// @loc media.hydro:271
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -2085,14 +2087,14 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 ~= t1 then
-									// @loc media.hydro:271
+									// @loc media.hydro:272
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:273
 								// @loc media.hydro:274
+								// @loc media.hydro:275
 								addr_stack @t0, frame.l2
 								a0 := t0
 								t0 = mem32[r_s0 + 72]
@@ -2107,34 +2109,34 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 ~= t1 then
-									// @loc media.hydro:275
+									// @loc media.hydro:276
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:277
+								// @loc media.hydro:278
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
 								mem32[r_s1] = t0
-								// @loc media.hydro:278
+								// @loc media.hydro:279
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0 + 4]
 								mem32[r_s1 + 4] = t0
-								// @loc media.hydro:279
+								// @loc media.hydro:280
 								addr_stack @t0, frame.l2
 								t0 = mem16[t0 + 6]
 								a0 := t0
 								invoke tex_fmt_to_img_fmt
 								t0:32 := r0:32
 								mem32[r_s1 + 28] = t0
-								// @loc media.hydro:281
+								// @loc media.hydro:282
 								t0 = mem64[r_s0 + 32]
 								r_s2 := t0
-								// @loc media.hydro:282
+								// @loc media.hydro:283
 								t0 = mem64[r_s0 + 40]
 								r_s3 := t0
-								// @loc media.hydro:283
+								// @loc media.hydro:284
 								addr_stack @t0, frame.l3
 								t0 = mem8[t0 + 17]
 								mem64[stack + frame.e0] = t0
@@ -2143,7 +2145,7 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 == t1 then
-									// @loc media.hydro:284
+									// @loc media.hydro:285
 									t0 := r_s2
 									if t0 == 0 then
 										goto .L45
@@ -2153,14 +2155,14 @@ contract _hydro_cb_45
 										goto .L44
 									end
 									.L45:
-									// @loc media.hydro:285
+									// @loc media.hydro:286
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 									.L44:
 								end
-								// @loc media.hydro:289
+								// @loc media.hydro:290
 								addr_stack @t0, frame.l2
 								t0 = mem16[t0 + 6]
 								mem64[stack + frame.e0] = t0
@@ -2182,7 +2184,7 @@ contract _hydro_cb_45
 									goto .L46
 								end
 								.L47:
-								// @loc media.hydro:290
+								// @loc media.hydro:291
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -2210,12 +2212,12 @@ contract _hydro_cb_45
 								invoke tex.decode_mip
 								t0 := r0
 								mem64[stack + frame.l7] = t0
-								// @loc media.hydro:291
+								// @loc media.hydro:292
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l7]
 								if t0 ~= t1 then
-									// @loc media.hydro:292
+									// @loc media.hydro:293
 									movi @t0, 18446744073709551613
 									t1 := t0
 									t0 = mem64[stack + frame.l7]
@@ -2225,25 +2227,25 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L43
 									end
-									// @loc media.hydro:293
+									// @loc media.hydro:294
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:295
+								// @loc media.hydro:296
 								addr_stack @t0, frame.l3
 								t0 = mem32[t0 + 12]
 								mem64[r_s1 + 56] = t0
-								// @loc media.hydro:296
+								// @loc media.hydro:297
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L43
 								.L46:
-								// @loc media.hydro:300
-								r_s3 = 0
 								// @loc media.hydro:301
+								r_s3 = 0
+								// @loc media.hydro:302
 								addr_stack @t0, frame.l3
 								t0 = mem8[t0 + 17]
 								mem64[stack + frame.e0] = t0
@@ -2252,21 +2254,21 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 == t1 then
-									// @loc media.hydro:302
+									// @loc media.hydro:303
 									movi @t0, 147456
 									r_s3 := t0
 								end
-								// @loc media.hydro:304
+								// @loc media.hydro:305
 								addr_stack @t0, frame.l3
 								t0 = mem32[t0 + 12]
 								r_s4 := t0
-								// @loc media.hydro:305
+								// @loc media.hydro:306
 								a0 := r_s3
 								a1 := r_s4
 								invoke safe_add_u64
 								mem64[stack + frame.l10] = r0
 								mem64[stack + frame.l11] = r1
-								// @loc media.hydro:306
+								// @loc media.hydro:307
 								t0 := r1
 								if t0 == 0 then
 									goto .L49
@@ -2281,20 +2283,20 @@ contract _hydro_cb_45
 									goto .L48
 								end
 								.L49:
-								// @loc media.hydro:307
+								// @loc media.hydro:308
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L43
 								.L48:
-								// @loc media.hydro:309
+								// @loc media.hydro:310
 								t0 = mem64[r_s0 + 32]
 								mem64[stack + frame.e0] = t0
 								t0 := r_s3
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								r_s3 := t0
-								// @loc media.hydro:310
+								// @loc media.hydro:311
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -2321,18 +2323,18 @@ contract _hydro_cb_45
 								invoke tex.decode_mip
 								t0 := r0
 								mem64[stack + frame.l13] = t0
-								// @loc media.hydro:311
+								// @loc media.hydro:312
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l13]
 								if t0 ~= t1 then
-									// @loc media.hydro:312
+									// @loc media.hydro:313
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:314
+								// @loc media.hydro:315
 								addr_stack @t0, frame.l14
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -2373,15 +2375,15 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								t1 += 40
 								mem16[t1] = t0
-								// @loc media.hydro:324
+								// @loc media.hydro:325
 								addr_stack @t0, frame.l14
 								a0 := t0
 								invoke tcodec.decode_blocks
 								t0 := r0
 								mem64[stack + frame.l15] = t0
-								// @loc media.hydro:325
+								// @loc media.hydro:326
 								if t0 ~= 0 then
-									// @loc media.hydro:326
+									// @loc media.hydro:327
 									t0 = mem64[stack + frame.l15]
 									movi @t1, 18446744073709551613
 									if t0 == t1 then
@@ -2390,17 +2392,17 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L43
 									end
-									// @loc media.hydro:327
+									// @loc media.hydro:328
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L43
 								end
-								// @loc media.hydro:329
+								// @loc media.hydro:330
 								t0 = 1
 								t0:32 := t0:32
 								mem32[r_s1 + 28] = t0
-								// @loc media.hydro:330
+								// @loc media.hydro:331
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
 								mem64[stack + frame.e0] = t0
@@ -2411,7 +2413,7 @@ contract _hydro_cb_45
 								t0 *= t1
 								t0 <<= 2
 								mem64[r_s1 + 56] = t0
-								// @loc media.hydro:331
+								// @loc media.hydro:332
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
@@ -2420,11 +2422,11 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local dispatch_decode_header cid u32 media.hydro 334 1 0 0 4 7
-					// @hydro-local dispatch_decode_header src const*u8 media.hydro 334 1 1 0 8 7
-					// @hydro-local dispatch_decode_header src_len u64 media.hydro 334 1 2 0 8 7
-					// @hydro-local dispatch_decode_header out_info *it.ImageInfo media.hydro 334 1 3 0 8 7
-					// @loc media.hydro:334
+					// @hydro-local dispatch_decode_header cid u32 media.hydro 335 1 0 0 4 7
+					// @hydro-local dispatch_decode_header src const*u8 media.hydro 335 1 1 0 8 7
+					// @hydro-local dispatch_decode_header src_len u64 media.hydro 335 1 2 0 8 7
+					// @hydro-local dispatch_decode_header out_info *it.ImageInfo media.hydro 335 1 3 0 8 7
+					// @loc media.hydro:335
 					align 4
 					dispatch_decode_header:
 						do
@@ -2437,11 +2439,11 @@ contract _hydro_cb_45
 								r_s1 := a1
 								r_s2 := a2
 								r_s3 := a3
-								// @loc media.hydro:335
+								// @loc media.hydro:336
 								t0 = 1
 								t0:32 := t0:32
 								if r_s0 == t0 then
-									// @loc media.hydro:336
+									// @loc media.hydro:337
 									a0 := r_s1
 									t0 := r_s2
 									a1 := t0
@@ -2452,11 +2454,11 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L50
 								else
-									// @loc media.hydro:337
+									// @loc media.hydro:338
 									t0 = 2
 									t0:32 := t0:32
 									if r_s0 == t0 then
-										// @loc media.hydro:338
+										// @loc media.hydro:339
 										a0 := r_s1
 										t0 := r_s2
 										a1 := t0
@@ -2467,11 +2469,11 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L50
 									else
-										// @loc media.hydro:339
+										// @loc media.hydro:340
 										t0 = 6
 										t0:32 := t0:32
 										if r_s0 == t0 then
-											// @loc media.hydro:340
+											// @loc media.hydro:341
 											a0 := r_s1
 											t0 := r_s2
 											a1 := t0
@@ -2482,11 +2484,11 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L50
 										else
-											// @loc media.hydro:341
+											// @loc media.hydro:342
 											t0 = 3
 											t0:32 := t0:32
 											if r_s0 == t0 then
-												// @loc media.hydro:342
+												// @loc media.hydro:343
 												a0 := r_s1
 												t0 := r_s2
 												a1 := t0
@@ -2497,11 +2499,11 @@ contract _hydro_cb_45
 												r0 := t0
 												goto .L50
 											else
-												// @loc media.hydro:343
+												// @loc media.hydro:344
 												t0 = 5
 												t0:32 := t0:32
 												if r_s0 == t0 then
-													// @loc media.hydro:344
+													// @loc media.hydro:345
 													a0 := r_s1
 													t0 := r_s2
 													a1 := t0
@@ -2512,11 +2514,11 @@ contract _hydro_cb_45
 													r0 := t0
 													goto .L50
 												else
-													// @loc media.hydro:345
+													// @loc media.hydro:346
 													t0 = 4
 													t0:32 := t0:32
 													if r_s0 == t0 then
-														// @loc media.hydro:346
+														// @loc media.hydro:347
 														a0 := r_s1
 														t0 := r_s2
 														a1 := t0
@@ -2527,7 +2529,7 @@ contract _hydro_cb_45
 														r0 := t0
 														goto .L50
 													else
-														// @loc media.hydro:347
+														// @loc media.hydro:348
 														t0 = 11
 														t0:32 := t0:32
 														if r_s0 == t0 then
@@ -2539,7 +2541,7 @@ contract _hydro_cb_45
 															goto .L51
 														end
 														.L52:
-														// @loc media.hydro:348
+														// @loc media.hydro:349
 														a0 := r_s1
 														t0 := r_s2
 														a1 := t0
@@ -2551,11 +2553,11 @@ contract _hydro_cb_45
 														goto .L50
 														goto .L53
 														.L51:
-														// @loc media.hydro:349
+														// @loc media.hydro:350
 														t0 = 7
 														t0:32 := t0:32
 														if r_s0 == t0 then
-															// @loc media.hydro:350
+															// @loc media.hydro:351
 															a0 := r_s1
 															t0 := r_s2
 															a1 := t0
@@ -2566,7 +2568,7 @@ contract _hydro_cb_45
 															r0 := t0
 															goto .L50
 														else
-															// @loc media.hydro:351
+															// @loc media.hydro:352
 															t0 = 8
 															t0:32 := t0:32
 															if r_s0 == t0 then
@@ -2578,7 +2580,7 @@ contract _hydro_cb_45
 																goto .L54
 															end
 															.L55:
-															// @loc media.hydro:352
+															// @loc media.hydro:353
 															a0 := r_s1
 															t0 := r_s2
 															a1 := t0
@@ -2590,11 +2592,11 @@ contract _hydro_cb_45
 															goto .L50
 															goto .L56
 															.L54:
-															// @loc media.hydro:353
+															// @loc media.hydro:354
 															t0 = 35
 															t0:32 := t0:32
 															if r_s0 == t0 then
-																// @loc media.hydro:354
+																// @loc media.hydro:355
 																a0 := r_s1
 																a1 := r_s2
 																a2 := r_s3
@@ -2610,7 +2612,7 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:356
+								// @loc media.hydro:357
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
@@ -2619,9 +2621,9 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local dispatch_decode cid u32 media.hydro 359 1 0 0 4 7
-					// @hydro-local dispatch_decode desc const*it.DecodeDesc media.hydro 359 1 1 0 8 7
-					// @loc media.hydro:359
+					// @hydro-local dispatch_decode cid u32 media.hydro 360 1 0 0 4 7
+					// @hydro-local dispatch_decode desc const*it.DecodeDesc media.hydro 360 1 1 0 8 7
+					// @loc media.hydro:360
 					align 4
 					dispatch_decode:
 						do
@@ -2632,11 +2634,11 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, align 16
 								r_s0:32 := a0:32
 								r_s1 := a1
-								// @loc media.hydro:360
+								// @loc media.hydro:361
 								t0 = 1
 								t0:32 := t0:32
 								if r_s0 == t0 then
-									// @loc media.hydro:361
+									// @loc media.hydro:362
 									a0 := r_s1
 									invoke png.decode
 									t0 := r0
@@ -2644,11 +2646,11 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L57
 								else
-									// @loc media.hydro:362
+									// @loc media.hydro:363
 									t0 = 2
 									t0:32 := t0:32
 									if r_s0 == t0 then
-										// @loc media.hydro:363
+										// @loc media.hydro:364
 										a0 := r_s1
 										invoke jpeg.decode
 										t0 := r0
@@ -2656,11 +2658,11 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L57
 									else
-										// @loc media.hydro:364
+										// @loc media.hydro:365
 										t0 = 6
 										t0:32 := t0:32
 										if r_s0 == t0 then
-											// @loc media.hydro:365
+											// @loc media.hydro:366
 											a0 := r_s1
 											invoke webp.decode
 											t0 := r0
@@ -2668,11 +2670,11 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L57
 										else
-											// @loc media.hydro:366
+											// @loc media.hydro:367
 											t0 = 3
 											t0:32 := t0:32
 											if r_s0 == t0 then
-												// @loc media.hydro:367
+												// @loc media.hydro:368
 												a0 := r_s1
 												invoke qoi.decode
 												t0 := r0
@@ -2680,11 +2682,11 @@ contract _hydro_cb_45
 												r0 := t0
 												goto .L57
 											else
-												// @loc media.hydro:368
+												// @loc media.hydro:369
 												t0 = 5
 												t0:32 := t0:32
 												if r_s0 == t0 then
-													// @loc media.hydro:369
+													// @loc media.hydro:370
 													a0 := r_s1
 													invoke gif.decode
 													t0 := r0
@@ -2692,11 +2694,11 @@ contract _hydro_cb_45
 													r0 := t0
 													goto .L57
 												else
-													// @loc media.hydro:370
+													// @loc media.hydro:371
 													t0 = 4
 													t0:32 := t0:32
 													if r_s0 == t0 then
-														// @loc media.hydro:371
+														// @loc media.hydro:372
 														a0 := r_s1
 														invoke bmp.decode
 														t0 := r0
@@ -2704,7 +2706,7 @@ contract _hydro_cb_45
 														r0 := t0
 														goto .L57
 													else
-														// @loc media.hydro:372
+														// @loc media.hydro:373
 														t0 = 11
 														t0:32 := t0:32
 														if r_s0 == t0 then
@@ -2716,7 +2718,7 @@ contract _hydro_cb_45
 															goto .L58
 														end
 														.L59:
-														// @loc media.hydro:373
+														// @loc media.hydro:374
 														a0 := r_s1
 														invoke ico.decode
 														t0 := r0
@@ -2725,11 +2727,11 @@ contract _hydro_cb_45
 														goto .L57
 														goto .L60
 														.L58:
-														// @loc media.hydro:374
+														// @loc media.hydro:375
 														t0 = 7
 														t0:32 := t0:32
 														if r_s0 == t0 then
-															// @loc media.hydro:375
+															// @loc media.hydro:376
 															a0 := r_s1
 															invoke tga.decode
 															t0 := r0
@@ -2737,7 +2739,7 @@ contract _hydro_cb_45
 															r0 := t0
 															goto .L57
 														else
-															// @loc media.hydro:376
+															// @loc media.hydro:377
 															t0 = 8
 															t0:32 := t0:32
 															if r_s0 == t0 then
@@ -2749,7 +2751,7 @@ contract _hydro_cb_45
 																goto .L61
 															end
 															.L62:
-															// @loc media.hydro:377
+															// @loc media.hydro:378
 															a0 := r_s1
 															invoke pnm.decode
 															t0 := r0
@@ -2765,7 +2767,7 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:379
+								// @loc media.hydro:380
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
@@ -2774,14 +2776,14 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_decode_header src const*u8 media.hydro 382 1 1 0 8 7
-					// @hydro-local milotic_image_decode_header src_len u64 media.hydro 382 1 2 0 8 7
-					// @hydro-local milotic_image_decode_header out_info *it.ImageInfo media.hydro 382 1 0 0 8 7
-					// @hydro-local milotic_image_decode_header cid u32 media.hydro 387 1 3 0 4 6
-					// @hydro-local milotic_image_decode_header rc i32 media.hydro 391 0 0 0 4 2
-					// @hydro-local milotic_image_decode_header rgba_sz u64 media.hydro 398 1 1 0 8 6
-					// @hydro-local milotic_image_decode_header ok bool media.hydro 398 1 2 0 1 6
-					// @loc media.hydro:382
+					// @hydro-local milotic_image_decode_header src const*u8 media.hydro 383 1 1 0 8 7
+					// @hydro-local milotic_image_decode_header src_len u64 media.hydro 383 1 2 0 8 7
+					// @hydro-local milotic_image_decode_header out_info *it.ImageInfo media.hydro 383 1 0 0 8 7
+					// @hydro-local milotic_image_decode_header cid u32 media.hydro 388 1 3 0 4 6
+					// @hydro-local milotic_image_decode_header rc i32 media.hydro 392 0 0 0 4 2
+					// @hydro-local milotic_image_decode_header rgba_sz u64 media.hydro 399 1 1 0 8 6
+					// @hydro-local milotic_image_decode_header ok bool media.hydro 399 1 2 0 1 6
+					// @loc media.hydro:383
 					align 4
 					milotic_image_decode_header:
 						do
@@ -2793,7 +2795,7 @@ contract _hydro_cb_45
 								r_s1 := a0
 								r_s2 := a1
 								r_s0 := a2
-								// @loc media.hydro:383
+								// @loc media.hydro:384
 								t0 := r_s1
 								if t0 == 0 then
 									goto .L65
@@ -2806,13 +2808,13 @@ contract _hydro_cb_45
 									goto .L64
 								end
 								.L65:
-								// @loc media.hydro:384
+								// @loc media.hydro:385
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L63
 								.L64:
-								// @loc media.hydro:386
+								// @loc media.hydro:387
 								t0 := r_s0
 								a0 := t0
 								a1 = 0
@@ -2820,23 +2822,23 @@ contract _hydro_cb_45
 								a2 := t0
 								invoke smem.set
 								t0 := r0
-								// @loc media.hydro:387
+								// @loc media.hydro:388
 								a0 := r_s1
 								a1 := r_s2
 								invoke milotic_image_probe
 								t0:32 := r0:32
 								r_s3 := t0
-								// @loc media.hydro:388
+								// @loc media.hydro:389
 								t0 = 0
 								t0:32 := t0:32
 								if r_s3 == t0 then
-									// @loc media.hydro:389
+									// @loc media.hydro:390
 									movi @t0, 18446744073709551613
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L63
 								end
-								// @loc media.hydro:391
+								// @loc media.hydro:392
 								a0 := r_s3
 								a1 := r_s1
 								a2 := r_s2
@@ -2845,25 +2847,25 @@ contract _hydro_cb_45
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l4] = t0
-								// @loc media.hydro:392
+								// @loc media.hydro:393
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
 								t0 = mem64[stack + frame.l4]
 								if t0 ~= t1 then
-									// @loc media.hydro:393
+									// @loc media.hydro:394
 									t0 = mem64[stack + frame.l4]
 									r0 := t0
 									goto .L63
 								end
-								// @loc media.hydro:395
+								// @loc media.hydro:396
 								t0 = mem32[r_s0 + 24]
 								if t0 == 0 then
-									// @loc media.hydro:396
+									// @loc media.hydro:397
 									t0 := r_s3
 									mem32[r_s0 + 24] = t0
 								end
-								// @loc media.hydro:398
+								// @loc media.hydro:399
 								t0 = mem32[r_s0]
 								a0 := t0
 								t0 = mem32[r_s0 + 4]
@@ -2871,24 +2873,24 @@ contract _hydro_cb_45
 								invoke safe_rgba_bytes
 								r_s1 := r0
 								r_s2 := r1
-								// @loc media.hydro:399
+								// @loc media.hydro:400
 								if r_s2 ~= 0 then
 									goto .L66
 								end
-								// @loc media.hydro:400
+								// @loc media.hydro:401
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L63
 								.L66:
-								// @loc media.hydro:402
+								// @loc media.hydro:403
 								t0 = mem64[r_s0 + 56]
 								if t0 <u r_s1 then
-									// @loc media.hydro:403
+									// @loc media.hydro:404
 									t0 := r_s1
 									mem64[r_s0 + 56] = t0
 								end
-								// @loc media.hydro:406
+								// @loc media.hydro:407
 								t0 = mem8[r_s0 + 38]
 								if t0 <u 2 then
 									goto .L67
@@ -2897,15 +2899,15 @@ contract _hydro_cb_45
 								if t0 >u 8 then
 									goto .L67
 								end
-								// @loc media.hydro:407
+								// @loc media.hydro:408
 								t0 = mem64[r_s0 + 48]
 								if t0 <u r_s1 then
-									// @loc media.hydro:408
+									// @loc media.hydro:409
 									t0 := r_s1
 									mem64[r_s0 + 48] = t0
 								end
 								.L67:
-								// @loc media.hydro:411
+								// @loc media.hydro:412
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
@@ -2914,28 +2916,28 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local convert_rgba_inplace dst *u8 media.hydro 414 1 0 0 8 7
-					// @hydro-local convert_rgba_inplace px_count u64 media.hydro 414 0 0 40 8 3
-					// @hydro-local convert_rgba_inplace desired u32 media.hydro 414 0 0 48 4 3
-					// @hydro-local convert_rgba_inplace premul bool media.hydro 414 0 0 56 1 3
-					// @hydro-local convert_rgba_inplace i u64 media.hydro 417 1 3 0 8 4
-					// @hydro-local convert_rgba_inplace o u64 media.hydro 418 1 1 0 8 6
-					// @hydro-local convert_rgba_inplace a u32 media.hydro 419 1 2 0 4 6
-					// @hydro-local convert_rgba_inplace do_pm bool media.hydro 433 0 0 64 1 2
-					// @hydro-local convert_rgba_inplace i u64 media.hydro 434 0 0 72 8 0
-					// @hydro-local convert_rgba_inplace o u64 media.hydro 435 1 1 0 8 6
-					// @hydro-local convert_rgba_inplace r u32 media.hydro 436 1 3 0 4 6
-					// @hydro-local convert_rgba_inplace g u32 media.hydro 437 1 4 0 4 6
-					// @hydro-local convert_rgba_inplace b u32 media.hydro 438 0 0 80 4 2
-					// @hydro-local convert_rgba_inplace a u32 media.hydro 439 1 2 0 4 6
-					// @hydro-local convert_rgba_inplace i u64 media.hydro 457 0 0 88 8 0
-					// @hydro-local convert_rgba_inplace so u64 media.hydro 458 1 1 0 8 6
-					// @hydro-local convert_rgba_inplace doff u64 media.hydro 459 0 0 96 8 2
-					// @hydro-local convert_rgba_inplace r u32 media.hydro 460 1 2 0 4 6
-					// @hydro-local convert_rgba_inplace g u32 media.hydro 461 1 3 0 4 6
-					// @hydro-local convert_rgba_inplace b u32 media.hydro 462 1 4 0 4 6
-					// @hydro-local convert_rgba_inplace a u32 media.hydro 464 1 1 0 4 6
-					// @loc media.hydro:414
+					// @hydro-local convert_rgba_inplace dst *u8 media.hydro 415 1 0 0 8 7
+					// @hydro-local convert_rgba_inplace px_count u64 media.hydro 415 0 0 40 8 3
+					// @hydro-local convert_rgba_inplace desired u32 media.hydro 415 0 0 48 4 3
+					// @hydro-local convert_rgba_inplace premul bool media.hydro 415 0 0 56 1 3
+					// @hydro-local convert_rgba_inplace i u64 media.hydro 418 1 3 0 8 4
+					// @hydro-local convert_rgba_inplace o u64 media.hydro 419 1 1 0 8 6
+					// @hydro-local convert_rgba_inplace a u32 media.hydro 420 1 2 0 4 6
+					// @hydro-local convert_rgba_inplace do_pm bool media.hydro 434 0 0 64 1 2
+					// @hydro-local convert_rgba_inplace i u64 media.hydro 435 0 0 72 8 0
+					// @hydro-local convert_rgba_inplace o u64 media.hydro 436 1 1 0 8 6
+					// @hydro-local convert_rgba_inplace r u32 media.hydro 437 1 3 0 4 6
+					// @hydro-local convert_rgba_inplace g u32 media.hydro 438 1 4 0 4 6
+					// @hydro-local convert_rgba_inplace b u32 media.hydro 439 0 0 80 4 2
+					// @hydro-local convert_rgba_inplace a u32 media.hydro 440 1 2 0 4 6
+					// @hydro-local convert_rgba_inplace i u64 media.hydro 458 0 0 88 8 0
+					// @hydro-local convert_rgba_inplace so u64 media.hydro 459 1 1 0 8 6
+					// @hydro-local convert_rgba_inplace doff u64 media.hydro 460 0 0 96 8 2
+					// @hydro-local convert_rgba_inplace r u32 media.hydro 461 1 2 0 4 6
+					// @hydro-local convert_rgba_inplace g u32 media.hydro 462 1 3 0 4 6
+					// @hydro-local convert_rgba_inplace b u32 media.hydro 463 1 4 0 4 6
+					// @hydro-local convert_rgba_inplace a u32 media.hydro 465 1 1 0 4 6
+					// @loc media.hydro:415
 					align 4
 					convert_rgba_inplace:
 						do
@@ -2949,20 +2951,20 @@ contract _hydro_cb_45
 								t0:32 := a2:32
 								mem64[stack + frame.l2] = t0
 								mem64[stack + frame.l3] = a3
-								// @loc media.hydro:415
+								// @loc media.hydro:416
 								t0 = 1
 								t0:32 := t0:32
 								t1 := t0
 								t0 = mem64[stack + frame.l2]
 								if t0 == t1 then
-									// @loc media.hydro:416
+									// @loc media.hydro:417
 									t0 = mem64[stack + frame.l3]
 									if t0 ~= 0 then
 										goto .L69
 									end
 									goto .L68
 									.L69:
-									// @loc media.hydro:417
+									// @loc media.hydro:418
 									t0 = 0
 									r_s3 := t0
 									t0 = mem64[stack + frame.l1]
@@ -2972,38 +2974,38 @@ contract _hydro_cb_45
 									if r_s3 >=u t1 then
 										goto .L72
 									end
-									// @loc media.hydro:418
+									// @loc media.hydro:419
 									t0 := r_s3
 									t0 <<= 2
 									r_s1 := t0
-									// @loc media.hydro:419
+									// @loc media.hydro:420
 									t0 := r_s1
 									t0 += 3
 									t0 = mem8[r_s0 + t0]
 									r_s2 := t0
-									// @loc media.hydro:420
+									// @loc media.hydro:421
 									if r_s2 == 0 then
-										// @loc media.hydro:421
+										// @loc media.hydro:422
 										t0 := r_s1
 										t1 := t0
 										t0 = 0
 										mem8[r_s0 + t1] = t0
-										// @loc media.hydro:422
+										// @loc media.hydro:423
 										t0 := r_s1
 										t0 += 1
 										t1 := t0
 										t0 = 0
 										mem8[r_s0 + t1] = t0
-										// @loc media.hydro:423
+										// @loc media.hydro:424
 										t0 := r_s1
 										t0 += 2
 										t1 := t0
 										t0 = 0
 										mem8[r_s0 + t1] = t0
 									else
-										// @loc media.hydro:424
+										// @loc media.hydro:425
 										if r_s2 <u 255 then
-											// @loc media.hydro:425
+											// @loc media.hydro:426
 											t0 := r_s1
 											t1 := r_s0
 											t0 += t1
@@ -3025,7 +3027,7 @@ contract _hydro_cb_45
 											t0 = zext8(t0)
 											t1 = mem64[stack + frame.e1]
 											mem8[t1] = t0
-											// @loc media.hydro:426
+											// @loc media.hydro:427
 											t0 := r_s1
 											t0 += 1
 											t1 := r_s0
@@ -3049,7 +3051,7 @@ contract _hydro_cb_45
 											t0 = zext8(t0)
 											t1 = mem64[stack + frame.e1]
 											mem8[t1] = t0
-											// @loc media.hydro:427
+											// @loc media.hydro:428
 											t0 := r_s1
 											t0 += 2
 											t1 := r_s0
@@ -3079,10 +3081,10 @@ contract _hydro_cb_45
 									r_s3 += 1
 									goto .L70
 									.L72:
-									// @loc media.hydro:430
+									// @loc media.hydro:431
 									goto .L68
 								end
-								// @loc media.hydro:432
+								// @loc media.hydro:433
 								t0 = 3
 								t0:32 := t0:32
 								t1 := t0
@@ -3095,71 +3097,57 @@ contract _hydro_cb_45
 									goto .L76
 								end
 								.L77:
-								// @loc media.hydro:433
-								t0 = mem64[stack + frame.l3]
-								if t0 ~= 0 then
-									goto .L78
-								end
-								t0 = mem64[stack + frame.l2]
-								t1 = 100
-								if_arch aarch64
-									cmp @t0, @t1
-									cset @t0:32, eq
-								elseif_arch x86
-									cmp @t0, @t1
-									sete r10b
-									movzx @t0:32, r10b
-								end
-								.L78:
-								mem64[stack + frame.l7] = t0
 								// @loc media.hydro:434
+								t0 = mem64[stack + frame.l3]
+								mem64[stack + frame.l7] = t0
+								// @loc media.hydro:435
 								t0 = 0
 								mem64[stack + frame.l8] = t0
 								t0 = mem64[stack + frame.l1]
 								mem64[stack + frame.e0] = t0
-								.L79:
+								.L78:
 								t1 = mem64[stack + frame.e0]
 								t0 = mem64[stack + frame.l8]
 								if t0 >=u t1 then
-									goto .L81
+									goto .L80
 								end
-								// @loc media.hydro:435
+								// @loc media.hydro:436
 								t0 = mem64[stack + frame.l8]
 								t0 <<= 2
 								r_s1 := t0
-								// @loc media.hydro:436
+								// @loc media.hydro:437
 								t0 := r_s1
 								t0 = mem8[r_s0 + t0]
 								r_s3 := t0
-								// @loc media.hydro:437
+								// @loc media.hydro:438
 								t0 := r_s1
 								t0 += 1
 								t0 = mem8[r_s0 + t0]
 								r_s4 := t0
-								// @loc media.hydro:438
+								// @loc media.hydro:439
 								t0 := r_s1
 								t0 += 2
 								t0 = mem8[r_s0 + t0]
 								mem64[stack + frame.l12] = t0
-								// @loc media.hydro:439
+								// @loc media.hydro:440
 								t0 := r_s1
 								t0 += 3
 								t0 = mem8[r_s0 + t0]
 								r_s2 := t0
-								// @loc media.hydro:440
+								// @loc media.hydro:441
 								t0 = mem64[stack + frame.l7]
 								if t0 ~= 0 then
-									// @loc media.hydro:441
+									// @loc media.hydro:442
 									if r_s2 == 0 then
-										// @loc media.hydro:442
+										// @loc media.hydro:443
 										r_s3 = 0
 										r_s4 = 0
 										t0 = 0
 										mem64[stack + frame.l12] = t0
 									else
-										// @loc media.hydro:443
+										// @loc media.hydro:444
 										if r_s2 <u 255 then
-											// @loc media.hydro:444
+											// @loc media.hydro:445
 											t0 := r_s3
 											t0:32 *= r_s2:32
 											t0:32 += 128
@@ -3171,9 +3159,9 @@ contract _hydro_cb_45
 											t0 = mem64[stack + frame.e2]
 											t0:32 += t1:32
 											t0 >>= 8
-											.L82:
+											.L81:
 											r_s3 := t0
-											// @loc media.hydro:445
+											// @loc media.hydro:446
 											t0 := r_s4
 											t0:32 *= r_s2:32
 											t0:32 += 128
@@ -3185,9 +3173,9 @@ contract _hydro_cb_45
 											t0 = mem64[stack + frame.e2]
 											t0:32 += t1:32
 											t0 >>= 8
-											.L83:
+											.L82:
 											r_s4 := t0
-											// @loc media.hydro:446
+											// @loc media.hydro:447
 											t0 = mem64[stack + frame.l12]
 											t0:32 *= r_s2:32
 											t0:32 += 128
@@ -3199,12 +3187,12 @@ contract _hydro_cb_45
 											t0 = mem64[stack + frame.e2]
 											t0:32 += t1:32
 											t0 >>= 8
-											.L84:
+											.L83:
 											mem64[stack + frame.l12] = t0
 										end
 									end
 								end
-								// @loc media.hydro:449
+								// @loc media.hydro:450
 								t0 := r_s1
 								t1 := r_s0
 								t0 += t1
@@ -3213,7 +3201,7 @@ contract _hydro_cb_45
 								t0 = zext8(t0)
 								t1 = mem64[stack + frame.e1]
 								mem8[t1] = t0
-								// @loc media.hydro:450
+								// @loc media.hydro:451
 								t0 := r_s1
 								t0 += 1
 								t1 := r_s0
@@ -3223,7 +3211,7 @@ contract _hydro_cb_45
 								t0 = zext8(t0)
 								t1 = mem64[stack + frame.e1]
 								mem8[t1] = t0
-								// @loc media.hydro:451
+								// @loc media.hydro:452
 								t0 := r_s1
 								t0 += 2
 								t1 := r_s0
@@ -3233,7 +3221,7 @@ contract _hydro_cb_45
 								t0 = zext8(t0)
 								t1 = mem64[stack + frame.e1]
 								mem8[t1] = t0
-								// @loc media.hydro:452
+								// @loc media.hydro:453
 								t0 := r_s1
 								t0 += 3
 								t1 := r_s0
@@ -3243,73 +3231,73 @@ contract _hydro_cb_45
 								t0 = zext8(t0)
 								t1 = mem64[stack + frame.e1]
 								mem8[t1] = t0
-								.L80:
+								.L79:
 								t0 = mem64[stack + frame.l8]
 								t0 += 1
 								mem64[stack + frame.l8] = t0
-								goto .L79
-								.L81:
-								// @loc media.hydro:454
+								goto .L78
+								.L80:
+								// @loc media.hydro:455
 								goto .L68
 								.L76:
-								// @loc media.hydro:456
+								// @loc media.hydro:457
 								t0 = 2
 								t0:32 := t0:32
 								t1 := t0
 								t0 = mem64[stack + frame.l2]
 								if t0 == t1 then
-									// @loc media.hydro:457
+									// @loc media.hydro:458
 									t0 = 0
 									mem64[stack + frame.l14] = t0
 									t0 = mem64[stack + frame.l1]
 									mem64[stack + frame.e0] = t0
-									.L85:
+									.L84:
 									t1 = mem64[stack + frame.e0]
 									t0 = mem64[stack + frame.l14]
 									if t0 >=u t1 then
-										goto .L87
+										goto .L86
 									end
-									// @loc media.hydro:458
+									// @loc media.hydro:459
 									t0 = mem64[stack + frame.l14]
 									t0 <<= 2
 									r_s1 := t0
-									// @loc media.hydro:459
+									// @loc media.hydro:460
 									t0 = mem64[stack + frame.l14]
 									t1 = 3
 									t0 *= t1
 									mem64[stack + frame.l16] = t0
-									// @loc media.hydro:460
+									// @loc media.hydro:461
 									t0 := r_s1
 									t0 = mem8[r_s0 + t0]
 									r_s2 := t0
-									// @loc media.hydro:461
+									// @loc media.hydro:462
 									t0 := r_s1
 									t0 += 1
 									t0 = mem8[r_s0 + t0]
 									r_s3 := t0
-									// @loc media.hydro:462
+									// @loc media.hydro:463
 									t0 := r_s1
 									t0 += 2
 									t0 = mem8[r_s0 + t0]
 									r_s4 := t0
-									// @loc media.hydro:463
+									// @loc media.hydro:464
 									t0 = mem64[stack + frame.l3]
 									if t0 ~= 0 then
-										// @loc media.hydro:464
+										// @loc media.hydro:465
 										t0 := r_s1
 										t0 += 3
 										t0 = mem8[r_s0 + t0]
 										r_s1 := t0
-										// @loc media.hydro:465
+										// @loc media.hydro:466
 										if r_s1 == 0 then
-											// @loc media.hydro:466
+											// @loc media.hydro:467
 											r_s2 = 0
 											r_s3 = 0
 											r_s4 = 0
 										else
-											// @loc media.hydro:467
+											// @loc media.hydro:468
 											if r_s1 <u 255 then
-												// @loc media.hydro:468
+												// @loc media.hydro:469
 												t0 := r_s2
 												t0:32 *= r_s1:32
 												t0:32 += 128
@@ -3321,9 +3309,9 @@ contract _hydro_cb_45
 												t0 = mem64[stack + frame.e2]
 												t0:32 += t1:32
 												t0 >>= 8
-												.L88:
+												.L87:
 												r_s2 := t0
-												// @loc media.hydro:469
+												// @loc media.hydro:470
 												t0 := r_s3
 												t0:32 *= r_s1:32
 												t0:32 += 128
@@ -3335,9 +3323,9 @@ contract _hydro_cb_45
 												t0 = mem64[stack + frame.e2]
 												t0:32 += t1:32
 												t0 >>= 8
-												.L89:
+												.L88:
 												r_s3 := t0
-												// @loc media.hydro:470
+												// @loc media.hydro:471
 												t0 := r_s4
 												t0:32 *= r_s1:32
 												t0:32 += 128
@@ -3349,12 +3337,12 @@ contract _hydro_cb_45
 												t0 = mem64[stack + frame.e2]
 												t0:32 += t1:32
 												t0 >>= 8
-												.L90:
+												.L89:
 												r_s4 := t0
 											end
 										end
 									end
-									// @loc media.hydro:473
+									// @loc media.hydro:474
 									t0 = mem64[stack + frame.l16]
 									t1 := r_s0
 									t0 += t1
@@ -3363,7 +3351,7 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e1]
 									mem8[t1] = t0
-									// @loc media.hydro:474
+									// @loc media.hydro:475
 									t0 = mem64[stack + frame.l16]
 									t0 += 1
 									t1 := r_s0
@@ -3373,7 +3361,7 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e1]
 									mem8[t1] = t0
-									// @loc media.hydro:475
+									// @loc media.hydro:476
 									t0 = mem64[stack + frame.l16]
 									t0 += 2
 									t1 := r_s0
@@ -3383,50 +3371,52 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e1]
 									mem8[t1] = t0
-									.L86:
+									.L85:
 									t0 = mem64[stack + frame.l14]
 									t0 += 1
 									mem64[stack + frame.l14] = t0
-									goto .L85
-									.L87:
+									goto .L84
+									.L86:
 								end
 								.L68:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_image_decode desc const*it.DecodeDesc media.hydro 480 1 0 0 8 7
-					// @hydro-local milotic_image_decode desired u32 media.hydro 484 1 1 0 4 6
-					// @hydro-local milotic_image_decode allowed_flags u32 media.hydro 494 1 2 0 4 6
-					// @hydro-local milotic_image_decode cid u32 media.hydro 499 1 2 0 4 6
-					// @hydro-local milotic_image_decode info it.ImageInfo media.hydro 507 0 0 144 64 2
-					// @hydro-local milotic_image_decode hrc i32 media.hydro 508 0 0 16 4 2
-					// @hydro-local milotic_image_decode rgba_sz u64 media.hydro 512 1 3 0 8 6
-					// @hydro-local milotic_image_decode ok_sz bool media.hydro 512 1 4 0 1 6
-					// @hydro-local milotic_image_decode trc i32 media.hydro 518 0 0 24 4 2
-					// @hydro-local milotic_image_decode px_cnt u64 media.hydro 521 1 4 0 8 6
-					// @hydro-local milotic_image_decode ok_p bool media.hydro 521 0 0 32 1 2
-					// @hydro-local milotic_image_decode want_premul bool media.hydro 523 0 0 40 1 2
-					// @hydro-local milotic_image_decode inner_fmt u32 media.hydro 545 1 4 0 4 6
-					// @hydro-local milotic_image_decode did_rgb_direct bool media.hydro 546 0 0 48 1 2
-					// @hydro-local milotic_image_decode want_premul_req bool media.hydro 547 0 0 56 1 2
-					// @hydro-local milotic_image_decode rgb_sz u64 media.hydro 549 0 0 64 8 2
-					// @hydro-local milotic_image_decode ok_rgb bool media.hydro 549 0 0 72 1 2
-					// @hydro-local milotic_image_decode inner it.DecodeDesc media.hydro 559 0 0 208 80 2
-					// @hydro-local milotic_image_decode rc i32 media.hydro 573 0 0 80 4 2
-					// @hydro-local milotic_image_decode dec_w u32 media.hydro 580 1 3 0 4 6
-					// @hydro-local milotic_image_decode dec_h u32 media.hydro 581 1 4 0 4 6
-					// @hydro-local milotic_image_decode px_cnt u64 media.hydro 582 1 2 0 8 6
-					// @hydro-local milotic_image_decode ok_p bool media.hydro 582 0 0 88 1 2
-					// @hydro-local milotic_image_decode bpp u32 media.hydro 586 0 0 96 4 2
-					// @hydro-local milotic_image_decode dec_bytes u64 media.hydro 588 0 0 104 8 2
-					// @hydro-local milotic_image_decode ok_b bool media.hydro 588 0 0 112 1 2
-					// @hydro-local milotic_image_decode ow u32 media.hydro 598 0 0 120 4 2
-					// @hydro-local milotic_image_decode oh u32 media.hydro 599 0 0 128 4 2
-					// @hydro-local milotic_image_decode od px.OrientDesc media.hydro 600 0 0 288 64 2
-					// @hydro-local milotic_image_decode orc i32 media.hydro 612 0 0 136 4 2
-					// @hydro-local milotic_image_decode want_premul bool media.hydro 627 1 3 0 1 6
-					// @loc media.hydro:480
+					// @hydro-local milotic_image_decode desc const*it.DecodeDesc media.hydro 481 1 0 0 8 7
+					// @hydro-local milotic_image_decode desired u32 media.hydro 485 1 1 0 4 6
+					// @hydro-local milotic_image_decode allowed_flags u32 media.hydro 495 1 2 0 4 6
+					// @hydro-local milotic_image_decode cid u32 media.hydro 500 1 2 0 4 6
+					// @hydro-local milotic_image_decode info it.ImageInfo media.hydro 508 0 0 160 64 2
+					// @hydro-local milotic_image_decode hrc i32 media.hydro 509 0 0 16 4 2
+					// @hydro-local milotic_image_decode rgba_sz u64 media.hydro 513 1 3 0 8 6
+					// @hydro-local milotic_image_decode ok_sz bool media.hydro 513 1 4 0 1 6
+					// @hydro-local milotic_image_decode trc i32 media.hydro 519 0 0 24 4 2
+					// @hydro-local milotic_image_decode px_cnt u64 media.hydro 522 1 4 0 8 6
+					// @hydro-local milotic_image_decode ok_p bool media.hydro 522 0 0 32 1 2
+					// @hydro-local milotic_image_decode want_premul bool media.hydro 524 0 0 40 1 2
+					// @hydro-local milotic_image_decode already_premul bool media.hydro 525 0 0 48 1 2
+					// @hydro-local milotic_image_decode need_pm bool media.hydro 526 0 0 56 1 2
+					// @hydro-local milotic_image_decode inner_fmt u32 media.hydro 548 1 4 0 4 6
+					// @hydro-local milotic_image_decode did_rgb_direct bool media.hydro 549 0 0 64 1 2
+					// @hydro-local milotic_image_decode want_premul_req bool media.hydro 550 0 0 72 1 2
+					// @hydro-local milotic_image_decode rgb_sz u64 media.hydro 552 0 0 80 8 2
+					// @hydro-local milotic_image_decode ok_rgb bool media.hydro 552 0 0 88 1 2
+					// @hydro-local milotic_image_decode inner it.DecodeDesc media.hydro 562 0 0 224 80 2
+					// @hydro-local milotic_image_decode rc i32 media.hydro 576 0 0 96 4 2
+					// @hydro-local milotic_image_decode dec_w u32 media.hydro 583 1 3 0 4 6
+					// @hydro-local milotic_image_decode dec_h u32 media.hydro 584 1 4 0 4 6
+					// @hydro-local milotic_image_decode px_cnt u64 media.hydro 585 1 2 0 8 6
+					// @hydro-local milotic_image_decode ok_p bool media.hydro 585 0 0 104 1 2
+					// @hydro-local milotic_image_decode bpp u32 media.hydro 589 0 0 112 4 2
+					// @hydro-local milotic_image_decode dec_bytes u64 media.hydro 591 0 0 120 8 2
+					// @hydro-local milotic_image_decode ok_b bool media.hydro 591 0 0 128 1 2
+					// @hydro-local milotic_image_decode ow u32 media.hydro 601 0 0 136 4 2
+					// @hydro-local milotic_image_decode oh u32 media.hydro 602 0 0 144 4 2
+					// @hydro-local milotic_image_decode od px.OrientDesc media.hydro 603 0 0 304 64 2
+					// @hydro-local milotic_image_decode orc i32 media.hydro 615 0 0 152 4 2
+					// @hydro-local milotic_image_decode want_premul bool media.hydro 630 1 3 0 1 6
+					// @loc media.hydro:481
 					align 4
 					milotic_image_decode:
 						do
@@ -3434,74 +3424,74 @@ contract _hydro_cb_45
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l8: u64, l10: u64, l11: u64, l13: u64, l14: u64, l15: u64, l16: u64, l18: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l29: u64, l4: u8[64], l17: u8[80], l28: u8[64]), align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l8: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l18: u64, l20: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l31: u64, l4: u8[64], l19: u8[80], l30: u8[64]), align 16
 								r_s0 := a0
-								// @loc media.hydro:481
+								// @loc media.hydro:482
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L93
+									goto .L92
 								end
 								t0 = mem64[r_s0]
 								if t0 == 0 then
-									goto .L93
+									goto .L92
 								end
 								t0 = mem64[r_s0 + 8]
 								if t0 == 0 then
-									goto .L93
+									goto .L92
 								end
 								t0 = mem64[r_s0 + 16]
 								if t0 ~= 0 then
-									goto .L92
+									goto .L91
 								end
-								.L93:
-								// @loc media.hydro:482
+								.L92:
+								// @loc media.hydro:483
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
-								.L92:
-								// @loc media.hydro:484
+								goto .L90
+								.L91:
+								// @loc media.hydro:485
 								t0 = mem32[r_s0 + 68]
 								r_s1 := t0
-								// @loc media.hydro:485
+								// @loc media.hydro:486
 								if r_s1 == 0 then
 									t0 = 1
 									t0:32 := t0:32
 									r_s1 := t0
 								end
-								// @loc media.hydro:486
+								// @loc media.hydro:487
 								t0 = 1
 								t0:32 := t0:32
 								if r_s1 == t0 then
-									goto .L94
+									goto .L93
 								end
 								t0 = 2
 								t0:32 := t0:32
 								if r_s1 == t0 then
-									goto .L94
+									goto .L93
 								end
 								t0 = 3
 								t0:32 := t0:32
 								if r_s1 == t0 then
-									goto .L94
+									goto .L93
 								end
 								if r_s1 == 100 then
-									goto .L94
+									goto .L93
 								end
-								// @loc media.hydro:491
+								// @loc media.hydro:492
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
-								.L94:
-								// @loc media.hydro:494
+								goto .L90
+								.L93:
+								// @loc media.hydro:495
 								t0 = 2
 								t0 |= 1
 								t1 = 4
 								t0 |= t1
 								t0:32 := t0:32
 								r_s2 := t0
-								// @loc media.hydro:495
+								// @loc media.hydro:496
 								t0 = mem32[r_s0 + 76]
 								mem64[stack + frame.e0] = t0
 								t0 := r_s2
@@ -3510,13 +3500,13 @@ contract _hydro_cb_45
 								t0 = mem64[stack + frame.e0]
 								t0:32 &= t1:32
 								if t0 ~= 0 then
-									// @loc media.hydro:496
+									// @loc media.hydro:497
 									movi @t0, 18446744073709551613
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
-								// @loc media.hydro:499
+								// @loc media.hydro:500
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -3524,17 +3514,17 @@ contract _hydro_cb_45
 								invoke milotic_image_probe
 								t0:32 := r0:32
 								r_s2 := t0
-								// @loc media.hydro:500
+								// @loc media.hydro:501
 								t0 = 0
 								t0:32 := t0:32
 								if r_s2 == t0 then
-									// @loc media.hydro:501
+									// @loc media.hydro:502
 									movi @t0, 18446744073709551613
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
-								// @loc media.hydro:503
+								// @loc media.hydro:504
 								t0 = mem32[r_s0 + 76]
 								mem64[stack + frame.e0] = t0
 								t0 = 2
@@ -3543,21 +3533,21 @@ contract _hydro_cb_45
 								t0 = mem64[stack + frame.e0]
 								t0:32 &= t1:32
 								if t0 == 0 then
-									goto .L95
+									goto .L94
 								end
 								t0 = 35
 								t0:32 := t0:32
 								if r_s2 == t0 then
-									goto .L95
+									goto .L94
 								end
-								// @loc media.hydro:504
+								// @loc media.hydro:505
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
-								.L95:
-								// @loc media.hydro:507
+								goto .L90
+								.L94:
 								// @loc media.hydro:508
+								// @loc media.hydro:509
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -3568,18 +3558,18 @@ contract _hydro_cb_45
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l5] = t0
-								// @loc media.hydro:509
+								// @loc media.hydro:510
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
 								t0 = mem64[stack + frame.l5]
 								if t0 ~= t1 then
-									// @loc media.hydro:510
+									// @loc media.hydro:511
 									t0 = mem64[stack + frame.l5]
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
-								// @loc media.hydro:512
+								// @loc media.hydro:513
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
 								a0 := t0
@@ -3589,21 +3579,21 @@ contract _hydro_cb_45
 								invoke safe_rgba_bytes
 								r_s3 := r0
 								r_s4 := r1
-								// @loc media.hydro:513
-								if r_s4 ~= 0 then
-									goto .L96
-								end
 								// @loc media.hydro:514
+								if r_s4 ~= 0 then
+									goto .L95
+								end
+								// @loc media.hydro:515
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
-								.L96:
-								// @loc media.hydro:517
+								goto .L90
+								.L95:
+								// @loc media.hydro:518
 								t0 = 35
 								t0:32 := t0:32
 								if r_s2 == t0 then
-									// @loc media.hydro:518
+									// @loc media.hydro:519
 									a0 := r_s0
 									addr_stack @t0, frame.l4
 									a1 := t0
@@ -3611,7 +3601,7 @@ contract _hydro_cb_45
 									t0 := r0
 									t0 = sext32(t0)
 									mem64[stack + frame.l8] = t0
-									// @loc media.hydro:519
+									// @loc media.hydro:520
 									t0 = 0
 									t0 = sext32(t0)
 									t1 := t0
@@ -3619,9 +3609,9 @@ contract _hydro_cb_45
 									if t0 ~= t1 then
 										t0 = mem64[stack + frame.l8]
 										r0 := t0
-										goto .L91
+										goto .L90
 									end
-									// @loc media.hydro:520
+									// @loc media.hydro:521
 									t0 = mem32[r_s0 + 76]
 									mem64[stack + frame.e0] = t0
 									t0 = 2
@@ -3630,7 +3620,7 @@ contract _hydro_cb_45
 									t0 = mem64[stack + frame.e0]
 									t0:32 &= t1:32
 									if t0 == 0 then
-										// @loc media.hydro:521
+										// @loc media.hydro:522
 										addr_stack @t0, frame.l4
 										t0 = mem32[t0]
 										a0 := t0
@@ -3640,17 +3630,17 @@ contract _hydro_cb_45
 										invoke safe_mul_u64
 										r_s4 := r0
 										mem64[stack + frame.l10] = r1
-										// @loc media.hydro:522
+										// @loc media.hydro:523
 										t0 := r1
 										if t0 ~= 0 then
-											goto .L97
+											goto .L96
 										end
 										movi @t0, 18446744073709551611
 										t0 = sext32(t0)
 										r0 := t0
-										goto .L91
-										.L97:
-										// @loc media.hydro:523
+										goto .L90
+										.L96:
+										// @loc media.hydro:524
 										t0 = mem32[r_s0 + 76]
 										mem64[stack + frame.e0] = t0
 										t0 = 4
@@ -3668,7 +3658,7 @@ contract _hydro_cb_45
 											movzx @t0:32, r10b
 										end
 										if t0 ~= 0 then
-											goto .L98
+											goto .L97
 										end
 										t0 := r_s1
 										t1 = 100
@@ -3680,18 +3670,53 @@ contract _hydro_cb_45
 											sete r10b
 											movzx @t0:32, r10b
 										end
-										.L98:
+										.L97:
 										mem64[stack + frame.l11] = t0
-										// @loc media.hydro:524
+										// @loc media.hydro:525
+										addr_stack @t0, frame.l4
+										t0 = mem8[t0 + 39]
+										mem64[stack + frame.e0] = t0
+										t0 = 2
+										t0 = zext8(t0)
+										t1 := t0
+										t0 = mem64[stack + frame.e0]
+										t0 &= t1
+										t1 = 0
+										if_arch aarch64
+											cmp @t0, @t1
+											cset @t0:32, ne
+										elseif_arch x86
+											cmp @t0, @t1
+											setne r10b
+											movzx @t0:32, r10b
+										end
+										mem64[stack + frame.l12] = t0
+										// @loc media.hydro:526
+										t0 = mem64[stack + frame.l11]
+										if t0 == 0 then
+											goto .L98
+										end
+										t0 = mem64[stack + frame.l12]
+										if_arch aarch64
+											cmp @t0, 0
+											cset @t0:32, eq
+										elseif_arch x86
+											test @t0, @t0
+											sete r10b
+											movzx @t0:32, r10b
+										end
+										.L98:
+										mem64[stack + frame.l13] = t0
+										// @loc media.hydro:527
 										t0 = mem64[r_s0 + 16]
 										a0 := t0
 										a1 := r_s4
 										a2 := r_s1
-										a3 = mem64[stack + frame.l11]
+										a3 = mem64[stack + frame.l13]
 										invoke convert_rgba_inplace
-										// @loc media.hydro:525
+										// @loc media.hydro:528
 										if r_s1 == 100 then
-											// @loc media.hydro:526
+											// @loc media.hydro:529
 											addr_stack @t0, frame.l4
 											t0 += 28
 											mem64[stack + frame.e0] = t0
@@ -3699,7 +3724,7 @@ contract _hydro_cb_45
 											t0:32 := t0:32
 											t1 = mem64[stack + frame.e0]
 											mem32[t1] = t0
-											// @loc media.hydro:527
+											// @loc media.hydro:530
 											addr_stack @t0, frame.l4
 											t0 += 39
 											mem64[stack + frame.e0] = t0
@@ -3713,11 +3738,11 @@ contract _hydro_cb_45
 											t1 = mem64[stack + frame.e0]
 											mem8[t1] = t0
 										else
-											// @loc media.hydro:528
+											// @loc media.hydro:531
 											t0 = 3
 											t0:32 := t0:32
 											if r_s1 == t0 then
-												// @loc media.hydro:529
+												// @loc media.hydro:532
 												addr_stack @t0, frame.l4
 												t0 += 28
 												mem64[stack + frame.e0] = t0
@@ -3725,7 +3750,7 @@ contract _hydro_cb_45
 												t0:32 := t0:32
 												t1 = mem64[stack + frame.e0]
 												mem32[t1] = t0
-												// @loc media.hydro:530
+												// @loc media.hydro:533
 												t0 = mem64[stack + frame.l11]
 												if t0 ~= 0 then
 													addr_stack @t0, frame.l4
@@ -3742,11 +3767,11 @@ contract _hydro_cb_45
 													mem8[t1] = t0
 												end
 											else
-												// @loc media.hydro:531
+												// @loc media.hydro:534
 												t0 = 2
 												t0:32 := t0:32
 												if r_s1 == t0 then
-													// @loc media.hydro:532
+													// @loc media.hydro:535
 													addr_stack @t0, frame.l4
 													t0 += 28
 													mem64[stack + frame.e0] = t0
@@ -3754,7 +3779,7 @@ contract _hydro_cb_45
 													t0:32 := t0:32
 													t1 = mem64[stack + frame.e0]
 													mem32[t1] = t0
-													// @loc media.hydro:533
+													// @loc media.hydro:536
 													addr_stack @t0, frame.l4
 													t0 += 56
 													mem64[stack + frame.e0] = t0
@@ -3767,7 +3792,7 @@ contract _hydro_cb_45
 											end
 										end
 									end
-									// @loc media.hydro:536
+									// @loc media.hydro:539
 									t0 = mem64[r_s0 + 48]
 									if t0 ~= 0 then
 										t0 = mem64[r_s0 + 48]
@@ -3791,13 +3816,13 @@ contract _hydro_cb_45
 										a0 = mem64[t0 + 56]
 										mem64[t1 + 56] = a0
 									end
-									// @loc media.hydro:537
+									// @loc media.hydro:540
 									t0 = 0
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
-								// @loc media.hydro:540
+								// @loc media.hydro:543
 								addr_stack @t0, frame.l4
 								t0 = mem64[t0 + 48]
 								if t0 <=u 0 then
@@ -3817,20 +3842,20 @@ contract _hydro_cb_45
 									goto .L99
 								end
 								.L100:
-								// @loc media.hydro:541
+								// @loc media.hydro:544
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
+								goto .L90
 								.L99:
-								// @loc media.hydro:545
+								// @loc media.hydro:548
 								t0 = 1
 								t0:32 := t0:32
 								r_s4 := t0
-								// @loc media.hydro:546
+								// @loc media.hydro:549
 								t0 = 0
-								mem64[stack + frame.l13] = t0
-								// @loc media.hydro:547
+								mem64[stack + frame.l15] = t0
+								// @loc media.hydro:550
 								t0 = mem32[r_s0 + 76]
 								mem64[stack + frame.e0] = t0
 								t0 = 4
@@ -3861,14 +3886,14 @@ contract _hydro_cb_45
 									movzx @t0:32, r10b
 								end
 								.L101:
-								mem64[stack + frame.l14] = t0
-								// @loc media.hydro:548
+								mem64[stack + frame.l16] = t0
+								// @loc media.hydro:551
 								t0 = 2
 								t0:32 := t0:32
 								if r_s1 ~= t0 then
 									goto .L102
 								end
-								t0 = mem64[stack + frame.l14]
+								t0 = mem64[stack + frame.l16]
 								if t0 ~= 0 then
 									goto .L102
 								end
@@ -3876,7 +3901,7 @@ contract _hydro_cb_45
 								if t0 >=u r_s3 then
 									goto .L102
 								end
-								// @loc media.hydro:549
+								// @loc media.hydro:552
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
 								mem64[stack + frame.e0] = t0
@@ -3888,46 +3913,46 @@ contract _hydro_cb_45
 								a0 := t0
 								a1 = 3
 								invoke safe_mul_u64
-								mem64[stack + frame.l15] = r0
-								mem64[stack + frame.l16] = r1
-								// @loc media.hydro:550
+								mem64[stack + frame.l17] = r0
+								mem64[stack + frame.l18] = r1
+								// @loc media.hydro:553
 								t0 := r1
 								if t0 == 0 then
 									goto .L104
 								end
 								t0 = mem64[r_s0 + 24]
-								t1 = mem64[stack + frame.l15]
+								t1 = mem64[stack + frame.l17]
 								if t0 >=u t1 then
 									goto .L103
 								end
 								.L104:
-								// @loc media.hydro:551
+								// @loc media.hydro:554
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
+								goto .L90
 								.L103:
-								// @loc media.hydro:553
+								// @loc media.hydro:556
 								t0 = 2
 								t0:32 := t0:32
 								r_s4 := t0
-								// @loc media.hydro:554
+								// @loc media.hydro:557
 								t0 = 1
-								mem64[stack + frame.l13] = t0
+								mem64[stack + frame.l15] = t0
 								goto .L105
 								.L102:
-								// @loc media.hydro:555
+								// @loc media.hydro:558
 								t0 = mem64[r_s0 + 24]
 								if t0 <u r_s3 then
-									// @loc media.hydro:556
+									// @loc media.hydro:559
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
 								.L105:
-								// @loc media.hydro:559
-								addr_stack @t0, frame.l17
+								// @loc media.hydro:562
+								addr_stack @t0, frame.l19
 								mem64[stack + frame.e0] = t0
 								t0 = mem64[r_s0]
 								t1 = mem64[stack + frame.e0]
@@ -3976,26 +4001,26 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								t1 += 76
 								mem32[t1] = t0
-								// @loc media.hydro:573
+								// @loc media.hydro:576
 								a0 := r_s2
-								addr_stack @t0, frame.l17
+								addr_stack @t0, frame.l19
 								a1 := t0
 								invoke dispatch_decode
 								t0 := r0
 								t0 = sext32(t0)
-								mem64[stack + frame.l18] = t0
-								// @loc media.hydro:574
+								mem64[stack + frame.l20] = t0
+								// @loc media.hydro:577
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
-								t0 = mem64[stack + frame.l18]
+								t0 = mem64[stack + frame.l20]
 								if t0 ~= t1 then
-									// @loc media.hydro:575
-									t0 = mem64[stack + frame.l18]
+									// @loc media.hydro:578
+									t0 = mem64[stack + frame.l20]
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
-								// @loc media.hydro:577
+								// @loc media.hydro:580
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0 + 24]
 								if t0 == 0 then
@@ -4005,23 +4030,23 @@ contract _hydro_cb_45
 									t0 := r_s2
 									mem32[t1] = t0
 								end
-								// @loc media.hydro:580
+								// @loc media.hydro:583
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
 								r_s3 := t0
-								// @loc media.hydro:581
+								// @loc media.hydro:584
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0 + 4]
 								r_s4 := t0
-								// @loc media.hydro:582
+								// @loc media.hydro:585
 								t0 := r_s3
 								a0 := t0
 								t0 := r_s4
 								a1 := t0
 								invoke safe_mul_u64
 								r_s2 := r0
-								mem64[stack + frame.l22] = r1
-								// @loc media.hydro:583
+								mem64[stack + frame.l24] = r1
+								// @loc media.hydro:586
 								t0 := r1
 								if t0 == 0 then
 									goto .L107
@@ -4033,46 +4058,46 @@ contract _hydro_cb_45
 									goto .L106
 								end
 								.L107:
-								// @loc media.hydro:584
+								// @loc media.hydro:587
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
+								goto .L90
 								.L106:
-								// @loc media.hydro:586
+								// @loc media.hydro:589
 								t0 = 4
-								mem64[stack + frame.l23] = t0
-								// @loc media.hydro:587
-								t0 = mem64[stack + frame.l13]
+								mem64[stack + frame.l25] = t0
+								// @loc media.hydro:590
+								t0 = mem64[stack + frame.l15]
 								if t0 ~= 0 then
 									t0 = 3
-									mem64[stack + frame.l23] = t0
+									mem64[stack + frame.l25] = t0
 								end
-								// @loc media.hydro:588
+								// @loc media.hydro:591
 								a0 := r_s2
-								t0 = mem64[stack + frame.l23]
+								t0 = mem64[stack + frame.l25]
 								a1 := t0
 								invoke safe_mul_u64
-								mem64[stack + frame.l24] = r0
-								mem64[stack + frame.l25] = r1
-								// @loc media.hydro:589
+								mem64[stack + frame.l26] = r0
+								mem64[stack + frame.l27] = r1
+								// @loc media.hydro:592
 								t0 := r1
 								if t0 == 0 then
 									goto .L109
 								end
 								t0 = mem64[r_s0 + 24]
-								t1 = mem64[stack + frame.l24]
+								t1 = mem64[stack + frame.l26]
 								if t0 >=u t1 then
 									goto .L108
 								end
 								.L109:
-								// @loc media.hydro:590
+								// @loc media.hydro:593
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
+								goto .L90
 								.L108:
-								// @loc media.hydro:594
+								// @loc media.hydro:597
 								t0 = mem32[r_s0 + 76]
 								mem64[stack + frame.e0] = t0
 								t0 = 1
@@ -4093,36 +4118,36 @@ contract _hydro_cb_45
 								if t0 >u 8 then
 									goto .L110
 								end
-								// @loc media.hydro:595
+								// @loc media.hydro:598
 								t0 = mem64[r_s0 + 32]
 								if t0 == 0 then
 									goto .L112
 								end
 								t0 = mem64[r_s0 + 40]
-								t1 = mem64[stack + frame.l24]
+								t1 = mem64[stack + frame.l26]
 								if t0 >=u t1 then
 									goto .L111
 								end
 								.L112:
-								// @loc media.hydro:596
+								// @loc media.hydro:599
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L91
+								goto .L90
 								.L111:
-								// @loc media.hydro:598
+								// @loc media.hydro:601
 								t0 := r_s3
-								mem32[stack + frame.l26] = t0
-								// @loc media.hydro:599
+								mem32[stack + frame.l28] = t0
+								// @loc media.hydro:602
 								t0 := r_s4
-								mem32[stack + frame.l27] = t0
-								// @loc media.hydro:600
-								addr_stack @t0, frame.l28
+								mem32[stack + frame.l29] = t0
+								// @loc media.hydro:603
+								addr_stack @t0, frame.l30
 								mem64[stack + frame.e0] = t0
 								t0 = mem64[r_s0 + 16]
 								t1 = mem64[stack + frame.e0]
 								mem64[t1] = t0
-								t0 = mem64[stack + frame.l24]
+								t0 = mem64[stack + frame.l26]
 								t1 = mem64[stack + frame.e0]
 								t1 += 8
 								mem64[t1] = t0
@@ -4134,11 +4159,11 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								t1 += 24
 								mem64[t1] = t0
-								addr_stack @t0, frame.l26
+								addr_stack @t0, frame.l28
 								t1 = mem64[stack + frame.e0]
 								t1 += 32
 								mem64[t1] = t0
-								addr_stack @t0, frame.l27
+								addr_stack @t0, frame.l29
 								t1 = mem64[stack + frame.e0]
 								t1 += 40
 								mem64[t1] = t0
@@ -4150,7 +4175,7 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								t1 += 52
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l23]
+								t0 = mem64[stack + frame.l25]
 								t1 = mem64[stack + frame.e0]
 								t1 += 56
 								mem32[t1] = t0
@@ -4159,45 +4184,45 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								t1 += 60
 								mem32[t1] = t0
-								// @loc media.hydro:612
-								addr_stack @t0, frame.l28
+								// @loc media.hydro:615
+								addr_stack @t0, frame.l30
 								a0 := t0
 								invoke px.apply_orientation
 								t0 := r0
 								t0 = sext32(t0)
-								mem64[stack + frame.l29] = t0
-								// @loc media.hydro:613
+								mem64[stack + frame.l31] = t0
+								// @loc media.hydro:616
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
-								t0 = mem64[stack + frame.l29]
+								t0 = mem64[stack + frame.l31]
 								if t0 ~= t1 then
-									// @loc media.hydro:614
-									t0 = mem64[stack + frame.l29]
+									// @loc media.hydro:617
+									t0 = mem64[stack + frame.l31]
 									r0 := t0
-									goto .L91
+									goto .L90
 								end
-								// @loc media.hydro:616
+								// @loc media.hydro:619
 								t0 = mem64[r_s0 + 16]
 								a0 := t0
 								t0 = mem64[r_s0 + 32]
 								a1 := t0
-								t0 = mem64[stack + frame.l24]
+								t0 = mem64[stack + frame.l26]
 								a2 := t0
 								invoke smem.copy
 								t0 := r0
-								// @loc media.hydro:617
+								// @loc media.hydro:620
 								addr_stack @t0, frame.l4
 								t1 := t0
-								t0 = mem32[stack + frame.l26]
+								t0 = mem32[stack + frame.l28]
 								mem32[t1] = t0
-								// @loc media.hydro:618
+								// @loc media.hydro:621
 								addr_stack @t0, frame.l4
 								t0 += 4
 								t1 := t0
-								t0 = mem32[stack + frame.l27]
+								t0 = mem32[stack + frame.l29]
 								mem32[t1] = t0
-								// @loc media.hydro:619
+								// @loc media.hydro:622
 								addr_stack @t0, frame.l4
 								t0 += 38
 								mem64[stack + frame.e0] = t0
@@ -4206,10 +4231,10 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								mem8[t1] = t0
 								.L110:
-								// @loc media.hydro:622
-								t0 = mem64[stack + frame.l13]
+								// @loc media.hydro:625
+								t0 = mem64[stack + frame.l15]
 								if t0 ~= 0 then
-									// @loc media.hydro:623
+									// @loc media.hydro:626
 									addr_stack @t0, frame.l4
 									t0 += 28
 									mem64[stack + frame.e0] = t0
@@ -4217,7 +4242,7 @@ contract _hydro_cb_45
 									t0:32 := t0:32
 									t1 = mem64[stack + frame.e0]
 									mem32[t1] = t0
-									// @loc media.hydro:624
+									// @loc media.hydro:627
 									addr_stack @t0, frame.l4
 									t0 += 39
 									mem64[stack + frame.e0] = t0
@@ -4232,7 +4257,7 @@ contract _hydro_cb_45
 									t0 &= t1
 									t1 = mem64[stack + frame.e0]
 									mem8[t1] = t0
-									// @loc media.hydro:625
+									// @loc media.hydro:628
 									addr_stack @t0, frame.l4
 									t0 += 56
 									mem64[stack + frame.e0] = t0
@@ -4242,7 +4267,7 @@ contract _hydro_cb_45
 									t1 = mem64[stack + frame.e0]
 									mem64[t1] = t0
 								else
-									// @loc media.hydro:627
+									// @loc media.hydro:630
 									t0 = mem32[r_s0 + 76]
 									mem64[stack + frame.e0] = t0
 									t0 = 4
@@ -4274,16 +4299,16 @@ contract _hydro_cb_45
 									end
 									.L113:
 									r_s3 := t0
-									// @loc media.hydro:628
+									// @loc media.hydro:631
 									t0 = mem64[r_s0 + 16]
 									a0 := t0
 									a1 := r_s2
 									a2 := r_s1
 									a3 := r_s3
 									invoke convert_rgba_inplace
-									// @loc media.hydro:629
+									// @loc media.hydro:632
 									if r_s1 == 100 then
-										// @loc media.hydro:630
+										// @loc media.hydro:633
 										addr_stack @t0, frame.l4
 										t0 += 28
 										mem64[stack + frame.e0] = t0
@@ -4291,7 +4316,7 @@ contract _hydro_cb_45
 										t0:32 := t0:32
 										t1 = mem64[stack + frame.e0]
 										mem32[t1] = t0
-										// @loc media.hydro:631
+										// @loc media.hydro:634
 										addr_stack @t0, frame.l4
 										t0 += 39
 										mem64[stack + frame.e0] = t0
@@ -4304,7 +4329,7 @@ contract _hydro_cb_45
 										t0 |= t1
 										t1 = mem64[stack + frame.e0]
 										mem8[t1] = t0
-										// @loc media.hydro:632
+										// @loc media.hydro:635
 										addr_stack @t0, frame.l4
 										t0 += 56
 										mem64[stack + frame.e0] = t0
@@ -4313,11 +4338,11 @@ contract _hydro_cb_45
 										t1 = mem64[stack + frame.e0]
 										mem64[t1] = t0
 									else
-										// @loc media.hydro:633
+										// @loc media.hydro:636
 										t0 = 3
 										t0:32 := t0:32
 										if r_s1 == t0 then
-											// @loc media.hydro:634
+											// @loc media.hydro:637
 											addr_stack @t0, frame.l4
 											t0 += 28
 											mem64[stack + frame.e0] = t0
@@ -4325,7 +4350,7 @@ contract _hydro_cb_45
 											t0:32 := t0:32
 											t1 = mem64[stack + frame.e0]
 											mem32[t1] = t0
-											// @loc media.hydro:635
+											// @loc media.hydro:638
 											if r_s3 ~= 0 then
 												addr_stack @t0, frame.l4
 												t0 += 39
@@ -4340,7 +4365,7 @@ contract _hydro_cb_45
 												t1 = mem64[stack + frame.e0]
 												mem8[t1] = t0
 											end
-											// @loc media.hydro:636
+											// @loc media.hydro:639
 											addr_stack @t0, frame.l4
 											t0 += 56
 											mem64[stack + frame.e0] = t0
@@ -4349,11 +4374,11 @@ contract _hydro_cb_45
 											t1 = mem64[stack + frame.e0]
 											mem64[t1] = t0
 										else
-											// @loc media.hydro:637
+											// @loc media.hydro:640
 											t0 = 2
 											t0:32 := t0:32
 											if r_s1 == t0 then
-												// @loc media.hydro:638
+												// @loc media.hydro:641
 												addr_stack @t0, frame.l4
 												t0 += 28
 												mem64[stack + frame.e0] = t0
@@ -4361,7 +4386,7 @@ contract _hydro_cb_45
 												t0:32 := t0:32
 												t1 = mem64[stack + frame.e0]
 												mem32[t1] = t0
-												// @loc media.hydro:639
+												// @loc media.hydro:642
 												if r_s3 ~= 0 then
 													addr_stack @t0, frame.l4
 													t0 += 39
@@ -4376,7 +4401,7 @@ contract _hydro_cb_45
 													t1 = mem64[stack + frame.e0]
 													mem8[t1] = t0
 												end
-												// @loc media.hydro:640
+												// @loc media.hydro:643
 												addr_stack @t0, frame.l4
 												t0 += 56
 												mem64[stack + frame.e0] = t0
@@ -4386,7 +4411,7 @@ contract _hydro_cb_45
 												t1 = mem64[stack + frame.e0]
 												mem64[t1] = t0
 											else
-												// @loc media.hydro:642
+												// @loc media.hydro:645
 												addr_stack @t0, frame.l4
 												t0 += 28
 												mem64[stack + frame.e0] = t0
@@ -4394,7 +4419,7 @@ contract _hydro_cb_45
 												t0:32 := t0:32
 												t1 = mem64[stack + frame.e0]
 												mem32[t1] = t0
-												// @loc media.hydro:643
+												// @loc media.hydro:646
 												if r_s3 ~= 0 then
 													addr_stack @t0, frame.l4
 													t0 += 39
@@ -4409,7 +4434,7 @@ contract _hydro_cb_45
 													t1 = mem64[stack + frame.e0]
 													mem8[t1] = t0
 												end
-												// @loc media.hydro:644
+												// @loc media.hydro:647
 												addr_stack @t0, frame.l4
 												t0 += 56
 												mem64[stack + frame.e0] = t0
@@ -4421,10 +4446,10 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:648
+								// @loc media.hydro:651
 								t0 = mem64[r_s0 + 48]
 								if t0 ~= 0 then
-									// @loc media.hydro:649
+									// @loc media.hydro:652
 									t0 = mem64[r_s0 + 48]
 									mem64[stack + frame.e0] = t0
 									addr_stack @t0, frame.l4
@@ -4446,20 +4471,20 @@ contract _hydro_cb_45
 									a0 = mem64[t0 + 56]
 									mem64[t1 + 56] = a0
 								end
-								// @loc media.hydro:651
+								// @loc media.hydro:654
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L91:
+								.L90:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_image_encode_bound codec u32 media.hydro 654 1 0 0 4 7
-					// @hydro-local milotic_image_encode_bound width u32 media.hydro 654 1 1 0 4 7
-					// @hydro-local milotic_image_encode_bound height u32 media.hydro 654 1 2 0 4 7
-					// @hydro-local milotic_image_encode_bound flags u32 media.hydro 654 1 3 0 4 7
-					// @loc media.hydro:654
+					// @hydro-local milotic_image_encode_bound codec u32 media.hydro 657 1 0 0 4 7
+					// @hydro-local milotic_image_encode_bound width u32 media.hydro 657 1 1 0 4 7
+					// @hydro-local milotic_image_encode_bound height u32 media.hydro 657 1 2 0 4 7
+					// @hydro-local milotic_image_encode_bound flags u32 media.hydro 657 1 3 0 4 7
+					// @loc media.hydro:657
 					align 4
 					milotic_image_encode_bound:
 						do
@@ -4472,7 +4497,7 @@ contract _hydro_cb_45
 								r_s1:32 := a1:32
 								r_s2:32 := a2:32
 								r_s3:32 := a3:32
-								// @loc media.hydro:655
+								// @loc media.hydro:658
 								if r_s1 == 0 then
 									goto .L116
 								end
@@ -4483,11 +4508,11 @@ contract _hydro_cb_45
 								r0 = 0
 								goto .L114
 								.L115:
-								// @loc media.hydro:656
+								// @loc media.hydro:659
 								t0 = 1
 								t0:32 := t0:32
 								if r_s0 == t0 then
-									// @loc media.hydro:657
+									// @loc media.hydro:660
 									a0 := r_s1
 									a1 := r_s2
 									a2 := r_s3
@@ -4496,11 +4521,11 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L114
 								else
-									// @loc media.hydro:658
+									// @loc media.hydro:661
 									t0 = 2
 									t0:32 := t0:32
 									if r_s0 == t0 then
-										// @loc media.hydro:659
+										// @loc media.hydro:662
 										a0 := r_s1
 										a1 := r_s2
 										a2 := r_s3
@@ -4509,11 +4534,11 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L114
 									else
-										// @loc media.hydro:660
+										// @loc media.hydro:663
 										t0 = 6
 										t0:32 := t0:32
 										if r_s0 == t0 then
-											// @loc media.hydro:661
+											// @loc media.hydro:664
 											a0 := r_s1
 											a1 := r_s2
 											a2 := r_s3
@@ -4522,11 +4547,11 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L114
 										else
-											// @loc media.hydro:662
+											// @loc media.hydro:665
 											t0 = 3
 											t0:32 := t0:32
 											if r_s0 == t0 then
-												// @loc media.hydro:663
+												// @loc media.hydro:666
 												a0 := r_s1
 												a1 := r_s2
 												a2 := r_s3
@@ -4535,11 +4560,11 @@ contract _hydro_cb_45
 												r0 := t0
 												goto .L114
 											else
-												// @loc media.hydro:664
+												// @loc media.hydro:667
 												t0 = 5
 												t0:32 := t0:32
 												if r_s0 == t0 then
-													// @loc media.hydro:665
+													// @loc media.hydro:668
 													a0 := r_s1
 													a1 := r_s2
 													a2 := r_s3
@@ -4548,11 +4573,11 @@ contract _hydro_cb_45
 													r0 := t0
 													goto .L114
 												else
-													// @loc media.hydro:666
+													// @loc media.hydro:669
 													t0 = 4
 													t0:32 := t0:32
 													if r_s0 == t0 then
-														// @loc media.hydro:667
+														// @loc media.hydro:670
 														a0 := r_s1
 														a1 := r_s2
 														a2 := r_s3
@@ -4561,7 +4586,7 @@ contract _hydro_cb_45
 														r0 := t0
 														goto .L114
 													else
-														// @loc media.hydro:668
+														// @loc media.hydro:671
 														t0 = 11
 														t0:32 := t0:32
 														if r_s0 == t0 then
@@ -4573,7 +4598,7 @@ contract _hydro_cb_45
 															goto .L117
 														end
 														.L118:
-														// @loc media.hydro:669
+														// @loc media.hydro:672
 														a0 := r_s1
 														a1 := r_s2
 														a2 := r_s3
@@ -4583,11 +4608,11 @@ contract _hydro_cb_45
 														goto .L114
 														goto .L119
 														.L117:
-														// @loc media.hydro:670
+														// @loc media.hydro:673
 														t0 = 7
 														t0:32 := t0:32
 														if r_s0 == t0 then
-															// @loc media.hydro:671
+															// @loc media.hydro:674
 															a0 := r_s1
 															a1 := r_s2
 															a2 := r_s3
@@ -4596,7 +4621,7 @@ contract _hydro_cb_45
 															r0 := t0
 															goto .L114
 														else
-															// @loc media.hydro:672
+															// @loc media.hydro:675
 															t0 = 8
 															t0:32 := t0:32
 															if r_s0 == t0 then
@@ -4608,7 +4633,7 @@ contract _hydro_cb_45
 																goto .L120
 															end
 															.L121:
-															// @loc media.hydro:673
+															// @loc media.hydro:676
 															a0 := r_s1
 															a1 := r_s2
 															a2 := r_s3
@@ -4625,17 +4650,17 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:675
+								// @loc media.hydro:678
 								r0 = 0
 								.L114:
 							end
 							ret
 						end
 
-					// @hydro-local codec_encode_scratch codec u32 media.hydro 678 1 0 0 4 7
-					// @hydro-local codec_encode_scratch width u32 media.hydro 678 1 1 0 4 7
-					// @hydro-local codec_encode_scratch height u32 media.hydro 678 1 2 0 4 7
-					// @loc media.hydro:678
+					// @hydro-local codec_encode_scratch codec u32 media.hydro 681 1 0 0 4 7
+					// @hydro-local codec_encode_scratch width u32 media.hydro 681 1 1 0 4 7
+					// @hydro-local codec_encode_scratch height u32 media.hydro 681 1 2 0 4 7
+					// @loc media.hydro:681
 					align 4
 					codec_encode_scratch:
 						do
@@ -4647,11 +4672,11 @@ contract _hydro_cb_45
 								r_s0:32 := a0:32
 								r_s1:32 := a1:32
 								r_s2:32 := a2:32
-								// @loc media.hydro:679
+								// @loc media.hydro:682
 								t0 = 1
 								t0:32 := t0:32
 								if r_s0 == t0 then
-									// @loc media.hydro:680
+									// @loc media.hydro:683
 									a0 := r_s1
 									a1 := r_s2
 									t0 = 1
@@ -4662,11 +4687,11 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L122
 								else
-									// @loc media.hydro:681
+									// @loc media.hydro:684
 									t0 = 6
 									t0:32 := t0:32
 									if r_s0 == t0 then
-										// @loc media.hydro:682
+										// @loc media.hydro:685
 										a0 := r_s1
 										a1 := r_s2
 										invoke webp.encode_scratch_size
@@ -4674,11 +4699,11 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L122
 									else
-										// @loc media.hydro:683
+										// @loc media.hydro:686
 										t0 = 5
 										t0:32 := t0:32
 										if r_s0 == t0 then
-											// @loc media.hydro:684
+											// @loc media.hydro:687
 											a0 := r_s1
 											a1 := r_s2
 											invoke gif.encode_scratch_size
@@ -4688,26 +4713,26 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:686
+								// @loc media.hydro:689
 								r0 = 0
 								.L122:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_image_encode_scratch codec u32 media.hydro 689 1 3 0 4 7
-					// @hydro-local milotic_image_encode_scratch width u32 media.hydro 689 1 0 0 4 7
-					// @hydro-local milotic_image_encode_scratch height u32 media.hydro 689 1 1 0 4 7
-					// @hydro-local milotic_image_encode_scratch src_format u32 media.hydro 689 1 2 0 4 7
-					// @hydro-local milotic_image_encode_scratch base u64 media.hydro 691 1 4 0 8 6
-					// @hydro-local milotic_image_encode_scratch extra u64 media.hydro 692 1 3 0 8 6
-					// @hydro-local milotic_image_encode_scratch rgba_sz u64 media.hydro 694 1 0 0 8 6
-					// @hydro-local milotic_image_encode_scratch ok1 bool media.hydro 694 1 1 0 1 6
-					// @hydro-local milotic_image_encode_scratch aligned u64 media.hydro 696 1 0 0 8 6
-					// @hydro-local milotic_image_encode_scratch ok2 bool media.hydro 696 1 1 0 1 6
-					// @hydro-local milotic_image_encode_scratch total u64 media.hydro 700 1 0 0 8 6
-					// @hydro-local milotic_image_encode_scratch ok3 bool media.hydro 700 1 1 0 1 6
-					// @loc media.hydro:689
+					// @hydro-local milotic_image_encode_scratch codec u32 media.hydro 692 1 3 0 4 7
+					// @hydro-local milotic_image_encode_scratch width u32 media.hydro 692 1 0 0 4 7
+					// @hydro-local milotic_image_encode_scratch height u32 media.hydro 692 1 1 0 4 7
+					// @hydro-local milotic_image_encode_scratch src_format u32 media.hydro 692 1 2 0 4 7
+					// @hydro-local milotic_image_encode_scratch base u64 media.hydro 694 1 4 0 8 6
+					// @hydro-local milotic_image_encode_scratch extra u64 media.hydro 695 1 3 0 8 6
+					// @hydro-local milotic_image_encode_scratch rgba_sz u64 media.hydro 697 1 0 0 8 6
+					// @hydro-local milotic_image_encode_scratch ok1 bool media.hydro 697 1 1 0 1 6
+					// @hydro-local milotic_image_encode_scratch aligned u64 media.hydro 699 1 0 0 8 6
+					// @hydro-local milotic_image_encode_scratch ok2 bool media.hydro 699 1 1 0 1 6
+					// @hydro-local milotic_image_encode_scratch total u64 media.hydro 703 1 0 0 8 6
+					// @hydro-local milotic_image_encode_scratch ok3 bool media.hydro 703 1 1 0 1 6
+					// @loc media.hydro:692
 					align 4
 					milotic_image_encode_scratch:
 						do
@@ -4720,7 +4745,7 @@ contract _hydro_cb_45
 								r_s0:32 := a1:32
 								r_s1:32 := a2:32
 								r_s2:32 := a3:32
-								// @loc media.hydro:690
+								// @loc media.hydro:693
 								if r_s0 == 0 then
 									goto .L125
 								end
@@ -4731,16 +4756,16 @@ contract _hydro_cb_45
 								r0 = 0
 								goto .L123
 								.L124:
-								// @loc media.hydro:691
+								// @loc media.hydro:694
 								a0 := r_s3
 								a1 := r_s0
 								a2 := r_s1
 								invoke codec_encode_scratch
 								t0 := r0
 								r_s4 := t0
-								// @loc media.hydro:692
+								// @loc media.hydro:695
 								r_s3 = 0
-								// @loc media.hydro:693
+								// @loc media.hydro:696
 								t0 = 3
 								t0:32 := t0:32
 								if r_s2 == t0 then
@@ -4750,56 +4775,56 @@ contract _hydro_cb_45
 									goto .L126
 								end
 								.L127:
-								// @loc media.hydro:694
+								// @loc media.hydro:697
 								a0 := r_s0
 								a1 := r_s1
 								invoke safe_rgba_bytes
 								r_s0 := r0
 								r_s1 := r1
-								// @loc media.hydro:695
+								// @loc media.hydro:698
 								if r_s1 ~= 0 then
 									goto .L128
 								end
 								r0 = 0
 								goto .L123
 								.L128:
-								// @loc media.hydro:696
+								// @loc media.hydro:699
 								a0 := r_s0
 								invoke align16_checked
 								r_s0 := r0
 								r_s1 := r1
-								// @loc media.hydro:697
+								// @loc media.hydro:700
 								if r_s1 ~= 0 then
 									goto .L129
 								end
 								r0 = 0
 								goto .L123
 								.L129:
-								// @loc media.hydro:698
+								// @loc media.hydro:701
 								r_s3 := r_s0
 								.L126:
-								// @loc media.hydro:700
+								// @loc media.hydro:703
 								a0 := r_s3
 								a1 := r_s4
 								invoke safe_add_u64
 								r_s0 := r0
 								r_s1 := r1
-								// @loc media.hydro:701
+								// @loc media.hydro:704
 								if r_s1 ~= 0 then
 									goto .L130
 								end
 								r0 = 0
 								goto .L123
 								.L130:
-								// @loc media.hydro:702
+								// @loc media.hydro:705
 								r0 := r_s0
 								.L123:
 							end
 							ret
 						end
 
-					// @hydro-local is_supported_encode_codec codec u32 media.hydro 705 2 0 0 4 7
-					// @loc media.hydro:705
+					// @hydro-local is_supported_encode_codec codec u32 media.hydro 708 2 0 0 4 7
+					// @loc media.hydro:708
 					align 4
 					is_supported_encode_codec:
 						do
@@ -4808,7 +4833,7 @@ contract _hydro_cb_45
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s5 @ abi.arg0
 							r_s5:32 := a0:32
-							// @loc media.hydro:706
+							// @loc media.hydro:709
 							t0 = 1
 							t0:32 := t0:32
 							t1 := t0
@@ -4986,32 +5011,32 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_encode codec u32 media.hydro 719 0 0 24 4 3
-					// @hydro-local milotic_image_encode desc const*it.EncodeDesc media.hydro 719 0 0 32 8 3
-					// @hydro-local milotic_image_encode fmt u32 media.hydro 733 1 0 0 4 6
-					// @hydro-local milotic_image_encode src_bpp u32 media.hydro 743 1 1 0 4 6
-					// @hydro-local milotic_image_encode row_bytes u64 media.hydro 745 1 1 0 8 6
-					// @hydro-local milotic_image_encode ok_rb bool media.hydro 745 1 2 0 1 6
-					// @hydro-local milotic_image_encode src_stride u64 media.hydro 749 0 0 40 8 2
-					// @hydro-local milotic_image_encode ed it.EncodeDesc media.hydro 756 0 0 120 80 2
-					// @hydro-local milotic_image_encode rgba_sz u64 media.hydro 763 1 1 0 8 6
-					// @hydro-local milotic_image_encode ok1 bool media.hydro 763 1 2 0 1 6
-					// @hydro-local milotic_image_encode conv_off u64 media.hydro 765 0 0 48 8 2
-					// @hydro-local milotic_image_encode ok2 bool media.hydro 765 1 1 0 1 6
-					// @hydro-local milotic_image_encode tmp *u8 media.hydro 770 0 0 56 8 2
-					// @hydro-local milotic_image_encode is_pm bool media.hydro 771 0 0 64 1 2
-					// @hydro-local milotic_image_encode w64 u64 media.hydro 772 0 0 72 8 2
-					// @hydro-local milotic_image_encode h64 u64 media.hydro 773 0 0 80 8 2
-					// @hydro-local milotic_image_encode y u64 media.hydro 774 0 0 88 8 0
-					// @hydro-local milotic_image_encode srow const*u8 media.hydro 775 1 3 0 8 6
-					// @hydro-local milotic_image_encode drow *u8 media.hydro 776 1 1 0 8 6
-					// @hydro-local milotic_image_encode x u64 media.hydro 777 1 4 0 8 4
-					// @hydro-local milotic_image_encode o u64 media.hydro 778 1 0 0 8 6
-					// @hydro-local milotic_image_encode b u32 media.hydro 779 0 0 96 4 2
-					// @hydro-local milotic_image_encode g u32 media.hydro 780 0 0 104 4 2
-					// @hydro-local milotic_image_encode r u32 media.hydro 781 0 0 112 4 2
-					// @hydro-local milotic_image_encode a u32 media.hydro 782 1 2 0 4 6
-					// @loc media.hydro:719
+					// @hydro-local milotic_image_encode codec u32 media.hydro 722 0 0 24 4 3
+					// @hydro-local milotic_image_encode desc const*it.EncodeDesc media.hydro 722 0 0 32 8 3
+					// @hydro-local milotic_image_encode fmt u32 media.hydro 736 1 0 0 4 6
+					// @hydro-local milotic_image_encode src_bpp u32 media.hydro 746 1 1 0 4 6
+					// @hydro-local milotic_image_encode row_bytes u64 media.hydro 748 1 1 0 8 6
+					// @hydro-local milotic_image_encode ok_rb bool media.hydro 748 1 2 0 1 6
+					// @hydro-local milotic_image_encode src_stride u64 media.hydro 752 0 0 40 8 2
+					// @hydro-local milotic_image_encode ed it.EncodeDesc media.hydro 759 0 0 120 80 2
+					// @hydro-local milotic_image_encode rgba_sz u64 media.hydro 766 1 1 0 8 6
+					// @hydro-local milotic_image_encode ok1 bool media.hydro 766 1 2 0 1 6
+					// @hydro-local milotic_image_encode conv_off u64 media.hydro 768 0 0 48 8 2
+					// @hydro-local milotic_image_encode ok2 bool media.hydro 768 1 1 0 1 6
+					// @hydro-local milotic_image_encode tmp *u8 media.hydro 773 0 0 56 8 2
+					// @hydro-local milotic_image_encode is_pm bool media.hydro 774 0 0 64 1 2
+					// @hydro-local milotic_image_encode w64 u64 media.hydro 775 0 0 72 8 2
+					// @hydro-local milotic_image_encode h64 u64 media.hydro 776 0 0 80 8 2
+					// @hydro-local milotic_image_encode y u64 media.hydro 777 0 0 88 8 0
+					// @hydro-local milotic_image_encode srow const*u8 media.hydro 778 1 3 0 8 6
+					// @hydro-local milotic_image_encode drow *u8 media.hydro 779 1 1 0 8 6
+					// @hydro-local milotic_image_encode x u64 media.hydro 780 1 4 0 8 4
+					// @hydro-local milotic_image_encode o u64 media.hydro 781 1 0 0 8 6
+					// @hydro-local milotic_image_encode b u32 media.hydro 782 0 0 96 4 2
+					// @hydro-local milotic_image_encode g u32 media.hydro 783 0 0 104 4 2
+					// @hydro-local milotic_image_encode r u32 media.hydro 784 0 0 112 4 2
+					// @hydro-local milotic_image_encode a u32 media.hydro 785 1 2 0 4 6
+					// @loc media.hydro:722
 					align 4
 					milotic_image_encode:
 						do
@@ -5023,7 +5048,7 @@ contract _hydro_cb_45
 								t0:32 := a0:32
 								mem64[stack + frame.l0] = t0
 								mem64[stack + frame.l1] = a1
-								// @loc media.hydro:720
+								// @loc media.hydro:723
 								t0 := a1
 								if t0 == 0 then
 									goto .L144
@@ -5034,13 +5059,13 @@ contract _hydro_cb_45
 									goto .L143
 								end
 								.L144:
-								// @loc media.hydro:721
+								// @loc media.hydro:724
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L143:
-								// @loc media.hydro:723
+								// @loc media.hydro:726
 								t0 = mem64[stack + frame.l1]
 								t0 = mem64[t0 + 40]
 								mem64[stack + frame.e0] = t0
@@ -5051,7 +5076,7 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = 0
 								mem64[t1] = t0
-								// @loc media.hydro:724
+								// @loc media.hydro:727
 								t0 = mem64[stack + frame.l1]
 								t0 = mem64[t0]
 								if t0 == 0 then
@@ -5063,26 +5088,26 @@ contract _hydro_cb_45
 									goto .L145
 								end
 								.L146:
-								// @loc media.hydro:725
+								// @loc media.hydro:728
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L145:
-								// @loc media.hydro:727
+								// @loc media.hydro:730
 								a0 = mem64[stack + frame.l0]
 								invoke is_supported_encode_codec
 								t0 := r0
 								if t0 ~= 0 then
 									goto .L147
 								end
-								// @loc media.hydro:728
+								// @loc media.hydro:731
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L147:
-								// @loc media.hydro:730
+								// @loc media.hydro:733
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 48]
 								if t0 == 0 then
@@ -5094,23 +5119,23 @@ contract _hydro_cb_45
 									goto .L148
 								end
 								.L149:
-								// @loc media.hydro:731
+								// @loc media.hydro:734
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L148:
-								// @loc media.hydro:733
+								// @loc media.hydro:736
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 60]
 								r_s0 := t0
-								// @loc media.hydro:734
+								// @loc media.hydro:737
 								if r_s0 == 0 then
 									t0 = 1
 									t0:32 := t0:32
 									r_s0 := t0
 								end
-								// @loc media.hydro:735
+								// @loc media.hydro:738
 								t0 = 1
 								t0:32 := t0:32
 								if r_s0 == t0 then
@@ -5129,21 +5154,21 @@ contract _hydro_cb_45
 								if r_s0 == 100 then
 									goto .L150
 								end
-								// @loc media.hydro:740
+								// @loc media.hydro:743
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L150:
-								// @loc media.hydro:743
+								// @loc media.hydro:746
 								r_s1 = 4
-								// @loc media.hydro:744
+								// @loc media.hydro:747
 								t0 = 2
 								t0:32 := t0:32
 								if r_s0 == t0 then
 									r_s1 = 3
 								end
-								// @loc media.hydro:745
+								// @loc media.hydro:748
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 48]
 								a0 := t0
@@ -5152,7 +5177,7 @@ contract _hydro_cb_45
 								invoke safe_mul_u64
 								r_s1 := r0
 								r_s2 := r1
-								// @loc media.hydro:746
+								// @loc media.hydro:749
 								if r_s2 == 0 then
 									goto .L152
 								end
@@ -5161,33 +5186,33 @@ contract _hydro_cb_45
 									goto .L151
 								end
 								.L152:
-								// @loc media.hydro:747
+								// @loc media.hydro:750
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L151:
-								// @loc media.hydro:749
+								// @loc media.hydro:752
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 56]
 								mem64[stack + frame.l6] = t0
-								// @loc media.hydro:750
+								// @loc media.hydro:753
 								if t0 == 0 then
-									// @loc media.hydro:751
+									// @loc media.hydro:754
 									t0 := r_s1
 									mem64[stack + frame.l6] = t0
 								else
-									// @loc media.hydro:752
+									// @loc media.hydro:755
 									t0 = mem64[stack + frame.l6]
 									if t0 <u r_s1 then
-										// @loc media.hydro:753
+										// @loc media.hydro:756
 										movi @t0, 18446744073709551615
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L142
 									end
 								end
-								// @loc media.hydro:756
+								// @loc media.hydro:759
 								t0 = mem64[stack + frame.l1]
 								addr_stack @t1, frame.l7
 								a1 = 80
@@ -5200,7 +5225,7 @@ contract _hydro_cb_45
 								if a1 >=u 8 then
 									goto .L153
 								end
-								// @loc media.hydro:757
+								// @loc media.hydro:760
 								addr_stack @t0, frame.l7
 								t0 = mem32[t0 + 64]
 								if t0 == 0 then
@@ -5210,13 +5235,13 @@ contract _hydro_cb_45
 									t0 = 85
 									mem32[t1] = t0
 								end
-								// @loc media.hydro:758
+								// @loc media.hydro:761
 								addr_stack @t0, frame.l7
 								t0 += 60
 								t1 := t0
 								t0 := r_s0
 								mem32[t1] = t0
-								// @loc media.hydro:759
+								// @loc media.hydro:762
 								addr_stack @t0, frame.l7
 								t0 += 56
 								mem64[stack + frame.e0] = t0
@@ -5224,7 +5249,7 @@ contract _hydro_cb_45
 								t0:32 := t0:32
 								t1 = mem64[stack + frame.e0]
 								mem32[t1] = t0
-								// @loc media.hydro:762
+								// @loc media.hydro:765
 								t0 = 3
 								t0:32 := t0:32
 								if r_s0 == t0 then
@@ -5234,7 +5259,7 @@ contract _hydro_cb_45
 									goto .L154
 								end
 								.L155:
-								// @loc media.hydro:763
+								// @loc media.hydro:766
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 48]
 								a0 := t0
@@ -5244,7 +5269,7 @@ contract _hydro_cb_45
 								invoke safe_rgba_bytes
 								r_s1 := r0
 								r_s2 := r1
-								// @loc media.hydro:764
+								// @loc media.hydro:767
 								if r_s2 ~= 0 then
 									goto .L156
 								end
@@ -5253,12 +5278,12 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L142
 								.L156:
-								// @loc media.hydro:765
+								// @loc media.hydro:768
 								a0 := r_s1
 								invoke align16_checked
 								mem64[stack + frame.l10] = r0
 								r_s1 := r1
-								// @loc media.hydro:766
+								// @loc media.hydro:769
 								if r_s1 ~= 0 then
 									goto .L157
 								end
@@ -5267,7 +5292,7 @@ contract _hydro_cb_45
 								r0 := t0
 								goto .L142
 								.L157:
-								// @loc media.hydro:767
+								// @loc media.hydro:770
 								t0 = mem64[stack + frame.l1]
 								t0 = mem64[t0 + 24]
 								if t0 == 0 then
@@ -5280,17 +5305,17 @@ contract _hydro_cb_45
 									goto .L158
 								end
 								.L159:
-								// @loc media.hydro:768
+								// @loc media.hydro:771
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L142
 								.L158:
-								// @loc media.hydro:770
+								// @loc media.hydro:773
 								t0 = mem64[stack + frame.l1]
 								t0 = mem64[t0 + 24]
 								mem64[stack + frame.l12] = t0
-								// @loc media.hydro:771
+								// @loc media.hydro:774
 								t0 := r_s0
 								t1 = 100
 								if_arch aarch64
@@ -5302,15 +5327,15 @@ contract _hydro_cb_45
 									movzx @t0:32, r10b
 								end
 								mem64[stack + frame.l13] = t0
-								// @loc media.hydro:772
+								// @loc media.hydro:775
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 48]
 								mem64[stack + frame.l14] = t0
-								// @loc media.hydro:773
+								// @loc media.hydro:776
 								t0 = mem64[stack + frame.l1]
 								t0 = mem32[t0 + 52]
 								mem64[stack + frame.l15] = t0
-								// @loc media.hydro:774
+								// @loc media.hydro:777
 								t0 = 0
 								mem64[stack + frame.l16] = t0
 								t0 = mem64[stack + frame.l15]
@@ -5321,7 +5346,7 @@ contract _hydro_cb_45
 								if t0 >=u t1 then
 									goto .L162
 								end
-								// @loc media.hydro:775
+								// @loc media.hydro:778
 								t0 = mem64[stack + frame.l1]
 								t0 = mem64[t0]
 								mem64[stack + frame.e1] = t0
@@ -5331,7 +5356,7 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e1]
 								t0 += t1
 								r_s3 := t0
-								// @loc media.hydro:776
+								// @loc media.hydro:779
 								t0 = mem64[stack + frame.l14]
 								t0 <<= 2
 								t1 := t0
@@ -5340,7 +5365,7 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.l12]
 								t0 += t1
 								r_s1 := t0
-								// @loc media.hydro:777
+								// @loc media.hydro:780
 								t0 = 0
 								r_s4 := t0
 								t0 = mem64[stack + frame.l14]
@@ -5350,33 +5375,33 @@ contract _hydro_cb_45
 								if r_s4 >=u t1 then
 									goto .L165
 								end
-								// @loc media.hydro:778
+								// @loc media.hydro:781
 								t0 := r_s4
 								t0 <<= 2
 								r_s0 := t0
-								// @loc media.hydro:779
+								// @loc media.hydro:782
 								t0 := r_s0
 								t0 = mem8[r_s3 + t0]
 								mem64[stack + frame.l21] = t0
-								// @loc media.hydro:780
+								// @loc media.hydro:783
 								t0 := r_s0
 								t0 += 1
 								t0 = mem8[r_s3 + t0]
 								mem64[stack + frame.l22] = t0
-								// @loc media.hydro:781
+								// @loc media.hydro:784
 								t0 := r_s0
 								t0 += 2
 								t0 = mem8[r_s3 + t0]
 								mem64[stack + frame.l23] = t0
-								// @loc media.hydro:782
+								// @loc media.hydro:785
 								t0 := r_s0
 								t0 += 3
 								t0 = mem8[r_s3 + t0]
 								r_s2 := t0
-								// @loc media.hydro:783
+								// @loc media.hydro:786
 								t0 = mem64[stack + frame.l13]
 								if t0 ~= 0 then
-									// @loc media.hydro:784
+									// @loc media.hydro:787
 									t0 := r_s0
 									t1 := r_s1
 									t0 += t1
@@ -5388,7 +5413,7 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e2]
 									mem8[t1] = t0
-									// @loc media.hydro:785
+									// @loc media.hydro:788
 									t0 := r_s0
 									t0 += 1
 									t1 := r_s1
@@ -5401,7 +5426,7 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e2]
 									mem8[t1] = t0
-									// @loc media.hydro:786
+									// @loc media.hydro:789
 									t0 := r_s0
 									t0 += 2
 									t1 := r_s1
@@ -5415,7 +5440,7 @@ contract _hydro_cb_45
 									t1 = mem64[stack + frame.e2]
 									mem8[t1] = t0
 								else
-									// @loc media.hydro:788
+									// @loc media.hydro:791
 									t0 := r_s0
 									t1 := r_s1
 									t0 += t1
@@ -5424,7 +5449,7 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e2]
 									mem8[t1] = t0
-									// @loc media.hydro:789
+									// @loc media.hydro:792
 									t0 := r_s0
 									t0 += 1
 									t1 := r_s1
@@ -5434,7 +5459,7 @@ contract _hydro_cb_45
 									t0 = zext8(t0)
 									t1 = mem64[stack + frame.e2]
 									mem8[t1] = t0
-									// @loc media.hydro:790
+									// @loc media.hydro:793
 									t0 := r_s0
 									t0 += 2
 									t1 := r_s1
@@ -5445,7 +5470,7 @@ contract _hydro_cb_45
 									t1 = mem64[stack + frame.e2]
 									mem8[t1] = t0
 								end
-								// @loc media.hydro:792
+								// @loc media.hydro:795
 								t0 := r_s0
 								t0 += 3
 								t1 := r_s1
@@ -5465,12 +5490,12 @@ contract _hydro_cb_45
 								mem64[stack + frame.l16] = t0
 								goto .L160
 								.L162:
-								// @loc media.hydro:795
+								// @loc media.hydro:798
 								addr_stack @t0, frame.l7
 								t1 := t0
 								t0 = mem64[stack + frame.l12]
 								mem64[t1] = t0
-								// @loc media.hydro:796
+								// @loc media.hydro:799
 								addr_stack @t0, frame.l7
 								t0 += 60
 								mem64[stack + frame.e0] = t0
@@ -5478,7 +5503,7 @@ contract _hydro_cb_45
 								t0:32 := t0:32
 								t1 = mem64[stack + frame.e0]
 								mem32[t1] = t0
-								// @loc media.hydro:797
+								// @loc media.hydro:800
 								addr_stack @t0, frame.l7
 								t0 += 56
 								mem64[stack + frame.e0] = t0
@@ -5487,7 +5512,7 @@ contract _hydro_cb_45
 								t0:32 := t0:32
 								t1 = mem64[stack + frame.e0]
 								mem32[t1] = t0
-								// @loc media.hydro:798
+								// @loc media.hydro:801
 								addr_stack @t0, frame.l7
 								t0 += 24
 								mem64[stack + frame.e0] = t0
@@ -5499,7 +5524,7 @@ contract _hydro_cb_45
 								t0 += t1
 								t1 = mem64[stack + frame.e0]
 								mem64[t1] = t0
-								// @loc media.hydro:799
+								// @loc media.hydro:802
 								addr_stack @t0, frame.l7
 								t0 += 32
 								mem64[stack + frame.e0] = t0
@@ -5510,13 +5535,13 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								mem64[t1] = t0
 								.L154:
-								// @loc media.hydro:802
+								// @loc media.hydro:805
 								t0 = 1
 								t0:32 := t0:32
 								t1 := t0
 								t0 = mem64[stack + frame.l0]
 								if t0 == t1 then
-									// @loc media.hydro:803
+									// @loc media.hydro:806
 									addr_stack @t0, frame.l7
 									a0 := t0
 									invoke png.encode
@@ -5525,13 +5550,13 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L142
 								else
-									// @loc media.hydro:804
+									// @loc media.hydro:807
 									t0 = 2
 									t0:32 := t0:32
 									t1 := t0
 									t0 = mem64[stack + frame.l0]
 									if t0 == t1 then
-										// @loc media.hydro:805
+										// @loc media.hydro:808
 										addr_stack @t0, frame.l7
 										a0 := t0
 										invoke jpeg.encode
@@ -5540,13 +5565,13 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L142
 									else
-										// @loc media.hydro:806
+										// @loc media.hydro:809
 										t0 = 6
 										t0:32 := t0:32
 										t1 := t0
 										t0 = mem64[stack + frame.l0]
 										if t0 == t1 then
-											// @loc media.hydro:807
+											// @loc media.hydro:810
 											addr_stack @t0, frame.l7
 											a0 := t0
 											invoke webp.encode
@@ -5555,13 +5580,13 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L142
 										else
-											// @loc media.hydro:808
+											// @loc media.hydro:811
 											t0 = 3
 											t0:32 := t0:32
 											t1 := t0
 											t0 = mem64[stack + frame.l0]
 											if t0 == t1 then
-												// @loc media.hydro:809
+												// @loc media.hydro:812
 												addr_stack @t0, frame.l7
 												a0 := t0
 												invoke qoi.encode
@@ -5570,13 +5595,13 @@ contract _hydro_cb_45
 												r0 := t0
 												goto .L142
 											else
-												// @loc media.hydro:810
+												// @loc media.hydro:813
 												t0 = 5
 												t0:32 := t0:32
 												t1 := t0
 												t0 = mem64[stack + frame.l0]
 												if t0 == t1 then
-													// @loc media.hydro:811
+													// @loc media.hydro:814
 													addr_stack @t0, frame.l7
 													a0 := t0
 													invoke gif.encode
@@ -5585,13 +5610,13 @@ contract _hydro_cb_45
 													r0 := t0
 													goto .L142
 												else
-													// @loc media.hydro:812
+													// @loc media.hydro:815
 													t0 = 4
 													t0:32 := t0:32
 													t1 := t0
 													t0 = mem64[stack + frame.l0]
 													if t0 == t1 then
-														// @loc media.hydro:813
+														// @loc media.hydro:816
 														addr_stack @t0, frame.l7
 														a0 := t0
 														invoke bmp.encode
@@ -5600,13 +5625,13 @@ contract _hydro_cb_45
 														r0 := t0
 														goto .L142
 													else
-														// @loc media.hydro:814
+														// @loc media.hydro:817
 														t0 = 11
 														t0:32 := t0:32
 														t1 := t0
 														t0 = mem64[stack + frame.l0]
 														if t0 == t1 then
-															// @loc media.hydro:815
+															// @loc media.hydro:818
 															addr_stack @t0, frame.l7
 															a0 := t0
 															invoke ico.encode
@@ -5615,13 +5640,13 @@ contract _hydro_cb_45
 															r0 := t0
 															goto .L142
 														else
-															// @loc media.hydro:816
+															// @loc media.hydro:819
 															t0 = 12
 															t0:32 := t0:32
 															t1 := t0
 															t0 = mem64[stack + frame.l0]
 															if t0 == t1 then
-																// @loc media.hydro:817
+																// @loc media.hydro:820
 																addr_stack @t0, frame.l7
 																a0 := t0
 																invoke ico.encode_cur
@@ -5630,13 +5655,13 @@ contract _hydro_cb_45
 																r0 := t0
 																goto .L142
 															else
-																// @loc media.hydro:818
+																// @loc media.hydro:821
 																t0 = 7
 																t0:32 := t0:32
 																t1 := t0
 																t0 = mem64[stack + frame.l0]
 																if t0 == t1 then
-																	// @loc media.hydro:819
+																	// @loc media.hydro:822
 																	addr_stack @t0, frame.l7
 																	a0 := t0
 																	invoke tga.encode
@@ -5645,7 +5670,7 @@ contract _hydro_cb_45
 																	r0 := t0
 																	goto .L142
 																else
-																	// @loc media.hydro:820
+																	// @loc media.hydro:823
 																	t0 = 8
 																	t0:32 := t0:32
 																	t1 := t0
@@ -5661,7 +5686,7 @@ contract _hydro_cb_45
 																		goto .L166
 																	end
 																	.L167:
-																	// @loc media.hydro:821
+																	// @loc media.hydro:824
 																	addr_stack @t0, frame.l7
 																	a0 := t0
 																	invoke pnm.encode
@@ -5679,7 +5704,7 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:823
+								// @loc media.hydro:826
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
@@ -5688,8 +5713,8 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_composite_frame desc const*px.CompositeDesc media.hydro 826 1 0 0 8 7
-					// @loc media.hydro:826
+					// @hydro-local milotic_image_composite_frame desc const*px.CompositeDesc media.hydro 829 1 0 0 8 7
+					// @loc media.hydro:829
 					align 4
 					milotic_image_composite_frame:
 						do
@@ -5699,7 +5724,7 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0
 							frame save abi.lr, abi.s0, align 16
 								r_s0 := a0
-								// @loc media.hydro:827
+								// @loc media.hydro:830
 								t0 := r_s0
 								if t0 == 0 then
 									movi @t0, 18446744073709551615
@@ -5707,7 +5732,7 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L168
 								end
-								// @loc media.hydro:828
+								// @loc media.hydro:831
 								a0 := r_s0
 								invoke px.composite_frame
 								t0 := r0
@@ -5718,8 +5743,8 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_dispose_frame desc const*px.CompositeDesc media.hydro 831 1 0 0 8 7
-					// @loc media.hydro:831
+					// @hydro-local milotic_image_dispose_frame desc const*px.CompositeDesc media.hydro 834 1 0 0 8 7
+					// @loc media.hydro:834
 					align 4
 					milotic_image_dispose_frame:
 						do
@@ -5729,7 +5754,7 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0
 							frame save abi.lr, abi.s0, align 16
 								r_s0 := a0
-								// @loc media.hydro:832
+								// @loc media.hydro:835
 								t0 := r_s0
 								if t0 == 0 then
 									movi @t0, 18446744073709551615
@@ -5737,7 +5762,7 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L169
 								end
-								// @loc media.hydro:833
+								// @loc media.hydro:836
 								a0 := r_s0
 								invoke px.dispose_frame
 								t0 := r0
@@ -5748,13 +5773,13 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_to_cursor info const*it.ImageInfo media.hydro 836 2 0 0 8 7
-					// @hydro-local milotic_image_to_cursor premul_argb const*u32 media.hydro 836 2 1 0 8 7
-					// @hydro-local milotic_image_to_cursor cursor_id u32 media.hydro 836 2 2 0 4 7
-					// @hydro-local milotic_image_to_cursor out_cursor *capi.MiloticCursorImage media.hydro 836 2 3 0 8 7
-					// @hydro-local milotic_image_to_cursor hx i32 media.hydro 843 0 0 0 4 2
-					// @hydro-local milotic_image_to_cursor hy i32 media.hydro 844 0 0 8 4 2
-					// @loc media.hydro:836
+					// @hydro-local milotic_image_to_cursor info const*it.ImageInfo media.hydro 839 2 0 0 8 7
+					// @hydro-local milotic_image_to_cursor premul_argb const*u32 media.hydro 839 2 1 0 8 7
+					// @hydro-local milotic_image_to_cursor cursor_id u32 media.hydro 839 2 2 0 4 7
+					// @hydro-local milotic_image_to_cursor out_cursor *capi.MiloticCursorImage media.hydro 839 2 3 0 8 7
+					// @hydro-local milotic_image_to_cursor hx i32 media.hydro 846 0 0 0 4 2
+					// @hydro-local milotic_image_to_cursor hy i32 media.hydro 847 0 0 8 4 2
+					// @loc media.hydro:839
 					align 4
 					milotic_image_to_cursor:
 						do
@@ -5764,7 +5789,7 @@ contract _hydro_cb_45
 							let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 							frame locals(l4: u64, l5: u64), align 16
 								r_s7:32 := a2:32
-								// @loc media.hydro:837
+								// @loc media.hydro:840
 								t0 := r_s5
 								if t0 == 0 then
 									goto .L172
@@ -5778,13 +5803,13 @@ contract _hydro_cb_45
 									goto .L171
 								end
 								.L172:
-								// @loc media.hydro:838
+								// @loc media.hydro:841
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L170
 								.L171:
-								// @loc media.hydro:840
+								// @loc media.hydro:843
 								t0 = mem32[r_s5]
 								if t0 == 0 then
 									goto .L174
@@ -5794,19 +5819,19 @@ contract _hydro_cb_45
 									goto .L173
 								end
 								.L174:
-								// @loc media.hydro:841
+								// @loc media.hydro:844
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L170
 								.L173:
-								// @loc media.hydro:843
+								// @loc media.hydro:846
 								t0 = mem16[r_s5 + 44]
 								mem64[stack + frame.l4] = t0
-								// @loc media.hydro:844
+								// @loc media.hydro:847
 								t0 = mem16[r_s5 + 46]
 								mem64[stack + frame.l5] = t0
-								// @loc media.hydro:845
+								// @loc media.hydro:848
 								t0 = mem32[r_s5]
 								t0 = sext32(t0)
 								t1 := t0
@@ -5815,7 +5840,7 @@ contract _hydro_cb_45
 									t0 = 0
 									mem64[stack + frame.l4] = t0
 								end
-								// @loc media.hydro:846
+								// @loc media.hydro:849
 								t0 = mem32[r_s5 + 4]
 								t0 = sext32(t0)
 								t1 := t0
@@ -5824,28 +5849,28 @@ contract _hydro_cb_45
 									t0 = 0
 									mem64[stack + frame.l5] = t0
 								end
-								// @loc media.hydro:847
+								// @loc media.hydro:850
 								t0 := r_s6
 								mem64[r_s8] = t0
-								// @loc media.hydro:848
+								// @loc media.hydro:851
 								t0 = mem32[r_s5]
 								mem32[r_s8 + 8] = t0
-								// @loc media.hydro:849
+								// @loc media.hydro:852
 								t0 = mem32[r_s5 + 4]
 								mem32[r_s8 + 12] = t0
-								// @loc media.hydro:850
+								// @loc media.hydro:853
 								t0 = mem64[stack + frame.l4]
 								mem32[r_s8 + 16] = t0
-								// @loc media.hydro:851
+								// @loc media.hydro:854
 								t0 = mem64[stack + frame.l5]
 								mem32[r_s8 + 20] = t0
-								// @loc media.hydro:852
+								// @loc media.hydro:855
 								t0 := r_s7
 								mem32[r_s8 + 24] = t0
-								// @loc media.hydro:853
+								// @loc media.hydro:856
 								t0 = 0
 								mem32[r_s8 + 28] = t0
-								// @loc media.hydro:854
+								// @loc media.hydro:857
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
@@ -5854,13 +5879,13 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_image_to_media_slot info const*it.ImageInfo media.hydro 857 1 1 0 8 7
-					// @hydro-local milotic_image_to_media_slot premul_argb const*u32 media.hydro 857 1 2 0 8 7
-					// @hydro-local milotic_image_to_media_slot node_id i32 media.hydro 857 0 0 0 4 3
-					// @hydro-local milotic_image_to_media_slot out_slot *mtypes.MediaSlot media.hydro 857 1 0 0 8 7
-					// @hydro-local milotic_image_to_media_slot bytes u64 media.hydro 861 1 3 0 8 6
-					// @hydro-local milotic_image_to_media_slot ok bool media.hydro 861 1 4 0 1 6
-					// @loc media.hydro:857
+					// @hydro-local milotic_image_to_media_slot info const*it.ImageInfo media.hydro 860 1 1 0 8 7
+					// @hydro-local milotic_image_to_media_slot premul_argb const*u32 media.hydro 860 1 2 0 8 7
+					// @hydro-local milotic_image_to_media_slot node_id i32 media.hydro 860 0 0 0 4 3
+					// @hydro-local milotic_image_to_media_slot out_slot *mtypes.MediaSlot media.hydro 860 1 0 0 8 7
+					// @hydro-local milotic_image_to_media_slot bytes u64 media.hydro 864 1 3 0 8 6
+					// @hydro-local milotic_image_to_media_slot ok bool media.hydro 864 1 4 0 1 6
+					// @loc media.hydro:860
 					align 4
 					milotic_image_to_media_slot:
 						do
@@ -5875,7 +5900,7 @@ contract _hydro_cb_45
 								t0 = sext32(t0)
 								mem64[stack + frame.l2] = t0
 								r_s0 := a3
-								// @loc media.hydro:858
+								// @loc media.hydro:861
 								t0 := r_s1
 								if t0 == 0 then
 									goto .L177
@@ -5889,13 +5914,13 @@ contract _hydro_cb_45
 									goto .L176
 								end
 								.L177:
-								// @loc media.hydro:859
+								// @loc media.hydro:862
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L175
 								.L176:
-								// @loc media.hydro:861
+								// @loc media.hydro:864
 								t0 = mem32[r_s1]
 								a0 := t0
 								t0 = mem32[r_s1 + 4]
@@ -5903,41 +5928,41 @@ contract _hydro_cb_45
 								invoke safe_rgba_bytes
 								r_s3 := r0
 								r_s4 := r1
-								// @loc media.hydro:862
+								// @loc media.hydro:865
 								if r_s4 ~= 0 then
 									goto .L178
 								end
-								// @loc media.hydro:863
+								// @loc media.hydro:866
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L175
 								.L178:
-								// @loc media.hydro:865
+								// @loc media.hydro:868
 								t0 = mem64[stack + frame.l2]
 								mem32[r_s0] = t0
-								// @loc media.hydro:866
+								// @loc media.hydro:869
 								t0 = 1
 								mem8[r_s0 + 4] = t0
-								// @loc media.hydro:867
+								// @loc media.hydro:870
 								t0 = 0
 								mem8[r_s0 + 5] = t0
-								// @loc media.hydro:868
+								// @loc media.hydro:871
 								t0 = 0
 								mem16[r_s0 + 6] = t0
-								// @loc media.hydro:869
+								// @loc media.hydro:872
 								t0 = mem32[r_s1]
 								mem32[r_s0 + 8] = t0
-								// @loc media.hydro:870
+								// @loc media.hydro:873
 								t0 = mem32[r_s1 + 4]
 								mem32[r_s0 + 12] = t0
-								// @loc media.hydro:871
+								// @loc media.hydro:874
 								t0 := r_s2
 								mem64[r_s0 + 16] = t0
-								// @loc media.hydro:872
+								// @loc media.hydro:875
 								t0 := r_s3
 								mem64[r_s0 + 24] = t0
-								// @loc media.hydro:873
+								// @loc media.hydro:876
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
@@ -5946,12 +5971,12 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_compress_probe src const*u8 media.hydro 880 1 0 0 8 7
-					// @hydro-local milotic_compress_probe src_len u64 media.hydro 880 1 1 0 8 7
-					// @hydro-local milotic_compress_probe m u32 media.hydro 883 1 1 0 4 6
-					// @hydro-local milotic_compress_probe cmf u32 media.hydro 894 1 1 0 4 6
-					// @hydro-local milotic_compress_probe flg u32 media.hydro 895 1 0 0 4 6
-					// @loc media.hydro:880
+					// @hydro-local milotic_compress_probe src const*u8 media.hydro 883 1 0 0 8 7
+					// @hydro-local milotic_compress_probe src_len u64 media.hydro 883 1 1 0 8 7
+					// @hydro-local milotic_compress_probe m u32 media.hydro 886 1 1 0 4 6
+					// @hydro-local milotic_compress_probe cmf u32 media.hydro 897 1 1 0 4 6
+					// @hydro-local milotic_compress_probe flg u32 media.hydro 898 1 0 0 4 6
+					// @loc media.hydro:883
 					align 4
 					milotic_compress_probe:
 						do
@@ -5962,7 +5987,7 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:881
+								// @loc media.hydro:884
 								t0 := r_s0
 								if t0 == 0 then
 									goto .L181
@@ -5974,9 +5999,9 @@ contract _hydro_cb_45
 								r0 = 0
 								goto .L179
 								.L180:
-								// @loc media.hydro:882
+								// @loc media.hydro:885
 								if r_s1 >=u 4 then
-									// @loc media.hydro:883
+									// @loc media.hydro:886
 									t0 = mem8[r_s0]
 									mem64[stack + frame.e0] = t0
 									t0 = mem8[r_s0 + 1]
@@ -5997,7 +6022,7 @@ contract _hydro_cb_45
 									t0 = mem64[stack + frame.e0]
 									t0:32 |= t1:32
 									r_s1 := t0
-									// @loc media.hydro:884
+									// @loc media.hydro:887
 									movi @t0, 4247762216
 									t0:32 := t0:32
 									if r_s1 == t0 then
@@ -6014,20 +6039,20 @@ contract _hydro_cb_45
 										goto .L182
 									end
 									.L183:
-									// @loc media.hydro:885
+									// @loc media.hydro:888
 									r0 = 1
 									goto .L179
 									.L182:
-									// @loc media.hydro:887
+									// @loc media.hydro:890
 									movi @t0, 407708164
 									t0:32 := t0:32
 									if r_s1 == t0 then
-										// @loc media.hydro:888
+										// @loc media.hydro:891
 										r0 = 4
 										goto .L179
 									end
 								end
-								// @loc media.hydro:891
+								// @loc media.hydro:894
 								t0 = mem8[r_s0]
 								if t0 ~= 31 then
 									goto .L184
@@ -6036,17 +6061,17 @@ contract _hydro_cb_45
 								if t0 ~= 139 then
 									goto .L184
 								end
-								// @loc media.hydro:892
+								// @loc media.hydro:895
 								r0 = 2
 								goto .L179
 								.L184:
-								// @loc media.hydro:894
+								// @loc media.hydro:897
 								t0 = mem8[r_s0]
 								r_s1 := t0
-								// @loc media.hydro:895
+								// @loc media.hydro:898
 								t0 = mem8[r_s0 + 1]
 								r_s0 := t0
-								// @loc media.hydro:896
+								// @loc media.hydro:899
 								t0 := r_s1
 								t0:32 &= 15
 								if t0 ~= 8 then
@@ -6074,20 +6099,20 @@ contract _hydro_cb_45
 								if t0 ~= 0 then
 									goto .L185
 								end
-								// @loc media.hydro:897
+								// @loc media.hydro:900
 								r0 = 3
 								goto .L179
 								.L185:
-								// @loc media.hydro:899
+								// @loc media.hydro:902
 								r0 = 0
 								.L179:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_compress_scratch codec u32 media.hydro 902 2 0 0 4 7
-					// @hydro-local milotic_compress_scratch is_encode u32 media.hydro 902 2 1 0 4 7
-					// @loc media.hydro:902
+					// @hydro-local milotic_compress_scratch codec u32 media.hydro 905 2 0 0 4 7
+					// @hydro-local milotic_compress_scratch is_encode u32 media.hydro 905 2 1 0 4 7
+					// @loc media.hydro:905
 					align 4
 					milotic_compress_scratch:
 						do
@@ -6097,44 +6122,44 @@ contract _hydro_cb_45
 							let r_s5 @ abi.arg0, r_s6 @ abi.arg1
 							r_s5:32 := a0:32
 							r_s6:32 := a1:32
-							// @loc media.hydro:903
+							// @loc media.hydro:906
 							if r_s5 == 1 then
-								// @loc media.hydro:904
+								// @loc media.hydro:907
 								if r_s6 ~= 0 then
-									// @loc media.hydro:905
+									// @loc media.hydro:908
 									movi @t0, 163840
 									r0 := t0
 									goto .L186
 								end
-								// @loc media.hydro:907
+								// @loc media.hydro:910
 								movi @t0, 147456
 								r0 := t0
 								goto .L186
 							else
-								// @loc media.hydro:908
+								// @loc media.hydro:911
 								if r_s5 == 2 then
-									// @loc media.hydro:909
+									// @loc media.hydro:912
 									if r_s6 ~= 0 then
-										// @loc media.hydro:910
+										// @loc media.hydro:913
 										t0 = 8192
 										r0 := t0
 										goto .L186
 									end
-									// @loc media.hydro:912
+									// @loc media.hydro:915
 									t0 = 32768
 									r0 := t0
 									goto .L186
 								else
-									// @loc media.hydro:913
+									// @loc media.hydro:916
 									if r_s5 == 3 then
-										// @loc media.hydro:914
+										// @loc media.hydro:917
 										if r_s6 ~= 0 then
-											// @loc media.hydro:915
+											// @loc media.hydro:918
 											t0 = 8192
 											r0 := t0
 											goto .L186
 										end
-										// @loc media.hydro:918
+										// @loc media.hydro:921
 										t0 = 32768
 										t1 := t0
 										t0 = 1200
@@ -6142,36 +6167,36 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L186
 									else
-										// @loc media.hydro:919
+										// @loc media.hydro:922
 										if r_s5 == 6 then
-											// @loc media.hydro:920
+											// @loc media.hydro:923
 											t0 = 8192
 											r0 := t0
 											goto .L186
 										else
-											// @loc media.hydro:921
+											// @loc media.hydro:924
 											if r_s5 == 4 then
-												// @loc media.hydro:922
+												// @loc media.hydro:925
 												if r_s6 ~= 0 then
-													// @loc media.hydro:923
+													// @loc media.hydro:926
 													t0 = 4096
 													r0 := t0
 													goto .L186
 												end
-												// @loc media.hydro:925
+												// @loc media.hydro:928
 												r0 = 0
 												goto .L186
 											else
-												// @loc media.hydro:926
+												// @loc media.hydro:929
 												if r_s5 == 5 then
-													// @loc media.hydro:927
+													// @loc media.hydro:930
 													if r_s6 ~= 0 then
-														// @loc media.hydro:928
+														// @loc media.hydro:931
 														t0 = 4096
 														r0 := t0
 														goto .L186
 													end
-													// @loc media.hydro:930
+													// @loc media.hydro:933
 													r0 = 0
 													goto .L186
 												end
@@ -6180,22 +6205,22 @@ contract _hydro_cb_45
 									end
 								end
 							end
-							// @loc media.hydro:932
+							// @loc media.hydro:935
 							r0 = 0
 							.L186:
 							ret
 						end
 
-					// @hydro-local milotic_compress_bound codec u32 media.hydro 935 1 0 0 4 7
-					// @hydro-local milotic_compress_bound src_len u64 media.hydro 935 1 1 0 8 7
-					// @hydro-local milotic_compress_bound blocks u64 media.hydro 944 1 0 0 8 6
-					// @hydro-local milotic_compress_bound ovh u64 media.hydro 945 1 0 0 8 6
-					// @hydro-local milotic_compress_bound ok1 bool media.hydro 945 1 2 0 1 6
-					// @hydro-local milotic_compress_bound t1 u64 media.hydro 947 1 0 0 8 6
-					// @hydro-local milotic_compress_bound ok2 bool media.hydro 947 1 1 0 1 6
-					// @hydro-local milotic_compress_bound t2 u64 media.hydro 949 1 0 0 8 6
-					// @hydro-local milotic_compress_bound ok3 bool media.hydro 949 1 1 0 1 6
-					// @loc media.hydro:935
+					// @hydro-local milotic_compress_bound codec u32 media.hydro 938 1 0 0 4 7
+					// @hydro-local milotic_compress_bound src_len u64 media.hydro 938 1 1 0 8 7
+					// @hydro-local milotic_compress_bound blocks u64 media.hydro 947 1 0 0 8 6
+					// @hydro-local milotic_compress_bound ovh u64 media.hydro 948 1 0 0 8 6
+					// @hydro-local milotic_compress_bound ok1 bool media.hydro 948 1 2 0 1 6
+					// @hydro-local milotic_compress_bound t1 u64 media.hydro 950 1 0 0 8 6
+					// @hydro-local milotic_compress_bound ok2 bool media.hydro 950 1 1 0 1 6
+					// @hydro-local milotic_compress_bound t2 u64 media.hydro 952 1 0 0 8 6
+					// @hydro-local milotic_compress_bound ok3 bool media.hydro 952 1 1 0 1 6
+					// @loc media.hydro:938
 					align 4
 					milotic_compress_bound:
 						do
@@ -6206,9 +6231,9 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
 								r_s0:32 := a0:32
 								r_s1 := a1
-								// @loc media.hydro:936
+								// @loc media.hydro:939
 								if r_s0 == 1 then
-									// @loc media.hydro:937
+									// @loc media.hydro:940
 									t0 := r_s1
 									a0 := t0
 									invoke zstd.compress_bound
@@ -6216,9 +6241,9 @@ contract _hydro_cb_45
 									r0 := t0
 									goto .L187
 								else
-									// @loc media.hydro:938
+									// @loc media.hydro:941
 									if r_s0 == 4 then
-										// @loc media.hydro:939
+										// @loc media.hydro:942
 										t0 := r_s1
 										a0 := t0
 										invoke lz4f.frame_compress_bound
@@ -6226,9 +6251,9 @@ contract _hydro_cb_45
 										r0 := t0
 										goto .L187
 									else
-										// @loc media.hydro:940
+										// @loc media.hydro:943
 										if r_s0 == 5 then
-											// @loc media.hydro:941
+											// @loc media.hydro:944
 											t0 := r_s1
 											a0 := t0
 											invoke lz4.compress_bound
@@ -6236,7 +6261,7 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L187
 										else
-											// @loc media.hydro:942
+											// @loc media.hydro:945
 											if r_s0 == 2 then
 												goto .L189
 											end
@@ -6247,7 +6272,7 @@ contract _hydro_cb_45
 												goto .L188
 											end
 											.L189:
-											// @loc media.hydro:944
+											// @loc media.hydro:947
 											t0 := r_s1
 											movi @t1, 281479271743490
 											if_arch x86
@@ -6265,69 +6290,69 @@ contract _hydro_cb_45
 											t0 := r0
 											t0 += 1
 											r_s0 := t0
-											// @loc media.hydro:945
+											// @loc media.hydro:948
 											a0 := r_s0
 											a1 = 5
 											invoke safe_mul_u64
 											r_s0 := r0
 											r_s2 := r1
-											// @loc media.hydro:946
+											// @loc media.hydro:949
 											if r_s2 ~= 0 then
 												goto .L190
 											end
 											r0 = 0
 											goto .L187
 											.L190:
-											// @loc media.hydro:947
+											// @loc media.hydro:950
 											a0 := r_s1
 											a1 := r_s0
 											invoke safe_add_u64
 											r_s0 := r0
 											r_s1 := r1
-											// @loc media.hydro:948
+											// @loc media.hydro:951
 											if r_s1 ~= 0 then
 												goto .L191
 											end
 											r0 = 0
 											goto .L187
 											.L191:
-											// @loc media.hydro:949
+											// @loc media.hydro:952
 											a0 := r_s0
 											a1 = 32
 											invoke safe_add_u64
 											r_s0 := r0
 											r_s1 := r1
-											// @loc media.hydro:950
+											// @loc media.hydro:953
 											if r_s1 ~= 0 then
 												goto .L192
 											end
 											r0 = 0
 											goto .L187
 											.L192:
-											// @loc media.hydro:951
+											// @loc media.hydro:954
 											r0 := r_s0
 											goto .L187
 											.L188:
 										end
 									end
 								end
-								// @loc media.hydro:953
+								// @loc media.hydro:956
 								r0 = 0
 								.L187:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_decompress_content_size codec u32 media.hydro 956 1 2 0 4 7
-					// @hydro-local milotic_decompress_content_size src const*u8 media.hydro 956 1 0 0 8 7
-					// @hydro-local milotic_decompress_content_size src_len u64 media.hydro 956 1 1 0 8 7
-					// @hydro-local milotic_decompress_content_size out_size *u64 media.hydro 956 1 3 0 8 7
-					// @hydro-local milotic_decompress_content_size c u32 media.hydro 961 1 2 0 4 6
-					// @hydro-local milotic_decompress_content_size sz u64 media.hydro 966 1 4 0 8 6
-					// @hydro-local milotic_decompress_content_size st i64 media.hydro 966 0 0 16 8 2
-					// @hydro-local milotic_decompress_content_size hdr gzip.GzipHeader media.hydro 975 0 0 24 16 2
-					// @hydro-local milotic_decompress_content_size flg u32 media.hydro 988 1 4 0 4 6
-					// @loc media.hydro:956
+					// @hydro-local milotic_decompress_content_size codec u32 media.hydro 959 1 2 0 4 7
+					// @hydro-local milotic_decompress_content_size src const*u8 media.hydro 959 1 0 0 8 7
+					// @hydro-local milotic_decompress_content_size src_len u64 media.hydro 959 1 1 0 8 7
+					// @hydro-local milotic_decompress_content_size out_size *u64 media.hydro 959 1 3 0 8 7
+					// @hydro-local milotic_decompress_content_size c u32 media.hydro 964 1 2 0 4 6
+					// @hydro-local milotic_decompress_content_size sz u64 media.hydro 969 1 4 0 8 6
+					// @hydro-local milotic_decompress_content_size st i64 media.hydro 969 0 0 16 8 2
+					// @hydro-local milotic_decompress_content_size hdr gzip.GzipHeader media.hydro 978 0 0 24 16 2
+					// @hydro-local milotic_decompress_content_size flg u32 media.hydro 991 1 4 0 4 6
+					// @loc media.hydro:959
 					align 4
 					milotic_decompress_content_size:
 						do
@@ -6340,7 +6365,7 @@ contract _hydro_cb_45
 								r_s0 := a1
 								r_s1 := a2
 								r_s3 := a3
-								// @loc media.hydro:957
+								// @loc media.hydro:960
 								t0 := r_s0
 								if t0 == 0 then
 									goto .L195
@@ -6353,66 +6378,66 @@ contract _hydro_cb_45
 									goto .L194
 								end
 								.L195:
-								// @loc media.hydro:958
+								// @loc media.hydro:961
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L193
 								.L194:
-								// @loc media.hydro:960
+								// @loc media.hydro:963
 								t0 = 0
 								mem64[r_s3] = t0
-								// @loc media.hydro:961
-								// @loc media.hydro:962
+								// @loc media.hydro:964
+								// @loc media.hydro:965
 								if r_s2 == 0 then
-									// @loc media.hydro:963
+									// @loc media.hydro:966
 									a0 := r_s0
 									a1 := r_s1
 									invoke milotic_compress_probe
 									t0:32 := r0:32
 									r_s2 := t0
 								end
-								// @loc media.hydro:965
+								// @loc media.hydro:968
 								if r_s2 == 1 then
-									// @loc media.hydro:966
+									// @loc media.hydro:969
 									a0 := r_s0
 									t0 := r_s1
 									a1 := t0
 									invoke zstd.content_size
 									r_s4 := r0
 									mem64[stack + frame.l6] = r1
-									// @loc media.hydro:967
+									// @loc media.hydro:970
 									t0 = 0
 									t1 := t0
 									t0 = mem64[stack + frame.l6]
 									if t0 == t1 then
-										// @loc media.hydro:968
+										// @loc media.hydro:971
 										t0 := r_s4
 										mem64[r_s3] = t0
-										// @loc media.hydro:969
+										// @loc media.hydro:972
 										r0 = 1
 										goto .L193
 									else
-										// @loc media.hydro:970
+										// @loc media.hydro:973
 										t0 = 1
 										t1 := t0
 										t0 = mem64[stack + frame.l6]
 										if t0 == t1 then
-											// @loc media.hydro:971
+											// @loc media.hydro:974
 											r0 = 0
 											goto .L193
 										end
 									end
-									// @loc media.hydro:973
+									// @loc media.hydro:976
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L193
 								else
-									// @loc media.hydro:974
+									// @loc media.hydro:977
 									if r_s2 == 2 then
-										// @loc media.hydro:975
-										// @loc media.hydro:976
+										// @loc media.hydro:978
+										// @loc media.hydro:979
 										a0 := r_s0
 										t0 := r_s1
 										a1 := t0
@@ -6423,24 +6448,24 @@ contract _hydro_cb_45
 										if t0 ~= 0 then
 											goto .L196
 										end
-										// @loc media.hydro:977
+										// @loc media.hydro:980
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L193
 										.L196:
-										// @loc media.hydro:979
+										// @loc media.hydro:982
 										addr_stack @t0, frame.l7
 										t0 = mem64[t0 + 8]
 										t0 += 8
 										if r_s1 <u t0 then
-											// @loc media.hydro:980
+											// @loc media.hydro:983
 											movi @t0, 18446744073709551614
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L193
 										end
-										// @loc media.hydro:982
+										// @loc media.hydro:985
 										t0 := r_s1
 										t0 -= 4
 										mem64[stack + frame.e0] = t0
@@ -6470,13 +6495,13 @@ contract _hydro_cb_45
 										t0 = mem64[stack + frame.e1]
 										t0:32 |= t1:32
 										mem64[r_s3] = t0
-										// @loc media.hydro:983
+										// @loc media.hydro:986
 										r0 = 1
 										goto .L193
 									else
-										// @loc media.hydro:984
+										// @loc media.hydro:987
 										if r_s2 == 4 then
-											// @loc media.hydro:985
+											// @loc media.hydro:988
 											if r_s1 <u 7 then
 												goto .L198
 											end
@@ -6508,45 +6533,45 @@ contract _hydro_cb_45
 												goto .L197
 											end
 											.L198:
-											// @loc media.hydro:986
+											// @loc media.hydro:989
 											movi @t0, 18446744073709551614
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L193
 											.L197:
-											// @loc media.hydro:988
+											// @loc media.hydro:991
 											t0 = mem8[r_s0 + 4]
 											r_s4 := t0
-											// @loc media.hydro:989
+											// @loc media.hydro:992
 											t0 = 8
 											t0:32 := t0:32
 											t1 := t0
 											t0 := r_s4
 											t0:32 &= t1:32
 											if t0 == 0 then
-												// @loc media.hydro:990
+												// @loc media.hydro:993
 												r0 = 0
 												goto .L193
 											end
-											// @loc media.hydro:992
+											// @loc media.hydro:995
 											if r_s1 <u 15 then
-												// @loc media.hydro:993
+												// @loc media.hydro:996
 												movi @t0, 18446744073709551614
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L193
 											end
-											// @loc media.hydro:995
+											// @loc media.hydro:998
 											a0 := r_s0
 											a1 = 6
 											invoke rd_u64_le
 											t0 := r0
 											mem64[r_s3] = t0
-											// @loc media.hydro:996
+											// @loc media.hydro:999
 											r0 = 1
 											goto .L193
 										else
-											// @loc media.hydro:997
+											// @loc media.hydro:1000
 											if r_s2 == 3 then
 												goto .L200
 											end
@@ -6557,14 +6582,14 @@ contract _hydro_cb_45
 												goto .L199
 											end
 											.L200:
-											// @loc media.hydro:998
+											// @loc media.hydro:1001
 											r0 = 0
 											goto .L193
 											.L199:
 										end
 									end
 								end
-								// @loc media.hydro:1000
+								// @loc media.hydro:1003
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
@@ -6573,24 +6598,24 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_compress desc const*CompressDesc media.hydro 1003 1 0 0 8 7
-					// @hydro-local milotic_compress c u32 media.hydro 1011 1 1 0 4 6
-					// @hydro-local milotic_compress need_scr u64 media.hydro 1012 1 2 0 8 6
-					// @hydro-local milotic_compress n usize media.hydro 1018 1 2 0 8 6
-					// @hydro-local milotic_compress st i64 media.hydro 1018 0 0 8 8 2
-					// @hydro-local milotic_compress opts gzip.GzipCompressOpts media.hydro 1026 0 0 24 48 2
-					// @hydro-local milotic_compress n isize media.hydro 1035 0 0 16 8 2
-					// @hydro-local milotic_compress n usize media.hydro 1043 1 2 0 8 6
-					// @hydro-local milotic_compress ok bool media.hydro 1043 1 3 0 1 6
-					// @hydro-local milotic_compress n usize media.hydro 1048 1 2 0 8 6
-					// @hydro-local milotic_compress ok bool media.hydro 1048 1 3 0 1 6
-					// @hydro-local milotic_compress fp lz4f.Lz4FrameEncParams media.hydro 1053 0 0 72 56 2
-					// @hydro-local milotic_compress n usize media.hydro 1063 1 2 0 8 6
-					// @hydro-local milotic_compress ok bool media.hydro 1063 1 3 0 1 6
-					// @hydro-local milotic_compress cfg lz4.Lz4CompressConfig media.hydro 1068 0 0 128 40 2
-					// @hydro-local milotic_compress n usize media.hydro 1075 1 1 0 8 6
-					// @hydro-local milotic_compress ok bool media.hydro 1075 1 2 0 1 6
-					// @loc media.hydro:1003
+					// @hydro-local milotic_compress desc const*CompressDesc media.hydro 1006 1 0 0 8 7
+					// @hydro-local milotic_compress c u32 media.hydro 1014 1 1 0 4 6
+					// @hydro-local milotic_compress need_scr u64 media.hydro 1015 1 2 0 8 6
+					// @hydro-local milotic_compress n usize media.hydro 1021 1 2 0 8 6
+					// @hydro-local milotic_compress st i64 media.hydro 1021 0 0 8 8 2
+					// @hydro-local milotic_compress opts gzip.GzipCompressOpts media.hydro 1029 0 0 24 48 2
+					// @hydro-local milotic_compress n isize media.hydro 1038 0 0 16 8 2
+					// @hydro-local milotic_compress n usize media.hydro 1046 1 2 0 8 6
+					// @hydro-local milotic_compress ok bool media.hydro 1046 1 3 0 1 6
+					// @hydro-local milotic_compress n usize media.hydro 1051 1 2 0 8 6
+					// @hydro-local milotic_compress ok bool media.hydro 1051 1 3 0 1 6
+					// @hydro-local milotic_compress fp lz4f.Lz4FrameEncParams media.hydro 1056 0 0 72 56 2
+					// @hydro-local milotic_compress n usize media.hydro 1066 1 2 0 8 6
+					// @hydro-local milotic_compress ok bool media.hydro 1066 1 3 0 1 6
+					// @hydro-local milotic_compress cfg lz4.Lz4CompressConfig media.hydro 1071 0 0 128 40 2
+					// @hydro-local milotic_compress n usize media.hydro 1078 1 1 0 8 6
+					// @hydro-local milotic_compress ok bool media.hydro 1078 1 2 0 1 6
+					// @loc media.hydro:1006
 					align 4
 					milotic_compress:
 						do
@@ -6600,7 +6625,7 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
 							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u64, l6: u64, l5: u8[48], l11: u8[56], l14: u8[40]), outargs 48, align 16
 								r_s0 := a0
-								// @loc media.hydro:1004
+								// @loc media.hydro:1007
 								t0 := r_s0
 								if t0 == 0 then
 									goto .L203
@@ -6614,13 +6639,13 @@ contract _hydro_cb_45
 									goto .L202
 								end
 								.L203:
-								// @loc media.hydro:1005
+								// @loc media.hydro:1008
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L201
 								.L202:
-								// @loc media.hydro:1007
+								// @loc media.hydro:1010
 								t0 = mem64[r_s0 + 8]
 								if t0 <=u 0 then
 									goto .L204
@@ -6629,13 +6654,13 @@ contract _hydro_cb_45
 								if t0 ~= 0 then
 									goto .L204
 								end
-								// @loc media.hydro:1008
+								// @loc media.hydro:1011
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L201
 								.L204:
-								// @loc media.hydro:1010
+								// @loc media.hydro:1013
 								t0 = mem64[r_s0 + 48]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -6645,16 +6670,16 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = 0
 								mem64[t1] = t0
-								// @loc media.hydro:1011
+								// @loc media.hydro:1014
 								t0 = mem32[r_s0 + 56]
 								r_s1 := t0
-								// @loc media.hydro:1012
+								// @loc media.hydro:1015
 								a0 := r_s1
 								a1 = 1
 								invoke milotic_compress_scratch
 								t0 := r0
 								r_s2 := t0
-								// @loc media.hydro:1013
+								// @loc media.hydro:1016
 								if r_s2 <=u 0 then
 									goto .L205
 								end
@@ -6667,15 +6692,15 @@ contract _hydro_cb_45
 									goto .L205
 								end
 								.L206:
-								// @loc media.hydro:1014
+								// @loc media.hydro:1017
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L201
 								.L205:
-								// @loc media.hydro:1017
+								// @loc media.hydro:1020
 								if r_s1 == 1 then
-									// @loc media.hydro:1018
+									// @loc media.hydro:1021
 									t0 = mem64[r_s0]
 									a0 := t0
 									t0 = mem64[r_s0 + 8]
@@ -6695,12 +6720,12 @@ contract _hydro_cb_45
 									invoke zstd.compress
 									r_s2 := r0
 									mem64[stack + frame.l4] = r1
-									// @loc media.hydro:1019
+									// @loc media.hydro:1022
 									t0 = 0
 									t1 := t0
 									t0 = mem64[stack + frame.l4]
 									if t0 ~= t1 then
-										// @loc media.hydro:1020
+										// @loc media.hydro:1023
 										movi @t0, 18446744073709551613
 										t1 := t0
 										t0 = mem64[stack + frame.l4]
@@ -6710,13 +6735,13 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L201
 										end
-										// @loc media.hydro:1021
+										// @loc media.hydro:1024
 										movi @t0, 18446744073709551615
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L201
 									end
-									// @loc media.hydro:1023
+									// @loc media.hydro:1026
 									t0 = mem64[r_s0 + 48]
 									mem64[stack + frame.e0] = t0
 									t0 = 0
@@ -6727,15 +6752,15 @@ contract _hydro_cb_45
 									t0 := r_s2
 									t1 = mem64[stack + frame.e0]
 									mem64[t1] = t0
-									// @loc media.hydro:1024
+									// @loc media.hydro:1027
 									t0 = 0
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L201
 								else
-									// @loc media.hydro:1025
+									// @loc media.hydro:1028
 									if r_s1 == 2 then
-										// @loc media.hydro:1026
+										// @loc media.hydro:1029
 										addr_stack @t0, frame.l5
 										mem64[stack + frame.e0] = t0
 										t0 = 0
@@ -6770,15 +6795,15 @@ contract _hydro_cb_45
 										t1 = mem64[stack + frame.e0]
 										t1 += 40
 										mem8[t1] = t0
-										// @loc media.hydro:1035
+										// @loc media.hydro:1038
 										addr_stack @t0, frame.l5
 										a0 := t0
 										invoke gzip.compress_scratch
 										t0 := r0
 										mem64[stack + frame.l6] = t0
-										// @loc media.hydro:1036
+										// @loc media.hydro:1039
 										if t0 <s 0 then
-											// @loc media.hydro:1037
+											// @loc media.hydro:1040
 											movi @t0, 18446744073709551614
 											t1 := t0
 											t0 = mem64[stack + frame.l6]
@@ -6788,13 +6813,13 @@ contract _hydro_cb_45
 												r0 := t0
 												goto .L201
 											end
-											// @loc media.hydro:1038
+											// @loc media.hydro:1041
 											movi @t0, 18446744073709551615
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L201
 										end
-										// @loc media.hydro:1040
+										// @loc media.hydro:1043
 										t0 = mem64[r_s0 + 48]
 										mem64[stack + frame.e0] = t0
 										t0 = 0
@@ -6805,15 +6830,15 @@ contract _hydro_cb_45
 										t0 = mem64[stack + frame.l6]
 										t1 = mem64[stack + frame.e0]
 										mem64[t1] = t0
-										// @loc media.hydro:1041
+										// @loc media.hydro:1044
 										t0 = 0
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L201
 									else
-										// @loc media.hydro:1042
+										// @loc media.hydro:1045
 										if r_s1 == 3 then
-											// @loc media.hydro:1043
+											// @loc media.hydro:1046
 											t0 = mem64[r_s0]
 											a0 := t0
 											t0 = mem64[r_s0 + 8]
@@ -6833,7 +6858,7 @@ contract _hydro_cb_45
 											invoke deflate.zlib_compress
 											r_s2 := r0
 											r_s3 := r1
-											// @loc media.hydro:1044
+											// @loc media.hydro:1047
 											if r_s3 ~= 0 then
 												goto .L207
 											end
@@ -6842,7 +6867,7 @@ contract _hydro_cb_45
 											r0 := t0
 											goto .L201
 											.L207:
-											// @loc media.hydro:1045
+											// @loc media.hydro:1048
 											t0 = mem64[r_s0 + 48]
 											mem64[stack + frame.e0] = t0
 											t0 = 0
@@ -6853,15 +6878,15 @@ contract _hydro_cb_45
 											t0 := r_s2
 											t1 = mem64[stack + frame.e0]
 											mem64[t1] = t0
-											// @loc media.hydro:1046
+											// @loc media.hydro:1049
 											t0 = 0
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L201
 										else
-											// @loc media.hydro:1047
+											// @loc media.hydro:1050
 											if r_s1 == 6 then
-												// @loc media.hydro:1048
+												// @loc media.hydro:1051
 												t0 = mem64[r_s0]
 												a0 := t0
 												t0 = mem64[r_s0 + 8]
@@ -6881,7 +6906,7 @@ contract _hydro_cb_45
 												invoke deflate.compress
 												r_s2 := r0
 												r_s3 := r1
-												// @loc media.hydro:1049
+												// @loc media.hydro:1052
 												if r_s3 ~= 0 then
 													goto .L208
 												end
@@ -6890,7 +6915,7 @@ contract _hydro_cb_45
 												r0 := t0
 												goto .L201
 												.L208:
-												// @loc media.hydro:1050
+												// @loc media.hydro:1053
 												t0 = mem64[r_s0 + 48]
 												mem64[stack + frame.e0] = t0
 												t0 = 0
@@ -6901,15 +6926,15 @@ contract _hydro_cb_45
 												t0 := r_s2
 												t1 = mem64[stack + frame.e0]
 												mem64[t1] = t0
-												// @loc media.hydro:1051
+												// @loc media.hydro:1054
 												t0 = 0
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L201
 											else
-												// @loc media.hydro:1052
+												// @loc media.hydro:1055
 												if r_s1 == 4 then
-													// @loc media.hydro:1053
+													// @loc media.hydro:1056
 													addr_stack @t0, frame.l11
 													mem64[stack + frame.e0] = t0
 													t0 = mem64[r_s0]
@@ -6946,13 +6971,13 @@ contract _hydro_cb_45
 													t1 = mem64[stack + frame.e0]
 													t1 += 52
 													mem32[t1] = t0
-													// @loc media.hydro:1063
+													// @loc media.hydro:1066
 													addr_stack @t0, frame.l11
 													a0 := t0
 													invoke lz4f.frame_compress
 													r_s2 := r0
 													r_s3 := r1
-													// @loc media.hydro:1064
+													// @loc media.hydro:1067
 													if r_s3 ~= 0 then
 														goto .L209
 													end
@@ -6961,7 +6986,7 @@ contract _hydro_cb_45
 													r0 := t0
 													goto .L201
 													.L209:
-													// @loc media.hydro:1065
+													// @loc media.hydro:1068
 													t0 = mem64[r_s0 + 48]
 													mem64[stack + frame.e0] = t0
 													t0 = 0
@@ -6972,15 +6997,15 @@ contract _hydro_cb_45
 													t0 := r_s2
 													t1 = mem64[stack + frame.e0]
 													mem64[t1] = t0
-													// @loc media.hydro:1066
+													// @loc media.hydro:1069
 													t0 = 0
 													t0 = sext32(t0)
 													r0 := t0
 													goto .L201
 												else
-													// @loc media.hydro:1067
+													// @loc media.hydro:1070
 													if r_s1 == 5 then
-														// @loc media.hydro:1068
+														// @loc media.hydro:1071
 														addr_stack @t0, frame.l14
 														mem64[stack + frame.e0] = t0
 														t0 = mem64[r_s0]
@@ -7002,13 +7027,13 @@ contract _hydro_cb_45
 														t1 = mem64[stack + frame.e0]
 														t1 += 32
 														mem64[t1] = t0
-														// @loc media.hydro:1075
+														// @loc media.hydro:1078
 														addr_stack @t0, frame.l14
 														a0 := t0
 														invoke lz4.compress_cfg
 														r_s1 := r0
 														r_s2 := r1
-														// @loc media.hydro:1076
+														// @loc media.hydro:1079
 														if r_s2 ~= 0 then
 															goto .L210
 														end
@@ -7017,7 +7042,7 @@ contract _hydro_cb_45
 														r0 := t0
 														goto .L201
 														.L210:
-														// @loc media.hydro:1077
+														// @loc media.hydro:1080
 														t0 = mem64[r_s0 + 48]
 														mem64[stack + frame.e0] = t0
 														t0 = 0
@@ -7028,7 +7053,7 @@ contract _hydro_cb_45
 														t0 := r_s1
 														t1 = mem64[stack + frame.e0]
 														mem64[t1] = t0
-														// @loc media.hydro:1078
+														// @loc media.hydro:1081
 														t0 = 0
 														t0 = sext32(t0)
 														r0 := t0
@@ -7039,7 +7064,7 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:1080
+								// @loc media.hydro:1083
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
@@ -7048,36 +7073,41 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local milotic_decompress desc const*CompressDesc media.hydro 1083 1 0 0 8 7
-					// @hydro-local milotic_decompress c u32 media.hydro 1092 1 1 0 4 6
-					// @hydro-local milotic_decompress need_scr u64 media.hydro 1099 1 2 0 8 6
-					// @hydro-local milotic_decompress max_ratio u32 media.hydro 1104 1 2 0 4 6
-					// @hydro-local milotic_decompress n usize media.hydro 1108 1 3 0 8 6
-					// @hydro-local milotic_decompress st i64 media.hydro 1108 0 0 8 8 2
-					// @hydro-local milotic_decompress opts gzip.GzipDecompressOpts media.hydro 1117 0 0 56 48 2
-					// @hydro-local milotic_decompress n isize media.hydro 1126 0 0 16 8 2
-					// @hydro-local milotic_decompress n isize media.hydro 1135 0 0 24 8 2
-					// @hydro-local milotic_decompress n usize media.hydro 1144 1 2 0 8 6
-					// @hydro-local milotic_decompress ok bool media.hydro 1144 1 3 0 1 6
-					// @hydro-local milotic_decompress known_sz u64 media.hydro 1149 0 0 32 8 2
-					// @hydro-local milotic_decompress krc i32 media.hydro 1150 0 0 40 4 2
-					// @hydro-local milotic_decompress out_n u64 media.hydro 1155 0 0 48 8 2
-					// @hydro-local milotic_decompress dp lz4f.Lz4FrameDecParams media.hydro 1156 0 0 104 40 2
-					// @hydro-local milotic_decompress n usize media.hydro 1163 1 2 0 8 6
-					// @hydro-local milotic_decompress ok bool media.hydro 1163 1 3 0 1 6
-					// @hydro-local milotic_decompress n usize media.hydro 1168 1 1 0 8 6
-					// @hydro-local milotic_decompress ok bool media.hydro 1168 1 2 0 1 6
-					// @loc media.hydro:1083
+					// @hydro-local milotic_decompress desc const*CompressDesc media.hydro 1086 1 0 0 8 7
+					// @hydro-local milotic_decompress c u32 media.hydro 1095 1 1 0 4 6
+					// @hydro-local milotic_decompress need_scr u64 media.hydro 1102 1 2 0 8 6
+					// @hydro-local milotic_decompress max_ratio u32 media.hydro 1107 1 4 0 4 6
+					// @hydro-local milotic_decompress max_allowed u64 media.hydro 1109 1 2 0 8 6
+					// @hydro-local milotic_decompress ok_lim bool media.hydro 1109 1 3 0 1 6
+					// @hydro-local milotic_decompress enforce_ratio bool media.hydro 1110 1 3 0 1 6
+					// @hydro-local milotic_decompress known_sz u64 media.hydro 1114 0 0 8 8 2
+					// @hydro-local milotic_decompress krc i32 media.hydro 1115 0 0 16 4 2
+					// @hydro-local milotic_decompress n usize media.hydro 1120 0 0 24 8 2
+					// @hydro-local milotic_decompress st i64 media.hydro 1120 0 0 32 8 2
+					// @hydro-local milotic_decompress opts gzip.GzipDecompressOpts media.hydro 1132 0 0 96 48 2
+					// @hydro-local milotic_decompress n isize media.hydro 1141 0 0 40 8 2
+					// @hydro-local milotic_decompress n isize media.hydro 1150 0 0 48 8 2
+					// @hydro-local milotic_decompress n usize media.hydro 1159 1 4 0 8 6
+					// @hydro-local milotic_decompress ok bool media.hydro 1159 0 0 56 1 2
+					// @hydro-local milotic_decompress known_sz u64 media.hydro 1167 0 0 64 8 2
+					// @hydro-local milotic_decompress krc i32 media.hydro 1168 0 0 72 4 2
+					// @hydro-local milotic_decompress out_n u64 media.hydro 1178 0 0 80 8 2
+					// @hydro-local milotic_decompress dp lz4f.Lz4FrameDecParams media.hydro 1179 0 0 144 40 2
+					// @hydro-local milotic_decompress n usize media.hydro 1186 1 4 0 8 6
+					// @hydro-local milotic_decompress ok bool media.hydro 1186 0 0 88 1 2
+					// @hydro-local milotic_decompress n usize media.hydro 1194 1 1 0 8 6
+					// @hydro-local milotic_decompress ok bool media.hydro 1194 1 4 0 1 6
+					// @loc media.hydro:1086
 					align 4
 					milotic_decompress:
 						do
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l5: u64, l7: u64, l8: u64, l11: u64, l12: u64, l13: u64, l6: u8[48], l14: u8[40]), outargs 48, align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l18: u64, l21: u64, l11: u8[48], l19: u8[40]), outargs 48, align 16
 								r_s0 := a0
-								// @loc media.hydro:1084
+								// @loc media.hydro:1087
 								t0 := r_s0
 								if t0 == 0 then
 									goto .L213
@@ -7095,13 +7125,13 @@ contract _hydro_cb_45
 									goto .L212
 								end
 								.L213:
-								// @loc media.hydro:1085
+								// @loc media.hydro:1088
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L211
 								.L212:
-								// @loc media.hydro:1087
+								// @loc media.hydro:1090
 								t0 = mem64[r_s0 + 24]
 								if t0 <=u 0 then
 									goto .L214
@@ -7110,13 +7140,13 @@ contract _hydro_cb_45
 								if t0 ~= 0 then
 									goto .L214
 								end
-								// @loc media.hydro:1088
+								// @loc media.hydro:1091
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L211
 								.L214:
-								// @loc media.hydro:1090
+								// @loc media.hydro:1093
 								t0 = mem64[r_s0 + 48]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -7126,12 +7156,12 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = 0
 								mem64[t1] = t0
-								// @loc media.hydro:1092
+								// @loc media.hydro:1095
 								t0 = mem32[r_s0 + 56]
 								r_s1 := t0
-								// @loc media.hydro:1093
+								// @loc media.hydro:1096
 								if r_s1 == 0 then
-									// @loc media.hydro:1094
+									// @loc media.hydro:1097
 									t0 = mem64[r_s0]
 									a0 := t0
 									t0 = mem64[r_s0 + 8]
@@ -7139,22 +7169,22 @@ contract _hydro_cb_45
 									invoke milotic_compress_probe
 									t0:32 := r0:32
 									r_s1 := t0
-									// @loc media.hydro:1095
+									// @loc media.hydro:1098
 									if r_s1 == 0 then
-										// @loc media.hydro:1096
+										// @loc media.hydro:1099
 										movi @t0, 18446744073709551613
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L211
 									end
 								end
-								// @loc media.hydro:1099
+								// @loc media.hydro:1102
 								a0 := r_s1
 								a1 = 0
 								invoke milotic_compress_scratch
 								t0 := r0
 								r_s2 := t0
-								// @loc media.hydro:1100
+								// @loc media.hydro:1103
 								if r_s2 <=u 0 then
 									goto .L215
 								end
@@ -7167,22 +7197,79 @@ contract _hydro_cb_45
 									goto .L215
 								end
 								.L216:
-								// @loc media.hydro:1101
+								// @loc media.hydro:1104
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
 								goto .L211
 								.L215:
-								// @loc media.hydro:1104
-								t0 = mem32[r_s0 + 60]
-								r_s2 := t0
-								// @loc media.hydro:1105
-								if r_s2 == 0 then
-									r_s2 = 256
-								end
 								// @loc media.hydro:1107
+								t0 = mem32[r_s0 + 60]
+								r_s4 := t0
+								// @loc media.hydro:1108
+								if r_s4 == 0 then
+									r_s4 = 256
+								end
+								// @loc media.hydro:1109
+								t0 = mem64[r_s0 + 8]
+								a0 := t0
+								t0 := r_s4
+								a1 := t0
+								invoke safe_mul_u64
+								r_s2 := r0
+								r_s3 := r1
+								// @loc media.hydro:1110
+								t0 = mem32[r_s0 + 60]
+								t1 = 0
+								if_arch aarch64
+									cmp @t0, @t1
+									cset @t0:32, ne
+								elseif_arch x86
+									cmp @t0, @t1
+									setne r10b
+									movzx @t0:32, r10b
+								end
+								if t0 == 0 then
+									goto .L217
+								end
+								t0 := r_s3
+								.L217:
+								r_s3 := t0
+								// @loc media.hydro:1112
 								if r_s1 == 1 then
-									// @loc media.hydro:1108
+									// @loc media.hydro:1113
+									if r_s3 ~= 0 then
+										// @loc media.hydro:1114
+										t0 = 0
+										mem64[stack + frame.l7] = t0
+										// @loc media.hydro:1115
+										a0 = 1
+										t0 = mem64[r_s0]
+										a1 := t0
+										t0 = mem64[r_s0 + 8]
+										a2 := t0
+										addr_stack @t0, frame.l7
+										a3 := t0
+										invoke milotic_decompress_content_size
+										t0 := r0
+										t0 = sext32(t0)
+										mem64[stack + frame.l8] = t0
+										// @loc media.hydro:1116
+										if t0 ~= 1 then
+											goto .L218
+										end
+										t0 = mem64[stack + frame.l7]
+										if t0 <=u r_s2 then
+											goto .L218
+										end
+										// @loc media.hydro:1117
+										movi @t0, 18446744073709551608
+										t0 = sext32(t0)
+										r0 := t0
+										goto .L211
+										.L218:
+									end
+									// @loc media.hydro:1120
 									t0 = mem64[r_s0]
 									a0 := t0
 									t0 = mem64[r_s0 + 8]
@@ -7200,40 +7287,54 @@ contract _hydro_cb_45
 										mov x4, @t0
 									end
 									invoke zstd.decompress
-									r_s3 := r0
-									mem64[stack + frame.l5] = r1
-									// @loc media.hydro:1109
+									mem64[stack + frame.l9] = r0
+									mem64[stack + frame.l10] = r1
+									// @loc media.hydro:1121
 									t0 = 0
 									t1 := t0
-									t0 = mem64[stack + frame.l5]
+									t0 = mem64[stack + frame.l10]
 									if t0 ~= t1 then
-										// @loc media.hydro:1110
+										// @loc media.hydro:1122
 										movi @t0, 18446744073709551613
 										t1 := t0
-										t0 = mem64[stack + frame.l5]
+										t0 = mem64[stack + frame.l10]
 										if t0 == t1 then
 											movi @t0, 18446744073709551612
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L211
 										end
-										// @loc media.hydro:1111
+										// @loc media.hydro:1123
 										movi @t0, 18446744073709551612
 										t1 := t0
-										t0 = mem64[stack + frame.l5]
+										t0 = mem64[stack + frame.l10]
 										if t0 == t1 then
 											movi @t0, 18446744073709551610
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L211
 										end
-										// @loc media.hydro:1112
+										// @loc media.hydro:1124
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L211
 									end
-									// @loc media.hydro:1114
+									// @loc media.hydro:1126
+									if r_s3 == 0 then
+										goto .L219
+									end
+									t0 = mem64[stack + frame.l9]
+									if t0 <=u r_s2 then
+										goto .L219
+									end
+									// @loc media.hydro:1127
+									movi @t0, 18446744073709551608
+									t0 = sext32(t0)
+									r0 := t0
+									goto .L211
+									.L219:
+									// @loc media.hydro:1129
 									t0 = mem64[r_s0 + 48]
 									mem64[stack + frame.e0] = t0
 									t0 = 0
@@ -7241,19 +7342,19 @@ contract _hydro_cb_45
 									t1 = mem64[stack + frame.e0]
 									t0 += t1
 									mem64[stack + frame.e0] = t0
-									t0 := r_s3
+									t0 = mem64[stack + frame.l9]
 									t1 = mem64[stack + frame.e0]
 									mem64[t1] = t0
-									// @loc media.hydro:1115
+									// @loc media.hydro:1130
 									t0 = 0
 									t0 = sext32(t0)
 									r0 := t0
 									goto .L211
 								else
-									// @loc media.hydro:1116
+									// @loc media.hydro:1131
 									if r_s1 == 2 then
-										// @loc media.hydro:1117
-										addr_stack @t0, frame.l6
+										// @loc media.hydro:1132
+										addr_stack @t0, frame.l11
 										mem64[stack + frame.e0] = t0
 										t0 = 0
 										t1 = mem64[stack + frame.e0]
@@ -7282,45 +7383,45 @@ contract _hydro_cb_45
 										t1 = mem64[stack + frame.e0]
 										t1 += 32
 										mem64[t1] = t0
-										t0 := r_s2
+										t0 := r_s4
 										t1 = mem64[stack + frame.e0]
 										t1 += 40
 										mem32[t1] = t0
-										// @loc media.hydro:1126
-										addr_stack @t0, frame.l6
+										// @loc media.hydro:1141
+										addr_stack @t0, frame.l11
 										a0 := t0
 										invoke gzip.decompress_scratch
 										t0 := r0
-										mem64[stack + frame.l7] = t0
-										// @loc media.hydro:1127
+										mem64[stack + frame.l12] = t0
+										// @loc media.hydro:1142
 										if t0 <s 0 then
-											// @loc media.hydro:1128
+											// @loc media.hydro:1143
 											movi @t0, 18446744073709551614
 											t1 := t0
-											t0 = mem64[stack + frame.l7]
+											t0 = mem64[stack + frame.l12]
 											if t0 == t1 then
 												movi @t0, 18446744073709551612
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L211
 											end
-											// @loc media.hydro:1129
+											// @loc media.hydro:1144
 											movi @t0, 18446744073709551613
 											t1 := t0
-											t0 = mem64[stack + frame.l7]
+											t0 = mem64[stack + frame.l12]
 											if t0 == t1 then
 												movi @t0, 18446744073709551608
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L211
 											end
-											// @loc media.hydro:1130
+											// @loc media.hydro:1145
 											movi @t0, 18446744073709551614
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L211
 										end
-										// @loc media.hydro:1132
+										// @loc media.hydro:1147
 										t0 = mem64[r_s0 + 48]
 										mem64[stack + frame.e0] = t0
 										t0 = 0
@@ -7328,18 +7429,18 @@ contract _hydro_cb_45
 										t1 = mem64[stack + frame.e0]
 										t0 += t1
 										mem64[stack + frame.e0] = t0
-										t0 = mem64[stack + frame.l7]
+										t0 = mem64[stack + frame.l12]
 										t1 = mem64[stack + frame.e0]
 										mem64[t1] = t0
-										// @loc media.hydro:1133
+										// @loc media.hydro:1148
 										t0 = 0
 										t0 = sext32(t0)
 										r0 := t0
 										goto .L211
 									else
-										// @loc media.hydro:1134
+										// @loc media.hydro:1149
 										if r_s1 == 3 then
-											// @loc media.hydro:1135
+											// @loc media.hydro:1150
 											t0 = mem64[r_s0]
 											a0 := t0
 											t0 = mem64[r_s0 + 8]
@@ -7348,7 +7449,7 @@ contract _hydro_cb_45
 											a2 := t0
 											t0 = mem64[r_s0 + 24]
 											a3 := t0
-											t0 := r_s2
+											t0 := r_s4
 											if_abi win64_x64
 												mov [rsp + 32], @t0
 											elseif_arch x86_64
@@ -7366,36 +7467,36 @@ contract _hydro_cb_45
 											end
 											invoke deflate.zlib_decompress_bounded
 											t0 := r0
-											mem64[stack + frame.l8] = t0
-											// @loc media.hydro:1136
+											mem64[stack + frame.l13] = t0
+											// @loc media.hydro:1151
 											if t0 <s 0 then
-												// @loc media.hydro:1137
+												// @loc media.hydro:1152
 												movi @t0, 18446744073709551614
 												t1 := t0
-												t0 = mem64[stack + frame.l8]
+												t0 = mem64[stack + frame.l13]
 												if t0 == t1 then
 													movi @t0, 18446744073709551612
 													t0 = sext32(t0)
 													r0 := t0
 													goto .L211
 												end
-												// @loc media.hydro:1138
+												// @loc media.hydro:1153
 												movi @t0, 18446744073709551613
 												t1 := t0
-												t0 = mem64[stack + frame.l8]
+												t0 = mem64[stack + frame.l13]
 												if t0 == t1 then
 													movi @t0, 18446744073709551608
 													t0 = sext32(t0)
 													r0 := t0
 													goto .L211
 												end
-												// @loc media.hydro:1139
+												// @loc media.hydro:1154
 												movi @t0, 18446744073709551614
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L211
 											end
-											// @loc media.hydro:1141
+											// @loc media.hydro:1156
 											t0 = mem64[r_s0 + 48]
 											mem64[stack + frame.e0] = t0
 											t0 = 0
@@ -7403,18 +7504,18 @@ contract _hydro_cb_45
 											t1 = mem64[stack + frame.e0]
 											t0 += t1
 											mem64[stack + frame.e0] = t0
-											t0 = mem64[stack + frame.l8]
+											t0 = mem64[stack + frame.l13]
 											t1 = mem64[stack + frame.e0]
 											mem64[t1] = t0
-											// @loc media.hydro:1142
+											// @loc media.hydro:1157
 											t0 = 0
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L211
 										else
-											// @loc media.hydro:1143
+											// @loc media.hydro:1158
 											if r_s1 == 6 then
-												// @loc media.hydro:1144
+												// @loc media.hydro:1159
 												t0 = mem64[r_s0]
 												a0 := t0
 												t0 = mem64[r_s0 + 8]
@@ -7432,18 +7533,33 @@ contract _hydro_cb_45
 													mov x4, @t0
 												end
 												invoke deflate.decompress
-												r_s2 := r0
-												r_s3 := r1
-												// @loc media.hydro:1145
-												if r_s3 ~= 0 then
-													goto .L217
+												r_s4 := r0
+												mem64[stack + frame.l15] = r1
+												// @loc media.hydro:1160
+												t0 := r1
+												if t0 ~= 0 then
+													goto .L220
 												end
 												movi @t0, 18446744073709551614
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L211
-												.L217:
-												// @loc media.hydro:1146
+												.L220:
+												// @loc media.hydro:1161
+												if r_s3 == 0 then
+													goto .L221
+												end
+												t0 := r_s4
+												if t0 <=u r_s2 then
+													goto .L221
+												end
+												// @loc media.hydro:1162
+												movi @t0, 18446744073709551608
+												t0 = sext32(t0)
+												r0 := t0
+												goto .L211
+												.L221:
+												// @loc media.hydro:1164
 												t0 = mem64[r_s0 + 48]
 												mem64[stack + frame.e0] = t0
 												t0 = 0
@@ -7451,59 +7567,71 @@ contract _hydro_cb_45
 												t1 = mem64[stack + frame.e0]
 												t0 += t1
 												mem64[stack + frame.e0] = t0
-												t0 := r_s2
+												t0 := r_s4
 												t1 = mem64[stack + frame.e0]
 												mem64[t1] = t0
-												// @loc media.hydro:1147
+												// @loc media.hydro:1165
 												t0 = 0
 												t0 = sext32(t0)
 												r0 := t0
 												goto .L211
 											else
-												// @loc media.hydro:1148
+												// @loc media.hydro:1166
 												if r_s1 == 4 then
-													// @loc media.hydro:1149
+													// @loc media.hydro:1167
 													t0 = 0
-													mem64[stack + frame.l11] = t0
-													// @loc media.hydro:1150
+													mem64[stack + frame.l16] = t0
+													// @loc media.hydro:1168
 													a0 = 4
 													t0 = mem64[r_s0]
 													a1 := t0
 													t0 = mem64[r_s0 + 8]
 													a2 := t0
-													addr_stack @t0, frame.l11
+													addr_stack @t0, frame.l16
 													a3 := t0
 													invoke milotic_decompress_content_size
 													t0 := r0
 													t0 = sext32(t0)
-													mem64[stack + frame.l12] = t0
-													// @loc media.hydro:1151
+													mem64[stack + frame.l17] = t0
+													// @loc media.hydro:1169
 													if t0 <s 0 then
-														t0 = mem64[stack + frame.l12]
+														t0 = mem64[stack + frame.l17]
 														r0 := t0
 														goto .L211
 													end
-													// @loc media.hydro:1152
-													t0 = mem64[stack + frame.l12]
-													if t0 ~= 1 then
-														goto .L218
+													// @loc media.hydro:1170
+													t0 = mem64[stack + frame.l17]
+													if t0 == 1 then
+														// @loc media.hydro:1171
+														if r_s3 == 0 then
+															goto .L222
+														end
+														t0 = mem64[stack + frame.l16]
+														if t0 <=u r_s2 then
+															goto .L222
+														end
+														// @loc media.hydro:1172
+														movi @t0, 18446744073709551608
+														t0 = sext32(t0)
+														r0 := t0
+														goto .L211
+														.L222:
+														// @loc media.hydro:1174
+														t0 = mem64[stack + frame.l16]
+														t1 = mem64[r_s0 + 24]
+														if t0 >u t1 then
+															// @loc media.hydro:1175
+															movi @t0, 18446744073709551612
+															t0 = sext32(t0)
+															r0 := t0
+															goto .L211
+														end
 													end
-													t0 = mem64[stack + frame.l11]
-													t1 = mem64[r_s0 + 24]
-													if t0 <=u t1 then
-														goto .L218
-													end
-													// @loc media.hydro:1153
-													movi @t0, 18446744073709551612
-													t0 = sext32(t0)
-													r0 := t0
-													goto .L211
-													.L218:
-													// @loc media.hydro:1155
+													// @loc media.hydro:1178
 													t0 = 0
-													mem64[stack + frame.l13] = t0
-													// @loc media.hydro:1156
-													addr_stack @t0, frame.l14
+													mem64[stack + frame.l18] = t0
+													// @loc media.hydro:1179
+													addr_stack @t0, frame.l19
 													mem64[stack + frame.e0] = t0
 													t0 = mem64[r_s0]
 													t1 = mem64[stack + frame.e0]
@@ -7520,26 +7648,41 @@ contract _hydro_cb_45
 													t1 = mem64[stack + frame.e0]
 													t1 += 24
 													mem64[t1] = t0
-													addr_stack @t0, frame.l13
+													addr_stack @t0, frame.l18
 													t1 = mem64[stack + frame.e0]
 													t1 += 32
 													mem64[t1] = t0
-													// @loc media.hydro:1163
-													addr_stack @t0, frame.l14
+													// @loc media.hydro:1186
+													addr_stack @t0, frame.l19
 													a0 := t0
 													invoke lz4f.frame_decompress
-													r_s2 := r0
-													r_s3 := r1
-													// @loc media.hydro:1164
-													if r_s3 ~= 0 then
-														goto .L219
+													r_s4 := r0
+													mem64[stack + frame.l21] = r1
+													// @loc media.hydro:1187
+													t0 := r1
+													if t0 ~= 0 then
+														goto .L223
 													end
 													movi @t0, 18446744073709551614
 													t0 = sext32(t0)
 													r0 := t0
 													goto .L211
-													.L219:
-													// @loc media.hydro:1165
+													.L223:
+													// @loc media.hydro:1188
+													if r_s3 == 0 then
+														goto .L224
+													end
+													t0 := r_s4
+													if t0 <=u r_s2 then
+														goto .L224
+													end
+													// @loc media.hydro:1189
+													movi @t0, 18446744073709551608
+													t0 = sext32(t0)
+													r0 := t0
+													goto .L211
+													.L224:
+													// @loc media.hydro:1191
 													t0 = mem64[r_s0 + 48]
 													mem64[stack + frame.e0] = t0
 													t0 = 0
@@ -7547,18 +7690,18 @@ contract _hydro_cb_45
 													t1 = mem64[stack + frame.e0]
 													t0 += t1
 													mem64[stack + frame.e0] = t0
-													t0 := r_s2
+													t0 := r_s4
 													t1 = mem64[stack + frame.e0]
 													mem64[t1] = t0
-													// @loc media.hydro:1166
+													// @loc media.hydro:1192
 													t0 = 0
 													t0 = sext32(t0)
 													r0 := t0
 													goto .L211
 												else
-													// @loc media.hydro:1167
+													// @loc media.hydro:1193
 													if r_s1 == 5 then
-														// @loc media.hydro:1168
+														// @loc media.hydro:1194
 														t0 = mem64[r_s0]
 														a0 := t0
 														t0 = mem64[r_s0 + 8]
@@ -7569,17 +7712,31 @@ contract _hydro_cb_45
 														a3 := t0
 														invoke lz4.decompress
 														r_s1 := r0
-														r_s2 := r1
-														// @loc media.hydro:1169
-														if r_s2 ~= 0 then
-															goto .L220
+														r_s4 := r1
+														// @loc media.hydro:1195
+														if r_s4 ~= 0 then
+															goto .L225
 														end
 														movi @t0, 18446744073709551614
 														t0 = sext32(t0)
 														r0 := t0
 														goto .L211
-														.L220:
-														// @loc media.hydro:1170
+														.L225:
+														// @loc media.hydro:1196
+														if r_s3 == 0 then
+															goto .L226
+														end
+														t0 := r_s1
+														if t0 <=u r_s2 then
+															goto .L226
+														end
+														// @loc media.hydro:1197
+														movi @t0, 18446744073709551608
+														t0 = sext32(t0)
+														r0 := t0
+														goto .L211
+														.L226:
+														// @loc media.hydro:1199
 														t0 = mem64[r_s0 + 48]
 														mem64[stack + frame.e0] = t0
 														t0 = 0
@@ -7590,7 +7747,7 @@ contract _hydro_cb_45
 														t0 := r_s1
 														t1 = mem64[stack + frame.e0]
 														mem64[t1] = t0
-														// @loc media.hydro:1171
+														// @loc media.hydro:1200
 														t0 = 0
 														t0 = sext32(t0)
 														r0 := t0
@@ -7601,7 +7758,7 @@ contract _hydro_cb_45
 										end
 									end
 								end
-								// @loc media.hydro:1173
+								// @loc media.hydro:1202
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								r0 := t0
@@ -7610,8 +7767,8 @@ contract _hydro_cb_45
 							ret
 						end
 
-					// @hydro-local map_spk_err rc i32 media.hydro 1180 0 0 0 4 3
-					// @loc media.hydro:1180
+					// @hydro-local map_spk_err rc i32 media.hydro 1209 0 0 0 4 3
+					// @loc media.hydro:1209
 					align 4
 					map_spk_err:
 						do
@@ -7622,7 +7779,7 @@ contract _hydro_cb_45
 								t0 := a0
 								t0 = sext32(t0)
 								mem64[stack + frame.l0] = t0
-								// @loc media.hydro:1181
+								// @loc media.hydro:1210
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
@@ -7631,9 +7788,9 @@ contract _hydro_cb_45
 									t0 = 0
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L221
+									goto .L227
 								end
-								// @loc media.hydro:1182
+								// @loc media.hydro:1211
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								t1 := t0
@@ -7642,9 +7799,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L221
+									goto .L227
 								end
-								// @loc media.hydro:1183
+								// @loc media.hydro:1212
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								t1 := t0
@@ -7653,9 +7810,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L221
+									goto .L227
 								end
-								// @loc media.hydro:1184
+								// @loc media.hydro:1213
 								movi @t0, 18446744073709551614
 								t0 = sext32(t0)
 								t1 := t0
@@ -7664,9 +7821,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L221
+									goto .L227
 								end
-								// @loc media.hydro:1185
+								// @loc media.hydro:1214
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								t1 := t0
@@ -7675,23 +7832,23 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551613
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L221
+									goto .L227
 								end
-								// @loc media.hydro:1186
+								// @loc media.hydro:1215
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								.L221:
+								.L227:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_scratch codec u32 media.hydro 1189 2 0 0 4 7
-					// @hydro-local milotic_spk_scratch chunk_bytes u32 media.hydro 1189 2 1 0 4 7
-					// @hydro-local milotic_spk_scratch cb u64 media.hydro 1190 2 3 0 8 6
-					// @hydro-local milotic_spk_scratch cb_al u64 media.hydro 1192 2 3 0 8 6
-					// @hydro-local milotic_spk_scratch b3_min u64 media.hydro 1193 2 2 0 8 6
-					// @loc media.hydro:1189
+					// @hydro-local milotic_spk_scratch codec u32 media.hydro 1218 2 0 0 4 7
+					// @hydro-local milotic_spk_scratch chunk_bytes u32 media.hydro 1218 2 1 0 4 7
+					// @hydro-local milotic_spk_scratch cb u64 media.hydro 1219 2 3 0 8 6
+					// @hydro-local milotic_spk_scratch cb_al u64 media.hydro 1221 2 3 0 8 6
+					// @hydro-local milotic_spk_scratch b3_min u64 media.hydro 1222 2 2 0 8 6
+					// @loc media.hydro:1218
 					align 4
 					milotic_spk_scratch:
 						do
@@ -7702,15 +7859,15 @@ contract _hydro_cb_45
 							frame locals(e0: u64), align 16
 								r_s5:32 := a0:32
 								r_s6:32 := a1:32
-								// @loc media.hydro:1190
+								// @loc media.hydro:1219
 								t0 := r_s6
 								r_s8 := t0
-								// @loc media.hydro:1191
+								// @loc media.hydro:1220
 								if r_s8 == 0 then
 									movi @t0, 65536
 									r_s8 := t0
 								end
-								// @loc media.hydro:1192
+								// @loc media.hydro:1221
 								t0 := r_s8
 								t0 += 7
 								mem64[stack + frame.e0] = t0
@@ -7720,44 +7877,44 @@ contract _hydro_cb_45
 								t0 = mem64[stack + frame.e0]
 								t0 &= t1
 								r_s8 := t0
-								// @loc media.hydro:1193
+								// @loc media.hydro:1222
 								t0 = 1872
 								r_s7 := t0
-								// @loc media.hydro:1194
+								// @loc media.hydro:1223
 								t0 = 2
 								t0:32 := t0:32
 								if r_s5 == t0 then
-									// @loc media.hydro:1195
+									// @loc media.hydro:1224
 									movi @t0, 147456
 									t1 := t0
 									t0 := r_s8
 									t0 += t1
 									r0 := t0
-									goto .L222
+									goto .L228
 								else
-									// @loc media.hydro:1196
+									// @loc media.hydro:1225
 									t0 = 1
 									t0:32 := t0:32
 									if r_s5 == t0 then
-										// @loc media.hydro:1197
+										// @loc media.hydro:1226
 										if r_s8 >u r_s7 then
 											r0 := r_s8
-											goto .L222
+											goto .L228
 										end
-										// @loc media.hydro:1198
+										// @loc media.hydro:1227
 										r0 := r_s7
-										goto .L222
+										goto .L228
 									end
 								end
-								// @loc media.hydro:1200
+								// @loc media.hydro:1229
 								r0 := r_s7
-								.L222:
+								.L228:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_open desc const*SpkOpenDesc media.hydro 1203 1 0 0 8 7
-					// @loc media.hydro:1203
+					// @hydro-local milotic_spk_open desc const*SpkOpenDesc media.hydro 1232 1 0 0 8 7
+					// @loc media.hydro:1232
 					align 4
 					milotic_spk_open:
 						do
@@ -7767,31 +7924,31 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0
 							frame save abi.lr, abi.s0, outargs 48, align 16
 								r_s0 := a0
-								// @loc media.hydro:1204
+								// @loc media.hydro:1233
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L225
+									goto .L231
 								end
 								t0 = mem64[r_s0]
 								if t0 == 0 then
-									goto .L225
+									goto .L231
 								end
 								t0 = mem64[r_s0 + 8]
 								if t0 == 0 then
-									goto .L225
+									goto .L231
 								end
 								t0 = mem64[r_s0 + 16]
 								if t0 ~= 0 then
-									goto .L224
+									goto .L230
 								end
-								.L225:
-								// @loc media.hydro:1205
+								.L231:
+								// @loc media.hydro:1234
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L223
-								.L224:
-								// @loc media.hydro:1207
+								goto .L229
+								.L230:
+								// @loc media.hydro:1236
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -7813,21 +7970,21 @@ contract _hydro_cb_45
 								t0 = sext32(t0)
 								a0 := t0
 								invoke map_spk_err
-								.L223:
+								.L229:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_find arch const*spk.SpkArchive media.hydro 1210 1 1 0 8 7
-					// @hydro-local milotic_spk_find path const*u8 media.hydro 1210 1 3 0 8 7
-					// @hydro-local milotic_spk_find path_len u64 media.hydro 1210 1 2 0 8 7
-					// @hydro-local milotic_spk_find out_entry *SpkEntryInfo media.hydro 1210 1 0 0 8 7
-					// @hydro-local milotic_spk_find plen u64 media.hydro 1214 1 2 0 8 6
-					// @hydro-local milotic_spk_find dir_idx u32 media.hydro 1218 0 0 8 4 2
-					// @hydro-local milotic_spk_find rc i32 media.hydro 1219 0 0 16 4 2
-					// @hydro-local milotic_spk_find de spk.SpkDirEntry media.hydro 1223 0 0 24 24 2
-					// @hydro-local milotic_spk_find be spk.SpkBlobEntry media.hydro 1231 0 0 48 72 2
-					// @loc media.hydro:1210
+					// @hydro-local milotic_spk_find arch const*spk.SpkArchive media.hydro 1239 1 1 0 8 7
+					// @hydro-local milotic_spk_find path const*u8 media.hydro 1239 1 3 0 8 7
+					// @hydro-local milotic_spk_find path_len u64 media.hydro 1239 1 2 0 8 7
+					// @hydro-local milotic_spk_find out_entry *SpkEntryInfo media.hydro 1239 1 0 0 8 7
+					// @hydro-local milotic_spk_find plen u64 media.hydro 1243 1 2 0 8 6
+					// @hydro-local milotic_spk_find dir_idx u32 media.hydro 1247 0 0 8 4 2
+					// @hydro-local milotic_spk_find rc i32 media.hydro 1248 0 0 16 4 2
+					// @hydro-local milotic_spk_find de spk.SpkDirEntry media.hydro 1252 0 0 24 24 2
+					// @hydro-local milotic_spk_find be spk.SpkBlobEntry media.hydro 1260 0 0 48 72 2
+					// @loc media.hydro:1239
 					align 4
 					milotic_spk_find:
 						do
@@ -7840,45 +7997,45 @@ contract _hydro_cb_45
 								r_s3 := a1
 								r_s2 := a2
 								r_s0 := a3
-								// @loc media.hydro:1211
+								// @loc media.hydro:1240
 								t0 := r_s1
 								if t0 == 0 then
-									goto .L228
+									goto .L234
 								end
 								t0 := r_s3
 								if t0 == 0 then
-									goto .L228
+									goto .L234
 								end
 								t0 := r_s0
 								if t0 ~= 0 then
-									goto .L227
+									goto .L233
 								end
-								.L228:
-								// @loc media.hydro:1212
+								.L234:
+								// @loc media.hydro:1241
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L226
-								.L227:
-								// @loc media.hydro:1214
-								// @loc media.hydro:1215
+								goto .L232
+								.L233:
+								// @loc media.hydro:1243
+								// @loc media.hydro:1244
 								if r_s2 == 0 then
 									a0 := r_s3
 									invoke cstr_len
 									t0 := r0
 									r_s2 := t0
 								end
-								// @loc media.hydro:1216
+								// @loc media.hydro:1245
 								if r_s2 == 0 then
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L226
+									goto .L232
 								end
-								// @loc media.hydro:1218
+								// @loc media.hydro:1247
 								t0 = 0
 								mem32[stack + frame.l5] = t0
-								// @loc media.hydro:1219
+								// @loc media.hydro:1248
 								a0 := r_s1
 								a1 := r_s3
 								t0 := r_s2
@@ -7889,19 +8046,19 @@ contract _hydro_cb_45
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l6] = t0
-								// @loc media.hydro:1220
+								// @loc media.hydro:1249
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
 								t0 = mem64[stack + frame.l6]
 								if t0 ~= t1 then
-									// @loc media.hydro:1221
+									// @loc media.hydro:1250
 									a0 = mem64[stack + frame.l6]
 									invoke map_spk_err
-									goto .L226
+									goto .L232
 								end
-								// @loc media.hydro:1223
-								// @loc media.hydro:1224
+								// @loc media.hydro:1252
+								// @loc media.hydro:1253
 								a0 := r_s1
 								a1 = mem32[stack + frame.l5]
 								addr_stack @t0, frame.l7
@@ -7910,18 +8067,18 @@ contract _hydro_cb_45
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l6] = t0
-								// @loc media.hydro:1225
+								// @loc media.hydro:1254
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
 								t0 = mem64[stack + frame.l6]
 								if t0 ~= t1 then
-									// @loc media.hydro:1226
+									// @loc media.hydro:1255
 									a0 = mem64[stack + frame.l6]
 									invoke map_spk_err
-									goto .L226
+									goto .L232
 								end
-								// @loc media.hydro:1228
+								// @loc media.hydro:1257
 								addr_stack @t0, frame.l7
 								t0 = mem32[t0 + 20]
 								mem64[stack + frame.e0] = t0
@@ -7931,14 +8088,14 @@ contract _hydro_cb_45
 								t0 = mem64[stack + frame.e0]
 								t0:32 &= t1:32
 								if t0 ~= 0 then
-									// @loc media.hydro:1229
+									// @loc media.hydro:1258
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L226
+									goto .L232
 								end
-								// @loc media.hydro:1231
-								// @loc media.hydro:1232
+								// @loc media.hydro:1260
+								// @loc media.hydro:1261
 								a0 := r_s1
 								addr_stack @t0, frame.l7
 								t0 = mem32[t0 + 16]
@@ -7949,59 +8106,59 @@ contract _hydro_cb_45
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l6] = t0
-								// @loc media.hydro:1233
+								// @loc media.hydro:1262
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
 								t0 = mem64[stack + frame.l6]
 								if t0 ~= t1 then
-									// @loc media.hydro:1234
+									// @loc media.hydro:1263
 									a0 = mem64[stack + frame.l6]
 									invoke map_spk_err
-									goto .L226
+									goto .L232
 								end
-								// @loc media.hydro:1236
+								// @loc media.hydro:1265
 								t0 = mem32[stack + frame.l5]
 								mem32[r_s0] = t0
-								// @loc media.hydro:1237
+								// @loc media.hydro:1266
 								addr_stack @t0, frame.l7
 								t0 = mem32[t0 + 16]
 								mem32[r_s0 + 4] = t0
-								// @loc media.hydro:1238
+								// @loc media.hydro:1267
 								addr_stack @t0, frame.l8
 								t0 = mem64[t0 + 32]
 								mem64[r_s0 + 8] = t0
-								// @loc media.hydro:1239
+								// @loc media.hydro:1268
 								addr_stack @t0, frame.l8
 								t0 = mem64[t0 + 48]
 								mem64[r_s0 + 16] = t0
-								// @loc media.hydro:1240
+								// @loc media.hydro:1269
 								addr_stack @t0, frame.l7
 								t0 = mem16[t0 + 14]
 								mem16[r_s0 + 24] = t0
-								// @loc media.hydro:1241
+								// @loc media.hydro:1270
 								addr_stack @t0, frame.l8
 								t0 = mem8[t0 + 64]
 								mem8[r_s0 + 26] = t0
-								// @loc media.hydro:1242
+								// @loc media.hydro:1271
 								addr_stack @t0, frame.l8
 								t0 = mem8[t0 + 65]
 								mem8[r_s0 + 27] = t0
-								// @loc media.hydro:1243
+								// @loc media.hydro:1272
 								t0 = 0
 								mem32[r_s0 + 28] = t0
-								// @loc media.hydro:1244
+								// @loc media.hydro:1273
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L226:
+								.L232:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_read arch const*spk.SpkArchive media.hydro 1247 1 0 0 8 7
-					// @hydro-local milotic_spk_read req const*spk.SpkReadRange media.hydro 1247 1 1 0 8 7
-					// @loc media.hydro:1247
+					// @hydro-local milotic_spk_read arch const*spk.SpkArchive media.hydro 1276 1 0 0 8 7
+					// @hydro-local milotic_spk_read req const*spk.SpkReadRange media.hydro 1276 1 1 0 8 7
+					// @loc media.hydro:1276
 					align 4
 					milotic_spk_read:
 						do
@@ -8012,23 +8169,23 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:1248
+								// @loc media.hydro:1277
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L231
+									goto .L237
 								end
 								t0 := r_s1
 								if t0 ~= 0 then
-									goto .L230
+									goto .L236
 								end
-								.L231:
-								// @loc media.hydro:1249
+								.L237:
+								// @loc media.hydro:1278
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L229
-								.L230:
-								// @loc media.hydro:1251
+								goto .L235
+								.L236:
+								// @loc media.hydro:1280
 								a0 := r_s0
 								a1 := r_s1
 								invoke spk.spk_read_range
@@ -8036,14 +8193,14 @@ contract _hydro_cb_45
 								t0 = sext32(t0)
 								a0 := t0
 								invoke map_spk_err
-								.L229:
+								.L235:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_build_init b *spk.SpkBuilder media.hydro 1254 1 0 0 8 7
-					// @hydro-local milotic_spk_build_init cfg const*spk.SpkBuildConfig media.hydro 1254 1 1 0 8 7
-					// @loc media.hydro:1254
+					// @hydro-local milotic_spk_build_init b *spk.SpkBuilder media.hydro 1283 1 0 0 8 7
+					// @hydro-local milotic_spk_build_init cfg const*spk.SpkBuildConfig media.hydro 1283 1 1 0 8 7
+					// @loc media.hydro:1283
 					align 4
 					milotic_spk_build_init:
 						do
@@ -8054,23 +8211,23 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:1255
+								// @loc media.hydro:1284
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L234
+									goto .L240
 								end
 								t0 := r_s1
 								if t0 ~= 0 then
-									goto .L233
+									goto .L239
 								end
-								.L234:
-								// @loc media.hydro:1256
+								.L240:
+								// @loc media.hydro:1285
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L232
-								.L233:
-								// @loc media.hydro:1258
+								goto .L238
+								.L239:
+								// @loc media.hydro:1287
 								a0 := r_s0
 								a1 := r_s1
 								invoke spk.spk_build_init
@@ -8078,14 +8235,14 @@ contract _hydro_cb_45
 								t0 = sext32(t0)
 								a0 := t0
 								invoke map_spk_err
-								.L232:
+								.L238:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_build_add b *spk.SpkBuilder media.hydro 1261 1 0 0 8 7
-					// @hydro-local milotic_spk_build_add req const*spk.SpkBuildAddReq media.hydro 1261 1 1 0 8 7
-					// @loc media.hydro:1261
+					// @hydro-local milotic_spk_build_add b *spk.SpkBuilder media.hydro 1290 1 0 0 8 7
+					// @hydro-local milotic_spk_build_add req const*spk.SpkBuildAddReq media.hydro 1290 1 1 0 8 7
+					// @loc media.hydro:1290
 					align 4
 					milotic_spk_build_add:
 						do
@@ -8096,23 +8253,23 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, align 16
 								r_s0 := a0
 								r_s1 := a1
-								// @loc media.hydro:1262
+								// @loc media.hydro:1291
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L237
+									goto .L243
 								end
 								t0 := r_s1
 								if t0 ~= 0 then
-									goto .L236
+									goto .L242
 								end
-								.L237:
-								// @loc media.hydro:1263
+								.L243:
+								// @loc media.hydro:1292
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L235
-								.L236:
-								// @loc media.hydro:1265
+								goto .L241
+								.L242:
+								// @loc media.hydro:1294
 								a0 := r_s0
 								a1 := r_s1
 								invoke spk.spk_build_add
@@ -8120,16 +8277,16 @@ contract _hydro_cb_45
 								t0 = sext32(t0)
 								a0 := t0
 								invoke map_spk_err
-								.L235:
+								.L241:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_spk_build_finish b *spk.SpkBuilder media.hydro 1268 1 1 0 8 7
-					// @hydro-local milotic_spk_build_finish out_bytes *u64 media.hydro 1268 1 0 0 8 7
-					// @hydro-local milotic_spk_build_finish n usize media.hydro 1273 0 0 0 8 2
-					// @hydro-local milotic_spk_build_finish rc i32 media.hydro 1274 0 0 8 4 2
-					// @loc media.hydro:1268
+					// @hydro-local milotic_spk_build_finish b *spk.SpkBuilder media.hydro 1297 1 1 0 8 7
+					// @hydro-local milotic_spk_build_finish out_bytes *u64 media.hydro 1297 1 0 0 8 7
+					// @hydro-local milotic_spk_build_finish n usize media.hydro 1302 0 0 0 8 2
+					// @hydro-local milotic_spk_build_finish rc i32 media.hydro 1303 0 0 8 4 2
+					// @loc media.hydro:1297
 					align 4
 					milotic_spk_build_finish:
 						do
@@ -8140,29 +8297,29 @@ contract _hydro_cb_45
 							frame save abi.lr, abi.s0, abi.s1, locals(l2: u64, l3: u64), align 16
 								r_s1 := a0
 								r_s0 := a1
-								// @loc media.hydro:1269
+								// @loc media.hydro:1298
 								t0 := r_s1
 								if t0 == 0 then
-									goto .L240
+									goto .L246
 								end
 								t0 := r_s0
 								if t0 ~= 0 then
-									goto .L239
+									goto .L245
 								end
-								.L240:
-								// @loc media.hydro:1270
+								.L246:
+								// @loc media.hydro:1299
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L238
-								.L239:
-								// @loc media.hydro:1272
+								goto .L244
+								.L245:
+								// @loc media.hydro:1301
 								t0 = 0
 								mem64[r_s0] = t0
-								// @loc media.hydro:1273
+								// @loc media.hydro:1302
 								t0 = 0
 								mem64[stack + frame.l2] = t0
-								// @loc media.hydro:1274
+								// @loc media.hydro:1303
 								a0 := r_s1
 								addr_stack @t0, frame.l2
 								a1 := t0
@@ -8170,31 +8327,31 @@ contract _hydro_cb_45
 								t0 := r0
 								t0 = sext32(t0)
 								mem64[stack + frame.l3] = t0
-								// @loc media.hydro:1275
+								// @loc media.hydro:1304
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
 								t0 = mem64[stack + frame.l3]
 								if t0 ~= t1 then
-									// @loc media.hydro:1276
+									// @loc media.hydro:1305
 									a0 = mem64[stack + frame.l3]
 									invoke map_spk_err
-									goto .L238
+									goto .L244
 								end
-								// @loc media.hydro:1278
+								// @loc media.hydro:1307
 								t0 = mem64[stack + frame.l2]
 								mem64[r_s0] = t0
-								// @loc media.hydro:1279
+								// @loc media.hydro:1308
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L238:
+								.L244:
 							end
 							ret
 						end
 
-					// @hydro-local map_tex_err rc i64 media.hydro 1286 0 0 0 8 3
-					// @loc media.hydro:1286
+					// @hydro-local map_tex_err rc i64 media.hydro 1315 0 0 0 8 3
+					// @loc media.hydro:1315
 					align 4
 					map_tex_err:
 						do
@@ -8203,7 +8360,7 @@ contract _hydro_cb_45
 							let t0 @ abi.t0, t1 @ abi.t1
 							frame locals(l0: u64), align 16
 								mem64[stack + frame.l0] = a0
-								// @loc media.hydro:1287
+								// @loc media.hydro:1316
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l0]
@@ -8211,9 +8368,9 @@ contract _hydro_cb_45
 									t0 = 0
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L241
+									goto .L247
 								end
-								// @loc media.hydro:1288
+								// @loc media.hydro:1317
 								movi @t0, 18446744073709551613
 								t1 := t0
 								t0 = mem64[stack + frame.l0]
@@ -8221,9 +8378,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L241
+									goto .L247
 								end
-								// @loc media.hydro:1289
+								// @loc media.hydro:1318
 								movi @t0, 18446744073709551612
 								t1 := t0
 								t0 = mem64[stack + frame.l0]
@@ -8231,9 +8388,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L241
+									goto .L247
 								end
-								// @loc media.hydro:1290
+								// @loc media.hydro:1319
 								movi @t0, 18446744073709551614
 								t1 := t0
 								t0 = mem64[stack + frame.l0]
@@ -8241,21 +8398,21 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L241
+									goto .L247
 								end
-								// @loc media.hydro:1291
+								// @loc media.hydro:1320
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								.L241:
+								.L247:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_tex_open data const*u8 media.hydro 1294 1 0 0 8 7
-					// @hydro-local milotic_tex_open len u64 media.hydro 1294 1 1 0 8 7
-					// @hydro-local milotic_tex_open out_hdr *tex.TexHeader media.hydro 1294 1 2 0 8 7
-					// @loc media.hydro:1294
+					// @hydro-local milotic_tex_open data const*u8 media.hydro 1323 1 0 0 8 7
+					// @hydro-local milotic_tex_open len u64 media.hydro 1323 1 1 0 8 7
+					// @hydro-local milotic_tex_open out_hdr *tex.TexHeader media.hydro 1323 1 2 0 8 7
+					// @loc media.hydro:1323
 					align 4
 					milotic_tex_open:
 						do
@@ -8267,26 +8424,26 @@ contract _hydro_cb_45
 								r_s0 := a0
 								r_s1 := a1
 								r_s2 := a2
-								// @loc media.hydro:1295
+								// @loc media.hydro:1324
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L244
+									goto .L250
 								end
 								if r_s1 == 0 then
-									goto .L244
+									goto .L250
 								end
 								t0 := r_s2
 								if t0 ~= 0 then
-									goto .L243
+									goto .L249
 								end
-								.L244:
-								// @loc media.hydro:1296
+								.L250:
+								// @loc media.hydro:1325
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L242
-								.L243:
-								// @loc media.hydro:1298
+								goto .L248
+								.L249:
+								// @loc media.hydro:1327
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
@@ -8300,7 +8457,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									t0 = 0
 									t0 = sext32(t0)
-									goto .L245
+									goto .L251
 								end
 								movi @t0, 18446744073709551613
 								t1 := t0
@@ -8308,7 +8465,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
-									goto .L245
+									goto .L251
 								end
 								movi @t0, 18446744073709551612
 								t1 := t0
@@ -8316,7 +8473,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
-									goto .L245
+									goto .L251
 								end
 								movi @t0, 18446744073709551614
 								t1 := t0
@@ -8324,21 +8481,21 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
-									goto .L245
+									goto .L251
 								end
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
-								.L245:
+								.L251:
 								r0 := t0
-								.L242:
+								.L248:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_tex_validate data const*u8 media.hydro 1301 1 0 0 8 7
-					// @hydro-local milotic_tex_validate len u64 media.hydro 1301 1 1 0 8 7
-					// @hydro-local milotic_tex_validate scratch_b3 *u8 media.hydro 1301 1 2 0 8 7
-					// @loc media.hydro:1301
+					// @hydro-local milotic_tex_validate data const*u8 media.hydro 1330 1 0 0 8 7
+					// @hydro-local milotic_tex_validate len u64 media.hydro 1330 1 1 0 8 7
+					// @hydro-local milotic_tex_validate scratch_b3 *u8 media.hydro 1330 1 2 0 8 7
+					// @loc media.hydro:1330
 					align 4
 					milotic_tex_validate:
 						do
@@ -8350,26 +8507,26 @@ contract _hydro_cb_45
 								r_s0 := a0
 								r_s1 := a1
 								r_s2 := a2
-								// @loc media.hydro:1302
+								// @loc media.hydro:1331
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L248
+									goto .L254
 								end
 								if r_s1 == 0 then
-									goto .L248
+									goto .L254
 								end
 								t0 := r_s2
 								if t0 ~= 0 then
-									goto .L247
+									goto .L253
 								end
-								.L248:
-								// @loc media.hydro:1303
+								.L254:
+								// @loc media.hydro:1332
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L246
-								.L247:
-								// @loc media.hydro:1305
+								goto .L252
+								.L253:
+								// @loc media.hydro:1334
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
@@ -8383,7 +8540,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									t0 = 0
 									t0 = sext32(t0)
-									goto .L249
+									goto .L255
 								end
 								movi @t0, 18446744073709551613
 								t1 := t0
@@ -8391,7 +8548,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
-									goto .L249
+									goto .L255
 								end
 								movi @t0, 18446744073709551612
 								t1 := t0
@@ -8399,7 +8556,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
-									goto .L249
+									goto .L255
 								end
 								movi @t0, 18446744073709551614
 								t1 := t0
@@ -8407,24 +8564,24 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
-									goto .L249
+									goto .L255
 								end
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
-								.L249:
+								.L255:
 								r0 := t0
-								.L246:
+								.L252:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_tex_decode_mip desc *TexDecodeMipDesc media.hydro 1308 1 0 0 8 7
-					// @hydro-local milotic_tex_decode_mip hdr tex.TexHeader media.hydro 1313 0 0 24 128 2
-					// @hydro-local milotic_tex_decode_mip rc i64 media.hydro 1314 0 0 8 8 2
-					// @hydro-local milotic_tex_decode_mip mdesc tex.TexMipDesc media.hydro 1317 0 0 152 32 2
-					// @hydro-local milotic_tex_decode_mip lay tex.TexMipLayout media.hydro 1320 0 0 184 24 2
-					// @hydro-local milotic_tex_decode_mip drc i64 media.hydro 1326 0 0 16 8 2
-					// @loc media.hydro:1308
+					// @hydro-local milotic_tex_decode_mip desc *TexDecodeMipDesc media.hydro 1337 1 0 0 8 7
+					// @hydro-local milotic_tex_decode_mip hdr tex.TexHeader media.hydro 1342 0 0 24 128 2
+					// @hydro-local milotic_tex_decode_mip rc i64 media.hydro 1343 0 0 8 8 2
+					// @hydro-local milotic_tex_decode_mip mdesc tex.TexMipDesc media.hydro 1346 0 0 152 32 2
+					// @hydro-local milotic_tex_decode_mip lay tex.TexMipLayout media.hydro 1349 0 0 184 24 2
+					// @hydro-local milotic_tex_decode_mip drc i64 media.hydro 1355 0 0 16 8 2
+					// @loc media.hydro:1337
 					align 4
 					milotic_tex_decode_mip:
 						do
@@ -8434,36 +8591,36 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0
 							frame save abi.lr, abi.s0, locals(e0: u64, l2: u64, l5: u64, l1: u8[128], l3: u8[32], l4: u8[24]), outargs 48, align 16
 								r_s0 := a0
-								// @loc media.hydro:1309
+								// @loc media.hydro:1338
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L252
+									goto .L258
 								end
 								t0 = mem64[r_s0]
 								if t0 == 0 then
-									goto .L252
+									goto .L258
 								end
 								t0 = mem64[r_s0 + 8]
 								if t0 == 0 then
-									goto .L252
+									goto .L258
 								end
 								t0 = mem64[r_s0 + 16]
 								if t0 == 0 then
-									goto .L252
+									goto .L258
 								end
-								t0 = mem64[r_s0 + 40]
+								t0 = mem64[r_s0 + 48]
 								if t0 ~= 0 then
-									goto .L251
+									goto .L257
 								end
-								.L252:
-								// @loc media.hydro:1310
+								.L258:
+								// @loc media.hydro:1339
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L250
-								.L251:
-								// @loc media.hydro:1312
-								t0 = mem64[r_s0 + 40]
+								goto .L256
+								.L257:
+								// @loc media.hydro:1341
+								t0 = mem64[r_s0 + 48]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
 								t0 <<= 3
@@ -8472,8 +8629,8 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = 0
 								mem64[t1] = t0
-								// @loc media.hydro:1313
-								// @loc media.hydro:1314
+								// @loc media.hydro:1342
+								// @loc media.hydro:1343
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -8483,7 +8640,7 @@ contract _hydro_cb_45
 								invoke tex.open_header
 								t0 := r0
 								mem64[stack + frame.l2] = t0
-								// @loc media.hydro:1315
+								// @loc media.hydro:1344
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l2]
@@ -8494,7 +8651,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L253
+										goto .L259
 									end
 									movi @t0, 18446744073709551613
 									t1 := t0
@@ -8502,7 +8659,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L253
+										goto .L259
 									end
 									movi @t0, 18446744073709551612
 									t1 := t0
@@ -8510,7 +8667,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L253
+										goto .L259
 									end
 									movi @t0, 18446744073709551614
 									t1 := t0
@@ -8518,16 +8675,16 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L253
+										goto .L259
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L253:
+									.L259:
 									r0 := t0
-									goto .L250
+									goto .L256
 								end
-								// @loc media.hydro:1316
-								t0 = mem32[r_s0 + 48]
+								// @loc media.hydro:1345
+								t0 = mem32[r_s0 + 56]
 								mem64[stack + frame.e0] = t0
 								addr_stack @t0, frame.l1
 								t0 = mem8[t0 + 26]
@@ -8537,17 +8694,17 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L250
+									goto .L256
 								end
-								// @loc media.hydro:1317
-								// @loc media.hydro:1318
+								// @loc media.hydro:1346
+								// @loc media.hydro:1347
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
 								a1 := t0
 								addr_stack @t0, frame.l1
 								a2 := t0
-								t0 = mem32[r_s0 + 48]
+								t0 = mem32[r_s0 + 56]
 								t0 = zext8(t0)
 								a3 := t0
 								addr_stack @t0, frame.l3
@@ -8561,7 +8718,7 @@ contract _hydro_cb_45
 								invoke tex.get_mip_desc
 								t0 := r0
 								mem64[stack + frame.l2] = t0
-								// @loc media.hydro:1319
+								// @loc media.hydro:1348
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l2]
@@ -8572,7 +8729,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L254
+										goto .L260
 									end
 									movi @t0, 18446744073709551613
 									t1 := t0
@@ -8580,7 +8737,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L254
+										goto .L260
 									end
 									movi @t0, 18446744073709551612
 									t1 := t0
@@ -8588,7 +8745,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L254
+										goto .L260
 									end
 									movi @t0, 18446744073709551614
 									t1 := t0
@@ -8596,19 +8753,19 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L254
+										goto .L260
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L254:
+									.L260:
 									r0 := t0
-									goto .L250
+									goto .L256
 								end
-								// @loc media.hydro:1320
-								// @loc media.hydro:1321
+								// @loc media.hydro:1349
+								// @loc media.hydro:1350
 								addr_stack @t0, frame.l1
 								a0 := t0
-								t0 = mem32[r_s0 + 48]
+								t0 = mem32[r_s0 + 56]
 								t0 = zext8(t0)
 								a1 := t0
 								addr_stack @t0, frame.l4
@@ -8616,7 +8773,7 @@ contract _hydro_cb_45
 								invoke tex.mip_layout_hdr
 								t0 := r0
 								mem64[stack + frame.l2] = t0
-								// @loc media.hydro:1322
+								// @loc media.hydro:1351
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l2]
@@ -8627,7 +8784,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L255
+										goto .L261
 									end
 									movi @t0, 18446744073709551613
 									t1 := t0
@@ -8635,7 +8792,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L255
+										goto .L261
 									end
 									movi @t0, 18446744073709551612
 									t1 := t0
@@ -8643,7 +8800,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L255
+										goto .L261
 									end
 									movi @t0, 18446744073709551614
 									t1 := t0
@@ -8651,15 +8808,15 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L255
+										goto .L261
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L255:
+									.L261:
 									r0 := t0
-									goto .L250
+									goto .L256
 								end
-								// @loc media.hydro:1323
+								// @loc media.hydro:1352
 								addr_stack @t0, frame.l3
 								t0 = mem8[t0 + 17]
 								mem64[stack + frame.e0] = t0
@@ -8668,19 +8825,28 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								if t0 ~= t1 then
-									goto .L256
+									goto .L262
 								end
 								t0 = mem64[r_s0 + 32]
-								if t0 ~= 0 then
-									goto .L256
+								if t0 == 0 then
+									goto .L263
 								end
-								// @loc media.hydro:1324
+								t0 = mem64[r_s0 + 40]
+								mem64[stack + frame.e0] = t0
+								movi @t0, 147456
+								t1 := t0
+								t0 = mem64[stack + frame.e0]
+								if t0 >=u t1 then
+									goto .L262
+								end
+								.L263:
+								// @loc media.hydro:1353
 								movi @t0, 18446744073709551612
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L250
-								.L256:
-								// @loc media.hydro:1326
+								goto .L256
+								.L262:
+								// @loc media.hydro:1355
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -8708,7 +8874,7 @@ contract _hydro_cb_45
 								invoke tex.decode_mip
 								t0 := r0
 								mem64[stack + frame.l5] = t0
-								// @loc media.hydro:1327
+								// @loc media.hydro:1356
 								t0 = 0
 								t1 := t0
 								t0 = mem64[stack + frame.l5]
@@ -8719,7 +8885,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L257
+										goto .L264
 									end
 									movi @t0, 18446744073709551613
 									t1 := t0
@@ -8727,7 +8893,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L257
+										goto .L264
 									end
 									movi @t0, 18446744073709551612
 									t1 := t0
@@ -8735,7 +8901,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L257
+										goto .L264
 									end
 									movi @t0, 18446744073709551614
 									t1 := t0
@@ -8743,16 +8909,16 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L257
+										goto .L264
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L257:
+									.L264:
 									r0 := t0
-									goto .L250
+									goto .L256
 								end
-								// @loc media.hydro:1328
-								t0 = mem64[r_s0 + 40]
+								// @loc media.hydro:1357
+								t0 = mem64[r_s0 + 48]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
 								t0 <<= 3
@@ -8763,29 +8929,29 @@ contract _hydro_cb_45
 								t0 = mem32[t0 + 12]
 								t1 = mem64[stack + frame.e0]
 								mem64[t1] = t0
-								// @loc media.hydro:1329
+								// @loc media.hydro:1358
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0]
-								mem32[r_s0 + 52] = t0
-								// @loc media.hydro:1330
+								mem32[r_s0 + 60] = t0
+								// @loc media.hydro:1359
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0 + 4]
-								mem32[r_s0 + 56] = t0
-								// @loc media.hydro:1331
+								mem32[r_s0 + 64] = t0
+								// @loc media.hydro:1360
 								addr_stack @t0, frame.l4
 								t0 = mem32[t0 + 12]
-								mem32[r_s0 + 60] = t0
-								// @loc media.hydro:1332
+								mem32[r_s0 + 68] = t0
+								// @loc media.hydro:1361
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L250:
+								.L256:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_tex_encode req const*tex.TexEncodeReq media.hydro 1335 1 0 0 8 7
-					// @loc media.hydro:1335
+					// @hydro-local milotic_tex_encode req const*tex.TexEncodeReq media.hydro 1364 1 0 0 8 7
+					// @loc media.hydro:1364
 					align 4
 					milotic_tex_encode:
 						do
@@ -8795,15 +8961,15 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0
 							frame save abi.lr, abi.s0, locals(e0: u64), align 16
 								r_s0 := a0
-								// @loc media.hydro:1336
+								// @loc media.hydro:1365
 								t0 := r_s0
 								if t0 == 0 then
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L258
+									goto .L265
 								end
-								// @loc media.hydro:1337
+								// @loc media.hydro:1366
 								a0 := r_s0
 								invoke tex.encode
 								t0 := r0
@@ -8814,7 +8980,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									t0 = 0
 									t0 = sext32(t0)
-									goto .L259
+									goto .L266
 								end
 								movi @t0, 18446744073709551613
 								t1 := t0
@@ -8822,7 +8988,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
-									goto .L259
+									goto .L266
 								end
 								movi @t0, 18446744073709551612
 								t1 := t0
@@ -8830,7 +8996,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
-									goto .L259
+									goto .L266
 								end
 								movi @t0, 18446744073709551614
 								t1 := t0
@@ -8838,23 +9004,23 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
-									goto .L259
+									goto .L266
 								end
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
-								.L259:
+								.L266:
 								r0 := t0
-								.L258:
+								.L265:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_tex_encode_blocks desc const*TexBlockDesc media.hydro 1340 1 0 0 8 7
-					// @hydro-local milotic_tex_encode_blocks need_src u64 media.hydro 1345 1 1 0 8 6
-					// @hydro-local milotic_tex_encode_blocks ok_s bool media.hydro 1345 1 2 0 1 6
-					// @hydro-local milotic_tex_encode_blocks n usize media.hydro 1349 1 1 0 8 6
-					// @hydro-local milotic_tex_encode_blocks rc i64 media.hydro 1349 0 0 8 8 2
-					// @loc media.hydro:1340
+					// @hydro-local milotic_tex_encode_blocks desc const*TexBlockDesc media.hydro 1369 1 0 0 8 7
+					// @hydro-local milotic_tex_encode_blocks need_src u64 media.hydro 1374 1 1 0 8 6
+					// @hydro-local milotic_tex_encode_blocks ok_s bool media.hydro 1374 1 2 0 1 6
+					// @hydro-local milotic_tex_encode_blocks n usize media.hydro 1378 1 1 0 8 6
+					// @hydro-local milotic_tex_encode_blocks rc i64 media.hydro 1378 0 0 8 8 2
+					// @loc media.hydro:1369
 					align 4
 					milotic_tex_encode_blocks:
 						do
@@ -8864,31 +9030,31 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l4: u64), outargs 48, align 16
 								r_s0 := a0
-								// @loc media.hydro:1341
+								// @loc media.hydro:1370
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L262
+									goto .L269
 								end
 								t0 = mem64[r_s0]
 								if t0 == 0 then
-									goto .L262
+									goto .L269
 								end
 								t0 = mem64[r_s0 + 16]
 								if t0 == 0 then
-									goto .L262
+									goto .L269
 								end
 								t0 = mem64[r_s0 + 32]
 								if t0 ~= 0 then
-									goto .L261
+									goto .L268
 								end
-								.L262:
-								// @loc media.hydro:1342
+								.L269:
+								// @loc media.hydro:1371
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L260
-								.L261:
-								// @loc media.hydro:1344
+								goto .L267
+								.L268:
+								// @loc media.hydro:1373
 								t0 = mem64[r_s0 + 32]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -8898,7 +9064,7 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = 0
 								mem64[t1] = t0
-								// @loc media.hydro:1345
+								// @loc media.hydro:1374
 								t0 = mem32[r_s0 + 40]
 								a0 := t0
 								t0 = mem32[r_s0 + 44]
@@ -8906,22 +9072,22 @@ contract _hydro_cb_45
 								invoke safe_rgba_bytes
 								r_s1 := r0
 								r_s2 := r1
-								// @loc media.hydro:1346
+								// @loc media.hydro:1375
 								if r_s2 == 0 then
-									goto .L264
+									goto .L271
 								end
 								t0 = mem64[r_s0 + 8]
 								if t0 >=u r_s1 then
-									goto .L263
+									goto .L270
 								end
-								.L264:
-								// @loc media.hydro:1347
+								.L271:
+								// @loc media.hydro:1376
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L260
-								.L263:
-								// @loc media.hydro:1349
+								goto .L267
+								.L270:
+								// @loc media.hydro:1378
 								t0 = mem16[r_s0 + 48]
 								a0 := t0
 								t0 = mem64[r_s0]
@@ -8949,7 +9115,7 @@ contract _hydro_cb_45
 								invoke tcodec.encode_blocks
 								r_s1 := r0
 								mem64[stack + frame.l4] = r1
-								// @loc media.hydro:1350
+								// @loc media.hydro:1379
 								t0 := r1
 								if t0 ~= 0 then
 									t0 = 0
@@ -8958,7 +9124,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L265
+										goto .L272
 									end
 									movi @t0, 18446744073709551613
 									t1 := t0
@@ -8966,7 +9132,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L265
+										goto .L272
 									end
 									movi @t0, 18446744073709551612
 									t1 := t0
@@ -8974,7 +9140,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L265
+										goto .L272
 									end
 									movi @t0, 18446744073709551614
 									t1 := t0
@@ -8982,15 +9148,15 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L265
+										goto .L272
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L265:
+									.L272:
 									r0 := t0
-									goto .L260
+									goto .L267
 								end
-								// @loc media.hydro:1351
+								// @loc media.hydro:1380
 								t0 = mem64[r_s0 + 32]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -9001,21 +9167,21 @@ contract _hydro_cb_45
 								t0 := r_s1
 								t1 = mem64[stack + frame.e0]
 								mem64[t1] = t0
-								// @loc media.hydro:1352
+								// @loc media.hydro:1381
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L260:
+								.L267:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_tex_decode_blocks desc const*TexBlockDesc media.hydro 1355 1 0 0 8 7
-					// @hydro-local milotic_tex_decode_blocks out_rgba u64 media.hydro 1359 1 1 0 8 6
-					// @hydro-local milotic_tex_decode_blocks ok_s bool media.hydro 1359 1 2 0 1 6
-					// @hydro-local milotic_tex_decode_blocks req tcodec.TexBlockDecodeReq media.hydro 1362 0 0 16 48 2
-					// @hydro-local milotic_tex_decode_blocks rc i64 media.hydro 1372 0 0 8 8 2
-					// @loc media.hydro:1355
+					// @hydro-local milotic_tex_decode_blocks desc const*TexBlockDesc media.hydro 1384 1 0 0 8 7
+					// @hydro-local milotic_tex_decode_blocks out_rgba u64 media.hydro 1388 1 1 0 8 6
+					// @hydro-local milotic_tex_decode_blocks ok_s bool media.hydro 1388 1 2 0 1 6
+					// @hydro-local milotic_tex_decode_blocks req tcodec.TexBlockDecodeReq media.hydro 1391 0 0 16 48 2
+					// @hydro-local milotic_tex_decode_blocks rc i64 media.hydro 1401 0 0 8 8 2
+					// @loc media.hydro:1384
 					align 4
 					milotic_tex_decode_blocks:
 						do
@@ -9025,27 +9191,27 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
 							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l4: u64, l3: u8[48]), align 16
 								r_s0 := a0
-								// @loc media.hydro:1356
+								// @loc media.hydro:1385
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L268
+									goto .L275
 								end
 								t0 = mem64[r_s0]
 								if t0 == 0 then
-									goto .L268
+									goto .L275
 								end
 								t0 = mem64[r_s0 + 16]
 								if t0 ~= 0 then
-									goto .L267
+									goto .L274
 								end
-								.L268:
-								// @loc media.hydro:1357
+								.L275:
+								// @loc media.hydro:1386
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L266
-								.L267:
-								// @loc media.hydro:1359
+								goto .L273
+								.L274:
+								// @loc media.hydro:1388
 								t0 = mem32[r_s0 + 40]
 								a0 := t0
 								t0 = mem32[r_s0 + 44]
@@ -9053,24 +9219,24 @@ contract _hydro_cb_45
 								invoke safe_rgba_bytes
 								r_s1 := r0
 								r_s2 := r1
-								// @loc media.hydro:1360
+								// @loc media.hydro:1389
 								if r_s2 ~= 0 then
-									goto .L269
+									goto .L276
 								end
 								movi @t0, 18446744073709551611
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L266
-								.L269:
-								// @loc media.hydro:1361
+								goto .L273
+								.L276:
+								// @loc media.hydro:1390
 								t0 = mem64[r_s0 + 24]
 								if t0 <u r_s1 then
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L266
+									goto .L273
 								end
-								// @loc media.hydro:1362
+								// @loc media.hydro:1391
 								addr_stack @t0, frame.l3
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -9108,13 +9274,13 @@ contract _hydro_cb_45
 								t1 = mem64[stack + frame.e0]
 								t1 += 40
 								mem16[t1] = t0
-								// @loc media.hydro:1372
+								// @loc media.hydro:1401
 								addr_stack @t0, frame.l3
 								a0 := t0
 								invoke tcodec.decode_blocks
 								t0 := r0
 								mem64[stack + frame.l4] = t0
-								// @loc media.hydro:1373
+								// @loc media.hydro:1402
 								if t0 ~= 0 then
 									t0 = 0
 									t1 := t0
@@ -9122,7 +9288,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L270
+										goto .L277
 									end
 									movi @t0, 18446744073709551613
 									t1 := t0
@@ -9130,7 +9296,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L270
+										goto .L277
 									end
 									movi @t0, 18446744073709551612
 									t1 := t0
@@ -9138,7 +9304,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L270
+										goto .L277
 									end
 									movi @t0, 18446744073709551614
 									t1 := t0
@@ -9146,18 +9312,18 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L270
+										goto .L277
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L270:
+									.L277:
 									r0 := t0
-									goto .L266
+									goto .L273
 								end
-								// @loc media.hydro:1374
+								// @loc media.hydro:1403
 								t0 = mem64[r_s0 + 32]
 								if t0 ~= 0 then
-									// @loc media.hydro:1375
+									// @loc media.hydro:1404
 									t0 = mem64[r_s0 + 32]
 									mem64[stack + frame.e0] = t0
 									t0 = 0
@@ -9168,17 +9334,17 @@ contract _hydro_cb_45
 									t0 := r_s1
 									mem64[t1] = t0
 								end
-								// @loc media.hydro:1377
+								// @loc media.hydro:1406
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L266:
+								.L273:
 							end
 							ret
 						end
 
-					// @hydro-local map_mex_err rc i32 media.hydro 1384 0 0 0 4 3
-					// @loc media.hydro:1384
+					// @hydro-local map_mex_err rc i32 media.hydro 1413 0 0 0 4 3
+					// @loc media.hydro:1413
 					align 4
 					map_mex_err:
 						do
@@ -9189,7 +9355,7 @@ contract _hydro_cb_45
 								t0 := a0
 								t0 = sext32(t0)
 								mem64[stack + frame.l0] = t0
-								// @loc media.hydro:1385
+								// @loc media.hydro:1414
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
@@ -9198,9 +9364,9 @@ contract _hydro_cb_45
 									t0 = 0
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L271
+									goto .L278
 								end
-								// @loc media.hydro:1386
+								// @loc media.hydro:1415
 								movi @t0, 18446744073709551610
 								t0 = sext32(t0)
 								t1 := t0
@@ -9209,9 +9375,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L271
+									goto .L278
 								end
-								// @loc media.hydro:1387
+								// @loc media.hydro:1416
 								movi @t0, 18446744073709551614
 								t0 = sext32(t0)
 								t1 := t0
@@ -9220,9 +9386,9 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L271
+									goto .L278
 								end
-								// @loc media.hydro:1388
+								// @loc media.hydro:1417
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
 								t1 := t0
@@ -9231,22 +9397,22 @@ contract _hydro_cb_45
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
 									r0 := t0
-									goto .L271
+									goto .L278
 								end
-								// @loc media.hydro:1389
+								// @loc media.hydro:1418
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								.L271:
+								.L278:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_mex_validate data const*u8 media.hydro 1392 1 0 0 8 7
-					// @hydro-local milotic_mex_validate len u64 media.hydro 1392 1 1 0 8 7
-					// @hydro-local milotic_mex_validate scratch *u8 media.hydro 1392 1 2 0 8 7
-					// @hydro-local milotic_mex_validate scratch_len u64 media.hydro 1392 1 3 0 8 7
-					// @loc media.hydro:1392
+					// @hydro-local milotic_mex_validate data const*u8 media.hydro 1421 1 0 0 8 7
+					// @hydro-local milotic_mex_validate len u64 media.hydro 1421 1 1 0 8 7
+					// @hydro-local milotic_mex_validate scratch *u8 media.hydro 1421 1 2 0 8 7
+					// @hydro-local milotic_mex_validate scratch_len u64 media.hydro 1421 1 3 0 8 7
+					// @loc media.hydro:1421
 					align 4
 					milotic_mex_validate:
 						do
@@ -9259,21 +9425,21 @@ contract _hydro_cb_45
 								r_s1 := a1
 								r_s2 := a2
 								r_s3 := a3
-								// @loc media.hydro:1393
+								// @loc media.hydro:1422
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L274
+									goto .L281
 								end
 								if r_s1 ~= 0 then
-									goto .L273
+									goto .L280
 								end
-								.L274:
+								.L281:
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L272
-								.L273:
-								// @loc media.hydro:1394
+								goto .L279
+								.L280:
+								// @loc media.hydro:1423
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
@@ -9291,7 +9457,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									t0 = 0
 									t0 = sext32(t0)
-									goto .L275
+									goto .L282
 								end
 								movi @t0, 18446744073709551610
 								t0 = sext32(t0)
@@ -9300,7 +9466,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
-									goto .L275
+									goto .L282
 								end
 								movi @t0, 18446744073709551614
 								t0 = sext32(t0)
@@ -9309,7 +9475,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
-									goto .L275
+									goto .L282
 								end
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
@@ -9318,22 +9484,22 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
-									goto .L275
+									goto .L282
 								end
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
-								.L275:
+								.L282:
 								r0 := t0
-								.L272:
+								.L279:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_mex_find_section data const*u8 media.hydro 1397 1 0 0 8 7
-					// @hydro-local milotic_mex_find_section len u64 media.hydro 1397 1 1 0 8 7
-					// @hydro-local milotic_mex_find_section kind u32 media.hydro 1397 1 3 0 4 7
-					// @hydro-local milotic_mex_find_section out_sec *mex.MexSectionDesc media.hydro 1397 1 2 0 8 7
-					// @loc media.hydro:1397
+					// @hydro-local milotic_mex_find_section data const*u8 media.hydro 1426 1 0 0 8 7
+					// @hydro-local milotic_mex_find_section len u64 media.hydro 1426 1 1 0 8 7
+					// @hydro-local milotic_mex_find_section kind u32 media.hydro 1426 1 3 0 4 7
+					// @hydro-local milotic_mex_find_section out_sec *mex.MexSectionDesc media.hydro 1426 1 2 0 8 7
+					// @loc media.hydro:1426
 					align 4
 					milotic_mex_find_section:
 						do
@@ -9346,25 +9512,25 @@ contract _hydro_cb_45
 								r_s1 := a1
 								r_s3:32 := a2:32
 								r_s2 := a3
-								// @loc media.hydro:1398
+								// @loc media.hydro:1427
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L278
+									goto .L285
 								end
 								if r_s1 == 0 then
-									goto .L278
+									goto .L285
 								end
 								t0 := r_s2
 								if t0 ~= 0 then
-									goto .L277
+									goto .L284
 								end
-								.L278:
+								.L285:
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L276
-								.L277:
-								// @loc media.hydro:1399
+								goto .L283
+								.L284:
+								// @loc media.hydro:1428
 								a0 := r_s0
 								t0 := r_s1
 								a1 := t0
@@ -9381,7 +9547,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									t0 = 0
 									t0 = sext32(t0)
-									goto .L279
+									goto .L286
 								end
 								movi @t0, 18446744073709551610
 								t0 = sext32(t0)
@@ -9390,7 +9556,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551612
 									t0 = sext32(t0)
-									goto .L279
+									goto .L286
 								end
 								movi @t0, 18446744073709551614
 								t0 = sext32(t0)
@@ -9399,7 +9565,7 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
-									goto .L279
+									goto .L286
 								end
 								movi @t0, 18446744073709551613
 								t0 = sext32(t0)
@@ -9408,21 +9574,21 @@ contract _hydro_cb_45
 								if t0 == t1 then
 									movi @t0, 18446744073709551609
 									t0 = sext32(t0)
-									goto .L279
+									goto .L286
 								end
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
-								.L279:
+								.L286:
 								r0 := t0
-								.L276:
+								.L283:
 							end
 							ret
 						end
 
-					// @hydro-local milotic_mex_build desc const*MexBuildDesc media.hydro 1402 1 0 0 8 7
-					// @hydro-local milotic_mex_build n usize media.hydro 1407 1 1 0 8 6
-					// @hydro-local milotic_mex_build rc i32 media.hydro 1407 0 0 8 4 2
-					// @loc media.hydro:1402
+					// @hydro-local milotic_mex_build desc const*MexBuildDesc media.hydro 1431 1 0 0 8 7
+					// @hydro-local milotic_mex_build n usize media.hydro 1436 1 1 0 8 6
+					// @hydro-local milotic_mex_build rc i32 media.hydro 1436 0 0 8 4 2
+					// @loc media.hydro:1431
 					align 4
 					milotic_mex_build:
 						do
@@ -9432,31 +9598,31 @@ contract _hydro_cb_45
 							let r_s0 @ abi.s0, r_s1 @ abi.s1
 							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64), outargs 48, align 16
 								r_s0 := a0
-								// @loc media.hydro:1403
+								// @loc media.hydro:1432
 								t0 := r_s0
 								if t0 == 0 then
-									goto .L282
+									goto .L289
 								end
 								t0 = mem64[r_s0]
 								if t0 == 0 then
-									goto .L282
+									goto .L289
 								end
 								t0 = mem64[r_s0 + 16]
 								if t0 == 0 then
-									goto .L282
+									goto .L289
 								end
 								t0 = mem64[r_s0 + 32]
 								if t0 ~= 0 then
-									goto .L281
+									goto .L288
 								end
-								.L282:
-								// @loc media.hydro:1404
+								.L289:
+								// @loc media.hydro:1433
 								movi @t0, 18446744073709551615
 								t0 = sext32(t0)
 								r0 := t0
-								goto .L280
-								.L281:
-								// @loc media.hydro:1406
+								goto .L287
+								.L288:
+								// @loc media.hydro:1435
 								t0 = mem64[r_s0 + 32]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -9466,7 +9632,7 @@ contract _hydro_cb_45
 								t1 := t0
 								t0 = 0
 								mem64[t1] = t0
-								// @loc media.hydro:1407
+								// @loc media.hydro:1436
 								t0 = mem64[r_s0]
 								a0 := t0
 								t0 = mem64[r_s0 + 8]
@@ -9488,7 +9654,7 @@ contract _hydro_cb_45
 								t0 := r1
 								t0 = sext32(t0)
 								mem64[stack + frame.l2] = t0
-								// @loc media.hydro:1408
+								// @loc media.hydro:1437
 								t0 = 0
 								t0 = sext32(t0)
 								t1 := t0
@@ -9501,7 +9667,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										t0 = 0
 										t0 = sext32(t0)
-										goto .L283
+										goto .L290
 									end
 									movi @t0, 18446744073709551610
 									t0 = sext32(t0)
@@ -9510,7 +9676,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551612
 										t0 = sext32(t0)
-										goto .L283
+										goto .L290
 									end
 									movi @t0, 18446744073709551614
 									t0 = sext32(t0)
@@ -9519,7 +9685,7 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551614
 										t0 = sext32(t0)
-										goto .L283
+										goto .L290
 									end
 									movi @t0, 18446744073709551613
 									t0 = sext32(t0)
@@ -9528,15 +9694,15 @@ contract _hydro_cb_45
 									if t0 == t1 then
 										movi @t0, 18446744073709551609
 										t0 = sext32(t0)
-										goto .L283
+										goto .L290
 									end
 									movi @t0, 18446744073709551615
 									t0 = sext32(t0)
-									.L283:
+									.L290:
 									r0 := t0
-									goto .L280
+									goto .L287
 								end
-								// @loc media.hydro:1409
+								// @loc media.hydro:1438
 								t0 = mem64[r_s0 + 32]
 								mem64[stack + frame.e0] = t0
 								t0 = 0
@@ -9547,11 +9713,11 @@ contract _hydro_cb_45
 								t0 := r_s1
 								t1 = mem64[stack + frame.e0]
 								mem64[t1] = t0
-								// @loc media.hydro:1410
+								// @loc media.hydro:1439
 								t0 = 0
 								t0 = sext32(t0)
 								r0 := t0
-								.L280:
+								.L287:
 							end
 							ret
 						end
@@ -9564,11 +9730,20 @@ contract _hydro_cb_45
 					// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd
 					// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=4ab193b8dc9d4fb4ca75f5388ac9a9005a5a94e2e3db64cd63b935ca8423ccaa
 					// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=33bee7d8c4f4fb7d5c55d29b8fd8809d4dc9867ea3254f121c6d1bbfbe5ffb7d
-					// @hydro-input kind=hydro path=media.hydro ver=1.0.0 blake3=b7e4ece7771a72224068e893db2de57def9cc3c0ea6b0a9ea996a5a6023800d7
+					// @hydro-input kind=hydro path=media.hydro ver=1.0.0 blake3=b48f5a2a60e82a2543e47afba3b30b0027235459f3c9958f0e2f3db007be2c24
 					// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=b81f28e3a7da8d367e5fb13e7720d8d61ff1e4bfcceba14e6e1fc604e26d452d
 					// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=7a44df77c398f1547915e116bf832599f7ec4e43bcdb20533707d3c560846a17
 					// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=79d82a97017d1aa8bf5057b85d7343a1284442ddd9174dda59875cb6f7ce5dcc
 					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=62a68ba12dd2e14cfda1e3b0600dc1542aaa747053301001dc884e65b35e2033
+					// @hydro-input kind=asm path=std/compress/corphish.asm ver=1.0.0 blake3=4e7df1ae7e264b41749dbf8d0b73da56a8d321f84cc54c09c727056c929f78ed
+					// @hydro-input kind=asm path=std/compress/corphish/aquajet.asm ver=1.0.0 blake3=0403ca412ce1af42a846c9296917eb119480a08eb21195e02f9eee72ccbd12aa
+					// @hydro-input kind=asm path=std/compress/corphish/crabhammer.asm ver=1.0.0 blake3=990c8d3215637c0d4d25b1ffa7a61192eb5a94d2e4c8e0b42d6f27839ed3df63
+					// @hydro-input kind=asm path=std/compress/corphish/endeavor.asm ver=1.0.0 blake3=a41ca56e56b94c03af6caf892b60253248100aeb9c3b52daa51b4582bacd8e2f
+					// @hydro-input kind=asm path=std/compress/corphish/entropy.asm ver=1.0.0 blake3=2ce9d5b3aaaf6dfc401126563488c0f33177f69f06fabdbf37af5140a76a6693
+					// @hydro-input kind=asm path=std/compress/corphish/facade.asm ver=1.0.0 blake3=fbf3edae3252f45811930a967a08a959d99457f682d2980031964f102951d611
+					// @hydro-input kind=asm path=std/compress/corphish/format.asm ver=1.0.0 blake3=fa6d11442e50627fc385032926ec37a8bffb46c7ce7f88d7ed14c707443379eb
+					// @hydro-input kind=asm path=std/compress/corphish/vicegrip.asm ver=1.0.0 blake3=93e0eb3f020ac658f7018e2c7f4892679bfd568be3f11e2304cd147200b49e8d
+					// @hydro-input kind=asm path=std/compress/corphish/watergun.asm ver=1.0.0 blake3=642bfe29b31708c0a4c01e25599842b07d4953a250015dc68b0c5bcdaf7113c0
 					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
 					// @hydro-input kind=asm path=std/compress/gzip.asm ver=1.0.0 blake3=b462ee6eb53c7c8de750a007a5f2865eb1015e5b783234ab4ac66d02f1e29751
 					// @hydro-input kind=asm path=std/compress/lz4.asm ver=1.0.0 blake3=a53fade1cd8616be51b51c6ebafe0648fee1efe5c06cfdb7648f856ea47544a4
@@ -9577,12 +9752,14 @@ contract _hydro_cb_45
 					// @hydro-input kind=asm path=std/compress/zstd.asm ver=1.0.0 blake3=8b45e7e3e789545222cfdd6ee9d7bdb2d7f44a06d8d1d19f557cf0302a3aa879
 					// @hydro-input kind=asm path=std/crypto/blake3.asm ver=1.0.0 blake3=2864bce1f675eaf23ca1b4b7d934cd5bfac42e3006e91498cb2873ecb02c117b
 					// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
+					// @hydro-input kind=asm path=std/enc/rans.asm ver=1.0.0 blake3=6571bb077cc5c03c8e3c54749d3c0f9b0638146145ab27c4302ce2b1e3919242
+					// @hydro-input kind=asm path=std/enc/transforms.asm ver=1.0.0 blake3=3e10f33af91c082214850e82d458cdfcc40280fb888775eb8b40cf9f07e1f057
 					// @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
 					// @hydro-input kind=asm path=std/gfx/jpeg.asm ver=1.0.0 blake3=c80ba160cfaa4ce6a95492e91c96f819f8fc20064cee8d02fea8fa0fc072d470
 					// @hydro-input kind=asm path=std/gfx/mex.asm ver=1.0.0 blake3=4e3d890d77622f89ba9c01169d72c583b5c9b908a6b6c40420464557e9b8dbe3
 					// @hydro-input kind=asm path=std/gfx/mex_mat.asm ver=1.0.0 blake3=bdfd074310e5ecec50ea7e152b3a15bcaa651f772bf547e3d7a66a70f2414243
 					// @hydro-input kind=asm path=std/gfx/png.asm ver=1.0.0 blake3=2766570f4683ad05494e8b38326ced92becf47426653b8c02863a7a24ce70296
-					// @hydro-input kind=asm path=std/gfx/tex.asm ver=1.0.0 blake3=c763b74668c076f11dbd57bd4410bd1ece5934ce68be96a83bab00de8f388518
+					// @hydro-input kind=asm path=std/gfx/tex.asm ver=1.0.0 blake3=ee5ba4cecad4c8ada8e24c30948f39fead06916648a5deb08c4c9c098e99aecc
 					// @hydro-input kind=asm path=std/gfx/tex_codec.asm ver=1.0.0 blake3=89575b2a7a63c5394a0ca67b3df6f4c76981da41e62bf56db94d852e21027d24
 					// @hydro-input kind=asm path=std/hash/crc32.asm ver=1.0.0 blake3=9e829757f1fc11ff3bb7944b7e18e9e03d066ee8b7d8e1c5227f49e037f53cc0
 					// @hydro-input kind=asm path=std/hash/crc32c.asm ver=1.0.0 blake3=81ec0b30fd4740f69f49540448fe0ae333ab5af7e59eb0816d2e36c89b12d226
@@ -9607,7 +9784,7 @@ contract _hydro_cb_45
 					// @hydro-input kind=asm path=std/simd/dispatch.asm ver=1.0.0 blake3=878b4bc99962adfd3bd87a737a6fb3f88de8c502258ba32eec298b62b25db7b3
 					// @hydro-input kind=asm path=std/simd/mem.asm ver=1.0.0 blake3=92e7b1c13625ed5f220db175b28b7c6c7d723d5ff744ce77b8906f3d769b986b
 					// @hydro-input kind=asm path=std/simd/scan.asm ver=1.0.0 blake3=f7d2f65e5b6ec668a2cfe5774fc85a8bded97133884b3fc124d9d1595d32fd6e
-					// @hydro-input kind=asm path=std/storage/spk.asm ver=1.0.0 blake3=29193b3038d7a4c5fc045b78f4e5ab6a836a07636d58499b78c5dbd045719369
+					// @hydro-input kind=asm path=std/storage/spk.asm ver=1.0.0 blake3=44874d119b3acc82b6d785585f68b9f7774af8090a92579ed28dbcbd010950d4
 					// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=909991c289872d3f1133b7e9ed2210196764471e1b09e41a05a47778c548b6cb
 					// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=9af760c83f56e336d07737b99709549b5183f49f111f1cbba71893f17d28f867
 					// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=e3ac5880a333d55ca19c534f2937d5b31ab8db14cdc3352361938ef82829a859
