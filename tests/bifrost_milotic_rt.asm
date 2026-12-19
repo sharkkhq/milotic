@@ -235,12 +235,12 @@ hash_bgra:
 // @hydro-local run_milotic_bifrost_test td_rt bt.TextureDesc bifrost_milotic_rt.hydro 126 0 0 712 48 2
 // @hydro-local run_milotic_bifrost_test pipe bt.Handle bifrost_milotic_rt.hydro 140 0 0 72 8 2
 // @hydro-local run_milotic_bifrost_test gdesc bt.GfxDesc bifrost_milotic_rt.hydro 141 0 0 760 192 2
-// @hydro-local run_milotic_bifrost_test bcfg bfren.BifrostConfig bifrost_milotic_rt.hydro 160 0 0 952 288 2
-// @hydro-local run_milotic_bifrost_test ren bfren.BifrostRenderer bifrost_milotic_rt.hydro 174 0 0 1240 672 2
-// @hydro-local run_milotic_bifrost_test cmd bt.Cmd bifrost_milotic_rt.hydro 182 0 0 1912 88 2
-// @hydro-local run_milotic_bifrost_test fence bt.Fence bifrost_milotic_rt.hydro 183 0 0 2000 32 2
+// @hydro-local run_milotic_bifrost_test bcfg bfren.BifrostConfig bifrost_milotic_rt.hydro 160 0 0 952 304 2
+// @hydro-local run_milotic_bifrost_test ren bfren.BifrostRenderer bifrost_milotic_rt.hydro 174 0 0 1256 688 2
+// @hydro-local run_milotic_bifrost_test cmd bt.Cmd bifrost_milotic_rt.hydro 182 0 0 1944 88 2
+// @hydro-local run_milotic_bifrost_test fence bt.Fence bifrost_milotic_rt.hydro 183 0 0 2032 32 2
 // @hydro-local run_milotic_bifrost_test rt_h u64 bifrost_milotic_rt.hydro 186 1 0 0 8 6
-// @hydro-local run_milotic_bifrost_test fdesc bfren.RenderFrameDesc bifrost_milotic_rt.hydro 187 0 0 2032 40 2
+// @hydro-local run_milotic_bifrost_test fdesc bfren.RenderFrameDesc bifrost_milotic_rt.hydro 187 0 0 2064 40 2
 // @hydro-local run_milotic_bifrost_test err i32 bifrost_milotic_rt.hydro 207 0 0 80 4 2
 // @hydro-local run_milotic_bifrost_test bg_px u32 bifrost_milotic_rt.hydro 212 1 0 0 4 6
 // @hydro-local run_milotic_bifrost_test bg_r u32 bifrost_milotic_rt.hydro 213 1 1 0 4 6
@@ -260,7 +260,7 @@ run_milotic_bifrost_test:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64, l0: u64, l4: u64, l5: u64, l18: u64, l26: u64, l6: u8[48], l7: u8[96], l8: u8[80], l9: u8[64], l10: u8[48], l11: u8[48], l12: u8[48], l13: u8[48], l14: u8[48], l15: u8[48], l16: u8[48], l17: u8[48], l19: u8[192], l20: u8[288], l21: u8[672], l22: u8[88], l23: u8[32], l25: u8[40]), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, e4: u64, e5: u64, l0: u64, l4: u64, l5: u64, l18: u64, l26: u64, l6: u8[48], l7: u8[96], l8: u8[80], l9: u8[64], l10: u8[48], l11: u8[48], l12: u8[48], l13: u8[48], l14: u8[48], l15: u8[48], l16: u8[48], l17: u8[48], l19: u8[192], l20: u8[304], l21: u8[688], l22: u8[88], l23: u8[32], l25: u8[40]), align 16
 			mem64[stack + frame.l0] = a0
 			// @loc bifrost_milotic_rt.hydro:59
 			t0 := a0
@@ -749,7 +749,7 @@ run_milotic_bifrost_test:
 			mem64[stack + frame.e0] = t0
 			a0 = 0
 			t0 = mem64[stack + frame.e0]
-			t1 = 288
+			t1 = 304
 			.L15:
 			mem64[t0] = a0
 			t0 += 8
@@ -1239,7 +1239,7 @@ _hstr_173:
 end
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
-// @hydro-input kind=hydro path=bifrost/renderer.hydro ver=1.0.0 blake3=268795468d906ae83a0ab29d19ae4ce788c68cec400393368677b7b18916c98d
+// @hydro-input kind=hydro path=bifrost/renderer.hydro ver=1.0.0 blake3=70881e1a95cfeafba62add7c67cb6ad13cab1740a4ce56d35c31529f5a373381
 // @hydro-input kind=hydro path=bifrost_milotic_rt.hydro ver=1.0.0 blake3=1e90c1f32283c4716a8a843f28b48b52612344cd37ab9f1dba9b447b197c5b52
 // @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=7e28a05ca93be8a28ce366fd03e94b2a714383f8fbabe499675792bc731c209b
 // @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=687a1ea825f126baa57515ac93fbcb88a3a9fa4ea4a29eba0fa7910293cbfedd

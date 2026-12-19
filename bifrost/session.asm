@@ -4,7 +4,9 @@ module_version 1, 0, 0
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
+import "std/mem.asm" as mem
 import "std/bifrost/ui2d.asm" as ui2d
+import "user/lib/gfx/font.asm" as font
 import "../types.asm" as mtypes
 import "./renderer.asm" as bfren
 DEV_ARENA_BYTES = 65536
@@ -14,6 +16,8 @@ MAX_SCISSOR = 128
 GLYPH_ATLAS_DIM = 512
 GLYPH_CACHE_CAP = 1024
 SCRATCH_PX_CAP = 16384
+TEX_TABLE_CAP = 256
+FONT_CACHE_BYTES = 196608
 struct SessionSpec, layout=c
 	vs_cpu: bt.Program
 	fs_cpu: bt.Program
@@ -46,6 +50,26 @@ assert RenderDesc.vp_h == 16
 assert RenderDesc.clear_bgra == 20
 assert RenderDesc.out_bgra == 24
 
+struct TexUploadDesc, layout=c
+	tex_id: u32
+	width: u32
+	height: u32
+	stride_bytes: u32
+	fmt: u32
+	_pad0: u32
+	data: u64 // hydro: *const u8
+	data_bytes: u64
+end
+assert TexUploadDesc.SIZE == 40
+assert TexUploadDesc.tex_id == 0
+assert TexUploadDesc.width == 4
+assert TexUploadDesc.height == 8
+assert TexUploadDesc.stride_bytes == 12
+assert TexUploadDesc.fmt == 16
+assert TexUploadDesc._pad0 == 20
+assert TexUploadDesc.data == 24
+assert TexUploadDesc.data_bytes == 32
+
 struct BifrostSession, layout=c
 	dev: bt.Device
 	caps: bt.Caps
@@ -65,13 +89,19 @@ struct BifrostSession, layout=c
 	backend_kind: u32
 	_pad0: u32
 	ren: bfren.BifrostRenderer
+	fonts: font.Service
+	fonts_loaded: u32
+	_pad_font: u32
+	tex_entries: bfren.TexEntry[256] // hydro: [256]bfren.TexEntry
+	tex_objs: bt.Texture[256] // hydro: [256]bt.Texture
 	dev_arena: u8[65536] // hydro: [65536]u8
 	batches: ui2d.UiBatch[512] // hydro: [512]ui2d.UiBatch
 	sc_stack: bt.Rect[128] // hydro: [128]bt.Rect
 	glyph_entries: bfren.GlyphEntry[1024] // hydro: [1024]bfren.GlyphEntry
 	scratch_px: u32[16384] // hydro: [16384]u32
+	font_cache: u8[196608] // hydro: [196608]u8
 end
-assert BifrostSession.SIZE == 183520
+assert BifrostSession.SIZE == 398976
 assert BifrostSession.dev == 0
 assert BifrostSession.caps == 96
 assert BifrostSession.slab == 160
@@ -90,11 +120,17 @@ assert BifrostSession.ready == 564
 assert BifrostSession.backend_kind == 568
 assert BifrostSession._pad0 == 572
 assert BifrostSession.ren == 576
-assert BifrostSession.dev_arena == 1248
-assert BifrostSession.batches == 66784
-assert BifrostSession.sc_stack == 83168
-assert BifrostSession.glyph_entries == 85216
-assert BifrostSession.scratch_px == 117984
+assert BifrostSession.fonts == 1264
+assert BifrostSession.fonts_loaded == 1656
+assert BifrostSession._pad_font == 1660
+assert BifrostSession.tex_entries == 1664
+assert BifrostSession.tex_objs == 7808
+assert BifrostSession.dev_arena == 20096
+assert BifrostSession.batches == 85632
+assert BifrostSession.sc_stack == 102016
+assert BifrostSession.glyph_entries == 104064
+assert BifrostSession.scratch_px == 136832
+assert BifrostSession.font_cache == 202368
 
 // hydro: function session_footprint(): u64
 if_arch x86
@@ -180,8 +216,44 @@ contract session_render
 	clobbers  abi.volatile, flags
 	stack_net 0
 end
+if_arch x86
+	contract tex_fmt_supported
+		inputs    abi.arg0
+		outputs   abi.ret0
+		clobbers  abi.volatile_gp, flags
+		stack_net 0
+	end
+else
+	contract tex_fmt_supported
+		inputs    abi.arg0
+		outputs   abi.ret0
+		clobbers  x0, x1, x2, x3, x4, x5, x9, x10, flags
+		stack_net 0
+	end
+end
+// hydro: function session_upload_texture(s: *BifrostSession, d: *const TexUploadDesc): i32
+contract session_upload_texture
+	inputs    abi.arg0, abi.arg1
+	outputs   abi.ret0
+	clobbers  abi.volatile, flags
+	stack_net 0
+end
+// hydro: function session_free_texture(s: *BifrostSession, tex_id: u32): i32
+contract session_free_texture
+	inputs    abi.arg0, abi.arg1
+	outputs   abi.ret0
+	clobbers  abi.volatile, flags
+	stack_net 0
+end
+// hydro: function session_load_fonts(s: *BifrostSession, data: *const u8, len: u64): u32
+contract session_load_fonts
+	inputs    abi.arg0, abi.arg1, abi.arg2
+	outputs   abi.ret0
+	clobbers  abi.volatile, flags
+	stack_net 0
+end
 region text
-// @loc session.hydro:71
+// @loc session.hydro:92
 align 4
 session_footprint:
 	do
@@ -189,8 +261,8 @@ session_footprint:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		frame locals(e0: u64), align 16
-			// @loc session.hydro:72
-			movi @t0, 183520
+			// @loc session.hydro:93
+			movi @t0, 398976
 			t0 += 63
 			mem64[stack + frame.e0] = t0
 			t0 = 63
@@ -204,17 +276,17 @@ session_footprint:
 		ret
 	end
 
-// @hydro-local try_open_device s *BifrostSession session.hydro 75 1 0 0 8 7
-// @hydro-local try_open_device kind u32 session.hydro 75 1 1 0 4 7
-// @hydro-local try_open_device flags u32 session.hydro 75 1 2 0 4 7
-// @hydro-local try_open_device vs const*bt.Program session.hydro 75 1 3 0 8 7
-// @hydro-local try_open_device fs const*bt.Program session.hydro 75 1 4 0 8 7
-// @hydro-local try_open_device clear_bgra u32 session.hydro 75 0 0 16 4 3
-// @hydro-local try_open_device dd bt.DeviceDesc session.hydro 76 0 0 24 80 2
-// @hydro-local try_open_device td_gl bt.TextureDesc session.hydro 106 0 0 104 48 2
-// @hydro-local try_open_device gdesc bt.GfxDesc session.hydro 121 0 0 152 192 2
-// @hydro-local try_open_device bcfg bfren.BifrostConfig session.hydro 139 0 0 344 288 2
-// @loc session.hydro:75
+// @hydro-local try_open_device s *BifrostSession session.hydro 96 1 0 0 8 7
+// @hydro-local try_open_device kind u32 session.hydro 96 1 1 0 4 7
+// @hydro-local try_open_device flags u32 session.hydro 96 1 2 0 4 7
+// @hydro-local try_open_device vs const*bt.Program session.hydro 96 1 3 0 8 7
+// @hydro-local try_open_device fs const*bt.Program session.hydro 96 1 4 0 8 7
+// @hydro-local try_open_device clear_bgra u32 session.hydro 96 0 0 16 4 3
+// @hydro-local try_open_device dd bt.DeviceDesc session.hydro 97 0 0 24 80 2
+// @hydro-local try_open_device td_gl bt.TextureDesc session.hydro 127 0 0 104 48 2
+// @hydro-local try_open_device gdesc bt.GfxDesc session.hydro 142 0 0 152 192 2
+// @hydro-local try_open_device bcfg bfren.BifrostConfig session.hydro 160 0 0 344 304 2
+// @loc session.hydro:96
 align 4
 try_open_device:
 	do
@@ -232,7 +304,7 @@ try_open_device:
 			mov @t0, x4
 			mov @t1, x5
 		end
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l6: u8[80], l7: u8[48], l8: u8[192], l9: u8[288]), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l6: u8[80], l7: u8[48], l8: u8[192], l9: u8[304]), align 16
 			r_s4 := t0
 			t0 := t1
 			t0:32 := t0:32
@@ -241,7 +313,7 @@ try_open_device:
 			r_s1:32 := a1:32
 			r_s2:32 := a2:32
 			r_s3 := a3
-			// @loc session.hydro:76
+			// @loc session.hydro:97
 			addr_stack @t0, frame.l6
 			mem64[stack + frame.e0] = t0
 			a0 = 0
@@ -266,7 +338,8 @@ try_open_device:
 			t1 += 12
 			mem32[t1] = t0
 			t0 := r_s0
-			t0 += 1248
+			t1 = 20096
+			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
 			t1 = mem64[stack + frame.e1]
@@ -278,7 +351,7 @@ try_open_device:
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem64[t1] = t0
-			// @loc session.hydro:84
+			// @loc session.hydro:105
 			t0 := r_s0
 			a0 := t0
 			addr_stack @t0, frame.l6
@@ -287,12 +360,12 @@ try_open_device:
 			t0 := r0
 			t0 = sext32(t0)
 			if t0 ~= 0 then
-				// @loc session.hydro:85
+				// @loc session.hydro:106
 				movi @t0, 18446744073709551607
 				r0 := t0
 				goto .L1
 			end
-			// @loc session.hydro:87
+			// @loc session.hydro:108
 			t0 := r_s0
 			a0 := t0
 			t0 := r_s0
@@ -302,18 +375,18 @@ try_open_device:
 			t0 := r0
 			t0 = sext32(t0)
 			if t0 ~= 0 then
-				// @loc session.hydro:88
+				// @loc session.hydro:109
 				t0 := r_s0
 				a0 := t0
 				invoke bf.close
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:89
+				// @loc session.hydro:110
 				movi @t0, 18446744073709551607
 				r0 := t0
 				goto .L1
 			end
-			// @loc session.hydro:91
+			// @loc session.hydro:112
 			if r_s1 ~= 0 then
 				goto .L3
 			end
@@ -323,18 +396,18 @@ try_open_device:
 			if t0 == 2 then
 				goto .L3
 			end
-			// @loc session.hydro:92
+			// @loc session.hydro:113
 			t0 := r_s0
 			a0 := t0
 			invoke bf.close
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:93
+			// @loc session.hydro:114
 			movi @t0, 18446744073709551607
 			r0 := t0
 			goto .L1
 			.L3:
-			// @loc session.hydro:96
+			// @loc session.hydro:117
 			t0 := r_s0
 			a0 := t0
 			movi @a1, 4194304
@@ -346,18 +419,18 @@ try_open_device:
 			t0 := r0
 			t0 = sext32(t0)
 			if t0 ~= 0 then
-				// @loc session.hydro:97
+				// @loc session.hydro:118
 				t0 := r_s0
 				a0 := t0
 				invoke bf.close
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:98
+				// @loc session.hydro:119
 				movi @t0, 18446744073709551614
 				r0 := t0
 				goto .L1
 			end
-			// @loc session.hydro:100
+			// @loc session.hydro:121
 			t0 := r_s0
 			t0 += 160
 			a0 := t0
@@ -369,7 +442,7 @@ try_open_device:
 			invoke bf.slice_buffer
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:101
+			// @loc session.hydro:122
 			t0 := r_s0
 			t0 += 160
 			a0 := t0
@@ -381,7 +454,7 @@ try_open_device:
 			invoke bf.slice_buffer
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:102
+			// @loc session.hydro:123
 			t0 := r_s0
 			t0 += 160
 			a0 := t0
@@ -393,7 +466,7 @@ try_open_device:
 			invoke bf.slice_buffer
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:103
+			// @loc session.hydro:124
 			t0 := r_s0
 			t0 += 160
 			a0 := t0
@@ -405,7 +478,7 @@ try_open_device:
 			invoke bf.slice_buffer
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:104
+			// @loc session.hydro:125
 			t0 := r_s0
 			t0 += 160
 			a0 := t0
@@ -417,7 +490,7 @@ try_open_device:
 			invoke bf.slice_buffer
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:106
+			// @loc session.hydro:127
 			addr_stack @t0, frame.l7
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -454,7 +527,7 @@ try_open_device:
 			t1 = mem64[stack + frame.e0]
 			t1 += 28
 			mem32[t1] = t0
-			// @loc session.hydro:115
+			// @loc session.hydro:136
 			t0 := r_s0
 			a0 := t0
 			addr_stack @t0, frame.l7
@@ -466,7 +539,7 @@ try_open_device:
 			t0 := r0
 			t0 = sext32(t0)
 			if t0 ~= 0 then
-				// @loc session.hydro:116
+				// @loc session.hydro:137
 				t0 := r_s0
 				a0 := t0
 				t0 := r_s0
@@ -475,18 +548,18 @@ try_open_device:
 				invoke bf.free_slab
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:117
+				// @loc session.hydro:138
 				t0 := r_s0
 				a0 := t0
 				invoke bf.close
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:118
+				// @loc session.hydro:139
 				movi @t0, 18446744073709551614
 				r0 := t0
 				goto .L1
 			end
-			// @loc session.hydro:121
+			// @loc session.hydro:142
 			addr_stack @t0, frame.l8
 			mem64[stack + frame.e0] = t0
 			a0 = 0
@@ -556,7 +629,7 @@ try_open_device:
 			t1 = mem64[stack + frame.e0]
 			t1 += 176
 			mem32[t1] = t0
-			// @loc session.hydro:131
+			// @loc session.hydro:152
 			addr_stack @t0, frame.l8
 			t0 += 128
 			mem64[stack + frame.e0] = t0
@@ -567,7 +640,7 @@ try_open_device:
 			t1 := t0
 			t0 = 2
 			mem32[t1] = t0
-			// @loc session.hydro:132
+			// @loc session.hydro:153
 			t0 := r_s0
 			a0 := t0
 			addr_stack @t0, frame.l8
@@ -579,7 +652,7 @@ try_open_device:
 			t0 := r0
 			t0 = sext32(t0)
 			if t0 ~= 0 then
-				// @loc session.hydro:133
+				// @loc session.hydro:154
 				t0 := r_s0
 				a0 := t0
 				t0 := r_s0
@@ -588,7 +661,7 @@ try_open_device:
 				invoke bf.free_texture
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:134
+				// @loc session.hydro:155
 				t0 := r_s0
 				a0 := t0
 				t0 := r_s0
@@ -597,23 +670,23 @@ try_open_device:
 				invoke bf.free_slab
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:135
+				// @loc session.hydro:156
 				t0 := r_s0
 				a0 := t0
 				invoke bf.close
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:136
+				// @loc session.hydro:157
 				movi @t0, 18446744073709551607
 				r0 := t0
 				goto .L1
 			end
-			// @loc session.hydro:139
+			// @loc session.hydro:160
 			addr_stack @t0, frame.l9
 			mem64[stack + frame.e0] = t0
 			a0 = 0
 			t0 = mem64[stack + frame.e0]
-			t1 = 288
+			t1 = 304
 			.L5:
 			mem64[t0] = a0
 			t0 += 8
@@ -695,7 +768,7 @@ try_open_device:
 			a0 = mem64[t0 + 40]
 			mem64[t1 + 40] = a0
 			t0 := r_s0
-			movi @t1, 66784
+			movi @t1, 85632
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -714,7 +787,7 @@ try_open_device:
 			t1 += 220
 			mem32[t1] = t0
 			t0 := r_s0
-			movi @t1, 83168
+			movi @t1, 102016
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -738,7 +811,7 @@ try_open_device:
 			t1 += 248
 			mem64[t1] = t0
 			t0 := r_s0
-			movi @t1, 85216
+			movi @t1, 104064
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -753,7 +826,7 @@ try_open_device:
 			t1 += 264
 			mem32[t1] = t0
 			t0 := r_s0
-			movi @t1, 117984
+			movi @t1, 136832
 			t0 += t1
 			mem64[stack + frame.e1] = t0
 			t0 = 0
@@ -767,7 +840,22 @@ try_open_device:
 			t1 = mem64[stack + frame.e0]
 			t1 += 280
 			mem32[t1] = t0
-			// @loc session.hydro:159
+			t0 := r_s0
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 = 0
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			t1 = mem64[stack + frame.e0]
+			t1 += 288
+			mem64[t1] = t0
+			t0 = 256
+			t1 = mem64[stack + frame.e0]
+			t1 += 296
+			mem32[t1] = t0
+			// @loc session.hydro:182
 			t0 := r_s0
 			t0 += 576
 			a0 := t0
@@ -777,7 +865,7 @@ try_open_device:
 			t0 := r0
 			t0 = sext32(t0)
 			if t0 ~= 0 then
-				// @loc session.hydro:160
+				// @loc session.hydro:183
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
 				t0 := r_s0
@@ -795,7 +883,7 @@ try_open_device:
 				invoke bf.free_pipeline
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:161
+				// @loc session.hydro:184
 				t0 := r_s0
 				a0 := t0
 				t0 := r_s0
@@ -804,7 +892,7 @@ try_open_device:
 				invoke bf.free_texture
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:162
+				// @loc session.hydro:185
 				t0 := r_s0
 				a0 := t0
 				t0 := r_s0
@@ -813,52 +901,56 @@ try_open_device:
 				invoke bf.free_slab
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:163
+				// @loc session.hydro:186
 				t0 := r_s0
 				a0 := t0
 				invoke bf.close
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:164
+				// @loc session.hydro:187
 				movi @t0, 18446744073709551615
 				r0 := t0
 				goto .L1
 			end
-			// @loc session.hydro:167
+			// @loc session.hydro:190
+			t0 = 0
+			mem32[r_s0 + 1656] = t0
+			// @loc session.hydro:191
 			t0 := r_s0
 			t0 += 96
 			t0 = mem32[t0]
 			mem32[r_s0 + 568] = t0
-			// @loc session.hydro:168
+			// @loc session.hydro:192
 			t0 = 1
 			mem32[r_s0 + 564] = t0
-			// @loc session.hydro:169
+			// @loc session.hydro:193
 			r0 = 0
 			.L1:
 		end
 		ret
 	end
 
-// @hydro-local session_open s *BifrostSession session.hydro 172 1 1 0 8 7
-// @hydro-local session_open spec const*SessionSpec session.hydro 172 1 0 0 8 7
-// @hydro-local session_open rc i32 session.hydro 180 0 0 0 4 2
-// @loc session.hydro:172
+// @hydro-local session_open s *BifrostSession session.hydro 196 1 0 0 8 7
+// @hydro-local session_open spec const*SessionSpec session.hydro 196 1 2 0 8 7
+// @hydro-local session_open i u64 session.hydro 204 1 1 0 8 4
+// @hydro-local session_open rc i32 session.hydro 212 0 0 16 4 2
+// @loc session.hydro:196
 align 4
 session_open:
 	do
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0, r_s1 @ abi.s1
-		frame save abi.lr, abi.s0, abi.s1, locals(l2: u64), outargs 48, align 16
-			r_s1 := a0
-			r_s0 := a1
-			// @loc session.hydro:173
-			t0 := r_s1
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64, l3: u64), outargs 48, align 16
+			r_s0 := a0
+			r_s2 := a1
+			// @loc session.hydro:197
+			t0 := r_s0
 			if t0 == 0 then
 				goto .L8
 			end
-			t0 := r_s0
+			t0 := r_s2
 			if t0 ~= 0 then
 				goto .L7
 			end
@@ -867,49 +959,131 @@ session_open:
 			r0 := t0
 			goto .L6
 			.L7:
-			// @loc session.hydro:174
+			// @loc session.hydro:198
 			t0 = 0
-			mem32[r_s1 + 564] = t0
-			// @loc session.hydro:175
+			mem32[r_s0 + 564] = t0
+			// @loc session.hydro:199
 			t0 = 0
-			mem32[r_s1 + 560] = t0
-			// @loc session.hydro:176
+			mem32[r_s0 + 560] = t0
+			// @loc session.hydro:200
 			t0 = 0
-			mem32[r_s1 + 552] = t0
-			// @loc session.hydro:177
+			mem32[r_s0 + 552] = t0
+			// @loc session.hydro:201
 			t0 = 0
-			mem32[r_s1 + 556] = t0
-			// @loc session.hydro:178
+			mem32[r_s0 + 556] = t0
+			// @loc session.hydro:202
 			t0 = 0
-			mem32[r_s1 + 568] = t0
-			// @loc session.hydro:180
-			movi @t0, 18446744073709551607
-			mem64[stack + frame.l2] = t0
-			// @loc session.hydro:181
-			t0 = mem32[r_s0 + 256]
-			if t0 == 0 then
-				goto .L9
+			mem32[r_s0 + 568] = t0
+			// @loc session.hydro:203
+			t0 = 0
+			mem32[r_s0 + 1656] = t0
+			// @loc session.hydro:204
+			t0 = 0
+			r_s1 := t0
+			t0 = 256
+			mem64[stack + frame.e0] = t0
+			.L9:
+			t1 = mem64[stack + frame.e0]
+			if r_s1 >=u t1 then
+				goto .L11
 			end
+			// @loc session.hydro:205
 			t0 := r_s0
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			t1 := t0
+			t0 = 0
+			mem32[t1] = t0
+			// @loc session.hydro:206
+			t0 := r_s0
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			t0 += 4
+			t1 := t0
+			t0 = 0
+			mem32[t1] = t0
+			// @loc session.hydro:207
+			t0 := r_s0
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			t0 += 8
+			t1 := t0
+			t0 = 0
+			mem32[t1] = t0
+			// @loc session.hydro:208
+			t0 := r_s0
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			t0 += 12
+			t1 := t0
+			t0 = 0
+			mem32[t1] = t0
+			// @loc session.hydro:209
+			t0 := r_s0
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			t0 += 16
+			mem64[stack + frame.e1] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e1]
+			mem64[t1] = t0
+			.L10:
+			r_s1 += 1
+			goto .L9
+			.L11:
+			// @loc session.hydro:212
+			movi @t0, 18446744073709551607
+			mem64[stack + frame.l3] = t0
+			// @loc session.hydro:213
+			t0 = mem32[r_s2 + 256]
+			if t0 == 0 then
+				goto .L12
+			end
+			t0 := r_s2
 			t0 += 128
 			t0 = mem64[t0 + 8]
 			if t0 == 0 then
-				goto .L9
+				goto .L12
 			end
-			t0 := r_s0
+			t0 := r_s2
 			t0 += 192
 			t0 = mem64[t0 + 8]
 			if t0 == 0 then
-				goto .L9
+				goto .L12
 			end
-			// @loc session.hydro:182
-			a0 := r_s1
+			// @loc session.hydro:214
+			a0 := r_s0
 			a1 = 0
 			a2 = 3
-			t0 := r_s0
+			t0 := r_s2
 			t0 += 128
 			a3 := t0
-			t0 := r_s0
+			t0 := r_s2
 			t0 += 192
 			if_abi win64_x64
 				mov [rsp + 32], @t0
@@ -918,7 +1092,7 @@ session_open:
 			elseif_arch aarch64
 				mov x4, @t0
 			end
-			t0 = mem32[r_s0 + 260]
+			t0 = mem32[r_s2 + 260]
 			if_abi win64_x64
 				mov [rsp + 40], @t0
 			elseif_arch x86_64
@@ -929,18 +1103,18 @@ session_open:
 			invoke try_open_device
 			t0 := r0
 			t0 = sext32(t0)
-			mem64[stack + frame.l2] = t0
-			.L9:
-			// @loc session.hydro:191
-			t0 = mem64[stack + frame.l2]
+			mem64[stack + frame.l3] = t0
+			.L12:
+			// @loc session.hydro:223
+			t0 = mem64[stack + frame.l3]
 			if t0 ~= 0 then
-				// @loc session.hydro:192
-				a0 := r_s1
+				// @loc session.hydro:224
+				a0 := r_s0
 				a1 = 7
 				a2 = 0
-				t0 := r_s0
+				t0 := r_s2
 				a3 := t0
-				t0 := r_s0
+				t0 := r_s2
 				t0 += 64
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -949,7 +1123,7 @@ session_open:
 				elseif_arch aarch64
 					mov x4, @t0
 				end
-				t0 = mem32[r_s0 + 260]
+				t0 = mem32[r_s2 + 260]
 				if_abi win64_x64
 					mov [rsp + 40], @t0
 				elseif_arch x86_64
@@ -960,63 +1134,116 @@ session_open:
 				invoke try_open_device
 				t0 := r0
 				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
+				mem64[stack + frame.l3] = t0
 			end
-			// @loc session.hydro:194
-			t0 = mem64[stack + frame.l2]
+			// @loc session.hydro:226
+			t0 = mem64[stack + frame.l3]
 			r0 := t0
 			.L6:
 		end
 		ret
 	end
 
-// @hydro-local session_close s *BifrostSession session.hydro 197 1 0 0 8 7
-// @loc session.hydro:197
+// @hydro-local session_close s *BifrostSession session.hydro 229 1 1 0 8 7
+// @hydro-local session_close i u64 session.hydro 231 1 2 0 8 4
+// @hydro-local session_close e *bfren.TexEntry session.hydro 232 1 0 0 8 6
+// @hydro-local session_close tp *bt.Texture session.hydro 234 1 3 0 8 6
+// @loc session.hydro:229
 align 4
 session_close:
 	do
 		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
-		let r_s0 @ abi.s0
-		frame save abi.lr, abi.s0, locals(e0: u64), align 16
-			r_s0 := a0
-			// @loc session.hydro:198
-			t0 := r_s0
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64), align 16
+			r_s1 := a0
+			// @loc session.hydro:230
+			t0 := r_s1
 			if t0 == 0 then
-				goto .L12
+				goto .L15
 			end
-			t0 = mem32[r_s0 + 564]
+			t0 = mem32[r_s1 + 564]
 			if t0 ~= 0 then
-				goto .L11
+				goto .L14
 			end
-			.L12:
-			goto .L10
-			.L11:
-			// @loc session.hydro:199
-			t0 = mem32[r_s0 + 560]
+			.L15:
+			goto .L13
+			.L14:
+			// @loc session.hydro:231
+			t0 = 0
+			r_s2 := t0
+			t0 = 256
+			mem64[stack + frame.e0] = t0
+			.L16:
+			t1 = mem64[stack + frame.e0]
+			if r_s2 >=u t1 then
+				goto .L18
+			end
+			// @loc session.hydro:232
+			t0 := r_s1
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s2
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			r_s0 := t0
+			// @loc session.hydro:233
+			t0 = mem64[r_s0 + 16]
 			if t0 ~= 0 then
-				// @loc session.hydro:200
-				t0 := r_s0
+				// @loc session.hydro:234
+				t0 = mem64[r_s0 + 16]
+				r_s3 := t0
+				// @loc session.hydro:235
+				t0 := r_s1
 				a0 := t0
-				t0 := r_s0
+				a1 := r_s3
+				invoke bf.free_texture
+				t0 := r0
+				t0 = sext32(t0)
+				// @loc session.hydro:236
+				t0 = 0
+				mem64[r_s0 + 16] = t0
+				// @loc session.hydro:237
+				t0 = 0
+				mem32[r_s0] = t0
+				// @loc session.hydro:238
+				t0 = 0
+				mem32[r_s0 + 4] = t0
+				// @loc session.hydro:239
+				t0 = 0
+				mem32[r_s0 + 8] = t0
+			end
+			.L17:
+			r_s2 += 1
+			goto .L16
+			.L18:
+			// @loc session.hydro:242
+			t0 = mem32[r_s1 + 560]
+			if t0 ~= 0 then
+				// @loc session.hydro:243
+				t0 := r_s1
+				a0 := t0
+				t0 := r_s1
 				t0 += 504
 				a1 := t0
 				invoke bf.free_texture
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:201
+				// @loc session.hydro:244
 				t0 = 0
-				mem32[r_s0 + 560] = t0
+				mem32[r_s1 + 560] = t0
 			end
-			// @loc session.hydro:203
-			t0 := r_s0
+			// @loc session.hydro:246
+			t0 := r_s1
 			mem64[stack + frame.e0] = t0
-			t0 := r_s0
+			t0 := r_s1
 			t0 += 448
 			t0 = mem32[t0]
 			a0 := t0
-			t0 := r_s0
+			t0 := r_s1
 			t0 += 448
 			t0 = mem32[t0 + 4]
 			a1 := t0
@@ -1027,40 +1254,51 @@ session_close:
 			invoke bf.free_pipeline
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:204
-			t0 := r_s0
+			// @loc session.hydro:247
+			t0 := r_s1
 			a0 := t0
-			t0 := r_s0
+			t0 := r_s1
 			t0 += 456
 			a1 := t0
 			invoke bf.free_texture
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:205
-			t0 := r_s0
+			// @loc session.hydro:248
+			t0 := r_s1
 			a0 := t0
-			t0 := r_s0
+			t0 := r_s1
 			t0 += 160
 			a1 := t0
 			invoke bf.free_slab
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:206
-			t0 := r_s0
+			// @loc session.hydro:249
+			t0 := r_s1
 			a0 := t0
 			invoke bf.close
 			t0 := r0
 			t0 = sext32(t0)
-			// @loc session.hydro:207
+			// @loc session.hydro:250
 			t0 = 0
-			mem32[r_s0 + 564] = t0
-			.L10:
+			mem32[r_s1 + 1656] = t0
+			// @loc session.hydro:251
+			t0 := r_s1
+			t0 += 576
+			t0 += 576
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			mem64[t1] = t0
+			// @loc session.hydro:252
+			t0 = 0
+			mem32[r_s1 + 564] = t0
+			.L13:
 		end
 		ret
 	end
 
-// @hydro-local session_backend s const*BifrostSession session.hydro 210 2 0 0 8 7
-// @loc session.hydro:210
+// @hydro-local session_backend s const*BifrostSession session.hydro 255 2 0 0 8 7
+// @loc session.hydro:255
 align 4
 session_backend:
 	do
@@ -1068,31 +1306,31 @@ session_backend:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s5 @ abi.arg0
-		// @loc session.hydro:211
+		// @loc session.hydro:256
 		t0 := r_s5
 		if t0 == 0 then
-			goto .L15
+			goto .L21
 		end
 		t0 = mem32[r_s5 + 564]
 		if t0 ~= 0 then
-			goto .L14
+			goto .L20
 		end
-		.L15:
+		.L21:
 		r0 = 0
-		goto .L13
-		.L14:
-		// @loc session.hydro:212
+		goto .L19
+		.L20:
+		// @loc session.hydro:257
 		t0 = mem32[r_s5 + 568]
 		r0 := t0
-		.L13:
+		.L19:
 		ret
 	end
 
-// @hydro-local session_last_stats s const*BifrostSession session.hydro 215 2 0 0 8 7
-// @hydro-local session_last_stats out_drawn *u32 session.hydro 215 2 1 0 8 7
-// @hydro-local session_last_stats out_skipped *u32 session.hydro 215 2 2 0 8 7
-// @hydro-local session_last_stats out_vp3d *u32 session.hydro 215 2 3 0 8 7
-// @loc session.hydro:215
+// @hydro-local session_last_stats s const*BifrostSession session.hydro 260 2 0 0 8 7
+// @hydro-local session_last_stats out_drawn *u32 session.hydro 260 2 1 0 8 7
+// @hydro-local session_last_stats out_skipped *u32 session.hydro 260 2 2 0 8 7
+// @hydro-local session_last_stats out_vp3d *u32 session.hydro 260 2 3 0 8 7
+// @loc session.hydro:260
 align 4
 session_last_stats:
 	do
@@ -1100,20 +1338,20 @@ session_last_stats:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-		// @loc session.hydro:216
+		// @loc session.hydro:261
 		t0 := r_s5
 		if t0 == 0 then
-			goto .L18
+			goto .L24
 		end
 		t0 = mem32[r_s5 + 564]
 		if t0 ~= 0 then
-			goto .L17
+			goto .L23
 		end
-		.L18:
+		.L24:
 		r0 = 0
-		goto .L16
-		.L17:
-		// @loc session.hydro:217
+		goto .L22
+		.L23:
+		// @loc session.hydro:262
 		t0 := r_s6
 		if t0 ~= 0 then
 			t0 := r_s5
@@ -1121,7 +1359,7 @@ session_last_stats:
 			t0 = mem32[t0 + 660]
 			mem32[r_s6] = t0
 		end
-		// @loc session.hydro:218
+		// @loc session.hydro:263
 		t0 := r_s7
 		if t0 ~= 0 then
 			t0 := r_s5
@@ -1129,7 +1367,7 @@ session_last_stats:
 			t0 = mem32[t0 + 664]
 			mem32[r_s7] = t0
 		end
-		// @loc session.hydro:219
+		// @loc session.hydro:264
 		t0 := r_s8
 		if t0 ~= 0 then
 			t0 := r_s5
@@ -1137,30 +1375,34 @@ session_last_stats:
 			t0 = mem32[t0 + 636]
 			mem32[r_s8] = t0
 		end
-		// @loc session.hydro:220
+		// @loc session.hydro:265
 		t0 := r_s5
 		t0 += 576
 		t0 = mem32[t0 + 660]
 		r0 := t0
-		.L16:
+		.L22:
 		ret
 	end
 
-// @hydro-local session_render s *BifrostSession session.hydro 223 1 2 0 8 7
-// @hydro-local session_render d const*RenderDesc session.hydro 223 1 1 0 8 7
-// @hydro-local session_render td bt.TextureDesc session.hydro 232 0 0 56 48 2
-// @hydro-local session_render rc i32 session.hydro 239 0 0 24 4 2
-// @hydro-local session_render cmd bt.Cmd session.hydro 248 0 0 104 88 2
-// @hydro-local session_render fence bt.Fence session.hydro 249 0 0 192 32 2
-// @hydro-local session_render rc i32 session.hydro 250 0 0 32 4 2
-// @hydro-local session_render rt_h u64 session.hydro 253 1 0 0 8 6
-// @hydro-local session_render fdesc bfren.RenderFrameDesc session.hydro 254 0 0 224 40 2
-// @hydro-local session_render pitch u64 session.hydro 275 0 0 40 8 2
-// @hydro-local session_render y u64 session.hydro 276 0 0 48 8 0
-// @hydro-local session_render src_row const*u32 session.hydro 277 1 3 0 8 6
-// @hydro-local session_render dst_off u64 session.hydro 278 1 4 0 8 6
-// @hydro-local session_render x u64 session.hydro 279 1 0 0 8 4
-// @loc session.hydro:223
+// @hydro-local session_render s *BifrostSession session.hydro 268 1 0 0 8 7
+// @hydro-local session_render d const*RenderDesc session.hydro 268 1 1 0 8 7
+// @hydro-local session_render td bt.TextureDesc session.hydro 277 0 0 56 48 2
+// @hydro-local session_render rc i32 session.hydro 284 0 0 8 4 2
+// @hydro-local session_render cmd bt.Cmd session.hydro 293 0 0 104 88 2
+// @hydro-local session_render fence bt.Fence session.hydro 294 0 0 192 32 2
+// @hydro-local session_render rc i32 session.hydro 295 0 0 16 4 2
+// @hydro-local session_render rt_h u64 session.hydro 298 1 2 0 8 6
+// @hydro-local session_render fdesc bfren.RenderFrameDesc session.hydro 299 0 0 224 40 2
+// @hydro-local session_render src_base u64 session.hydro 320 0 0 24 8 2
+// @hydro-local session_render pitch u64 session.hydro 322 0 0 32 8 2
+// @hydro-local session_render row_bytes u64 session.hydro 323 1 2 0 8 6
+// @hydro-local session_render dst_base u64 session.hydro 325 0 0 40 8 2
+// @hydro-local session_render _c0 *u8 session.hydro 327 0 0 48 8 2
+// @hydro-local session_render y u64 session.hydro 329 1 0 0 8 4
+// @hydro-local session_render dst_row *u8 session.hydro 330 1 3 0 8 6
+// @hydro-local session_render src_row const*u8 session.hydro 331 1 4 0 8 6
+// @hydro-local session_render _c1 *u8 session.hydro 332 1 3 0 8 6
+// @loc session.hydro:268
 align 4
 session_render:
 	do
@@ -1168,73 +1410,73 @@ session_render:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l3: u64, l6: u64, l9: u64, l10: u64, l2: u8[48], l4: u8[88], l5: u8[32], l8: u8[40]), align 16
-			r_s2 := a0
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l3: u64, l6: u64, l9: u64, l10: u64, l12: u64, l13: u64, l2: u8[48], l4: u8[88], l5: u8[32], l8: u8[40]), align 16
+			r_s0 := a0
 			r_s1 := a1
-			// @loc session.hydro:224
-			t0 := r_s2
+			// @loc session.hydro:269
+			t0 := r_s0
 			if t0 == 0 then
-				goto .L21
+				goto .L27
 			end
-			t0 = mem32[r_s2 + 564]
+			t0 = mem32[r_s0 + 564]
 			if t0 == 0 then
-				goto .L21
+				goto .L27
 			end
 			t0 := r_s1
 			if t0 == 0 then
-				goto .L21
+				goto .L27
 			end
 			t0 = mem64[r_s1 + 24]
 			if t0 == 0 then
-				goto .L21
+				goto .L27
 			end
 			t0 = mem32[r_s1 + 12]
 			if t0 == 0 then
-				goto .L21
+				goto .L27
 			end
 			t0 = mem32[r_s1 + 16]
 			if t0 ~= 0 then
-				goto .L20
+				goto .L26
 			end
-			.L21:
-			// @loc session.hydro:225
+			.L27:
+			// @loc session.hydro:270
 			movi @t0, 18446744073709551615
 			r0 := t0
-			goto .L19
-			.L20:
-			// @loc session.hydro:227
-			t0 = mem32[r_s2 + 560]
+			goto .L25
+			.L26:
+			// @loc session.hydro:272
+			t0 = mem32[r_s0 + 560]
 			if t0 == 0 then
-				goto .L23
+				goto .L29
 			end
-			t0 = mem32[r_s2 + 552]
+			t0 = mem32[r_s0 + 552]
 			t1 = mem32[r_s1 + 12]
 			if t0 ~= t1 then
-				goto .L23
+				goto .L29
 			end
-			t0 = mem32[r_s2 + 556]
+			t0 = mem32[r_s0 + 556]
 			t1 = mem32[r_s1 + 16]
 			if t0 == t1 then
-				goto .L22
+				goto .L28
 			end
-			.L23:
-			// @loc session.hydro:228
-			t0 = mem32[r_s2 + 560]
+			.L29:
+			// @loc session.hydro:273
+			t0 = mem32[r_s0 + 560]
 			if t0 ~= 0 then
-				// @loc session.hydro:229
-				t0 := r_s2
+				// @loc session.hydro:274
+				t0 := r_s0
 				a0 := t0
-				t0 := r_s2
+				t0 := r_s0
 				t0 += 504
 				a1 := t0
 				invoke bf.free_texture
 				t0 := r0
 				t0 = sext32(t0)
-				// @loc session.hydro:230
+				// @loc session.hydro:275
 				t0 = 0
-				mem32[r_s2 + 560] = t0
+				mem32[r_s0 + 560] = t0
 			end
-			// @loc session.hydro:232
+			// @loc session.hydro:277
 			addr_stack @t0, frame.l2
 			mem64[stack + frame.e0] = t0
 			t0 = 0
@@ -1261,76 +1503,76 @@ session_render:
 			t1 = mem64[stack + frame.e0]
 			t1 += 20
 			mem32[t1] = t0
-			// @loc session.hydro:239
-			t0 := r_s2
+			// @loc session.hydro:284
+			t0 := r_s0
 			a0 := t0
 			addr_stack @t0, frame.l2
 			a1 := t0
-			t0 := r_s2
+			t0 := r_s0
 			t0 += 504
 			a2 := t0
 			invoke bf.new_texture
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l3] = t0
-			// @loc session.hydro:240
+			// @loc session.hydro:285
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l3]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:241
+			// @loc session.hydro:286
 			t0 = mem32[r_s1 + 12]
-			mem32[r_s2 + 552] = t0
-			// @loc session.hydro:242
+			mem32[r_s0 + 552] = t0
+			// @loc session.hydro:287
 			t0 = mem32[r_s1 + 16]
-			mem32[r_s2 + 556] = t0
-			// @loc session.hydro:243
+			mem32[r_s0 + 556] = t0
+			// @loc session.hydro:288
 			t0 = 1
-			mem32[r_s2 + 560] = t0
-			.L22:
-			// @loc session.hydro:246
-			t0 := r_s2
+			mem32[r_s0 + 560] = t0
+			.L28:
+			// @loc session.hydro:291
+			t0 := r_s0
 			t0 += 576
 			t0 += 248
 			t1 := t0
 			t0 = mem32[r_s1 + 20]
 			mem32[t1] = t0
-			// @loc session.hydro:248
-			// @loc session.hydro:249
-			// @loc session.hydro:250
-			t0 := r_s2
+			// @loc session.hydro:293
+			// @loc session.hydro:294
+			// @loc session.hydro:295
+			t0 := r_s0
 			a0 := t0
 			addr_stack @t0, frame.l4
 			a1 := t0
-			t0 := r_s2
+			t0 := r_s0
 			t0 += 208
 			a2 := t0
 			invoke bf.begin
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc session.hydro:251
+			// @loc session.hydro:296
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l6]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:253
-			t0 := r_s2
+			// @loc session.hydro:298
+			t0 := r_s0
 			t0 += 504
 			t0 += 16
 			t0 = mem32[t0]
 			a0 := t0
-			t0 := r_s2
+			t0 := r_s0
 			t0 += 504
 			t0 += 16
 			t0 = mem32[t0 + 4]
 			a1 := t0
 			invoke ui2d.pack_handle
 			t0 := r0
-			r_s0 := t0
-			// @loc session.hydro:254
+			r_s2 := t0
+			// @loc session.hydro:299
 			addr_stack @t0, frame.l8
 			mem64[stack + frame.e0] = t0
 			t0 = mem64[r_s1]
@@ -1356,12 +1598,12 @@ session_render:
 			t1 = mem64[stack + frame.e0]
 			t1 += 24
 			mem64[t1] = t0
-			t0 := r_s0
+			t0 := r_s2
 			t1 = mem64[stack + frame.e0]
 			t1 += 32
 			mem64[t1] = t0
-			// @loc session.hydro:263
-			t0 := r_s2
+			// @loc session.hydro:308
+			t0 := r_s0
 			t0 += 576
 			a0 := t0
 			addr_stack @t0, frame.l8
@@ -1370,13 +1612,13 @@ session_render:
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc session.hydro:264
+			// @loc session.hydro:309
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l6]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:266
+			// @loc session.hydro:311
 			addr_stack @t0, frame.l4
 			a0 := t0
 			a1 = 32
@@ -1384,27 +1626,27 @@ session_render:
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc session.hydro:267
+			// @loc session.hydro:312
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l6]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:268
+			// @loc session.hydro:313
 			addr_stack @t0, frame.l4
 			a0 := t0
 			invoke bf.finish
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc session.hydro:269
+			// @loc session.hydro:314
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l6]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:270
-			t0 := r_s2
+			// @loc session.hydro:315
+			t0 := r_s0
 			a0 := t0
 			a1 = 0
 			addr_stack @t0, frame.l4
@@ -1415,14 +1657,14 @@ session_render:
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc session.hydro:271
+			// @loc session.hydro:316
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l6]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:272
-			t0 := r_s2
+			// @loc session.hydro:317
+			t0 := r_s0
 			a0 := t0
 			addr_stack @t0, frame.l5
 			a1 := t0
@@ -1431,81 +1673,1003 @@ session_render:
 			t0 := r0
 			t0 = sext32(t0)
 			mem64[stack + frame.l6] = t0
-			// @loc session.hydro:273
+			// @loc session.hydro:318
 			if t0 ~= 0 then
 				t0 = mem64[stack + frame.l6]
 				r0 := t0
-				goto .L19
+				goto .L25
 			end
-			// @loc session.hydro:275
-			t0 := r_s2
-			t0 += 504
-			t0 = mem32[t0 + 32]
-			mem64[stack + frame.l9] = t0
-			// @loc session.hydro:276
-			t0 = 0
-			mem64[stack + frame.l10] = t0
-			t0 = mem32[r_s1 + 16]
-			mem64[stack + frame.e0] = t0
-			.L24:
-			t1 = mem64[stack + frame.e0]
-			t0 = mem64[stack + frame.l10]
-			if t0 >=u t1 then
-				goto .L26
-			end
-			// @loc session.hydro:277
-			t0 := r_s2
+			// @loc session.hydro:320
+			t0 := r_s0
 			t0 += 504
 			t0 = mem64[t0 + 8]
-			mem64[stack + frame.e1] = t0
+			mem64[stack + frame.l9] = t0
+			// @loc session.hydro:321
+			if t0 == 0 then
+				movi @t0, 18446744073709551615
+				r0 := t0
+				goto .L25
+			end
+			// @loc session.hydro:322
+			t0 := r_s0
+			t0 += 504
+			t0 = mem32[t0 + 32]
+			mem64[stack + frame.l10] = t0
+			// @loc session.hydro:323
+			t0 = mem32[r_s1 + 12]
+			t0 <<= 2
+			r_s2 := t0
+			// @loc session.hydro:324
 			t0 = mem64[stack + frame.l10]
-			t1 = mem64[stack + frame.l9]
+			if t0 <u r_s2 then
+				movi @t0, 18446744073709551615
+				r0 := t0
+				goto .L25
+			end
+			// @loc session.hydro:325
+			t0 = mem64[r_s1 + 24]
+			mem64[stack + frame.l12] = t0
+			// @loc session.hydro:326
+			t0 = mem64[stack + frame.l10]
+			if t0 == r_s2 then
+				// @loc session.hydro:327
+				t0 = mem64[stack + frame.l12]
+				a0 := t0
+				t0 = mem64[stack + frame.l9]
+				a1 := t0
+				t0 = mem32[r_s1 + 16]
+				t0 *= r_s2
+				a2 := t0
+				invoke mem.copy
+				t0 := r0
+				mem64[stack + frame.l13] = t0
+			else
+				// @loc session.hydro:329
+				t0 = 0
+				r_s0 := t0
+				t0 = mem32[r_s1 + 16]
+				mem64[stack + frame.e0] = t0
+				.L30:
+				t1 = mem64[stack + frame.e0]
+				if r_s0 >=u t1 then
+					goto .L32
+				end
+				// @loc session.hydro:330
+				t0 := r_s0
+				t0 *= r_s2
+				t1 := t0
+				t0 = mem64[stack + frame.l12]
+				t0 += t1
+				r_s3 := t0
+				// @loc session.hydro:331
+				t0 := r_s0
+				t1 = mem64[stack + frame.l10]
+				t0 *= t1
+				t1 := t0
+				t0 = mem64[stack + frame.l9]
+				t0 += t1
+				r_s4 := t0
+				// @loc session.hydro:332
+				a0 := r_s3
+				a1 := r_s4
+				t0 := r_s2
+				a2 := t0
+				invoke mem.copy
+				t0 := r0
+				r_s3 := t0
+				.L31:
+				r_s0 += 1
+				goto .L30
+				.L32:
+			end
+			// @loc session.hydro:335
+			r0 = 0
+			.L25:
+		end
+		ret
+	end
+
+// @hydro-local tex_fmt_supported fmt u32 session.hydro 338 2 0 0 4 7
+// @loc session.hydro:338
+align 4
+tex_fmt_supported:
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+		let r0 @ abi.ret0, r1 @ abi.ret1
+		let t0 @ abi.t0, t1 @ abi.t1
+		let r_s5 @ abi.arg0
+		r_s5:32 := a0:32
+		// @loc session.hydro:339
+		t0 := r_s5
+		t1 = 2
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		if t0 ~= 0 then
+			goto .L41
+		end
+		t0 := r_s5
+		t1 = 1
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L41:
+		if t0 ~= 0 then
+			goto .L40
+		end
+		t0 := r_s5
+		t1 = 7
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L40:
+		if t0 ~= 0 then
+			goto .L39
+		end
+		t0 := r_s5
+		t1 = 12
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L39:
+		if t0 ~= 0 then
+			goto .L38
+		end
+		t0 := r_s5
+		t1 = 14
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L38:
+		if t0 ~= 0 then
+			goto .L37
+		end
+		t0 := r_s5
+		t1 = 16
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L37:
+		if t0 ~= 0 then
+			goto .L36
+		end
+		t0 := r_s5
+		t1 = 17
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L36:
+		if t0 ~= 0 then
+			goto .L35
+		end
+		t0 := r_s5
+		t1 = 19
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L35:
+		if t0 ~= 0 then
+			goto .L34
+		end
+		t0 := r_s5
+		t1 = 21
+		if_arch aarch64
+			cmp @t0, @t1
+			cset @t0:32, eq
+		elseif_arch x86
+			cmp @t0, @t1
+			sete r10b
+			movzx @t0:32, r10b
+		end
+		.L34:
+		r0 := t0
+		.L33:
+		ret
+	end
+
+// @hydro-local session_upload_texture s *BifrostSession session.hydro 344 1 2 0 8 7
+// @hydro-local session_upload_texture d const*TexUploadDesc session.hydro 344 1 0 0 8 7
+// @hydro-local session_upload_texture bpp u64 session.hydro 350 1 4 0 8 6
+// @hydro-local session_upload_texture is_blk u32 session.hydro 352 0 0 16 4 2
+// @hydro-local session_upload_texture blocks_w u64 session.hydro 353 1 1 0 8 6
+// @hydro-local session_upload_texture rows u64 session.hydro 354 1 3 0 8 6
+// @hydro-local session_upload_texture row_bytes u64 session.hydro 360 1 1 0 8 6
+// @hydro-local session_upload_texture stride u64 session.hydro 362 0 0 24 8 2
+// @hydro-local session_upload_texture needed u64 session.hydro 365 1 1 0 8 6
+// @hydro-local session_upload_texture cap u64 session.hydro 369 1 4 0 8 6
+// @hydro-local session_upload_texture old_slot u64 session.hydro 370 0 0 32 8 2
+// @hydro-local session_upload_texture empty_slot u64 session.hydro 371 0 0 40 8 2
+// @hydro-local session_upload_texture i u64 session.hydro 372 1 1 0 8 4
+// @hydro-local session_upload_texture e const*bfren.TexEntry session.hydro 373 1 3 0 8 6
+// @hydro-local session_upload_texture slot u64 session.hydro 383 1 1 0 8 6
+// @hydro-local session_upload_texture new_tex bt.Texture session.hydro 390 0 0 56 48 2
+// @hydro-local session_upload_texture td bt.TextureDesc session.hydro 391 0 0 104 48 2
+// @hydro-local session_upload_texture rc i32 session.hydro 400 0 0 48 4 2
+// @hydro-local session_upload_texture up bt.TexMipUpload session.hydro 402 0 0 152 24 2
+// @hydro-local session_upload_texture oe *bfren.TexEntry session.hydro 415 1 3 0 8 6
+// @hydro-local session_upload_texture old_tp *bt.Texture session.hydro 416 1 3 0 8 6
+// @hydro-local session_upload_texture ne *bfren.TexEntry session.hydro 421 1 3 0 8 6
+// @loc session.hydro:344
+align 4
+session_upload_texture:
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+		let r0 @ abi.ret0, r1 @ abi.ret1
+		let t0 @ abi.t0, t1 @ abi.t1
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l3: u64, l7: u64, l10: u64, l11: u64, l17: u64, l15: u8[48], l16: u8[48], l18: u8[24]), align 16
+			r_s2 := a0
+			r_s0 := a1
+			// @loc session.hydro:345
+			t0 := r_s2
+			if t0 == 0 then
+				goto .L44
+			end
+			t0 := r_s0
+			if t0 == 0 then
+				goto .L44
+			end
+			t0 = mem32[r_s2 + 564]
+			if t0 ~= 0 then
+				goto .L43
+			end
+			.L44:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L42
+			.L43:
+			// @loc session.hydro:346
+			t0 = mem32[r_s0]
+			if t0 == 0 then
+				goto .L46
+			end
+			t0 = mem32[r_s0 + 4]
+			if t0 == 0 then
+				goto .L46
+			end
+			t0 = mem32[r_s0 + 8]
+			if t0 ~= 0 then
+				goto .L45
+			end
+			.L46:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L42
+			.L45:
+			// @loc session.hydro:347
+			t0 = mem64[r_s0 + 24]
+			if t0 == 0 then
+				goto .L48
+			end
+			t0 = mem64[r_s0 + 32]
+			if t0 ~= 0 then
+				goto .L47
+			end
+			.L48:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L42
+			.L47:
+			// @loc session.hydro:348
+			t0 = mem32[r_s0 + 16]
+			mem64[stack + frame.e0] = t0
+			if t0 == 2 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 1 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 7 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 12 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 14 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 16 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 17 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 19 then
+				goto .L49
+			end
+			t0 = mem64[stack + frame.e0]
+			if t0 == 21 then
+				goto .L49
+			end
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L42
+			.L49:
+			// @loc session.hydro:350
+			t0 = mem32[r_s0 + 16]
+			a0 := t0
+			invoke bf.format_bpp
+			t0:32 := r0:32
+			r_s4 := t0
+			// @loc session.hydro:351
+			if r_s4 == 0 then
+				movi @t0, 18446744073709551615
+				r0 := t0
+				goto .L42
+			end
+			// @loc session.hydro:352
+			t0 = mem32[r_s0 + 16]
+			a0 := t0
+			invoke bf.format_is_block4x4
+			t0:32 := r0:32
+			mem64[stack + frame.l3] = t0
+			// @loc session.hydro:353
+			t0 = mem32[r_s0 + 4]
+			r_s1 := t0
+			// @loc session.hydro:354
+			t0 = mem32[r_s0 + 8]
+			r_s3 := t0
+			// @loc session.hydro:355
+			t0 = mem64[stack + frame.l3]
+			if t0 ~= 0 then
+				// @loc session.hydro:356
+				t0 = mem32[r_s0 + 4]
+				t0 += 3
+				t0 >>= 2
+				r_s1 := t0
+				// @loc session.hydro:357
+				t0 = mem32[r_s0 + 8]
+				t0 += 3
+				t0 >>= 2
+				r_s3 := t0
+			end
+			// @loc session.hydro:359
+			if r_s1 == 0 then
+				goto .L51
+			end
+			if r_s3 ~= 0 then
+				goto .L50
+			end
+			.L51:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L42
+			.L50:
+			// @loc session.hydro:360
+			t0 := r_s1
+			t0 *= r_s4
+			r_s1 := t0
+			// @loc session.hydro:361
+			if r_s1 == 0 then
+				goto .L53
+			end
+			movi @t0, 4294967295
+			if r_s1 <=u t0 then
+				goto .L52
+			end
+			.L53:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L42
+			.L52:
+			// @loc session.hydro:362
+			t0 = mem32[r_s0 + 12]
+			mem64[stack + frame.l7] = t0
+			// @loc session.hydro:363
+			if t0 == 0 then
+				t0 := r_s1
+				mem64[stack + frame.l7] = t0
+			end
+			// @loc session.hydro:364
+			t0 = mem64[stack + frame.l7]
+			if t0 <u r_s1 then
+				movi @t0, 18446744073709551615
+				r0 := t0
+				goto .L42
+			end
+			// @loc session.hydro:365
+			t0 := r_s3
+			t0 -= 1
+			t1 = mem64[stack + frame.l7]
 			t0 *= t1
-			t1 := t0
-			t0 = mem64[stack + frame.e1]
+			t0 += r_s1
+			r_s1 := t0
+			// @loc session.hydro:366
+			t0 = mem64[r_s0 + 32]
+			if t0 <u r_s1 then
+				movi @t0, 18446744073709551615
+				r0 := t0
+				goto .L42
+			end
+			// @loc session.hydro:368
+			t0 := r_s2
+			t0 += 576
+			t0 = mem64[t0 + 672]
+			if t0 == 0 then
+				goto .L55
+			end
+			t0 := r_s2
+			t0 += 576
+			t0 = mem32[t0 + 680]
+			if t0 ~= 0 then
+				goto .L54
+			end
+			.L55:
+			movi @t0, 18446744073709551614
+			r0 := t0
+			goto .L42
+			.L54:
+			// @loc session.hydro:369
+			t0 := r_s2
+			t0 += 576
+			t0 = mem32[t0 + 680]
+			r_s4 := t0
+			// @loc session.hydro:370
+			t0 := r_s4
+			mem64[stack + frame.l10] = t0
+			// @loc session.hydro:371
+			t0 := r_s4
+			mem64[stack + frame.l11] = t0
+			// @loc session.hydro:372
+			t0 = 0
+			r_s1 := t0
+			t0 := r_s4
+			mem64[stack + frame.e0] = t0
+			.L56:
+			t1 = mem64[stack + frame.e0]
+			if r_s1 >=u t1 then
+				goto .L58
+			end
+			// @loc session.hydro:373
+			t0 := r_s2
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
 			t0 += t1
 			r_s3 := t0
-			// @loc session.hydro:278
-			t0 = mem32[r_s1 + 12]
-			t1 := t0
-			t0 = mem64[stack + frame.l10]
-			t0 *= t1
-			r_s4 := t0
-			// @loc session.hydro:279
-			t0 = 0
-			r_s0 := t0
-			t0 = mem32[r_s1 + 12]
-			mem64[stack + frame.e1] = t0
-			.L27:
-			t1 = mem64[stack + frame.e1]
-			if r_s0 >=u t1 then
-				goto .L29
+			// @loc session.hydro:374
+			t0 = mem64[r_s3 + 16]
+			if t0 == 0 then
+				goto .L59
 			end
-			// @loc session.hydro:280
-			t0 = mem64[r_s1 + 24]
-			mem64[stack + frame.e2] = t0
-			t0 := r_s4
-			t0 += r_s0
-			t0 <<= 2
-			t1 = mem64[stack + frame.e2]
-			t0 += t1
-			mem64[stack + frame.e2] = t0
-			t0 = mem32[r_s3 + r_s0 * 4]
-			t1 = mem64[stack + frame.e2]
-			mem32[t1] = t0
-			.L28:
-			r_s0 += 1
-			goto .L27
-			.L29:
-			.L25:
-			t0 = mem64[stack + frame.l10]
-			t0 += 1
+			t0 = mem32[r_s3]
+			t1 = mem32[r_s0]
+			if t0 ~= t1 then
+				goto .L59
+			end
+			// @loc session.hydro:375
+			t0 := r_s1
 			mem64[stack + frame.l10] = t0
-			goto .L24
-			.L26:
-			// @loc session.hydro:283
+			// @loc session.hydro:376
+			goto .L58
+			.L59:
+			// @loc session.hydro:378
+			t0 = mem64[r_s3 + 16]
+			if t0 ~= 0 then
+				goto .L60
+			end
+			t0 = mem64[stack + frame.l11]
+			if t0 ~= r_s4 then
+				goto .L60
+			end
+			// @loc session.hydro:379
+			t0 := r_s1
+			mem64[stack + frame.l11] = t0
+			.L60:
+			.L57:
+			r_s1 += 1
+			goto .L56
+			.L58:
+			// @loc session.hydro:383
+			r_s1 = mem64[stack + frame.l10]
+			// @loc session.hydro:384
+			if r_s1 >=u r_s4 then
+				// @loc session.hydro:385
+				t0 = mem64[stack + frame.l11]
+				if t0 >=u r_s4 then
+					movi @t0, 18446744073709551614
+					r0 := t0
+					goto .L42
+				end
+				// @loc session.hydro:386
+				r_s1 = mem64[stack + frame.l11]
+			end
+			// @loc session.hydro:390
+			addr_stack @t0, frame.l15
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			mem64[t1] = t0
+			mem64[t1 + 8] = t0
+			mem64[t1 + 16] = t0
+			mem64[t1 + 24] = t0
+			mem64[t1 + 32] = t0
+			mem64[t1 + 40] = t0
+			// @loc session.hydro:391
+			addr_stack @t0, frame.l16
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			mem64[t1] = t0
+			mem64[t1 + 8] = t0
+			mem64[t1 + 16] = t0
+			mem64[t1 + 24] = t0
+			mem64[t1 + 32] = t0
+			mem64[t1 + 40] = t0
+			t0 = mem32[r_s0 + 4]
+			t1 = mem64[stack + frame.e0]
+			mem32[t1] = t0
+			t0 = mem32[r_s0 + 8]
+			t1 = mem64[stack + frame.e0]
+			t1 += 4
+			mem32[t1] = t0
+			t0 = mem32[r_s0 + 16]
+			t1 = mem64[stack + frame.e0]
+			t1 += 16
+			mem32[t1] = t0
+			t0 = 2
+			t0 |= 1
+			t1 = 4
+			t0 |= t1
+			t1 = mem64[stack + frame.e0]
+			t1 += 20
+			mem32[t1] = t0
+			t0 = 1
+			t1 = mem64[stack + frame.e0]
+			t1 += 24
+			mem32[t1] = t0
+			t0 = 1
+			t1 = mem64[stack + frame.e0]
+			t1 += 28
+			mem32[t1] = t0
+			// @loc session.hydro:400
+			t0 := r_s2
+			a0 := t0
+			addr_stack @t0, frame.l16
+			a1 := t0
+			addr_stack @t0, frame.l15
+			a2 := t0
+			invoke bf.new_texture
+			t0 := r0
+			t0 = sext32(t0)
+			mem64[stack + frame.l17] = t0
+			// @loc session.hydro:401
+			if t0 ~= 0 then
+				t0 = mem64[stack + frame.l17]
+				r0 := t0
+				goto .L42
+			end
+			// @loc session.hydro:402
+			addr_stack @t0, frame.l18
+			mem64[stack + frame.e0] = t0
+			t0 = mem64[r_s0 + 24]
+			t1 = mem64[stack + frame.e0]
+			mem64[t1] = t0
+			t0 = mem64[stack + frame.l7]
+			t0:32 := t0:32
+			t1 = mem64[stack + frame.e0]
+			t1 += 8
+			mem32[t1] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			t1 += 12
+			mem32[t1] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			t1 += 16
+			mem64[t1] = t0
+			// @loc session.hydro:408
+			t0 := r_s2
+			a0 := t0
+			addr_stack @t0, frame.l15
+			a1 := t0
+			addr_stack @t0, frame.l18
+			a2 := t0
+			invoke bf.upload_tex_mip
+			t0 := r0
+			t0 = sext32(t0)
+			mem64[stack + frame.l17] = t0
+			// @loc session.hydro:409
+			if t0 ~= 0 then
+				// @loc session.hydro:410
+				t0 := r_s2
+				a0 := t0
+				addr_stack @t0, frame.l15
+				a1 := t0
+				invoke bf.free_texture
+				t0 := r0
+				t0 = sext32(t0)
+				// @loc session.hydro:411
+				t0 = mem64[stack + frame.l17]
+				r0 := t0
+				goto .L42
+			end
+			// @loc session.hydro:414
+			t0 = mem64[stack + frame.l10]
+			if t0 <u r_s4 then
+				// @loc session.hydro:415
+				t0 := r_s2
+				t0 += 1664
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[stack + frame.l10]
+				t1 = 24
+				t0 *= t1
+				t1 = mem64[stack + frame.e0]
+				t0 += t1
+				r_s3 := t0
+				// @loc session.hydro:416
+				t0 = mem64[r_s3 + 16]
+				r_s3 := t0
+				// @loc session.hydro:417
+				t0 := r_s2
+				a0 := t0
+				a1 := r_s3
+				invoke bf.free_texture
+				t0 := r0
+				t0 = sext32(t0)
+			end
+			// @loc session.hydro:420
+			t0 := r_s2
+			t1 = 7808
+			t0 += t1
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 48
+			t0 *= t1
+			t1 = mem64[stack + frame.e0]
+			t0 += t1
+			mem64[stack + frame.e0] = t0
+			addr_stack @t0, frame.l15
+			t1 = mem64[stack + frame.e0]
+			a0 = mem64[t0]
+			mem64[t1] = a0
+			a0 = mem64[t0 + 8]
+			mem64[t1 + 8] = a0
+			a0 = mem64[t0 + 16]
+			mem64[t1 + 16] = a0
+			a0 = mem64[t0 + 24]
+			mem64[t1 + 24] = a0
+			a0 = mem64[t0 + 32]
+			mem64[t1 + 32] = a0
+			a0 = mem64[t0 + 40]
+			mem64[t1 + 40] = a0
+			// @loc session.hydro:421
+			t0 := r_s2
+			t0 += 1664
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e0]
+			t0 += t1
+			r_s3 := t0
+			// @loc session.hydro:422
+			t0 = mem32[r_s0]
+			mem32[r_s3] = t0
+			// @loc session.hydro:423
+			t0 = mem32[r_s0 + 4]
+			mem32[r_s3 + 4] = t0
+			// @loc session.hydro:424
+			t0 = mem32[r_s0 + 8]
+			mem32[r_s3 + 8] = t0
+			// @loc session.hydro:425
+			t0 := r_s2
+			t1 = 7808
+			t0 += t1
+			mem64[stack + frame.e0] = t0
+			t0 := r_s1
+			t1 = 48
+			t0 *= t1
+			t1 = mem64[stack + frame.e0]
+			t0 += t1
+			mem64[r_s3 + 16] = t0
+			// @loc session.hydro:426
 			r0 = 0
-			.L19:
+			.L42:
+		end
+		ret
+	end
+
+// @hydro-local session_free_texture s *BifrostSession session.hydro 429 1 1 0 8 7
+// @hydro-local session_free_texture tex_id u32 session.hydro 429 1 4 0 4 7
+// @hydro-local session_free_texture cap u64 session.hydro 432 0 0 16 8 2
+// @hydro-local session_free_texture i u64 session.hydro 433 1 2 0 8 4
+// @hydro-local session_free_texture e *bfren.TexEntry session.hydro 434 1 0 0 8 6
+// @hydro-local session_free_texture tp *bt.Texture session.hydro 436 1 3 0 8 6
+// @loc session.hydro:429
+align 4
+session_free_texture:
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+		let r0 @ abi.ret0, r1 @ abi.ret1
+		let t0 @ abi.t0, t1 @ abi.t1
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64), align 16
+			r_s1 := a0
+			r_s4:32 := a1:32
+			// @loc session.hydro:430
+			t0 := r_s1
+			if t0 == 0 then
+				goto .L63
+			end
+			t0 = mem32[r_s1 + 564]
+			if t0 == 0 then
+				goto .L63
+			end
+			if r_s4 ~= 0 then
+				goto .L62
+			end
+			.L63:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L61
+			.L62:
+			// @loc session.hydro:431
+			t0 := r_s1
+			t0 += 576
+			t0 = mem64[t0 + 672]
+			if t0 == 0 then
+				goto .L65
+			end
+			t0 := r_s1
+			t0 += 576
+			t0 = mem32[t0 + 680]
+			if t0 ~= 0 then
+				goto .L64
+			end
+			.L65:
+			movi @t0, 18446744073709551615
+			r0 := t0
+			goto .L61
+			.L64:
+			// @loc session.hydro:432
+			t0 := r_s1
+			t0 += 576
+			t0 = mem32[t0 + 680]
+			mem64[stack + frame.l2] = t0
+			// @loc session.hydro:433
+			t0 = 0
+			r_s2 := t0
+			t0 = mem64[stack + frame.l2]
+			mem64[stack + frame.e0] = t0
+			.L66:
+			t1 = mem64[stack + frame.e0]
+			if r_s2 >=u t1 then
+				goto .L68
+			end
+			// @loc session.hydro:434
+			t0 := r_s1
+			t0 += 1664
+			mem64[stack + frame.e1] = t0
+			t0 := r_s2
+			t1 = 24
+			t0 *= t1
+			t1 = mem64[stack + frame.e1]
+			t0 += t1
+			r_s0 := t0
+			// @loc session.hydro:435
+			t0 = mem64[r_s0 + 16]
+			if t0 == 0 then
+				goto .L69
+			end
+			t0 = mem32[r_s0]
+			if t0 ~= r_s4 then
+				goto .L69
+			end
+			// @loc session.hydro:436
+			t0 = mem64[r_s0 + 16]
+			r_s3 := t0
+			// @loc session.hydro:437
+			t0 := r_s1
+			a0 := t0
+			a1 := r_s3
+			invoke bf.free_texture
+			t0 := r0
+			t0 = sext32(t0)
+			// @loc session.hydro:438
+			t0 = 0
+			mem64[r_s0 + 16] = t0
+			// @loc session.hydro:439
+			t0 = 0
+			mem32[r_s0] = t0
+			// @loc session.hydro:440
+			t0 = 0
+			mem32[r_s0 + 4] = t0
+			// @loc session.hydro:441
+			t0 = 0
+			mem32[r_s0 + 8] = t0
+			// @loc session.hydro:442
+			r0 = 0
+			goto .L61
+			.L69:
+			.L67:
+			r_s2 += 1
+			goto .L66
+			.L68:
+			// @loc session.hydro:445
+			movi @t0, 18446744073709551615
+			r0 := t0
+			.L61:
+		end
+		ret
+	end
+
+// @hydro-local session_load_fonts s *BifrostSession session.hydro 448 1 0 0 8 7
+// @hydro-local session_load_fonts data const*u8 session.hydro 448 1 1 0 8 7
+// @hydro-local session_load_fonts len u64 session.hydro 448 1 2 0 8 7
+// @hydro-local session_load_fonts rc u32 session.hydro 456 1 1 0 4 6
+// @loc session.hydro:448
+align 4
+session_load_fonts:
+	do
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+		let r0 @ abi.ret0, r1 @ abi.ret1
+		let t0 @ abi.t0, t1 @ abi.t1
+		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), outargs 48, align 16
+			r_s0 := a0
+			r_s1 := a1
+			r_s2 := a2
+			// @loc session.hydro:449
+			t0 := r_s0
+			if t0 == 0 then
+				goto .L72
+			end
+			t0 = mem32[r_s0 + 564]
+			if t0 ~= 0 then
+				goto .L71
+			end
+			.L72:
+			r0 = 1
+			goto .L70
+			.L71:
+			// @loc session.hydro:450
+			t0 := r_s1
+			if t0 == 0 then
+				goto .L74
+			end
+			if r_s2 ~= 0 then
+				goto .L73
+			end
+			.L74:
+			// @loc session.hydro:451
+			t0 = 0
+			mem32[r_s0 + 1656] = t0
+			// @loc session.hydro:452
+			t0 := r_s0
+			t0 += 576
+			t0 += 576
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			mem64[t1] = t0
+			// @loc session.hydro:453
+			t0 := r_s0
+			t0 += 576
+			a0 := t0
+			invoke bfren.clear_glyph_atlas
+			// @loc session.hydro:454
+			r0 = 0
+			goto .L70
+			.L73:
+			// @loc session.hydro:456
+			t0 := r_s0
+			t0 += 1264
+			a0 := t0
+			a1 := r_s1
+			a2 := r_s2
+			t0 := r_s0
+			movi @t1, 202368
+			t0 += t1
+			mem64[stack + frame.e0] = t0
+			t0 = 0
+			t1 = mem64[stack + frame.e0]
+			t0 += t1
+			a3 := t0
+			movi @t0, 196608
+			if_abi win64_x64
+				mov [rsp + 32], @t0
+			elseif_arch x86_64
+				mov r8, @t0
+			elseif_arch aarch64
+				mov x4, @t0
+			end
+			invoke font.init
+			t0 := r0
+			t0:32 := t0:32
+			r_s1 := t0
+			// @loc session.hydro:457
+			if r_s1 ~= 0 then
+				// @loc session.hydro:458
+				t0 = 0
+				mem32[r_s0 + 1656] = t0
+				// @loc session.hydro:459
+				t0 := r_s0
+				t0 += 576
+				t0 += 576
+				mem64[stack + frame.e0] = t0
+				t0 = 0
+				t1 = mem64[stack + frame.e0]
+				mem64[t1] = t0
+				// @loc session.hydro:460
+				t0 := r_s0
+				t0 += 576
+				a0 := t0
+				invoke bfren.clear_glyph_atlas
+				// @loc session.hydro:461
+				r0 := r_s1
+				goto .L70
+			end
+			// @loc session.hydro:463
+			t0 = 1
+			mem32[r_s0 + 1656] = t0
+			// @loc session.hydro:464
+			t0 := r_s0
+			t0 += 576
+			t0 += 576
+			mem64[stack + frame.e0] = t0
+			t0 := r_s0
+			t0 += 1264
+			t1 = mem64[stack + frame.e0]
+			mem64[t1] = t0
+			// @loc session.hydro:465
+			t0 := r_s0
+			t0 += 576
+			a0 := t0
+			invoke bfren.clear_glyph_atlas
+			// @loc session.hydro:466
+			r0 = 0
+			.L70:
 		end
 		ret
 	end
@@ -1514,8 +2678,8 @@ end
 
 // @hydro-provenance v1
 // @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
-// @hydro-input kind=hydro path=renderer.hydro ver=1.0.0 blake3=268795468d906ae83a0ab29d19ae4ce788c68cec400393368677b7b18916c98d
-// @hydro-input kind=hydro path=session.hydro ver=1.0.0 blake3=4b424badc8c3e098cef9b551d3515b4524cde19b5ecfa73e12cfb60958e39c3c
+// @hydro-input kind=hydro path=renderer.hydro ver=1.0.0 blake3=da613ca29837c537592556d62696d58485a331301f1f613b8e8a0466526744ba
+// @hydro-input kind=hydro path=session.hydro ver=1.0.0 blake3=5b686f5bad8c0c8b095248499225b7b57616b5233a46ff439575c63c3c0f6493
 // @hydro-input kind=asm path=std/abi/drm.asm ver=1.0.0 blake3=a761b24d9dc54c75898086db508acae38b3ccd726810e7668aee7e2fe2fe2bef
 // @hydro-input kind=asm path=std/abi/linux.asm ver=1.0.0 blake3=b8accf3457a884b8adb78f5ce6ca669439c433d749124100f874e0bc5f4ac6a9
 // @hydro-input kind=asm path=std/atomic.asm ver=1.0.0 blake3=608c5233af7a15885bf147a7730c5dd30b9a0789d99f6e869b136f9c3cc18d9f
@@ -1537,7 +2701,7 @@ end
 // @hydro-input kind=asm path=std/bifrost/ui2d.asm ver=1.0.0 blake3=60206b2c28ceed6d558b3c3c6905b513b8d2b031c135d66c839fa5cbd2e4216a
 // @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
 // @hydro-input kind=asm path=std/gfx/blit.asm ver=1.0.0 blake3=028d70e5b112ae5bba9ef8102e43eab1cfcc50bc358c873015b5c6186f26ebdf
-// @hydro-input kind=asm path=std/gfx/tex_codec.asm ver=1.0.0 blake3=1b898f1f33b2b7523eec76ba30d25be57485fac799812ed614f14398b7c59b1f
+// @hydro-input kind=asm path=std/gfx/tex_codec.asm ver=1.0.0 blake3=89575b2a7a63c5394a0ca67b3df6f4c76981da41e62bf56db94d852e21027d24
 // @hydro-input kind=asm path=std/gpu/amd/cmd.asm ver=1.0.0 blake3=3485dc803710f520bc7dfab9c35c6751942ceb25e5f23cc824fad823176f27d4
 // @hydro-input kind=asm path=std/gpu/amd/cmd_gfx.asm ver=1.0.0 blake3=ac04d833fc2137d89c4543867c69a992e550d6e5b672cd93bca550059bb5a984
 // @hydro-input kind=asm path=std/gpu/amd/compute.asm ver=1.0.0 blake3=454608622efc2e5e78fe704b2b5de053eec6edb0e32bfae35caf37557bef2aa3
@@ -1550,7 +2714,7 @@ end
 // @hydro-input kind=asm path=std/gpu/backend/amd_drm.asm ver=1.0.0 blake3=15498474e054aa6a5133f32db29fba7e4c09edb6577a0b0b802871a36dde0fc2
 // @hydro-input kind=asm path=std/gpu/backend/intel_drm.asm ver=1.0.0 blake3=419cb222a18217d31bd1a6180f9c4a9fd128ce30b56f57bbcb689d63d0e2bdb7
 // @hydro-input kind=asm path=std/gpu/backend/nvidia_drm.asm ver=1.0.0 blake3=0018b1c3e330df4421ac64bbc7abf8fe12c43e1d9b96aea4fdef8102c174b82a
-// @hydro-input kind=asm path=std/gpu/cpu/abi.asm ver=1.0.0 blake3=7819865407545383b2308055f68bcc2b7d10340bda6adbb89c107fb5bcc741d5
+// @hydro-input kind=asm path=std/gpu/cpu/abi.asm ver=1.0.0 blake3=dfb39b70eb4eb2c4285ad71d54a64d4fe4efec497d928a57f5c65b0f611303d5
 // @hydro-input kind=asm path=std/gpu/drm/amdgpu_rt.asm ver=1.0.0 blake3=226b4508cc115236be7326f08130c3470c0cc0a8b748f071d0292a592fab8c58
 // @hydro-input kind=asm path=std/gpu/intel/cmd.asm ver=1.0.0 blake3=6808fb93952b1d32414926459c3451a5740f8b426936753b044200a234179352
 // @hydro-input kind=asm path=std/gpu/intel/compute.asm ver=1.0.0 blake3=52ec10d3f27da9f590038d6598a09e8f8579d96bfa0b94532a0042bb01c66c99

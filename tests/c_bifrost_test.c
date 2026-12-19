@@ -39,6 +39,48 @@ static const char *TEST_UIML =
     "  </box>\n"
     "</window>\n";
 
+static int px_near(uint32_t px, uint32_t r, uint32_t g, uint32_t b, int tol) {
+    int pr = (int)((px >> 16) & 0xFFu);
+    int pg = (int)((px >> 8) & 0xFFu);
+    int pb = (int)(px & 0xFFu);
+    return abs(pr - (int)r) <= tol && abs(pg - (int)g) <= tol && abs(pb - (int)b) <= tol;
+}
+
+static int render_q(milotic_bifrost_t *bf, const milotic_quad_instance_t *quads, uint32_t count,
+                    uint32_t w, uint32_t h, uint32_t clear, uint32_t *fb) {
+    milotic_bifrost_render_desc_t d;
+    memset(&d, 0, sizeof(d));
+    d.quads = quads;
+    d.count = count;
+    d.vp_w = w;
+    d.vp_h = h;
+    d.clear_bgra = clear;
+    d.out_bgra = fb;
+    return milotic_bifrost_render(bf, &d);
+}
+
+static int upload_tex(milotic_bifrost_t *bf, uint32_t tex_id, const void *data,
+                      uint32_t w, uint32_t h, uint32_t stride, uint32_t fmt, uint64_t bytes) {
+    milotic_bifrost_tex_desc_t d;
+    memset(&d, 0, sizeof(d));
+    d.tex_id = tex_id;
+    d.width = w;
+    d.height = h;
+    d.stride_bytes = stride;
+    d.fmt = fmt;
+    d.data = data;
+    d.data_bytes = bytes;
+    return milotic_bifrost_upload_texture(bf, &d);
+}
+
+static milotic_quad_instance_t make_quad(uint32_t kind) {
+    milotic_quad_instance_t q;
+    memset(&q, 0, sizeof(q));
+    q.kind = kind;
+    q.color_argb = 0xFFFFFFFFu;
+    return q;
+}
+
 static void run_backend_test(milotic_ctx_t *ui, const milotic_quad_instance_t *quads, uint32_t qcount, uint32_t prefer_gpu, const char *label) {
     (void)ui;
     size_t bfp = milotic_bifrost_footprint();
@@ -129,6 +171,369 @@ static void run_backend_test(milotic_ctx_t *ui, const milotic_quad_instance_t *q
     g_pass++;
 }
 
+static void run_texture_abi_tests(uint32_t prefer_gpu, const char *label) {
+    size_t bfp = milotic_bifrost_footprint();
+    void *barena = malloc(bfp);
+    CHECK(barena != NULL, "alloc texture-test arena");
+    milotic_bifrost_t *bf = milotic_bifrost_init(barena, bfp, prefer_gpu);
+    CHECK(bf != NULL, "init texture-test session");
+    uint32_t bk = milotic_bifrost_backend(bf);
+    uint32_t *fb = (uint32_t *)calloc(256u * 256u, sizeof(uint32_t));
+    CHECK(fb != NULL, "alloc texture fb");
+
+    milotic_quad_instance_t q;
+    uint32_t drawn = 0, skipped = 0, vp3d = 0;
+
+    /* ---- 1. Uploaded BGRA8 texture with QUAD_TEXTURED (default full 0..1 UV) ---- */
+    uint8_t bgra[4 * 4 * 4];
+    for (size_t i = 0; i < sizeof(bgra); i += 4) {
+        bgra[i + 0] = 0x10; /* B */
+        bgra[i + 1] = 0x20; /* G */
+        bgra[i + 2] = 0xC0; /* R */
+        bgra[i + 3] = 0xFF; /* A */
+    }
+    CHECK(upload_tex(bf, 10, bgra, 4, 4, 16, MILOTIC_BIFROST_FMT_BGRA8, sizeof(bgra)) == 0,
+          "upload BGRA8 texture");
+    q = make_quad(MILOTIC_QUAD_TEXTURED);
+    q.dst_w = 64; q.dst_h = 64; q.tex_id = 10;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render BGRA8 sprite");
+    CHECK(px_near(fb[32u * 256u + 32u], 0xC0, 0x20, 0x10, 3), "BGRA8 sprite color matches");
+
+    /* ---- 2. Uploaded RGBA8 texture with padded stride ---- */
+    uint8_t rgba_pad[4 * 32];
+    memset(rgba_pad, 0xEE, sizeof(rgba_pad));
+    for (uint32_t y = 0; y < 4; y++) {
+        for (uint32_t x = 0; x < 4; x++) {
+            uint8_t *p = &rgba_pad[y * 32u + x * 4u];
+            p[0] = 0xD0; p[1] = 0x40; p[2] = 0x08; p[3] = 0xFF;
+        }
+    }
+    CHECK(upload_tex(bf, 11, rgba_pad, 4, 4, 32, MILOTIC_BIFROST_FMT_RGBA8, sizeof(rgba_pad)) == 0,
+          "upload RGBA8 stride texture");
+    q = make_quad(MILOTIC_QUAD_TEXTURED);
+    q.dst_x = 64; q.dst_w = 64; q.dst_h = 64; q.tex_id = 11;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render RGBA8 sprite");
+    CHECK(px_near(fb[32u * 256u + 96u], 0xD0, 0x40, 0x08, 3), "RGBA8 strided sprite color matches");
+
+    /* ---- 3. Normalized UV sub-rect mapping on a 2x2 texture ---- */
+    const uint8_t uvtex[16] = {
+        255, 0, 0, 255,    0, 255, 0, 255,
+        0, 0, 255, 255,    255, 255, 0, 255
+    };
+    CHECK(upload_tex(bf, 13, uvtex, 2, 2, 8, MILOTIC_BIFROST_FMT_RGBA8, sizeof(uvtex)) == 0,
+          "upload 2x2 UV texture");
+    q = make_quad(MILOTIC_QUAD_TEXTURED);
+    q.dst_w = 64; q.dst_h = 64; q.tex_id = 13;
+    q.uv_x0 = 0; q.uv_y0 = 0; q.uv_x1 = 32768; q.uv_y1 = 32768;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render UV subrect TL");
+    CHECK(px_near(fb[32u * 256u + 32u], 255, 0, 0, 3), "UV subrect TL samples red");
+    q.uv_x0 = 32768; q.uv_y0 = 0; q.uv_x1 = 65535; q.uv_y1 = 32768;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render UV subrect TR");
+    CHECK(px_near(fb[32u * 256u + 32u], 0, 255, 0, 3), "UV subrect TR samples green");
+
+    /* ---- 4. R8 texture upload (alpha-mask format) ---- */
+    uint8_t r8tex[4 * 4];
+    memset(r8tex, 200, sizeof(r8tex));
+    CHECK(upload_tex(bf, 12, r8tex, 4, 4, 4, MILOTIC_BIFROST_FMT_R8, sizeof(r8tex)) == 0,
+          "upload R8 texture");
+
+    /* ---- 5. QUAD_NINE_SLICE with real uploaded texture and insets ---- */
+    uint8_t ns_tex[16 * 16 * 4];
+    for (uint32_t y = 0; y < 16; y++) {
+        for (uint32_t x = 0; x < 16; x++) {
+            uint8_t *p = &ns_tex[(y * 16u + x) * 4u];
+            int center = (x >= 4 && x < 12 && y >= 4 && y < 12);
+            p[0] = center ? 0x00 : 0xFF; /* R */
+            p[1] = center ? 0xFF : 0x00; /* G */
+            p[2] = 0x00;
+            p[3] = 0xFF;
+        }
+    }
+    CHECK(upload_tex(bf, 20, ns_tex, 16, 16, 64, MILOTIC_BIFROST_FMT_RGBA8, sizeof(ns_tex)) == 0,
+          "upload 16x16 nine-slice texture");
+    q = make_quad(MILOTIC_QUAD_NINE_SLICE);
+    q.dst_w = 128; q.dst_h = 128; q.tex_id = 20;
+    q.uv_x0 = 4; q.uv_y0 = 4; q.uv_x1 = 4; q.uv_y1 = 4;
+    q.flags = 0; /* nearest */
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render QUAD_NINE_SLICE");
+    CHECK(px_near(fb[64u * 256u + 64u], 0, 255, 0, 4), "nine-slice center samples inner region");
+    CHECK(px_near(fb[2u * 256u + 2u], 255, 0, 0, 4), "nine-slice corner samples border region");
+    /* Oversized insets must clamp cleanly without divide/UV inversion */
+    q.uv_x0 = 30; q.uv_y0 = 30; q.uv_x1 = 30; q.uv_y1 = 30;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "nine-slice oversized insets clamped");
+
+    /* ---- 6. Texture replacement & free_texture ---- */
+    uint8_t bgra_y[4 * 4 * 4];
+    for (size_t i = 0; i < sizeof(bgra_y); i += 4) {
+        bgra_y[i + 0] = 0x00; bgra_y[i + 1] = 0xE0; bgra_y[i + 2] = 0xFF; bgra_y[i + 3] = 0xFF;
+    }
+    CHECK(upload_tex(bf, 10, bgra_y, 4, 4, 16, MILOTIC_BIFROST_FMT_BGRA8, sizeof(bgra_y)) == 0,
+          "re-upload replace texture id 10");
+    q = make_quad(MILOTIC_QUAD_TEXTURED);
+    q.dst_w = 64; q.dst_h = 64; q.tex_id = 10;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render replaced texture");
+    CHECK(px_near(fb[32u * 256u + 32u], 0xFF, 0xE0, 0x00, 3), "replaced texture color matches");
+    CHECK(milotic_bifrost_free_texture(bf, 10) == 0, "free texture id 10");
+    CHECK(milotic_bifrost_free_texture(bf, 10) != 0, "free already-freed texture rejected");
+    q.color_argb = 0xFFFF00FFu; /* magenta fallback tint */
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render after free falls back");
+    CHECK(px_near(fb[32u * 256u + 32u], 0xFF, 0x00, 0xFF, 3), "freed texture uses tinted fallback");
+
+    /* ---- 7. BC1 block-compressed upload & render ---- */
+    const uint8_t bc1_red[8] = { 0x00, 0xF8, 0xE0, 0x07, 0x00, 0x00, 0x00, 0x00 };
+    CHECK(upload_tex(bf, 14, bc1_red, 4, 4, 8, MILOTIC_BIFROST_FMT_BC1, sizeof(bc1_red)) == 0,
+          "upload BC1 4x4 texture");
+    q = make_quad(MILOTIC_QUAD_TEXTURED);
+    q.dst_w = 64; q.dst_h = 64; q.tex_id = 14;
+    CHECK(render_q(bf, &q, 1, 256, 256, 0xFF000000u, fb) == 0, "render BC1 texture");
+    if (bk == MILOTIC_BIFROST_BACKEND_CPU) {
+        CHECK(px_near(fb[32u * 256u + 32u], 255, 0, 0, 8), "BC1 CPU SIMD decodes solid red block");
+    }
+    CHECK(milotic_bifrost_free_texture(bf, 14) == 0, "free BC1 texture");
+
+    /* All block-compressed format upload paths (graceful on GPU ASTC unsupported) */
+    const uint8_t blk8[8] = { 0 };
+    const uint8_t blk16[16] = { 0 };
+    const struct { uint32_t fmt; const uint8_t *data; uint64_t bytes; } blk_cases[] = {
+        { MILOTIC_BIFROST_FMT_BC3, blk16, sizeof(blk16) },
+        { MILOTIC_BIFROST_FMT_BC4, blk8, sizeof(blk8) },
+        { MILOTIC_BIFROST_FMT_BC5, blk16, sizeof(blk16) },
+        { MILOTIC_BIFROST_FMT_BC7, blk16, sizeof(blk16) },
+        { MILOTIC_BIFROST_FMT_ASTC_4X4, blk16, sizeof(blk16) },
+    };
+    for (size_t i = 0; i < sizeof(blk_cases) / sizeof(blk_cases[0]); i++) {
+        uint32_t tid = 30u + (uint32_t)i;
+        int rc = upload_tex(bf, tid, blk_cases[i].data, 4, 4, (uint32_t)blk_cases[i].bytes,
+                            blk_cases[i].fmt, blk_cases[i].bytes);
+        if (bk != MILOTIC_BIFROST_BACKEND_CPU && blk_cases[i].fmt == MILOTIC_BIFROST_FMT_ASTC_4X4) {
+            CHECK(rc == 0 || rc == -9, "ASTC upload graceful on GPU");
+        } else {
+            CHECK(rc == 0, "block-compressed texture upload accepted");
+        }
+        if (rc == 0) {
+            CHECK(milotic_bifrost_free_texture(bf, tid) == 0, "free block-compressed texture");
+        }
+    }
+
+    /* ---- 8. Strict validation edge cases ---- */
+    uint8_t px16[16];
+    memset(px16, 0x7F, sizeof(px16));
+    milotic_bifrost_tex_desc_t td;
+    memset(&td, 0, sizeof(td));
+    td.tex_id = 50; td.width = 2; td.height = 2; td.stride_bytes = 8;
+    td.fmt = MILOTIC_BIFROST_FMT_BGRA8; td.data = px16; td.data_bytes = 16;
+    CHECK(milotic_bifrost_upload_texture(NULL, &td) != 0, "upload NULL bf rejected");
+    CHECK(milotic_bifrost_upload_texture(bf, NULL) != 0, "upload NULL desc rejected");
+    td.tex_id = 0;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload tex_id 0 rejected");
+    td.tex_id = 50; td.width = 0;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload zero width rejected");
+    td.width = 2; td.height = 0;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload zero height rejected");
+    td.height = 2; td.fmt = 999;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload invalid fmt rejected");
+    td.fmt = MILOTIC_BIFROST_FMT_BGRA8; td.data = NULL;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload NULL data rejected");
+    td.data = px16; td.data_bytes = 0;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload zero data_bytes rejected");
+    td.data_bytes = 15; /* OOB: needs 16 bytes */
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload OOB data_bytes rejected");
+    td.data_bytes = 16; td.stride_bytes = 4; /* < row bytes (8) */
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload stride < row bytes rejected");
+    td.stride_bytes = 8; td.width = 0xFFFFFFFFu; td.height = 1; td.data_bytes = 0xFFFFFFFFFFFFFFFFull;
+    CHECK(milotic_bifrost_upload_texture(bf, &td) != 0, "upload absurd dimensions rejected");
+    CHECK(milotic_bifrost_free_texture(NULL, 1) != 0, "free NULL bf rejected");
+    CHECK(milotic_bifrost_free_texture(bf, 0) != 0, "free tex_id 0 rejected");
+    CHECK(milotic_bifrost_free_texture(bf, 4242) != 0, "free nonexistent texture rejected");
+    CHECK(upload_tex(bf, 50, px16, 2, 2, 8, MILOTIC_BIFROST_FMT_BGRA8, 16) == 0,
+          "valid upload after rejected cases");
+    CHECK(milotic_bifrost_free_texture(bf, 50) == 0, "free validation texture");
+
+    /* ---- 9. Font loader: NULL/invalid + optional real GLYF glyph render ---- */
+    CHECK(milotic_bifrost_load_fonts_glyf(NULL, NULL, 0) != 0, "load fonts NULL bf rejected");
+    CHECK(milotic_bifrost_load_fonts_glyf(bf, NULL, 0) == 0, "load fonts NULL unloads cleanly");
+    CHECK(milotic_bifrost_load_fonts_glyf(bf, NULL, 128) == 0, "load fonts zero-len unloads cleanly");
+    CHECK(milotic_bifrost_load_fonts_glyf(bf, "NOTGLYF!", 8) != 0, "invalid GLYF pack rejected");
+
+    FILE *ff = fopen("/home/sky/Projects/eq/eq-content/ui/fonts.glyf", "rb");
+    if (ff != NULL) {
+        if (fseek(ff, 0, SEEK_END) == 0) {
+            long fsz = ftell(ff);
+            if (fsz > 0 && fsz < 64 * 1024 * 1024 && fseek(ff, 0, SEEK_SET) == 0) {
+                uint8_t *fdata = (uint8_t *)malloc((size_t)fsz);
+                CHECK(fdata != NULL, "alloc glyf read buffer");
+                CHECK(fread(fdata, 1, (size_t)fsz, ff) == (size_t)fsz, "read glyf pack");
+                CHECK(milotic_bifrost_load_fonts_glyf(bf, fdata, (size_t)fsz) == 0, "load real glyf pack");
+                q = make_quad(MILOTIC_QUAD_GLYPH);
+                q.dst_x = 32; q.dst_y = 32; q.dst_w = 40; q.dst_h = 40;
+                q.color2_argb = (2048u << 16) | 0u; /* ppem_q6 = 32px, face 0 */
+                q.aux = (uint32_t)'A';
+                milotic_quad_instance_t glyph_quads[2];
+                glyph_quads[0] = make_quad(MILOTIC_QUAD_SOLID);
+                glyph_quads[0].dst_w = 256; glyph_quads[0].dst_h = 256;
+                glyph_quads[0].color_argb = 0xFF000000u; /* opaque black background */
+                glyph_quads[1] = q;
+                CHECK(render_q(bf, glyph_quads, 2, 256, 256, 0xFF000000u, fb) == 0, "render QUAD_GLYPH");
+                milotic_bifrost_last_stats(bf, &drawn, &skipped, &vp3d);
+                CHECK(drawn >= 2, "glyph quad drawn via R8 atlas");
+                size_t bright = 0;
+                for (size_t i = 0; i < 256u * 256u; i++) {
+                    if (((fb[i] >> 16) & 0xFFu) > 32) bright++;
+                }
+                CHECK(bright >= 20, "glyph produced antialiased coverage pixels");
+                /* Unload clears atlas & font service */
+                CHECK(milotic_bifrost_load_fonts_glyf(bf, NULL, 0) == 0, "unload fonts");
+                CHECK(render_q(bf, glyph_quads, 2, 256, 256, 0xFF000000u, fb) == 0, "render glyph after unload");
+                milotic_bifrost_last_stats(bf, &drawn, &skipped, &vp3d);
+                CHECK(drawn == 1, "glyph skipped after unload (only background quad drawn)");
+                size_t bright2 = 0;
+                for (size_t i = 0; i < 256u * 256u; i++) {
+                    if (((fb[i] >> 16) & 0xFFu) > 32) bright2++;
+                }
+                CHECK(bright2 == 0, "unloaded glyph leaves clean framebuffer");
+                /* Reload reuses cleared glyph atlas cleanly */
+                CHECK(milotic_bifrost_load_fonts_glyf(bf, fdata, (size_t)fsz) == 0, "reload real glyf pack");
+                CHECK(render_q(bf, glyph_quads, 2, 256, 256, 0xFF000000u, fb) == 0, "render glyph after reload");
+                milotic_bifrost_last_stats(bf, &drawn, &skipped, &vp3d);
+                CHECK(drawn >= 2, "glyph drawn again after atlas clear/reload");
+                CHECK(milotic_bifrost_load_fonts_glyf(bf, NULL, 0) == 0, "unload fonts before free");
+                free(fdata);
+            }
+        }
+        fclose(ff);
+    }
+
+    /* Free remaining uploaded textures, then test table-full ERR_OOM on CPU SIMD */
+    CHECK(milotic_bifrost_free_texture(bf, 11) == 0, "free id 11");
+    CHECK(milotic_bifrost_free_texture(bf, 12) == 0, "free id 12");
+    CHECK(milotic_bifrost_free_texture(bf, 13) == 0, "free id 13");
+    CHECK(milotic_bifrost_free_texture(bf, 20) == 0, "free id 20");
+
+    if (bk == MILOTIC_BIFROST_BACKEND_CPU) {
+        uint8_t one[4] = { 1, 2, 3, 255 };
+        for (uint32_t i = 0; i < 256; i++) {
+            CHECK(upload_tex(bf, 100u + i, one, 1, 1, 4, MILOTIC_BIFROST_FMT_BGRA8, 4) == 0,
+                  "fill texture table slot");
+        }
+        int full_rc = upload_tex(bf, 999, one, 1, 1, 4, MILOTIC_BIFROST_FMT_BGRA8, 4);
+        CHECK(full_rc == -2, "full texture table returns bt.ERR_OOM");
+        for (uint32_t i = 0; i < 256; i++) {
+            CHECK(milotic_bifrost_free_texture(bf, 100u + i) == 0, "free filled texture slot");
+        }
+        /* Atomic replacement: failed upload to existing tex_id must preserve prior live texture */
+        uint8_t green_bgra[4] = { 0, 255, 0, 255 };
+        CHECK(upload_tex(bf, 999, green_bgra, 1, 1, 4, MILOTIC_BIFROST_FMT_BGRA8, 4) == 0,
+              "reuse freed texture table slot");
+        CHECK(upload_tex(bf, 999, green_bgra, 1, 1, 4, 999u, 4) < 0,
+              "invalid format replacement rejected");
+        milotic_quad_instance_t aq;
+        memset(&aq, 0, sizeof(aq));
+        aq.kind = MILOTIC_QUAD_TEXTURED;
+        aq.dst_x = 0; aq.dst_y = 0; aq.dst_w = 16; aq.dst_h = 16;
+        aq.tex_id = 999; aq.color_argb = 0xFFFFFFFFu;
+        CHECK(render_q(bf, &aq, 1, 256, 256, 0xFF000000u, fb) == 0, "render preserved tex 999");
+        CHECK(px_near(fb[8u * 256u + 8u], 0, 255, 0, 4), "failed replace preserved old live texture");
+        /* Leave this texture live so milotic_bifrost_close must free it */
+    }
+
+    milotic_bifrost_close(bf);
+    free(fb);
+    free(barena);
+    printf("[PASS] %s (backend=%s)\n",
+           label, (bk == MILOTIC_BIFROST_BACKEND_AMD) ? "AMD-RDNA2-GPU" : "CPU-SIMD");
+    g_pass++;
+}
+
+static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
+    static const char *SKIN_CSS = "#skin-box { width: 96pt; height: 48pt; skin: 1; }\n";
+    static const char *SKIN_UIML =
+        "<window title=\"Skin Test\" width=\"640\" height=\"400\">\n"
+        "  <box class=\"content-area spaced\">\n"
+        "    <box id=\"skin-box\"/>\n"
+        "  </box>\n"
+        "</window>\n";
+    size_t ufp = milotic_footprint(NULL);
+    void *uarena = malloc(ufp);
+    CHECK(uarena != NULL, "alloc skin milotic arena");
+    milotic_ctx_t *ctx = milotic_init(uarena, ufp, NULL);
+    CHECK(ctx != NULL, "init skin milotic ctx");
+    CHECK(milotic_load_default_css(ctx, NULL) == MILOTIC_OK, "load default css for skin test");
+    CHECK(milotic_append_css(ctx, SKIN_CSS, 0, NULL) == MILOTIC_OK, "append skin css");
+    CHECK(milotic_load_uiml(ctx, SKIN_UIML, 0, NULL) == MILOTIC_OK, "load skin uiml");
+
+    uint32_t atlas_px[8 * 8];
+    for (uint32_t y = 0; y < 8; y++) {
+        for (uint32_t x = 0; x < 8; x++) {
+            int center = (x >= 2 && x < 6 && y >= 2 && y < 6);
+            /* RGBA8 in memory (little-endian uint32: A<<24 | B<<16 | G<<8 | R) */
+            atlas_px[y * 8u + x] = center ? 0xFF00FF00u : 0xFFFF00FFu;
+        }
+    }
+    milotic_atlas_slot_t atlas;
+    memset(&atlas, 0, sizeof(atlas));
+    atlas.pixels = atlas_px;
+    atlas.width = 8; atlas.height = 8; atlas.stride_px = 8;
+    atlas.fmt = MILOTIC_ATLAS_FMT_RGBA8;
+    milotic_skin_frame_t skin;
+    memset(&skin, 0, sizeof(skin));
+    skin.atlas_idx = 0;
+    skin.mode = MILOTIC_SKIN_SLICE_9;
+    skin.alpha = 255;
+    skin.sx = 0; skin.sy = 0; skin.sw = 8; skin.sh = 8;
+    skin.inset_l = 2; skin.inset_t = 2; skin.inset_r = 2; skin.inset_b = 2;
+    milotic_set_atlases(ctx, &atlas, 1);
+    milotic_set_skins(ctx, &skin, 1);
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_set_appearance(ctx, MILOTIC_THEME_LIGHT, MILOTIC_ACCENT_BLUE, 0);
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+
+    milotic_quad_instance_t quads[256];
+    uint32_t qcount = 0, qovf = 0;
+    milotic_paint_quads(ctx, 640, 400, quads, 256, &qcount, &qovf);
+    CHECK(qcount > 0 && qovf == 0, "skin paint quads succeeded");
+    uint32_t atlas_quads = 0;
+    for (uint32_t i = 0; i < qcount; i++) {
+        if (quads[i].kind == MILOTIC_QUAD_TEXTURED &&
+            quads[i].tex_id == MILOTIC_TEX_ID_ATLAS_BASE + 0u) {
+            atlas_quads++;
+        }
+    }
+    CHECK(atlas_quads > 0, "CSS 9-slice skin emits MILOTIC_TEX_ID_ATLAS_BASE + 0");
+
+    size_t bfp = milotic_bifrost_footprint();
+    void *barena = malloc(bfp);
+    CHECK(barena != NULL, "alloc skin bifrost arena");
+    milotic_bifrost_t *bf = milotic_bifrost_init(barena, bfp, prefer_gpu);
+    CHECK(bf != NULL, "init skin bifrost session");
+    uint32_t bk = milotic_bifrost_backend(bf);
+    CHECK(upload_tex(bf, MILOTIC_TEX_ID_ATLAS_BASE, atlas_px, 8, 8, 32,
+                     MILOTIC_BIFROST_FMT_RGBA8, sizeof(atlas_px)) == 0,
+          "upload atlas 0 texture");
+
+    uint32_t *fb = (uint32_t *)calloc(640u * 400u, sizeof(uint32_t));
+    CHECK(fb != NULL, "alloc skin fb");
+    CHECK(render_q(bf, quads, qcount, 640, 400, 0xFF000000u, fb) == 0, "render CSS skin scene");
+    size_t green_px = 0, magenta_px = 0;
+    for (size_t i = 0; i < 640u * 400u; i++) {
+        uint32_t r = (fb[i] >> 16) & 0xFFu;
+        uint32_t g = (fb[i] >> 8) & 0xFFu;
+        uint32_t b = fb[i] & 0xFFu;
+        if (g > 200 && r < 40 && b < 40) green_px++;
+        if (r > 200 && b > 200 && g < 40) magenta_px++;
+    }
+    CHECK(green_px > 100, "CSS skin center slice sampled green from uploaded atlas");
+    CHECK(magenta_px > 40, "CSS skin border slice sampled magenta from uploaded atlas");
+
+    milotic_bifrost_close(bf);
+    free(fb);
+    free(barena);
+    free(uarena);
+    printf("[PASS] %s (backend=%s, atlas_quads=%u, green=%zu, magenta=%zu)\n",
+           label, (bk == MILOTIC_BIFROST_BACKEND_AMD) ? "AMD-RDNA2-GPU" : "CPU-SIMD",
+           atlas_quads, green_px, magenta_px);
+    g_pass++;
+}
+
 int main(void) {
     size_t ufp = milotic_footprint(NULL);
     void *uarena = malloc(ufp);
@@ -150,6 +555,10 @@ int main(void) {
 
     run_backend_test(ui, quads, qcount, 0, "B1. Milotic + Bifrost Ergo C ABI (CPU SIMD)");
     run_backend_test(ui, quads, qcount, 1, "B2. Milotic + Bifrost Ergo C ABI (Auto GPU -> CPU Fallback)");
+    run_css_skin_test(0, "B3. Milotic CSS 9-slice skin -> QUAD_TEXTURED atlas (CPU SIMD)");
+    run_css_skin_test(1, "B4. Milotic CSS 9-slice skin -> QUAD_TEXTURED atlas (Auto GPU)");
+    run_texture_abi_tests(0, "B5. Bifrost texture/font C ABI + edge cases (CPU SIMD)");
+    run_texture_abi_tests(1, "B6. Bifrost texture/font C ABI + edge cases (Auto GPU)");
 
     free(uarena);
     printf("[MILOTIC-BIFROST-C-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);

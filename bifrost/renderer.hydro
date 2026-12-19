@@ -29,6 +29,16 @@ export struct GlyphEntry
 end
 const assert(sizeof(GlyphEntry) == 32)
 
+// Caller-owned texture binding table entry: maps Milotic tex_id -> live Bifrost texture.
+export struct TexEntry
+	tex_id: u32
+	width:  u32
+	height: u32
+	_pad0:  u32
+	tex:    *const bt.Texture
+end
+const assert(sizeof(TexEntry) == 24)
+
 export struct BifrostConfig
 	dev:           *bt.Device
 	pipe:          bt.Handle
@@ -50,6 +60,9 @@ export struct BifrostConfig
 	scratch_px:    *u32
 	scratch_cap:   u32
 	_pad2:         u32
+	tex_entries:   *TexEntry
+	tex_cap:       u32
+	_pad3:         u32
 end
 
 export struct BifrostRenderer
@@ -70,6 +83,9 @@ export struct BifrostRenderer
 	vp3d_rect:      bt.Rect
 	quads_drawn:    u32
 	quads_skipped:  u32
+	tex_entries:    *TexEntry
+	tex_cap:        u32
+	_pad_tex:       u32
 end
 
 region text
@@ -163,14 +179,37 @@ region text
 		r.vp3d_rect = { x = 0, y = 0, w = 0, h = 0 }
 		r.quads_drawn = 0
 		r.quads_skipped = 0
+		r.tex_entries = cfg.tex_entries
+		r.tex_cap = cfg.tex_cap
 
-		// Clear glyph cache keys
+		// Clear texture binding table & glyph cache keys
+		if (r.tex_entries as u64) ~= 0 and r.tex_cap > 0 then
+			for i in 0 ..< (r.tex_cap as u64) do
+				r.tex_entries[i].tex_id = 0
+				r.tex_entries[i].width = 0
+				r.tex_entries[i].height = 0
+				r.tex_entries[i]._pad0 = 0
+				r.tex_entries[i].tex = 0 as *const bt.Texture
+			end
+		end
 		if (r.glyph_entries as u64) ~= 0 and r.glyph_cap > 0 then
 			for i in 0 ..< (r.glyph_cap as u64) do
 				r.glyph_entries[i].key = 0
 			end
 		end
 		return bt.OK
+	end
+
+	export function find_texture(r: *const BifrostRenderer, tex_id: u32): *const TexEntry
+		if (r as u64) == 0 or tex_id == 0 then return 0 as *const TexEntry end
+		if (r.tex_entries as u64) == 0 or r.tex_cap == 0 then return 0 as *const TexEntry end
+		for i in 0 ..< (r.tex_cap as u64) do
+			local e: *const TexEntry = &r.tex_entries[i]
+			if e.tex_id == tex_id and (e.tex as u64) ~= 0 then
+				return e
+			end
+		end
+		return 0 as *const TexEntry
 	end
 
 	export function clear_glyph_atlas(r: *BifrostRenderer)
@@ -193,7 +232,14 @@ region text
 		if (r.scratch_px as u64) == 0 or r.scratch_cap == 0 or gw == 0 or gh == 0 then
 			return 0 as *const GlyphEntry
 		end
+		if gw > 65535 or gh > 65535 then
+			return 0 as *const GlyphEntry
+		end
 		if r.glyph_tex.cpu_va == 0 or r.glyph_tex.width < 4 or r.glyph_tex.height < 4 then
+			return 0 as *const GlyphEntry
+		end
+		local pitch: u64 = r.glyph_tex.pitch as u64
+		if pitch < (r.glyph_tex.width as u64) then
 			return 0 as *const GlyphEntry
 		end
 
@@ -222,30 +268,43 @@ region text
 			free_slot = idx
 		end
 
-		// Clamp raster tile to available scratch buffer
-		local tw: u32 = gw + 2
-		local th: u32 = gh + 2
-		if (tw as u64) * (th as u64) > (r.scratch_cap as u64) then
+		// Overflow-safe raster tile bounds (1px padding each side)
+		local tw64: u64 = (gw as u64) + 2
+		local th64: u64 = (gh as u64) + 2
+		if tw64 > (r.glyph_tex.width as u64) or th64 > (r.glyph_tex.height as u64) then
 			return 0 as *const GlyphEntry
 		end
-
-		// Shelf-pack into R8 atlas (1px gutter prevents bilinear bleed)
-		if r.atlas_x + tw + 1 > r.glyph_tex.width then
-			r.atlas_x = 1
-			r.atlas_y += r.atlas_row_h + 1
-			r.atlas_row_h = 0
+		local n_px: u64 = tw64 * th64
+		if n_px > (r.scratch_cap as u64) then
+			return 0 as *const GlyphEntry
 		end
-		if r.atlas_y + th + 1 > r.glyph_tex.height then
+		local tw: u32 = tw64 as u32
+		local th: u32 = th64 as u32
+
+		// Shelf-pack into R8 atlas (1px gutter prevents bilinear bleed), 64-bit geometry
+		local w_tex: u64 = r.glyph_tex.width as u64
+		local h_tex: u64 = r.glyph_tex.height as u64
+		local ax: u64 = r.atlas_x as u64
+		local ay: u64 = r.atlas_y as u64
+		local rowh: u64 = r.atlas_row_h as u64
+		if ax + tw64 + 1 > w_tex then
+			ax = 1
+			ay += rowh + 1
+			rowh = 0
+		end
+		if ay + th64 + 1 > h_tex then
 			// Atlas full: reset shelf and cache keys
 			clear_glyph_atlas(r)
 			free_slot = idx
-			if r.atlas_x + tw + 1 > r.glyph_tex.width or r.atlas_y + th + 1 > r.glyph_tex.height then
+			ax = r.atlas_x as u64
+			ay = r.atlas_y as u64
+			rowh = r.atlas_row_h as u64
+			if ax + tw64 + 1 > w_tex or ay + th64 + 1 > h_tex then
 				return 0 as *const GlyphEntry
 			end
 		end
 
 		// Clear scratch tile to opaque black (0xFF000000) and draw white glyph -> R channel = coverage!
-		local n_px: u64 = (tw as u64) * (th as u64)
 		for i in 0 ..< n_px do
 			r.scratch_px[i] = 0xFF000000
 		end
@@ -266,19 +325,18 @@ region text
 		font.draw_text(r.fonts, &ssurf, &dp, &utf8[0], ulen)
 
 		// Copy R channel (0..255 coverage) into R8 atlas texture
-		local ax: u32 = r.atlas_x
-		local ay: u32 = r.atlas_y
-		local pitch: u64 = r.glyph_tex.pitch as u64
 		for y in 0 ..< th do
-			local dst_row: *u8 = (r.glyph_tex.cpu_va + ((ay + y) as u64) * pitch + (ax as u64)) as *u8
-			local src_off: u64 = (y as u64) * (tw as u64)
+			local dst_row: *u8 = (r.glyph_tex.cpu_va + (ay + (y as u64)) * pitch + ax) as *u8
+			local src_off: u64 = (y as u64) * tw64
 			for x in 0 ..< tw do
 				dst_row[x as usize] = ((r.scratch_px[src_off + (x as u64)] >> 16) & 0xFF) as u8
 			end
 		end
 
-		r.atlas_x += tw + 1
-		if th > r.atlas_row_h then r.atlas_row_h = th end
+		r.atlas_x = (ax + tw64 + 1) as u32
+		r.atlas_y = ay as u32
+		if th64 > rowh then rowh = th64 end
+		r.atlas_row_h = rowh as u32
 		r.glyph_misses += 1
 
 		local inv_w: f32 = 1.0 / (r.glyph_tex.width as f32)
@@ -287,8 +345,8 @@ region text
 		ent.key = key
 		ent.u0 = ((ax + 1) as f32) * inv_w
 		ent.v0 = ((ay + 1) as f32) * inv_h
-		ent.u1 = ((ax + 1 + gw) as f32) * inv_w
-		ent.v1 = ((ay + 1 + gh) as f32) * inv_h
+		ent.u1 = ((ax + 1 + (gw as u64)) as f32) * inv_w
+		ent.v1 = ((ay + 1 + (gh as u64)) as f32) * inv_h
 		ent.w = gw as u16
 		ent.h = gh as u16
 		return ent
@@ -468,6 +526,20 @@ region text
 		return bt.OK
 	end
 
+	function quad_filter(q: *const mtypes.UiQuadInstance): u32
+		if (q.flags & mtypes.QUAD_FLAG_BILINEAR) ~= 0 then return 1 end
+		return 0
+	end
+
+	function emit_tinted_fallback(r: *BifrostRenderer, q: *const mtypes.UiQuadInstance): i32
+		local rad: f32 = unpack_max_radius(q.radius_px)
+		if rad > 0.0 then
+			local ba: BoxArgs = { x = q.dst_x as f32, y = q.dst_y as f32, w = q.dst_w as f32, h = q.dst_h as f32, rad = rad, bw = 0.0, col0 = q.color_argb, col1 = q.color_argb, rad_packed = q.radius_px }
+			return emit_rounded_grad(r, &ba)
+		end
+		return ui2d.rect(&r.ui, q.dst_x as f32, q.dst_y as f32, q.dst_w as f32, q.dst_h as f32, argb_to_ui_rgba(q.color_argb))
+	end
+
 	// Translate a Milotic UiQuadInstance array into Ergo Ui2dBatcher commands (without flushing).
 	// Allows callers to compose 3D viewports or extra HUD layers before calling `flush`.
 	export function encode_quads(r: *BifrostRenderer, quads: *const mtypes.UiQuadInstance, count: u32, vp_w: u32, vp_h: u32): i32
@@ -603,17 +675,122 @@ region text
 					r.vp3d_rect = { x = q.dst_x, y = q.dst_y, w = q.dst_w as u32, h = q.dst_h as u32 }
 				end
 
-			elseif k == mtypes.QUAD_TEXTURED or k == mtypes.QUAD_NINE_SLICE then
-				// Untextured tinted fallback if host has not bound an icon/media texture
+			elseif k == mtypes.QUAD_TEXTURED then
 				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
-					local rad: f32 = unpack_max_radius(q.radius_px)
-					if rad > 0.0 then
-						local ba: BoxArgs = { x = q.dst_x as f32, y = q.dst_y as f32, w = q.dst_w as f32, h = q.dst_h as f32, rad = rad, bw = 0.0, col0 = q.color_argb, col1 = q.color_argb, rad_packed = q.radius_px }
-						rc = emit_rounded_grad(r, &ba)
+					local ent: *const TexEntry = find_texture(r, q.tex_id)
+					if (ent as u64) ~= 0 then
+						if ui2d.bind_texture(&r.ui, ent.tex, quad_filter(q), 1) == bt.OK then
+							local u0: f32 = (q.uv_x0 as f32) / 65535.0
+							local v0: f32 = (q.uv_y0 as f32) / 65535.0
+							local u1: f32 = (q.uv_x1 as f32) / 65535.0
+							local v1: f32 = (q.uv_y1 as f32) / 65535.0
+							if q.uv_x0 == 0 and q.uv_x1 == 0 and q.uv_y0 == 0 and q.uv_y1 == 0 then
+								u0 = 0.0
+								v0 = 0.0
+								u1 = 1.0
+								v1 = 1.0
+							end
+							local sp: ui2d.UiSprite = {
+								x         = q.dst_x as f32,
+								y         = q.dst_y as f32,
+								w         = q.dst_w as f32,
+								h         = q.dst_h as f32,
+								u0        = u0,
+								v0        = v0,
+								u1        = u1,
+								v1        = v1,
+								angle_rad = 0.0,
+								pivot_x   = 0.5,
+								pivot_y   = 0.5,
+								rgba      = argb_to_ui_rgba(q.color_argb),
+								flags     = 0,
+								_pad0     = 0,
+							}
+							rc = ui2d.sprite(&r.ui, &sp)
+							if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+						else
+							r.quads_skipped += 1
+						end
 					else
-						rc = ui2d.rect(&r.ui, q.dst_x as f32, q.dst_y as f32, q.dst_w as f32, q.dst_h as f32, argb_to_ui_rgba(q.color_argb))
+						rc = emit_tinted_fallback(r, q)
+						if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
 					end
-					if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+				end
+
+			elseif k == mtypes.QUAD_NINE_SLICE then
+				if q.dst_w > 0 and q.dst_h > 0 and ((q.color_argb >> 24) & 0xFF) ~= 0 then
+					local ent: *const TexEntry = find_texture(r, q.tex_id)
+					if (ent as u64) ~= 0 and ent.width > 0 and ent.height > 0 then
+						if ui2d.bind_texture(&r.ui, ent.tex, quad_filter(q), 1) == bt.OK then
+							local il: u32 = q.uv_x0 as u32
+							local it: u32 = q.uv_y0 as u32
+							local ir: u32 = q.uv_x1 as u32
+							local ib: u32 = q.uv_y1 as u32
+							// Clamp inner UVs so iu0 <= iu1 and iv0 <= iv1
+							local ilc: u32 = il
+							if ilc > ent.width then ilc = ent.width end
+							local irc: u32 = ir
+							if irc > ent.width - ilc then irc = ent.width - ilc end
+							local itc: u32 = it
+							if itc > ent.height then itc = ent.height end
+							local ibc: u32 = ib
+							if ibc > ent.height - itc then ibc = ent.height - itc end
+							local iw: f32 = ent.width as f32
+							local ih: f32 = ent.height as f32
+							local iu0: f32 = (ilc as f32) / iw
+							local iu1: f32 = 1.0 - (irc as f32) / iw
+							if iu1 < iu0 then iu1 = iu0 end
+							local iv0: f32 = (itc as f32) / ih
+							local iv1: f32 = 1.0 - (ibc as f32) / ih
+							if iv1 < iv0 then iv1 = iv0 end
+							// Clamp destination pads from clamped source insets so pad_l + pad_r <= dst_w and pad_t + pad_b <= dst_h
+							local pad_l: f32 = ilc as f32
+							local pad_t: f32 = itc as f32
+							local pad_r: f32 = irc as f32
+							local pad_b: f32 = ibc as f32
+							local dw: f32 = q.dst_w as f32
+							local dh: f32 = q.dst_h as f32
+							local sumw: f32 = pad_l + pad_r
+							if sumw > dw and sumw > 0.0 then
+								local scw: f32 = dw / sumw
+								pad_l *= scw
+								pad_r *= scw
+							end
+							local sumh: f32 = pad_t + pad_b
+							if sumh > dh and sumh > 0.0 then
+								local sch: f32 = dh / sumh
+								pad_t *= sch
+								pad_b *= sch
+							end
+							local ns: ui2d.UiNineSlice = {
+								x     = q.dst_x as f32,
+								y     = q.dst_y as f32,
+								w     = dw,
+								h     = dh,
+								pad_l = pad_l,
+								pad_t = pad_t,
+								pad_r = pad_r,
+								pad_b = pad_b,
+								u0    = 0.0,
+								v0    = 0.0,
+								u1    = 1.0,
+								v1    = 1.0,
+								iu0   = iu0,
+								iv0   = iv0,
+								iu1   = iu1,
+								iv1   = iv1,
+								rgba  = argb_to_ui_rgba(q.color_argb),
+								_pad0 = 0,
+							}
+							rc = ui2d.nine_slice(&r.ui, &ns)
+							if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+						else
+							r.quads_skipped += 1
+						end
+					else
+						rc = emit_tinted_fallback(r, q)
+						if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
+					end
 				end
 			end
 		end

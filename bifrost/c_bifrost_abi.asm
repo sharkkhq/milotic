@@ -13,6 +13,7 @@ import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
 import "std/bifrost/ui2d.asm" as ui2d
 import "std/gpu/cpu/abi.asm" as cabi
+import "std/simd/cpu.asm" as cpu
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/surface.asm" as surf
@@ -21,31 +22,76 @@ import "./milotic_shaders.asm" as msh
 import "./renderer.asm" as bfren
 import "./session.asm" as bfsess
 
-if_arch aarch64
-	_BF_CPU_ISA = cabi.CPU_ISA_NEON
-else
-	_BF_CPU_ISA = cabi.CPU_ISA_SSE2
-end
-
 export milotic_bifrost_footprint, function
 export milotic_bifrost_init, function
 export milotic_bifrost_close, function
 export milotic_bifrost_backend, function
 export milotic_bifrost_last_stats, function
 export milotic_bifrost_render, function
+export milotic_bifrost_upload_texture, function
+export milotic_bifrost_free_texture, function
+export milotic_bifrost_load_fonts_glyf, function
 
-alias milotic_bifrost_footprint  = bfsess.session_footprint
-alias milotic_bifrost_close      = bfsess.session_close
-alias milotic_bifrost_backend    = bfsess.session_backend
-alias milotic_bifrost_last_stats = bfsess.session_last_stats
+alias milotic_bifrost_footprint       = bfsess.session_footprint
+alias milotic_bifrost_close           = bfsess.session_close
+alias milotic_bifrost_backend         = bfsess.session_backend
+alias milotic_bifrost_last_stats      = bfsess.session_last_stats
+alias milotic_bifrost_upload_texture  = bfsess.session_upload_texture
+alias milotic_bifrost_free_texture    = bfsess.session_free_texture
+alias milotic_bifrost_load_fonts_glyf = bfsess.session_load_fonts
 
 region rodata, alloc, align=16
-	emit deflate.rodata
-	emit math.rodata
-	emit color.rodata
+	emit_once deflate.rodata
+	emit_once math.rodata
+	emit_once color.rodata
 end
 
 region text, alloc, exec, align=16
+
+if_arch aarch64
+align 16
+_bf_fill_cpu:
+	do
+		let r_s @ abi.arg0, t0 @ abi.t0
+		t0:32 = cabi.CPU_ISA_NEON
+		mem32[r_s + bfsess.SessionSpec.vs_cpu + bt.Program.isa_id] = t0:32
+		mem32[r_s + bfsess.SessionSpec.fs_cpu + bt.Program.isa_id] = t0:32
+		addr @t0, _bf_vs_cpu
+		mem64[r_s + bfsess.SessionSpec.vs_cpu + bt.Program.code_ptr] = t0
+		addr @t0, _bf_fs_cpu
+		mem64[r_s + bfsess.SessionSpec.fs_cpu + bt.Program.code_ptr] = t0
+		ret
+	end
+else
+align 16
+_bf_fill_cpu:
+	do
+		let r_s @ abi.s0, t0 @ abi.t0, r0 @ abi.ret0
+		let a0 @ abi.arg0
+		frame save abi.lr, abi.s0, outargs 32, align 16
+			r_s := a0
+			invoke cpu.has_avx2
+			if r0 == 0 then
+				t0:32 = cabi.CPU_ISA_SSE2
+				mem32[r_s + bfsess.SessionSpec.vs_cpu + bt.Program.isa_id] = t0:32
+				mem32[r_s + bfsess.SessionSpec.fs_cpu + bt.Program.isa_id] = t0:32
+				addr @t0, _bf_vs_cpu_sse2
+				mem64[r_s + bfsess.SessionSpec.vs_cpu + bt.Program.code_ptr] = t0
+				addr @t0, _bf_fs_cpu_sse2
+				mem64[r_s + bfsess.SessionSpec.fs_cpu + bt.Program.code_ptr] = t0
+			else
+				t0:32 = cabi.CPU_ISA_AVX2
+				mem32[r_s + bfsess.SessionSpec.vs_cpu + bt.Program.isa_id] = t0:32
+				mem32[r_s + bfsess.SessionSpec.fs_cpu + bt.Program.isa_id] = t0:32
+				addr @t0, _bf_vs_cpu_avx2
+				mem64[r_s + bfsess.SessionSpec.vs_cpu + bt.Program.code_ptr] = t0
+				addr @t0, _bf_fs_cpu_avx2
+				mem64[r_s + bfsess.SessionSpec.fs_cpu + bt.Program.code_ptr] = t0
+			end
+		end
+		ret
+	end
+end
 
 if_abi linux
 align 16
@@ -109,14 +155,9 @@ milotic_bifrost_init:
 			t0:32 = bt.ProgramKind.NATIVE
 			mem32[r_sp + bfsess.SessionSpec.vs_cpu + bt.Program.kind] = t0:32
 			mem32[r_sp + bfsess.SessionSpec.fs_cpu + bt.Program.kind] = t0:32
-			t0:32 = _BF_CPU_ISA
-			mem32[r_sp + bfsess.SessionSpec.vs_cpu + bt.Program.isa_id] = t0:32
-			mem32[r_sp + bfsess.SessionSpec.fs_cpu + bt.Program.isa_id] = t0:32
-			addr @t0, _bf_vs_cpu
-			mem64[r_sp + bfsess.SessionSpec.vs_cpu + bt.Program.code_ptr] = t0
-			addr @t0, _bf_fs_cpu
-			mem64[r_sp + bfsess.SessionSpec.fs_cpu + bt.Program.code_ptr] = t0
 
+			a0 := r_sp
+			invoke _bf_fill_cpu
 			a0 := r_sp
 			invoke _bf_fill_amd
 
@@ -143,10 +184,21 @@ milotic_bifrost_render:
 		ret
 	end
 
+if_arch aarch64
 align 256
 _bf_vs_cpu: emit msh.milotic_ui_vs as cpu
 align 256
 _bf_fs_cpu: emit msh.milotic_ui_fs as cpu
+else
+align 256
+_bf_vs_cpu_sse2: emit msh.milotic_ui_vs as cpu
+align 256
+_bf_fs_cpu_sse2: emit msh.milotic_ui_fs as cpu
+align 256
+_bf_vs_cpu_avx2: emit msh.milotic_ui_vs as cpu_x64_avx2
+align 256
+_bf_fs_cpu_avx2: emit msh.milotic_ui_fs as cpu_x64_avx2
+end
 if_abi linux
 align 256
 _bf_vs_amd: emit msh.milotic_ui_vs as amd_rdna2
@@ -154,18 +206,21 @@ align 256
 _bf_fs_amd: emit msh.milotic_ui_fs as amd_rdna2
 end
 
-	emit mem.text
-	emit deflate.text
-	emit blit.text
-	if_abi linux
-		emit lnx.text
+	emit_once mem.text
+	if_arch x86_64
+		emit_once cpu.text
 	end
-	emit math.text
-	emit color.text
-	emit surf.text
-	emit font.text
-	emit bfa.core
-	emit ui2d.text
-	emit bfren.text
-	emit bfsess.text
+	emit_once deflate.text
+	emit_once blit.text
+	if_abi linux
+		emit_once lnx.text
+	end
+	emit_once math.text
+	emit_once color.text
+	emit_once surf.text
+	emit_once font.text
+	emit_once bfa.core
+	emit_once ui2d.text
+	emit_once bfren.text
+	emit_once bfsess.text
 end

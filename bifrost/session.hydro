@@ -8,6 +8,7 @@ module_version 1, 0, 0
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
+import "std/mem.asm" as mem
 import "std/bifrost/ui2d.asm" as ui2d
 import "user/lib/gfx/font.asm" as font
 import "../types.hydro" as mtypes
@@ -20,6 +21,8 @@ const MAX_SCISSOR: u32     = 128
 const GLYPH_ATLAS_DIM: u32 = 512
 const GLYPH_CACHE_CAP: u32 = 1024
 const SCRATCH_PX_CAP: u32  = 16384
+const TEX_TABLE_CAP: u32   = 256
+const FONT_CACHE_BYTES: u32 = 196608 // >= font.MIN_CACHE_BYTES (192512)
 
 export struct SessionSpec
 	vs_cpu:      bt.Program
@@ -40,6 +43,18 @@ export struct RenderDesc
 end
 const assert(sizeof(RenderDesc) == 32)
 
+export struct TexUploadDesc
+	tex_id:       u32
+	width:        u32
+	height:       u32
+	stride_bytes: u32
+	fmt:          u32
+	_pad0:        u32
+	data:         *const u8
+	data_bytes:   u64
+end
+const assert(sizeof(TexUploadDesc) == 40)
+
 export struct BifrostSession
 	dev:           bt.Device
 	caps:          bt.Caps
@@ -59,11 +74,17 @@ export struct BifrostSession
 	backend_kind:  u32
 	_pad0:         u32
 	ren:           bfren.BifrostRenderer
+	fonts:         font.Service
+	fonts_loaded:  u32
+	_pad_font:     u32
+	tex_entries:   [256]bfren.TexEntry
+	tex_objs:      [256]bt.Texture
 	dev_arena:     [65536]u8
 	batches:       [512]ui2d.UiBatch
 	sc_stack:      [128]bt.Rect
 	glyph_entries: [1024]bfren.GlyphEntry
 	scratch_px:    [16384]u32
+	font_cache:    [196608]u8
 end
 
 region text
@@ -154,6 +175,8 @@ region text
 			glyph_cap     = GLYPH_CACHE_CAP,
 			scratch_px    = &s.scratch_px[0],
 			scratch_cap   = SCRATCH_PX_CAP,
+			tex_entries   = &s.tex_entries[0],
+			tex_cap       = TEX_TABLE_CAP,
 			..0
 		}
 		if bfren.init(&s.ren, &bcfg) ~= bt.OK then
@@ -164,6 +187,7 @@ region text
 			return bt.ERR_INVALID
 		end
 
+		s.fonts_loaded = 0
 		s.backend_kind = s.caps.kind
 		s.ready = 1
 		return bt.OK
@@ -176,6 +200,14 @@ region text
 		s.off_w = 0
 		s.off_h = 0
 		s.backend_kind = 0
+		s.fonts_loaded = 0
+		for i in 0 ..< (TEX_TABLE_CAP as u64) do
+			s.tex_entries[i].tex_id = 0
+			s.tex_entries[i].width = 0
+			s.tex_entries[i].height = 0
+			s.tex_entries[i]._pad0 = 0
+			s.tex_entries[i].tex = 0 as *const bt.Texture
+		end
 
 		local rc: i32 = bt.ERR_UNSUPPORTED
 		if spec.prefer_gpu ~= 0 and spec.vs_amd.code_ptr ~= 0 and spec.fs_amd.code_ptr ~= 0 then
@@ -196,6 +228,17 @@ region text
 
 	export function session_close(s: *BifrostSession)
 		if (s as u64) == 0 or s.ready == 0 then return end
+		for i in 0 ..< (TEX_TABLE_CAP as u64) do
+			local e: *bfren.TexEntry = &s.tex_entries[i]
+			if (e.tex as u64) ~= 0 then
+				local tp: *bt.Texture = (e.tex as u64) as *bt.Texture
+				bf.free_texture(&s.dev, tp)
+				e.tex = 0 as *const bt.Texture
+				e.tex_id = 0
+				e.width = 0
+				e.height = 0
+			end
+		end
 		if s.off_open ~= 0 then
 			bf.free_texture(&s.dev, &s.off_tex)
 			s.off_open = 0
@@ -204,6 +247,8 @@ region text
 		bf.free_texture(&s.dev, &s.glyph_tex)
 		bf.free_slab(&s.dev, &s.slab)
 		bf.close(&s.dev)
+		s.fonts_loaded = 0
+		s.ren.fonts = 0 as *font.Service
 		s.ready = 0
 	end
 
@@ -272,15 +317,153 @@ region text
 		rc = bf.wait(&s.dev, &fence, 0xFFFFFFFFFFFFFFFF)
 		if rc ~= bt.OK then return rc end
 
+		local src_base: u64 = s.off_tex.cpu_va
+		if src_base == 0 then return bt.ERR_INVALID end
 		local pitch: u64 = s.off_tex.pitch as u64
-		for y in 0 ..< (d.vp_h as u64) do
-			local src_row: *const u32 = (s.off_tex.cpu_va + y * pitch) as *const u32
-			local dst_off: u64 = y * (d.vp_w as u64)
-			for x in 0 ..< (d.vp_w as u64) do
-				d.out_bgra[dst_off + x] = src_row[x]
+		local row_bytes: u64 = (d.vp_w as u64) * 4
+		if pitch < row_bytes then return bt.ERR_INVALID end
+		local dst_base: u64 = d.out_bgra as u64
+		if pitch == row_bytes then
+			local _c0 = mem.copy(dst_base as *u8, src_base as *const u8, ((d.vp_h as u64) * row_bytes) as usize)
+		else
+			for y in 0 ..< (d.vp_h as u64) do
+				local dst_row: *u8 = (dst_base + y * row_bytes) as *u8
+				local src_row: *const u8 = (src_base + y * pitch) as *const u8
+				local _c1 = mem.copy(dst_row, src_row, row_bytes as usize)
 			end
 		end
 		return bt.OK
+	end
+
+	function tex_fmt_supported(fmt: u32): bool
+		return fmt == bt.FMT_BGRA8 or fmt == bt.FMT_RGBA8 or fmt == bt.FMT_R8 or
+			fmt == bt.FMT_BC1 or fmt == bt.FMT_BC3 or fmt == bt.FMT_BC4 or
+			fmt == bt.FMT_BC5 or fmt == bt.FMT_BC7 or fmt == bt.FMT_ASTC_4X4
+	end
+
+	export function session_upload_texture(s: *BifrostSession, d: *const TexUploadDesc): i32
+		if (s as u64) == 0 or (d as u64) == 0 or s.ready == 0 then return bt.ERR_INVALID end
+		if d.tex_id == 0 or d.width == 0 or d.height == 0 then return bt.ERR_INVALID end
+		if (d.data as u64) == 0 or d.data_bytes == 0 then return bt.ERR_INVALID end
+		if not tex_fmt_supported(d.fmt) then return bt.ERR_INVALID end
+
+		local bpp: u64 = bf.format_bpp(d.fmt) as u64
+		if bpp == 0 then return bt.ERR_INVALID end
+		local is_blk: u32 = bf.format_is_block4x4(d.fmt)
+		local blocks_w: u64 = d.width as u64
+		local rows: u64 = d.height as u64
+		if is_blk ~= 0 then
+			blocks_w = ((d.width as u64) + 3) >> 2
+			rows = ((d.height as u64) + 3) >> 2
+		end
+		if blocks_w == 0 or rows == 0 then return bt.ERR_INVALID end
+		local row_bytes: u64 = blocks_w * bpp
+		if row_bytes == 0 or row_bytes > 0xFFFFFFFF then return bt.ERR_INVALID end
+		local stride: u64 = d.stride_bytes as u64
+		if stride == 0 then stride = row_bytes end
+		if stride < row_bytes then return bt.ERR_INVALID end
+		local needed: u64 = (rows - 1) * stride + row_bytes
+		if d.data_bytes < needed then return bt.ERR_INVALID end
+
+		if (s.ren.tex_entries as u64) == 0 or s.ren.tex_cap == 0 then return bt.ERR_OOM end
+		local cap: u64 = s.ren.tex_cap as u64
+		local old_slot: u64 = cap
+		local empty_slot: u64 = cap
+		for i in 0 ..< cap do
+			local e: *const bfren.TexEntry = &s.tex_entries[i]
+			if (e.tex as u64) ~= 0 and e.tex_id == d.tex_id then
+				old_slot = i
+				break
+			end
+			if (e.tex as u64) == 0 and empty_slot == cap then
+				empty_slot = i
+			end
+		end
+
+		local slot: u64 = old_slot
+		if slot >= cap then
+			if empty_slot >= cap then return bt.ERR_OOM end
+			slot = empty_slot
+		end
+
+		// Allocate & upload new texture BEFORE freeing any existing slot so failed replacement is atomic
+		local new_tex: bt.Texture = { ..0 }
+		local td: bt.TextureDesc = {
+			width  = d.width,
+			height = d.height,
+			format = d.fmt,
+			mem    = bt.MEM_GPU | bt.MEM_UPLOAD | bt.MEM_READBACK,
+			filter = 1,
+			wrap   = 1,
+			..0
+		}
+		local rc: i32 = bf.new_texture(&s.dev, &td, &new_tex)
+		if rc ~= bt.OK then return rc end
+		local up: bt.TexMipUpload = {
+			src_ptr      = d.data as u64,
+			src_pitch    = stride as u32,
+			mip_level    = 0,
+			dst_override = 0,
+		}
+		rc = bf.upload_tex_mip(&s.dev, &new_tex, &up)
+		if rc ~= bt.OK then
+			bf.free_texture(&s.dev, &new_tex)
+			return rc
+		end
+
+		if old_slot < cap then
+			local oe: *bfren.TexEntry = &s.tex_entries[old_slot]
+			local old_tp: *bt.Texture = (oe.tex as u64) as *bt.Texture
+			bf.free_texture(&s.dev, old_tp)
+		end
+
+		s.tex_objs[slot] = new_tex
+		local ne: *bfren.TexEntry = &s.tex_entries[slot]
+		ne.tex_id = d.tex_id
+		ne.width = d.width
+		ne.height = d.height
+		ne.tex = &s.tex_objs[slot]
+		return bt.OK
+	end
+
+	export function session_free_texture(s: *BifrostSession, tex_id: u32): i32
+		if (s as u64) == 0 or s.ready == 0 or tex_id == 0 then return bt.ERR_INVALID end
+		if (s.ren.tex_entries as u64) == 0 or s.ren.tex_cap == 0 then return bt.ERR_INVALID end
+		local cap: u64 = s.ren.tex_cap as u64
+		for i in 0 ..< cap do
+			local e: *bfren.TexEntry = &s.tex_entries[i]
+			if (e.tex as u64) ~= 0 and e.tex_id == tex_id then
+				local tp: *bt.Texture = (e.tex as u64) as *bt.Texture
+				bf.free_texture(&s.dev, tp)
+				e.tex = 0 as *const bt.Texture
+				e.tex_id = 0
+				e.width = 0
+				e.height = 0
+				return bt.OK
+			end
+		end
+		return bt.ERR_INVALID
+	end
+
+	export function session_load_fonts(s: *BifrostSession, data: *const u8, len: u64): u32
+		if (s as u64) == 0 or s.ready == 0 then return mtypes.ERR_INVALID_ARG end
+		if (data as u64) == 0 or len == 0 then
+			s.fonts_loaded = 0
+			s.ren.fonts = 0 as *font.Service
+			bfren.clear_glyph_atlas(&s.ren)
+			return 0
+		end
+		local rc: u32 = font.init(&s.fonts, data, len, &s.font_cache[0], FONT_CACHE_BYTES as u64) as u32
+		if rc ~= 0 then
+			s.fonts_loaded = 0
+			s.ren.fonts = 0 as *font.Service
+			bfren.clear_glyph_atlas(&s.ren)
+			return rc
+		end
+		s.fonts_loaded = 1
+		s.ren.fonts = &s.fonts
+		bfren.clear_glyph_atlas(&s.ren)
+		return 0
 	end
 
 end
