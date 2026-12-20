@@ -4,7 +4,7 @@
 
 import "std/mem.asm" as mem
 import "std/compress/deflate.asm" as deflate
-import "std/gfx/blit.asm" as blit
+import "std/draw2d/blit.asm" as blit
 if_abi linux
 	import "std/os/linux.asm" as lnx
 end
@@ -13,7 +13,7 @@ import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
 import "std/bifrost/ui2d.asm" as ui2d
 import "std/gpu/cpu/abi.asm" as cabi
-import "std/simd/cpu.asm" as cpu
+import "std/arch/cpu.asm" as cpu
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/surface.asm" as surf

@@ -6,13 +6,13 @@
 //   - Strictly STB_GLOBAL `milotic_*` public symbols (all internal symbols STB_LOCAL)
 
 import "std/mem.asm" as mem
-import "std/simd/mem.asm" as spmem
-import "std/simd/scan.asm" as scan
-import "std/simd/cpu.asm" as cpu
+import "std/mem_simd.asm" as spmem
+import "std/scan.asm" as scan
+import "std/arch/cpu.asm" as cpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
-import "std/gfx/png.asm" as png
-import "std/gfx/blit.asm" as blit
+import "std/image/png.asm" as png
+import "std/draw2d/blit.asm" as blit
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/motion.asm" as motion
@@ -219,7 +219,6 @@ region rodata, alloc, align=16
 
     emit deflate.rodata
     emit codec.rodata
-    emit png.rodata
     emit math.rodata
     emit color.rodata
     emit vec.rodata

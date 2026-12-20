@@ -4,10 +4,10 @@
 //   - Zero libc calls, zero OS syscalls, zero global mutable state
 //   - Strictly STB_GLOBAL `milotic_*` & `milotic_chai_*` symbols (all internals STB_LOCAL)
 
-import "std/simd/cpu.asm" as scpu
-import "std/gfx/png.asm" as png
-import "std/simd/mem.asm" as spmem
-import "std/gfx/blit.asm" as blit
+import "std/arch/cpu.asm" as scpu
+import "std/image/png.asm" as png
+import "std/mem_simd.asm" as spmem
+import "std/draw2d/blit.asm" as blit
 import "../simd_ops.asm" as simd_ops
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
@@ -422,7 +422,6 @@ end
     emit blit.text
     align 4
     emit png.text
-    emit png.rodata
     align 4
     emit math.text
     emit math.rodata

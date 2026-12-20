@@ -2,7 +2,7 @@
 // Normative Spec: docs/spec/15-milotic-uiml-and-css.md §2–§3, §6
 // Zero tag-soup recovery, zero recursion, zero hidden allocations, dual-arch portable.
 
-import "std/simd/scan.asm" as scan
+import "std/scan.asm" as scan
 import "./types.hydro" as types
 
 struct Parser

@@ -18,10 +18,11 @@ import "std/compress/zstd.asm" as zstd
 import "std/compress/corphish.asm" as crph
 import "std/parse/riff.asm" as riff
 import "std/parse/tiff_ifd.asm" as tif
-import "std/gfx/jpeg.asm" as gjpeg
+import "std/image/jpeg_core.asm" as gjpeg
 import "std/image/types.asm" as it
 import "std/image/image.asm" as img
 import "std/image/pixel.asm" as px
+import "std/image/scale.asm" as imgscale
 import "std/image/png.asm" as png
 import "std/image/jpeg.asm" as jpeg
 import "std/image/vp8.asm" as vp8
@@ -33,10 +34,10 @@ import "std/image/ico.asm" as ico
 import "std/image/tga.asm" as tga
 import "std/image/pnm.asm" as pnm
 import "std/storage/spk.asm" as spk
-import "std/gfx/tex.asm" as tex
-import "std/gfx/tex_codec.asm" as tcodec
-import "std/gfx/mex_mat.asm" as mmat
-import "std/gfx/mex.asm" as mex
+import "std/image/tex.asm" as tex
+import "std/image/tex_codec.asm" as tcodec
+import "std/scene/mex_mat.asm" as mmat
+import "std/scene/mex.asm" as mex
 import "./media.asm" as mmed
 
 // ---- Public STB_GLOBAL C ABI Symbols ----
@@ -48,6 +49,7 @@ alias milotic_image_encode_scratch    = mmed.milotic_image_encode_scratch
 alias milotic_image_encode            = mmed.milotic_image_encode
 alias milotic_image_composite_frame   = mmed.milotic_image_composite_frame
 alias milotic_image_dispose_frame     = mmed.milotic_image_dispose_frame
+alias milotic_image_scale             = mmed.milotic_image_scale
 alias milotic_image_to_cursor         = mmed.milotic_image_to_cursor
 alias milotic_image_to_media_slot     = mmed.milotic_image_to_media_slot
 
@@ -85,6 +87,7 @@ export milotic_image_encode_scratch, function
 export milotic_image_encode, function
 export milotic_image_composite_frame, function
 export milotic_image_dispose_frame, function
+export milotic_image_scale, function
 export milotic_image_to_cursor, function
 export milotic_image_to_media_slot, function
 
@@ -140,6 +143,7 @@ region text, alloc, exec, align=16
 	emit_once gjpeg.text
 	emit_once img.text
 	emit_once px.text
+	emit_once imgscale.text
 	emit_once png.text
 	emit_once jpeg.text
 	emit_once vp8.text

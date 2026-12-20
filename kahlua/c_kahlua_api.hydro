@@ -6,7 +6,7 @@
 //   - Automatic UI-event -> Lua callback pumping, toast overlay painting,
 //     portable host-action draining, and custom C native extension hooks.
 
-import "std/gfx/blit.asm" as blit
+import "std/draw2d/blit.asm" as blit
 import "user/lib/gfx/font.asm" as font
 import "../types.hydro" as mtypes
 import "../c_api.hydro" as capi

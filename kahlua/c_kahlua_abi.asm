@@ -5,11 +5,11 @@
 //   - Strictly STB_GLOBAL `milotic_*` & `milotic_kahlua_*` symbols (all internals STB_LOCAL)
 
 import "std/mem.asm" as mem
-import "std/simd/cpu.asm" as scpu
+import "std/arch/cpu.asm" as scpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
-import "std/gfx/png.asm" as png
-import "std/gfx/blit.asm" as blit
+import "std/image/png.asm" as png
+import "std/draw2d/blit.asm" as blit
 import "../simd_ops.asm" as simd_ops
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
@@ -274,7 +274,6 @@ region rodata, alloc, align=16
 
     emit deflate.rodata
     emit codec.rodata
-    emit png.rodata
     emit simd_ops.rodata
     emit math.rodata
     emit color.rodata

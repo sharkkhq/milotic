@@ -3,7 +3,7 @@
 // into a freestanding relocatable object / static library (libmilotic.a) with
 // zero libc calls, zero OS syscalls, and zero global mutable state.
 
-import "std/gfx/blit.asm" as blit
+import "std/draw2d/blit.asm" as blit
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/font.asm" as font

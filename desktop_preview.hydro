@@ -2,7 +2,7 @@
 // Shared across Settings (Appearance, Wallpaper, Dock, Displays, Hot Corners) and Onboarding.
 // 100% freestanding, pure-integer, dual-arch portable (`sysv_x64` + `aapcs64`), zero heap allocations.
 
-import "std/gfx/blit.asm" as blit
+import "std/draw2d/blit.asm" as blit
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/motion.asm" as motion

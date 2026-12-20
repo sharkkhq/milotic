@@ -1,6 +1,6 @@
 // simd_ops.asm — Layer 1: Freestanding SIMD pixel-format swizzle hot-path kernels
-// Specification: std/simd/SPEC.md (strict [ptr, ptr+count*4) bounds; unaligned-safe)
-// Dependencies: std/simd/cpu.asm (freestanding; integer GP probe only)
+// Specification: docs/simd-spec.md (strict [ptr, ptr+count*4) bounds; unaligned-safe)
+// Dependencies: std/arch/cpu.asm (freestanding; integer GP probe only)
 // Regions:
 //   rodata        — shuffle/byte-swap masks
 //   text          — requires=asimd (AArch64 NEON) | requires=sse2 (x86-64 SSE2 baseline)
@@ -9,7 +9,7 @@
 
 module_version 1, 0, 0
 
-import "std/simd/cpu.asm" as cpu
+import "std/arch/cpu.asm" as cpu
 
 // hydro: function swizzle_argb_rgba_row(pixels: *u32, count: u64)
 // hydro: function swizzle_argb_rgba_rect(pixels: *u32, stride_px: u64, width: u64, height: u64)

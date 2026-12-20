@@ -7,7 +7,7 @@
 
 module_version 1, 0, 0
 
-import "std/gfx/blit.asm" as blit
+import "std/draw2d/blit.asm" as blit
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/ui2d.asm" as ui2d

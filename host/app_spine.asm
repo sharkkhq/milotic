@@ -9,12 +9,11 @@
 
 import "std/host_exe.asm" as host
 import "std/mem.asm" as mem
-import "std/simd/cpu.asm" as scpu
+import "std/arch/cpu.asm" as scpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
-import "std/gfx/png.asm" as png
 import "std/image/png.asm" as imgpng
-import "std/gfx/blit.asm" as blit
+import "std/draw2d/blit.asm" as blit
 import "../simd_ops.asm" as simd_ops
 import "std/abi/window.asm" as wabi
 import "std/os/window.asm" as oswin
@@ -634,7 +633,6 @@ region text, align=16
 	emit desktop.text
 	emit deflate.text
 	emit codec.text
-	emit png.text
 	emit imgpng.text
 end
 
@@ -649,7 +647,6 @@ _sp_sys_css_end:
 	byte 0
 	emit deflate.rodata
 	emit codec.rodata
-	emit png.rodata
 	emit simd_ops.rodata
 	emit desktop.rodata
 end

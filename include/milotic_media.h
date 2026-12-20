@@ -165,10 +165,30 @@ typedef struct milotic_anim_composite_desc {
     uint32_t                    canvas_height;
 } milotic_anim_composite_desc_t;
 
+/* 48-byte image scaling descriptor (matches std/image/scale.asm ScaleDesc byte-for-byte) */
+enum {
+    MILOTIC_SCALE_AUTO     = 0, /* Box downscale / bilinear upscale automatically */
+    MILOTIC_SCALE_BOX      = 1, /* Area-averaging box filter (downscale) */
+    MILOTIC_SCALE_BILINEAR = 2  /* Bilinear interpolation */
+};
+
+typedef struct milotic_image_scale_desc {
+    const uint8_t *src;
+    uint8_t       *dst;
+    uint32_t       src_w;
+    uint32_t       src_h;
+    uint32_t       src_stride; /* bytes per row (0 -> src_w * 4) */
+    uint32_t       dst_w;
+    uint32_t       dst_h;
+    uint32_t       dst_stride; /* bytes per row (0 -> dst_w * 4) */
+    uint32_t       y0;         /* optional dst row start (0 for full image) */
+    uint32_t       y1;         /* optional dst row end (0 -> dst_h) */
+} milotic_image_scale_desc_t;
+
 /* Note: all `scratch` buffers passed to image, compression, SPK, TEX1 & MEX1
  * functions should be at least 8-byte aligned (malloc() satisfies this). */
 
-/* ---- 1. Multi-Format Image Probe, Decode, Encode & Milotic Bridges ---- */
+/* ---- 1. Multi-Format Image Probe, Decode, Encode, Scale & Milotic Bridges ---- */
 MILOTIC_ABI uint32_t milotic_image_probe(const void *src, size_t src_len);
 MILOTIC_ABI int32_t  milotic_image_decode_header(const void *src, size_t src_len, milotic_image_info_t *out_info);
 MILOTIC_ABI int32_t  milotic_image_decode(const milotic_image_decode_desc_t *desc);
@@ -177,6 +197,7 @@ MILOTIC_ABI size_t   milotic_image_encode_scratch(uint32_t codec, uint32_t width
 MILOTIC_ABI int32_t  milotic_image_encode(uint32_t codec, const milotic_image_encode_desc_t *desc);
 MILOTIC_ABI int32_t  milotic_image_composite_frame(const milotic_anim_composite_desc_t *desc);
 MILOTIC_ABI int32_t  milotic_image_dispose_frame(const milotic_anim_composite_desc_t *desc);
+MILOTIC_ABI int32_t  milotic_image_scale(uint32_t mode, const milotic_image_scale_desc_t *desc);
 
 /* Bridge helpers: wrap decoded premultiplied ARGB8888 pixels for Milotic cursors & media slots */
 MILOTIC_ABI int32_t  milotic_image_to_cursor(const milotic_image_info_t *info, const uint32_t *premul_argb, uint32_t cursor_id, milotic_cursor_image_t *out_cursor);
@@ -327,7 +348,7 @@ enum {
     MILOTIC_TEX_COMP_CORPHISH = 3
 };
 
-/* 128-byte TEX1 header (matches std/gfx/tex.asm TexHeader byte-for-byte) */
+/* 128-byte TEX1 header (matches std/image/tex.asm TexHeader byte-for-byte) */
 typedef struct milotic_tex_header {
     uint32_t magic;
     uint16_t format_version;
@@ -357,7 +378,7 @@ typedef struct milotic_tex_header {
     uint8_t  reserved0[3];
 } milotic_tex_header_t;
 
-/* 24-byte TEX1 mip input (matches std/gfx/tex.asm TexMipInput) */
+/* 24-byte TEX1 mip input (matches std/image/tex.asm TexMipInput) */
 typedef struct milotic_tex_mip_input {
     const uint8_t *data;
     size_t         len;
@@ -365,7 +386,7 @@ typedef struct milotic_tex_mip_input {
     uint8_t        _pad[7];
 } milotic_tex_mip_input_t;
 
-/* 52-byte TEX1 encode options (matches std/gfx/tex.asm TexEncodeOpts) */
+/* 52-byte TEX1 encode options (matches std/image/tex.asm TexEncodeOpts) */
 typedef struct milotic_tex_encode_opts {
     uint16_t pixel_format;   /* MILOTIC_TEX_FMT_* */
     uint8_t  dimension;      /* 1 = 2D */
@@ -387,7 +408,7 @@ typedef struct milotic_tex_encode_opts {
     uint32_t source_kind;
 } milotic_tex_encode_opts_t;
 
-/* 64-byte TEX1 encode request (matches std/gfx/tex.asm TexEncodeReq) */
+/* 64-byte TEX1 encode request (matches std/image/tex.asm TexEncodeReq) */
 typedef struct milotic_tex_encode_req {
     const milotic_tex_encode_opts_t *opts;
     const milotic_tex_mip_input_t   *mips;
@@ -456,7 +477,7 @@ enum {
     MILOTIC_MEX_SEC_TEXTURES = 17
 };
 
-/* 32-byte MEX1 section descriptor (matches std/gfx/mex.asm MexSectionDesc) */
+/* 32-byte MEX1 section descriptor (matches std/scene/mex.asm MexSectionDesc) */
 typedef struct milotic_mex_section {
     uint32_t kind;
     uint32_t flags;
@@ -466,7 +487,7 @@ typedef struct milotic_mex_section {
     uint32_t elem_stride;
 } milotic_mex_section_t;
 
-/* 32-byte MEX1 build section input (matches std/gfx/mex.asm MexBuildSection) */
+/* 32-byte MEX1 build section input (matches std/scene/mex.asm MexBuildSection) */
 typedef struct milotic_mex_build_section {
     uint32_t       kind;
     uint32_t       flags;
@@ -476,7 +497,7 @@ typedef struct milotic_mex_build_section {
     uint32_t       elem_stride;
 } milotic_mex_build_section_t;
 
-/* 48-byte MEX1 build options (matches std/gfx/mex.asm MexBuildOpts) */
+/* 48-byte MEX1 build options (matches std/scene/mex.asm MexBuildOpts) */
 typedef struct milotic_mex_build_opts {
     uint8_t  kind;
     uint8_t  page_shift;

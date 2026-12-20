@@ -23,9 +23,10 @@ import "std/compress/lz4.asm" as lz4
 import "std/compress/lz4_frame.asm" as lz4f
 import "std/compress/zstd.asm" as zstd
 import "std/storage/spk.asm" as spk
-import "std/gfx/tex.asm" as tex
-import "std/gfx/tex_codec.asm" as tcodec
-import "std/gfx/mex.asm" as mex
+import "std/image/tex.asm" as tex
+import "std/image/tex_codec.asm" as tcodec
+import "std/image/scale.asm" as imgscale
+import "std/scene/mex.asm" as mex
 import "../types.hydro" as mtypes
 import "../c_api.hydro" as capi
 
@@ -247,6 +248,9 @@ region text
 		local lay: tex.TexMipLayout
 		if tex.mip_layout_hdr(&hdr, 0, &lay) ~= (tex.OK as i64) then return it.ERR_CORRUPT as i32 end
 		local scr: u64 = tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64
+		if (tex.TEX_CORPHISH_DEC_SCRATCH_BYTES as u64) > scr then
+			scr = tex.TEX_CORPHISH_DEC_SCRATCH_BYTES as u64
+		end
 		if hdr.pixel_format ~= (tex.TEX_FMT_RGBA8 as u16) then
 			local blk_al, ok_a = align16_checked(lay.total_bytes as u64)
 			if not ok_a then return it.ERR_OVERFLOW as i32 end
@@ -281,10 +285,14 @@ region text
 
 		local zscr: *u8 = desc.scratch_ptr
 		local zscr_len: u64 = desc.scratch_len as u64
+		local comp_need: u64 = 0
 		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) then
-			if (zscr as u64) == 0 or zscr_len < (tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64) then
-				return it.ERR_BUFFER as i32
-			end
+			comp_need = tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64
+		elseif mdesc.compression == (tex.TEX_COMP_CORPHISH as u8) then
+			comp_need = tex.TEX_CORPHISH_DEC_SCRATCH_BYTES as u64
+		end
+		if comp_need > 0 and ((zscr as u64) == 0 or zscr_len < comp_need) then
+			return it.ERR_BUFFER as i32
 		end
 
 		if hdr.pixel_format == (tex.TEX_FMT_RGBA8 as u16) or ((desc.flags & (it.DEC_FLAG_KEEP_BLOCKS as u32)) ~= 0) then
@@ -298,10 +306,7 @@ region text
 		end
 
 		// Block-compressed TEX1 -> decode compressed blocks into scratch, then decode blocks -> RGBA8 in dst
-		local z_used: u64 = 0
-		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) then
-			z_used = tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64
-		end
+		local z_used: u64 = comp_need
 		local blk_bytes: u64 = mdesc.uncompressed_bytes as u64
 		local need_scr, ok_s = safe_add_u64(z_used, blk_bytes)
 		if (not ok_s) or (desc.scratch_ptr as u64) == 0 or (desc.scratch_len as u64) < need_scr then
@@ -836,6 +841,21 @@ region text
 		return px.dispose_frame(desc)
 	end
 
+	export function milotic_image_scale(mode: u32, desc: *const imgscale.ScaleDesc): i32
+		if (desc as u64) == 0 then return it.ERR_INVALID as i32 end
+		local rc: i64 = 0
+		if mode == 0 then
+			rc = imgscale.resample_rgba8(desc)
+		elseif mode == 1 then
+			rc = imgscale.downscale_box_rgba8(desc)
+		elseif mode == 2 then
+			rc = imgscale.upscale_bilinear_rgba8(desc)
+		else
+			return it.ERR_UNSUPPORTED as i32
+		end
+		return rc as i32
+	end
+
 	export function milotic_image_to_cursor(info: *const it.ImageInfo, premul_argb: *const u32, cursor_id: u32, out_cursor: *capi.MiloticCursorImage): i32
 		if (info as u64) == 0 or (premul_argb as u64) == 0 or (out_cursor as u64) == 0 then
 			return it.ERR_INVALID as i32
@@ -1222,6 +1242,8 @@ region text
 		local b3_min: u64 = spk.SPK_BLAKE3_CTX_BYTES as u64
 		if codec == (spk.SPK_COMP_ZSTD as u32) then
 			return cb_al + (spk.SPK_ZSTD_DEC_SCRATCH_BYTES as u64)
+		elseif codec == (spk.SPK_COMP_CORPHISH as u32) then
+			return cb_al + (spk.SPK_CORPHISH_DEC_SCRATCH_BYTES as u64)
 		elseif codec == (spk.SPK_COMP_LZ4 as u32) then
 			if cb_al > b3_min then return cb_al end
 			return b3_min
@@ -1349,7 +1371,13 @@ region text
 		local lay: tex.TexMipLayout
 		rc = tex.mip_layout_hdr(&hdr, desc.mip_level as u8, &lay)
 		if rc ~= (tex.OK as i64) then return map_tex_err(rc) end
-		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) and ((desc.zstd_scratch as u64) == 0 or desc.zstd_scratch_len < (tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64)) then
+		local need_scr: u64 = 0
+		if mdesc.compression == (tex.TEX_COMP_ZSTD as u8) then
+			need_scr = tex.TEX_ZSTD_DEC_SCRATCH_BYTES as u64
+		elseif mdesc.compression == (tex.TEX_COMP_CORPHISH as u8) then
+			need_scr = tex.TEX_CORPHISH_DEC_SCRATCH_BYTES as u64
+		end
+		if need_scr > 0 and ((desc.zstd_scratch as u64) == 0 or desc.zstd_scratch_len < need_scr) then
 			return it.ERR_BUFFER as i32
 		end
 		local drc: i64 = tex.decode_mip(desc.data, desc.len as usize, &mdesc, desc.dst, desc.dst_capacity as usize, desc.zstd_scratch)

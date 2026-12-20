@@ -5,13 +5,13 @@
 
 import "std/elf64_exe.asm" as elf
 import "std/mem.asm" as smem
-import "std/simd/mem.asm" as simd_mem
-import "std/simd/scan.asm" as sscan
-import "std/simd/cpu.asm" as scpu
+import "std/mem_simd.asm" as simd_mem
+import "std/scan.asm" as sscan
+import "std/arch/cpu.asm" as scpu
 import "std/enc/codec.asm" as codec
 import "std/compress/deflate.asm" as deflate
-import "std/gfx/png.asm" as png
-import "std/gfx/blit.asm" as blit
+import "std/image/png.asm" as png
+import "std/draw2d/blit.asm" as blit
 import "std/os/linux.asm" as lnx
 import "std/os/proc.asm" as osproc
 import "std/os/vm.asm" as osvm
@@ -299,7 +299,6 @@ emit rt.rodata
 align 16
 emit deflate.rodata
 emit codec.rodata
-emit png.rodata
 emit sscan.rodata
 emit simd_ops.rodata
 

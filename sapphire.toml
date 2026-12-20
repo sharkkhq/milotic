@@ -1,0 +1,10 @@
+# Milotic Sapphire v2 Project Manifest
+
+[project]
+name = "milotic"
+targets = ["sysv_x64", "aapcs64"]
+opt = "safe"
+
+[check]
+profile = "fast"
+failures_only = true

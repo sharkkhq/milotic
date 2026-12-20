@@ -52,6 +52,7 @@ static void test_m1_abi_sizes(void) {
     CHECK(sizeof(milotic_image_decode_desc_t) == 80, "milotic_image_decode_desc_t == 80B");
     CHECK(sizeof(milotic_image_encode_desc_t) == 80, "milotic_image_encode_desc_t == 80B");
     CHECK(sizeof(milotic_anim_composite_desc_t) == 40, "milotic_anim_composite_desc_t == 40B");
+    CHECK(sizeof(milotic_image_scale_desc_t) == 48, "milotic_image_scale_desc_t == 48B");
     CHECK(sizeof(milotic_compress_desc_t) == 64, "milotic_compress_desc_t == 64B");
     CHECK(sizeof(milotic_spk_archive_t) == 144, "milotic_spk_archive_t == 144B");
     CHECK(sizeof(milotic_spk_entry_t) == 32, "milotic_spk_entry_t == 32B");
@@ -762,8 +763,32 @@ static void test_m8_tex1_and_mex1(void) {
     CHECK(milotic_mex_validate(mex_buf, mex_len, b3_scr, 4096u) == MILOTIC_MEDIA_ERR_CORRUPT,
           "m8 tampered MEX1 rejected by BLAKE3");
 
+    /* 5. Freestanding image scaling (std/image/scale.asm: box downscale & bilinear upscale) */
+    uint8_t sc_src[8 * 8 * 4];
+    for (int i = 0; i < 64; i++) {
+        sc_src[i * 4 + 0] = 200; sc_src[i * 4 + 1] = 100; sc_src[i * 4 + 2] = 50; sc_src[i * 4 + 3] = 255;
+    }
+    uint8_t sc_down[4 * 4 * 4];
+    uint8_t sc_up[16 * 16 * 4];
+    milotic_image_scale_desc_t sd;
+    memset(&sd, 0, sizeof(sd));
+    sd.src = sc_src; sd.dst = sc_down;
+    sd.src_w = 8; sd.src_h = 8; sd.dst_w = 4; sd.dst_h = 4;
+    CHECK(milotic_image_scale(MILOTIC_SCALE_BOX, &sd) == MILOTIC_MEDIA_OK, "m8 box downscale 8x8 -> 4x4");
+    CHECK(sc_down[0] == 200 && sc_down[1] == 100 && sc_down[2] == 50 && sc_down[3] == 255, "m8 box downscale exact constant");
+
+    sd.src = sc_down; sd.dst = sc_up;
+    sd.src_w = 4; sd.src_h = 4; sd.dst_w = 16; sd.dst_h = 16;
+    CHECK(milotic_image_scale(MILOTIC_SCALE_BILINEAR, &sd) == MILOTIC_MEDIA_OK, "m8 bilinear upscale 4x4 -> 16x16");
+    CHECK(sc_up[0] == 200 && sc_up[1] == 100 && sc_up[2] == 50 && sc_up[3] == 255, "m8 bilinear upscale exact constant");
+    CHECK(milotic_image_scale(MILOTIC_SCALE_AUTO, &sd) == MILOTIC_MEDIA_OK, "m8 auto resample 4x4 -> 16x16");
+    CHECK(milotic_image_scale(99u, &sd) == MILOTIC_MEDIA_ERR_UNSUPPORTED, "m8 unknown scale mode rejected");
+
+    /* 6. Corphish SPK scratch sizing check */
+    CHECK(milotic_spk_scratch(MILOTIC_SPK_COMP_CORPHISH, 65536u) >= 65536u + 294912u, "m8 spk corphish scratch");
+
     free(mex_buf); free(comp_scr); free(b3_scr); free(tex_buf);
-    report_suite("M8. Sapphire TEX1 (BC7+Zstd+BLAKE3), GPU Block Codecs & MEX1 3D Asset Container");
+    report_suite("M8. Sapphire TEX1 (BC7+Zstd+BLAKE3), GPU Block Codecs, Image Scale & MEX1 3D Asset Container");
 }
 
 int main(void) {

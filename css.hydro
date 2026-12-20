@@ -4,7 +4,7 @@
 
 import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
-import "std/simd/scan.asm" as scan
+import "std/scan.asm" as scan
 import "./types.hydro" as types
 
 // Built-in dynamic semantic token IDs (stored in ColorRef._p0)
