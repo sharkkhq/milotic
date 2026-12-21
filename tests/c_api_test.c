@@ -1125,6 +1125,18 @@ static void test_game_ui_features(const unsigned char *fonts, size_t flen) {
     vptr = milotic_get_text_value(ctx, pw_id, &vlen);
     CHECK(vptr != NULL && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 password raw value back to Secret");
 
+    /* A hold delivers multiple downs and a single release. Each down removes
+       one scalar, even when adjacent characters have different UTF-8 widths. */
+    milotic_key(ctx, 0, 0x00e9, 0, 1);
+    milotic_key(ctx, 0, 0x1f30d, 0, 1);
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1) == MILOTIC_EVENT_INPUT, "c8 held backspace press");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr && vlen == 8 && memcmp(vptr, "Secret\xc3\xa9", 8) == 0, "c8 removed four-byte scalar");
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1) == MILOTIC_EVENT_INPUT, "c8 held backspace repeat");
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 0) == MILOTIC_EVENT_NONE, "c8 release is inert");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 repeat removed two-byte scalar only");
+
     /* Unfocus #pw so #pw ("Secret" masked -> "******") and #plain ("******") render identically */
     milotic_focus(ctx, -1);
 
