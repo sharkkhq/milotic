@@ -37,11 +37,11 @@ contract _hydro_cb_153
 					end
 
 					import "std/draw2d/blit.asm" as blit
-					import "user/lib/gfx/math.asm" as math
-					import "user/lib/gfx/color.asm" as color
-					import "user/lib/gfx/motion.asm" as motion
-					import "user/lib/gfx/surface.asm" as surf
-					import "user/lib/gfx/font.asm" as font
+					import "std/math/fixed.asm" as math
+					import "./ui_color.asm" as color
+					import "./ui_motion.asm" as motion
+					import "./ui_surface.asm" as surf
+					import "./font_glyf.asm" as font
 					import "./types.asm" as types
 					import "./render_sink.asm" as sink
 					struct PreviewCtx, layout=c
@@ -398,20 +398,11 @@ contract _hydro_cb_153
 							stack_net 0
 						end
 					end
-					if_arch x86
-						contract calibrated_solid_accent
-							inputs    abi.arg0, abi.arg1
-							outputs   abi.ret0
-							clobbers  abi.volatile_gp, flags
-							stack_net 0
-						end
-					else
-						contract calibrated_solid_accent
-							inputs    abi.arg0, abi.arg1
-							outputs   abi.ret0
-							clobbers  x0, x1, x2, x3, x4, x5, x9, x10, flags
-							stack_net 0
-						end
+					contract calibrated_solid_accent
+						inputs    abi.arg0, abi.arg1
+						outputs   abi.ret0
+						clobbers  abi.volatile_gp, flags
+						stack_net 0
 					end
 					contract paint_procedural_wallpaper
 						inputs    abi.arg0, abi.arg1
@@ -15453,27 +15444,31 @@ contract _hydro_cb_153
 						byte "Documents", 0
 					end
 					// @hydro-provenance v1
-					// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
-					// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=e60279932381d89ff7b3caca7b7ad8fa8cc269ddb9381c31bfc7e2c6a3632667
-					// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=cdb05f37589a4132739a7e268f523a0ca88b91b00bd36793dfa72e479f801b06
+					// @hydro-tool ver=0.1.0 commit=dev blake3=a55d5e27c58ff8eeb93f026f38a19488ab09b79e8a5ad5cec163a21a21ee4415 target=portable
+					// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=96b9a10eecc1ec854fffc437f253d039fc6976f3e8cd22b32778e338e6ebba76
+					// @hydro-input kind=asm path=font_glyf.asm ver=1.0.0 blake3=c866bc3add4080639bfe001a473849b7ae976c84d4e478a6e5cc4cade929673c
+					// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=6546507146da0142b0adf520bb8c797940de0ca16bc077273129d90f9c0e5878
 					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=86d254733fd9fb5d6f6b08e6a0a598ee9222301ea6b77557586b02518a0f242e
 					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=711d68858fc723053fc0b9b9aebff073a81d779bde75819981264e9e84dc57d7
 					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 					// @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
+					// @hydro-input kind=asm path=std/draw2d/blur.asm ver=1.0.0 blake3=384e98b2fbe30a41e3704dbafa4fea9fca1b65610069b7334c5f7c6864cccbd6
+					// @hydro-input kind=asm path=std/draw2d/color.asm ver=1.0.0 blake3=423677b5edc58c402055ba0543abfc2f01e12d2a0b65891fa3e5c6c33ed8fefe
+					// @hydro-input kind=asm path=std/draw2d/motion.asm ver=1.0.0 blake3=5af44f6623b0322eb6731d119803d3f35b96d6017969b453ccc9dcc28e25eec1
 					// @hydro-input kind=asm path=std/draw2d/pixel.asm ver=1.0.0 blake3=7874abee5f890481c36a8ca138422b6f9c307d8f1dd1f7668e3877e108184977
+					// @hydro-input kind=asm path=std/draw2d/surface.asm ver=1.0.0 blake3=c8800db340a3cf9a558da83a74220bab2f2e43811c3e16806b6d03f382fd512d
 					// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=19ed6c3384c617e10a8d4b7a5ff91ae6890e813b57be98a52ba3b60a1e1032d7
 					// @hydro-input kind=asm path=std/image/types.asm ver=1.0.0 blake3=81bd920907196ee667f4ebd64a08385c5d1d0c1c2280418320d532c9537790c4
+					// @hydro-input kind=asm path=std/math/fixed.asm ver=1.0.0 blake3=2dbafb93351bd4e5a17905ab47b3b021c4c2df1a57ef83402aa73359bcd86451
 					// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
 					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
-					// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
-					// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=1ac209d3c29d92ec49e8ec1d885e1b0979fd137502a9840592185357884a0576
-					// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
-					// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=f14f37a5b6281abfc9a396dd9c8c538a9d28da7a920f9337e58b8588c8a369e5
-					// @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
-					// @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
-					// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=33ced390d61bbbd0b7bdcd77c2334f5277ae196ebfa3baaec3e7b5022ca111a9
-					// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=48768edb2ad6d6a42736d98f9268b47fa085e724b2bc1ed49d9dd395e55144d7
-					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=eb0c52da1679aa8caaeea7fb7c553f89880082d02336cac7d11424d632317126
-					// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=7375e1dea501aee1d1b0384f7d7a2f73798f9dc8d565690ae80cb4d48e75daf9
+					// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=c501c4db31870d82e976960ca85252a8262e5603c22f6d2cf47d40f8418c02a0
+					// @hydro-input kind=asm path=ui_color.asm ver=1.0.0 blake3=9a1aa82dd03487bfcfbabd6b8a66b8350a9b69bf197e49fb6bfc60cc90ebb062
+					// @hydro-input kind=asm path=ui_effects.asm ver=1.0.0 blake3=02ad02d59bcf73f354dbb08ffb8ec4a576ce92e85a8db821d9b0121e0843e4a4
+					// @hydro-input kind=asm path=ui_motion.asm ver=1.0.0 blake3=0b0e89d14b0eed6e227a79c8b478d2a6cea8f739109740df036e52b05f07b823
+					// @hydro-input kind=asm path=ui_surface.asm ver=1.0.0 blake3=1f53405c54d6b7bd57621f27dc3cc796e4918438b1c89ddea118250be3c81b71
+					// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=edb5c42c8df11fab7a3d8adfc1d1c198e9e0c8e2d2802765b2eeb4dd83c47d8c
+					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=2b1960c6ece66648115f7a47d0834920e2602b5b778c7433a67b95143e7bb764
+					// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=7e6e7824dd7559026c22c65ddcef6921f27e2e81d1fb4210c0f6525ac4772633
 					// @hydro-provenance-end

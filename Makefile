@@ -19,13 +19,7 @@ HYDRO         ?= $(if $(_HYDRO_LOCAL),$(_HYDRO_LOCAL),$(shell command -v hydro 2
 SAPPHIRE_ROOT ?= $(patsubst %/,%,$(dir $(SAPPHIRE)))
 SAPPHIRE_OPT  ?= safe
 
-# Auto-discover sharkkhq/gfx, sharkkhq/vex, and optional sharkkhq/kahlua
-_GFX_LOCAL := $(firstword $(abspath $(wildcard \
-	../gfx \
-	../../gfx \
-	../lib/gfx \
-	../ruby/user/lib/gfx \
-	../../../user/lib/gfx)))
+# Auto-discover sharkkhq/vex and optional sharkkhq/kahlua, chai, espresso, vapor
 _VEX_LOCAL := $(firstword $(abspath $(wildcard \
 	../vex \
 	../../vex \
@@ -45,7 +39,6 @@ _ESPRESSO_LOCAL := $(firstword $(abspath $(wildcard \
 	../espresso \
 	../../espresso)))
 
-GFX_DIR      ?= $(_GFX_LOCAL)
 VEX_DIR      ?= $(_VEX_LOCAL)
 KAHLUA_DIR   ?= $(_KAHLUA_LOCAL)
 VAPOR_DIR    ?= $(_VAPOR_LOCAL)
@@ -70,7 +63,7 @@ CINC_STAGE := $(BUILD_DIR)/inc/chai
 EINC_STAGE := $(BUILD_DIR)/inc/espresso
 
 HYDRO_SRCS          := types.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
-ASM_OBJS            := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm
+ASM_OBJS            := $(HYDRO_SRCS:.hydro=.asm) simd_ops.asm ui_color.asm ui_effects.asm ui_surface.asm ui_motion.asm font_glyf.asm
 KAHLUA_HYDRO_SRCS   := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS     := $(KAHLUA_HYDRO_SRCS:.hydro=.asm)
 CHAI_HYDRO_SRCS     := chai/bridge.hydro chai/c_chai_api.hydro
@@ -135,10 +128,8 @@ HYDRO_DEP = -MF $(DEPS_DIR)/$(subst /,_,$@).d -MT $@
 all: lib test
 
 $(INC_STAGE):
-	@test -n "$(GFX_DIR)" || (echo "[FAIL] sharkkhq/gfx not found; set GFX_DIR=/path/to/gfx" >&2; exit 1)
 	@test -n "$(VEX_DIR)" || (echo "[FAIL] sharkkhq/vex not found; set VEX_DIR=/path/to/vex" >&2; exit 1)
-	@mkdir -p $(INC_STAGE)/user/lib
-	@ln -sfn $(abspath $(GFX_DIR)) $(INC_STAGE)/user/lib/gfx
+	@mkdir -p $(INC_STAGE)/user
 	@ln -sfn $(abspath $(VEX_DIR)) $(INC_STAGE)/user/vex
 
 $(KINC_STAGE): | $(INC_STAGE)

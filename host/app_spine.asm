@@ -36,12 +36,12 @@ elseif_abi win64
 	import "std/os/win32_csd.asm" as wcsd
 end
 
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/color.asm" as color
-import "user/lib/gfx/motion.asm" as motion
-import "user/lib/gfx/surface.asm" as surf
-import "user/lib/gfx/blur_shadow.asm" as effects
-import "user/lib/gfx/font.asm" as font
+import "std/math/fixed.asm" as math
+import "../ui_color.asm" as color
+import "../ui_motion.asm" as motion
+import "../ui_surface.asm" as surf
+import "../ui_effects.asm" as effects
+import "../font_glyf.asm" as font
 import "user/vex/vector.asm" as vec
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink

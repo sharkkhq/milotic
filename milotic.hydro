@@ -2,9 +2,9 @@
 // Combines UIML parsing, Scoped CSS resolution, 2-pass Layout, 1:1 Pantheon Rendering,
 // AppKit press-tracking, Tab focus cycling, HeaderBar CSD chrome, and 8-edge resize detection.
 
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/font.asm" as font
-import "user/lib/gfx/motion.asm" as motion
+import "std/math/fixed.asm" as math
+import "./font_glyf.asm" as font
+import "./ui_motion.asm" as motion
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink
 import "./uiml.hydro" as uiml

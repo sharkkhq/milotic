@@ -14,10 +14,10 @@ import "std/bifrost/auto.asm" as bfa
 import "std/bifrost/ui2d.asm" as ui2d
 import "std/gpu/cpu/abi.asm" as cabi
 import "std/arch/cpu.asm" as cpu
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/color.asm" as color
-import "user/lib/gfx/surface.asm" as surf
-import "user/lib/gfx/font.asm" as font
+import "std/math/fixed.asm" as math
+import "../ui_color.asm" as color
+import "../ui_surface.asm" as surf
+import "../font_glyf.asm" as font
 import "std/bifrost/ui2d_shaders.asm" as uish
 import "./renderer.asm" as bfren
 import "./session.asm" as bfsess

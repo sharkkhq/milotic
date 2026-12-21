@@ -2,10 +2,10 @@
 
 import "std/draw2d/blit.asm" as blit
 import "std/mem_simd.asm" as smem
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/color.asm" as color
-import "user/lib/gfx/font.asm" as font
-import "user/lib/gfx/motion.asm" as motion
+import "std/math/fixed.asm" as math
+import "./ui_color.asm" as color
+import "./font_glyf.asm" as font
+import "./ui_motion.asm" as motion
 MAX_UIML_BYTES = 262144
 MAX_CSS_BYTES = 131072
 MAX_NODES = 4096
@@ -2529,20 +2529,11 @@ struct MenuItem, layout=c
 		end
 	end
 	// hydro: function set_header_scheme(tree: *Tree, bg_argb: u32)
-	if_arch x86
-		contract set_header_scheme
-			inputs    abi.arg0, abi.arg1
-			outputs   none
-			clobbers  abi.volatile_gp, flags
-			stack_net 0
-		end
-	else
-		contract set_header_scheme
-			inputs    abi.arg0, abi.arg1
-			outputs   none
-			clobbers  x0, x1, x2, x3, x4, x5, x9, x10, flags
-			stack_net 0
-		end
+	contract set_header_scheme
+		inputs    abi.arg0, abi.arg1
+		outputs   none
+		clobbers  abi.volatile_gp, flags
+		stack_net 0
 	end
 	// hydro: function remove_node_sweep(tree: *Tree, node_id: i32): bool
 	if_arch x86
@@ -5769,7 +5760,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 += 24
-				t0 += 16
+				t0 += 20
 				t1 := t0
 				t0 = 0
 				mem32[t1] = t0
@@ -5784,7 +5775,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 += 24
-				t0 += 20
+				t0 += 16
 				t1 := t0
 				t0 = 0
 				mem32[t1] = t0
@@ -6361,7 +6352,7 @@ struct MenuItem, layout=c
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					t0 += 24
-					t0 += 16
+					t0 += 20
 					t1 := t0
 					t0 = 0
 					mem32[t1] = t0
@@ -23337,13 +23328,15 @@ struct MenuItem, layout=c
 		byte "OK", 0
 	end
 	// @hydro-provenance v1
-	// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
+	// @hydro-tool ver=0.1.0 commit=dev blake3=a55d5e27c58ff8eeb93f026f38a19488ab09b79e8a5ad5cec163a21a21ee4415 target=portable
+	// @hydro-input kind=asm path=font_glyf.asm ver=1.0.0 blake3=c866bc3add4080639bfe001a473849b7ae976c84d4e478a6e5cc4cade929673c
 	// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 	// @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
+	// @hydro-input kind=asm path=std/draw2d/color.asm ver=1.0.0 blake3=423677b5edc58c402055ba0543abfc2f01e12d2a0b65891fa3e5c6c33ed8fefe
+	// @hydro-input kind=asm path=std/draw2d/motion.asm ver=1.0.0 blake3=5af44f6623b0322eb6731d119803d3f35b96d6017969b453ccc9dcc28e25eec1
+	// @hydro-input kind=asm path=std/math/fixed.asm ver=1.0.0 blake3=2dbafb93351bd4e5a17905ab47b3b021c4c2df1a57ef83402aa73359bcd86451
 	// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
-	// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
-	// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
-	// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=f14f37a5b6281abfc9a396dd9c8c538a9d28da7a920f9337e58b8588c8a369e5
-	// @hydro-input kind=asm path=user/lib/gfx/math.asm ver=0.0.0 blake3=06535cec65054152e8645d41987e6302074632b601c580d33adbff3872dd6da3
-	// @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
+	// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=c501c4db31870d82e976960ca85252a8262e5603c22f6d2cf47d40f8418c02a0
+	// @hydro-input kind=asm path=ui_color.asm ver=1.0.0 blake3=9a1aa82dd03487bfcfbabd6b8a66b8350a9b69bf197e49fb6bfc60cc90ebb062
+	// @hydro-input kind=asm path=ui_motion.asm ver=1.0.0 blake3=0b0e89d14b0eed6e227a79c8b478d2a6cea8f739109740df036e52b05f07b823
 	// @hydro-provenance-end

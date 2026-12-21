@@ -10,7 +10,7 @@ import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
 import "std/mem.asm" as mem
 import "std/bifrost/ui2d.asm" as ui2d
-import "user/lib/gfx/font.asm" as font
+import "../font_glyf.asm" as font
 import "../types.hydro" as mtypes
 import "./renderer.hydro" as bfren
 

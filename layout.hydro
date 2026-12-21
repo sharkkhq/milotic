@@ -10,9 +10,9 @@
 //     Sweep 3 (Bottom-Up): compute exact (h_at_w, min_h) at every node's resolved box_px.w (arbitrary nesting depth!)
 //     Sweep 4 (Top-Down):  assign final (box_pt.y, box_pt.h, box_px.y, box_px.h) with headroom-weighted Bresenham shrink
 
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/motion.asm" as motion
-import "user/lib/gfx/font.asm" as font
+import "std/math/fixed.asm" as math
+import "./ui_motion.asm" as motion
+import "./font_glyf.asm" as font
 import "./types.hydro" as types
 
 region text

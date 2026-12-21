@@ -1,9 +1,9 @@
 // user/lib/milotic/css.hydro — Strict Scoped CSS v1 Parser & Integer-Indexed Style Resolver
 // Normative Spec: docs/spec/15-milotic-uiml-and-css.md §4–§6
-// Zero runtime string matching per frame; live Light/Dark & 8 Aqua accent ramps via user/lib/gfx/color.asm.
+// Zero runtime string matching per frame; live Light/Dark & 8 Aqua accent ramps via std/draw2d/color.asm.
 
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/color.asm" as color
+import "std/math/fixed.asm" as math
+import "./ui_color.asm" as color
 import "std/scan.asm" as scan
 import "./types.hydro" as types
 

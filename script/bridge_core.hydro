@@ -6,10 +6,10 @@
 
 module_version 1, 0, 0
 
-import "user/lib/gfx/color.asm" as color
-import "user/lib/gfx/surface.asm" as surf
-import "user/lib/gfx/blur_shadow.asm" as effects
-import "user/lib/gfx/font.asm" as font
+import "../ui_color.asm" as color
+import "../ui_surface.asm" as surf
+import "../ui_effects.asm" as effects
+import "../font_glyf.asm" as font
 import "../types.hydro" as mtypes
 import "../render_sink.hydro" as sink
 import "../milotic.hydro" as milotic

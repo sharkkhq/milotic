@@ -4,10 +4,10 @@
 
 import "std/draw2d/blit.asm" as blit
 import "std/mem_simd.asm" as smem
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/color.asm" as color
-import "user/lib/gfx/font.asm" as font
-import "user/lib/gfx/motion.asm" as motion
+import "std/math/fixed.asm" as math
+import "./ui_color.asm" as color
+import "./font_glyf.asm" as font
+import "./ui_motion.asm" as motion
 
 // ============================================================================
 // Spec 15 §6 Hard Resource Bounds
@@ -1749,7 +1749,7 @@ region text
             tree.scroll_anims[si as u64].scroller.min_q8 = 0
             tree.scroll_anims[si as u64].scroller.max_q8 = 0
             tree.scroll_anims[si as u64].scroller.active = 0
-            tree.scroll_anims[si as u64].scroller._pad = 0
+            tree.scroll_anims[si as u64].scroller.vel_q8 = 0
             tree.scroll_anims[si as u64].scroller.last_ns = 0
         end
         for ci in 0 ..< MAX_CTRL_ANIMS do

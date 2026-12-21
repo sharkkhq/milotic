@@ -34,7 +34,7 @@ Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hyd
 
 ```sh
 # 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
-make GFX_DIR=../gfx VEX_DIR=../vex
+make VEX_DIR=../vex
 
 # 2. Optional Bifrost Ergo GPU/SIMD renderer & Media/Compression/SPK/TEX1/MEX1 libraries
 make bifrost-all test-bifrost

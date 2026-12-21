@@ -16,8 +16,7 @@ shopt -u patsub_replacement 2>/dev/null || true
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SAPPHIRE="${SAPPHIRE:-$ROOT/../sapphire/sapphire}"
 KAHLUA_HOST="${KAHLUA_HOST:-$ROOT/../kahlua/build/kahlua_host}"
-GFX_DIR="${GFX_DIR:-$ROOT/../gfx}"
-VEX_DIR="${VEX_DIR:-$ROOT/../vex}"
+VEX_DIR="${VEX_DIR:-$(for d in "$ROOT/../vex" "$ROOT/../ruby/user/vex"; do [[ -d "$d" ]] && { echo "$d"; break; }; done)}"
 KAHLUA_DIR="${KAHLUA_DIR:-$ROOT/../kahlua}"
 SAPPHIRE_ROOT="$(cd "$(dirname "$SAPPHIRE")" && pwd)"
 
@@ -112,8 +111,7 @@ trap 'rm -rf "$TMP"' EXIT
 TMP_ASM="$(asm_escape "$TMP")"
 
 # Stage include symlinks identically to Makefile
-mkdir -p "$TMP/inc/user/lib"
-ln -sfn "$(cd "$GFX_DIR" && pwd)" "$TMP/inc/user/lib/gfx"
+mkdir -p "$TMP/inc/user"
 ln -sfn "$(cd "$VEX_DIR" && pwd)" "$TMP/inc/user/vex"
 ln -sfn "$(cd "$KAHLUA_DIR" && pwd)/kahlua" "$TMP/inc/kahlua"
 

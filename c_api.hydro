@@ -4,11 +4,11 @@
 // zero libc calls, zero OS syscalls, and zero global mutable state.
 
 import "std/draw2d/blit.asm" as blit
-import "user/lib/gfx/math.asm" as math
-import "user/lib/gfx/color.asm" as color
-import "user/lib/gfx/font.asm" as font
-import "user/lib/gfx/surface.asm" as surf
-import "user/lib/gfx/blur_shadow.asm" as effects
+import "std/math/fixed.asm" as math
+import "./ui_color.asm" as color
+import "./font_glyf.asm" as font
+import "./ui_surface.asm" as surf
+import "./ui_effects.asm" as effects
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink
 import "./render.hydro" as ren
