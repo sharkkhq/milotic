@@ -917,6 +917,7 @@ region text
         rt.need_present = 1
 
         // 7. 0%-Idle Tickless Desktop Event Loop
+        local repeat_focus: i32 = -2
         while rt.running ~= 0 do
             now_ns = ostime.clock_monotonic_ns()
 
@@ -1018,6 +1019,7 @@ region text
                 elseif iev.kind == wabi.EV_EXPOSE then
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_FOCUS then
+                    repeat_focus = -2
                     local is_back: u32 = 1
                     if (iev.flags & 1) ~= 0 then is_back = 0 end
                     capi.milotic_set_backdrop(ui, is_back)
@@ -1088,6 +1090,19 @@ region text
                 elseif iev.kind == wabi.EV_KEY then
                     local hid: u32 = oswin.evdev_to_hid(iev.a)
                     local mods: u32 = (iev.b as u32) & (~(2 as u32))
+                    local repeating: bool = (iev.flags & wabi.EVF_REPEAT) ~= 0
+                    if not repeating and (iev.flags & wabi.EVF_PRESS) ~= 0 and hid < 0xE0 then
+                        repeat_focus = ui.tree.focused_id
+                    end
+                    // Only navigation and deletion repeat here. Printable keys,
+                    // including Space, have a separate EV_TEXT below.
+                    if repeating then
+                        if repeat_focus ~= ui.tree.focused_id then continue end
+                        if hid ~= mtypes.HID_BACKSPACE and hid ~= mtypes.HID_DELETE and
+                           hid ~= mtypes.HID_LEFT and hid ~= mtypes.HID_RIGHT and
+                           hid ~= mtypes.HID_UP and hid ~= mtypes.HID_DOWN and
+                           hid ~= mtypes.HID_HOME and hid ~= mtypes.HID_END then continue end
+                    end
                     local is_down: u32 = 0
                     if (iev.flags & (wabi.EVF_PRESS | wabi.EVF_REPEAT)) ~= 0 then is_down = 1 end
                     if hid ~= 0 then
@@ -1096,6 +1111,7 @@ region text
                         drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
                     end
                 elseif iev.kind == wabi.EV_TEXT then
+                    if (iev.flags & wabi.EVF_REPEAT) ~= 0 and (repeat_focus ~= ui.tree.focused_id or not is_text_input_focused(ui)) then continue end
                     local cp: u32 = iev.a as u32
                     local mods: u32 = (iev.b as u32) & (~(2 as u32))
                     if cp >= 32 then
