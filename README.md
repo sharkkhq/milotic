@@ -30,11 +30,11 @@
 
 ## Standalone Quickstart (C / Rust / Any OS)
 
-Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain), [`sharkkhq/gfx`](https://github.com/sharkkhq/gfx), and [`sharkkhq/vex`](https://github.com/sharkkhq/vex) (plus optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) for `make kahlua` — all 100% syscall-free).
+Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain and its self-contained `std/` — including `std/vex/`, `std/draw2d/`, `std/image/`, `std/bifrost/`, `std/compress/`, `std/storage/`; zero external graphics repos required; optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) / `chai` / `espresso` for scripting packages).
 
 ```sh
 # 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
-make VEX_DIR=../vex
+make
 
 # 2. Optional Bifrost Ergo GPU/SIMD renderer & Media/Compression/SPK/TEX1/MEX1 libraries
 make bifrost-all test-bifrost

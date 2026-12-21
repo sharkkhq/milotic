@@ -16,7 +16,6 @@ shopt -u patsub_replacement 2>/dev/null || true
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SAPPHIRE="${SAPPHIRE:-$ROOT/../sapphire/sapphire}"
 KAHLUA_HOST="${KAHLUA_HOST:-$ROOT/../kahlua/build/kahlua_host}"
-VEX_DIR="${VEX_DIR:-$(for d in "$ROOT/../vex" "$ROOT/../ruby/user/vex"; do [[ -d "$d" ]] && { echo "$d"; break; }; done)}"
 KAHLUA_DIR="${KAHLUA_DIR:-$ROOT/../kahlua}"
 SAPPHIRE_ROOT="$(cd "$(dirname "$SAPPHIRE")" && pwd)"
 
@@ -110,9 +109,8 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp/opencode}/milotic_pack.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 TMP_ASM="$(asm_escape "$TMP")"
 
-# Stage include symlinks identically to Makefile
-mkdir -p "$TMP/inc/user"
-ln -sfn "$(cd "$VEX_DIR" && pwd)" "$TMP/inc/user/vex"
+# Stage optional Kahlua include symlink
+mkdir -p "$TMP/inc"
 ln -sfn "$(cd "$KAHLUA_DIR" && pwd)/kahlua" "$TMP/inc/kahlua"
 
 # Precompile stripped KBC1 bytecode for sdk_ui.lua + optional app.lua

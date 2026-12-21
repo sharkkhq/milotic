@@ -8,7 +8,7 @@ import "./ui_color.asm" as color
 import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
 import "./font_glyf.asm" as font
-import "user/vex/vector.asm" as vec
+import "std/vex/vex.asm" as vec
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink
 

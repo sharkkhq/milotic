@@ -17,7 +17,7 @@ import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
 import "../font_glyf.asm" as font
-import "user/vex/vector.asm" as vec
+import "std/vex/vex.asm" as vec
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
 import "../uiml.asm" as muiml

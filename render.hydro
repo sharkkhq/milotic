@@ -1,6 +1,6 @@
 // user/lib/milotic/render.hydro — 1:1 elementary OS 8 / Pantheon Pixel Renderer
 // Delegates 100% of graphics math, linear-light color, SDF boxes, shadows, typography, and VEX vectors
-// directly to std/math/fixed.asm, std/draw2d/{color,surface,blur}.asm, font_glyf.asm, user/vex/vector.asm, and std/draw2d/blit.asm.
+// directly to std/math/fixed.asm, std/draw2d/{color,surface,blur}.asm, font_glyf.asm, std/vex/vex.asm, and std/draw2d/blit.asm.
 
 import "std/draw2d/blit.asm" as blit
 import "std/math/fixed.asm" as math
@@ -9,7 +9,7 @@ import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
 import "./font_glyf.asm" as font
-import "user/vex/vector.asm" as vec
+import "std/vex/vex.asm" as vec
 import "./simd_ops.asm" as simd_ops
 import "./types.hydro" as types
 import "./css.hydro" as css
