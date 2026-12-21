@@ -18,7 +18,7 @@ import "user/lib/gfx/math.asm" as math
 import "user/lib/gfx/color.asm" as color
 import "user/lib/gfx/surface.asm" as surf
 import "user/lib/gfx/font.asm" as font
-import "./milotic_shaders.asm" as msh
+import "std/bifrost/ui2d_shaders.asm" as uish
 import "./renderer.asm" as bfren
 import "./session.asm" as bfsess
 
@@ -186,24 +186,24 @@ milotic_bifrost_render:
 
 if_arch aarch64
 align 256
-_bf_vs_cpu: emit msh.milotic_ui_vs as cpu
+_bf_vs_cpu: emit uish.ui2d_vs as cpu
 align 256
-_bf_fs_cpu: emit msh.milotic_ui_fs as cpu
+_bf_fs_cpu: emit uish.ui2d_fs as cpu
 else
 align 256
-_bf_vs_cpu_sse2: emit msh.milotic_ui_vs as cpu
+_bf_vs_cpu_sse2: emit uish.ui2d_vs as cpu
 align 256
-_bf_fs_cpu_sse2: emit msh.milotic_ui_fs as cpu
+_bf_fs_cpu_sse2: emit uish.ui2d_fs as cpu
 align 256
-_bf_vs_cpu_avx2: emit msh.milotic_ui_vs as cpu_x64_avx2
+_bf_vs_cpu_avx2: emit uish.ui2d_vs as cpu_x64_avx2
 align 256
-_bf_fs_cpu_avx2: emit msh.milotic_ui_fs as cpu_x64_avx2
+_bf_fs_cpu_avx2: emit uish.ui2d_fs as cpu_x64_avx2
 end
 if_abi linux
 align 256
-_bf_vs_amd: emit msh.milotic_ui_vs as amd_rdna2
+_bf_vs_amd: emit uish.ui2d_vs as amd_rdna2
 align 256
-_bf_fs_amd: emit msh.milotic_ui_fs as amd_rdna2
+_bf_fs_amd: emit uish.ui2d_fs as amd_rdna2
 end
 
 	emit_once mem.text

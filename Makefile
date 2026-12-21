@@ -24,10 +24,12 @@ _GFX_LOCAL := $(firstword $(abspath $(wildcard \
 	../gfx \
 	../../gfx \
 	../lib/gfx \
+	../ruby/user/lib/gfx \
 	../../../user/lib/gfx)))
 _VEX_LOCAL := $(firstword $(abspath $(wildcard \
 	../vex \
 	../../vex \
+	../ruby/user/vex \
 	../../../user/vex)))
 _KAHLUA_LOCAL := $(firstword $(abspath $(wildcard \
 	../kahlua \
@@ -75,7 +77,7 @@ CHAI_HYDRO_SRCS     := chai/bridge.hydro chai/c_chai_api.hydro
 CHAI_ASM_OBJS       := $(CHAI_HYDRO_SRCS:.hydro=.asm) script/bridge_core.asm
 ESPRESSO_HYDRO_SRCS := espresso/bridge.hydro espresso/c_espresso_api.hydro
 ESPRESSO_ASM_OBJS   := $(ESPRESSO_HYDRO_SRCS:.hydro=.asm) script/milotic_ext.asm
-BIFROST_HYDRO_SRCS := bifrost/milotic_shaders.hydro bifrost/renderer.hydro bifrost/session.hydro
+BIFROST_HYDRO_SRCS := bifrost/renderer.hydro bifrost/session.hydro
 BIFROST_ASM_OBJS   := $(BIFROST_HYDRO_SRCS:.hydro=.asm)
 MEDIA_HYDRO_SRCS   := media/media.hydro
 MEDIA_ASM_OBJS     := $(MEDIA_HYDRO_SRCS:.hydro=.asm)
@@ -125,7 +127,10 @@ EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
 ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all test test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check test test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean
+
+DEPS_DIR := $(BUILD_DIR)/deps
+HYDRO_DEP = -MF $(DEPS_DIR)/$(subst /,_,$@).d -MT $@
 
 all: lib test
 
@@ -149,22 +154,28 @@ $(EINC_STAGE): | $(INC_STAGE)
 	@ln -sfn $(abspath $(ESPRESSO_DIR))/espresso $(EINC_STAGE)
 
 %.asm: %.hydro | $(INC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 kahlua/%.asm: kahlua/%.hydro | $(KINC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 chai/%.asm: chai/%.hydro | $(CINC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 espresso/%.asm: espresso/%.hydro | $(EINC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 script/%.asm: script/%.hydro | $(INC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 host/%.asm: host/%.hydro | $(KINC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 hydro: $(ASM_OBJS)
 
@@ -301,7 +312,8 @@ test-desktop: desktop-app-all
 # ---- Optional Freestanding Media, Image, Compression & SPK Archive Package ----
 
 media/%.asm: media/%.hydro | $(INC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 $(MLIB_OBJ): media/c_media_abi.asm $(MEDIA_ASM_OBJS) | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
@@ -346,13 +358,16 @@ test-media: $(LIB_A) $(MLIB_A) $(MLIB_SO)
 # ---- Optional Bifrost Ergo GPU/SIMD Renderer Package (composes with C/Kahlua/Chai/Espresso) ----
 
 bifrost/session.asm: bifrost/session.hydro bifrost/renderer.hydro | $(INC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 bifrost/%.asm: bifrost/%.hydro | $(INC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 tests/bifrost_milotic_rt.asm: tests/bifrost_milotic_rt.hydro bifrost/renderer.hydro | $(INC_STAGE)
-	$(HYDRO) compile -t portable $(INC_FLAGS) $< -o $@
+	@mkdir -p $(DEPS_DIR)
+	$(HYDRO) compile -t portable $(INC_FLAGS) $(HYDRO_DEP) $< -o $@
 
 $(BLIB_OBJ): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
@@ -482,5 +497,12 @@ example-chai: $(CLIB_A)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/chai_demo.c $(CLIB_A) -o $(BUILD_DIR)/chai_demo
 	$(abspath $(BUILD_DIR))/chai_demo $(BUILD_DIR)/chai_demo.ppm
 
+check: $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(MEDIA_ASM_OBJS) | $(INC_STAGE)
+	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) c_abi.asm
+	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) bifrost/c_bifrost_abi.asm
+	$(SAPPHIRE) check --emit obj --failures-only --target sysv_x64,aapcs64 $(INC_FLAGS) media/c_media_abi.asm
+
 clean:
 	rm -rf $(BUILD_DIR)
+
+-include $(wildcard $(DEPS_DIR)/*.d)

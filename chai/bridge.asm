@@ -505,7 +505,7 @@ contract _hydro_cb_256
 						end
 
 					// @hydro-local val_int v u64 bridge.hydro 60 1 0 0 8 7
-					// @hydro-local val_int default_val i64 bridge.hydro 60 0 0 8 8 3
+					// @hydro-local val_int default_val i64 bridge.hydro 60 1 1 0 8 7
 					// @loc bridge.hydro:60
 					align 4
 					val_int:
@@ -513,10 +513,10 @@ contract _hydro_cb_256
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0
-							frame save abi.lr, abi.s0, locals(e0: u64, l1: u64), align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1
+							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
 								r_s0 := a0
-								mem64[stack + frame.l1] = a1
+								r_s1 := a1
 								// @loc bridge.hydro:61
 								a0 := r_s0
 								invoke ccore.val_is_int_or_bool
@@ -548,7 +548,7 @@ contract _hydro_cb_256
 									goto .L3
 								end
 								// @loc bridge.hydro:67
-								t0 = mem64[stack + frame.l1]
+								t0 := r_s1
 								mem64[stack + frame.e0] = t0
 								t0 = 0
 								r1 := t0
@@ -676,8 +676,8 @@ contract _hydro_cb_256
 					// @hydro-local resolve_node_arg v u64 bridge.hydro 90 1 0 0 8 7
 					// @hydro-local resolve_node_arg p const*u8 bridge.hydro 92 1 2 0 8 6
 					// @hydro-local resolve_node_arg l u64 bridge.hydro 92 1 3 0 8 6
-					// @hydro-local resolve_node_arg id i64 bridge.hydro 96 0 0 8 8 2
-					// @hydro-local resolve_node_arg n const*mtypes.Node bridge.hydro 98 1 0 0 8 6
+					// @hydro-local resolve_node_arg id i64 bridge.hydro 96 1 0 0 8 6
+					// @hydro-local resolve_node_arg n const*mtypes.Node bridge.hydro 98 1 1 0 8 6
 					// @loc bridge.hydro:90
 					align 4
 					resolve_node_arg:
@@ -686,7 +686,7 @@ contract _hydro_cb_256
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u64), align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
 								r_s1 := a0
 								r_s0 := a1
 								// @loc bridge.hydro:91
@@ -731,12 +731,12 @@ contract _hydro_cb_256
 										a0 := r_s0
 										invoke ccore.val_as_i64
 										t0 := r0
-										mem64[stack + frame.l4] = t0
+										r_s0 := t0
 										// @loc bridge.hydro:97
-										if t0 <s 0 then
+										if r_s0 <s 0 then
 											goto .L14
 										end
-										t0 = mem64[stack + frame.l4]
+										t0 := r_s0
 										mem64[stack + frame.e0] = t0
 										t0 = mem32[r_s1 + 12]
 										t1 := t0
@@ -746,17 +746,17 @@ contract _hydro_cb_256
 										end
 										// @loc bridge.hydro:98
 										a0 := r_s1
-										t0 = mem64[stack + frame.l4]
+										t0 := r_s0
 										t0 = sext32(t0)
 										a1 := t0
 										invoke mtypes.node_const
 										t0 := r0
-										r_s0 := t0
+										r_s1 := t0
 										// @loc bridge.hydro:99
-										t0 = mem8[r_s0 + 24]
+										t0 = mem8[r_s1 + 24]
 										if t0 ~= 0 then
 											// @loc bridge.hydro:100
-											t0 = mem64[stack + frame.l4]
+											t0 := r_s0
 											t0 = sext32(t0)
 											r0 := t0
 											goto .L11
@@ -1038,7 +1038,7 @@ contract _hydro_cb_256
 					// @hydro-local dict_set_int dv u64 bridge.hydro 157 1 1 0 8 7
 					// @hydro-local dict_set_int kp const*u8 bridge.hydro 157 1 2 0 8 7
 					// @hydro-local dict_set_int kl u64 bridge.hydro 157 1 3 0 8 7
-					// @hydro-local dict_set_int val i64 bridge.hydro 157 0 0 32 8 3
+					// @hydro-local dict_set_int val i64 bridge.hydro 157 1 4 0 8 7
 					// @loc bridge.hydro:157
 					align 4
 					dict_set_int:
@@ -1046,7 +1046,7 @@ contract _hydro_cb_256
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 							if_abi win64_x64
 								mov @t0, [rsp + 40]
 							elseif_arch x86_64
@@ -1054,8 +1054,8 @@ contract _hydro_cb_256
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64, e2: u64, e3: u64, l4: u64), outargs 48, align 16
-								mem64[stack + frame.l4] = t0
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64), outargs 48, align 16
+								r_s4 := t0
 								r_s0 := a0
 								r_s1 := a1
 								r_s2 := a2
@@ -1069,7 +1069,7 @@ contract _hydro_cb_256
 								mem64[stack + frame.e2] = t0
 								t0 := r_s3
 								mem64[stack + frame.e3] = t0
-								a0 = mem64[stack + frame.l4]
+								a0 := r_s4
 								invoke ccore.val_from_i48
 								t0 := r0
 								if_abi win64_x64
@@ -1246,48 +1246,48 @@ contract _hydro_cb_256
 					// @hydro-local apply_table_node_props vm *ccore.VmState bridge.hydro 192 1 0 0 8 7
 					// @hydro-local apply_table_node_props tree *mtypes.Tree bridge.hydro 192 1 1 0 8 7
 					// @hydro-local apply_table_node_props tbl_val u64 bridge.hydro 192 1 2 0 8 7
-					// @hydro-local apply_table_node_props nid i32 bridge.hydro 192 0 0 16 4 3
-					// @hydro-local apply_table_node_props v u64 bridge.hydro 193 0 0 24 8 2
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 196 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 196 1 4 0 8 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 201 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 201 1 4 0 8 6
-					// @hydro-local apply_table_node_props have_text bool bridge.hydro 205 1 3 0 1 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 209 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 209 1 4 0 8 6
-					// @hydro-local apply_table_node_props have_icon bool bridge.hydro 213 1 3 0 1 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 217 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 217 1 4 0 8 6
-					// @hydro-local apply_table_node_props sz i64 bridge.hydro 222 0 0 32 8 2
-					// @hydro-local apply_table_node_props ok_sz bool bridge.hydro 222 1 3 0 1 6
-					// @hydro-local apply_table_node_props aw i64 bridge.hydro 229 0 0 40 8 2
-					// @hydro-local apply_table_node_props ok_aw bool bridge.hydro 229 1 3 0 1 6
-					// @hydro-local apply_table_node_props ah i64 bridge.hydro 237 0 0 48 8 2
-					// @hydro-local apply_table_node_props ok_ah bool bridge.hydro 237 1 3 0 1 6
-					// @hydro-local apply_table_node_props vid i64 bridge.hydro 245 0 0 56 8 2
-					// @hydro-local apply_table_node_props ok_vid bool bridge.hydro 245 1 3 0 1 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 253 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 253 1 4 0 8 6
-					// @hydro-local apply_table_node_props chk u32 bridge.hydro 263 1 3 0 4 6
-					// @hydro-local apply_table_node_props dis u32 bridge.hydro 269 1 3 0 4 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 275 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 275 1 4 0 8 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 280 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 280 1 4 0 8 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 286 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 286 1 4 0 8 6
-					// @hydro-local apply_table_node_props node const*mtypes.Node bridge.hydro 293 1 3 0 8 6
-					// @hydro-local apply_table_node_props permille i32 bridge.hydro 295 0 0 64 4 2
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 305 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 305 1 4 0 8 6
-					// @hydro-local apply_table_node_props nd *mtypes.Node bridge.hydro 306 0 0 72 8 2
-					// @hydro-local apply_table_node_props have_h bool bridge.hydro 313 1 3 0 1 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 318 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 318 1 4 0 8 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 325 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 325 1 4 0 8 6
-					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 332 1 3 0 8 6
-					// @hydro-local apply_table_node_props l u64 bridge.hydro 332 1 4 0 8 6
+					// @hydro-local apply_table_node_props nid i32 bridge.hydro 192 1 3 0 4 7
+					// @hydro-local apply_table_node_props v u64 bridge.hydro 193 0 0 16 8 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 196 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 196 0 0 24 8 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 201 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 201 0 0 32 8 2
+					// @hydro-local apply_table_node_props have_text bool bridge.hydro 205 1 4 0 1 6
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 209 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 209 0 0 40 8 2
+					// @hydro-local apply_table_node_props have_icon bool bridge.hydro 213 1 4 0 1 6
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 217 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 217 0 0 48 8 2
+					// @hydro-local apply_table_node_props sz i64 bridge.hydro 222 1 4 0 8 6
+					// @hydro-local apply_table_node_props ok_sz bool bridge.hydro 222 0 0 56 1 2
+					// @hydro-local apply_table_node_props aw i64 bridge.hydro 229 1 4 0 8 6
+					// @hydro-local apply_table_node_props ok_aw bool bridge.hydro 229 0 0 64 1 2
+					// @hydro-local apply_table_node_props ah i64 bridge.hydro 237 1 4 0 8 6
+					// @hydro-local apply_table_node_props ok_ah bool bridge.hydro 237 0 0 72 1 2
+					// @hydro-local apply_table_node_props vid i64 bridge.hydro 245 1 4 0 8 6
+					// @hydro-local apply_table_node_props ok_vid bool bridge.hydro 245 0 0 80 1 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 253 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 253 0 0 88 8 2
+					// @hydro-local apply_table_node_props chk u32 bridge.hydro 263 1 4 0 4 6
+					// @hydro-local apply_table_node_props dis u32 bridge.hydro 269 1 4 0 4 6
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 275 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 275 0 0 96 8 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 280 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 280 0 0 104 8 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 286 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 286 0 0 112 8 2
+					// @hydro-local apply_table_node_props node const*mtypes.Node bridge.hydro 293 1 4 0 8 6
+					// @hydro-local apply_table_node_props permille i32 bridge.hydro 295 1 4 0 4 6
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 305 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 305 0 0 120 8 2
+					// @hydro-local apply_table_node_props nd *mtypes.Node bridge.hydro 306 0 0 128 8 2
+					// @hydro-local apply_table_node_props have_h bool bridge.hydro 313 1 4 0 1 6
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 318 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 318 0 0 136 8 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 325 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 325 0 0 144 8 2
+					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 332 1 4 0 8 6
+					// @hydro-local apply_table_node_props l u64 bridge.hydro 332 0 0 152 8 2
 					// @hydro-local apply_table_node_props p const*u8 bridge.hydro 339 1 0 0 8 6
 					// @hydro-local apply_table_node_props l u64 bridge.hydro 339 1 2 0 8 6
 					// @loc bridge.hydro:192
@@ -1298,13 +1298,12 @@ contract _hydro_cb_256
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l3: u64, l4: u64, l15: u64, l17: u64, l19: u64, l21: u64, l34: u64, l37: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l4: u64, l6: u64, l8: u64, l11: u64, l14: u64, l16: u64, l18: u64, l20: u64, l22: u64, l24: u64, l28: u64, l30: u64, l32: u64, l36: u64, l37: u64, l40: u64, l42: u64, l44: u64), outargs 48, align 16
 								r_s0 := a0
 								r_s1 := a1
 								r_s2 := a2
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s3 := a3
+								r_s3 = sext32(r_s3)
 								// @loc bridge.hydro:193
 								movi @t0, 18444773748872577024
 								mem64[stack + frame.l4] = t0
@@ -1328,15 +1327,15 @@ contract _hydro_cb_256
 									// @loc bridge.hydro:196
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l6] = r1
 									// @loc bridge.hydro:197
-									t0 := r_s3
+									t0 := r_s4
 									if t0 ~= 0 then
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
-										a2 := r_s3
-										a3 := r_s4
+										a1 := r_s3
+										a2 := r_s4
+										a3 = mem64[stack + frame.l6]
 										invoke milotic.set_id
 										t0:32 := r0:32
 									end
@@ -1361,15 +1360,15 @@ contract _hydro_cb_256
 									// @loc bridge.hydro:201
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l8] = r1
 									// @loc bridge.hydro:202
-									t0 := r_s3
+									t0 := r_s4
 									if t0 ~= 0 then
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
-										a2 := r_s3
-										a3 := r_s4
+										a1 := r_s3
+										a2 := r_s4
+										a3 = mem64[stack + frame.l8]
 										invoke milotic.set_class
 										t0:32 := r0:32
 									end
@@ -1390,9 +1389,9 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								// @loc bridge.hydro:206
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L33
 								end
 								a0 := r_s0
@@ -1410,10 +1409,10 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L33:
 								// @loc bridge.hydro:207
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L34
 								end
 								a0 := r_s0
@@ -1431,22 +1430,22 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L34:
 								// @loc bridge.hydro:208
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									// @loc bridge.hydro:209
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l11] = r1
 									// @loc bridge.hydro:210
-									t0 := r_s3
+									t0 := r_s4
 									if t0 ~= 0 then
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
-										a2 := r_s3
-										a3 := r_s4
+										a1 := r_s3
+										a2 := r_s4
+										a3 = mem64[stack + frame.l11]
 										invoke milotic.set_text
 										t0:32 := r0:32
 									end
@@ -1467,9 +1466,9 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								// @loc bridge.hydro:214
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L35
 								end
 								a0 := r_s0
@@ -1487,10 +1486,10 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L35:
 								// @loc bridge.hydro:215
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L36
 								end
 								a0 := r_s0
@@ -1508,22 +1507,22 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L36:
 								// @loc bridge.hydro:216
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									// @loc bridge.hydro:217
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l14] = r1
 									// @loc bridge.hydro:218
-									t0 := r_s3
+									t0 := r_s4
 									if t0 ~= 0 then
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
-										a2 := r_s3
-										a3 := r_s4
+										a1 := r_s3
+										a2 := r_s4
+										a3 = mem64[stack + frame.l14]
 										invoke milotic.set_icon
 										t0:32 := r0:32
 									end
@@ -1549,24 +1548,23 @@ contract _hydro_cb_256
 									a0 = mem64[stack + frame.l4]
 									a1 = 0
 									invoke val_int
-									mem64[stack + frame.l15] = r0
-									r_s3 := r1
+									r_s4 := r0
+									mem64[stack + frame.l16] = r1
 									// @loc bridge.hydro:223
-									if r_s3 == 0 then
+									t0 := r1
+									if t0 == 0 then
 										goto .L37
 									end
-									t0 = mem64[stack + frame.l15]
-									if t0 <=s 0 then
+									if r_s4 <=s 0 then
 										goto .L37
 									end
-									t0 = mem64[stack + frame.l15]
-									if t0 >s 256 then
+									if r_s4 >s 256 then
 										goto .L37
 									end
 									// @loc bridge.hydro:224
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
-									t0 = mem64[stack + frame.l15]
+									a1 := r_s3
+									t0 := r_s4
 									t0 = zext16(t0)
 									a2 := t0
 									invoke milotic.set_icon_size
@@ -1593,26 +1591,24 @@ contract _hydro_cb_256
 									a0 = mem64[stack + frame.l4]
 									a1 = 0
 									invoke val_int
-									mem64[stack + frame.l17] = r0
-									r_s3 := r1
+									r_s4 := r0
+									mem64[stack + frame.l18] = r1
 									// @loc bridge.hydro:230
-									if r_s3 == 0 then
+									t0 := r1
+									if t0 == 0 then
 										goto .L38
 									end
-									t0 = mem64[stack + frame.l17]
-									if t0 <=s 0 then
+									if r_s4 <=s 0 then
 										goto .L38
 									end
 									// @loc bridge.hydro:231
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									invoke mtypes.node_ptr
 									t0 := r0
 									t0 += 184
-									mem64[stack + frame.e0] = t0
-									t0 = mem64[stack + frame.l17]
-									t0 = sext32(t0)
-									t1 = mem64[stack + frame.e0]
+									t1 := t0
+									t0 := r_s4
 									mem32[t1] = t0
 									// @loc bridge.hydro:232
 									t0 = 1
@@ -1640,26 +1636,24 @@ contract _hydro_cb_256
 									a0 = mem64[stack + frame.l4]
 									a1 = 0
 									invoke val_int
-									mem64[stack + frame.l19] = r0
-									r_s3 := r1
+									r_s4 := r0
+									mem64[stack + frame.l20] = r1
 									// @loc bridge.hydro:238
-									if r_s3 == 0 then
+									t0 := r1
+									if t0 == 0 then
 										goto .L39
 									end
-									t0 = mem64[stack + frame.l19]
-									if t0 <=s 0 then
+									if r_s4 <=s 0 then
 										goto .L39
 									end
 									// @loc bridge.hydro:239
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									invoke mtypes.node_ptr
 									t0 := r0
 									t0 += 188
-									mem64[stack + frame.e0] = t0
-									t0 = mem64[stack + frame.l19]
-									t0 = sext32(t0)
-									t1 = mem64[stack + frame.e0]
+									t1 := t0
+									t0 := r_s4
 									mem32[t1] = t0
 									// @loc bridge.hydro:240
 									t0 = 1
@@ -1687,26 +1681,24 @@ contract _hydro_cb_256
 									a0 = mem64[stack + frame.l4]
 									movi @a1, 18446744073709551615
 									invoke val_int
-									mem64[stack + frame.l21] = r0
-									r_s3 := r1
+									r_s4 := r0
+									mem64[stack + frame.l22] = r1
 									// @loc bridge.hydro:246
-									if r_s3 == 0 then
+									t0 := r1
+									if t0 == 0 then
 										goto .L40
 									end
-									t0 = mem64[stack + frame.l21]
-									if t0 <s 0 then
+									if r_s4 <s 0 then
 										goto .L40
 									end
 									// @loc bridge.hydro:247
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									invoke mtypes.node_ptr
 									t0 := r0
 									t0 += 180
-									mem64[stack + frame.e0] = t0
-									t0 = mem64[stack + frame.l21]
-									t0 = sext32(t0)
-									t1 = mem64[stack + frame.e0]
+									t1 := t0
+									t0 := r_s4
 									mem32[t1] = t0
 									.L40:
 								end
@@ -1735,11 +1727,11 @@ contract _hydro_cb_256
 										// @loc bridge.hydro:253
 										a0 = mem64[stack + frame.l4]
 										invoke val_str
-										r_s3 := r0
-										r_s4 := r1
+										r_s4 := r0
+										mem64[stack + frame.l24] = r1
 										// @loc bridge.hydro:254
-										a0 := r_s3
-										a1 := r_s4
+										a0 := r_s4
+										a1 = mem64[stack + frame.l24]
 										addr @t0, _hstr_1273
 										a2 := t0
 										a3 = 7
@@ -1748,7 +1740,7 @@ contract _hydro_cb_256
 										if t0 ~= 0 then
 											// @loc bridge.hydro:255
 											a0 := r_s1
-											a1 = mem64[stack + frame.l3]
+											a1 := r_s3
 											invoke mtypes.node_ptr
 											t0 := r0
 											t0 += 176
@@ -1758,8 +1750,8 @@ contract _hydro_cb_256
 											mem32[t1] = t0
 										else
 											// @loc bridge.hydro:256
-											a0 := r_s3
-											a1 := r_s4
+											a0 := r_s4
+											a1 = mem64[stack + frame.l24]
 											addr @t0, _hstr_1293
 											a2 := t0
 											a3 = 5
@@ -1768,7 +1760,7 @@ contract _hydro_cb_256
 											if t0 ~= 0 then
 												// @loc bridge.hydro:257
 												a0 := r_s1
-												a1 = mem64[stack + frame.l3]
+												a1 := r_s3
 												invoke mtypes.node_ptr
 												t0 := r0
 												t0 += 176
@@ -1798,18 +1790,18 @@ contract _hydro_cb_256
 								t0 := r0
 								if t0 ~= 0 then
 									// @loc bridge.hydro:263
-									r_s3 = 0
+									r_s4 = 0
 									// @loc bridge.hydro:264
 									a0 = mem64[stack + frame.l4]
 									invoke val_bool
 									t0 := r0
 									if t0 ~= 0 then
-										r_s3 = 1
+										r_s4 = 1
 									end
 									// @loc bridge.hydro:265
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
-									a2 := r_s3
+									a1 := r_s3
+									a2 := r_s4
 									invoke milotic.set_checked
 								end
 								// @loc bridge.hydro:268
@@ -1830,18 +1822,18 @@ contract _hydro_cb_256
 								t0 := r0
 								if t0 ~= 0 then
 									// @loc bridge.hydro:269
-									r_s3 = 0
+									r_s4 = 0
 									// @loc bridge.hydro:270
 									a0 = mem64[stack + frame.l4]
 									invoke val_bool
 									t0 := r0
 									if t0 ~= 0 then
-										r_s3 = 1
+										r_s4 = 1
 									end
 									// @loc bridge.hydro:271
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
-									a2 := r_s3
+									a1 := r_s3
+									a2 := r_s4
 									invoke milotic.set_disabled
 								end
 								// @loc bridge.hydro:274
@@ -1864,15 +1856,15 @@ contract _hydro_cb_256
 									// @loc bridge.hydro:275
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l28] = r1
 									// @loc bridge.hydro:276
-									t0 := r_s3
+									t0 := r_s4
 									if t0 ~= 0 then
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
-										a2 := r_s3
-										a3 := r_s4
+										a1 := r_s3
+										a2 := r_s4
+										a3 = mem64[stack + frame.l28]
 										invoke milotic.set_tooltip
 										t0:32 := r0:32
 									end
@@ -1897,15 +1889,15 @@ contract _hydro_cb_256
 									// @loc bridge.hydro:280
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l30] = r1
 									// @loc bridge.hydro:281
-									t0 := r_s3
+									t0 := r_s4
 									if t0 ~= 0 then
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
-										a2 := r_s3
-										a3 := r_s4
+										a1 := r_s3
+										a2 := r_s4
+										a3 = mem64[stack + frame.l30]
 										invoke milotic.set_placeholder
 										t0:32 := r0:32
 									end
@@ -1935,16 +1927,16 @@ contract _hydro_cb_256
 										// @loc bridge.hydro:286
 										a0 = mem64[stack + frame.l4]
 										invoke val_str
-										r_s3 := r0
-										r_s4 := r1
+										r_s4 := r0
+										mem64[stack + frame.l32] = r1
 										// @loc bridge.hydro:287
-										t0 := r_s3
+										t0 := r_s4
 										if t0 ~= 0 then
 											// @loc bridge.hydro:288
 											a0 := r_s1
-											a1 = mem64[stack + frame.l3]
-											a2 := r_s3
-											a3 := r_s4
+											a1 := r_s3
+											a2 := r_s4
+											a3 = mem64[stack + frame.l32]
 											invoke mtypes.set_text_value
 											t0:32 := r0:32
 										end
@@ -1957,7 +1949,7 @@ contract _hydro_cb_256
 											// @loc bridge.hydro:291
 											t0 := r_s1
 											mem64[stack + frame.e0] = t0
-											t0 = mem64[stack + frame.l3]
+											t0 := r_s3
 											mem64[stack + frame.e1] = t0
 											a0 = mem64[stack + frame.l4]
 											invoke ccore.val_as_i64
@@ -1975,12 +1967,12 @@ contract _hydro_cb_256
 											if t0 ~= 0 then
 												// @loc bridge.hydro:293
 												a0 := r_s1
-												a1 = mem64[stack + frame.l3]
+												a1 := r_s3
 												invoke mtypes.node_const
 												t0 := r0
-												r_s3 := t0
+												r_s4 := t0
 												// @loc bridge.hydro:294
-												t0 = mem8[r_s3 + 24]
+												t0 = mem8[r_s4 + 24]
 												if t0 == 21 then
 													// @loc bridge.hydro:295
 													a0 = mem64[stack + frame.l4]
@@ -1991,17 +1983,17 @@ contract _hydro_cb_256
 													invoke crt.f64_to_i64
 													t0 := r0
 													t0 = sext32(t0)
-													mem64[stack + frame.l34] = t0
+													r_s4 := t0
 													// @loc bridge.hydro:296
 													a0 := r_s1
-													a1 = mem64[stack + frame.l3]
-													a2 = mem64[stack + frame.l34]
+													a1 := r_s3
+													a2 := r_s4
 													invoke milotic.set_value
 												else
 													// @loc bridge.hydro:298
 													t0 := r_s1
 													mem64[stack + frame.e0] = t0
-													t0 = mem64[stack + frame.l3]
+													t0 := r_s3
 													mem64[stack + frame.e1] = t0
 													a0 = mem64[stack + frame.l4]
 													invoke crt.f64_to_i64
@@ -2041,17 +2033,17 @@ contract _hydro_cb_256
 										// @loc bridge.hydro:305
 										a0 = mem64[stack + frame.l4]
 										invoke val_str
-										r_s3 := r0
-										r_s4 := r1
+										r_s4 := r0
+										mem64[stack + frame.l36] = r1
 										// @loc bridge.hydro:306
 										a0 := r_s1
-										a1 = mem64[stack + frame.l3]
+										a1 := r_s3
 										invoke mtypes.node_ptr
 										t0 := r0
 										mem64[stack + frame.l37] = t0
 										// @loc bridge.hydro:307
-										a0 := r_s3
-										a1 := r_s4
+										a0 := r_s4
+										a1 = mem64[stack + frame.l36]
 										addr @t0, _hstr_1568
 										a2 := t0
 										a3 = 5
@@ -2065,8 +2057,8 @@ contract _hydro_cb_256
 											mem8[t1] = t0
 										else
 											// @loc bridge.hydro:308
-											a0 := r_s3
-											a1 := r_s4
+											a0 := r_s4
+											a1 = mem64[stack + frame.l36]
 											addr @t0, _hstr_1582
 											a2 := t0
 											a3 = 6
@@ -2080,8 +2072,8 @@ contract _hydro_cb_256
 												mem8[t1] = t0
 											else
 												// @loc bridge.hydro:309
-												a0 := r_s3
-												a1 := r_s4
+												a0 := r_s4
+												a1 = mem64[stack + frame.l36]
 												addr @t0, _hstr_1596
 												a2 := t0
 												a3 = 3
@@ -2114,9 +2106,9 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								// @loc bridge.hydro:314
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L41
 								end
 								a0 := r_s0
@@ -2134,10 +2126,10 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L41:
 								// @loc bridge.hydro:315
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L42
 								end
 								a0 := r_s0
@@ -2155,10 +2147,10 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L42:
 								// @loc bridge.hydro:316
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									goto .L43
 								end
 								a0 := r_s0
@@ -2176,29 +2168,30 @@ contract _hydro_cb_256
 								end
 								invoke dict_get_k
 								t0 := r0
-								r_s3 := t0
+								r_s4 := t0
 								.L43:
 								// @loc bridge.hydro:317
-								if r_s3 ~= 0 then
+								if r_s4 ~= 0 then
 									// @loc bridge.hydro:318
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l40] = r1
 									// @loc bridge.hydro:319
-									t0 := r_s3
+									t0 := r_s4
 									if t0 == 0 then
 										goto .L44
 									end
-									if r_s4 <=u 0 then
+									t0 = mem64[stack + frame.l40]
+									if t0 <=u 0 then
 										goto .L44
 									end
 									// @loc bridge.hydro:320
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									a2 = 0
-									a3 := r_s3
-									t0 := r_s4
+									a3 := r_s4
+									t0 = mem64[stack + frame.l40]
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -2230,22 +2223,23 @@ contract _hydro_cb_256
 									// @loc bridge.hydro:325
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l42] = r1
 									// @loc bridge.hydro:326
-									t0 := r_s3
+									t0 := r_s4
 									if t0 == 0 then
 										goto .L45
 									end
-									if r_s4 <=u 0 then
+									t0 = mem64[stack + frame.l42]
+									if t0 <=u 0 then
 										goto .L45
 									end
 									// @loc bridge.hydro:327
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									a2 = 1
-									a3 := r_s3
-									t0 := r_s4
+									a3 := r_s4
+									t0 = mem64[stack + frame.l42]
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -2277,22 +2271,23 @@ contract _hydro_cb_256
 									// @loc bridge.hydro:332
 									a0 = mem64[stack + frame.l4]
 									invoke val_str
-									r_s3 := r0
-									r_s4 := r1
+									r_s4 := r0
+									mem64[stack + frame.l44] = r1
 									// @loc bridge.hydro:333
-									t0 := r_s3
+									t0 := r_s4
 									if t0 == 0 then
 										goto .L46
 									end
-									if r_s4 <=u 0 then
+									t0 = mem64[stack + frame.l44]
+									if t0 <=u 0 then
 										goto .L46
 									end
 									// @loc bridge.hydro:334
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									a2 = 2
-									a3 := r_s3
-									t0 := r_s4
+									a3 := r_s4
+									t0 = mem64[stack + frame.l44]
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -2336,7 +2331,7 @@ contract _hydro_cb_256
 									end
 									// @loc bridge.hydro:341
 									a0 := r_s1
-									a1 = mem64[stack + frame.l3]
+									a1 := r_s3
 									a2 = 3
 									a3 := r_s0
 									t0 := r_s2
@@ -2361,28 +2356,28 @@ contract _hydro_cb_256
 					// @hydro-local handle_show_toast args *u64 bridge.hydro 350 0 0 8 8 3
 					// @hydro-local handle_show_toast argc u32 bridge.hydro 350 0 0 16 4 3
 					// @hydro-local handle_show_toast mp const*u8 bridge.hydro 351 1 2 0 8 6
-					// @hydro-local handle_show_toast ml u64 bridge.hydro 352 1 4 0 8 6
+					// @hydro-local handle_show_toast ml u64 bridge.hydro 352 0 0 24 8 2
 					// @hydro-local handle_show_toast ms u32 bridge.hydro 353 1 3 0 4 6
-					// @hydro-local handle_show_toast is_err bool bridge.hydro 354 0 0 24 1 2
+					// @hydro-local handle_show_toast is_err bool bridge.hydro 354 0 0 32 1 2
 					// @hydro-local handle_show_toast a0 u64 bridge.hydro 357 1 1 0 8 6
-					// @hydro-local handle_show_toast v u64 bridge.hydro 359 0 0 32 8 2
-					// @hydro-local handle_show_toast have bool bridge.hydro 360 0 0 40 1 2
-					// @hydro-local handle_show_toast p const*u8 bridge.hydro 363 0 0 48 8 2
-					// @hydro-local handle_show_toast l u64 bridge.hydro 363 0 0 56 8 2
-					// @hydro-local handle_show_toast have_ms bool bridge.hydro 367 0 0 64 1 2
-					// @hydro-local handle_show_toast iv i64 bridge.hydro 370 0 0 72 8 2
-					// @hydro-local handle_show_toast ok bool bridge.hydro 370 0 0 80 1 2
-					// @hydro-local handle_show_toast have_err bool bridge.hydro 376 0 0 88 1 2
+					// @hydro-local handle_show_toast v u64 bridge.hydro 359 0 0 40 8 2
+					// @hydro-local handle_show_toast have bool bridge.hydro 360 1 4 0 1 6
+					// @hydro-local handle_show_toast p const*u8 bridge.hydro 363 1 4 0 8 6
+					// @hydro-local handle_show_toast l u64 bridge.hydro 363 0 0 48 8 2
+					// @hydro-local handle_show_toast have_ms bool bridge.hydro 367 1 4 0 1 6
+					// @hydro-local handle_show_toast iv i64 bridge.hydro 370 1 4 0 8 6
+					// @hydro-local handle_show_toast ok bool bridge.hydro 370 0 0 56 1 2
+					// @hydro-local handle_show_toast have_err bool bridge.hydro 376 1 4 0 1 6
 					// @hydro-local handle_show_toast p const*u8 bridge.hydro 380 1 1 0 8 6
-					// @hydro-local handle_show_toast l u64 bridge.hydro 380 0 0 96 8 2
+					// @hydro-local handle_show_toast l u64 bridge.hydro 380 1 4 0 8 6
 					// @hydro-local handle_show_toast a1 u64 bridge.hydro 384 1 1 0 8 6
-					// @hydro-local handle_show_toast v u64 bridge.hydro 386 0 0 104 8 2
-					// @hydro-local handle_show_toast have_ms bool bridge.hydro 387 0 0 112 1 2
-					// @hydro-local handle_show_toast iv i64 bridge.hydro 390 0 0 120 8 2
-					// @hydro-local handle_show_toast ok bool bridge.hydro 390 0 0 128 1 2
-					// @hydro-local handle_show_toast have_err bool bridge.hydro 396 0 0 136 1 2
-					// @hydro-local handle_show_toast iv i64 bridge.hydro 400 0 0 144 8 2
-					// @hydro-local handle_show_toast ok bool bridge.hydro 400 1 0 0 1 6
+					// @hydro-local handle_show_toast v u64 bridge.hydro 386 0 0 64 8 2
+					// @hydro-local handle_show_toast have_ms bool bridge.hydro 387 1 4 0 1 6
+					// @hydro-local handle_show_toast iv i64 bridge.hydro 390 1 4 0 8 6
+					// @hydro-local handle_show_toast ok bool bridge.hydro 390 0 0 72 1 2
+					// @hydro-local handle_show_toast have_err bool bridge.hydro 396 1 4 0 1 6
+					// @hydro-local handle_show_toast iv i64 bridge.hydro 400 1 0 0 8 6
+					// @hydro-local handle_show_toast ok bool bridge.hydro 400 1 1 0 1 6
 					// @loc bridge.hydro:350
 					align 4
 					handle_show_toast:
@@ -2391,7 +2386,7 @@ contract _hydro_cb_256
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l7: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l18: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l2: u64, l3: u64, l5: u64, l7: u64, l9: u64, l12: u64, l15: u64, l20: u64, l23: u64), outargs 48, align 16
 								mem64[stack + frame.l0] = a0
 								r_s0 := a1
 								mem64[stack + frame.l2] = a2
@@ -2401,7 +2396,8 @@ contract _hydro_cb_256
 								t0 = 0
 								r_s2 := t0
 								// @loc bridge.hydro:352
-								r_s4 = 0
+								t0 = 0
+								mem64[stack + frame.l5] = t0
 								// @loc bridge.hydro:353
 								r_s3 = 0
 								// @loc bridge.hydro:354
@@ -2439,9 +2435,9 @@ contract _hydro_cb_256
 										end
 										invoke dict_get_k
 										t0 := r0
-										mem64[stack + frame.l10] = t0
+										r_s4 := t0
 										// @loc bridge.hydro:361
-										if t0 ~= 0 then
+										if r_s4 ~= 0 then
 											goto .L49
 										end
 										a0 := r_s0
@@ -2459,20 +2455,20 @@ contract _hydro_cb_256
 										end
 										invoke dict_get_k
 										t0 := r0
-										mem64[stack + frame.l10] = t0
+										r_s4 := t0
 										.L49:
 										// @loc bridge.hydro:362
-										t0 = mem64[stack + frame.l10]
-										if t0 ~= 0 then
+										if r_s4 ~= 0 then
 											// @loc bridge.hydro:363
 											a0 = mem64[stack + frame.l9]
 											invoke val_str
-											mem64[stack + frame.l11] = r0
+											r_s4 := r0
 											mem64[stack + frame.l12] = r1
 											// @loc bridge.hydro:364
-											r_s2 = mem64[stack + frame.l11]
+											r_s2 := r_s4
 											// @loc bridge.hydro:365
-											r_s4 = mem64[stack + frame.l12]
+											t0 = mem64[stack + frame.l12]
+											mem64[stack + frame.l5] = t0
 										end
 										// @loc bridge.hydro:367
 										a0 := r_s0
@@ -2490,9 +2486,9 @@ contract _hydro_cb_256
 										end
 										invoke dict_get_k
 										t0 := r0
-										mem64[stack + frame.l13] = t0
+										r_s4 := t0
 										// @loc bridge.hydro:368
-										if t0 ~= 0 then
+										if r_s4 ~= 0 then
 											goto .L50
 										end
 										a0 := r_s0
@@ -2510,36 +2506,31 @@ contract _hydro_cb_256
 										end
 										invoke dict_get_k
 										t0 := r0
-										mem64[stack + frame.l13] = t0
+										r_s4 := t0
 										.L50:
 										// @loc bridge.hydro:369
-										t0 = mem64[stack + frame.l13]
-										if t0 ~= 0 then
+										if r_s4 ~= 0 then
 											// @loc bridge.hydro:370
 											a0 = mem64[stack + frame.l9]
 											a1 = 0
 											invoke val_int
-											mem64[stack + frame.l14] = r0
+											r_s4 := r0
 											mem64[stack + frame.l15] = r1
 											// @loc bridge.hydro:371
 											t0 := r1
 											if t0 == 0 then
 												goto .L51
 											end
-											t0 = mem64[stack + frame.l14]
-											if t0 <=s 0 then
+											if r_s4 <=s 0 then
 												goto .L51
 											end
 											// @loc bridge.hydro:372
-											t0 = mem64[stack + frame.l14]
-											t1 = 60000
-											if t0 >s t1 then
-												t0 = 60000
-												mem64[stack + frame.l14] = t0
+											t0 = 60000
+											if r_s4 >s t0 then
+												r_s4 = 60000
 											end
 											// @loc bridge.hydro:373
-											t0 = mem64[stack + frame.l14]
-											t0:32 := t0:32
+											t0:32 := r_s4:32
 											r_s3 := t0
 											.L51:
 										end
@@ -2559,9 +2550,9 @@ contract _hydro_cb_256
 										end
 										invoke dict_get_k
 										t0 := r0
-										mem64[stack + frame.l16] = t0
+										r_s4 := t0
 										// @loc bridge.hydro:377
-										if t0 ~= 0 then
+										if r_s4 ~= 0 then
 											goto .L52
 										end
 										a0 := r_s0
@@ -2579,11 +2570,10 @@ contract _hydro_cb_256
 										end
 										invoke dict_get_k
 										t0 := r0
-										mem64[stack + frame.l16] = t0
+										r_s4 := t0
 										.L52:
 										// @loc bridge.hydro:378
-										t0 = mem64[stack + frame.l16]
-										if t0 ~= 0 then
+										if r_s4 ~= 0 then
 											a0 = mem64[stack + frame.l9]
 											invoke val_bool
 											t0 := r0
@@ -2594,11 +2584,12 @@ contract _hydro_cb_256
 										a0 := r_s1
 										invoke val_str
 										r_s1 := r0
-										mem64[stack + frame.l18] = r1
+										r_s4 := r1
 										// @loc bridge.hydro:381
 										r_s2 := r_s1
 										// @loc bridge.hydro:382
-										r_s4 = mem64[stack + frame.l18]
+										t0 := r_s4
+										mem64[stack + frame.l5] = t0
 										// @loc bridge.hydro:383
 										t0 = mem64[stack + frame.l3]
 										if t0 >=u 2 then
@@ -2631,9 +2622,9 @@ contract _hydro_cb_256
 												end
 												invoke dict_get_k
 												t0 := r0
-												mem64[stack + frame.l21] = t0
+												r_s4 := t0
 												// @loc bridge.hydro:388
-												if t0 ~= 0 then
+												if r_s4 ~= 0 then
 													goto .L53
 												end
 												a0 := r_s0
@@ -2651,36 +2642,31 @@ contract _hydro_cb_256
 												end
 												invoke dict_get_k
 												t0 := r0
-												mem64[stack + frame.l21] = t0
+												r_s4 := t0
 												.L53:
 												// @loc bridge.hydro:389
-												t0 = mem64[stack + frame.l21]
-												if t0 ~= 0 then
+												if r_s4 ~= 0 then
 													// @loc bridge.hydro:390
 													a0 = mem64[stack + frame.l20]
 													a1 = 0
 													invoke val_int
-													mem64[stack + frame.l22] = r0
+													r_s4 := r0
 													mem64[stack + frame.l23] = r1
 													// @loc bridge.hydro:391
 													t0 := r1
 													if t0 == 0 then
 														goto .L54
 													end
-													t0 = mem64[stack + frame.l22]
-													if t0 <=s 0 then
+													if r_s4 <=s 0 then
 														goto .L54
 													end
 													// @loc bridge.hydro:392
-													t0 = mem64[stack + frame.l22]
-													t1 = 60000
-													if t0 >s t1 then
-														t0 = 60000
-														mem64[stack + frame.l22] = t0
+													t0 = 60000
+													if r_s4 >s t0 then
+														r_s4 = 60000
 													end
 													// @loc bridge.hydro:393
-													t0 = mem64[stack + frame.l22]
-													t0:32 := t0:32
+													t0:32 := r_s4:32
 													r_s3 := t0
 													.L54:
 												end
@@ -2700,9 +2686,9 @@ contract _hydro_cb_256
 												end
 												invoke dict_get_k
 												t0 := r0
-												mem64[stack + frame.l24] = t0
+												r_s4 := t0
 												// @loc bridge.hydro:397
-												if t0 ~= 0 then
+												if r_s4 ~= 0 then
 													goto .L55
 												end
 												a0 := r_s0
@@ -2720,11 +2706,10 @@ contract _hydro_cb_256
 												end
 												invoke dict_get_k
 												t0 := r0
-												mem64[stack + frame.l24] = t0
+												r_s4 := t0
 												.L55:
 												// @loc bridge.hydro:398
-												t0 = mem64[stack + frame.l24]
-												if t0 ~= 0 then
+												if r_s4 ~= 0 then
 													a0 = mem64[stack + frame.l20]
 													invoke val_bool
 													t0 := r0
@@ -2735,26 +2720,22 @@ contract _hydro_cb_256
 												a0 := r_s1
 												a1 = 0
 												invoke val_int
-												mem64[stack + frame.l25] = r0
-												r_s0 := r1
+												r_s0 := r0
+												r_s1 := r1
 												// @loc bridge.hydro:401
-												if r_s0 == 0 then
+												if r_s1 == 0 then
 													goto .L56
 												end
-												t0 = mem64[stack + frame.l25]
-												if t0 <=s 0 then
+												if r_s0 <=s 0 then
 													goto .L56
 												end
 												// @loc bridge.hydro:402
-												t0 = mem64[stack + frame.l25]
-												t1 = 60000
-												if t0 >s t1 then
-													t0 = 60000
-													mem64[stack + frame.l25] = t0
+												t0 = 60000
+												if r_s0 >s t0 then
+													r_s0 = 60000
 												end
 												// @loc bridge.hydro:403
-												t0 = mem64[stack + frame.l25]
-												t0:32 := t0:32
+												t0:32 := r_s0:32
 												r_s3 := t0
 												.L56:
 											end
@@ -2772,7 +2753,7 @@ contract _hydro_cb_256
 								// @loc bridge.hydro:413
 								a0 = mem64[stack + frame.l0]
 								a1 := r_s2
-								a2 := r_s4
+								a2 = mem64[stack + frame.l5]
 								a3 := r_s3
 								t0 = mem64[stack + frame.l7]
 								if_abi win64_x64
@@ -3097,7 +3078,7 @@ contract _hydro_cb_256
 					// @hydro-local handle_ui_native ch bool bridge.hydro 468 0 0 64 1 2
 					// @hydro-local handle_ui_native ch bool bridge.hydro 473 0 0 72 1 2
 					// @hydro-local handle_ui_native ch bool bridge.hydro 476 0 0 80 1 2
-					// @hydro-local handle_ui_native nbuf [32]u8 bridge.hydro 480 0 0 800 32 2
+					// @hydro-local handle_ui_native nbuf [32]u8 bridge.hydro 480 0 0 832 32 2
 					// @hydro-local handle_ui_native nlen u64 bridge.hydro 481 0 0 88 8 2
 					// @hydro-local handle_ui_native ch bool bridge.hydro 482 0 0 96 1 2
 					// @hydro-local handle_ui_native nid i32 bridge.hydro 493 0 0 104 4 2
@@ -3173,32 +3154,32 @@ contract _hydro_cb_256
 					// @hydro-local handle_ui_native hl u64 bridge.hydro 727 0 0 664 8 2
 					// @hydro-local handle_ui_native bg u32 bridge.hydro 739 0 0 672 4 2
 					// @hydro-local handle_ui_native a0 u64 bridge.hydro 741 0 0 680 8 2
-					// @hydro-local handle_ui_native theme i32 bridge.hydro 757 0 0 688 4 2
-					// @hydro-local handle_ui_native accent i32 bridge.hydro 758 0 0 696 4 2
-					// @hydro-local handle_ui_native scale i32 bridge.hydro 759 0 0 704 4 2
-					// @hydro-local handle_ui_native a0 u64 bridge.hydro 761 1 1 0 8 6
+					// @hydro-local handle_ui_native theme i32 bridge.hydro 757 1 1 0 4 6
+					// @hydro-local handle_ui_native accent i32 bridge.hydro 758 0 0 688 4 2
+					// @hydro-local handle_ui_native scale i32 bridge.hydro 759 0 0 696 4 2
+					// @hydro-local handle_ui_native a0 u64 bridge.hydro 761 0 0 704 8 2
 					// @hydro-local handle_ui_native tv i64 bridge.hydro 763 0 0 712 8 2
-					// @hydro-local handle_ui_native ok_t bool bridge.hydro 763 1 1 0 1 6
-					// @hydro-local handle_ui_native a1 u64 bridge.hydro 768 1 1 0 8 6
-					// @hydro-local handle_ui_native av i64 bridge.hydro 770 0 0 720 8 2
-					// @hydro-local handle_ui_native ok_a bool bridge.hydro 770 1 1 0 1 6
-					// @hydro-local handle_ui_native a2 u64 bridge.hydro 775 1 1 0 8 6
-					// @hydro-local handle_ui_native sv i64 bridge.hydro 777 0 0 728 8 2
-					// @hydro-local handle_ui_native ok_s bool bridge.hydro 777 1 1 0 1 6
-					// @hydro-local handle_ui_native ms i64 bridge.hydro 785 0 0 736 8 2
-					// @hydro-local handle_ui_native mv i64 bridge.hydro 787 0 0 744 8 2
-					// @hydro-local handle_ui_native ok_m bool bridge.hydro 787 1 1 0 1 6
-					// @hydro-local handle_ui_native cb_p const*u8 bridge.hydro 790 1 1 0 8 6
-					// @hydro-local handle_ui_native cb_l u64 bridge.hydro 791 0 0 752 8 2
-					// @hydro-local handle_ui_native p const*u8 bridge.hydro 793 0 0 760 8 2
-					// @hydro-local handle_ui_native l u64 bridge.hydro 793 0 0 768 8 2
+					// @hydro-local handle_ui_native ok_t bool bridge.hydro 763 0 0 720 1 2
+					// @hydro-local handle_ui_native a1 u64 bridge.hydro 768 0 0 728 8 2
+					// @hydro-local handle_ui_native av i64 bridge.hydro 770 0 0 736 8 2
+					// @hydro-local handle_ui_native ok_a bool bridge.hydro 770 0 0 744 1 2
+					// @hydro-local handle_ui_native a2 u64 bridge.hydro 775 0 0 752 8 2
+					// @hydro-local handle_ui_native sv i64 bridge.hydro 777 0 0 760 8 2
+					// @hydro-local handle_ui_native ok_s bool bridge.hydro 777 0 0 768 1 2
+					// @hydro-local handle_ui_native ms i64 bridge.hydro 785 1 1 0 8 6
+					// @hydro-local handle_ui_native mv i64 bridge.hydro 787 0 0 776 8 2
+					// @hydro-local handle_ui_native ok_m bool bridge.hydro 787 0 0 784 1 2
+					// @hydro-local handle_ui_native cb_p const*u8 bridge.hydro 790 0 0 792 8 2
+					// @hydro-local handle_ui_native cb_l u64 bridge.hydro 791 0 0 800 8 2
+					// @hydro-local handle_ui_native p const*u8 bridge.hydro 793 0 0 808 8 2
+					// @hydro-local handle_ui_native l u64 bridge.hydro 793 0 0 816 8 2
 					// @hydro-local handle_ui_native cp const*u8 bridge.hydro 806 1 1 0 8 6
-					// @hydro-local handle_ui_native cl u64 bridge.hydro 806 0 0 776 8 2
+					// @hydro-local handle_ui_native cl u64 bridge.hydro 806 0 0 824 8 2
 					// @hydro-local handle_ui_native s *ccore.PyStr bridge.hydro 816 1 1 0 8 6
-					// @hydro-local handle_ui_native wv i64 bridge.hydro 822 0 0 784 8 2
-					// @hydro-local handle_ui_native ok_w bool bridge.hydro 822 1 0 0 1 6
-					// @hydro-local handle_ui_native hv i64 bridge.hydro 823 0 0 792 8 2
-					// @hydro-local handle_ui_native ok_h bool bridge.hydro 823 1 1 0 1 6
+					// @hydro-local handle_ui_native wv i64 bridge.hydro 822 1 0 0 8 6
+					// @hydro-local handle_ui_native ok_w bool bridge.hydro 822 1 4 0 1 6
+					// @hydro-local handle_ui_native hv i64 bridge.hydro 823 1 1 0 8 6
+					// @hydro-local handle_ui_native ok_h bool bridge.hydro 823 1 3 0 1 6
 					// @loc bridge.hydro:456
 					align 4
 					handle_ui_native:
@@ -3214,7 +3195,7 @@ contract _hydro_cb_256
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l90: u64, l91: u64, l92: u64, l94: u64, l97: u64, l100: u64, l102: u64, l103: u64, l106: u64, l107: u64, l108: u64, l110: u64, l112: u64, l114: u64, l14: u8[32]), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, l49: u64, l50: u64, l51: u64, l52: u64, l53: u64, l54: u64, l55: u64, l56: u64, l57: u64, l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u64, l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u64, l73: u64, l74: u64, l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u64, l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u64, l89: u64, l91: u64, l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u64, l101: u64, l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l110: u64, l14: u8[32]), outargs 48, align 16
 								t0:32 := t0:32
 								r_s0 := t0
 								r_s2 := a0
@@ -4856,8 +4837,7 @@ contract _hydro_cb_256
 																									t0 = 32786
 																									if r_s4 == t0 then
 																										// @loc bridge.hydro:757
-																										movi @t0, 18446744073709551615
-																										mem64[stack + frame.l90] = t0
+																										movi @r_s1, 18446744073709551615
 																										// @loc bridge.hydro:758
 																										movi @t0, 18446744073709551615
 																										mem64[stack + frame.l91] = t0
@@ -4868,25 +4848,26 @@ contract _hydro_cb_256
 																										if r_s0 >=u 1 then
 																											// @loc bridge.hydro:761
 																											t0 = mem64[r_s3]
-																											r_s1 := t0
+																											mem64[stack + frame.l93] = t0
 																											// @loc bridge.hydro:762
-																											a0 := r_s1
+																											a0 := t0
 																											invoke ccore.val_is_none
 																											t0 := r0
 																											if t0 ~= 0 then
 																												goto .L112
 																											end
 																											// @loc bridge.hydro:763
-																											a0 := r_s1
+																											a0 = mem64[stack + frame.l93]
 																											movi @a1, 18446744073709551615
 																											invoke val_int
 																											mem64[stack + frame.l94] = r0
-																											r_s1 := r1
+																											mem64[stack + frame.l95] = r1
 																											// @loc bridge.hydro:764
-																											if r_s1 ~= 0 then
+																											t0 := r1
+																											if t0 ~= 0 then
 																												t0 = mem64[stack + frame.l94]
 																												t0 = sext32(t0)
-																												mem64[stack + frame.l90] = t0
+																												r_s1 := t0
 																											end
 																											.L112:
 																										end
@@ -4894,22 +4875,23 @@ contract _hydro_cb_256
 																										if r_s0 >=u 2 then
 																											// @loc bridge.hydro:768
 																											t0 = mem64[r_s3 + 8]
-																											r_s1 := t0
+																											mem64[stack + frame.l96] = t0
 																											// @loc bridge.hydro:769
-																											a0 := r_s1
+																											a0 := t0
 																											invoke ccore.val_is_none
 																											t0 := r0
 																											if t0 ~= 0 then
 																												goto .L113
 																											end
 																											// @loc bridge.hydro:770
-																											a0 := r_s1
+																											a0 = mem64[stack + frame.l96]
 																											movi @a1, 18446744073709551615
 																											invoke val_int
 																											mem64[stack + frame.l97] = r0
-																											r_s1 := r1
+																											mem64[stack + frame.l98] = r1
 																											// @loc bridge.hydro:771
-																											if r_s1 ~= 0 then
+																											t0 := r1
+																											if t0 ~= 0 then
 																												t0 = mem64[stack + frame.l97]
 																												t0 = sext32(t0)
 																												mem64[stack + frame.l91] = t0
@@ -4920,22 +4902,23 @@ contract _hydro_cb_256
 																										if r_s0 >=u 3 then
 																											// @loc bridge.hydro:775
 																											t0 = mem64[r_s3 + 16]
-																											r_s1 := t0
+																											mem64[stack + frame.l99] = t0
 																											// @loc bridge.hydro:776
-																											a0 := r_s1
+																											a0 := t0
 																											invoke ccore.val_is_none
 																											t0 := r0
 																											if t0 ~= 0 then
 																												goto .L114
 																											end
 																											// @loc bridge.hydro:777
-																											a0 := r_s1
+																											a0 = mem64[stack + frame.l99]
 																											a1 = 0
 																											invoke val_int
 																											mem64[stack + frame.l100] = r0
-																											r_s1 := r1
+																											mem64[stack + frame.l101] = r1
 																											// @loc bridge.hydro:778
-																											if r_s1 ~= 0 then
+																											t0 := r1
+																											if t0 ~= 0 then
 																												t0 = mem64[stack + frame.l100]
 																												t0 = sext32(t0)
 																												mem64[stack + frame.l92] = t0
@@ -4944,7 +4927,7 @@ contract _hydro_cb_256
 																										end
 																										// @loc bridge.hydro:781
 																										a0 := r_s2
-																										a1 = mem64[stack + frame.l90]
+																										a1 := r_s1
 																										a2 = mem64[stack + frame.l91]
 																										a3 = mem64[stack + frame.l92]
 																										invoke score.set_appearance
@@ -4957,8 +4940,7 @@ contract _hydro_cb_256
 																										t0 = 32787
 																										if r_s4 == t0 then
 																											// @loc bridge.hydro:785
-																											t0 = 0
-																											mem64[stack + frame.l102] = t0
+																											r_s1 = 0
 																											// @loc bridge.hydro:786
 																											if r_s0 >=u 1 then
 																												// @loc bridge.hydro:787
@@ -4967,16 +4949,16 @@ contract _hydro_cb_256
 																												a1 = 0
 																												invoke val_int
 																												mem64[stack + frame.l103] = r0
-																												r_s1 := r1
+																												mem64[stack + frame.l104] = r1
 																												// @loc bridge.hydro:788
-																												if r_s1 ~= 0 then
-																													t0 = mem64[stack + frame.l103]
-																													mem64[stack + frame.l102] = t0
+																												t0 := r1
+																												if t0 ~= 0 then
+																													r_s1 = mem64[stack + frame.l103]
 																												end
 																											end
 																											// @loc bridge.hydro:790
 																											t0 = 0
-																											r_s1 := t0
+																											mem64[stack + frame.l105] = t0
 																											// @loc bridge.hydro:791
 																											t0 = 0
 																											mem64[stack + frame.l106] = t0
@@ -4990,15 +4972,16 @@ contract _hydro_cb_256
 																												mem64[stack + frame.l107] = r0
 																												mem64[stack + frame.l108] = r1
 																												// @loc bridge.hydro:794
-																												r_s1 = mem64[stack + frame.l107]
+																												t0 = mem64[stack + frame.l107]
+																												mem64[stack + frame.l105] = t0
 																												// @loc bridge.hydro:795
 																												t0 = mem64[stack + frame.l108]
 																												mem64[stack + frame.l106] = t0
 																											end
 																											// @loc bridge.hydro:797
 																											a0 := r_s2
-																											a1 = mem64[stack + frame.l102]
-																											a2 := r_s1
+																											a1 := r_s1
+																											a2 = mem64[stack + frame.l105]
 																											a3 = mem64[stack + frame.l106]
 																											invoke score.set_interval
 																											// @loc bridge.hydro:798
@@ -5108,51 +5091,43 @@ contract _hydro_cb_256
 																															a0 := t0
 																															a1 = 0
 																															invoke val_int
-																															mem64[stack + frame.l112] = r0
-																															r_s0 := r1
+																															r_s0 := r0
+																															r_s4 := r1
 																															// @loc bridge.hydro:823
 																															t0 = mem64[r_s3 + 8]
 																															a0 := t0
 																															a1 = 0
 																															invoke val_int
-																															mem64[stack + frame.l114] = r0
-																															r_s1 := r1
+																															r_s1 := r0
+																															r_s3 := r1
 																															// @loc bridge.hydro:824
-																															if r_s0 == 0 then
+																															if r_s4 == 0 then
 																																goto .L115
 																															end
-																															if r_s1 == 0 then
+																															if r_s3 == 0 then
 																																goto .L115
 																															end
-																															t0 = mem64[stack + frame.l112]
-																															if t0 <=s 0 then
+																															if r_s0 <=s 0 then
 																																goto .L115
 																															end
-																															t0 = mem64[stack + frame.l114]
-																															if t0 <=s 0 then
+																															if r_s1 <=s 0 then
 																																goto .L115
 																															end
 																															// @loc bridge.hydro:825
-																															t0 = mem64[stack + frame.l112]
-																															t1 = 65535
-																															if t0 >s t1 then
-																																t0 = 65535
-																																mem64[stack + frame.l112] = t0
+																															t0 = 65535
+																															if r_s0 >s t0 then
+																																r_s0 = 65535
 																															end
 																															// @loc bridge.hydro:826
-																															t0 = mem64[stack + frame.l114]
-																															t1 = 65535
-																															if t0 >s t1 then
-																																t0 = 65535
-																																mem64[stack + frame.l114] = t0
+																															t0 = 65535
+																															if r_s1 >s t0 then
+																																r_s1 = 65535
 																															end
 																															// @loc bridge.hydro:827
-																															t0 = mem64[stack + frame.l112]
-																															t0:32 := t0:32
+																															t0 := r_s0
 																															mem32[r_s2 + 36] = t0
 																															// @loc bridge.hydro:828
-																															t0 = mem64[stack + frame.l114]
-																															t0:32 := t0:32
+																															t0 := r_s1
 																															mem32[r_s2 + 40] = t0
 																															// @loc bridge.hydro:829
 																															t0 = mem32[r_s2 + 32]
@@ -5350,22 +5325,22 @@ contract _hydro_cb_256
 						byte "tag", 0
 					end
 					// @hydro-provenance v1
-					// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
+					// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
 					// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=d737f5a773d09cb319aa480f1ec0ae4e2ed08ff09d18a620f200eb30d71f3eda
-					// @hydro-input kind=asm path=chai/bigint.asm ver=1.0.0 blake3=c94505e7f7106445423abd8cb59b217a0b3c7808c4b3386bb52775829d72e87b
-					// @hydro-input kind=asm path=chai/cbc.asm ver=1.0.0 blake3=ef115a5382cc60681aaac6a46cdf444d7f5f5ed448384618ce12b9ab18ee770f
-					// @hydro-input kind=asm path=chai/comp.asm ver=1.0.0 blake3=03e0db27e546e6ba57bac62fc7d660618ec723e391ba4c4dcc95443edcac13d2
-					// @hydro-input kind=asm path=chai/core.asm ver=1.0.0 blake3=b8a461a8d5aa2e56b2d384166e66f534a4f406d48e0a4a3c022c896d3a3df63d
-					// @hydro-input kind=asm path=chai/jit_a64.asm ver=1.0.0 blake3=128a361145b7c82ed80f62767ee6f0bc0bbb4a8fff6412b5cdd14aa782768708
+					// @hydro-input kind=asm path=chai/bigint.asm ver=1.0.0 blake3=ce5021abd11bb1a758ec235db8a7a9048eb7dc9645d6730682a8c825c0d5f3ce
+					// @hydro-input kind=asm path=chai/cbc.asm ver=1.0.0 blake3=491e1f9f9c630347d280e7ca46bbb2c5896579529eaa7fc5cdd1824095da6767
+					// @hydro-input kind=asm path=chai/comp.asm ver=1.0.0 blake3=ba20a659862d8332297b6d1499dd4dc1822b9f18f718f2cf1fd2ee372ef3e91a
+					// @hydro-input kind=asm path=chai/core.asm ver=1.0.0 blake3=11b90e577947ae09b665831bac5d0fc6e06b0dc6501b171f65c4df06c81c8ae6
+					// @hydro-input kind=asm path=chai/jit_a64.asm ver=1.0.0 blake3=5c5a091ba0a62b371f0a8424455153e2bd5feec6d82ec6fd45804bac5e661761
 					// @hydro-input kind=asm path=chai/jit_rt.asm ver=1.0.0 blake3=68610e392a3af1a3b6667de327412f181a51de25dcf76c785a2ad7f53500c1a7
-					// @hydro-input kind=asm path=chai/jit_x64.asm ver=1.0.0 blake3=c0f69b7d5ea778af6d7119fe1b3ff2a56e2f387a5b4fb9759c1c734fa4161609
-					// @hydro-input kind=asm path=chai/lexer.asm ver=1.0.0 blake3=94d4d6ac13a358711f43ecfb7c7e21ef29c2f30769286012ef032687755a9d69
+					// @hydro-input kind=asm path=chai/jit_x64.asm ver=1.0.0 blake3=ae2ff8f3c4c5ea532c92848f9832913d5c8f4acff6c83722099c8cb2aa9c3a0e
+					// @hydro-input kind=asm path=chai/lexer.asm ver=1.0.0 blake3=cec64573ecc0670815064bd5036ebe7f960e28efcae7b7a47e65d9b1c39a0d77
 					// @hydro-input kind=asm path=chai/lib.asm ver=1.0.0 blake3=988930182f2d5ca9b7f7db02d66832d57e3ceb911dc539496a08d6c2c7ef8392
-					// @hydro-input kind=asm path=chai/parser.asm ver=1.0.0 blake3=8f60af5af449238d0123ceaa87001d38252ccc2503b7bb3709cf49faddc43e08
-					// @hydro-input kind=asm path=chai/re_vm.asm ver=1.0.0 blake3=3a69874db5554ea3b37d6d1fdcef2a97b6dea7f52dcd35c8056bc517b9634fd2
-					// @hydro-input kind=asm path=chai/rt.asm ver=1.0.0 blake3=6503357842400200dc1a23d4896d18c58752789a69f05cfb872428d4b0be0dda
-					// @hydro-input kind=asm path=chai/stdlib.asm ver=1.0.0 blake3=ac6e43e0499270dae543769806b333c311144b8a7f9031ae55121dd3df1e2a21
-					// @hydro-input kind=asm path=chai/vm.asm ver=1.0.0 blake3=b141b28726bc9515406b8b243448c9f74cb3594de45aa1cde1deca195a795ef2
+					// @hydro-input kind=asm path=chai/parser.asm ver=1.0.0 blake3=f7aa5b1cf8a71b537ae8a948e9e83ea63c76382471100fa54d4b3db68022af39
+					// @hydro-input kind=asm path=chai/re_vm.asm ver=1.0.0 blake3=c0c1c617cf85b9995cfe1f6243897581a607183e35eff4cc1e2ef1dc5427ed9d
+					// @hydro-input kind=asm path=chai/rt.asm ver=1.0.0 blake3=90bec20622536126b345a26b594d4647408078ce7c8e16a7b8e126d2bb1d8b05
+					// @hydro-input kind=asm path=chai/stdlib.asm ver=1.0.0 blake3=51edfb2e688c9a5e3e5701e0728465cdb8e5a1055fe0bd80f84ba9cd376e848f
+					// @hydro-input kind=asm path=chai/vm.asm ver=1.0.0 blake3=a4be2dc54734b6558e9c399cf0aef98a50bfc23518d2cebe933979ba7ecd354a
 					// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=b97ee1213bc498c4c23136b9e170f3d71b31696baffd836fc28b367973c0e246
 					// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=e60279932381d89ff7b3caca7b7ad8fa8cc269ddb9381c31bfc7e2c6a3632667
 					// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1bfd0641156ae96aee1dd56986e1fee3cf622616b393d3097b681a02e5a18051
@@ -5373,10 +5348,10 @@ contract _hydro_cb_256
 					// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=e0c9ff1c2f4627dc367758f66b3c36960c72c76446caf3ca4d3e2ff67ef3e21d
 					// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=cdb05f37589a4132739a7e268f523a0ca88b91b00bd36793dfa72e479f801b06
 					// @hydro-input kind=hydro path=script/bridge_core.hydro ver=1.0.0 blake3=114fc1a61484195f73ecf1283043fd057f970836e62e8ded6ad902bf32ea5c91
-					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=6980e7f195e9b8b112287879b2592786d4c7957445830615ffcb04f8e733b246
-					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=e2f96b74f91092632d74929a7c6d37362a1155814cb44423aa49f5048cf792e6
+					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=86d254733fd9fb5d6f6b08e6a0a598ee9222301ea6b77557586b02518a0f242e
+					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=711d68858fc723053fc0b9b9aebff073a81d779bde75819981264e9e84dc57d7
 					// @hydro-input kind=asm path=std/compress/bzip2.asm ver=1.0.0 blake3=b94abe763035d9b662a0a4fe93cf785816632d59ede46923d76fe248d61a6d17
-					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
+					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 					// @hydro-input kind=asm path=std/compress/gzip.asm ver=1.0.0 blake3=b462ee6eb53c7c8de750a007a5f2865eb1015e5b783234ab4ac66d02f1e29751
 					// @hydro-input kind=asm path=std/compress/lzma.asm ver=1.0.0 blake3=8f4882a68c4cb267ae8e23499d74ad26e75ed9130f2f1e3a741ba840f7185cc2
 					// @hydro-input kind=asm path=std/crypto/blake2b.asm ver=1.0.0 blake3=f937b8efe25ce5a8294abd863f91071d134a1d04625baac9fa76ea38f37f2325
@@ -5386,20 +5361,21 @@ contract _hydro_cb_256
 					// @hydro-input kind=asm path=std/crypto/sha3.asm ver=1.0.0 blake3=19a3e2275e8e1b5c8caa03bd675eae60592fb3967127b31a3e8744f43683cb70
 					// @hydro-input kind=asm path=std/crypto/sha512.asm ver=1.0.0 blake3=c330a69d81b069af0367621f562405ec0e1b448fa3900d9c79128f11428eb8df
 					// @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
+					// @hydro-input kind=asm path=std/draw2d/pixel.asm ver=1.0.0 blake3=7874abee5f890481c36a8ca138422b6f9c307d8f1dd1f7668e3877e108184977
 					// @hydro-input kind=asm path=std/enc/bitstream.asm ver=1.0.0 blake3=b6945f71c0425c968f83224cd36f401854c7e1963e7e523271daba0a144d88c8
 					// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
 					// @hydro-input kind=asm path=std/enc/range_coder.asm ver=1.0.0 blake3=12e13adea2179fd1fbf2246988aab5e101348df1b8ccc77a533646e07b48e233
 					// @hydro-input kind=asm path=std/enc/transforms.asm ver=1.0.0 blake3=3e10f33af91c082214850e82d458cdfcc40280fb888775eb8b40cf9f07e1f057
-					// @hydro-input kind=asm path=std/fmt_float.asm ver=1.0.0 blake3=8042697b58ad273cf06625f996fb4850c51b6133685aad3e72cc2bad539e3488
+					// @hydro-input kind=asm path=std/fmt_float.asm ver=1.0.0 blake3=2b19f21796768dc2b4f7faadbc31bcbe71780c3447155610fc99af7378605c03
 					// @hydro-input kind=asm path=std/hash/crc.asm ver=1.0.0 blake3=5a46529a76b6cde3cb66b8dfe018955c23b66aafc433ec26af57e093f5e3b414
 					// @hydro-input kind=asm path=std/hash/crc32.asm ver=1.0.0 blake3=9e829757f1fc11ff3bb7944b7e18e9e03d066ee8b7d8e1c5227f49e037f53cc0
-					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=8a624bcef240167076c4d350069dab2fda68754c13073379ce302e8634f2e0e6
+					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=19ed6c3384c617e10a8d4b7a5ff91ae6890e813b57be98a52ba3b60a1e1032d7
 					// @hydro-input kind=asm path=std/image/types.asm ver=1.0.0 blake3=81bd920907196ee667f4ebd64a08385c5d1d0c1c2280418320d532c9537790c4
-					// @hydro-input kind=asm path=std/math/float64.asm ver=1.0.0 blake3=49fa3d7bd6488ed9df8b2ce6c99968c867ccd0e7420eacc17045f9cabb08ba54
+					// @hydro-input kind=asm path=std/math/float64.asm ver=1.0.0 blake3=157362031564c263410e824d49d6a0f003ee96688811a618846200cf83c8debf
 					// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=5a82bf84b14c900aecec743e46b8a9cf58a0318cb3b6fdd513a0432d87a2f337
-					// @hydro-input kind=asm path=std/scan.asm ver=1.0.0 blake3=d0f8a949371ca8801df1ef57c83b6909804bb6a20af8ff8fbd45a0f0cc568267
-					// @hydro-input kind=asm path=std/unicode.asm ver=1.0.0 blake3=a3d68e8a048cc7f293f61e4850a69bfb05ca96e76573c6707c16efb4993624e9
+					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
+					// @hydro-input kind=asm path=std/scan.asm ver=1.0.0 blake3=d0e5036b765aad2a6d67d99221813a36ceb1e6c11c07b70ca31f8ef6f4810624
+					// @hydro-input kind=asm path=std/unicode.asm ver=1.0.0 blake3=eb02c1d1e09db7491a9c10061f818459c4021abc285e034517ba2883ec73e821
 					// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
 					// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=0a97483a8743d778b310808e65020619ba440f4d0d57efa1467f0f0d7ee0954b
 					// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=1ac209d3c29d92ec49e8ec1d885e1b0979fd137502a9840592185357884a0576
@@ -5409,6 +5385,6 @@ contract _hydro_cb_256
 					// @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 					// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=33ced390d61bbbd0b7bdcd77c2334f5277ae196ebfa3baaec3e7b5022ca111a9
 					// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=48768edb2ad6d6a42736d98f9268b47fa085e724b2bc1ed49d9dd395e55144d7
-					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=83a9cd59bf93c98aaed367420cda7de8810ad53f85dfbc6fe1a528649f39dfe0
+					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=eb0c52da1679aa8caaeea7fb7c553f89880082d02336cac7d11424d632317126
 					// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=7375e1dea501aee1d1b0384f7d7a2f73798f9dc8d565690ae80cb4d48e75daf9
 					// @hydro-provenance-end

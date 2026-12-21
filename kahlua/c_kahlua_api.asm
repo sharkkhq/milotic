@@ -806,9 +806,9 @@ contract _hydro_cb_268
 					// @hydro-local kahlua_dispatch_entry nargs u32 c_kahlua_api.hydro 108 1 3 0 4 7
 					// @hydro-local kahlua_dispatch_entry kctx *MiloticKahluaCtx c_kahlua_api.hydro 110 1 0 0 8 6
 					// @hydro-local kahlua_dispatch_entry fsvc const*font.Service c_kahlua_api.hydro 113 1 4 0 8 6
-					// @hydro-local kahlua_dispatch_entry nret i64 c_kahlua_api.hydro 117 0 0 0 8 2
-					// @hydro-local kahlua_dispatch_entry handled bool c_kahlua_api.hydro 117 1 4 0 1 6
-					// @hydro-local kahlua_dispatch_entry cnret i64 c_kahlua_api.hydro 124 0 0 8 8 2
+					// @hydro-local kahlua_dispatch_entry nret i64 c_kahlua_api.hydro 117 1 4 0 8 6
+					// @hydro-local kahlua_dispatch_entry handled bool c_kahlua_api.hydro 117 0 0 0 1 2
+					// @hydro-local kahlua_dispatch_entry cnret i64 c_kahlua_api.hydro 124 1 1 0 8 6
 					// @loc c_kahlua_api.hydro:108
 					align 4
 					kahlua_dispatch_entry:
@@ -817,7 +817,7 @@ contract _hydro_cb_268
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l7: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l6: u64), outargs 48, align 16
 								r_s1 := a0
 								r_s2:32 := a1:32
 								r_s3:32 := a2:32
@@ -864,16 +864,16 @@ contract _hydro_cb_268
 									mov x4, @t0
 								end
 								invoke bridge.handle_ui_native
-								mem64[stack + frame.l5] = r0
-								r_s4 := r1
+								r_s4 := r0
+								mem64[stack + frame.l6] = r1
 								// @loc c_kahlua_api.hydro:118
-								if r_s4 ~= 0 then
+								t0 := r1
+								if t0 ~= 0 then
 									// @loc c_kahlua_api.hydro:119
 									a0 := r_s0
 									invoke sync_bridge_to_ui
 									// @loc c_kahlua_api.hydro:120
-									t0 = mem64[stack + frame.l5]
-									r0 := t0
+									r0 := r_s4
 									goto .L8
 								end
 								// @loc c_kahlua_api.hydro:123
@@ -887,13 +887,12 @@ contract _hydro_cb_268
 									a3 := r_s3
 									invoke krt.rt_host_call
 									t0 := r0
-									mem64[stack + frame.l7] = t0
+									r_s1 := t0
 									// @loc c_kahlua_api.hydro:125
 									a0 := r_s0
 									invoke sync_bridge_to_ui
 									// @loc c_kahlua_api.hydro:126
-									t0 = mem64[stack + frame.l7]
-									r0 := t0
+									r0 := r_s1
 									goto .L8
 								end
 								// @loc c_kahlua_api.hydro:128
@@ -1437,13 +1436,13 @@ contract _hydro_cb_268
 						end
 
 					// @hydro-local milotic_kahlua_load_kbc1 kctx *MiloticKahluaCtx c_kahlua_api.hydro 233 1 0 0 8 7
-					// @hydro-local milotic_kahlua_load_kbc1 kbc_ptr const*u8 c_kahlua_api.hydro 233 1 2 0 8 7
+					// @hydro-local milotic_kahlua_load_kbc1 kbc_ptr const*u8 c_kahlua_api.hydro 233 1 1 0 8 7
 					// @hydro-local milotic_kahlua_load_kbc1 kbc_len u64 c_kahlua_api.hydro 233 1 3 0 8 7
-					// @hydro-local milotic_kahlua_load_kbc1 fuel u64 c_kahlua_api.hydro 233 1 1 0 8 7
-					// @hydro-local milotic_kahlua_load_kbc1 f u64 c_kahlua_api.hydro 238 1 1 0 8 6
-					// @hydro-local milotic_kahlua_load_kbc1 fn_val [16]u8 c_kahlua_api.hydro 243 0 0 16 16 2
-					// @hydro-local milotic_kahlua_load_kbc1 err i32 c_kahlua_api.hydro 245 0 0 8 4 2
-					// @hydro-local milotic_kahlua_load_kbc1 out_l u64 c_kahlua_api.hydro 249 1 1 0 8 6
+					// @hydro-local milotic_kahlua_load_kbc1 fuel u64 c_kahlua_api.hydro 233 1 2 0 8 7
+					// @hydro-local milotic_kahlua_load_kbc1 f u64 c_kahlua_api.hydro 238 1 2 0 8 6
+					// @hydro-local milotic_kahlua_load_kbc1 fn_val [16]u8 c_kahlua_api.hydro 243 0 0 8 16 2
+					// @hydro-local milotic_kahlua_load_kbc1 err i32 c_kahlua_api.hydro 245 1 1 0 4 6
+					// @hydro-local milotic_kahlua_load_kbc1 out_l u64 c_kahlua_api.hydro 249 1 2 0 8 6
 					// @loc c_kahlua_api.hydro:233
 					align 4
 					milotic_kahlua_load_kbc1:
@@ -1452,17 +1451,17 @@ contract _hydro_cb_268
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l6: u64, l5: u8[16]), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l5: u8[16]), outargs 48, align 16
 								r_s0 := a0
-								r_s2 := a1
+								r_s1 := a1
 								r_s3 := a2
-								r_s1 := a3
+								r_s2 := a3
 								// @loc c_kahlua_api.hydro:234
 								t0 := r_s0
 								if t0 == 0 then
 									goto .L23
 								end
-								t0 := r_s2
+								t0 := r_s1
 								if t0 == 0 then
 									goto .L23
 								end
@@ -1484,9 +1483,9 @@ contract _hydro_cb_268
 								end
 								// @loc c_kahlua_api.hydro:238
 								// @loc c_kahlua_api.hydro:239
-								if r_s1 == 0 then
+								if r_s2 == 0 then
 									t0 = mem64[r_s0 + 2672]
-									r_s1 := t0
+									r_s2 := t0
 								end
 								// @loc c_kahlua_api.hydro:241
 								t0 = 1
@@ -1518,7 +1517,7 @@ contract _hydro_cb_268
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								a0 := t0
-								a1 := r_s2
+								a1 := r_s1
 								a2 := r_s3
 								addr_stack @t0, frame.l5
 								mem64[stack + frame.e0] = t0
@@ -1529,9 +1528,9 @@ contract _hydro_cb_268
 								invoke klua.kahlua_load_kbc1
 								t0 := r0
 								t0 = sext32(t0)
-								mem64[stack + frame.l6] = t0
+								r_s1 := t0
 								// @loc c_kahlua_api.hydro:246
-								if t0 == 0 then
+								if r_s1 == 0 then
 									// @loc c_kahlua_api.hydro:247
 									t0 := r_s0
 									mem64[stack + frame.e0] = t0
@@ -1548,7 +1547,7 @@ contract _hydro_cb_268
 									t0 = 0
 									a2 := t0
 									a3 = 0
-									t0 := r_s1
+									t0 := r_s2
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -1559,7 +1558,7 @@ contract _hydro_cb_268
 									invoke klua.kahlua_call_val
 									t0 := r0
 									t0 = sext32(t0)
-									mem64[stack + frame.l6] = t0
+									r_s1 := t0
 								end
 								// @loc c_kahlua_api.hydro:249
 								t0 := r_s0
@@ -1570,22 +1569,20 @@ contract _hydro_cb_268
 								a0 := t0
 								invoke klua.kahlua_get_out_len
 								t0 := r0
-								r_s1 := t0
+								r_s2 := t0
 								// @loc c_kahlua_api.hydro:250
 								t0 = 0
 								mem8[r_s0 + 2704] = t0
 								// @loc c_kahlua_api.hydro:251
-								t0:32 := r_s1:32
+								t0 := r_s2
 								mem32[r_s0 + 2708] = t0
 								// @loc c_kahlua_api.hydro:252
-								t0 = mem64[stack + frame.l6]
+								t0 := r_s1
 								t0 &= 255
 								t0 = sext32(t0)
-								t0 = zext8(t0)
 								mem8[r_s0 + 2705] = t0
 								// @loc c_kahlua_api.hydro:253
-								t0 = mem64[stack + frame.l6]
-								if t0 ~= 0 then
+								if r_s1 ~= 0 then
 									// @loc c_kahlua_api.hydro:254
 									t0 := r_s0
 									t0 += 256
@@ -1597,16 +1594,15 @@ contract _hydro_cb_268
 									t1 = mem64[stack + frame.e0]
 									t0 += t1
 									a1 := t0
-									a2 := r_s1
-									a3 = mem64[stack + frame.l6]
+									a2 := r_s2
+									a3 := r_s1
 									invoke bridge.show_eval_error
 								end
 								// @loc c_kahlua_api.hydro:256
 								a0 := r_s0
 								invoke sync_bridge_to_ui
 								// @loc c_kahlua_api.hydro:257
-								t0 = mem64[stack + frame.l6]
-								r0 := t0
+								r0 := r_s1
 								.L21:
 							end
 							ret
@@ -1618,8 +1614,8 @@ contract _hydro_cb_268
 					// @hydro-local milotic_kahlua_eval fuel u64 c_kahlua_api.hydro 260 1 4 0 8 7
 					// @hydro-local milotic_kahlua_eval slen u64 c_kahlua_api.hydro 265 1 3 0 8 6
 					// @hydro-local milotic_kahlua_eval f u64 c_kahlua_api.hydro 267 1 2 0 8 6
-					// @hydro-local milotic_kahlua_eval out_l u64 c_kahlua_api.hydro 272 1 1 0 8 6
-					// @hydro-local milotic_kahlua_eval err i32 c_kahlua_api.hydro 272 0 0 8 4 2
+					// @hydro-local milotic_kahlua_eval out_l u64 c_kahlua_api.hydro 272 1 2 0 8 6
+					// @hydro-local milotic_kahlua_eval err i32 c_kahlua_api.hydro 272 1 1 0 4 6
 					// @loc c_kahlua_api.hydro:260
 					align 4
 					milotic_kahlua_eval:
@@ -1628,7 +1624,7 @@ contract _hydro_cb_268
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l7: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
 								r_s0 := a0
 								r_s1 := a1
 								r_s2 := a2
@@ -1720,25 +1716,23 @@ contract _hydro_cb_268
 									mov x5, @t0
 								end
 								invoke klua.kahlua_eval
-								r_s1 := r0
+								r_s2 := r0
 								t0 := r1
 								t0 = sext32(t0)
-								mem64[stack + frame.l7] = t0
+								r_s1 := t0
 								// @loc c_kahlua_api.hydro:273
 								t0 = 0
 								mem8[r_s0 + 2704] = t0
 								// @loc c_kahlua_api.hydro:274
-								t0:32 := r_s1:32
+								t0 := r_s2
 								mem32[r_s0 + 2708] = t0
 								// @loc c_kahlua_api.hydro:275
-								t0 = mem64[stack + frame.l7]
+								t0 := r_s1
 								t0 &= 255
 								t0 = sext32(t0)
-								t0 = zext8(t0)
 								mem8[r_s0 + 2705] = t0
 								// @loc c_kahlua_api.hydro:276
-								t0 = mem64[stack + frame.l7]
-								if t0 ~= 0 then
+								if r_s1 ~= 0 then
 									// @loc c_kahlua_api.hydro:277
 									t0 := r_s0
 									t0 += 256
@@ -1750,16 +1744,15 @@ contract _hydro_cb_268
 									t1 = mem64[stack + frame.e0]
 									t0 += t1
 									a1 := t0
-									a2 := r_s1
-									a3 = mem64[stack + frame.l7]
+									a2 := r_s2
+									a3 := r_s1
 									invoke bridge.show_eval_error
 								end
 								// @loc c_kahlua_api.hydro:279
 								a0 := r_s0
 								invoke sync_bridge_to_ui
 								// @loc c_kahlua_api.hydro:280
-								t0 = mem64[stack + frame.l7]
-								r0 := t0
+								r0 := r_s1
 								.L24:
 							end
 							ret
@@ -1915,8 +1908,8 @@ contract _hydro_cb_268
 					// @hydro-local invoke_global_fn fn_val const*u8 c_kahlua_api.hydro 302 1 1 0 8 7
 					// @hydro-local invoke_global_fn args const*u8 c_kahlua_api.hydro 302 1 2 0 8 7
 					// @hydro-local invoke_global_fn nargs u32 c_kahlua_api.hydro 302 1 3 0 4 7
-					// @hydro-local invoke_global_fn err i32 c_kahlua_api.hydro 309 0 0 8 4 2
-					// @hydro-local invoke_global_fn out_l u64 c_kahlua_api.hydro 311 1 1 0 8 6
+					// @hydro-local invoke_global_fn err i32 c_kahlua_api.hydro 309 1 1 0 4 6
+					// @hydro-local invoke_global_fn out_l u64 c_kahlua_api.hydro 311 1 2 0 8 6
 					// @loc c_kahlua_api.hydro:302
 					align 4
 					invoke_global_fn:
@@ -1925,7 +1918,7 @@ contract _hydro_cb_268
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l4: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), outargs 48, align 16
 								r_s0 := a0
 								r_s1 := a1
 								r_s2 := a2
@@ -1981,7 +1974,7 @@ contract _hydro_cb_268
 								invoke klua.kahlua_call_val
 								t0 := r0
 								t0 = sext32(t0)
-								mem64[stack + frame.l4] = t0
+								r_s1 := t0
 								// @loc c_kahlua_api.hydro:310
 								t0 = 0
 								mem8[r_s0 + 2704] = t0
@@ -1994,19 +1987,17 @@ contract _hydro_cb_268
 								a0 := t0
 								invoke klua.kahlua_get_out_len
 								t0 := r0
-								r_s1 := t0
+								r_s2 := t0
 								// @loc c_kahlua_api.hydro:312
-								t0:32 := r_s1:32
+								t0 := r_s2
 								mem32[r_s0 + 2708] = t0
 								// @loc c_kahlua_api.hydro:313
-								t0 = mem64[stack + frame.l4]
+								t0 := r_s1
 								t0 &= 255
 								t0 = sext32(t0)
-								t0 = zext8(t0)
 								mem8[r_s0 + 2705] = t0
 								// @loc c_kahlua_api.hydro:314
-								t0 = mem64[stack + frame.l4]
-								if t0 ~= 0 then
+								if r_s1 ~= 0 then
 									// @loc c_kahlua_api.hydro:315
 									t0 := r_s0
 									t0 += 256
@@ -2018,16 +2009,15 @@ contract _hydro_cb_268
 									t1 = mem64[stack + frame.e0]
 									t0 += t1
 									a1 := t0
-									a2 := r_s1
-									a3 = mem64[stack + frame.l4]
+									a2 := r_s2
+									a3 := r_s1
 									invoke bridge.show_eval_error
 								end
 								// @loc c_kahlua_api.hydro:317
 								a0 := r_s0
 								invoke sync_bridge_to_ui
 								// @loc c_kahlua_api.hydro:318
-								t0 = mem64[stack + frame.l4]
-								r0 := t0
+								r0 := r_s1
 								.L35:
 							end
 							ret
@@ -3326,10 +3316,10 @@ contract _hydro_cb_268
 						end
 
 					// @hydro-local milotic_kahlua_notify_resize kctx *MiloticKahluaCtx c_kahlua_api.hydro 498 1 0 0 8 7
-					// @hydro-local milotic_kahlua_notify_resize viewport_w_pt i32 c_kahlua_api.hydro 498 0 0 8 4 3
-					// @hydro-local milotic_kahlua_notify_resize viewport_h_pt i32 c_kahlua_api.hydro 498 0 0 16 4 3
-					// @hydro-local milotic_kahlua_notify_resize fn_val [16]u8 c_kahlua_api.hydro 503 0 0 24 16 2
-					// @hydro-local milotic_kahlua_notify_resize args [32]u8 c_kahlua_api.hydro 505 0 0 40 32 2
+					// @hydro-local milotic_kahlua_notify_resize viewport_w_pt i32 c_kahlua_api.hydro 498 1 1 0 4 7
+					// @hydro-local milotic_kahlua_notify_resize viewport_h_pt i32 c_kahlua_api.hydro 498 1 2 0 4 7
+					// @hydro-local milotic_kahlua_notify_resize fn_val [16]u8 c_kahlua_api.hydro 503 0 0 8 16 2
+					// @hydro-local milotic_kahlua_notify_resize args [32]u8 c_kahlua_api.hydro 505 0 0 24 32 2
 					// @loc c_kahlua_api.hydro:498
 					align 4
 					milotic_kahlua_notify_resize:
@@ -3337,15 +3327,13 @@ contract _hydro_cb_268
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0
-							frame save abi.lr, abi.s0, locals(e0: u64, l1: u64, l2: u64, l3: u8[16], l4: u8[32]), align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l3: u8[16], l4: u8[32]), align 16
 								r_s0 := a0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
-								t0 := a2
-								t0 = sext32(t0)
-								mem64[stack + frame.l2] = t0
+								r_s1 := a1
+								r_s1 = sext32(r_s1)
+								r_s2 := a2
+								r_s2 = sext32(r_s2)
 								// @loc c_kahlua_api.hydro:499
 								t0 := r_s0
 								if t0 == 0 then
@@ -3357,14 +3345,14 @@ contract _hydro_cb_268
 								t0 += 256
 								t0 += 20
 								t1 := t0
-								t0 = mem64[stack + frame.l1]
+								t0 := r_s1
 								mem32[t1] = t0
 								// @loc c_kahlua_api.hydro:501
 								t0 := r_s0
 								t0 += 256
 								t0 += 24
 								t1 := t0
-								t0 = mem64[stack + frame.l2]
+								t0 := r_s2
 								mem32[t1] = t0
 								// @loc c_kahlua_api.hydro:502
 								t0 = mem8[r_s0 + 2704]
@@ -3401,7 +3389,7 @@ contract _hydro_cb_268
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								a0 := t0
-								t0 = mem64[stack + frame.l1]
+								t0 := r_s1
 								a1 := t0
 								invoke klua.kahlua_val_set_int
 								// @loc c_kahlua_api.hydro:507
@@ -3411,7 +3399,7 @@ contract _hydro_cb_268
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								a0 := t0
-								t0 = mem64[stack + frame.l2]
+								t0 := r_s2
 								a1 := t0
 								invoke klua.kahlua_val_set_int
 								// @loc c_kahlua_api.hydro:508
@@ -3720,9 +3708,9 @@ contract _hydro_cb_268
 						end
 
 					// @hydro-local milotic_kahlua_tick kctx *MiloticKahluaCtx c_kahlua_api.hydro 551 1 0 0 8 7
-					// @hydro-local milotic_kahlua_tick viewport_w_pt i32 c_kahlua_api.hydro 551 0 0 0 4 3
-					// @hydro-local milotic_kahlua_tick viewport_h_pt i32 c_kahlua_api.hydro 551 0 0 8 4 3
-					// @hydro-local milotic_kahlua_tick now_ns u64 c_kahlua_api.hydro 551 1 1 0 8 7
+					// @hydro-local milotic_kahlua_tick viewport_w_pt i32 c_kahlua_api.hydro 551 1 1 0 4 7
+					// @hydro-local milotic_kahlua_tick viewport_h_pt i32 c_kahlua_api.hydro 551 1 2 0 4 7
+					// @hydro-local milotic_kahlua_tick now_ns u64 c_kahlua_api.hydro 551 1 3 0 8 7
 					// @hydro-local milotic_kahlua_tick flags u32 c_kahlua_api.hydro 553 1 1 0 4 6
 					// @loc c_kahlua_api.hydro:551
 					align 4
@@ -3731,16 +3719,14 @@ contract _hydro_cb_268
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1
-							frame save abi.lr, abi.s0, abi.s1, locals(l1: u64, l2: u64), align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, align 16
 								r_s0 := a0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
-								t0 := a2
-								t0 = sext32(t0)
-								mem64[stack + frame.l2] = t0
-								r_s1 := a3
+								r_s1 := a1
+								r_s1 = sext32(r_s1)
+								r_s2 := a2
+								r_s2 = sext32(r_s2)
+								r_s3 := a3
 								// @loc c_kahlua_api.hydro:552
 								t0 := r_s0
 								if t0 == 0 then
@@ -3750,9 +3736,9 @@ contract _hydro_cb_268
 								// @loc c_kahlua_api.hydro:553
 								t0 = mem64[r_s0 + 2664]
 								a0 := t0
-								a1 = mem64[stack + frame.l1]
-								a2 = mem64[stack + frame.l2]
-								a3 := r_s1
+								a1 := r_s1
+								a2 := r_s2
+								a3 := r_s3
 								invoke capi.milotic_tick
 								t0:32 := r0:32
 								r_s1 := t0
@@ -3781,11 +3767,11 @@ contract _hydro_cb_268
 						end
 
 					// @hydro-local milotic_kahlua_paint kctx *MiloticKahluaCtx c_kahlua_api.hydro 562 1 0 0 8 7
-					// @hydro-local milotic_kahlua_paint argb_pixels *u32 c_kahlua_api.hydro 562 1 1 0 8 7
-					// @hydro-local milotic_kahlua_paint width_px i32 c_kahlua_api.hydro 562 0 0 8 4 3
-					// @hydro-local milotic_kahlua_paint height_px i32 c_kahlua_api.hydro 562 0 0 16 4 3
-					// @hydro-local milotic_kahlua_paint stride_px i32 c_kahlua_api.hydro 562 0 0 24 4 3
-					// @hydro-local milotic_kahlua_paint painted u32 c_kahlua_api.hydro 564 1 1 0 4 6
+					// @hydro-local milotic_kahlua_paint argb_pixels *u32 c_kahlua_api.hydro 562 1 3 0 8 7
+					// @hydro-local milotic_kahlua_paint width_px i32 c_kahlua_api.hydro 562 1 1 0 4 7
+					// @hydro-local milotic_kahlua_paint height_px i32 c_kahlua_api.hydro 562 1 2 0 4 7
+					// @hydro-local milotic_kahlua_paint stride_px i32 c_kahlua_api.hydro 562 1 4 0 4 7
+					// @hydro-local milotic_kahlua_paint painted u32 c_kahlua_api.hydro 564 1 3 0 4 6
 					// @loc c_kahlua_api.hydro:562
 					align 4
 					milotic_kahlua_paint:
@@ -3793,7 +3779,7 @@ contract _hydro_cb_268
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 							if_abi win64_x64
 								mov @t0, [rsp + 40]
 							elseif_arch x86_64
@@ -3801,17 +3787,15 @@ contract _hydro_cb_268
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64, l3: u64, l4: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), outargs 48, align 16
 								t0 = sext32(t0)
-								mem64[stack + frame.l4] = t0
+								r_s4 := t0
 								r_s0 := a0
-								r_s1 := a1
-								t0 := a2
-								t0 = sext32(t0)
-								mem64[stack + frame.l2] = t0
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s3 := a1
+								r_s1 := a2
+								r_s1 = sext32(r_s1)
+								r_s2 := a3
+								r_s2 = sext32(r_s2)
 								// @loc c_kahlua_api.hydro:563
 								t0 := r_s0
 								if t0 == 0 then
@@ -3821,10 +3805,10 @@ contract _hydro_cb_268
 								// @loc c_kahlua_api.hydro:564
 								t0 = mem64[r_s0 + 2664]
 								a0 := t0
-								a1 := r_s1
-								a2 = mem64[stack + frame.l2]
-								a3 = mem64[stack + frame.l3]
-								t0 = mem64[stack + frame.l4]
+								a1 := r_s3
+								a2 := r_s1
+								a3 := r_s2
+								t0 := r_s4
 								if_abi win64_x64
 									mov [rsp + 32], @t0
 								elseif_arch x86_64
@@ -3843,7 +3827,7 @@ contract _hydro_cb_268
 								invoke capi.paint_impl
 								t0:32 := r0:32
 								.L86:
-								r_s1 := t0
+								r_s3 := t0
 								// @loc c_kahlua_api.hydro:565
 								t0 := r_s0
 								t0 += 256
@@ -3867,8 +3851,8 @@ contract _hydro_cb_268
 								a0 := t0
 								a1 = 0
 								a2 = 0
-								a3 = mem64[stack + frame.l2]
-								t0 = mem64[stack + frame.l3]
+								a3 := r_s1
+								t0 := r_s2
 								if_abi win64_x64
 									mov [rsp + 32], @t0
 								elseif_arch x86_64
@@ -3888,26 +3872,26 @@ contract _hydro_cb_268
 								invoke bridge.paint_toast_fallback
 								.L87:
 								// @loc c_kahlua_api.hydro:570
-								r0 := r_s1
+								r0 := r_s3
 								.L85:
 							end
 							ret
 						end
 
 					// @hydro-local milotic_kahlua_paint_rgba kctx *MiloticKahluaCtx c_kahlua_api.hydro 573 1 0 0 8 7
-					// @hydro-local milotic_kahlua_paint_rgba rgba_pixels *u32 c_kahlua_api.hydro 573 1 2 0 8 7
+					// @hydro-local milotic_kahlua_paint_rgba rgba_pixels *u32 c_kahlua_api.hydro 573 1 3 0 8 7
 					// @hydro-local milotic_kahlua_paint_rgba width_px i32 c_kahlua_api.hydro 573 0 0 16 4 3
 					// @hydro-local milotic_kahlua_paint_rgba height_px i32 c_kahlua_api.hydro 573 0 0 24 4 3
-					// @hydro-local milotic_kahlua_paint_rgba stride_px i32 c_kahlua_api.hydro 573 0 0 32 4 3
-					// @hydro-local milotic_kahlua_paint_rgba painted u32 c_kahlua_api.hydro 575 0 0 40 4 2
-					// @hydro-local milotic_kahlua_paint_rgba st_px i32 c_kahlua_api.hydro 582 0 0 48 4 2
-					// @hydro-local milotic_kahlua_paint_rgba stride u64 c_kahlua_api.hydro 584 0 0 56 8 2
-					// @hydro-local milotic_kahlua_paint_rgba py i32 c_kahlua_api.hydro 585 0 0 64 4 2
-					// @hydro-local milotic_kahlua_paint_rgba row u64 c_kahlua_api.hydro 587 1 1 0 8 6
-					// @hydro-local milotic_kahlua_paint_rgba px i32 c_kahlua_api.hydro 588 0 0 72 4 2
-					// @hydro-local milotic_kahlua_paint_rgba p u32 c_kahlua_api.hydro 590 1 0 0 4 6
-					// @hydro-local milotic_kahlua_paint_rgba r u32 c_kahlua_api.hydro 591 1 3 0 4 6
-					// @hydro-local milotic_kahlua_paint_rgba b u32 c_kahlua_api.hydro 592 1 4 0 4 6
+					// @hydro-local milotic_kahlua_paint_rgba stride_px i32 c_kahlua_api.hydro 573 1 1 0 4 7
+					// @hydro-local milotic_kahlua_paint_rgba painted u32 c_kahlua_api.hydro 575 0 0 32 4 2
+					// @hydro-local milotic_kahlua_paint_rgba st_px i32 c_kahlua_api.hydro 582 1 0 0 4 6
+					// @hydro-local milotic_kahlua_paint_rgba stride u64 c_kahlua_api.hydro 584 0 0 40 8 2
+					// @hydro-local milotic_kahlua_paint_rgba py i32 c_kahlua_api.hydro 585 0 0 48 4 2
+					// @hydro-local milotic_kahlua_paint_rgba row u64 c_kahlua_api.hydro 587 1 2 0 8 6
+					// @hydro-local milotic_kahlua_paint_rgba px i32 c_kahlua_api.hydro 588 1 0 0 4 6
+					// @hydro-local milotic_kahlua_paint_rgba p u32 c_kahlua_api.hydro 590 1 1 0 4 6
+					// @hydro-local milotic_kahlua_paint_rgba r u32 c_kahlua_api.hydro 591 1 4 0 4 6
+					// @hydro-local milotic_kahlua_paint_rgba b u32 c_kahlua_api.hydro 592 0 0 56 4 2
 					// @loc c_kahlua_api.hydro:573
 					align 4
 					milotic_kahlua_paint_rgba:
@@ -3923,11 +3907,11 @@ contract _hydro_cb_268
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l10: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l5: u64, l7: u64, l8: u64, l13: u64), outargs 48, align 16
 								t0 = sext32(t0)
-								mem64[stack + frame.l4] = t0
+								r_s1 := t0
 								r_s0 := a0
-								r_s2 := a1
+								r_s3 := a1
 								t0 := a2
 								t0 = sext32(t0)
 								mem64[stack + frame.l2] = t0
@@ -3944,10 +3928,10 @@ contract _hydro_cb_268
 								t0 = mem64[r_s0 + 2664]
 								mem64[stack + frame.e0] = t0
 								a0 := t0
-								a1 := r_s2
+								a1 := r_s3
 								a2 = mem64[stack + frame.l2]
 								a3 = mem64[stack + frame.l3]
-								t0 = mem64[stack + frame.l4]
+								t0 := r_s1
 								if_abi win64_x64
 									mov [rsp + 32], @t0
 								elseif_arch x86_64
@@ -4011,16 +3995,14 @@ contract _hydro_cb_268
 								invoke bridge.paint_toast_fallback
 								.L90:
 								// @loc c_kahlua_api.hydro:582
-								t0 = mem64[stack + frame.l4]
-								mem64[stack + frame.l6] = t0
+								r_s0 := r_s1
 								// @loc c_kahlua_api.hydro:583
-								t1 = mem64[stack + frame.l2]
-								if t0 <s t1 then
-									t0 = mem64[stack + frame.l2]
-									mem64[stack + frame.l6] = t0
+								t0 = mem64[stack + frame.l2]
+								if r_s0 <s t0 then
+									r_s0 = mem64[stack + frame.l2]
 								end
 								// @loc c_kahlua_api.hydro:584
-								t0 = mem64[stack + frame.l6]
+								t0 := r_s0
 								mem64[stack + frame.l7] = t0
 								// @loc c_kahlua_api.hydro:585
 								t0 = 0
@@ -4036,59 +4018,55 @@ contract _hydro_cb_268
 								t0 = mem64[stack + frame.l8]
 								t1 = mem64[stack + frame.l7]
 								t0 *= t1
-								r_s1 := t0
+								r_s2 := t0
 								// @loc c_kahlua_api.hydro:588
-								t0 = 0
-								mem64[stack + frame.l10] = t0
+								r_s0 = 0
 								// @loc c_kahlua_api.hydro:589
 								.L93:
-								t0 = mem64[stack + frame.l10]
-								t1 = mem64[stack + frame.l2]
-								if t0 >=s t1 then
+								t0 = mem64[stack + frame.l2]
+								if r_s0 >=s t0 then
 									goto .L94
 								end
 								// @loc c_kahlua_api.hydro:590
-								t0 = mem64[stack + frame.l10]
-								t1 := t0
-								t0 := r_s1
-								t0 += t1
-								t0 = mem32[r_s2 + t0 * 4]
-								r_s0 := t0
-								// @loc c_kahlua_api.hydro:591
 								t0 := r_s0
+								t1 := t0
+								t0 := r_s2
+								t0 += t1
+								t0 = mem32[r_s3 + t0 * 4]
+								r_s1 := t0
+								// @loc c_kahlua_api.hydro:591
+								t0 := r_s1
 								t0 >>= 16
 								t0:32 &= 255
-								r_s3 := t0
-								// @loc c_kahlua_api.hydro:592
-								t0 := r_s0
-								t0:32 &= 255
 								r_s4 := t0
-								// @loc c_kahlua_api.hydro:593
-								t0 = mem64[stack + frame.l10]
-								t1 := t0
+								// @loc c_kahlua_api.hydro:592
 								t0 := r_s1
+								t0:32 &= 255
+								mem64[stack + frame.l13] = t0
+								// @loc c_kahlua_api.hydro:593
+								t0 := r_s0
+								t1 := t0
+								t0 := r_s2
 								t0 += t1
 								t0 <<= 2
-								t1 := r_s2
+								t1 := r_s3
 								t0 += t1
 								mem64[stack + frame.e0] = t0
-								t0 := r_s0
+								t0 := r_s1
 								movi @t1, 4278255360
 								t0:32 &= t1:32
 								mem64[stack + frame.e1] = t0
-								t0 := r_s4
+								t0 = mem64[stack + frame.l13]
 								t0:32 <<= 16
 								t1 := t0
 								t0 = mem64[stack + frame.e1]
 								t0:32 |= t1:32
-								t0:32 |= r_s3:32
+								t0:32 |= r_s4:32
 								t1 = mem64[stack + frame.e0]
 								mem32[t1] = t0
 								// @loc c_kahlua_api.hydro:594
-								t0 = mem64[stack + frame.l10]
-								t0 += 1
-								t0 = sext32(t0)
-								mem64[stack + frame.l10] = t0
+								r_s0 += 1
+								r_s0 = sext32(r_s0)
 								goto .L93
 								.L94:
 								// @loc c_kahlua_api.hydro:596
@@ -4555,7 +4533,7 @@ contract _hydro_cb_268
 								// @loc c_kahlua_api.hydro:699
 								t0 := r_s0
 								if t0 ~= 0 then
-									t0:32 := r_s2:32
+									t0 := r_s2
 									mem32[r_s0] = t0
 								end
 								// @loc c_kahlua_api.hydro:700
@@ -4566,9 +4544,9 @@ contract _hydro_cb_268
 						end
 
 					// @hydro-local milotic_kahlua_arg_int kctx *MiloticKahluaCtx c_kahlua_api.hydro 703 1 0 0 8 7
-					// @hydro-local milotic_kahlua_arg_int nargs u32 c_kahlua_api.hydro 703 1 1 0 4 7
-					// @hydro-local milotic_kahlua_arg_int idx u32 c_kahlua_api.hydro 703 1 2 0 4 7
-					// @hydro-local milotic_kahlua_arg_int default_val i64 c_kahlua_api.hydro 703 0 0 8 8 3
+					// @hydro-local milotic_kahlua_arg_int nargs u32 c_kahlua_api.hydro 703 1 2 0 4 7
+					// @hydro-local milotic_kahlua_arg_int idx u32 c_kahlua_api.hydro 703 1 3 0 4 7
+					// @hydro-local milotic_kahlua_arg_int default_val i64 c_kahlua_api.hydro 703 1 1 0 8 7
 					// @loc c_kahlua_api.hydro:703
 					align 4
 					milotic_kahlua_arg_int:
@@ -4576,17 +4554,16 @@ contract _hydro_cb_268
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l3: u64), align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
 								r_s0 := a0
-								r_s1:32 := a1:32
-								r_s2:32 := a2:32
-								mem64[stack + frame.l3] = a3
+								r_s2:32 := a1:32
+								r_s3:32 := a2:32
+								r_s1 := a3
 								// @loc c_kahlua_api.hydro:704
 								t0 := r_s0
 								if t0 == 0 then
-									t0 = mem64[stack + frame.l3]
-									r0 := t0
+									r0 := r_s1
 									goto .L107
 								end
 								// @loc c_kahlua_api.hydro:705
@@ -4596,9 +4573,9 @@ contract _hydro_cb_268
 								t1 = mem64[stack + frame.e0]
 								t0 += t1
 								a0 := t0
-								a1 := r_s1
-								a2 := r_s2
-								a3 = mem64[stack + frame.l3]
+								a1 := r_s2
+								a2 := r_s3
+								a3 := r_s1
 								invoke bridge.extract_int_arg
 								.L107:
 							end
@@ -4724,7 +4701,7 @@ contract _hydro_cb_268
 
 					// @hydro-local milotic_kahlua_ret_int kctx *MiloticKahluaCtx c_kahlua_api.hydro 723 1 0 0 8 7
 					// @hydro-local milotic_kahlua_ret_int nargs u32 c_kahlua_api.hydro 723 1 1 0 4 7
-					// @hydro-local milotic_kahlua_ret_int val i64 c_kahlua_api.hydro 723 0 0 8 8 3
+					// @hydro-local milotic_kahlua_ret_int val i64 c_kahlua_api.hydro 723 1 2 0 8 7
 					// @loc c_kahlua_api.hydro:723
 					align 4
 					milotic_kahlua_ret_int:
@@ -4732,11 +4709,11 @@ contract _hydro_cb_268
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1
-							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64), align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 								r_s0 := a0
 								r_s1:32 := a1:32
-								mem64[stack + frame.l2] = a2
+								r_s2 := a2
 								// @loc c_kahlua_api.hydro:724
 								t0 := r_s0
 								if t0 == 0 then
@@ -4751,7 +4728,7 @@ contract _hydro_cb_268
 								t0 += t1
 								a0 := t0
 								a1 := r_s1
-								a2 = mem64[stack + frame.l2]
+								a2 := r_s2
 								invoke bridge.push_int_result
 								.L113:
 							end
@@ -4834,40 +4811,42 @@ contract _hydro_cb_268
 						byte 0
 					end
 					// @hydro-provenance v1
-					// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
+					// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
 					// @hydro-input kind=hydro path=bridge.hydro ver=0.0.0 blake3=e897096202ed1386b6aa2efcb3c9d9d075634c5ff3b478418ba78e979020f9a3
 					// @hydro-input kind=hydro path=c_api.hydro ver=0.0.0 blake3=49b3821e40f9cf53bc46766be63d76eb1064ec5bee5eeea97a7e8cb14ed68b3f
 					// @hydro-input kind=hydro path=c_kahlua_api.hydro ver=0.0.0 blake3=767858c6ff89258201e6f18790b203ea60b38346863859c8cefe7ca8e196b7ea
 					// @hydro-input kind=hydro path=css.hydro ver=0.0.0 blake3=b97ee1213bc498c4c23136b9e170f3d71b31696baffd836fc28b367973c0e246
 					// @hydro-input kind=hydro path=desktop_preview.hydro ver=0.0.0 blake3=e60279932381d89ff7b3caca7b7ad8fa8cc269ddb9381c31bfc7e2c6a3632667
-					// @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=d7c94e641f7bfbcd9497b55741d4f5500783ffba0505e803d84325d39b5bb750
-					// @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=5a86333fdf5fe2ccef6f704f514d394829e577dd521faf9432eecd0a6e6db1c3
-					// @hydro-input kind=asm path=kahlua/disasm.asm ver=0.0.0 blake3=1181054eac1a2ec508bb8b776f42e89ecd44c23b685a045b8dffc6cedcb510c6
+					// @hydro-input kind=asm path=kahlua/comp.asm ver=0.0.0 blake3=442b1b5918e9d6dfcac65984c4ad7847cf5b666433bd5e931773c96ad9a10dd3
+					// @hydro-input kind=asm path=kahlua/core.asm ver=0.0.0 blake3=cdb36bed907e6249b5f6ae37d77bdfe1bb76bebe4f496f02ebffce58a8c37b65
+					// @hydro-input kind=asm path=kahlua/disasm.asm ver=0.0.0 blake3=c7c73ba54ada86b1415cc1acc50192ec89a8b1a93daef13ac3b8721a42f5db90
 					// @hydro-input kind=asm path=kahlua/jit_rt.asm ver=0.0.0 blake3=55797038667f1167910e0730e6911291638e302a8a7cd836103eed00a9b36bcc
-					// @hydro-input kind=asm path=kahlua/jit_x64.asm ver=0.0.0 blake3=a338e84ae3e4e47acbf8cf916a38ec573cc9d1ad0cdde99d9d442da3e86c1b56
-					// @hydro-input kind=asm path=kahlua/lib.asm ver=0.0.0 blake3=cdf41c99e758ba3b13d2f950471d9c52605b99bd91c8ccaf5c388ea4d8f538ca
-					// @hydro-input kind=asm path=kahlua/rt.asm ver=0.0.0 blake3=e27962b81e56061612ddee5715de7aaffb275b33b8dc55be9bf158c7a1f976c3
-					// @hydro-input kind=asm path=kahlua/std.asm ver=0.0.0 blake3=c4780b91f1b95d0a401ee62e03410235bd9d6316e1b401f1fce3f8a244b15534
-					// @hydro-input kind=asm path=kahlua/vm.asm ver=0.0.0 blake3=d9651dcc9701b760f26de5986c1aa9d58b52200b06d3671881ca2d9210383e7a
+					// @hydro-input kind=asm path=kahlua/jit_x64.asm ver=0.0.0 blake3=532a625ab52e854c65ae78bd6efc8c8067b67b1bec66ed382a8c9eab76e052d7
+					// @hydro-input kind=asm path=kahlua/lib.asm ver=0.0.0 blake3=7d0d94750957ec2a9b703894fd3bcce7e64ebda317050aa9a8958211d9d285f8
+					// @hydro-input kind=asm path=kahlua/rt.asm ver=0.0.0 blake3=3b7a578ebb6871a5842bd4c22043f30ec10f7cb329850996d11e9dbf39132da0
+					// @hydro-input kind=asm path=kahlua/std.asm ver=0.0.0 blake3=ebde55fcc0916ad1ff5317804d3e8beb104467e146aacec24c5b51a409beafcd
+					// @hydro-input kind=asm path=kahlua/vm.asm ver=0.0.0 blake3=17b8ce1d88018bee8c396b3c752780a3e0d6193f76f3b2e167b1c0288d9c64df
 					// @hydro-input kind=asm path=kahlua/vm_loop.asm ver=0.0.0 blake3=d83ea30157c4135fd0912f28fcaa8db192f50dcbd090d8cd6fefb9c3837f100b
 					// @hydro-input kind=hydro path=layout.hydro ver=0.0.0 blake3=1bfd0641156ae96aee1dd56986e1fee3cf622616b393d3097b681a02e5a18051
 					// @hydro-input kind=hydro path=milotic.hydro ver=0.0.0 blake3=8a18fa69bf4c28694569a792fb2c5c7c4c04714a1b5b64ac50612e0927fcd397
 					// @hydro-input kind=hydro path=render.hydro ver=0.0.0 blake3=e0c9ff1c2f4627dc367758f66b3c36960c72c76446caf3ca4d3e2ff67ef3e21d
 					// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=cdb05f37589a4132739a7e268f523a0ca88b91b00bd36793dfa72e479f801b06
-					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=6980e7f195e9b8b112287879b2592786d4c7957445830615ffcb04f8e733b246
-					// @hydro-input kind=asm path=std/alloc/seg.asm ver=1.0.0 blake3=0390787c94ae007480c0a9c079119a75529eafb57f8d433ea05ddd38d1658876
-					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=e2f96b74f91092632d74929a7c6d37362a1155814cb44423aa49f5048cf792e6
-					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
+					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=86d254733fd9fb5d6f6b08e6a0a598ee9222301ea6b77557586b02518a0f242e
+					// @hydro-input kind=asm path=std/alloc/seg.asm ver=1.0.0 blake3=92616449826450500d21f66f3232348cc42f5af39eb9751d9700149410adca1e
+					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=711d68858fc723053fc0b9b9aebff073a81d779bde75819981264e9e84dc57d7
+					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 					// @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
+					// @hydro-input kind=asm path=std/draw2d/pixel.asm ver=1.0.0 blake3=7874abee5f890481c36a8ca138422b6f9c307d8f1dd1f7668e3877e108184977
 					// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
-					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=8a624bcef240167076c4d350069dab2fda68754c13073379ce302e8634f2e0e6
+					// @hydro-input kind=asm path=std/hash/siphash.asm ver=1.0.0 blake3=a3b5016339fbcc098ebc1f66839d5a534915a683ba6cc45dc141fb6b647af3f2
+					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=19ed6c3384c617e10a8d4b7a5ff91ae6890e813b57be98a52ba3b60a1e1032d7
 					// @hydro-input kind=asm path=std/image/types.asm ver=1.0.0 blake3=81bd920907196ee667f4ebd64a08385c5d1d0c1c2280418320d532c9537790c4
-					// @hydro-input kind=asm path=std/math/f64_bits.asm ver=1.0.0 blake3=68906101a9837d13835a955c0d5c460b5a3500f70147502cb0dc6879bec129ad
-					// @hydro-input kind=asm path=std/math/float64.asm ver=1.0.0 blake3=49fa3d7bd6488ed9df8b2ce6c99968c867ccd0e7420eacc17045f9cabb08ba54
+					// @hydro-input kind=asm path=std/math/f64_bits.asm ver=1.0.0 blake3=075415dd388caa00f0dc0f200b48f6faa99294a3422b8007877319cef464099d
+					// @hydro-input kind=asm path=std/math/float64.asm ver=1.0.0 blake3=157362031564c263410e824d49d6a0f003ee96688811a618846200cf83c8debf
 					// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=5a82bf84b14c900aecec743e46b8a9cf58a0318cb3b6fdd513a0432d87a2f337
-					// @hydro-input kind=asm path=std/parse.asm ver=1.0.0 blake3=36cc28a9042243f4292129a1d21504cf468a97901525d5f41ecc967527bf40e1
-					// @hydro-input kind=asm path=std/scan.asm ver=1.0.0 blake3=d0f8a949371ca8801df1ef57c83b6909804bb6a20af8ff8fbd45a0f0cc568267
+					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
+					// @hydro-input kind=asm path=std/parse.asm ver=1.0.0 blake3=efea7ccdb9e484c07fbb2dd016f0c0feb6b9f887bdba86b4d354061117f1fea7
+					// @hydro-input kind=asm path=std/scan.asm ver=1.0.0 blake3=d0e5036b765aad2a6d67d99221813a36ceb1e6c11c07b70ca31f8ef6f4810624
 					// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
 					// @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=0a97483a8743d778b310808e65020619ba440f4d0d57efa1467f0f0d7ee0954b
 					// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=1ac209d3c29d92ec49e8ec1d885e1b0979fd137502a9840592185357884a0576
@@ -4877,6 +4856,6 @@ contract _hydro_cb_268
 					// @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 					// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=33ced390d61bbbd0b7bdcd77c2334f5277ae196ebfa3baaec3e7b5022ca111a9
 					// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=48768edb2ad6d6a42736d98f9268b47fa085e724b2bc1ed49d9dd395e55144d7
-					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=83a9cd59bf93c98aaed367420cda7de8810ad53f85dfbc6fe1a528649f39dfe0
+					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=eb0c52da1679aa8caaeea7fb7c553f89880082d02336cac7d11424d632317126
 					// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=7375e1dea501aee1d1b0384f7d7a2f73798f9dc8d565690ae80cb4d48e75daf9
 					// @hydro-provenance-end

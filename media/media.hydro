@@ -152,14 +152,6 @@ region text
 		return (t + (t >> 8)) >> 8
 	end
 
-	function unpremul_chan(c: u32, a: u32): u8
-		if a == 0 then return 0 end
-		if a >= 255 then return (c & 0xFF) as u8 end
-		local v: u32 = (c * 255 + (a >> 1)) / a
-		if v > 255 then v = 255 end
-		return v as u8
-	end
-
 	function rd_u32_le(p: *const u8, off: u64): u32
 		return (p[off] as u32)
 			| ((p[off + 1] as u32) << 8)
@@ -175,27 +167,9 @@ region text
 	// 1. Multi-Format Image Probe, Header, Decode, Encode & Milotic Bridges
 	// ========================================================================
 
-	function has_tga2_footer(src: *const u8, src_len: u64): bool
-		if src_len < 26 then return false end
-		local off: u64 = src_len - 18
-		// "TRUEVISION-XFILE.\0"
-		return src[off + 0] == 84 and src[off + 1] == 82 and src[off + 2] == 85 and src[off + 3] == 69
-			and src[off + 4] == 86 and src[off + 5] == 73 and src[off + 6] == 83 and src[off + 7] == 73
-			and src[off + 8] == 79 and src[off + 9] == 78 and src[off + 10] == 45 and src[off + 11] == 88
-			and src[off + 12] == 70 and src[off + 13] == 73 and src[off + 14] == 76 and src[off + 15] == 69
-			and src[off + 16] == 46 and src[off + 17] == 0
-	end
-
 	export function milotic_image_probe(src: *const u8, src_len: u64): u32
 		if (src as u64) == 0 or src_len == 0 then
 			return it.CODEC_UNKNOWN as u32
-		end
-		// Disambiguate TGA 2.0 (whose uncompressed header starts with 00 00 02 00 like .CUR)
-		if has_tga2_footer(src, src_len) and tga.probe(src, src_len as usize) then
-			return it.CODEC_TGA as u32
-		end
-		if src_len >= 4 and rd_u32_le(src, 0) == (tex.TEX1_MAGIC as u32) then
-			return it.CODEC_TEX1 as u32
 		end
 		local cid: u32 = img.probe_bytes(src, src_len as usize)
 		if cid ~= (it.CODEC_UNKNOWN as u32) then
@@ -419,44 +393,13 @@ region text
 
 	function convert_rgba_inplace(dst: *u8, px_count: u64, desired: u32, premul: bool)
 		if desired == (it.FMT_RGBA8 as u32) then
-			if not premul then return end
-			for i in 0 ..< px_count do
-				local o: u64 = i * 4
-				local a: u32 = dst[o + 3] as u32
-				if a == 0 then
-					dst[o + 0] = 0
-					dst[o + 1] = 0
-					dst[o + 2] = 0
-				elseif a < 255 then
-					dst[o + 0] = mul255(dst[o + 0] as u32, a) as u8
-					dst[o + 1] = mul255(dst[o + 1] as u32, a) as u8
-					dst[o + 2] = mul255(dst[o + 2] as u32, a) as u8
-				end
+			if premul then
+				px.premul_rgba8_inplace(dst, px_count)
 			end
 			return
 		end
 		if desired == (it.FMT_BGRA8 as u32) or desired == FMT_ARGB8_PREMUL then
-			local do_pm: bool = premul
-			for i in 0 ..< px_count do
-				local o: u64 = i * 4
-				local r: u32 = dst[o + 0] as u32
-				local g: u32 = dst[o + 1] as u32
-				local b: u32 = dst[o + 2] as u32
-				local a: u32 = dst[o + 3] as u32
-				if do_pm then
-					if a == 0 then
-						r = 0; g = 0; b = 0
-					elseif a < 255 then
-						r = mul255(r, a)
-						g = mul255(g, a)
-						b = mul255(b, a)
-					end
-				end
-				dst[o + 0] = b as u8
-				dst[o + 1] = g as u8
-				dst[o + 2] = r as u8
-				dst[o + 3] = a as u8
-			end
+			px.rgba8_to_bgra8_inplace(dst, px_count, premul)
 			return
 		end
 		if desired == (it.FMT_RGB8 as u32) then
@@ -782,22 +725,11 @@ region text
 			for y in 0 ..< h64 do
 				local srow: *const u8 = &desc.src[y * src_stride]
 				local drow: *u8 = &tmp[y * (w64 * 4)]
-				for x in 0 ..< w64 do
-					local o: u64 = x * 4
-					local b: u32 = srow[o + 0] as u32
-					local g: u32 = srow[o + 1] as u32
-					local r: u32 = srow[o + 2] as u32
-					local a: u32 = srow[o + 3] as u32
-					if is_pm then
-						drow[o + 0] = unpremul_chan(r, a)
-						drow[o + 1] = unpremul_chan(g, a)
-						drow[o + 2] = unpremul_chan(b, a)
-					else
-						drow[o + 0] = r as u8
-						drow[o + 1] = g as u8
-						drow[o + 2] = b as u8
-					end
-					drow[o + 3] = a as u8
+				if is_pm then
+					px.unpremul_bgra8_to_rgba8(drow, srow, w64)
+				else
+					smem.copy(drow, srow, (w64 * 4) as usize)
+					px.rgba8_to_bgra8_inplace(drow, w64, false)
 				end
 			end
 			ed.src = tmp
@@ -937,13 +869,12 @@ region text
 			if is_encode ~= 0 then
 				return deflate.DEFLATE_SCRATCH_BYTES as u64
 			end
-			// zlib_decompress_bounded uses DeflateStream (1200B) + 32 KiB circular window
-			return (sizeof(deflate.DeflateStream) as u64) + (deflate.DEFLATE_WINDOW_BYTES as u64)
+			return deflate.BOUNDED_SCRATCH_BYTES as u64
 		elseif codec == COMP_DEFLATE_RAW then
 			return deflate.DEFLATE_SCRATCH_BYTES as u64
 		elseif codec == COMP_LZ4_FRAME then
 			if is_encode ~= 0 then
-				return lz4.LZ4_SCRATCH_BYTES as u64
+				return lz4f.frame_compress_scratch(0) as u64
 			end
 			return 0
 		elseif codec == COMP_LZ4_RAW then
@@ -1236,19 +1167,7 @@ region text
 	end
 
 	export function milotic_spk_scratch(codec: u32, chunk_bytes: u32): u64
-		local cb: u64 = chunk_bytes as u64
-		if cb == 0 then cb = spk.SPK_CHUNK_BYTES_DEFAULT as u64 end
-		local cb_al: u64 = (cb + 7) & (~(7 as u64))
-		local b3_min: u64 = spk.SPK_BLAKE3_CTX_BYTES as u64
-		if codec == (spk.SPK_COMP_ZSTD as u32) then
-			return cb_al + (spk.SPK_ZSTD_DEC_SCRATCH_BYTES as u64)
-		elseif codec == (spk.SPK_COMP_CORPHISH as u32) then
-			return cb_al + (spk.SPK_CORPHISH_DEC_SCRATCH_BYTES as u64)
-		elseif codec == (spk.SPK_COMP_LZ4 as u32) then
-			if cb_al > b3_min then return cb_al end
-			return b3_min
-		end
-		return b3_min
+		return spk.spk_read_scratch_bytes(codec, chunk_bytes) as u64
 	end
 
 	export function milotic_spk_open(desc: *const SpkOpenDesc): i32

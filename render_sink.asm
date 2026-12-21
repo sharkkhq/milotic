@@ -587,8 +587,8 @@ contract _hydro_cb_141
 						end
 					end
 					region text
-					// @hydro-local i32_max a i32 render_sink.hydro 61 0 0 0 4 3
-					// @hydro-local i32_max b i32 render_sink.hydro 61 0 0 8 4 3
+					// @hydro-local i32_max a i32 render_sink.hydro 61 2 0 0 4 7
+					// @hydro-local i32_max b i32 render_sink.hydro 61 2 1 0 4 7
 					// @loc render_sink.hydro:61
 					align 4
 					i32_max:
@@ -596,31 +596,22 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							frame locals(l0: u64, l1: u64), align 16
-								t0 := a0
-								t0 = sext32(t0)
-								mem64[stack + frame.l0] = t0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
-								// @loc render_sink.hydro:62
-								t0 = mem64[stack + frame.l0]
-								t1 = mem64[stack + frame.l1]
-								if t0 >s t1 then
-									t0 = mem64[stack + frame.l0]
-									r0 := t0
-									goto .L0
-								end
-								// @loc render_sink.hydro:63
-								t0 = mem64[stack + frame.l1]
-								r0 := t0
-								.L0:
+							let r_s5 @ abi.arg0, r_s6 @ abi.arg1
+							r_s5 = sext32(r_s5)
+							r_s6 = sext32(r_s6)
+							// @loc render_sink.hydro:62
+							if r_s5 >s r_s6 then
+								r0 := r_s5
+								goto .L0
 							end
+							// @loc render_sink.hydro:63
+							r0 := r_s6
+							.L0:
 							ret
 						end
 
-					// @hydro-local i32_min a i32 render_sink.hydro 66 0 0 0 4 3
-					// @hydro-local i32_min b i32 render_sink.hydro 66 0 0 8 4 3
+					// @hydro-local i32_min a i32 render_sink.hydro 66 2 0 0 4 7
+					// @hydro-local i32_min b i32 render_sink.hydro 66 2 1 0 4 7
 					// @loc render_sink.hydro:66
 					align 4
 					i32_min:
@@ -628,30 +619,21 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							frame locals(l0: u64, l1: u64), align 16
-								t0 := a0
-								t0 = sext32(t0)
-								mem64[stack + frame.l0] = t0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
-								// @loc render_sink.hydro:67
-								t0 = mem64[stack + frame.l0]
-								t1 = mem64[stack + frame.l1]
-								if t0 <s t1 then
-									t0 = mem64[stack + frame.l0]
-									r0 := t0
-									goto .L1
-								end
-								// @loc render_sink.hydro:68
-								t0 = mem64[stack + frame.l1]
-								r0 := t0
-								.L1:
+							let r_s5 @ abi.arg0, r_s6 @ abi.arg1
+							r_s5 = sext32(r_s5)
+							r_s6 = sext32(r_s6)
+							// @loc render_sink.hydro:67
+							if r_s5 <s r_s6 then
+								r0 := r_s5
+								goto .L1
 							end
+							// @loc render_sink.hydro:68
+							r0 := r_s6
+							.L1:
 							ret
 						end
 
-					// @hydro-local clamp_u8 v i32 render_sink.hydro 71 0 0 0 4 3
+					// @hydro-local clamp_u8 v i32 render_sink.hydro 71 2 0 0 4 7
 					// @loc render_sink.hydro:71
 					align 4
 					clamp_u8:
@@ -659,31 +641,26 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							frame locals(l0: u64), align 16
-								t0 := a0
-								t0 = sext32(t0)
-								mem64[stack + frame.l0] = t0
-								// @loc render_sink.hydro:72
-								if t0 <=s 0 then
-									r0 = 0
-									goto .L2
-								end
-								// @loc render_sink.hydro:73
-								t0 = mem64[stack + frame.l0]
-								if t0 >=s 255 then
-									r0 = 255
-									goto .L2
-								end
-								// @loc render_sink.hydro:74
-								t0 = mem64[stack + frame.l0]
-								t0:32 := t0:32
-								r0 := t0
-								.L2:
+							let r_s5 @ abi.arg0
+							r_s5 = sext32(r_s5)
+							// @loc render_sink.hydro:72
+							if r_s5 <=s 0 then
+								r0 = 0
+								goto .L2
 							end
+							// @loc render_sink.hydro:73
+							if r_s5 >=s 255 then
+								r0 = 255
+								goto .L2
+							end
+							// @loc render_sink.hydro:74
+							t0:32 := r_s5:32
+							r0 := t0
+							.L2:
 							ret
 						end
 
-					// @hydro-local clamp_u16 v i32 render_sink.hydro 77 0 0 0 4 3
+					// @hydro-local clamp_u16 v i32 render_sink.hydro 77 2 0 0 4 7
 					// @loc render_sink.hydro:77
 					align 4
 					clamp_u16:
@@ -691,32 +668,28 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							frame locals(l0: u64), align 16
-								t0 := a0
-								t0 = sext32(t0)
-								mem64[stack + frame.l0] = t0
-								// @loc render_sink.hydro:78
-								if t0 <=s 0 then
-									r0 = 0
-									goto .L3
-								end
-								// @loc render_sink.hydro:79
-								t0 = mem64[stack + frame.l0]
-								t1 = 65535
-								if t0 >=s t1 then
-									r0 = 65535
-									goto .L3
-								end
-								// @loc render_sink.hydro:80
-								t0 = mem64[stack + frame.l0]
-								t0 = zext16(t0)
-								r0 := t0
-								.L3:
+							let r_s5 @ abi.arg0
+							r_s5 = sext32(r_s5)
+							// @loc render_sink.hydro:78
+							if r_s5 <=s 0 then
+								r0 = 0
+								goto .L3
 							end
+							// @loc render_sink.hydro:79
+							t0 = 65535
+							if r_s5 >=s t0 then
+								r0 = 65535
+								goto .L3
+							end
+							// @loc render_sink.hydro:80
+							t0 := r_s5
+							t0 = zext16(t0)
+							r0 := t0
+							.L3:
 							ret
 						end
 
-					// @hydro-local clamp_i16 v i32 render_sink.hydro 83 0 0 0 4 3
+					// @hydro-local clamp_i16 v i32 render_sink.hydro 83 2 0 0 4 7
 					// @loc render_sink.hydro:83
 					align 4
 					clamp_i16:
@@ -724,37 +697,33 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							frame locals(l0: u64), align 16
-								t0 := a0
-								t0 = sext32(t0)
-								mem64[stack + frame.l0] = t0
-								// @loc render_sink.hydro:84
-								movi @t1, 18446744073709518848
-								if t0 <s t1 then
-									movi @t0, 18446744073709518848
-									r0 := t0
-									goto .L4
-								end
-								// @loc render_sink.hydro:85
-								t0 = mem64[stack + frame.l0]
-								t1 = 32767
-								if t0 >s t1 then
-									r0 = 32767
-									goto .L4
-								end
-								// @loc render_sink.hydro:86
-								t0 = mem64[stack + frame.l0]
-								t0 = sext16(t0)
+							let r_s5 @ abi.arg0
+							r_s5 = sext32(r_s5)
+							// @loc render_sink.hydro:84
+							movi @t0, 18446744073709518848
+							if r_s5 <s t0 then
+								movi @t0, 18446744073709518848
 								r0 := t0
-								.L4:
+								goto .L4
 							end
+							// @loc render_sink.hydro:85
+							t0 = 32767
+							if r_s5 >s t0 then
+								r0 = 32767
+								goto .L4
+							end
+							// @loc render_sink.hydro:86
+							t0 := r_s5
+							t0 = sext16(t0)
+							r0 := t0
+							.L4:
 							ret
 						end
 
-					// @hydro-local pack_radii tl i32 render_sink.hydro 89 0 0 8 4 3
-					// @hydro-local pack_radii tr i32 render_sink.hydro 89 0 0 16 4 3
-					// @hydro-local pack_radii br i32 render_sink.hydro 89 0 0 24 4 3
-					// @hydro-local pack_radii bl i32 render_sink.hydro 89 0 0 32 4 3
+					// @hydro-local pack_radii tl i32 render_sink.hydro 89 1 0 0 4 7
+					// @hydro-local pack_radii tr i32 render_sink.hydro 89 1 1 0 4 7
+					// @hydro-local pack_radii br i32 render_sink.hydro 89 1 2 0 4 7
+					// @hydro-local pack_radii bl i32 render_sink.hydro 89 1 3 0 4 7
 					// @loc render_sink.hydro:89
 					align 4
 					pack_radii:
@@ -762,82 +731,67 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							frame save abi.lr, locals(e0: u64, l0: u64, l1: u64, l2: u64, l3: u64), align 16
-								t0 := a0
-								t0 = sext32(t0)
-								mem64[stack + frame.l0] = t0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
-								t0 := a2
-								t0 = sext32(t0)
-								mem64[stack + frame.l2] = t0
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+								r_s0 := a0
+								r_s0 = sext32(r_s0)
+								r_s1 := a1
+								r_s1 = sext32(r_s1)
+								r_s2 := a2
+								r_s2 = sext32(r_s2)
+								r_s3 := a3
+								r_s3 = sext32(r_s3)
 								// @loc render_sink.hydro:90
-								t0 = mem64[stack + frame.l0]
-								if t0 <=s 0 then
+								if r_s0 <=s 0 then
 									t0 = 0
 									goto .L6
 								end
-								t0 = mem64[stack + frame.l0]
-								if t0 >=s 255 then
+								if r_s0 >=s 255 then
 									t0 = 255
 									goto .L6
 								end
-								t0 = mem64[stack + frame.l0]
-								t0:32 := t0:32
+								t0:32 := r_s0:32
 								.L6:
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l1]
-								if t0 <=s 0 then
+								if r_s1 <=s 0 then
 									t0 = 0
 									goto .L7
 								end
-								t0 = mem64[stack + frame.l1]
-								if t0 >=s 255 then
+								if r_s1 >=s 255 then
 									t0 = 255
 									goto .L7
 								end
-								t0 = mem64[stack + frame.l1]
-								t0:32 := t0:32
+								t0:32 := r_s1:32
 								.L7:
 								t0:32 <<= 8
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								t0:32 |= t1:32
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l2]
-								if t0 <=s 0 then
+								if r_s2 <=s 0 then
 									t0 = 0
 									goto .L8
 								end
-								t0 = mem64[stack + frame.l2]
-								if t0 >=s 255 then
+								if r_s2 >=s 255 then
 									t0 = 255
 									goto .L8
 								end
-								t0 = mem64[stack + frame.l2]
-								t0:32 := t0:32
+								t0:32 := r_s2:32
 								.L8:
 								t0:32 <<= 16
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								t0:32 |= t1:32
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l3]
-								if t0 <=s 0 then
+								if r_s3 <=s 0 then
 									t0 = 0
 									goto .L9
 								end
-								t0 = mem64[stack + frame.l3]
-								if t0 >=s 255 then
+								if r_s3 >=s 255 then
 									t0 = 255
 									goto .L9
 								end
-								t0 = mem64[stack + frame.l3]
-								t0:32 := t0:32
+								t0:32 := r_s3:32
 								.L9:
 								t0:32 <<= 24
 								t1 := t0
@@ -1134,10 +1088,10 @@ contract _hydro_cb_141
 					// @hydro-local set_clip x1 i32 render_sink.hydro 156 0 0 24 4 3
 					// @hydro-local set_clip y1 i32 render_sink.hydro 156 0 0 32 4 3
 					// @hydro-local set_clip b *types.UiQuadBatch render_sink.hydro 159 1 0 0 8 6
-					// @hydro-local set_clip cx0 i32 render_sink.hydro 161 0 0 40 4 2
-					// @hydro-local set_clip cy0 i32 render_sink.hydro 162 0 0 48 4 2
-					// @hydro-local set_clip cx1 i32 render_sink.hydro 163 0 0 56 4 2
-					// @hydro-local set_clip cy1 i32 render_sink.hydro 164 0 0 64 4 2
+					// @hydro-local set_clip cx0 i32 render_sink.hydro 161 1 2 0 4 6
+					// @hydro-local set_clip cy0 i32 render_sink.hydro 162 1 3 0 4 6
+					// @hydro-local set_clip cx1 i32 render_sink.hydro 163 1 4 0 4 6
+					// @hydro-local set_clip cy1 i32 render_sink.hydro 164 0 0 40 4 2
 					// @loc render_sink.hydro:156
 					align 4
 					set_clip:
@@ -1145,7 +1099,7 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 							if_abi win64_x64
 								mov @t0, [rsp + 40]
 							elseif_arch x86_64
@@ -1153,7 +1107,7 @@ contract _hydro_cb_141
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l9: u64), outargs 48, align 16
 								t0 = sext32(t0)
 								mem64[stack + frame.l4] = t0
 								r_s1 := a0
@@ -1191,7 +1145,7 @@ contract _hydro_cb_141
 									end
 									t0 = mem64[stack + frame.l1]
 									.L17:
-									mem64[stack + frame.l6] = t0
+									r_s2 := t0
 									// @loc render_sink.hydro:162
 									t0 = 0
 									t1 = mem64[stack + frame.l2]
@@ -1201,7 +1155,7 @@ contract _hydro_cb_141
 									end
 									t0 = mem64[stack + frame.l2]
 									.L18:
-									mem64[stack + frame.l7] = t0
+									r_s3 := t0
 									// @loc render_sink.hydro:163
 									t0 = smem32[r_s0 + 20]
 									mem64[stack + frame.e0] = t0
@@ -1212,7 +1166,7 @@ contract _hydro_cb_141
 									end
 									t0 = mem64[stack + frame.l3]
 									.L19:
-									mem64[stack + frame.l8] = t0
+									r_s4 := t0
 									// @loc render_sink.hydro:164
 									t0 = smem32[r_s0 + 24]
 									mem64[stack + frame.e0] = t0
@@ -1225,27 +1179,23 @@ contract _hydro_cb_141
 									.L20:
 									mem64[stack + frame.l9] = t0
 									// @loc render_sink.hydro:165
-									t0 = mem64[stack + frame.l8]
-									t1 = mem64[stack + frame.l6]
-									if t0 <s t1 then
-										t0 = mem64[stack + frame.l6]
-										mem64[stack + frame.l8] = t0
+									if r_s4 <s r_s2 then
+										r_s4 := r_s2
 									end
 									// @loc render_sink.hydro:166
 									t0 = mem64[stack + frame.l9]
-									t1 = mem64[stack + frame.l7]
-									if t0 <s t1 then
-										t0 = mem64[stack + frame.l7]
+									if t0 <s r_s3 then
+										t0 := r_s3
 										mem64[stack + frame.l9] = t0
 									end
 									// @loc render_sink.hydro:167
-									t0 = mem64[stack + frame.l6]
+									t0 := r_s2
 									mem32[r_s0 + 28] = t0
 									// @loc render_sink.hydro:168
-									t0 = mem64[stack + frame.l7]
+									t0 := r_s3
 									mem32[r_s0 + 32] = t0
 									// @loc render_sink.hydro:169
-									t0 = mem64[stack + frame.l8]
+									t0 := r_s4
 									mem32[r_s0 + 36] = t0
 									// @loc render_sink.hydro:170
 									t0 = mem64[stack + frame.l9]
@@ -1277,21 +1227,21 @@ contract _hydro_cb_141
 						end
 
 					// @hydro-local push_clip ctx const*types.PaintContext render_sink.hydro 177 1 1 0 8 7
-					// @hydro-local push_clip x0 i32 render_sink.hydro 177 0 0 16 4 3
-					// @hydro-local push_clip y0 i32 render_sink.hydro 177 0 0 24 4 3
-					// @hydro-local push_clip x1 i32 render_sink.hydro 177 0 0 32 4 3
-					// @hydro-local push_clip y1 i32 render_sink.hydro 177 0 0 40 4 3
+					// @hydro-local push_clip x0 i32 render_sink.hydro 177 1 2 0 4 7
+					// @hydro-local push_clip y0 i32 render_sink.hydro 177 1 3 0 4 7
+					// @hydro-local push_clip x1 i32 render_sink.hydro 177 1 4 0 4 7
+					// @hydro-local push_clip y1 i32 render_sink.hydro 177 0 0 16 4 3
 					// @hydro-local push_clip out_prev *types.ClipRect render_sink.hydro 177 1 0 0 8 7
-					// @hydro-local push_clip prev types.ClipRect render_sink.hydro 179 0 0 80 16 2
-					// @hydro-local push_clip nx0 i32 render_sink.hydro 187 0 0 48 4 2
-					// @hydro-local push_clip ny0 i32 render_sink.hydro 188 0 0 56 4 2
-					// @hydro-local push_clip nx1 i32 render_sink.hydro 189 0 0 64 4 2
-					// @hydro-local push_clip ny1 i32 render_sink.hydro 190 0 0 72 4 2
+					// @hydro-local push_clip prev types.ClipRect render_sink.hydro 179 0 0 48 16 2
+					// @hydro-local push_clip nx0 i32 render_sink.hydro 187 1 2 0 4 6
+					// @hydro-local push_clip ny0 i32 render_sink.hydro 188 1 3 0 4 6
+					// @hydro-local push_clip nx1 i32 render_sink.hydro 189 0 0 24 4 2
+					// @hydro-local push_clip ny1 i32 render_sink.hydro 190 0 0 32 4 2
 					// @hydro-local push_clip b *types.UiQuadBatch render_sink.hydro 196 1 0 0 8 6
-					// @hydro-local push_clip slot_idx u32 render_sink.hydro 197 1 2 0 4 6
-					// @hydro-local push_clip slot *types.ClipRect render_sink.hydro 199 1 3 0 8 6
-					// @hydro-local push_clip bit u64 render_sink.hydro 212 1 2 0 8 6
-					// @hydro-local push_clip q types.UiQuadInstance render_sink.hydro 213 0 0 96 64 2
+					// @hydro-local push_clip slot_idx u32 render_sink.hydro 197 1 4 0 4 6
+					// @hydro-local push_clip slot *types.ClipRect render_sink.hydro 199 0 0 40 8 2
+					// @hydro-local push_clip bit u64 render_sink.hydro 212 1 4 0 8 6
+					// @hydro-local push_clip q types.UiQuadInstance render_sink.hydro 213 0 0 64 64 2
 					// @loc render_sink.hydro:177
 					align 4
 					push_clip:
@@ -1299,7 +1249,7 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 							if_abi win64_x64
 								mov @t0, [rsp + 40]
 								mov @t1, [rsp + 48]
@@ -1310,21 +1260,18 @@ contract _hydro_cb_141
 								mov @t0, x4
 								mov @t1, x5
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64, l1: u64, l2: u64, l3: u64, l4: u64, l7: u64, l8: u64, l9: u64, l10: u64, l6: u8[16], l15: u8[64]), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l4: u64, l9: u64, l10: u64, l13: u64, l6: u8[16], l15: u8[64]), outargs 48, align 16
 								t0 = sext32(t0)
 								mem64[stack + frame.l4] = t0
 								t0 := t1
 								r_s0 := t0
 								r_s1 := a0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
-								t0 := a2
-								t0 = sext32(t0)
-								mem64[stack + frame.l2] = t0
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s2 := a1
+								r_s2 = sext32(r_s2)
+								r_s3 := a2
+								r_s3 = sext32(r_s3)
+								r_s4 := a3
+								r_s4 = sext32(r_s4)
 								// @loc render_sink.hydro:178
 								t0 := r_s1
 								if t0 == 0 then
@@ -1392,36 +1339,33 @@ contract _hydro_cb_141
 								addr_stack @t0, frame.l6
 								t0 = smem32[t0]
 								mem64[stack + frame.e0] = t0
-								t1 = mem64[stack + frame.l1]
-								if t0 >s t1 then
+								if t0 >s r_s2 then
 									t0 = mem64[stack + frame.e0]
 									goto .L24
 								end
-								t0 = mem64[stack + frame.l1]
+								t0 := r_s2
 								.L24:
-								mem64[stack + frame.l7] = t0
+								r_s2 := t0
 								// @loc render_sink.hydro:188
 								addr_stack @t0, frame.l6
 								t0 = smem32[t0 + 4]
 								mem64[stack + frame.e0] = t0
-								t1 = mem64[stack + frame.l2]
-								if t0 >s t1 then
+								if t0 >s r_s3 then
 									t0 = mem64[stack + frame.e0]
 									goto .L25
 								end
-								t0 = mem64[stack + frame.l2]
+								t0 := r_s3
 								.L25:
-								mem64[stack + frame.l8] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:189
 								addr_stack @t0, frame.l6
 								t0 = smem32[t0 + 8]
 								mem64[stack + frame.e0] = t0
-								t1 = mem64[stack + frame.l3]
-								if t0 <s t1 then
+								if t0 <s r_s4 then
 									t0 = mem64[stack + frame.e0]
 									goto .L26
 								end
-								t0 = mem64[stack + frame.l3]
+								t0 := r_s4
 								.L26:
 								mem64[stack + frame.l9] = t0
 								// @loc render_sink.hydro:190
@@ -1437,14 +1381,12 @@ contract _hydro_cb_141
 								.L27:
 								mem64[stack + frame.l10] = t0
 								// @loc render_sink.hydro:191
-								t0 = mem64[stack + frame.l7]
-								t1 = mem64[stack + frame.l9]
-								if t0 >=s t1 then
+								t0 = mem64[stack + frame.l9]
+								if r_s2 >=s t0 then
 									goto .L29
 								end
-								t0 = mem64[stack + frame.l8]
-								t1 = mem64[stack + frame.l10]
-								if t0 <s t1 then
+								t0 = mem64[stack + frame.l10]
+								if r_s3 <s t0 then
 									goto .L28
 								end
 								.L29:
@@ -1460,44 +1402,58 @@ contract _hydro_cb_141
 									r_s0 := t0
 									// @loc render_sink.hydro:197
 									t0 = mem32[r_s0 + 44]
-									r_s2 := t0
+									r_s4 := t0
 									// @loc render_sink.hydro:198
-									if r_s2 <u 64 then
+									if r_s4 <u 64 then
 										// @loc render_sink.hydro:199
 										t0 := r_s0
 										t0 += 72
 										mem64[stack + frame.e0] = t0
-										t0 := r_s2
+										t0 := r_s4
 										t0 <<= 4
 										t1 = mem64[stack + frame.e0]
 										t0 += t1
-										r_s3 := t0
+										mem64[stack + frame.l13] = t0
 										// @loc render_sink.hydro:200
+										mem64[stack + frame.e0] = t0
 										addr_stack @t0, frame.l6
 										t0 = smem32[t0]
-										mem32[r_s3] = t0
+										t1 = mem64[stack + frame.e0]
+										mem32[t1] = t0
 										// @loc render_sink.hydro:201
+										t0 = mem64[stack + frame.l13]
+										t0 += 4
+										mem64[stack + frame.e0] = t0
 										addr_stack @t0, frame.l6
 										t0 = smem32[t0 + 4]
-										mem32[r_s3 + 4] = t0
+										t1 = mem64[stack + frame.e0]
+										mem32[t1] = t0
 										// @loc render_sink.hydro:202
+										t0 = mem64[stack + frame.l13]
+										t0 += 8
+										mem64[stack + frame.e0] = t0
 										addr_stack @t0, frame.l6
 										t0 = smem32[t0 + 8]
-										mem32[r_s3 + 8] = t0
+										t1 = mem64[stack + frame.e0]
+										mem32[t1] = t0
 										// @loc render_sink.hydro:203
+										t0 = mem64[stack + frame.l13]
+										t0 += 12
+										mem64[stack + frame.e0] = t0
 										addr_stack @t0, frame.l6
 										t0 = smem32[t0 + 12]
-										mem32[r_s3 + 12] = t0
+										t1 = mem64[stack + frame.e0]
+										mem32[t1] = t0
 									end
 									// @loc render_sink.hydro:205
-									t0 := r_s2
+									t0 := r_s4
 									t0:32 += 1
 									mem32[r_s0 + 44] = t0
 									// @loc render_sink.hydro:206
-									t0 = mem64[stack + frame.l7]
+									t0 := r_s2
 									mem32[r_s0 + 28] = t0
 									// @loc render_sink.hydro:207
-									t0 = mem64[stack + frame.l8]
+									t0 := r_s3
 									mem32[r_s0 + 32] = t0
 									// @loc render_sink.hydro:208
 									t0 = mem64[stack + frame.l9]
@@ -1506,9 +1462,9 @@ contract _hydro_cb_141
 									t0 = mem64[stack + frame.l10]
 									mem32[r_s0 + 40] = t0
 									// @loc render_sink.hydro:211
-									if r_s2 <u 64 then
+									if r_s4 <u 64 then
 										// @loc render_sink.hydro:212
-										t0 := r_s2
+										t0 := r_s4
 										t1 := t0
 										t0 = 1
 										if_arch x86
@@ -1517,7 +1473,7 @@ contract _hydro_cb_141
 										elseif_arch aarch64
 											lslv @t0, @t0, @t1
 										end
-										r_s2 := t0
+										r_s4 := t0
 										// @loc render_sink.hydro:213
 										addr_stack @t0, frame.l15
 										mem64[stack + frame.e0] = t0
@@ -1534,24 +1490,22 @@ contract _hydro_cb_141
 										t0 = 6
 										t1 = mem64[stack + frame.e0]
 										mem32[t1] = t0
-										t0 = mem64[stack + frame.l7]
+										t0 := r_s2
 										t1 = mem64[stack + frame.e0]
 										t1 += 8
 										mem32[t1] = t0
-										t0 = mem64[stack + frame.l8]
+										t0 := r_s3
 										t1 = mem64[stack + frame.e0]
 										t1 += 12
 										mem32[t1] = t0
 										t0 = mem64[stack + frame.l9]
-										t1 = mem64[stack + frame.l7]
-										t0 -= t1
+										t0 -= r_s2
 										t0 = sext32(t0)
 										t1 = mem64[stack + frame.e0]
 										t1 += 16
 										mem32[t1] = t0
 										t0 = mem64[stack + frame.l10]
-										t1 = mem64[stack + frame.l8]
-										t0 -= t1
+										t0 -= r_s3
 										t0 = sext32(t0)
 										t1 = mem64[stack + frame.e0]
 										t1 += 20
@@ -1569,7 +1523,7 @@ contract _hydro_cb_141
 										if t0 ~= 0 then
 											// @loc render_sink.hydro:223
 											t0 = mem64[r_s0 + 64]
-											t1 := r_s2
+											t1 := r_s4
 											t0 |= t1
 											mem64[r_s0 + 64] = t0
 										else
@@ -1577,7 +1531,7 @@ contract _hydro_cb_141
 											t0 := r_s0
 											t0 += 64
 											mem64[stack + frame.e0] = t0
-											t0 := r_s2
+											t0 := r_s4
 											t0 = ~t0
 											mem64[stack + frame.e1] = t0
 											t0 = mem64[stack + frame.e0]
@@ -1597,8 +1551,8 @@ contract _hydro_cb_141
 									// @loc render_sink.hydro:231
 									t0 = mem64[r_s1]
 									a0 := t0
-									a1 = mem64[stack + frame.l7]
-									a2 = mem64[stack + frame.l8]
+									a1 := r_s2
+									a2 := r_s3
 									a3 = mem64[stack + frame.l9]
 									t0 = mem64[stack + frame.l10]
 									if_abi win64_x64
@@ -1886,20 +1840,20 @@ contract _hydro_cb_141
 						end
 
 					// @hydro-local simd_fill_opaque_rect s *blit.BlitSurface render_sink.hydro 288 1 0 0 8 7
-					// @hydro-local simd_fill_opaque_rect x i32 render_sink.hydro 288 0 0 24 4 3
-					// @hydro-local simd_fill_opaque_rect y i32 render_sink.hydro 288 0 0 32 4 3
-					// @hydro-local simd_fill_opaque_rect w i32 render_sink.hydro 288 0 0 40 4 3
-					// @hydro-local simd_fill_opaque_rect h i32 render_sink.hydro 288 0 0 48 4 3
+					// @hydro-local simd_fill_opaque_rect x i32 render_sink.hydro 288 1 3 0 4 7
+					// @hydro-local simd_fill_opaque_rect y i32 render_sink.hydro 288 0 0 24 4 3
+					// @hydro-local simd_fill_opaque_rect w i32 render_sink.hydro 288 0 0 32 4 3
+					// @hydro-local simd_fill_opaque_rect h i32 render_sink.hydro 288 0 0 40 4 3
 					// @hydro-local simd_fill_opaque_rect argb u32 render_sink.hydro 288 1 2 0 4 7
-					// @hydro-local simd_fill_opaque_rect cx0 i32 render_sink.hydro 290 0 0 56 4 2
-					// @hydro-local simd_fill_opaque_rect cy0 i32 render_sink.hydro 291 0 0 64 4 2
-					// @hydro-local simd_fill_opaque_rect cx1 i32 render_sink.hydro 292 0 0 72 4 2
-					// @hydro-local simd_fill_opaque_rect cy1 i32 render_sink.hydro 293 0 0 80 4 2
-					// @hydro-local simd_fill_opaque_rect rw u64 render_sink.hydro 295 0 0 88 8 2
-					// @hydro-local simd_fill_opaque_rect rh u64 render_sink.hydro 296 0 0 96 8 2
+					// @hydro-local simd_fill_opaque_rect cx0 i32 render_sink.hydro 290 1 1 0 4 6
+					// @hydro-local simd_fill_opaque_rect cy0 i32 render_sink.hydro 291 1 4 0 4 6
+					// @hydro-local simd_fill_opaque_rect cx1 i32 render_sink.hydro 292 1 3 0 4 6
+					// @hydro-local simd_fill_opaque_rect cy1 i32 render_sink.hydro 293 0 0 48 4 2
+					// @hydro-local simd_fill_opaque_rect rw u64 render_sink.hydro 295 0 0 56 8 2
+					// @hydro-local simd_fill_opaque_rect rh u64 render_sink.hydro 296 0 0 64 8 2
 					// @hydro-local simd_fill_opaque_rect pixels *u32 render_sink.hydro 297 1 3 0 8 6
-					// @hydro-local simd_fill_opaque_rect stride u64 render_sink.hydro 298 0 0 104 8 2
-					// @hydro-local simd_fill_opaque_rect start u64 render_sink.hydro 299 0 0 112 8 2
+					// @hydro-local simd_fill_opaque_rect stride u64 render_sink.hydro 298 0 0 72 8 2
+					// @hydro-local simd_fill_opaque_rect start u64 render_sink.hydro 299 0 0 80 8 2
 					// @hydro-local simd_fill_opaque_rect py u64 render_sink.hydro 301 1 4 0 8 4
 					// @hydro-local simd_fill_opaque_rect ro u64 render_sink.hydro 302 1 1 0 8 6
 					// @hydro-local simd_fill_opaque_rect px u64 render_sink.hydro 303 1 0 0 8 4
@@ -1922,16 +1876,15 @@ contract _hydro_cb_141
 								mov @t0, x4
 								mov @t1, x5
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l1: u64, l2: u64, l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l13: u64, l14: u64), align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l2: u64, l3: u64, l4: u64, l9: u64, l10: u64, l11: u64, l13: u64, l14: u64), align 16
 								t0 = sext32(t0)
 								mem64[stack + frame.l4] = t0
 								t0 := t1
 								t0:32 := t0:32
 								r_s2 := t0
 								r_s0 := a0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
+								r_s3 := a1
+								r_s3 = sext32(r_s3)
 								t0 := a2
 								t0 = sext32(t0)
 								mem64[stack + frame.l2] = t0
@@ -1970,15 +1923,13 @@ contract _hydro_cb_141
 								t0 = mem64[stack + frame.e0]
 								.L36:
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l1]
-								t1 = mem64[stack + frame.e0]
-								if t0 >s t1 then
-									t0 = mem64[stack + frame.l1]
+								if r_s3 >s t0 then
+									t0 := r_s3
 									goto .L37
 								end
 								t0 = mem64[stack + frame.e0]
 								.L37:
-								mem64[stack + frame.l6] = t0
+								r_s1 := t0
 								// @loc render_sink.hydro:291
 								t0 = smem32[r_s0 + 28]
 								mem64[stack + frame.e0] = t0
@@ -1999,9 +1950,9 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e0]
 								.L39:
-								mem64[stack + frame.l7] = t0
+								r_s4 := t0
 								// @loc render_sink.hydro:292
-								t0 = mem64[stack + frame.l1]
+								t0 := r_s3
 								t1 = mem64[stack + frame.l3]
 								t0 += t1
 								t0 = sext32(t0)
@@ -2028,7 +1979,7 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e1]
 								.L41:
-								mem64[stack + frame.l8] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:293
 								t0 = mem64[stack + frame.l2]
 								t1 = mem64[stack + frame.l4]
@@ -2059,29 +2010,24 @@ contract _hydro_cb_141
 								.L43:
 								mem64[stack + frame.l9] = t0
 								// @loc render_sink.hydro:294
-								t0 = mem64[stack + frame.l8]
-								t1 = mem64[stack + frame.l6]
-								if t0 <=s t1 then
+								if r_s3 <=s r_s1 then
 									goto .L45
 								end
 								t0 = mem64[stack + frame.l9]
-								t1 = mem64[stack + frame.l7]
-								if t0 >s t1 then
+								if t0 >s r_s4 then
 									goto .L44
 								end
 								.L45:
 								goto .L33
 								.L44:
 								// @loc render_sink.hydro:295
-								t0 = mem64[stack + frame.l8]
-								t1 = mem64[stack + frame.l6]
-								t0 -= t1
+								t0 := r_s3
+								t0 -= r_s1
 								t0 = sext32(t0)
 								mem64[stack + frame.l10] = t0
 								// @loc render_sink.hydro:296
 								t0 = mem64[stack + frame.l9]
-								t1 = mem64[stack + frame.l7]
-								t0 -= t1
+								t0 -= r_s4
 								t0 = sext32(t0)
 								mem64[stack + frame.l11] = t0
 								// @loc render_sink.hydro:297
@@ -2091,11 +2037,11 @@ contract _hydro_cb_141
 								t0 = mem32[r_s0 + 16]
 								mem64[stack + frame.l13] = t0
 								// @loc render_sink.hydro:299
-								t0 = mem64[stack + frame.l7]
+								t0 := r_s4
 								t1 = mem64[stack + frame.l13]
 								t0 *= t1
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l6]
+								t0 := r_s1
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								t0 += t1
@@ -2400,24 +2346,24 @@ contract _hydro_cb_141
 
 					// @hydro-local draw_angled_stripes ctx const*types.PaintContext render_sink.hydro 345 0 0 16 8 3
 					// @hydro-local draw_angled_stripes spec const*surf.AngledStripesSpec render_sink.hydro 345 1 0 0 8 7
-					// @hydro-local draw_angled_stripes prev types.ClipRect render_sink.hydro 354 0 0 88 16 2
+					// @hydro-local draw_angled_stripes prev types.ClipRect render_sink.hydro 354 0 0 72 16 2
 					// @hydro-local draw_angled_stripes cnt u32 render_sink.hydro 358 1 2 0 4 6
 					// @hydro-local draw_angled_stripes rw i32 render_sink.hydro 360 0 0 24 4 2
 					// @hydro-local draw_angled_stripes x_start i32 render_sink.hydro 362 0 0 32 4 2
 					// @hydro-local draw_angled_stripes alpha u32 render_sink.hydro 363 0 0 40 4 2
 					// @hydro-local draw_angled_stripes sa u32 render_sink.hydro 367 1 1 0 4 6
 					// @hydro-local draw_angled_stripes sep_c u32 render_sink.hydro 369 1 1 0 4 6
-					// @hydro-local draw_angled_stripes sq types.UiQuadInstance render_sink.hydro 370 0 0 104 64 2
+					// @hydro-local draw_angled_stripes sq types.UiQuadInstance render_sink.hydro 370 0 0 88 64 2
 					// @hydro-local draw_angled_stripes i u32 render_sink.hydro 384 1 1 0 4 4
 					// @hydro-local draw_angled_stripes sx0 i32 render_sink.hydro 385 0 0 48 4 2
-					// @hydro-local draw_angled_stripes sx1 i32 render_sink.hydro 386 0 0 56 4 2
-					// @hydro-local draw_angled_stripes sw i32 render_sink.hydro 387 0 0 64 4 2
+					// @hydro-local draw_angled_stripes sx1 i32 render_sink.hydro 386 1 3 0 4 6
+					// @hydro-local draw_angled_stripes sw i32 render_sink.hydro 387 0 0 56 4 2
 					// @hydro-local draw_angled_stripes col u32 render_sink.hydro 389 1 3 0 4 6
 					// @hydro-local draw_angled_stripes ca u32 render_sink.hydro 390 1 4 0 4 6
-					// @hydro-local draw_angled_stripes eff_col u32 render_sink.hydro 392 1 3 0 4 6
-					// @hydro-local draw_angled_stripes r_tr i32 render_sink.hydro 393 0 0 72 4 2
-					// @hydro-local draw_angled_stripes r_br i32 render_sink.hydro 394 0 0 80 4 2
-					// @hydro-local draw_angled_stripes q types.UiQuadInstance render_sink.hydro 399 0 0 168 64 2
+					// @hydro-local draw_angled_stripes eff_col u32 render_sink.hydro 392 0 0 64 4 2
+					// @hydro-local draw_angled_stripes r_tr i32 render_sink.hydro 393 1 3 0 4 6
+					// @hydro-local draw_angled_stripes r_br i32 render_sink.hydro 394 1 4 0 4 6
+					// @hydro-local draw_angled_stripes q types.UiQuadInstance render_sink.hydro 399 0 0 152 64 2
 					// @loc render_sink.hydro:345
 					align 4
 					draw_angled_stripes:
@@ -2426,7 +2372,7 @@ contract _hydro_cb_141
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l0: u64, l4: u64, l5: u64, l6: u64, l11: u64, l12: u64, l13: u64, l17: u64, l18: u64, l2: u8[16], l9: u8[64], l19: u8[64]), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l0: u64, l4: u64, l5: u64, l6: u64, l11: u64, l13: u64, l16: u64, l2: u8[16], l9: u8[64], l19: u8[64]), outargs 48, align 16
 								mem64[stack + frame.l0] = a0
 								r_s0 := a1
 								// @loc render_sink.hydro:346
@@ -2717,8 +2663,9 @@ contract _hydro_cb_141
 								t0 = mem64[stack + frame.l5]
 								t0 += t1
 								t0 = sext32(t0)
-								mem64[stack + frame.l12] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:387
+								t0 := r_s3
 								t1 = mem64[stack + frame.l11]
 								t0 -= t1
 								t0 = sext32(t0)
@@ -2762,23 +2709,21 @@ contract _hydro_cb_141
 								t1 := t0
 								t0 = mem64[stack + frame.e1]
 								t0:32 |= t1:32
-								r_s3 := t0
+								mem64[stack + frame.l16] = t0
 								// @loc render_sink.hydro:393
-								t0 = 0
-								mem64[stack + frame.l17] = t0
+								r_s3 = 0
 								// @loc render_sink.hydro:394
-								t0 = 0
-								mem64[stack + frame.l18] = t0
+								r_s4 = 0
 								// @loc render_sink.hydro:395
 								t0 := r_s1
 								t0:32 += 1
 								if t0 == r_s2 then
 									// @loc render_sink.hydro:396
 									t0 = smem32[r_s0 + 20]
-									mem64[stack + frame.l17] = t0
+									r_s3 := t0
 									// @loc render_sink.hydro:397
 									t0 = smem32[r_s0 + 24]
-									mem64[stack + frame.l18] = t0
+									r_s4 := t0
 								end
 								// @loc render_sink.hydro:399
 								addr_stack @t0, frame.l19
@@ -2812,17 +2757,17 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e1]
 								t1 += 20
 								mem32[t1] = t0
-								t0 := r_s3
+								t0 = mem64[stack + frame.l16]
 								t1 = mem64[stack + frame.e1]
 								t1 += 32
 								mem32[t1] = t0
-								t0 := r_s3
+								t0 = mem64[stack + frame.l16]
 								t1 = mem64[stack + frame.e1]
 								t1 += 36
 								mem32[t1] = t0
 								a0 = 0
-								a1 = mem64[stack + frame.l17]
-								a2 = mem64[stack + frame.l18]
+								a1 := r_s3
+								a2 := r_s4
 								a3 = 0
 								invoke pack_radii
 								t0:32 := r0:32
@@ -2830,12 +2775,10 @@ contract _hydro_cb_141
 								t1 += 44
 								mem32[t1] = t0
 								// @loc render_sink.hydro:410
-								t0 = mem64[stack + frame.l17]
-								if t0 >s 0 then
+								if r_s3 >s 0 then
 									goto .L72
 								end
-								t0 = mem64[stack + frame.l18]
-								if t0 >s 0 then
+								if r_s4 >s 0 then
 									goto .L72
 								end
 								// @loc render_sink.hydro:411
@@ -4524,13 +4467,13 @@ contract _hydro_cb_141
 						end
 
 					// @hydro-local draw_traffic_light_glyph ctx const*types.PaintContext render_sink.hydro 643 1 0 0 8 7
-					// @hydro-local draw_traffic_light_glyph dx i32 render_sink.hydro 643 0 0 8 4 3
-					// @hydro-local draw_traffic_light_glyph dy i32 render_sink.hydro 643 0 0 16 4 3
-					// @hydro-local draw_traffic_light_glyph dot_px i32 render_sink.hydro 643 0 0 24 4 3
-					// @hydro-local draw_traffic_light_glyph kind u32 render_sink.hydro 643 1 1 0 4 7
-					// @hydro-local draw_traffic_light_glyph glyph_argb u32 render_sink.hydro 643 1 3 0 4 7
-					// @hydro-local draw_traffic_light_glyph icon_hash u32 render_sink.hydro 649 1 2 0 4 6
-					// @hydro-local draw_traffic_light_glyph q types.UiQuadInstance render_sink.hydro 657 0 0 32 64 2
+					// @hydro-local draw_traffic_light_glyph dx i32 render_sink.hydro 643 1 4 0 4 7
+					// @hydro-local draw_traffic_light_glyph dy i32 render_sink.hydro 643 0 0 8 4 3
+					// @hydro-local draw_traffic_light_glyph dot_px i32 render_sink.hydro 643 1 1 0 4 7
+					// @hydro-local draw_traffic_light_glyph kind u32 render_sink.hydro 643 1 2 0 4 7
+					// @hydro-local draw_traffic_light_glyph glyph_argb u32 render_sink.hydro 643 0 0 16 4 3
+					// @hydro-local draw_traffic_light_glyph icon_hash u32 render_sink.hydro 649 1 3 0 4 6
+					// @hydro-local draw_traffic_light_glyph q types.UiQuadInstance render_sink.hydro 657 0 0 24 64 2
 					// @loc render_sink.hydro:643
 					align 4
 					draw_traffic_light_glyph:
@@ -4538,7 +4481,7 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 							if_abi win64_x64
 								mov @t0, [rsp + 40]
 								mov @t1, [rsp + 48]
@@ -4549,22 +4492,20 @@ contract _hydro_cb_141
 								mov @t0, x4
 								mov @t1, x5
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l1: u64, l2: u64, l3: u64, l7: u8[64]), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l2: u64, l5: u64, l7: u8[64]), outargs 48, align 16
 								t0:32 := t0:32
-								r_s1 := t0
+								r_s2 := t0
 								t0 := t1
 								t0:32 := t0:32
-								r_s3 := t0
+								mem64[stack + frame.l5] = t0
 								r_s0 := a0
-								t0 := a1
-								t0 = sext32(t0)
-								mem64[stack + frame.l1] = t0
+								r_s4 := a1
+								r_s4 = sext32(r_s4)
 								t0 := a2
 								t0 = sext32(t0)
 								mem64[stack + frame.l2] = t0
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s1 := a3
+								r_s1 = sext32(r_s1)
 								// @loc render_sink.hydro:644
 								t0 := r_s0
 								if t0 == 0 then
@@ -4599,8 +4540,7 @@ contract _hydro_cb_141
 								if t0 == 0 then
 									goto .L136
 								end
-								t0 = mem64[stack + frame.l3]
-								if t0 >s 0 then
+								if r_s1 >s 0 then
 									goto .L135
 								end
 								.L136:
@@ -4612,10 +4552,10 @@ contract _hydro_cb_141
 									// @loc render_sink.hydro:646
 									t0 = mem64[r_s0]
 									a0 := t0
-									a1 = mem64[stack + frame.l1]
+									a1 := r_s4
 									a2 = mem64[stack + frame.l2]
-									a3 = mem64[stack + frame.l3]
-									t0 := r_s1
+									a3 := r_s1
+									t0 := r_s2
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -4623,7 +4563,7 @@ contract _hydro_cb_141
 									elseif_arch aarch64
 										mov x4, @t0
 									end
-									t0 := r_s3
+									t0 = mem64[stack + frame.l5]
 									if_abi win64_x64
 										mov [rsp + 40], @t0
 									elseif_arch x86_64
@@ -4641,42 +4581,42 @@ contract _hydro_cb_141
 								a1 = 24
 								invoke types.hash_bytes
 								t0:32 := r0:32
-								r_s2 := t0
+								r_s3 := t0
 								// @loc render_sink.hydro:650
 								t0 = 0
 								t0:32 := t0:32
-								if r_s1 == t0 then
+								if r_s2 == t0 then
 									// @loc render_sink.hydro:651
 									addr @t0, _hstr_3121
 									a0 := t0
 									a1 = 21
 									invoke types.hash_bytes
 									t0:32 := r0:32
-									r_s2 := t0
+									r_s3 := t0
 								else
 									// @loc render_sink.hydro:652
 									t0 = 1
 									t0:32 := t0:32
-									if r_s1 == t0 then
+									if r_s2 == t0 then
 										// @loc render_sink.hydro:653
 										addr @t0, _hstr_3136
 										a0 := t0
 										a1 = 24
 										invoke types.hash_bytes
 										t0:32 := r0:32
-										r_s2 := t0
+										r_s3 := t0
 									else
 										// @loc render_sink.hydro:654
 										t0 = 3
 										t0:32 := t0:32
-										if r_s1 == t0 then
+										if r_s2 == t0 then
 											// @loc render_sink.hydro:655
 											addr @t0, _hstr_3151
 											a0 := t0
 											a1 = 23
 											invoke types.hash_bytes
 											t0:32 := r0:32
-											r_s2 := t0
+											r_s3 := t0
 										end
 									end
 								end
@@ -4700,7 +4640,7 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 4
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l1]
+								t0 := r_s4
 								t1 = mem64[stack + frame.e0]
 								t1 += 8
 								mem32[t1] = t0
@@ -4708,11 +4648,11 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 12
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l3]
+								t0 := r_s1
 								t1 = mem64[stack + frame.e0]
 								t1 += 16
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l3]
+								t0 := r_s1
 								t1 = mem64[stack + frame.e0]
 								t1 += 20
 								mem32[t1] = t0
@@ -4732,7 +4672,7 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 30
 								mem16[t1] = t0
-								t0 := r_s3
+								t0 = mem64[stack + frame.l5]
 								t1 = mem64[stack + frame.e0]
 								t1 += 32
 								mem32[t1] = t0
@@ -4741,7 +4681,7 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 40
 								mem32[t1] = t0
-								t0 := r_s2
+								t0 := r_s3
 								t1 = mem64[stack + frame.e0]
 								t1 += 60
 								mem32[t1] = t0
@@ -5018,29 +4958,29 @@ contract _hydro_cb_141
 							ret
 						end
 
-					// @hydro-local draw_text ctx const*types.PaintContext render_sink.hydro 715 1 2 0 8 7
+					// @hydro-local draw_text ctx const*types.PaintContext render_sink.hydro 715 1 4 0 8 7
 					// @hydro-local draw_text params const*font.DrawParams render_sink.hydro 715 1 0 0 8 7
-					// @hydro-local draw_text ptr const*u8 render_sink.hydro 715 1 3 0 8 7
-					// @hydro-local draw_text len u64 render_sink.hydro 715 1 4 0 8 7
-					// @hydro-local draw_text b *types.UiQuadBatch render_sink.hydro 727 0 0 8 8 2
-					// @hydro-local draw_text has_fonts bool render_sink.hydro 728 0 0 16 1 2
+					// @hydro-local draw_text ptr const*u8 render_sink.hydro 715 0 0 8 8 3
+					// @hydro-local draw_text len u64 render_sink.hydro 715 0 0 16 8 3
+					// @hydro-local draw_text b *types.UiQuadBatch render_sink.hydro 727 0 0 24 8 2
+					// @hydro-local draw_text has_fonts bool render_sink.hydro 728 0 0 32 1 2
 					// @hydro-local draw_text ppem_clamped u32 render_sink.hydro 729 1 1 0 4 6
-					// @hydro-local draw_text ppem_px i32 render_sink.hydro 733 0 0 24 4 2
-					// @hydro-local draw_text asc i32 render_sink.hydro 735 0 0 32 4 2
+					// @hydro-local draw_text ppem_px i32 render_sink.hydro 733 1 2 0 4 6
+					// @hydro-local draw_text asc i32 render_sink.hydro 735 1 3 0 4 6
 					// @hydro-local draw_text glyph_h i32 render_sink.hydro 736 0 0 40 4 2
-					// @hydro-local draw_text lm font.LineMetrics render_sink.hydro 738 0 0 128 24 2
+					// @hydro-local draw_text lm font.LineMetrics render_sink.hydro 738 0 0 104 24 2
 					// @hydro-local draw_text top_y i32 render_sink.hydro 744 0 0 48 4 2
 					// @hydro-local draw_text fallback_adv_q6 i32 render_sink.hydro 749 0 0 56 4 2
-					// @hydro-local draw_text face_packed u32 render_sink.hydro 751 0 0 64 4 2
-					// @hydro-local draw_text face_ppem_meta u32 render_sink.hydro 755 0 0 72 4 2
-					// @hydro-local draw_text pen_x_q6 i32 render_sink.hydro 757 0 0 80 4 2
-					// @hydro-local draw_text pos u64 render_sink.hydro 758 1 1 0 8 6
-					// @hydro-local draw_text cp u32 render_sink.hydro 760 0 0 88 4 2
-					// @hydro-local draw_text step u64 render_sink.hydro 760 0 0 96 8 2
-					// @hydro-local draw_text adv_q6 i32 render_sink.hydro 761 0 0 104 4 2
-					// @hydro-local draw_text gx i32 render_sink.hydro 767 0 0 112 4 2
-					// @hydro-local draw_text gw i32 render_sink.hydro 768 0 0 120 4 2
-					// @hydro-local draw_text q types.UiQuadInstance render_sink.hydro 770 0 0 152 64 2
+					// @hydro-local draw_text face_packed u32 render_sink.hydro 751 1 2 0 4 6
+					// @hydro-local draw_text face_ppem_meta u32 render_sink.hydro 755 0 0 64 4 2
+					// @hydro-local draw_text pen_x_q6 i32 render_sink.hydro 757 0 0 72 4 2
+					// @hydro-local draw_text pos u64 render_sink.hydro 758 1 2 0 8 6
+					// @hydro-local draw_text cp u32 render_sink.hydro 760 0 0 80 4 2
+					// @hydro-local draw_text step u64 render_sink.hydro 760 0 0 88 8 2
+					// @hydro-local draw_text adv_q6 i32 render_sink.hydro 761 1 1 0 4 6
+					// @hydro-local draw_text gx i32 render_sink.hydro 767 0 0 96 4 2
+					// @hydro-local draw_text gw i32 render_sink.hydro 768 1 3 0 4 6
+					// @hydro-local draw_text q types.UiQuadInstance render_sink.hydro 770 0 0 128 64 2
 					// @loc render_sink.hydro:715
 					align 4
 					draw_text:
@@ -5049,11 +4989,11 @@ contract _hydro_cb_141
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l4: u64, l5: u64, l7: u64, l8: u64, l9: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l10: u8[24], l22: u8[64]), outargs 48, align 16
-								r_s2 := a0
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l9: u64, l11: u64, l12: u64, l14: u64, l15: u64, l17: u64, l18: u64, l20: u64, l10: u8[24], l22: u8[64]), outargs 48, align 16
+								r_s4 := a0
 								r_s0 := a1
-								r_s3 := a2
-								r_s4 := a3
+								mem64[stack + frame.l2] = a2
+								mem64[stack + frame.l3] = a3
 								// @loc render_sink.hydro:716
 								t0 := r_s0
 								if t0 == 0 then
@@ -5061,14 +5001,14 @@ contract _hydro_cb_141
 									goto .L149
 								end
 								// @loc render_sink.hydro:717
-								t0 := r_s2
+								t0 := r_s4
 								if t0 == 0 then
 									t0 = 0
 									goto .L152
 								end
-								t0 = mem32[r_s2 + 108]
+								t0 = mem32[r_s4 + 108]
 								if t0 == 1 then
-									t0 = mem64[r_s2 + 112]
+									t0 = mem64[r_s4 + 112]
 									t1 = 0
 									if_arch aarch64
 										cmp @t0, @t1
@@ -5080,7 +5020,7 @@ contract _hydro_cb_141
 									end
 									goto .L152
 								end
-								t0 = mem64[r_s2]
+								t0 = mem64[r_s4]
 								t1 = 0
 								if_arch aarch64
 									cmp @t0, @t1
@@ -5094,11 +5034,12 @@ contract _hydro_cb_141
 								if t0 == 0 then
 									goto .L151
 								end
-								t0 := r_s3
+								t0 = mem64[stack + frame.l2]
 								if t0 == 0 then
 									goto .L151
 								end
-								if r_s4 ~= 0 then
+								t0 = mem64[stack + frame.l3]
+								if t0 ~= 0 then
 									goto .L150
 								end
 								.L151:
@@ -5108,10 +5049,10 @@ contract _hydro_cb_141
 								goto .L149
 								.L150:
 								// @loc render_sink.hydro:720
-								t0 = mem32[r_s2 + 108]
+								t0 = mem32[r_s4 + 108]
 								if t0 ~= 1 then
 									// @loc render_sink.hydro:721
-									t0 = mem64[r_s2 + 8]
+									t0 = mem64[r_s4 + 8]
 									if t0 == 0 then
 										// @loc render_sink.hydro:722
 										t0 = smem32[r_s0 + 8]
@@ -5119,13 +5060,13 @@ contract _hydro_cb_141
 										goto .L149
 									end
 									// @loc render_sink.hydro:724
-									t0 = mem64[r_s2 + 8]
+									t0 = mem64[r_s4 + 8]
 									a0 := t0
-									t0 = mem64[r_s2]
+									t0 = mem64[r_s4]
 									a1 := t0
 									a2 := r_s0
-									a3 := r_s3
-									t0 := r_s4
+									a3 = mem64[stack + frame.l2]
+									t0 = mem64[stack + frame.l3]
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -5140,10 +5081,10 @@ contract _hydro_cb_141
 									goto .L149
 								end
 								// @loc render_sink.hydro:727
-								t0 = mem64[r_s2 + 112]
+								t0 = mem64[r_s4 + 112]
 								mem64[stack + frame.l4] = t0
 								// @loc render_sink.hydro:728
-								t0 = mem64[r_s2 + 8]
+								t0 = mem64[r_s4 + 8]
 								t1 = 0
 								if_arch aarch64
 									cmp @t0, @t1
@@ -5168,17 +5109,15 @@ contract _hydro_cb_141
 								t0:32 += 32
 								t0 >>= 6
 								t0 = sext32(t0)
-								mem64[stack + frame.l7] = t0
+								r_s2 := t0
 								// @loc render_sink.hydro:734
-								if t0 <s 1 then
-									t0 = 1
-									mem64[stack + frame.l7] = t0
+								if r_s2 <s 1 then
+									r_s2 = 1
 								end
 								// @loc render_sink.hydro:735
-								t0 = mem64[stack + frame.l7]
-								mem64[stack + frame.l8] = t0
+								r_s3 := r_s2
 								// @loc render_sink.hydro:736
-								t0 = mem64[stack + frame.l7]
+								t0 := r_s2
 								t0 += 2
 								t0 = sext32(t0)
 								mem64[stack + frame.l9] = t0
@@ -5187,7 +5126,7 @@ contract _hydro_cb_141
 								if t0 ~= 0 then
 									// @loc render_sink.hydro:738
 									// @loc render_sink.hydro:739
-									t0 = mem64[r_s2 + 8]
+									t0 = mem64[r_s4 + 8]
 									a0 := t0
 									t0 = mem32[r_s0]
 									a1 := t0
@@ -5201,7 +5140,7 @@ contract _hydro_cb_141
 										// @loc render_sink.hydro:740
 										addr_stack @t0, frame.l10
 										t0 = smem32[t0]
-										mem64[stack + frame.l8] = t0
+										r_s3 := t0
 										// @loc render_sink.hydro:741
 										addr_stack @t0, frame.l10
 										t0 = smem32[t0 + 8]
@@ -5214,8 +5153,7 @@ contract _hydro_cb_141
 								end
 								// @loc render_sink.hydro:744
 								t0 = smem32[r_s0 + 12]
-								t1 = mem64[stack + frame.l8]
-								t0 -= t1
+								t0 -= r_s3
 								t0 = sext32(t0)
 								mem64[stack + frame.l11] = t0
 								// @loc render_sink.hydro:745
@@ -5245,62 +5183,60 @@ contract _hydro_cb_141
 								end
 								// @loc render_sink.hydro:751
 								t0 = mem32[r_s0]
-								mem64[stack + frame.l13] = t0
+								r_s2 := t0
 								// @loc render_sink.hydro:752
-								t1 = 65535
-								if t0 >u t1 then
+								t0 = 65535
+								if r_s2 >u t0 then
 									// @loc render_sink.hydro:753
-									t0 = 65535
-									mem64[stack + frame.l13] = t0
+									r_s2 = 65535
 								end
 								// @loc render_sink.hydro:755
 								t0 := r_s1
 								t0:32 <<= 16
 								t1 := t0
-								t0 = mem64[stack + frame.l13]
+								t0 := r_s2
 								t0:32 |= t1:32
 								mem64[stack + frame.l14] = t0
 								// @loc render_sink.hydro:757
 								t0 = smem32[r_s0 + 8]
 								mem64[stack + frame.l15] = t0
 								// @loc render_sink.hydro:758
-								r_s1 = 0
+								r_s2 = 0
 								// @loc render_sink.hydro:759
 								.L153:
-								if r_s1 >=u r_s4 then
+								t0 = mem64[stack + frame.l3]
+								if r_s2 >=u t0 then
 									goto .L154
 								end
 								// @loc render_sink.hydro:760
-								a0 := r_s3
-								a1 := r_s4
-								a2 := r_s1
+								a0 = mem64[stack + frame.l2]
+								a1 = mem64[stack + frame.l3]
+								a2 := r_s2
 								invoke decode_utf8
 								t0:32 := r0:32
 								mem64[stack + frame.l17] = t0
 								mem64[stack + frame.l18] = r1
 								// @loc render_sink.hydro:761
-								t0 = mem64[stack + frame.l12]
-								mem64[stack + frame.l19] = t0
+								r_s1 = mem64[stack + frame.l12]
 								// @loc render_sink.hydro:762
 								t0 = mem64[stack + frame.l5]
 								if t0 ~= 0 then
 									// @loc render_sink.hydro:763
-									t0 = mem64[r_s2 + 8]
+									t0 = mem64[r_s4 + 8]
 									a0 := t0
 									a1 := r_s0
-									t0 := r_s1
-									t1 := r_s3
+									t0 := r_s2
+									t1 = mem64[stack + frame.l2]
 									t0 += t1
 									a2 := t0
 									a3 = mem64[stack + frame.l18]
 									invoke font.measure_text
 									t0 := r0
 									t0 = sext32(t0)
-									mem64[stack + frame.l19] = t0
+									r_s1 := t0
 									// @loc render_sink.hydro:764
-									if t0 <=s 0 then
-										t0 = mem64[stack + frame.l12]
-										mem64[stack + frame.l19] = t0
+									if r_s1 <=s 0 then
+										r_s1 = mem64[stack + frame.l12]
 									end
 								end
 								// @loc render_sink.hydro:766
@@ -5321,15 +5257,14 @@ contract _hydro_cb_141
 								t0 >>>= 6
 								mem64[stack + frame.l20] = t0
 								// @loc render_sink.hydro:768
-								t0 = mem64[stack + frame.l19]
+								t0 := r_s1
 								t0 += 63
 								t0 = sext32(t0)
 								t0 >>>= 6
-								mem64[stack + frame.l21] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:769
-								if t0 <s 1 then
-									t0 = 1
-									mem64[stack + frame.l21] = t0
+								if r_s3 <s 1 then
+									r_s3 = 1
 								end
 								// @loc render_sink.hydro:770
 								addr_stack @t0, frame.l22
@@ -5359,7 +5294,7 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 12
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l21]
+								t0 := r_s3
 								t1 = mem64[stack + frame.e0]
 								t1 += 16
 								mem32[t1] = t0
@@ -5409,13 +5344,13 @@ contract _hydro_cb_141
 								.L155:
 								// @loc render_sink.hydro:789
 								t0 = mem64[stack + frame.l15]
-								t1 = mem64[stack + frame.l19]
+								t1 := r_s1
 								t0 += t1
 								t0 = sext32(t0)
 								mem64[stack + frame.l15] = t0
 								// @loc render_sink.hydro:790
 								t0 = mem64[stack + frame.l18]
-								r_s1 += t0
+								r_s2 += t0
 								goto .L153
 								.L154:
 								// @loc render_sink.hydro:793
@@ -5424,11 +5359,11 @@ contract _hydro_cb_141
 									// @loc render_sink.hydro:794
 									t0 = smem32[r_s0 + 8]
 									mem64[stack + frame.e0] = t0
-									t0 = mem64[r_s2 + 8]
+									t0 = mem64[r_s4 + 8]
 									a0 := t0
 									a1 := r_s0
-									a2 := r_s3
-									a3 := r_s4
+									a2 = mem64[stack + frame.l2]
+									a3 = mem64[stack + frame.l3]
 									invoke font.measure_text
 									t0 := r0
 									t0 = sext32(t0)
@@ -5746,10 +5681,8 @@ contract _hydro_cb_141
 									// @loc render_sink.hydro:847
 									addr_stack @t0, frame.l8
 									t0 += 52
-									mem64[stack + frame.e0] = t0
+									t1 := t0
 									t0 = 2
-									t0:32 := t0:32
-									t1 = mem64[stack + frame.e0]
 									mem32[t1] = t0
 								end
 								// @loc render_sink.hydro:849
@@ -5776,15 +5709,15 @@ contract _hydro_cb_141
 
 					// @hydro-local clear_clip_transparent ctx const*types.PaintContext render_sink.hydro 854 1 0 0 8 7
 					// @hydro-local clear_clip_transparent s *blit.BlitSurface render_sink.hydro 858 1 0 0 8 6
-					// @hydro-local clear_clip_transparent x0 i32 render_sink.hydro 862 0 0 16 4 2
-					// @hydro-local clear_clip_transparent y0 i32 render_sink.hydro 863 0 0 24 4 2
-					// @hydro-local clear_clip_transparent x1 i32 render_sink.hydro 864 0 0 32 4 2
-					// @hydro-local clear_clip_transparent y1 i32 render_sink.hydro 865 0 0 40 4 2
-					// @hydro-local clear_clip_transparent pix *u32 render_sink.hydro 869 1 1 0 8 6
-					// @hydro-local clear_clip_transparent stride u64 render_sink.hydro 870 1 0 0 8 6
-					// @hydro-local clear_clip_transparent rw u64 render_sink.hydro 871 1 2 0 8 6
-					// @hydro-local clear_clip_transparent row_bytes usize render_sink.hydro 876 1 2 0 8 6
-					// @hydro-local clear_clip_transparent y i32 render_sink.hydro 877 0 0 48 4 2
+					// @hydro-local clear_clip_transparent x0 i32 render_sink.hydro 862 1 1 0 4 6
+					// @hydro-local clear_clip_transparent y0 i32 render_sink.hydro 863 0 0 16 4 2
+					// @hydro-local clear_clip_transparent x1 i32 render_sink.hydro 864 0 0 24 4 2
+					// @hydro-local clear_clip_transparent y1 i32 render_sink.hydro 865 1 2 0 4 6
+					// @hydro-local clear_clip_transparent pix *u32 render_sink.hydro 869 1 4 0 8 6
+					// @hydro-local clear_clip_transparent stride u64 render_sink.hydro 870 1 3 0 8 6
+					// @hydro-local clear_clip_transparent rw u64 render_sink.hydro 871 1 0 0 8 6
+					// @hydro-local clear_clip_transparent row_bytes usize render_sink.hydro 876 0 0 32 8 2
+					// @hydro-local clear_clip_transparent y i32 render_sink.hydro 877 1 0 0 4 6
 					// @loc render_sink.hydro:854
 					align 4
 					clear_clip_transparent:
@@ -5792,8 +5725,8 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l10: u64), align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l3: u64, l4: u64, l9: u64), align 16
 								r_s0 := a0
 								// @loc render_sink.hydro:855
 								t0 := r_s0
@@ -5873,7 +5806,7 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e0]
 								.L170:
-								mem64[stack + frame.l2] = t0
+								r_s1 := t0
 								// @loc render_sink.hydro:863
 								t0 = smem32[r_s0 + 28]
 								mem64[stack + frame.e0] = t0
@@ -5915,16 +5848,14 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e1]
 								.L173:
-								mem64[stack + frame.l5] = t0
+								r_s2 := t0
 								// @loc render_sink.hydro:866
 								t0 = mem64[stack + frame.l4]
-								t1 = mem64[stack + frame.l2]
-								if t0 <=s t1 then
+								if t0 <=s r_s1 then
 									goto .L175
 								end
-								t0 = mem64[stack + frame.l5]
-								t1 = mem64[stack + frame.l3]
-								if t0 >s t1 then
+								t0 = mem64[stack + frame.l3]
+								if r_s2 >s t0 then
 									goto .L174
 								end
 								.L175:
@@ -5933,37 +5864,35 @@ contract _hydro_cb_141
 								.L174:
 								// @loc render_sink.hydro:869
 								t0 = mem64[r_s0]
-								r_s1 := t0
+								r_s4 := t0
 								// @loc render_sink.hydro:870
 								t0 = mem32[r_s0 + 16]
-								r_s0 := t0
+								r_s3 := t0
 								// @loc render_sink.hydro:871
 								t0 = mem64[stack + frame.l4]
-								t1 = mem64[stack + frame.l2]
-								t0 -= t1
+								t0 -= r_s1
 								t0 = sext32(t0)
-								r_s2 := t0
+								r_s0 := t0
 								// @loc render_sink.hydro:872
-								t0 = mem64[stack + frame.l2]
-								if t0 ~= 0 then
+								if r_s1 ~= 0 then
 									goto .L176
 								end
-								if r_s2 ~= r_s0 then
+								if r_s0 ~= r_s3 then
 									goto .L176
 								end
 								// @loc render_sink.hydro:873
 								t0 = mem64[stack + frame.l3]
-								t0 *= r_s0
+								t0 *= r_s3
 								t0 <<= 2
-								t1 := r_s1
+								t1 := r_s4
 								t0 += t1
 								a0 := t0
-								t0 = mem64[stack + frame.l5]
+								t0 := r_s2
 								t1 = mem64[stack + frame.l3]
 								t0 -= t1
 								t0 = sext32(t0)
 								t1 := t0
-								t0 := r_s2
+								t0 := r_s0
 								t0 *= t1
 								t0 <<= 2
 								a1 := t0
@@ -5973,39 +5902,34 @@ contract _hydro_cb_141
 								goto .L164
 								.L176:
 								// @loc render_sink.hydro:876
-								t0 := r_s2
+								t0 := r_s0
 								t0 <<= 2
-								r_s2 := t0
+								mem64[stack + frame.l9] = t0
 								// @loc render_sink.hydro:877
-								t0 = mem64[stack + frame.l3]
-								mem64[stack + frame.l10] = t0
+								r_s0 = mem64[stack + frame.l3]
 								// @loc render_sink.hydro:878
 								.L177:
-								t0 = mem64[stack + frame.l10]
-								t1 = mem64[stack + frame.l5]
-								if t0 >=s t1 then
+								if r_s0 >=s r_s2 then
 									goto .L178
 								end
 								// @loc render_sink.hydro:879
-								t0 = mem64[stack + frame.l10]
-								t0 *= r_s0
+								t0 := r_s0
+								t0 *= r_s3
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l2]
+								t0 := r_s1
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								t0 += t1
 								t0 <<= 2
-								t1 := r_s1
+								t1 := r_s4
 								t0 += t1
 								a0 := t0
-								a1 := r_s2
+								a1 = mem64[stack + frame.l9]
 								invoke mem.zero
 								t0 := r0
 								// @loc render_sink.hydro:880
-								t0 = mem64[stack + frame.l10]
-								t0 += 1
-								t0 = sext32(t0)
-								mem64[stack + frame.l10] = t0
+								r_s0 += 1
+								r_s0 = sext32(r_s0)
 								goto .L177
 								.L178:
 								.L164:
@@ -6016,21 +5940,21 @@ contract _hydro_cb_141
 					// @hydro-local premul_clip ctx const*types.PaintContext render_sink.hydro 886 1 0 0 8 7
 					// @hydro-local premul_clip s *blit.BlitSurface render_sink.hydro 890 1 0 0 8 6
 					// @hydro-local premul_clip x0 i32 render_sink.hydro 894 0 0 16 4 2
-					// @hydro-local premul_clip y0 i32 render_sink.hydro 895 0 0 24 4 2
-					// @hydro-local premul_clip x1 i32 render_sink.hydro 896 0 0 32 4 2
-					// @hydro-local premul_clip y1 i32 render_sink.hydro 897 0 0 40 4 2
-					// @hydro-local premul_clip pix *u32 render_sink.hydro 901 1 3 0 8 6
-					// @hydro-local premul_clip stride u64 render_sink.hydro 902 0 0 48 8 2
-					// @hydro-local premul_clip y i32 render_sink.hydro 903 0 0 56 4 2
-					// @hydro-local premul_clip row_off u64 render_sink.hydro 905 0 0 64 8 2
-					// @hydro-local premul_clip x i32 render_sink.hydro 906 0 0 72 4 2
-					// @hydro-local premul_clip idx u64 render_sink.hydro 908 1 2 0 8 6
+					// @hydro-local premul_clip y0 i32 render_sink.hydro 895 1 1 0 4 6
+					// @hydro-local premul_clip x1 i32 render_sink.hydro 896 0 0 24 4 2
+					// @hydro-local premul_clip y1 i32 render_sink.hydro 897 0 0 32 4 2
+					// @hydro-local premul_clip pix *u32 render_sink.hydro 901 1 4 0 8 6
+					// @hydro-local premul_clip stride u64 render_sink.hydro 902 0 0 40 8 2
+					// @hydro-local premul_clip y i32 render_sink.hydro 903 0 0 48 4 2
+					// @hydro-local premul_clip row_off u64 render_sink.hydro 905 0 0 56 8 2
+					// @hydro-local premul_clip x i32 render_sink.hydro 906 1 2 0 4 6
+					// @hydro-local premul_clip idx u64 render_sink.hydro 908 1 3 0 8 6
 					// @hydro-local premul_clip px u32 render_sink.hydro 909 1 1 0 4 6
 					// @hydro-local premul_clip a u32 render_sink.hydro 910 1 0 0 4 6
-					// @hydro-local premul_clip vr u32 render_sink.hydro 916 1 4 0 4 6
-					// @hydro-local premul_clip r u32 render_sink.hydro 917 0 0 80 4 2
-					// @hydro-local premul_clip vg u32 render_sink.hydro 918 1 4 0 4 6
-					// @hydro-local premul_clip g u32 render_sink.hydro 919 1 4 0 4 6
+					// @hydro-local premul_clip vr u32 render_sink.hydro 916 0 0 64 4 2
+					// @hydro-local premul_clip r u32 render_sink.hydro 917 0 0 72 4 2
+					// @hydro-local premul_clip vg u32 render_sink.hydro 918 0 0 80 4 2
+					// @hydro-local premul_clip g u32 render_sink.hydro 919 0 0 88 4 2
 					// @hydro-local premul_clip vb u32 render_sink.hydro 920 1 1 0 4 6
 					// @hydro-local premul_clip b u32 render_sink.hydro 921 1 1 0 4 6
 					// @loc render_sink.hydro:886
@@ -6041,7 +5965,7 @@ contract _hydro_cb_141
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
 							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l15: u64), align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l4: u64, l5: u64, l7: u64, l8: u64, l9: u64, l14: u64, l15: u64, l16: u64, l17: u64), align 16
 								r_s0 := a0
 								// @loc render_sink.hydro:887
 								t0 := r_s0
@@ -6133,7 +6057,7 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e0]
 								.L186:
-								mem64[stack + frame.l3] = t0
+								r_s1 := t0
 								// @loc render_sink.hydro:896
 								t0 = mem32[r_s0 + 8]
 								t0 = sext32(t0)
@@ -6171,8 +6095,7 @@ contract _hydro_cb_141
 									goto .L190
 								end
 								t0 = mem64[stack + frame.l5]
-								t1 = mem64[stack + frame.l3]
-								if t0 >s t1 then
+								if t0 >s r_s1 then
 									goto .L189
 								end
 								.L190:
@@ -6181,12 +6104,12 @@ contract _hydro_cb_141
 								.L189:
 								// @loc render_sink.hydro:901
 								t0 = mem64[r_s0]
-								r_s3 := t0
+								r_s4 := t0
 								// @loc render_sink.hydro:902
 								t0 = mem32[r_s0 + 16]
 								mem64[stack + frame.l7] = t0
 								// @loc render_sink.hydro:903
-								t0 = mem64[stack + frame.l3]
+								t0 := r_s1
 								mem64[stack + frame.l8] = t0
 								// @loc render_sink.hydro:904
 								.L191:
@@ -6201,23 +6124,21 @@ contract _hydro_cb_141
 								t0 *= t1
 								mem64[stack + frame.l9] = t0
 								// @loc render_sink.hydro:906
-								t0 = mem64[stack + frame.l2]
-								mem64[stack + frame.l10] = t0
+								r_s2 = mem64[stack + frame.l2]
 								// @loc render_sink.hydro:907
 								.L193:
-								t0 = mem64[stack + frame.l10]
-								t1 = mem64[stack + frame.l4]
-								if t0 >=s t1 then
+								t0 = mem64[stack + frame.l4]
+								if r_s2 >=s t0 then
 									goto .L194
 								end
 								// @loc render_sink.hydro:908
-								t0 = mem64[stack + frame.l10]
+								t0 := r_s2
 								t1 := t0
 								t0 = mem64[stack + frame.l9]
 								t0 += t1
-								r_s2 := t0
+								r_s3 := t0
 								// @loc render_sink.hydro:909
-								t0 = mem32[r_s3 + r_s2 * 4]
+								t0 = mem32[r_s4 + r_s3 * 4]
 								r_s1 := t0
 								// @loc render_sink.hydro:910
 								t0 := r_s1
@@ -6231,7 +6152,7 @@ contract _hydro_cb_141
 									if r_s0 == 0 then
 										// @loc render_sink.hydro:914
 										t0 = 0
-										mem32[r_s3 + r_s2 * 4] = t0
+										mem32[r_s4 + r_s3 * 4] = t0
 									else
 										// @loc render_sink.hydro:916
 										t0 := r_s1
@@ -6239,12 +6160,11 @@ contract _hydro_cb_141
 										t0:32 &= 255
 										t0:32 *= r_s0:32
 										t0:32 += 128
-										r_s4 := t0
+										mem64[stack + frame.l14] = t0
 										// @loc render_sink.hydro:917
-										t0 := r_s4
 										t0 >>= 8
 										t1 := t0
-										t0 := r_s4
+										t0 = mem64[stack + frame.l14]
 										t0:32 += t1:32
 										t0 >>= 8
 										mem64[stack + frame.l15] = t0
@@ -6254,15 +6174,14 @@ contract _hydro_cb_141
 										t0:32 &= 255
 										t0:32 *= r_s0:32
 										t0:32 += 128
-										r_s4 := t0
+										mem64[stack + frame.l16] = t0
 										// @loc render_sink.hydro:919
-										t0 := r_s4
 										t0 >>= 8
 										t1 := t0
-										t0 := r_s4
+										t0 = mem64[stack + frame.l16]
 										t0:32 += t1:32
 										t0 >>= 8
-										r_s4 := t0
+										mem64[stack + frame.l17] = t0
 										// @loc render_sink.hydro:920
 										t0 := r_s1
 										t0:32 &= 255
@@ -6287,20 +6206,18 @@ contract _hydro_cb_141
 										t0 = mem64[stack + frame.e0]
 										t0:32 |= t1:32
 										mem64[stack + frame.e0] = t0
-										t0 := r_s4
+										t0 = mem64[stack + frame.l17]
 										t0:32 <<= 8
 										t1 := t0
 										t0 = mem64[stack + frame.e0]
 										t0:32 |= t1:32
 										t0:32 |= r_s1:32
-										mem32[r_s3 + r_s2 * 4] = t0
+										mem32[r_s4 + r_s3 * 4] = t0
 									end
 								end
 								// @loc render_sink.hydro:924
-								t0 = mem64[stack + frame.l10]
-								t0 += 1
-								t0 = sext32(t0)
-								mem64[stack + frame.l10] = t0
+								r_s2 += 1
+								r_s2 = sext32(r_s2)
 								goto .L193
 								.L194:
 								// @loc render_sink.hydro:926
@@ -6315,15 +6232,15 @@ contract _hydro_cb_141
 							ret
 						end
 
-					// @hydro-local draw_line ctx const*types.PaintContext render_sink.hydro 930 1 1 0 8 7
+					// @hydro-local draw_line ctx const*types.PaintContext render_sink.hydro 930 1 2 0 8 7
 					// @hydro-local draw_line spec const*LineSpec render_sink.hydro 930 1 0 0 8 7
-					// @hydro-local draw_line w i32 render_sink.hydro 933 0 0 16 4 2
-					// @hydro-local draw_line q types.UiQuadInstance render_sink.hydro 936 0 0 56 64 2
-					// @hydro-local draw_line bx0 i32 render_sink.hydro 950 0 0 24 4 2
-					// @hydro-local draw_line by0 i32 render_sink.hydro 951 0 0 32 4 2
-					// @hydro-local draw_line bw i32 render_sink.hydro 952 0 0 40 4 2
-					// @hydro-local draw_line bh i32 render_sink.hydro 953 0 0 48 4 2
-					// @hydro-local draw_line box surf.RoundedBoxSpec render_sink.hydro 954 0 0 120 40 2
+					// @hydro-local draw_line w i32 render_sink.hydro 933 1 1 0 4 6
+					// @hydro-local draw_line q types.UiQuadInstance render_sink.hydro 936 0 0 24 64 2
+					// @hydro-local draw_line bx0 i32 render_sink.hydro 950 1 3 0 4 6
+					// @hydro-local draw_line by0 i32 render_sink.hydro 951 1 4 0 4 6
+					// @hydro-local draw_line bw i32 render_sink.hydro 952 0 0 16 4 2
+					// @hydro-local draw_line bh i32 render_sink.hydro 953 1 1 0 4 6
+					// @hydro-local draw_line box surf.RoundedBoxSpec render_sink.hydro 954 0 0 88 40 2
 					// @loc render_sink.hydro:930
 					align 4
 					draw_line:
@@ -6331,19 +6248,19 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1
-							frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, e1: u64, l2: u64, l4: u64, l5: u64, l6: u64, l7: u64, l3: u8[64], l8: u8[40]), align 16
-								r_s1 := a0
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l6: u64, l3: u8[64], l8: u8[40]), align 16
+								r_s2 := a0
 								r_s0 := a1
 								// @loc render_sink.hydro:931
-								t0 := r_s1
+								t0 := r_s2
 								if t0 == 0 then
 									t0 = 0
 									goto .L198
 								end
-								t0 = mem32[r_s1 + 108]
+								t0 = mem32[r_s2 + 108]
 								if t0 == 1 then
-									t0 = mem64[r_s1 + 112]
+									t0 = mem64[r_s2 + 112]
 									t1 = 0
 									if_arch aarch64
 										cmp @t0, @t1
@@ -6355,7 +6272,7 @@ contract _hydro_cb_141
 									end
 									goto .L198
 								end
-								t0 = mem64[r_s1]
+								t0 = mem64[r_s2]
 								t1 = 0
 								if_arch aarch64
 									cmp @t0, @t1
@@ -6385,14 +6302,13 @@ contract _hydro_cb_141
 								end
 								// @loc render_sink.hydro:933
 								t0 = smem32[r_s0 + 16]
-								mem64[stack + frame.l2] = t0
+								r_s1 := t0
 								// @loc render_sink.hydro:934
-								if t0 <s 1 then
-									t0 = 1
-									mem64[stack + frame.l2] = t0
+								if r_s1 <s 1 then
+									r_s1 = 1
 								end
 								// @loc render_sink.hydro:935
-								t0 = mem32[r_s1 + 108]
+								t0 = mem32[r_s2 + 108]
 								if t0 == 1 then
 									// @loc render_sink.hydro:936
 									addr_stack @t0, frame.l3
@@ -6436,25 +6352,23 @@ contract _hydro_cb_141
 									t1 = mem64[stack + frame.e0]
 									t1 += 32
 									mem32[t1] = t0
-									t0 = mem64[stack + frame.l2]
-									if t0 <=s 0 then
+									if r_s1 <=s 0 then
 										t0 = 0
 										goto .L199
 									end
-									t0 = mem64[stack + frame.l2]
-									t1 = 65535
-									if t0 >=s t1 then
+									t0 = 65535
+									if r_s1 >=s t0 then
 										t0 = 65535
 										goto .L199
 									end
-									t0 = mem64[stack + frame.l2]
+									t0 := r_s1
 									t0 = zext16(t0)
 									.L199:
 									t1 = mem64[stack + frame.e0]
 									t1 += 50
 									mem16[t1] = t0
 									// @loc render_sink.hydro:946
-									t0 = mem64[r_s1 + 112]
+									t0 = mem64[r_s2 + 112]
 									a0 := t0
 									addr_stack @t0, frame.l3
 									a1 := t0
@@ -6476,7 +6390,7 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e1]
 								.L200:
-								mem64[stack + frame.l4] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:951
 								t0 = smem32[r_s0 + 4]
 								mem64[stack + frame.e0] = t0
@@ -6490,7 +6404,7 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e1]
 								.L201:
-								mem64[stack + frame.l5] = t0
+								r_s4 := t0
 								// @loc render_sink.hydro:952
 								t0 = smem32[r_s0]
 								mem64[stack + frame.e0] = t0
@@ -6504,14 +6418,11 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e1]
 								.L202:
-								t1 = mem64[stack + frame.l4]
-								t0 -= t1
+								t0 -= r_s3
 								t0 = sext32(t0)
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l2]
-								t1 = mem64[stack + frame.e0]
-								if t0 >s t1 then
-									t0 = mem64[stack + frame.l2]
+								if r_s1 >s t0 then
+									t0 := r_s1
 									goto .L203
 								end
 								t0 = mem64[stack + frame.e0]
@@ -6530,19 +6441,16 @@ contract _hydro_cb_141
 								end
 								t0 = mem64[stack + frame.e1]
 								.L204:
-								t1 = mem64[stack + frame.l5]
-								t0 -= t1
+								t0 -= r_s4
 								t0 = sext32(t0)
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l2]
-								t1 = mem64[stack + frame.e0]
-								if t0 >s t1 then
-									t0 = mem64[stack + frame.l2]
+								if r_s1 >s t0 then
+									t0 := r_s1
 									goto .L205
 								end
 								t0 = mem64[stack + frame.e0]
 								.L205:
-								mem64[stack + frame.l7] = t0
+								r_s1 := t0
 								// @loc render_sink.hydro:954
 								addr_stack @t0, frame.l8
 								mem64[stack + frame.e0] = t0
@@ -6553,10 +6461,10 @@ contract _hydro_cb_141
 								mem64[t1 + 16] = t0
 								mem64[t1 + 24] = t0
 								mem64[t1 + 32] = t0
-								t0 = mem64[stack + frame.l4]
+								t0 := r_s3
 								t1 = mem64[stack + frame.e0]
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l5]
+								t0 := r_s4
 								t1 = mem64[stack + frame.e0]
 								t1 += 4
 								mem32[t1] = t0
@@ -6564,7 +6472,7 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 8
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l7]
+								t0 := r_s1
 								t1 = mem64[stack + frame.e0]
 								t1 += 12
 								mem32[t1] = t0
@@ -6577,7 +6485,7 @@ contract _hydro_cb_141
 								t1 += 28
 								mem32[t1] = t0
 								// @loc render_sink.hydro:959
-								t0 = mem64[r_s1]
+								t0 = mem64[r_s2]
 								a0 := t0
 								addr_stack @t0, frame.l8
 								a1 := t0
@@ -6772,25 +6680,25 @@ contract _hydro_cb_141
 							ret
 						end
 
-					// @hydro-local punch_corner_pixel pixels *u32 render_sink.hydro 989 1 0 0 8 7
-					// @hydro-local punch_corner_pixel idx u64 render_sink.hydro 989 1 1 0 8 7
-					// @hydro-local punch_corner_pixel dx i32 render_sink.hydro 989 0 0 8 4 3
-					// @hydro-local punch_corner_pixel dy i32 render_sink.hydro 989 0 0 16 4 3
-					// @hydro-local punch_corner_pixel cr i32 render_sink.hydro 989 0 0 24 4 3
-					// @hydro-local punch_corner_pixel r_q8 i64 render_sink.hydro 990 0 0 32 8 2
-					// @hydro-local punch_corner_pixel dx_q8 i64 render_sink.hydro 991 0 0 40 8 2
-					// @hydro-local punch_corner_pixel dy_q8 i64 render_sink.hydro 992 0 0 48 8 2
-					// @hydro-local punch_corner_pixel d2 i64 render_sink.hydro 993 0 0 56 8 2
-					// @hydro-local punch_corner_pixel inner_q8 i64 render_sink.hydro 994 0 0 64 8 2
-					// @hydro-local punch_corner_pixel outer_q8 i64 render_sink.hydro 1000 0 0 72 8 2
-					// @hydro-local punch_corner_pixel dist_q8 i64 render_sink.hydro 1002 0 0 80 8 2
-					// @hydro-local punch_corner_pixel keep_q8 i64 render_sink.hydro 1003 0 0 88 8 2
-					// @hydro-local punch_corner_pixel p u32 render_sink.hydro 1007 1 2 0 4 6
+					// @hydro-local punch_corner_pixel pixels *u32 render_sink.hydro 989 1 1 0 8 7
+					// @hydro-local punch_corner_pixel idx u64 render_sink.hydro 989 1 2 0 8 7
+					// @hydro-local punch_corner_pixel dx i32 render_sink.hydro 989 1 0 0 4 7
+					// @hydro-local punch_corner_pixel dy i32 render_sink.hydro 989 1 3 0 4 7
+					// @hydro-local punch_corner_pixel cr i32 render_sink.hydro 989 1 4 0 4 7
+					// @hydro-local punch_corner_pixel r_q8 i64 render_sink.hydro 990 1 4 0 8 6
+					// @hydro-local punch_corner_pixel dx_q8 i64 render_sink.hydro 991 1 0 0 8 6
+					// @hydro-local punch_corner_pixel dy_q8 i64 render_sink.hydro 992 1 3 0 8 6
+					// @hydro-local punch_corner_pixel d2 i64 render_sink.hydro 993 1 3 0 8 6
+					// @hydro-local punch_corner_pixel inner_q8 i64 render_sink.hydro 994 1 0 0 8 6
+					// @hydro-local punch_corner_pixel outer_q8 i64 render_sink.hydro 1000 1 4 0 8 6
+					// @hydro-local punch_corner_pixel dist_q8 i64 render_sink.hydro 1002 1 3 0 8 6
+					// @hydro-local punch_corner_pixel keep_q8 i64 render_sink.hydro 1003 1 3 0 8 6
+					// @hydro-local punch_corner_pixel p u32 render_sink.hydro 1007 1 0 0 4 6
 					// @hydro-local punch_corner_pixel k u32 render_sink.hydro 1008 1 3 0 4 6
 					// @hydro-local punch_corner_pixel na u32 render_sink.hydro 1009 1 4 0 4 6
-					// @hydro-local punch_corner_pixel nr u32 render_sink.hydro 1010 0 0 96 4 2
-					// @hydro-local punch_corner_pixel ng u32 render_sink.hydro 1011 0 0 104 4 2
-					// @hydro-local punch_corner_pixel nb u32 render_sink.hydro 1012 1 2 0 4 6
+					// @hydro-local punch_corner_pixel nr u32 render_sink.hydro 1010 0 0 8 4 2
+					// @hydro-local punch_corner_pixel ng u32 render_sink.hydro 1011 0 0 16 4 2
+					// @hydro-local punch_corner_pixel nb u32 render_sink.hydro 1012 1 0 0 4 6
 					// @loc render_sink.hydro:989
 					align 4
 					punch_corner_pixel:
@@ -6806,103 +6714,91 @@ contract _hydro_cb_141
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l16: u64, l17: u64), align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l16: u64, l17: u64), align 16
 								t0 = sext32(t0)
-								mem64[stack + frame.l4] = t0
-								r_s0 := a0
-								r_s1 := a1
-								t0 := a2
-								t0 = sext32(t0)
-								mem64[stack + frame.l2] = t0
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s4 := t0
+								r_s1 := a0
+								r_s2 := a1
+								r_s0 := a2
+								r_s0 = sext32(r_s0)
+								r_s3 := a3
+								r_s3 = sext32(r_s3)
 								// @loc render_sink.hydro:990
-								t0 = mem64[stack + frame.l4]
+								t0 := r_s4
 								t0 <<= 8
-								mem64[stack + frame.l5] = t0
+								r_s4 := t0
 								// @loc render_sink.hydro:991
-								t0 = mem64[stack + frame.l2]
+								t0 := r_s0
 								t0 <<= 8
 								t0 += 128
-								mem64[stack + frame.l6] = t0
+								r_s0 := t0
 								// @loc render_sink.hydro:992
-								t0 = mem64[stack + frame.l3]
+								t0 := r_s3
 								t0 <<= 8
 								t0 += 128
-								mem64[stack + frame.l7] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:993
-								t0 = mem64[stack + frame.l6]
-								t1 := t0
-								t0 *= t1
+								t0 := r_s0
+								t0 *= r_s0
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l7]
-								t1 := t0
-								t0 *= t1
+								t0 := r_s3
+								t0 *= r_s3
 								t1 := t0
 								t0 = mem64[stack + frame.e0]
 								t0 += t1
-								mem64[stack + frame.l8] = t0
+								r_s3 := t0
 								// @loc render_sink.hydro:994
-								t0 = mem64[stack + frame.l5]
+								t0 := r_s4
 								t0 -= 128
-								mem64[stack + frame.l9] = t0
+								r_s0 := t0
 								// @loc render_sink.hydro:995
-								if t0 <s 0 then
-									t0 = 0
-									mem64[stack + frame.l9] = t0
+								if r_s0 <s 0 then
+									r_s0 = 0
 								end
 								// @loc render_sink.hydro:996
-								t0 = mem64[stack + frame.l9]
-								t1 := t0
-								t0 *= t1
-								t1 := t0
-								t0 = mem64[stack + frame.l8]
-								if t0 <=s t1 then
+								t0 := r_s0
+								t0 *= r_s0
+								if r_s3 <=s t0 then
 									// @loc render_sink.hydro:997
 									t0 = 0
-									mem32[r_s0 + r_s1 * 4] = t0
+									mem32[r_s1 + r_s2 * 4] = t0
 									// @loc render_sink.hydro:998
 									goto .L210
 								end
 								// @loc render_sink.hydro:1000
-								t0 = mem64[stack + frame.l5]
+								t0 := r_s4
 								t0 += 128
-								mem64[stack + frame.l10] = t0
+								r_s4 := t0
 								// @loc render_sink.hydro:1001
-								t1 := t0
-								t0 *= t1
-								t1 := t0
-								t0 = mem64[stack + frame.l8]
-								if t0 <s t1 then
+								t0 := r_s4
+								t0 *= r_s4
+								if r_s3 <s t0 then
 									// @loc render_sink.hydro:1002
-									t0 = mem64[stack + frame.l8]
+									t0 := r_s3
 									a0 := t0
 									invoke math.isqrt_64
 									t0 := r0
-									mem64[stack + frame.l11] = t0
+									r_s3 := t0
 									// @loc render_sink.hydro:1003
-									t1 = mem64[stack + frame.l9]
-									t0 -= t1
-									mem64[stack + frame.l12] = t0
+									t0 := r_s3
+									t0 -= r_s0
+									r_s3 := t0
 									// @loc render_sink.hydro:1004
-									if t0 <=s 0 then
+									if r_s3 <=s 0 then
 										// @loc render_sink.hydro:1005
 										t0 = 0
-										mem32[r_s0 + r_s1 * 4] = t0
+										mem32[r_s1 + r_s2 * 4] = t0
 									else
 										// @loc render_sink.hydro:1006
-										t0 = mem64[stack + frame.l12]
-										if t0 <s 256 then
+										if r_s3 <s 256 then
 											// @loc render_sink.hydro:1007
-											t0 = mem32[r_s0 + r_s1 * 4]
-											r_s2 := t0
+											t0 = mem32[r_s1 + r_s2 * 4]
+											r_s0 := t0
 											// @loc render_sink.hydro:1008
-											t0 = mem64[stack + frame.l12]
-											t0:32 := t0:32
+											t0:32 := r_s3:32
 											r_s3 := t0
 											// @loc render_sink.hydro:1009
-											t0 := r_s2
+											t0 := r_s0
 											t0 >>= 24
 											t0:32 &= 255
 											mem64[stack + frame.e0] = t0
@@ -6913,7 +6809,7 @@ contract _hydro_cb_141
 											t0:32 := r0:32
 											r_s4 := t0
 											// @loc render_sink.hydro:1010
-											t0 := r_s2
+											t0 := r_s0
 											t0 >>= 16
 											t0:32 &= 255
 											mem64[stack + frame.e0] = t0
@@ -6924,7 +6820,7 @@ contract _hydro_cb_141
 											t0:32 := r0:32
 											mem64[stack + frame.l16] = t0
 											// @loc render_sink.hydro:1011
-											t0 := r_s2
+											t0 := r_s0
 											t0 >>= 8
 											t0:32 &= 255
 											mem64[stack + frame.e0] = t0
@@ -6935,13 +6831,13 @@ contract _hydro_cb_141
 											t0:32 := r0:32
 											mem64[stack + frame.l17] = t0
 											// @loc render_sink.hydro:1012
-											t0 := r_s2
+											t0 := r_s0
 											t0:32 &= 255
 											a0 := t0
 											a1 := r_s3
 											invoke blit.mul255
 											t0:32 := r0:32
-											r_s2 := t0
+											r_s0 := t0
 											// @loc render_sink.hydro:1013
 											t0 := r_s4
 											t0:32 <<= 24
@@ -6957,8 +6853,8 @@ contract _hydro_cb_141
 											t1 := t0
 											t0 = mem64[stack + frame.e0]
 											t0:32 |= t1:32
-											t0:32 |= r_s2:32
-											mem32[r_s0 + r_s1 * 4] = t0
+											t0:32 |= r_s0:32
+											mem32[r_s1 + r_s2 * 4] = t0
 										end
 									end
 								end
@@ -6968,37 +6864,37 @@ contract _hydro_cb_141
 						end
 
 					// @hydro-local draw_viewport_3d ctx const*types.PaintContext render_sink.hydro 1018 0 0 16 8 3
-					// @hydro-local draw_viewport_3d dst const*types.Rect render_sink.hydro 1018 1 0 0 8 7
+					// @hydro-local draw_viewport_3d dst const*types.Rect render_sink.hydro 1018 1 2 0 8 7
 					// @hydro-local draw_viewport_3d radius_px u32 render_sink.hydro 1018 0 0 24 4 3
 					// @hydro-local draw_viewport_3d viewport_id u32 render_sink.hydro 1018 0 0 32 4 3
 					// @hydro-local draw_viewport_3d present_mode u32 render_sink.hydro 1018 0 0 40 4 3
-					// @hydro-local draw_viewport_3d s *blit.BlitSurface render_sink.hydro 1024 1 2 0 8 6
+					// @hydro-local draw_viewport_3d s *blit.BlitSurface render_sink.hydro 1024 1 0 0 8 6
 					// @hydro-local draw_viewport_3d cx0 i32 render_sink.hydro 1026 0 0 48 4 2
 					// @hydro-local draw_viewport_3d cy0 i32 render_sink.hydro 1027 0 0 56 4 2
 					// @hydro-local draw_viewport_3d cx1 i32 render_sink.hydro 1028 0 0 64 4 2
 					// @hydro-local draw_viewport_3d cy1 i32 render_sink.hydro 1029 0 0 72 4 2
-					// @hydro-local draw_viewport_3d max_r i32 render_sink.hydro 1032 0 0 80 4 2
-					// @hydro-local draw_viewport_3d r_tl i32 render_sink.hydro 1033 0 0 88 4 2
-					// @hydro-local draw_viewport_3d r_tr i32 render_sink.hydro 1034 0 0 96 4 2
-					// @hydro-local draw_viewport_3d r_br i32 render_sink.hydro 1035 0 0 104 4 2
-					// @hydro-local draw_viewport_3d r_bl i32 render_sink.hydro 1036 0 0 112 4 2
-					// @hydro-local draw_viewport_3d pixels *u32 render_sink.hydro 1037 1 1 0 8 6
-					// @hydro-local draw_viewport_3d stride u64 render_sink.hydro 1038 1 4 0 8 6
-					// @hydro-local draw_viewport_3d py i32 render_sink.hydro 1041 0 0 120 4 2
-					// @hydro-local draw_viewport_3d row_off u64 render_sink.hydro 1043 1 2 0 8 6
-					// @hydro-local draw_viewport_3d px i32 render_sink.hydro 1044 0 0 128 4 2
-					// @hydro-local draw_viewport_3d r_top i32 render_sink.hydro 1054 0 0 136 4 2
-					// @hydro-local draw_viewport_3d r_bot i32 render_sink.hydro 1055 0 0 144 4 2
-					// @hydro-local draw_viewport_3d x_end i32 render_sink.hydro 1056 0 0 152 4 2
-					// @hydro-local draw_viewport_3d y_end i32 render_sink.hydro 1057 0 0 160 4 2
-					// @hydro-local draw_viewport_3d py i32 render_sink.hydro 1058 0 0 168 4 2
-					// @hydro-local draw_viewport_3d row_off u64 render_sink.hydro 1060 1 3 0 8 6
-					// @hydro-local draw_viewport_3d in_top bool render_sink.hydro 1061 1 2 0 1 6
-					// @hydro-local draw_viewport_3d in_bot bool render_sink.hydro 1062 0 0 176 1 2
-					// @hydro-local draw_viewport_3d px i32 render_sink.hydro 1064 0 0 184 4 2
-					// @hydro-local draw_viewport_3d px i32 render_sink.hydro 1070 0 0 192 4 2
-					// @hydro-local draw_viewport_3d idx u64 render_sink.hydro 1072 1 2 0 8 6
-					// @hydro-local draw_viewport_3d q types.UiQuadInstance render_sink.hydro 1091 0 0 200 64 2
+					// @hydro-local draw_viewport_3d max_r i32 render_sink.hydro 1032 1 1 0 4 6
+					// @hydro-local draw_viewport_3d r_tl i32 render_sink.hydro 1033 1 4 0 4 6
+					// @hydro-local draw_viewport_3d r_tr i32 render_sink.hydro 1034 0 0 80 4 2
+					// @hydro-local draw_viewport_3d r_br i32 render_sink.hydro 1035 0 0 88 4 2
+					// @hydro-local draw_viewport_3d r_bl i32 render_sink.hydro 1036 0 0 96 4 2
+					// @hydro-local draw_viewport_3d pixels *u32 render_sink.hydro 1037 1 3 0 8 6
+					// @hydro-local draw_viewport_3d stride u64 render_sink.hydro 1038 0 0 104 8 2
+					// @hydro-local draw_viewport_3d py i32 render_sink.hydro 1041 0 0 112 4 2
+					// @hydro-local draw_viewport_3d row_off u64 render_sink.hydro 1043 1 1 0 8 6
+					// @hydro-local draw_viewport_3d px i32 render_sink.hydro 1044 1 0 0 4 6
+					// @hydro-local draw_viewport_3d r_top i32 render_sink.hydro 1054 0 0 120 4 2
+					// @hydro-local draw_viewport_3d r_bot i32 render_sink.hydro 1055 0 0 128 4 2
+					// @hydro-local draw_viewport_3d x_end i32 render_sink.hydro 1056 0 0 136 4 2
+					// @hydro-local draw_viewport_3d y_end i32 render_sink.hydro 1057 0 0 144 4 2
+					// @hydro-local draw_viewport_3d py i32 render_sink.hydro 1058 1 1 0 4 6
+					// @hydro-local draw_viewport_3d row_off u64 render_sink.hydro 1060 0 0 152 8 2
+					// @hydro-local draw_viewport_3d in_top bool render_sink.hydro 1061 1 0 0 1 6
+					// @hydro-local draw_viewport_3d in_bot bool render_sink.hydro 1062 0 0 160 1 2
+					// @hydro-local draw_viewport_3d px i32 render_sink.hydro 1064 1 0 0 4 6
+					// @hydro-local draw_viewport_3d px i32 render_sink.hydro 1070 1 0 0 4 6
+					// @hydro-local draw_viewport_3d idx u64 render_sink.hydro 1072 0 0 168 8 2
+					// @hydro-local draw_viewport_3d q types.UiQuadInstance render_sink.hydro 1091 0 0 176 64 2
 					// @loc render_sink.hydro:1018
 					align 4
 					draw_viewport_3d:
@@ -7014,11 +6910,11 @@ contract _hydro_cb_141
 							elseif_arch aarch64
 								mov @t0, x4
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l0: u64, l2: u64, l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l17: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l27: u64, l28: u64, l29: u64, l31: u8[64]), outargs 48, align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l0: u64, l2: u64, l3: u64, l4: u64, l6: u64, l7: u64, l8: u64, l9: u64, l12: u64, l13: u64, l14: u64, l16: u64, l17: u64, l20: u64, l21: u64, l22: u64, l23: u64, l25: u64, l27: u64, l30: u64, l31: u8[64]), outargs 48, align 16
 								t0:32 := t0:32
 								mem64[stack + frame.l4] = t0
 								mem64[stack + frame.l0] = a0
-								r_s0 := a1
+								r_s2 := a1
 								t0:32 := a2:32
 								mem64[stack + frame.l2] = t0
 								t0:32 := a3:32
@@ -7060,15 +6956,15 @@ contract _hydro_cb_141
 								if t0 == 0 then
 									goto .L213
 								end
-								t0 := r_s0
+								t0 := r_s2
 								if t0 == 0 then
 									goto .L213
 								end
-								t0 = smem32[r_s0 + 8]
+								t0 = smem32[r_s2 + 8]
 								if t0 <=s 0 then
 									goto .L213
 								end
-								t0 = smem32[r_s0 + 12]
+								t0 = smem32[r_s2 + 12]
 								if t0 >s 0 then
 									goto .L212
 								end
@@ -7082,17 +6978,17 @@ contract _hydro_cb_141
 									// @loc render_sink.hydro:1024
 									t0 = mem64[stack + frame.l0]
 									t0 = mem64[t0]
-									r_s2 := t0
+									r_s0 := t0
 									// @loc render_sink.hydro:1025
-									t0 = mem64[r_s2]
+									t0 = mem64[r_s0]
 									if t0 == 0 then
 										goto .L216
 									end
-									t0 = mem32[r_s2 + 8]
+									t0 = mem32[r_s0 + 8]
 									if t0 == 0 then
 										goto .L216
 									end
-									t0 = mem32[r_s2 + 12]
+									t0 = mem32[r_s0 + 12]
 									if t0 ~= 0 then
 										goto .L215
 									end
@@ -7100,7 +6996,7 @@ contract _hydro_cb_141
 									goto .L211
 									.L215:
 									// @loc render_sink.hydro:1026
-									t0 = smem32[r_s2 + 24]
+									t0 = smem32[r_s0 + 24]
 									mem64[stack + frame.e0] = t0
 									t0 = 0
 									t1 = mem64[stack + frame.e0]
@@ -7111,7 +7007,7 @@ contract _hydro_cb_141
 									t0 = mem64[stack + frame.e0]
 									.L217:
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s0]
+									t0 = smem32[r_s2]
 									mem64[stack + frame.e1] = t0
 									t0 = mem64[stack + frame.e0]
 									t1 = mem64[stack + frame.e1]
@@ -7123,7 +7019,7 @@ contract _hydro_cb_141
 									.L218:
 									mem64[stack + frame.l6] = t0
 									// @loc render_sink.hydro:1027
-									t0 = smem32[r_s2 + 28]
+									t0 = smem32[r_s0 + 28]
 									mem64[stack + frame.e0] = t0
 									t0 = 0
 									t1 = mem64[stack + frame.e0]
@@ -7134,7 +7030,7 @@ contract _hydro_cb_141
 									t0 = mem64[stack + frame.e0]
 									.L219:
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s0 + 4]
+									t0 = smem32[r_s2 + 4]
 									mem64[stack + frame.e1] = t0
 									t0 = mem64[stack + frame.e0]
 									t1 = mem64[stack + frame.e1]
@@ -7146,10 +7042,10 @@ contract _hydro_cb_141
 									.L220:
 									mem64[stack + frame.l7] = t0
 									// @loc render_sink.hydro:1028
-									t0 = mem32[r_s2 + 8]
+									t0 = mem32[r_s0 + 8]
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s2 + 32]
+									t0 = smem32[r_s0 + 32]
 									mem64[stack + frame.e1] = t0
 									t0 = mem64[stack + frame.e0]
 									t1 = mem64[stack + frame.e1]
@@ -7160,8 +7056,8 @@ contract _hydro_cb_141
 									t0 = mem64[stack + frame.e1]
 									.L221:
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s0]
-									t1 = smem32[r_s0 + 8]
+									t0 = smem32[r_s2]
+									t1 = smem32[r_s2 + 8]
 									t0 += t1
 									t0 = sext32(t0)
 									mem64[stack + frame.e1] = t0
@@ -7175,10 +7071,10 @@ contract _hydro_cb_141
 									.L222:
 									mem64[stack + frame.l8] = t0
 									// @loc render_sink.hydro:1029
-									t0 = mem32[r_s2 + 12]
+									t0 = mem32[r_s0 + 12]
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s2 + 36]
+									t0 = smem32[r_s0 + 36]
 									mem64[stack + frame.e1] = t0
 									t0 = mem64[stack + frame.e0]
 									t1 = mem64[stack + frame.e1]
@@ -7189,8 +7085,8 @@ contract _hydro_cb_141
 									t0 = mem64[stack + frame.e1]
 									.L223:
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s0 + 4]
-									t1 = smem32[r_s0 + 12]
+									t0 = smem32[r_s2 + 4]
+									t1 = smem32[r_s2 + 12]
 									t0 += t1
 									t0 = sext32(t0)
 									mem64[stack + frame.e1] = t0
@@ -7218,10 +7114,10 @@ contract _hydro_cb_141
 									goto .L211
 									.L225:
 									// @loc render_sink.hydro:1032
-									t0 = smem32[r_s0 + 8]
+									t0 = smem32[r_s2 + 8]
 									t0 >>>= 1
 									mem64[stack + frame.e0] = t0
-									t0 = smem32[r_s0 + 12]
+									t0 = smem32[r_s2 + 12]
 									t0 >>>= 1
 									mem64[stack + frame.e1] = t0
 									t0 = mem64[stack + frame.e0]
@@ -7232,32 +7128,30 @@ contract _hydro_cb_141
 									end
 									t0 = mem64[stack + frame.e1]
 									.L227:
-									mem64[stack + frame.l10] = t0
+									r_s1 := t0
 									// @loc render_sink.hydro:1033
 									t0 = mem64[stack + frame.l2]
 									t0:32 &= 255
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t1 = mem64[stack + frame.l10]
-									if t0 <s t1 then
+									if t0 <s r_s1 then
 										t0 = mem64[stack + frame.e0]
 										goto .L228
 									end
-									t0 = mem64[stack + frame.l10]
+									t0 := r_s1
 									.L228:
-									mem64[stack + frame.l11] = t0
+									r_s4 := t0
 									// @loc render_sink.hydro:1034
 									t0 = mem64[stack + frame.l2]
 									t0 >>= 8
 									t0:32 &= 255
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t1 = mem64[stack + frame.l10]
-									if t0 <s t1 then
+									if t0 <s r_s1 then
 										t0 = mem64[stack + frame.e0]
 										goto .L229
 									end
-									t0 = mem64[stack + frame.l10]
+									t0 := r_s1
 									.L229:
 									mem64[stack + frame.l12] = t0
 									// @loc render_sink.hydro:1035
@@ -7266,12 +7160,11 @@ contract _hydro_cb_141
 									t0:32 &= 255
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t1 = mem64[stack + frame.l10]
-									if t0 <s t1 then
+									if t0 <s r_s1 then
 										t0 = mem64[stack + frame.e0]
 										goto .L230
 									end
-									t0 = mem64[stack + frame.l10]
+									t0 := r_s1
 									.L230:
 									mem64[stack + frame.l13] = t0
 									// @loc render_sink.hydro:1036
@@ -7280,23 +7173,21 @@ contract _hydro_cb_141
 									t0:32 &= 255
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t1 = mem64[stack + frame.l10]
-									if t0 <s t1 then
+									if t0 <s r_s1 then
 										t0 = mem64[stack + frame.e0]
 										goto .L231
 									end
-									t0 = mem64[stack + frame.l10]
+									t0 := r_s1
 									.L231:
 									mem64[stack + frame.l14] = t0
 									// @loc render_sink.hydro:1037
-									t0 = mem64[r_s2]
-									r_s1 := t0
+									t0 = mem64[r_s0]
+									r_s3 := t0
 									// @loc render_sink.hydro:1038
-									t0 = mem32[r_s2 + 16]
-									r_s4 := t0
+									t0 = mem32[r_s0 + 16]
+									mem64[stack + frame.l16] = t0
 									// @loc render_sink.hydro:1040
-									t0 = mem64[stack + frame.l11]
-									if t0 >s 0 then
+									if r_s4 >s 0 then
 										goto .L232
 									end
 									t0 = mem64[stack + frame.l12]
@@ -7323,31 +7214,28 @@ contract _hydro_cb_141
 									end
 									// @loc render_sink.hydro:1043
 									t0 = mem64[stack + frame.l17]
-									t0 *= r_s4
-									r_s2 := t0
+									t1 = mem64[stack + frame.l16]
+									t0 *= t1
+									r_s1 := t0
 									// @loc render_sink.hydro:1044
-									t0 = mem64[stack + frame.l6]
-									mem64[stack + frame.l19] = t0
+									r_s0 = mem64[stack + frame.l6]
 									// @loc render_sink.hydro:1045
 									.L235:
-									t0 = mem64[stack + frame.l19]
-									t1 = mem64[stack + frame.l8]
-									if t0 >=s t1 then
+									t0 = mem64[stack + frame.l8]
+									if r_s0 >=s t0 then
 										goto .L236
 									end
 									// @loc render_sink.hydro:1046
-									t0 = mem64[stack + frame.l19]
+									t0 := r_s0
 									t1 := t0
-									t0 := r_s2
+									t0 := r_s1
 									t0 += t1
 									t1 := t0
 									t0 = 0
-									mem32[r_s1 + t1 * 4] = t0
+									mem32[r_s3 + t1 * 4] = t0
 									// @loc render_sink.hydro:1047
-									t0 = mem64[stack + frame.l19]
-									t0 += 1
-									t0 = sext32(t0)
-									mem64[stack + frame.l19] = t0
+									r_s0 += 1
+									r_s0 = sext32(r_s0)
 									goto .L235
 									.L236:
 									// @loc render_sink.hydro:1049
@@ -7361,7 +7249,7 @@ contract _hydro_cb_141
 									goto .L211
 									.L232:
 									// @loc render_sink.hydro:1054
-									a0 = mem64[stack + frame.l11]
+									a0 := r_s4
 									a1 = mem64[stack + frame.l12]
 									invoke i32_max
 									t0 := r0
@@ -7375,38 +7263,37 @@ contract _hydro_cb_141
 									t0 = sext32(t0)
 									mem64[stack + frame.l21] = t0
 									// @loc render_sink.hydro:1056
-									t0 = smem32[r_s0]
-									t1 = smem32[r_s0 + 8]
+									t0 = smem32[r_s2]
+									t1 = smem32[r_s2 + 8]
 									t0 += t1
 									t0 = sext32(t0)
 									mem64[stack + frame.l22] = t0
 									// @loc render_sink.hydro:1057
-									t0 = smem32[r_s0 + 4]
-									t1 = smem32[r_s0 + 12]
+									t0 = smem32[r_s2 + 4]
+									t1 = smem32[r_s2 + 12]
 									t0 += t1
 									t0 = sext32(t0)
 									mem64[stack + frame.l23] = t0
 									// @loc render_sink.hydro:1058
-									t0 = mem64[stack + frame.l7]
-									mem64[stack + frame.l24] = t0
+									r_s1 = mem64[stack + frame.l7]
 									// @loc render_sink.hydro:1059
 									.L237:
-									t0 = mem64[stack + frame.l24]
-									t1 = mem64[stack + frame.l9]
-									if t0 >=s t1 then
+									t0 = mem64[stack + frame.l9]
+									if r_s1 >=s t0 then
 										goto .L238
 									end
 									// @loc render_sink.hydro:1060
-									t0 = mem64[stack + frame.l24]
-									t0 *= r_s4
-									r_s3 := t0
+									t0 := r_s1
+									t1 = mem64[stack + frame.l16]
+									t0 *= t1
+									mem64[stack + frame.l25] = t0
 									// @loc render_sink.hydro:1061
-									t0 = smem32[r_s0 + 4]
+									t0 = smem32[r_s2 + 4]
 									t1 = mem64[stack + frame.l20]
 									t0 += t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l24]
+									t0 := r_s1
 									if_arch aarch64
 										cmp @t0, @t1
 										cset @t0:32, lt
@@ -7415,14 +7302,14 @@ contract _hydro_cb_141
 										setl r10b
 										movzx @t0:32, r10b
 									end
-									r_s2 := t0
+									r_s0 := t0
 									// @loc render_sink.hydro:1062
 									t0 = mem64[stack + frame.l23]
 									t1 = mem64[stack + frame.l21]
 									t0 -= t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l24]
+									t0 := r_s1
 									if_arch aarch64
 										cmp @t0, @t1
 										cset @t0:32, ge
@@ -7433,7 +7320,7 @@ contract _hydro_cb_141
 									end
 									mem64[stack + frame.l27] = t0
 									// @loc render_sink.hydro:1063
-									if r_s2 ~= 0 then
+									if r_s0 ~= 0 then
 										goto .L239
 									end
 									t0 = mem64[stack + frame.l27]
@@ -7441,93 +7328,78 @@ contract _hydro_cb_141
 										goto .L239
 									end
 									// @loc render_sink.hydro:1064
-									t0 = mem64[stack + frame.l6]
-									mem64[stack + frame.l28] = t0
+									r_s0 = mem64[stack + frame.l6]
 									// @loc render_sink.hydro:1065
 									.L240:
-									t0 = mem64[stack + frame.l28]
-									t1 = mem64[stack + frame.l8]
-									if t0 >=s t1 then
+									t0 = mem64[stack + frame.l8]
+									if r_s0 >=s t0 then
 										goto .L241
 									end
 									// @loc render_sink.hydro:1066
-									t0 = mem64[stack + frame.l28]
+									t0 := r_s0
 									t1 := t0
-									t0 := r_s3
+									t0 = mem64[stack + frame.l25]
 									t0 += t1
 									t1 := t0
 									t0 = 0
-									mem32[r_s1 + t1 * 4] = t0
+									mem32[r_s3 + t1 * 4] = t0
 									// @loc render_sink.hydro:1067
-									t0 = mem64[stack + frame.l28]
-									t0 += 1
-									t0 = sext32(t0)
-									mem64[stack + frame.l28] = t0
+									r_s0 += 1
+									r_s0 = sext32(r_s0)
 									goto .L240
 									.L241:
 									goto .L242
 									.L239:
 									// @loc render_sink.hydro:1070
-									t0 = mem64[stack + frame.l6]
-									mem64[stack + frame.l29] = t0
+									r_s0 = mem64[stack + frame.l6]
 									// @loc render_sink.hydro:1071
 									.L243:
-									t0 = mem64[stack + frame.l29]
-									t1 = mem64[stack + frame.l8]
-									if t0 >=s t1 then
+									t0 = mem64[stack + frame.l8]
+									if r_s0 >=s t0 then
 										goto .L244
 									end
 									// @loc render_sink.hydro:1072
-									t0 = mem64[stack + frame.l29]
+									t0 := r_s0
 									t1 := t0
-									t0 := r_s3
+									t0 = mem64[stack + frame.l25]
 									t0 += t1
-									r_s2 := t0
+									mem64[stack + frame.l30] = t0
 									// @loc render_sink.hydro:1073
-									t0 = mem64[stack + frame.l11]
-									if t0 <=s 0 then
+									if r_s4 <=s 0 then
 										goto .L245
 									end
-									t0 = smem32[r_s0]
-									t1 = mem64[stack + frame.l11]
-									t0 += t1
+									t0 = smem32[r_s2]
+									t0 += r_s4
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l29]
-									if t0 >=s t1 then
+									if r_s0 >=s t0 then
 										goto .L245
 									end
-									t0 = smem32[r_s0 + 4]
-									t1 = mem64[stack + frame.l11]
-									t0 += t1
+									t0 = smem32[r_s2 + 4]
+									t0 += r_s4
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l24]
-									if t0 >=s t1 then
+									if r_s1 >=s t0 then
 										goto .L245
 									end
 									// @loc render_sink.hydro:1074
-									a0 := r_s1
-									a1 := r_s2
-									t0 = smem32[r_s0]
-									t1 = mem64[stack + frame.l11]
-									t0 += t1
+									a0 := r_s3
+									a1 = mem64[stack + frame.l30]
+									t0 = smem32[r_s2]
+									t0 += r_s4
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l29]
+									t0 := r_s0
 									t0 -= t1
 									t0 = sext32(t0)
 									a2 := t0
-									t0 = smem32[r_s0 + 4]
-									t1 = mem64[stack + frame.l11]
-									t0 += t1
+									t0 = smem32[r_s2 + 4]
+									t0 += r_s4
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l24]
+									t0 := r_s1
 									t0 -= t1
 									t0 = sext32(t0)
 									a3 := t0
-									t0 = mem64[stack + frame.l11]
+									t0 := r_s4
 									if_abi win64_x64
 										mov [rsp + 32], @t0
 									elseif_arch x86_64
@@ -7547,38 +7419,34 @@ contract _hydro_cb_141
 									t1 = mem64[stack + frame.l12]
 									t0 -= t1
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l29]
-									if t0 <s t1 then
+									if r_s0 <s t0 then
 										goto .L247
 									end
-									t0 = smem32[r_s0 + 4]
+									t0 = smem32[r_s2 + 4]
 									t1 = mem64[stack + frame.l12]
 									t0 += t1
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l24]
-									if t0 >=s t1 then
+									if r_s1 >=s t0 then
 										goto .L247
 									end
 									// @loc render_sink.hydro:1076
-									a0 := r_s1
-									a1 := r_s2
+									a0 := r_s3
+									a1 = mem64[stack + frame.l30]
 									t0 = mem64[stack + frame.l22]
 									t1 = mem64[stack + frame.l12]
 									t0 -= t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l29]
+									t0 := r_s0
 									t0 -= t1
 									t0 = sext32(t0)
 									a2 := t0
-									t0 = smem32[r_s0 + 4]
+									t0 = smem32[r_s2 + 4]
 									t1 = mem64[stack + frame.l12]
 									t0 += t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l24]
+									t0 := r_s1
 									t0 -= t1
 									t0 = sext32(t0)
 									a3 := t0
@@ -7598,33 +7466,29 @@ contract _hydro_cb_141
 									if t0 <=s 0 then
 										goto .L249
 									end
-									t0 = smem32[r_s0]
+									t0 = smem32[r_s2]
 									t1 = mem64[stack + frame.l14]
 									t0 += t1
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l29]
-									if t0 >=s t1 then
+									if r_s0 >=s t0 then
 										goto .L249
 									end
 									t0 = mem64[stack + frame.l23]
 									t1 = mem64[stack + frame.l14]
 									t0 -= t1
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l24]
-									if t0 <s t1 then
+									if r_s1 <s t0 then
 										goto .L249
 									end
 									// @loc render_sink.hydro:1078
-									a0 := r_s1
-									a1 := r_s2
-									t0 = smem32[r_s0]
+									a0 := r_s3
+									a1 = mem64[stack + frame.l30]
+									t0 = smem32[r_s2]
 									t1 = mem64[stack + frame.l14]
 									t0 += t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l29]
+									t0 := r_s0
 									t0 -= t1
 									t0 = sext32(t0)
 									a2 := t0
@@ -7633,7 +7497,7 @@ contract _hydro_cb_141
 									t0 -= t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l24]
+									t0 := r_s1
 									t0 -= t1
 									t0 = sext32(t0)
 									a3 := t0
@@ -7657,29 +7521,25 @@ contract _hydro_cb_141
 									t1 = mem64[stack + frame.l13]
 									t0 -= t1
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l29]
-									if t0 <s t1 then
+									if r_s0 <s t0 then
 										goto .L251
 									end
 									t0 = mem64[stack + frame.l23]
 									t1 = mem64[stack + frame.l13]
 									t0 -= t1
 									t0 = sext32(t0)
-									t1 := t0
-									t0 = mem64[stack + frame.l24]
-									if t0 <s t1 then
+									if r_s1 <s t0 then
 										goto .L251
 									end
 									// @loc render_sink.hydro:1080
-									a0 := r_s1
-									a1 := r_s2
+									a0 := r_s3
+									a1 = mem64[stack + frame.l30]
 									t0 = mem64[stack + frame.l22]
 									t1 = mem64[stack + frame.l13]
 									t0 -= t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l29]
+									t0 := r_s0
 									t0 -= t1
 									t0 = sext32(t0)
 									a2 := t0
@@ -7688,7 +7548,7 @@ contract _hydro_cb_141
 									t0 -= t1
 									t0 = sext32(t0)
 									t1 := t0
-									t0 = mem64[stack + frame.l24]
+									t0 := r_s1
 									t0 -= t1
 									t0 = sext32(t0)
 									a3 := t0
@@ -7704,25 +7564,23 @@ contract _hydro_cb_141
 									goto .L252
 									.L251:
 									// @loc render_sink.hydro:1082
+									t0 = mem64[stack + frame.l30]
+									t1 := t0
 									t0 = 0
-									mem32[r_s1 + r_s2 * 4] = t0
+									mem32[r_s3 + t1 * 4] = t0
 									.L252:
 									.L250:
 									.L248:
 									.L246:
 									// @loc render_sink.hydro:1084
-									t0 = mem64[stack + frame.l29]
-									t0 += 1
-									t0 = sext32(t0)
-									mem64[stack + frame.l29] = t0
+									r_s0 += 1
+									r_s0 = sext32(r_s0)
 									goto .L243
 									.L244:
 									.L242:
 									// @loc render_sink.hydro:1087
-									t0 = mem64[stack + frame.l24]
-									t0 += 1
-									t0 = sext32(t0)
-									mem64[stack + frame.l24] = t0
+									r_s1 += 1
+									r_s1 = sext32(r_s1)
 									goto .L237
 									.L238:
 									// @loc render_sink.hydro:1089
@@ -7748,19 +7606,19 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 4
 								mem32[t1] = t0
-								t0 = smem32[r_s0]
+								t0 = smem32[r_s2]
 								t1 = mem64[stack + frame.e0]
 								t1 += 8
 								mem32[t1] = t0
-								t0 = smem32[r_s0 + 4]
+								t0 = smem32[r_s2 + 4]
 								t1 = mem64[stack + frame.e0]
 								t1 += 12
 								mem32[t1] = t0
-								t0 = smem32[r_s0 + 8]
+								t0 = smem32[r_s2 + 8]
 								t1 = mem64[stack + frame.e0]
 								t1 += 16
 								mem32[t1] = t0
-								t0 = smem32[r_s0 + 12]
+								t0 = smem32[r_s2 + 12]
 								t1 = mem64[stack + frame.e0]
 								t1 += 20
 								mem32[t1] = t0
@@ -7812,8 +7670,8 @@ contract _hydro_cb_141
 					// @hydro-local draw_backdrop_filter ctx const*types.PaintContext render_sink.hydro 1116 1 0 0 8 7
 					// @hydro-local draw_backdrop_filter rect const*types.Rect render_sink.hydro 1116 1 1 0 8 7
 					// @hydro-local draw_backdrop_filter radii_packed u32 render_sink.hydro 1116 1 3 0 4 7
-					// @hydro-local draw_backdrop_filter sigma_px i32 render_sink.hydro 1116 0 0 8 4 3
-					// @hydro-local draw_backdrop_filter sat_q8 u32 render_sink.hydro 1116 1 4 0 4 7
+					// @hydro-local draw_backdrop_filter sigma_px i32 render_sink.hydro 1116 1 4 0 4 7
+					// @hydro-local draw_backdrop_filter sat_q8 u32 render_sink.hydro 1116 0 0 8 4 3
 					// @hydro-local draw_backdrop_filter bri_q8 u32 render_sink.hydro 1116 0 0 16 4 3
 					// @hydro-local draw_backdrop_filter s *blit.BlitSurface render_sink.hydro 1121 1 2 0 8 6
 					// @hydro-local draw_backdrop_filter fallback [256]u64 render_sink.hydro 1124 0 0 40 2048 2
@@ -7839,18 +7697,17 @@ contract _hydro_cb_141
 								mov @t0, x4
 								mov @t1, x5
 							end
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l3: u64, l5: u64, l8: u64, l9: u64, l7: u8[2048], l11: u8[72]), align 16
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l4: u64, l5: u64, l8: u64, l9: u64, l7: u8[2048], l11: u8[72]), align 16
 								t0:32 := t0:32
-								r_s4 := t0
+								mem64[stack + frame.l4] = t0
 								t0 := t1
 								t0:32 := t0:32
 								mem64[stack + frame.l5] = t0
 								r_s0 := a0
 								r_s1 := a1
 								r_s3:32 := a2:32
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s4 := a3
+								r_s4 = sext32(r_s4)
 								// @loc render_sink.hydro:1117
 								t0 := r_s0
 								if t0 == 0 then
@@ -7898,8 +7755,7 @@ contract _hydro_cb_141
 									goto .L253
 								end
 								// @loc render_sink.hydro:1119
-								t0 = mem64[stack + frame.l3]
-								if t0 <=s 0 then
+								if r_s4 <=s 0 then
 									goto .L258
 								end
 								t0 = smem32[r_s1 + 8]
@@ -7968,7 +7824,8 @@ contract _hydro_cb_141
 								// @loc render_sink.hydro:1132
 								r_s0 = 0
 								// @loc render_sink.hydro:1133
-								if r_s4 ~= 256 then
+								t0 = mem64[stack + frame.l4]
+								if t0 ~= 256 then
 									goto .L263
 								end
 								t0 = mem64[stack + frame.l5]
@@ -7977,7 +7834,7 @@ contract _hydro_cb_141
 								end
 								.L263:
 								// @loc render_sink.hydro:1134
-								t0 := r_s4
+								t0 = mem64[stack + frame.l4]
 								t0:32 &= 4095
 								t0:32 <<= 8
 								t1 := t0
@@ -8033,8 +7890,7 @@ contract _hydro_cb_141
 								t1 = mem64[stack + frame.e0]
 								t1 += 28
 								mem32[t1] = t0
-								t0 = mem64[stack + frame.l3]
-								t0:32 := t0:32
+								t0:32 := r_s4:32
 								t1 = mem64[stack + frame.e0]
 								t1 += 32
 								mem32[t1] = t0
@@ -8079,7 +7935,7 @@ contract _hydro_cb_141
 					// @hydro-local draw_backdrop_blur ctx const*types.PaintContext render_sink.hydro 1158 1 0 0 8 7
 					// @hydro-local draw_backdrop_blur rect const*types.Rect render_sink.hydro 1158 1 1 0 8 7
 					// @hydro-local draw_backdrop_blur radii_packed u32 render_sink.hydro 1158 1 2 0 4 7
-					// @hydro-local draw_backdrop_blur sigma_px i32 render_sink.hydro 1158 0 0 0 4 3
+					// @hydro-local draw_backdrop_blur sigma_px i32 render_sink.hydro 1158 1 3 0 4 7
 					// @loc render_sink.hydro:1158
 					align 4
 					draw_backdrop_blur:
@@ -8087,19 +7943,18 @@ contract _hydro_cb_141
 							let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 							let r0 @ abi.ret0, r1 @ abi.ret1
 							let t0 @ abi.t0, t1 @ abi.t1
-							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-							frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l3: u64), outargs 48, align 16
+							let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+							frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, outargs 48, align 16
 								r_s0 := a0
 								r_s1 := a1
 								r_s2:32 := a2:32
-								t0 := a3
-								t0 = sext32(t0)
-								mem64[stack + frame.l3] = t0
+								r_s3 := a3
+								r_s3 = sext32(r_s3)
 								// @loc render_sink.hydro:1159
 								a0 := r_s0
 								a1 := r_s1
 								a2 := r_s2
-								a3 = mem64[stack + frame.l3]
+								a3 := r_s3
 								t0 = 256
 								if_abi win64_x64
 									mov [rsp + 32], @t0
@@ -8135,17 +7990,18 @@ contract _hydro_cb_141
 						byte "window-restore-symbolic", 0
 					end
 					// @hydro-provenance v1
-					// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
+					// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
 					// @hydro-input kind=hydro path=render_sink.hydro ver=0.0.0 blake3=cdb05f37589a4132739a7e268f523a0ca88b91b00bd36793dfa72e479f801b06
-					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=6980e7f195e9b8b112287879b2592786d4c7957445830615ffcb04f8e733b246
-					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=e2f96b74f91092632d74929a7c6d37362a1155814cb44423aa49f5048cf792e6
-					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
+					// @hydro-input kind=asm path=simd_ops.asm ver=1.0.0 blake3=86d254733fd9fb5d6f6b08e6a0a598ee9222301ea6b77557586b02518a0f242e
+					// @hydro-input kind=asm path=std/arch/cpu.asm ver=1.0.0 blake3=711d68858fc723053fc0b9b9aebff073a81d779bde75819981264e9e84dc57d7
+					// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 					// @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
+					// @hydro-input kind=asm path=std/draw2d/pixel.asm ver=1.0.0 blake3=7874abee5f890481c36a8ca138422b6f9c307d8f1dd1f7668e3877e108184977
 					// @hydro-input kind=asm path=std/enc/codec.asm ver=1.0.0 blake3=fefc1541bf0bb6a1e91c409f8b2c12d64b70e91ec5cc49b89899668b3a62695c
-					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=8a624bcef240167076c4d350069dab2fda68754c13073379ce302e8634f2e0e6
+					// @hydro-input kind=asm path=std/image/png.asm ver=1.0.0 blake3=19ed6c3384c617e10a8d4b7a5ff91ae6890e813b57be98a52ba3b60a1e1032d7
 					// @hydro-input kind=asm path=std/image/types.asm ver=1.0.0 blake3=81bd920907196ee667f4ebd64a08385c5d1d0c1c2280418320d532c9537790c4
 					// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
-					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=5a82bf84b14c900aecec743e46b8a9cf58a0318cb3b6fdd513a0432d87a2f337
+					// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
 					// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
 					// @hydro-input kind=asm path=user/lib/gfx/blur_shadow.asm ver=0.0.0 blake3=1ac209d3c29d92ec49e8ec1d885e1b0979fd137502a9840592185357884a0576
 					// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
@@ -8154,6 +8010,6 @@ contract _hydro_cb_141
 					// @hydro-input kind=asm path=user/lib/gfx/motion.asm ver=0.0.0 blake3=53509cf421746ace410e17a41fa2b452b9f24dd21963e1bc7a0b4ab565e3d53d
 					// @hydro-input kind=asm path=user/lib/gfx/surface.asm ver=0.0.0 blake3=33ced390d61bbbd0b7bdcd77c2334f5277ae196ebfa3baaec3e7b5022ca111a9
 					// @hydro-input kind=asm path=user/vex/vector.asm ver=0.0.0 blake3=48768edb2ad6d6a42736d98f9268b47fa085e724b2bc1ed49d9dd395e55144d7
-					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=83a9cd59bf93c98aaed367420cda7de8810ad53f85dfbc6fe1a528649f39dfe0
+					// @hydro-input kind=asm path=user/vex/vector_parse.asm ver=0.0.0 blake3=eb0c52da1679aa8caaeea7fb7c553f89880082d02336cac7d11424d632317126
 					// @hydro-input kind=asm path=user/vex/vector_rast.asm ver=0.0.0 blake3=7375e1dea501aee1d1b0384f7d7a2f73798f9dc8d565690ae80cb4d48e75daf9
 					// @hydro-provenance-end

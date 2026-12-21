@@ -2602,7 +2602,6 @@ apply_attr:
 							.L100:
 							// @loc uiml.hydro:389
 							t0 = mem64[stack + frame.l11]
-							t0 = sext32(t0)
 							mem32[r_s0 + 180] = t0
 							// @loc uiml.hydro:390
 							r0 = 1
@@ -3428,7 +3427,6 @@ apply_attr:
 								end
 								// @loc uiml.hydro:505
 								t0 = mem64[stack + frame.l18]
-								t0 = zext16(t0)
 								mem16[r_s0 + 30] = t0
 								.L115:
 								// @loc uiml.hydro:507
@@ -4398,19 +4396,19 @@ apply_attr:
 	end
 
 // @hydro-local parse_open_tag p *Parser uiml.hydro 656 1 0 0 8 7
-// @hydro-local parse_open_tag parent_id i32 uiml.hydro 656 0 0 16 4 3
-// @hydro-local parse_open_tag t_start u64 uiml.hydro 659 1 2 0 8 6
+// @hydro-local parse_open_tag parent_id i32 uiml.hydro 656 1 2 0 4 7
+// @hydro-local parse_open_tag t_start u64 uiml.hydro 659 1 3 0 8 6
 // @hydro-local parse_open_tag t_len u64 uiml.hydro 659 1 1 0 8 6
-// @hydro-local parse_open_tag t_ptr const*u8 uiml.hydro 664 1 2 0 8 6
+// @hydro-local parse_open_tag t_ptr const*u8 uiml.hydro 664 1 3 0 8 6
 // @hydro-local parse_open_tag tag types.Tag uiml.hydro 665 1 1 0 1 6
-// @hydro-local parse_open_tag node_id i32 uiml.hydro 671 0 0 24 4 2
-// @hydro-local parse_open_tag seen_hashes [32]u32 uiml.hydro 678 0 0 40 128 2
+// @hydro-local parse_open_tag node_id i32 uiml.hydro 671 0 0 16 4 2
+// @hydro-local parse_open_tag seen_hashes [32]u32 uiml.hydro 678 0 0 32 128 2
 // @hydro-local parse_open_tag seen_count u32 uiml.hydro 679 1 3 0 4 6
 // @hydro-local parse_open_tag had_ws bool uiml.hydro 682 1 1 0 1 6
 // @hydro-local parse_open_tag c u8 uiml.hydro 694 1 2 0 1 6
 // @hydro-local parse_open_tag a_start u64 uiml.hydro 713 1 1 0 8 6
 // @hydro-local parse_open_tag a_len u64 uiml.hydro 713 1 4 0 8 6
-// @hydro-local parse_open_tag a_ptr const*u8 uiml.hydro 718 0 0 32 8 2
+// @hydro-local parse_open_tag a_ptr const*u8 uiml.hydro 718 0 0 24 8 2
 // @hydro-local parse_open_tag a_hash u32 uiml.hydro 719 1 2 0 4 6
 // @hydro-local parse_open_tag k u32 uiml.hydro 720 1 1 0 4 4
 // @hydro-local parse_open_tag val_off u32 uiml.hydro 740 1 1 0 4 6
@@ -4423,11 +4421,10 @@ parse_open_tag:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l6: u64, l13: u64, l7: u8[128]), outargs 48, align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l6: u64, l13: u64, l7: u8[128]), outargs 48, align 16
 			r_s0 := a0
-			t0 := a1
-			t0 = sext32(t0)
-			mem64[stack + frame.l1] = t0
+			r_s2 := a1
+			r_s2 = sext32(r_s2)
 			// @loc uiml.hydro:658
 			t0 = mem64[r_s0]
 			mem64[stack + frame.e1] = t0
@@ -4456,7 +4453,7 @@ parse_open_tag:
 			// @loc uiml.hydro:659
 			a0 := r_s0
 			invoke parse_ident
-			r_s2 := r0
+			r_s3 := r0
 			r_s1 := r1
 			// @loc uiml.hydro:660
 			if r_s1 == 0 then
@@ -4473,10 +4470,10 @@ parse_open_tag:
 			end
 			// @loc uiml.hydro:664
 			t0 = mem64[r_s0]
-			t0 += r_s2
-			r_s2 := t0
+			t0 += r_s3
+			r_s3 := t0
 			// @loc uiml.hydro:665
-			a0 := r_s2
+			a0 := r_s3
 			a1 := r_s1
 			invoke types.lookup_tag
 			t0 := r0
@@ -4498,7 +4495,7 @@ parse_open_tag:
 			// @loc uiml.hydro:671
 			t0 = mem64[r_s0 + 40]
 			a0 := t0
-			a1 = mem64[stack + frame.l1]
+			a1 := r_s2
 			a2 := r_s1
 			invoke types.add_node
 			t0 := r0
@@ -5341,23 +5338,23 @@ parse_text_run:
 // @hydro-local parse ci u32 uiml.hydro 892 1 1 0 4 4
 // @hydro-local parse gi u32 uiml.hydro 897 1 1 0 4 4
 // @hydro-local parse pi u32 uiml.hydro 904 1 1 0 4 4
-// @hydro-local parse p Parser uiml.hydro 911 0 0 56 48 2
-// @hydro-local parse open_nodes [32]i32 uiml.hydro 940 0 0 104 128 2
-// @hydro-local parse open_tags [32]types.Tag uiml.hydro 941 0 0 232 32 2
+// @hydro-local parse p Parser uiml.hydro 911 0 0 24 48 2
+// @hydro-local parse open_nodes [32]i32 uiml.hydro 940 0 0 72 128 2
+// @hydro-local parse open_tags [32]types.Tag uiml.hydro 941 0 0 200 32 2
 // @hydro-local parse depth u32 uiml.hydro 942 1 1 0 4 6
-// @hydro-local parse root_id i32 uiml.hydro 944 0 0 24 4 2
-// @hydro-local parse root_self bool uiml.hydro 944 1 3 0 1 6
-// @hydro-local parse rn *types.Node uiml.hydro 960 1 3 0 8 6
+// @hydro-local parse root_id i32 uiml.hydro 944 1 3 0 4 6
+// @hydro-local parse root_self bool uiml.hydro 944 1 4 0 1 6
+// @hydro-local parse rn *types.Node uiml.hydro 960 1 4 0 8 6
 // @hydro-local parse c u8 uiml.hydro 971 1 3 0 1 6
 // @hydro-local parse ct_start u64 uiml.hydro 988 1 4 0 8 6
 // @hydro-local parse ct_len u64 uiml.hydro 988 1 3 0 8 6
 // @hydro-local parse ct_ptr const*u8 uiml.hydro 993 1 4 0 8 6
 // @hydro-local parse ctag types.Tag uiml.hydro 994 1 3 0 1 6
-// @hydro-local parse cur_parent i32 uiml.hydro 1012 0 0 32 4 2
-// @hydro-local parse cid i32 uiml.hydro 1021 0 0 40 4 2
-// @hydro-local parse cself bool uiml.hydro 1021 1 3 0 1 6
-// @hydro-local parse cn *types.Node uiml.hydro 1026 1 3 0 8 6
-// @hydro-local parse cur_parent i32 uiml.hydro 1032 0 0 48 4 2
+// @hydro-local parse cur_parent i32 uiml.hydro 1012 1 3 0 4 6
+// @hydro-local parse cid i32 uiml.hydro 1021 1 3 0 4 6
+// @hydro-local parse cself bool uiml.hydro 1021 1 4 0 1 6
+// @hydro-local parse cn *types.Node uiml.hydro 1026 1 4 0 8 6
+// @hydro-local parse cur_parent i32 uiml.hydro 1032 1 3 0 4 6
 // @loc uiml.hydro:816
 align 4
 parse:
@@ -5366,7 +5363,7 @@ parse:
 		let r0 @ abi.ret0, r1 @ abi.ret1
 		let t0 @ abi.t0, t1 @ abi.t1
 		let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l12: u64, l20: u64, l21: u64, l24: u64, l8: u8[48], l9: u8[128], l10: u8[32]), align 16
+		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l8: u8[48], l9: u8[128], l10: u8[32]), align 16
 			r_s0 := a0
 			r_s3 := a1
 			r_s4 := a2
@@ -5942,8 +5939,8 @@ parse:
 			invoke parse_open_tag
 			t0 := r0
 			t0 = sext32(t0)
-			mem64[stack + frame.l12] = t0
-			r_s3 := r1
+			r_s3 := t0
+			r_s4 := r1
 			// @loc uiml.hydro:945
 			addr_stack @t0, frame.l8
 			t0 = mem32[t0 + 32]
@@ -5986,15 +5983,15 @@ parse:
 				goto .L177
 			end
 			// @loc uiml.hydro:959
-			if r_s3 ~= 0 then
+			if r_s4 ~= 0 then
 				goto .L196
 			end
 			// @loc uiml.hydro:960
 			a0 := r_s0
-			a1 = mem64[stack + frame.l12]
+			a1 := r_s3
 			invoke types.node_ptr
 			t0 := r0
-			r_s3 := t0
+			r_s4 := t0
 			// @loc uiml.hydro:961
 			addr_stack @t0, frame.l9
 			mem64[stack + frame.e0] = t0
@@ -6003,7 +6000,7 @@ parse:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			t1 := t0
-			t0 = mem64[stack + frame.l12]
+			t0 := r_s3
 			mem32[t1] = t0
 			// @loc uiml.hydro:962
 			addr_stack @t0, frame.l10
@@ -6012,7 +6009,7 @@ parse:
 			t1 = mem64[stack + frame.e0]
 			t0 += t1
 			t1 := t0
-			t0 = mem8[r_s3 + 24]
+			t0 = mem8[r_s4 + 24]
 			mem8[t1] = t0
 			// @loc uiml.hydro:963
 			r_s1 = 1
@@ -6375,7 +6372,7 @@ parse:
 				t0:32 -= 1
 				addr_stack @t1, frame.l9
 				t0 = smem32[t1 + t0 * 4]
-				mem64[stack + frame.l20] = t0
+				r_s3 := t0
 				// @loc uiml.hydro:1013
 				t0 := r_s1
 				t0:32 -= 1
@@ -6405,12 +6402,12 @@ parse:
 				// @loc uiml.hydro:1021
 				addr_stack @t0, frame.l8
 				a0 := t0
-				a1 = mem64[stack + frame.l20]
+				a1 := r_s3
 				invoke parse_open_tag
 				t0 := r0
 				t0 = sext32(t0)
-				mem64[stack + frame.l21] = t0
-				r_s3 := r1
+				r_s3 := t0
+				r_s4 := r1
 				// @loc uiml.hydro:1022
 				addr_stack @t0, frame.l8
 				t0 = mem32[t0 + 32]
@@ -6419,15 +6416,15 @@ parse:
 					goto .L198
 				end
 				// @loc uiml.hydro:1025
-				if r_s3 ~= 0 then
+				if r_s4 ~= 0 then
 					goto .L207
 				end
 				// @loc uiml.hydro:1026
 				a0 := r_s0
-				a1 = mem64[stack + frame.l21]
+				a1 := r_s3
 				invoke types.node_ptr
 				t0 := r0
-				r_s3 := t0
+				r_s4 := t0
 				// @loc uiml.hydro:1027
 				addr_stack @t0, frame.l9
 				mem64[stack + frame.e0] = t0
@@ -6436,7 +6433,7 @@ parse:
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t1 := t0
-				t0 = mem64[stack + frame.l21]
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc uiml.hydro:1028
 				addr_stack @t0, frame.l10
@@ -6445,7 +6442,7 @@ parse:
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t1 := t0
-				t0 = mem8[r_s3 + 24]
+				t0 = mem8[r_s4 + 24]
 				mem8[t1] = t0
 				// @loc uiml.hydro:1029
 				r_s1:32 += 1
@@ -6456,11 +6453,11 @@ parse:
 				t0:32 -= 1
 				addr_stack @t1, frame.l9
 				t0 = smem32[t1 + t0 * 4]
-				mem64[stack + frame.l24] = t0
+				r_s3 := t0
 				// @loc uiml.hydro:1033
 				addr_stack @t0, frame.l8
 				a0 := t0
-				a1 = mem64[stack + frame.l24]
+				a1 := r_s3
 				invoke parse_text_run
 				t0 := r0
 				if t0 ~= 0 then
@@ -6745,11 +6742,11 @@ _hstr_3079:
 	byte "on-context-menu", 0
 end
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
-// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
+// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
+// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 // @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
-// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=5a82bf84b14c900aecec743e46b8a9cf58a0318cb3b6fdd513a0432d87a2f337
-// @hydro-input kind=asm path=std/scan.asm ver=1.0.0 blake3=d0f8a949371ca8801df1ef57c83b6909804bb6a20af8ff8fbd45a0f0cc568267
+// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
+// @hydro-input kind=asm path=std/scan.asm ver=1.0.0 blake3=d0e5036b765aad2a6d67d99221813a36ceb1e6c11c07b70ca31f8ef6f4810624
 // @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
 // @hydro-input kind=hydro path=uiml.hydro ver=0.0.0 blake3=0a97483a8743d778b310808e65020619ba440f4d0d57efa1467f0f0d7ee0954b
 // @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6

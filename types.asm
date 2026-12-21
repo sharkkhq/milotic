@@ -3938,7 +3938,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local node_ptr tree *Tree types.hydro 1493 2 0 0 8 7
-	// @hydro-local node_ptr id i32 types.hydro 1493 0 0 8 4 3
+	// @hydro-local node_ptr id i32 types.hydro 1493 2 1 0 4 7
 	// @loc types.hydro:1493
 	align 4
 	node_ptr:
@@ -3946,15 +3946,13 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0
-			frame locals(e0: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1
+			frame locals(e0: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:1494
 				t0 = mem64[r_s5]
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l1]
+				t0 := r_s6
 				t1 = 636
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
@@ -3966,7 +3964,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local node_const tree const*Tree types.hydro 1497 2 0 0 8 7
-	// @hydro-local node_const id i32 types.hydro 1497 0 0 8 4 3
+	// @hydro-local node_const id i32 types.hydro 1497 2 1 0 4 7
 	// @loc types.hydro:1497
 	align 4
 	node_const:
@@ -3974,15 +3972,13 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0
-			frame locals(e0: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1
+			frame locals(e0: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:1498
 				t0 = mem64[r_s5]
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l1]
+				t0 := r_s6
 				t1 = 636
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
@@ -4240,15 +4236,12 @@ struct MenuItem, layout=c
 				mem32[r_s0 + 92] = t0
 				// @loc types.hydro:1553
 				t0 = 0
-				t0:32 := t0:32
 				mem32[r_s0 + 96] = t0
 				// @loc types.hydro:1554
 				t0 = 0
-				t0:32 := t0:32
 				mem32[r_s0 + 100] = t0
 				// @loc types.hydro:1555
 				movi @t0, 65536
-				t0:32 := t0:32
 				mem32[r_s0 + 104] = t0
 				// @loc types.hydro:1556
 				t0 = 0
@@ -5351,15 +5344,12 @@ struct MenuItem, layout=c
 				mem32[r_s0 + 9404] = t0
 				// @loc types.hydro:1717
 				t0 = 0
-				t0:32 := t0:32
 				mem32[r_s0 + 9408] = t0
 				// @loc types.hydro:1718
 				t0 = 0
-				t0:32 := t0:32
 				mem32[r_s0 + 9412] = t0
 				// @loc types.hydro:1719
 				movi @t0, 65536
-				t0:32 := t0:32
 				mem32[r_s0 + 9416] = t0
 				// @loc types.hydro:1720
 				t0 = 0
@@ -6088,7 +6078,6 @@ struct MenuItem, layout=c
 			mem32[r_s6 + 4] = t0
 			// @loc types.hydro:1790
 			movi @t0, 65536
-			t0:32 := t0:32
 			mem32[r_s6 + 8] = t0
 			// @loc types.hydro:1791
 			t0 = 1
@@ -6103,15 +6092,12 @@ struct MenuItem, layout=c
 			.L35:
 			// @loc types.hydro:1795
 			movi @t0, 65536
-			t0:32 := t0:32
 			mem32[r_s6] = t0
 			// @loc types.hydro:1796
 			movi @t0, 65536
-			t0:32 := t0:32
 			mem32[r_s6 + 4] = t0
 			// @loc types.hydro:1797
 			movi @t0, 65536
-			t0:32 := t0:32
 			mem32[r_s6 + 8] = t0
 			// @loc types.hydro:1798
 			t0 = 0
@@ -6210,7 +6196,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local find_scroll_anim tree const*Tree types.hydro 1821 2 0 0 8 7
-	// @hydro-local find_scroll_anim node_id i32 types.hydro 1821 0 0 8 4 3
+	// @hydro-local find_scroll_anim node_id i32 types.hydro 1821 2 1 0 4 7
 	// @hydro-local find_scroll_anim si u32 types.hydro 1825 2 3 0 4 4
 	// @loc types.hydro:1821
 	align 4
@@ -6219,13 +6205,11 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-			frame locals(e0: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
+			frame locals(e0: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:1822
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					// @loc types.hydro:1823
 					t0 = 0
 					r0 := t0
@@ -6249,8 +6233,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:1827
 					t0 := r_s5
 					t1 = 9536
@@ -6277,7 +6260,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local cancel_scroll_anim_for_node tree *Tree types.hydro 1833 2 0 0 8 7
-	// @hydro-local cancel_scroll_anim_for_node node_id i32 types.hydro 1833 0 0 8 4 3
+	// @hydro-local cancel_scroll_anim_for_node node_id i32 types.hydro 1833 2 1 0 4 7
 	// @hydro-local cancel_scroll_anim_for_node si u32 types.hydro 1835 2 3 0 4 4
 	// @loc types.hydro:1833
 	align 4
@@ -6286,13 +6269,11 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-			frame locals(e0: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
+			frame locals(e0: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:1834
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					goto .L44
 				end
 				// @loc types.hydro:1835
@@ -6313,8 +6294,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:1837
 					t0 := r_s5
 					t1 = 9536
@@ -6396,7 +6376,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local find_ctrl_anim tree const*Tree types.hydro 1846 2 0 0 8 7
-	// @hydro-local find_ctrl_anim node_id i32 types.hydro 1846 0 0 8 4 3
+	// @hydro-local find_ctrl_anim node_id i32 types.hydro 1846 2 1 0 4 7
 	// @hydro-local find_ctrl_anim ci u32 types.hydro 1850 2 3 0 4 4
 	// @loc types.hydro:1846
 	align 4
@@ -6405,13 +6385,11 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-			frame locals(e0: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
+			frame locals(e0: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:1847
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					// @loc types.hydro:1848
 					t0 = 0
 					mem64[stack + frame.e0] = t0
@@ -6458,8 +6436,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 ~= t1 then
+				if t0 ~= r_s6 then
 					goto .L52
 				end
 				// @loc types.hydro:1852
@@ -6496,7 +6473,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local cancel_ctrl_anim_for_node tree *Tree types.hydro 1858 2 0 0 8 7
-	// @hydro-local cancel_ctrl_anim_for_node node_id i32 types.hydro 1858 0 0 8 4 3
+	// @hydro-local cancel_ctrl_anim_for_node node_id i32 types.hydro 1858 2 1 0 4 7
 	// @hydro-local cancel_ctrl_anim_for_node ci u32 types.hydro 1860 2 3 0 4 4
 	// @loc types.hydro:1858
 	align 4
@@ -6505,13 +6482,11 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-			frame locals(e0: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
+			frame locals(e0: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:1859
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					goto .L53
 				end
 				// @loc types.hydro:1860
@@ -6532,8 +6507,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:1862
 					t0 := r_s5
 					t1 = 9760
@@ -8440,24 +8414,24 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local mark_dirty_rect tree *Tree types.hydro 2202 2 0 0 8 7
-	// @hydro-local mark_dirty_rect rx i32 types.hydro 2202 0 0 16 4 3
-	// @hydro-local mark_dirty_rect ry i32 types.hydro 2202 0 0 24 4 3
-	// @hydro-local mark_dirty_rect rw i32 types.hydro 2202 0 0 32 4 3
-	// @hydro-local mark_dirty_rect rh i32 types.hydro 2202 0 0 40 4 3
-	// @hydro-local mark_dirty_rect x0 i32 types.hydro 2206 0 0 48 4 2
-	// @hydro-local mark_dirty_rect y0 i32 types.hydro 2207 0 0 56 4 2
-	// @hydro-local mark_dirty_rect x1_64 i64 types.hydro 2208 0 0 64 8 2
-	// @hydro-local mark_dirty_rect y1_64 i64 types.hydro 2209 0 0 72 8 2
-	// @hydro-local mark_dirty_rect x1 i32 types.hydro 2212 0 0 80 4 2
-	// @hydro-local mark_dirty_rect y1 i32 types.hydro 2213 0 0 88 4 2
-	// @hydro-local mark_dirty_rect cnt u32 types.hydro 2220 2 1 0 4 6
-	// @hydro-local mark_dirty_rect i u32 types.hydro 2221 2 2 0 4 4
+	// @hydro-local mark_dirty_rect tree *Tree types.hydro 2202 0 0 16 8 3
+	// @hydro-local mark_dirty_rect rx i32 types.hydro 2202 2 1 0 4 7
+	// @hydro-local mark_dirty_rect ry i32 types.hydro 2202 2 2 0 4 7
+	// @hydro-local mark_dirty_rect rw i32 types.hydro 2202 2 3 0 4 7
+	// @hydro-local mark_dirty_rect rh i32 types.hydro 2202 1 0 0 4 7
+	// @hydro-local mark_dirty_rect x0 i32 types.hydro 2206 1 1 0 4 6
+	// @hydro-local mark_dirty_rect y0 i32 types.hydro 2207 1 2 0 4 6
+	// @hydro-local mark_dirty_rect x1_64 i64 types.hydro 2208 2 3 0 8 6
+	// @hydro-local mark_dirty_rect y1_64 i64 types.hydro 2209 2 2 0 8 6
+	// @hydro-local mark_dirty_rect x1 i32 types.hydro 2212 1 3 0 4 6
+	// @hydro-local mark_dirty_rect y1 i32 types.hydro 2213 1 4 0 4 6
+	// @hydro-local mark_dirty_rect cnt u32 types.hydro 2220 0 0 24 4 2
+	// @hydro-local mark_dirty_rect i u32 types.hydro 2221 0 0 32 4 0
 	// @hydro-local mark_dirty_rect r *Rect types.hydro 2222 2 3 0 8 6
-	// @hydro-local mark_dirty_rect ex0 i32 types.hydro 2223 0 0 96 4 2
-	// @hydro-local mark_dirty_rect ey0 i32 types.hydro 2224 0 0 104 4 2
-	// @hydro-local mark_dirty_rect ex1 i32 types.hydro 2225 0 0 112 4 2
-	// @hydro-local mark_dirty_rect ey1 i32 types.hydro 2226 0 0 120 4 2
+	// @hydro-local mark_dirty_rect ex0 i32 types.hydro 2223 2 2 0 4 6
+	// @hydro-local mark_dirty_rect ey0 i32 types.hydro 2224 2 1 0 4 6
+	// @hydro-local mark_dirty_rect ex1 i32 types.hydro 2225 2 0 0 4 6
+	// @hydro-local mark_dirty_rect ey1 i32 types.hydro 2226 1 0 0 4 6
 	// @loc types.hydro:2202
 	align 4
 	mark_dirty_rect:
@@ -8465,7 +8439,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 			elseif_arch x86_64
@@ -8473,29 +8447,23 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame locals(e0: u64, e1: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l14: u64, l15: u64, l16: u64, l17: u64), align 16
+			frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l0: u64, l11: u64, l12: u64), align 16
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s0 := t0
+				mem64[stack + frame.l0] = a0
+				r_s6 = sext32(r_s6)
+				r_s7 = sext32(r_s7)
+				r_s8 = sext32(r_s8)
 				// @loc types.hydro:2203
-				t0 = mem32[r_s5 + 200]
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 200]
 				if t0 ~= 0 then
 					goto .L94
 				end
-				t0 = mem64[stack + frame.l3]
-				if t0 <=s 0 then
+				if r_s8 <=s 0 then
 					goto .L94
 				end
-				t0 = mem64[stack + frame.l4]
-				if t0 >s 0 then
+				if r_s0 >s 0 then
 					goto .L93
 				end
 				.L94:
@@ -8503,70 +8471,56 @@ struct MenuItem, layout=c
 				goto .L92
 				.L93:
 				// @loc types.hydro:2206
-				t0 = mem64[stack + frame.l1]
-				mem64[stack + frame.l5] = t0
+				r_s1 := r_s6
 				// @loc types.hydro:2207
-				t0 = mem64[stack + frame.l2]
-				mem64[stack + frame.l6] = t0
+				r_s2 := r_s7
 				// @loc types.hydro:2208
-				t0 = mem64[stack + frame.l1]
+				t0 := r_s6
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l3]
+				t0 := r_s8
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
-				mem64[stack + frame.l7] = t0
+				r_s8 := t0
 				// @loc types.hydro:2209
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s7
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s0
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
-				mem64[stack + frame.l8] = t0
+				r_s7 := t0
 				// @loc types.hydro:2210
-				t0 = mem64[stack + frame.l7]
-				movi @t1, 2147483647
-				if t0 >s t1 then
-					movi @t0, 2147483647
-					mem64[stack + frame.l7] = t0
+				movi @t0, 2147483647
+				if r_s8 >s t0 then
+					movi @r_s8, 2147483647
 				end
 				// @loc types.hydro:2211
-				t0 = mem64[stack + frame.l8]
-				movi @t1, 2147483647
-				if t0 >s t1 then
-					movi @t0, 2147483647
-					mem64[stack + frame.l8] = t0
+				movi @t0, 2147483647
+				if r_s7 >s t0 then
+					movi @r_s7, 2147483647
 				end
 				// @loc types.hydro:2212
-				t0 = mem64[stack + frame.l7]
+				t0 := r_s8
 				t0 = sext32(t0)
-				mem64[stack + frame.l9] = t0
+				r_s3 := t0
 				// @loc types.hydro:2213
-				t0 = mem64[stack + frame.l8]
+				t0 := r_s7
 				t0 = sext32(t0)
-				mem64[stack + frame.l10] = t0
+				r_s4 := t0
 				// @loc types.hydro:2214
-				t0 = mem64[stack + frame.l5]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l5] = t0
+				if r_s1 <s 0 then
+					r_s1 = 0
 				end
 				// @loc types.hydro:2215
-				t0 = mem64[stack + frame.l6]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l6] = t0
+				if r_s2 <s 0 then
+					r_s2 = 0
 				end
 				// @loc types.hydro:2216
-				t0 = mem64[stack + frame.l9]
-				t1 = mem64[stack + frame.l5]
-				if t0 <=s t1 then
+				if r_s3 <=s r_s1 then
 					goto .L96
 				end
-				t0 = mem64[stack + frame.l10]
-				t1 = mem64[stack + frame.l6]
-				if t0 >s t1 then
+				if r_s4 >s r_s2 then
 					goto .L95
 				end
 				.L96:
@@ -8574,240 +8528,220 @@ struct MenuItem, layout=c
 				goto .L92
 				.L95:
 				// @loc types.hydro:2220
-				t0 = mem32[r_s5 + 204]
-				r_s6 := t0
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 204]
+				mem64[stack + frame.l11] = t0
 				// @loc types.hydro:2221
 				t0 = 0
-				r_s7 := t0
-				t0 := r_s6
+				mem64[stack + frame.l12] = t0
+				t0 = mem64[stack + frame.l11]
 				mem64[stack + frame.e0] = t0
 				.L97:
 				t1 = mem64[stack + frame.e0]
-				if r_s7 >=u t1 then
+				t0 = mem64[stack + frame.l12]
+				if t0 >=u t1 then
 					goto .L99
 				end
 				// @loc types.hydro:2222
-				t0 := r_s5
+				t0 = mem64[stack + frame.l0]
 				t0 += 208
 				mem64[stack + frame.e1] = t0
-				t0 := r_s7
+				t0 = mem64[stack + frame.l12]
 				t0 <<= 4
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				r_s8 := t0
 				// @loc types.hydro:2223
 				t0 = smem32[r_s8]
-				mem64[stack + frame.l14] = t0
+				r_s7 := t0
 				// @loc types.hydro:2224
 				t0 = smem32[r_s8 + 4]
-				mem64[stack + frame.l15] = t0
+				r_s6 := t0
 				// @loc types.hydro:2225
-				t0 = mem64[stack + frame.l14]
+				t0 := r_s7
 				t1 = smem32[r_s8 + 8]
 				t0 += t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l16] = t0
+				r_s5 := t0
 				// @loc types.hydro:2226
-				t0 = mem64[stack + frame.l15]
+				t0 := r_s6
 				t1 = smem32[r_s8 + 12]
 				t0 += t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l17] = t0
+				r_s0 := t0
 				// @loc types.hydro:2227
-				t0 = mem64[stack + frame.l5]
-				t1 = mem64[stack + frame.l14]
-				if t0 <s t1 then
+				if r_s1 <s r_s7 then
 					goto .L100
 				end
-				t0 = mem64[stack + frame.l6]
-				t1 = mem64[stack + frame.l15]
-				if t0 <s t1 then
+				if r_s2 <s r_s6 then
 					goto .L100
 				end
-				t0 = mem64[stack + frame.l9]
-				t1 = mem64[stack + frame.l16]
-				if t0 >s t1 then
+				if r_s3 >s r_s5 then
 					goto .L100
 				end
-				t0 = mem64[stack + frame.l10]
-				t1 = mem64[stack + frame.l17]
-				if t0 >s t1 then
+				if r_s4 >s r_s0 then
 					goto .L100
 				end
 				// @loc types.hydro:2228
 				goto .L92
 				.L100:
 				// @loc types.hydro:2230
-				t0 = mem64[stack + frame.l5]
-				t1 = mem64[stack + frame.l16]
-				if t0 >=s t1 then
+				if r_s1 >=s r_s5 then
 					goto .L101
 				end
-				t0 = mem64[stack + frame.l9]
-				t1 = mem64[stack + frame.l14]
-				if t0 <=s t1 then
+				if r_s3 <=s r_s7 then
 					goto .L101
 				end
-				t0 = mem64[stack + frame.l6]
-				t1 = mem64[stack + frame.l17]
-				if t0 >=s t1 then
+				if r_s2 >=s r_s0 then
 					goto .L101
 				end
-				t0 = mem64[stack + frame.l10]
-				t1 = mem64[stack + frame.l15]
-				if t0 <=s t1 then
+				if r_s4 <=s r_s6 then
 					goto .L101
 				end
 				// @loc types.hydro:2231
-				t0 = mem64[stack + frame.l5]
-				t1 = mem64[stack + frame.l14]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l5]
-					mem64[stack + frame.l14] = t0
+				if r_s1 <s r_s7 then
+					r_s7 := r_s1
 				end
 				// @loc types.hydro:2232
-				t0 = mem64[stack + frame.l6]
-				t1 = mem64[stack + frame.l15]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l6]
-					mem64[stack + frame.l15] = t0
+				if r_s2 <s r_s6 then
+					r_s6 := r_s2
 				end
 				// @loc types.hydro:2233
-				t0 = mem64[stack + frame.l9]
-				t1 = mem64[stack + frame.l16]
-				if t0 >s t1 then
-					t0 = mem64[stack + frame.l9]
-					mem64[stack + frame.l16] = t0
+				if r_s3 >s r_s5 then
+					r_s5 := r_s3
 				end
 				// @loc types.hydro:2234
-				t0 = mem64[stack + frame.l10]
-				t1 = mem64[stack + frame.l17]
-				if t0 >s t1 then
-					t0 = mem64[stack + frame.l10]
-					mem64[stack + frame.l17] = t0
+				if r_s4 >s r_s0 then
+					r_s0 := r_s4
 				end
 				// @loc types.hydro:2235
-				t0 = mem64[stack + frame.l14]
+				t0 := r_s7
 				mem32[r_s8] = t0
 				// @loc types.hydro:2236
-				t0 = mem64[stack + frame.l15]
+				t0 := r_s6
 				mem32[r_s8 + 4] = t0
 				// @loc types.hydro:2237
-				t0 = mem64[stack + frame.l16]
-				t1 = mem64[stack + frame.l14]
-				t0 -= t1
+				t0 := r_s5
+				t0 -= r_s7
 				t0 = sext32(t0)
 				mem32[r_s8 + 8] = t0
 				// @loc types.hydro:2238
-				t0 = mem64[stack + frame.l17]
-				t1 = mem64[stack + frame.l15]
-				t0 -= t1
+				t0 := r_s0
+				t0 -= r_s6
 				t0 = sext32(t0)
 				mem32[r_s8 + 12] = t0
 				// @loc types.hydro:2239
 				goto .L92
 				.L101:
 				.L98:
-				r_s7:32 += 1
+				t0 = mem64[stack + frame.l12]
+				t0:32 += 1
+				mem64[stack + frame.l12] = t0
 				goto .L97
 				.L99:
 				// @loc types.hydro:2243
-				if r_s6 >=u 16 then
+				t0 = mem64[stack + frame.l11]
+				if t0 >=u 16 then
 					// @loc types.hydro:2244
+					t0 = mem64[stack + frame.l0]
+					t0 += 200
+					t1 := t0
 					t0 = 1
-					mem32[r_s5 + 200] = t0
+					mem32[t1] = t0
 					// @loc types.hydro:2245
 					goto .L92
 				end
 				// @loc types.hydro:2247
-				t0 := r_s5
+				t0 = mem64[stack + frame.l0]
 				t0 += 208
 				mem64[stack + frame.e0] = t0
-				t0 := r_s6
+				t0 = mem64[stack + frame.l11]
 				t0 <<= 4
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t1 := t0
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:2248
-				t0 := r_s5
+				t0 = mem64[stack + frame.l0]
 				t0 += 208
 				mem64[stack + frame.e0] = t0
-				t0 := r_s6
+				t0 = mem64[stack + frame.l11]
 				t0 <<= 4
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:2249
-				t0 := r_s5
+				t0 = mem64[stack + frame.l0]
 				t0 += 208
 				mem64[stack + frame.e0] = t0
-				t0 := r_s6
+				t0 = mem64[stack + frame.l11]
 				t0 <<= 4
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 += 8
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l9]
-				t1 = mem64[stack + frame.l5]
-				t0 -= t1
+				t0 := r_s3
+				t0 -= r_s1
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
 				// @loc types.hydro:2250
-				t0 := r_s5
+				t0 = mem64[stack + frame.l0]
 				t0 += 208
 				mem64[stack + frame.e0] = t0
-				t0 := r_s6
+				t0 = mem64[stack + frame.l11]
 				t0 <<= 4
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 += 12
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l10]
-				t1 = mem64[stack + frame.l6]
-				t0 -= t1
+				t0 := r_s4
+				t0 -= r_s2
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
 				// @loc types.hydro:2251
-				t0 := r_s6
+				t0 = mem64[stack + frame.l0]
+				t0 += 204
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[stack + frame.l11]
 				t0:32 += 1
-				mem32[r_s5 + 204] = t0
+				t1 = mem64[stack + frame.e0]
+				mem32[t1] = t0
 				.L92:
 			end
 			ret
 		end
 
-	// @hydro-local mark_dirty tree *Tree types.hydro 2255 1 1 0 8 7
-	// @hydro-local mark_dirty node_id i32 types.hydro 2255 0 0 8 4 3
+	// @hydro-local mark_dirty tree *Tree types.hydro 2255 1 4 0 8 7
+	// @hydro-local mark_dirty node_id i32 types.hydro 2255 1 0 0 4 7
 	// @hydro-local mark_dirty n *Node types.hydro 2260 1 0 0 8 6
-	// @hydro-local mark_dirty sc u32 types.hydro 2270 1 2 0 4 6
-	// @hydro-local mark_dirty pad_pt i32 types.hydro 2272 0 0 16 4 2
-	// @hydro-local mark_dirty adx0 i32 types.hydro 2274 0 0 24 4 2
-	// @hydro-local mark_dirty ady0 i32 types.hydro 2276 0 0 32 4 2
-	// @hydro-local mark_dirty off0 i32 types.hydro 2278 0 0 40 4 2
-	// @hydro-local mark_dirty m0 i32 types.hydro 2280 0 0 48 4 2
-	// @hydro-local mark_dirty adx1 i32 types.hydro 2284 0 0 56 4 2
-	// @hydro-local mark_dirty ady1 i32 types.hydro 2286 0 0 64 4 2
-	// @hydro-local mark_dirty off1 i32 types.hydro 2288 0 0 72 4 2
-	// @hydro-local mark_dirty m1 i32 types.hydro 2290 0 0 80 4 2
-	// @hydro-local mark_dirty pad_px i32 types.hydro 2294 0 0 88 4 2
-	// @hydro-local mark_dirty rx0 i32 types.hydro 2296 0 0 96 4 2
-	// @hydro-local mark_dirty ry0 i32 types.hydro 2297 0 0 104 4 2
-	// @hydro-local mark_dirty rx1 i32 types.hydro 2298 0 0 112 4 2
-	// @hydro-local mark_dirty ry1 i32 types.hydro 2299 0 0 120 4 2
-	// @hydro-local mark_dirty anc_id i32 types.hydro 2302 0 0 128 4 2
-	// @hydro-local mark_dirty depth u32 types.hydro 2303 1 2 0 4 6
+	// @hydro-local mark_dirty sc u32 types.hydro 2270 0 0 8 4 2
+	// @hydro-local mark_dirty pad_pt i32 types.hydro 2272 1 1 0 4 6
+	// @hydro-local mark_dirty adx0 i32 types.hydro 2274 1 3 0 4 6
+	// @hydro-local mark_dirty ady0 i32 types.hydro 2276 1 2 0 4 6
+	// @hydro-local mark_dirty off0 i32 types.hydro 2278 1 3 0 4 6
+	// @hydro-local mark_dirty m0 i32 types.hydro 2280 1 2 0 4 6
+	// @hydro-local mark_dirty adx1 i32 types.hydro 2284 1 3 0 4 6
+	// @hydro-local mark_dirty ady1 i32 types.hydro 2286 1 2 0 4 6
+	// @hydro-local mark_dirty off1 i32 types.hydro 2288 1 3 0 4 6
+	// @hydro-local mark_dirty m1 i32 types.hydro 2290 1 2 0 4 6
+	// @hydro-local mark_dirty pad_px i32 types.hydro 2294 1 1 0 4 6
+	// @hydro-local mark_dirty rx0 i32 types.hydro 2296 0 0 16 4 2
+	// @hydro-local mark_dirty ry0 i32 types.hydro 2297 0 0 24 4 2
+	// @hydro-local mark_dirty rx1 i32 types.hydro 2298 0 0 32 4 2
+	// @hydro-local mark_dirty ry1 i32 types.hydro 2299 0 0 40 4 2
+	// @hydro-local mark_dirty anc_id i32 types.hydro 2302 1 1 0 4 6
+	// @hydro-local mark_dirty depth u32 types.hydro 2303 0 0 48 4 2
 	// @hydro-local mark_dirty anc const*Node types.hydro 2305 1 0 0 8 6
-	// @hydro-local mark_dirty cx0 i32 types.hydro 2313 0 0 136 4 2
-	// @hydro-local mark_dirty cy0 i32 types.hydro 2314 0 0 144 4 2
-	// @hydro-local mark_dirty cx1 i32 types.hydro 2315 0 0 152 4 2
-	// @hydro-local mark_dirty cy1 i32 types.hydro 2316 0 0 160 4 2
+	// @hydro-local mark_dirty cx0 i32 types.hydro 2313 1 2 0 4 6
+	// @hydro-local mark_dirty cy0 i32 types.hydro 2314 1 3 0 4 6
+	// @hydro-local mark_dirty cx1 i32 types.hydro 2315 0 0 56 4 2
+	// @hydro-local mark_dirty cy1 i32 types.hydro 2316 0 0 64 4 2
 	// @loc types.hydro:2255
 	align 4
 	mark_dirty:
@@ -8815,32 +8749,30 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l1: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l21: u64, l22: u64, l23: u64, l24: u64), outargs 48, align 16
-				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l3: u64, l14: u64, l15: u64, l16: u64, l17: u64, l19: u64, l23: u64, l24: u64), outargs 48, align 16
+				r_s4 := a0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
 				// @loc types.hydro:2256
-				if t0 <s 0 then
+				if r_s0 <s 0 then
 					goto .L104
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
-				t1 = mem32[r_s1 + 12]
+				t0:32 := r_s0:32
+				t1 = mem32[r_s4 + 12]
 				if t0 <u t1 then
 					goto .L103
 				end
 				.L104:
 				// @loc types.hydro:2257
 				t0 = 1
-				mem32[r_s1 + 200] = t0
+				mem32[r_s4 + 200] = t0
 				// @loc types.hydro:2258
 				goto .L102
 				.L103:
 				// @loc types.hydro:2260
-				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a0 := r_s4
+				a1 := r_s0
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
@@ -8850,7 +8782,7 @@ struct MenuItem, layout=c
 				t0 |= t1
 				mem16[r_s0 + 28] = t0
 				// @loc types.hydro:2262
-				t0 = mem32[r_s1 + 200]
+				t0 = mem32[r_s4 + 200]
 				if t0 ~= 0 then
 					// @loc types.hydro:2263
 					goto .L102
@@ -8885,17 +8817,16 @@ struct MenuItem, layout=c
 				goto .L102
 				.L105:
 				// @loc types.hydro:2270
-				t0 = mem32[r_s1 + 104]
-				r_s2 := t0
+				t0 = mem32[r_s4 + 104]
+				mem64[stack + frame.l3] = t0
 				// @loc types.hydro:2271
-				if r_s2 == 0 then
+				if t0 == 0 then
 					movi @t0, 65536
 					t0:32 := t0:32
-					r_s2 := t0
+					mem64[stack + frame.l3] = t0
 				end
 				// @loc types.hydro:2272
-				t0 = 6
-				mem64[stack + frame.l4] = t0
+				r_s1 = 6
 				// @loc types.hydro:2273
 				t0 := r_s0
 				t0 += 284
@@ -8905,51 +8836,43 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 284
 					t0 = smem32[t0 + 188]
-					mem64[stack + frame.l5] = t0
+					r_s3 := t0
 					// @loc types.hydro:2275
-					if t0 <s 0 then
-						t0 = mem64[stack + frame.l5]
+					if r_s3 <s 0 then
+						t0 := r_s3
 						t0 = -t0
 						t0 = sext32(t0)
-						mem64[stack + frame.l5] = t0
+						r_s3 := t0
 					end
 					// @loc types.hydro:2276
 					t0 := r_s0
 					t0 += 284
 					t0 = smem32[t0 + 192]
-					mem64[stack + frame.l6] = t0
+					r_s2 := t0
 					// @loc types.hydro:2277
-					if t0 <s 0 then
-						t0 = mem64[stack + frame.l6]
+					if r_s2 <s 0 then
+						t0 := r_s2
 						t0 = -t0
 						t0 = sext32(t0)
-						mem64[stack + frame.l6] = t0
+						r_s2 := t0
 					end
 					// @loc types.hydro:2278
-					t0 = mem64[stack + frame.l5]
-					mem64[stack + frame.l7] = t0
 					// @loc types.hydro:2279
-					t0 = mem64[stack + frame.l6]
-					t1 = mem64[stack + frame.l7]
-					if t0 >s t1 then
-						t0 = mem64[stack + frame.l6]
-						mem64[stack + frame.l7] = t0
+					if r_s2 >s r_s3 then
+						r_s3 := r_s2
 					end
 					// @loc types.hydro:2280
 					t0 := r_s0
 					t0 += 284
 					t0 = smem32[t0 + 196]
-					t1 = mem64[stack + frame.l7]
-					t0 += t1
+					t0 += r_s3
 					t0 = sext32(t0)
 					t0 += 4
 					t0 = sext32(t0)
-					mem64[stack + frame.l8] = t0
+					r_s2 := t0
 					// @loc types.hydro:2281
-					t1 = mem64[stack + frame.l4]
-					if t0 >s t1 then
-						t0 = mem64[stack + frame.l8]
-						mem64[stack + frame.l4] = t0
+					if r_s2 >s r_s1 then
+						r_s1 := r_s2
 					end
 				end
 				// @loc types.hydro:2283
@@ -8961,80 +8884,68 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 284
 					t0 = smem32[t0 + 204]
-					mem64[stack + frame.l9] = t0
+					r_s3 := t0
 					// @loc types.hydro:2285
-					if t0 <s 0 then
-						t0 = mem64[stack + frame.l9]
+					if r_s3 <s 0 then
+						t0 := r_s3
 						t0 = -t0
 						t0 = sext32(t0)
-						mem64[stack + frame.l9] = t0
+						r_s3 := t0
 					end
 					// @loc types.hydro:2286
 					t0 := r_s0
 					t0 += 284
 					t0 = smem32[t0 + 208]
-					mem64[stack + frame.l10] = t0
+					r_s2 := t0
 					// @loc types.hydro:2287
-					if t0 <s 0 then
-						t0 = mem64[stack + frame.l10]
+					if r_s2 <s 0 then
+						t0 := r_s2
 						t0 = -t0
 						t0 = sext32(t0)
-						mem64[stack + frame.l10] = t0
+						r_s2 := t0
 					end
 					// @loc types.hydro:2288
-					t0 = mem64[stack + frame.l9]
-					mem64[stack + frame.l11] = t0
 					// @loc types.hydro:2289
-					t0 = mem64[stack + frame.l10]
-					t1 = mem64[stack + frame.l11]
-					if t0 >s t1 then
-						t0 = mem64[stack + frame.l10]
-						mem64[stack + frame.l11] = t0
+					if r_s2 >s r_s3 then
+						r_s3 := r_s2
 					end
 					// @loc types.hydro:2290
 					t0 := r_s0
 					t0 += 284
 					t0 = smem32[t0 + 212]
-					t1 = mem64[stack + frame.l11]
-					t0 += t1
+					t0 += r_s3
 					t0 = sext32(t0)
 					t0 += 4
 					t0 = sext32(t0)
-					mem64[stack + frame.l12] = t0
+					r_s2 := t0
 					// @loc types.hydro:2291
-					t1 = mem64[stack + frame.l4]
-					if t0 >s t1 then
-						t0 = mem64[stack + frame.l12]
-						mem64[stack + frame.l4] = t0
+					if r_s2 >s r_s1 then
+						r_s1 := r_s2
 					end
 				end
 				// @loc types.hydro:2293
-				t0 = mem64[stack + frame.l4]
-				if t0 >s 32 then
-					t0 = 32
-					mem64[stack + frame.l4] = t0
+				if r_s1 >s 32 then
+					r_s1 = 32
 				end
 				// @loc types.hydro:2294
-				a0 = mem64[stack + frame.l4]
-				a1 := r_s2
+				a0 := r_s1
+				a1 = mem64[stack + frame.l3]
 				invoke math.scale_q16_min1
 				t0 := r0
 				t0 = sext32(t0)
-				mem64[stack + frame.l13] = t0
+				r_s1 := t0
 				// @loc types.hydro:2296
 				t0 := r_s0
 				t0 += 268
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l13]
-				t0 -= t1
+				t0 -= r_s1
 				t0 = sext32(t0)
 				mem64[stack + frame.l14] = t0
 				// @loc types.hydro:2297
 				t0 := r_s0
 				t0 += 268
 				t0 = smem32[t0 + 4]
-				t1 = mem64[stack + frame.l13]
-				t0 -= t1
+				t0 -= r_s1
 				t0 = sext32(t0)
 				mem64[stack + frame.l15] = t0
 				// @loc types.hydro:2298
@@ -9049,8 +8960,7 @@ struct MenuItem, layout=c
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l13]
-				t0 += t1
+				t0 += r_s1
 				t0 = sext32(t0)
 				mem64[stack + frame.l16] = t0
 				// @loc types.hydro:2299
@@ -9065,33 +8975,32 @@ struct MenuItem, layout=c
 				t0 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l13]
-				t0 += t1
+				t0 += r_s1
 				t0 = sext32(t0)
 				mem64[stack + frame.l17] = t0
 				// @loc types.hydro:2302
 				t0 = smem32[r_s0]
-				mem64[stack + frame.l18] = t0
+				r_s1 := t0
 				// @loc types.hydro:2303
-				r_s2 = 0
+				t0 = 0
+				mem64[stack + frame.l19] = t0
 				// @loc types.hydro:2304
 				.L107:
-				t0 = mem64[stack + frame.l18]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L108
 				end
-				t0 = mem64[stack + frame.l18]
-				t0:32 := t0:32
-				t1 = mem32[r_s1 + 12]
+				t0:32 := r_s1:32
+				t1 = mem32[r_s4 + 12]
 				if t0 >=u t1 then
 					goto .L108
 				end
-				if r_s2 >=u 32 then
+				t0 = mem64[stack + frame.l19]
+				if t0 >=u 32 then
 					goto .L108
 				end
 				// @loc types.hydro:2305
-				a0 := r_s1
-				a1 = mem64[stack + frame.l18]
+				a0 := r_s4
+				a1 := r_s1
 				invoke node_const
 				t0 := r0
 				r_s0 := t0
@@ -9151,18 +9060,18 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 268
 				t0 = smem32[t0]
-				mem64[stack + frame.l21] = t0
+				r_s2 := t0
 				// @loc types.hydro:2314
 				t0 := r_s0
 				t0 += 268
 				t0 = smem32[t0 + 4]
-				mem64[stack + frame.l22] = t0
+				r_s3 := t0
 				// @loc types.hydro:2315
 				t0 := r_s0
 				t0 += 268
 				t0 = smem32[t0 + 8]
 				t1 := t0
-				t0 = mem64[stack + frame.l21]
+				t0 := r_s2
 				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.l23] = t0
@@ -9171,22 +9080,20 @@ struct MenuItem, layout=c
 				t0 += 268
 				t0 = smem32[t0 + 12]
 				t1 := t0
-				t0 = mem64[stack + frame.l22]
+				t0 := r_s3
 				t0 += t1
 				t0 = sext32(t0)
 				mem64[stack + frame.l24] = t0
 				// @loc types.hydro:2317
 				t0 = mem64[stack + frame.l14]
-				t1 = mem64[stack + frame.l21]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l21]
+				if t0 <s r_s2 then
+					t0 := r_s2
 					mem64[stack + frame.l14] = t0
 				end
 				// @loc types.hydro:2318
 				t0 = mem64[stack + frame.l15]
-				t1 = mem64[stack + frame.l22]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l22]
+				if t0 <s r_s3 then
+					t0 := r_s3
 					mem64[stack + frame.l15] = t0
 				end
 				// @loc types.hydro:2319
@@ -9221,13 +9128,15 @@ struct MenuItem, layout=c
 				.L111:
 				// @loc types.hydro:2325
 				t0 = smem32[r_s0]
-				mem64[stack + frame.l18] = t0
+				r_s1 := t0
 				// @loc types.hydro:2326
-				r_s2:32 += 1
+				t0 = mem64[stack + frame.l19]
+				t0:32 += 1
+				mem64[stack + frame.l19] = t0
 				goto .L107
 				.L108:
 				// @loc types.hydro:2329
-				a0 := r_s1
+				a0 := r_s4
 				a1 = mem64[stack + frame.l14]
 				a2 = mem64[stack + frame.l15]
 				t0 = mem64[stack + frame.l16]
@@ -9271,28 +9180,28 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local expand_backdrop_blur_dirty tree *Tree types.hydro 2339 1 3 0 8 7
-	// @hydro-local expand_backdrop_blur_dirty cnt u32 types.hydro 2343 0 0 24 4 2
-	// @hydro-local expand_backdrop_blur_dirty ncnt u32 types.hydro 2345 0 0 32 4 2
-	// @hydro-local expand_backdrop_blur_dirty changed bool types.hydro 2346 0 0 40 1 2
-	// @hydro-local expand_backdrop_blur_dirty passes u32 types.hydro 2347 0 0 48 4 2
-	// @hydro-local expand_backdrop_blur_dirty ni u32 types.hydro 2351 0 0 56 4 0
-	// @hydro-local expand_backdrop_blur_dirty nid i32 types.hydro 2352 0 0 64 4 2
-	// @hydro-local expand_backdrop_blur_dirty n const*Node types.hydro 2354 1 1 0 8 6
+	// @hydro-local expand_backdrop_blur_dirty tree *Tree types.hydro 2339 0 0 24 8 3
+	// @hydro-local expand_backdrop_blur_dirty cnt u32 types.hydro 2343 0 0 32 4 2
+	// @hydro-local expand_backdrop_blur_dirty ncnt u32 types.hydro 2345 0 0 40 4 2
+	// @hydro-local expand_backdrop_blur_dirty changed bool types.hydro 2346 0 0 48 1 2
+	// @hydro-local expand_backdrop_blur_dirty passes u32 types.hydro 2347 0 0 56 4 2
+	// @hydro-local expand_backdrop_blur_dirty ni u32 types.hydro 2351 0 0 64 4 0
+	// @hydro-local expand_backdrop_blur_dirty nid i32 types.hydro 2352 1 0 0 4 6
+	// @hydro-local expand_backdrop_blur_dirty n const*Node types.hydro 2354 1 2 0 8 6
 	// @hydro-local expand_backdrop_blur_dirty anc_hidden bool types.hydro 2359 1 4 0 1 6
-	// @hydro-local expand_backdrop_blur_dirty anc_id i32 types.hydro 2360 0 0 72 4 2
-	// @hydro-local expand_backdrop_blur_dirty depth u32 types.hydro 2361 1 2 0 4 6
-	// @hydro-local expand_backdrop_blur_dirty anc const*Node types.hydro 2363 1 0 0 8 6
-	// @hydro-local expand_backdrop_blur_dirty bx0 i32 types.hydro 2373 0 0 80 4 2
-	// @hydro-local expand_backdrop_blur_dirty by0 i32 types.hydro 2374 0 0 88 4 2
-	// @hydro-local expand_backdrop_blur_dirty bx1 i32 types.hydro 2375 0 0 96 4 2
-	// @hydro-local expand_backdrop_blur_dirty by1 i32 types.hydro 2376 0 0 104 4 2
-	// @hydro-local expand_backdrop_blur_dirty di u32 types.hydro 2381 1 1 0 4 4
+	// @hydro-local expand_backdrop_blur_dirty anc_id i32 types.hydro 2360 1 0 0 4 6
+	// @hydro-local expand_backdrop_blur_dirty depth u32 types.hydro 2361 1 3 0 4 6
+	// @hydro-local expand_backdrop_blur_dirty anc const*Node types.hydro 2363 1 1 0 8 6
+	// @hydro-local expand_backdrop_blur_dirty bx0 i32 types.hydro 2373 0 0 72 4 2
+	// @hydro-local expand_backdrop_blur_dirty by0 i32 types.hydro 2374 0 0 80 4 2
+	// @hydro-local expand_backdrop_blur_dirty bx1 i32 types.hydro 2375 0 0 88 4 2
+	// @hydro-local expand_backdrop_blur_dirty by1 i32 types.hydro 2376 0 0 96 4 2
+	// @hydro-local expand_backdrop_blur_dirty di u32 types.hydro 2381 0 0 104 4 0
 	// @hydro-local expand_backdrop_blur_dirty r *Rect types.hydro 2382 1 0 0 8 6
-	// @hydro-local expand_backdrop_blur_dirty ex0 i32 types.hydro 2383 0 0 112 4 2
-	// @hydro-local expand_backdrop_blur_dirty ey0 i32 types.hydro 2384 0 0 120 4 2
-	// @hydro-local expand_backdrop_blur_dirty ex1 i32 types.hydro 2385 0 0 128 4 2
-	// @hydro-local expand_backdrop_blur_dirty ey1 i32 types.hydro 2386 0 0 136 4 2
+	// @hydro-local expand_backdrop_blur_dirty ex0 i32 types.hydro 2383 1 1 0 4 6
+	// @hydro-local expand_backdrop_blur_dirty ey0 i32 types.hydro 2384 1 2 0 4 6
+	// @hydro-local expand_backdrop_blur_dirty ex1 i32 types.hydro 2385 1 3 0 4 6
+	// @hydro-local expand_backdrop_blur_dirty ey1 i32 types.hydro 2386 1 4 0 4 6
 	// @loc types.hydro:2339
 	align 4
 	expand_backdrop_blur_dirty:
@@ -9301,25 +9210,27 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l9: u64, l12: u64, l13: u64, l14: u64, l15: u64, l18: u64, l19: u64, l20: u64, l21: u64), align 16
-				r_s3 := a0
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, l0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64), align 16
+				mem64[stack + frame.l0] = a0
 				// @loc types.hydro:2340
-				t0 := r_s3
+				t0 := a0
 				if t0 == 0 then
 					goto .L120
 				end
-				t0 := r_s3
+				t0 = mem64[stack + frame.l0]
 				t1 = 10451
 				t0 += t1
 				t0 = mem8[t0]
 				if t0 == 0 then
 					goto .L120
 				end
-				t0 = mem32[r_s3 + 200]
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 200]
 				if t0 ~= 0 then
 					goto .L120
 				end
-				t0 = mem32[r_s3 + 204]
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 204]
 				if t0 ~= 0 then
 					goto .L119
 				end
@@ -9328,7 +9239,8 @@ struct MenuItem, layout=c
 				goto .L118
 				.L119:
 				// @loc types.hydro:2343
-				t0 = mem32[r_s3 + 204]
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 204]
 				mem64[stack + frame.l1] = t0
 				// @loc types.hydro:2344
 				if t0 >u 16 then
@@ -9336,7 +9248,8 @@ struct MenuItem, layout=c
 					mem64[stack + frame.l1] = t0
 				end
 				// @loc types.hydro:2345
-				t0 = mem32[r_s3 + 12]
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 12]
 				mem64[stack + frame.l2] = t0
 				// @loc types.hydro:2346
 				t0 = 1
@@ -9375,32 +9288,33 @@ struct MenuItem, layout=c
 				// @loc types.hydro:2352
 				t0 = mem64[stack + frame.l5]
 				t0 = sext32(t0)
-				mem64[stack + frame.l6] = t0
+				r_s0 := t0
 				// @loc types.hydro:2353
-				t1 = smem32[r_s3 + 32]
-				if t0 == t1 then
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 32]
+				if r_s0 == t0 then
 					goto .L124
 				end
 				// @loc types.hydro:2354
-				a0 := r_s3
-				a1 = mem64[stack + frame.l6]
+				a0 = mem64[stack + frame.l0]
+				a1 := r_s0
 				invoke node_const
 				t0 := r0
-				r_s1 := t0
+				r_s2 := t0
 				// @loc types.hydro:2355
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 284
 				t0 = mem16[t0 + 18]
 				if t0 ~= 0 then
 					goto .L126
 				end
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 284
 				t0 = mem16[t0 + 26]
 				if t0 ~= 256 then
 					goto .L126
 				end
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 284
 				t0 = mem16[t0 + 28]
 				if t0 ~= 256 then
@@ -9409,13 +9323,13 @@ struct MenuItem, layout=c
 				goto .L124
 				.L126:
 				// @loc types.hydro:2356
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 284
 				t0 = mem8[t0]
 				if t0 == 2 then
 					goto .L128
 				end
-				t0 = mem16[r_s1 + 28]
+				t0 = mem16[r_s2 + 28]
 				t1 = 8
 				t0 &= t1
 				if t0 == 0 then
@@ -9425,13 +9339,13 @@ struct MenuItem, layout=c
 				goto .L124
 				.L127:
 				// @loc types.hydro:2357
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 268
 				t0 = smem32[t0 + 8]
 				if t0 <=s 0 then
 					goto .L130
 				end
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 268
 				t0 = smem32[t0 + 12]
 				if t0 >s 0 then
@@ -9443,39 +9357,37 @@ struct MenuItem, layout=c
 				// @loc types.hydro:2359
 				r_s4 = 0
 				// @loc types.hydro:2360
-				t0 = smem32[r_s1]
-				mem64[stack + frame.l9] = t0
+				t0 = smem32[r_s2]
+				r_s0 := t0
 				// @loc types.hydro:2361
-				r_s2 = 0
+				r_s3 = 0
 				// @loc types.hydro:2362
 				.L131:
-				t0 = mem64[stack + frame.l9]
-				if t0 <s 0 then
+				if r_s0 <s 0 then
 					goto .L132
 				end
-				t0 = mem64[stack + frame.l9]
-				t0:32 := t0:32
+				t0:32 := r_s0:32
 				t1 = mem64[stack + frame.l2]
 				if t0 >=u t1 then
 					goto .L132
 				end
-				if r_s2 >=u 32 then
+				if r_s3 >=u 32 then
 					goto .L132
 				end
 				// @loc types.hydro:2363
-				a0 := r_s3
-				a1 = mem64[stack + frame.l9]
+				a0 = mem64[stack + frame.l0]
+				a1 := r_s0
 				invoke node_const
 				t0 := r0
-				r_s0 := t0
+				r_s1 := t0
 				// @loc types.hydro:2364
-				t0 := r_s0
+				t0 := r_s1
 				t0 += 284
 				t0 = mem8[t0]
 				if t0 == 2 then
 					goto .L134
 				end
-				t0 = mem16[r_s0 + 28]
+				t0 = mem16[r_s1 + 28]
 				t1 = 8
 				t0 &= t1
 				if t0 == 0 then
@@ -9488,10 +9400,10 @@ struct MenuItem, layout=c
 				goto .L132
 				.L133:
 				// @loc types.hydro:2368
-				t0 = smem32[r_s0]
-				mem64[stack + frame.l9] = t0
+				t0 = smem32[r_s1]
+				r_s0 := t0
 				// @loc types.hydro:2369
-				r_s2:32 += 1
+				r_s3:32 += 1
 				goto .L131
 				.L132:
 				// @loc types.hydro:2371
@@ -9499,17 +9411,17 @@ struct MenuItem, layout=c
 					goto .L124
 				end
 				// @loc types.hydro:2373
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 268
 				t0 = smem32[t0]
 				mem64[stack + frame.l12] = t0
 				// @loc types.hydro:2374
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 268
 				t0 = smem32[t0 + 4]
 				mem64[stack + frame.l13] = t0
 				// @loc types.hydro:2375
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 268
 				t0 = smem32[t0 + 8]
 				t1 := t0
@@ -9518,7 +9430,7 @@ struct MenuItem, layout=c
 				t0 = sext32(t0)
 				mem64[stack + frame.l14] = t0
 				// @loc types.hydro:2376
-				t0 := r_s1
+				t0 := r_s2
 				t0 += 268
 				t0 = smem32[t0 + 12]
 				t1 := t0
@@ -9554,128 +9466,111 @@ struct MenuItem, layout=c
 				.L135:
 				// @loc types.hydro:2381
 				t0 = 0
-				r_s1 := t0
+				mem64[stack + frame.l16] = t0
 				t0 = mem64[stack + frame.l1]
 				mem64[stack + frame.e1] = t0
 				.L137:
 				t1 = mem64[stack + frame.e1]
-				if r_s1 >=u t1 then
+				t0 = mem64[stack + frame.l16]
+				if t0 >=u t1 then
 					goto .L139
 				end
 				// @loc types.hydro:2382
-				t0 := r_s3
+				t0 = mem64[stack + frame.l0]
 				t0 += 208
 				mem64[stack + frame.e2] = t0
-				t0 := r_s1
+				t0 = mem64[stack + frame.l16]
 				t0 <<= 4
 				t1 = mem64[stack + frame.e2]
 				t0 += t1
 				r_s0 := t0
 				// @loc types.hydro:2383
 				t0 = smem32[r_s0]
-				mem64[stack + frame.l18] = t0
+				r_s1 := t0
 				// @loc types.hydro:2384
 				t0 = smem32[r_s0 + 4]
-				mem64[stack + frame.l19] = t0
+				r_s2 := t0
 				// @loc types.hydro:2385
-				t0 = mem64[stack + frame.l18]
+				t0 := r_s1
 				t1 = smem32[r_s0 + 8]
 				t0 += t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l20] = t0
+				r_s3 := t0
 				// @loc types.hydro:2386
-				t0 = mem64[stack + frame.l19]
+				t0 := r_s2
 				t1 = smem32[r_s0 + 12]
 				t0 += t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l21] = t0
+				r_s4 := t0
 				// @loc types.hydro:2387
 				t0 = mem64[stack + frame.l12]
-				t1 = mem64[stack + frame.l20]
-				if t0 >=s t1 then
+				if t0 >=s r_s3 then
 					goto .L140
 				end
 				t0 = mem64[stack + frame.l14]
-				t1 = mem64[stack + frame.l18]
-				if t0 <=s t1 then
+				if t0 <=s r_s1 then
 					goto .L140
 				end
 				t0 = mem64[stack + frame.l13]
-				t1 = mem64[stack + frame.l21]
-				if t0 >=s t1 then
+				if t0 >=s r_s4 then
 					goto .L140
 				end
 				t0 = mem64[stack + frame.l15]
-				t1 = mem64[stack + frame.l19]
-				if t0 <=s t1 then
+				if t0 <=s r_s2 then
 					goto .L140
 				end
 				// @loc types.hydro:2388
 				t0 = mem64[stack + frame.l12]
-				t1 = mem64[stack + frame.l18]
-				if t0 <s t1 then
+				if t0 <s r_s1 then
 					goto .L142
 				end
 				t0 = mem64[stack + frame.l13]
-				t1 = mem64[stack + frame.l19]
-				if t0 <s t1 then
+				if t0 <s r_s2 then
 					goto .L142
 				end
 				t0 = mem64[stack + frame.l14]
-				t1 = mem64[stack + frame.l20]
-				if t0 >s t1 then
+				if t0 >s r_s3 then
 					goto .L142
 				end
 				t0 = mem64[stack + frame.l15]
-				t1 = mem64[stack + frame.l21]
-				if t0 <=s t1 then
+				if t0 <=s r_s4 then
 					goto .L141
 				end
 				.L142:
 				// @loc types.hydro:2389
 				t0 = mem64[stack + frame.l12]
-				t1 = mem64[stack + frame.l18]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l12]
-					mem64[stack + frame.l18] = t0
+				if t0 <s r_s1 then
+					r_s1 = mem64[stack + frame.l12]
 				end
 				// @loc types.hydro:2390
 				t0 = mem64[stack + frame.l13]
-				t1 = mem64[stack + frame.l19]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l13]
-					mem64[stack + frame.l19] = t0
+				if t0 <s r_s2 then
+					r_s2 = mem64[stack + frame.l13]
 				end
 				// @loc types.hydro:2391
 				t0 = mem64[stack + frame.l14]
-				t1 = mem64[stack + frame.l20]
-				if t0 >s t1 then
-					t0 = mem64[stack + frame.l14]
-					mem64[stack + frame.l20] = t0
+				if t0 >s r_s3 then
+					r_s3 = mem64[stack + frame.l14]
 				end
 				// @loc types.hydro:2392
 				t0 = mem64[stack + frame.l15]
-				t1 = mem64[stack + frame.l21]
-				if t0 >s t1 then
-					t0 = mem64[stack + frame.l15]
-					mem64[stack + frame.l21] = t0
+				if t0 >s r_s4 then
+					r_s4 = mem64[stack + frame.l15]
 				end
 				// @loc types.hydro:2393
-				t0 = mem64[stack + frame.l18]
+				t0 := r_s1
 				mem32[r_s0] = t0
 				// @loc types.hydro:2394
-				t0 = mem64[stack + frame.l19]
+				t0 := r_s2
 				mem32[r_s0 + 4] = t0
 				// @loc types.hydro:2395
-				t0 = mem64[stack + frame.l20]
-				t1 = mem64[stack + frame.l18]
-				t0 -= t1
+				t0 := r_s3
+				t0 -= r_s1
 				t0 = sext32(t0)
 				mem32[r_s0 + 8] = t0
 				// @loc types.hydro:2396
-				t0 = mem64[stack + frame.l21]
-				t1 = mem64[stack + frame.l19]
-				t0 -= t1
+				t0 := r_s4
+				t0 -= r_s2
 				t0 = sext32(t0)
 				mem32[r_s0 + 12] = t0
 				// @loc types.hydro:2397
@@ -9684,7 +9579,9 @@ struct MenuItem, layout=c
 				.L141:
 				.L140:
 				.L138:
-				r_s1:32 += 1
+				t0 = mem64[stack + frame.l16]
+				t0:32 += 1
+				mem64[stack + frame.l16] = t0
 				goto .L137
 				.L139:
 				.L124:
@@ -9738,13 +9635,13 @@ struct MenuItem, layout=c
 
 	// @hydro-local add_node tree *Tree types.hydro 2420 1 1 0 8 7
 	// @hydro-local add_node parent_id i32 types.hydro 2420 0 0 8 4 3
-	// @hydro-local add_node tag Tag types.hydro 2420 1 3 0 1 7
-	// @hydro-local add_node id i32 types.hydro 2432 0 0 16 4 2
+	// @hydro-local add_node tag Tag types.hydro 2420 1 4 0 1 7
+	// @hydro-local add_node id i32 types.hydro 2432 1 2 0 4 6
 	// @hydro-local add_node n *Node types.hydro 2443 1 0 0 8 6
-	// @hydro-local add_node i u64 types.hydro 2460 1 2 0 8 4
-	// @hydro-local add_node p *Node types.hydro 2541 1 2 0 8 6
-	// @hydro-local add_node prev_id i32 types.hydro 2546 0 0 24 4 2
-	// @hydro-local add_node prev *Node types.hydro 2547 1 3 0 8 6
+	// @hydro-local add_node i u64 types.hydro 2460 1 3 0 8 4
+	// @hydro-local add_node p *Node types.hydro 2541 1 3 0 8 6
+	// @hydro-local add_node prev_id i32 types.hydro 2546 1 4 0 4 6
+	// @hydro-local add_node prev *Node types.hydro 2547 0 0 16 8 2
 	// @loc types.hydro:2420
 	align 4
 	add_node:
@@ -9752,18 +9649,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l1: u64, l3: u64, l7: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l1: u64, l8: u64), align 16
 				r_s1 := a0
 				t0 := a1
 				t0 = sext32(t0)
 				mem64[stack + frame.l1] = t0
-				r_s3 := a2
+				r_s4 := a2
 				// @loc types.hydro:2421
-				if r_s3 == 0 then
+				if r_s4 == 0 then
 					goto .L146
 				end
-				t0:32 := r_s3:32
+				t0:32 := r_s4:32
 				mem64[stack + frame.e0] = t0
 				t0 = 25
 				t1 := t0
@@ -9804,8 +9701,7 @@ struct MenuItem, layout=c
 					end
 				end
 				// @loc types.hydro:2432
-				movi @t0, 18446744073709551615
-				mem64[stack + frame.l3] = t0
+				movi @r_s2, 18446744073709551615
 				// @loc types.hydro:2433
 				t0 = smem32[r_s1 + 52]
 				if t0 <s 0 then
@@ -9819,10 +9715,10 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2434
 				t0 = smem32[r_s1 + 52]
-				mem64[stack + frame.l3] = t0
+				r_s2 := t0
 				// @loc types.hydro:2435
 				a0 := r_s1
-				a1 = mem64[stack + frame.l3]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
 				t0 = smem32[t0 + 16]
@@ -9841,7 +9737,7 @@ struct MenuItem, layout=c
 				// @loc types.hydro:2440
 				t0 = mem32[r_s1 + 12]
 				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s2 := t0
 				// @loc types.hydro:2441
 				t0 = mem32[r_s1 + 12]
 				t0:32 += 1
@@ -9849,7 +9745,7 @@ struct MenuItem, layout=c
 				.L148:
 				// @loc types.hydro:2443
 				a0 := r_s1
-				a1 = mem64[stack + frame.l3]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
@@ -9872,7 +9768,7 @@ struct MenuItem, layout=c
 				t0 = 0
 				mem32[r_s0 + 20] = t0
 				// @loc types.hydro:2450
-				t0 := r_s3
+				t0 := r_s4
 				mem8[r_s0 + 24] = t0
 				// @loc types.hydro:2451
 				t0 = 0
@@ -9884,7 +9780,7 @@ struct MenuItem, layout=c
 				t0 = 16
 				mem16[r_s0 + 28] = t0
 				// @loc types.hydro:2454
-				if r_s3 == 1 then
+				if r_s4 == 1 then
 					// @loc types.hydro:2455
 					t0 = mem16[r_s0 + 28]
 					t1 = 2
@@ -9899,20 +9795,19 @@ struct MenuItem, layout=c
 				mem8[r_s0 + 32] = t0
 				// @loc types.hydro:2459
 				t0 = 16
-				t0 = zext16(t0)
 				mem16[r_s0 + 30] = t0
 				// @loc types.hydro:2460
 				t0 = 0
-				r_s2 := t0
+				r_s3 := t0
 				.L149:
-				if r_s2 >=u 8 then
+				if r_s3 >=u 8 then
 					goto .L151
 				end
 				// @loc types.hydro:2461
 				t0 := r_s0
 				t0 += 36
 				mem64[stack + frame.e0] = t0
-				t0 := r_s2
+				t0 := r_s3
 				t0 <<= 2
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
@@ -9920,7 +9815,7 @@ struct MenuItem, layout=c
 				t0 = 0
 				mem32[t1] = t0
 				.L150:
-				r_s2 += 1
+				r_s3 += 1
 				goto .L149
 				.L151:
 				// @loc types.hydro:2463
@@ -10097,19 +9992,19 @@ struct MenuItem, layout=c
 				t0 = 0
 				mem32[r_s0 + 180] = t0
 				// @loc types.hydro:2495
-				if r_s3 == 21 then
+				if r_s4 == 21 then
 					// @loc types.hydro:2496
 					t0 = 1000
 					mem32[r_s0 + 172] = t0
 				else
 					// @loc types.hydro:2497
-					if r_s3 == 6 then
+					if r_s4 == 6 then
 						// @loc types.hydro:2498
 						t0 = 220
 						mem32[r_s0 + 180] = t0
 					else
 						// @loc types.hydro:2499
-						if r_s3 == 25 then
+						if r_s4 == 25 then
 							// @loc types.hydro:2500
 							t0 = 0
 							mem32[r_s0 + 168] = t0
@@ -10236,7 +10131,7 @@ struct MenuItem, layout=c
 				a0 := t0
 				invoke reset_style
 				// @loc types.hydro:2532
-				if r_s3 ~= 2 then
+				if r_s4 ~= 2 then
 					goto .L152
 				end
 				t0 = smem32[r_s1 + 48]
@@ -10244,7 +10139,7 @@ struct MenuItem, layout=c
 					goto .L152
 				end
 				// @loc types.hydro:2533
-				t0 = mem64[stack + frame.l3]
+				t0 := r_s2
 				mem32[r_s1 + 48] = t0
 				.L152:
 				// @loc types.hydro:2536
@@ -10254,7 +10149,7 @@ struct MenuItem, layout=c
 					t0 = smem32[r_s1 + 32]
 					if t0 <s 0 then
 						// @loc types.hydro:2538
-						t0 = mem64[stack + frame.l3]
+						t0 := r_s2
 						mem32[r_s1 + 32] = t0
 					end
 				else
@@ -10263,35 +10158,37 @@ struct MenuItem, layout=c
 					a1 = mem64[stack + frame.l1]
 					invoke node_ptr
 					t0 := r0
-					r_s2 := t0
+					r_s3 := t0
 					// @loc types.hydro:2542
-					t0 = smem32[r_s2 + 4]
+					t0 = smem32[r_s3 + 4]
 					if t0 <s 0 then
 						// @loc types.hydro:2543
-						t0 = mem64[stack + frame.l3]
-						mem32[r_s2 + 4] = t0
+						t0 := r_s2
+						mem32[r_s3 + 4] = t0
 						// @loc types.hydro:2544
-						t0 = mem64[stack + frame.l3]
-						mem32[r_s2 + 8] = t0
+						t0 := r_s2
+						mem32[r_s3 + 8] = t0
 					else
 						// @loc types.hydro:2546
-						t0 = smem32[r_s2 + 8]
-						mem64[stack + frame.l7] = t0
+						t0 = smem32[r_s3 + 8]
+						r_s4 := t0
 						// @loc types.hydro:2547
 						a0 := r_s1
-						a1 = mem64[stack + frame.l7]
+						a1 := r_s4
 						invoke node_ptr
 						t0 := r0
-						r_s3 := t0
+						mem64[stack + frame.l8] = t0
 						// @loc types.hydro:2548
-						t0 = mem64[stack + frame.l3]
-						mem32[r_s3 + 16] = t0
+						t0 += 16
+						t1 := t0
+						t0 := r_s2
+						mem32[t1] = t0
 						// @loc types.hydro:2549
-						t0 = mem64[stack + frame.l7]
+						t0 := r_s4
 						mem32[r_s0 + 12] = t0
 						// @loc types.hydro:2550
-						t0 = mem64[stack + frame.l3]
-						mem32[r_s2 + 8] = t0
+						t0 := r_s2
+						mem32[r_s3 + 8] = t0
 					end
 				end
 				// @loc types.hydro:2553
@@ -10305,23 +10202,22 @@ struct MenuItem, layout=c
 				t0 = 1
 				mem32[r_s1 + 200] = t0
 				// @loc types.hydro:2555
-				t0 = mem64[stack + frame.l3]
-				r0 := t0
+				r0 := r_s2
 				.L144:
 			end
 			ret
 		end
 
 	// @hydro-local clear_children tree *Tree types.hydro 2559 1 0 0 8 7
-	// @hydro-local clear_children node_id i32 types.hydro 2559 0 0 32 4 3
+	// @hydro-local clear_children node_id i32 types.hydro 2559 1 2 0 4 7
 	// @hydro-local clear_children n *Node types.hydro 2563 1 1 0 8 6
-	// @hydro-local clear_children q_head i32 types.hydro 2569 0 0 40 4 2
-	// @hydro-local clear_children q_tail i32 types.hydro 2570 0 0 48 4 2
-	// @hydro-local clear_children cur i32 types.hydro 2578 0 0 56 4 2
-	// @hydro-local clear_children ch *Node types.hydro 2579 1 2 0 8 6
-	// @hydro-local clear_children gi u32 types.hydro 2643 1 1 0 4 4
-	// @hydro-local clear_children pi u32 types.hydro 2652 1 1 0 4 4
-	// @hydro-local clear_children ui u64 types.hydro 2658 1 1 0 8 4
+	// @hydro-local clear_children q_head i32 types.hydro 2569 1 4 0 4 6
+	// @hydro-local clear_children q_tail i32 types.hydro 2570 0 0 32 4 2
+	// @hydro-local clear_children cur i32 types.hydro 2578 1 1 0 4 6
+	// @hydro-local clear_children ch *Node types.hydro 2579 1 3 0 8 6
+	// @hydro-local clear_children gi u32 types.hydro 2643 1 2 0 4 4
+	// @hydro-local clear_children pi u32 types.hydro 2652 1 2 0 4 4
+	// @hydro-local clear_children ui u64 types.hydro 2658 1 2 0 8 4
 	// @hydro-local clear_children max_end u32 types.hydro 2678 1 1 0 4 6
 	// @hydro-local clear_children cnt u32 types.hydro 2679 1 4 0 4 6
 	// @hydro-local clear_children i u32 types.hydro 2680 1 3 0 4 4
@@ -10334,17 +10230,15 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, l1: u64, l3: u64, l4: u64, l5: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, e2: u64, e3: u64, l4: u64), align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s2 := a1
+				r_s2 = sext32(r_s2)
 				// @loc types.hydro:2560
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					goto .L155
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s2:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L154
@@ -10355,7 +10249,7 @@ struct MenuItem, layout=c
 				.L154:
 				// @loc types.hydro:2563
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
 				r_s1 := t0
@@ -10373,11 +10267,11 @@ struct MenuItem, layout=c
 				mem32[r_s1 + 228] = t0
 				// @loc types.hydro:2568
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke cancel_scroll_anim_for_node
 				// @loc types.hydro:2569
 				t0 = smem32[r_s1 + 4]
-				mem64[stack + frame.l3] = t0
+				r_s4 := t0
 				// @loc types.hydro:2570
 				t0 = smem32[r_s1 + 8]
 				mem64[stack + frame.l4] = t0
@@ -10388,40 +10282,36 @@ struct MenuItem, layout=c
 				movi @t0, 18446744073709551615
 				mem32[r_s1 + 8] = t0
 				// @loc types.hydro:2573
-				t0 = mem64[stack + frame.l3]
-				if t0 <s 0 then
+				if r_s4 <s 0 then
 					// @loc types.hydro:2574
 					goto .L153
 				end
 				// @loc types.hydro:2577
 				.L156:
-				t0 = mem64[stack + frame.l3]
-				if t0 <s 0 then
+				if r_s4 <s 0 then
 					goto .L157
 				end
 				// @loc types.hydro:2578
-				t0 = mem64[stack + frame.l3]
-				mem64[stack + frame.l5] = t0
+				r_s1 := r_s4
 				// @loc types.hydro:2579
 				a0 := r_s0
-				a1 = mem64[stack + frame.l5]
+				a1 := r_s1
 				invoke node_ptr
 				t0 := r0
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:2580
-				t0 = smem32[r_s2 + 16]
-				mem64[stack + frame.l3] = t0
+				t0 = smem32[r_s3 + 16]
+				r_s4 := t0
 				// @loc types.hydro:2583
-				t0 = smem32[r_s2 + 4]
+				t0 = smem32[r_s3 + 4]
 				if t0 >=s 0 then
 					// @loc types.hydro:2584
-					t0 = mem64[stack + frame.l3]
-					if t0 <s 0 then
+					if r_s4 <s 0 then
 						// @loc types.hydro:2585
-						t0 = smem32[r_s2 + 4]
-						mem64[stack + frame.l3] = t0
+						t0 = smem32[r_s3 + 4]
+						r_s4 := t0
 						// @loc types.hydro:2586
-						t0 = smem32[r_s2 + 8]
+						t0 = smem32[r_s3 + 8]
 						mem64[stack + frame.l4] = t0
 					else
 						// @loc types.hydro:2588
@@ -10431,17 +10321,16 @@ struct MenuItem, layout=c
 						t0 := r0
 						t0 += 16
 						t1 := t0
-						t0 = smem32[r_s2 + 4]
+						t0 = smem32[r_s3 + 4]
 						mem32[t1] = t0
 						// @loc types.hydro:2589
-						t0 = smem32[r_s2 + 8]
+						t0 = smem32[r_s3 + 8]
 						mem64[stack + frame.l4] = t0
 					end
 				end
 				// @loc types.hydro:2594
 				t0 = smem32[r_s0 + 36]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2595
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 36] = t0
@@ -10451,8 +10340,7 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2598
 				t0 = smem32[r_s0 + 132]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2599
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 132] = t0
@@ -10462,22 +10350,19 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2602
 				t0 = smem32[r_s0 + 40]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 40] = t0
 				end
 				// @loc types.hydro:2603
 				t0 = smem32[r_s0 + 44]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 44] = t0
 				end
 				// @loc types.hydro:2604
 				t0 = smem32[r_s0 + 56]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2605
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 56] = t0
@@ -10528,16 +10413,14 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2608
 				t0 = smem32[r_s0 + 9424]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2609
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 9424] = t0
 				end
 				// @loc types.hydro:2611
 				t0 = smem32[r_s0 + 9428]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2612
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 9428] = t0
@@ -10588,48 +10471,47 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2615
 				a0 := r_s0
-				a1 = mem64[stack + frame.l5]
+				a1 := r_s1
 				invoke cancel_scroll_anim_for_node
 				// @loc types.hydro:2616
 				a0 := r_s0
-				a1 = mem64[stack + frame.l5]
+				a1 := r_s1
 				invoke cancel_ctrl_anim_for_node
 				// @loc types.hydro:2617
-				t0 = mem16[r_s2 + 28]
+				t0 = mem16[r_s3 + 28]
 				t1 = 2048
 				t0 &= t1
 				if t0 ~= 0 then
 					// @loc types.hydro:2618
 					a0 := r_s0
-					a1 = mem64[stack + frame.l5]
+					a1 := r_s1
 					invoke remove_node_stripes
 					t0 := r0
 					// @loc types.hydro:2619
-					t0 = mem16[r_s2 + 28]
+					t0 = mem16[r_s3 + 28]
 					t1 = 63487
 					t0 &= t1
-					mem16[r_s2 + 28] = t0
+					mem16[r_s3 + 28] = t0
 				end
 				// @loc types.hydro:2621
-				t0 = mem16[r_s2 + 28]
+				t0 = mem16[r_s3 + 28]
 				t1 = 16384
 				t0 &= t1
 				if t0 ~= 0 then
 					// @loc types.hydro:2622
 					a0 := r_s0
-					a1 = mem64[stack + frame.l5]
+					a1 := r_s1
 					invoke remove_node_sweep
 					t0 := r0
 					// @loc types.hydro:2623
-					t0 = mem16[r_s2 + 28]
+					t0 = mem16[r_s3 + 28]
 					t1 = 49151
 					t0 &= t1
-					mem16[r_s2 + 28] = t0
+					mem16[r_s3 + 28] = t0
 				end
 				// @loc types.hydro:2625
 				t0 = smem32[r_s0 + 60]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2626
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 60] = t0
@@ -10639,15 +10521,13 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2629
 				t0 = smem32[r_s0 + 68]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 68] = t0
 				end
 				// @loc types.hydro:2630
 				t0 = smem32[r_s0 + 48]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					movi @t0, 18446744073709551615
 					mem32[r_s0 + 48] = t0
 				end
@@ -10655,8 +10535,7 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 3672
 				t0 = smem32[t0 + 4]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2632
 					t0 := r_s0
 					t0 += 3672
@@ -10726,8 +10605,7 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 3672
 					t0 = smem32[t0 + 8]
-					t1 = mem64[stack + frame.l5]
-					if t0 == t1 then
+					if t0 == r_s1 then
 						// @loc types.hydro:2637
 						t0 := r_s0
 						t0 += 3672
@@ -10741,8 +10619,7 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 496
 				t0 = smem32[t0 + 8]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2640
 					t0 := r_s0
 					t0 += 496
@@ -10756,29 +10633,28 @@ struct MenuItem, layout=c
 				if t0 ~= 0 then
 					// @loc types.hydro:2643
 					t0 = 0
-					r_s1 := t0
+					r_s2 := t0
 					t0 = mem32[r_s0 + 9400]
 					mem64[stack + frame.e0] = t0
 					.L161:
 					t1 = mem64[stack + frame.e0]
-					if r_s1 >=u t1 then
+					if r_s2 >=u t1 then
 						goto .L163
 					end
 					// @loc types.hydro:2644
 					t0 = mem64[r_s0 + 9392]
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 := r_s2
 					t1 = 392
 					t0 *= t1
 					t1 = mem64[stack + frame.e1]
 					t0 += t1
 					t0 = smem32[t0]
-					t1 = mem64[stack + frame.l5]
-					if t0 == t1 then
+					if t0 == r_s1 then
 						// @loc types.hydro:2645
 						t0 = mem64[r_s0 + 9392]
 						mem64[stack + frame.e1] = t0
-						t0 := r_s1
+						t0 := r_s2
 						t1 = 392
 						t0 *= t1
 						t1 = mem64[stack + frame.e1]
@@ -10789,7 +10665,7 @@ struct MenuItem, layout=c
 						// @loc types.hydro:2646
 						t0 = mem64[r_s0 + 9392]
 						mem64[stack + frame.e1] = t0
-						t0 := r_s1
+						t0 := r_s2
 						t1 = 392
 						t0 *= t1
 						t1 = mem64[stack + frame.e1]
@@ -10801,7 +10677,7 @@ struct MenuItem, layout=c
 						// @loc types.hydro:2647
 						t0 = mem64[r_s0 + 9392]
 						mem64[stack + frame.e1] = t0
-						t0 := r_s1
+						t0 := r_s2
 						t1 = 392
 						t0 *= t1
 						t1 = mem64[stack + frame.e1]
@@ -10812,7 +10688,7 @@ struct MenuItem, layout=c
 						mem32[t1] = t0
 					end
 					.L162:
-					r_s1:32 += 1
+					r_s2:32 += 1
 					goto .L161
 					.L163:
 				end
@@ -10821,29 +10697,28 @@ struct MenuItem, layout=c
 				if t0 ~= 0 then
 					// @loc types.hydro:2652
 					t0 = 0
-					r_s1 := t0
+					r_s2 := t0
 					t0 = mem32[r_s0 + 10408]
 					mem64[stack + frame.e0] = t0
 					.L164:
 					t1 = mem64[stack + frame.e0]
-					if r_s1 >=u t1 then
+					if r_s2 >=u t1 then
 						goto .L166
 					end
 					// @loc types.hydro:2653
 					t0 = mem64[r_s0 + 10400]
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 := r_s2
 					t1 = 72
 					t0 *= t1
 					t1 = mem64[stack + frame.e1]
 					t0 += t1
 					t0 = smem32[t0]
-					t1 = mem64[stack + frame.l5]
-					if t0 == t1 then
+					if t0 == r_s1 then
 						// @loc types.hydro:2654
 						t0 = mem64[r_s0 + 10400]
 						mem64[stack + frame.e1] = t0
-						t0 := r_s1
+						t0 := r_s2
 						t1 = 72
 						t0 *= t1
 						t1 = mem64[stack + frame.e1]
@@ -10853,15 +10728,15 @@ struct MenuItem, layout=c
 						mem32[t1] = t0
 					end
 					.L165:
-					r_s1:32 += 1
+					r_s2:32 += 1
 					goto .L164
 					.L166:
 				end
 				// @loc types.hydro:2658
 				t0 = 0
-				r_s1 := t0
+				r_s2 := t0
 				.L167:
-				if r_s1 >=u 8 then
+				if r_s2 >=u 8 then
 					goto .L169
 				end
 				// @loc types.hydro:2659
@@ -10869,20 +10744,19 @@ struct MenuItem, layout=c
 				t1 = 10460
 				t0 += t1
 				mem64[stack + frame.e0] = t0
-				t0 := r_s1
+				t0 := r_s2
 				t1 = 144
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l5]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2660
 					t0 := r_s0
 					t1 = 10460
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 := r_s1
+					t0 := r_s2
 					t1 = 144
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
@@ -10892,23 +10766,23 @@ struct MenuItem, layout=c
 					mem32[t1] = t0
 				end
 				.L168:
-				r_s1 += 1
+				r_s2 += 1
 				goto .L167
 				.L169:
 				// @loc types.hydro:2665
 				t0 = 0
-				mem8[r_s2 + 24] = t0
+				mem8[r_s3 + 24] = t0
 				// @loc types.hydro:2666
 				t0 = 0
-				mem32[r_s2 + 20] = t0
+				mem32[r_s3 + 20] = t0
 				// @loc types.hydro:2667
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 68
 				t1 := t0
 				t0 = 0
 				mem32[t1] = t0
 				// @loc types.hydro:2668
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 68
 				t0 += 4
 				t1 := t0
@@ -10916,21 +10790,21 @@ struct MenuItem, layout=c
 				mem32[t1] = t0
 				// @loc types.hydro:2669
 				movi @t0, 18446744073709551614
-				mem32[r_s2] = t0
+				mem32[r_s3] = t0
 				// @loc types.hydro:2670
 				movi @t0, 18446744073709551615
-				mem32[r_s2 + 4] = t0
+				mem32[r_s3 + 4] = t0
 				// @loc types.hydro:2671
 				movi @t0, 18446744073709551615
-				mem32[r_s2 + 8] = t0
+				mem32[r_s3 + 8] = t0
 				// @loc types.hydro:2672
 				movi @t0, 18446744073709551615
-				mem32[r_s2 + 12] = t0
+				mem32[r_s3 + 12] = t0
 				// @loc types.hydro:2673
 				t0 = smem32[r_s0 + 52]
-				mem32[r_s2 + 16] = t0
+				mem32[r_s3 + 16] = t0
 				// @loc types.hydro:2674
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s1
 				mem32[r_s0 + 52] = t0
 				goto .L156
 				.L157:
@@ -11351,8 +11225,8 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local remove_node_sweep tree *Tree types.hydro 2768 2 3 0 8 7
-	// @hydro-local remove_node_sweep node_id i32 types.hydro 2768 0 0 24 4 3
-	// @hydro-local remove_node_sweep cnt u32 types.hydro 2770 1 1 0 4 6
+	// @hydro-local remove_node_sweep node_id i32 types.hydro 2768 1 1 0 4 7
+	// @hydro-local remove_node_sweep cnt u32 types.hydro 2770 1 2 0 4 6
 	// @hydro-local remove_node_sweep i u32 types.hydro 2771 1 0 0 4 4
 	// @hydro-local remove_node_sweep last u32 types.hydro 2773 2 2 0 4 6
 	// @loc types.hydro:2768
@@ -11362,19 +11236,17 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame save abi.s0, abi.s1, locals(e0: u64, e1: u64, e2: u64, l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			frame save abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64, e2: u64), align 16
 				r_s8 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
 				// @loc types.hydro:2769
 				t0 := r_s8
 				if t0 == 0 then
 					goto .L178
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 >=s 0 then
+				if r_s1 >=s 0 then
 					goto .L177
 				end
 				.L178:
@@ -11383,11 +11255,11 @@ struct MenuItem, layout=c
 				.L177:
 				// @loc types.hydro:2770
 				t0 = mem32[r_s8 + 12548]
-				r_s1 := t0
+				r_s2 := t0
 				// @loc types.hydro:2771
 				t0 = 0
 				r_s0 := t0
-				t0 := r_s1
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				.L179:
 				t1 = mem64[stack + frame.e0]
@@ -11404,10 +11276,9 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2773
-					t0 := r_s1
+					t0 := r_s2
 					t0:32 -= 1
 					r_s7 := t0
 					// @loc types.hydro:2774
@@ -11497,14 +11368,14 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_node_sweep tree *Tree types.hydro 2787 1 0 0 8 7
-	// @hydro-local set_node_sweep node_id i32 types.hydro 2787 0 0 16 4 3
+	// @hydro-local set_node_sweep node_id i32 types.hydro 2787 1 2 0 4 7
 	// @hydro-local set_node_sweep permille u32 types.hydro 2787 1 1 0 4 7
-	// @hydro-local set_node_sweep mode u32 types.hydro 2787 0 0 24 4 3
-	// @hydro-local set_node_sweep tint_argb u32 types.hydro 2787 0 0 32 4 3
-	// @hydro-local set_node_sweep n *Node types.hydro 2789 1 4 0 8 6
-	// @hydro-local set_node_sweep pm u32 types.hydro 2790 1 2 0 4 6
-	// @hydro-local set_node_sweep idx i32 types.hydro 2792 0 0 40 4 2
-	// @hydro-local set_node_sweep scnt u32 types.hydro 2793 1 3 0 4 6
+	// @hydro-local set_node_sweep mode u32 types.hydro 2787 0 0 16 4 3
+	// @hydro-local set_node_sweep tint_argb u32 types.hydro 2787 0 0 24 4 3
+	// @hydro-local set_node_sweep n *Node types.hydro 2789 0 0 32 8 2
+	// @hydro-local set_node_sweep pm u32 types.hydro 2790 1 4 0 4 6
+	// @hydro-local set_node_sweep idx i32 types.hydro 2792 1 3 0 4 6
+	// @hydro-local set_node_sweep scnt u32 types.hydro 2793 0 0 40 4 2
 	// @hydro-local set_node_sweep i u32 types.hydro 2794 1 1 0 4 4
 	// @hydro-local set_node_sweep removed bool types.hydro 2805 1 1 0 1 6
 	// @hydro-local set_node_sweep had bool types.hydro 2806 0 0 48 1 2
@@ -11524,13 +11395,12 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l3: u64, l4: u64, l7: u64, l11: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l3: u64, l4: u64, l5: u64, l8: u64, l11: u64), align 16
 				t0:32 := t0:32
 				mem64[stack + frame.l4] = t0
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s2 := a1
+				r_s2 = sext32(r_s2)
 				r_s1:32 := a2:32
 				t0:32 := a3:32
 				mem64[stack + frame.l3] = t0
@@ -11539,12 +11409,10 @@ struct MenuItem, layout=c
 				if t0 == 0 then
 					goto .L184
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					goto .L184
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s2:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L183
@@ -11554,26 +11422,25 @@ struct MenuItem, layout=c
 				.L183:
 				// @loc types.hydro:2789
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
-				r_s4 := t0
+				mem64[stack + frame.l5] = t0
 				// @loc types.hydro:2790
-				r_s2 := r_s1
+				r_s4 := r_s1
 				// @loc types.hydro:2791
-				if r_s2 >u 1000 then
-					r_s2 = 1000
+				if r_s4 >u 1000 then
+					r_s4 = 1000
 				end
 				// @loc types.hydro:2792
-				movi @t0, 18446744073709551615
-				mem64[stack + frame.l7] = t0
+				movi @r_s3, 18446744073709551615
 				// @loc types.hydro:2793
 				t0 = mem32[r_s0 + 12548]
-				r_s3 := t0
+				mem64[stack + frame.l8] = t0
 				// @loc types.hydro:2794
 				t0 = 0
 				r_s1 := t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l8]
 				mem64[stack + frame.e0] = t0
 				.L185:
 				t1 = mem64[stack + frame.e0]
@@ -11590,12 +11457,11 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s2 then
 					// @loc types.hydro:2796
 					t0 := r_s1
 					t0 = sext32(t0)
-					mem64[stack + frame.l7] = t0
+					r_s3 := t0
 					// @loc types.hydro:2797
 					goto .L187
 				end
@@ -11604,17 +11470,16 @@ struct MenuItem, layout=c
 				goto .L185
 				.L187:
 				// @loc types.hydro:2800
-				if r_s2 == 0 then
+				if r_s4 == 0 then
 					// @loc types.hydro:2801
-					t0 = mem64[stack + frame.l7]
-					if t0 <s 0 then
+					if r_s3 <s 0 then
 						goto .L188
 					end
 					t0 := r_s0
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l7]
+					t0 := r_s3
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -11627,7 +11492,7 @@ struct MenuItem, layout=c
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l7]
+					t0 := r_s3
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -11637,18 +11502,19 @@ struct MenuItem, layout=c
 					mem16[t1] = t0
 					// @loc types.hydro:2803
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s2
 					invoke mark_dirty
 					goto .L189
 					.L188:
 					// @loc types.hydro:2805
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s2
 					invoke remove_node_sweep
 					t0 := r0
 					r_s1 := t0
 					// @loc types.hydro:2806
-					t0 = mem16[r_s4 + 28]
+					t0 = mem64[stack + frame.l5]
+					t0 = mem16[t0 + 28]
 					t1 = 16384
 					t0 &= t1
 					t1 = 0
@@ -11662,10 +11528,14 @@ struct MenuItem, layout=c
 					end
 					mem64[stack + frame.l11] = t0
 					// @loc types.hydro:2807
-					t0 = mem16[r_s4 + 28]
+					t0 = mem64[stack + frame.l5]
+					t0 += 28
+					mem64[stack + frame.e0] = t0
+					t0 = mem16[t0]
 					t1 = 49151
 					t0 &= t1
-					mem16[r_s4 + 28] = t0
+					t1 = mem64[stack + frame.e0]
+					mem16[t1] = t0
 					// @loc types.hydro:2808
 					if r_s1 ~= 0 then
 						goto .L191
@@ -11676,7 +11546,7 @@ struct MenuItem, layout=c
 					end
 					.L191:
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s2
 					invoke mark_dirty
 					.L190:
 					.L189:
@@ -11684,18 +11554,18 @@ struct MenuItem, layout=c
 					goto .L182
 				end
 				// @loc types.hydro:2812
-				t0 = mem64[stack + frame.l7]
-				if t0 <s 0 then
+				if r_s3 <s 0 then
 					// @loc types.hydro:2813
-					if r_s3 >=u 64 then
+					t0 = mem64[stack + frame.l8]
+					if t0 >=u 64 then
 						goto .L182
 					end
 					// @loc types.hydro:2814
-					t0 := r_s3
+					t0 = mem64[stack + frame.l8]
 					t0 = sext32(t0)
-					mem64[stack + frame.l7] = t0
+					r_s3 := t0
 					// @loc types.hydro:2815
-					t0 := r_s3
+					t0 = mem64[stack + frame.l8]
 					t0:32 += 1
 					mem32[r_s0 + 12548] = t0
 					// @loc types.hydro:2816
@@ -11703,19 +11573,19 @@ struct MenuItem, layout=c
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l7]
+					t0 := r_s3
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					t1 := t0
-					t0 = mem64[stack + frame.l1]
+					t0 := r_s2
 					mem32[t1] = t0
 					// @loc types.hydro:2817
 					t0 := r_s0
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l7]
+					t0 := r_s3
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -11729,31 +11599,33 @@ struct MenuItem, layout=c
 				t1 = 12552
 				t0 += t1
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l7]
+				t0 := r_s3
 				t0 <<= 5
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				r_s1 := t0
 				// @loc types.hydro:2820
-				t0 := r_s2
-				t0 = zext16(t0)
+				t0 := r_s4
 				mem16[r_s1 + 4] = t0
 				// @loc types.hydro:2821
 				t0 = mem64[stack + frame.l3]
 				t0:32 &= 1
-				t0 = zext8(t0)
 				mem8[r_s1 + 6] = t0
 				// @loc types.hydro:2822
 				t0 = mem64[stack + frame.l4]
 				mem32[r_s1 + 8] = t0
 				// @loc types.hydro:2823
-				t0 = mem16[r_s4 + 28]
+				t0 = mem64[stack + frame.l5]
+				t0 += 28
+				mem64[stack + frame.e0] = t0
+				t0 = mem16[t0]
 				t1 = 16384
 				t0 |= t1
-				mem16[r_s4 + 28] = t0
+				t1 = mem64[stack + frame.e0]
+				mem16[t1] = t0
 				// @loc types.hydro:2824
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke mark_dirty
 				.L182:
 			end
@@ -11761,17 +11633,17 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_node_badge tree *Tree types.hydro 2827 1 0 0 8 7
-	// @hydro-local set_node_badge node_id i32 types.hydro 2827 0 0 16 4 3
-	// @hydro-local set_node_badge ptr const*u8 types.hydro 2827 1 4 0 8 7
+	// @hydro-local set_node_badge node_id i32 types.hydro 2827 1 3 0 4 7
+	// @hydro-local set_node_badge ptr const*u8 types.hydro 2827 0 0 16 8 3
 	// @hydro-local set_node_badge len u64 types.hydro 2827 1 1 0 8 7
 	// @hydro-local set_node_badge n *Node types.hydro 2829 0 0 24 8 2
-	// @hydro-local set_node_badge blen u64 types.hydro 2830 1 2 0 8 6
-	// @hydro-local set_node_badge idx i32 types.hydro 2833 0 0 32 4 2
-	// @hydro-local set_node_badge scnt u32 types.hydro 2834 1 3 0 4 6
+	// @hydro-local set_node_badge blen u64 types.hydro 2830 1 4 0 8 6
+	// @hydro-local set_node_badge idx i32 types.hydro 2833 1 2 0 4 6
+	// @hydro-local set_node_badge scnt u32 types.hydro 2834 0 0 32 4 2
 	// @hydro-local set_node_badge i u32 types.hydro 2835 1 1 0 4 4
 	// @hydro-local set_node_badge removed bool types.hydro 2846 1 1 0 1 6
 	// @hydro-local set_node_badge had bool types.hydro 2847 0 0 40 1 2
-	// @hydro-local set_node_badge sp *SweepSpec types.hydro 2862 1 3 0 8 6
+	// @hydro-local set_node_badge sp *SweepSpec types.hydro 2862 1 2 0 8 6
 	// @hydro-local set_node_badge k u64 types.hydro 2863 1 1 0 8 4
 	// @loc types.hydro:2827
 	align 4
@@ -11781,24 +11653,21 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l4: u64, l6: u64, l10: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l4: u64, l7: u64, l10: u64), align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s4 := a2
+				r_s3 := a1
+				r_s3 = sext32(r_s3)
+				mem64[stack + frame.l2] = a2
 				r_s1 := a3
 				// @loc types.hydro:2828
 				t0 := r_s0
 				if t0 == 0 then
 					goto .L194
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s3 <s 0 then
 					goto .L194
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s3:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L193
@@ -11808,31 +11677,30 @@ struct MenuItem, layout=c
 				.L193:
 				// @loc types.hydro:2829
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s3
 				invoke node_ptr
 				t0 := r0
 				mem64[stack + frame.l4] = t0
 				// @loc types.hydro:2830
-				r_s2 := r_s1
+				r_s4 := r_s1
 				// @loc types.hydro:2831
-				t0 := r_s4
+				t0 = mem64[stack + frame.l2]
 				if t0 == 0 then
-					r_s2 = 0
+					r_s4 = 0
 				end
 				// @loc types.hydro:2832
-				if r_s2 >u 15 then
-					r_s2 = 15
+				if r_s4 >u 15 then
+					r_s4 = 15
 				end
 				// @loc types.hydro:2833
-				movi @t0, 18446744073709551615
-				mem64[stack + frame.l6] = t0
+				movi @r_s2, 18446744073709551615
 				// @loc types.hydro:2834
 				t0 = mem32[r_s0 + 12548]
-				r_s3 := t0
+				mem64[stack + frame.l7] = t0
 				// @loc types.hydro:2835
 				t0 = 0
 				r_s1 := t0
-				t0 := r_s3
+				t0 = mem64[stack + frame.l7]
 				mem64[stack + frame.e0] = t0
 				.L195:
 				t1 = mem64[stack + frame.e0]
@@ -11849,12 +11717,11 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s3 then
 					// @loc types.hydro:2837
 					t0 := r_s1
 					t0 = sext32(t0)
-					mem64[stack + frame.l6] = t0
+					r_s2 := t0
 					// @loc types.hydro:2838
 					goto .L197
 				end
@@ -11863,17 +11730,16 @@ struct MenuItem, layout=c
 				goto .L195
 				.L197:
 				// @loc types.hydro:2841
-				if r_s2 == 0 then
+				if r_s4 == 0 then
 					// @loc types.hydro:2842
-					t0 = mem64[stack + frame.l6]
-					if t0 <s 0 then
+					if r_s2 <s 0 then
 						goto .L198
 					end
 					t0 := r_s0
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s2
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -11886,7 +11752,7 @@ struct MenuItem, layout=c
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s2
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -11896,13 +11762,13 @@ struct MenuItem, layout=c
 					mem8[t1] = t0
 					// @loc types.hydro:2844
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s3
 					invoke mark_dirty
 					goto .L199
 					.L198:
 					// @loc types.hydro:2846
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s3
 					invoke remove_node_sweep
 					t0 := r0
 					r_s1 := t0
@@ -11940,7 +11806,7 @@ struct MenuItem, layout=c
 					end
 					.L201:
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s3
 					invoke mark_dirty
 					.L200:
 					.L199:
@@ -11948,18 +11814,18 @@ struct MenuItem, layout=c
 					goto .L192
 				end
 				// @loc types.hydro:2853
-				t0 = mem64[stack + frame.l6]
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					// @loc types.hydro:2854
-					if r_s3 >=u 64 then
+					t0 = mem64[stack + frame.l7]
+					if t0 >=u 64 then
 						goto .L192
 					end
 					// @loc types.hydro:2855
-					t0 := r_s3
+					t0 = mem64[stack + frame.l7]
 					t0 = sext32(t0)
-					mem64[stack + frame.l6] = t0
+					r_s2 := t0
 					// @loc types.hydro:2856
-					t0 := r_s3
+					t0 = mem64[stack + frame.l7]
 					t0:32 += 1
 					mem32[r_s0 + 12548] = t0
 					// @loc types.hydro:2857
@@ -11967,19 +11833,19 @@ struct MenuItem, layout=c
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s2
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					t1 := t0
-					t0 = mem64[stack + frame.l1]
+					t0 := r_s3
 					mem32[t1] = t0
 					// @loc types.hydro:2858
 					t0 := r_s0
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s2
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -11992,7 +11858,7 @@ struct MenuItem, layout=c
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s2
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -12005,7 +11871,7 @@ struct MenuItem, layout=c
 					t1 = 12552
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s2
 					t0 <<= 5
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
@@ -12019,15 +11885,15 @@ struct MenuItem, layout=c
 				t1 = 12552
 				t0 += t1
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s2
 				t0 <<= 5
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
-				r_s3 := t0
+				r_s2 := t0
 				// @loc types.hydro:2863
 				t0 = 0
 				r_s1 := t0
-				t0 := r_s2
+				t0 := r_s4
 				mem64[stack + frame.e0] = t0
 				.L202:
 				t1 = mem64[stack + frame.e0]
@@ -12035,14 +11901,15 @@ struct MenuItem, layout=c
 					goto .L204
 				end
 				// @loc types.hydro:2864
-				t0 := r_s3
+				t0 := r_s2
 				t0 += 12
 				mem64[stack + frame.e1] = t0
 				t0 := r_s1
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				mem64[stack + frame.e1] = t0
-				t0 = mem8[r_s4 + r_s1]
+				t1 = mem64[stack + frame.l2]
+				t0 = mem8[t1 + r_s1]
 				t1 = mem64[stack + frame.e1]
 				mem8[t1] = t0
 				.L203:
@@ -12050,19 +11917,18 @@ struct MenuItem, layout=c
 				goto .L202
 				.L204:
 				// @loc types.hydro:2866
-				t0 := r_s3
+				t0 := r_s2
 				t0 += 12
 				mem64[stack + frame.e0] = t0
-				t0 := r_s2
+				t0 := r_s4
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
 				t1 := t0
 				t0 = 0
 				mem8[t1] = t0
 				// @loc types.hydro:2867
-				t0 := r_s2
-				t0 = zext8(t0)
-				mem8[r_s3 + 7] = t0
+				t0 := r_s4
+				mem8[r_s2 + 7] = t0
 				// @loc types.hydro:2868
 				t0 = mem64[stack + frame.l4]
 				t0 += 28
@@ -12074,7 +11940,7 @@ struct MenuItem, layout=c
 				mem16[t1] = t0
 				// @loc types.hydro:2869
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s3
 				invoke mark_dirty
 				.L192:
 			end
@@ -12082,13 +11948,13 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local raise_child tree *Tree types.hydro 2873 1 0 0 8 7
-	// @hydro-local raise_child child_id i32 types.hydro 2873 0 0 0 4 3
-	// @hydro-local raise_child ch *Node types.hydro 2875 1 2 0 8 6
-	// @hydro-local raise_child pid i32 types.hydro 2876 0 0 8 4 2
-	// @hydro-local raise_child p *Node types.hydro 2878 1 1 0 8 6
-	// @hydro-local raise_child prev_id i32 types.hydro 2882 0 0 16 4 2
-	// @hydro-local raise_child next_id i32 types.hydro 2883 0 0 24 4 2
-	// @hydro-local raise_child old_last i32 types.hydro 2892 0 0 32 4 2
+	// @hydro-local raise_child child_id i32 types.hydro 2873 1 1 0 4 7
+	// @hydro-local raise_child ch *Node types.hydro 2875 1 3 0 8 6
+	// @hydro-local raise_child pid i32 types.hydro 2876 1 2 0 4 6
+	// @hydro-local raise_child p *Node types.hydro 2878 1 2 0 8 6
+	// @hydro-local raise_child prev_id i32 types.hydro 2882 0 0 0 4 2
+	// @hydro-local raise_child next_id i32 types.hydro 2883 1 4 0 4 6
+	// @hydro-local raise_child old_last i32 types.hydro 2892 1 4 0 4 6
 	// @loc types.hydro:2873
 	align 4
 	raise_child:
@@ -12096,23 +11962,20 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l1: u64, l3: u64, l5: u64, l6: u64, l7: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64), align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
 				// @loc types.hydro:2874
 				t0 := r_s0
 				if t0 == 0 then
 					goto .L207
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L207
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L206
@@ -12123,19 +11986,18 @@ struct MenuItem, layout=c
 				.L206:
 				// @loc types.hydro:2875
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke node_ptr
 				t0 := r0
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:2876
-				t0 = smem32[r_s2]
-				mem64[stack + frame.l3] = t0
+				t0 = smem32[r_s3]
+				r_s2 := t0
 				// @loc types.hydro:2877
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					goto .L209
 				end
-				t0 = mem64[stack + frame.l3]
-				t0:32 := t0:32
+				t0:32 := r_s2:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L208
@@ -12146,36 +12008,34 @@ struct MenuItem, layout=c
 				.L208:
 				// @loc types.hydro:2878
 				a0 := r_s0
-				a1 = mem64[stack + frame.l3]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
-				r_s1 := t0
+				r_s2 := t0
 				// @loc types.hydro:2879
-				t0 = smem32[r_s1 + 8]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				t0 = smem32[r_s2 + 8]
+				if t0 == r_s1 then
 					r0 = 0
 					goto .L205
 				end
 				// @loc types.hydro:2881
-				t0 = mem8[r_s1 + 24]
+				t0 = mem8[r_s2 + 24]
 				if t0 ~= 10 then
 					goto .L210
 				end
-				t0 = smem32[r_s1 + 4]
-				t1 = mem64[stack + frame.l1]
-				if t0 ~= t1 then
+				t0 = smem32[r_s2 + 4]
+				if t0 ~= r_s1 then
 					goto .L210
 				end
 				r0 = 0
 				goto .L205
 				.L210:
 				// @loc types.hydro:2882
-				t0 = smem32[r_s2 + 12]
+				t0 = smem32[r_s3 + 12]
 				mem64[stack + frame.l5] = t0
 				// @loc types.hydro:2883
-				t0 = smem32[r_s2 + 16]
-				mem64[stack + frame.l6] = t0
+				t0 = smem32[r_s3 + 16]
+				r_s4 := t0
 				// @loc types.hydro:2884
 				t0 = mem64[stack + frame.l5]
 				if t0 >=s 0 then
@@ -12186,19 +12046,18 @@ struct MenuItem, layout=c
 					t0 := r0
 					t0 += 16
 					t1 := t0
-					t0 = mem64[stack + frame.l6]
+					t0 := r_s4
 					mem32[t1] = t0
 				else
 					// @loc types.hydro:2887
-					t0 = mem64[stack + frame.l6]
-					mem32[r_s1 + 4] = t0
+					t0 := r_s4
+					mem32[r_s2 + 4] = t0
 				end
 				// @loc types.hydro:2889
-				t0 = mem64[stack + frame.l6]
-				if t0 >=s 0 then
+				if r_s4 >=s 0 then
 					// @loc types.hydro:2890
 					a0 := r_s0
-					a1 = mem64[stack + frame.l6]
+					a1 := r_s4
 					invoke node_ptr
 					t0 := r0
 					t0 += 12
@@ -12207,35 +12066,35 @@ struct MenuItem, layout=c
 					mem32[t1] = t0
 				end
 				// @loc types.hydro:2892
-				t0 = smem32[r_s1 + 8]
-				mem64[stack + frame.l7] = t0
+				t0 = smem32[r_s2 + 8]
+				r_s4 := t0
 				// @loc types.hydro:2893
-				mem32[r_s2 + 12] = t0
+				t0 := r_s4
+				mem32[r_s3 + 12] = t0
 				// @loc types.hydro:2894
 				movi @t0, 18446744073709551615
-				mem32[r_s2 + 16] = t0
+				mem32[r_s3 + 16] = t0
 				// @loc types.hydro:2895
-				t0 = mem64[stack + frame.l7]
-				if t0 >=s 0 then
+				if r_s4 >=s 0 then
 					// @loc types.hydro:2896
 					a0 := r_s0
-					a1 = mem64[stack + frame.l7]
+					a1 := r_s4
 					invoke node_ptr
 					t0 := r0
 					t0 += 16
 					t1 := t0
-					t0 = mem64[stack + frame.l1]
+					t0 := r_s1
 					mem32[t1] = t0
 				else
 					// @loc types.hydro:2898
-					t0 = mem64[stack + frame.l1]
-					mem32[r_s1 + 4] = t0
+					t0 := r_s1
+					mem32[r_s2 + 4] = t0
 				end
 				// @loc types.hydro:2900
-				t0 = mem64[stack + frame.l1]
-				mem32[r_s1 + 8] = t0
+				t0 := r_s1
+				mem32[r_s2 + 8] = t0
 				// @loc types.hydro:2901
-				t0 = mem8[r_s1 + 24]
+				t0 = mem8[r_s2 + 24]
 				if t0 ~= 10 then
 					// @loc types.hydro:2902
 					t0 = 1
@@ -12252,8 +12111,8 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local remove_node_stripes tree *Tree types.hydro 2908 2 3 0 8 7
-	// @hydro-local remove_node_stripes node_id i32 types.hydro 2908 0 0 24 4 3
-	// @hydro-local remove_node_stripes cnt u32 types.hydro 2912 1 1 0 4 6
+	// @hydro-local remove_node_stripes node_id i32 types.hydro 2908 1 1 0 4 7
+	// @hydro-local remove_node_stripes cnt u32 types.hydro 2912 1 2 0 4 6
 	// @hydro-local remove_node_stripes i u32 types.hydro 2913 1 0 0 4 4
 	// @hydro-local remove_node_stripes last u32 types.hydro 2915 2 2 0 4 6
 	// @loc types.hydro:2908
@@ -12263,19 +12122,17 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame save abi.s0, abi.s1, locals(e0: u64, e1: u64, e2: u64, l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			frame save abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64, e2: u64), align 16
 				r_s8 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
 				// @loc types.hydro:2909
 				t0 := r_s8
 				if t0 == 0 then
 					goto .L213
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 >=s 0 then
+				if r_s1 >=s 0 then
 					goto .L212
 				end
 				.L213:
@@ -12285,11 +12142,11 @@ struct MenuItem, layout=c
 				.L212:
 				// @loc types.hydro:2912
 				t0 = mem32[r_s8 + 11644]
-				r_s1 := t0
+				r_s2 := t0
 				// @loc types.hydro:2913
 				t0 = 0
 				r_s0 := t0
-				t0 := r_s1
+				t0 := r_s2
 				mem64[stack + frame.e0] = t0
 				.L214:
 				t1 = mem64[stack + frame.e0]
@@ -12307,10 +12164,9 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:2915
-					t0 := r_s1
+					t0 := r_s2
 					t0:32 -= 1
 					r_s7 := t0
 					// @loc types.hydro:2916
@@ -12391,20 +12247,20 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_node_stripes tree *Tree types.hydro 2928 1 1 0 8 7
-	// @hydro-local set_node_stripes node_id i32 types.hydro 2928 0 0 16 4 3
-	// @hydro-local set_node_stripes colors const*u32 types.hydro 2928 1 4 0 8 7
+	// @hydro-local set_node_stripes node_id i32 types.hydro 2928 1 2 0 4 7
+	// @hydro-local set_node_stripes colors const*u32 types.hydro 2928 0 0 16 8 3
 	// @hydro-local set_node_stripes count u32 types.hydro 2928 1 0 0 4 7
 	// @hydro-local set_node_stripes n *Node types.hydro 2932 0 0 24 8 2
-	// @hydro-local set_node_stripes c u32 types.hydro 2933 1 3 0 4 6
+	// @hydro-local set_node_stripes c u32 types.hydro 2933 1 4 0 4 6
 	// @hydro-local set_node_stripes removed bool types.hydro 2936 1 0 0 1 6
-	// @hydro-local set_node_stripes had_flag bool types.hydro 2937 1 2 0 1 6
-	// @hydro-local set_node_stripes idx i32 types.hydro 2945 0 0 32 4 2
-	// @hydro-local set_node_stripes scnt u32 types.hydro 2946 1 2 0 4 6
+	// @hydro-local set_node_stripes had_flag bool types.hydro 2937 1 3 0 1 6
+	// @hydro-local set_node_stripes idx i32 types.hydro 2945 1 3 0 4 6
+	// @hydro-local set_node_stripes scnt u32 types.hydro 2946 0 0 32 4 2
 	// @hydro-local set_node_stripes i u32 types.hydro 2947 1 0 0 4 4
-	// @hydro-local set_node_stripes slot const*StripeSpec types.hydro 2964 1 2 0 8 6
-	// @hydro-local set_node_stripes same bool types.hydro 2966 0 0 40 1 2
+	// @hydro-local set_node_stripes slot const*StripeSpec types.hydro 2964 0 0 40 8 2
+	// @hydro-local set_node_stripes same bool types.hydro 2966 0 0 48 1 2
 	// @hydro-local set_node_stripes k u32 types.hydro 2967 1 0 0 4 4
-	// @hydro-local set_node_stripes dst *StripeSpec types.hydro 2979 1 2 0 8 6
+	// @hydro-local set_node_stripes dst *StripeSpec types.hydro 2979 1 3 0 8 6
 	// @hydro-local set_node_stripes k u64 types.hydro 2984 1 0 0 8 4
 	// @loc types.hydro:2928
 	align 4
@@ -12414,24 +12270,21 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l4: u64, l8: u64, l12: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l4: u64, l9: u64, l11: u64, l12: u64), align 16
 				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s4 := a2
+				r_s2 := a1
+				r_s2 = sext32(r_s2)
+				mem64[stack + frame.l2] = a2
 				r_s0:32 := a3:32
 				// @loc types.hydro:2929
 				t0 := r_s1
 				if t0 == 0 then
 					goto .L219
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					goto .L219
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s2:32
 				t1 = mem32[r_s1 + 12]
 				if t0 <u t1 then
 					goto .L218
@@ -12442,28 +12295,28 @@ struct MenuItem, layout=c
 				.L218:
 				// @loc types.hydro:2932
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
 				mem64[stack + frame.l4] = t0
 				// @loc types.hydro:2933
-				r_s3 := r_s0
+				r_s4 := r_s0
 				// @loc types.hydro:2934
-				if r_s3 >u 5 then
-					r_s3 = 5
+				if r_s4 >u 5 then
+					r_s4 = 5
 				end
 				// @loc types.hydro:2935
-				if r_s3 == 0 then
+				if r_s4 == 0 then
 					goto .L221
 				end
-				t0 := r_s4
+				t0 = mem64[stack + frame.l2]
 				if t0 ~= 0 then
 					goto .L220
 				end
 				.L221:
 				// @loc types.hydro:2936
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke remove_node_stripes
 				t0 := r0
 				r_s0 := t0
@@ -12481,7 +12334,7 @@ struct MenuItem, layout=c
 					setne r10b
 					movzx @t0:32, r10b
 				end
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:2938
 				t0 = mem64[stack + frame.l4]
 				t0 += 28
@@ -12495,28 +12348,27 @@ struct MenuItem, layout=c
 				if r_s0 ~= 0 then
 					goto .L223
 				end
-				if r_s2 == 0 then
+				if r_s3 == 0 then
 					goto .L222
 				end
 				.L223:
 				// @loc types.hydro:2940
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke mark_dirty
 				.L222:
 				// @loc types.hydro:2942
 				goto .L217
 				.L220:
 				// @loc types.hydro:2945
-				movi @t0, 18446744073709551615
-				mem64[stack + frame.l8] = t0
+				movi @r_s3, 18446744073709551615
 				// @loc types.hydro:2946
 				t0 = mem32[r_s1 + 11644]
-				r_s2 := t0
+				mem64[stack + frame.l9] = t0
 				// @loc types.hydro:2947
 				t0 = 0
 				r_s0 := t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l9]
 				mem64[stack + frame.e0] = t0
 				.L224:
 				t1 = mem64[stack + frame.e0]
@@ -12534,12 +12386,11 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s2 then
 					// @loc types.hydro:2949
 					t0 := r_s0
 					t0 = sext32(t0)
-					mem64[stack + frame.l8] = t0
+					r_s3 := t0
 					// @loc types.hydro:2950
 					goto .L226
 				end
@@ -12548,19 +12399,19 @@ struct MenuItem, layout=c
 				goto .L224
 				.L226:
 				// @loc types.hydro:2953
-				t0 = mem64[stack + frame.l8]
-				if t0 <s 0 then
+				if r_s3 <s 0 then
 					// @loc types.hydro:2954
-					if r_s2 >=u 32 then
+					t0 = mem64[stack + frame.l9]
+					if t0 >=u 32 then
 						// @loc types.hydro:2955
 						goto .L217
 					end
 					// @loc types.hydro:2957
-					t0 := r_s2
+					t0 = mem64[stack + frame.l9]
 					t0 = sext32(t0)
-					mem64[stack + frame.l8] = t0
+					r_s3 := t0
 					// @loc types.hydro:2958
-					t0 := r_s2
+					t0 = mem64[stack + frame.l9]
 					t0:32 += 1
 					mem32[r_s1 + 11644] = t0
 					// @loc types.hydro:2959
@@ -12568,20 +12419,20 @@ struct MenuItem, layout=c
 					t1 = 11648
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l8]
+					t0 := r_s3
 					t1 = 28
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
 					t1 := t0
-					t0 = mem64[stack + frame.l1]
+					t0 := r_s2
 					mem32[t1] = t0
 					// @loc types.hydro:2960
 					t0 := r_s1
 					t1 = 11648
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l8]
+					t0 := r_s3
 					t1 = 28
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
@@ -12595,7 +12446,7 @@ struct MenuItem, layout=c
 					t1 = 11648
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l8]
+					t0 := r_s3
 					t1 = 28
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
@@ -12609,7 +12460,7 @@ struct MenuItem, layout=c
 					t1 = 11648
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l8]
+					t0 := r_s3
 					t1 = 28
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
@@ -12624,15 +12475,15 @@ struct MenuItem, layout=c
 					t1 = 11648
 					t0 += t1
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l8]
+					t0 := r_s3
 					t1 = 28
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
-					r_s2 := t0
+					mem64[stack + frame.l11] = t0
 					// @loc types.hydro:2965
-					t0 = mem8[r_s2 + 4]
-					if t0 ~= r_s3 then
+					t0 = mem8[t0 + 4]
+					if t0 ~= r_s4 then
 						goto .L227
 					end
 					t0 = mem64[stack + frame.l4]
@@ -12648,7 +12499,7 @@ struct MenuItem, layout=c
 					// @loc types.hydro:2967
 					t0 = 0
 					r_s0 := t0
-					t0 := r_s3
+					t0 := r_s4
 					mem64[stack + frame.e0] = t0
 					.L228:
 					t1 = mem64[stack + frame.e0]
@@ -12656,7 +12507,7 @@ struct MenuItem, layout=c
 						goto .L230
 					end
 					// @loc types.hydro:2968
-					t0 := r_s2
+					t0 = mem64[stack + frame.l11]
 					t0 += 8
 					mem64[stack + frame.e1] = t0
 					t0 := r_s0
@@ -12666,7 +12517,8 @@ struct MenuItem, layout=c
 					t0 = mem32[t0]
 					mem64[stack + frame.e1] = t0
 					t0 := r_s0
-					t0 = mem32[r_s4 + t0 * 4]
+					t1 = mem64[stack + frame.l2]
+					t0 = mem32[t1 + t0 * 4]
 					t1 := t0
 					t0 = mem64[stack + frame.e1]
 					if t0 ~= t1 then
@@ -12693,25 +12545,24 @@ struct MenuItem, layout=c
 				t1 = 11648
 				t0 += t1
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l8]
+				t0 := r_s3
 				t1 = 28
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:2980
-				t0 = mem64[stack + frame.l1]
-				mem32[r_s2] = t0
+				t0 := r_s2
+				mem32[r_s3] = t0
 				// @loc types.hydro:2981
-				t0 := r_s3
-				t0 = zext8(t0)
-				mem8[r_s2 + 4] = t0
+				t0 := r_s4
+				mem8[r_s3 + 4] = t0
 				// @loc types.hydro:2982
 				t0 = 0
-				mem8[r_s2 + 5] = t0
+				mem8[r_s3 + 5] = t0
 				// @loc types.hydro:2983
 				t0 = 0
-				mem16[r_s2 + 6] = t0
+				mem16[r_s3 + 6] = t0
 				// @loc types.hydro:2984
 				t0 = 0
 				r_s0 := t0
@@ -12721,9 +12572,9 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:2985
 				t0:32 := r_s0:32
-				if t0 <u r_s3 then
+				if t0 <u r_s4 then
 					// @loc types.hydro:2986
-					t0 := r_s2
+					t0 := r_s3
 					t0 += 8
 					mem64[stack + frame.e0] = t0
 					t0 := r_s0
@@ -12732,12 +12583,13 @@ struct MenuItem, layout=c
 					t0 += t1
 					mem64[stack + frame.e0] = t0
 					t0 := r_s0
-					t0 = mem32[r_s4 + t0 * 4]
+					t1 = mem64[stack + frame.l2]
+					t0 = mem32[t1 + t0 * 4]
 					t1 = mem64[stack + frame.e0]
 					mem32[t1] = t0
 				else
 					// @loc types.hydro:2988
-					t0 := r_s2
+					t0 := r_s3
 					t0 += 8
 					mem64[stack + frame.e0] = t0
 					t0 := r_s0
@@ -12763,7 +12615,7 @@ struct MenuItem, layout=c
 				mem16[t1] = t0
 				// @loc types.hydro:2992
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke mark_dirty
 				.L217:
 			end
@@ -12873,12 +12725,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_id tree *Tree types.hydro 3012 1 1 0 8 7
-	// @hydro-local set_id node_id i32 types.hydro 3012 0 0 8 4 3
+	// @hydro-local set_id node_id i32 types.hydro 3012 1 0 0 4 7
 	// @hydro-local set_id ptr const*u8 types.hydro 3012 1 3 0 8 7
 	// @hydro-local set_id len u64 types.hydro 3012 1 2 0 8 7
 	// @hydro-local set_id n *Node types.hydro 3016 1 0 0 8 6
 	// @hydro-local set_id off u32 types.hydro 3024 1 4 0 4 6
-	// @hydro-local set_id ok bool types.hydro 3024 0 0 16 1 2
+	// @hydro-local set_id ok bool types.hydro 3024 0 0 0 1 2
 	// @loc types.hydro:3012
 	align 4
 	set_id:
@@ -12887,20 +12739,17 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l1: u64, l6: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l6: u64), align 16
 				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
 				r_s3 := a2
 				r_s2 := a3
 				// @loc types.hydro:3013
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s0 <s 0 then
 					goto .L241
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s0:32
 				t1 = mem32[r_s1 + 12]
 				if t0 <u t1 then
 					goto .L240
@@ -12912,7 +12761,7 @@ struct MenuItem, layout=c
 				.L240:
 				// @loc types.hydro:3016
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s0
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
@@ -12972,9 +12821,8 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 68
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s2:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3030
 				a0 := r_s3
@@ -13137,7 +12985,6 @@ struct MenuItem, layout=c
 				if r_s3 <=u t0 then
 					// @loc types.hydro:3054
 					t0 := r_s2
-					t0 = zext8(t0)
 					mem8[r_s0 + 32] = t0
 				end
 				.L246:
@@ -13196,9 +13043,8 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 76
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s3:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc types.hydro:3063
 				a0 := r_s1
@@ -13311,16 +13157,14 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 76
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s3:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc types.hydro:3089
 				t0 = mem64[stack + frame.l8]
 				if t0 <=u 255 then
 					// @loc types.hydro:3090
 					t0 = mem64[stack + frame.l8]
-					t0 = zext8(t0)
 					mem8[r_s0 + 32] = t0
 				else
 					// @loc types.hydro:3092
@@ -13343,11 +13187,11 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_text tree *Tree types.hydro 3098 1 0 0 8 7
-	// @hydro-local set_text node_id i32 types.hydro 3098 0 0 0 4 3
-	// @hydro-local set_text ptr const*u8 types.hydro 3098 1 1 0 8 7
-	// @hydro-local set_text len u64 types.hydro 3098 1 2 0 8 7
+	// @hydro-local set_text node_id i32 types.hydro 3098 1 1 0 4 7
+	// @hydro-local set_text ptr const*u8 types.hydro 3098 1 2 0 8 7
+	// @hydro-local set_text len u64 types.hydro 3098 1 3 0 8 7
 	// @hydro-local set_text err u32 types.hydro 3099 1 0 0 4 6
-	// @hydro-local set_text _ch bool types.hydro 3099 0 0 8 1 2
+	// @hydro-local set_text _ch bool types.hydro 3099 0 0 0 1 2
 	// @loc types.hydro:3098
 	align 4
 	set_text:
@@ -13355,19 +13199,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l1: u64, l5: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l5: u64), align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s1 := a2
-				r_s2 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s2 := a2
+				r_s3 := a3
 				// @loc types.hydro:3099
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
-				a2 := r_s1
-				a3 := r_s2
+				a1 := r_s1
+				a2 := r_s2
+				a3 := r_s3
 				invoke set_text_changed
 				t0:32 := r0:32
 				r_s0 := t0
@@ -13485,9 +13328,8 @@ struct MenuItem, layout=c
 				t0 := r_s1
 				t0 += 84
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s4:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s4
 				mem32[t1] = t0
 				goto .L262
 				.L258:
@@ -13516,9 +13358,8 @@ struct MenuItem, layout=c
 				t0 := r_s1
 				t0 += 84
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s4:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:3117
 				t0 := r_s1
@@ -13549,12 +13390,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_icon tree *Tree types.hydro 3125 1 0 0 8 7
-	// @hydro-local set_icon node_id i32 types.hydro 3125 0 0 8 4 3
-	// @hydro-local set_icon ptr const*u8 types.hydro 3125 1 2 0 8 7
-	// @hydro-local set_icon len u64 types.hydro 3125 1 1 0 8 7
-	// @hydro-local set_icon off u32 types.hydro 3129 1 3 0 4 6
-	// @hydro-local set_icon ok bool types.hydro 3129 1 2 0 1 6
-	// @hydro-local set_icon n *Node types.hydro 3133 1 2 0 8 6
+	// @hydro-local set_icon node_id i32 types.hydro 3125 1 1 0 4 7
+	// @hydro-local set_icon ptr const*u8 types.hydro 3125 1 3 0 8 7
+	// @hydro-local set_icon len u64 types.hydro 3125 1 2 0 8 7
+	// @hydro-local set_icon off u32 types.hydro 3129 1 4 0 4 6
+	// @hydro-local set_icon ok bool types.hydro 3129 1 3 0 1 6
+	// @hydro-local set_icon n *Node types.hydro 3133 1 3 0 8 6
 	// @loc types.hydro:3125
 	align 4
 	set_icon:
@@ -13562,21 +13403,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s2 := a2
-				r_s1 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s3 := a2
+				r_s2 := a3
 				// @loc types.hydro:3126
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L266
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L265
@@ -13588,14 +13426,14 @@ struct MenuItem, layout=c
 				.L265:
 				// @loc types.hydro:3129
 				a0 := r_s0
-				a1 := r_s2
-				a2 := r_s1
+				a1 := r_s3
+				a2 := r_s2
 				invoke arena_push_str
 				t0:32 := r0:32
-				r_s3 := t0
-				r_s2 := r1
+				r_s4 := t0
+				r_s3 := r1
 				// @loc types.hydro:3130
-				if r_s2 ~= 0 then
+				if r_s3 ~= 0 then
 					goto .L267
 				end
 				// @loc types.hydro:3131
@@ -13604,27 +13442,26 @@ struct MenuItem, layout=c
 				.L267:
 				// @loc types.hydro:3133
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke node_ptr
 				t0 := r0
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:3134
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 100
 				t1 := t0
-				t0 := r_s3
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:3135
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 100
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s1:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3136
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke mark_dirty
 				// @loc types.hydro:3137
 				r0 = 0
@@ -13633,9 +13470,9 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local set_icon_size tree *Tree types.hydro 3140 1 0 0 8 7
-	// @hydro-local set_icon_size node_id i32 types.hydro 3140 0 0 0 4 3
-	// @hydro-local set_icon_size sz u16 types.hydro 3140 1 1 0 2 7
+	// @hydro-local set_icon_size tree *Tree types.hydro 3140 1 1 0 8 7
+	// @hydro-local set_icon_size node_id i32 types.hydro 3140 1 0 0 4 7
+	// @hydro-local set_icon_size sz u16 types.hydro 3140 1 2 0 2 7
 	// @loc types.hydro:3140
 	align 4
 	set_icon_size:
@@ -13643,22 +13480,19 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1
-			frame save abi.lr, abi.s0, abi.s1, locals(l1: u64), align 16
-				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s1 := a2
-				r_s1 = zext16(r_s1)
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
+				r_s1 := a0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
+				r_s2 := a2
+				r_s2 = zext16(r_s2)
 				// @loc types.hydro:3141
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s0 <s 0 then
 					goto .L270
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
-				t1 = mem32[r_s0 + 12]
+				t0:32 := r_s0:32
+				t1 = mem32[r_s1 + 12]
 				if t0 <u t1 then
 					goto .L269
 				end
@@ -13667,24 +13501,24 @@ struct MenuItem, layout=c
 				goto .L268
 				.L269:
 				// @loc types.hydro:3144
-				if r_s1 <=u 0 then
+				if r_s2 <=u 0 then
 					goto .L271
 				end
-				if r_s1 >u 256 then
+				if r_s2 >u 256 then
 					goto .L271
 				end
 				// @loc types.hydro:3145
-				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a0 := r_s1
+				a1 := r_s0
 				invoke node_ptr
 				t0 := r0
 				t0 += 30
 				t1 := t0
-				t0 := r_s1
+				t0 := r_s2
 				mem16[t1] = t0
 				// @loc types.hydro:3146
-				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a0 := r_s1
+				a1 := r_s0
 				invoke mark_dirty
 				.L271:
 				.L268:
@@ -13693,10 +13527,10 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_disabled tree *Tree types.hydro 3150 1 0 0 8 7
-	// @hydro-local set_disabled node_id i32 types.hydro 3150 0 0 0 4 3
-	// @hydro-local set_disabled disabled u32 types.hydro 3150 1 2 0 4 7
-	// @hydro-local set_disabled n *Node types.hydro 3154 1 1 0 8 6
-	// @hydro-local set_disabled old_sf u8 types.hydro 3155 1 3 0 1 6
+	// @hydro-local set_disabled node_id i32 types.hydro 3150 1 1 0 4 7
+	// @hydro-local set_disabled disabled u32 types.hydro 3150 1 3 0 4 7
+	// @hydro-local set_disabled n *Node types.hydro 3154 1 2 0 8 6
+	// @hydro-local set_disabled old_sf u8 types.hydro 3155 1 4 0 1 6
 	// @loc types.hydro:3150
 	align 4
 	set_disabled:
@@ -13704,20 +13538,17 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s2:32 := a2:32
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s3:32 := a2:32
 				// @loc types.hydro:3151
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L274
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L273
@@ -13728,49 +13559,47 @@ struct MenuItem, layout=c
 				.L273:
 				// @loc types.hydro:3154
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke node_ptr
 				t0 := r0
-				r_s1 := t0
+				r_s2 := t0
 				// @loc types.hydro:3155
-				t0 = mem8[r_s1 + 26]
-				r_s3 := t0
+				t0 = mem8[r_s2 + 26]
+				r_s4 := t0
 				// @loc types.hydro:3156
-				if r_s2 ~= 0 then
+				if r_s3 ~= 0 then
 					// @loc types.hydro:3157
-					t0 = mem8[r_s1 + 26]
+					t0 = mem8[r_s2 + 26]
 					t1 = 16
 					t0 |= t1
-					mem8[r_s1 + 26] = t0
+					mem8[r_s2 + 26] = t0
 					// @loc types.hydro:3158
-					t0 = mem8[r_s1 + 26]
+					t0 = mem8[r_s2 + 26]
 					t1 = 252
 					t0 &= t1
-					mem8[r_s1 + 26] = t0
+					mem8[r_s2 + 26] = t0
 					// @loc types.hydro:3159
 					t0 = smem32[r_s0 + 36]
-					t1 = mem64[stack + frame.l1]
-					if t0 == t1 then
+					if t0 == r_s1 then
 						movi @t0, 18446744073709551615
 						mem32[r_s0 + 36] = t0
 					end
 					// @loc types.hydro:3160
 					t0 = smem32[r_s0 + 40]
-					t1 = mem64[stack + frame.l1]
-					if t0 == t1 then
+					if t0 == r_s1 then
 						movi @t0, 18446744073709551615
 						mem32[r_s0 + 40] = t0
 					end
 				else
 					// @loc types.hydro:3162
-					t0 = mem8[r_s1 + 26]
+					t0 = mem8[r_s2 + 26]
 					t1 = 239
 					t0 &= t1
-					mem8[r_s1 + 26] = t0
+					mem8[r_s2 + 26] = t0
 				end
 				// @loc types.hydro:3164
-				t0 = mem8[r_s1 + 26]
-				if t0 ~= r_s3 then
+				t0 = mem8[r_s2 + 26]
+				if t0 ~= r_s4 then
 					// @loc types.hydro:3165
 					t0 := r_s0
 					t1 = 9432
@@ -13780,7 +13609,7 @@ struct MenuItem, layout=c
 					mem8[t1] = t0
 					// @loc types.hydro:3166
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s1
 					invoke mark_dirty
 				end
 				.L272:
@@ -13789,12 +13618,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_tooltip tree *Tree types.hydro 3170 1 0 0 8 7
-	// @hydro-local set_tooltip node_id i32 types.hydro 3170 0 0 8 4 3
-	// @hydro-local set_tooltip ptr const*u8 types.hydro 3170 1 2 0 8 7
-	// @hydro-local set_tooltip len u64 types.hydro 3170 1 1 0 8 7
-	// @hydro-local set_tooltip off u32 types.hydro 3174 1 3 0 4 6
-	// @hydro-local set_tooltip ok bool types.hydro 3174 1 2 0 1 6
-	// @hydro-local set_tooltip n *Node types.hydro 3178 1 2 0 8 6
+	// @hydro-local set_tooltip node_id i32 types.hydro 3170 1 1 0 4 7
+	// @hydro-local set_tooltip ptr const*u8 types.hydro 3170 1 3 0 8 7
+	// @hydro-local set_tooltip len u64 types.hydro 3170 1 2 0 8 7
+	// @hydro-local set_tooltip off u32 types.hydro 3174 1 4 0 4 6
+	// @hydro-local set_tooltip ok bool types.hydro 3174 1 3 0 1 6
+	// @hydro-local set_tooltip n *Node types.hydro 3178 1 3 0 8 6
 	// @loc types.hydro:3170
 	align 4
 	set_tooltip:
@@ -13802,21 +13631,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s2 := a2
-				r_s1 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s3 := a2
+				r_s2 := a3
 				// @loc types.hydro:3171
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L277
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L276
@@ -13828,14 +13654,14 @@ struct MenuItem, layout=c
 				.L276:
 				// @loc types.hydro:3174
 				a0 := r_s0
-				a1 := r_s2
-				a2 := r_s1
+				a1 := r_s3
+				a2 := r_s2
 				invoke arena_push_str
 				t0:32 := r0:32
-				r_s3 := t0
-				r_s2 := r1
+				r_s4 := t0
+				r_s3 := r1
 				// @loc types.hydro:3175
-				if r_s2 ~= 0 then
+				if r_s3 ~= 0 then
 					goto .L278
 				end
 				// @loc types.hydro:3176
@@ -13844,30 +13670,28 @@ struct MenuItem, layout=c
 				.L278:
 				// @loc types.hydro:3178
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke node_ptr
 				t0 := r0
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:3179
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 148
 				t1 := t0
-				t0 := r_s3
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:3180
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 148
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s1:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3181
 				t0 = smem32[r_s0 + 56]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					// @loc types.hydro:3182
-					if r_s1 == 0 then
+					if r_s2 == 0 then
 						// @loc types.hydro:3183
 						a0 := r_s0
 						invoke clear_tooltip_immediate
@@ -13884,12 +13708,12 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local set_tooltip_placement tree *Tree types.hydro 3191 1 0 0 8 7
-	// @hydro-local set_tooltip_placement node_id i32 types.hydro 3191 0 0 0 4 3
+	// @hydro-local set_tooltip_placement tree *Tree types.hydro 3191 1 2 0 8 7
+	// @hydro-local set_tooltip_placement node_id i32 types.hydro 3191 1 0 0 4 7
 	// @hydro-local set_tooltip_placement place u8 types.hydro 3191 1 1 0 1 7
-	// @hydro-local set_tooltip_placement dist i8 types.hydro 3191 0 0 8 1 3
-	// @hydro-local set_tooltip_placement skid i8 types.hydro 3191 0 0 16 1 3
-	// @hydro-local set_tooltip_placement opts u8 types.hydro 3191 1 2 0 1 7
+	// @hydro-local set_tooltip_placement dist i8 types.hydro 3191 1 3 0 1 7
+	// @hydro-local set_tooltip_placement skid i8 types.hydro 3191 1 4 0 1 7
+	// @hydro-local set_tooltip_placement opts u8 types.hydro 3191 0 0 0 1 3
 	// @hydro-local set_tooltip_placement n *Node types.hydro 3195 1 0 0 8 6
 	// @loc types.hydro:3191
 	align 4
@@ -13898,7 +13722,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 				mov @t1, [rsp + 48]
@@ -13909,29 +13733,25 @@ struct MenuItem, layout=c
 				mov @t0, x4
 				mov @t1, x5
 			end
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l1: u64, l3: u64, l4: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64), align 16
 				t0 = sext8(t0)
-				mem64[stack + frame.l4] = t0
+				r_s4 := t0
 				t0 := t1
 				t0 = zext8(t0)
-				r_s2 := t0
-				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				mem64[stack + frame.l5] = t0
+				r_s2 := a0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
 				r_s1 := a2
 				r_s1 = zext8(r_s1)
-				t0 := a3
-				t0 = sext8(t0)
-				mem64[stack + frame.l3] = t0
+				r_s3 := a3
+				r_s3 = sext8(r_s3)
 				// @loc types.hydro:3192
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s0 <s 0 then
 					goto .L281
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
-				t1 = mem32[r_s0 + 12]
+				t0:32 := r_s0:32
+				t1 = mem32[r_s2 + 12]
 				if t0 <u t1 then
 					goto .L280
 				end
@@ -13940,8 +13760,8 @@ struct MenuItem, layout=c
 				goto .L279
 				.L280:
 				// @loc types.hydro:3195
-				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a0 := r_s2
+				a1 := r_s0
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
@@ -13958,13 +13778,13 @@ struct MenuItem, layout=c
 				mem8[r_s0 + 156] = t0
 				.L282:
 				// @loc types.hydro:3199
-				t0 = mem64[stack + frame.l3]
+				t0 := r_s3
 				mem8[r_s0 + 157] = t0
 				// @loc types.hydro:3200
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s4
 				mem8[r_s0 + 158] = t0
 				// @loc types.hydro:3201
-				t0 := r_s2
+				t0 = mem64[stack + frame.l5]
 				mem8[r_s0 + 159] = t0
 				.L279:
 			end
@@ -13972,12 +13792,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_placeholder tree *Tree types.hydro 3204 1 0 0 8 7
-	// @hydro-local set_placeholder node_id i32 types.hydro 3204 0 0 8 4 3
-	// @hydro-local set_placeholder ptr const*u8 types.hydro 3204 1 2 0 8 7
-	// @hydro-local set_placeholder len u64 types.hydro 3204 1 1 0 8 7
-	// @hydro-local set_placeholder off u32 types.hydro 3208 1 3 0 4 6
-	// @hydro-local set_placeholder ok bool types.hydro 3208 1 2 0 1 6
-	// @hydro-local set_placeholder n *Node types.hydro 3212 1 2 0 8 6
+	// @hydro-local set_placeholder node_id i32 types.hydro 3204 1 1 0 4 7
+	// @hydro-local set_placeholder ptr const*u8 types.hydro 3204 1 3 0 8 7
+	// @hydro-local set_placeholder len u64 types.hydro 3204 1 2 0 8 7
+	// @hydro-local set_placeholder off u32 types.hydro 3208 1 4 0 4 6
+	// @hydro-local set_placeholder ok bool types.hydro 3208 1 3 0 1 6
+	// @hydro-local set_placeholder n *Node types.hydro 3212 1 3 0 8 6
 	// @loc types.hydro:3204
 	align 4
 	set_placeholder:
@@ -13985,21 +13805,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s2 := a2
-				r_s1 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s3 := a2
+				r_s2 := a3
 				// @loc types.hydro:3205
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L286
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L285
@@ -14011,14 +13828,14 @@ struct MenuItem, layout=c
 				.L285:
 				// @loc types.hydro:3208
 				a0 := r_s0
-				a1 := r_s2
-				a2 := r_s1
+				a1 := r_s3
+				a2 := r_s2
 				invoke arena_push_str
 				t0:32 := r0:32
-				r_s3 := t0
-				r_s2 := r1
+				r_s4 := t0
+				r_s3 := r1
 				// @loc types.hydro:3209
-				if r_s2 ~= 0 then
+				if r_s3 ~= 0 then
 					goto .L287
 				end
 				// @loc types.hydro:3210
@@ -14027,27 +13844,26 @@ struct MenuItem, layout=c
 				.L287:
 				// @loc types.hydro:3212
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke node_ptr
 				t0 := r0
-				r_s2 := t0
+				r_s3 := t0
 				// @loc types.hydro:3213
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 92
 				t1 := t0
-				t0 := r_s3
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:3214
-				t0 := r_s2
+				t0 := r_s3
 				t0 += 92
 				t0 += 4
-				mem64[stack + frame.e0] = t0
-				t0:32 := r_s1:32
-				t1 = mem64[stack + frame.e0]
+				t1 := t0
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3215
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke mark_dirty
 				// @loc types.hydro:3216
 				r0 = 0
@@ -14057,10 +13873,10 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_handler tree *Tree types.hydro 3219 1 0 0 8 7
-	// @hydro-local set_handler node_id i32 types.hydro 3219 0 0 0 4 3
+	// @hydro-local set_handler node_id i32 types.hydro 3219 1 4 0 4 7
 	// @hydro-local set_handler which u32 types.hydro 3219 1 1 0 4 7
-	// @hydro-local set_handler ptr const*u8 types.hydro 3219 0 0 8 8 3
-	// @hydro-local set_handler len u64 types.hydro 3219 1 4 0 8 7
+	// @hydro-local set_handler ptr const*u8 types.hydro 3219 0 0 0 8 3
+	// @hydro-local set_handler len u64 types.hydro 3219 0 0 8 8 3
 	// @hydro-local set_handler off u32 types.hydro 3226 1 2 0 4 6
 	// @hydro-local set_handler slen u32 types.hydro 3227 1 3 0 4 6
 	// @hydro-local set_handler pushed_off u32 types.hydro 3229 0 0 16 4 2
@@ -14081,21 +13897,18 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l7: u64, l8: u64), align 16
-				r_s4 := t0
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u64, l4: u64, l7: u64, l8: u64), align 16
+				mem64[stack + frame.l4] = t0
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s4 := a1
+				r_s4 = sext32(r_s4)
 				r_s1:32 := a2:32
 				mem64[stack + frame.l3] = a3
 				// @loc types.hydro:3220
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s4 <s 0 then
 					goto .L290
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s4:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L289
@@ -14120,13 +13933,14 @@ struct MenuItem, layout=c
 				if t0 == 0 then
 					goto .L291
 				end
-				if r_s4 <=u 0 then
+				t0 = mem64[stack + frame.l4]
+				if t0 <=u 0 then
 					goto .L291
 				end
 				// @loc types.hydro:3229
 				a0 := r_s0
 				a1 = mem64[stack + frame.l3]
-				a2 := r_s4
+				a2 = mem64[stack + frame.l4]
 				invoke arena_push_str
 				t0:32 := r0:32
 				mem64[stack + frame.l7] = t0
@@ -14143,12 +13957,13 @@ struct MenuItem, layout=c
 				// @loc types.hydro:3233
 				r_s2 = mem64[stack + frame.l7]
 				// @loc types.hydro:3234
-				t0:32 := r_s4:32
+				t0 = mem64[stack + frame.l4]
+				t0:32 := t0:32
 				r_s3 := t0
 				.L291:
 				// @loc types.hydro:3236
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s4
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
@@ -14622,9 +14437,9 @@ struct MenuItem, layout=c
 	// @hydro-local copy_place_spec fbc u8 types.hydro 3309 2 3 0 1 6
 	// @hydro-local copy_place_spec fi u64 types.hydro 3312 2 3 0 8 4
 	// @hydro-local copy_place_spec fp u8 types.hydro 3313 2 2 0 1 6
-	// @hydro-local copy_place_spec aw i32 types.hydro 3319 0 0 8 4 2
-	// @hydro-local copy_place_spec ah i32 types.hydro 3320 0 0 16 4 2
-	// @hydro-local copy_place_spec pad i32 types.hydro 3327 0 0 24 4 2
+	// @hydro-local copy_place_spec aw i32 types.hydro 3319 2 3 0 4 6
+	// @hydro-local copy_place_spec ah i32 types.hydro 3320 2 2 0 4 6
+	// @hydro-local copy_place_spec pad i32 types.hydro 3327 2 3 0 4 6
 	// @loc types.hydro:3301
 	align 4
 	copy_place_spec:
@@ -14633,7 +14448,7 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame save abi.s0, locals(e0: u64, l8: u64, l9: u64, l10: u64), align 16
+			frame save abi.s0, locals(e0: u64), align 16
 				r_s0 := a2
 				r_s0 = zext8(r_s0)
 				// @loc types.hydro:3302
@@ -14711,27 +14526,23 @@ struct MenuItem, layout=c
 				mem32[r_s5 + 12] = t0
 				// @loc types.hydro:3319
 				t0 = smem32[r_s6 + 16]
-				mem64[stack + frame.l8] = t0
+				r_s8 := t0
 				// @loc types.hydro:3320
 				t0 = smem32[r_s6 + 20]
-				mem64[stack + frame.l9] = t0
+				r_s7 := t0
 				// @loc types.hydro:3321
-				t0 = mem64[stack + frame.l8]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l8] = t0
+				if r_s8 <s 0 then
+					r_s8 = 0
 				end
 				// @loc types.hydro:3322
-				t0 = mem64[stack + frame.l9]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l9] = t0
+				if r_s7 <s 0 then
+					r_s7 = 0
 				end
 				// @loc types.hydro:3323
-				t0 = mem64[stack + frame.l8]
+				t0 := r_s8
 				mem32[r_s5 + 16] = t0
 				// @loc types.hydro:3324
-				t0 = mem64[stack + frame.l9]
+				t0 := r_s7
 				mem32[r_s5 + 20] = t0
 				// @loc types.hydro:3325
 				t0 = smem32[r_s6 + 24]
@@ -14741,20 +14552,17 @@ struct MenuItem, layout=c
 				mem32[r_s5 + 28] = t0
 				// @loc types.hydro:3327
 				t0 = smem32[r_s6 + 32]
-				mem64[stack + frame.l10] = t0
+				r_s8 := t0
 				// @loc types.hydro:3328
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l10] = t0
+				if r_s8 <s 0 then
+					r_s8 = 0
 				end
 				// @loc types.hydro:3329
-				t0 = mem64[stack + frame.l10]
-				if t0 >s 64 then
-					t0 = 64
-					mem64[stack + frame.l10] = t0
+				if r_s8 >s 64 then
+					r_s8 = 64
 				end
 				// @loc types.hydro:3330
-				t0 = mem64[stack + frame.l10]
+				t0 := r_s8
 				mem32[r_s5 + 32] = t0
 				// @loc types.hydro:3331
 				t0 = smem32[r_s6 + 36]
@@ -14929,11 +14737,11 @@ struct MenuItem, layout=c
 
 	// @hydro-local menu_begin_anchored tree *Tree types.hydro 3352 1 1 0 8 7
 	// @hydro-local menu_begin_anchored mode u8 types.hydro 3352 1 0 0 1 7
-	// @hydro-local menu_begin_anchored ax i32 types.hydro 3352 0 0 8 4 3
-	// @hydro-local menu_begin_anchored ay i32 types.hydro 3352 0 0 16 4 3
-	// @hydro-local menu_begin_anchored aw i32 types.hydro 3352 0 0 24 4 3
-	// @hydro-local menu_begin_anchored ah i32 types.hydro 3352 0 0 32 4 3
-	// @hydro-local menu_begin_anchored spec MenuPlaceSpec types.hydro 3353 0 0 40 44 2
+	// @hydro-local menu_begin_anchored ax i32 types.hydro 3352 1 2 0 4 7
+	// @hydro-local menu_begin_anchored ay i32 types.hydro 3352 1 3 0 4 7
+	// @hydro-local menu_begin_anchored aw i32 types.hydro 3352 1 4 0 4 7
+	// @hydro-local menu_begin_anchored ah i32 types.hydro 3352 0 0 8 4 3
+	// @hydro-local menu_begin_anchored spec MenuPlaceSpec types.hydro 3353 0 0 16 44 2
 	// @loc types.hydro:3352
 	align 4
 	menu_begin_anchored:
@@ -14941,7 +14749,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 				mov @t1, [rsp + 48]
@@ -14952,21 +14760,19 @@ struct MenuItem, layout=c
 				mov @t0, x4
 				mov @t1, x5
 			end
-			frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u8[48]), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l5: u64, l6: u8[48]), align 16
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
+				r_s4 := t0
 				t0 := t1
 				t0 = sext32(t0)
 				mem64[stack + frame.l5] = t0
 				r_s1 := a0
 				r_s0 := a1
 				r_s0 = zext8(r_s0)
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s2 := a2
+				r_s2 = sext32(r_s2)
+				r_s3 := a3
+				r_s3 = sext32(r_s3)
 				// @loc types.hydro:3353
 				// @loc types.hydro:3354
 				addr_stack @t0, frame.l6
@@ -15029,19 +14835,19 @@ struct MenuItem, layout=c
 				addr_stack @t0, frame.l6
 				t0 += 8
 				t1 := t0
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3362
 				addr_stack @t0, frame.l6
 				t0 += 12
 				t1 := t0
-				t0 = mem64[stack + frame.l3]
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc types.hydro:3363
 				addr_stack @t0, frame.l6
 				t0 += 16
 				t1 := t0
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:3364
 				addr_stack @t0, frame.l6
@@ -15140,8 +14946,8 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local menu_begin tree *Tree types.hydro 3384 1 0 0 8 7
-	// @hydro-local menu_begin x_pt i32 types.hydro 3384 0 0 0 4 3
-	// @hydro-local menu_begin y_pt i32 types.hydro 3384 0 0 8 4 3
+	// @hydro-local menu_begin x_pt i32 types.hydro 3384 1 1 0 4 7
+	// @hydro-local menu_begin y_pt i32 types.hydro 3384 1 2 0 4 7
 	// @loc types.hydro:3384
 	align 4
 	menu_begin:
@@ -15149,20 +14955,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0
-			frame save abi.lr, abi.s0, locals(l1: u64, l2: u64), outargs 48, align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, outargs 48, align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s2 := a2
+				r_s2 = sext32(r_s2)
 				// @loc types.hydro:3385
 				a0 := r_s0
 				a1 = 0
-				a2 = mem64[stack + frame.l1]
-				a3 = mem64[stack + frame.l2]
+				a2 := r_s1
+				a3 := r_s2
 				t0 = 0
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -15187,21 +14991,21 @@ struct MenuItem, layout=c
 
 	// @hydro-local resolve_auto_placement pl u8 types.hydro 3388 2 0 0 1 7
 	// @hydro-local resolve_auto_placement spec const*MenuPlaceSpec types.hydro 3388 2 1 0 8 7
-	// @hydro-local resolve_auto_placement vw i32 types.hydro 3388 0 0 8 4 3
-	// @hydro-local resolve_auto_placement vh i32 types.hydro 3388 0 0 16 4 3
-	// @hydro-local resolve_auto_placement align_off u8 types.hydro 3395 2 2 0 1 6
-	// @hydro-local resolve_auto_placement ax i32 types.hydro 3396 0 0 24 4 2
-	// @hydro-local resolve_auto_placement ay i32 types.hydro 3397 0 0 32 4 2
-	// @hydro-local resolve_auto_placement aw i32 types.hydro 3398 0 0 40 4 2
-	// @hydro-local resolve_auto_placement ah i32 types.hydro 3399 0 0 48 4 2
-	// @hydro-local resolve_auto_placement dist i32 types.hydro 3400 0 0 56 4 2
-	// @hydro-local resolve_auto_placement pad i32 types.hydro 3401 0 0 64 4 2
-	// @hydro-local resolve_auto_placement space_b i32 types.hydro 3405 0 0 72 4 2
-	// @hydro-local resolve_auto_placement space_t i32 types.hydro 3406 0 0 80 4 2
-	// @hydro-local resolve_auto_placement space_r i32 types.hydro 3407 0 0 88 4 2
-	// @hydro-local resolve_auto_placement space_l i32 types.hydro 3408 0 0 96 4 2
-	// @hydro-local resolve_auto_placement best_base u8 types.hydro 3411 2 3 0 1 6
-	// @hydro-local resolve_auto_placement best_space i32 types.hydro 3412 0 0 104 4 2
+	// @hydro-local resolve_auto_placement vw i32 types.hydro 3388 1 1 0 4 7
+	// @hydro-local resolve_auto_placement vh i32 types.hydro 3388 1 2 0 4 7
+	// @hydro-local resolve_auto_placement align_off u8 types.hydro 3395 1 3 0 1 6
+	// @hydro-local resolve_auto_placement ax i32 types.hydro 3396 2 0 0 4 6
+	// @hydro-local resolve_auto_placement ay i32 types.hydro 3397 1 0 0 4 6
+	// @hydro-local resolve_auto_placement aw i32 types.hydro 3398 1 4 0 4 6
+	// @hydro-local resolve_auto_placement ah i32 types.hydro 3399 0 0 8 4 2
+	// @hydro-local resolve_auto_placement dist i32 types.hydro 3400 2 2 0 4 6
+	// @hydro-local resolve_auto_placement pad i32 types.hydro 3401 2 3 0 4 6
+	// @hydro-local resolve_auto_placement space_b i32 types.hydro 3405 1 2 0 4 6
+	// @hydro-local resolve_auto_placement space_t i32 types.hydro 3406 2 1 0 4 6
+	// @hydro-local resolve_auto_placement space_r i32 types.hydro 3407 1 0 0 4 6
+	// @hydro-local resolve_auto_placement space_l i32 types.hydro 3408 2 0 0 4 6
+	// @hydro-local resolve_auto_placement best_base u8 types.hydro 3411 2 2 0 1 6
+	// @hydro-local resolve_auto_placement best_space i32 types.hydro 3412 2 3 0 4 6
 	// @loc types.hydro:3388
 	align 4
 	resolve_auto_placement:
@@ -15209,15 +15013,13 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame locals(e0: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l16: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l8: u64), align 16
 				r_s5 = zext8(r_s5)
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s1 := a2
+				r_s1 = sext32(r_s1)
+				r_s2 := a3
+				r_s2 = sext32(r_s2)
 				// @loc types.hydro:3389
 				if r_s5 <u 12 then
 					goto .L312
@@ -15241,128 +15043,106 @@ struct MenuItem, layout=c
 				t0 := r_s5
 				t0 -= 12
 				t0 = zext8(t0)
-				r_s7 := t0
+				r_s3 := t0
 				// @loc types.hydro:3396
 				t0 = smem32[r_s6 + 8]
-				mem64[stack + frame.l5] = t0
+				r_s5 := t0
 				// @loc types.hydro:3397
 				t0 = smem32[r_s6 + 12]
-				mem64[stack + frame.l6] = t0
+				r_s0 := t0
 				// @loc types.hydro:3398
 				t0 = smem32[r_s6 + 16]
-				mem64[stack + frame.l7] = t0
+				r_s4 := t0
 				// @loc types.hydro:3399
 				t0 = smem32[r_s6 + 20]
 				mem64[stack + frame.l8] = t0
 				// @loc types.hydro:3400
 				t0 = smem32[r_s6 + 28]
-				mem64[stack + frame.l9] = t0
+				r_s7 := t0
 				// @loc types.hydro:3401
 				t0 = smem32[r_s6 + 32]
-				mem64[stack + frame.l10] = t0
+				r_s8 := t0
 				// @loc types.hydro:3402
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l10] = t0
+				if r_s8 <s 0 then
+					r_s8 = 0
 				end
 				// @loc types.hydro:3403
-				t0 = mem64[stack + frame.l10]
-				if t0 >s 64 then
-					t0 = 64
-					mem64[stack + frame.l10] = t0
+				if r_s8 >s 64 then
+					r_s8 = 64
 				end
 				// @loc types.hydro:3405
-				t0 = mem64[stack + frame.l3]
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 := r_s2
+				t0 -= r_s8
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s0
 				t1 = mem64[stack + frame.l8]
 				t0 += t1
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l9]
-				t0 += t1
+				t0 += r_s7
 				t0 = sext32(t0)
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 -= t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l11] = t0
+				r_s2 := t0
 				// @loc types.hydro:3406
-				t0 = mem64[stack + frame.l6]
-				t1 = mem64[stack + frame.l9]
-				t0 -= t1
+				t0 := r_s0
+				t0 -= r_s7
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 -= r_s8
 				t0 = sext32(t0)
-				mem64[stack + frame.l12] = t0
+				r_s6 := t0
 				// @loc types.hydro:3407
-				t0 = mem64[stack + frame.l2]
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 := r_s1
+				t0 -= r_s8
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l5]
-				t1 = mem64[stack + frame.l7]
-				t0 += t1
+				t0 := r_s5
+				t0 += r_s4
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l9]
-				t0 += t1
+				t0 += r_s7
 				t0 = sext32(t0)
 				t1 := t0
 				t0 = mem64[stack + frame.e0]
 				t0 -= t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l13] = t0
+				r_s0 := t0
 				// @loc types.hydro:3408
-				t0 = mem64[stack + frame.l5]
-				t1 = mem64[stack + frame.l9]
-				t0 -= t1
+				t0 := r_s5
+				t0 -= r_s7
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 -= r_s8
 				t0 = sext32(t0)
-				mem64[stack + frame.l14] = t0
+				r_s5 := t0
 				// @loc types.hydro:3411
-				r_s8 = 3
+				r_s7 = 3
 				// @loc types.hydro:3412
-				t0 = mem64[stack + frame.l11]
-				mem64[stack + frame.l16] = t0
+				r_s8 := r_s2
 				// @loc types.hydro:3413
-				t0 = mem64[stack + frame.l12]
-				t1 = mem64[stack + frame.l16]
-				if t0 >s t1 then
+				if r_s6 >s r_s8 then
 					// @loc types.hydro:3414
-					t0 = mem64[stack + frame.l12]
-					mem64[stack + frame.l16] = t0
+					r_s8 := r_s6
 					// @loc types.hydro:3415
-					r_s8 = 0
+					r_s7 = 0
 				end
 				// @loc types.hydro:3417
-				t0 = mem64[stack + frame.l13]
-				t1 = mem64[stack + frame.l16]
-				if t0 >s t1 then
+				if r_s0 >s r_s8 then
 					// @loc types.hydro:3418
-					t0 = mem64[stack + frame.l13]
-					mem64[stack + frame.l16] = t0
+					r_s8 := r_s0
 					// @loc types.hydro:3419
-					r_s8 = 9
+					r_s7 = 9
 				end
 				// @loc types.hydro:3421
-				t0 = mem64[stack + frame.l14]
-				t1 = mem64[stack + frame.l16]
-				if t0 >s t1 then
+				if r_s5 >s r_s8 then
 					// @loc types.hydro:3422
-					t0 = mem64[stack + frame.l14]
-					mem64[stack + frame.l16] = t0
+					r_s8 := r_s5
 					// @loc types.hydro:3423
-					r_s8 = 6
+					r_s7 = 6
 				end
 				// @loc types.hydro:3425
-				t0 := r_s8
-				t0 += r_s7
+				t0 := r_s7
+				t0 += r_s3
 				t0 = zext8(t0)
 				r0 := t0
 				.L310:
@@ -15371,21 +15151,21 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local eval_anchored_placement pl u8 types.hydro 3428 2 0 0 1 7
-	// @hydro-local eval_anchored_placement spec const*MenuPlaceSpec types.hydro 3428 2 1 0 8 7
-	// @hydro-local eval_anchored_placement mw i32 types.hydro 3428 0 0 8 4 3
-	// @hydro-local eval_anchored_placement mh i32 types.hydro 3428 0 0 16 4 3
-	// @hydro-local eval_anchored_placement safe const*Rect types.hydro 3428 1 0 0 8 7
-	// @hydro-local eval_anchored_placement skid i32 types.hydro 3429 0 0 24 4 2
-	// @hydro-local eval_anchored_placement dist i32 types.hydro 3430 0 0 32 4 2
-	// @hydro-local eval_anchored_placement pad_x i32 types.hydro 3433 0 0 40 4 2
-	// @hydro-local eval_anchored_placement pad_y i32 types.hydro 3434 0 0 48 4 2
-	// @hydro-local eval_anchored_placement right_x i32 types.hydro 3435 0 0 56 4 2
-	// @hydro-local eval_anchored_placement bot_y i32 types.hydro 3436 0 0 64 4 2
-	// @hydro-local eval_anchored_placement ax i32 types.hydro 3466 0 0 72 4 2
-	// @hydro-local eval_anchored_placement ay i32 types.hydro 3467 0 0 80 4 2
-	// @hydro-local eval_anchored_placement aw i32 types.hydro 3468 0 0 88 4 2
-	// @hydro-local eval_anchored_placement ah i32 types.hydro 3469 0 0 96 4 2
-	// @hydro-local eval_anchored_placement end_skid i32 types.hydro 3470 0 0 104 4 2
+	// @hydro-local eval_anchored_placement spec const*MenuPlaceSpec types.hydro 3428 0 0 8 8 3
+	// @hydro-local eval_anchored_placement mw i32 types.hydro 3428 1 0 0 4 7
+	// @hydro-local eval_anchored_placement mh i32 types.hydro 3428 1 1 0 4 7
+	// @hydro-local eval_anchored_placement safe const*Rect types.hydro 3428 1 2 0 8 7
+	// @hydro-local eval_anchored_placement skid i32 types.hydro 3429 2 2 0 4 6
+	// @hydro-local eval_anchored_placement dist i32 types.hydro 3430 2 3 0 4 6
+	// @hydro-local eval_anchored_placement pad_x i32 types.hydro 3433 2 1 0 4 6
+	// @hydro-local eval_anchored_placement pad_y i32 types.hydro 3434 1 3 0 4 6
+	// @hydro-local eval_anchored_placement right_x i32 types.hydro 3435 1 4 0 4 6
+	// @hydro-local eval_anchored_placement bot_y i32 types.hydro 3436 0 0 16 4 2
+	// @hydro-local eval_anchored_placement ax i32 types.hydro 3466 2 1 0 4 6
+	// @hydro-local eval_anchored_placement ay i32 types.hydro 3467 1 2 0 4 6
+	// @hydro-local eval_anchored_placement aw i32 types.hydro 3468 1 4 0 4 6
+	// @hydro-local eval_anchored_placement ah i32 types.hydro 3469 1 3 0 4 6
+	// @hydro-local eval_anchored_placement end_skid i32 types.hydro 3470 0 0 24 4 2
 	// @loc types.hydro:3428
 	align 4
 	eval_anchored_placement:
@@ -15393,7 +15173,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s5 @ abi.arg0, r_s6 @ abi.arg1
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 			elseif_arch x86_64
@@ -15401,61 +15181,60 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame save abi.s0, locals(e0: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64), align 16
-				r_s0 := t0
+			frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l1: u64, l10: u64, l15: u64), align 16
+				r_s2 := t0
 				r_s5 = zext8(r_s5)
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				mem64[stack + frame.l1] = a1
+				r_s0 := a2
+				r_s0 = sext32(r_s0)
+				r_s1 := a3
+				r_s1 = sext32(r_s1)
 				// @loc types.hydro:3429
-				t0 = smem32[r_s6 + 24]
-				mem64[stack + frame.l5] = t0
+				t0 = mem64[stack + frame.l1]
+				t0 = smem32[t0 + 24]
+				r_s7 := t0
 				// @loc types.hydro:3430
-				t0 = smem32[r_s6 + 28]
-				mem64[stack + frame.l6] = t0
+				t0 = mem64[stack + frame.l1]
+				t0 = smem32[t0 + 28]
+				r_s8 := t0
 				// @loc types.hydro:3432
-				t0 = mem8[r_s6]
+				t0 = mem64[stack + frame.l1]
+				t0 = mem8[t0]
 				if t0 == 3 then
 					// @loc types.hydro:3433
-					t0 = smem32[r_s0]
-					mem64[stack + frame.l7] = t0
+					t0 = smem32[r_s2]
+					r_s6 := t0
 					// @loc types.hydro:3434
-					t0 = smem32[r_s0 + 4]
-					mem64[stack + frame.l8] = t0
+					t0 = smem32[r_s2 + 4]
+					r_s3 := t0
 					// @loc types.hydro:3435
-					t0 = smem32[r_s0]
-					t1 = smem32[r_s0 + 8]
+					t0 = smem32[r_s2]
+					t1 = smem32[r_s2 + 8]
 					t0 += t1
 					t0 = sext32(t0)
-					mem64[stack + frame.l9] = t0
+					r_s4 := t0
 					// @loc types.hydro:3436
-					t0 = smem32[r_s0 + 4]
-					t1 = smem32[r_s0 + 12]
+					t0 = smem32[r_s2 + 4]
+					t1 = smem32[r_s2 + 12]
 					t0 += t1
 					t0 = sext32(t0)
 					mem64[stack + frame.l10] = t0
 					// @loc types.hydro:3437
 					if r_s5 == 0 then
 						// @loc types.hydro:3438
-						t0 = smem32[r_s0 + 8]
-						t1 = mem64[stack + frame.l2]
-						t0 -= t1
+						t0 = smem32[r_s2 + 8]
+						t0 -= r_s0
 						t0 = sext32(t0)
 						t0 >>>= 1
 						t1 := t0
-						t0 = mem64[stack + frame.l7]
+						t0 := r_s6
 						t0 += t1
 						t0 = sext32(t0)
-						t1 = mem64[stack + frame.l5]
-						t0 += t1
+						t0 += r_s7
 						t0 = sext32(t0)
 						mem64[stack + frame.e0] = t0
-						t0 = mem64[stack + frame.l8]
-						t1 = mem64[stack + frame.l6]
-						t0 += t1
+						t0 := r_s3
+						t0 += r_s8
 						t0 = sext32(t0)
 						r1 := t0
 						r0 = mem64[stack + frame.e0]
@@ -15464,14 +15243,12 @@ struct MenuItem, layout=c
 						// @loc types.hydro:3439
 						if r_s5 == 1 then
 							// @loc types.hydro:3440
-							t0 = mem64[stack + frame.l7]
-							t1 = mem64[stack + frame.l5]
-							t0 += t1
+							t0 := r_s6
+							t0 += r_s7
 							t0 = sext32(t0)
 							mem64[stack + frame.e0] = t0
-							t0 = mem64[stack + frame.l8]
-							t1 = mem64[stack + frame.l6]
-							t0 += t1
+							t0 := r_s3
+							t0 += r_s8
 							t0 = sext32(t0)
 							r1 := t0
 							r0 = mem64[stack + frame.e0]
@@ -15480,17 +15257,14 @@ struct MenuItem, layout=c
 							// @loc types.hydro:3441
 							if r_s5 == 2 then
 								// @loc types.hydro:3442
-								t0 = mem64[stack + frame.l9]
-								t1 = mem64[stack + frame.l2]
-								t0 -= t1
+								t0 := r_s4
+								t0 -= r_s0
 								t0 = sext32(t0)
-								t1 = mem64[stack + frame.l5]
-								t0 += t1
+								t0 += r_s7
 								t0 = sext32(t0)
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l8]
-								t1 = mem64[stack + frame.l6]
-								t0 += t1
+								t0 := r_s3
+								t0 += r_s8
 								t0 = sext32(t0)
 								r1 := t0
 								r0 = mem64[stack + frame.e0]
@@ -15499,25 +15273,21 @@ struct MenuItem, layout=c
 								// @loc types.hydro:3443
 								if r_s5 == 3 then
 									// @loc types.hydro:3444
-									t0 = smem32[r_s0 + 8]
-									t1 = mem64[stack + frame.l2]
-									t0 -= t1
+									t0 = smem32[r_s2 + 8]
+									t0 -= r_s0
 									t0 = sext32(t0)
 									t0 >>>= 1
 									t1 := t0
-									t0 = mem64[stack + frame.l7]
+									t0 := r_s6
 									t0 += t1
 									t0 = sext32(t0)
-									t1 = mem64[stack + frame.l5]
-									t0 += t1
+									t0 += r_s7
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
 									t0 = mem64[stack + frame.l10]
-									t1 = mem64[stack + frame.l3]
-									t0 -= t1
+									t0 -= r_s1
 									t0 = sext32(t0)
-									t1 = mem64[stack + frame.l6]
-									t0 -= t1
+									t0 -= r_s8
 									t0 = sext32(t0)
 									r1 := t0
 									r0 = mem64[stack + frame.e0]
@@ -15526,17 +15296,14 @@ struct MenuItem, layout=c
 									// @loc types.hydro:3445
 									if r_s5 == 4 then
 										// @loc types.hydro:3446
-										t0 = mem64[stack + frame.l7]
-										t1 = mem64[stack + frame.l5]
-										t0 += t1
+										t0 := r_s6
+										t0 += r_s7
 										t0 = sext32(t0)
 										mem64[stack + frame.e0] = t0
 										t0 = mem64[stack + frame.l10]
-										t1 = mem64[stack + frame.l3]
-										t0 -= t1
+										t0 -= r_s1
 										t0 = sext32(t0)
-										t1 = mem64[stack + frame.l6]
-										t0 -= t1
+										t0 -= r_s8
 										t0 = sext32(t0)
 										r1 := t0
 										r0 = mem64[stack + frame.e0]
@@ -15545,20 +15312,16 @@ struct MenuItem, layout=c
 										// @loc types.hydro:3447
 										if r_s5 == 5 then
 											// @loc types.hydro:3448
-											t0 = mem64[stack + frame.l9]
-											t1 = mem64[stack + frame.l2]
-											t0 -= t1
+											t0 := r_s4
+											t0 -= r_s0
 											t0 = sext32(t0)
-											t1 = mem64[stack + frame.l5]
-											t0 += t1
+											t0 += r_s7
 											t0 = sext32(t0)
 											mem64[stack + frame.e0] = t0
 											t0 = mem64[stack + frame.l10]
-											t1 = mem64[stack + frame.l3]
-											t0 -= t1
+											t0 -= r_s1
 											t0 = sext32(t0)
-											t1 = mem64[stack + frame.l6]
-											t0 -= t1
+											t0 -= r_s8
 											t0 = sext32(t0)
 											r1 := t0
 											r0 = mem64[stack + frame.e0]
@@ -15567,22 +15330,19 @@ struct MenuItem, layout=c
 											// @loc types.hydro:3449
 											if r_s5 == 6 then
 												// @loc types.hydro:3450
-												t0 = mem64[stack + frame.l7]
-												t1 = mem64[stack + frame.l6]
-												t0 += t1
+												t0 := r_s6
+												t0 += r_s8
 												t0 = sext32(t0)
 												mem64[stack + frame.e0] = t0
-												t0 = smem32[r_s0 + 12]
-												t1 = mem64[stack + frame.l3]
-												t0 -= t1
+												t0 = smem32[r_s2 + 12]
+												t0 -= r_s1
 												t0 = sext32(t0)
 												t0 >>>= 1
 												t1 := t0
-												t0 = mem64[stack + frame.l8]
+												t0 := r_s3
 												t0 += t1
 												t0 = sext32(t0)
-												t1 = mem64[stack + frame.l5]
-												t0 += t1
+												t0 += r_s7
 												t0 = sext32(t0)
 												r1 := t0
 												r0 = mem64[stack + frame.e0]
@@ -15591,14 +15351,12 @@ struct MenuItem, layout=c
 												// @loc types.hydro:3451
 												if r_s5 == 7 then
 													// @loc types.hydro:3452
-													t0 = mem64[stack + frame.l7]
-													t1 = mem64[stack + frame.l6]
-													t0 += t1
+													t0 := r_s6
+													t0 += r_s8
 													t0 = sext32(t0)
 													mem64[stack + frame.e0] = t0
-													t0 = mem64[stack + frame.l8]
-													t1 = mem64[stack + frame.l5]
-													t0 += t1
+													t0 := r_s3
+													t0 += r_s7
 													t0 = sext32(t0)
 													r1 := t0
 													r0 = mem64[stack + frame.e0]
@@ -15607,17 +15365,14 @@ struct MenuItem, layout=c
 													// @loc types.hydro:3453
 													if r_s5 == 8 then
 														// @loc types.hydro:3454
-														t0 = mem64[stack + frame.l7]
-														t1 = mem64[stack + frame.l6]
-														t0 += t1
+														t0 := r_s6
+														t0 += r_s8
 														t0 = sext32(t0)
 														mem64[stack + frame.e0] = t0
 														t0 = mem64[stack + frame.l10]
-														t1 = mem64[stack + frame.l3]
-														t0 -= t1
+														t0 -= r_s1
 														t0 = sext32(t0)
-														t1 = mem64[stack + frame.l5]
-														t0 += t1
+														t0 += r_s7
 														t0 = sext32(t0)
 														r1 := t0
 														r0 = mem64[stack + frame.e0]
@@ -15626,25 +15381,21 @@ struct MenuItem, layout=c
 														// @loc types.hydro:3455
 														if r_s5 == 9 then
 															// @loc types.hydro:3456
-															t0 = mem64[stack + frame.l9]
-															t1 = mem64[stack + frame.l2]
-															t0 -= t1
+															t0 := r_s4
+															t0 -= r_s0
 															t0 = sext32(t0)
-															t1 = mem64[stack + frame.l6]
-															t0 -= t1
+															t0 -= r_s8
 															t0 = sext32(t0)
 															mem64[stack + frame.e0] = t0
-															t0 = smem32[r_s0 + 12]
-															t1 = mem64[stack + frame.l3]
-															t0 -= t1
+															t0 = smem32[r_s2 + 12]
+															t0 -= r_s1
 															t0 = sext32(t0)
 															t0 >>>= 1
 															t1 := t0
-															t0 = mem64[stack + frame.l8]
+															t0 := r_s3
 															t0 += t1
 															t0 = sext32(t0)
-															t1 = mem64[stack + frame.l5]
-															t0 += t1
+															t0 += r_s7
 															t0 = sext32(t0)
 															r1 := t0
 															r0 = mem64[stack + frame.e0]
@@ -15653,17 +15404,14 @@ struct MenuItem, layout=c
 															// @loc types.hydro:3457
 															if r_s5 == 10 then
 																// @loc types.hydro:3458
-																t0 = mem64[stack + frame.l9]
-																t1 = mem64[stack + frame.l2]
-																t0 -= t1
+																t0 := r_s4
+																t0 -= r_s0
 																t0 = sext32(t0)
-																t1 = mem64[stack + frame.l6]
-																t0 -= t1
+																t0 -= r_s8
 																t0 = sext32(t0)
 																mem64[stack + frame.e0] = t0
-																t0 = mem64[stack + frame.l8]
-																t1 = mem64[stack + frame.l5]
-																t0 += t1
+																t0 := r_s3
+																t0 += r_s7
 																t0 = sext32(t0)
 																r1 := t0
 																r0 = mem64[stack + frame.e0]
@@ -15672,20 +15420,16 @@ struct MenuItem, layout=c
 																// @loc types.hydro:3459
 																if r_s5 == 11 then
 																	// @loc types.hydro:3460
-																	t0 = mem64[stack + frame.l9]
-																	t1 = mem64[stack + frame.l2]
-																	t0 -= t1
+																	t0 := r_s4
+																	t0 -= r_s0
 																	t0 = sext32(t0)
-																	t1 = mem64[stack + frame.l6]
-																	t0 -= t1
+																	t0 -= r_s8
 																	t0 = sext32(t0)
 																	mem64[stack + frame.e0] = t0
 																	t0 = mem64[stack + frame.l10]
-																	t1 = mem64[stack + frame.l3]
-																	t0 -= t1
+																	t0 -= r_s1
 																	t0 = sext32(t0)
-																	t1 = mem64[stack + frame.l5]
-																	t0 += t1
+																	t0 += r_s7
 																	t0 = sext32(t0)
 																	r1 := t0
 																	r0 = mem64[stack + frame.e0]
@@ -15703,61 +15447,59 @@ struct MenuItem, layout=c
 						end
 					end
 					// @loc types.hydro:3463
-					t0 = smem32[r_s0 + 8]
-					t1 = mem64[stack + frame.l2]
-					t0 -= t1
+					t0 = smem32[r_s2 + 8]
+					t0 -= r_s0
 					t0 = sext32(t0)
 					t0 >>>= 1
 					t1 := t0
-					t0 = mem64[stack + frame.l7]
+					t0 := r_s6
 					t0 += t1
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l5]
-					t0 += t1
+					t0 += r_s7
 					t0 = sext32(t0)
 					mem64[stack + frame.e0] = t0
-					t0 = smem32[r_s0 + 12]
-					t1 = mem64[stack + frame.l3]
-					t0 -= t1
+					t0 = smem32[r_s2 + 12]
+					t0 -= r_s1
 					t0 = sext32(t0)
 					t0 >>>= 1
 					t1 := t0
-					t0 = mem64[stack + frame.l8]
+					t0 := r_s3
 					t0 += t1
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l6]
-					t0 += t1
+					t0 += r_s8
 					t0 = sext32(t0)
 					r1 := t0
 					r0 = mem64[stack + frame.e0]
 					goto .L313
 				end
 				// @loc types.hydro:3466
-				t0 = smem32[r_s6 + 8]
-				mem64[stack + frame.l11] = t0
+				t0 = mem64[stack + frame.l1]
+				t0 = smem32[t0 + 8]
+				r_s6 := t0
 				// @loc types.hydro:3467
-				t0 = smem32[r_s6 + 12]
-				mem64[stack + frame.l12] = t0
+				t0 = mem64[stack + frame.l1]
+				t0 = smem32[t0 + 12]
+				r_s2 := t0
 				// @loc types.hydro:3468
-				t0 = smem32[r_s6 + 16]
-				mem64[stack + frame.l13] = t0
+				t0 = mem64[stack + frame.l1]
+				t0 = smem32[t0 + 16]
+				r_s4 := t0
 				// @loc types.hydro:3469
-				t0 = smem32[r_s6 + 20]
-				mem64[stack + frame.l14] = t0
+				t0 = mem64[stack + frame.l1]
+				t0 = smem32[t0 + 20]
+				r_s3 := t0
 				// @loc types.hydro:3470
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s7
 				mem64[stack + frame.l15] = t0
 				// @loc types.hydro:3471
-				t0 = mem64[stack + frame.l13]
-				if t0 ~= 0 then
+				if r_s4 ~= 0 then
 					goto .L314
 				end
-				t0 = mem64[stack + frame.l14]
-				if t0 ~= 0 then
+				if r_s3 ~= 0 then
 					goto .L314
 				end
 				// @loc types.hydro:3472
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s7
 				t0 = -t0
 				t0 = sext32(t0)
 				mem64[stack + frame.l15] = t0
@@ -15765,25 +15507,21 @@ struct MenuItem, layout=c
 				// @loc types.hydro:3475
 				if r_s5 == 0 then
 					// @loc types.hydro:3476
-					t0 = mem64[stack + frame.l13]
-					t1 = mem64[stack + frame.l2]
-					t0 -= t1
+					t0 := r_s4
+					t0 -= r_s0
 					t0 = sext32(t0)
 					t0 >>>= 1
 					t1 := t0
-					t0 = mem64[stack + frame.l11]
+					t0 := r_s6
 					t0 += t1
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l5]
-					t0 += t1
+					t0 += r_s7
 					t0 = sext32(t0)
 					mem64[stack + frame.e0] = t0
-					t0 = mem64[stack + frame.l12]
-					t1 = mem64[stack + frame.l3]
-					t0 -= t1
+					t0 := r_s2
+					t0 -= r_s1
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l6]
-					t0 -= t1
+					t0 -= r_s8
 					t0 = sext32(t0)
 					r1 := t0
 					r0 = mem64[stack + frame.e0]
@@ -15792,17 +15530,14 @@ struct MenuItem, layout=c
 					// @loc types.hydro:3477
 					if r_s5 == 1 then
 						// @loc types.hydro:3478
-						t0 = mem64[stack + frame.l11]
-						t1 = mem64[stack + frame.l5]
-						t0 += t1
+						t0 := r_s6
+						t0 += r_s7
 						t0 = sext32(t0)
 						mem64[stack + frame.e0] = t0
-						t0 = mem64[stack + frame.l12]
-						t1 = mem64[stack + frame.l3]
-						t0 -= t1
+						t0 := r_s2
+						t0 -= r_s1
 						t0 = sext32(t0)
-						t1 = mem64[stack + frame.l6]
-						t0 -= t1
+						t0 -= r_s8
 						t0 = sext32(t0)
 						r1 := t0
 						r0 = mem64[stack + frame.e0]
@@ -15811,23 +15546,19 @@ struct MenuItem, layout=c
 						// @loc types.hydro:3479
 						if r_s5 == 2 then
 							// @loc types.hydro:3480
-							t0 = mem64[stack + frame.l11]
-							t1 = mem64[stack + frame.l13]
-							t0 += t1
+							t0 := r_s6
+							t0 += r_s4
 							t0 = sext32(t0)
-							t1 = mem64[stack + frame.l2]
-							t0 -= t1
+							t0 -= r_s0
 							t0 = sext32(t0)
 							t1 = mem64[stack + frame.l15]
 							t0 += t1
 							t0 = sext32(t0)
 							mem64[stack + frame.e0] = t0
-							t0 = mem64[stack + frame.l12]
-							t1 = mem64[stack + frame.l3]
-							t0 -= t1
+							t0 := r_s2
+							t0 -= r_s1
 							t0 = sext32(t0)
-							t1 = mem64[stack + frame.l6]
-							t0 -= t1
+							t0 -= r_s8
 							t0 = sext32(t0)
 							r1 := t0
 							r0 = mem64[stack + frame.e0]
@@ -15836,25 +15567,21 @@ struct MenuItem, layout=c
 							// @loc types.hydro:3481
 							if r_s5 == 3 then
 								// @loc types.hydro:3482
-								t0 = mem64[stack + frame.l13]
-								t1 = mem64[stack + frame.l2]
-								t0 -= t1
+								t0 := r_s4
+								t0 -= r_s0
 								t0 = sext32(t0)
 								t0 >>>= 1
 								t1 := t0
-								t0 = mem64[stack + frame.l11]
+								t0 := r_s6
 								t0 += t1
 								t0 = sext32(t0)
-								t1 = mem64[stack + frame.l5]
-								t0 += t1
+								t0 += r_s7
 								t0 = sext32(t0)
 								mem64[stack + frame.e0] = t0
-								t0 = mem64[stack + frame.l12]
-								t1 = mem64[stack + frame.l14]
-								t0 += t1
+								t0 := r_s2
+								t0 += r_s3
 								t0 = sext32(t0)
-								t1 = mem64[stack + frame.l6]
-								t0 += t1
+								t0 += r_s8
 								t0 = sext32(t0)
 								r1 := t0
 								r0 = mem64[stack + frame.e0]
@@ -15863,17 +15590,14 @@ struct MenuItem, layout=c
 								// @loc types.hydro:3483
 								if r_s5 == 4 then
 									// @loc types.hydro:3484
-									t0 = mem64[stack + frame.l11]
-									t1 = mem64[stack + frame.l5]
-									t0 += t1
+									t0 := r_s6
+									t0 += r_s7
 									t0 = sext32(t0)
 									mem64[stack + frame.e0] = t0
-									t0 = mem64[stack + frame.l12]
-									t1 = mem64[stack + frame.l14]
-									t0 += t1
+									t0 := r_s2
+									t0 += r_s3
 									t0 = sext32(t0)
-									t1 = mem64[stack + frame.l6]
-									t0 += t1
+									t0 += r_s8
 									t0 = sext32(t0)
 									r1 := t0
 									r0 = mem64[stack + frame.e0]
@@ -15882,23 +15606,19 @@ struct MenuItem, layout=c
 									// @loc types.hydro:3485
 									if r_s5 == 5 then
 										// @loc types.hydro:3486
-										t0 = mem64[stack + frame.l11]
-										t1 = mem64[stack + frame.l13]
-										t0 += t1
+										t0 := r_s6
+										t0 += r_s4
 										t0 = sext32(t0)
-										t1 = mem64[stack + frame.l2]
-										t0 -= t1
+										t0 -= r_s0
 										t0 = sext32(t0)
 										t1 = mem64[stack + frame.l15]
 										t0 += t1
 										t0 = sext32(t0)
 										mem64[stack + frame.e0] = t0
-										t0 = mem64[stack + frame.l12]
-										t1 = mem64[stack + frame.l14]
-										t0 += t1
+										t0 := r_s2
+										t0 += r_s3
 										t0 = sext32(t0)
-										t1 = mem64[stack + frame.l6]
-										t0 += t1
+										t0 += r_s8
 										t0 = sext32(t0)
 										r1 := t0
 										r0 = mem64[stack + frame.e0]
@@ -15907,25 +15627,21 @@ struct MenuItem, layout=c
 										// @loc types.hydro:3487
 										if r_s5 == 6 then
 											// @loc types.hydro:3488
-											t0 = mem64[stack + frame.l11]
-											t1 = mem64[stack + frame.l2]
-											t0 -= t1
+											t0 := r_s6
+											t0 -= r_s0
 											t0 = sext32(t0)
-											t1 = mem64[stack + frame.l6]
-											t0 -= t1
+											t0 -= r_s8
 											t0 = sext32(t0)
 											mem64[stack + frame.e0] = t0
-											t0 = mem64[stack + frame.l14]
-											t1 = mem64[stack + frame.l3]
-											t0 -= t1
+											t0 := r_s3
+											t0 -= r_s1
 											t0 = sext32(t0)
 											t0 >>>= 1
 											t1 := t0
-											t0 = mem64[stack + frame.l12]
+											t0 := r_s2
 											t0 += t1
 											t0 = sext32(t0)
-											t1 = mem64[stack + frame.l5]
-											t0 += t1
+											t0 += r_s7
 											t0 = sext32(t0)
 											r1 := t0
 											r0 = mem64[stack + frame.e0]
@@ -15934,17 +15650,14 @@ struct MenuItem, layout=c
 											// @loc types.hydro:3489
 											if r_s5 == 7 then
 												// @loc types.hydro:3490
-												t0 = mem64[stack + frame.l11]
-												t1 = mem64[stack + frame.l2]
-												t0 -= t1
+												t0 := r_s6
+												t0 -= r_s0
 												t0 = sext32(t0)
-												t1 = mem64[stack + frame.l6]
-												t0 -= t1
+												t0 -= r_s8
 												t0 = sext32(t0)
 												mem64[stack + frame.e0] = t0
-												t0 = mem64[stack + frame.l12]
-												t1 = mem64[stack + frame.l5]
-												t0 += t1
+												t0 := r_s2
+												t0 += r_s7
 												t0 = sext32(t0)
 												r1 := t0
 												r0 = mem64[stack + frame.e0]
@@ -15953,20 +15666,16 @@ struct MenuItem, layout=c
 												// @loc types.hydro:3491
 												if r_s5 == 8 then
 													// @loc types.hydro:3492
-													t0 = mem64[stack + frame.l11]
-													t1 = mem64[stack + frame.l2]
-													t0 -= t1
+													t0 := r_s6
+													t0 -= r_s0
 													t0 = sext32(t0)
-													t1 = mem64[stack + frame.l6]
-													t0 -= t1
+													t0 -= r_s8
 													t0 = sext32(t0)
 													mem64[stack + frame.e0] = t0
-													t0 = mem64[stack + frame.l12]
-													t1 = mem64[stack + frame.l14]
-													t0 += t1
+													t0 := r_s2
+													t0 += r_s3
 													t0 = sext32(t0)
-													t1 = mem64[stack + frame.l3]
-													t0 -= t1
+													t0 -= r_s1
 													t0 = sext32(t0)
 													t1 = mem64[stack + frame.l15]
 													t0 += t1
@@ -15978,25 +15687,21 @@ struct MenuItem, layout=c
 													// @loc types.hydro:3493
 													if r_s5 == 9 then
 														// @loc types.hydro:3494
-														t0 = mem64[stack + frame.l11]
-														t1 = mem64[stack + frame.l13]
-														t0 += t1
+														t0 := r_s6
+														t0 += r_s4
 														t0 = sext32(t0)
-														t1 = mem64[stack + frame.l6]
-														t0 += t1
+														t0 += r_s8
 														t0 = sext32(t0)
 														mem64[stack + frame.e0] = t0
-														t0 = mem64[stack + frame.l14]
-														t1 = mem64[stack + frame.l3]
-														t0 -= t1
+														t0 := r_s3
+														t0 -= r_s1
 														t0 = sext32(t0)
 														t0 >>>= 1
 														t1 := t0
-														t0 = mem64[stack + frame.l12]
+														t0 := r_s2
 														t0 += t1
 														t0 = sext32(t0)
-														t1 = mem64[stack + frame.l5]
-														t0 += t1
+														t0 += r_s7
 														t0 = sext32(t0)
 														r1 := t0
 														r0 = mem64[stack + frame.e0]
@@ -16005,17 +15710,14 @@ struct MenuItem, layout=c
 														// @loc types.hydro:3495
 														if r_s5 == 10 then
 															// @loc types.hydro:3496
-															t0 = mem64[stack + frame.l11]
-															t1 = mem64[stack + frame.l13]
-															t0 += t1
+															t0 := r_s6
+															t0 += r_s4
 															t0 = sext32(t0)
-															t1 = mem64[stack + frame.l6]
-															t0 += t1
+															t0 += r_s8
 															t0 = sext32(t0)
 															mem64[stack + frame.e0] = t0
-															t0 = mem64[stack + frame.l12]
-															t1 = mem64[stack + frame.l5]
-															t0 += t1
+															t0 := r_s2
+															t0 += r_s7
 															t0 = sext32(t0)
 															r1 := t0
 															r0 = mem64[stack + frame.e0]
@@ -16024,20 +15726,16 @@ struct MenuItem, layout=c
 															// @loc types.hydro:3497
 															if r_s5 == 11 then
 																// @loc types.hydro:3498
-																t0 = mem64[stack + frame.l11]
-																t1 = mem64[stack + frame.l13]
-																t0 += t1
+																t0 := r_s6
+																t0 += r_s4
 																t0 = sext32(t0)
-																t1 = mem64[stack + frame.l6]
-																t0 += t1
+																t0 += r_s8
 																t0 = sext32(t0)
 																mem64[stack + frame.e0] = t0
-																t0 = mem64[stack + frame.l12]
-																t1 = mem64[stack + frame.l14]
-																t0 += t1
+																t0 := r_s2
+																t0 += r_s3
 																t0 = sext32(t0)
-																t1 = mem64[stack + frame.l3]
-																t0 -= t1
+																t0 -= r_s1
 																t0 = sext32(t0)
 																t1 = mem64[stack + frame.l15]
 																t0 += t1
@@ -16049,30 +15747,26 @@ struct MenuItem, layout=c
 																// @loc types.hydro:3499
 																if r_s5 == 15 then
 																	// @loc types.hydro:3500
-																	t0 = mem64[stack + frame.l13]
-																	t1 = mem64[stack + frame.l2]
-																	t0 -= t1
+																	t0 := r_s4
+																	t0 -= r_s0
 																	t0 = sext32(t0)
 																	t0 >>>= 1
 																	t1 := t0
-																	t0 = mem64[stack + frame.l11]
+																	t0 := r_s6
 																	t0 += t1
 																	t0 = sext32(t0)
-																	t1 = mem64[stack + frame.l5]
-																	t0 += t1
+																	t0 += r_s7
 																	t0 = sext32(t0)
 																	mem64[stack + frame.e0] = t0
-																	t0 = mem64[stack + frame.l14]
-																	t1 = mem64[stack + frame.l3]
-																	t0 -= t1
+																	t0 := r_s3
+																	t0 -= r_s1
 																	t0 = sext32(t0)
 																	t0 >>>= 1
 																	t1 := t0
-																	t0 = mem64[stack + frame.l12]
+																	t0 := r_s2
 																	t0 += t1
 																	t0 = sext32(t0)
-																	t1 = mem64[stack + frame.l6]
-																	t0 += t1
+																	t0 += r_s8
 																	t0 = sext32(t0)
 																	r1 := t0
 																	r0 = mem64[stack + frame.e0]
@@ -16091,17 +15785,14 @@ struct MenuItem, layout=c
 					end
 				end
 				// @loc types.hydro:3502
-				t0 = mem64[stack + frame.l11]
-				t1 = mem64[stack + frame.l5]
-				t0 += t1
+				t0 := r_s6
+				t0 += r_s7
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l12]
-				t1 = mem64[stack + frame.l14]
-				t0 += t1
+				t0 := r_s2
+				t0 += r_s3
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l6]
-				t0 += t1
+				t0 += r_s8
 				t0 = sext32(t0)
 				r1 := t0
 				r0 = mem64[stack + frame.e0]
@@ -16110,16 +15801,16 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local calc_menu_overflow mx i32 types.hydro 3505 0 0 8 4 3
-	// @hydro-local calc_menu_overflow my i32 types.hydro 3505 0 0 16 4 3
-	// @hydro-local calc_menu_overflow mw i32 types.hydro 3505 0 0 24 4 3
-	// @hydro-local calc_menu_overflow mh i32 types.hydro 3505 0 0 32 4 3
+	// @hydro-local calc_menu_overflow mx i32 types.hydro 3505 2 0 0 4 7
+	// @hydro-local calc_menu_overflow my i32 types.hydro 3505 2 1 0 4 7
+	// @hydro-local calc_menu_overflow mw i32 types.hydro 3505 1 1 0 4 7
+	// @hydro-local calc_menu_overflow mh i32 types.hydro 3505 1 2 0 4 7
 	// @hydro-local calc_menu_overflow safe const*Rect types.hydro 3505 1 0 0 8 7
-	// @hydro-local calc_menu_overflow ov i32 types.hydro 3506 0 0 40 4 2
-	// @hydro-local calc_menu_overflow l_ov i32 types.hydro 3507 0 0 48 4 2
-	// @hydro-local calc_menu_overflow r_ov i32 types.hydro 3509 0 0 56 4 2
-	// @hydro-local calc_menu_overflow t_ov i32 types.hydro 3511 0 0 64 4 2
-	// @hydro-local calc_menu_overflow b_ov i32 types.hydro 3513 0 0 72 4 2
+	// @hydro-local calc_menu_overflow ov i32 types.hydro 3506 2 3 0 4 6
+	// @hydro-local calc_menu_overflow l_ov i32 types.hydro 3507 2 2 0 4 6
+	// @hydro-local calc_menu_overflow r_ov i32 types.hydro 3509 2 2 0 4 6
+	// @hydro-local calc_menu_overflow t_ov i32 types.hydro 3511 2 2 0 4 6
+	// @hydro-local calc_menu_overflow b_ov i32 types.hydro 3513 2 2 0 4 6
 	// @loc types.hydro:3505
 	align 4
 	calc_menu_overflow:
@@ -16127,7 +15818,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 			elseif_arch x86_64
@@ -16135,41 +15826,29 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame save abi.s0, locals(e0: u64, l0: u64, l1: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64), align 16
+			frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
 				r_s0 := t0
-				t0 := a0
-				t0 = sext32(t0)
-				mem64[stack + frame.l0] = t0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s5 = sext32(r_s5)
+				r_s6 = sext32(r_s6)
+				r_s1 := a2
+				r_s1 = sext32(r_s1)
+				r_s2 := a3
+				r_s2 = sext32(r_s2)
 				// @loc types.hydro:3506
-				t0 = 0
-				mem64[stack + frame.l5] = t0
+				r_s8 = 0
 				// @loc types.hydro:3507
 				t0 = smem32[r_s0]
-				t1 = mem64[stack + frame.l0]
-				t0 -= t1
+				t0 -= r_s5
 				t0 = sext32(t0)
-				mem64[stack + frame.l6] = t0
+				r_s7 := t0
 				// @loc types.hydro:3508
-				if t0 >s 0 then
-					t0 = mem64[stack + frame.l5]
-					t1 = mem64[stack + frame.l6]
-					t0 += t1
-					t0 = sext32(t0)
-					mem64[stack + frame.l5] = t0
+				if r_s7 >s 0 then
+					r_s8 += r_s7
+					r_s8 = sext32(r_s8)
 				end
 				// @loc types.hydro:3509
-				t0 = mem64[stack + frame.l0]
-				t1 = mem64[stack + frame.l2]
-				t0 += t1
+				t0 := r_s5
+				t0 += r_s1
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
 				t0 = smem32[r_s0]
@@ -16180,33 +15859,25 @@ struct MenuItem, layout=c
 				t0 = mem64[stack + frame.e0]
 				t0 -= t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l7] = t0
+				r_s7 := t0
 				// @loc types.hydro:3510
-				if t0 >s 0 then
-					t0 = mem64[stack + frame.l5]
-					t1 = mem64[stack + frame.l7]
-					t0 += t1
-					t0 = sext32(t0)
-					mem64[stack + frame.l5] = t0
+				if r_s7 >s 0 then
+					r_s8 += r_s7
+					r_s8 = sext32(r_s8)
 				end
 				// @loc types.hydro:3511
 				t0 = smem32[r_s0 + 4]
-				t1 = mem64[stack + frame.l1]
-				t0 -= t1
+				t0 -= r_s6
 				t0 = sext32(t0)
-				mem64[stack + frame.l8] = t0
+				r_s7 := t0
 				// @loc types.hydro:3512
-				if t0 >s 0 then
-					t0 = mem64[stack + frame.l5]
-					t1 = mem64[stack + frame.l8]
-					t0 += t1
-					t0 = sext32(t0)
-					mem64[stack + frame.l5] = t0
+				if r_s7 >s 0 then
+					r_s8 += r_s7
+					r_s8 = sext32(r_s8)
 				end
 				// @loc types.hydro:3513
-				t0 = mem64[stack + frame.l1]
-				t1 = mem64[stack + frame.l3]
-				t0 += t1
+				t0 := r_s6
+				t0 += r_s2
 				t0 = sext32(t0)
 				mem64[stack + frame.e0] = t0
 				t0 = smem32[r_s0 + 4]
@@ -16217,18 +15888,14 @@ struct MenuItem, layout=c
 				t0 = mem64[stack + frame.e0]
 				t0 -= t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l9] = t0
+				r_s7 := t0
 				// @loc types.hydro:3514
-				if t0 >s 0 then
-					t0 = mem64[stack + frame.l5]
-					t1 = mem64[stack + frame.l9]
-					t0 += t1
-					t0 = sext32(t0)
-					mem64[stack + frame.l5] = t0
+				if r_s7 >s 0 then
+					r_s8 += r_s7
+					r_s8 = sext32(r_s8)
 				end
 				// @loc types.hydro:3515
-				t0 = mem64[stack + frame.l5]
-				r0 := t0
+				r0 := r_s8
 				.L315:
 			end
 			ret
@@ -16361,42 +16028,42 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local solve_anchored_rect spec const*MenuPlaceSpec types.hydro 3557 1 1 0 8 7
-	// @hydro-local solve_anchored_rect item_w i32 types.hydro 3558 0 0 16 4 3
-	// @hydro-local solve_anchored_rect item_h i32 types.hydro 3559 0 0 24 4 3
-	// @hydro-local solve_anchored_rect vw i32 types.hydro 3560 0 0 32 4 3
-	// @hydro-local solve_anchored_rect vh i32 types.hydro 3561 0 0 40 4 3
-	// @hydro-local solve_anchored_rect out_rect *Rect types.hydro 3562 0 0 48 8 3
-	// @hydro-local solve_anchored_rect eff_vw i32 types.hydro 3564 0 0 56 4 2
-	// @hydro-local solve_anchored_rect eff_vh i32 types.hydro 3565 0 0 64 4 2
-	// @hydro-local solve_anchored_rect mw i32 types.hydro 3569 0 0 72 4 2
-	// @hydro-local solve_anchored_rect mh i32 types.hydro 3570 0 0 80 4 2
-	// @hydro-local solve_anchored_rect pad i32 types.hydro 3574 0 0 88 4 2
-	// @hydro-local solve_anchored_rect safe Rect types.hydro 3578 0 0 200 16 2
+	// @hydro-local solve_anchored_rect item_w i32 types.hydro 3558 1 0 0 4 7
+	// @hydro-local solve_anchored_rect item_h i32 types.hydro 3559 1 2 0 4 7
+	// @hydro-local solve_anchored_rect vw i32 types.hydro 3560 1 3 0 4 7
+	// @hydro-local solve_anchored_rect vh i32 types.hydro 3561 1 4 0 4 7
+	// @hydro-local solve_anchored_rect out_rect *Rect types.hydro 3562 0 0 16 8 3
+	// @hydro-local solve_anchored_rect eff_vw i32 types.hydro 3564 0 0 24 4 2
+	// @hydro-local solve_anchored_rect eff_vh i32 types.hydro 3565 0 0 32 4 2
+	// @hydro-local solve_anchored_rect mw i32 types.hydro 3569 1 3 0 4 6
+	// @hydro-local solve_anchored_rect mh i32 types.hydro 3570 1 4 0 4 6
+	// @hydro-local solve_anchored_rect pad i32 types.hydro 3574 1 2 0 4 6
+	// @hydro-local solve_anchored_rect safe Rect types.hydro 3578 0 0 216 16 2
 	// @hydro-local solve_anchored_rect raw_pl u8 types.hydro 3586 1 0 0 1 6
-	// @hydro-local solve_anchored_rect p0 u8 types.hydro 3588 1 3 0 1 6
-	// @hydro-local solve_anchored_rect best_pl u8 types.hydro 3589 0 0 96 1 2
-	// @hydro-local solve_anchored_rect best_x i32 types.hydro 3590 0 0 104 4 2
-	// @hydro-local solve_anchored_rect best_y i32 types.hydro 3590 0 0 112 4 2
-	// @hydro-local solve_anchored_rect best_ov i32 types.hydro 3591 0 0 120 4 2
-	// @hydro-local solve_anchored_rect cands [6]u8 types.hydro 3594 0 0 128 6 2
+	// @hydro-local solve_anchored_rect p0 u8 types.hydro 3588 0 0 40 1 2
+	// @hydro-local solve_anchored_rect best_pl u8 types.hydro 3589 0 0 48 1 2
+	// @hydro-local solve_anchored_rect best_x i32 types.hydro 3590 0 0 56 4 2
+	// @hydro-local solve_anchored_rect best_y i32 types.hydro 3590 0 0 64 4 2
+	// @hydro-local solve_anchored_rect best_ov i32 types.hydro 3591 0 0 72 4 2
+	// @hydro-local solve_anchored_rect cands [6]u8 types.hydro 3594 0 0 80 6 2
 	// @hydro-local solve_anchored_rect ncand u32 types.hydro 3595 1 0 0 4 6
-	// @hydro-local solve_anchored_rect fbc u32 types.hydro 3597 0 0 136 4 2
-	// @hydro-local solve_anchored_rect fi u32 types.hydro 3599 1 4 0 4 4
-	// @hydro-local solve_anchored_rect fraw u8 types.hydro 3600 1 2 0 1 6
-	// @hydro-local solve_anchored_rect is_cursor bool types.hydro 3606 1 2 0 1 6
-	// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3608 0 0 144 1 2
-	// @hydro-local solve_anchored_rect c_main u8 types.hydro 3609 1 2 0 1 6
-	// @hydro-local solve_anchored_rect c_both u8 types.hydro 3610 1 4 0 1 6
-	// @hydro-local solve_anchored_rect c_opp u8 types.hydro 3624 1 2 0 1 6
-	// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3625 1 4 0 1 6
-	// @hydro-local solve_anchored_rect c_opp_cross u8 types.hydro 3626 0 0 152 1 2
-	// @hydro-local solve_anchored_rect ci u32 types.hydro 3651 1 3 0 4 4
-	// @hydro-local solve_anchored_rect cpl u8 types.hydro 3652 1 2 0 1 6
-	// @hydro-local solve_anchored_rect cx i32 types.hydro 3653 0 0 160 4 2
-	// @hydro-local solve_anchored_rect cy i32 types.hydro 3653 0 0 168 4 2
-	// @hydro-local solve_anchored_rect cov i32 types.hydro 3654 0 0 176 4 2
-	// @hydro-local solve_anchored_rect mx i32 types.hydro 3671 0 0 184 4 2
-	// @hydro-local solve_anchored_rect my i32 types.hydro 3672 0 0 192 4 2
+	// @hydro-local solve_anchored_rect fbc u32 types.hydro 3597 0 0 88 4 2
+	// @hydro-local solve_anchored_rect fi u32 types.hydro 3599 0 0 96 4 0
+	// @hydro-local solve_anchored_rect fraw u8 types.hydro 3600 0 0 104 1 2
+	// @hydro-local solve_anchored_rect is_cursor bool types.hydro 3606 0 0 112 1 2
+	// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3608 0 0 120 1 2
+	// @hydro-local solve_anchored_rect c_main u8 types.hydro 3609 0 0 128 1 2
+	// @hydro-local solve_anchored_rect c_both u8 types.hydro 3610 0 0 136 1 2
+	// @hydro-local solve_anchored_rect c_opp u8 types.hydro 3624 0 0 144 1 2
+	// @hydro-local solve_anchored_rect c_cross u8 types.hydro 3625 0 0 152 1 2
+	// @hydro-local solve_anchored_rect c_opp_cross u8 types.hydro 3626 0 0 160 1 2
+	// @hydro-local solve_anchored_rect ci u32 types.hydro 3651 0 0 168 4 0
+	// @hydro-local solve_anchored_rect cpl u8 types.hydro 3652 0 0 176 1 2
+	// @hydro-local solve_anchored_rect cx i32 types.hydro 3653 0 0 184 4 2
+	// @hydro-local solve_anchored_rect cy i32 types.hydro 3653 0 0 192 4 2
+	// @hydro-local solve_anchored_rect cov i32 types.hydro 3654 0 0 200 4 2
+	// @hydro-local solve_anchored_rect mx i32 types.hydro 3671 1 0 0 4 6
+	// @hydro-local solve_anchored_rect my i32 types.hydro 3672 0 0 208 4 2
 	// @loc types.hydro:3556
 	align 4
 	solve_anchored_rect:
@@ -16415,25 +16082,23 @@ struct MenuItem, layout=c
 				mov @t0, x4
 				mov @t1, x5
 			end
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l20: u64, l24: u64, l29: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l11: u8[16]), outargs 48, align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l5: u64, l6: u64, l7: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l36: u64, l11: u8[16]), outargs 48, align 16
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
+				r_s4 := t0
 				t0 := t1
 				mem64[stack + frame.l5] = t0
 				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
+				r_s2 := a2
+				r_s2 = sext32(r_s2)
+				r_s3 := a3
+				r_s3 = sext32(r_s3)
 				// @loc types.hydro:3564
+				t0 := r_s3
 				mem64[stack + frame.l6] = t0
 				// @loc types.hydro:3565
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s4
 				mem64[stack + frame.l7] = t0
 				// @loc types.hydro:3566
 				t0 = mem64[stack + frame.l6]
@@ -16448,59 +16113,48 @@ struct MenuItem, layout=c
 					mem64[stack + frame.l7] = t0
 				end
 				// @loc types.hydro:3569
-				t0 = mem64[stack + frame.l1]
-				mem64[stack + frame.l8] = t0
+				r_s3 := r_s0
 				// @loc types.hydro:3570
-				t0 = mem64[stack + frame.l2]
-				mem64[stack + frame.l9] = t0
+				r_s4 := r_s2
 				// @loc types.hydro:3571
-				t0 = mem64[stack + frame.l8]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l8] = t0
+				if r_s3 <s 0 then
+					r_s3 = 0
 				end
 				// @loc types.hydro:3572
-				t0 = mem64[stack + frame.l9]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l9] = t0
+				if r_s4 <s 0 then
+					r_s4 = 0
 				end
 				// @loc types.hydro:3574
 				t0 = smem32[r_s1 + 32]
-				mem64[stack + frame.l10] = t0
+				r_s2 := t0
 				// @loc types.hydro:3575
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l10] = t0
+				if r_s2 <s 0 then
+					r_s2 = 0
 				end
 				// @loc types.hydro:3576
-				t0 = mem64[stack + frame.l10]
-				if t0 >s 64 then
-					t0 = 64
-					mem64[stack + frame.l10] = t0
+				if r_s2 >s 64 then
+					r_s2 = 64
 				end
 				// @loc types.hydro:3578
 				// @loc types.hydro:3579
 				addr_stack @t0, frame.l11
 				t1 := t0
-				t0 = mem64[stack + frame.l10]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3580
 				addr_stack @t0, frame.l11
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l10]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3581
 				addr_stack @t0, frame.l11
 				t0 += 8
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l6]
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 -= r_s2
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 -= r_s2
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
@@ -16509,11 +16163,9 @@ struct MenuItem, layout=c
 				t0 += 12
 				mem64[stack + frame.e0] = t0
 				t0 = mem64[stack + frame.l7]
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 -= r_s2
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l10]
-				t0 -= t1
+				t0 -= r_s2
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
@@ -16552,15 +16204,14 @@ struct MenuItem, layout=c
 				invoke resolve_auto_placement
 				t0 := r0
 				t0 = zext8(t0)
-				r_s3 := t0
+				mem64[stack + frame.l13] = t0
 				// @loc types.hydro:3589
-				t0 := r_s3
 				mem64[stack + frame.l14] = t0
 				// @loc types.hydro:3590
-				a0 := r_s3
+				a0 = mem64[stack + frame.l13]
 				a1 := r_s1
-				a2 = mem64[stack + frame.l8]
-				a3 = mem64[stack + frame.l9]
+				a2 := r_s3
+				a3 := r_s4
 				addr_stack @t0, frame.l11
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -16579,8 +16230,8 @@ struct MenuItem, layout=c
 				// @loc types.hydro:3591
 				a0 = mem64[stack + frame.l15]
 				a1 = mem64[stack + frame.l16]
-				a2 = mem64[stack + frame.l8]
-				a3 = mem64[stack + frame.l9]
+				a2 := r_s3
+				a3 := r_s4
 				addr_stack @t0, frame.l11
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -16620,26 +16271,28 @@ struct MenuItem, layout=c
 					end
 					// @loc types.hydro:3599
 					t0 = 0
-					r_s4 := t0
+					mem64[stack + frame.l21] = t0
 					t0 = mem64[stack + frame.l20]
 					mem64[stack + frame.e0] = t0
 					.L320:
 					t1 = mem64[stack + frame.e0]
-					if r_s4 >=u t1 then
+					t0 = mem64[stack + frame.l21]
+					if t0 >=u t1 then
 						goto .L322
 					end
 					// @loc types.hydro:3600
 					t0 := r_s1
 					t0 += 4
 					mem64[stack + frame.e1] = t0
-					t0 := r_s4
+					t0 = mem64[stack + frame.l21]
 					t1 = mem64[stack + frame.e1]
 					t0 += t1
 					t0 = mem8[t0]
-					r_s2 := t0
+					mem64[stack + frame.l22] = t0
 					// @loc types.hydro:3601
-					if r_s2 >u 15 then
-						r_s2 = 4
+					if t0 >u 15 then
+						t0 = 4
+						mem64[stack + frame.l22] = t0
 					end
 					// @loc types.hydro:3602
 					addr_stack @t0, frame.l18
@@ -16648,7 +16301,7 @@ struct MenuItem, layout=c
 					t1 = mem64[stack + frame.e1]
 					t0 += t1
 					mem64[stack + frame.e1] = t0
-					a0 := r_s2
+					a0 = mem64[stack + frame.l22]
 					a1 := r_s1
 					a2 = mem64[stack + frame.l6]
 					a3 = mem64[stack + frame.l7]
@@ -16660,7 +16313,9 @@ struct MenuItem, layout=c
 					// @loc types.hydro:3603
 					r_s0:32 += 1
 					.L321:
-					r_s4:32 += 1
+					t0 = mem64[stack + frame.l21]
+					t0:32 += 1
+					mem64[stack + frame.l21] = t0
 					goto .L320
 					.L322:
 				else
@@ -16669,7 +16324,8 @@ struct MenuItem, layout=c
 					if t0 == 3 then
 						goto .L323
 					end
-					if r_s3 == 15 then
+					t0 = mem64[stack + frame.l13]
+					if t0 == 15 then
 						goto .L323
 					end
 					// @loc types.hydro:3606
@@ -16697,30 +16353,31 @@ struct MenuItem, layout=c
 						movzx @t0:32, r10b
 					end
 					.L324:
-					r_s2 := t0
+					mem64[stack + frame.l23] = t0
 					// @loc types.hydro:3607
-					if r_s2 ~= 0 then
+					if t0 ~= 0 then
 						// @loc types.hydro:3608
-						a0 := r_s3
+						a0 = mem64[stack + frame.l13]
 						invoke flip_cross_placement
 						t0 := r0
 						t0 = zext8(t0)
 						mem64[stack + frame.l24] = t0
 						// @loc types.hydro:3609
-						a0 := r_s3
+						a0 = mem64[stack + frame.l13]
 						invoke flip_main_placement
 						t0 := r0
 						t0 = zext8(t0)
-						r_s2 := t0
+						mem64[stack + frame.l25] = t0
 						// @loc types.hydro:3610
-						a0 := r_s2
+						a0 := t0
 						invoke flip_cross_placement
 						t0 := r0
 						t0 = zext8(t0)
-						r_s4 := t0
+						mem64[stack + frame.l26] = t0
 						// @loc types.hydro:3611
 						t0 = mem64[stack + frame.l24]
-						if t0 ~= r_s3 then
+						t1 = mem64[stack + frame.l13]
+						if t0 ~= t1 then
 							// @loc types.hydro:3612
 							addr_stack @t0, frame.l18
 							mem64[stack + frame.e0] = t0
@@ -16734,7 +16391,9 @@ struct MenuItem, layout=c
 							r_s0:32 += 1
 						end
 						// @loc types.hydro:3615
-						if r_s2 ~= r_s3 then
+						t0 = mem64[stack + frame.l25]
+						t1 = mem64[stack + frame.l13]
+						if t0 ~= t1 then
 							// @loc types.hydro:3616
 							addr_stack @t0, frame.l18
 							mem64[stack + frame.e0] = t0
@@ -16742,16 +16401,20 @@ struct MenuItem, layout=c
 							t1 = mem64[stack + frame.e0]
 							t0 += t1
 							t1 := t0
-							t0 := r_s2
+							t0 = mem64[stack + frame.l25]
 							mem8[t1] = t0
 							// @loc types.hydro:3617
 							r_s0:32 += 1
 						end
 						// @loc types.hydro:3619
-						if r_s4 == r_s2 then
+						t0 = mem64[stack + frame.l26]
+						t1 = mem64[stack + frame.l25]
+						if t0 == t1 then
 							goto .L325
 						end
-						if r_s4 == r_s3 then
+						t0 = mem64[stack + frame.l26]
+						t1 = mem64[stack + frame.l13]
+						if t0 == t1 then
 							goto .L325
 						end
 						// @loc types.hydro:3620
@@ -16761,26 +16424,26 @@ struct MenuItem, layout=c
 						t1 = mem64[stack + frame.e0]
 						t0 += t1
 						t1 := t0
-						t0 := r_s4
+						t0 = mem64[stack + frame.l26]
 						mem8[t1] = t0
 						// @loc types.hydro:3621
 						r_s0:32 += 1
 						.L325:
 					else
 						// @loc types.hydro:3624
-						a0 := r_s3
+						a0 = mem64[stack + frame.l13]
 						invoke flip_main_placement
 						t0 := r0
 						t0 = zext8(t0)
-						r_s2 := t0
+						mem64[stack + frame.l27] = t0
 						// @loc types.hydro:3625
-						a0 := r_s3
+						a0 = mem64[stack + frame.l13]
 						invoke flip_cross_placement
 						t0 := r0
 						t0 = zext8(t0)
-						r_s4 := t0
+						mem64[stack + frame.l28] = t0
 						// @loc types.hydro:3626
-						a0 := r_s2
+						a0 = mem64[stack + frame.l27]
 						invoke flip_cross_placement
 						t0 := r0
 						t0 = zext8(t0)
@@ -16792,12 +16455,14 @@ struct MenuItem, layout=c
 						t1 = mem64[stack + frame.e0]
 						t0 += t1
 						t1 := t0
-						t0 := r_s2
+						t0 = mem64[stack + frame.l27]
 						mem8[t1] = t0
 						// @loc types.hydro:3628
 						r_s0:32 += 1
 						// @loc types.hydro:3629
-						if r_s4 ~= r_s3 then
+						t0 = mem64[stack + frame.l28]
+						t1 = mem64[stack + frame.l13]
+						if t0 ~= t1 then
 							// @loc types.hydro:3630
 							addr_stack @t0, frame.l18
 							mem64[stack + frame.e0] = t0
@@ -16805,14 +16470,15 @@ struct MenuItem, layout=c
 							t1 = mem64[stack + frame.e0]
 							t0 += t1
 							t1 := t0
-							t0 := r_s4
+							t0 = mem64[stack + frame.l28]
 							mem8[t1] = t0
 							// @loc types.hydro:3631
 							r_s0:32 += 1
 						end
 						// @loc types.hydro:3633
 						t0 = mem64[stack + frame.l29]
-						if t0 ~= r_s2 then
+						t1 = mem64[stack + frame.l27]
+						if t0 ~= t1 then
 							// @loc types.hydro:3634
 							addr_stack @t0, frame.l18
 							mem64[stack + frame.e0] = t0
@@ -16826,7 +16492,8 @@ struct MenuItem, layout=c
 							r_s0:32 += 1
 						end
 						// @loc types.hydro:3637
-						if r_s3 <=u 5 then
+						t0 = mem64[stack + frame.l13]
+						if t0 <=u 5 then
 							// @loc types.hydro:3638
 							addr_stack @t0, frame.l18
 							mem64[stack + frame.e0] = t0
@@ -16878,24 +16545,25 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:3651
 				t0 = 0
-				r_s3 := t0
+				mem64[stack + frame.l30] = t0
 				t0 := r_s0
 				mem64[stack + frame.e0] = t0
 				.L326:
 				t1 = mem64[stack + frame.e0]
-				if r_s3 >=u t1 then
+				t0 = mem64[stack + frame.l30]
+				if t0 >=u t1 then
 					goto .L328
 				end
 				// @loc types.hydro:3652
-				t0 := r_s3
+				t0 = mem64[stack + frame.l30]
 				addr_stack @t1, frame.l18
 				t0 = mem8[t1 + t0]
-				r_s2 := t0
+				mem64[stack + frame.l31] = t0
 				// @loc types.hydro:3653
-				a0 := r_s2
+				a0 := t0
 				a1 := r_s1
-				a2 = mem64[stack + frame.l8]
-				a3 = mem64[stack + frame.l9]
+				a2 := r_s3
+				a3 := r_s4
 				addr_stack @t0, frame.l11
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -16914,8 +16582,8 @@ struct MenuItem, layout=c
 				// @loc types.hydro:3654
 				a0 = mem64[stack + frame.l32]
 				a1 = mem64[stack + frame.l33]
-				a2 = mem64[stack + frame.l8]
-				a3 = mem64[stack + frame.l9]
+				a2 := r_s3
+				a3 := r_s4
 				addr_stack @t0, frame.l11
 				if_abi win64_x64
 					mov [rsp + 32], @t0
@@ -16931,7 +16599,7 @@ struct MenuItem, layout=c
 				// @loc types.hydro:3655
 				if t0 == 0 then
 					// @loc types.hydro:3656
-					t0 := r_s2
+					t0 = mem64[stack + frame.l31]
 					mem64[stack + frame.l14] = t0
 					// @loc types.hydro:3657
 					t0 = mem64[stack + frame.l32]
@@ -16950,7 +16618,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.l17]
 				if t0 <s t1 then
 					// @loc types.hydro:3663
-					t0 := r_s2
+					t0 = mem64[stack + frame.l31]
 					mem64[stack + frame.l14] = t0
 					// @loc types.hydro:3664
 					t0 = mem64[stack + frame.l32]
@@ -16963,13 +16631,14 @@ struct MenuItem, layout=c
 					mem64[stack + frame.l17] = t0
 				end
 				.L327:
-				r_s3:32 += 1
+				t0 = mem64[stack + frame.l30]
+				t0:32 += 1
+				mem64[stack + frame.l30] = t0
 				goto .L326
 				.L328:
 				.L319:
 				// @loc types.hydro:3671
-				t0 = mem64[stack + frame.l15]
-				mem64[stack + frame.l35] = t0
+				r_s0 = mem64[stack + frame.l15]
 				// @loc types.hydro:3672
 				t0 = mem64[stack + frame.l16]
 				mem64[stack + frame.l36] = t0
@@ -16979,62 +16648,50 @@ struct MenuItem, layout=c
 				t0 &= t1
 				if t0 ~= 0 then
 					// @loc types.hydro:3674
-					t0 = mem64[stack + frame.l35]
-					t1 = mem64[stack + frame.l8]
-					t0 += t1
+					t0 := r_s0
+					t0 += r_s3
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l10]
-					t0 += t1
+					t0 += r_s2
 					t0 = sext32(t0)
 					t1 = mem64[stack + frame.l6]
 					if t0 >s t1 then
 						t0 = mem64[stack + frame.l6]
-						t1 = mem64[stack + frame.l8]
-						t0 -= t1
+						t0 -= r_s3
 						t0 = sext32(t0)
-						t1 = mem64[stack + frame.l10]
-						t0 -= t1
+						t0 -= r_s2
 						t0 = sext32(t0)
-						mem64[stack + frame.l35] = t0
+						r_s0 := t0
 					end
 					// @loc types.hydro:3675
 					t0 = mem64[stack + frame.l36]
-					t1 = mem64[stack + frame.l9]
-					t0 += t1
+					t0 += r_s4
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l10]
-					t0 += t1
+					t0 += r_s2
 					t0 = sext32(t0)
 					t1 = mem64[stack + frame.l7]
 					if t0 >s t1 then
 						t0 = mem64[stack + frame.l7]
-						t1 = mem64[stack + frame.l9]
-						t0 -= t1
+						t0 -= r_s4
 						t0 = sext32(t0)
-						t1 = mem64[stack + frame.l10]
-						t0 -= t1
+						t0 -= r_s2
 						t0 = sext32(t0)
 						mem64[stack + frame.l36] = t0
 					end
 					// @loc types.hydro:3676
-					t0 = mem64[stack + frame.l35]
-					t1 = mem64[stack + frame.l10]
-					if t0 <s t1 then
-						t0 = mem64[stack + frame.l10]
-						mem64[stack + frame.l35] = t0
+					if r_s0 <s r_s2 then
+						r_s0 := r_s2
 					end
 					// @loc types.hydro:3677
 					t0 = mem64[stack + frame.l36]
-					t1 = mem64[stack + frame.l10]
-					if t0 <s t1 then
-						t0 = mem64[stack + frame.l10]
+					if t0 <s r_s2 then
+						t0 := r_s2
 						mem64[stack + frame.l36] = t0
 					end
 				end
 				// @loc types.hydro:3680
 				t0 = mem64[stack + frame.l5]
 				t1 := t0
-				t0 = mem64[stack + frame.l35]
+				t0 := r_s0
 				mem32[t1] = t0
 				// @loc types.hydro:3681
 				t0 = mem64[stack + frame.l5]
@@ -17046,13 +16703,13 @@ struct MenuItem, layout=c
 				t0 = mem64[stack + frame.l5]
 				t0 += 8
 				t1 := t0
-				t0 = mem64[stack + frame.l8]
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc types.hydro:3683
 				t0 = mem64[stack + frame.l5]
 				t0 += 12
 				t1 := t0
-				t0 = mem64[stack + frame.l9]
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:3684
 				t0 = mem64[stack + frame.l14]
@@ -17063,12 +16720,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local tooltip_solve_rect tree const*Tree types.hydro 3688 1 1 0 8 7
-	// @hydro-local tooltip_solve_rect node_id i32 types.hydro 3688 0 0 16 4 3
-	// @hydro-local tooltip_solve_rect pw_pt i32 types.hydro 3688 0 0 24 4 3
-	// @hydro-local tooltip_solve_rect ph_pt i32 types.hydro 3688 0 0 32 4 3
-	// @hydro-local tooltip_solve_rect out_rect *Rect types.hydro 3688 1 2 0 8 7
+	// @hydro-local tooltip_solve_rect node_id i32 types.hydro 3688 1 0 0 4 7
+	// @hydro-local tooltip_solve_rect pw_pt i32 types.hydro 3688 1 2 0 4 7
+	// @hydro-local tooltip_solve_rect ph_pt i32 types.hydro 3688 1 3 0 4 7
+	// @hydro-local tooltip_solve_rect out_rect *Rect types.hydro 3688 1 4 0 8 7
 	// @hydro-local tooltip_solve_rect n const*Node types.hydro 3689 1 0 0 8 6
-	// @hydro-local tooltip_solve_rect ps MenuPlaceSpec types.hydro 3690 0 0 40 44 2
+	// @hydro-local tooltip_solve_rect ps MenuPlaceSpec types.hydro 3690 0 0 16 44 2
 	// @loc types.hydro:3688
 	align 4
 	tooltip_solve_rect:
@@ -17076,7 +16733,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 			elseif_arch x86_64
@@ -17084,21 +16741,18 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64, l1: u64, l2: u64, l3: u64, l6: u8[48]), outargs 48, align 16
-				r_s2 := t0
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l6: u8[48]), outargs 48, align 16
+				r_s4 := t0
 				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
+				r_s2 := a2
+				r_s2 = sext32(r_s2)
+				r_s3 := a3
+				r_s3 = sext32(r_s3)
 				// @loc types.hydro:3689
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s0
 				invoke node_const
 				t0 := r0
 				r_s0 := t0
@@ -17407,8 +17061,8 @@ struct MenuItem, layout=c
 				// @loc types.hydro:3743
 				addr_stack @t0, frame.l6
 				a0 := t0
-				a1 = mem64[stack + frame.l2]
-				a2 = mem64[stack + frame.l3]
+				a1 := r_s2
+				a2 := r_s3
 				t0 = smem32[r_s1 + 108]
 				a3 := t0
 				t0 = smem32[r_s1 + 112]
@@ -17419,7 +17073,7 @@ struct MenuItem, layout=c
 				elseif_arch aarch64
 					mov x4, @t0
 				end
-				t0 := r_s2
+				t0 := r_s4
 				if_abi win64_x64
 					mov [rsp + 40], @t0
 				elseif_arch x86_64
@@ -17434,7 +17088,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local popover_dismiss_immediate tree *Tree types.hydro 3746 1 0 0 8 7
-	// @hydro-local popover_dismiss_immediate pid i32 types.hydro 3748 0 0 8 4 2
+	// @hydro-local popover_dismiss_immediate pid i32 types.hydro 3748 1 1 0 4 6
 	// @loc types.hydro:3746
 	align 4
 	popover_dismiss_immediate:
@@ -17442,8 +17096,8 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0
-			frame save abi.lr, abi.s0, locals(e0: u64, l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1
+			frame save abi.lr, abi.s0, abi.s1, locals(e0: u64), align 16
 				r_s0 := a0
 				// @loc types.hydro:3747
 				t0 := r_s0
@@ -17454,27 +17108,26 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 3672
 					t0 = smem32[t0 + 4]
-					mem64[stack + frame.l1] = t0
+					r_s1 := t0
 					// @loc types.hydro:3749
-					if t0 <s 0 then
+					if r_s1 <s 0 then
 						goto .L331
 					end
-					t0 = mem64[stack + frame.l1]
-					t0:32 := t0:32
+					t0:32 := r_s1:32
 					t1 = mem32[r_s0 + 12]
 					if t0 >=u t1 then
 						goto .L331
 					end
 					// @loc types.hydro:3750
 					a0 := r_s0
-					a1 = mem64[stack + frame.l1]
+					a1 := r_s1
 					invoke node_const
 					t0 := r0
 					t0 = mem8[t0 + 24]
 					if t0 ~= 0 then
 						// @loc types.hydro:3751
 						a0 := r_s0
-						a1 = mem64[stack + frame.l1]
+						a1 := r_s1
 						addr @t0, _hstr_14373
 						a2 := t0
 						a3 = 6
@@ -17637,10 +17290,10 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local popover_show tree *Tree types.hydro 3778 1 0 0 8 7
-	// @hydro-local popover_show panel_id i32 types.hydro 3778 0 0 8 4 3
-	// @hydro-local popover_show anchor_node_id i32 types.hydro 3778 0 0 16 4 3
-	// @hydro-local popover_show spec const*MenuPlaceSpec types.hydro 3778 1 1 0 8 7
-	// @hydro-local popover_show dismiss_outside u8 types.hydro 3778 1 2 0 1 7
+	// @hydro-local popover_show panel_id i32 types.hydro 3778 1 1 0 4 7
+	// @hydro-local popover_show anchor_node_id i32 types.hydro 3778 1 2 0 4 7
+	// @hydro-local popover_show spec const*MenuPlaceSpec types.hydro 3778 1 3 0 8 7
+	// @hydro-local popover_show dismiss_outside u8 types.hydro 3778 1 4 0 1 7
 	// @loc types.hydro:3778
 	align 4
 	popover_show:
@@ -17648,7 +17301,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 			elseif_arch x86_64
@@ -17656,24 +17309,20 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64, l1: u64, l2: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
 				t0 = zext8(t0)
-				r_s2 := t0
+				r_s4 := t0
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
-				r_s1 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s2 := a2
+				r_s2 = sext32(r_s2)
+				r_s3 := a3
 				// @loc types.hydro:3779
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L336
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L335
@@ -17684,7 +17333,7 @@ struct MenuItem, layout=c
 				.L335:
 				// @loc types.hydro:3782
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				invoke node_const
 				t0 := r0
 				t0 = mem8[t0 + 24]
@@ -17711,8 +17360,7 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 3672
 				t0 = smem32[t0 + 4]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s1 then
 					goto .L337
 				end
 				// @loc types.hydro:3787
@@ -17721,7 +17369,7 @@ struct MenuItem, layout=c
 				.L337:
 				// @loc types.hydro:3789
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s1
 				addr @t0, _hstr_14539
 				a2 := t0
 				a3 = 6
@@ -17732,7 +17380,7 @@ struct MenuItem, layout=c
 				t0 += 3672
 				t0 += 12
 				a0 := t0
-				a1 := r_s1
+				a1 := r_s3
 				a2 = 4
 				invoke copy_place_spec
 				// @loc types.hydro:3791
@@ -17740,14 +17388,14 @@ struct MenuItem, layout=c
 				t0 += 3672
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l1]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:3792
 				t0 := r_s0
 				t0 += 3672
 				t0 += 8
 				t1 := t0
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:3793
 				t0 := r_s0
@@ -17761,7 +17409,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e0]
 				mem8[t1] = t0
 				// @loc types.hydro:3794
-				if r_s2 ~= 0 then
+				if r_s4 ~= 0 then
 					// @loc types.hydro:3795
 					t0 := r_s0
 					t0 += 3672
@@ -17978,7 +17626,6 @@ struct MenuItem, layout=c
 				mem64[stack + frame.e0] = t0
 				t0 := r_s3
 				t0:32 += 1
-				t0 = zext8(t0)
 				t1 = mem64[stack + frame.e0]
 				mem8[t1] = t0
 				// @loc types.hydro:3823
@@ -17994,22 +17641,22 @@ struct MenuItem, layout=c
 	// @hydro-local menu_finish has_checks bool types.hydro 3833 1 3 0 1 6
 	// @hydro-local menu_finish i u32 types.hydro 3834 1 1 0 4 4
 	// @hydro-local menu_finish icon_pad i32 types.hydro 3842 0 0 24 4 2
-	// @hydro-local menu_finish sp const*MenuPlaceSpec types.hydro 3846 1 4 0 8 6
-	// @hydro-local menu_finish max_w i32 types.hydro 3847 0 0 32 4 2
-	// @hydro-local menu_finish min_w i32 types.hydro 3852 0 0 40 4 2
+	// @hydro-local menu_finish sp const*MenuPlaceSpec types.hydro 3846 0 0 32 8 2
+	// @hydro-local menu_finish max_w i32 types.hydro 3847 0 0 40 4 2
+	// @hydro-local menu_finish min_w i32 types.hydro 3852 1 1 0 4 6
 	// @hydro-local menu_finish mw i32 types.hydro 3862 0 0 48 4 2
-	// @hydro-local menu_finish mh i32 types.hydro 3863 0 0 56 4 2
+	// @hydro-local menu_finish mh i32 types.hydro 3863 1 4 0 4 6
 	// @hydro-local menu_finish ts_1x u32 types.hydro 3864 1 1 0 4 6
-	// @hydro-local menu_finish row_h i32 types.hydro 3865 0 0 64 4 2
-	// @hydro-local menu_finish has_fonts bool types.hydro 3866 1 3 0 1 6
-	// @hydro-local menu_finish dp_lbl font.DrawParams types.hydro 3867 0 0 96 32 2
-	// @hydro-local menu_finish dp_sc font.DrawParams types.hydro 3873 0 0 128 32 2
-	// @hydro-local menu_finish i u32 types.hydro 3879 1 2 0 4 4
+	// @hydro-local menu_finish row_h i32 types.hydro 3865 0 0 56 4 2
+	// @hydro-local menu_finish has_fonts bool types.hydro 3866 0 0 64 1 2
+	// @hydro-local menu_finish dp_lbl font.DrawParams types.hydro 3867 0 0 80 32 2
+	// @hydro-local menu_finish dp_sc font.DrawParams types.hydro 3873 0 0 112 32 2
+	// @hydro-local menu_finish i u32 types.hydro 3879 0 0 72 4 0
 	// @hydro-local menu_finish it const*MenuItem types.hydro 3880 1 1 0 8 6
-	// @hydro-local menu_finish lbl_w i32 types.hydro 3885 0 0 72 4 2
-	// @hydro-local menu_finish est i32 types.hydro 3889 0 0 80 4 2
-	// @hydro-local menu_finish sc_w i32 types.hydro 3891 0 0 88 4 2
-	// @hydro-local menu_finish solved Rect types.hydro 3908 0 0 160 16 2
+	// @hydro-local menu_finish lbl_w i32 types.hydro 3885 1 2 0 4 6
+	// @hydro-local menu_finish est i32 types.hydro 3889 1 2 0 4 6
+	// @hydro-local menu_finish sc_w i32 types.hydro 3891 1 3 0 4 6
+	// @hydro-local menu_finish solved Rect types.hydro 3908 0 0 144 16 2
 	// @loc types.hydro:3826
 	align 4
 	menu_finish:
@@ -18018,7 +17665,7 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l5: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l18: u64, l19: u64, l20: u64, l14: u8[32], l15: u8[32], l21: u8[16]), outargs 48, align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64, l5: u64, l6: u64, l7: u64, l9: u64, l12: u64, l13: u64, l16: u64, l14: u8[32], l15: u8[32], l21: u8[16]), outargs 48, align 16
 				r_s0 := a0
 				// @loc types.hydro:3827
 				t0 := r_s0
@@ -18105,9 +17752,9 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 496
 				t0 += 12
-				r_s4 := t0
+				mem64[stack + frame.l6] = t0
 				// @loc types.hydro:3847
-				t0 = smem32[r_s4 + 40]
+				t0 = smem32[t0 + 40]
 				mem64[stack + frame.l7] = t0
 				// @loc types.hydro:3848
 				if t0 <=s 0 then
@@ -18127,46 +17774,39 @@ struct MenuItem, layout=c
 					mem64[stack + frame.l7] = t0
 				end
 				// @loc types.hydro:3852
-				t0 = smem32[r_s4 + 36]
-				mem64[stack + frame.l8] = t0
+				t0 = mem64[stack + frame.l6]
+				t0 = smem32[t0 + 36]
+				r_s1 := t0
 				// @loc types.hydro:3853
-				if t0 <=s 0 then
+				if r_s1 <=s 0 then
 					// @loc types.hydro:3854
-					t0 = 160
-					mem64[stack + frame.l8] = t0
+					r_s1 = 160
 					// @loc types.hydro:3855
-					t1 = mem64[stack + frame.l7]
-					if t0 >s t1 then
-						t0 = mem64[stack + frame.l7]
-						mem64[stack + frame.l8] = t0
+					t0 = mem64[stack + frame.l7]
+					if r_s1 >s t0 then
+						r_s1 = mem64[stack + frame.l7]
 					end
 				else
 					// @loc types.hydro:3857
-					t0 = mem64[stack + frame.l8]
-					if t0 <s 80 then
-						t0 = 80
-						mem64[stack + frame.l8] = t0
+					if r_s1 <s 80 then
+						r_s1 = 80
 					end
 					// @loc types.hydro:3858
-					t0 = mem64[stack + frame.l8]
-					if t0 >s 640 then
-						t0 = 640
-						mem64[stack + frame.l8] = t0
+					if r_s1 >s 640 then
+						r_s1 = 640
 					end
 					// @loc types.hydro:3859
 					t0 = mem64[stack + frame.l7]
-					t1 = mem64[stack + frame.l8]
-					if t0 <s t1 then
-						t0 = mem64[stack + frame.l8]
+					if t0 <s r_s1 then
+						t0 := r_s1
 						mem64[stack + frame.l7] = t0
 					end
 				end
 				// @loc types.hydro:3862
-				t0 = mem64[stack + frame.l8]
+				t0 := r_s1
 				mem64[stack + frame.l9] = t0
 				// @loc types.hydro:3863
-				t0 = 10
-				mem64[stack + frame.l10] = t0
+				r_s4 = 10
 				// @loc types.hydro:3864
 				movi @t0, 65536
 				t0:32 := t0:32
@@ -18200,7 +17840,7 @@ struct MenuItem, layout=c
 					setne r10b
 					movzx @t0:32, r10b
 				end
-				r_s3 := t0
+				mem64[stack + frame.l13] = t0
 				// @loc types.hydro:3867
 				addr_stack @t0, frame.l14
 				mem64[stack + frame.e0] = t0
@@ -18251,12 +17891,13 @@ struct MenuItem, layout=c
 				mem32[t1] = t0
 				// @loc types.hydro:3879
 				t0 = 0
-				r_s2 := t0
+				mem64[stack + frame.l16] = t0
 				t0 = mem64[stack + frame.l1]
 				mem64[stack + frame.e0] = t0
 				.L343:
 				t1 = mem64[stack + frame.e0]
-				if r_s2 >=u t1 then
+				t0 = mem64[stack + frame.l16]
+				if t0 >=u t1 then
 					goto .L345
 				end
 				// @loc types.hydro:3880
@@ -18264,7 +17905,7 @@ struct MenuItem, layout=c
 				t0 += 496
 				t0 += 72
 				mem64[stack + frame.e1] = t0
-				t0 := r_s2
+				t0 = mem64[stack + frame.l16]
 				t1 = 192
 				t0 *= t1
 				t1 = mem64[stack + frame.e1]
@@ -18274,17 +17915,13 @@ struct MenuItem, layout=c
 				t0 = mem8[r_s1]
 				if t0 == 1 then
 					// @loc types.hydro:3882
-					t0 = mem64[stack + frame.l10]
-					t0 += 9
-					t0 = sext32(t0)
-					mem64[stack + frame.l10] = t0
+					r_s4 += 9
+					r_s4 = sext32(r_s4)
 				else
 					// @loc types.hydro:3884
-					t0 = mem64[stack + frame.l10]
-					t1 = mem64[stack + frame.l12]
-					t0 += t1
-					t0 = sext32(t0)
-					mem64[stack + frame.l10] = t0
+					t0 = mem64[stack + frame.l12]
+					r_s4 += t0
+					r_s4 = sext32(r_s4)
 					// @loc types.hydro:3885
 					t0 = mem8[r_s1 + 3]
 					mem64[stack + frame.e1] = t0
@@ -18298,9 +17935,10 @@ struct MenuItem, layout=c
 					t0 = mem64[stack + frame.e1]
 					t0 *= t1
 					t0 = sext32(t0)
-					mem64[stack + frame.l18] = t0
+					r_s2 := t0
 					// @loc types.hydro:3886
-					if r_s3 == 0 then
+					t0 = mem64[stack + frame.l13]
+					if t0 == 0 then
 						goto .L346
 					end
 					t0 = mem8[r_s1 + 3]
@@ -18327,16 +17965,15 @@ struct MenuItem, layout=c
 					t0 += 63
 					t0 = sext32(t0)
 					t0 >>>= 6
-					mem64[stack + frame.l18] = t0
+					r_s2 := t0
 					.L346:
 					// @loc types.hydro:3889
 					t0 = mem64[stack + frame.l5]
 					t0 += 24
 					t0 = sext32(t0)
-					t1 = mem64[stack + frame.l18]
-					t0 += t1
+					t0 += r_s2
 					t0 = sext32(t0)
-					mem64[stack + frame.l19] = t0
+					r_s2 := t0
 					// @loc types.hydro:3890
 					t0 = mem8[r_s1 + 5]
 					if t0 >u 0 then
@@ -18353,9 +17990,10 @@ struct MenuItem, layout=c
 						t0 = mem64[stack + frame.e1]
 						t0 *= t1
 						t0 = sext32(t0)
-						mem64[stack + frame.l20] = t0
+						r_s3 := t0
 						// @loc types.hydro:3892
-						if r_s3 ~= 0 then
+						t0 = mem64[stack + frame.l13]
+						if t0 ~= 0 then
 							// @loc types.hydro:3893
 							t0 = mem64[r_s0 + 144]
 							a0 := t0
@@ -18376,47 +18014,46 @@ struct MenuItem, layout=c
 							t0 += 63
 							t0 = sext32(t0)
 							t0 >>>= 6
-							mem64[stack + frame.l20] = t0
+							r_s3 := t0
 						end
 						// @loc types.hydro:3895
-						t0 = mem64[stack + frame.l20]
-						if t0 <s 44 then
-							t0 = 44
-							mem64[stack + frame.l20] = t0
+						if r_s3 <s 44 then
+							r_s3 = 44
 						end
 						// @loc types.hydro:3896
-						t0 = mem64[stack + frame.l20]
+						t0 := r_s3
 						t0 += 20
 						t0 = sext32(t0)
-						t1 := t0
-						t0 = mem64[stack + frame.l19]
-						t0 += t1
-						t0 = sext32(t0)
-						mem64[stack + frame.l19] = t0
+						r_s2 += t0
+						r_s2 = sext32(r_s2)
 					end
 					// @loc types.hydro:3898
-					t0 = mem64[stack + frame.l19]
-					t1 = mem64[stack + frame.l9]
-					if t0 >s t1 then
-						t0 = mem64[stack + frame.l19]
+					t0 = mem64[stack + frame.l9]
+					if r_s2 >s t0 then
+						t0 := r_s2
 						mem64[stack + frame.l9] = t0
 					end
 				end
 				.L344:
-				r_s2:32 += 1
+				t0 = mem64[stack + frame.l16]
+				t0:32 += 1
+				mem64[stack + frame.l16] = t0
 				goto .L343
 				.L345:
 				// @loc types.hydro:3901
-				t0 = mem8[r_s4 + 2]
+				t0 = mem64[stack + frame.l6]
+				t0 = mem8[t0 + 2]
 				t1 = 4
 				t0 &= t1
 				if t0 ~= 0 then
 					// @loc types.hydro:3902
-					t0 = smem32[r_s4 + 16]
+					t0 = mem64[stack + frame.l6]
+					t0 = smem32[t0 + 16]
 					t1 = mem64[stack + frame.l9]
 					if t0 >s t1 then
 						// @loc types.hydro:3903
-						t0 = smem32[r_s4 + 16]
+						t0 = mem64[stack + frame.l6]
+						t0 = smem32[t0 + 16]
 						mem64[stack + frame.l9] = t0
 					end
 				end
@@ -18433,9 +18070,9 @@ struct MenuItem, layout=c
 				t0 += 496
 				t0 += 4
 				mem64[stack + frame.e0] = t0
-				a0 := r_s4
+				a0 = mem64[stack + frame.l6]
 				a1 = mem64[stack + frame.l9]
-				a2 = mem64[stack + frame.l10]
+				a2 := r_s4
 				t0 = smem32[r_s0 + 108]
 				a3 := t0
 				t0 = smem32[r_s0 + 112]
@@ -18687,12 +18324,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local menu_item_rect tree const*Tree types.hydro 3945 2 0 0 8 7
-	// @hydro-local menu_item_rect idx i32 types.hydro 3945 0 0 16 4 3
-	// @hydro-local menu_item_rect out_r *Rect types.hydro 3945 2 2 0 8 7
-	// @hydro-local menu_item_rect row_h i32 types.hydro 3949 0 0 24 4 2
-	// @hydro-local menu_item_rect cy i32 types.hydro 3950 0 0 32 4 2
-	// @hydro-local menu_item_rect i u32 types.hydro 3951 2 3 0 4 4
-	// @hydro-local menu_item_rect ih i32 types.hydro 3958 0 0 40 4 2
+	// @hydro-local menu_item_rect idx i32 types.hydro 3945 1 0 0 4 7
+	// @hydro-local menu_item_rect out_r *Rect types.hydro 3945 1 1 0 8 7
+	// @hydro-local menu_item_rect row_h i32 types.hydro 3949 2 1 0 4 6
+	// @hydro-local menu_item_rect cy i32 types.hydro 3950 2 3 0 4 6
+	// @hydro-local menu_item_rect i u32 types.hydro 3951 2 2 0 4 4
+	// @hydro-local menu_item_rect ih i32 types.hydro 3958 2 2 0 4 6
 	// @loc types.hydro:3945
 	align 4
 	menu_item_rect:
@@ -18700,17 +18337,16 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame locals(e0: u64, e1: u64, l1: u64, l3: u64, l4: u64, l6: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			frame save abi.s0, abi.s1, locals(e0: u64, e1: u64), align 16
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
+				r_s1 := a2
 				// @loc types.hydro:3946
-				if t0 <s 0 then
+				if r_s0 <s 0 then
 					goto .L352
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s0:32
 				mem64[stack + frame.e0] = t0
 				t0 := r_s5
 				t0 += 496
@@ -18734,7 +18370,7 @@ struct MenuItem, layout=c
 				t0 = sext32(t0)
 				t0 += 28
 				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s6 := t0
 				// @loc types.hydro:3950
 				t0 := r_s5
 				t0 += 496
@@ -18742,16 +18378,15 @@ struct MenuItem, layout=c
 				t0 = smem32[t0 + 4]
 				t0 += 5
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
+				r_s8 := t0
 				// @loc types.hydro:3951
 				t0 = 0
-				r_s8 := t0
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				r_s7 := t0
+				t0:32 := r_s0:32
 				mem64[stack + frame.e0] = t0
 				.L353:
 				t1 = mem64[stack + frame.e0]
-				if r_s8 >=u t1 then
+				if r_s7 >=u t1 then
 					goto .L355
 				end
 				// @loc types.hydro:3952
@@ -18759,7 +18394,7 @@ struct MenuItem, layout=c
 				t0 += 496
 				t0 += 72
 				mem64[stack + frame.e1] = t0
-				t0 := r_s8
+				t0 := r_s7
 				t1 = 192
 				t0 *= t1
 				t1 = mem64[stack + frame.e1]
@@ -18767,31 +18402,25 @@ struct MenuItem, layout=c
 				t0 = mem8[t0]
 				if t0 == 1 then
 					// @loc types.hydro:3953
-					t0 = mem64[stack + frame.l4]
-					t0 += 9
-					t0 = sext32(t0)
-					mem64[stack + frame.l4] = t0
+					r_s8 += 9
+					r_s8 = sext32(r_s8)
 				else
 					// @loc types.hydro:3955
-					t0 = mem64[stack + frame.l4]
-					t1 = mem64[stack + frame.l3]
-					t0 += t1
-					t0 = sext32(t0)
-					mem64[stack + frame.l4] = t0
+					r_s8 += r_s6
+					r_s8 = sext32(r_s8)
 				end
 				.L354:
-				r_s8:32 += 1
+				r_s7:32 += 1
 				goto .L353
 				.L355:
 				// @loc types.hydro:3958
-				t0 = mem64[stack + frame.l3]
-				mem64[stack + frame.l6] = t0
+				r_s7 := r_s6
 				// @loc types.hydro:3959
 				t0 := r_s5
 				t0 += 496
 				t0 += 72
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l1]
+				t0 := r_s0
 				t1 = 192
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
@@ -18799,8 +18428,7 @@ struct MenuItem, layout=c
 				t0 = mem8[t0]
 				if t0 == 1 then
 					// @loc types.hydro:3960
-					t0 = 9
-					mem64[stack + frame.l6] = t0
+					r_s7 = 9
 				end
 				// @loc types.hydro:3962
 				t0 := r_s5
@@ -18809,10 +18437,10 @@ struct MenuItem, layout=c
 				t0 = smem32[t0]
 				t0 += 4
 				t0 = sext32(t0)
-				mem32[r_s7] = t0
+				mem32[r_s1] = t0
 				// @loc types.hydro:3963
-				t0 = mem64[stack + frame.l4]
-				mem32[r_s7 + 4] = t0
+				t0 := r_s8
+				mem32[r_s1 + 4] = t0
 				// @loc types.hydro:3964
 				t0 := r_s5
 				t0 += 496
@@ -18820,10 +18448,10 @@ struct MenuItem, layout=c
 				t0 = smem32[t0 + 8]
 				t0 -= 8
 				t0 = sext32(t0)
-				mem32[r_s7 + 8] = t0
+				mem32[r_s1 + 8] = t0
 				// @loc types.hydro:3965
-				t0 = mem64[stack + frame.l6]
-				mem32[r_s7 + 12] = t0
+				t0 := r_s7
+				mem32[r_s1 + 12] = t0
 				// @loc types.hydro:3966
 				r0 = 1
 				.L350:
@@ -19007,36 +18635,36 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local dialog_layout tree *Tree types.hydro 4001 1 2 0 8 7
+	// @hydro-local dialog_layout tree *Tree types.hydro 4001 0 0 16 8 3
 	// @hydro-local dialog_layout d *OverlayDialog types.hydro 4002 1 0 0 8 6
-	// @hydro-local dialog_layout vw i32 types.hydro 4003 0 0 16 4 2
-	// @hydro-local dialog_layout vh i32 types.hydro 4004 0 0 24 4 2
-	// @hydro-local dialog_layout dw i32 types.hydro 4015 0 0 32 4 2
+	// @hydro-local dialog_layout vw i32 types.hydro 4003 0 0 24 4 2
+	// @hydro-local dialog_layout vh i32 types.hydro 4004 0 0 32 4 2
+	// @hydro-local dialog_layout dw i32 types.hydro 4015 1 2 0 4 6
 	// @hydro-local dialog_layout ts i32 types.hydro 4029 0 0 40 4 2
-	// @hydro-local dialog_layout text_w i32 types.hydro 4030 0 0 48 4 2
-	// @hydro-local dialog_layout char_w i32 types.hydro 4032 0 0 56 4 2
-	// @hydro-local dialog_layout chars_per_line i32 types.hydro 4033 0 0 64 4 2
-	// @hydro-local dialog_layout body_lines i32 types.hydro 4035 0 0 72 4 2
-	// @hydro-local dialog_layout col_c i32 types.hydro 4038 0 0 80 4 2
-	// @hydro-local dialog_layout blen u64 types.hydro 4039 1 4 0 8 6
-	// @hydro-local dialog_layout i u64 types.hydro 4040 1 1 0 8 4
-	// @hydro-local dialog_layout ch u8 types.hydro 4041 1 3 0 1 6
-	// @hydro-local dialog_layout line_h i32 types.hydro 4054 0 0 88 4 2
-	// @hydro-local dialog_layout body_h i32 types.hydro 4055 0 0 96 4 2
-	// @hydro-local dialog_layout title_band i32 types.hydro 4057 0 0 104 4 2
-	// @hydro-local dialog_layout content_h i32 types.hydro 4059 0 0 112 4 2
-	// @hydro-local dialog_layout dh i32 types.hydro 4061 0 0 120 4 2
-	// @hydro-local dialog_layout max_dh i32 types.hydro 4063 0 0 128 4 2
-	// @hydro-local dialog_layout solved Rect types.hydro 4067 0 0 200 16 2
-	// @hydro-local dialog_layout dx i32 types.hydro 4069 0 0 136 4 2
-	// @hydro-local dialog_layout dy i32 types.hydro 4070 0 0 144 4 2
-	// @hydro-local dialog_layout hdr const*Node types.hydro 4073 1 1 0 8 6
-	// @hydro-local dialog_layout hdr_bot i32 types.hydro 4074 0 0 152 4 2
-	// @hydro-local dialog_layout avail_h i32 types.hydro 4080 0 0 160 4 2
-	// @hydro-local dialog_layout btn_h i32 types.hydro 4092 0 0 168 4 2
-	// @hydro-local dialog_layout conf_w i32 types.hydro 4094 0 0 176 4 2
-	// @hydro-local dialog_layout canc_w i32 types.hydro 4095 0 0 184 4 2
-	// @hydro-local dialog_layout btn_y i32 types.hydro 4096 0 0 192 4 2
+	// @hydro-local dialog_layout text_w i32 types.hydro 4030 1 1 0 4 6
+	// @hydro-local dialog_layout char_w i32 types.hydro 4032 1 3 0 4 6
+	// @hydro-local dialog_layout chars_per_line i32 types.hydro 4033 0 0 48 4 2
+	// @hydro-local dialog_layout body_lines i32 types.hydro 4035 1 3 0 4 6
+	// @hydro-local dialog_layout col_c i32 types.hydro 4038 1 1 0 4 6
+	// @hydro-local dialog_layout blen u64 types.hydro 4039 0 0 56 8 2
+	// @hydro-local dialog_layout i u64 types.hydro 4040 1 4 0 8 4
+	// @hydro-local dialog_layout ch u8 types.hydro 4041 0 0 64 1 2
+	// @hydro-local dialog_layout line_h i32 types.hydro 4054 1 1 0 4 6
+	// @hydro-local dialog_layout body_h i32 types.hydro 4055 1 3 0 4 6
+	// @hydro-local dialog_layout title_band i32 types.hydro 4057 1 1 0 4 6
+	// @hydro-local dialog_layout content_h i32 types.hydro 4059 1 1 0 4 6
+	// @hydro-local dialog_layout dh i32 types.hydro 4061 1 1 0 4 6
+	// @hydro-local dialog_layout max_dh i32 types.hydro 4063 1 3 0 4 6
+	// @hydro-local dialog_layout solved Rect types.hydro 4067 0 0 120 16 2
+	// @hydro-local dialog_layout dx i32 types.hydro 4069 1 3 0 4 6
+	// @hydro-local dialog_layout dy i32 types.hydro 4070 1 4 0 4 6
+	// @hydro-local dialog_layout hdr const*Node types.hydro 4073 0 0 72 8 2
+	// @hydro-local dialog_layout hdr_bot i32 types.hydro 4074 0 0 80 4 2
+	// @hydro-local dialog_layout avail_h i32 types.hydro 4080 0 0 88 4 2
+	// @hydro-local dialog_layout btn_h i32 types.hydro 4092 0 0 96 4 2
+	// @hydro-local dialog_layout conf_w i32 types.hydro 4094 0 0 104 4 2
+	// @hydro-local dialog_layout canc_w i32 types.hydro 4095 0 0 112 4 2
+	// @hydro-local dialog_layout btn_y i32 types.hydro 4096 1 1 0 4 6
 	// @loc types.hydro:4001
 	align 4
 	dialog_layout:
@@ -19045,17 +18673,19 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l21: u64, l22: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l20: u8[16]), outargs 48, align 16
-				r_s2 := a0
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l0: u64, l2: u64, l3: u64, l5: u64, l8: u64, l11: u64, l13: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l20: u8[16]), outargs 48, align 16
+				mem64[stack + frame.l0] = a0
 				// @loc types.hydro:4002
-				t0 := r_s2
+				t0 := a0
 				t0 += 3776
 				r_s0 := t0
 				// @loc types.hydro:4003
-				t0 = smem32[r_s2 + 108]
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 108]
 				mem64[stack + frame.l2] = t0
 				// @loc types.hydro:4004
-				t0 = smem32[r_s2 + 112]
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 112]
 				mem64[stack + frame.l3] = t0
 				// @loc types.hydro:4005
 				t0 = mem64[stack + frame.l2]
@@ -19111,25 +18741,20 @@ struct MenuItem, layout=c
 				mem32[t1] = t0
 				.L365:
 				// @loc types.hydro:4015
-				t0 = 400
-				mem64[stack + frame.l4] = t0
+				r_s2 = 400
 				// @loc types.hydro:4016
 				t0 = mem64[stack + frame.l2]
 				t0 -= 32
 				t0 = sext32(t0)
-				t1 := t0
-				t0 = mem64[stack + frame.l4]
-				if t0 >s t1 then
+				if r_s2 >s t0 then
 					t0 = mem64[stack + frame.l2]
 					t0 -= 32
 					t0 = sext32(t0)
-					mem64[stack + frame.l4] = t0
+					r_s2 := t0
 				end
 				// @loc types.hydro:4017
-				t0 = mem64[stack + frame.l4]
-				if t0 <s 260 then
-					t0 = 260
-					mem64[stack + frame.l4] = t0
+				if r_s2 <s 260 then
+					r_s2 = 260
 				end
 				// @loc types.hydro:4018
 				t0 = mem8[r_s0 + 10]
@@ -19146,15 +18771,14 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 16
 					t0 = smem32[t0 + 16]
-					t1 = mem64[stack + frame.l4]
-					if t0 <=s t1 then
+					if t0 <=s r_s2 then
 						goto .L367
 					end
 					// @loc types.hydro:4020
 					t0 := r_s0
 					t0 += 16
 					t0 = smem32[t0 + 16]
-					mem64[stack + frame.l4] = t0
+					r_s2 := t0
 					.L367:
 					// @loc types.hydro:4022
 					t0 := r_s0
@@ -19166,15 +18790,13 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 16
 					t0 = smem32[t0 + 36]
-					t1 := t0
-					t0 = mem64[stack + frame.l4]
-					if t0 >=s t1 then
+					if r_s2 >=s t0 then
 						goto .L368
 					end
 					t0 := r_s0
 					t0 += 16
 					t0 = smem32[t0 + 36]
-					mem64[stack + frame.l4] = t0
+					r_s2 := t0
 					.L368:
 					// @loc types.hydro:4023
 					t0 := r_s0
@@ -19186,60 +18808,53 @@ struct MenuItem, layout=c
 					t0 := r_s0
 					t0 += 16
 					t0 = smem32[t0 + 40]
-					t1 := t0
-					t0 = mem64[stack + frame.l4]
-					if t0 <=s t1 then
+					if r_s2 <=s t0 then
 						goto .L369
 					end
 					t0 := r_s0
 					t0 += 16
 					t0 = smem32[t0 + 40]
-					mem64[stack + frame.l4] = t0
+					r_s2 := t0
 					.L369:
 					// @loc types.hydro:4024
-					t0 = mem64[stack + frame.l4]
-					if t0 <s 220 then
-						t0 = 220
-						mem64[stack + frame.l4] = t0
+					if r_s2 <s 220 then
+						r_s2 = 220
 					end
 					// @loc types.hydro:4025
 					t0 = mem64[stack + frame.l2]
 					t0 -= 16
 					t0 = sext32(t0)
-					t1 := t0
-					t0 = mem64[stack + frame.l4]
-					if t0 >s t1 then
+					if r_s2 >s t0 then
 						t0 = mem64[stack + frame.l2]
 						t0 -= 16
 						t0 = sext32(t0)
-						mem64[stack + frame.l4] = t0
+						r_s2 := t0
 					end
 				end
 				// @loc types.hydro:4029
-				t0 := r_s2
+				t0 = mem64[stack + frame.l0]
 				t1 = 9433
 				t0 += t1
 				t0 = mem8[t0]
 				mem64[stack + frame.l5] = t0
 				// @loc types.hydro:4030
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s2
 				t0 -= 98
 				t0 = sext32(t0)
-				mem64[stack + frame.l6] = t0
+				r_s1 := t0
 				// @loc types.hydro:4031
-				if t0 <s 120 then
-					t0 = 120
-					mem64[stack + frame.l6] = t0
+				if r_s1 <s 120 then
+					r_s1 = 120
 				end
 				// @loc types.hydro:4032
 				t0 = mem64[stack + frame.l5]
 				t0 += 7
 				t0 = sext32(t0)
-				mem64[stack + frame.l7] = t0
+				r_s3 := t0
 				// @loc types.hydro:4033
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s1
 				a0 := t0
-				t0 = mem64[stack + frame.l7]
+				t0 := r_s3
 				a1 := t0
 				invoke math.divide_signed_64
 				t0 := r0
@@ -19251,70 +18866,59 @@ struct MenuItem, layout=c
 					mem64[stack + frame.l8] = t0
 				end
 				// @loc types.hydro:4035
-				t0 = 0
-				mem64[stack + frame.l9] = t0
+				r_s3 = 0
 				// @loc types.hydro:4036
 				t0 = mem8[r_s0 + 5]
 				if t0 >u 0 then
 					// @loc types.hydro:4037
-					t0 = 1
-					mem64[stack + frame.l9] = t0
+					r_s3 = 1
 					// @loc types.hydro:4038
-					t0 = 0
-					mem64[stack + frame.l10] = t0
+					r_s1 = 0
 					// @loc types.hydro:4039
 					t0 = mem8[r_s0 + 5]
-					r_s4 := t0
+					mem64[stack + frame.l11] = t0
 					// @loc types.hydro:4040
 					t0 = 0
-					r_s1 := t0
-					t0 := r_s4
+					r_s4 := t0
+					t0 = mem64[stack + frame.l11]
 					mem64[stack + frame.e0] = t0
 					.L370:
 					t1 = mem64[stack + frame.e0]
-					if r_s1 >=u t1 then
+					if r_s4 >=u t1 then
 						goto .L372
 					end
 					// @loc types.hydro:4041
 					t0 := r_s0
 					t0 += 172
 					mem64[stack + frame.e1] = t0
-					t0 := r_s1
+					t0 := r_s4
 					t1 = mem64[stack + frame.e1]
 					t0 += t1
 					t0 = mem8[t0]
-					r_s3 := t0
+					mem64[stack + frame.l13] = t0
 					// @loc types.hydro:4042
-					if r_s3 == 10 then
+					if t0 == 10 then
 						// @loc types.hydro:4043
-						t0 = mem64[stack + frame.l9]
-						t0 += 1
-						t0 = sext32(t0)
-						mem64[stack + frame.l9] = t0
+						r_s3 += 1
+						r_s3 = sext32(r_s3)
 						// @loc types.hydro:4044
-						t0 = 0
-						mem64[stack + frame.l10] = t0
+						r_s1 = 0
 					else
 						// @loc types.hydro:4046
-						t0 = mem64[stack + frame.l10]
-						t0 += 1
-						t0 = sext32(t0)
-						mem64[stack + frame.l10] = t0
+						r_s1 += 1
+						r_s1 = sext32(r_s1)
 						// @loc types.hydro:4047
-						t1 = mem64[stack + frame.l8]
-						if t0 >=s t1 then
+						t0 = mem64[stack + frame.l8]
+						if r_s1 >=s t0 then
 							// @loc types.hydro:4048
-							t0 = mem64[stack + frame.l9]
-							t0 += 1
-							t0 = sext32(t0)
-							mem64[stack + frame.l9] = t0
+							r_s3 += 1
+							r_s3 = sext32(r_s3)
 							// @loc types.hydro:4049
-							t0 = 0
-							mem64[stack + frame.l10] = t0
+							r_s1 = 0
 						end
 					end
 					.L371:
-					r_s1 += 1
+					r_s4 += 1
 					goto .L370
 					.L372:
 				end
@@ -19325,79 +18929,67 @@ struct MenuItem, layout=c
 				t0 = sext32(t0)
 				t0 += 18
 				t0 = sext32(t0)
-				mem64[stack + frame.l14] = t0
+				r_s1 := t0
 				// @loc types.hydro:4055
-				t0 = mem64[stack + frame.l9]
-				t1 = mem64[stack + frame.l14]
-				t0 *= t1
+				t0 := r_s3
+				t0 *= r_s1
 				t0 = sext32(t0)
-				mem64[stack + frame.l15] = t0
+				r_s3 := t0
 				// @loc types.hydro:4056
-				t0 = mem64[stack + frame.l14]
+				t0 := r_s1
 				t0 <<= 1
 				t0 = sext32(t0)
-				t1 := t0
-				t0 = mem64[stack + frame.l15]
-				if t0 <s t1 then
-					t0 = mem64[stack + frame.l14]
+				if r_s3 <s t0 then
+					t0 := r_s1
 					t0 <<= 1
 					t0 = sext32(t0)
-					mem64[stack + frame.l15] = t0
+					r_s3 := t0
 				end
 				// @loc types.hydro:4057
-				t0 = 28
-				mem64[stack + frame.l16] = t0
+				r_s1 = 28
 				// @loc types.hydro:4058
 				t0 = mem64[stack + frame.l5]
 				if t0 >s 0 then
-					t0 = 32
-					mem64[stack + frame.l16] = t0
+					r_s1 = 32
 				end
 				// @loc types.hydro:4059
-				t0 = mem64[stack + frame.l16]
-				t1 = mem64[stack + frame.l15]
-				t0 += t1
+				t0 := r_s1
+				t0 += r_s3
 				t0 = sext32(t0)
-				mem64[stack + frame.l17] = t0
+				r_s1 := t0
 				// @loc types.hydro:4060
-				if t0 <s 48 then
-					t0 = 48
-					mem64[stack + frame.l17] = t0
+				if r_s1 <s 48 then
+					r_s1 = 48
 				end
 				// @loc types.hydro:4061
-				t0 = mem64[stack + frame.l17]
+				t0 := r_s1
 				t0 += 80
 				t0 = sext32(t0)
-				mem64[stack + frame.l18] = t0
+				r_s1 := t0
 				// @loc types.hydro:4062
-				if t0 <s 152 then
-					t0 = 152
-					mem64[stack + frame.l18] = t0
+				if r_s1 <s 152 then
+					r_s1 = 152
 				end
 				// @loc types.hydro:4063
 				t0 = mem64[stack + frame.l3]
 				t0 -= 32
 				t0 = sext32(t0)
-				mem64[stack + frame.l19] = t0
+				r_s3 := t0
 				// @loc types.hydro:4064
-				if t0 <s 152 then
-					t0 = 152
-					mem64[stack + frame.l19] = t0
+				if r_s3 <s 152 then
+					r_s3 = 152
 				end
 				// @loc types.hydro:4065
-				t0 = mem64[stack + frame.l18]
-				t1 = mem64[stack + frame.l19]
-				if t0 >s t1 then
-					t0 = mem64[stack + frame.l19]
-					mem64[stack + frame.l18] = t0
+				if r_s1 >s r_s3 then
+					r_s1 := r_s3
 				end
 				// @loc types.hydro:4067
 				// @loc types.hydro:4068
 				t0 := r_s0
 				t0 += 16
 				a0 := t0
-				a1 = mem64[stack + frame.l4]
-				a2 = mem64[stack + frame.l18]
+				a1 := r_s2
+				a2 := r_s1
 				a3 = mem64[stack + frame.l2]
 				t0 = mem64[stack + frame.l3]
 				if_abi win64_x64
@@ -19422,31 +19014,32 @@ struct MenuItem, layout=c
 				// @loc types.hydro:4069
 				addr_stack @t0, frame.l20
 				t0 = smem32[t0]
-				mem64[stack + frame.l21] = t0
+				r_s3 := t0
 				// @loc types.hydro:4070
 				addr_stack @t0, frame.l20
 				t0 = smem32[t0 + 4]
-				mem64[stack + frame.l22] = t0
+				r_s4 := t0
 				// @loc types.hydro:4072
-				a0 := r_s2
+				a0 = mem64[stack + frame.l0]
 				invoke dialog_is_sheet
 				t0 := r0
 				if t0 ~= 0 then
 					// @loc types.hydro:4073
-					t0 = mem64[r_s2]
+					t0 = mem64[stack + frame.l0]
+					t0 = mem64[t0]
 					mem64[stack + frame.e0] = t0
-					t0 = smem32[r_s2 + 48]
+					t0 = mem64[stack + frame.l0]
+					t0 = smem32[t0 + 48]
 					t1 = 636
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
-					r_s1 := t0
+					mem64[stack + frame.l23] = t0
 					// @loc types.hydro:4074
-					t0 := r_s1
 					t0 += 252
 					t0 = smem32[t0 + 4]
 					mem64[stack + frame.e0] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l23]
 					t0 += 252
 					t0 = smem32[t0 + 12]
 					t1 := t0
@@ -19455,29 +19048,24 @@ struct MenuItem, layout=c
 					t0 = sext32(t0)
 					mem64[stack + frame.l24] = t0
 					// @loc types.hydro:4075
-					t0 = mem64[stack + frame.l18]
-					if t0 <s 164 then
-						t0 = 164
-						mem64[stack + frame.l18] = t0
+					if r_s1 <s 164 then
+						r_s1 = 164
 					end
 					// @loc types.hydro:4076
 					t0 = mem64[stack + frame.l2]
-					t1 = mem64[stack + frame.l4]
-					t0 -= t1
+					t0 -= r_s2
 					t0 = sext32(t0)
 					t0 >>>= 1
-					mem64[stack + frame.l21] = t0
+					r_s3 := t0
 					// @loc types.hydro:4077
-					if t0 <s 8 then
-						t0 = 8
-						mem64[stack + frame.l21] = t0
+					if r_s3 <s 8 then
+						r_s3 = 8
 					end
 					// @loc types.hydro:4078
-					t0 = mem64[stack + frame.l24]
-					mem64[stack + frame.l22] = t0
+					r_s4 = mem64[stack + frame.l24]
 					// @loc types.hydro:4079
-					t1 = mem64[stack + frame.l18]
-					t0 += t1
+					t0 := r_s4
+					t0 += r_s1
 					t0 = sext32(t0)
 					mem64[stack + frame.e0] = t0
 					t0 = mem64[stack + frame.l3]
@@ -19490,15 +19078,13 @@ struct MenuItem, layout=c
 						t0 = mem64[stack + frame.l3]
 						t0 -= 8
 						t0 = sext32(t0)
-						t1 = mem64[stack + frame.l22]
-						t0 -= t1
+						t0 -= r_s4
 						t0 = sext32(t0)
 						mem64[stack + frame.l25] = t0
 						// @loc types.hydro:4081
 						if t0 >=s 140 then
 							// @loc types.hydro:4082
-							t0 = mem64[stack + frame.l25]
-							mem64[stack + frame.l18] = t0
+							r_s1 = mem64[stack + frame.l25]
 						end
 					end
 				end
@@ -19506,28 +19092,28 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 60
 				t1 := t0
-				t0 = mem64[stack + frame.l21]
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc types.hydro:4088
 				t0 := r_s0
 				t0 += 60
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l22]
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:4089
 				t0 := r_s0
 				t0 += 60
 				t0 += 8
 				t1 := t0
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:4090
 				t0 := r_s0
 				t0 += 60
 				t0 += 12
 				t1 := t0
-				t0 = mem64[stack + frame.l18]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4092
 				t0 = 30
@@ -19545,23 +19131,21 @@ struct MenuItem, layout=c
 				t0 = 88
 				mem64[stack + frame.l28] = t0
 				// @loc types.hydro:4096
-				t0 = mem64[stack + frame.l22]
-				t1 = mem64[stack + frame.l18]
-				t0 += t1
+				t0 := r_s4
+				t0 += r_s1
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.l26]
 				t0 -= t1
 				t0 = sext32(t0)
 				t0 -= 14
 				t0 = sext32(t0)
-				mem64[stack + frame.l29] = t0
+				r_s1 := t0
 				// @loc types.hydro:4097
 				t0 := r_s0
 				t0 += 92
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l21]
-				t1 = mem64[stack + frame.l4]
-				t0 += t1
+				t0 := r_s3
+				t0 += r_s2
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.l27]
 				t0 -= t1
@@ -19575,7 +19159,7 @@ struct MenuItem, layout=c
 				t0 += 92
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l29]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4099
 				t0 := r_s0
@@ -19610,7 +19194,7 @@ struct MenuItem, layout=c
 				t0 += 76
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l29]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4104
 				t0 := r_s0
@@ -20247,23 +19831,23 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local file_chooser_layout tree *Tree types.hydro 4214 1 1 0 8 7
+	// @hydro-local file_chooser_layout tree *Tree types.hydro 4214 0 0 8 8 3
 	// @hydro-local file_chooser_layout fc *OverlayFileChooser types.hydro 4215 1 0 0 8 6
-	// @hydro-local file_chooser_layout vw i32 types.hydro 4216 0 0 8 4 2
+	// @hydro-local file_chooser_layout vw i32 types.hydro 4216 1 3 0 4 6
 	// @hydro-local file_chooser_layout vh i32 types.hydro 4217 0 0 16 4 2
-	// @hydro-local file_chooser_layout cw i32 types.hydro 4221 0 0 24 4 2
-	// @hydro-local file_chooser_layout ch i32 types.hydro 4224 0 0 32 4 2
-	// @hydro-local file_chooser_layout cx i32 types.hydro 4228 0 0 40 4 2
-	// @hydro-local file_chooser_layout cy i32 types.hydro 4229 0 0 48 4 2
-	// @hydro-local file_chooser_layout hdr const*Node types.hydro 4234 1 1 0 8 6
-	// @hydro-local file_chooser_layout hdr_bot i32 types.hydro 4235 0 0 56 4 2
-	// @hydro-local file_chooser_layout avail_h i32 types.hydro 4236 0 0 64 4 2
-	// @hydro-local file_chooser_layout lh i32 types.hydro 4258 0 0 72 4 2
-	// @hydro-local file_chooser_layout btn_h i32 types.hydro 4263 0 0 80 4 2
-	// @hydro-local file_chooser_layout conf_w i32 types.hydro 4264 0 0 88 4 2
-	// @hydro-local file_chooser_layout canc_w i32 types.hydro 4265 0 0 96 4 2
-	// @hydro-local file_chooser_layout btn_y i32 types.hydro 4266 0 0 104 4 2
-	// @hydro-local file_chooser_layout iw i32 types.hydro 4280 0 0 112 4 2
+	// @hydro-local file_chooser_layout cw i32 types.hydro 4221 1 2 0 4 6
+	// @hydro-local file_chooser_layout ch i32 types.hydro 4224 1 1 0 4 6
+	// @hydro-local file_chooser_layout cx i32 types.hydro 4228 1 3 0 4 6
+	// @hydro-local file_chooser_layout cy i32 types.hydro 4229 1 4 0 4 6
+	// @hydro-local file_chooser_layout hdr const*Node types.hydro 4234 0 0 24 8 2
+	// @hydro-local file_chooser_layout hdr_bot i32 types.hydro 4235 0 0 32 4 2
+	// @hydro-local file_chooser_layout avail_h i32 types.hydro 4236 0 0 40 4 2
+	// @hydro-local file_chooser_layout lh i32 types.hydro 4258 0 0 48 4 2
+	// @hydro-local file_chooser_layout btn_h i32 types.hydro 4263 0 0 56 4 2
+	// @hydro-local file_chooser_layout conf_w i32 types.hydro 4264 0 0 64 4 2
+	// @hydro-local file_chooser_layout canc_w i32 types.hydro 4265 0 0 72 4 2
+	// @hydro-local file_chooser_layout btn_y i32 types.hydro 4266 1 1 0 4 6
+	// @hydro-local file_chooser_layout iw i32 types.hydro 4280 1 1 0 4 6
 	// @loc types.hydro:4214
 	align 4
 	file_chooser_layout:
@@ -20271,25 +19855,25 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1
-			frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64), align 16
-				r_s1 := a0
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l0: u64, l3: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64), align 16
+				mem64[stack + frame.l0] = a0
 				// @loc types.hydro:4215
-				t0 := r_s1
+				t0 := a0
 				t1 = 4312
 				t0 += t1
 				r_s0 := t0
 				// @loc types.hydro:4216
-				t0 = smem32[r_s1 + 108]
-				mem64[stack + frame.l2] = t0
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 108]
+				r_s3 := t0
 				// @loc types.hydro:4217
-				t0 = smem32[r_s1 + 112]
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 112]
 				mem64[stack + frame.l3] = t0
 				// @loc types.hydro:4218
-				t0 = mem64[stack + frame.l2]
-				if t0 <=s 0 then
-					t0 = 800
-					mem64[stack + frame.l2] = t0
+				if r_s3 <=s 0 then
+					r_s3 = 800
 				end
 				// @loc types.hydro:4219
 				t0 = mem64[stack + frame.l3]
@@ -20298,71 +19882,65 @@ struct MenuItem, layout=c
 					mem64[stack + frame.l3] = t0
 				end
 				// @loc types.hydro:4221
-				t0 = mem64[stack + frame.l2]
+				t0 := r_s3
 				t0 -= 40
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
+				r_s2 := t0
 				// @loc types.hydro:4222
-				if t0 >s 480 then
-					t0 = 480
-					mem64[stack + frame.l4] = t0
+				if r_s2 >s 480 then
+					r_s2 = 480
 				end
 				// @loc types.hydro:4223
-				t0 = mem64[stack + frame.l4]
-				if t0 <s 280 then
-					t0 = 280
-					mem64[stack + frame.l4] = t0
+				if r_s2 <s 280 then
+					r_s2 = 280
 				end
 				// @loc types.hydro:4224
 				t0 = mem64[stack + frame.l3]
 				t0 -= 40
 				t0 = sext32(t0)
-				mem64[stack + frame.l5] = t0
+				r_s1 := t0
 				// @loc types.hydro:4225
-				if t0 >s 360 then
-					t0 = 360
-					mem64[stack + frame.l5] = t0
+				if r_s1 >s 360 then
+					r_s1 = 360
 				end
 				// @loc types.hydro:4226
-				t0 = mem64[stack + frame.l5]
-				if t0 <s 220 then
-					t0 = 220
-					mem64[stack + frame.l5] = t0
+				if r_s1 <s 220 then
+					r_s1 = 220
 				end
 				// @loc types.hydro:4228
-				t0 = mem64[stack + frame.l2]
-				t1 = mem64[stack + frame.l4]
-				t0 -= t1
+				t0 := r_s3
+				t0 -= r_s2
 				t0 = sext32(t0)
 				t0 >>>= 1
-				mem64[stack + frame.l6] = t0
+				r_s3 := t0
 				// @loc types.hydro:4229
 				t0 = mem64[stack + frame.l3]
-				t1 = mem64[stack + frame.l5]
-				t0 -= t1
+				t0 -= r_s1
 				t0 = sext32(t0)
 				t0 >>>= 1
-				mem64[stack + frame.l7] = t0
+				r_s4 := t0
 				// @loc types.hydro:4230
-				t0 = mem64[stack + frame.l6]
-				if t0 <s 8 then
-					t0 = 8
-					mem64[stack + frame.l6] = t0
+				if r_s3 <s 8 then
+					r_s3 = 8
 				end
 				// @loc types.hydro:4231
-				t0 = mem64[stack + frame.l7]
-				if t0 <s 8 then
-					t0 = 8
-					mem64[stack + frame.l7] = t0
+				if r_s4 <s 8 then
+					r_s4 = 8
 				end
 				// @loc types.hydro:4233
-				t0 = smem32[r_s1 + 48]
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 48]
 				if t0 <s 0 then
 					goto .L391
 				end
-				t0 = smem32[r_s1 + 48]
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 48]
 				t0:32 := t0:32
-				t1 = mem32[r_s1 + 12]
+				mem64[stack + frame.e0] = t0
+				t0 = mem64[stack + frame.l0]
+				t0 = mem32[t0 + 12]
+				t1 := t0
+				t0 = mem64[stack + frame.e0]
 				if t0 <u t1 then
 					goto .L390
 				end
@@ -20370,9 +19948,11 @@ struct MenuItem, layout=c
 				t0 = 0
 				goto .L389
 				.L390:
-				t0 = mem64[r_s1]
+				t0 = mem64[stack + frame.l0]
+				t0 = mem64[t0]
 				mem64[stack + frame.e0] = t0
-				t0 = smem32[r_s1 + 48]
+				t0 = mem64[stack + frame.l0]
+				t0 = smem32[t0 + 48]
 				t1 = 636
 				t0 *= t1
 				t1 = mem64[stack + frame.e0]
@@ -20391,20 +19971,21 @@ struct MenuItem, layout=c
 				.L389:
 				if t0 ~= 0 then
 					// @loc types.hydro:4234
-					t0 = mem64[r_s1]
+					t0 = mem64[stack + frame.l0]
+					t0 = mem64[t0]
 					mem64[stack + frame.e0] = t0
-					t0 = smem32[r_s1 + 48]
+					t0 = mem64[stack + frame.l0]
+					t0 = smem32[t0 + 48]
 					t1 = 636
 					t0 *= t1
 					t1 = mem64[stack + frame.e0]
 					t0 += t1
-					r_s1 := t0
+					mem64[stack + frame.l8] = t0
 					// @loc types.hydro:4235
-					t0 := r_s1
 					t0 += 252
 					t0 = smem32[t0 + 4]
 					mem64[stack + frame.e0] = t0
-					t0 := r_s1
+					t0 = mem64[stack + frame.l8]
 					t0 += 252
 					t0 = smem32[t0 + 12]
 					t1 := t0
@@ -20423,49 +20004,46 @@ struct MenuItem, layout=c
 					// @loc types.hydro:4237
 					if t0 >=s 220 then
 						// @loc types.hydro:4238
-						t0 = mem64[stack + frame.l5]
-						t1 = mem64[stack + frame.l10]
-						if t0 >s t1 then
-							t0 = mem64[stack + frame.l10]
-							mem64[stack + frame.l5] = t0
+						t0 = mem64[stack + frame.l10]
+						if r_s1 >s t0 then
+							r_s1 = mem64[stack + frame.l10]
 						end
 						// @loc types.hydro:4239
-						t0 = mem64[stack + frame.l9]
-						mem64[stack + frame.l7] = t0
+						r_s4 = mem64[stack + frame.l9]
 					end
 				end
 				// @loc types.hydro:4243
 				t0 := r_s0
 				t0 += 40
 				t1 := t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s3
 				mem32[t1] = t0
 				// @loc types.hydro:4244
 				t0 := r_s0
 				t0 += 40
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l7]
+				t0 := r_s4
 				mem32[t1] = t0
 				// @loc types.hydro:4245
 				t0 := r_s0
 				t0 += 40
 				t0 += 8
 				t1 := t0
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:4246
 				t0 := r_s0
 				t0 += 40
 				t0 += 12
 				t1 := t0
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4249
 				t0 := r_s0
 				t0 += 56
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s3
 				t0 += 12
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
@@ -20475,7 +20053,7 @@ struct MenuItem, layout=c
 				t0 += 56
 				t0 += 4
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l7]
+				t0 := r_s4
 				t0 += 40
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
@@ -20498,7 +20076,7 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 72
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s3
 				t0 += 12
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
@@ -20508,7 +20086,7 @@ struct MenuItem, layout=c
 				t0 += 72
 				t0 += 4
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l7]
+				t0 := r_s4
 				t0 += 74
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
@@ -20518,13 +20096,13 @@ struct MenuItem, layout=c
 				t0 += 72
 				t0 += 8
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s2
 				t0 -= 24
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
 				mem32[t1] = t0
 				// @loc types.hydro:4258
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s1
 				t0 -= 74
 				t0 = sext32(t0)
 				t0 -= 56
@@ -20552,23 +20130,21 @@ struct MenuItem, layout=c
 				t0 = 76
 				mem64[stack + frame.l14] = t0
 				// @loc types.hydro:4266
-				t0 = mem64[stack + frame.l7]
-				t1 = mem64[stack + frame.l5]
-				t0 += t1
+				t0 := r_s4
+				t0 += r_s1
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.l12]
 				t0 -= t1
 				t0 = sext32(t0)
 				t0 -= 12
 				t0 = sext32(t0)
-				mem64[stack + frame.l15] = t0
+				r_s1 := t0
 				// @loc types.hydro:4268
 				t0 := r_s0
 				t0 += 120
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l6]
-				t1 = mem64[stack + frame.l4]
-				t0 += t1
+				t0 := r_s3
+				t0 += r_s2
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.l13]
 				t0 -= t1
@@ -20582,7 +20158,7 @@ struct MenuItem, layout=c
 				t0 += 120
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l15]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4270
 				t0 := r_s0
@@ -20617,7 +20193,7 @@ struct MenuItem, layout=c
 				t0 += 104
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l15]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4275
 				t0 := r_s0
@@ -20637,7 +20213,7 @@ struct MenuItem, layout=c
 				t0 := r_s0
 				t0 += 88
 				mem64[stack + frame.e0] = t0
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s3
 				t0 += 12
 				t0 = sext32(t0)
 				t1 = mem64[stack + frame.e0]
@@ -20647,7 +20223,7 @@ struct MenuItem, layout=c
 				t0 += 88
 				t0 += 4
 				t1 := t0
-				t0 = mem64[stack + frame.l15]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4280
 				t0 := r_s0
@@ -20663,18 +20239,17 @@ struct MenuItem, layout=c
 				t0 = mem64[stack + frame.e0]
 				t0 -= t1
 				t0 = sext32(t0)
-				mem64[stack + frame.l16] = t0
+				r_s1 := t0
 				// @loc types.hydro:4281
-				if t0 <s 60 then
-					t0 = 60
-					mem64[stack + frame.l16] = t0
+				if r_s1 <s 60 then
+					r_s1 = 60
 				end
 				// @loc types.hydro:4282
 				t0 := r_s0
 				t0 += 88
 				t0 += 8
 				t1 := t0
-				t0 = mem64[stack + frame.l16]
+				t0 := r_s1
 				mem32[t1] = t0
 				// @loc types.hydro:4283
 				t0 := r_s0
@@ -20689,7 +20264,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local file_chooser_visible_rows tree const*Tree types.hydro 4286 1 0 0 8 7
-	// @hydro-local file_chooser_visible_rows rows i32 types.hydro 4287 0 0 0 4 2
+	// @hydro-local file_chooser_visible_rows rows i32 types.hydro 4287 1 0 0 4 6
 	// @loc types.hydro:4286
 	align 4
 	file_chooser_visible_rows:
@@ -20698,7 +20273,7 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0
-			frame save abi.lr, abi.s0, locals(l1: u64), align 16
+			frame save abi.lr, abi.s0, align 16
 				r_s0 := a0
 				// @loc types.hydro:4287
 				t0 := r_s0
@@ -20712,15 +20287,13 @@ struct MenuItem, layout=c
 				invoke math.divide_signed_64
 				t0 := r0
 				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s0 := t0
 				// @loc types.hydro:4288
-				if t0 <s 1 then
-					t0 = 1
-					mem64[stack + frame.l1] = t0
+				if r_s0 <s 1 then
+					r_s0 = 1
 				end
 				// @loc types.hydro:4289
-				t0 = mem64[stack + frame.l1]
-				r0 := t0
+				r0 := r_s0
 				.L392:
 			end
 			ret
@@ -21110,7 +20683,6 @@ struct MenuItem, layout=c
 				.L411:
 				// @loc types.hydro:4354
 				t0 := r_s0
-				t0 = zext16(t0)
 				mem16[r_s1 + 4] = t0
 				.L401:
 				// @loc types.hydro:4357
@@ -21361,12 +20933,12 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local file_chooser_scroll tree *Tree types.hydro 4396 1 0 0 8 7
-	// @hydro-local file_chooser_scroll delta_rows i32 types.hydro 4396 0 0 8 4 3
-	// @hydro-local file_chooser_scroll fc *OverlayFileChooser types.hydro 4400 1 1 0 8 6
-	// @hydro-local file_chooser_scroll vis i32 types.hydro 4401 0 0 16 4 2
-	// @hydro-local file_chooser_scroll max_s i32 types.hydro 4402 0 0 24 4 2
-	// @hydro-local file_chooser_scroll ns i32 types.hydro 4404 0 0 32 4 2
+	// @hydro-local file_chooser_scroll tree *Tree types.hydro 4396 1 1 0 8 7
+	// @hydro-local file_chooser_scroll delta_rows i32 types.hydro 4396 1 0 0 4 7
+	// @hydro-local file_chooser_scroll fc *OverlayFileChooser types.hydro 4400 1 2 0 8 6
+	// @hydro-local file_chooser_scroll vis i32 types.hydro 4401 1 3 0 4 6
+	// @hydro-local file_chooser_scroll max_s i32 types.hydro 4402 1 3 0 4 6
+	// @hydro-local file_chooser_scroll ns i32 types.hydro 4404 1 0 0 4 6
 	// @loc types.hydro:4396
 	align 4
 	file_chooser_scroll:
@@ -21374,22 +20946,20 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1
-			frame save abi.lr, abi.s0, abi.s1, locals(e0: u64, l1: u64, l3: u64, l4: u64, l5: u64), align 16
-				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
+				r_s1 := a0
+				r_s0 := a1
+				r_s0 = sext32(r_s0)
 				// @loc types.hydro:4397
-				t0 := r_s0
+				t0 := r_s1
 				t1 = 4312
 				t0 += t1
 				t0 = mem8[t0]
 				if t0 == 0 then
 					goto .L417
 				end
-				t0 = mem64[stack + frame.l1]
-				if t0 ~= 0 then
+				if r_s0 ~= 0 then
 					goto .L416
 				end
 				.L417:
@@ -21397,12 +20967,12 @@ struct MenuItem, layout=c
 				goto .L415
 				.L416:
 				// @loc types.hydro:4400
-				t0 := r_s0
+				t0 := r_s1
 				t1 = 4312
 				t0 += t1
-				r_s1 := t0
+				r_s2 := t0
 				// @loc types.hydro:4401
-				t0 := r_s0
+				t0 := r_s1
 				t1 = 4312
 				t0 += t1
 				t0 += 72
@@ -21420,47 +20990,39 @@ struct MenuItem, layout=c
 				end
 				t0 = mem64[stack + frame.e0]
 				.L418:
-				mem64[stack + frame.l3] = t0
+				r_s3 := t0
 				// @loc types.hydro:4402
-				t0 = mem32[r_s1 + 12]
+				t0 = mem32[r_s2 + 12]
 				t0 = sext32(t0)
-				t1 = mem64[stack + frame.l3]
-				t0 -= t1
+				t0 -= r_s3
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
+				r_s3 := t0
 				// @loc types.hydro:4403
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l4] = t0
+				if r_s3 <s 0 then
+					r_s3 = 0
 				end
 				// @loc types.hydro:4404
-				t0 = smem32[r_s1 + 24]
-				t1 = mem64[stack + frame.l1]
-				t0 += t1
+				t0 = smem32[r_s2 + 24]
+				t0 += r_s0
 				t0 = sext32(t0)
-				mem64[stack + frame.l5] = t0
+				r_s0 := t0
 				// @loc types.hydro:4405
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l5] = t0
+				if r_s0 <s 0 then
+					r_s0 = 0
 				end
 				// @loc types.hydro:4406
-				t0 = mem64[stack + frame.l5]
-				t1 = mem64[stack + frame.l4]
-				if t0 >s t1 then
-					t0 = mem64[stack + frame.l4]
-					mem64[stack + frame.l5] = t0
+				if r_s0 >s r_s3 then
+					r_s0 := r_s3
 				end
 				// @loc types.hydro:4407
-				t0 = mem64[stack + frame.l5]
-				t1 = smem32[r_s1 + 24]
-				if t0 ~= t1 then
+				t0 = smem32[r_s2 + 24]
+				if r_s0 ~= t0 then
 					// @loc types.hydro:4408
-					t0 = mem64[stack + frame.l5]
-					mem32[r_s1 + 24] = t0
+					t0 := r_s0
+					mem32[r_s2 + 24] = t0
 					// @loc types.hydro:4409
 					t0 = 1
-					mem32[r_s0 + 200] = t0
+					mem32[r_s1 + 200] = t0
 				end
 				.L415:
 			end
@@ -21468,12 +21030,12 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local add_class_changed tree *Tree types.hydro 4413 1 3 0 8 7
-	// @hydro-local add_class_changed node_id i32 types.hydro 4413 0 0 16 4 3
+	// @hydro-local add_class_changed node_id i32 types.hydro 4413 1 4 0 4 7
 	// @hydro-local add_class_changed ptr const*u8 types.hydro 4413 1 1 0 8 7
 	// @hydro-local add_class_changed len u64 types.hydro 4413 1 0 0 8 7
 	// @hydro-local add_class_changed h u32 types.hydro 4420 1 2 0 4 6
 	// @hydro-local add_class_changed n *Node types.hydro 4421 1 1 0 8 6
-	// @hydro-local add_class_changed cnt u32 types.hydro 4422 1 4 0 4 6
+	// @hydro-local add_class_changed cnt u32 types.hydro 4422 0 0 16 4 2
 	// @hydro-local add_class_changed i u32 types.hydro 4423 1 0 0 4 4
 	// @loc types.hydro:4413
 	align 4
@@ -21483,20 +21045,17 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l1: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64, l6: u64), align 16
 				r_s3 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+				r_s4 := a1
+				r_s4 = sext32(r_s4)
 				r_s1 := a2
 				r_s0 := a3
 				// @loc types.hydro:4414
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s4 <s 0 then
 					goto .L421
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s4:32
 				t1 = mem32[r_s3 + 12]
 				if t0 <u t1 then
 					goto .L420
@@ -21528,17 +21087,17 @@ struct MenuItem, layout=c
 				r_s2 := t0
 				// @loc types.hydro:4421
 				a0 := r_s3
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s4
 				invoke node_ptr
 				t0 := r0
 				r_s1 := t0
 				// @loc types.hydro:4422
 				t0 = mem8[r_s1 + 27]
-				r_s4 := t0
+				mem64[stack + frame.l6] = t0
 				// @loc types.hydro:4423
 				t0 = 0
 				r_s0 := t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l6]
 				mem64[stack + frame.e0] = t0
 				.L422:
 				t1 = mem64[stack + frame.e0]
@@ -21568,7 +21127,8 @@ struct MenuItem, layout=c
 				goto .L422
 				.L424:
 				// @loc types.hydro:4428
-				if r_s4 >=u 8 then
+				t0 = mem64[stack + frame.l6]
+				if t0 >=u 8 then
 					// @loc types.hydro:4429
 					t0 = 15
 					mem64[stack + frame.e0] = t0
@@ -21581,7 +21141,7 @@ struct MenuItem, layout=c
 				t0 := r_s1
 				t0 += 36
 				mem64[stack + frame.e0] = t0
-				t0 := r_s4
+				t0 = mem64[stack + frame.l6]
 				t0 <<= 2
 				t1 = mem64[stack + frame.e0]
 				t0 += t1
@@ -21589,9 +21149,8 @@ struct MenuItem, layout=c
 				t0 := r_s2
 				mem32[t1] = t0
 				// @loc types.hydro:4432
-				t0 := r_s4
+				t0 = mem64[stack + frame.l6]
 				t0:32 += 1
-				t0 = zext8(t0)
 				mem8[r_s1 + 27] = t0
 				// @loc types.hydro:4433
 				t0 := r_s3
@@ -21602,7 +21161,7 @@ struct MenuItem, layout=c
 				mem8[t1] = t0
 				// @loc types.hydro:4434
 				a0 := r_s3
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s4
 				invoke mark_dirty
 				// @loc types.hydro:4435
 				t0 = 0
@@ -21616,11 +21175,11 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local add_class tree *Tree types.hydro 4438 1 0 0 8 7
-	// @hydro-local add_class node_id i32 types.hydro 4438 0 0 0 4 3
-	// @hydro-local add_class ptr const*u8 types.hydro 4438 1 1 0 8 7
-	// @hydro-local add_class len u64 types.hydro 4438 1 2 0 8 7
+	// @hydro-local add_class node_id i32 types.hydro 4438 1 1 0 4 7
+	// @hydro-local add_class ptr const*u8 types.hydro 4438 1 2 0 8 7
+	// @hydro-local add_class len u64 types.hydro 4438 1 3 0 8 7
 	// @hydro-local add_class err u32 types.hydro 4439 1 0 0 4 6
-	// @hydro-local add_class _ch bool types.hydro 4439 0 0 8 1 2
+	// @hydro-local add_class _ch bool types.hydro 4439 0 0 0 1 2
 	// @loc types.hydro:4438
 	align 4
 	add_class:
@@ -21628,19 +21187,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l1: u64, l5: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l5: u64), align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s1 := a2
-				r_s2 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s2 := a2
+				r_s3 := a3
 				// @loc types.hydro:4439
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
-				a2 := r_s1
-				a3 := r_s2
+				a1 := r_s1
+				a2 := r_s2
+				a3 := r_s3
 				invoke add_class_changed
 				t0:32 := r0:32
 				r_s0 := t0
@@ -21790,7 +21348,6 @@ struct MenuItem, layout=c
 					// @loc types.hydro:4461
 					t0 := r_s2
 					t0:32 -= 1
-					t0 = zext8(t0)
 					mem8[r_s1 + 27] = t0
 					// @loc types.hydro:4462
 					t0 := r_s4
@@ -21827,11 +21384,11 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local remove_class tree *Tree types.hydro 4470 1 0 0 8 7
-	// @hydro-local remove_class node_id i32 types.hydro 4470 0 0 0 4 3
-	// @hydro-local remove_class ptr const*u8 types.hydro 4470 1 1 0 8 7
-	// @hydro-local remove_class len u64 types.hydro 4470 1 2 0 8 7
+	// @hydro-local remove_class node_id i32 types.hydro 4470 1 1 0 4 7
+	// @hydro-local remove_class ptr const*u8 types.hydro 4470 1 2 0 8 7
+	// @hydro-local remove_class len u64 types.hydro 4470 1 3 0 8 7
 	// @hydro-local remove_class err u32 types.hydro 4471 1 0 0 4 6
-	// @hydro-local remove_class _ch bool types.hydro 4471 0 0 8 1 2
+	// @hydro-local remove_class _ch bool types.hydro 4471 0 0 0 1 2
 	// @loc types.hydro:4470
 	align 4
 	remove_class:
@@ -21839,19 +21396,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l1: u64, l5: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l5: u64), align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s1 := a2
-				r_s2 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s2 := a2
+				r_s3 := a3
 				// @loc types.hydro:4471
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
-				a2 := r_s1
-				a3 := r_s2
+				a1 := r_s1
+				a2 := r_s2
+				a3 := r_s3
 				invoke remove_class_changed
 				t0:32 := r0:32
 				r_s0 := t0
@@ -22031,11 +21587,11 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_checked tree *Tree types.hydro 4507 1 1 0 8 7
-	// @hydro-local set_checked node_id i32 types.hydro 4507 0 0 0 4 3
-	// @hydro-local set_checked checked u32 types.hydro 4507 1 2 0 4 7
+	// @hydro-local set_checked node_id i32 types.hydro 4507 1 2 0 4 7
+	// @hydro-local set_checked checked u32 types.hydro 4507 1 3 0 4 7
 	// @hydro-local set_checked n *Node types.hydro 4511 1 0 0 8 6
-	// @hydro-local set_checked old_sf u8 types.hydro 4512 1 3 0 1 6
-	// @hydro-local set_checked old_wf u16 types.hydro 4513 1 4 0 2 6
+	// @hydro-local set_checked old_sf u8 types.hydro 4512 1 4 0 1 6
+	// @hydro-local set_checked old_wf u16 types.hydro 4513 0 0 0 2 2
 	// @loc types.hydro:4507
 	align 4
 	set_checked:
@@ -22044,19 +21600,16 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64), align 16
 				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s2:32 := a2:32
+				r_s2 := a1
+				r_s2 = sext32(r_s2)
+				r_s3:32 := a2:32
 				// @loc types.hydro:4508
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					goto .L450
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s2:32
 				t1 = mem32[r_s1 + 12]
 				if t0 <u t1 then
 					goto .L449
@@ -22067,23 +21620,23 @@ struct MenuItem, layout=c
 				.L449:
 				// @loc types.hydro:4511
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
 				// @loc types.hydro:4512
 				t0 = mem8[r_s0 + 26]
-				r_s3 := t0
+				r_s4 := t0
 				// @loc types.hydro:4513
 				t0 = mem16[r_s0 + 28]
-				r_s4 := t0
+				mem64[stack + frame.l5] = t0
 				// @loc types.hydro:4514
 				t0 = mem16[r_s0 + 28]
 				t1 = 65534
 				t0 &= t1
 				mem16[r_s0 + 28] = t0
 				// @loc types.hydro:4515
-				if r_s2 ~= 0 then
+				if r_s3 ~= 0 then
 					// @loc types.hydro:4516
 					t0 = mem8[r_s0 + 26]
 					t1 = 8
@@ -22098,11 +21651,12 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:4520
 				t0 = mem8[r_s0 + 26]
-				if t0 ~= r_s3 then
+				if t0 ~= r_s4 then
 					goto .L452
 				end
 				t0 = mem16[r_s0 + 28]
-				if t0 == r_s4 then
+				t1 = mem64[stack + frame.l5]
+				if t0 == t1 then
 					goto .L451
 				end
 				.L452:
@@ -22115,7 +21669,7 @@ struct MenuItem, layout=c
 				mem8[t1] = t0
 				// @loc types.hydro:4522
 				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a1 := r_s2
 				invoke mark_dirty
 				.L451:
 				.L448:
@@ -22123,11 +21677,11 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local set_value tree *Tree types.hydro 4526 1 1 0 8 7
-	// @hydro-local set_value node_id i32 types.hydro 4526 0 0 0 4 3
-	// @hydro-local set_value val i32 types.hydro 4526 0 0 8 4 3
+	// @hydro-local set_value tree *Tree types.hydro 4526 1 3 0 8 7
+	// @hydro-local set_value node_id i32 types.hydro 4526 1 2 0 4 7
+	// @hydro-local set_value val i32 types.hydro 4526 1 1 0 4 7
 	// @hydro-local set_value n *Node types.hydro 4530 1 0 0 8 6
-	// @hydro-local set_value clamped i32 types.hydro 4531 0 0 16 4 2
+	// @hydro-local set_value clamped i32 types.hydro 4531 1 1 0 4 6
 	// @loc types.hydro:4526
 	align 4
 	set_value:
@@ -22135,23 +21689,19 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1
-			frame save abi.lr, abi.s0, abi.s1, locals(l1: u64, l2: u64, l4: u64), align 16
-				r_s1 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				t0 := a2
-				t0 = sext32(t0)
-				mem64[stack + frame.l2] = t0
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, align 16
+				r_s3 := a0
+				r_s2 := a1
+				r_s2 = sext32(r_s2)
+				r_s1 := a2
+				r_s1 = sext32(r_s1)
 				// @loc types.hydro:4527
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s2 <s 0 then
 					goto .L455
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
-				t1 = mem32[r_s1 + 12]
+				t0:32 := r_s2:32
+				t1 = mem32[r_s3 + 12]
 				if t0 <u t1 then
 					goto .L454
 				end
@@ -22160,14 +21710,12 @@ struct MenuItem, layout=c
 				goto .L453
 				.L454:
 				// @loc types.hydro:4530
-				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a0 := r_s3
+				a1 := r_s2
 				invoke node_ptr
 				t0 := r0
 				r_s0 := t0
 				// @loc types.hydro:4531
-				t0 = mem64[stack + frame.l2]
-				mem64[stack + frame.l4] = t0
 				// @loc types.hydro:4532
 				t0 = mem8[r_s0 + 24]
 				if t0 == 18 then
@@ -22179,20 +21727,18 @@ struct MenuItem, layout=c
 				end
 				.L457:
 				// @loc types.hydro:4533
-				t0 = mem64[stack + frame.l4]
-				t1 = smem32[r_s0 + 168]
-				if t0 <s t1 then
+				t0 = smem32[r_s0 + 168]
+				if r_s1 <s t0 then
 					// @loc types.hydro:4534
 					t0 = smem32[r_s0 + 168]
-					mem64[stack + frame.l4] = t0
+					r_s1 := t0
 				end
 				// @loc types.hydro:4536
-				t0 = mem64[stack + frame.l4]
-				t1 = smem32[r_s0 + 172]
-				if t0 >s t1 then
+				t0 = smem32[r_s0 + 172]
+				if r_s1 >s t0 then
 					// @loc types.hydro:4537
 					t0 = smem32[r_s0 + 172]
-					mem64[stack + frame.l4] = t0
+					r_s1 := t0
 				end
 				goto .L458
 				.L456:
@@ -22200,29 +21746,26 @@ struct MenuItem, layout=c
 				t0 = mem8[r_s0 + 24]
 				if t0 == 21 then
 					// @loc types.hydro:4540
-					t0 = mem64[stack + frame.l4]
-					if t0 <s 0 then
+					if r_s1 <s 0 then
 						// @loc types.hydro:4541
-						movi @t0, 18446744073709551615
-						mem64[stack + frame.l4] = t0
+						movi @r_s1, 18446744073709551615
 					else
 						// @loc types.hydro:4542
-						t0 = mem64[stack + frame.l4]
-						t1 = smem32[r_s0 + 172]
-						if t0 >s t1 then
+						t0 = smem32[r_s0 + 172]
+						if r_s1 >s t0 then
 							// @loc types.hydro:4543
 							t0 = smem32[r_s0 + 172]
-							mem64[stack + frame.l4] = t0
+							r_s1 := t0
 						end
 					end
 				end
 				.L458:
 				// @loc types.hydro:4546
-				t0 = mem64[stack + frame.l4]
+				t0 := r_s1
 				mem32[r_s0 + 180] = t0
 				// @loc types.hydro:4547
-				a0 := r_s1
-				a1 = mem64[stack + frame.l1]
+				a0 := r_s3
+				a1 := r_s2
 				invoke mark_dirty
 				.L453:
 			end
@@ -22230,9 +21773,9 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local set_active_child tree *Tree types.hydro 4550 1 0 0 8 7
-	// @hydro-local set_active_child stack_id i32 types.hydro 4550 0 0 0 4 3
-	// @hydro-local set_active_child child_id_ptr const*u8 types.hydro 4550 1 1 0 8 7
-	// @hydro-local set_active_child child_id_len u64 types.hydro 4550 1 2 0 8 7
+	// @hydro-local set_active_child stack_id i32 types.hydro 4550 1 1 0 4 7
+	// @hydro-local set_active_child child_id_ptr const*u8 types.hydro 4550 1 2 0 8 7
+	// @hydro-local set_active_child child_id_len u64 types.hydro 4550 1 3 0 8 7
 	// @hydro-local set_active_child err u32 types.hydro 4554 1 1 0 4 6
 	// @loc types.hydro:4550
 	align 4
@@ -22241,21 +21784,18 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l1: u64), align 16
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, align 16
 				r_s0 := a0
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
-				r_s1 := a2
-				r_s2 := a3
+				r_s1 := a1
+				r_s1 = sext32(r_s1)
+				r_s2 := a2
+				r_s3 := a3
 				// @loc types.hydro:4551
-				t0 = mem64[stack + frame.l1]
-				if t0 <s 0 then
+				if r_s1 <s 0 then
 					goto .L461
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s1:32
 				t1 = mem32[r_s0 + 12]
 				if t0 <u t1 then
 					goto .L460
@@ -22267,9 +21807,9 @@ struct MenuItem, layout=c
 				.L460:
 				// @loc types.hydro:4554
 				a0 := r_s0
-				a1 = mem64[stack + frame.l1]
-				a2 := r_s1
-				a3 := r_s2
+				a1 := r_s1
+				a2 := r_s2
+				a3 := r_s3
 				invoke set_text_value
 				t0:32 := r0:32
 				r_s1 := t0
@@ -22343,7 +21883,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local graph_find tree const*Tree types.hydro 4574 2 0 0 8 7
-	// @hydro-local graph_find node_id i32 types.hydro 4574 0 0 16 4 3
+	// @hydro-local graph_find node_id i32 types.hydro 4574 2 1 0 4 7
 	// @hydro-local graph_find i u32 types.hydro 4578 2 3 0 4 4
 	// @loc types.hydro:4574
 	align 4
@@ -22352,13 +21892,11 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-			frame locals(e0: u64, e1: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
+			frame locals(e0: u64, e1: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:4575
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					goto .L468
 				end
 				t0 = mem64[r_s5 + 9392]
@@ -22390,8 +21928,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:4580
 					t0 = mem64[r_s5 + 9392]
 					mem64[stack + frame.e1] = t0
@@ -22416,7 +21953,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local graph_acquire tree *Tree types.hydro 4586 2 0 0 8 7
-	// @hydro-local graph_acquire node_id i32 types.hydro 4586 0 0 16 4 3
+	// @hydro-local graph_acquire node_id i32 types.hydro 4586 2 1 0 4 7
 	// @hydro-local graph_acquire i u32 types.hydro 4590 2 3 0 4 4
 	// @hydro-local graph_acquire i u32 types.hydro 4595 2 2 0 4 4
 	// @hydro-local graph_acquire g *GraphData types.hydro 4597 2 3 0 8 6
@@ -22427,17 +21964,14 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame locals(e0: u64, e1: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			frame locals(e0: u64, e1: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:4587
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					goto .L474
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s6:32
 				t1 = mem32[r_s5 + 12]
 				if t0 >=u t1 then
 					goto .L474
@@ -22471,8 +22005,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:4592
 					t0 = mem64[r_s5 + 9392]
 					mem64[stack + frame.e1] = t0
@@ -22518,7 +22051,7 @@ struct MenuItem, layout=c
 					t0 += t1
 					r_s8 := t0
 					// @loc types.hydro:4598
-					t0 = mem64[stack + frame.l1]
+					t0 := r_s6
 					mem32[r_s8] = t0
 					// @loc types.hydro:4599
 					t0 = 0
@@ -22676,7 +22209,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local preview_find tree const*Tree types.hydro 4636 2 0 0 8 7
-	// @hydro-local preview_find node_id i32 types.hydro 4636 0 0 16 4 3
+	// @hydro-local preview_find node_id i32 types.hydro 4636 2 1 0 4 7
 	// @hydro-local preview_find i u32 types.hydro 4640 2 3 0 4 4
 	// @loc types.hydro:4636
 	align 4
@@ -22685,13 +22218,11 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s8 @ abi.arg3
-			frame locals(e0: u64, e1: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s8 @ abi.arg3
+			frame locals(e0: u64, e1: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:4637
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					goto .L484
 				end
 				t0 = mem64[r_s5 + 10400]
@@ -22723,8 +22254,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:4642
 					t0 = mem64[r_s5 + 10400]
 					mem64[stack + frame.e1] = t0
@@ -22749,7 +22279,7 @@ struct MenuItem, layout=c
 		end
 
 	// @hydro-local preview_acquire tree *Tree types.hydro 4648 2 0 0 8 7
-	// @hydro-local preview_acquire node_id i32 types.hydro 4648 0 0 16 4 3
+	// @hydro-local preview_acquire node_id i32 types.hydro 4648 2 1 0 4 7
 	// @hydro-local preview_acquire i u32 types.hydro 4652 2 3 0 4 4
 	// @hydro-local preview_acquire i u32 types.hydro 4657 2 2 0 4 4
 	// @hydro-local preview_acquire p *PreviewSpec types.hydro 4659 2 3 0 8 6
@@ -22760,17 +22290,14 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s7 @ abi.arg2, r_s8 @ abi.arg3
-			frame locals(e0: u64, e1: u64, l1: u64), align 16
-				t0 := a1
-				t0 = sext32(t0)
-				mem64[stack + frame.l1] = t0
+			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
+			frame locals(e0: u64, e1: u64), align 16
+				r_s6 = sext32(r_s6)
 				// @loc types.hydro:4649
-				if t0 <s 0 then
+				if r_s6 <s 0 then
 					goto .L490
 				end
-				t0 = mem64[stack + frame.l1]
-				t0:32 := t0:32
+				t0:32 := r_s6:32
 				t1 = mem32[r_s5 + 12]
 				if t0 >=u t1 then
 					goto .L490
@@ -22804,8 +22331,7 @@ struct MenuItem, layout=c
 				t1 = mem64[stack + frame.e1]
 				t0 += t1
 				t0 = smem32[t0]
-				t1 = mem64[stack + frame.l1]
-				if t0 == t1 then
+				if t0 == r_s6 then
 					// @loc types.hydro:4654
 					t0 = mem64[r_s5 + 10400]
 					mem64[stack + frame.e1] = t0
@@ -22851,7 +22377,7 @@ struct MenuItem, layout=c
 					t0 += t1
 					r_s8 := t0
 					// @loc types.hydro:4660
-					t0 = mem64[stack + frame.l1]
+					t0 := r_s6
 					mem32[r_s8] = t0
 					// @loc types.hydro:4661
 					t0 = 0
@@ -22988,7 +22514,7 @@ struct MenuItem, layout=c
 			ret
 		end
 
-	// @hydro-local clamp_clip_i16 v i32 types.hydro 4706 0 0 0 4 3
+	// @hydro-local clamp_clip_i16 v i32 types.hydro 4706 2 0 0 4 7
 	// @loc types.hydro:4706
 	align 4
 	clamp_clip_i16:
@@ -22996,38 +22522,34 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			frame locals(l0: u64), align 16
-				t0 := a0
-				t0 = sext32(t0)
-				mem64[stack + frame.l0] = t0
-				// @loc types.hydro:4707
-				if t0 <s 0 then
-					r0 = 0
-					goto .L497
-				end
-				// @loc types.hydro:4708
-				t0 = mem64[stack + frame.l0]
-				t1 = 32767
-				if t0 >s t1 then
-					r0 = 32767
-					goto .L497
-				end
-				// @loc types.hydro:4709
-				t0 = mem64[stack + frame.l0]
-				t0 = sext16(t0)
-				r0 := t0
-				.L497:
+			let r_s5 @ abi.arg0
+			r_s5 = sext32(r_s5)
+			// @loc types.hydro:4707
+			if r_s5 <s 0 then
+				r0 = 0
+				goto .L497
 			end
+			// @loc types.hydro:4708
+			t0 = 32767
+			if r_s5 >s t0 then
+				r0 = 32767
+				goto .L497
+			end
+			// @loc types.hydro:4709
+			t0 := r_s5
+			t0 = sext16(t0)
+			r0 := t0
+			.L497:
 			ret
 		end
 
 	// @hydro-local quad_batch_init batch *UiQuadBatch types.hydro 4712 2 0 0 8 7
 	// @hydro-local quad_batch_init buf *UiQuadInstance types.hydro 4712 2 1 0 8 7
-	// @hydro-local quad_batch_init cap u32 types.hydro 4712 2 2 0 4 7
-	// @hydro-local quad_batch_init vp_w i32 types.hydro 4712 0 0 0 4 3
-	// @hydro-local quad_batch_init vp_h i32 types.hydro 4712 0 0 8 4 3
-	// @hydro-local quad_batch_init w i32 types.hydro 4716 0 0 16 4 2
-	// @hydro-local quad_batch_init h i32 types.hydro 4717 0 0 24 4 2
+	// @hydro-local quad_batch_init cap u32 types.hydro 4712 1 0 0 4 7
+	// @hydro-local quad_batch_init vp_w i32 types.hydro 4712 2 3 0 4 7
+	// @hydro-local quad_batch_init vp_h i32 types.hydro 4712 1 1 0 4 7
+	// @hydro-local quad_batch_init w i32 types.hydro 4716 2 3 0 4 6
+	// @hydro-local quad_batch_init h i32 types.hydro 4717 2 2 0 4 6
 	// @loc types.hydro:4712
 	align 4
 	quad_batch_init:
@@ -23035,7 +22557,7 @@ struct MenuItem, layout=c
 			let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
-			let r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2
+			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s5 @ abi.arg0, r_s6 @ abi.arg1, r_s7 @ abi.arg2, r_s8 @ abi.arg3
 			if_abi win64_x64
 				mov @t0, [rsp + 40]
 			elseif_arch x86_64
@@ -23043,13 +22565,11 @@ struct MenuItem, layout=c
 			elseif_arch aarch64
 				mov @t0, x4
 			end
-			frame locals(l3: u64, l4: u64, l5: u64, l6: u64), align 16
+			frame save abi.s0, abi.s1, align 16
 				t0 = sext32(t0)
-				mem64[stack + frame.l4] = t0
-				r_s7:32 := a2:32
-				t0 := a3
-				t0 = sext32(t0)
-				mem64[stack + frame.l3] = t0
+				r_s1 := t0
+				r_s0:32 := a2:32
+				r_s8 = sext32(r_s8)
 				// @loc types.hydro:4713
 				t0 := r_s5
 				if t0 == 0 then
@@ -23057,22 +22577,15 @@ struct MenuItem, layout=c
 					goto .L498
 				end
 				// @loc types.hydro:4716
-				t0 = mem64[stack + frame.l3]
-				mem64[stack + frame.l5] = t0
 				// @loc types.hydro:4717
-				t0 = mem64[stack + frame.l4]
-				mem64[stack + frame.l6] = t0
+				r_s7 := r_s1
 				// @loc types.hydro:4718
-				t0 = mem64[stack + frame.l5]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l5] = t0
+				if r_s8 <s 0 then
+					r_s8 = 0
 				end
 				// @loc types.hydro:4719
-				t0 = mem64[stack + frame.l6]
-				if t0 <s 0 then
-					t0 = 0
-					mem64[stack + frame.l6] = t0
+				if r_s7 <s 0 then
+					r_s7 = 0
 				end
 				// @loc types.hydro:4720
 				t0 := r_s6
@@ -23085,7 +22598,7 @@ struct MenuItem, layout=c
 					mem32[r_s5 + 8] = t0
 				else
 					// @loc types.hydro:4724
-					t0 := r_s7
+					t0 := r_s0
 					mem32[r_s5 + 8] = t0
 				end
 				// @loc types.hydro:4726
@@ -23095,10 +22608,10 @@ struct MenuItem, layout=c
 				t0 = 0
 				mem32[r_s5 + 16] = t0
 				// @loc types.hydro:4728
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s8
 				mem32[r_s5 + 20] = t0
 				// @loc types.hydro:4729
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s7
 				mem32[r_s5 + 24] = t0
 				// @loc types.hydro:4730
 				t0 = 0
@@ -23107,10 +22620,10 @@ struct MenuItem, layout=c
 				t0 = 0
 				mem32[r_s5 + 32] = t0
 				// @loc types.hydro:4732
-				t0 = mem64[stack + frame.l5]
+				t0 := r_s8
 				mem32[r_s5 + 36] = t0
 				// @loc types.hydro:4733
-				t0 = mem64[stack + frame.l6]
+				t0 := r_s7
 				mem32[r_s5 + 40] = t0
 				// @loc types.hydro:4734
 				t0 = 0
@@ -23138,34 +22651,34 @@ struct MenuItem, layout=c
 	// @hydro-local quad_batch_push batch *UiQuadBatch types.hydro 4742 1 1 0 8 7
 	// @hydro-local quad_batch_push q const*UiQuadInstance types.hydro 4742 1 0 0 8 7
 	// @hydro-local quad_batch_push kind u32 types.hydro 4746 1 3 0 4 6
-	// @hydro-local quad_batch_push cx0 i64 types.hydro 4749 0 0 8 8 2
-	// @hydro-local quad_batch_push cy0 i64 types.hydro 4750 0 0 16 8 2
-	// @hydro-local quad_batch_push cx1 i64 types.hydro 4751 0 0 24 8 2
-	// @hydro-local quad_batch_push cy1 i64 types.hydro 4752 0 0 32 8 2
-	// @hydro-local quad_batch_push lx0 i64 types.hydro 4758 0 0 40 8 2
-	// @hydro-local quad_batch_push ly0 i64 types.hydro 4759 0 0 48 8 2
-	// @hydro-local quad_batch_push lx1 i64 types.hydro 4760 0 0 56 8 2
-	// @hydro-local quad_batch_push ly1 i64 types.hydro 4761 0 0 64 8 2
-	// @hydro-local quad_batch_push min_x i64 types.hydro 4762 0 0 72 8 2
-	// @hydro-local quad_batch_push max_x i64 types.hydro 4763 0 0 80 8 2
-	// @hydro-local quad_batch_push min_y i64 types.hydro 4765 0 0 88 8 2
-	// @hydro-local quad_batch_push max_y i64 types.hydro 4766 0 0 96 8 2
-	// @hydro-local quad_batch_push pad i64 types.hydro 4768 0 0 104 8 2
-	// @hydro-local quad_batch_push ox i64 types.hydro 4776 0 0 112 8 2
-	// @hydro-local quad_batch_push oy i64 types.hydro 4777 0 0 120 8 2
-	// @hydro-local quad_batch_push sp i64 types.hydro 4778 0 0 128 8 2
-	// @hydro-local quad_batch_push sx0 i64 types.hydro 4779 0 0 136 8 2
-	// @hydro-local quad_batch_push sy0 i64 types.hydro 4780 0 0 144 8 2
-	// @hydro-local quad_batch_push sx1 i64 types.hydro 4781 0 0 152 8 2
-	// @hydro-local quad_batch_push sy1 i64 types.hydro 4782 0 0 160 8 2
-	// @hydro-local quad_batch_push qx0 i64 types.hydro 4790 0 0 168 8 2
-	// @hydro-local quad_batch_push qy0 i64 types.hydro 4791 0 0 176 8 2
-	// @hydro-local quad_batch_push qx1 i64 types.hydro 4792 0 0 184 8 2
-	// @hydro-local quad_batch_push qy1 i64 types.hydro 4793 0 0 192 8 2
-	// @hydro-local quad_batch_push rpad i64 types.hydro 4795 0 0 200 8 2
+	// @hydro-local quad_batch_push cx0 i64 types.hydro 4749 1 2 0 8 6
+	// @hydro-local quad_batch_push cy0 i64 types.hydro 4750 1 4 0 8 6
+	// @hydro-local quad_batch_push cx1 i64 types.hydro 4751 0 0 8 8 2
+	// @hydro-local quad_batch_push cy1 i64 types.hydro 4752 0 0 16 8 2
+	// @hydro-local quad_batch_push lx0 i64 types.hydro 4758 0 0 24 8 2
+	// @hydro-local quad_batch_push ly0 i64 types.hydro 4759 0 0 32 8 2
+	// @hydro-local quad_batch_push lx1 i64 types.hydro 4760 0 0 40 8 2
+	// @hydro-local quad_batch_push ly1 i64 types.hydro 4761 0 0 48 8 2
+	// @hydro-local quad_batch_push min_x i64 types.hydro 4762 0 0 56 8 2
+	// @hydro-local quad_batch_push max_x i64 types.hydro 4763 0 0 64 8 2
+	// @hydro-local quad_batch_push min_y i64 types.hydro 4765 0 0 72 8 2
+	// @hydro-local quad_batch_push max_y i64 types.hydro 4766 0 0 80 8 2
+	// @hydro-local quad_batch_push pad i64 types.hydro 4768 0 0 88 8 2
+	// @hydro-local quad_batch_push ox i64 types.hydro 4776 0 0 96 8 2
+	// @hydro-local quad_batch_push oy i64 types.hydro 4777 0 0 104 8 2
+	// @hydro-local quad_batch_push sp i64 types.hydro 4778 0 0 112 8 2
+	// @hydro-local quad_batch_push sx0 i64 types.hydro 4779 0 0 120 8 2
+	// @hydro-local quad_batch_push sy0 i64 types.hydro 4780 0 0 128 8 2
+	// @hydro-local quad_batch_push sx1 i64 types.hydro 4781 0 0 136 8 2
+	// @hydro-local quad_batch_push sy1 i64 types.hydro 4782 0 0 144 8 2
+	// @hydro-local quad_batch_push qx0 i64 types.hydro 4790 0 0 152 8 2
+	// @hydro-local quad_batch_push qy0 i64 types.hydro 4791 0 0 160 8 2
+	// @hydro-local quad_batch_push qx1 i64 types.hydro 4792 0 0 168 8 2
+	// @hydro-local quad_batch_push qy1 i64 types.hydro 4793 0 0 176 8 2
+	// @hydro-local quad_batch_push rpad i64 types.hydro 4795 0 0 184 8 2
 	// @hydro-local quad_batch_push cnt u64 types.hydro 4813 1 2 0 8 6
 	// @hydro-local quad_batch_push cap u64 types.hydro 4814 1 4 0 8 6
-	// @hydro-local quad_batch_push open_clips u64 types.hydro 4815 0 0 208 8 2
+	// @hydro-local quad_batch_push open_clips u64 types.hydro 4815 0 0 192 8 2
 	// @hydro-local quad_batch_push idx u64 types.hydro 4833 1 2 0 8 6
 	// @hydro-local quad_batch_push dst *UiQuadInstance types.hydro 4834 1 2 0 8 6
 	// @loc types.hydro:4742
@@ -23176,7 +22689,7 @@ struct MenuItem, layout=c
 			let r0 @ abi.ret0, r1 @ abi.ret1
 			let t0 @ abi.t0, t1 @ abi.t1
 			let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l30: u64), align 16
+			frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l30: u64), align 16
 				r_s1 := a0
 				r_s0 := a1
 				// @loc types.hydro:4743
@@ -23205,10 +22718,10 @@ struct MenuItem, layout=c
 				end
 				// @loc types.hydro:4749
 				t0 = smem32[r_s1 + 28]
-				mem64[stack + frame.l3] = t0
+				r_s2 := t0
 				// @loc types.hydro:4750
 				t0 = smem32[r_s1 + 32]
-				mem64[stack + frame.l4] = t0
+				r_s4 := t0
 				// @loc types.hydro:4751
 				t0 = smem32[r_s1 + 36]
 				mem64[stack + frame.l5] = t0
@@ -23216,14 +22729,12 @@ struct MenuItem, layout=c
 				t0 = smem32[r_s1 + 40]
 				mem64[stack + frame.l6] = t0
 				// @loc types.hydro:4753
-				t0 = mem64[stack + frame.l3]
-				t1 = mem64[stack + frame.l5]
-				if t0 >=s t1 then
+				t0 = mem64[stack + frame.l5]
+				if r_s2 >=s t0 then
 					goto .L504
 				end
-				t0 = mem64[stack + frame.l4]
-				t1 = mem64[stack + frame.l6]
-				if t0 <s t1 then
+				t0 = mem64[stack + frame.l6]
+				if r_s4 <s t0 then
 					goto .L503
 				end
 				.L504:
@@ -23289,8 +22800,7 @@ struct MenuItem, layout=c
 					t0 = mem64[stack + frame.l12]
 					t1 = mem64[stack + frame.l15]
 					t0 += t1
-					t1 = mem64[stack + frame.l3]
-					if t0 <=s t1 then
+					if t0 <=s r_s2 then
 						goto .L506
 					end
 					t0 = mem64[stack + frame.l11]
@@ -23303,8 +22813,7 @@ struct MenuItem, layout=c
 					t0 = mem64[stack + frame.l14]
 					t1 = mem64[stack + frame.l15]
 					t0 += t1
-					t1 = mem64[stack + frame.l4]
-					if t0 <=s t1 then
+					if t0 <=s r_s4 then
 						goto .L506
 					end
 					t0 = mem64[stack + frame.l13]
@@ -23393,8 +22902,7 @@ struct MenuItem, layout=c
 						mem64[stack + frame.l22] = t0
 						// @loc types.hydro:4783
 						t0 = mem64[stack + frame.l21]
-						t1 = mem64[stack + frame.l3]
-						if t0 <=s t1 then
+						if t0 <=s r_s2 then
 							goto .L510
 						end
 						t0 = mem64[stack + frame.l19]
@@ -23403,8 +22911,7 @@ struct MenuItem, layout=c
 							goto .L510
 						end
 						t0 = mem64[stack + frame.l22]
-						t1 = mem64[stack + frame.l4]
-						if t0 <=s t1 then
+						if t0 <=s r_s4 then
 							goto .L510
 						end
 						t0 = mem64[stack + frame.l20]
@@ -23487,8 +22994,7 @@ struct MenuItem, layout=c
 						end
 						// @loc types.hydro:4801
 						t0 = mem64[stack + frame.l25]
-						t1 = mem64[stack + frame.l3]
-						if t0 <=s t1 then
+						if t0 <=s r_s2 then
 							goto .L514
 						end
 						t0 = mem64[stack + frame.l23]
@@ -23497,8 +23003,7 @@ struct MenuItem, layout=c
 							goto .L514
 						end
 						t0 = mem64[stack + frame.l26]
-						t1 = mem64[stack + frame.l4]
-						if t0 <=s t1 then
+						if t0 <=s r_s4 then
 							goto .L514
 						end
 						t0 = mem64[stack + frame.l24]
@@ -23832,10 +23337,10 @@ struct MenuItem, layout=c
 		byte "OK", 0
 	end
 	// @hydro-provenance v1
-	// @hydro-tool ver=0.1.0 commit=dev blake3=e704382df72e62efd6e573efeba5455a8dc8b244fb94ae854d05b5a91a1e6a95 target=portable
-	// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=d358561084facb012c5b62a966346d20eeab6e7919d6f054fcab70f6b210705c
+	// @hydro-tool ver=0.1.0 commit=dev blake3=3a58ef24e544f816dcc339a577226d3e2e6fd3e21d197f2b8363e88d816966e7 target=portable
+	// @hydro-input kind=asm path=std/compress/deflate.asm ver=1.0.0 blake3=26ea5f909f20e3e677f71f1ea241866b5f430a39b8ff0d39be0187d41c8c4fea
 	// @hydro-input kind=asm path=std/draw2d/blit.asm ver=1.0.0 blake3=cbf5daed9280c70fc330aae57eac0e9a13ecbfe72bfa61886c1f5ac7082f158e
-	// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=5a82bf84b14c900aecec743e46b8a9cf58a0318cb3b6fdd513a0432d87a2f337
+	// @hydro-input kind=asm path=std/mem_simd.asm ver=1.0.0 blake3=2106466fe1f81f4e590e7d8aef63834a4ce2239f931fb3f0ee6bd8d456ae5976
 	// @hydro-input kind=hydro path=types.hydro ver=0.0.0 blake3=b9ad38c7832cefa16448179a613b324e45f6b954dc402025aec0890caf0a29b6
 	// @hydro-input kind=asm path=user/lib/gfx/color.asm ver=0.0.0 blake3=8c1c1cbb85c101ab73bfa0b87293391f40f955ebdae12cf69acdd7c8d3857be6
 	// @hydro-input kind=asm path=user/lib/gfx/font.asm ver=0.0.0 blake3=f14f37a5b6281abfc9a396dd9c8c538a9d28da7a920f9337e58b8588c8a369e5

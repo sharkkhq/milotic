@@ -38,7 +38,7 @@ import "../desktop_preview.asm" as mprev
 import "../render.asm" as mren
 import "../milotic.asm" as milotic
 import "../c_api.asm" as capi
-import "../bifrost/milotic_shaders.asm" as msh
+import "std/bifrost/ui2d_shaders.asm" as uish
 import "../bifrost/renderer.asm" as bfren
 import "./bifrost_milotic_rt.asm" as rt
 
@@ -209,19 +209,19 @@ _start:
 
 if_gpu amd_rdna2
 align 256
-sh_vs: emit msh.milotic_ui_vs as amd_rdna2
+sh_vs: emit uish.ui2d_vs as amd_rdna2
 align 256
-sh_fs: emit msh.milotic_ui_fs as amd_rdna2
+sh_fs: emit uish.ui2d_fs as amd_rdna2
 elseif_gpu cpu_x64_avx2
 align 256
-sh_vs: emit msh.milotic_ui_vs as cpu_x64_avx2
+sh_vs: emit uish.ui2d_vs as cpu_x64_avx2
 align 256
-sh_fs: emit msh.milotic_ui_fs as cpu_x64_avx2
+sh_fs: emit uish.ui2d_fs as cpu_x64_avx2
 else
 align 256
-sh_vs: emit msh.milotic_ui_vs as cpu
+sh_vs: emit uish.ui2d_vs as cpu
 align 256
-sh_fs: emit msh.milotic_ui_fs as cpu
+sh_fs: emit uish.ui2d_fs as cpu
 end
 
 emit smem.text

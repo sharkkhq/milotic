@@ -1,6 +1,6 @@
 // bifrost/renderer.hydro — Milotic Bifrost Ergo 2D GPU/SIMD Renderer
 // Translates Milotic's `UiQuadInstance` batch directly onto Sapphire's `std/bifrost/ergo.asm`
-// (`std/bifrost/ui2d.asm` + `bifrost/milotic_shaders.hydro`), with lazy R8 `.glyf` glyph atlas
+// (`std/bifrost/ui2d.asm` + `std/bifrost/ui2d_shaders.asm`), with lazy R8 `.glyf` glyph atlas
 // caching, analytical SDF rounded boxes / gradients / hollow borders / Gaussian shadows,
 // hardware scissor stacks, and `<viewport-3d>` Ergo 3D composition hooks.
 // Zero libc, zero OS syscalls, zero hidden mutable globals, zero artificial caps.
@@ -418,35 +418,28 @@ region text
 		if a.h * 0.5 < max_r then max_r = a.h * 0.5 end
 		if max_r > 1023.0 then max_r = 1023.0 end
 		local prev_v: u32 = r.ui.vert_count
-		local rr: ui2d.UiRectRounded = {
+		local bd: ui2d.UiRectBorder = {
 			x         = a.x,
 			y         = a.y,
 			w         = a.w,
 			h         = a.h,
 			radius_px = clamp_rad(a.rad, max_r),
+			border_px = a.bw,
 			rgba      = argb_to_ui_rgba(a.col0),
+			_pad0     = 0,
 		}
-		local rc: i32 = ui2d.rect_rounded(&r.ui, &rr)
+		local rc: i32 = ui2d.rect_border(&r.ui, &bd)
 		if rc ~= bt.OK then return rc end
-		if r.ui.vert_count == prev_v + 4 then
+		if a.rad_packed ~= 0 and r.ui.vert_count == prev_v + 4 then
 			local vs: *ui2d.UiVertex = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
-			local bw_base: f32 = a.bw * 1024.0
-			if a.rad_packed ~= 0 then
-				vs[(prev_v + 0) as usize].param = bw_base + clamp_rad((a.rad_packed & 0xFF) as f32, max_r)
-				vs[(prev_v + 1) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 8) & 0xFF) as f32, max_r)
-				vs[(prev_v + 2) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 16) & 0xFF) as f32, max_r)
-				vs[(prev_v + 3) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 24) & 0xFF) as f32, max_r)
-				for k in 0 ..< 4 do
-					vs[(prev_v + (k as u32)) as usize].mode = MODE_BORDER
-				end
-			else
-				local encoded_param: f32 = bw_base + clamp_rad(a.rad, max_r)
-				for k in 0 ..< 4 do
-					local v: *ui2d.UiVertex = &vs[(prev_v + (k as u32)) as usize]
-					v.param = encoded_param
-					v.mode = MODE_BORDER
-				end
-			end
+			local bw_i: i32 = (a.bw + 0.5) as i32
+			if bw_i < 1 then bw_i = 1 end
+			if bw_i > 1023 then bw_i = 1023 end
+			local bw_base: f32 = (bw_i as f32) * 1024.0
+			vs[(prev_v + 0) as usize].param = bw_base + clamp_rad((a.rad_packed & 0xFF) as f32, max_r)
+			vs[(prev_v + 1) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 8) & 0xFF) as f32, max_r)
+			vs[(prev_v + 2) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 16) & 0xFF) as f32, max_r)
+			vs[(prev_v + 3) as usize].param = bw_base + clamp_rad(((a.rad_packed >> 24) & 0xFF) as f32, max_r)
 		end
 		return bt.OK
 	end
@@ -458,39 +451,15 @@ region text
 		local oy: i32 = ((q.aux >> 16) as u16) as i16 as i32
 		local blur: f32 = q.blur_px as f32
 		if blur < 1.0 then blur = 1.0 end
-		local pad: f32 = blur * 2.0
-
-		local bx: f32 = (q.dst_x + ox) as f32
-		local by: f32 = (q.dst_y + oy) as f32
-		local bw: f32 = q.dst_w as f32
-		local bh: f32 = q.dst_h as f32
-		local hw: f32 = bw * 0.5
-		local hh: f32 = bh * 0.5
-
-		local prev_v: u32 = r.ui.vert_count
-		local rr: ui2d.UiRectRounded = {
-			x         = bx - pad,
-			y         = by - pad,
-			w         = bw + pad * 2.0,
-			h         = bh + pad * 2.0,
-			radius_px = blur,
-			rgba      = argb_to_ui_rgba(q.color_argb),
+		local sh: ui2d.UiShadow = {
+			x       = (q.dst_x + ox) as f32,
+			y       = (q.dst_y + oy) as f32,
+			w       = q.dst_w as f32,
+			h       = q.dst_h as f32,
+			blur_px = blur,
+			rgba    = argb_to_ui_rgba(q.color_argb),
 		}
-		local rc: i32 = ui2d.rect_rounded(&r.ui, &rr)
-		if rc ~= bt.OK then return rc end
-		if r.ui.vert_count == prev_v + 4 then
-			local vs: *ui2d.UiVertex = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
-			// Keep expanded lx/ly from ui2d.rect_rounded ([-hw-pad .. +hw+pad]),
-			// set uv = inner box (hw, hh), param = blur, mode = MODE_SHADOW!
-			for k in 0 ..< 4 do
-				local v: *ui2d.UiVertex = &vs[(prev_v + (k as u32)) as usize]
-				v.u = hw
-				v.v = hh
-				v.param = blur
-				v.mode = MODE_SHADOW
-			end
-		end
-		return bt.OK
+		return ui2d.shadow(&r.ui, &sh)
 	end
 
 	function emit_line(r: *BifrostRenderer, q: *const mtypes.UiQuadInstance): i32

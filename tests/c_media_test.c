@@ -784,8 +784,10 @@ static void test_m8_tex1_and_mex1(void) {
     CHECK(milotic_image_scale(MILOTIC_SCALE_AUTO, &sd) == MILOTIC_MEDIA_OK, "m8 auto resample 4x4 -> 16x16");
     CHECK(milotic_image_scale(99u, &sd) == MILOTIC_MEDIA_ERR_UNSUPPORTED, "m8 unknown scale mode rejected");
 
-    /* 6. Corphish SPK scratch sizing check */
-    CHECK(milotic_spk_scratch(MILOTIC_SPK_COMP_CORPHISH, 65536u) >= 65536u + 294912u, "m8 spk corphish scratch");
+    /* 6. Corphish SPK scratch sizing check (chunk-scaled via std/storage/spk.asm::spk_read_scratch_bytes) */
+    CHECK(milotic_spk_scratch(MILOTIC_SPK_COMP_CORPHISH, 65536u) == 65536u + 163840u, "m8 spk corphish 64K scratch");
+    CHECK(milotic_spk_scratch(MILOTIC_SPK_COMP_CORPHISH, 131072u) == 131072u + 294912u, "m8 spk corphish 128K scratch");
+    CHECK(milotic_spk_scratch(MILOTIC_SPK_COMP_CORPHISH, 262144u) == 262144u + 557056u, "m8 spk corphish 256K scratch");
 
     free(mex_buf); free(comp_scr); free(b3_scr); free(tex_buf);
     report_suite("M8. Sapphire TEX1 (BC7+Zstd+BLAKE3), GPU Block Codecs, Image Scale & MEX1 3D Asset Container");

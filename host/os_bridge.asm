@@ -1,21 +1,9 @@
-// host/os_bridge.asm — Zero-Byte Hydro FFI Bridge for std/os/fs.asm DirWalker & W^X JIT Slab
-// Bridges the nominal struct identity between std/os/fs.asm's DirWalker/DirWalkEntry
-// and its platform impl modules (linux_fs / darwin_fs / win32_fs), plus cross-OS W^X
-// JIT slab callbacks wrapping std/os/vm.asm for Kahlua/Chai/Espresso runtimes.
+// host/os_bridge.asm — Cross-OS W^X JIT Slab Callback Bridge over std/os/vm.asm
+// Provides W^X JIT slab callbacks wrapping std/os/vm.asm for Kahlua/Chai/Espresso runtimes.
 
 module_version 1, 0, 0
 
-import "std/os/fs.asm" as osfs
 import "std/os/vm.asm" as osvm
-
-// hydro: function dir_walk_init(w: *osfs.DirWalker, root_path: *const u8, scratch: *u8, scratch_cap: usize, max_depth: usize): i64
-alias dir_walk_init  = osfs.dir_walk_init
-
-// hydro: function dir_walk_next(w: *osfs.DirWalker, out: *osfs.DirWalkEntry): i64
-alias dir_walk_next  = osfs.dir_walk_next
-
-// hydro: function dir_walk_close(w: *osfs.DirWalker)
-alias dir_walk_close = osfs.dir_walk_close
 
 // hydro: function jit_write_begin_addr(): u64
 contract jit_write_begin_addr

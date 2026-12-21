@@ -160,68 +160,6 @@ region text
         return px as u32
     end
 
-    // ---- Evdev Keycode -> USB HID Usage Page 0x07 ----
-
-    function evdev_to_hid(ev: i32): u32
-        if ev <= 0 then return 0 end
-        // Row 1: Esc, 1..0, -, =, Backspace, Tab
-        if ev == 1 then return mtypes.HID_ESC end
-        if ev >= 2 and ev <= 10 then return (0x1E + (ev - 2)) as u32 end
-        if ev == 11 then return 0x27 end
-        if ev == 12 then return 0x2D end
-        if ev == 13 then return 0x2E end
-        if ev == 14 then return mtypes.HID_BACKSPACE end
-        if ev == 15 then return mtypes.HID_TAB end
-        // QWERTY row
-        if ev == 16 then return 0x14 end // Q
-        if ev == 17 then return mtypes.HID_W end
-        if ev == 18 then return 0x08 end // E
-        if ev == 19 then return 0x15 end // R
-        if ev == 20 then return 0x17 end // T
-        if ev == 21 then return 0x1C end // Y
-        if ev == 22 then return 0x18 end // U
-        if ev == 23 then return 0x0C end // I
-        if ev == 24 then return 0x12 end // O
-        if ev == 25 then return 0x13 end // P
-        if ev == 28 then return mtypes.HID_ENTER end
-        // ASDF row
-        if ev == 30 then return mtypes.HID_A end
-        if ev == 31 then return 0x16 end // S
-        if ev == 32 then return 0x07 end // D
-        if ev == 33 then return 0x09 end // F
-        if ev == 34 then return 0x0A end // G
-        if ev == 35 then return 0x0B end // H
-        if ev == 36 then return 0x0D end // J
-        if ev == 37 then return 0x0E end // K
-        if ev == 38 then return 0x0F end // L
-        // ZXCV row
-        if ev == 44 then return mtypes.HID_Z end
-        if ev == 45 then return mtypes.HID_X end
-        if ev == 46 then return mtypes.HID_C end
-        if ev == 47 then return mtypes.HID_V end
-        if ev == 48 then return 0x05 end // B
-        if ev == 49 then return 0x11 end // N
-        if ev == 50 then return 0x10 end // M
-        if ev == 57 then return mtypes.HID_SPACE end
-        // F1..F10, F11, F12
-        if ev >= 59 and ev <= 68 then return (0x3A + (ev - 59)) as u32 end
-        if ev == 87 then return 0x44 end
-        if ev == 88 then return 0x45 end
-        // Keypad Enter
-        if ev == 96 then return mtypes.HID_ENTER end
-        // Navigation cluster
-        if ev == 102 then return mtypes.HID_HOME end
-        if ev == 103 then return mtypes.HID_UP end
-        if ev == 104 then return 0x4B end // PageUp
-        if ev == 105 then return mtypes.HID_LEFT end
-        if ev == 106 then return mtypes.HID_RIGHT end
-        if ev == 107 then return mtypes.HID_END end
-        if ev == 108 then return mtypes.HID_DOWN end
-        if ev == 109 then return 0x4E end // PageDown
-        if ev == 111 then return mtypes.HID_DELETE end
-        return 0
-    end
-
     // ---- Milotic Cursor ID (0..23) -> wabi.CURSOR_SHAPE_* (0..23) ----
 
     function milotic_cursor_to_wabi(cid: u32): u32
@@ -397,11 +335,11 @@ region text
         rt.path_z[n] = 0
 
         local walker: osfs.DirWalker
-        if osbridge.dir_walk_init(&walker, &rt.path_z[0], &rt.dir_scratch[0], 16384 as usize, 1 as usize) < 0 then
+        if osfs.dir_walk_init(&walker, &rt.path_z[0], &rt.dir_scratch[0], 16384 as usize, 1 as usize) < 0 then
             return
         end
         local ent: osfs.DirWalkEntry
-        while osbridge.dir_walk_next(&walker, &ent) > 0 do
+        while osfs.dir_walk_next(&walker, &ent) > 0 do
             if ent.path_ptr ~= 0 and ent.path_len > 0 then
                 // Extract basename after last '/' or '\\'
                 local p: *const u8 = ent.path_ptr as *const u8
@@ -421,7 +359,7 @@ region text
                 end
             end
         end
-        osbridge.dir_walk_close(&walker)
+        osfs.dir_walk_close(&walker)
     end
 
     // ---- Write Binary PPM (P6) for Deterministic --headless-ppm Verification ----
@@ -1148,7 +1086,7 @@ region text
                 elseif iev.kind == wabi.EV_POINTER_AXIS then
                     capi.milotic_scroll(ui, rt.last_x_pt, rt.last_y_pt, iev.b, iev.a)
                 elseif iev.kind == wabi.EV_KEY then
-                    local hid: u32 = evdev_to_hid(iev.a)
+                    local hid: u32 = oswin.evdev_to_hid(iev.a)
                     local mods: u32 = (iev.b as u32) & (~(2 as u32))
                     local is_down: u32 = 0
                     if (iev.flags & (wabi.EVF_PRESS | wabi.EVF_REPEAT)) ~= 0 then is_down = 1 end
