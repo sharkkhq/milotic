@@ -2035,6 +2035,10 @@ region text
                 return push_bool_result(vm_ptr, nargs, bv), true
             elseif sv.kind == 2 then
                 return push_int_result(vm_ptr, nargs, sv.number as i64), true
+            elseif sv.kind == signals.FIXED then
+                local bits: u64 = krt.rt_f64_div(krt.rt_i64_to_f64(sv.number as i64), 0x408F400000000000)
+                klua.kahlua_val_set_float(arg_slot_ptr(vm_ptr, nargs, 0), bits)
+                return 1, true
             elseif sv.kind == 3 then
                 local tp: *const u8 = sv.text
                 if (tp as u64) == 0 then
@@ -2712,9 +2716,12 @@ region text
                         ok_val = false
                     end
                 elseif tag == (klua.KAHLUA_TAG_FLOAT as u32) then
-                    local iv, ok_i = signals.checked_int(krt.rt_f64_to_i64(klua.kahlua_val_as_float(a1)))
-                    if ok_i then
-                        sv.kind = 2
+                    local scaled: u64 = krt.rt_f64_mul(klua.kahlua_val_as_float(a1), 0x408F400000000000)
+                    // Round to the nearest thousandth; ties go away from zero.
+                    local half: u64 = (scaled & 0x8000000000000000) | 0x3FE0000000000000
+                    local iv, ok_i = signals.checked_int(krt.rt_f64_to_i64(krt.rt_f64_add(scaled, half)))
+                    if ok_i and (scaled & 0x7FFFFFFFFFFFFFFF) <= 0x41E0000000000000 then
+                        sv.kind = signals.FIXED
                         sv.number = iv
                     else
                         ok_val = false

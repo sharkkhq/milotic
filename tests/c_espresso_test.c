@@ -435,6 +435,7 @@ static void test_ui_state_and_bind_text(void) {
     CHECK(tptr && tlen == 2 && memcmp(tptr, "41", 2) == 0, "espresso bind-text echoes integer state");
 
     CHECK(milotic_espresso_eval(ectx,
+        "if (!ui_state_set('fraction', -0.125) || ui_state_get('fraction') !== -0.125) throw new Error('fraction');\n"
         "ui_state_set('count', -7);\n"
         "if (ui_state_get('count') !== -7) throw new Error('neg');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
         "espresso ui_state negative int");

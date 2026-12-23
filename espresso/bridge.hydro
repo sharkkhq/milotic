@@ -6,6 +6,7 @@ module_version 1, 0, 0
 
 import "espresso/lib.asm" as espr
 import "espresso/core.asm" as ecore
+import "espresso/rt.asm" as ert
 import "espresso/str.asm" as estr
 import "espresso/obj.asm" as eobj
 import "../script/milotic_ext.asm" as mext
@@ -767,6 +768,8 @@ region text
 				return ecore.val_from_bool(false)
 			elseif sv.kind == 2 then
 				return ecore.val_from_i32(sv.number)
+			elseif sv.kind == 4 then
+				return ecore.val_from_f64_bits(ert.f64_div(ert.f64_from_i64(sv.number as i64), 0x408F400000000000))
 			elseif sv.kind == 3 then
 				local tp: *const u8 = sv.text
 				if (tp as u64) == 0 then
@@ -798,9 +801,17 @@ region text
 				if eobj.val_to_boolean(v) then sv.number = 1 else sv.number = 0 end
 			elseif ecore.val_is_number(v) then
 				local iv, ok_i = val_to_i32_checked(vm, v)
-				if ok_i then
+				if ok_i and (ecore.val_is_int32(v) or ert.f64_cmp_eq(v, ert.f64_from_i64(iv as i64))) then
 					sv.kind = 2
 					sv.number = iv
+				elseif ok_i then
+					local scaled: u64 = ert.f64_mul(v, 0x408F400000000000)
+					// Round to the nearest thousandth; ties go away from zero.
+					local half: u64 = (scaled & 0x8000000000000000) | 0x3FE0000000000000
+					local raw: i64 = ert.f64_to_i64(ert.f64_add(scaled, half))
+					ok_val = raw >= -2147483648 and raw <= 2147483647
+					sv.kind = 4
+					sv.number = raw as i32
 				else
 					ok_val = false
 				end

@@ -1,5 +1,5 @@
 // chai/bridge.hydro — Portable, Freestanding Milotic <-> Chai Python 3.12 UI Bridge
-// Registers and implements all 23 shared portable `ui_*` native functions (0x8001..0x8017)
+// Registers and implements shared portable `ui_*` native functions
 // on top of script/bridge_core.hydro's ScriptState. Zero libc, zero OS syscalls, zero globals.
 
 import "../types.hydro" as mtypes
@@ -13,7 +13,7 @@ import "chai/rt.asm" as crt
 region text
 
     // ========================================================================
-    // Native Registration (all 23 NAT_UI_* functions, names match Kahlua/Espresso)
+    // Native registration (names match Kahlua/Espresso)
     // ========================================================================
 
     export function register_ui_natives(vm_ptr: *u8)
@@ -852,6 +852,8 @@ region text
                 return ccore.val_from_bool(sv.number ~= 0)
             elseif sv.kind == 2 then
                 return ccore.val_from_i48(sv.number as i64)
+            elseif sv.kind == signals.FIXED then
+                return crt.f64_div(crt.f64_from_i64(sv.number as i64), 0x408F400000000000)
             elseif sv.kind == 3 then
                 local tp: *const u8 = sv.text
                 if (tp as u64) == 0 then
@@ -885,9 +887,12 @@ region text
                     ok = false
                 end
             elseif ccore.val_is_float(v) then
-                local iv, ok_i = signals.checked_int(crt.f64_to_i64(v))
-                if ok_i then
-                    sv.kind = 2
+                local scaled: u64 = crt.f64_mul(v, 0x408F400000000000)
+                // Round to the nearest thousandth; ties go away from zero.
+                local half: u64 = (scaled & 0x8000000000000000) | 0x3FE0000000000000
+                local iv, ok_i = signals.checked_int(crt.f64_to_i64(crt.f64_add(scaled, half)))
+                if ok_i and (scaled & 0x7FFFFFFFFFFFFFFF) <= 0x41E0000000000000 then
+                    sv.kind = signals.FIXED
                     sv.number = iv
                 else
                     ok = false

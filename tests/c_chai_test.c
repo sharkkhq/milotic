@@ -557,6 +557,7 @@ static void test_ui_state_and_bind_text(void) {
     CHECK(tptr && tlen == 2 && memcmp(tptr, "41", 2) == 0, "chai bind-text echoes integer state");
 
     CHECK(milotic_chai_eval(ctx,
+        "assert ui_state_set('fraction', -0.125) and ui_state_get('fraction') == -0.125\n"
         "ui_state_set('count', -7)\n"
         "assert ui_state_get('count') == -7\n", 0, 0) == MILOTIC_CHAI_OK, "chai ui_state negative int");
     milotic_chai_tick(ctx, 640, 400, 1020000000ULL);

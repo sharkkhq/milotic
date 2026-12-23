@@ -2388,6 +2388,15 @@ static void test_signals(void) {
           !milotic_state_get(ctx, "name", 0, &got) && got.kind == MILOTIC_UNSET, "fanout overflow leaves state untouched");
     value.len = 850;
     CHECK(!milotic_state_set(ctx, "name", 0, &value), "rejected write did not consume buffer space");
+    value.kind = MILOTIC_FIXED;
+    value.number = INT32_MIN;
+    CHECK(!milotic_state_set(ctx, "name", 0, &value), "signed thousandths");
+    text = milotic_get_text(ctx, 0, &len);
+    CHECK(text && len == 12 && !memcmp(text, "-2147483.648", 12), "minimum fixed value");
+    value.number = -50;
+    CHECK(!milotic_state_set(ctx, "name", 0, &value), "fixed fraction");
+    text = milotic_get_text(ctx, 0, &len);
+    CHECK(text && len == 5 && !memcmp(text, "-0.05", 5), "fraction preserves leading zero, trims trailing zero");
     CHECK(milotic_load_uiml(ctx, "<label bind=\"x\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX &&
           milotic_load_uiml(ctx, "<label bind-text=\"x + y\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX, "invalid bindings fail");
     free(arena);

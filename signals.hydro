@@ -6,6 +6,7 @@ export const UNSET: u32 = 0
 export const BOOL: u32 = 1
 export const INT: u32 = 2
 export const STRING: u32 = 3
+export const FIXED: u32 = 4
 
 export struct Value
     kind: u32
@@ -514,6 +515,31 @@ region text
         return types.OK
     end
 
+    function format_fixed(buf: *u8, num: i32): u64
+        local magnitude: i64 = num as i64
+        local pos: u64 = 0
+        if magnitude < 0 then
+            buf[0] = '-'
+            pos = 1
+            magnitude = -magnitude
+        end
+        local whole: i64 = math.divide_signed_64(magnitude, 1000)
+        pos += types.format_i32(&buf[pos], whole as i32)
+        local fraction: i64 = magnitude - whole * 1000
+        if fraction == 0 then return pos end
+        buf[pos] = '.'
+        pos += 1
+        local place: i64 = 100
+        while fraction > 0 do
+            local digit: i64 = math.divide_signed_64(fraction, place)
+            buf[pos] = '0' + (digit as u8)
+            pos += 1
+            fraction -= digit * place
+            place = math.divide_signed_64(place, 10)
+        end
+        return pos
+    end
+
     function update(tree: *types.Tree, s: *Signal, v: *const Value, source: i32): u32
         local ptr: *const u8 = ""
         local size: u64 = 0
@@ -522,6 +548,10 @@ region text
         if v.kind == STRING then
             size = v.len
             if size > 0 then ptr = v.text end
+        elseif v.kind == FIXED then
+            num = v.number
+            size = format_fixed(&buf[0], num)
+            ptr = &buf[0]
         elseif v.kind == INT then
             num = v.number
             size = types.format_i32(&buf[0], num)
@@ -550,7 +580,7 @@ region text
                 if b.prop ~= TEXT and v.kind ~= STRING and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
                 if (id ~= source or b.prop ~= ENTRY) and size > (b.data.cap as u64) then needed += size end
             elseif b.prop == NUMBER then
-                if v.kind ~= INT and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
+                if v.kind ~= INT and v.kind ~= UNSET and (v.kind ~= FIXED or types.node_const(tree, id).tag ~= types.Tag.ProgressBar) then return types.ERR_INVALID_ARG end
             else
                 if v.kind ~= BOOL and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
                 if b.prop == CLASS and num ~= 0 then
@@ -605,7 +635,7 @@ region text
 
     export function set(tree: *types.Tree, name: *const u8, len: u64, value: *const Value): u32
         if (tree as u64) == 0 or (value as u64) == 0 or not valid(name, len) then return types.ERR_INVALID_ARG end
-        if value.kind > STRING or (value.kind == BOOL and value.number ~= 0 and value.number ~= 1) then return types.ERR_INVALID_ARG end
+        if value.kind > FIXED or (value.kind == BOOL and value.number ~= 0 and value.number ~= 1) then return types.ERR_INVALID_ARG end
         if value.kind == STRING and value.len > 0 and (value.text as u64) == 0 then return types.ERR_INVALID_ARG end
         local key: u32 = lookup(tree, name, len)
         if tree.active_observer ~= 0 then

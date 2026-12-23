@@ -504,6 +504,7 @@ static void test_ui_state_and_bind_text(void) {
     CHECK(tptr && tlen == 2 && memcmp(tptr, "41", 2) == 0, "kahlua bind-text echoes integer state");
 
     CHECK(milotic_kahlua_eval(kctx,
+        "assert(ui_state_set('fraction', -0.125) and ui_state_get('fraction') == -0.125)\n"
         "ui_state_set('count', -7)\n"
         "assert(ui_state_get('count') == -7)\n", 0, 0) == MILOTIC_KAHLUA_OK, "kahlua ui_state negative int");
     milotic_kahlua_tick(kctx, 640, 400, 1020000000ULL);

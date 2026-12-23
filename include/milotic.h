@@ -672,7 +672,8 @@ MILOTIC_ABI uint32_t milotic_observe(milotic_ctx_t *ctx, const milotic_observer_
 MILOTIC_ABI int32_t milotic_begin_reaction(milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_end_reaction(milotic_ctx_t *ctx);
 
-enum { MILOTIC_UNSET, MILOTIC_BOOL, MILOTIC_INT, MILOTIC_STRING };
+/* MILOTIC_FIXED stores signed thousandths in number, matching progress fractions. */
+enum { MILOTIC_UNSET, MILOTIC_BOOL, MILOTIC_INT, MILOTIC_STRING, MILOTIC_FIXED };
 typedef struct milotic_value {
     uint32_t kind;
     int32_t number;

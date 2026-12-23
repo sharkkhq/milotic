@@ -54,7 +54,7 @@ Use `ui.event()` (Lua `ui:event()`) in a named callback to get a structured snap
 
 ## Document state
 
-After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count", 1)` in all three runtimes. A `<label bind-text="count"/>` updates without ID lookup. Use `milotic_state_get` / `milotic_state_set` with `milotic_value_t` for native contexts, or `signals.get` / `signals.set` on a Hydro tree. Use booleans, signed 32-bit integers, strings or unset. Check for `MILOTIC_EVENT_BINDING_ERROR` during input. Reloading replaces state.
+After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count", 1)` in all three runtimes. A `<label bind-text="count"/>` updates without ID lookup. Use `milotic_state_get` / `milotic_state_set` with `milotic_value_t` for native contexts, or `signals.get` / `signals.set` on a Hydro tree. Use booleans, signed 32-bit integers, fixed-point numbers (`MILOTIC_FIXED` stores signed thousandths), strings or unset. A value of `0.5` in a script maps to `500` for progress. Check for `MILOTIC_EVENT_BINDING_ERROR` during input. Reloading replaces state.
 
 Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", changed)` (Lua colon syntax). Check registration and pump results. Callbacks take no arguments; read dependencies with `ui_state_get`. A computation returns its result; a watcher performs side effects. Set inputs before pumping. Native hosts use `milotic_observe`, `milotic_begin_reaction` and `milotic_end_reaction`; see `tests/c_api_test.c`.
 
