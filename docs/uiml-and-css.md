@@ -177,10 +177,10 @@ compound      = ( tag | "*" ), { ".", ident }, [ "#", ident ], { ":", state }
               | ".", ident, { ".", ident }, [ "#", ident ], { ":", state }
               | "#", ident, { ":", state } ;
 state         = "hover" | "active" | "focus" | "checked" | "disabled"
-              | "backdrop" | "first" | "last" ;
+              | "backdrop" | "first-child" | "last-child" | "first" | "last" ;
 ```
 
-- **State Semantics:** `:hover`, `:active`, `:focus`, `:checked`, and `:disabled` come from node state flags; `:backdrop` is active across all nodes when the window is unfocused (`tree.backdrop != 0`); `:first` and `:last` match the first and last sibling under a parent.
+- **State Semantics:** `:hover`, `:active`, `:focus`, `:checked`, and `:disabled` come from node state flags; `:backdrop` is active across all nodes when the window is unfocused (`tree.backdrop != 0`); `:first-child` and `:last-child` (also `:first` and `:last`) match the first and last sibling under a parent.
 - **Explicitly Forbidden Selectors (`ERR_CSS_FORBIDDEN_SEL`):**
   - Descendant combinators (`a b`) and chained child combinators (`a > b > c`)
   - Sibling combinators (`+`, `~`)
@@ -194,7 +194,7 @@ state         = "hover" | "active" | "focus" | "checked" | "disabled"
 
 1. **Inheritance (Pre-Order):** Before applying tag defaults and matching rules, each child inherits `color`, `font-family`, `font-size`, `font-weight`, and `text-align` from its parent. (`text-overflow` is intentionally **not** inherited so wrapping containers do not force wrapping inside buttons or text entries.)
 2. **Tag Defaults:** Built-in layout defaults (e.g., `direction: row` on `<header-bar>`, `<split-pane>`, `<button>`, etc.; `display: grid` on `<grid>`; `overflow: scroll` on `<scroll-view>`; `shrink: 0` on leaf controls) apply before CSS rules.
-3. **Specificity & Sort Key:** Each compound adds `100` per `#id`, `10` per `.class`, `10` per `:state`, `1` per `tag`, and `0` for `*`. Direct-child rules sum both compounds' specificities. Matching rules (up to 64 per node) are applied in ascending `(specificity << 12) | rule_index` order so higher specificity and later source order win.
+3. **Specificity and source order:** Compare selectors by ID count, then class and state count, then tag count. `*` contributes nothing. Later ties win. The stylesheet compiles this order at load time and applies every matching rule.
 4. **Built-In `.hidden` Invariant:** Any node with class `hidden` resolves unconditionally to `display: none` after all rules apply.
 
 ---

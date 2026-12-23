@@ -975,7 +975,7 @@ region text
     end
 
     // Parse one compound selector: (tag | "*") { "." ident } [ "#" ident ] { ":" state }
-    function parse_compound(p: *CssParser, out: *types.SelectorCompound): (u16, bool)
+    function parse_compound(p: *CssParser, out: *types.SelectorCompound): (u64, bool)
         out.tag = 0
         out.class_count = 0
         out.state_mask = 0
@@ -985,7 +985,8 @@ region text
             out.class_hashes[i] = 0
         end
 
-        local spec: u16 = 0
+        // Three 21-bit counters: even a selector spanning MAX_CSS_BYTES cannot carry between fields.
+        local spec: u64 = 0
         local got_any: bool = false
 
         if p.pos < p.len then
@@ -1025,7 +1026,7 @@ region text
                 local cptr: *const u8 = &p.src[st]
                 out.class_hashes[out.class_count as u64] = types.hash_bytes(cptr, ln)
                 out.class_count += 1
-                spec += 10
+                spec += (1 as u64) << 21
                 got_any = true
             elseif c == '#' then
                 if out.has_id ~= 0 then
@@ -1041,7 +1042,7 @@ region text
                 local iptr: *const u8 = &p.src[st]
                 out.has_id = 1
                 out.id_hash = types.hash_bytes(iptr, ln)
-                spec += 100
+                spec += (1 as u64) << 42
                 got_any = true
             elseif c == ':' then
                 advance(p)
@@ -1073,15 +1074,15 @@ region text
                     out.state_mask |= types.STATE_DISABLED
                 elseif types.bytes_equal(sptr, ln, "backdrop", 8) then
                     out.state_mask |= types.STATE_BACKDROP
-                elseif types.bytes_equal(sptr, ln, "first", 5) then
+                elseif types.bytes_equal(sptr, ln, "first", 5) or types.bytes_equal(sptr, ln, "first-child", 11) then
                     out.state_mask |= types.STATE_FIRST
-                elseif types.bytes_equal(sptr, ln, "last", 4) then
+                elseif types.bytes_equal(sptr, ln, "last", 4) or types.bytes_equal(sptr, ln, "last-child", 10) then
                     out.state_mask |= types.STATE_LAST
                 else
                     p.err = types.ERR_CSS_FORBIDDEN_SEL
                     return 0, false
                 end
-                spec += 10
+                spec += (1 as u64) << 21
                 got_any = true
             elseif c == '[' or c == '+' or c == '~' then
                 // Explicitly forbidden attribute & sibling selectors
@@ -2001,6 +2002,19 @@ region text
             end
             return p.err
         end
+
+        // Index the source-ordered arena only after a successful parse. Equal keys stay in source order.
+        for i in saved_rules ..< sheet.rule_count do
+            local key: u64 = sheet.rules[i as u64].specificity
+            local j: u32 = i
+            while j > 0 do
+                local prev: u16 = sheet.rules[(j - 1) as u64].cascade_index
+                if sheet.rules[prev as u64].specificity <= key then break end
+                sheet.rules[j as u64].cascade_index = prev
+                j -= 1
+            end
+            sheet.rules[j as u64].cascade_index = i as u16
+        end
         return types.OK
     end
 
@@ -2345,7 +2359,6 @@ region text
 
         apply_tag_defaults(tree, n, theme)
 
-        // Collect all matching rules & sort by (specificity << 12) | rule_index
         local n_tag: u8 = n.tag as u8
         local n_states: u8 = node_effective_states(tree, n)
         local n_bloom: u16 = 0
@@ -2365,13 +2378,9 @@ region text
             p_tag = pnode.tag as u8
         end
 
-        local match_idx: [64]u32
-        local match_key: [64]u32
-        local match_cnt: u32 = 0
-        local rcnt: u32 = sheet.rule_count
-
-        for r in 0 ..< rcnt do
-            local rule: *const types.CssRule = &sheet.rules[r as u64]
+        for r in 0 ..< sheet.rule_count do
+            local ridx: u16 = sheet.rules[r as u64].cascade_index
+            local rule: *const types.CssRule = &sheet.rules[ridx as u64]
             if (rule.self_class_bloom & n_bloom) ~= rule.self_class_bloom then
                 continue
             end
@@ -2397,24 +2406,6 @@ region text
                     continue
                 end
             end
-            if match_cnt < 64 then
-                local key: u32 = ((rule.specificity as u32) << 12) | (r & 0x0FFF)
-                // Insertion sort keeps cascade order exact
-                local j: u32 = match_cnt
-                while j > 0 and match_key[(j - 1) as u64] > key do
-                    match_key[j as u64] = match_key[(j - 1) as u64]
-                    match_idx[j as u64] = match_idx[(j - 1) as u64]
-                    j -= 1
-                end
-                match_key[j as u64] = key
-                match_idx[j as u64] = r
-                match_cnt += 1
-            end
-        end
-
-        for m in 0 ..< match_cnt do
-            local ridx: u32 = match_idx[m as u64]
-            local rule: *const types.CssRule = &sheet.rules[ridx as u64]
             local dstart: u32 = rule.decl_start
             local dcnt: u32 = rule.decl_count as u32
             for k in 0 ..< dcnt do

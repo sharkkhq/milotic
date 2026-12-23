@@ -245,6 +245,22 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(milotic_find(ctx, "btn-save", 0) < 0 && milotic_find(ctx, "grandchild-row", 0) < 0,
           "UIML reload clears prior id index");
 
+    CHECK(milotic_load_uiml(ctx, "<window><box class=\"a\"><box id=\"item\" class=\"b\"/></box></window>", 0, &diag) == MILOTIC_OK,
+          "cascade fixture");
+    CHECK(milotic_load_css(ctx, "#item { width: 101pt; }", 0, &diag) == MILOTIC_OK, "initial ID rule");
+    for (int i = 0; i < 64; i++) {
+        CHECK(milotic_append_css(ctx, ".b { height: 10pt; }", 0, &diag) == MILOTIC_OK, "append matching rule");
+    }
+    CHECK(milotic_append_css(ctx, "#item { width: 113pt; } .b { height: 47pt; } "
+          ".a.a.a.a.a > .b.b.b.b:first-child:last-child { width: 12pt; height: 53pt; }", 0, &diag) == MILOTIC_OK,
+          "append late ID, tied class and eleven class/state terms");
+    CHECK(milotic_append_css(ctx, "#item { height: 99pt; } box + box {}", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL,
+          "failed append leaves the compiled cascade intact");
+    milotic_tick(ctx, 400, 240, 1000000000ULL);
+    milotic_rect_t item_rect;
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "item", 0), &item_rect) &&
+          item_rect.w == 113 && item_rect.h == 53, "all matches apply, IDs outrank any class count and later ties win");
+
     /* Strict refusal checks */
     CHECK(milotic_load_uiml(ctx, "<window><marquee>no</marquee></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
           "reject forbidden tag <marquee>");
