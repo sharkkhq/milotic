@@ -87,6 +87,7 @@ struct CssParser
     line:     u32
     col:      u32
     err:      u32
+    had_ws:   bool
     sheet:    *types.Stylesheet
 end
 
@@ -142,6 +143,7 @@ region text
     end
 
     function skip_ws_and_comments(p: *CssParser): bool
+        p.had_ws = false
         while p.pos < p.len do
             local b: u8 = p.src[p.pos]
             if b == 13 then
@@ -149,6 +151,7 @@ region text
                 return false
             end
             if is_ws(b) then
+                p.had_ws = true
                 advance(p)
                 continue
             end
@@ -1843,36 +1846,37 @@ region text
                 return false
             end
             local rule: *types.CssRule = &p.sheet.rules[p.sheet.rule_count as u64]
-            rule.has_parent = 0
-            rule.parent_tag = 0
+            rule.ancestor = 0
             rule.specificity = 0
             rule.decl_start = 0
             rule.decl_count = 0
             rule.self_class_bloom = 0
 
-            local c1: types.SelectorCompound
-            local s1, ok1 = parse_compound(p, &c1)
-            if not ok1 then return false end
-
-            if not skip_ws_and_comments(p) then return false end
-            if p.pos < p.len and p.src[p.pos] == '>' then
-                // Direct child combinator `parent > self`
-                advance(p)
+            while true do
+                local spec, ok = parse_compound(p, &rule.self_sel)
+                if not ok then return false end
+                rule.specificity += spec
                 if not skip_ws_and_comments(p) then return false end
-                local c2: types.SelectorCompound
-                local s2, ok2 = parse_compound(p, &c2)
-                if not ok2 then return false end
-                copy_compound(&rule.parent_sel, &c1)
-                copy_compound(&rule.self_sel, &c2)
-                rule.has_parent = 1
-                rule.parent_tag = c1.tag
-                rule.specificity = s1 + s2
-                if not skip_ws_and_comments(p) then return false end
-            else
-                copy_compound(&rule.self_sel, &c1)
-                rule.has_parent = 0
-                rule.parent_tag = 0
-                rule.specificity = s1
+                if p.pos >= p.len or p.src[p.pos] == ',' or p.src[p.pos] == '{' then break end
+                local direct: u8 = 0
+                if p.src[p.pos] == '>' then
+                    direct = 1
+                    advance(p)
+                    if not skip_ws_and_comments(p) then return false end
+                elseif not p.had_ws then
+                    p.err = types.ERR_CSS_FORBIDDEN_SEL
+                    return false
+                end
+                if p.sheet.step_count >= p.sheet.rule_cap then
+                    p.err = types.ERR_CSS_MAX_RULES
+                    return false
+                end
+                local step: *types.SelectorStep = &p.sheet.rules[p.sheet.step_count as u64].step
+                copy_compound(&step.selector, &rule.self_sel)
+                step.previous = rule.ancestor
+                step.direct = direct
+                p.sheet.step_count += 1
+                rule.ancestor = p.sheet.step_count as u16
             end
 
             local bloom: u16 = 0
@@ -1889,18 +1893,7 @@ region text
                 p.err = types.ERR_SYNTAX
                 return false
             end
-            local delim: u8 = p.src[p.pos]
-            if delim == ',' then
-                advance(p)
-                continue
-            elseif delim == '{' then
-                advance(p)
-                break
-            else
-                // Any whitespace-separated second compound (`a b`), chained `>`, `+`, `~` is forbidden!
-                p.err = types.ERR_CSS_FORBIDDEN_SEL
-                return false
-            end
+            if advance(p) == '{' then break end
         end
 
         local decl_start: u32 = p.sheet.decl_count
@@ -1947,11 +1940,14 @@ region text
             return types.ERR_BOM
         end
 
+        local saved_steps: u32 = sheet.step_count
         local saved_rules: u32 = sheet.rule_count
         local saved_decls: u32 = sheet.decl_count
         local saved_tracks: u32 = sheet.track_count
         local saved_tokens: u32 = sheet.token_count
         if overlay == 0 then
+            sheet.step_count = 0
+            saved_steps = 0
             sheet.rule_count = 0
             sheet.decl_count = 0
             sheet.track_count = 0
@@ -1991,6 +1987,7 @@ region text
         end
 
         if p.err ~= types.OK then
+            sheet.step_count = saved_steps
             sheet.rule_count = saved_rules
             sheet.decl_count = saved_decls
             sheet.track_count = saved_tracks
@@ -1999,6 +1996,7 @@ region text
                 out_diag.error_code = p.err
                 out_diag.line = p.line
                 out_diag.column = p.col
+                out_diag.detail = p.pos as u32
             end
             return p.err
         end
@@ -2061,6 +2059,36 @@ region text
         for i in 0 ..< ccnt do
             if not types.has_class_hash(n, sel.class_hashes[i as u64]) then
                 return false
+            end
+        end
+        return true
+    end
+
+    // Retry a whole direct-child run at the next ancestor, not just its failed leftmost term.
+    function match_ancestors(tree: *const types.Tree, sheet: *const types.Stylesheet, parent: i32, head: u16): bool
+        local candidate: i32 = parent
+        local run: u16 = head
+        while run ~= 0 do
+            if candidate < 0 then return false end
+            local cursor: i32 = candidate
+            local link: u16 = run
+            while true do
+                local step: *const types.SelectorStep = &sheet.rules[(link - 1) as u64].step
+                if cursor < 0 then return false end
+                local node: *const types.Node = types.node_const(tree, cursor)
+                if not match_compound(tree, node, &step.selector) then
+                    if sheet.rules[(run - 1) as u64].step.direct ~= 0 then return false end
+                    candidate = types.node_const(tree, candidate).parent
+                    break
+                end
+                cursor = node.parent
+                link = step.previous
+                if link == 0 then return true end
+                if sheet.rules[(link - 1) as u64].step.direct == 0 then
+                    candidate = cursor
+                    run = link
+                    break
+                end
             end
         end
         return true
@@ -2371,12 +2399,6 @@ region text
             end
             n_bloom |= class_bloom_bits(chash)
         end
-        local p_tag: u8 = 0
-        local pnode: *const types.Node = 0 as *const types.Node
-        if n.parent >= 0 then
-            pnode = types.node_const(tree, n.parent)
-            p_tag = pnode.tag as u8
-        end
 
         for r in 0 ..< sheet.rule_count do
             local ridx: u16 = sheet.rules[r as u64].cascade_index
@@ -2390,21 +2412,11 @@ region text
             if rule.self_sel.state_mask ~= 0 and (n_states & rule.self_sel.state_mask) ~= rule.self_sel.state_mask then
                 continue
             end
-            if rule.has_parent ~= 0 then
-                if n.parent < 0 then
-                    continue
-                end
-                if rule.parent_tag ~= 0 and rule.parent_tag ~= p_tag then
-                    continue
-                end
-            end
             if not match_compound(tree, n, &rule.self_sel) then
                 continue
             end
-            if rule.has_parent ~= 0 then
-                if not match_compound(tree, pnode, &rule.parent_sel) then
-                    continue
-                end
+            if rule.ancestor ~= 0 and not match_ancestors(tree, sheet, n.parent, rule.ancestor) then
+                continue
             end
             local dstart: u32 = rule.decl_start
             local dcnt: u32 = rule.decl_count as u32

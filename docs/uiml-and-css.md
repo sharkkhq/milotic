@@ -168,11 +168,11 @@ Only `@color` at-rules are permitted; all other `@` rules (`@media`, `@supports`
 
 ### 4.2 Finite Selector Grammar
 
-Only **single-compound** and **one-level direct-child (`>`)** selectors are permitted. Comma-separated selector lists share one compiled declaration range.
+Chain compounds with whitespace for descendants or `>` for direct children. For example, `.settings > .row label` matches any label inside a row that is an immediate child of `.settings`. Comma-separated selectors share one declaration range.
 
 ```ebnf
 selector_list = selector, { ws, ",", ws, selector } ;
-selector      = compound, [ ws, ">", ws, compound ] ;
+selector      = compound, { ( ws, ">", ws | whitespace ), compound } ;
 compound      = ( tag | "*" ), { ".", ident }, [ "#", ident ], { ":", state }
               | ".", ident, { ".", ident }, [ "#", ident ], { ":", state }
               | "#", ident, { ":", state } ;
@@ -182,7 +182,6 @@ state         = "hover" | "active" | "focus" | "checked" | "disabled"
 
 - **State Semantics:** `:hover`, `:active`, `:focus`, `:checked`, and `:disabled` come from node state flags; `:backdrop` is active across all nodes when the window is unfocused (`tree.backdrop != 0`); `:first-child` and `:last-child` (also `:first` and `:last`) match the first and last sibling under a parent.
 - **Explicitly Forbidden Selectors (`ERR_CSS_FORBIDDEN_SEL`):**
-  - Descendant combinators (`a b`) and chained child combinators (`a > b > c`)
   - Sibling combinators (`+`, `~`)
   - Attribute selectors (`[attr=...]`)
   - Multiple IDs in one compound (`#a#b`)
@@ -266,7 +265,7 @@ All limits are enforced before or during parsing and layout with zero hidden hea
 | `.css` source size | `128 KiB` | `MAX_CSS_BYTES` |
 | Live nodes per `Tree` | `4,096` | `MAX_NODES` |
 | Element nesting depth | `32` | `MAX_DEPTH` |
-| Compiled CSS rules per `Stylesheet` | `1,024` | `MAX_RULES` |
+| Compiled CSS rules and ancestor steps per `Stylesheet` | `1,024` each | `MAX_RULES` (each pool uses `max_rules`; each combinator consumes one step) |
 | Classes per node / selector compound | `8` | `MAX_CLASSES_PER_NODE` |
 | Attributes tracked per opening tag | `32` | `MAX_ATTRS_PER_TAG` |
 | Grid tracks per `grid-columns` | `16` | `MAX_GRID_TRACKS` |

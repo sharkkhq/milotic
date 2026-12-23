@@ -261,11 +261,28 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "item", 0), &item_rect) &&
           item_rect.w == 113 && item_rect.h == 53, "all matches apply, IDs outrank any class count and later ties win");
 
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"outer\" class=\"a\"><box class=\"b\"><box class=\"b\">"
+          "<box id=\"leaf\"/></box></box></box></window>", 0, &diag) == MILOTIC_OK, "ancestor fixture");
+    CHECK(milotic_load_css(ctx, "box { width: 120pt; height: 80pt; } .a > .b #leaf { width: 91pt; } "
+          "window > .a > .b > .b > #leaf { height: 33pt; } #outer > #leaf { width: 14pt; }", 0, &diag) == MILOTIC_OK,
+          "mixed child and descendant chains");
+    milotic_tick(ctx, 400, 240, 2000000000ULL);
+    int32_t leaf = milotic_find(ctx, "leaf", 0);
+    CHECK(milotic_get_node_rect(ctx, leaf, &item_rect) && item_rect.w == 91 && item_rect.h == 33,
+          "retry farther .b when nearest fails .a > .b; direct child cannot skip a level");
+    CHECK(milotic_remove_class(ctx, milotic_find(ctx, "outer", 0), "a", 0) == MILOTIC_OK, "remove ancestor class");
+    milotic_tick(ctx, 400, 240, 3000000000ULL);
+    CHECK(milotic_get_node_rect(ctx, leaf, &item_rect) && item_rect.w == 120 && item_rect.h == 80,
+          "ancestor class changes invalidate descendant matches");
+
+    CHECK(milotic_append_css(ctx, ".a/* comment */.b {}", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL,
+          "comments alone do not introduce a descendant combinator");
+
     /* Strict refusal checks */
     CHECK(milotic_load_uiml(ctx, "<window><marquee>no</marquee></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
           "reject forbidden tag <marquee>");
-    CHECK(milotic_append_css(ctx, "box label { color: #000; }", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL,
-          "reject descendant CSS selector");
+    CHECK(milotic_append_css(ctx, "box > > label { color: #000; }", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL,
+          "reject missing compound between combinators");
 
     free(arena);
     report_suite("C1. Zero-Malloc Footprint, Embedded Default CSS & Strict Diagnostics");
