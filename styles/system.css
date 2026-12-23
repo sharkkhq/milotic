@@ -306,24 +306,24 @@ button {
     shadow: 0pt 1pt 1pt @shadow-subtle;
     font-weight: medium;
     cursor: pointer;
-}
 
-button:hover {
-    background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom);
-    border: 1pt @border-strong;
-}
+    &:hover {
+        background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom);
+        border: 1pt @border-strong;
+    }
 
-button:active {
-    background: @button-active-bg;
-    border: 1pt @border-strong;
-    inner-highlight: 1pt @entry-inset-shadow;
-    shadow: 0pt 1pt 0pt @catch-light;
-}
+    &:active {
+        background: @button-active-bg;
+        border: 1pt @border-strong;
+        inner-highlight: 1pt @entry-inset-shadow;
+        shadow: 0pt 1pt 0pt @catch-light;
+    }
 
-button:disabled {
-    opacity: 0.45;
-    shadow: none;
-    cursor: default;
+    &:disabled {
+        opacity: 0.45;
+        shadow: none;
+        cursor: default;
+    }
 }
 
 button.flat {
@@ -332,16 +332,16 @@ button.flat {
     inner-highlight: none;
     shadow: none;
     padding: 4pt 8pt;
-}
 
-button.flat:hover {
-    background: @hover-tint;
-    border: none;
-}
+    &:hover {
+        background: @hover-tint;
+        border: none;
+    }
 
-button.flat:active {
-    background: @active-tint;
-    border: none;
+    &:active {
+        background: @active-tint;
+        border: none;
+    }
 }
 
 button.icon-btn {
@@ -359,29 +359,29 @@ button.suggested, button.suggested-action {
     border: 1pt @accent-border;
     inner-highlight: 1pt @fill-highlight;
     font-weight: semibold;
-}
 
-button.suggested:hover, button.suggested-action:hover {
-    background: linear-gradient(vertical, @suggested-hover-top, @suggested-hover-bottom);
-    color: @accent-on-fill;
-    border: 1pt @accent-border;
-    inner-highlight: 1pt @fill-highlight;
-}
+    &:hover {
+        background: linear-gradient(vertical, @suggested-hover-top, @suggested-hover-bottom);
+        color: @accent-on-fill;
+        border: 1pt @accent-border;
+        inner-highlight: 1pt @fill-highlight;
+    }
 
-button.suggested:active, button.suggested-action:active {
-    background: @accent-700;
-    color: @accent-on-fill;
-    border: 1pt @accent-border;
-    inner-highlight: 1pt @entry-inset-shadow;
-    shadow: 0pt 1pt 0pt @catch-light;
-}
+    &:active {
+        background: @accent-700;
+        color: @accent-on-fill;
+        border: 1pt @accent-border;
+        inner-highlight: 1pt @entry-inset-shadow;
+        shadow: 0pt 1pt 0pt @catch-light;
+    }
 
-button.suggested:backdrop, button.suggested-action:backdrop {
-    background: @button-bg-bottom;
-    color: @text-backdrop;
-    border: 1pt @border-subtle;
-    inner-highlight: none;
-    shadow: none;
+    &:backdrop {
+        background: @button-bg-bottom;
+        color: @text-backdrop;
+        border: 1pt @border-subtle;
+        inner-highlight: none;
+        shadow: none;
+    }
 }
 
 /* Destructive action: clean Ruby vertical sheen + soft translucent border */
@@ -391,29 +391,29 @@ button.destructive, button.destructive-action {
     border: 1pt @destructive-border;
     inner-highlight: 1pt @fill-highlight;
     font-weight: semibold;
-}
 
-button.destructive:hover, button.destructive-action:hover {
-    background: linear-gradient(vertical, @destructive-hover-top, @destructive-hover-bottom);
-    color: #FFFFFF;
-    border: 1pt @destructive-border;
-    inner-highlight: 1pt @fill-highlight;
-}
+    &:hover {
+        background: linear-gradient(vertical, @destructive-hover-top, @destructive-hover-bottom);
+        color: #FFFFFF;
+        border: 1pt @destructive-border;
+        inner-highlight: 1pt @fill-highlight;
+    }
 
-button.destructive:active, button.destructive-action:active {
-    background: @destructive-700;
-    color: #FFFFFF;
-    border: 1pt @destructive-border;
-    inner-highlight: 1pt @entry-inset-shadow;
-    shadow: 0pt 1pt 0pt @catch-light;
-}
+    &:active {
+        background: @destructive-700;
+        color: #FFFFFF;
+        border: 1pt @destructive-border;
+        inner-highlight: 1pt @entry-inset-shadow;
+        shadow: 0pt 1pt 0pt @catch-light;
+    }
 
-button.destructive:backdrop, button.destructive-action:backdrop {
-    background: @button-bg-bottom;
-    color: @text-backdrop;
-    border: 1pt @border-subtle;
-    inner-highlight: none;
-    shadow: none;
+    &:backdrop {
+        background: @button-bg-bottom;
+        color: @text-backdrop;
+        border: 1pt @border-subtle;
+        inner-highlight: none;
+        shadow: none;
+    }
 }
 
 /* Linked segmented button groups */
@@ -421,36 +421,36 @@ button.destructive:backdrop, button.destructive-action:backdrop {
     display: flex;
     direction: row;
     gap: 0pt;
-}
 
-.linked > button {
-    border-radius: 0pt;
-}
+    > button {
+        border-radius: 0pt;
 
-.linked > button:first {
-    border-radius: 5pt 0pt 0pt 5pt;
-}
+        &:first-child {
+            border-radius: 5pt 0pt 0pt 5pt;
+        }
 
-.linked > button:last {
-    border-radius: 0pt 5pt 5pt 0pt;
-}
+        &:last-child {
+            border-radius: 0pt 5pt 5pt 0pt;
+        }
 
-.linked > button:first:last {
-    border-radius: 5pt;
-}
+        &:first-child:last-child {
+            border-radius: 5pt;
+        }
 
-.linked > button:checked {
-    background: @accent-bg;
-    color: @accent-text;
-    border: 1pt @accent-border;
-    inner-highlight: none;
-    shadow: none;
-}
+        &:checked {
+            background: @accent-bg;
+            color: @accent-text;
+            border: 1pt @accent-border;
+            inner-highlight: none;
+            shadow: none;
+        }
 
-.linked > button:checked:backdrop {
-    background: @hover-tint;
-    color: @text-backdrop;
-    border: 1pt @border-subtle;
+        &:checked:backdrop {
+            background: @hover-tint;
+            color: @text-backdrop;
+            border: 1pt @border-subtle;
+        }
+    }
 }
 
 /* Pantheon BackButton */
