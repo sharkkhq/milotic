@@ -59,7 +59,7 @@ Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, 
 | Attribute | Values & Behavior |
 | :--- | :--- |
 | `id` | Optional, case-sensitive document identifier. A duplicate reports `MILOTIC_ERR_DUPLICATE_ID` at the second attribute. A failed `milotic_set_id` preserves the old ID; clearing it or removing the node releases the name. |
-| `class` | Space-separated list of up to `8` CSS class names (`ERR_MAX_CLASSES` if exceeded) |
+| `class` | Whitespace-separated, case-sensitive set of CSS class names. Order is irrelevant and repeated names count once. |
 | `disabled` | `"true"` sets `:disabled` state |
 | `slot` | `"start"` \| `"center"` \| `"end"` (HeaderBar child placement) |
 | `tooltip` | Hover tooltip text string |
@@ -122,7 +122,7 @@ Use `<main>` for primary content, `<nav>` for navigation, `<section>` for a rela
 
 ## 4. Scoped CSS v1 (`.css`) — Tokens, Selectors & Cascade
 
-Stylesheets are compiled once at load time into a **flat, integer-indexed rule and declaration table** (`Stylesheet`). Per-frame resolution performs zero string matching (using FNV-1a hashes, 16-bit class bloom filters, and tag/state bitmasks).
+Stylesheets are compiled once at load time into a **flat, integer-indexed rule and declaration table** (`Stylesheet`). Tag/state masks, FNV-1a hashes and class bloom filters reject candidates quickly. ID and class matches compare the exact stored bytes, so hash collisions do not alias names. Nested selectors share immutable class lists with their parents.
 
 - **Encoding:** UTF-8 without BOM (`ERR_BOM`) and without bare CR (`ERR_BARE_CR`).
 - **Comments:** `/* ... */` block comments (unterminated comments fail with `ERR_SYNTAX`).
@@ -289,7 +289,8 @@ All limits are enforced before or during parsing and layout with zero hidden hea
 | Live nodes per `Tree` | `4,096` | `MAX_NODES` |
 | Element nesting depth | `32` | `MAX_DEPTH` |
 | Compiled CSS rules and ancestor steps per `Stylesheet` | `1,024` each | `MAX_RULES` (each pool uses `max_rules`; each combinator consumes one step) |
-| Classes per node / selector compound | `8` | `MAX_CLASSES_PER_NODE` |
+| Node class lists and indexes | Shared document string arena | `string_arena_cap`; exhaustion returns `MILOTIC_ERR_OUT_OF_STRINGS` |
+| Selector ID and class names | Shared rule arena | `max_rules` times 56 bytes for names and links; exhaustion returns `MILOTIC_ERR_CSS_NAMES` |
 | Attributes tracked per opening tag | `32` | `MAX_ATTRS_PER_TAG` |
 | Grid tracks per `grid-columns` | `16` | `MAX_GRID_TRACKS` |
 | Stacked shadow layers per node | `2` | `MAX_SHADOWS` |

@@ -31,6 +31,6 @@ Load `milotic_load_default_css` then `milotic_append_css` to keep the system the
 
 ## Trace a missing style
 
-Check the class and ancestor chain, current state, then specificity and source order. Compare ID counts first, then classes and states, then tags; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.
+IDs and classes match exact case-sensitive names. Compound class selectors have no fixed class count; `MILOTIC_ERR_CSS_NAMES` means the shared selector name pool is full (increase `max_rules`). Check the class and ancestor chain, current state, then specificity and source order. Compare ID counts first, then classes and states, then tags; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.
 
 Consult `docs/uiml-and-css.md` sections 4-5, then `css.hydro` (`parse_compound`, `lookup_prop`, `resolve_node`) for current support. For geometry, inspect `layout.hydro` and read `milotic_get_node_rect` after a tick. Exercise actual app CSS in light and dark modes and at narrow widths. For engine changes add a focused case in `tests/c_api_test.c` and run `make test`.

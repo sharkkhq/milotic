@@ -985,14 +985,32 @@ region text
         return true
     end
 
+    // One-based offsets keep shared parent lists immutable when extending nested selectors.
+    function push_name(p: *CssParser, ptr: *const u8, len: u64, previous: u32, hash: u32): u32
+        local sheet: *types.Stylesheet = p.sheet
+        local off: u32 = (sheet.name_used + 3) & (~(3 as u32))
+        local start: u64 = (off as u64) + (sizeof(types.SelectorName) as u64)
+        if start + len > (sheet.name_cap as u64) then
+            p.err = types.ERR_CSS_NAMES
+            return 0
+        end
+        local entry: *types.SelectorName = (&sheet.names[off as u64]) as *types.SelectorName
+        entry.previous = previous
+        entry.hash = hash
+        entry.len = len as u32
+        for i in 0 ..< len do sheet.names[start + i] = ptr[i] end
+        sheet.name_used = (start + len) as u32
+        return off + 1
+    end
+
     // Parse one compound selector: (tag | "*") { "." ident } [ "#" ident ] { ":" state }
     function parse_compound(p: *CssParser, out: *types.SelectorCompound, extend: bool): (u64, bool)
         if not extend then
             out.tag = 0
-            out.class_count = 0
+            out.class_bloom = 0
             out.state_mask = 0
-            out.has_id = 0
-            out.id_hash = 0
+            out.classes = 0
+            out.id_name = 0
         end
 
         // Three 21-bit counters: even a selector spanning MAX_CSS_BYTES cannot carry between fields.
@@ -1030,17 +1048,15 @@ region text
                     p.err = types.ERR_CSS_FORBIDDEN_SEL
                     return 0, false
                 end
-                if (out.class_count as u32) >= types.MAX_CLASSES_PER_NODE then
-                    p.err = types.ERR_MAX_CLASSES
-                    return 0, false
-                end
                 local cptr: *const u8 = &p.src[st]
-                out.class_hashes[out.class_count as u64] = types.hash_bytes(cptr, ln)
-                out.class_count += 1
+                local hash: u32 = types.hash_bytes(cptr, ln)
+                out.classes = push_name(p, cptr, ln, out.classes, hash)
+                if out.classes == 0 then return 0, false end
+                out.class_bloom |= types.class_bloom_bits(hash)
                 spec += (1 as u64) << 21
                 got_any = true
             elseif c == '#' then
-                if out.has_id ~= 0 then
+                if out.id_name ~= 0 then
                     p.err = types.ERR_CSS_FORBIDDEN_SEL
                     return 0, false
                 end
@@ -1051,8 +1067,8 @@ region text
                     return 0, false
                 end
                 local iptr: *const u8 = &p.src[st]
-                out.has_id = 1
-                out.id_hash = types.hash_bytes(iptr, ln)
+                out.id_name = push_name(p, iptr, ln, 0, types.hash_bytes(iptr, ln))
+                if out.id_name == 0 then return 0, false end
                 spec += (1 as u64) << 42
                 got_any = true
             elseif c == ':' then
@@ -1207,13 +1223,10 @@ region text
 
     function copy_compound(dst: *types.SelectorCompound, src: *const types.SelectorCompound)
         dst.tag = src.tag
-        dst.class_count = src.class_count
+        dst.class_bloom = src.class_bloom
         dst.state_mask = src.state_mask
-        dst.has_id = src.has_id
-        dst.id_hash = src.id_hash
-        for i in 0 ..< (src.class_count as u32) do
-            dst.class_hashes[i as u64] = src.class_hashes[i as u64]
-        end
+        dst.id_name = src.id_name
+        dst.classes = src.classes
     end
 
     function push_decl(sheet: *types.Stylesheet, d: *const types.StyleDecl): bool
@@ -1866,25 +1879,18 @@ region text
         return false
     end
 
-    function class_bloom_bits(h: u32): u16
-        local b0: u32 = (1 as u32) << (h & 15)
-        local b1: u32 = (1 as u32) << ((h >> 4) & 15)
-        return (b0 | b1) as u16
-    end
-
-    function parse_selectors(p: *CssParser, parent: *const types.CssRule): bool
+    function parse_selectors(p: *CssParser, parent: *const types.CompiledRule): bool
         while true do
             if not skip_ws_and_comments(p) then return false end
             if p.sheet.rule_count >= p.sheet.rule_cap then
                 p.err = types.ERR_CSS_MAX_RULES
                 return false
             end
-            local rule: *types.CssRule = &p.sheet.rules[p.sheet.rule_count as u64]
+            local rule: *types.CompiledRule = &p.sheet.rules[p.sheet.rule_count as u64]
             rule.ancestor = 0
             rule.specificity = 0
             rule.decl_start = 0
             rule.decl_count = 0
-            rule.self_class_bloom = 0
 
             local implicit: bool = false
             local extend: bool = false
@@ -1930,13 +1936,6 @@ region text
                 implicit = false
             end
 
-            local bloom: u16 = 0
-            local scnt: u32 = rule.self_sel.class_count as u32
-            for bi in 0 ..< scnt do
-                bloom |= class_bloom_bits(rule.self_sel.class_hashes[bi as u64])
-            end
-            rule.self_class_bloom = bloom
-
             p.sheet.rule_count += 1
 
             if p.pos >= p.len then
@@ -1963,7 +1962,7 @@ region text
         while true do
             local first: u32 = p.sheet.rule_count
             if depth == 0 then
-                if not parse_selectors(p, 0 as *const types.CssRule) then return false end
+                if not parse_selectors(p, 0 as *const types.CompiledRule) then return false end
             else
                 // Expand the selector list once per parent; declarations are shared by all products.
                 local outer: *const CssScope = &scopes[(depth - 1) as u64]
@@ -1987,7 +1986,7 @@ region text
                 if not skip_ws_and_comments(p) then return false end
             end
             for i in first ..< p.sheet.rule_count do
-                local rule: *types.CssRule = &p.sheet.rules[i as u64]
+                local rule: *types.CompiledRule = &p.sheet.rules[i as u64]
                 rule.decl_start = start
                 rule.decl_count = (p.sheet.decl_count - start) as u16
             end
@@ -2025,12 +2024,15 @@ region text
         end
 
         local saved_overlay: u32 = sheet.is_overlay
+        local saved_names: u32 = sheet.name_used
         local saved_steps: u32 = sheet.step_count
         local saved_rules: u32 = sheet.rule_count
         local saved_decls: u32 = sheet.decl_count
         local saved_tracks: u32 = sheet.track_count
         local saved_tokens: u32 = sheet.token_count
         if overlay == 0 then
+            sheet.name_used = 0
+            saved_names = 0
             sheet.step_count = 0
             saved_overlay = 0
             saved_steps = 0
@@ -2074,6 +2076,7 @@ region text
 
         if p.err ~= types.OK then
             sheet.is_overlay = saved_overlay
+            sheet.name_used = saved_names
             sheet.step_count = saved_steps
             sheet.rule_count = saved_rules
             sheet.decl_count = saved_decls
@@ -2131,14 +2134,17 @@ region text
         return st
     end
 
-    function match_compound(tree: *const types.Tree, n: *const types.Node, sel: *const types.SelectorCompound): bool
+    function match_compound(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *const types.Node, sel: *const types.SelectorCompound): bool
         if sel.tag == INPUT_FAMILY then
             if n.tag ~= types.Tag.TextField and n.tag ~= types.Tag.SearchField and n.tag ~= types.Tag.CheckBox and n.tag ~= types.Tag.RadioButton and n.tag ~= types.Tag.SpinButton then return false end
         elseif sel.tag ~= 0 and sel.tag ~= (n.tag as u8) then
             return false
         end
-        if sel.has_id ~= 0 and sel.id_hash ~= n.id_hash then
-            return false
+        if (sel.class_bloom & n.class_bloom) ~= sel.class_bloom then return false end
+        if sel.id_name ~= 0 then
+            local off: u64 = (sel.id_name - 1) as u64
+            local id: *const types.SelectorName = (&sheet.names[off]) as *const types.SelectorName
+            if id.hash ~= n.id_hash or not types.span_equal(tree, &n.id, &sheet.names[off + (sizeof(types.SelectorName) as u64)], id.len as u64) then return false end
         end
         if sel.state_mask ~= 0 then
             local eff: u8 = node_effective_states(tree, n)
@@ -2146,11 +2152,13 @@ region text
                 return false
             end
         end
-        local ccnt: u32 = sel.class_count as u32
-        for i in 0 ..< ccnt do
-            if not types.has_class_hash(n, sel.class_hashes[i as u64]) then
-                return false
-            end
+        local link: u32 = sel.classes
+        while link ~= 0 do
+            local off: u64 = (link - 1) as u64
+            local entry: *const types.SelectorName = (&sheet.names[off]) as *const types.SelectorName
+            local name: *const u8 = &sheet.names[off + (sizeof(types.SelectorName) as u64)]
+            if not types.matches_class(tree, n, name, entry.len as u64, entry.hash) then return false end
+            link = entry.previous
         end
         return true
     end
@@ -2167,7 +2175,7 @@ region text
                 local step: *const types.SelectorStep = &sheet.rules[(link - 1) as u64].step
                 if cursor < 0 then return false end
                 local node: *const types.Node = types.node_const(tree, cursor)
-                if not match_compound(tree, node, &step.selector) then
+                if not match_compound(tree, sheet, node, &step.selector) then
                     if sheet.rules[(run - 1) as u64].step.direct ~= 0 then return false end
                     candidate = types.node_const(tree, candidate).parent
                     break
@@ -2460,7 +2468,7 @@ region text
         return false
     end
 
-    function resolve_node(tree: *types.Tree, sheet: *const types.Stylesheet, node_id: i32, theme: u32, accent: u32, hidden_hash: u32): bool
+    function resolve_node(tree: *types.Tree, sheet: *const types.Stylesheet, node_id: i32, theme: u32, accent: u32): bool
         local n: *types.Node = types.node_ptr(tree, node_id)
         local prev: types.ComputedStyle = n.style
         types.reset_style(&n.style)
@@ -2480,30 +2488,18 @@ region text
 
         local n_tag: u8 = n.tag as u8
         local n_states: u8 = node_effective_states(tree, n)
-        local n_bloom: u16 = 0
-        local is_hidden: bool = false
-        local nc_cnt: u32 = n.class_count as u32
-        for ci in 0 ..< nc_cnt do
-            local chash: u32 = n.class_hashes[ci as u64]
-            if chash == hidden_hash then
-                is_hidden = true
-            end
-            n_bloom |= class_bloom_bits(chash)
-        end
+        local is_hidden: bool = types.has_class(tree, n, "hidden", 6)
 
         for r in 0 ..< sheet.rule_count do
             local ridx: u16 = sheet.rules[r as u64].cascade_index
-            local rule: *const types.CssRule = &sheet.rules[ridx as u64]
-            if (rule.self_class_bloom & n_bloom) ~= rule.self_class_bloom then
-                continue
-            end
+            local rule: *const types.CompiledRule = &sheet.rules[ridx as u64]
             if rule.self_sel.tag ~= 0 and rule.self_sel.tag ~= n_tag and rule.self_sel.tag ~= INPUT_FAMILY then
                 continue
             end
             if rule.self_sel.state_mask ~= 0 and (n_states & rule.self_sel.state_mask) ~= rule.self_sel.state_mask then
                 continue
             end
-            if not match_compound(tree, n, &rule.self_sel) then
+            if not match_compound(tree, sheet, n, &rule.self_sel) then
                 continue
             end
             if rule.ancestor ~= 0 and not match_ancestors(tree, sheet, n.parent, rule.ancestor) then
@@ -2613,8 +2609,8 @@ region text
                             or btn_transparent
                         if inherit_ink then
                             local hdr: *const types.Node = types.node_const(tree, tree.header_id)
-                            local is_dim: bool = types.has_class_hash(n, types.hash_bytes("dim-label", 9))
-                                or types.has_class_hash(n, types.hash_bytes("caption", 7))
+                            local is_dim: bool = types.has_class(tree, n, "dim-label", 9)
+                                or types.has_class(tree, n, "caption", 7)
                             if is_dim then
                                 n.style.color = tree.header_fg_backdrop
                             else
@@ -2645,10 +2641,9 @@ region text
         tree.accent = accent
         tree.has_backdrop_blur = 0
 
-        local hidden_h: u32 = types.hash_bytes("hidden", 6)
         local cur: i32 = tree.root
         while cur >= 0 do
-            if resolve_node(tree, sheet, cur, theme, accent, hidden_h) then
+            if resolve_node(tree, sheet, cur, theme, accent) then
                 tree.need_relayout = 1
             end
             local n: *const types.Node = types.node_const(tree, cur)

@@ -2302,12 +2302,11 @@ region text
     end
 
     function is_node_visible_chain(tree: *const types.Tree, node_id: i32): bool
-        local hidden_h: u32 = types.hash_bytes("hidden", 6)
         local cur: i32 = node_id
         local steps: u32 = 0
         while cur >= 0 and (cur as u32) < tree.node_count and steps < 128 do
             local n: *const types.Node = types.node_const(tree, cur)
-            if n.tag == types.Tag.None or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 or types.has_class_hash(n, hidden_h) then
+            if n.tag == types.Tag.None or (n.widget_flags & types.WFLAG_HIDDEN) ~= 0 or types.has_class(tree, n, "hidden", 6) then
                 return false
             end
             if tree.need_resolve == 0 and n.style.display == types.DISPLAY_NONE then
@@ -3074,13 +3073,11 @@ region text
     end
 
     function is_destructive_node(tree: *const types.Tree, node_id: i32): bool
-        local h_dest: u32 = types.hash_bytes("destructive", 11)
-        local h_dest_act: u32 = types.hash_bytes("destructive-action", 18)
         local cur: i32 = node_id
         local steps: u32 = 0
         while cur >= 0 and (cur as u32) < tree.node_count and steps < 8 do
             local n: *const types.Node = types.node_const(tree, cur)
-            if types.has_class_hash(n, h_dest) or types.has_class_hash(n, h_dest_act) then
+            if types.has_class(tree, n, "destructive", 11) or types.has_class(tree, n, "destructive-action", 18) then
                 return true
             end
             if n.tag == types.Tag.Window or n.tag == types.Tag.HeaderBar then

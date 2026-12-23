@@ -48,7 +48,7 @@ enum {
     MILOTIC_ERR_UNEXPECTED_TXT = 12,
     MILOTIC_ERR_MAX_DEPTH      = 13,
     MILOTIC_ERR_MAX_NODES      = 14,
-    MILOTIC_ERR_MAX_CLASSES    = 15,
+    MILOTIC_ERR_MAX_CLASSES    = 15, /* reserved; no per-node class limit */
     MILOTIC_ERR_TRAILING       = 16,
     MILOTIC_ERR_OUT_OF_STRINGS = 17,
     MILOTIC_ERR_CSS_FORB_SEL   = 18,
@@ -59,7 +59,8 @@ enum {
     MILOTIC_ERR_CSS_MAX_DECLS  = 23,
     MILOTIC_ERR_CSS_MAX_TOKENS = 24,
     MILOTIC_ERR_NOT_FOUND      = 25,
-    MILOTIC_ERR_DUPLICATE_ID   = 26
+    MILOTIC_ERR_DUPLICATE_ID   = 26,
+    MILOTIC_ERR_CSS_NAMES      = 27
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */

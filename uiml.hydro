@@ -387,13 +387,16 @@ region text
             return p.err == types.OK
         end
 
+        if types.bytes_equal(name_ptr, name_len, "class", 5) then
+            // Reuse the decoded bytes as the class buffer.
+            tree.str_used = val_off
+            p.err = types.set_class(tree, node_id, vptr, vlen)
+            return p.err == types.OK
+        end
+
         // Strict attribute allowlist for replaced <viewport-3d> leaf element
         if n.tag == types.Tag.Viewport3D then
-            if types.bytes_equal(name_ptr, name_len, "class", 5) then
-                local cerr: u32 = types.set_class(tree, node_id, vptr, vlen)
-                if cerr ~= types.OK then p.err = cerr; return false end
-                return true
-            elseif types.bytes_equal(name_ptr, name_len, "viewport-id", 11) then
+            if types.bytes_equal(name_ptr, name_len, "viewport-id", 11) then
                 local vid, ok = parse_u32_strict(vptr, vlen)
                 if not ok then p.err = types.ERR_SYNTAX; return false end
                 n.num_val = vid as i32
@@ -457,14 +460,7 @@ region text
             return false
         end
 
-        if types.bytes_equal(name_ptr, name_len, "class", 5) then
-            local cerr: u32 = types.set_class(tree, node_id, vptr, vlen)
-            if cerr ~= types.OK then
-                p.err = cerr
-                return false
-            end
-            return true
-        elseif types.bytes_equal(name_ptr, name_len, "disabled", 8) then
+        if types.bytes_equal(name_ptr, name_len, "disabled", 8) then
             if types.bytes_equal(vptr, vlen, "true", 4) then
                 n.state_flags |= types.STATE_DISABLED
             end

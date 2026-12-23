@@ -2183,6 +2183,50 @@ static void test_typed_inputs(void) {
     report_suite("C17. Typed Inputs and Exact Input Selectors");
 }
 
+static void test_class_sets(void) {
+    milotic_limits_t limits = {.string_arena_cap = 512, .max_rules = 12};
+    size_t need = milotic_footprint(&limits);
+    void *arena = calloc(1, need);
+    CHECK(arena != NULL, "class arena");
+    milotic_ctx_t *ctx = milotic_init(arena, need, &limits);
+    CHECK(ctx != NULL, "class init");
+    milotic_diagnostic_t diag = {0};
+    /* These names collide under the engine's 32-bit FNV-1a hash. */
+    const char *doc = "<window><box id=\"cxfhmpubp\" class=\"  a b c d e f g h i j k l m\t m  cxfhmpubp \"/>"
+                      "<box id=\"jycsdsjre\" class=\"jycsdsjre\"/></window>";
+    CHECK(milotic_load_uiml(ctx, doc, 0, &diag) == MILOTIC_OK, "indexed class list");
+    int32_t a = milotic_find(ctx, "cxfhmpubp", 0), b = milotic_find(ctx, "jycsdsjre", 0);
+    CHECK(a >= 0 && b >= 0 && a != b, "colliding IDs");
+    char css[] = "box { height: 20pt; } .a.b.c.d.e.f.g.h.i { &.j.k.l.m.cxfhmpubp { height: 41pt; } }"
+                 "#cxfhmpubp { width: 131pt; } #jycsdsjre { width: 132pt; } .jycsdsjre { height: 42pt; }";
+    CHECK(milotic_load_css(ctx, css, 0, &diag) == MILOTIC_OK, "nested long compound");
+    memset(css, 0, sizeof(css));
+    char oversized[800];
+    memset(oversized, 'q', sizeof(oversized));
+    oversized[0] = '.';
+    strcpy(oversized + sizeof(oversized) - 4, " {}");
+    CHECK(milotic_append_css(ctx, oversized, 0, &diag) == MILOTIC_ERR_CSS_NAMES, "name arena exhaustion");
+    CHECK(milotic_append_css(ctx, ".extra { height: 52pt; }", 0, &diag) == MILOTIC_OK, "name arena rollback");
+    CHECK(milotic_add_class(ctx, a, oversized, sizeof(oversized)) == MILOTIC_ERR_OUT_OF_STRINGS, "failed growth preserves classes");
+    CHECK(milotic_remove_class(ctx, a, "jycsdsjre", 0) == MILOTIC_OK, "colliding removal is a no-op");
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+    milotic_rect_t r;
+    CHECK(milotic_get_node_rect(ctx, a, &r) && r.w == 131 && r.h == 41, "exact first ID and nested compound");
+    CHECK(milotic_get_node_rect(ctx, b, &r) && r.w == 132 && r.h == 42, "exact second ID and class");
+    CHECK(milotic_remove_class(ctx, a, "m", 0) == MILOTIC_OK, "remove duplicate once");
+    milotic_tick(ctx, 640, 400, 1100000000ULL);
+    CHECK(milotic_get_node_rect(ctx, a, &r) && r.h == 20, "duplicate tokens form one membership");
+    for (int i = 0; i < 100; ++i) {
+        CHECK(milotic_add_class(ctx, a, "extra", 0) == MILOTIC_OK &&
+              milotic_remove_class(ctx, a, "extra", 0) == MILOTIC_OK, "reuse class capacity");
+    }
+    CHECK(milotic_add_class(ctx, a, "m", 0) == MILOTIC_OK, "restore membership");
+    milotic_tick(ctx, 640, 400, 1200000000ULL);
+    CHECK(milotic_get_node_rect(ctx, a, &r) && r.h == 41, "reindex after relocation and removal");
+    free(arena);
+    report_suite("C19. Variable Class Sets and Exact Selector Names");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -2205,6 +2249,7 @@ int main(int argc, char **argv) {
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();
+    test_class_sets();
 
     free(icons);
     free(fonts);

@@ -1036,7 +1036,7 @@ region text
         if p.style.direction ~= types.DIR_ROW then
             return false
         end
-        if not types.has_class_hash(p, types.hash_bytes("linked", 6)) then
+        if not types.has_class(tree, p, "linked", 6) then
             return false
         end
         local prev: i32 = n.prev_sibling
@@ -2078,10 +2078,10 @@ region text
         // 2b. Native Retina-scaled 8x8 pt transparency checkerboard (.checkerboard-dark / .checkerboard-light)
         local cb_c0: u32 = 0
         local cb_c1: u32 = 0
-        if types.has_class_hash(n, types.hash_bytes("checkerboard-dark", 17)) then
+        if types.has_class(tree, n, "checkerboard-dark", 17) then
             cb_c0 = apply_opacity(0xFF202020, op)
             cb_c1 = apply_opacity(0xFF2A2A2A, op)
-        elseif types.has_class_hash(n, types.hash_bytes("checkerboard-light", 18)) then
+        elseif types.has_class(tree, n, "checkerboard-light", 18) then
             cb_c0 = apply_opacity(0xFFE6E6E6, op)
             cb_c1 = apply_opacity(0xFFFFFFFF, op)
         end
