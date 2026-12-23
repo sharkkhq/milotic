@@ -60,7 +60,7 @@ Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", c
 
 ## Embed and verify
 
-1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree.
+1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.
 2. Load default CSS, append app CSS, load UIML, then tick with logical dimensions before evaluating code that reads geometry. Check parse diagnostics and the runtime's `eval` result and `last_output`.
 3. Send input to the UI. Check for `MILOTIC_EVENT_QUEUE_FULL`: the edit happened, so drain rather than retrying it. `pump` drains consecutive callbacks. Poll one remaining host event with `milotic_poll_event`, then pump again until empty. Copy borrowed payloads before new input. Service `poll_action` requests in the host. Tick and paint through the runtime wrapper. Call `destroy` before releasing the arena where the header provides it (Chai and Espresso).
 4. Follow `tests/c_<runtime>_test.c`: find `save`, press and release at its rectangle center, pump, and assert `milotic_get_text` for `status` changed from `Ready` to `Saved`. Evaluating the script alone does not exercise dispatch.

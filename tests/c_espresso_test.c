@@ -13,6 +13,7 @@
 #include <string.h>
 #include "milotic_espresso.h"
 #include "dynamic_widgets.h"
+#include "handler_preflight.h"
 
 static int g_pass = 0, g_fail = 0;
 
@@ -249,6 +250,7 @@ static void test_duplicate_id_rejection(void) {
     CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
 
     CHECK(milotic_espresso_eval(ectx,
+          "function tap() {} function edit() {} function send() {}\n"
           "if (ui_add('dup-list', 'list', 'short-list') === null) throw new Error('list rejected');"
           "ui_add('dup-list', {tag:'text-field', id:'entry', on_click:'tap', on_input:'edit', on_submit:'send'})", 0, 0)
           == MILOTIC_ESPRESSO_OK, "create dynamic entry with independent handlers");
@@ -576,6 +578,85 @@ static void test_event_snapshot_and_control(void) {
     g_pass++;
 }
 
+static int32_t espresso_pf_eval(void *ctx, const char *src) {
+    return milotic_espresso_eval((milotic_espresso_ctx_t *)ctx, src, 0, 0);
+}
+
+static int32_t espresso_pf_pump(void *ctx) {
+    return milotic_espresso_pump((milotic_espresso_ctx_t *)ctx);
+}
+
+static const char *espresso_pf_last_output(const void *ctx, uint32_t *out_len) {
+    return milotic_espresso_last_output((const milotic_espresso_ctx_t *)ctx, out_len);
+}
+
+static uint32_t espresso_pf_tick(void *ctx, int32_t w, int32_t h, uint64_t now_ns) {
+    return milotic_espresso_tick((milotic_espresso_ctx_t *)ctx, w, h, now_ns);
+}
+
+static int espresso_pf_accessor_check(void *ctx) {
+    milotic_espresso_ctx_t *ectx = (milotic_espresso_ctx_t *)ctx;
+    /* Accessor getter must fail preflight WITHOUT invoking the getter */
+    PF_CHECK(milotic_espresso_eval(ectx,
+        "var getter_hits = 0;\n"
+        "Object.defineProperty(globalThis, 'on_go', {\n"
+        "  configurable: true,\n"
+        "  get() { getter_hits += 1; return function() {}; }\n"
+        "});\n", 0, 0) == MILOTIC_ESPRESSO_ERR_HANDLER, "getter handler fails preflight");
+    uint32_t olen = 0;
+    const char *out = milotic_espresso_last_output(ectx, &olen);
+    PF_CHECK(out && olen > 0 && pf_output_has(out, olen, "on_go"), "getter diagnostic names on_go");
+    PF_CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_ERR_HANDLER, "getter handler fails pump preflight");
+    return 1;
+}
+
+static void test_handler_preflight(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "preflight alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "preflight init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(ui != NULL, "preflight ui");
+
+    static const preflight_spec_t spec = {
+        .eval = espresso_pf_eval,
+        .pump = espresso_pf_pump,
+        .last_output = espresso_pf_last_output,
+        .tick = espresso_pf_tick,
+        .err_handler = MILOTIC_ESPRESSO_ERR_HANDLER,
+        .noop_src = "var ready = 1;",
+        .noncallable_num_src = "globalThis.on_go = 42;",
+        .noncallable_str_src = "globalThis.on_go = 'text';",
+        .noncallable_obj_src = "globalThis.on_go = { call: 1 };",
+        .extra_before_recovery = espresso_pf_accessor_check,
+        .define_on_go_src =
+            "if (getter_hits !== 0) throw new Error('getter invoked: ' + getter_hits);\n"
+            "var calls = 0;\n"
+            "Object.defineProperty(globalThis, 'on_go', {\n"
+            "  configurable: true, writable: true, enumerable: true,\n"
+            "  value: function(id) { calls += 1; ui.get('lbl').text('OK:' + id + ':' + calls); }\n"
+            "});\n",
+        .assert_no_calls_src = "if (calls !== 0) throw new Error('preflight invoked handler');",
+        .define_c_dyn_src = "function on_c_dyn(id) { ui.get('lbl').text('CDYN:' + id); }",
+        .set_script_dyn_src = "ui_set_handler('go', 'click', 'on_s_dyn');",
+        .define_script_dyn_src = "globalThis.on_s_dyn = (id) => ui.get('lbl').text('SDYN:' + id);",
+        .break_script_dyn_str_src = "globalThis.on_s_dyn = 'broken';",
+        .break_script_dyn_null_src = "globalThis.on_s_dyn = undefined;",
+        .restore_script_dyn_src = "globalThis.on_s_dyn = function(id) { ui.get('lbl').text('REC:' + id); globalThis.on_s_dyn = null; };",
+    };
+
+    int ok = run_handler_preflight_fixture(ectx, ui, &spec);
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    if (!ok) {
+        g_fail++;
+        return;
+    }
+    printf("[PASS] E11. Handler Preflight (Missing, Non-Callable, No-Getter, Recovery & Dynamic Replacement)\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
@@ -587,6 +668,7 @@ int main(void) {
     test_ui_state_and_bind_text();
     test_computed_state_watchers();
     test_event_snapshot_and_control();
+    test_handler_preflight();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

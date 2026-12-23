@@ -5,6 +5,7 @@ module_version 1, 0, 0
 
 import "espresso/lib.asm" as espr
 import "espresso/core.asm" as ecore
+import "espresso/obj.asm" as eobj
 import "../script/milotic_ext.asm" as mext
 import "./bridge.hydro" as ebridge
 
@@ -16,16 +17,17 @@ export const ESPRESSO_ERR_REENTRANT: i32 = -2
 // Opaque combined Milotic + Espresso context.
 // INVARIANT: `vm` MUST be at byte offset 0 so `espresso_dispatch_entry(vm, hd)` recovers `*MiloticEspressoCtx`.
 export struct MiloticEspressoCtx
-	vm:            [768]u8
-	st:            ebridge.BridgeState
-	ui_ptr:        *u8
-	init_fuel:     u64
-	callback_fuel: u64
-	in_eval:       u8
-	last_err:      u8
-	_pad0:         u16
-	out_len:       u32
-	out_buf:       [2048]u8
+	vm:               [768]u8
+	st:               ebridge.BridgeState
+	ui_ptr:           *u8
+	init_fuel:        u64
+	callback_fuel:    u64
+	checked_revision: u64
+	in_eval:          u8
+	last_err:         u8
+	_pad0:            u16
+	out_len:          u32
+	out_buf:          [2048]u8
 end
 
 region text
@@ -64,6 +66,32 @@ region text
 		ectx.out_len = elen as u32
 		ectx.last_err = (err & 0xFF) as u8
 		ebridge.show_toast(&ectx.st, &ectx.out_buf[0], elen, 5000, true)
+	end
+
+	function resolve_js_handler(userdata: u64, name: *const u8, len: u64): bool
+		if userdata == 0 or not ebridge.is_valid_ident(name, len) then return false end
+		local ectx: *MiloticEspressoCtx = userdata as *MiloticEspressoCtx
+		local vm: *ecore.VmState = (&ectx.vm[0]) as *ecore.VmState
+		local obj: *ecore.JsObject = vm.global_obj
+		if (vm.cur_realm as u64) ~= 0 and (vm.cur_realm.global_obj as u64) ~= 0 then
+			obj = vm.cur_realm.global_obj
+		end
+		if (obj as u64) == 0 then return false end
+		// Inspect the descriptor, never invoke a getter during linking.
+		local key = ecore.str_new_utf8(vm, name, len)
+		if (key as u64) == 0 then return false end
+		local key_val = ecore.val_from_str(key)
+		local mark = ecore.gc_root_mark(vm)
+		ecore.gc_root_push(vm, key_val)
+		local prop: ecore.PropEntry
+		local found, ok = eobj.obj_get_own_prop(vm, obj, key_val, &prop)
+		ecore.gc_root_restore(vm, mark)
+		if not ok or not found then return false end
+		return (prop.attrs & ecore.ATTR_ACCESSOR) == 0 and eobj.val_is_callable(prop.val)
+	end
+
+	function run_preflight(ectx: *MiloticEspressoCtx): i32
+		return mext.th_preflight(ectx.ui_ptr, &ectx.checked_revision, resolve_js_handler as u64, ectx as u64, &ectx.out_buf[0], &ectx.out_len)
 	end
 
 	export function espresso_dispatch_entry(vm_ptr: *u8, hd_ptr: *u8): u64
@@ -106,6 +134,7 @@ region text
 		ectx.ui_ptr = ui
 		ectx.st.ui_ptr = ui
 		ectx.init_fuel = DEF_INIT_FUEL
+		ectx.checked_revision = 0
 		ectx.callback_fuel = DEF_CALLBACK_FUEL
 
 		local vm_ptr: *u8 = &ectx.vm[0]
@@ -166,6 +195,7 @@ region text
 		ectx.in_eval = 1
 		espr.espresso_set_output(vm_ptr, &ectx.out_buf[0], 2048)
 		espr.espresso_set_fuel(vm_ptr, f)
+		ectx.checked_revision = 0
 		local _, err = espr.espresso_eval(vm_ptr, src, slen, 0, 0)
 		if err == 0 then
 			espr.espresso_set_fuel(vm_ptr, f)
@@ -177,14 +207,14 @@ region text
 		ectx.in_eval = 0
 		if err ~= 0 then
 			capture_err(ectx, err)
-		else
-			local ol: u64 = espr.espresso_get_output_len(vm_ptr)
-			if ol >= 2048 then ol = 2047 end
-			ectx.out_buf[ol] = 0
-			ectx.out_len = ol as u32
-			ectx.last_err = 0
+			return err
 		end
-		return err
+		local ol: u64 = espr.espresso_get_output_len(vm_ptr)
+		if ol >= 2048 then ol = 2047 end
+		ectx.out_buf[ol] = 0
+		ectx.out_len = ol as u32
+		ectx.last_err = 0
+		return run_preflight(ectx)
 	end
 
 	function call_js_global(ectx: *MiloticEspressoCtx, name_p: *const u8, name_l: u64, argv: *u64, argc: u32): i32
@@ -222,6 +252,8 @@ region text
 		if (ectx as u64) == 0 then return 0 end
 		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
 		while true do
+			local pre_rc: i32 = run_preflight(ectx)
+			if pre_rc ~= 0 then return pre_rc end
 			local token: i32 = mext.th_begin_reaction(ectx.ui_ptr)
 			if token < 0 then return ESPRESSO_ERR_REENTRANT end
 			if token > 0 then

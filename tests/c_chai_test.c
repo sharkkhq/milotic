@@ -17,6 +17,7 @@
 
 #include "milotic_chai.h"
 #include "dynamic_widgets.h"
+#include "handler_preflight.h"
 
 static int g_pass = 0;
 static int g_fail = 0;
@@ -307,8 +308,9 @@ static void test_multi_vm_isolation_and_safety(void) {
     milotic_ctx_t *u2 = milotic_chai_ui(k2);
     CHECK(milotic_load_default_css(u1, NULL) == MILOTIC_OK, "k1 css");
     CHECK(milotic_load_default_css(u2, NULL) == MILOTIC_OK, "k2 css");
-    CHECK(milotic_load_uiml(u1, APP_UIML, 0, NULL) == MILOTIC_OK, "k1 uiml");
-    CHECK(milotic_load_uiml(u2, APP_UIML, 0, NULL) == MILOTIC_OK, "k2 uiml");
+    const char *doc = "<window><label id=\"lbl-count\"/></window>";
+    CHECK(milotic_load_uiml(u1, doc, 0, NULL) == MILOTIC_OK, "k1 uiml");
+    CHECK(milotic_load_uiml(u2, doc, 0, NULL) == MILOTIC_OK, "k2 uiml");
     milotic_chai_tick(k1, 640, 400, 1000000000ULL);
     milotic_chai_tick(k2, 640, 400, 1000000000ULL);
 
@@ -385,6 +387,7 @@ static void test_duplicate_id_rejection(void) {
     CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
 
     CHECK(milotic_chai_eval(ctx,
+          "def tap(id): pass\ndef edit(value, id): pass\ndef send(value, id): pass\n"
           "ui_add('dup-list', {'tag':'text-field','id':'entry','on_click':'tap','on_input':'edit','on_submit':'send'})", 0, 0)
           == MILOTIC_CHAI_OK, "create dynamic entry with independent handlers");
     milotic_chai_tick(ctx, 640, 400, 2000000000ULL);
@@ -699,6 +702,76 @@ static void test_event_snapshot_and_control(void) {
     report_suite("C10. Event Snapshot, Bubble, stop_propagation & prevent_default APIs");
 }
 
+static int32_t chai_pf_eval(void *ctx, const char *src) {
+    return milotic_chai_eval((milotic_chai_ctx_t *)ctx, src, 0, 0);
+}
+
+static int32_t chai_pf_pump(void *ctx) {
+    return milotic_chai_pump((milotic_chai_ctx_t *)ctx);
+}
+
+static const char *chai_pf_last_output(const void *ctx, uint32_t *out_len) {
+    return milotic_chai_last_output((const milotic_chai_ctx_t *)ctx, out_len);
+}
+
+static uint32_t chai_pf_tick(void *ctx, int32_t w, int32_t h, uint64_t now_ns) {
+    return milotic_chai_tick((milotic_chai_ctx_t *)ctx, w, h, now_ns);
+}
+
+static void test_handler_preflight(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "preflight alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "preflight init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(ui != NULL, "preflight ui");
+
+    static const preflight_spec_t spec = {
+        .eval = chai_pf_eval,
+        .pump = chai_pf_pump,
+        .last_output = chai_pf_last_output,
+        .tick = chai_pf_tick,
+        .err_handler = MILOTIC_CHAI_ERR_HANDLER,
+        .noop_src = "ready = 1\n",
+        .noncallable_num_src = "on_go = 42\n",
+        .noncallable_str_src = "on_go = 'text'\n",
+        .noncallable_obj_src = "on_go = {'call': 1}\n",
+        .extra_before_recovery = NULL,
+        .define_on_go_src =
+            "calls = 0\n"
+            "def on_go(id):\n"
+            "    global calls\n"
+            "    calls += 1\n"
+            "    ui.get('lbl').text('OK:' + id + ':' + str(calls))\n",
+        .assert_no_calls_src = "assert calls == 0\n",
+        .define_c_dyn_src =
+            "def on_c_dyn(id):\n"
+            "    ui.get('lbl').text('CDYN:' + id)\n",
+        .set_script_dyn_src = "ui.get('go').on('click', 'on_s_dyn')\n",
+        .define_script_dyn_src =
+            "def on_s_dyn(id):\n"
+            "    ui.get('lbl').text('SDYN:' + id)\n",
+        .break_script_dyn_str_src = "on_s_dyn = 'broken'\n",
+        .break_script_dyn_null_src = "on_s_dyn = None\n",
+        .restore_script_dyn_src =
+            "def on_s_dyn(id):\n"
+            "    global on_s_dyn\n"
+            "    ui.get('lbl').text('REC:' + id)\n"
+            "    on_s_dyn = None\n",
+    };
+
+    int ok = run_handler_preflight_fixture(ctx, ui, &spec);
+    milotic_chai_destroy(ctx);
+    free(arena);
+    if (!ok) {
+        g_fail++;
+        return;
+    }
+    report_suite("C11. Handler Preflight (Missing, Non-Callable, Diagnostic, Recovery & Dynamic Replacement)");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
@@ -710,6 +783,7 @@ int main(void) {
     test_ui_state_and_bind_text();
     test_computed_state_watchers();
     test_event_snapshot_and_control();
+    test_handler_preflight();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

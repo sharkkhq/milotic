@@ -17,6 +17,7 @@
 
 #include "milotic_kahlua.h"
 #include "dynamic_widgets.h"
+#include "handler_preflight.h"
 
 static int g_pass = 0;
 static int g_fail = 0;
@@ -279,6 +280,10 @@ static void test_kbc1_zero_copy_seed_gc_limits_and_parity(void) {
     CHECK(milotic_kahlua_get_limit(k2, MILOTIC_KAHLUA_LIMIT_STACK) == 131072ULL, "k3 get stack limit");
     CHECK(milotic_kahlua_get_limit(k2, 99u) == UINT64_MAX, "k3 invalid limit kind returns UINT64_MAX");
 
+    /* Resolve APP_UIML handlers in k2 before any nonempty script execution */
+    CHECK(milotic_kahlua_eval(k2,
+          "function on_inc(id) end\n"
+          "function on_mode(checked, id) end\n", 0, 0) == MILOTIC_KAHLUA_OK, "k3 k2 handler stubs");
     CHECK(milotic_kahlua_load_kbc1(k2, kbc_ro, kbc_len, 0) == MILOTIC_KAHLUA_OK, "k3 zero-copy KBC1 exec in k2");
     uint32_t olen = 0;
     const char *out2 = milotic_kahlua_last_output(k2, &olen);
@@ -343,6 +348,9 @@ static void test_duplicate_id_rejection(void) {
     CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
 
     CHECK(milotic_kahlua_eval(kctx,
+          "function tap() end\n"
+          "function edit() end\n"
+          "function send() end\n"
           "ui_add('dup-list', {tag='text-field', id='entry', on_click='tap', on_input='edit', on_submit='send'})", 0, 0)
           == MILOTIC_KAHLUA_OK, "create dynamic entry with independent handlers");
     milotic_kahlua_tick(kctx, 640, 400, 2000000000ULL);
@@ -642,6 +650,67 @@ static void test_event_snapshot_and_control(void) {
     report_suite("K11. Event Snapshot, Bubble, stop_propagation & prevent_default APIs");
 }
 
+
+static int32_t kahlua_pf_eval(void *ctx, const char *src) {
+    return milotic_kahlua_eval((milotic_kahlua_ctx_t *)ctx, src, 0, 0);
+}
+
+static int32_t kahlua_pf_pump(void *ctx) {
+    return milotic_kahlua_pump((milotic_kahlua_ctx_t *)ctx);
+}
+
+static const char *kahlua_pf_last_output(const void *ctx, uint32_t *out_len) {
+    return milotic_kahlua_last_output((const milotic_kahlua_ctx_t *)ctx, out_len);
+}
+
+static uint32_t kahlua_pf_tick(void *ctx, int32_t w, int32_t h, uint64_t now_ns) {
+    return milotic_kahlua_tick((milotic_kahlua_ctx_t *)ctx, w, h, now_ns);
+}
+
+static void test_kahlua_preflight_handlers(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "pf alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "pf init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(ui != NULL, "pf ui");
+
+    static const preflight_spec_t spec = {
+        .eval = kahlua_pf_eval,
+        .pump = kahlua_pf_pump,
+        .last_output = kahlua_pf_last_output,
+        .tick = kahlua_pf_tick,
+        .err_handler = MILOTIC_KAHLUA_ERR_HANDLER,
+        .noop_src = "local ready = 1",
+        .noncallable_num_src = "on_go = 42",
+        .noncallable_str_src = "on_go = 'text'",
+        .noncallable_obj_src = "on_go = { call = 1 }",
+        .extra_before_recovery = NULL,
+        .define_on_go_src =
+            "calls = 0\n"
+            "function on_go(id)\n"
+            "  calls = calls + 1\n"
+            "  ui:get('lbl'):text('OK:' .. id .. ':' .. tostring(calls))\n"
+            "end\n",
+        .assert_no_calls_src = "assert(calls == 0)",
+        .define_c_dyn_src = "function on_c_dyn(id) ui:get('lbl'):text('CDYN:' .. id) end",
+        .set_script_dyn_src = "ui:get('go'):on('click', 'on_s_dyn')",
+        .define_script_dyn_src = "function on_s_dyn(id) ui:get('lbl'):text('SDYN:' .. id) end",
+        .break_script_dyn_str_src = "on_s_dyn = 'broken'",
+        .break_script_dyn_null_src = "on_s_dyn = nil",
+        .restore_script_dyn_src = "function on_s_dyn(id) ui:get('lbl'):text('REC:' .. id); on_s_dyn = nil end",
+    };
+
+    int ok = run_handler_preflight_fixture(kctx, ui, &spec);
+    free(arena);
+    if (!ok) {
+        g_fail++;
+        return;
+    }
+    report_suite("K12. Handler Preflight (Missing, Noncallable, Diagnostic, Recovery & Dynamic Replacement)");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
@@ -654,6 +723,7 @@ int main(void) {
     test_ui_state_and_bind_text();
     test_computed_state_watchers();
     test_event_snapshot_and_control();
+    test_kahlua_preflight_handlers();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

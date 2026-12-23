@@ -1401,11 +1401,44 @@ region text
         end
         h.callback = callback
         h.userdata = userdata
+        ctx.tree.handler_revision += 1
         return types.OK
     end
 
     export function milotic_validate_handlers(ctx: *const MiloticCtx, missing: *MiloticEvent): u32
         if (ctx as u64) == 0 or (missing as u64) == 0 then return types.ERR_INVALID_ARG end
+        return validate_handlers(ctx, missing, 0, 0)
+    end
+
+    // All three runtime adapters supply their 2048-byte last_output buffer.
+    export function preflight_handlers(ctx: *const MiloticCtx, checked: *u64, resolver: u64, userdata: u64, output: *u8, out_len: *u32): i32
+        local missing: MiloticEvent
+        if checked[0] == ctx.tree.handler_revision or validate_handlers(ctx, &missing, resolver, userdata) == types.OK then
+            checked[0] = ctx.tree.handler_revision
+            // Callbacks and jobs can rebind globals without editing the document.
+            if milotic_peek_event(ctx, &missing) == 0 or missing.handler_len == 0 then return 0 end
+            if missing.kind > types.EVENT_CONTEXT_MENU and missing.kind < types.EVENT_FOCUS then return 0 end
+            if handler_resolved(ctx, missing.handler_ptr, missing.handler_len as u64, resolver, userdata) then return 0 end
+        end
+        local prefix: *const u8 = "Unresolved handler: "
+        for i in 0 ..< 20 do output[i] = prefix[i] end
+        local len: u32 = missing.handler_len
+        if len > 2027 then len = 2027 end
+        for i in 0 ..< len do output[(i + 20) as u64] = missing.handler_ptr[i as u64] end
+        output[(len + 20) as u64] = 0
+        out_len[0] = len + 20
+        return -4
+    end
+
+    function handler_resolved(ctx: *const MiloticCtx, name: *const u8, len: u64, resolver: u64, userdata: u64): bool
+        local h: *NativeHandler = find_handler(ctx, name, len)
+        if (h as u64) ~= 0 and h.callback ~= 0 then return true end
+        if resolver == 0 then return false end
+        local callable: function(u64, *const u8, u64): bool = resolver as function(u64, *const u8, u64): bool
+        return callable(userdata, name, len)
+    end
+
+    function validate_handlers(ctx: *const MiloticCtx, missing: *MiloticEvent, resolver: u64, userdata: u64): u32
         for i in 0 ..< ctx.tree.node_count do
             local n: *const types.Node = types.node_const(&ctx.tree, i as i32)
             if n.tag == types.Tag.None or (n.handlers == 0 and n.on_secondary.len == 0) then continue end
@@ -1413,8 +1446,7 @@ region text
                 local name: *const types.Span = types.handler_name(&ctx.tree, n, slot)
                 if (name as u64) == 0 or name.len == 0 then continue end
                 local ptr: *const u8 = types.span_ptr(&ctx.tree, name)
-                local h: *NativeHandler = find_handler(ctx, ptr, name.len as u64)
-                if (h as u64) == 0 or h.callback == 0 then
+                if not handler_resolved(ctx, ptr, name.len as u64, resolver, userdata) then
                     missing.kind = types.EVENT_NONE
                     missing.node_id = i as i32
                     missing.value = slot as i32

@@ -102,6 +102,7 @@ extern milotic_state_get, function
 extern milotic_state_set, function
 extern milotic_event_get, function
 extern milotic_event_control, function
+extern milotic_preflight_script, function
 extern milotic_dispatch, function
 extern milotic_observe_script, function
 extern milotic_begin_reaction, function
@@ -143,6 +144,7 @@ extern milotic_end_reaction, function
 // hydro: function th_event_control(ctx: *u8, action: u32): u32
 // hydro: function th_begin_reaction(ctx: *u8): i32
 // hydro: function th_end_reaction(ctx: *u8): u32
+// hydro: function th_preflight(ctx: *u8, checked: *u64, resolver: u64, userdata: u64, output: *u8, out_len: *u32): i32
 // hydro: function th_dispatch(ctx: *u8): i32
 // hydro: function th_observe(ctx: *u8, spec: *const MiloticObserverSpec): i32
 
@@ -290,6 +292,10 @@ th_begin_reaction:
 th_end_reaction:
 	do
 		tail_invoke milotic_end_reaction
+	end
+th_preflight:
+	do
+		tail_invoke milotic_preflight_script
 	end
 th_dispatch:
 	do

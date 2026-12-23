@@ -50,6 +50,7 @@ export struct MiloticChaiCtx
     ui_ptr:          *capi.MiloticCtx
     init_fuel:       u64
     callback_fuel:   u64
+    checked_revision: u64
     in_eval:         u8
     last_err:        u8
     _pad0:           u16
@@ -225,6 +226,7 @@ region text
         end
         kctx.ui_ptr = ui
         kctx.init_fuel = DEF_INIT_FUEL
+        kctx.checked_revision = 0
         kctx.callback_fuel = DEF_CALLBACK_FUEL
 
         kctx.bridge.tree = &ui.tree
@@ -288,6 +290,59 @@ region text
     // 2. Fuel-Metered Python Evaluation & Direct Global Callback Invocation
     // ========================================================================
 
+    function is_python_callable(vm: *ccore.VmState, value: u64): bool
+        local cur: u64 = value
+        // Detect cycles in __call__ chains without imposing a depth limit.
+        local checkpoint = value
+        local interval: u64 = 1
+        local steps: u64 = 0
+        while true do
+            local kind: u8 = ccore.val_obj_kind(cur)
+            if kind == ccore.GC_FUNC or kind == ccore.GC_NATIVE or kind == ccore.GC_TYPE then
+                return true
+            end
+            if kind == ccore.GC_STATICMETHOD then
+                cur = (ccore.val_as_gc(cur) as *ccore.PyWrapDesc).func
+            elseif kind == ccore.GC_BOUND_METHOD then
+                cur = (ccore.val_as_gc(cur) as *ccore.PyBoundMethod).func
+            elseif kind == ccore.GC_INSTANCE then
+                local cls = (ccore.val_as_gc(cur) as *ccore.PyInstance).cls
+                local key = ccore.str_intern(vm, "__call__", 8)
+                if (key as u64) == 0 then return false end
+                local target, found = ccore.type_lookup_mro(vm, cls, key)
+                if not found then return false end
+                cur = target
+            else
+                return false
+            end
+            if cur == checkpoint then return false end
+            steps += 1
+            if steps == interval then
+                checkpoint = cur
+                interval *= 2
+                steps = 0
+            end
+        end
+        return false
+    end
+
+    function resolve_python_handler(userdata: u64, name: *const u8, len: u64): bool
+        if userdata == 0 or (name as u64) == 0 or len == 0 or (len >> 32) ~= 0 then return false end
+        if not score.is_valid_ident(name, len) then return false end
+        local kctx: *MiloticChaiCtx = userdata as *MiloticChaiCtx
+        local vm: *ccore.VmState = (&kctx.vm[0]) as *ccore.VmState
+        local key = ccore.str_new_bytes(vm, name, len as u32)
+        if (key as u64) == 0 then return false end
+        local value, found = ccore.dict_get_str(vm, vm.globals, key)
+        if not found then return false end
+        return is_python_callable(vm, value)
+    end
+
+    function run_preflight(kctx: *MiloticChaiCtx): i32
+        if (kctx.ui_ptr as u64) == 0 then return 0 end
+        return capi.preflight_handlers(kctx.ui_ptr, &kctx.checked_revision, resolve_python_handler as u64, kctx as u64, &kctx.out_buf[0], &kctx.out_len)
+    end
+
     export function milotic_chai_eval(kctx: *MiloticChaiCtx, src: *const u8, len: u64, fuel: u64): i32
         if (kctx as u64) == 0 or (src as u64) == 0 then return -1 end
         if kctx.in_eval ~= 0 then
@@ -302,6 +357,7 @@ region text
         sync_ui_to_bridge(kctx)
         chai.chai_set_output(&kctx.vm[0], &kctx.out_buf[0], 2047)
         chai.chai_set_fuel(&kctx.vm[0], f)
+        kctx.checked_revision = 0
         local res, err = chai.chai_eval(&kctx.vm[0], src, slen, 0)
         local out_l: u64 = 0
         if err ~= 0 then
@@ -318,6 +374,7 @@ region text
             show_eval_error(kctx, &kctx.out_buf[0], out_l, err)
         end
         sync_bridge_to_ui(kctx)
+        if err == 0 then return run_preflight(kctx) end
         return err
     end
 
@@ -400,6 +457,8 @@ region text
 
         if kctx.in_eval ~= 0 then return CHAI_ERR_REENTRANT end
         while true do
+            local pre_rc: i32 = run_preflight(kctx)
+            if pre_rc ~= 0 then return pre_rc end
             local token: i32 = capi.milotic_begin_reaction(ui)
             if token < 0 then return CHAI_ERR_REENTRANT end
             if token > 0 then

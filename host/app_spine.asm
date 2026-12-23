@@ -621,6 +621,7 @@ region text, align=16
 	emit milotic.rodata
 	align 16
 	emit capi.text
+	emit capi.rodata
 	emit klua.text
 	align 16
 	emit klua.rodata

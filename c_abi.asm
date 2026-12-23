@@ -105,6 +105,7 @@ alias milotic_begin_reaction           = capi.milotic_begin_reaction
 alias milotic_end_reaction           = capi.milotic_end_reaction
 alias milotic_register_handler           = capi.milotic_register_handler
 alias milotic_validate_handlers           = capi.milotic_validate_handlers
+alias milotic_preflight_script = capi.preflight_handlers
 alias milotic_dispatch           = capi.milotic_dispatch
 alias milotic_event_get           = capi.milotic_event_get
 alias milotic_event_control           = capi.milotic_event_control
@@ -208,6 +209,7 @@ export milotic_begin_reaction, function
 export milotic_end_reaction, function
 export milotic_register_handler, function
 export milotic_validate_handlers, function
+export milotic_preflight_script, function
 export milotic_dispatch, function
 export milotic_event_get, function
 export milotic_event_control, function
@@ -390,4 +392,5 @@ milotic_paint_quads:
     emit mren.rodata
     emit milotic.text
     emit capi.text
+    emit capi.rodata
 end

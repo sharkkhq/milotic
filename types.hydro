@@ -1457,6 +1457,7 @@ export struct Tree
     event_tail:      u64
     event_error:     u32
     delivered:       *const QueuedEvent
+    handler_revision: u64
     notify_mask:     u32
     dragging:        u32
     nodes:           *Node
@@ -1688,6 +1689,7 @@ region text
         tree.node_cap = cap
         tree.node_count = 0
         tree.handle_base = 0
+        tree.handler_revision = 0
         tree.events = 0 as *u8
         tree.event_cap = 0
         reset_ids(tree)
@@ -3308,6 +3310,7 @@ region text
     end
 
     export function reset_ids(tree: *Tree)
+        tree.handler_revision += 1
         tree.notify_mask = 0
         tree.dragging = 0
         tree.event_head = 0
@@ -3721,6 +3724,7 @@ region text
         end
         name.off = off
         name.len = len
+        tree.handler_revision += 1
         if slot >= HANDLER_DROP and len ~= 0 then tree.notify_mask |= 1 << slot end
         return OK
     end

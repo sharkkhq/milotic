@@ -500,6 +500,7 @@ end
     emit milotic.rodata
     align 4
     emit capi.text
+    emit capi.rodata
     align 4
     emit score.text
     emit score.rodata

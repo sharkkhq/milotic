@@ -476,6 +476,7 @@ milotic_kahlua_init:
     emit mren.rodata
     emit milotic.text
     emit capi.text
+    emit capi.rodata
     emit klua.text
     emit klua.rodata
     emit mbridge.text

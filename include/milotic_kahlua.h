@@ -32,7 +32,8 @@ enum {
     MILOTIC_KAHLUA_ERR_FUEL      = 3,
     MILOTIC_KAHLUA_ERR_OOM       = 4,
     MILOTIC_KAHLUA_ERR_REENTRANT = -2,
-    MILOTIC_KAHLUA_ERR_REACTION = -3
+    MILOTIC_KAHLUA_ERR_REACTION = -3,
+    MILOTIC_KAHLUA_ERR_HANDLER = -4
 };
 
 /* ---- Portable Host Actions (drained via milotic_kahlua_poll_action) ---- */

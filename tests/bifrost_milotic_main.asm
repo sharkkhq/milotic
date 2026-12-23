@@ -295,6 +295,7 @@ align 16
 emit milotic.rodata
 align 16
 emit capi.text
+emit capi.rodata
 emit bfren.text
 emit rt.text
 align 16
