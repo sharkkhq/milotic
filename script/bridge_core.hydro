@@ -125,20 +125,6 @@ region text
 		return true
 	end
 
-	export function resolve_handler_slot(ep: *const u8, el: u64): u32
-		if (ep as u64) == 0 or el == 0 then return 0xFFFFFFFF end
-		if mtypes.bytes_equal(ep, el, "click", 5) or mtypes.bytes_equal(ep, el, "on-click", 8) or mtypes.bytes_equal(ep, el, "on_click", 8) or mtypes.bytes_equal(ep, el, "primary", 7) or mtypes.bytes_equal(ep, el, "change", 6) or mtypes.bytes_equal(ep, el, "toggle", 6) or mtypes.bytes_equal(ep, el, "input", 5) or mtypes.bytes_equal(ep, el, "close", 5) then
-			return mtypes.HANDLER_PRIMARY
-		elseif mtypes.bytes_equal(ep, el, "submit", 6) or mtypes.bytes_equal(ep, el, "drop", 4) or mtypes.bytes_equal(ep, el, "secondary", 9) or mtypes.bytes_equal(ep, el, "on-submit", 9) or mtypes.bytes_equal(ep, el, "on_submit", 9) then
-			return mtypes.HANDLER_SECONDARY
-		elseif mtypes.bytes_equal(ep, el, "dblclick", 8) or mtypes.bytes_equal(ep, el, "double-click", 12) or mtypes.bytes_equal(ep, el, "double_click", 12) or mtypes.bytes_equal(ep, el, "on-double-click", 15) or mtypes.bytes_equal(ep, el, "on_double_click", 15) then
-			return mtypes.HANDLER_DBLCLICK
-		elseif mtypes.bytes_equal(ep, el, "context", 7) or mtypes.bytes_equal(ep, el, "context-menu", 12) or mtypes.bytes_equal(ep, el, "context_menu", 12) or mtypes.bytes_equal(ep, el, "on-context-menu", 15) or mtypes.bytes_equal(ep, el, "on_context_menu", 15) then
-			return mtypes.HANDLER_CONTEXT
-		end
-		return 0xFFFFFFFF
-	end
-
 	function hex_val(c: u8): (u32, bool)
 		if c >= '0' and c <= '9' then return (c - '0') as u32, true end
 		if c >= 'a' and c <= 'f' then return (c - 'a' + 10) as u32, true end

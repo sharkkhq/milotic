@@ -955,6 +955,13 @@ region text
         klua.kahlua_table_get_cstr(tbl, k_ptr, k_len, out_v)
     end
 
+    function apply_handler_prop(tree: *mtypes.Tree, tbl: *u8, nid: i32, key: *const u8, len: u64)
+        local v: [16]u8
+        tbl_get(tbl, key, len, &v[0])
+        local p, l = extract_str(&v[0])
+        if l > 0 then milotic.set_handler(tree, nid, mtypes.script_handler_slot(key, len), p, l) end
+    end
+
     function apply_table_node_props(b: *BridgeState, tbl: *u8, nid: i32)
         local tree: *mtypes.Tree = b.tree
         local v: [16]u8
@@ -1074,32 +1081,15 @@ region text
             elseif mtypes.bytes_equal(p, l, "end", 3) then nd.slot = mtypes.SLOT_END end
         end
 
-        tbl_get(tbl, "on_click", 8, &v[0])
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "on_change", 9, &v[0]) end
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "on_toggle", 9, &v[0]) end
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_NIL as u32) then tbl_get(tbl, "on_input", 8, &v[0]) end
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
-            local p, l = klua.kahlua_val_as_str(&v[0])
-            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_PRIMARY, p, l) end
-        end
-
-        tbl_get(tbl, "on_submit", 9, &v[0])
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
-            local p, l = klua.kahlua_val_as_str(&v[0])
-            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_SECONDARY, p, l) end
-        end
-
-        tbl_get(tbl, "on_double_click", 15, &v[0])
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
-            local p, l = klua.kahlua_val_as_str(&v[0])
-            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_DBLCLICK, p, l) end
-        end
-
-        tbl_get(tbl, "on_context_menu", 15, &v[0])
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
-            local p, l = klua.kahlua_val_as_str(&v[0])
-            if (p as u64) ~= 0 then milotic.set_handler(tree, nid, mtypes.HANDLER_CONTEXT, p, l) end
-        end
+        apply_handler_prop(tree, tbl, nid, "on_click", 8)
+        apply_handler_prop(tree, tbl, nid, "on_change", 9)
+        apply_handler_prop(tree, tbl, nid, "on_toggle", 9)
+        apply_handler_prop(tree, tbl, nid, "on_input", 8)
+        apply_handler_prop(tree, tbl, nid, "on_submit", 9)
+        apply_handler_prop(tree, tbl, nid, "on_drop", 7)
+        apply_handler_prop(tree, tbl, nid, "on_close", 8)
+        apply_handler_prop(tree, tbl, nid, "on_double_click", 15)
+        apply_handler_prop(tree, tbl, nid, "on_context_menu", 15)
     end
 
     function parse_hex_nibble(c: u8): i32
@@ -2570,21 +2560,11 @@ region text
             local slot: u32 = 0xFFFFFFFF
             local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
             local ev_i, ok_i = extract_int(a1)
-            if ok_i and ev_i >= 0 and ev_i <= (mtypes.HANDLER_CONTEXT as i64) then
+            if ok_i and ev_i >= 0 and ev_i <= (mtypes.HANDLER_DROP as i64) then
                 slot = ev_i as u32
             else
                 local ep, el = extract_str(a1)
-                if (ep as u64) ~= 0 and el > 0 then
-                    if mtypes.bytes_equal(ep, el, "click", 5) or mtypes.bytes_equal(ep, el, "on-click", 8) or mtypes.bytes_equal(ep, el, "on_click", 8) or mtypes.bytes_equal(ep, el, "primary", 7) or mtypes.bytes_equal(ep, el, "change", 6) or mtypes.bytes_equal(ep, el, "toggle", 6) or mtypes.bytes_equal(ep, el, "input", 5) or mtypes.bytes_equal(ep, el, "close", 5) then
-                        slot = mtypes.HANDLER_PRIMARY
-                    elseif mtypes.bytes_equal(ep, el, "submit", 6) or mtypes.bytes_equal(ep, el, "drop", 4) or mtypes.bytes_equal(ep, el, "secondary", 9) or mtypes.bytes_equal(ep, el, "on-submit", 9) or mtypes.bytes_equal(ep, el, "on_submit", 9) then
-                        slot = mtypes.HANDLER_SECONDARY
-                    elseif mtypes.bytes_equal(ep, el, "dblclick", 8) or mtypes.bytes_equal(ep, el, "double-click", 12) or mtypes.bytes_equal(ep, el, "double_click", 12) or mtypes.bytes_equal(ep, el, "on-double-click", 15) or mtypes.bytes_equal(ep, el, "on_double_click", 15) then
-                        slot = mtypes.HANDLER_DBLCLICK
-                    elseif mtypes.bytes_equal(ep, el, "context", 7) or mtypes.bytes_equal(ep, el, "context-menu", 12) or mtypes.bytes_equal(ep, el, "context_menu", 12) or mtypes.bytes_equal(ep, el, "on-context-menu", 15) or mtypes.bytes_equal(ep, el, "on_context_menu", 15) then
-                        slot = mtypes.HANDLER_CONTEXT
-                    end
-                end
+                slot = mtypes.script_handler_slot(ep, el)
             end
             if slot == 0xFFFFFFFF then return 0, true end
             if nargs < 3 then

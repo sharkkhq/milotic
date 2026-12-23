@@ -61,6 +61,7 @@ static const char *APP_UIML =
 static const char *APP_PY =
     "count = 0\n"
     "ticks = 0\n"
+    "ui_set_handler('btn-inc', 'toggle', 'on_mode')\n"
     "def on_inc(id):\n"
     "    global count\n"
     "    count += 1\n"
@@ -381,6 +382,19 @@ static void test_duplicate_id_rejection(void) {
     CHECK(fresh_id >= 0 && fresh_id != root_id && fresh_id != list_id, "dup fresh node accepted once");
     tptr = milotic_get_text(ui, fresh_id, &tlen);
     CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
+
+    CHECK(milotic_chai_eval(ctx,
+          "ui_add('dup-list', {'tag':'text-field','id':'entry','on_click':'tap','on_input':'edit','on_submit':'send'})", 0, 0)
+          == MILOTIC_CHAI_OK, "create dynamic entry with independent handlers");
+    milotic_chai_tick(ctx, 640, 400, 2000000000ULL);
+    milotic_focus(ui, milotic_find(ui, "entry", 0));
+    milotic_event_t ev;
+    milotic_key(ui, 0, 'x', 0, 1);
+    CHECK(milotic_poll_event(ui, &ev) && ev.kind == MILOTIC_EVENT_INPUT && ev.handler_len == 4 &&
+          !memcmp(ev.handler_ptr, "edit", 4), "dynamic input registration");
+    milotic_key(ui, MILOTIC_HID_ENTER, 0, 0, 1);
+    CHECK(milotic_poll_event(ui, &ev) && ev.kind == MILOTIC_EVENT_SUBMIT && ev.handler_len == 4 &&
+          !memcmp(ev.handler_ptr, "send", 4), "dynamic submit registration");
 
     milotic_chai_destroy(ctx);
     free(arena);

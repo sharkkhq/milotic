@@ -65,6 +65,7 @@ extern milotic_add_class, function
 extern milotic_remove_class, function
 extern milotic_set_disabled, function
 extern milotic_set_icon, function
+extern milotic_handler_slot, function
 extern milotic_set_handler, function
 extern milotic_set_active_child, function
 extern milotic_focus, function
@@ -93,6 +94,7 @@ extern milotic_scroll_to, function
 // hydro: function th_remove_class(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_set_disabled(ctx: *u8, node_id: i32, disabled: u32): u32
 // hydro: function th_set_icon(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
+// hydro: function th_handler_slot(ptr: *const u8, len: u64): u32
 // hydro: function th_set_handler(ctx: *u8, node_id: i32, slot: u32, p: *const u8, l: u64): u32
 // hydro: function th_set_active_child(ctx: *u8, stack_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_focus(ctx: *u8, node_id: i32): u32
@@ -190,6 +192,10 @@ th_set_disabled:
 th_set_icon:
 	do
 		tail_invoke milotic_set_icon
+	end
+th_handler_slot:
+	do
+		tail_invoke milotic_handler_slot
 	end
 th_set_handler:
 	do

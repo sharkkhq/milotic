@@ -605,6 +605,8 @@ MILOTIC_ABI uint32_t    milotic_remove_class(milotic_ctx_t *ctx, int32_t node_id
 MILOTIC_ABI uint32_t    milotic_set_disabled(milotic_ctx_t *ctx, int32_t node_id, uint32_t disabled);
 MILOTIC_ABI uint32_t    milotic_set_icon(milotic_ctx_t *ctx, int32_t node_id, const char *icon_ptr, size_t icon_len);
 MILOTIC_ABI uint32_t    milotic_set_tooltip(milotic_ctx_t *ctx, int32_t node_id, const char *tip_ptr, size_t tip_len);
+/* Resolve e.g. "input", "on-input" or "on_input". Unknown events return UINT32_MAX. */
+MILOTIC_ABI uint32_t    milotic_handler_slot(const char *name, size_t len);
 MILOTIC_ABI uint32_t    milotic_set_handler(milotic_ctx_t *ctx, int32_t node_id, uint32_t which, const char *handler_ptr, size_t handler_len);
 MILOTIC_ABI uint32_t    milotic_set_active_child(milotic_ctx_t *ctx, int32_t stack_id, const char *child_id_ptr, size_t child_id_len);
 MILOTIC_ABI uint32_t    milotic_focus(milotic_ctx_t *ctx, int32_t node_id);

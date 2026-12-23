@@ -189,6 +189,13 @@ region text
     // ui_add Dict Spec Property Application
     // ========================================================================
 
+    function apply_handler_prop(vm: *ccore.VmState, tree: *mtypes.Tree, tbl: u64, nid: i32, key: *const u8, len: u64)
+        local v: u64 = ccore.VAL_NONE
+        if not dict_get_k(vm, tbl, key, len, &v) then return end
+        local p, l = val_str(v)
+        if l > 0 then milotic.set_handler(tree, nid, mtypes.script_handler_slot(key, len), p, l) end
+    end
+
     function apply_table_node_props(vm: *ccore.VmState, tree: *mtypes.Tree, tbl_val: u64, nid: i32)
         local v: u64 = ccore.VAL_NONE
 
@@ -305,37 +312,15 @@ region text
             end
         end
 
-        local have_h = dict_get_k(vm, tbl_val, "on_click", 8, &v)
-        if not have_h then have_h = dict_get_k(vm, tbl_val, "on_change", 9, &v) end
-        if not have_h then have_h = dict_get_k(vm, tbl_val, "on_toggle", 9, &v) end
-        if not have_h then have_h = dict_get_k(vm, tbl_val, "on_input", 8, &v) end
-        if have_h then
-            local p, l = val_str(v)
-            if (p as u64) ~= 0 and l > 0 then
-                milotic.set_handler(tree, nid, mtypes.HANDLER_PRIMARY, p, l)
-            end
-        end
-
-        if dict_get_k(vm, tbl_val, "on_submit", 9, &v) then
-            local p, l = val_str(v)
-            if (p as u64) ~= 0 and l > 0 then
-                milotic.set_handler(tree, nid, mtypes.HANDLER_SECONDARY, p, l)
-            end
-        end
-
-        if dict_get_k(vm, tbl_val, "on_double_click", 15, &v) then
-            local p, l = val_str(v)
-            if (p as u64) ~= 0 and l > 0 then
-                milotic.set_handler(tree, nid, mtypes.HANDLER_DBLCLICK, p, l)
-            end
-        end
-
-        if dict_get_k(vm, tbl_val, "on_context_menu", 15, &v) then
-            local p, l = val_str(v)
-            if (p as u64) ~= 0 and l > 0 then
-                milotic.set_handler(tree, nid, mtypes.HANDLER_CONTEXT, p, l)
-            end
-        end
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_click", 8)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_change", 9)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_toggle", 9)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_input", 8)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_submit", 9)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_drop", 7)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_close", 8)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_double_click", 15)
+        apply_handler_prop(vm, tree, tbl_val, nid, "on_context_menu", 15)
     end
 
     // ========================================================================
@@ -700,13 +685,13 @@ region text
             local a1: u64 = args[1]
             if ccore.val_is_int_or_bool(a1) then
                 local ev_i: i64 = ccore.val_as_i64(a1)
-                if ev_i >= 0 and ev_i <= (mtypes.HANDLER_CONTEXT as i64) then
+                if ev_i >= 0 and ev_i <= (mtypes.HANDLER_DROP as i64) then
                     slot = ev_i as u32
                 end
             else
                 local ep, el = val_str(a1)
                 if (ep as u64) ~= 0 and el > 0 then
-                    slot = score.resolve_handler_slot(ep, el)
+                    slot = mtypes.script_handler_slot(ep, el)
                 end
             end
             if slot == 0xFFFFFFFF then return ccore.VAL_NONE end

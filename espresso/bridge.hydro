@@ -143,18 +143,6 @@ region text
 		return 0
 	end
 
-	function resolve_handler_slot(ep: *const u8, el: u64): u32
-		if bytes_eq(ep, el, "click", 5) or bytes_eq(ep, el, "on-click", 8) or bytes_eq(ep, el, "primary", 7) or bytes_eq(ep, el, "change", 6) or bytes_eq(ep, el, "toggle", 6) or bytes_eq(ep, el, "input", 5) then
-			return 0
-		elseif bytes_eq(ep, el, "submit", 6) or bytes_eq(ep, el, "secondary", 9) then
-			return 1
-		elseif bytes_eq(ep, el, "dblclick", 8) or bytes_eq(ep, el, "double-click", 12) then
-			return 2
-		elseif bytes_eq(ep, el, "context", 7) or bytes_eq(ep, el, "context-menu", 12) then
-			return 3
-		end
-		return 0xFFFFFFFF
-	end
 
 	function hex_val(c: u8): (u32, bool)
 		if c >= '0' and c <= '9' then return (c - '0') as u32, true end
@@ -322,6 +310,21 @@ region text
 		return nid
 	end
 
+	function apply_handler_prop(vm: *ecore.VmState, ui: *u8, o: *ecore.JsObject, nid: i32, key: *const u8, len: u64)
+		if vm.has_exception ~= 0 then return end
+		local v: u64 = get_obj_prop(vm, o, key)
+		if vm.has_exception ~= 0 then return end
+		if not ecore.val_is_str(v) and bytes_eq(key, len, "on_click", 8) then
+			v = get_obj_prop(vm, o, "onClick")
+		end
+		if vm.has_exception ~= 0 or not ecore.val_is_str(v) then return end
+		local p, l = str_val_to_utf8(vm, v)
+		if (p as u64) ~= 0 then
+			mext.th_set_handler(ui, nid, mext.th_handler_slot(key, len), p as *const u8, l)
+			ecore.raw_free(vm, p)
+		end
+	end
+
 	function apply_obj_props(vm: *ecore.VmState, ui: *u8, o: *ecore.JsObject, nid: i32)
 		local rm: u32 = ecore.gc_root_mark(vm)
 		ecore.gc_root_push_obj(vm, o)
@@ -362,16 +365,15 @@ region text
 		v = get_obj_prop(vm, o, "disabled")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED then mext.th_set_disabled(ui, nid, bool_to_u32(eobj.val_to_boolean(v))) end
-		v = get_obj_prop(vm, o, "on_click")
-		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-		if not ecore.val_is_str(v) then
-			v = get_obj_prop(vm, o, "onClick")
-			if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-		end
-		if ecore.val_is_str(v) then
-			local p, l = str_val_to_utf8(vm, v)
-			if (p as u64) ~= 0 then mext.th_set_handler(ui, nid, 0, p as *const u8, l); ecore.raw_free(vm, p) end
-		end
+		apply_handler_prop(vm, ui, o, nid, "on_click", 8)
+		apply_handler_prop(vm, ui, o, nid, "on_change", 9)
+		apply_handler_prop(vm, ui, o, nid, "on_toggle", 9)
+		apply_handler_prop(vm, ui, o, nid, "on_input", 8)
+		apply_handler_prop(vm, ui, o, nid, "on_submit", 9)
+		apply_handler_prop(vm, ui, o, nid, "on_drop", 7)
+		apply_handler_prop(vm, ui, o, nid, "on_close", 8)
+		apply_handler_prop(vm, ui, o, nid, "on_double_click", 15)
+		apply_handler_prop(vm, ui, o, nid, "on_context_menu", 15)
 		ecore.gc_root_restore(vm, rm)
 	end
 
@@ -531,10 +533,10 @@ region text
 			local slot: u32 = 0xFFFFFFFF
 			if ecore.val_is_int32(argv[1]) then
 				local si: i32 = ecore.val_as_i32(argv[1])
-				if si >= 0 and si <= 3 then slot = si as u32 end
+				if si >= 0 then slot = si as u32 end
 			else
 				local ep, el = val_to_utf8(vm, argv[1])
-				if (ep as u64) ~= 0 then slot = resolve_handler_slot(ep as *const u8, el); ecore.raw_free(vm, ep) end
+				if (ep as u64) ~= 0 then slot = mext.th_handler_slot(ep as *const u8, el); ecore.raw_free(vm, ep) end
 			end
 			if slot == 0xFFFFFFFF then return ecore.VAL_UNDEFINED end
 			if argc < 3 or argv[2] == ecore.VAL_NULL or argv[2] == ecore.VAL_UNDEFINED then
