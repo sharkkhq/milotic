@@ -1364,6 +1364,21 @@ region text
         return types.input_tag(ptr, len) as u32
     end
 
+    export function milotic_observe(ctx: *MiloticCtx, spec: *const signals.ObserverSpec): u32
+        if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
+        return signals.observe(&ctx.tree, spec)
+    end
+
+    export function milotic_begin_reaction(ctx: *MiloticCtx): i32
+        if (ctx as u64) == 0 then return -1 end
+        return signals.begin_reaction(&ctx.tree)
+    end
+
+    export function milotic_end_reaction(ctx: *MiloticCtx): u32
+        if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
+        return signals.end_reaction(&ctx.tree)
+    end
+
     export function milotic_state_get(ctx: *const MiloticCtx, name: *const u8, len: u64, result: *signals.Value): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         return signals.get(&ctx.tree, name, resolve_len_or_cstr(name, len), result)

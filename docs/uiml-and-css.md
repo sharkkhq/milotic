@@ -65,6 +65,17 @@ Signal names are case-sensitive `[A-Za-z_][A-Za-z0-9_-]*`, not expressions. Load
 - `bind-text` formats strings, signed 32-bit integers or booleans on text leaves. `bind-value` targets entries, sliders, numbers and progress. `bind-checked`, `bind-disabled`, `bind-enabled`, `bind-hidden` and `class-NAME` take booleans. `bind-active` selects a stack child by ID; `bind-name` sets an icon name. These explicit forms are one-way. Use only one binding for a control's primary property.
 - C/Sapphire: `milotic_state_get` / `milotic_state_set` in `include/milotic.h`. Hydro: `signals.get` / `signals.set` with `signals.Value`. Lua, Python and JavaScript: `ui_state_get("query")` and `ui_state_set("query", "draft")`. Check the setter's boolean result. Clear with `nil`, `None` or `null`. A native input return of `MILOTIC_EVENT_BINDING_ERROR` means publication failed after the control changed.
 
+### Computed signals and watchers
+
+```js
+ui.computed("total", "price qty", () => ui_state_get("price") * ui_state_get("qty"));
+ui.watch("total", () => ui_state_set("status", "Total: " + ui_state_get("total")));
+```
+
+Pass a function and space-separated dependencies to `ui.computed` and `ui.watch` (Lua: `ui:computed` and `ui:watch`). Registration returns false for invalid names, duplicate producers, cycles or exhausted storage. Initialize inputs before the first pump. Each computed function returns a scalar; do not write other state inside it. Its output is read-only outside that calculation. Watchers run for changes, not registration. Repeated writes before dispatch coalesce. Pumps evaluate pending computations in dependency order before watchers and between event callbacks. Feedback that would run an observer twice in a batch is an error (`-3`).
+
+Native hosts use `milotic_observe` with a positive callback token. Drain `milotic_begin_reaction` until zero. For each token, run its callback and check `milotic_end_reaction`; a computed callback must set its declared output exactly once. Hydro exposes `signals.observe`, `begin_reaction` and `end_reaction`. The graph is document-local and uses no background polling.
+
 ## 3. Native widgets and semantic spellings
 
 Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, `list` and `progress` as shorthand for `header-bar`, `scroll-view`, `split-pane`, `list-box` and `progress-bar`. Both spellings select the same native widget in CSS and work in `ui_add`. Closing tags must match the opening spelling exactly.

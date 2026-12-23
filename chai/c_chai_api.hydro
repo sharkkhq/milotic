@@ -398,7 +398,18 @@ region text
         if (ui as u64) == 0 then return 0 end
         local vm: *ccore.VmState = &kctx.vm[0] as *ccore.VmState
 
+        if kctx.in_eval ~= 0 then return CHAI_ERR_REENTRANT end
         while true do
+            local token: i32 = capi.milotic_begin_reaction(ui)
+            if token < 0 then return CHAI_ERR_REENTRANT end
+            if token > 0 then
+                local arg: u64 = ccore.val_from_i48(token as i64)
+                local rc: i32 = invoke_global_fn(kctx, "milotic_react", 13, &arg, 1, kctx.callback_fuel)
+                local status: u32 = capi.milotic_end_reaction(ui)
+                if rc ~= 0 then return rc end
+                if status ~= 0 then return -3 end
+                continue
+            end
             local ev: capi.MiloticEvent
             if capi.milotic_peek_event(ui, &ev) == 0 then return 0 end
             if ev.kind == mtypes.EVENT_NONE then return 0 end

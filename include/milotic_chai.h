@@ -30,7 +30,8 @@ enum {
     MILOTIC_CHAI_ERR_RUNTIME   = 2,
     MILOTIC_CHAI_ERR_FUEL      = 3,
     MILOTIC_CHAI_ERR_OOM       = 4,
-    MILOTIC_CHAI_ERR_REENTRANT = -2
+    MILOTIC_CHAI_ERR_REENTRANT = -2,
+    MILOTIC_CHAI_ERR_REACTION = -3
 };
 
 /* ---- Portable Host Actions (drained via milotic_chai_poll_action) ---- */

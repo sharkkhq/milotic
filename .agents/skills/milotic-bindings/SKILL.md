@@ -50,6 +50,8 @@ For deferred native work, retain `milotic_node_handle(ctx, index)` rather than t
 
 After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count", 1)` in all three runtimes. A `<label bind-text="count"/>` updates without ID lookup. Use `milotic_state_get` / `milotic_state_set` with `milotic_value_t` for native contexts, or `signals.get` / `signals.set` on a Hydro tree. Use booleans, signed 32-bit integers, strings or unset. Check for `MILOTIC_EVENT_BINDING_ERROR` during input. Reloading replaces state.
 
+Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", changed)` (Lua colon syntax). Check registration and pump results. Callbacks take no arguments; read dependencies with `ui_state_get`. A computation returns its result; a watcher performs side effects. Set inputs before pumping. Native hosts use `milotic_observe`, `milotic_begin_reaction` and `milotic_end_reaction`; see `tests/c_api_test.c`.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree.

@@ -84,4 +84,21 @@ static int class_list_nodes_match(milotic_ctx_t *ui) {
     return 1;
 }
 
+static int set_reaction_inputs(milotic_ctx_t *ui) {
+    milotic_value_t v = {.kind = MILOTIC_INT, .number = 4};
+    if (milotic_state_set(ui, "qty", 0, &v)) return 0;
+    v.number = 2;
+    if (milotic_state_set(ui, "price", 0, &v)) return 0;
+    v.number = 5;
+    return milotic_state_set(ui, "price", 0, &v) == MILOTIC_OK;
+}
+
+static int reaction_outputs_match(milotic_ctx_t *ui) {
+    milotic_value_t v;
+    return !milotic_state_get(ui, "total", 0, &v) && v.kind == MILOTIC_INT && v.number == 20 &&
+           !milotic_state_get(ui, "total_text", 0, &v) && v.kind == MILOTIC_STRING && v.len == 4 && !memcmp(v.text, "T=20", 4) &&
+           !milotic_state_get(ui, "watch_runs", 0, &v) && v.kind == MILOTIC_INT && v.number == 1 &&
+           !milotic_state_get(ui, "watch_seen", 0, &v) && v.kind == MILOTIC_INT && v.number == 5;
+}
+
 #endif

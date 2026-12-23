@@ -3,6 +3,18 @@
 // and snake_case (Kahlua/Chai parity) method aliases.
 
 const _uiCache = Object.create(null);
+const _miloticReactors = Object.create(null);
+let _miloticNextToken = 1;
+
+globalThis.milotic_react = function (token) {
+  const r = _miloticReactors[token];
+  if (!r) return;
+  if (r.computed) {
+    ui_state_set(r.output, r.fn());
+  } else {
+    r.fn();
+  }
+};
 
 class _MiloticWidget {
   constructor(id) {
@@ -47,6 +59,21 @@ globalThis.ui = {
   },
   getViewportRect(id) { return ui_get_viewport_rect(id); },
   get_viewport_rect(id) { return ui_get_viewport_rect(id); },
+  computed(name, deps, fn) {
+    if (typeof name !== "string" || name.length === 0) return false;
+    if (typeof deps !== "string" || typeof fn !== "function") return false;
+    const token = _miloticNextToken++;
+    if (!ui_observe(name, deps, token)) return false;
+    _miloticReactors[token] = { computed: true, output: name, fn };
+    return true;
+  },
+  watch(deps, fn) {
+    if (typeof deps !== "string" || typeof fn !== "function") return false;
+    const token = _miloticNextToken++;
+    if (!ui_observe("", deps, token)) return false;
+    _miloticReactors[token] = { computed: false, output: "", fn };
+    return true;
+  },
 };
 
 globalThis.app = {

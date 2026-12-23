@@ -55,6 +55,7 @@ export const NAT_UI_SET_HEADER_SCHEME: u32 = 183
 export const NAT_UI_SET_NODE_STRIPES: u32  = 184
 export const NAT_UI_STATE_GET: u32          = 185
 export const NAT_UI_STATE_SET: u32          = 186
+export const NAT_UI_OBSERVE: u32            = 187
 
 // Portable pending host-action bitmask (drained by Ruby IPC or C/Rust/other-OS hosts)
 export const ACT_CLOSE: u32       = 1 << 0
@@ -275,6 +276,7 @@ region text
         klua.kahlua_register_native(vm_ptr, "ui_set_node_stripes", 19, NAT_UI_SET_NODE_STRIPES)
         klua.kahlua_register_native(vm_ptr, "ui_state_get", 12, NAT_UI_STATE_GET)
         klua.kahlua_register_native(vm_ptr, "ui_state_set", 12, NAT_UI_STATE_SET)
+        klua.kahlua_register_native(vm_ptr, "ui_observe", 10, NAT_UI_OBSERVE)
         register_ui_globals(vm_ptr)
     end
 
@@ -2693,6 +2695,37 @@ region text
             end
             if ok_val and signals.set(tree, np, nl, &sv) == 0 then return push_bool_result(vm_ptr, nargs, 1), true end
             return push_bool_result(vm_ptr, nargs, 0), true
+
+        when NAT_UI_OBSERVE then
+            if nargs < 3 then return push_bool_result(vm_ptr, nargs, 0), true end
+            local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
+            local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+            if klua.kahlua_val_tag(a0) ~= (klua.KAHLUA_TAG_STR as u32) or klua.kahlua_val_tag(a1) ~= (klua.KAHLUA_TAG_STR as u32) then
+                return push_bool_result(vm_ptr, nargs, 0), true
+            end
+            local tok_v, tok_ok = extract_int(arg_slot_ptr(vm_ptr, nargs, 2))
+            if not tok_ok or tok_v <= 0 or tok_v > 2147483647 then
+                return push_bool_result(vm_ptr, nargs, 0), true
+            end
+            local op, ol = klua.kahlua_val_as_str(a0)
+            local dp, dl = klua.kahlua_val_as_str(a1)
+            if (op as u64) == 0 then
+                if ol ~= 0 then return push_bool_result(vm_ptr, nargs, 0), true end
+                op = ""
+            end
+            if (dp as u64) == 0 then
+                if dl ~= 0 then return push_bool_result(vm_ptr, nargs, 0), true end
+                dp = ""
+            end
+            local spec: signals.ObserverSpec = { ..0 }
+            spec.output = op
+            spec.output_len = ol
+            spec.deps = dp
+            spec.deps_len = dl
+            spec.token = tok_v as i32
+            local ok: u32 = 0
+            if signals.observe(tree, &spec) == 0 then ok = 1 end
+            return push_bool_result(vm_ptr, nargs, ok), true
         end
 
         return 0, false

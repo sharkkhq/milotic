@@ -54,6 +54,7 @@ export const NAT_UI_CLIPBOARD_PASTE: u32    = 0x8016
 export const NAT_UI_SET_WINDOW_SIZE: u32    = 0x8017
 export const NAT_UI_STATE_GET: u32           = 0x8018
 export const NAT_UI_STATE_SET: u32           = 0x8019
+export const NAT_UI_OBSERVE: u32             = 0x801A
 
 export struct ScriptAction
 	kind:     u32
@@ -229,6 +230,7 @@ region text
 		espr.espresso_register_native(vm_ptr, "ui_set_window_size", 18, NAT_UI_SET_WINDOW_SIZE, 2)
 		espr.espresso_register_native(vm_ptr, "ui_state_get", 12, NAT_UI_STATE_GET, 1)
 		espr.espresso_register_native(vm_ptr, "ui_state_set", 12, NAT_UI_STATE_SET, 2)
+		espr.espresso_register_native(vm_ptr, "ui_observe", 10, NAT_UI_OBSERVE, 3)
 	end
 
 	// Safely convert any JS value to temporary UTF-8 buffer (roots `s` across `raw_alloc` GC!).
@@ -782,6 +784,35 @@ region text
 			if (vp as u64) ~= 0 then ecore.raw_free(vm, vp) end
 			ecore.raw_free(vm, np)
 			return ecore.val_from_bool(ok_val)
+		elseif fn_id == NAT_UI_OBSERVE then
+			if argc < 3 or not ecore.val_is_str(argv[0]) or not ecore.val_is_str(argv[1]) then
+				return ecore.val_from_bool(false)
+			end
+			if not ecore.val_is_number(argv[2]) then return ecore.val_from_bool(false) end
+			local tok, ok_t = eobj.val_to_int32(vm, argv[2])
+			if not ok_t or tok <= 0 then return ecore.val_from_bool(false) end
+			local raw_op, ol = str_val_to_utf8(vm, argv[0])
+			local raw_dp, dl = str_val_to_utf8(vm, argv[1])
+			if ((raw_op as u64) == 0 and ol ~= 0) or ((raw_dp as u64) == 0 and dl ~= 0) then
+				if (raw_op as u64) ~= 0 then ecore.raw_free(vm, raw_op) end
+				if (raw_dp as u64) ~= 0 then ecore.raw_free(vm, raw_dp) end
+				return ecore.val_from_bool(false)
+			end
+			local op: *const u8 = raw_op as *const u8
+			local dp: *const u8 = raw_dp as *const u8
+			if (op as u64) == 0 then op = "" end
+			if (dp as u64) == 0 then dp = "" end
+			local spec: mext.MiloticObserverSpec
+			spec.output = op
+			spec.output_len = ol
+			spec.deps = dp
+			spec.deps_len = dl
+			spec.token = tok
+			spec._pad0 = 0
+			local ok_obs: bool = mext.th_observe(ui, &spec) == 0
+			if (raw_op as u64) ~= 0 then ecore.raw_free(vm, raw_op) end
+			if (raw_dp as u64) ~= 0 then ecore.raw_free(vm, raw_dp) end
+			return ecore.val_from_bool(ok_obs)
 		end
 
 		return ecore.VAL_UNDEFINED

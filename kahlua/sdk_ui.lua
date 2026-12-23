@@ -5,6 +5,55 @@
 
 local _ui_cache = {}
 
+-- ---- Computed Signals & State Watchers ----
+
+local _milotic_reactors = {}
+local _milotic_next_token = 1
+
+local function _ui_computed(self, name, deps, fn)
+    if type(self) ~= "table" then
+        fn = deps
+        deps = name
+        name = self
+    end
+    if type(name) ~= "string" or name == "" or type(deps) ~= "string" or type(fn) ~= "function" then
+        return false
+    end
+    if not ui_observe then return false end
+    local token = _milotic_next_token
+    _milotic_next_token = token + 1
+    if not ui_observe(name, deps, token) then return false end
+    _milotic_reactors[token] = { computed = true, output = name, fn = fn }
+    return true
+end
+
+local function _ui_watch(self, deps, fn)
+    if type(self) ~= "table" then
+        fn = deps
+        deps = self
+    end
+    if type(deps) ~= "string" or type(fn) ~= "function" then
+        return false
+    end
+    if not ui_observe then return false end
+    local token = _milotic_next_token
+    _milotic_next_token = token + 1
+    if not ui_observe("", deps, token) then return false end
+    _milotic_reactors[token] = { computed = false, output = "", fn = fn }
+    return true
+end
+
+function milotic_react(token)
+    if type(token) ~= "number" then return end
+    local r = _milotic_reactors[token]
+    if not r then return end
+    if r.computed then
+        ui_state_set(r.output, r.fn())
+    else
+        r.fn()
+    end
+end
+
 -- ---- Widget Proxy (`ui:get(id)`) ----
 
 local function _w_text(self, s) ui_set_text(self.id, s); return self end
@@ -71,6 +120,8 @@ ui = {
         return p
     end,
     get_viewport_rect = _ui_get_viewport_rect,
+    computed = _ui_computed,
+    watch = _ui_watch,
 }
 
 -- ---- Portable Application, Window & Fallback Clipboard Facades ----

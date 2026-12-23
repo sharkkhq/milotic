@@ -60,7 +60,8 @@ enum {
     MILOTIC_ERR_CSS_MAX_TOKENS = 24,
     MILOTIC_ERR_NOT_FOUND      = 25,
     MILOTIC_ERR_DUPLICATE_ID   = 26,
-    MILOTIC_ERR_CSS_NAMES      = 27
+    MILOTIC_ERR_CSS_NAMES      = 27,
+    MILOTIC_ERR_REACTION       = 28
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */
@@ -613,6 +614,20 @@ MILOTIC_ABI int32_t     milotic_add_named_node(milotic_ctx_t *ctx, int32_t paren
 MILOTIC_ABI int32_t     milotic_add_styled_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag, const milotic_node_spec_t *spec);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
 MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);
+typedef struct milotic_observer_spec {
+    const char *output; /* Empty for a watcher. */
+    size_t output_len;
+    const char *deps;   /* Space-separated signal names, exact length. */
+    size_t deps_len;
+    int32_t token;
+} milotic_observer_spec_t;
+
+/* Dispatch each positive token once and end the reaction before requesting the
+ * next one. Zero means idle, negative means invalid or recursive dispatch. */
+MILOTIC_ABI uint32_t milotic_observe(milotic_ctx_t *ctx, const milotic_observer_spec_t *spec);
+MILOTIC_ABI int32_t milotic_begin_reaction(milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_end_reaction(milotic_ctx_t *ctx);
+
 enum { MILOTIC_UNSET, MILOTIC_BOOL, MILOTIC_INT, MILOTIC_STRING };
 typedef struct milotic_value {
     uint32_t kind;

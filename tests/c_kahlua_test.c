@@ -534,6 +534,51 @@ static void test_ui_state_and_bind_text(void) {
     report_suite("K9. Script ui_state_get/set (bool, i32, UTF8, unset) & bind-text");
 }
 
+static void test_computed_state_watchers(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "computed alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "computed init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(ui != NULL, "computed ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "computed css");
+    CHECK(milotic_load_uiml(ui, STATE_UIML, 0, NULL) == MILOTIC_OK, "computed uiml");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "local function calc_total()\n"
+        "  return ui_state_get('price') * ui_state_get('qty')\n"
+        "end\n"
+        "local function calc_display()\n"
+        "  return 'T=' .. tostring(ui_state_get('total'))\n"
+        "end\n"
+        "local watch_runs = 0\n"
+        "local function on_price()\n"
+        "  watch_runs = watch_runs + 1\n"
+        "  ui_state_set('watch_seen', ui_state_get('price'))\n"
+        "  ui_state_set('watch_runs', watch_runs)\n"
+        "end\n"
+        "local function cyc_fn1() return 1 end\n"
+        "local function cyc_fn2() return 2 end\n"
+        "local ok_total = ui:computed('total', 'price qty', calc_total)\n"
+        "local ok_display = ui:computed('total_text', 'total', calc_display)\n"
+        "local ok_watch = ui:watch('price', on_price)\n"
+        "local cyc_self = ui:computed('cyc_self', 'cyc_self', cyc_fn1)\n"
+        "local cyc_first = ui:computed('cyc_b', 'cyc_a', cyc_fn1)\n"
+        "local cyc_rev = ui:computed('cyc_a', 'cyc_b', cyc_fn2)\n"
+        "assert(ok_total == true and ok_display == true and ok_watch == true)\n"
+        "assert(cyc_self == false and cyc_first == true and cyc_rev == false)\n", 0, 0) == MILOTIC_KAHLUA_OK,
+        "kahlua computed/watch registration and cycle rejection");
+
+    CHECK(set_reaction_inputs(ui), "set price and quantity");
+    CHECK(milotic_kahlua_pump(kctx) == MILOTIC_KAHLUA_OK, "kahlua pump computed chain and watcher");
+    CHECK(reaction_outputs_match(ui), "computed chain and coalesced watcher read latest state");
+
+    free(arena);
+    report_suite("K10. Computed State Chain, Coalesced Watcher & Cycle Rejection");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
@@ -544,6 +589,7 @@ int main(void) {
     test_dynamic_class_list_ui_add();
     test_fifo_two_input_drain_delayed();
     test_ui_state_and_bind_text();
+    test_computed_state_watchers();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

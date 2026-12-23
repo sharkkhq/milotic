@@ -92,6 +92,7 @@ export const ERR_CSS_MAX_TOKENS: u32      = 24
 export const ERR_NOT_FOUND: u32           = 25
 export const ERR_DUPLICATE_ID: u32        = 26
 export const ERR_CSS_NAMES: u32           = 27
+export const ERR_REACTION: u32            = 28
 
 // ============================================================================
 // UIML tags. Append only: values are shared with the C ABI.
@@ -1393,6 +1394,11 @@ export struct Tree
     str_used:        u32
     signal_head:     u32
     signal_end:      u32
+    observers:       u32
+    pending_observers: u32
+    active_observer: u32
+    reaction_epoch:  u64
+    reaction_error:  u32
     root:            i32
     hovered_id:      i32
     pressed_id:      i32
@@ -3139,6 +3145,11 @@ region text
     export function reset_ids(tree: *Tree)
         tree.signal_head = 0
         tree.signal_end = 0
+        tree.observers = 0
+        tree.pending_observers = 0
+        tree.active_observer = 0
+        tree.reaction_epoch = 1
+        tree.reaction_error = 0
         for i in 0 ..< tree.node_cap do
             tree.id_heads[i as u64] = 0
         end

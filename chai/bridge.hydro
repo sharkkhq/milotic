@@ -43,6 +43,7 @@ region text
         chai.chai_register_native(vm_ptr, "ui_set_window_size", 18, score.NAT_UI_SET_WINDOW_SIZE)
         chai.chai_register_native(vm_ptr, "ui_state_get", 12, score.NAT_UI_STATE_GET)
         chai.chai_register_native(vm_ptr, "ui_state_set", 12, score.NAT_UI_STATE_SET)
+        chai.chai_register_native(vm_ptr, "ui_observe", 10, score.NAT_UI_OBSERVE)
     end
 
     // ========================================================================
@@ -875,6 +876,37 @@ region text
                 ok = false
             end
             return ccore.val_from_bool(ok and signals.set(st.tree, np, nl, &sv) == 0)
+
+        elseif nat_id == score.NAT_UI_OBSERVE then
+            if argc < 3 then return ccore.val_from_bool(false) end
+            local a0: u64 = args[0]
+            local a1: u64 = args[1]
+            local a2: u64 = args[2]
+            if not ccore.val_is_str(a0) or not ccore.val_is_str(a1) then
+                return ccore.val_from_bool(false)
+            end
+            local tok_v, tok_ok = val_int(a2, 0)
+            if not tok_ok or tok_v <= 0 or tok_v > 2147483647 then
+                return ccore.val_from_bool(false)
+            end
+            local op, ol = val_str(a0)
+            local dp, dl = val_str(a1)
+            if (op as u64) == 0 then
+                if ol ~= 0 then return ccore.val_from_bool(false) end
+                op = ""
+            end
+            if (dp as u64) == 0 then
+                if dl ~= 0 then return ccore.val_from_bool(false) end
+                dp = ""
+            end
+            local spec: signals.ObserverSpec = { ..0 }
+            spec.output = op
+            spec.output_len = ol
+            spec.deps = dp
+            spec.deps_len = dl
+            spec.token = tok_v as i32
+            local ok: bool = signals.observe(st.tree, &spec) == 0
+            return ccore.val_from_bool(ok)
         end
 
         return ccore.VAL_NONE

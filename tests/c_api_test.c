@@ -2203,6 +2203,34 @@ static void test_typed_inputs(void) {
     report_suite("C17. Typed Inputs and Exact Input Selectors");
 }
 
+static void test_reactions(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    CHECK(arena != NULL, "reaction arena");
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    CHECK(ctx && milotic_load_uiml(ctx, "<label bind-text=\"end\"/>", 0, NULL) == MILOTIC_OK, "reactive document");
+    milotic_observer_spec_t last = {"end", 3, "src mid", 7, 2};
+    milotic_observer_spec_t first = {"mid", 3, "src", 3, 1};
+    milotic_observer_spec_t watch = {NULL, 0, "end src", 7, 3};
+    milotic_observer_spec_t cycle = {"src", 3, "end", 3, 4};
+    CHECK(!milotic_observe(ctx, &last) && !milotic_observe(ctx, &first) && !milotic_observe(ctx, &watch), "reverse registration");
+    CHECK(milotic_observe(ctx, &cycle) == MILOTIC_ERR_REACTION, "reject cycle without corrupting queued graph");
+    milotic_value_t v = {.kind=MILOTIC_INT, .number=1};
+    CHECK(!milotic_state_set(ctx, "src", 0, &v) && milotic_begin_reaction(ctx) == 1, "producer before dependent");
+    CHECK(milotic_begin_reaction(ctx) < 0 && !milotic_state_set(ctx, "mid", 0, &v) && !milotic_end_reaction(ctx), "no nested dispatch");
+    CHECK(milotic_begin_reaction(ctx) == 2 && !milotic_state_set(ctx, "end", 0, &v) && !milotic_end_reaction(ctx), "diamond coalesces");
+    CHECK(milotic_begin_reaction(ctx) == 3 && !milotic_end_reaction(ctx) && !milotic_begin_reaction(ctx), "one effect after derivations");
+    CHECK(!milotic_state_set(ctx, "src", 0, &v) && !milotic_begin_reaction(ctx), "unchanged inputs stay idle");
+    CHECK(milotic_state_set(ctx, "mid", 0, &v) == MILOTIC_ERR_REACTION, "computed output is read-only");
+    CHECK(!milotic_load_uiml(ctx, "<window/>", 0, NULL) && !milotic_observe(ctx, &watch), "new graph on reload");
+    CHECK(!milotic_state_set(ctx, "src", 0, &v) && milotic_begin_reaction(ctx) == 3, "run watcher");
+    v.number++;
+    CHECK(!milotic_state_set(ctx, "src", 0, &v) && milotic_end_reaction(ctx) == MILOTIC_ERR_REACTION &&
+          !milotic_begin_reaction(ctx), "feedback terminates with a diagnostic");
+    free(arena);
+    report_suite("C21. Native computed order, coalescing, feedback and reload");
+}
+
 static void test_signals(void) {
     milotic_limits_t limits = {.string_arena_cap = 2048};
     size_t bytes = milotic_footprint(&limits);
@@ -2340,6 +2368,7 @@ int main(int argc, char **argv) {
     test_semantic_containers();
     test_class_sets();
     test_signals();
+    test_reactions();
 
     free(icons);
     free(fonts);

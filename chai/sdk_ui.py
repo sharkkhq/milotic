@@ -1,5 +1,19 @@
 # chai/sdk_ui.py — Portable Python 3.12 UI SDK Prelude for Milotic
-# Thin Pythonic facade over the 23 native `ui_*` functions. Zero external deps.
+# Thin Pythonic facade over the portable native `ui_*` functions. Zero external deps.
+
+
+_milotic_reactors = {}
+_milotic_next_token = [1]
+
+
+def milotic_react(token):
+    entry = _milotic_reactors.get(token)
+    if entry is None:
+        return
+    if entry[0]:
+        ui_state_set(entry[1], entry[2]())
+    else:
+        entry[2]()
 
 
 class _Widget:
@@ -94,6 +108,28 @@ class _Ui:
 
     def get_viewport_rect(self, id):
         return ui_get_viewport_rect(id)
+
+    def computed(self, name, deps, fn):
+        if not isinstance(name, str) or name == "":
+            return False
+        if not isinstance(deps, str) or not callable(fn):
+            return False
+        token = _milotic_next_token[0]
+        _milotic_next_token[0] = token + 1
+        if not ui_observe(name, deps, token):
+            return False
+        _milotic_reactors[token] = (True, name, fn)
+        return True
+
+    def watch(self, deps, fn):
+        if not isinstance(deps, str) or not callable(fn):
+            return False
+        token = _milotic_next_token[0]
+        _milotic_next_token[0] = token + 1
+        if not ui_observe("", deps, token):
+            return False
+        _milotic_reactors[token] = (False, "", fn)
+        return True
 
 
 class _App:

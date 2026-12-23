@@ -50,6 +50,16 @@ struct MiloticToastSpec, layout=c
 end
 assert MiloticToastSpec.SIZE == 40
 
+struct MiloticObserverSpec, layout=c
+	output:     u64 // hydro: *const u8
+	output_len: u64
+	deps:       u64 // hydro: *const u8
+	deps_len:   u64
+	token:      i32
+	_pad0:      i32
+end
+assert MiloticObserverSpec.SIZE == 40
+
 extern milotic_footprint, function
 extern milotic_init, function
 extern milotic_set_appearance, function
@@ -82,6 +92,9 @@ extern milotic_focus, function
 extern milotic_scroll_to, function
 extern milotic_state_get, function
 extern milotic_state_set, function
+extern milotic_observe, function
+extern milotic_begin_reaction, function
+extern milotic_end_reaction, function
 
 // hydro: function th_footprint(lim: *const u8): u64
 // hydro: function th_init(arena: *u8, bytes: u64, lim: *const u8): *u8
@@ -115,6 +128,9 @@ extern milotic_state_set, function
 // hydro: function th_scroll_to(ctx: *u8, node_id: i32, scroll_y: i32)
 // hydro: function th_state_get(ctx: *u8, name: *const u8, len: u64, out_value: *u8): u32
 // hydro: function th_state_set(ctx: *u8, name: *const u8, len: u64, value: *const u8): u32
+// hydro: function th_begin_reaction(ctx: *u8): i32
+// hydro: function th_end_reaction(ctx: *u8): u32
+// hydro: function th_observe(ctx: *u8, spec: *const MiloticObserverSpec): u32
 
 region text, align=16
 th_footprint:
@@ -244,5 +260,17 @@ th_state_get:
 th_state_set:
 	do
 		tail_invoke milotic_state_set
+	end
+th_begin_reaction:
+	do
+		tail_invoke milotic_begin_reaction
+	end
+th_end_reaction:
+	do
+		tail_invoke milotic_end_reaction
+	end
+th_observe:
+	do
+		tail_invoke milotic_observe
 	end
 end

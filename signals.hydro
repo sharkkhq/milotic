@@ -34,10 +34,40 @@ struct Signal
     hash: u32
     name: types.Span
     first: u32
+    producer: u32
+    consumers: u32
     kind: u32
     number: i32
     size: u32
     data: Buffer
+end
+
+export struct ObserverSpec
+    output: *const u8
+    output_len: u64
+    deps: *const u8
+    deps_len: u64
+    token: i32
+end
+const assert(sizeof(ObserverSpec) == 40)
+
+struct Observer
+    next: u32
+    deps: u32
+    output: u32
+    token: i32
+    rank: u32
+    pending: u32
+    ready: u32
+    written: u32
+    epoch: u64
+end
+
+struct Edge
+    signal: u32
+    observer: u32
+    next_dep: u32
+    next_consumer: u32
 end
 
 struct Binding
@@ -122,6 +152,188 @@ region text
             result.len = s.size as u64
         end
         return types.OK
+    end
+
+    function observer_at(tree: *types.Tree, link: u32): *Observer
+        return ((tree.strings as u64) + (link as u64) - (sizeof(Observer) as u64)) as *Observer
+    end
+
+    function edge_at(tree: *types.Tree, link: u32): *Edge
+        return ((tree.strings as u64) + (link as u64) - (sizeof(Edge) as u64)) as *Edge
+    end
+
+    // Rebuild ranks only at registration. A pass with no progress proves a cycle.
+    function rank_graph(tree: *types.Tree): bool
+        local link: u32 = tree.observers
+        while link ~= 0 do
+            local o: *Observer = observer_at(tree, link)
+            o.rank = 0
+            link = o.next
+        end
+        while true do
+            local progress: bool = false
+            local blocked: bool = false
+            link = tree.observers
+            while link ~= 0 do
+                local o: *Observer = observer_at(tree, link)
+                link = o.next
+                if o.rank ~= 0 then continue end
+                if o.output == 0 then o.rank = 0xFFFFFFFF; continue end
+                local rank: u32 = 1
+                local dep: u32 = o.deps
+                while dep ~= 0 do
+                    local e: *Edge = edge_at(tree, dep)
+                    dep = e.next_dep
+                    local parent: u32 = signal_at(tree, e.signal).producer
+                    if parent == 0 then continue end
+                    local r: u32 = observer_at(tree, parent).rank
+                    if r == 0 then blocked = true; rank = 0; break end
+                    if r >= rank then rank = r + 1 end
+                end
+                if rank ~= 0 then o.rank = rank; progress = true end
+            end
+            if not blocked then return true end
+            if not progress then return false end
+        end
+    end
+
+    function schedule(tree: *types.Tree, link: u32)
+        local o: *Observer = observer_at(tree, link)
+        if o.pending ~= 0 then return end
+        if o.epoch == tree.reaction_epoch then tree.reaction_error = types.ERR_REACTION; return end
+        o.pending = 1
+        local slot: *u32 = &tree.pending_observers
+        while slot[0] ~= 0 do
+            local prev: *Observer = observer_at(tree, slot[0])
+            if prev.rank >= o.rank then break end
+            slot = &prev.ready
+        end
+        o.ready = slot[0]
+        slot[0] = link
+    end
+
+    function connect(tree: *types.Tree, spec: *const ObserverSpec): u32
+        local link: u32 = alloc(tree, sizeof(Observer) as u64)
+        if link == 0 then return types.ERR_OUT_OF_STRINGS end
+        local o: *Observer = observer_at(tree, link)
+        o.token = spec.token
+        o.rank = 1
+        if spec.output_len > 0 then
+            if not valid(spec.output, spec.output_len) then return types.ERR_INVALID_ARG end
+            o.output = lookup(tree, spec.output, spec.output_len)
+            if o.output == 0 then o.output = create(tree, spec.output, spec.output_len) end
+            if o.output == 0 then return types.ERR_OUT_OF_STRINGS end
+            if signal_at(tree, o.output).producer ~= 0 then return types.ERR_REACTION end
+            local b: u32 = signal_at(tree, o.output).first
+            while b ~= 0 do
+                local binding: *Binding = binding_at(tree, b)
+                local id: i32 = types.resolve_handle(tree, binding.target)
+                if id >= 0 and types.node_const(tree, id).input_signal == o.output then return types.ERR_REACTION end
+                b = binding.next
+            end
+        end
+        local pos: u64 = 0
+        while pos < spec.deps_len do
+            if spec.deps[pos] == ' ' then pos += 1; continue end
+            local start: u64 = pos
+            while pos < spec.deps_len and spec.deps[pos] ~= ' ' do pos += 1 end
+            local name: *const u8 = &spec.deps[start]
+            local len: u64 = pos - start
+            if not valid(name, len) then return types.ERR_INVALID_ARG end
+            local key: u32 = lookup(tree, name, len)
+            if key == 0 then key = create(tree, name, len) end
+            if key == 0 then return types.ERR_OUT_OF_STRINGS end
+            if key == o.output then return types.ERR_REACTION end
+            local parent: u32 = signal_at(tree, key).producer
+            if parent ~= 0 then
+                local rank: u32 = observer_at(tree, parent).rank
+                if rank >= o.rank then o.rank = rank + 1 end
+            end
+            local dep: u32 = alloc(tree, sizeof(Edge) as u64)
+            if dep == 0 then return types.ERR_OUT_OF_STRINGS end
+            local e: *Edge = edge_at(tree, dep)
+            e.signal = key
+            e.observer = link
+            e.next_dep = o.deps
+            o.deps = dep
+        end
+        if o.deps == 0 then return types.ERR_INVALID_ARG end
+        o.next = tree.observers
+        tree.observers = link
+        local reorder: bool = false
+        if o.output ~= 0 then
+            signal_at(tree, o.output).producer = link
+            reorder = signal_at(tree, o.output).consumers ~= 0
+        else
+            o.rank = 0xFFFFFFFF
+        end
+        if reorder and not rank_graph(tree) then
+            tree.observers = o.next
+            signal_at(tree, o.output).producer = 0
+            rank_graph(tree)
+            return types.ERR_REACTION
+        end
+        local dep: u32 = o.deps
+        while dep ~= 0 do
+            local e: *Edge = edge_at(tree, dep)
+            local s: *Signal = signal_at(tree, e.signal)
+            e.next_consumer = s.consumers
+            s.consumers = dep
+            dep = e.next_dep
+        end
+        // A new producer may precede an already scheduled downstream computation.
+        if reorder then
+            local pending: u32 = tree.pending_observers
+            tree.pending_observers = 0
+            while pending ~= 0 do
+                local prev: *Observer = observer_at(tree, pending)
+                local next_link: u32 = prev.ready
+                prev.pending = 0
+                schedule(tree, pending)
+                pending = next_link
+            end
+        end
+        if o.output ~= 0 then schedule(tree, link) end
+        return types.OK
+    end
+
+    export function observe(tree: *types.Tree, spec: *const ObserverSpec): u32
+        if (tree as u64) == 0 or (spec as u64) == 0 or (spec.deps as u64) == 0 or spec.token <= 0 then return types.ERR_INVALID_ARG end
+        if tree.active_observer ~= 0 then return types.ERR_REACTION end
+        local saved: u32 = tree.str_used
+        local head: u32 = tree.signal_head
+        local stop: u32 = tree.signal_end
+        local rc: u32 = connect(tree, spec)
+        if rc ~= types.OK then
+            tree.str_used = saved
+            tree.signal_head = head
+            tree.signal_end = stop
+        end
+        return rc
+    end
+
+    export function begin_reaction(tree: *types.Tree): i32
+        if tree.active_observer ~= 0 then return -1 end
+        local link: u32 = tree.pending_observers
+        if link == 0 then return 0 end
+        local o: *Observer = observer_at(tree, link)
+        tree.pending_observers = o.ready
+        tree.active_observer = link
+        o.pending = 0
+        o.written = 0
+        o.epoch = tree.reaction_epoch
+        return o.token
+    end
+
+    export function end_reaction(tree: *types.Tree): u32
+        if tree.active_observer == 0 then return types.ERR_INVALID_ARG end
+        local o: *Observer = observer_at(tree, tree.active_observer)
+        if o.output ~= 0 and o.written == 0 then tree.reaction_error = types.ERR_REACTION end
+        tree.active_observer = 0
+        local rc: u32 = tree.reaction_error
+        tree.reaction_error = 0
+        if tree.pending_observers == 0 or rc ~= 0 then tree.reaction_epoch += 1 end
+        return rc
     end
 
     function primary(tag: types.Tag): u32
@@ -290,6 +502,12 @@ region text
         s.kind = v.kind
         s.number = num
         s.size = size as u32
+        link = s.consumers
+        while link ~= 0 do
+            local e: *Edge = edge_at(tree, link)
+            schedule(tree, e.observer)
+            link = e.next_consumer
+        end
         link = s.first
         while link ~= 0 do
             local b: *Binding = binding_at(tree, link)
@@ -308,6 +526,17 @@ region text
         if value.kind > STRING or (value.kind == BOOL and value.number ~= 0 and value.number ~= 1) then return types.ERR_INVALID_ARG end
         if value.kind == STRING and value.len > 0 and (value.text as u64) == 0 then return types.ERR_INVALID_ARG end
         local key: u32 = lookup(tree, name, len)
+        if tree.active_observer ~= 0 then
+            local o: *Observer = observer_at(tree, tree.active_observer)
+            if o.output ~= 0 then
+                if o.output ~= key or o.written ~= 0 then tree.reaction_error = types.ERR_REACTION; return types.ERR_REACTION end
+                o.written = 1
+                local rc: u32 = update(tree, signal_at(tree, key), value, -1)
+                if rc ~= types.OK then tree.reaction_error = rc end
+                return rc
+            end
+        end
+        if key ~= 0 and signal_at(tree, key).producer ~= 0 then return types.ERR_REACTION end
         if key == 0 then
             if value.kind == UNSET then return types.OK end
             local saved: u32 = tree.str_used

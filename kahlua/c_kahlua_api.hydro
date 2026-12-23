@@ -354,7 +354,23 @@ region text
         if (ui as u64) == 0 then return 0 end
         local vm_ptr: *u8 = &kctx.vm[0]
 
+        if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
         while true do
+            local token: i32 = capi.milotic_begin_reaction(ui)
+            if token < 0 then return KAHLUA_ERR_REENTRANT end
+            if token > 0 then
+                local callback: [16]u8
+                local arg: [16]u8
+                klua.kahlua_val_set_int(&arg[0], token as i64)
+                local err: i32 = -3
+                if lookup_global_fn(kctx, "milotic_react", 13, &callback[0]) then
+                    err = invoke_global_fn(kctx, &callback[0], &arg[0], 1)
+                end
+                local status: u32 = capi.milotic_end_reaction(ui)
+                if err ~= 0 then return err end
+                if status ~= 0 then return -3 end
+                continue
+            end
             local ev: capi.MiloticEvent
             if capi.milotic_peek_event(ui, &ev) == 0 then return 0 end
             if ev.kind == mtypes.EVENT_NONE then return 0 end

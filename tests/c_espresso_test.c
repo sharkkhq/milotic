@@ -462,6 +462,49 @@ static void test_ui_state_and_bind_text(void) {
     g_pass++;
 }
 
+static void test_computed_state_watchers(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "computed alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "computed init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(ui != NULL, "computed ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "computed css");
+    CHECK(milotic_load_uiml(ui, STATE_UIML, 0, NULL) == MILOTIC_OK, "computed uiml");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_espresso_eval(ectx,
+        "function calcTotal() { return ui_state_get('price') * ui_state_get('qty'); }\n"
+        "function calcDisplay() { return 'T=' + ui_state_get('total'); }\n"
+        "let watchRuns = 0;\n"
+        "function onPrice() {\n"
+        "  watchRuns += 1;\n"
+        "  ui_state_set('watch_seen', ui_state_get('price'));\n"
+        "  ui_state_set('watch_runs', watchRuns);\n"
+        "}\n"
+        "function cycFn1() { return 1; }\n"
+        "function cycFn2() { return 2; }\n"
+        "const okTotal = ui.computed('total', 'price qty', calcTotal);\n"
+        "const okDisplay = ui.computed('total_text', 'total', calcDisplay);\n"
+        "const okWatch = ui.watch('price', onPrice);\n"
+        "const cycSelf = ui.computed('cyc_self', 'cyc_self', cycFn1);\n"
+        "const cycFirst = ui.computed('cyc_b', 'cyc_a', cycFn1);\n"
+        "const cycRev = ui.computed('cyc_a', 'cyc_b', cycFn2);\n"
+        "if (okTotal !== true || okDisplay !== true || okWatch !== true) throw new Error('observe register');\n"
+        "if (cycSelf !== false || cycFirst !== true || cycRev !== false) throw new Error('cycle reject');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
+        "espresso computed/watch registration and cycle rejection");
+
+    CHECK(set_reaction_inputs(ui), "set price and quantity");
+    CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_OK, "espresso pump computed chain and watcher");
+    CHECK(reaction_outputs_match(ui), "computed chain and coalesced watcher read latest state");
+
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E9. Computed State Chain, Coalesced Watcher & Cycle Rejection\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
@@ -471,6 +514,7 @@ int main(void) {
     test_dynamic_class_list_ui_add();
     test_fifo_two_input_drain_delayed();
     test_ui_state_and_bind_text();
+    test_computed_state_watchers();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

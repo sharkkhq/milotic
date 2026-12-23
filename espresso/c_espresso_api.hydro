@@ -220,7 +220,18 @@ region text
 
 	export function milotic_espresso_pump(ectx: *MiloticEspressoCtx): i32
 		if (ectx as u64) == 0 then return 0 end
+		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
 		while true do
+			local token: i32 = mext.th_begin_reaction(ectx.ui_ptr)
+			if token < 0 then return ESPRESSO_ERR_REENTRANT end
+			if token > 0 then
+				local arg: u64 = ecore.val_from_i32(token)
+				local err: i32 = call_js_global(ectx, "milotic_react", 13, &arg, 1)
+				local status: u32 = mext.th_end_reaction(ectx.ui_ptr)
+				if err ~= 0 then return err end
+				if status ~= 0 then return -3 end
+				continue
+			end
 			local ev: mext.MiloticEvent
 			// Peek BEFORE consuming so window-manager & host-only events are NEVER dropped!
 			if mext.th_peek_event(ectx.ui_ptr as *const u8, &ev) == 0 then return 0 end
