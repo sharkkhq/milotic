@@ -342,11 +342,12 @@ region text
 			local id_len32: u32 = 0
 			local id_ptr: *const u8 = mext.th_get_id(ectx.ui_ptr as *const u8, ev.node_id, &id_len32)
 			if (id_ptr as u64) == 0 then id_ptr = ""; id_len32 = 0 end
+			if kind == 35 and ev.text_len > 0 then id_ptr = ev.text_ptr; id_len32 = ev.text_len end
 			local id_val, ok_id = make_str_val(vm, id_ptr, id_len32 as u64)
 			if not ok_id then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
 			ecore.gc_root_push(vm, id_val)
 
-			if kind == 1 or kind == 10 then
+			if kind == 1 or kind == 10 or (kind >= 32 and kind <= 35) then
 				args[0] = id_val
 				argc = 1
 			elseif kind == 2 then
@@ -366,7 +367,7 @@ region text
 				args[0] = sv
 				args[1] = id_val
 				argc = 2
-			elseif kind == 11 then
+			elseif kind == 11 or (kind >= 36 and kind <= 44) then
 				args[0] = id_val
 				args[1] = ecore.val_from_i32(ev.value)
 				args[2] = ecore.val_from_i32(ev.aux as i32)

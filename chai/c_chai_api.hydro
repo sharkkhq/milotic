@@ -535,7 +535,8 @@ region text
             local args: [3]u64
             local nargs: u32 = 0
 
-            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK then
+            if kind == mtypes.EVENT_UNMOUNT and ev.text_len > 0 then id_ptr = ev.text_ptr; id_len = ev.text_len as u64 end
+            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK or (kind >= mtypes.EVENT_FOCUS and kind <= mtypes.EVENT_UNMOUNT) then
                 local sv = make_str_val(vm, id_ptr, id_len)
                 if sv == ccore.VAL_EXC or not ccore.gc_root_push(vm, sv) then
                     ccore.gc_root_restore(vm, rm)
@@ -543,7 +544,7 @@ region text
                 end
                 args[0] = sv
                 nargs = 1
-            elseif kind == mtypes.EVENT_CONTEXT_MENU then
+            elseif kind == mtypes.EVENT_CONTEXT_MENU or (kind >= mtypes.EVENT_KEY_DOWN and kind <= mtypes.EVENT_RESIZE) then
                 local sv = make_str_val(vm, id_ptr, id_len)
                 if sv == ccore.VAL_EXC or not ccore.gc_root_push(vm, sv) then
                     ccore.gc_root_restore(vm, rm)

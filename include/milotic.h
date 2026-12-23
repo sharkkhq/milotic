@@ -248,6 +248,19 @@ enum {
 
 /* ---- Event Kinds (returned by input calls & milotic_poll_event) ---- */
 enum {
+    MILOTIC_EVENT_FOCUS = 32,
+    MILOTIC_EVENT_BLUR = 33,
+    MILOTIC_EVENT_MOUNT = 34,
+    MILOTIC_EVENT_UNMOUNT = 35,
+    MILOTIC_EVENT_KEY_DOWN = 36,
+    MILOTIC_EVENT_KEY_UP = 37,
+    MILOTIC_EVENT_POINTER_DOWN = 38,
+    MILOTIC_EVENT_POINTER_UP = 39,
+    MILOTIC_EVENT_POINTER_MOVE = 40,
+    MILOTIC_EVENT_POINTER_ENTER = 41,
+    MILOTIC_EVENT_POINTER_LEAVE = 42,
+    MILOTIC_EVENT_SCROLL = 43,
+    MILOTIC_EVENT_RESIZE = 44,
     MILOTIC_EVENT_NONE            = 0,
     MILOTIC_EVENT_CLICK           = 1,
     MILOTIC_EVENT_TOGGLE          = 2,
@@ -295,7 +308,20 @@ enum {
     MILOTIC_HANDLER_INPUT     = 7,
     MILOTIC_HANDLER_CLOSE     = 8,
     MILOTIC_HANDLER_SUBMIT    = 9,
-    MILOTIC_HANDLER_DROP      = 10
+    MILOTIC_HANDLER_DROP      = 10,
+    MILOTIC_HANDLER_FOCUS = 11,
+    MILOTIC_HANDLER_BLUR = 12,
+    MILOTIC_HANDLER_MOUNT = 13,
+    MILOTIC_HANDLER_UNMOUNT = 14,
+    MILOTIC_HANDLER_KEY_DOWN = 15,
+    MILOTIC_HANDLER_KEY_UP = 16,
+    MILOTIC_HANDLER_POINTER_DOWN = 17,
+    MILOTIC_HANDLER_POINTER_UP = 18,
+    MILOTIC_HANDLER_POINTER_MOVE = 19,
+    MILOTIC_HANDLER_POINTER_ENTER = 20,
+    MILOTIC_HANDLER_POINTER_LEAVE = 21,
+    MILOTIC_HANDLER_SCROLL = 22,
+    MILOTIC_HANDLER_RESIZE = 23
 };
 
 /* ---- Placement Constants (for milotic_popover_show; matches types.PLACE_*) ---- */
@@ -594,6 +620,8 @@ MILOTIC_ABI uint32_t milotic_register_cursor(milotic_ctx_t *ctx, uint32_t cursor
 MILOTIC_ABI void     milotic_set_cursor_override(milotic_ctx_t *ctx, int32_t cursor_id);
 MILOTIC_ABI uint32_t milotic_cursor_image(const milotic_ctx_t *ctx, milotic_cursor_image_t *out_img);
 MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
+/* Return and clear sticky MILOTIC_EVENT_QUEUE_FULL, including notifications from void operations. */
+MILOTIC_ABI uint32_t milotic_take_event_error(milotic_ctx_t *ctx);
 /* FIFO snapshots. Peek leaves the head pending; poll consumes it. Borrowed payload
  * bytes remain valid until the next input or document load. Removed targets are skipped. */
 MILOTIC_ABI uint32_t milotic_peek_event(const milotic_ctx_t *ctx, milotic_event_t *out_ev);

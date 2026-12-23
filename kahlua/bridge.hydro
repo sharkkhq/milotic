@@ -1091,6 +1091,19 @@ region text
         apply_handler_prop(tree, tbl, nid, "on_close", 8)
         apply_handler_prop(tree, tbl, nid, "on_double_click", 15)
         apply_handler_prop(tree, tbl, nid, "on_context_menu", 15)
+        apply_handler_prop(tree, tbl, nid, "on_focus", 8)
+        apply_handler_prop(tree, tbl, nid, "on_blur", 7)
+        apply_handler_prop(tree, tbl, nid, "on_mount", 8)
+        apply_handler_prop(tree, tbl, nid, "on_unmount", 10)
+        apply_handler_prop(tree, tbl, nid, "on_key_down", 11)
+        apply_handler_prop(tree, tbl, nid, "on_key_up", 9)
+        apply_handler_prop(tree, tbl, nid, "on_pointer_down", 15)
+        apply_handler_prop(tree, tbl, nid, "on_pointer_up", 13)
+        apply_handler_prop(tree, tbl, nid, "on_pointer_move", 15)
+        apply_handler_prop(tree, tbl, nid, "on_pointer_enter", 16)
+        apply_handler_prop(tree, tbl, nid, "on_pointer_leave", 16)
+        apply_handler_prop(tree, tbl, nid, "on_scroll", 9)
+        apply_handler_prop(tree, tbl, nid, "on_resize", 9)
     end
 
     function parse_hex_nibble(c: u8): i32
@@ -2572,7 +2585,7 @@ region text
             local slot: u32 = 0xFFFFFFFF
             local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
             local ev_i, ok_i = extract_int(a1)
-            if ok_i and ev_i >= 0 and ev_i <= (mtypes.HANDLER_DROP as i64) then
+            if ok_i and ev_i >= 0 and ev_i <= (mtypes.HANDLER_LAST as i64) then
                 slot = ev_i as u32
             else
                 local ep, el = extract_str(a1)

@@ -1591,6 +1591,7 @@ static void test_non_button_event_handlers(void) {
     while (queued < fp && milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_SUBMIT) queued++;
     CHECK(queued > 1 && queued < fp && milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_QUEUE_FULL,
           "backpressure is explicit");
+    CHECK(milotic_take_event_error(ctx) == MILOTIC_EVENT_QUEUE_FULL && !milotic_take_event_error(ctx), "sticky overflow clears once");
     CHECK(milotic_poll_event(ctx, &ev) && milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_SUBMIT,
           "reuse consumed queue space");
     size_t drained = 0;
@@ -2210,6 +2211,45 @@ static void MILOTIC_ABI increment(milotic_ctx_t *ctx, const milotic_event_t *eve
     CHECK(!milotic_state_set(ctx, "count", 0, &value), "callback writes document state");
 }
 
+static void test_notifications(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    CHECK(arena != NULL, "notification arena");
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    const char *doc = "<window on-resize=\"resize\"><box id=\"list\"><button id=\"go\" on-mount=\"ready\" on-unmount=\"gone\" "
+        "on-pointer-enter=\"enter\" on-pointer-move=\"move\" on-pointer-leave=\"leave\" on-pointer-down=\"down\" on-pointer-up=\"up\" "
+        "on-focus=\"focus\" on-blur=\"blur\" on-key-down=\"key\" on-key-up=\"release\" on-click=\"click\">Go</button></box></window>";
+    CHECK(ctx && !milotic_load_default_css(ctx, NULL) && !milotic_load_uiml(ctx, doc, 0, NULL), "notification tree");
+    milotic_tick(ctx, 400, 260, 1000000000ULL);
+    milotic_rect_t r;
+    int go = milotic_find(ctx, "go", 0);
+    CHECK(milotic_get_node_rect(ctx, go, &r), "go geometry");
+    int x = r.x + r.w / 2, y = r.y + r.h / 2;
+    milotic_pointer_move(ctx, x, y);
+    milotic_pointer_button(ctx, x, y, MILOTIC_BTN_PRIMARY, 1);
+    milotic_pointer_button(ctx, x, y, MILOTIC_BTN_PRIMARY, 0);
+    milotic_pointer_leave(ctx);
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 0);
+    milotic_focus(ctx, -1);
+    const uint32_t kinds[] = {MILOTIC_EVENT_MOUNT, MILOTIC_EVENT_RESIZE, MILOTIC_EVENT_POINTER_ENTER,
+        MILOTIC_EVENT_POINTER_MOVE, MILOTIC_EVENT_POINTER_DOWN, MILOTIC_EVENT_FOCUS, MILOTIC_EVENT_POINTER_UP,
+        MILOTIC_EVENT_CLICK, MILOTIC_EVENT_POINTER_LEAVE, MILOTIC_EVENT_KEY_DOWN, MILOTIC_EVENT_CLICK,
+        MILOTIC_EVENT_KEY_UP, MILOTIC_EVENT_BLUR};
+    milotic_event_t ev;
+    for (size_t i = 0; i < sizeof(kinds)/sizeof(*kinds); ++i) {
+        CHECK(milotic_poll_event(ctx, &ev) && ev.kind == kinds[i] && ev.handler_len, "notification order");
+        if (ev.kind == MILOTIC_EVENT_RESIZE) CHECK(ev.value == 400 && ev.aux == 260, "resize dimensions");
+        if (ev.kind == MILOTIC_EVENT_POINTER_DOWN) CHECK(ev.value == x && (int)ev.aux == y, "pointer coordinates");
+    }
+    CHECK(!milotic_clear_children(ctx, 1) && milotic_add_named_node(ctx, 1, MILOTIC_TAG_LABEL, "new", 0) == go,
+          "recycle before unmount dispatch");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_UNMOUNT && ev.node_id == -1 &&
+          ev.text_len == 2 && !memcmp(ev.text_ptr, "go", 2) && !milotic_poll_event(ctx, &ev), "unmount holds old ID only");
+    free(arena);
+    report_suite("C23. Lifecycle, keyboard, pointer and focus notifications");
+}
+
 static void test_native_dispatch(void) {
     size_t bytes = milotic_footprint(NULL);
     void *arena = malloc(bytes);
@@ -2416,6 +2456,7 @@ int main(int argc, char **argv) {
     test_signals();
     test_reactions();
     test_native_dispatch();
+    test_notifications();
 
     free(icons);
     free(fonts);

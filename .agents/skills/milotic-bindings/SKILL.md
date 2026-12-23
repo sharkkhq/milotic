@@ -48,6 +48,8 @@ For deferred native work, retain `milotic_node_handle(ctx, index)` rather than t
 
 For Sapphire, Hydro and C hosts, register native function addresses by name after document load with `milotic_register_handler`. The ABI is `(ctx, const event*, userdata) -> void`. `milotic_validate_handlers` reports the first unresolved name for a native-only document. Call `milotic_dispatch` until it returns zero, then poll unclaimed host events. A negative result rejects reentry. Script pumps try native registrations first. Unregister with a null callback before replacing a name. See `tests/c_api_test.c` (`test_native_dispatch`).
 
+For focus, blur, mount and unmount, handle `(id)`; for pointer, key, wheel and resize notifications, handle `(id, x, y)`, `(id, hid, modifiers)`, `(id, dx, dy)` or `(id, width, height)`. Dynamic `ui_add` uses underscore names such as `on_pointer_down`. Check `milotic_take_event_error` for overflow from operations such as focus or resize.
+
 ## Document state
 
 After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count", 1)` in all three runtimes. A `<label bind-text="count"/>` updates without ID lookup. Use `milotic_state_get` / `milotic_state_set` with `milotic_value_t` for native contexts, or `signals.get` / `signals.set` on a Hydro tree. Use booleans, signed 32-bit integers, strings or unset. Check for `MILOTIC_EVENT_BINDING_ERROR` during input. Reloading replaces state.

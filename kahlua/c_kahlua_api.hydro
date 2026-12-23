@@ -469,10 +469,11 @@ region text
                 end
             end
 
-            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK then
+            if kind == mtypes.EVENT_UNMOUNT and ev.text_len > 0 then id_ptr = ev.text_ptr; id_len = ev.text_len as u64 end
+            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK or (kind >= mtypes.EVENT_FOCUS and kind <= mtypes.EVENT_UNMOUNT) then
                 if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
                 nargs = 1
-            elseif kind == mtypes.EVENT_CONTEXT_MENU then
+            elseif kind == mtypes.EVENT_CONTEXT_MENU or (kind >= mtypes.EVENT_KEY_DOWN and kind <= mtypes.EVENT_RESIZE) then
                 if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
                 klua.kahlua_val_set_int(&args[16], ev.value as i64)
                 klua.kahlua_val_set_int(&args[32], (ev.aux as i32) as i64)

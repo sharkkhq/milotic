@@ -952,6 +952,7 @@ region text
                     // Dismiss any active or pending tooltip on scroll so it never detaches
                     types.clear_tooltip_immediate(tree)
 
+                    types.notify(tree, cur, types.HANDLER_SCROLL, 0, delta_y as u32)
                     local delta_q8: i32 = motion.wheel_delta_q8(delta_y, 48, 16 << 8)
                     local slot: *types.ScrollAnim = claim_scroll_anim(tree, cur)
                     motion.scroller_set_bounds(&slot.scroller, 0, max_s << 8)
@@ -1000,6 +1001,7 @@ region text
                         continue
                     end
                     types.clear_tooltip_immediate(tree)
+                    types.notify(tree, cur_x, types.HANDLER_SCROLL, delta_x, 0)
                     local dx_q8: i32 = motion.wheel_delta_q8(delta_x, 48, 16 << 8)
                     local dx_pt: i32 = (dx_q8 + 128) >> 8
                     if dx_pt == 0 then
@@ -2351,6 +2353,11 @@ region text
             if types.has_handler(tree, n, types.HANDLER_CLICK) or types.has_handler(tree, n, types.HANDLER_DBLCLICK) then
                 return cur
             end
+            if n.handlers ~= 0 then
+                for slot in types.HANDLER_POINTER_DOWN ..< (types.HANDLER_POINTER_LEAVE + 1) do
+                    if types.has_handler(tree, n, slot) then return cur end
+                end
+            end
             if n.tag == types.Tag.HeaderBar then
                 return cur
             end
@@ -2365,10 +2372,12 @@ region text
         end
         if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
             local old: *types.Node = types.node_ptr(tree, tree.focused_id)
+            types.notify(tree, tree.focused_id, types.HANDLER_BLUR, 0, 0)
             old.state_flags &= (~types.STATE_FOCUS)
             types.mark_dirty(tree, tree.focused_id)
         end
         tree.focused_id = new_id
+        types.notify(tree, new_id, types.HANDLER_FOCUS, 0, 0)
         if new_id >= 0 and (new_id as u32) < tree.node_count then
             local nw: *types.Node = types.node_ptr(tree, new_id)
             nw.state_flags |= types.STATE_FOCUS
@@ -2400,10 +2409,12 @@ region text
         end
         if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
             local old: *types.Node = types.node_ptr(tree, tree.focused_id)
+            types.notify(tree, tree.focused_id, types.HANDLER_BLUR, 0, 0)
             old.state_flags &= (~types.STATE_FOCUS)
             types.mark_dirty(tree, tree.focused_id)
         end
         tree.focused_id = node_id
+        types.notify(tree, node_id, types.HANDLER_FOCUS, 0, 0)
         nw.state_flags |= types.STATE_FOCUS
         tree.need_resolve = 1
         types.mark_dirty(tree, node_id)
@@ -3018,6 +3029,7 @@ region text
             tree.need_resolve = 1
             types.mark_dirty(tree, tree.hovered_id)
         end
+        types.notify(tree, tree.hovered_id, types.HANDLER_POINTER_LEAVE, tree.pointer_x_pt, tree.pointer_y_pt as u32)
         tree.hovered_id = -1
         tree.hovered_sub_idx = -1
         if tree.chrome_hover ~= types.CHROME_NONE or tree.chrome_cluster_hover ~= 0 then
@@ -3465,6 +3477,8 @@ region text
         end
 
         if target ~= tree.hovered_id then
+            types.notify(tree, tree.hovered_id, types.HANDLER_POINTER_LEAVE, x_pt, y_pt as u32)
+            types.notify(tree, target, types.HANDLER_POINTER_ENTER, x_pt, y_pt as u32)
             if tree.hovered_id >= 0 and (tree.hovered_id as u32) < tree.node_count then
                 local old: *types.Node = types.node_ptr(tree, tree.hovered_id)
                 old.state_flags &= (~types.STATE_HOVER)
@@ -3487,6 +3501,7 @@ region text
                 types.mark_dirty(tree, target)
             end
         end
+        types.notify(tree, target, types.HANDLER_POINTER_MOVE, x_pt, y_pt as u32)
         return types.EVENT_NONE
     end
 
@@ -3866,6 +3881,7 @@ region text
                 end
             end
 
+            types.notify(tree, target, types.HANDLER_POINTER_DOWN, x_pt, y_pt as u32)
             local was_focused: bool = (tree.focused_id == target)
             set_focused_node(tree, target)
             if was_focused and (tn.tag == types.Tag.TextField or tn.tag == types.Tag.SearchField) then
@@ -3918,6 +3934,7 @@ region text
             end
 
             local pid: i32 = tree.pressed_id
+            types.notify(tree, pid, types.HANDLER_POINTER_UP, x_pt, y_pt as u32)
             tree.pressed_id = -1
             local pn: *types.Node = types.node_ptr(tree, pid)
             pn.state_flags &= (~types.STATE_ACTIVE)
@@ -4200,6 +4217,11 @@ region text
 
     export function on_key(tree: *types.Tree, hid_code: u32, utf32: u32, modifiers: u32, is_down: u32): u32
         emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        if tree.menu.visible == 0 and tree.dialog.visible == 0 and tree.chooser.visible == 0 then
+            local slot: u32 = types.HANDLER_KEY_DOWN
+            if is_down == 0 then slot = types.HANDLER_KEY_UP end
+            types.notify(tree, tree.focused_id, slot, hid_code as i32, modifiers)
+        end
         if is_down == 0 then
             return types.EVENT_NONE
         end

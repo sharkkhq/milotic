@@ -27,6 +27,8 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 - Use `<input bind="query"/>` with `<label bind-text="query"/>` for a two-way entry and read-only mirror. `bind` follows the control type. Explicit `bind-*` attributes and `class-active="selected"` are one-way. Use signal names, never expressions. See `docs/uiml-and-css.md` for property types.
 - Name handlers, never inline code. Registrations are independent: use `on-input` and `on-submit` together on a text entry, `on-toggle` on a switch and `on-change` on a slider. An unknown `on-*` name or empty handler fails parsing. Registration does not make a widget emit a new event.
 
+Use `on-focus` / `on-blur`, `on-key-down` / `on-key-up`, `on-pointer-down` / `up` / `move` / `enter` / `leave`, `on-scroll`, `on-mount`, `on-unmount` and window `on-resize` for opt-in notifications. Unmount receives the former ID, not a live widget. See `docs/uiml-and-css.md` for payloads.
+
 ## Diagnose and extend
 
 Pass a `milotic_diagnostic_t` to `milotic_load_uiml`. On failure report `error_code`, `line`, `column` and `byte_off`. On success, check important IDs with `milotic_find` and exercise the interaction: `apply_attr` in `uiml.hydro` can ignore unknown attributes.

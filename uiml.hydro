@@ -1093,6 +1093,11 @@ region text
             return p.err
         end
 
+        if (tree.notify_mask & (1 << types.HANDLER_MOUNT)) ~= 0 then
+            for i in 0 ..< tree.node_count do
+                types.notify(tree, i as i32, types.HANDLER_MOUNT, 0, 0)
+            end
+        end
         return types.OK
     end
 

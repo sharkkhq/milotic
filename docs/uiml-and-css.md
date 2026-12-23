@@ -50,6 +50,8 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
 Native hosts register names with `milotic_register_handler` after loading the document. The callback receives context, event and caller data. Reject duplicate registrations or explicitly unregister before replacing one. `milotic_validate_handlers` checks native-only linkage. `milotic_dispatch` consumes one registered event and leaves unmatched events pending. Runtime pumps try native handlers before scripts. Do not retain event pointers or reenter dispatch.
 
+Additional notifications are opt-in. `on-focus`, `on-blur`, `on-mount` and `on-unmount` receive `(id)`. Mount runs after successful parsing or first dynamic registration. Removing children queues unmount with the former ID, not a recycled node (`node_id = -1`, ID in `text_ptr`); replacing the document discards its queue. `on-key-down` and `on-key-up` receive `(id, hid, modifiers)`. `on-pointer-down`, `on-pointer-up`, `on-pointer-move`, `on-pointer-enter` and `on-pointer-leave` receive `(id, x, y)` in logical points. `on-scroll` receives wheel deltas `(id, dx, dy)` per axis. Window `on-resize` receives `(id, width, height)` on viewport changes. In the native event these numeric pairs are `value` and `aux`. Check `milotic_take_event_error` for queue overflow from notifications.
+
 ### Document signals
 
 ```xml
