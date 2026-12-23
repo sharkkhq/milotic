@@ -2397,6 +2397,14 @@ static void test_signals(void) {
     CHECK(!milotic_state_set(ctx, "name", 0, &value), "fixed fraction");
     text = milotic_get_text(ctx, 0, &len);
     CHECK(text && len == 5 && !memcmp(text, "-0.05", 5), "fraction preserves leading zero, trims trailing zero");
+    CHECK(!milotic_load_uiml(ctx, "<window><input type=\"radio\" bind=\"a\"/><input type=\"radio\" bind=\"b\"/></window>", 0, NULL), "radio bindings");
+    milotic_tick(ctx, 640, 400, 2000000000ULL);
+    for (int i = 1; i <= 2; i++) {
+        milotic_focus(ctx, i);
+        CHECK(milotic_key(ctx, MILOTIC_HID_SPACE, 0, 0, 1) == MILOTIC_EVENT_TOGGLE, "select bound radio");
+    }
+    CHECK(!milotic_state_get(ctx, "a", 0, &got) && got.kind == MILOTIC_BOOL && !got.number &&
+          !milotic_state_get(ctx, "b", 0, &got) && got.number == 1, "radio selection publishes deselection to the old signal");
     CHECK(milotic_load_uiml(ctx, "<label bind=\"x\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX &&
           milotic_load_uiml(ctx, "<label bind-text=\"x + y\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX, "invalid bindings fail");
     free(arena);

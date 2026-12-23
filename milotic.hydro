@@ -2450,7 +2450,7 @@ region text
         return emit_event(tree, types.EVENT_NONE, -1, 0, 0)
     end
 
-    function select_radio(tree: *types.Tree, node_id: i32)
+    function select_radio(tree: *types.Tree, node_id: i32): u32
         local target: *types.Node = types.node_ptr(tree, node_id)
         local g_len: u32 = target.group.len
         local g_ptr: *const u8 = types.span_ptr(tree, &target.group)
@@ -2467,14 +2467,20 @@ region text
                 if same then
                     if (i as i32) == node_id then
                         other.state_flags |= types.STATE_CHECKED
-                    else
+                    elseif (other.state_flags & types.STATE_CHECKED) ~= 0 then
                         other.state_flags &= (~types.STATE_CHECKED)
+                        if other.input_signal ~= 0 and signals.publish(tree, i as i32, types.EVENT_TOGGLE) ~= types.OK then
+                            return types.EVENT_BINDING_ERROR
+                        end
+                    else
+                        continue
                     end
                     tree.need_resolve = 1
                     types.mark_dirty(tree, i as i32)
                 end
             end
         end
+        return emit_event(tree, types.EVENT_TOGGLE, node_id, 1, 0)
     end
 
     // ========================================================================
@@ -4043,8 +4049,7 @@ region text
                 return toggle_check_node(tree, pid)
 
             elseif pn.tag == types.Tag.RadioButton then
-                select_radio(tree, pid)
-                return emit_event(tree, types.EVENT_TOGGLE, pid, 1, 0)
+                return select_radio(tree, pid)
 
             elseif pn.tag == types.Tag.ModeButtons then
                 local cnt: i32 = lay.mode_buttons_count(tree, pid)
@@ -4603,8 +4608,7 @@ region text
                     elseif fn.tag == types.Tag.Switch or fn.tag == types.Tag.CheckBox then
                         return toggle_check_node(tree, fid)
                     elseif fn.tag == types.Tag.RadioButton then
-                        select_radio(tree, fid)
-                        return emit_event(tree, types.EVENT_TOGGLE, fid, 1, 0)
+                        return select_radio(tree, fid)
                     elseif is_listbox_row(tree, fid) then
                         return select_listbox_row(tree, fid)
                     end
