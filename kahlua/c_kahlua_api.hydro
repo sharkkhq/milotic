@@ -378,7 +378,7 @@ region text
             if capi.milotic_peek_event(ui, &ev) == 0 then return 0 end
             if ev.kind == mtypes.EVENT_NONE then return 0 end
             local kind: u32 = ev.kind
-            if is_host_event(kind) then return 0 end
+            if is_host_event(kind) and (kind ~= mtypes.EVENT_CLOSE_REQUESTED or ev.handler_len == 0) then return 0 end
             if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
 
             local fn_val: [16]u8
@@ -470,7 +470,7 @@ region text
             end
 
             if kind == mtypes.EVENT_UNMOUNT and ev.text_len > 0 then id_ptr = ev.text_ptr; id_len = ev.text_len as u64 end
-            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK or (kind >= mtypes.EVENT_FOCUS and kind <= mtypes.EVENT_UNMOUNT) then
+            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_CLOSE_REQUESTED or kind == mtypes.EVENT_DOUBLE_CLICK or (kind >= mtypes.EVENT_FOCUS and kind <= mtypes.EVENT_UNMOUNT) then
                 if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
                 nargs = 1
             elseif kind == mtypes.EVENT_CONTEXT_MENU or (kind >= mtypes.EVENT_KEY_DOWN and kind <= mtypes.EVENT_RESIZE) then

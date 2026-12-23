@@ -50,6 +50,8 @@ For Sapphire, Hydro and C hosts, register native function addresses by name afte
 
 For focus, blur, mount and unmount, handle `(id)`; for pointer, key, wheel and resize notifications, handle `(id, x, y)`, `(id, hid, modifiers)`, `(id, dx, dy)` or `(id, width, height)`. Dynamic `ui_add` uses underscore names such as `on_pointer_down`. Check `milotic_take_event_error` for overflow from operations such as focus or resize.
 
+Use `ui.event()` (Lua `ui:event()`) in a named callback to get a structured snapshot without changing positional arguments. `id` identifies the widget that emitted the event, `current_id` the handler owner. Stop bubbling with `ui.stop_propagation()` or cancel an `on-close` host action with `ui.prevent_default()`. Native callers use `milotic_event_get` and `milotic_event_control`.
+
 ## Document state
 
 After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count", 1)` in all three runtimes. A `<label bind-text="count"/>` updates without ID lookup. Use `milotic_state_get` / `milotic_state_set` with `milotic_value_t` for native contexts, or `signals.get` / `signals.set` on a Hydro tree. Use booleans, signed 32-bit integers, strings or unset. Check for `MILOTIC_EVENT_BINDING_ERROR` during input. Reloading replaces state.

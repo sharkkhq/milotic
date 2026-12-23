@@ -92,6 +92,8 @@ extern milotic_focus, function
 extern milotic_scroll_to, function
 extern milotic_state_get, function
 extern milotic_state_set, function
+extern milotic_event_get, function
+extern milotic_event_control, function
 extern milotic_dispatch, function
 extern milotic_observe_script, function
 extern milotic_begin_reaction, function
@@ -129,6 +131,8 @@ extern milotic_end_reaction, function
 // hydro: function th_scroll_to(ctx: *u8, node_id: i32, scroll_y: i32)
 // hydro: function th_state_get(ctx: *u8, name: *const u8, len: u64, out_value: *u8): u32
 // hydro: function th_state_set(ctx: *u8, name: *const u8, len: u64, value: *const u8): u32
+// hydro: function th_event_get(ctx: *const u8, name: *const u8, len: u64, out_value: *u8): u32
+// hydro: function th_event_control(ctx: *u8, action: u32): u32
 // hydro: function th_begin_reaction(ctx: *u8): i32
 // hydro: function th_end_reaction(ctx: *u8): u32
 // hydro: function th_dispatch(ctx: *u8): i32
@@ -262,6 +266,14 @@ th_state_get:
 th_state_set:
 	do
 		tail_invoke milotic_state_set
+	end
+th_event_get:
+	do
+		tail_invoke milotic_event_get
+	end
+th_event_control:
+	do
+		tail_invoke milotic_event_control
 	end
 th_begin_reaction:
 	do

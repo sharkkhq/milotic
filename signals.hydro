@@ -1,5 +1,6 @@
 // Document-local state. Records and reusable value buffers live in the tree arena.
 import "./types.hydro" as types
+import "std/math/fixed.asm" as math
 
 export const UNSET: u32 = 0
 export const BOOL: u32 = 1
@@ -169,6 +170,43 @@ region text
             result.text = &tree.strings[s.data.off as u64]
             result.len = s.size as u64
         end
+        return types.OK
+    end
+
+    export function event_get(tree: *const types.Tree, name: *const u8, len: u64, result: *Value): u32
+        if (tree as u64) == 0 or (name as u64) == 0 or (result as u64) == 0 then return types.ERR_INVALID_ARG end
+        local q: *const types.QueuedEvent = tree.delivered
+        if (q as u64) == 0 then return types.ERR_NOT_FOUND end
+        result.kind = INT
+        result.number = 0
+        result.text = 0 as *const u8
+        result.len = 0
+        if types.bytes_equal(name, len, "type", 4) then result.number = q.kind as i32
+        elseif types.bytes_equal(name, len, "target", 6) then result.number = q.node_id
+        elseif types.bytes_equal(name, len, "current_target", 14) then result.number = q.current
+        elseif types.bytes_equal(name, len, "value", 5) then result.number = q.value
+        elseif types.bytes_equal(name, len, "x", 1) then result.number = q.x
+        elseif types.bytes_equal(name, len, "y", 1) then result.number = q.y
+        elseif types.bytes_equal(name, len, "timestamp", 9) then result.number = math.divide_unsigned_64(q.timestamp_ns, 1000000) as i32
+        elseif types.bytes_equal(name, len, "checked", 7) and q.kind == types.EVENT_TOGGLE then
+            result.kind = BOOL
+            result.number = q.value
+        elseif types.bytes_equal(name, len, "key", 3) and (q.kind == types.EVENT_KEY_DOWN or q.kind == types.EVENT_KEY_UP) then result.number = q.value
+        elseif types.bytes_equal(name, len, "modifiers", 9) and (q.kind == types.EVENT_KEY_DOWN or q.kind == types.EVENT_KEY_UP) then result.number = q.aux as i32
+        elseif types.bytes_equal(name, len, "text", 4) or types.bytes_equal(name, len, "id", 2) or types.bytes_equal(name, len, "current_id", 10) then
+            result.kind = STRING
+            if len == 4 or q.kind == types.EVENT_UNMOUNT then
+                result.text = ((q as u64) + (sizeof(types.QueuedEvent) as u64) + (q.handler_len as u64)) as *const u8
+                result.len = q.text_len as u64
+            else
+                local id: i32 = types.resolve_handle(tree, q.target)
+                if id < 0 then return types.ERR_NOT_FOUND end
+                if len == 10 then id = q.current end
+                local n: *const types.Node = types.node_const(tree, id)
+                result.text = types.span_ptr(tree, &n.id)
+                result.len = n.id.len as u64
+            end
+        else return types.ERR_NOT_FOUND end
         return types.OK
     end
 

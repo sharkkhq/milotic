@@ -3,6 +3,10 @@
 // and snake_case (Kahlua/Chai parity) method aliases.
 
 const _uiCache = Object.create(null);
+const _miloticEventFields = [
+  "type", "target", "current_target", "id", "current_id", "value",
+  "checked", "text", "x", "y", "key", "modifiers", "timestamp",
+];
 let _miloticReactors = Object.create(null);
 
 globalThis.milotic_react = function (token) {
@@ -75,8 +79,20 @@ const _ui = {
   getViewportRect(id) { return ui_get_viewport_rect(id); },
   computed(name, deps, fn) { return _miloticObserve(name, deps, fn, true); },
   watch(deps, fn) { return _miloticObserve("", deps, fn, false); },
+  event() {
+    const ev = {};
+    for (const k of _miloticEventFields) {
+      const v = ui_event_get(k);
+      if (v !== null && v !== undefined) ev[k] = v;
+    }
+    return ev;
+  },
+  stopPropagation() { return !!ui_event_control(1); },
+  preventDefault() { return !!ui_event_control(2); },
 };
 _ui.get_viewport_rect = _ui.getViewportRect;
+_ui.stop_propagation = _ui.stopPropagation;
+_ui.prevent_default = _ui.preventDefault;
 globalThis.ui = _ui;
 
 globalThis.app = {

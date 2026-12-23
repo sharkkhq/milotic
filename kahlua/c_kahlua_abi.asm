@@ -100,6 +100,8 @@ alias milotic_end_reaction           = capi.milotic_end_reaction
 alias milotic_register_handler           = capi.milotic_register_handler
 alias milotic_validate_handlers           = capi.milotic_validate_handlers
 alias milotic_dispatch           = capi.milotic_dispatch
+alias milotic_event_get           = capi.milotic_event_get
+alias milotic_event_control           = capi.milotic_event_control
 alias milotic_state_get           = capi.milotic_state_get
 alias milotic_state_set           = capi.milotic_state_set
 alias milotic_set_text            = capi.milotic_set_text
@@ -222,6 +224,8 @@ export milotic_end_reaction, function
 export milotic_register_handler, function
 export milotic_validate_handlers, function
 export milotic_dispatch, function
+export milotic_event_get, function
+export milotic_event_control, function
 export milotic_state_get, function
 export milotic_state_set, function
 export milotic_set_text, function

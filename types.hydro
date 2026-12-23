@@ -1418,6 +1418,11 @@ const assert(sizeof(SweepSpec) == 32)
 // Payload bytes immediately follow the header. No pointers into mutable widget storage.
 export struct QueuedEvent
     target: u64
+    timestamp_ns: u64
+    current: i32
+    phase: u32
+    x: i32
+    y: i32
     kind: u32
     node_id: i32
     value: i32
@@ -1444,6 +1449,7 @@ export struct Tree
     event_head:      u64
     event_tail:      u64
     event_error:     u32
+    delivered:       *const QueuedEvent
     notify_mask:     u32
     nodes:           *Node
     node_cap:        u32
@@ -2604,7 +2610,22 @@ region text
         return (size + 15) & (~(15 as u64))
     end
 
-    export function enqueue(tree: *Tree, ev: *const EventPacket): u32
+    export function event_control(tree: *Tree, action: u32): u32
+        local q: *const QueuedEvent = tree.delivered
+        if (q as u64) == 0 or (action ~= 1 and action ~= 2) then return 0 end
+        if action == 2 and (q.kind ~= EVENT_CLOSE_REQUESTED or q.handler_len == 0) then return 0 end
+        while tree.event_head < tree.event_tail do
+            local next_ev: *const QueuedEvent = &tree.events[tree.event_head] as *const QueuedEvent
+            if next_ev.phase ~= action then break end
+            tree.event_head += event_size(next_ev.handler_len, next_ev.text_len)
+            if action == 2 then return 1 end
+        end
+        if action == 1 then return 1 end
+        return 0
+    end
+
+    export function enqueue(tree: *Tree, ev: *const EventPacket, current: i32, phase: u32): u32
+        tree.delivered = 0 as *const QueuedEvent
         local size: u64 = event_size(ev.handler_len, ev.text_len)
         if tree.event_tail + size > tree.event_cap then
             // Reclaim consumed records and any removed targets, preserving FIFO order.
@@ -2627,6 +2648,11 @@ region text
         end
         local q: *QueuedEvent = &tree.events[tree.event_tail] as *QueuedEvent
         q.target = node_handle(tree, ev.node_id)
+        q.timestamp_ns = tree.clock_ns
+        q.current = current
+        q.phase = phase
+        q.x = tree.pointer_x_pt
+        q.y = tree.pointer_y_pt
         q.kind = ev.kind
         q.node_id = ev.node_id
         q.value = ev.value
@@ -2658,7 +2684,7 @@ region text
             ev.text_ptr = span_ptr(tree, &n.id)
             ev.text_len = n.id.len
         end
-        enqueue(tree, &ev)
+        enqueue(tree, &ev, ev.node_id, 0)
     end
 
     export function node_handle(tree: *const Tree, node_id: i32): u64
@@ -3273,6 +3299,7 @@ region text
         tree.event_head = 0
         tree.event_tail = 0
         tree.event_error = 0
+        tree.delivered = 0 as *const QueuedEvent
         tree.signal_head = 0
         for i in 0 ..< 64 do tree.signal_buckets[i] = 0 end
         tree.signal_end = 0

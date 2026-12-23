@@ -242,7 +242,34 @@ region text
         if kind == types.EVENT_NONE or kind == types.EVENT_BINDING_ERROR then return kind end
         local ev: types.EventPacket
         snapshot_event(ctx, &ev)
-        return types.enqueue(&ctx.tree, &ev)
+        if kind == types.EVENT_CLOSE_REQUESTED and ev.handler_len > 0 then
+            if types.enqueue(&ctx.tree, &ev, ev.node_id, 0) == types.EVENT_QUEUE_FULL then return types.EVENT_QUEUE_FULL end
+            ev.handler_ptr = 0 as *const u8
+            ev.handler_len = 0
+            return types.enqueue(&ctx.tree, &ev, ev.node_id, 2)
+        end
+        local slot: u32 = milotic.bubbling_slot(kind)
+        if slot == 0 or ev.node_id < 0 then return types.enqueue(&ctx.tree, &ev, ev.node_id, 0) end
+        local phase: u32 = 0
+        local cur: i32 = ev.node_id
+        while cur >= 0 do
+            local n: *const types.Node = types.node_const(&ctx.tree, cur)
+            if cur ~= ev.node_id then
+                local name: *const types.Span = types.handler_name(&ctx.tree, n, slot)
+                ev.handler_len = 0
+                if (name as u64) ~= 0 then
+                    ev.handler_ptr = types.span_ptr(&ctx.tree, name)
+                    ev.handler_len = name.len
+                end
+            end
+            if ev.handler_len ~= 0 then
+                if types.enqueue(&ctx.tree, &ev, cur, phase) == types.EVENT_QUEUE_FULL then return types.EVENT_QUEUE_FULL end
+                phase = 1
+            end
+            cur = n.parent
+        end
+        if phase == 0 then return types.enqueue(&ctx.tree, &ev, ev.node_id, 0) end
+        return kind
     end
 
     // ========================================================================
@@ -1020,6 +1047,16 @@ region text
         if q.text_len > 0 then out_ev.text_ptr = &ctx.tree.events[p + (q.handler_len as u64)] end
     end
 
+    export function milotic_event_get(ctx: *const MiloticCtx, name: *const u8, len: u64, result: *signals.Value): u32
+        if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
+        return signals.event_get(&ctx.tree, name, resolve_len_or_cstr(name, len), result)
+    end
+
+    export function milotic_event_control(ctx: *MiloticCtx, action: u32): u32
+        if (ctx as u64) == 0 then return 0 end
+        return types.event_control(&ctx.tree, action)
+    end
+
     export function milotic_take_event_error(ctx: *MiloticCtx): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         local err: u32 = ctx.tree.event_error
@@ -1037,6 +1074,7 @@ region text
 
     export function milotic_poll_event(ctx: *MiloticCtx, out_ev: *MiloticEvent): u32
         if (ctx as u64) == 0 or (out_ev as u64) == 0 then return 0 end
+        ctx.tree.delivered = 0 as *const types.QueuedEvent
         local pos: u64 = live_head(ctx)
         if pos == ctx.tree.event_tail then
             ctx.tree.event_head = 0
@@ -1044,6 +1082,7 @@ region text
             return 0
         end
         read_event(ctx, pos, out_ev)
+        ctx.tree.delivered = &ctx.tree.events[pos] as *const types.QueuedEvent
         ctx.tree.event_head = pos + types.event_size(out_ev.handler_len, out_ev.text_len)
         if ctx.tree.event_head == ctx.tree.event_tail then
             ctx.tree.event_head = 0
@@ -1403,6 +1442,7 @@ region text
         ctx.dispatching = 1
         fn(ctx, &ev, h.userdata)
         ctx.dispatching = 0
+        ctx.tree.delivered = 0 as *const types.QueuedEvent
         return 1
     end
 
@@ -1418,6 +1458,7 @@ region text
 
     export function milotic_begin_reaction(ctx: *MiloticCtx): i32
         if (ctx as u64) == 0 then return -1 end
+        ctx.tree.delivered = 0 as *const types.QueuedEvent
         return signals.begin_reaction(&ctx.tree)
     end
 

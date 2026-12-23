@@ -1540,6 +1540,16 @@ region text
         return v
     end
 
+    export function bubbling_slot(kind: u32): u32
+        if kind == types.EVENT_CLICK then return types.HANDLER_CLICK end
+        if kind == types.EVENT_CHANGE then return types.HANDLER_CHANGE end
+        if kind == types.EVENT_TOGGLE then return types.HANDLER_TOGGLE end
+        if kind == types.EVENT_INPUT then return types.HANDLER_INPUT end
+        if kind == types.EVENT_SUBMIT then return types.HANDLER_SUBMIT end
+        if kind == types.EVENT_DOUBLE_CLICK then return types.HANDLER_DBLCLICK end
+        return 0
+    end
+
     function emit_event(tree: *types.Tree, kind: u32, node_id: i32, val: i32, aux: u32): u32
         tree.last_event.kind = kind
         tree.last_event.node_id = node_id
@@ -1551,16 +1561,10 @@ region text
             if types.node_const(tree, node_id).input_signal ~= 0 and signals.publish(tree, node_id, kind) ~= types.OK then
                 return types.EVENT_BINDING_ERROR
             end
-            local slot: u32 = 0xFFFFFFFF
-            if kind == types.EVENT_CLICK then slot = types.HANDLER_CLICK
-            elseif kind == types.EVENT_CHANGE then slot = types.HANDLER_CHANGE
-            elseif kind == types.EVENT_TOGGLE then slot = types.HANDLER_TOGGLE
-            elseif kind == types.EVENT_INPUT then slot = types.HANDLER_INPUT
-            elseif kind == types.EVENT_CLOSE_REQUESTED then slot = types.HANDLER_CLOSE
-            elseif kind == types.EVENT_SUBMIT then slot = types.HANDLER_SUBMIT
-            elseif kind == types.EVENT_DOUBLE_CLICK then slot = types.HANDLER_DBLCLICK
-            elseif kind == types.EVENT_CONTEXT_MENU then slot = types.HANDLER_CONTEXT
-            else return kind end
+            local slot: u32 = bubbling_slot(kind)
+            if kind == types.EVENT_CLOSE_REQUESTED then slot = types.HANDLER_CLOSE
+            elseif kind == types.EVENT_CONTEXT_MENU then slot = types.HANDLER_CONTEXT end
+            if slot == 0 then return kind end
             local name: *const types.Span = types.handler_name(tree, types.node_const(tree, node_id), slot)
             if (name as u64) ~= 0 then
                 tree.last_event.handler.off = name.off

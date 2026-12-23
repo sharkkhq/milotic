@@ -61,6 +61,11 @@ export const NAT_UI_SET_WINDOW_SIZE: u32    = 0x8017
 export const NAT_UI_STATE_GET: u32           = 0x8018
 export const NAT_UI_STATE_SET: u32           = 0x8019
 export const NAT_UI_OBSERVE: u32             = 0x801A
+export const NAT_UI_EVENT_GET: u32           = 0x801B
+export const NAT_UI_EVENT_CONTROL: u32       = 0x801C
+
+export const EVENT_CONTROL_STOP_PROPAGATION: u32 = 1
+export const EVENT_CONTROL_PREVENT_DEFAULT: u32  = 2
 
 export struct ScriptAction
 	kind:     u32

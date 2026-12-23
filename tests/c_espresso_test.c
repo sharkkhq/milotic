@@ -158,6 +158,12 @@ static void test_e1_lifecycle(void) {
     memset(&wm_ev, 0, sizeof(wm_ev));
     CHECK(milotic_poll_event(ui, &wm_ev) == 1 && wm_ev.kind == MILOTIC_EVENT_CLOSE_REQUESTED,
           "host milotic_poll_event still receives EVENT_CLOSE_REQUESTED");
+    CHECK(!milotic_set_handler(ui, 0, MILOTIC_HANDLER_CLOSE, "confirmClose", 0) &&
+          !milotic_espresso_eval(ectx, "function confirmClose(id) { if (!ui.preventDefault()) throw new Error('close'); }", 0, 0),
+          "install cancelable close handler");
+    milotic_pointer_button(ui, 18, 18, 1, 1);
+    CHECK(milotic_pointer_button(ui, 18, 18, 1, 0) == MILOTIC_EVENT_CLOSE_REQUESTED &&
+          !milotic_espresso_pump(ectx) && !milotic_poll_event(ui, &wm_ev), "preventDefault suppresses host close");
 
     milotic_espresso_destroy(ectx);
     free(fb0);
@@ -506,6 +512,69 @@ static void test_computed_state_watchers(void) {
     g_pass++;
 }
 
+static void test_event_snapshot_and_control(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "event alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "event init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(ui != NULL, "event ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "event css");
+    CHECK(milotic_load_uiml(ui, EVENT_UIML, 0, NULL) == MILOTIC_OK, "event uiml");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_espresso_eval(ectx,
+        "let clicks = 0;\n"
+        "let outsideCount = 0;\n"
+        "function inside(id) {\n"
+        "  const e = ui.event();\n"
+        "  clicks += 1;\n"
+        "  ui_state_set('ev_in_id', e.id);\n"
+        "  ui_state_set('ev_in_cur', e.current_id);\n"
+        "  ui_state_set('ev_type', e.type);\n"
+        "  if (clicks === 2) ui_state_set('ev_stop_ok', ui.stopPropagation());\n"
+        "}\n"
+        "function outside(id) {\n"
+        "  const e = ui.event();\n"
+        "  outsideCount += 1;\n"
+        "  ui_state_set('ev_out_id', e.id);\n"
+        "  ui_state_set('ev_out_cur', e.current_id);\n"
+        "  ui_state_set('outside_count', outsideCount);\n"
+        "}\n"
+        "if (typeof ui.event !== 'function' || typeof ui.stopPropagation !== 'function' ||\n"
+        "    typeof ui.stop_propagation !== 'function' || typeof ui.preventDefault !== 'function' ||\n"
+        "    typeof ui.prevent_default !== 'function') throw new Error('event api');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
+        "espresso event eval");
+
+    int32_t inner = milotic_find(ui, "inner", 5);
+    CHECK(inner >= 0, "event find inner");
+    milotic_focus(ui, inner);
+    CHECK(milotic_key(ui, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_CLICK, "Enter clicks focused button");
+    CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_OK, "pump bubbles Enter click");
+    CHECK(ev_state_text(ui, "ev_in_id", "inner"), "inside sees id inner");
+    CHECK(ev_state_text(ui, "ev_in_cur", "inner"), "inside sees current_id inner");
+    CHECK(ev_state_text(ui, "ev_out_id", "inner"), "outside sees id inner");
+    CHECK(ev_state_text(ui, "ev_out_cur", "outer"), "outside sees current_id outer");
+    CHECK(ev_state_int(ui, "ev_type", MILOTIC_EVENT_CLICK), "event type is numeric click");
+    CHECK(ev_state_int(ui, "outside_count", 1), "outer ran once for Enter click");
+
+    milotic_rect_t ir = {0};
+    CHECK(milotic_get_node_rect(ui, inner, &ir) == 1 && ir.w > 0 && ir.h > 0, "inner rect valid");
+    int cx = ir.x + ir.w / 2, cy = ir.y + ir.h / 2;
+    milotic_pointer_button(ui, cx, cy, MILOTIC_BTN_PRIMARY, 1);
+    uint32_t evk = milotic_pointer_button(ui, cx, cy, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_CLICK, "pointer clicks inner button");
+    CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_OK, "pump stopped click");
+    CHECK(ev_state_bool(ui, "ev_stop_ok", 1), "stopPropagation returned true");
+    CHECK(ev_state_int(ui, "outside_count", 1), "stopPropagation prevented outer on second click");
+
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E10. Event Snapshot, Bubble, stopPropagation & preventDefault APIs\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
@@ -516,6 +585,7 @@ int main(void) {
     test_fifo_two_input_drain_delayed();
     test_ui_state_and_bind_text();
     test_computed_state_watchers();
+    test_event_snapshot_and_control();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

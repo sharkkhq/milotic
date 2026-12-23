@@ -101,4 +101,24 @@ static int reaction_outputs_match(milotic_ctx_t *ui) {
            !milotic_state_get(ui, "watch_seen", 0, &v) && v.kind == MILOTIC_INT && v.number == 5;
 }
 
+static const char *EVENT_UIML =
+    "<window><box id=\"outer\" on-click=\"outside\"><button id=\"inner\" on-click=\"inside\">Go</button></box></window>";
+
+static int ev_state_text(milotic_ctx_t *ui, const char *name, const char *expect) {
+    milotic_value_t v;
+    size_t n = strlen(expect);
+    return milotic_state_get(ui, name, 0, &v) == 0 && v.kind == MILOTIC_STRING &&
+           v.text != NULL && v.len == n && memcmp(v.text, expect, n) == 0;
+}
+
+static int ev_state_int(milotic_ctx_t *ui, const char *name, int32_t expect) {
+    milotic_value_t v;
+    return milotic_state_get(ui, name, 0, &v) == 0 && v.kind == MILOTIC_INT && v.number == expect;
+}
+
+static int ev_state_bool(milotic_ctx_t *ui, const char *name, int expect) {
+    milotic_value_t v;
+    return milotic_state_get(ui, name, 0, &v) == 0 && v.kind == MILOTIC_BOOL && v.number == expect;
+}
+
 #endif

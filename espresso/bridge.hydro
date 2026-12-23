@@ -55,6 +55,8 @@ export const NAT_UI_SET_WINDOW_SIZE: u32    = 0x8017
 export const NAT_UI_STATE_GET: u32           = 0x8018
 export const NAT_UI_STATE_SET: u32           = 0x8019
 export const NAT_UI_OBSERVE: u32             = 0x801A
+export const NAT_UI_EVENT_GET: u32           = 0x801B
+export const NAT_UI_EVENT_CONTROL: u32       = 0x801C
 
 export struct ScriptAction
 	kind:     u32
@@ -231,6 +233,8 @@ region text
 		espr.espresso_register_native(vm_ptr, "ui_state_get", 12, NAT_UI_STATE_GET, 1)
 		espr.espresso_register_native(vm_ptr, "ui_state_set", 12, NAT_UI_STATE_SET, 2)
 		espr.espresso_register_native(vm_ptr, "ui_observe", 10, NAT_UI_OBSERVE, 2)
+		espr.espresso_register_native(vm_ptr, "ui_event_get", 12, NAT_UI_EVENT_GET, 1)
+		espr.espresso_register_native(vm_ptr, "ui_event_control", 16, NAT_UI_EVENT_CONTROL, 1)
 	end
 
 	// Safely convert any JS value to temporary UTF-8 buffer (roots `s` across `raw_alloc` GC!).
@@ -742,7 +746,7 @@ region text
 			end
 			return ecore.VAL_UNDEFINED
 
-		elseif fn_id == NAT_UI_STATE_GET then
+		elseif fn_id == NAT_UI_STATE_GET or fn_id == NAT_UI_EVENT_GET then
 			if argc < 1 or not ecore.val_is_str(argv[0]) then return ecore.VAL_NULL end
 			local np, nl = str_val_to_utf8(vm, argv[0])
 			if (np as u64) == 0 or nl == 0 then
@@ -750,7 +754,9 @@ region text
 				return ecore.VAL_NULL
 			end
 			local sv: StateValue = { ..0 }
-			local rc: u32 = mext.th_state_get(ui, np as *const u8, nl, &sv as *u8)
+			local rc: u32 = 0
+			if fn_id == NAT_UI_EVENT_GET then rc = mext.th_event_get(ui as *const u8, np as *const u8, nl, &sv as *u8)
+			else rc = mext.th_state_get(ui, np as *const u8, nl, &sv as *u8) end
 			ecore.raw_free(vm, np)
 			if rc ~= 0 or sv.kind == 0 then return ecore.VAL_NULL end
 			if sv.kind == 1 then
@@ -812,6 +818,14 @@ region text
 			if (vp as u64) ~= 0 then ecore.raw_free(vm, vp) end
 			ecore.raw_free(vm, np)
 			return ecore.val_from_bool(ok_val)
+
+		elseif fn_id == NAT_UI_EVENT_CONTROL then
+			if argc < 1 or not ecore.val_is_number(argv[0]) then return ecore.val_from_bool(false) end
+			local av, ok_a = eobj.val_to_int32(vm, argv[0])
+			if not ok_a or av < 1 or av > 2 then return ecore.val_from_bool(false) end
+			local rc: u32 = mext.th_event_control(ui, av as u32)
+			return ecore.val_from_bool(rc ~= 0)
+
 		elseif fn_id == NAT_UI_OBSERVE then
 			if argc < 2 or not ecore.val_is_str(argv[0]) or not ecore.val_is_str(argv[1]) then
 				return ecore.val_from_i32(0)

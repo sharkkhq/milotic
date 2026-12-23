@@ -56,6 +56,8 @@ export const NAT_UI_SET_NODE_STRIPES: u32  = 184
 export const NAT_UI_STATE_GET: u32          = 185
 export const NAT_UI_STATE_SET: u32          = 186
 export const NAT_UI_OBSERVE: u32            = 187
+export const NAT_UI_EVENT_GET: u32          = 188
+export const NAT_UI_EVENT_CONTROL: u32      = 189
 
 // Portable pending host-action bitmask (drained by Ruby IPC or C/Rust/other-OS hosts)
 export const ACT_CLOSE: u32       = 1 << 0
@@ -277,6 +279,8 @@ region text
         klua.kahlua_register_native(vm_ptr, "ui_state_get", 12, NAT_UI_STATE_GET)
         klua.kahlua_register_native(vm_ptr, "ui_state_set", 12, NAT_UI_STATE_SET)
         klua.kahlua_register_native(vm_ptr, "ui_observe", 10, NAT_UI_OBSERVE)
+        klua.kahlua_register_native(vm_ptr, "ui_event_get", 12, NAT_UI_EVENT_GET)
+        klua.kahlua_register_native(vm_ptr, "ui_event_control", 16, NAT_UI_EVENT_CONTROL)
         register_ui_globals(vm_ptr)
     end
 
@@ -2004,12 +2008,40 @@ region text
     end
 
     // ========================================================================
-    // Unified Portable UI Native Dispatcher (`NAT_UI_*`, 32 portable natives)
+    // Unified Portable UI Native Dispatcher (`NAT_UI_*`)
     // Returns (nret, handled)
     // ========================================================================
 
     export function handle_ui_native(b: *BridgeState, fonts: *const font.Service, vm_ptr: *u8, nat_id: u32, nargs: u32): (i64, bool)
         local tree: *mtypes.Tree = b.tree
+
+        if nat_id == NAT_UI_STATE_GET or nat_id == NAT_UI_EVENT_GET then
+            if nargs < 1 then return push_nil_result(vm_ptr, nargs), true end
+            local np, nl = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
+            if (np as u64) == 0 or nl == 0 then return push_nil_result(vm_ptr, nargs), true end
+            local sv: signals.Value = { ..0 }
+            local rc: u32 = 0
+            if nat_id == NAT_UI_EVENT_GET then rc = signals.event_get(tree, np, nl, &sv)
+            else rc = signals.get(tree, np, nl, &sv) end
+            if rc ~= 0 or sv.kind == 0 then
+                return push_nil_result(vm_ptr, nargs), true
+            end
+            if sv.kind == 1 then
+                local bv: u32 = 0
+                if sv.number ~= 0 then bv = 1 end
+                return push_bool_result(vm_ptr, nargs, bv), true
+            elseif sv.kind == 2 then
+                return push_int_result(vm_ptr, nargs, sv.number as i64), true
+            elseif sv.kind == 3 then
+                local tp: *const u8 = sv.text
+                if (tp as u64) == 0 then
+                    if sv.len ~= 0 then return push_nil_result(vm_ptr, nargs), true end
+                    tp = ""
+                end
+                return push_str_result(vm_ptr, nargs, tp, sv.len), true
+            end
+            return push_nil_result(vm_ptr, nargs), true
+        end
 
         match nat_id
         when NAT_UI_SET_TEXT then
@@ -2641,29 +2673,16 @@ region text
             b.need_paint = 1
             return 0, true
 
-        when NAT_UI_STATE_GET then
-            if nargs < 1 then return push_nil_result(vm_ptr, nargs), true end
-            local np, nl = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
-            if (np as u64) == 0 or nl == 0 then return push_nil_result(vm_ptr, nargs), true end
-            local sv: signals.Value = { ..0 }
-            if signals.get(tree, np, nl, &sv) ~= 0 or sv.kind == 0 then
-                return push_nil_result(vm_ptr, nargs), true
+        when NAT_UI_EVENT_CONTROL then
+            if nargs < 1 then return push_bool_result(vm_ptr, nargs, 0), true end
+            local action, ok_a = extract_int(arg_slot_ptr(vm_ptr, nargs, 0))
+            if not ok_a or action < 1 or action > 2 then
+                return push_bool_result(vm_ptr, nargs, 0), true
             end
-            if sv.kind == 1 then
-                local bv: u32 = 0
-                if sv.number ~= 0 then bv = 1 end
-                return push_bool_result(vm_ptr, nargs, bv), true
-            elseif sv.kind == 2 then
-                return push_int_result(vm_ptr, nargs, sv.number as i64), true
-            elseif sv.kind == 3 then
-                local tp: *const u8 = sv.text
-                if (tp as u64) == 0 then
-                    if sv.len ~= 0 then return push_nil_result(vm_ptr, nargs), true end
-                    tp = ""
-                end
-                return push_str_result(vm_ptr, nargs, tp, sv.len), true
+            if mtypes.event_control(tree, action as u32) ~= 0 then
+                return push_bool_result(vm_ptr, nargs, 1), true
             end
-            return push_nil_result(vm_ptr, nargs), true
+            return push_bool_result(vm_ptr, nargs, 0), true
 
         when NAT_UI_STATE_SET then
             if nargs < 1 then return push_bool_result(vm_ptr, nargs, 0), true end

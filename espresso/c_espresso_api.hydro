@@ -240,7 +240,7 @@ region text
 			if mext.th_peek_event(ectx.ui_ptr as *const u8, &ev) == 0 then return 0 end
 			if ev.kind == 0 then return 0 end
 			local kind: u32 = ev.kind
-			if kind == 6 or kind == 7 or kind == 8 or kind == 9 or kind == 14 or kind == 15 or kind == 16 or kind == 18 then
+			if (kind == 6 and ev.handler_len == 0) or kind == 7 or kind == 8 or kind == 9 or kind == 14 or kind == 15 or kind == 16 or kind == 18 then
 				return 0
 			end
 			if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
@@ -347,7 +347,7 @@ region text
 			if not ok_id then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
 			ecore.gc_root_push(vm, id_val)
 
-			if kind == 1 or kind == 10 or (kind >= 32 and kind <= 35) then
+			if kind == 1 or kind == 6 or kind == 10 or (kind >= 32 and kind <= 35) then
 				args[0] = id_val
 				argc = 1
 			elseif kind == 2 then

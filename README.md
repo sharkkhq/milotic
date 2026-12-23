@@ -18,7 +18,7 @@ The three repository skills use the same Save button example. For a complete app
 | :--- | :--- | :--- |
 | Build a widget tree and name handlers | [UIML](.agents/skills/milotic-uiml/SKILL.md) | `types.hydro`, `uiml.hydro` |
 | Style widgets and debug layout | [Scoped CSS](.agents/skills/milotic-css/SKILL.md) | `styles/system.css`, `css.hydro`, `layout.hydro` |
-| Handle events from C, Lua, Python or JavaScript | [Bindings](.agents/skills/milotic-bindings/SKILL.md) | `include/`, `script/`, `kahlua/`, `chai/`, `espresso/` |
+| Bind state and handle events from Sapphire, Hydro, C, Lua, Python or JavaScript | [Bindings](.agents/skills/milotic-bindings/SKILL.md) | `include/`, `script/`, `kahlua/`, `chai/`, `espresso/` |
 
 ## Repository Layout
 
@@ -30,6 +30,7 @@ For direct Sapphire builds, use `build/gen/c_abi.asm` after `make hydro` or `bui
 | :--- | :--- |
 | `types.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, `render.hydro`, `milotic.hydro`, `simd_ops.asm` | Portable Hydro UI toolkit core + 6-ABI proven SIMD pixel/scan hot paths |
 | `styles/system.css` | Canonical 1:1 Pantheon Light/Dark default stylesheet |
+| `signals.hydro` | Document signals, UIML property bindings, dependency ordering and coalesced watchers |
 | `c_api.hydro`, `c_abi.asm`, `include/milotic.h` | Freestanding zero-`malloc` C ABI (`libmilotic.a` / `libmilotic.so`, scripting-free) |
 | `bifrost/`, `include/milotic_bifrost.h` | Optional Bifrost Ergo GPU/SIMD renderer (`libmilotic_bifrost.a` / `.so`, AMD RDNA2/3 + runtime AVX2/SSE2/NEON CPU fallback, GPU textures, 9-slice, BCn/ASTC, R8 glyph atlas) |
 | `media/`, `include/milotic_media.h` | Optional freestanding media, compression & asset-pack library (`libmilotic_media.a` / `.so`: PNG/JPEG/WebP/QOI/GIF/BMP/ICO/CUR/TGA/PNM/TEX1, BC1–BC7/ASTC4x4, Zstd/Gzip/Zlib/LZ4/Deflate, verified SPK & MEX1) |

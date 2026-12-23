@@ -83,6 +83,34 @@ local function _ui_get_viewport_rect(a, b)
     return ui_get_viewport_rect(a)
 end
 
+-- ---- Structured Event Snapshot & Control ----
+
+local _milotic_event_fields = {
+    "type", "target", "current_target", "id", "current_id", "value",
+    "checked", "text", "x", "y", "key", "modifiers", "timestamp",
+}
+
+local function _ui_event(self)
+    local ev = {}
+    if type(ui_event_get) ~= "function" then return ev end
+    for i = 1, #_milotic_event_fields do
+        local k = _milotic_event_fields[i]
+        local v = ui_event_get(k)
+        if v ~= nil then ev[k] = v end
+    end
+    return ev
+end
+
+local function _ui_stop_propagation(self)
+    if type(ui_event_control) ~= "function" then return false end
+    return ui_event_control(1) and true or false
+end
+
+local function _ui_prevent_default(self)
+    if type(ui_event_control) ~= "function" then return false end
+    return ui_event_control(2) and true or false
+end
+
 ui = {
     get = function(self, id)
         local p = _ui_cache[id]
@@ -116,6 +144,9 @@ ui = {
     get_viewport_rect = _ui_get_viewport_rect,
     computed = _ui_computed,
     watch = _ui_watch,
+    event = _ui_event,
+    stop_propagation = _ui_stop_propagation,
+    prevent_default = _ui_prevent_default,
 }
 
 -- ---- Portable Application, Window & Fallback Clipboard Facades ----

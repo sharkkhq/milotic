@@ -44,6 +44,8 @@ region text
         chai.chai_register_native(vm_ptr, "ui_state_get", 12, score.NAT_UI_STATE_GET)
         chai.chai_register_native(vm_ptr, "ui_state_set", 12, score.NAT_UI_STATE_SET)
         chai.chai_register_native(vm_ptr, "ui_observe", 10, score.NAT_UI_OBSERVE)
+        chai.chai_register_native(vm_ptr, "ui_event_get", 12, score.NAT_UI_EVENT_GET)
+        chai.chai_register_native(vm_ptr, "ui_event_control", 16, score.NAT_UI_EVENT_CONTROL)
     end
 
     // ========================================================================
@@ -832,12 +834,15 @@ region text
             end
             return ccore.VAL_NONE
 
-        elseif nat_id == score.NAT_UI_STATE_GET then
+        elseif nat_id == score.NAT_UI_STATE_GET or nat_id == score.NAT_UI_EVENT_GET then
             if argc < 1 then return ccore.VAL_NONE end
             local np, nl = arg_str(args, argc, 0)
             if (np as u64) == 0 or nl == 0 then return ccore.VAL_NONE end
             local sv: signals.Value = { ..0 }
-            if signals.get(st.tree, np, nl, &sv) ~= 0 or sv.kind == 0 then
+            local rc: u32 = 0
+            if nat_id == score.NAT_UI_EVENT_GET then rc = signals.event_get(tree, np, nl, &sv)
+            else rc = signals.get(tree, np, nl, &sv) end
+            if rc ~= 0 or sv.kind == 0 then
                 return ccore.VAL_NONE
             end
             if sv.kind == 1 then
@@ -899,6 +904,12 @@ region text
                 ok = false
             end
             return ccore.val_from_bool(ok and signals.set(st.tree, np, nl, &sv) == 0)
+
+        elseif nat_id == score.NAT_UI_EVENT_CONTROL then
+            if argc < 1 then return ccore.val_from_bool(false) end
+            local av, ok_a = val_int(args[0], 0)
+            if not ok_a or av < 1 or av > 2 then return ccore.val_from_bool(false) end
+            return ccore.val_from_bool(mtypes.event_control(tree, av as u32) ~= 0)
 
         elseif nat_id == score.NAT_UI_OBSERVE then
             if argc < 2 then return ccore.val_from_i48(0) end

@@ -636,6 +636,68 @@ static void test_computed_state_watchers(void) {
     report_suite("C9. Computed State Chain, Coalesced Watcher & Cycle Rejection");
 }
 
+static void test_event_snapshot_and_control(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "event alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "event init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(ui != NULL, "event ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "event css");
+    CHECK(milotic_load_uiml(ui, EVENT_UIML, 0, NULL) == MILOTIC_OK, "event uiml");
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_chai_eval(ctx,
+        "clicks = 0\n"
+        "outside_count = 0\n"
+        "def inside(id):\n"
+        "    global clicks\n"
+        "    e = ui.event()\n"
+        "    clicks += 1\n"
+        "    ui_state_set('ev_in_id', e['id'])\n"
+        "    ui_state_set('ev_in_cur', e['current_id'])\n"
+        "    ui_state_set('ev_type', e['type'])\n"
+        "    if clicks == 2:\n"
+        "        ui_state_set('ev_stop_ok', ui.stop_propagation())\n"
+        "def outside(id):\n"
+        "    global outside_count\n"
+        "    e = ui.event()\n"
+        "    outside_count += 1\n"
+        "    ui_state_set('ev_out_id', e['id'])\n"
+        "    ui_state_set('ev_out_cur', e['current_id'])\n"
+        "    ui_state_set('outside_count', outside_count)\n"
+        "assert callable(ui.event) and callable(ui.stop_propagation)\n"
+        "assert callable(ui.prevent_default)\n", 0, 0) == MILOTIC_CHAI_OK, "chai event eval");
+
+    int32_t inner = milotic_find(ui, "inner", 5);
+    CHECK(inner >= 0, "event find inner");
+    milotic_focus(ui, inner);
+    CHECK(milotic_key(ui, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_CLICK, "Enter clicks focused button");
+    CHECK(milotic_chai_pump(ctx) == MILOTIC_CHAI_OK, "pump bubbles Enter click");
+    CHECK(ev_state_text(ui, "ev_in_id", "inner"), "inside sees id inner");
+    CHECK(ev_state_text(ui, "ev_in_cur", "inner"), "inside sees current_id inner");
+    CHECK(ev_state_text(ui, "ev_out_id", "inner"), "outside sees id inner");
+    CHECK(ev_state_text(ui, "ev_out_cur", "outer"), "outside sees current_id outer");
+    CHECK(ev_state_int(ui, "ev_type", MILOTIC_EVENT_CLICK), "event type is numeric click");
+    CHECK(ev_state_int(ui, "outside_count", 1), "outer ran once for Enter click");
+
+    milotic_rect_t ir = {0};
+    CHECK(milotic_get_node_rect(ui, inner, &ir) == 1 && ir.w > 0 && ir.h > 0, "inner rect valid");
+    int cx = ir.x + ir.w / 2, cy = ir.y + ir.h / 2;
+    milotic_pointer_button(ui, cx, cy, MILOTIC_BTN_PRIMARY, 1);
+    uint32_t evk = milotic_pointer_button(ui, cx, cy, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_CLICK, "pointer clicks inner button");
+    CHECK(milotic_chai_pump(ctx) == MILOTIC_CHAI_OK, "pump stopped click");
+    CHECK(ev_state_bool(ui, "ev_stop_ok", 1), "stop_propagation returned true");
+    CHECK(ev_state_int(ui, "outside_count", 1), "stop_propagation prevented outer on second click");
+
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C10. Event Snapshot, Bubble, stop_propagation & prevent_default APIs");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
@@ -646,6 +708,7 @@ int main(void) {
     test_fifo_two_input_drain_delayed();
     test_ui_state_and_bind_text();
     test_computed_state_watchers();
+    test_event_snapshot_and_control();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

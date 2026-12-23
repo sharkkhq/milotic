@@ -580,6 +580,67 @@ static void test_computed_state_watchers(void) {
     report_suite("K10. Computed State Chain, Coalesced Watcher & Cycle Rejection");
 }
 
+static void test_event_snapshot_and_control(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "event alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "event init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(ui != NULL, "event ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "event css");
+    CHECK(milotic_load_uiml(ui, EVENT_UIML, 0, NULL) == MILOTIC_OK, "event uiml");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "clicks = 0\n"
+        "outside_count = 0\n"
+        "function inside(id)\n"
+        "  local e = ui:event()\n"
+        "  clicks = clicks + 1\n"
+        "  ui_state_set('ev_in_id', tostring(e.id))\n"
+        "  ui_state_set('ev_in_cur', tostring(e.current_id))\n"
+        "  ui_state_set('ev_type', e.type)\n"
+        "  if clicks == 2 then\n"
+        "    ui_state_set('ev_stop_ok', ui:stop_propagation())\n"
+        "  end\n"
+        "end\n"
+        "function outside(id)\n"
+        "  local e = ui:event()\n"
+        "  outside_count = outside_count + 1\n"
+        "  ui_state_set('ev_out_id', tostring(e.id))\n"
+        "  ui_state_set('ev_out_cur', tostring(e.current_id))\n"
+        "  ui_state_set('outside_count', outside_count)\n"
+        "end\n"
+        "assert(type(ui.event) == 'function' and type(ui.stop_propagation) == 'function')\n"
+        "assert(type(ui.prevent_default) == 'function')\n", 0, 0) == MILOTIC_KAHLUA_OK, "event eval");
+
+    int32_t inner = milotic_find(ui, "inner", 5);
+    CHECK(inner >= 0, "event find inner");
+    milotic_focus(ui, inner);
+    CHECK(milotic_key(ui, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_CLICK, "Enter clicks focused button");
+    CHECK(milotic_kahlua_pump(kctx) == MILOTIC_KAHLUA_OK, "pump bubbles Enter click");
+    CHECK(ev_state_text(ui, "ev_in_id", "inner"), "inside sees id inner");
+    CHECK(ev_state_text(ui, "ev_in_cur", "inner"), "inside sees current_id inner");
+    CHECK(ev_state_text(ui, "ev_out_id", "inner"), "outside sees id inner");
+    CHECK(ev_state_text(ui, "ev_out_cur", "outer"), "outside sees current_id outer");
+    CHECK(ev_state_int(ui, "ev_type", MILOTIC_EVENT_CLICK), "event type is numeric click");
+    CHECK(ev_state_int(ui, "outside_count", 1), "outer ran once for Enter click");
+
+    milotic_rect_t ir = {0};
+    CHECK(milotic_get_node_rect(ui, inner, &ir) == 1 && ir.w > 0 && ir.h > 0, "inner rect valid");
+    int cx = ir.x + ir.w / 2, cy = ir.y + ir.h / 2;
+    milotic_pointer_button(ui, cx, cy, MILOTIC_BTN_PRIMARY, 1);
+    uint32_t evk = milotic_pointer_button(ui, cx, cy, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(evk == MILOTIC_EVENT_CLICK, "pointer clicks inner button");
+    CHECK(milotic_kahlua_pump(kctx) == MILOTIC_KAHLUA_OK, "pump stopped click");
+    CHECK(ev_state_bool(ui, "ev_stop_ok", 1), "stop_propagation returned true");
+    CHECK(ev_state_int(ui, "outside_count", 1), "stop_propagation prevented outer on second click");
+
+    free(arena);
+    report_suite("K11. Event Snapshot, Bubble, stop_propagation & prevent_default APIs");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
@@ -591,6 +652,7 @@ int main(void) {
     test_fifo_two_input_drain_delayed();
     test_ui_state_and_bind_text();
     test_computed_state_watchers();
+    test_event_snapshot_and_control();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

@@ -4,6 +4,11 @@
 
 _milotic_reactors = {}
 
+_MILOTIC_EVENT_FIELDS = (
+    "type", "target", "current_target", "id", "current_id", "value",
+    "checked", "text", "x", "y", "key", "modifiers", "timestamp",
+)
+
 
 def milotic_react(token):
     entry = _milotic_reactors.get(token)
@@ -127,6 +132,20 @@ class _Ui:
 
     def watch(self, deps, fn):
         return _milotic_observe("", deps, fn, False)
+
+    def event(self):
+        ev = {}
+        for k in _MILOTIC_EVENT_FIELDS:
+            v = ui_event_get(k)
+            if v is not None:
+                ev[k] = v
+        return ev
+
+    def stop_propagation(self):
+        return bool(ui_event_control(1))
+
+    def prevent_default(self):
+        return bool(ui_event_control(2))
 
 
 class _App:

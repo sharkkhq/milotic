@@ -673,6 +673,12 @@ typedef struct milotic_value {
     size_t len;
 } milotic_value_t;
 
+enum { MILOTIC_STOP_PROPAGATION = 1, MILOTIC_PREVENT_DEFAULT = 2 };
+/* Read fields of the current delivery before polling again or sending more input.
+ * Only the host close request is cancelable. */
+MILOTIC_ABI uint32_t milotic_event_get(const milotic_ctx_t *ctx, const char *name, size_t len, milotic_value_t *result);
+MILOTIC_ABI uint32_t milotic_event_control(milotic_ctx_t *ctx, uint32_t action);
+
 /* Names accept len=0 for C strings. Values use exact byte lengths. Returned text
  * is borrowed until the next write to this signal or document replacement. */
 MILOTIC_ABI uint32_t milotic_state_get(const milotic_ctx_t *ctx, const char *name, size_t len, milotic_value_t *result);
