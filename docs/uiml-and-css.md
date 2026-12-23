@@ -48,6 +48,23 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
 ---
 
+### Document signals
+
+```xml
+<window>
+  <input bind="query"/>
+  <label bind-text="query"/>
+  <switch bind="busy"/>
+  <button bind-disabled="busy" class-loading="busy" on-click="save">Save</button>
+</window>
+```
+
+Signal names are case-sensitive `[A-Za-z_][A-Za-z0-9_-]*`, not expressions. Load the document before setting state. Each signal starts unset; markup provides the initial presentation. A write updates all live bindings synchronously, with style, layout and paint deferred to the normal frame. Unchanged values do nothing. A reload replaces the state. Signal names, values and bindings share the document string arena.
+
+- `bind` is two-way on text/search entries (string), sliders and numeric inputs (integer), switches, checkboxes and radios (boolean). User edits publish before callback dispatch. State writes never generate input events.
+- `bind-text` formats strings, signed 32-bit integers or booleans on text leaves. `bind-value` targets entries, sliders, numbers and progress. `bind-checked`, `bind-disabled`, `bind-enabled`, `bind-hidden` and `class-NAME` take booleans. `bind-active` selects a stack child by ID; `bind-name` sets an icon name. These explicit forms are one-way. Use only one binding for a control's primary property.
+- C/Sapphire: `milotic_state_get` / `milotic_state_set` in `include/milotic.h`. Hydro: `signals.get` / `signals.set` with `signals.Value`. Lua, Python and JavaScript: `ui_state_get("query")` and `ui_state_set("query", "draft")`. Check the setter's boolean result. Clear with `nil`, `None` or `null`. A native input return of `MILOTIC_EVENT_BINDING_ERROR` means publication failed after the control changed.
+
 ## 3. Native widgets and semantic spellings
 
 Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, `list` and `progress` as shorthand for `header-bar`, `scroll-view`, `split-pane`, `list-box` and `progress-bar`. Both spellings select the same native widget in CSS and work in `ui_add`. Closing tags must match the opening spelling exactly.

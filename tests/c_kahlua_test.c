@@ -470,6 +470,70 @@ static void test_fifo_two_input_drain_delayed(void) {
     report_suite("K8. FIFO Delayed Two-Input Callback Drain");
 }
 
+static const char *STATE_UIML =
+    "<window title=\"State Test\" width=\"640\" height=\"400\">\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"echo\" bind-text=\"count\">0</label>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static void test_ui_state_and_bind_text(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "state alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "state init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(ui != NULL, "state ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "state css");
+    CHECK(milotic_load_uiml(ui, STATE_UIML, 0, NULL) == MILOTIC_OK, "state uiml");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+    int32_t echo = milotic_find(ui, "echo", 4);
+    CHECK(echo >= 0, "state find echo");
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "assert(ui_state_get('count') == nil)\n"
+        "assert(ui_state_get('') == nil)\n"
+        "ui_state_set('count', 41)\n"
+        "assert(ui_state_get('count') == 41 and ui_state_get('count') ~= true)\n"
+        "assert(ui_state_get('missing') == nil)\n", 0, 0) == MILOTIC_KAHLUA_OK,
+        "kahlua ui_state int set/get and unset");
+    milotic_kahlua_tick(kctx, 640, 400, 1010000000ULL);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 2 && memcmp(tptr, "41", 2) == 0, "kahlua bind-text echoes integer state");
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "ui_state_set('count', -7)\n"
+        "assert(ui_state_get('count') == -7)\n", 0, 0) == MILOTIC_KAHLUA_OK, "kahlua ui_state negative int");
+    milotic_kahlua_tick(kctx, 640, 400, 1020000000ULL);
+    tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 2 && memcmp(tptr, "-7", 2) == 0, "kahlua bind-text echoes negative int");
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "ui_state_set('count', 'caf\xc3\xa9')\n"
+        "assert(ui_state_get('count') == 'caf\xc3\xa9')\n", 0, 0) == MILOTIC_KAHLUA_OK,
+        "kahlua ui_state UTF8 text");
+    milotic_kahlua_tick(kctx, 640, 400, 1030000000ULL);
+    tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "caf\xc3\xa9", 5) == 0, "kahlua bind-text echoes UTF8 state");
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "ui_state_set('count', true)\n"
+        "assert(ui_state_get('count') == true)\n"
+        "ui_state_set('other', 'keep')\n"
+        "assert(ui_state_get('other') == 'keep' and ui_state_get('count') == true)\n"
+        "ui_state_set('count', nil)\n"
+        "assert(ui_state_get('count') == nil)\n"
+        "assert(ui_state_get('other') == 'keep')\n"
+        "ui_state_set('other', false)\n"
+        "assert(ui_state_get('other') == false)\n", 0, 0) == MILOTIC_KAHLUA_OK,
+        "kahlua ui_state bool/independent/unset");
+
+    free(arena);
+    report_suite("K9. Script ui_state_get/set (bool, i32, UTF8, unset) & bind-text");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
@@ -479,6 +543,7 @@ int main(void) {
     test_dynamic_semantic_tags_ui_add();
     test_dynamic_class_list_ui_add();
     test_fifo_two_input_drain_delayed();
+    test_ui_state_and_bind_text();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

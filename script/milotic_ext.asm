@@ -80,6 +80,8 @@ extern milotic_set_handler, function
 extern milotic_set_active_child, function
 extern milotic_focus, function
 extern milotic_scroll_to, function
+extern milotic_state_get, function
+extern milotic_state_set, function
 
 // hydro: function th_footprint(lim: *const u8): u64
 // hydro: function th_init(arena: *u8, bytes: u64, lim: *const u8): *u8
@@ -111,6 +113,8 @@ extern milotic_scroll_to, function
 // hydro: function th_set_active_child(ctx: *u8, stack_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_focus(ctx: *u8, node_id: i32): u32
 // hydro: function th_scroll_to(ctx: *u8, node_id: i32, scroll_y: i32)
+// hydro: function th_state_get(ctx: *u8, name: *const u8, len: u64, out_value: *u8): u32
+// hydro: function th_state_set(ctx: *u8, name: *const u8, len: u64, value: *const u8): u32
 
 region text, align=16
 th_footprint:
@@ -232,5 +236,13 @@ th_focus:
 th_scroll_to:
 	do
 		tail_invoke milotic_scroll_to
+	end
+th_state_get:
+	do
+		tail_invoke milotic_state_get
+	end
+th_state_set:
+	do
+		tail_invoke milotic_state_set
 	end
 end

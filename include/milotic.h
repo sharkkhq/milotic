@@ -242,6 +242,7 @@ enum {
 
 /* Input was applied but its notification did not fit. Drain pending events before sending more. */
 #define MILOTIC_EVENT_QUEUE_FULL UINT32_MAX
+#define MILOTIC_EVENT_BINDING_ERROR (UINT32_MAX - 1u)
 
 /* ---- Event Kinds (returned by input calls & milotic_poll_event) ---- */
 enum {
@@ -612,6 +613,19 @@ MILOTIC_ABI int32_t     milotic_add_named_node(milotic_ctx_t *ctx, int32_t paren
 MILOTIC_ABI int32_t     milotic_add_styled_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag, const milotic_node_spec_t *spec);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
 MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);
+enum { MILOTIC_UNSET, MILOTIC_BOOL, MILOTIC_INT, MILOTIC_STRING };
+typedef struct milotic_value {
+    uint32_t kind;
+    int32_t number;
+    const char *text;
+    size_t len;
+} milotic_value_t;
+
+/* Names accept len=0 for C strings. Values use exact byte lengths. Returned text
+ * is borrowed until the next write to this signal or document replacement. */
+MILOTIC_ABI uint32_t milotic_state_get(const milotic_ctx_t *ctx, const char *name, size_t len, milotic_value_t *result);
+MILOTIC_ABI uint32_t milotic_state_set(milotic_ctx_t *ctx, const char *name, size_t len, const milotic_value_t *value);
+
 MILOTIC_ABI uint32_t    milotic_set_text(milotic_ctx_t *ctx, int32_t node_id, const char *ptr, size_t len);
 MILOTIC_ABI uint32_t    milotic_set_text_value(milotic_ctx_t *ctx, int32_t node_id, const char *ptr, size_t len);
 MILOTIC_ABI const char *milotic_get_text(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);

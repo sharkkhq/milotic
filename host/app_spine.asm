@@ -45,6 +45,7 @@ import "../font_glyf.asm" as font
 import "std/vex/vex.asm" as vec
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
+import "../signals.asm" as msignals
 import "../uiml.asm" as muiml
 import "../css.asm" as mcss
 import "../layout.asm" as mlay
@@ -593,8 +594,10 @@ region text, align=16
 	align 16
 	emit msink.rodata
 	align 16
+	emit msignals.text
 	emit muiml.text
 	align 16
+	emit msignals.rodata
 	emit muiml.rodata
 	align 16
 	emit mcss.text

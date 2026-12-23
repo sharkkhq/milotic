@@ -1,0 +1,347 @@
+// Document-local state. Records and reusable value buffers live in the tree arena.
+import "./types.hydro" as types
+
+export const UNSET: u32 = 0
+export const BOOL: u32 = 1
+export const INT: u32 = 2
+export const STRING: u32 = 3
+
+export struct Value
+    kind: u32
+    number: i32
+    text: *const u8
+    len: u64
+end
+const assert(sizeof(Value) == 24)
+
+const TEXT: u32 = 1
+const ENTRY: u32 = 2
+const CHECKED: u32 = 3
+const NUMBER: u32 = 4
+const DISABLED: u32 = 5
+const ENABLED: u32 = 6
+const CLASS: u32 = 7
+const ACTIVE: u32 = 8
+const ICON: u32 = 9
+
+struct Buffer
+    off: u32
+    cap: u32
+end
+
+struct Signal
+    next: u32
+    hash: u32
+    name: types.Span
+    first: u32
+    kind: u32
+    number: i32
+    size: u32
+    data: Buffer
+end
+
+struct Binding
+    target: u64
+    next: u32
+    prop: u32
+    token: types.Span
+    data: Buffer
+end
+
+region text
+    function valid(name: *const u8, len: u64): bool
+        if (name as u64) == 0 or len == 0 then return false end
+        for i in 0 ..< len do
+            local c: u8 = name[i]
+            if c == '_' or (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') then continue end
+            if i == 0 or (c ~= '-' and (c < '0' or c > '9')) then return false end
+        end
+        return true
+    end
+
+    // Links encode the end offset, keeping zero available as the empty sentinel.
+    function alloc(tree: *types.Tree, bytes: u64): u32
+        local base: u64 = tree.strings as u64
+        local addr: u64 = (base + (tree.str_used as u64) + 7) & (~(7 as u64))
+        local stop: u64 = addr - base + bytes
+        if stop > (tree.str_cap as u64) then return 0 end
+        local p: *u8 = addr as *u8
+        for i in 0 ..< bytes do p[i] = 0 end
+        tree.str_used = stop as u32
+        tree.signal_end = tree.str_used
+        return tree.str_used
+    end
+
+    function signal_at(tree: *const types.Tree, link: u32): *Signal
+        return ((tree.strings as u64) + (link as u64) - (sizeof(Signal) as u64)) as *Signal
+    end
+
+    function binding_at(tree: *const types.Tree, link: u32): *Binding
+        return ((tree.strings as u64) + (link as u64) - (sizeof(Binding) as u64)) as *Binding
+    end
+
+    function lookup(tree: *const types.Tree, name: *const u8, len: u64): u32
+        local hash: u32 = types.hash_bytes(name, len)
+        local link: u32 = tree.signal_head
+        while link ~= 0 do
+            local s: *const Signal = signal_at(tree, link)
+            if s.hash == hash and types.span_equal(tree, &s.name, name, len) then return link end
+            link = s.next
+        end
+        return 0
+    end
+
+    function create(tree: *types.Tree, name: *const u8, len: u64): u32
+        local saved: u32 = tree.str_used
+        local off, ok = types.arena_push_str(tree, name, len)
+        if not ok then return 0 end
+        local link: u32 = alloc(tree, sizeof(Signal) as u64)
+        if link == 0 then tree.str_used = saved; return 0 end
+        local s: *Signal = signal_at(tree, link)
+        s.name.off = off
+        s.name.len = len as u32
+        s.hash = types.hash_bytes(name, len)
+        s.next = tree.signal_head
+        tree.signal_head = link
+        return link
+    end
+
+    export function get(tree: *const types.Tree, name: *const u8, len: u64, result: *Value): u32
+        if (tree as u64) == 0 or (result as u64) == 0 or not valid(name, len) then return types.ERR_INVALID_ARG end
+        result.kind = UNSET
+        result.number = 0
+        result.text = 0 as *const u8
+        result.len = 0
+        local link: u32 = lookup(tree, name, len)
+        if link == 0 then return types.OK end
+        local s: *const Signal = signal_at(tree, link)
+        result.kind = s.kind
+        result.number = s.number
+        if s.kind == STRING then
+            result.text = &tree.strings[s.data.off as u64]
+            result.len = s.size as u64
+        end
+        return types.OK
+    end
+
+    function primary(tag: types.Tag): u32
+        if tag == types.Tag.TextField or tag == types.Tag.SearchField then return ENTRY end
+        if tag == types.Tag.Switch or tag == types.Tag.CheckBox or tag == types.Tag.RadioButton then return CHECKED end
+        if tag == types.Tag.Slider or tag == types.Tag.SpinButton then return NUMBER end
+        return 0
+    end
+
+    export function bind(tree: *types.Tree, id: i32, attr: *const u8, size: u64, name: *const u8, len: u64): u32
+        if (tree as u64) == 0 or (attr as u64) == 0 or types.node_handle(tree, id) == 0 then return types.ERR_INVALID_ARG end
+        if not valid(name, len) then return types.ERR_SYNTAX end
+        local n: *types.Node = types.node_ptr(tree, id)
+        local prop: u32 = 0
+        local token: *const u8 = ""
+        local count: u64 = 0
+        local two_way: bool = types.bytes_equal(attr, size, "bind", 4)
+        if two_way then prop = primary(n.tag)
+        elseif types.bytes_equal(attr, size, "bind-text", 9) and types.is_text_leaf_tag(n.tag) then prop = TEXT
+        elseif types.bytes_equal(attr, size, "bind-disabled", 13) then prop = DISABLED
+        elseif types.bytes_equal(attr, size, "bind-enabled", 12) then prop = ENABLED
+        elseif types.bytes_equal(attr, size, "bind-checked", 12) and primary(n.tag) == CHECKED then prop = CHECKED
+        elseif types.bytes_equal(attr, size, "bind-value", 10) then
+            prop = primary(n.tag)
+            if prop == CHECKED then prop = 0 end
+            if n.tag == types.Tag.ProgressBar then prop = NUMBER end
+        elseif types.bytes_equal(attr, size, "bind-active", 11) and n.tag == types.Tag.Stack then prop = ACTIVE
+        elseif types.bytes_equal(attr, size, "bind-name", 9) and n.tag == types.Tag.Icon then prop = ICON
+        elseif types.bytes_equal(attr, size, "bind-hidden", 11) then
+            prop = CLASS
+            token = "hidden"
+            count = 6
+        elseif size > 6 and types.bytes_equal(attr, 6, "class-", 6) then
+            prop = CLASS
+            token = &attr[6]
+            count = size - 6
+            if not valid(token, count) then return types.ERR_SYNTAX end
+        end
+        if prop == 0 then return types.ERR_SYNTAX end
+        local saved: u32 = tree.str_used
+        local head: u32 = tree.signal_head
+        local stop: u32 = tree.signal_end
+        local key: u32 = lookup(tree, name, len)
+        if key == 0 then key = create(tree, name, len) end
+        if key == 0 then return types.ERR_OUT_OF_STRINGS end
+        local s: *Signal = signal_at(tree, key)
+        local off, ok = types.arena_push_str(tree, token, count)
+        local link: u32 = 0
+        if ok then link = alloc(tree, sizeof(Binding) as u64) end
+        if link == 0 then
+            tree.str_used = saved
+            tree.signal_head = head
+            tree.signal_end = stop
+            return types.ERR_OUT_OF_STRINGS
+        end
+        local b: *Binding = binding_at(tree, link)
+        b.target = n.handle
+        b.prop = prop
+        b.token.off = off
+        b.token.len = count as u32
+        b.next = s.first
+        s.first = link
+        if two_way then n.input_signal = key end
+        return types.OK
+    end
+
+    function reserve_buffer(tree: *types.Tree, data: *Buffer, len: u64): bool
+        if len <= (data.cap as u64) then return true end
+        local cap: u64 = (data.cap as u64) * 2
+        if cap < 16 then cap = 16 end
+        if cap < len then cap = len end
+        local room: u64 = (tree.str_cap - tree.str_used) as u64
+        if len > room then return false end
+        if cap > room then cap = len end
+        data.off = tree.str_used
+        data.cap = cap as u32
+        tree.str_used += data.cap
+        tree.signal_end = tree.str_used
+        return true
+    end
+
+    function apply(tree: *types.Tree, b: *Binding, id: i32, ptr: *const u8, len: u64, num: i32): u32
+        local n: *types.Node = types.node_ptr(tree, id)
+        if b.prop == CLASS then
+            local token: *const u8 = types.span_ptr(tree, &b.token)
+            if num == 0 then return types.remove_class(tree, id, token, b.token.len as u64) end
+            return types.add_class(tree, id, token, b.token.len as u64)
+        elseif b.prop == DISABLED then types.set_disabled(tree, id, num as u32)
+        elseif b.prop == ENABLED then types.set_disabled(tree, id, (1 - num) as u32)
+        elseif b.prop == CHECKED then types.set_checked(tree, id, num as u32)
+        elseif b.prop == NUMBER then types.set_value(tree, id, num)
+        else
+            local dest: *types.Span = &n.value
+            if b.prop == TEXT then dest = &n.text end
+            if b.prop == ICON then dest = &n.icon_name end
+            if types.span_equal(tree, dest, ptr, len) then return types.OK end
+            for i in 0 ..< len do tree.strings[(b.data.off as u64) + i] = ptr[i] end
+            dest.off = b.data.off
+            dest.len = len as u32
+            if b.prop == TEXT or b.prop == ENTRY then n.text_cap = 0 end
+            if b.prop == ENTRY then n.caret_pos = dest.len; n.sel_anchor = -1 end
+            if b.prop == ACTIVE then tree.need_resolve = 1; tree.dirty_full = 1 end
+            tree.need_relayout = 1
+            types.mark_dirty(tree, id)
+        end
+        return types.OK
+    end
+
+    function update(tree: *types.Tree, s: *Signal, v: *const Value, source: i32): u32
+        local ptr: *const u8 = ""
+        local size: u64 = 0
+        local num: i32 = 0
+        local buf: [12]u8
+        if v.kind == STRING then
+            size = v.len
+            if size > 0 then ptr = v.text end
+        elseif v.kind == INT then
+            num = v.number
+            size = types.format_i32(&buf[0], num)
+            ptr = &buf[0]
+        elseif v.kind == BOOL then
+            num = v.number
+            if num ~= 0 then ptr = "true"; size = 4 else ptr = "false"; size = 5 end
+        end
+        if s.kind == v.kind and s.number == num then
+            if v.kind ~= STRING or types.bytes_equal(&tree.strings[s.data.off as u64], s.size as u64, ptr, size) then return types.OK end
+        end
+        // Bindings from a given element are consecutive in document order.
+        local class_id: i32 = -1
+        local class_bytes: u64 = 0
+        local class_count: u64 = 0
+        local link: u32 = s.first
+        while link ~= 0 do
+            local b: *Binding = binding_at(tree, link)
+            link = b.next
+            local id: i32 = types.resolve_handle(tree, b.target)
+            if id < 0 then continue end
+            if b.prop == TEXT or b.prop == ENTRY or b.prop == ICON or b.prop == ACTIVE then
+                if b.prop ~= TEXT and v.kind ~= STRING and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
+                if (id ~= source or b.prop ~= ENTRY) and not reserve_buffer(tree, &b.data, size) then return types.ERR_OUT_OF_STRINGS end
+            elseif b.prop == NUMBER then
+                if v.kind ~= INT and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
+            else
+                if v.kind ~= BOOL and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
+                if b.prop == CLASS and num ~= 0 then
+                    local n: *types.Node = types.node_ptr(tree, id)
+                    if class_id ~= id then
+                        class_id = id
+                        class_bytes = n.classes.len as u64
+                        class_count = n.class_count as u64
+                    end
+                    if not types.has_class(tree, n, types.span_ptr(tree, &b.token), b.token.len as u64) then
+                        if class_count > 0 then class_bytes += 1 end
+                        class_bytes += b.token.len as u64
+                        class_count += 1
+                        if not types.reserve_classes(tree, n, class_bytes, class_count) then return types.ERR_OUT_OF_STRINGS end
+                    end
+                end
+            end
+        end
+        if v.kind == STRING then
+            if not reserve_buffer(tree, &s.data, size) then return types.ERR_OUT_OF_STRINGS end
+            for i in 0 ..< size do tree.strings[(s.data.off as u64) + i] = ptr[i] end
+            ptr = &tree.strings[s.data.off as u64]
+        end
+        s.kind = v.kind
+        s.number = num
+        s.size = size as u32
+        link = s.first
+        while link ~= 0 do
+            local b: *Binding = binding_at(tree, link)
+            link = b.next
+            local id: i32 = types.resolve_handle(tree, b.target)
+            if id < 0 then continue end
+            if id == source and b.prop == primary(types.node_const(tree, id).tag) then continue end
+            local err: u32 = apply(tree, b, id, ptr, size, num)
+            if err ~= types.OK then return err end
+        end
+        return types.OK
+    end
+
+    export function set(tree: *types.Tree, name: *const u8, len: u64, value: *const Value): u32
+        if (tree as u64) == 0 or (value as u64) == 0 or not valid(name, len) then return types.ERR_INVALID_ARG end
+        if value.kind > STRING or (value.kind == BOOL and value.number ~= 0 and value.number ~= 1) then return types.ERR_INVALID_ARG end
+        if value.kind == STRING and value.len > 0 and (value.text as u64) == 0 then return types.ERR_INVALID_ARG end
+        local key: u32 = lookup(tree, name, len)
+        if key == 0 then
+            if value.kind == UNSET then return types.OK end
+            local saved: u32 = tree.str_used
+            local stop: u32 = tree.signal_end
+            key = create(tree, name, len)
+            if key == 0 then return types.ERR_OUT_OF_STRINGS end
+            local s: *Signal = signal_at(tree, key)
+            local rc: u32 = update(tree, s, value, -1)
+            if rc ~= types.OK then
+                tree.signal_head = s.next
+                tree.signal_end = stop
+                tree.str_used = saved
+            end
+            return rc
+        end
+        return update(tree, signal_at(tree, key), value, -1)
+    end
+
+    export function publish(tree: *types.Tree, id: i32, kind: u32): u32
+        if (tree as u64) == 0 or types.node_handle(tree, id) == 0 then return types.ERR_INVALID_ARG end
+        local n: *const types.Node = types.node_const(tree, id)
+        if n.input_signal == 0 then return types.OK end
+        local v: Value = { ..0 }
+        if kind == types.EVENT_INPUT or (kind == types.EVENT_CLIPBOARD_COPY and tree.last_event.aux == 1) then
+            v.kind = STRING
+            v.text = types.span_ptr(tree, &n.value)
+            v.len = n.value.len as u64
+        elseif kind == types.EVENT_TOGGLE then
+            v.kind = BOOL
+            if (n.state_flags & types.STATE_CHECKED) ~= 0 then v.number = 1 end
+        elseif kind == types.EVENT_CHANGE then
+            v.kind = INT
+            v.number = n.num_val
+        else return types.OK end
+        return update(tree, signal_at(tree, n.input_signal), &v, id)
+    end
+end

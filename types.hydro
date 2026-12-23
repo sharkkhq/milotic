@@ -377,6 +377,7 @@ export const PROP_BACKDROP_FILTER: u16 = 38
 export const PROP_FILL_SKIN: u16       = 39
 
 // UI Event Kinds emitted by interaction state machine
+export const EVENT_BINDING_ERROR: u32   = 0xFFFFFFFE
 export const EVENT_QUEUE_FULL: u32      = 0xFFFFFFFF
 export const EVENT_NONE: u32            = 0
 export const EVENT_CLICK: u32           = 1
@@ -772,6 +773,7 @@ export struct Node
     icon_name:     Span
     group:         Span
     handlers:      u32
+    input_signal:  u32
     on_secondary:  Span  // Native file-drop target lookup
     tooltip:       Span
     tooltip_place: u8
@@ -1389,6 +1391,8 @@ export struct Tree
     strings:         *u8
     str_cap:         u32
     str_used:        u32
+    signal_head:     u32
+    signal_end:      u32
     root:            i32
     hovered_id:      i32
     pressed_id:      i32
@@ -1497,6 +1501,39 @@ end
 region text
 
     // Deterministic FNV-1a 32-bit hash (always non-zero: maps 0 -> 1)
+    // Format signed i32 as decimal string into caller buffer; returns byte length
+    export function format_i32(buf: *u8, val: i32): u64
+        local p: u64 = 0
+        local v: i64 = val as i64
+        if v < 0 then
+            buf[0] = '-'
+            p = 1
+            v = -v
+        end
+        if v == 0 then
+            buf[p] = '0'
+            return p + 1
+        end
+        local start: u64 = p
+        while v > 0 do
+            local q: i64 = math.divide_signed_64(v, 10)
+            local r: i64 = v - (q * 10)
+            buf[p] = ('0' + (r as u8))
+            p += 1
+            v = q
+        end
+        local lo: u64 = start
+        local hi: u64 = p - 1
+        while lo < hi do
+            local t: u8 = buf[lo]
+            buf[lo] = buf[hi]
+            buf[hi] = t
+            lo += 1
+            hi -= 1
+        end
+        return p
+    end
+
     export function hash_bytes(ptr: *const u8, len: u64): u32
         local h: u32 = 2166136261
         for i in 0 ..< len do
@@ -2569,6 +2606,7 @@ region text
         n.group.off = 0
         n.group.len = 0
         n.handlers = 0
+        n.input_signal = 0
         n.on_secondary.off = 0
         n.on_secondary.len = 0
         n.tooltip.off = 0
@@ -2776,7 +2814,7 @@ region text
         end
 
         // Reclaim dead tail of the string arena across remaining live nodes
-        local max_end: u32 = 0
+        local max_end: u32 = tree.signal_end
         local cnt: u32 = tree.node_count
         for i in 0 ..< cnt do
             local ln: *const Node = node_const(tree, i as i32)
@@ -3099,6 +3137,8 @@ region text
     end
 
     export function reset_ids(tree: *Tree)
+        tree.signal_head = 0
+        tree.signal_end = 0
         for i in 0 ..< tree.node_cap do
             tree.id_heads[i as u64] = 0
         end
@@ -4773,7 +4813,7 @@ region text
         return ((base + stop + 3) & (~(3 as u64))) - base + slots * 4
     end
 
-    function reserve_classes(tree: *Tree, n: *Node, needed: u64, count: u64): bool
+    export function reserve_classes(tree: *Tree, n: *Node, needed: u64, count: u64): bool
         local slots: u64 = class_slots_for(n.class_slots as u64, count)
         if needed <= (n.class_cap as u64) and slots == (n.class_slots as u64) then return true end
         local off: u32 = tree.str_used

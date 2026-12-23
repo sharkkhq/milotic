@@ -58,6 +58,8 @@ export const NAT_UI_CLOSE: u32              = 0x8014
 export const NAT_UI_CLIPBOARD_COPY: u32     = 0x8015
 export const NAT_UI_CLIPBOARD_PASTE: u32    = 0x8016
 export const NAT_UI_SET_WINDOW_SIZE: u32    = 0x8017
+export const NAT_UI_STATE_GET: u32           = 0x8018
+export const NAT_UI_STATE_SET: u32           = 0x8019
 
 export struct ScriptAction
 	kind:     u32

@@ -521,6 +521,73 @@ static void test_fifo_two_input_drain_delayed(void) {
     report_suite("C7. FIFO Delayed Two-Input Callback Drain");
 }
 
+static const char *STATE_UIML =
+    "<window title=\"State Test\" width=\"640\" height=\"400\">\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"echo\" bind-text=\"count\">0</label>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static void test_ui_state_and_bind_text(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "state alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "state init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(ui != NULL, "state ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "state css");
+    CHECK(milotic_load_uiml(ui, STATE_UIML, 0, NULL) == MILOTIC_OK, "state uiml");
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+    int32_t echo = milotic_find(ui, "echo", 4);
+    CHECK(echo >= 0, "state find echo");
+
+    CHECK(milotic_chai_eval(ctx,
+        "assert ui_state_get('count') is None\n"
+        "assert ui_state_get('') is None\n"
+        "ui_state_set('count', 41)\n"
+        "v = ui_state_get('count')\n"
+        "assert v == 41 and type(v) is int\n"
+        "assert ui_state_get('missing') is None\n", 0, 0) == MILOTIC_CHAI_OK,
+        "chai ui_state int set/get and unset");
+    milotic_chai_tick(ctx, 640, 400, 1010000000ULL);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 2 && memcmp(tptr, "41", 2) == 0, "chai bind-text echoes integer state");
+
+    CHECK(milotic_chai_eval(ctx,
+        "ui_state_set('count', -7)\n"
+        "assert ui_state_get('count') == -7\n", 0, 0) == MILOTIC_CHAI_OK, "chai ui_state negative int");
+    milotic_chai_tick(ctx, 640, 400, 1020000000ULL);
+    tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 2 && memcmp(tptr, "-7", 2) == 0, "chai bind-text echoes negative int");
+
+    CHECK(milotic_chai_eval(ctx,
+        "ui_state_set('count', 'caf\xc3\xa9')\n"
+        "assert ui_state_get('count') == 'caf\xc3\xa9'\n", 0, 0) == MILOTIC_CHAI_OK,
+        "chai ui_state UTF8 text");
+    milotic_chai_tick(ctx, 640, 400, 1030000000ULL);
+    tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "caf\xc3\xa9", 5) == 0, "chai bind-text echoes UTF8 state");
+
+    CHECK(milotic_chai_eval(ctx,
+        "ui_state_set('count', True)\n"
+        "assert ui_state_get('count') is True\n"
+        "ui_state_set('other', 'keep')\n"
+        "assert ui_state_get('other') == 'keep' and ui_state_get('count') is True\n"
+        "ui_state_set('count', None)\n"
+        "assert ui_state_get('count') is None\n"
+        "assert ui_state_get('other') == 'keep'\n"
+        "ui_state_set('other', False)\n"
+        "assert ui_state_get('other') is False\n", 0, 0) == MILOTIC_CHAI_OK,
+        "chai ui_state bool/independent/unset");
+
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C8. Script ui_state_get/set (bool, i32, UTF8, unset) & bind-text");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
@@ -529,6 +596,7 @@ int main(void) {
     test_dynamic_semantic_tags_ui_add();
     test_dynamic_class_list_ui_add();
     test_fifo_two_input_drain_delayed();
+    test_ui_state_and_bind_text();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

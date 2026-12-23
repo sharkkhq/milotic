@@ -994,39 +994,6 @@ region text
         sink.pop_clip(ctx, &prev_clip)
     end
 
-    // Format signed i32 as decimal string into caller buffer; returns byte length
-    function format_i32(buf: *u8, val: i32): u64
-        local p: u64 = 0
-        local v: i64 = val as i64
-        if v < 0 then
-            buf[0] = '-'
-            p = 1
-            v = -v
-        end
-        if v == 0 then
-            buf[p] = '0'
-            return p + 1
-        end
-        local start: u64 = p
-        while v > 0 do
-            local q: i64 = math.divide_signed_64(v, 10)
-            local r: i64 = v - (q * 10)
-            buf[p] = ('0' + (r as u8))
-            p += 1
-            v = q
-        end
-        local lo: u64 = start
-        local hi: u64 = p - 1
-        while lo < hi do
-            local t: u8 = buf[lo]
-            buf[lo] = buf[hi]
-            buf[hi] = t
-            lo += 1
-            hi -= 1
-        end
-        return p
-    end
-
     // Check if node is a non-first visible child inside a `.linked` horizontal container
     function is_linked_tail_child(tree: *const types.Tree, n: *const types.Node): bool
         if n.parent < 0 or n.prev_sibling < 0 then
@@ -4990,7 +4957,7 @@ region text
             local bdr_c: u32 = apply_opacity(css.token_color(tree, css.TOK_BORDER_SUBTLE), base_op)
 
             local num_buf: [24]u8
-            local nlen: u64 = format_i32(&num_buf[0], n.num_val)
+            local nlen: u64 = types.format_i32(&num_buf[0], n.num_val)
             local ts: TextDrawSpec
             make_text_spec(&ts, ix + math.scale_q16(8, sc), iy, i32_max(0, val_w - math.scale_q16(12, sc)), ih, fg)
             ts.scale_q16 = tsc

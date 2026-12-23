@@ -12,6 +12,7 @@ import "../font_glyf.asm" as font
 import "../types.hydro" as mtypes
 import "../render_sink.hydro" as sink
 import "../milotic.hydro" as milotic
+import "../signals.hydro" as signals
 import "kahlua/lib.asm" as klua
 import "kahlua/rt.asm" as krt
 
@@ -52,6 +53,8 @@ export const NAT_UI_GET_VIEWPORT_RECT: u32 = 181
 export const NAT_UI_SET_HANDLER: u32       = 182
 export const NAT_UI_SET_HEADER_SCHEME: u32 = 183
 export const NAT_UI_SET_NODE_STRIPES: u32  = 184
+export const NAT_UI_STATE_GET: u32          = 185
+export const NAT_UI_STATE_SET: u32          = 186
 
 // Portable pending host-action bitmask (drained by Ruby IPC or C/Rust/other-OS hosts)
 export const ACT_CLOSE: u32       = 1 << 0
@@ -270,6 +273,8 @@ region text
         klua.kahlua_register_native(vm_ptr, "ui_set_handler", 14, NAT_UI_SET_HANDLER)
         klua.kahlua_register_native(vm_ptr, "ui_set_header_scheme", 20, NAT_UI_SET_HEADER_SCHEME)
         klua.kahlua_register_native(vm_ptr, "ui_set_node_stripes", 19, NAT_UI_SET_NODE_STRIPES)
+        klua.kahlua_register_native(vm_ptr, "ui_state_get", 12, NAT_UI_STATE_GET)
+        klua.kahlua_register_native(vm_ptr, "ui_state_set", 12, NAT_UI_STATE_SET)
         register_ui_globals(vm_ptr)
     end
 
@@ -2620,6 +2625,74 @@ region text
             milotic.set_node_stripes(tree, nid, &cols[0], cnt)
             b.need_paint = 1
             return 0, true
+
+        when NAT_UI_STATE_GET then
+            if nargs < 1 then return push_nil_result(vm_ptr, nargs), true end
+            local np, nl = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
+            if (np as u64) == 0 or nl == 0 then return push_nil_result(vm_ptr, nargs), true end
+            local sv: signals.Value = { ..0 }
+            if signals.get(tree, np, nl, &sv) ~= 0 or sv.kind == 0 then
+                return push_nil_result(vm_ptr, nargs), true
+            end
+            if sv.kind == 1 then
+                local bv: u32 = 0
+                if sv.number ~= 0 then bv = 1 end
+                return push_bool_result(vm_ptr, nargs, bv), true
+            elseif sv.kind == 2 then
+                return push_int_result(vm_ptr, nargs, sv.number as i64), true
+            elseif sv.kind == 3 then
+                local tp: *const u8 = sv.text
+                if (tp as u64) == 0 then
+                    if sv.len ~= 0 then return push_nil_result(vm_ptr, nargs), true end
+                    tp = ""
+                end
+                return push_str_result(vm_ptr, nargs, tp, sv.len), true
+            end
+            return push_nil_result(vm_ptr, nargs), true
+
+        when NAT_UI_STATE_SET then
+            if nargs < 1 then return 0, true end
+            local np, nl = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
+            if (np as u64) == 0 or nl == 0 then return 0, true end
+            local sv: signals.Value = { ..0 }
+            local ok_val: bool = true
+            if nargs < 2 then
+                sv.kind = 0
+            else
+                local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
+                local tag: u32 = klua.kahlua_val_tag(a1)
+                if tag == (klua.KAHLUA_TAG_NIL as u32) then
+                    sv.kind = 0
+                elseif tag == (klua.KAHLUA_TAG_BOOL as u32) then
+                    sv.kind = 1
+                    if klua.kahlua_val_as_bool(a1) then sv.number = 1 else sv.number = 0 end
+                elseif tag == (klua.KAHLUA_TAG_INT as u32) then
+                    sv.kind = 2
+                    sv.number = klua.kahlua_val_as_int(a1) as i32
+                elseif tag == (klua.KAHLUA_TAG_FLOAT as u32) then
+                    sv.kind = 2
+                    sv.number = krt.rt_f64_to_i64(klua.kahlua_val_as_float(a1)) as i32
+                elseif tag == (klua.KAHLUA_TAG_STR as u32) then
+                    local sp, sl = klua.kahlua_val_as_str(a1)
+                    if (sp as u64) == 0 then
+                        if sl ~= 0 then
+                            ok_val = false
+                        else
+                            sv.kind = 3
+                            sv.text = ""
+                            sv.len = 0
+                        end
+                    else
+                        sv.kind = 3
+                        sv.text = sp
+                        sv.len = sl
+                    end
+                else
+                    ok_val = false
+                end
+            end
+            if ok_val and signals.set(tree, np, nl, &sv) == 0 then return push_bool_result(vm_ptr, nargs, 1), true end
+            return push_bool_result(vm_ptr, nargs, 0), true
         end
 
         return 0, false

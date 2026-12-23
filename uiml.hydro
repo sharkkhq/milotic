@@ -4,6 +4,7 @@
 
 import "std/scan.asm" as scan
 import "./types.hydro" as types
+import "./signals.hydro" as signals
 
 struct Parser
     src:      *const u8
@@ -377,6 +378,11 @@ region text
             return p.err == types.OK
         end
 
+        if (name_len >= 5 and types.bytes_equal(name_ptr, 5, "bind-", 5)) or (name_len >= 6 and types.bytes_equal(name_ptr, 6, "class-", 6)) then
+            p.err = signals.bind(tree, node_id, name_ptr, name_len, vptr, vlen)
+            return p.err == types.OK
+        end
+
         if name_len >= 3 and name_ptr[0] == 'o' and name_ptr[1] == 'n' and name_ptr[2] == '-' then
             local slot: u32 = types.handler_slot(&name_ptr[3], name_len - 3)
             if slot == 0xFFFFFFFF or val_len == 0 then
@@ -643,6 +649,10 @@ region text
 
         local is_input: bool = types.bytes_equal(t_ptr, t_len, "input", 5)
         local typed: bool = false
+        local binding: types.Span = { ..0 }
+        local bind_attr: *const u8 = ""
+        local bind_size: u64 = 0
+        local caption: types.Span = { ..0 }
         // Parse attributes with duplicate detection
         local seen_hashes: [32]u32
         local seen_count: u32 = 0
@@ -661,6 +671,16 @@ region text
                 return -1, false
             end
             local c: u8 = p.src[p.pos]
+            if c == '>' or c == '/' then
+                if binding.len > 0 then
+                    p.err = signals.bind(p.tree, node_id, bind_attr, bind_size, types.span_ptr(p.tree, &binding), binding.len as u64)
+                    if p.err ~= types.OK then return -1, false end
+                end
+                if caption.len > 0 then
+                    p.err = signals.bind(p.tree, node_id, "bind-text", 9, types.span_ptr(p.tree, &caption), caption.len as u64)
+                    if p.err ~= types.OK then return -1, false end
+                end
+            end
             if c == '>' then
                 advance(p)
                 return node_id, false
@@ -712,7 +732,21 @@ region text
             if p.err ~= types.OK then
                 return -1, false
             end
-            if is_input and types.bytes_equal(a_ptr, a_len, "type", 4) then
+            // Resolve the primary property and caption only after the final input type is known.
+            if is_input and types.bytes_equal(a_ptr, a_len, "bind-text", 9) and val_len > 0 then
+                caption.off = val_off
+                caption.len = val_len
+                continue
+            elseif types.bytes_equal(a_ptr, a_len, "bind", 4) or types.bytes_equal(a_ptr, a_len, "bind-checked", 12) or types.bytes_equal(a_ptr, a_len, "bind-value", 10) then
+                if val_len > 0 and binding.len == 0 then
+                    bind_attr = a_ptr
+                    bind_size = a_len
+                    binding.off = val_off
+                    binding.len = val_len
+                    continue
+                end
+                p.err = types.ERR_SYNTAX
+            elseif is_input and types.bytes_equal(a_ptr, a_len, "type", 4) then
                 local kind: types.Tag = types.input_tag(&p.tree.strings[val_off as u64], val_len as u64)
                 if typed then
                     p.err = types.ERR_DUPLICATE_ATTR

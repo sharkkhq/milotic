@@ -8,6 +8,7 @@ import "./ui_motion.asm" as motion
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink
 import "./uiml.hydro" as uiml
+import "./signals.hydro" as signals
 import "./css.hydro" as css
 import "./layout.hydro" as lay
 import "./render.hydro" as ren
@@ -1545,6 +1546,9 @@ region text
         tree.last_event.handler.off = 0
         tree.last_event.handler.len = 0
         if node_id >= 0 and (node_id as u32) < tree.node_count then
+            if types.node_const(tree, node_id).input_signal ~= 0 and signals.publish(tree, node_id, kind) ~= types.OK then
+                return types.EVENT_BINDING_ERROR
+            end
             local slot: u32 = 0xFFFFFFFF
             if kind == types.EVENT_CLICK then slot = types.HANDLER_CLICK
             elseif kind == types.EVENT_CHANGE then slot = types.HANDLER_CHANGE

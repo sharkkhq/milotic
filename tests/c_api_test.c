@@ -2203,6 +2203,64 @@ static void test_typed_inputs(void) {
     report_suite("C17. Typed Inputs and Exact Input Selectors");
 }
 
+static void test_signals(void) {
+    milotic_limits_t limits = {.string_arena_cap = 2048};
+    size_t bytes = milotic_footprint(&limits);
+    void *arena = malloc(bytes);
+    CHECK(arena != NULL, "state arena");
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, &limits);
+    CHECK(ctx && milotic_load_css(ctx, "label { width: 70pt; } .active { width: 110pt; }", 0, NULL) == MILOTIC_OK, "state CSS");
+    CHECK(milotic_load_uiml(ctx, "<window><input id=\"entry\" bind=\"name\"/><label id=\"echo\" bind-text=\"name\" class-active=\"busy\"/>"
+          "<input id=\"flag\" bind=\"busy\" class-active=\"busy\" type=\"checkbox\"/><input id=\"mirror\" bind-checked=\"busy\" type=\"checkbox\"/>"
+          "<slider id=\"amount\" min=\"0\" max=\"100\" bind=\"level\"/><progress id=\"bar\" bind-value=\"level\"/>"
+          "<box id=\"list\"><label bind-text=\"name\"/></box></window>", 0, NULL) == MILOTIC_OK, "state document");
+    int entry = milotic_find(ctx, "entry", 0), echo = milotic_find(ctx, "echo", 0);
+    int flag = milotic_find(ctx, "flag", 0), mirror = milotic_find(ctx, "mirror", 0);
+    milotic_value_t value = {.kind=MILOTIC_STRING, .text="hi", .len=2}, got;
+    CHECK(milotic_state_set(ctx, "name", 0, &value) == MILOTIC_OK, "state text");
+    uint32_t len;
+    const char *text = milotic_get_text_value(ctx, entry, &len);
+    CHECK(text && len == 2 && !memcmp(text, "hi", 2), "state to input");
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+    milotic_event_t ev;
+    CHECK(!milotic_poll_event(ctx, &ev), "state does not synthesize input");
+    milotic_focus(ctx, entry);
+    CHECK(milotic_key(ctx, 0, '!', 0, 1) == MILOTIC_EVENT_INPUT &&
+          milotic_state_get(ctx, "name", 0, &got) == MILOTIC_OK && got.kind == MILOTIC_STRING &&
+          got.len == 3 && !memcmp(got.text, "hi!", 3), "user edit updates state before dispatch");
+    text = milotic_get_text(ctx, echo, &len);
+    CHECK(text && len == 3 && !memcmp(text, "hi!", 3), "two-way fanout");
+    CHECK(milotic_key(ctx, MILOTIC_HID_X, 0, MILOTIC_MOD_CTRL, 1) == MILOTIC_EVENT_CLIPBOARD_COPY &&
+          milotic_state_get(ctx, "name", 0, &got) == MILOTIC_OK && got.len == 0, "cut publishes remaining text");
+    milotic_focus(ctx, flag);
+    CHECK(milotic_key(ctx, MILOTIC_HID_SPACE, 0, 0, 1) == MILOTIC_EVENT_TOGGLE && milotic_get_checked(ctx, mirror),
+          "typed checkbox publishes checked state");
+    milotic_tick(ctx, 640, 400, 1100000000ULL);
+    milotic_rect_t rect;
+    CHECK(milotic_get_node_rect(ctx, echo, &rect) && rect.w == 110, "conditional class resolves CSS");
+    CHECK(milotic_get_node_rect(ctx, flag, &rect) && rect.w == 110, "source also receives its conditional class");
+    CHECK(milotic_state_set(ctx, "busy", 0, &value) == MILOTIC_ERR_INVALID_ARG && milotic_get_checked(ctx, mirror), "reject wrong signal type");
+    milotic_focus(ctx, milotic_find(ctx, "amount", 0));
+    CHECK(milotic_key(ctx, MILOTIC_HID_RIGHT, 0, 0, 1) == MILOTIC_EVENT_CHANGE &&
+          milotic_get_value(ctx, milotic_find(ctx, "bar", 0)) == 1, "slider drives progress");
+    int list = milotic_find(ctx, "list", 0);
+    milotic_clear_children(ctx, list);
+    int replacement = milotic_add_node(ctx, list, MILOTIC_TAG_LABEL);
+    CHECK(replacement >= 0, "reuse removed node");
+    for (int i = 0; i < 5000; i++) {
+        value.text = i % 2 ? "hi" : "ok";
+        CHECK(milotic_state_set(ctx, "name", 4, &value) == MILOTIC_OK, "reusable buffers");
+    }
+    milotic_get_text(ctx, replacement, &len);
+    CHECK(len == 0, "removed subscription cannot target replacement");
+    CHECK(milotic_load_uiml(ctx, "<label bind-text=\"name\"/>", 0, NULL) == MILOTIC_OK &&
+          milotic_state_get(ctx, "name", 0, &got) == MILOTIC_OK && got.kind == MILOTIC_UNSET, "document owns state");
+    CHECK(milotic_load_uiml(ctx, "<label bind=\"x\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX &&
+          milotic_load_uiml(ctx, "<label bind-text=\"x + y\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX, "invalid bindings fail");
+    free(arena);
+    report_suite("C20. Document signals, two-way controls, classes and removal");
+}
+
 static void test_class_sets(void) {
     milotic_limits_t limits = {.string_arena_cap = 512, .max_rules = 12};
     size_t need = milotic_footprint(&limits);
@@ -2281,6 +2339,7 @@ int main(int argc, char **argv) {
     test_typed_inputs();
     test_semantic_containers();
     test_class_sets();
+    test_signals();
 
     free(icons);
     free(fonts);

@@ -4,6 +4,7 @@
 
 import "../types.hydro" as mtypes
 import "../milotic.hydro" as milotic
+import "../signals.hydro" as signals
 import "../script/bridge_core.hydro" as score
 import "chai/lib.asm" as chai
 import "chai/core.asm" as ccore
@@ -40,6 +41,8 @@ region text
         chai.chai_register_native(vm_ptr, "ui_clipboard_copy", 17, score.NAT_UI_CLIPBOARD_COPY)
         chai.chai_register_native(vm_ptr, "ui_clipboard_paste", 18, score.NAT_UI_CLIPBOARD_PASTE)
         chai.chai_register_native(vm_ptr, "ui_set_window_size", 18, score.NAT_UI_SET_WINDOW_SIZE)
+        chai.chai_register_native(vm_ptr, "ui_state_get", 12, score.NAT_UI_STATE_GET)
+        chai.chai_register_native(vm_ptr, "ui_state_set", 12, score.NAT_UI_STATE_SET)
     end
 
     // ========================================================================
@@ -814,6 +817,64 @@ region text
                 st.pending_actions |= score.ACT_RESIZE
             end
             return ccore.VAL_NONE
+
+        elseif nat_id == score.NAT_UI_STATE_GET then
+            if argc < 1 then return ccore.VAL_NONE end
+            local np, nl = arg_str(args, argc, 0)
+            if (np as u64) == 0 or nl == 0 then return ccore.VAL_NONE end
+            local sv: signals.Value = { ..0 }
+            if signals.get(st.tree, np, nl, &sv) ~= 0 or sv.kind == 0 then
+                return ccore.VAL_NONE
+            end
+            if sv.kind == 1 then
+                return ccore.val_from_bool(sv.number ~= 0)
+            elseif sv.kind == 2 then
+                return ccore.val_from_i48(sv.number as i64)
+            elseif sv.kind == 3 then
+                local tp: *const u8 = sv.text
+                if (tp as u64) == 0 then
+                    if sv.len ~= 0 then return ccore.VAL_NONE end
+                    tp = ""
+                end
+                local s = ccore.str_new_bytes(vm, tp, sv.len as u32)
+                if (s as u64) == 0 then return ccore.VAL_NONE end
+                return ccore.val_from_str(s)
+            end
+            return ccore.VAL_NONE
+
+        elseif nat_id == score.NAT_UI_STATE_SET then
+            if argc < 1 then return ccore.VAL_NONE end
+            local np, nl = arg_str(args, argc, 0)
+            if (np as u64) == 0 or nl == 0 then return ccore.VAL_NONE end
+            local v: u64 = arg_get(args, argc, 1)
+            local sv: signals.Value = { ..0 }
+            local ok: bool = true
+            if ccore.val_is_none(v) then
+                sv.kind = 0
+            elseif ccore.val_is_bool(v) then
+                sv.kind = 1
+                if ccore.val_as_bool(v) then sv.number = 1 else sv.number = 0 end
+            elseif ccore.val_is_int(v) then
+                sv.kind = 2
+                sv.number = ccore.val_as_i64(v) as i32
+            elseif ccore.val_is_float(v) then
+                sv.kind = 2
+                sv.number = crt.f64_to_i64(v) as i32
+            elseif ccore.val_is_str(v) then
+                local tp, tl = val_str(v)
+                if (tp as u64) == 0 and tl ~= 0 then
+                    ok = false
+                else
+                    local sp: *const u8 = tp
+                    if (sp as u64) == 0 then sp = "" end
+                    sv.kind = 3
+                    sv.text = sp
+                    sv.len = tl
+                end
+            else
+                ok = false
+            end
+            return ccore.val_from_bool(ok and signals.set(st.tree, np, nl, &sv) == 0)
         end
 
         return ccore.VAL_NONE

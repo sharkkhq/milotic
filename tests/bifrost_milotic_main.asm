@@ -31,6 +31,7 @@ import "std/vex/vex.asm" as vec
 import "../simd_ops.asm" as simd_ops
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
+import "../signals.asm" as msignals
 import "../uiml.asm" as muiml
 import "../css.asm" as mcss
 import "../layout.asm" as mlay
@@ -267,8 +268,10 @@ emit msink.text
 align 16
 emit msink.rodata
 align 16
+emit msignals.text
 emit muiml.text
 align 16
+emit msignals.rodata
 emit muiml.rodata
 align 16
 emit mcss.text

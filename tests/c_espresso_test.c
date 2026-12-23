@@ -395,6 +395,73 @@ static void test_fifo_two_input_drain_delayed(void) {
     g_pass++;
 }
 
+static const char *STATE_UIML =
+    "<window title=\"State Test\" width=\"640\" height=\"400\">\n"
+    "  <box class=\"content-area\">\n"
+    "    <label id=\"echo\" bind-text=\"count\">0</label>\n"
+    "  </box>\n"
+    "</window>\n";
+
+static void test_ui_state_and_bind_text(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "state alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "state init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(ui != NULL, "state ui");
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "state css");
+    CHECK(milotic_load_uiml(ui, STATE_UIML, 0, NULL) == MILOTIC_OK, "state uiml");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+    int32_t echo = milotic_find(ui, "echo", 4);
+    CHECK(echo >= 0, "state find echo");
+
+    CHECK(milotic_espresso_eval(ectx,
+        "if (ui_state_get('count') !== null) throw new Error('unset');\n"
+        "if (ui_state_get('') !== null) throw new Error('empty name');\n"
+        "ui_state_set('count', 41);\n"
+        "if (ui_state_get('count') !== 41 || typeof ui_state_get('count') !== 'number') throw new Error('int');\n"
+        "if (ui_state_get('missing') !== null) throw new Error('missing');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
+        "espresso ui_state int set/get and unset");
+    milotic_espresso_tick(ectx, 640, 400, 1010000000ULL);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 2 && memcmp(tptr, "41", 2) == 0, "espresso bind-text echoes integer state");
+
+    CHECK(milotic_espresso_eval(ectx,
+        "ui_state_set('count', -7);\n"
+        "if (ui_state_get('count') !== -7) throw new Error('neg');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
+        "espresso ui_state negative int");
+    milotic_espresso_tick(ectx, 640, 400, 1020000000ULL);
+    tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 2 && memcmp(tptr, "-7", 2) == 0, "espresso bind-text echoes negative int");
+
+    CHECK(milotic_espresso_eval(ectx,
+        "ui_state_set('count', 'caf\xc3\xa9');\n"
+        "if (ui_state_get('count') !== 'caf\xc3\xa9') throw new Error('utf8');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
+        "espresso ui_state UTF8 text");
+    milotic_espresso_tick(ectx, 640, 400, 1030000000ULL);
+    tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "caf\xc3\xa9", 5) == 0, "espresso bind-text echoes UTF8 state");
+
+    CHECK(milotic_espresso_eval(ectx,
+        "ui_state_set('count', true);\n"
+        "if (ui_state_get('count') !== true) throw new Error('bool');\n"
+        "ui_state_set('other', 'keep');\n"
+        "if (ui_state_get('other') !== 'keep' || ui_state_get('count') !== true) throw new Error('independent');\n"
+        "ui_state_set('count', null);\n"
+        "if (ui_state_get('count') !== null) throw new Error('unset');\n"
+        "if (ui_state_get('other') !== 'keep') throw new Error('other kept');\n"
+        "ui_state_set('other', false);\n"
+        "if (ui_state_get('other') !== false) throw new Error('false');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
+        "espresso ui_state bool/independent/unset");
+
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E8. Script ui_state_get/set (bool, i32, UTF8, unset) & bind-text\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
@@ -403,6 +470,7 @@ int main(void) {
     test_dynamic_semantic_tags_ui_add();
     test_dynamic_class_list_ui_add();
     test_fifo_two_input_drain_delayed();
+    test_ui_state_and_bind_text();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

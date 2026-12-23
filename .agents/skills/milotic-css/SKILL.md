@@ -27,6 +27,7 @@ Load `milotic_load_default_css` then `milotic_append_css` to keep the system the
 - `header`, `scroll`, `split`, `list` and `progress` match the same widgets as `header-bar`, `scroll-view`, `split-pane`, `list-box` and `progress-bar`.
 - Style the input family with `input`, or narrow it with `input[type="search"]` or nested `&[type="search"]`. This also matches `search-field`. Only exact double-quoted `type` filters on `input` are supported.
 - Use whitespace for descendants and `>` for direct children. Combine them as in `.settings > .row label`. Sibling combinators are unsupported. Use comma lists to share declarations. Use `:hover`, `:active`, `:focus`, `:checked`, `:disabled`, `:backdrop`, `:first-child` or `:last-child` (also `:first` and `:last`), not functional pseudo-classes.
+- For reactive styling, use `class-loading="busy"` in UIML and `&.loading` in a nested rule. `bind-hidden` controls the built-in `hidden` class. A state write updates class membership before the next style pass.
 - Prefer semantic colors that follow appearance changes. Define custom tokens before use, e.g. `@color marker #3678cc;` then `color: @marker;`. Eight-digit CSS hex is `#RRGGBBAA`, not host ARGB.
 
 ## Trace a missing style

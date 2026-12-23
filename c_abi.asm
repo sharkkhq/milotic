@@ -22,6 +22,7 @@ import "./font_glyf.asm" as font
 import "std/vex/vex.asm" as vec
 import "./types.asm" as mtypes
 import "./render_sink.asm" as msink
+import "./signals.asm" as msignals
 import "./uiml.asm" as muiml
 import "./css.asm" as mcss
 import "./layout.asm" as mlay
@@ -97,6 +98,8 @@ alias milotic_add_named_node      = capi.milotic_add_named_node
 alias milotic_add_styled_node     = capi.milotic_add_styled_node
 alias milotic_clear_children      = capi.milotic_clear_children
 alias milotic_set_id              = capi.milotic_set_id
+alias milotic_state_get           = capi.milotic_state_get
+alias milotic_state_set           = capi.milotic_state_set
 alias milotic_set_text            = capi.milotic_set_text
 alias milotic_set_text_value      = capi.milotic_set_text_value
 alias milotic_get_text            = capi.milotic_get_text
@@ -188,6 +191,8 @@ export milotic_add_named_node, function
 export milotic_add_styled_node, function
 export milotic_clear_children, function
 export milotic_set_id, function
+export milotic_state_get, function
+export milotic_state_set, function
 export milotic_set_text, function
 export milotic_set_text_value, function
 export milotic_get_text, function
@@ -238,6 +243,7 @@ region rodata, alloc, align=16
     emit vec.rodata
     emit mtypes.rodata
     emit msink.rodata
+    emit msignals.rodata
     emit muiml.rodata
     emit mcss.rodata
     emit mlay.rodata
@@ -355,6 +361,7 @@ milotic_paint_quads:
     emit vec.text
     emit mtypes.text
     emit msink.text
+    emit msignals.text
     emit muiml.text
     emit mcss.text
     emit mlay.text

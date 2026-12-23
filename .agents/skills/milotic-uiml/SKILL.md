@@ -24,6 +24,7 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 - Use stable, case-sensitive IDs for script lookups (duplicates fail at the second `id` attribute) and whitespace-separated classes for reusable styles. Classes are case-sensitive and deduplicated; the document string arena, not a per-node count, bounds the set. A `stack` selects a child by ID (`active="page-controls"`); a `header-bar` places children with `slot="start"`, `center` or `end`.
 - Choose `main`, `nav`, `section`, `aside` or `footer` for meaningful regions. They lay out like `box`; wrap their text in `label`. Reserve `header` for the window title bar, not a content region.
 - Use `<input>` for text or set `type="search"`, `"checkbox"`, `"radio"` or `"number"`. Use `value` for entry content and child text for checkbox/radio captions. Close with `</input>`, not the equivalent native tag.
+- Use `<input bind="query"/>` with `<label bind-text="query"/>` for a two-way entry and read-only mirror. `bind` follows the control type. Explicit `bind-*` attributes and `class-active="selected"` are one-way. Use signal names, never expressions. See `docs/uiml-and-css.md` for property types.
 - Name handlers, never inline code. Registrations are independent: use `on-input` and `on-submit` together on a text entry, `on-toggle` on a switch and `on-change` on a slider. An unknown `on-*` name or empty handler fails parsing. Registration does not make a widget emit a new event.
 
 ## Diagnose and extend
