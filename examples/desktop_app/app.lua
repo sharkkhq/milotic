@@ -1,7 +1,15 @@
 -- examples/desktop_app/app.lua — Packaged Kahlua Lua 5.5 App Logic
 -- Compiled ahead-of-time to stripped KBC1 bytecode and loaded zero-copy from .rodata.
 
-local count = 0
+assert(ui_state_set("count", 0))
+assert(ui_state_set("level", 42))
+assert(ui:computed("count_text", "count", function()
+    return "Count: " .. tostring(ui_state_get("count"))
+end))
+assert(ui:computed("level_text", "level", function()
+    return tostring(ui_state_get("level")) .. "%"
+end))
+
 local cur_theme = 0
 local cur_accent = 0
 
@@ -11,19 +19,14 @@ if ui_set_node_stripes then
 end
 
 function on_tab(idx)
-    if idx == 0 then
-        ui:get("pages"):active("page-controls")
-    elseif idx == 1 then
-        ui:get("pages"):active("page-appearance")
-    else
-        ui:get("pages"):active("page-about")
-    end
+    local pages = {"page-controls", "page-appearance", "page-about"}
+    assert(ui_state_set("page", pages[idx + 1]))
 end
 
 function on_inc()
-    count = count + 1
-    ui:get("lbl-count"):text("Count: " .. tostring(count))
-    ui:get("lbl-echo"):text("Incremented to " .. tostring(count))
+    local count = ui_state_get("count") + 1
+    assert(ui_state_set("count", count))
+    assert(ui_state_set("status", "Incremented to " .. tostring(count)))
 end
 
 function on_dark(checked)
@@ -31,16 +34,12 @@ function on_dark(checked)
     ui_set_appearance(cur_theme, cur_accent, 0)
 end
 
-function on_slider(val)
-    ui:get("lbl-sl"):text(tostring(val) .. "%")
-end
-
 function on_note(txt)
-    ui:get("lbl-echo"):text("Typing: " .. tostring(txt))
+    assert(ui_state_set("status", "Typing: " .. txt))
 end
 
 function on_note_submit(txt)
-    ui:get("lbl-echo"):text("Submitted: " .. tostring(txt))
+    assert(ui_state_set("status", "Submitted: " .. txt))
     app:toast("Saved: " .. tostring(txt), 1800)
 end
 
@@ -53,7 +52,7 @@ function on_browse()
 end
 
 function on_file_chosen(path)
-    ui:get("lbl-echo"):text("Chosen: " .. tostring(path))
+    if path then assert(ui_state_set("status", "Chosen: " .. path)) end
 end
 
 function on_tint_none()
@@ -80,5 +79,5 @@ function on_acc_green()  cur_accent = 6; ui_set_appearance(cur_theme, cur_accent
 function on_appearance_changed(theme, accent, scale)
     cur_theme = theme
     cur_accent = accent
-    ui:get("sw-dark"):checked(theme == 1)
+    assert(ui_state_set("dark", theme == 1))
 end

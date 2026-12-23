@@ -3,27 +3,27 @@
     <mode-buttons id="nav-tabs" slot="center" items="Controls|Appearance|About" on-change="on_tab"/>
     <button id="btn-toast" slot="end" class="suggested" on-click="on_toast">Toast</button>
   </header>
-  <stack id="pages" active="page-controls">
+  <stack id="pages" bind-active="page" active="page-controls">
     <section id="page-controls" class="content-area spaced">
       <label class="title-2">Milotic Cross-Platform App</label>
       <label id="lbl-sub" class="dim-label">Packaged from UIML + CSS + stripped KBC1 bytecode — custom CSD or native OS chrome.</label>
       <box class="card spaced">
         <box class="row spaced">
           <button id="btn-inc" class="suggested" on-click="on_inc">Increment</button>
-          <label id="lbl-count" class="heading">Count: 0</label>
-          <switch id="sw-dark" on-toggle="on_dark"/>
+          <label id="lbl-count" bind-text="count_text" class="heading">Count: 0</label>
+          <switch id="sw-dark" bind="dark" on-toggle="on_dark"/>
           <label>Dark Mode</label>
         </box>
         <box class="row spaced">
           <label class="heading">Slider</label>
-          <slider id="sl-val" min="0" max="100" value="42" on-change="on_slider"/>
-          <label id="lbl-sl">42%</label>
+          <slider id="sl-val" min="0" max="100" value="42" bind="level"/>
+          <label id="lbl-sl" bind-text="level_text">42%</label>
         </box>
         <box class="row spaced">
-          <input type="text" id="tf-note" placeholder="Type here..." on-input="on_note" on-submit="on_note_submit"/>
+          <input type="text" id="tf-note" bind="note" placeholder="Type here..." on-input="on_note" on-submit="on_note_submit"/>
           <button id="btn-browse" on-click="on_browse">Browse...</button>
         </box>
-        <label id="lbl-echo" class="dim-label">Ready.</label>
+        <label id="lbl-echo" bind-text="status" class="dim-label">Ready.</label>
       </box>
       <box id="swatch-card" class="card"/>
     </section>

@@ -840,7 +840,9 @@ region text
         if (headless_ppm as u64) ~= 0 or (headless_png as u64) ~= 0 then
             capi.milotic_set_reduce_motion(ui, 1)
             local exit_rc: i64 = 0
-            if ensure_fb(rt, win_w, win_h) then
+            if kapi.milotic_kahlua_pump(kctx) ~= 0 then
+                exit_rc = 6
+            elseif ensure_fb(rt, win_w, win_h) then
                 kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
                 kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, win_w as i32, win_h as i32, win_w as i32)
                 if (headless_ppm as u64) ~= 0 then
