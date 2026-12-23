@@ -509,6 +509,13 @@ export const HANDLER_PRIMARY: u32  = 0
 export const HANDLER_SECONDARY: u32 = 1
 export const HANDLER_DBLCLICK: u32 = 2
 export const HANDLER_CONTEXT: u32  = 3
+export const HANDLER_CLICK: u32    = 4
+export const HANDLER_CHANGE: u32   = 5
+export const HANDLER_TOGGLE: u32   = 6
+export const HANDLER_INPUT: u32    = 7
+export const HANDLER_CLOSE: u32    = 8
+export const HANDLER_SUBMIT: u32   = 9
+export const HANDLER_DROP: u32     = 10
 
 // HeaderBar synthetic CSD chrome tracking ids
 export const CHROME_NONE: u8     = 0
@@ -724,6 +731,12 @@ end
 // Retained UI Node
 // ============================================================================
 
+struct HandlerEntry
+    next: u32
+    slot: u32
+    name: Span
+end
+
 export struct Node
     parent:        i32
     first_child:   i32
@@ -748,10 +761,8 @@ export struct Node
     placeholder:   Span
     icon_name:     Span
     group:         Span
-    on_primary:    Span
-    on_secondary:  Span
-    on_dblclick:   Span
-    on_context:    Span
+    handlers:      u32
+    on_secondary:  Span  // Native file-drop target lookup
     tooltip:       Span
     tooltip_place: u8
     tooltip_dist:  i8
@@ -2505,14 +2516,9 @@ region text
         n.icon_name.len = 0
         n.group.off = 0
         n.group.len = 0
-        n.on_primary.off = 0
-        n.on_primary.len = 0
+        n.handlers = 0
         n.on_secondary.off = 0
         n.on_secondary.len = 0
-        n.on_dblclick.off = 0
-        n.on_dblclick.len = 0
-        n.on_context.off = 0
-        n.on_context.len = 0
         n.tooltip.off = 0
         n.tooltip.len = 0
         n.tooltip_place = TOOLTIP_PLACE_DEFAULT
@@ -2727,10 +2733,14 @@ region text
                 max_end = span_max_end(max_end, &ln.placeholder)
                 max_end = span_max_end(max_end, &ln.icon_name)
                 max_end = span_max_end(max_end, &ln.group)
-                max_end = span_max_end(max_end, &ln.on_primary)
                 max_end = span_max_end(max_end, &ln.on_secondary)
-                max_end = span_max_end(max_end, &ln.on_dblclick)
-                max_end = span_max_end(max_end, &ln.on_context)
+                local link: u32 = ln.handlers
+                while link ~= 0 do
+                    local entry: *const HandlerEntry = handler_entry(tree, link)
+                    if link > max_end then max_end = link end
+                    max_end = span_max_end(max_end, &entry.name)
+                    link = entry.next
+                end
                 max_end = span_max_end(max_end, &ln.tooltip)
             end
         end
@@ -3311,38 +3321,102 @@ region text
         return OK
     end
 
-    export function set_handler(tree: *Tree, node_id: i32, which: u32, ptr: *const u8, len: u64): u32
-        if node_id < 0 or (node_id as u32) >= tree.node_count then
-            return ERR_NOT_FOUND
+    export function handler_slot(ptr: *const u8, len: u64): u32
+        if (ptr as u64) == 0 then return 0xFFFFFFFF end
+        if bytes_equal(ptr, len, "click", 5) then return HANDLER_CLICK end
+        if bytes_equal(ptr, len, "change", 6) then return HANDLER_CHANGE end
+        if bytes_equal(ptr, len, "toggle", 6) then return HANDLER_TOGGLE end
+        if bytes_equal(ptr, len, "input", 5) then return HANDLER_INPUT end
+        if bytes_equal(ptr, len, "close", 5) then return HANDLER_CLOSE end
+        if bytes_equal(ptr, len, "submit", 6) then return HANDLER_SUBMIT end
+        if bytes_equal(ptr, len, "drop", 4) then return HANDLER_DROP end
+        if bytes_equal(ptr, len, "double-click", 12) then return HANDLER_DBLCLICK end
+        if bytes_equal(ptr, len, "context-menu", 12) then return HANDLER_CONTEXT end
+        return 0xFFFFFFFF
+    end
+
+    export function script_handler_slot(ptr: *const u8, len: u64): u32
+        if (ptr as u64) == 0 then return 0xFFFFFFFF end
+        if bytes_equal(ptr, len, "primary", 7) then return HANDLER_PRIMARY end
+        if bytes_equal(ptr, len, "secondary", 9) then return HANDLER_SECONDARY end
+        local start: u64 = 0
+        if len > 3 and ptr[0] == 'o' and ptr[1] == 'n' and (ptr[2] == '-' or ptr[2] == '_') then start = 3 end
+        local ep: *const u8 = &ptr[start]
+        local el: u64 = len - start
+        if bytes_equal(ep, el, "dblclick", 8) or bytes_equal(ep, el, "double_click", 12) then return HANDLER_DBLCLICK end
+        if bytes_equal(ep, el, "context", 7) or bytes_equal(ep, el, "context_menu", 12) then return HANDLER_CONTEXT end
+        return handler_slot(ep, el)
+    end
+
+    function legacy_slot(n: *const Node, which: u32): u32
+        if which == HANDLER_SECONDARY then
+            if n.tag == Tag.TextField or n.tag == Tag.SearchField then return HANDLER_SUBMIT end
+            return HANDLER_DROP
         end
-        if which > HANDLER_CONTEXT then
-            return ERR_INVALID_ARG
+        if which ~= HANDLER_PRIMARY then return which end
+        if n.tag == Tag.TextField or n.tag == Tag.SearchField then return HANDLER_INPUT end
+        if n.tag == Tag.CheckBox or n.tag == Tag.RadioButton or n.tag == Tag.Switch then return HANDLER_TOGGLE end
+        if n.tag == Tag.Slider or n.tag == Tag.SpinButton or n.tag == Tag.ModeButtons then return HANDLER_CHANGE end
+        if n.tag == Tag.Window then return HANDLER_CLOSE end
+        return HANDLER_CLICK
+    end
+
+    // Links are arena end offsets: zero is empty and tail reclamation retains the entire record.
+    function handler_entry(tree: *const Tree, link: u32): *const HandlerEntry
+        return ((tree.strings as u64) + (link as u64) - (sizeof(HandlerEntry) as u64)) as *const HandlerEntry
+    end
+
+    export function handler_name(tree: *const Tree, n: *const Node, slot: u32): *const Span
+        if slot == HANDLER_DROP then return &n.on_secondary end
+        local link: u32 = n.handlers
+        while link ~= 0 do
+            local entry: *const HandlerEntry = handler_entry(tree, link)
+            if entry.slot == slot then return &entry.name end
+            link = entry.next
         end
-        local off: u32 = 0
-        local slen: u32 = 0
-        if (ptr as u64) ~= 0 and len > 0 then
-            local pushed_off, ok = arena_push_str(tree, ptr, len)
-            if not ok then
-                return ERR_OUT_OF_STRINGS
-            end
-            off = pushed_off
-            slen = len as u32
+        return 0 as *const Span
+    end
+
+    export function has_handler(tree: *const Tree, n: *const Node, slot: u32): bool
+        local name: *const Span = handler_name(tree, n, slot)
+        return (name as u64) ~= 0 and name.len ~= 0
+    end
+
+    export function bind_handler(tree: *Tree, n: *Node, slot: u32, off: u32, len: u32): u32
+        if slot > HANDLER_DROP then return ERR_INVALID_ARG end
+        local name: *Span = handler_name(tree, n, slot) as *Span
+        if (name as u64) == 0 then
+            if len == 0 then return OK end
+            local base: u64 = tree.strings as u64
+            local addr: u64 = (base + (tree.str_used as u64) + 3) & (~(3 as u64))
+            local stop: u64 = addr - base + (sizeof(HandlerEntry) as u64)
+            if stop > (tree.str_cap as u64) then return ERR_OUT_OF_STRINGS end
+            local entry: *HandlerEntry = addr as *HandlerEntry
+            entry.next = n.handlers
+            entry.slot = slot
+            tree.str_used = stop as u32
+            n.handlers = tree.str_used
+            name = &entry.name
         end
-        local n: *Node = node_ptr(tree, node_id)
-        if which == HANDLER_PRIMARY then
-            n.on_primary.off = off
-            n.on_primary.len = slen
-        elseif which == HANDLER_SECONDARY then
-            n.on_secondary.off = off
-            n.on_secondary.len = slen
-        elseif which == HANDLER_DBLCLICK then
-            n.on_dblclick.off = off
-            n.on_dblclick.len = slen
-        elseif which == HANDLER_CONTEXT then
-            n.on_context.off = off
-            n.on_context.len = slen
-        end
+        name.off = off
+        name.len = len
         return OK
+    end
+
+    export function set_handler(tree: *Tree, node_id: i32, which: u32, ptr: *const u8, len: u64): u32
+        if node_handle(tree, node_id) == 0 then return ERR_NOT_FOUND end
+        if which > HANDLER_DROP or ((ptr as u64) == 0 and len ~= 0) then return ERR_INVALID_ARG end
+        local n: *Node = node_ptr(tree, node_id)
+        local slot: u32 = legacy_slot(n, which)
+        if len > (tree.str_cap as u64) then return ERR_OUT_OF_STRINGS end
+        local old: *const Span = handler_name(tree, n, slot)
+        if (old as u64) ~= 0 and span_equal(tree, old, ptr, len) then return OK end
+        local saved: u32 = tree.str_used
+        local off, ok = arena_push_str(tree, ptr, len)
+        if not ok then return ERR_OUT_OF_STRINGS end
+        local err: u32 = bind_handler(tree, n, slot, off, len as u32)
+        if err ~= OK then tree.str_used = saved end
+        return err
     end
 
     // ========================================================================

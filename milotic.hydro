@@ -1542,24 +1542,24 @@ region text
         tree.last_event.node_id = node_id
         tree.last_event.value = val
         tree.last_event.aux = aux
+        tree.last_event.handler.off = 0
+        tree.last_event.handler.len = 0
         if node_id >= 0 and (node_id as u32) < tree.node_count then
-            local n: *const types.Node = types.node_const(tree, node_id)
-            if kind == types.EVENT_SUBMIT then
-                tree.last_event.handler.off = n.on_secondary.off
-                tree.last_event.handler.len = n.on_secondary.len
-            elseif kind == types.EVENT_DOUBLE_CLICK then
-                tree.last_event.handler.off = n.on_dblclick.off
-                tree.last_event.handler.len = n.on_dblclick.len
-            elseif kind == types.EVENT_CONTEXT_MENU then
-                tree.last_event.handler.off = n.on_context.off
-                tree.last_event.handler.len = n.on_context.len
-            else
-                tree.last_event.handler.off = n.on_primary.off
-                tree.last_event.handler.len = n.on_primary.len
+            local slot: u32 = 0xFFFFFFFF
+            if kind == types.EVENT_CLICK then slot = types.HANDLER_CLICK
+            elseif kind == types.EVENT_CHANGE then slot = types.HANDLER_CHANGE
+            elseif kind == types.EVENT_TOGGLE then slot = types.HANDLER_TOGGLE
+            elseif kind == types.EVENT_INPUT then slot = types.HANDLER_INPUT
+            elseif kind == types.EVENT_CLOSE_REQUESTED then slot = types.HANDLER_CLOSE
+            elseif kind == types.EVENT_SUBMIT then slot = types.HANDLER_SUBMIT
+            elseif kind == types.EVENT_DOUBLE_CLICK then slot = types.HANDLER_DBLCLICK
+            elseif kind == types.EVENT_CONTEXT_MENU then slot = types.HANDLER_CONTEXT
+            else return kind end
+            local name: *const types.Span = types.handler_name(tree, types.node_const(tree, node_id), slot)
+            if (name as u64) ~= 0 then
+                tree.last_event.handler.off = name.off
+                tree.last_event.handler.len = name.len
             end
-        else
-            tree.last_event.handler.off = 0
-            tree.last_event.handler.len = 0
         end
         return kind
     end
@@ -2150,7 +2150,7 @@ region text
         local cur: i32 = start_id
         while cur >= 0 do
             local n: *const types.Node = types.node_const(tree, cur)
-            if n.on_context.len > 0 then
+            if types.has_handler(tree, n, types.HANDLER_CONTEXT) then
                 return cur
             end
             if n.tag == types.Tag.HeaderBar or n.tag == types.Tag.TextField or n.tag == types.Tag.SearchField then
@@ -2345,7 +2345,7 @@ region text
             if types.is_interactive_tag(n.tag) or is_listbox_row(tree, cur) then
                 return cur
             end
-            if n.on_primary.len > 0 or n.on_dblclick.len > 0 then
+            if types.has_handler(tree, n, types.HANDLER_CLICK) or types.has_handler(tree, n, types.HANDLER_DBLCLICK) then
                 return cur
             end
             if n.tag == types.Tag.HeaderBar then
@@ -3662,10 +3662,10 @@ region text
                 local ctx_id: i32 = find_context_target(tree, hit)
                 if ctx_id >= 0 then
                     local cn: *const types.Node = types.node_const(tree, ctx_id)
-                    if cn.tag == types.Tag.HeaderBar and cn.on_context.len == 0 then
+                    if cn.tag == types.Tag.HeaderBar and not types.has_handler(tree, cn, types.HANDLER_CONTEXT) then
                         open_header_context_menu(tree, x_pt, y_pt)
                         return types.EVENT_NONE
-                    elseif (cn.tag == types.Tag.TextField or cn.tag == types.Tag.SearchField) and cn.on_context.len == 0 then
+                    elseif (cn.tag == types.Tag.TextField or cn.tag == types.Tag.SearchField) and not types.has_handler(tree, cn, types.HANDLER_CONTEXT) then
                         open_text_context_menu(tree, ctx_id, x_pt, y_pt)
                         return types.EVENT_NONE
                     end
@@ -3798,7 +3798,7 @@ region text
                 end
             end
             local target: i32 = find_interactive_target(tree, hit)
-            if fwin >= 0 and (target < 0 or (target == fwin and types.node_const(tree, fwin).on_primary.len == 0)) then
+            if fwin >= 0 and (target < 0 or (target == fwin and not types.has_handler(tree, types.node_const(tree, fwin), types.HANDLER_CLICK))) then
                 local fw: *types.Node = types.node_ptr(tree, fwin)
                 if (fw.widget_flags & types.WFLAG_MOVABLE) ~= 0 then
                     if (fw.widget_flags & types.WFLAG_FLOATING) == 0 then
@@ -3975,7 +3975,7 @@ region text
                     types.mark_dirty(tree, pid)
                     return types.EVENT_NONE
                 end
-            elseif tree.click_count == 2 and (pn.on_dblclick.len > 0 or is_listbox_row(tree, pid)) then
+            elseif tree.click_count == 2 and (types.has_handler(tree, pn, types.HANDLER_DBLCLICK) or is_listbox_row(tree, pid)) then
                 tree.last_click_node = -1
                 tree.last_click_ms = 0
                 tree.click_count = 0
@@ -4038,7 +4038,7 @@ region text
             elseif is_listbox_row(tree, pid) then
                 return select_listbox_row(tree, pid)
 
-            elseif pn.on_primary.len > 0 then
+            elseif types.has_handler(tree, pn, types.HANDLER_CLICK) then
                 return emit_event(tree, types.EVENT_CLICK, pid, 1, 0)
             end
             return types.EVENT_NONE

@@ -273,10 +273,17 @@ enum {
 
 /* ---- Event Handler Slots (for milotic_set_handler; matches types.HANDLER_*) ---- */
 enum {
-    MILOTIC_HANDLER_PRIMARY   = 0, /* on-click / on-change / on-toggle / on-input / on-close */
-    MILOTIC_HANDLER_SECONDARY = 1, /* on-submit / on-drop */
-    MILOTIC_HANDLER_DBLCLICK  = 2, /* on-double-click */
-    MILOTIC_HANDLER_CONTEXT   = 3  /* on-context-menu */
+    MILOTIC_HANDLER_PRIMARY   = 0, /* legacy: widget's default action */
+    MILOTIC_HANDLER_SECONDARY = 1, /* legacy: submit for text entries, drop otherwise */
+    MILOTIC_HANDLER_DBLCLICK  = 2,
+    MILOTIC_HANDLER_CONTEXT   = 3,
+    MILOTIC_HANDLER_CLICK     = 4,
+    MILOTIC_HANDLER_CHANGE    = 5,
+    MILOTIC_HANDLER_TOGGLE    = 6,
+    MILOTIC_HANDLER_INPUT     = 7,
+    MILOTIC_HANDLER_CLOSE     = 8,
+    MILOTIC_HANDLER_SUBMIT    = 9,
+    MILOTIC_HANDLER_DROP      = 10
 };
 
 /* ---- Placement Constants (for milotic_popover_show; matches types.PLACE_*) ---- */

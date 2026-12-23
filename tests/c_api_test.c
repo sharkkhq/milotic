@@ -1561,6 +1561,24 @@ static void test_non_button_event_handlers(void) {
           milotic_resolve_handle(ctx, milotic_node_handle(ctx, card_b)) == card_b,
           "reloading the same document replaces handles even at identical indices");
 
+    CHECK(milotic_load_uiml(ctx, "<window><text-field id=\"edit\" on-input=\"typed\" on-click=\"clicked\" "
+          "on-submit=\"sent\" on-drop=\"dropped\"/></window>", 0, NULL) == MILOTIC_OK, "independent event fixture");
+    milotic_tick(ctx, 400, 240, 2000000000ULL);
+    int32_t edit = milotic_find(ctx, "edit", 0);
+    milotic_focus(ctx, edit);
+    milotic_key(ctx, 0, 'x', 0, 1);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_INPUT && ev.handler_len == 5 &&
+          !memcmp(ev.handler_ptr, "typed", 5), "on-click cannot overwrite on-input");
+    CHECK(milotic_set_handler(ctx, edit, MILOTIC_HANDLER_INPUT, NULL, 0) == MILOTIC_OK, "clear just on-input");
+    milotic_key(ctx, 0, 'y', 0, 1);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_INPUT && ev.handler_len == 0,
+          "unregistered input does not fall through to click");
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_SUBMIT && ev.handler_len == 4 &&
+          !memcmp(ev.handler_ptr, "sent", 4), "on-submit survives on-drop and input removal");
+    CHECK(milotic_load_uiml(ctx, "<button on-clik=\"bad\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX,
+          "unknown event attributes fail instead of being ignored");
+
     free(arena);
     report_suite("C9. Buttonless Event Handler Registration (milotic_set_handler & bubbling)");
 }

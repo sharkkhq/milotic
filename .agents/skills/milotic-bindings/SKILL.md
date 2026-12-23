@@ -34,7 +34,7 @@ function on_save(id) {
 }
 ```
 
-A click supplies the widget ID. For a switch use `on-toggle` and accept `(checked, id)`. Check the selected SDK before porting: Lua uses colon calls, JavaScript offers aliases, and `add` does not return a widget in every runtime. A cached proxy is not proof that the node exists. For atomic creation use `milotic_add_named_node` in C or `ui_add` in scripts. Duplicate IDs insert nothing and return `-1`, Lua `nil`, Python `None` or JavaScript `null`, respectively.
+Use the event-specific `MILOTIC_HANDLER_*` constants with `milotic_set_handler`; passing `NULL, 0` clears only that event. `PRIMARY` and `SECONDARY` are compatibility aliases for the widget's default action and submit/drop respectively. A click supplies the widget ID. For a switch use `on-toggle` and accept `(checked, id)`. Check the selected SDK before porting: Lua uses colon calls, JavaScript offers aliases, and `add` does not return a widget in every runtime. A cached proxy is not proof that the node exists. For atomic creation use `milotic_add_named_node` in C or `ui_add` in scripts. Duplicate IDs insert nothing and return `-1`, Lua `nil`, Python `None` or JavaScript `null`, respectively.
 
 For deferred native work, retain `milotic_node_handle(ctx, index)` rather than the recyclable index. Resolve it in the same context with `milotic_resolve_handle`; `-1` means the node was removed or the document replaced. Renaming a node does not invalidate its handle.
 

@@ -44,7 +44,7 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
    Non-whitespace text inside any other element fails with `ERR_UNEXPECTED_TEXT`. Leading and trailing ASCII formatting whitespace (` `, `\t`, `\n`) is trimmed from text runs; whitespace-only runs between container children are discarded without consuming string-arena space.
 5. **Comments:** Non-nested `<!-- ... -->` comments are stripped during parsing. Unterminated comments fail with `ERR_SYNTAX`.
-6. **Declarative Event Attributes (No Inline Code):** Event attributes (`on-click`, `on-change`, `on-toggle`, `on-input`, `on-close`, `on-submit`, `on-drop`, `on-double-click`, `on-context-menu`) name a handler identifier dispatched by the host controller or scripting bridge. Inline executable code is never evaluated.
+6. **Declarative Event Attributes (No Inline Code):** Event attributes (`on-click`, `on-change`, `on-toggle`, `on-input`, `on-close`, `on-submit`, `on-drop`, `on-double-click`, `on-context-menu`) name a handler identifier dispatched by the host controller or scripting bridge. Inline executable code is never evaluated. Unknown `on-*` attributes and empty handler names are parse errors. Each registration is independent; only events emitted by the widget can invoke it.
 
 ---
 
@@ -62,10 +62,10 @@ Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNO
 | `slot` | `"start"` \| `"center"` \| `"end"` (HeaderBar child placement) |
 | `tooltip` | Hover tooltip text string |
 | `tooltip-placement` | `"top"`, `"top-start"`, `"top-end"`, `"bottom"`, `"bottom-start"`, `"bottom-end"`, `"left"`, `"left-start"`, `"left-end"`, `"right"`, `"right-start"`, `"right-end"`, `"auto"`, `"auto-start"`, `"auto-end"`, `"center"` |
-| `on-click`, `on-change`, `on-toggle`, `on-input`, `on-close` | Primary event handler name (`on_primary` slot) |
-| `on-submit`, `on-drop` | Secondary event handler name (`on_secondary` slot) |
-| `on-double-click` | Double-click handler name (`on_dblclick` slot) |
-| `on-context-menu` | Secondary-click context-menu handler name (`on_context` slot) |
+| `on-click`, `on-change`, `on-toggle`, `on-input`, `on-close` | Independent handler names for activation, value changes, toggles, edits and window close requests |
+| `on-submit`, `on-drop` | Independent names for entry submission and host file drops |
+| `on-double-click` | Double-click handler name |
+| `on-context-menu` | Secondary-click context-menu handler name |
 
 ### 3.2 Top-Level & Window Chrome (3 Tags)
 

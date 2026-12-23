@@ -377,6 +377,16 @@ region text
             return p.err == types.OK
         end
 
+        if name_len >= 3 and name_ptr[0] == 'o' and name_ptr[1] == 'n' and name_ptr[2] == '-' then
+            local slot: u32 = types.handler_slot(&name_ptr[3], name_len - 3)
+            if slot == 0xFFFFFFFF or val_len == 0 then
+                p.err = types.ERR_SYNTAX
+                return false
+            end
+            p.err = types.bind_handler(tree, n, slot, val_off, val_len)
+            return p.err == types.OK
+        end
+
         // Strict attribute allowlist for replaced <viewport-3d> leaf element
         if n.tag == types.Tag.Viewport3D then
             if types.bytes_equal(name_ptr, name_len, "class", 5) then
@@ -441,22 +451,6 @@ region text
                 if types.bytes_equal(vptr, vlen, "start", 5) then n.slot = types.SLOT_START
                 elseif types.bytes_equal(vptr, vlen, "center", 6) then n.slot = types.SLOT_CENTER
                 elseif types.bytes_equal(vptr, vlen, "end", 3) then n.slot = types.SLOT_END end
-                return true
-            elseif types.bytes_equal(name_ptr, name_len, "on-click", 8) or types.bytes_equal(name_ptr, name_len, "on-change", 9) or types.bytes_equal(name_ptr, name_len, "on-toggle", 9) or types.bytes_equal(name_ptr, name_len, "on-input", 8) or types.bytes_equal(name_ptr, name_len, "on-close", 8) then
-                n.on_primary.off = val_off
-                n.on_primary.len = val_len
-                return true
-            elseif types.bytes_equal(name_ptr, name_len, "on-submit", 9) or types.bytes_equal(name_ptr, name_len, "on-drop", 7) then
-                n.on_secondary.off = val_off
-                n.on_secondary.len = val_len
-                return true
-            elseif types.bytes_equal(name_ptr, name_len, "on-double-click", 15) then
-                n.on_dblclick.off = val_off
-                n.on_dblclick.len = val_len
-                return true
-            elseif types.bytes_equal(name_ptr, name_len, "on-context-menu", 15) then
-                n.on_context.off = val_off
-                n.on_context.len = val_len
                 return true
             end
             p.err = types.ERR_SYNTAX
@@ -623,22 +617,6 @@ region text
             return true
         elseif types.bytes_equal(name_ptr, name_len, "fraction", 8) then
             n.num_val = parse_fraction_permille(vptr, vlen)
-            return true
-        elseif types.bytes_equal(name_ptr, name_len, "on-click", 8) or types.bytes_equal(name_ptr, name_len, "on-change", 9) or types.bytes_equal(name_ptr, name_len, "on-toggle", 9) or types.bytes_equal(name_ptr, name_len, "on-input", 8) or types.bytes_equal(name_ptr, name_len, "on-close", 8) then
-            n.on_primary.off = val_off
-            n.on_primary.len = val_len
-            return true
-        elseif types.bytes_equal(name_ptr, name_len, "on-submit", 9) or types.bytes_equal(name_ptr, name_len, "on-drop", 7) then
-            n.on_secondary.off = val_off
-            n.on_secondary.len = val_len
-            return true
-        elseif types.bytes_equal(name_ptr, name_len, "on-double-click", 15) then
-            n.on_dblclick.off = val_off
-            n.on_dblclick.len = val_len
-            return true
-        elseif types.bytes_equal(name_ptr, name_len, "on-context-menu", 15) then
-            n.on_context.off = val_off
-            n.on_context.len = val_len
             return true
         end
         // Unrecognized attribute names are ignored only if valid ident (e.g. rows on grid)

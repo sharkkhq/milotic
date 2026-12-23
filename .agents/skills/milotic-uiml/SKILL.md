@@ -22,7 +22,7 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 - Use UTF-8 without a BOM, LF endings, one root, lowercase hyphenated tag names, quoted attributes and explicit closing tags or `/>`. Do not repeat attributes.
 - Put text directly in `label`, `button`, `back-button`, `check-box` or `radio-button`. Wrap text inside a container in a `label`. Escape with `&amp;`, `&lt;`, `&gt;`, `&quot;` or `&apos;`, not numeric references.
 - Use stable, case-sensitive IDs for script lookups (duplicates fail at the second `id` attribute) and space-separated classes for reusable styles. A `stack` selects a child by ID (`active="page-controls"`); a `header-bar` places children with `slot="start"`, `center` or `end`.
-- Name handlers, never inline code. Choose one primary handler per node: `on-click`, `on-toggle`, `on-change`, `on-input` and `on-close` share storage. `on-submit` and `on-drop` share a second slot. A text field can use both `on-input` and `on-submit`.
+- Name handlers, never inline code. Registrations are independent: use `on-input` and `on-submit` together on a text entry, `on-toggle` on a switch and `on-change` on a slider. An unknown `on-*` name or empty handler fails parsing. Registration does not make a widget emit a new event.
 
 ## Diagnose and extend
 
