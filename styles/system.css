@@ -95,7 +95,7 @@ window:backdrop {
     color: @text-backdrop;
 }
 
-box {
+box, main, nav, section, aside, footer {
     display: flex;
     direction: column;
 }

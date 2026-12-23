@@ -77,7 +77,9 @@ Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, 
 | `<header-bar>` | Client-side header bar with `start`/`center`/`end` slots, window buttons (governed by `HostPolicy`), drag-move & double-click maximize | `title`, `label` |
 | `<back-button>` | Pointed back-navigation button (text leaf) | `label`, `on-click` |
 
-### 3.3 Layout Containers (7 Tags)
+### 3.3 Layout Containers
+
+Use `<main>` for primary content, `<nav>` for navigation, `<section>` for a related group, `<aside>` for supporting content and `<footer>` for closing content. They share `<box>` layout and attributes, but each has its own CSS selector. Use a shared class for styles that should apply across container types.
 
 | Tag | Role | Tag-Specific Attributes |
 | :--- | :--- | :--- |

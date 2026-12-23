@@ -2118,6 +2118,32 @@ static void test_semantic_tag_shorthand_aliases(void) {
     report_suite("C16. Semantic Tag Shorthand Aliases (header/scroll/split/list/progress) in UIML & CSS");
 }
 
+static void test_semantic_containers(void) {
+    size_t need = milotic_footprint(NULL);
+    void *arena = calloc(1, need);
+    CHECK(arena != NULL, "container arena");
+    milotic_ctx_t *ctx = milotic_init(arena, need, NULL);
+    CHECK(ctx != NULL, "container init");
+    milotic_diagnostic_t diag = {0};
+    const char *doc = "<window><main><nav/><section><aside/><footer id=\"end\"/>"
+                      "</section></main></window>";
+    CHECK(milotic_load_uiml(ctx, doc, 0, &diag) == MILOTIC_OK, "semantic markup");
+    CHECK(milotic_load_default_css(ctx, &diag) == MILOTIC_OK, "container defaults");
+    CHECK(milotic_append_css(ctx, "main { > section { > footer { width: 123pt; } } }"
+          "main > section > box { width: 222pt; }", 0, &diag) == MILOTIC_OK, "nested regions");
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+    milotic_rect_t r;
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "end", 0), &r) && r.w == 123,
+          "footer matches nested selector but not box");
+    CHECK(milotic_load_uiml(ctx, "<main></section>", 0, &diag) == MILOTIC_ERR_MISMATCHED_TAG,
+          "semantic containers require matching closing tags");
+    CHECK(milotic_load_uiml(ctx, "<footers/>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
+          "reject near-miss container name");
+    CHECK(milotic_add_node(ctx, -1, MILOTIC_TAG_FOOTER) >= 0, "native footer creation");
+    free(arena);
+    report_suite("C18. Semantic Layout Containers");
+}
+
 static void test_typed_inputs(void) {
     size_t need = milotic_footprint(NULL);
     void *arena = calloc(1, need);
@@ -2178,6 +2204,7 @@ int main(int argc, char **argv) {
     test_overlay_floating_windows_and_sweeps();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
+    test_semantic_containers();
 
     free(icons);
     free(fonts);

@@ -2,7 +2,7 @@
  * milotic.h — Portable, Zero-Malloc, OS-Agnostic C ABI for Milotic UI Toolkit
  *
  * Milotic provides:
- *   - Strict single-pass UIML v1 parser (25 frozen widgets, zero HTML5 quirks)
+ *   - Strict single-pass UIML v1 parser (zero HTML5 quirks)
  *   - Scoped Flex/Grid CSS v1 engine + 12-bit linear-light Pantheon tokens
  *   - Embedded canonical Pantheon default stylesheet (milotic_load_default_css)
  *   - Deterministic 2-phase (4 linear O(N) sweeps) height-for-width layout
@@ -198,7 +198,7 @@ typedef struct milotic_cursor_image {
     uint32_t        _pad0;
 } milotic_cursor_image_t;
 
-/* ---- 25 Frozen UIML Widget Tags (for milotic_add_node) ---- */
+/* ---- UIML Widget Tags (for milotic_add_node) ---- */
 enum {
     MILOTIC_TAG_NONE         = 0,
     MILOTIC_TAG_WINDOW       = 1,
@@ -225,7 +225,12 @@ enum {
     MILOTIC_TAG_ICON         = 22,
     MILOTIC_TAG_VECTOR       = 23,
     MILOTIC_TAG_CANVAS       = 24,
-    MILOTIC_TAG_VIEWPORT_3D  = 25
+    MILOTIC_TAG_VIEWPORT_3D  = 25,
+    MILOTIC_TAG_MAIN         = 26,
+    MILOTIC_TAG_NAV          = 27,
+    MILOTIC_TAG_SECTION      = 28,
+    MILOTIC_TAG_ASIDE        = 29,
+    MILOTIC_TAG_FOOTER       = 30
 };
 
 /* ---- <viewport-3d> Present Modes (matches types.PRESENT_MODE_*) ---- */

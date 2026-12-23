@@ -94,7 +94,7 @@ export const ERR_NOT_FOUND: u32           = 25
 export const ERR_DUPLICATE_ID: u32        = 26
 
 // ============================================================================
-// Spec 15 §3 Finite UIML Tag Set (25 Tags Total)
+// UIML tags. Append only: values are shared with the C ABI.
 // ============================================================================
 
 export enum Tag: u8
@@ -124,6 +124,11 @@ export enum Tag: u8
     Vector      = 23    // <vector>
     Canvas      = 24    // <canvas>
     Viewport3D  = 25    // <viewport-3d>
+    Main        = 26
+    Nav         = 27
+    Section     = 28
+    Aside       = 29
+    Footer      = 30
 end
 
 // <viewport-3d> present modes (stored in Node.step_val; viewport_id in Node.num_val; aspect_ratio in Node.min_val/max_val)
@@ -2065,13 +2070,15 @@ region text
 
     // Map canonical tag name or semantic shorthand alias to Tag enum (returns Tag.None on unknown tag)
     // Aliases: header -> header-bar, scroll -> scroll-view, split -> split-pane,
-    // list -> list-box, progress -> progress-bar.
+    // list -> list-box, progress -> progress-bar, input -> text-field by default.
     export function lookup_tag(ptr: *const u8, len: u64): Tag
         if len < 3 or len > 13 then
             return Tag.None
         end
         local b0: u8 = ptr[0]
-        if b0 == 'b' then
+        if b0 == 'a' then
+            if bytes_equal(ptr, len, "aside", 5) then return Tag.Aside end
+        elseif b0 == 'b' then
             if bytes_equal(ptr, len, "box", 3) then return Tag.Box end
             if bytes_equal(ptr, len, "button", 6) then return Tag.Button end
             if bytes_equal(ptr, len, "back-button", 11) then return Tag.BackButton end
@@ -2080,6 +2087,8 @@ region text
             if bytes_equal(ptr, len, "canvas", 6) then return Tag.Canvas end
             if bytes_equal(ptr, len, "check-box", 9) then return Tag.CheckBox end
             return Tag.None
+        elseif b0 == 'f' then
+            if bytes_equal(ptr, len, "footer", 6) then return Tag.Footer end
         elseif b0 == 'g' then
             if bytes_equal(ptr, len, "grid", 4) then return Tag.Grid end
             return Tag.None
@@ -2097,8 +2106,11 @@ region text
             if bytes_equal(ptr, len, "list", 4) then return Tag.ListBox end
             return Tag.None
         elseif b0 == 'm' then
+            if bytes_equal(ptr, len, "main", 4) then return Tag.Main end
             if bytes_equal(ptr, len, "mode-buttons", 12) then return Tag.ModeButtons end
             return Tag.None
+        elseif b0 == 'n' then
+            if bytes_equal(ptr, len, "nav", 3) then return Tag.Nav end
         elseif b0 == 'o' then
             if bytes_equal(ptr, len, "overlay", 7) then return Tag.Overlay end
             return Tag.None
@@ -2110,6 +2122,7 @@ region text
             if bytes_equal(ptr, len, "radio-button", 12) then return Tag.RadioButton end
             return Tag.None
         elseif b0 == 's' then
+            if bytes_equal(ptr, len, "section", 7) then return Tag.Section end
             if bytes_equal(ptr, len, "stack", 5) then return Tag.Stack end
             if bytes_equal(ptr, len, "switch", 6) then return Tag.Switch end
             if bytes_equal(ptr, len, "slider", 6) then return Tag.Slider end
@@ -2477,7 +2490,7 @@ region text
         // A generation per allocation, not per slot: UIML reloads reuse the entire node arena.
         local generation: u64 = tree.handle_base + (MAX_NODES as u64)
         if generation < tree.handle_base then return -1 end
-        if tag == Tag.None or (tag as u32) > (Tag.Viewport3D as u32) then
+        if tag == Tag.None or (tag as u32) > (Tag.Footer as u32) then
             return -1
         end
         if parent_id >= 0 then
