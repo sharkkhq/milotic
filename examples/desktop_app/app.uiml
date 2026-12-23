@@ -1,10 +1,10 @@
 <window title="Milotic Studio" width="780" height="520" resizable="true">
-  <header-bar id="hb">
+  <header id="hb">
     <mode-buttons id="nav-tabs" slot="center" items="Controls|Appearance|About" on-change="on_tab"/>
     <button id="btn-toast" slot="end" class="suggested" on-click="on_toast">Toast</button>
-  </header-bar>
+  </header>
   <stack id="pages" active="page-controls">
-    <box id="page-controls" class="content-area spaced">
+    <section id="page-controls" class="content-area spaced">
       <label class="title-2">Milotic Cross-Platform App</label>
       <label id="lbl-sub" class="dim-label">Packaged from UIML + CSS + stripped KBC1 bytecode — custom CSD or native OS chrome.</label>
       <box class="card spaced">
@@ -20,15 +20,15 @@
           <label id="lbl-sl">42%</label>
         </box>
         <box class="row spaced">
-          <text-field id="tf-note" placeholder="Type here..." on-input="on_note" on-submit="on_note_submit"/>
+          <input type="text" id="tf-note" placeholder="Type here..." on-input="on_note" on-submit="on_note_submit"/>
           <button id="btn-browse" on-click="on_browse">Browse...</button>
         </box>
         <label id="lbl-echo" class="dim-label">Ready.</label>
       </box>
       <box id="swatch-card" class="card"/>
-    </box>
+    </section>
 
-    <box id="page-appearance" class="content-area spaced">
+    <section id="page-appearance" class="content-area spaced">
       <label class="title-2">HeaderBar &amp; Theme Controls</label>
       <label class="dim-label">Live CSD titlebar tinting and Aqua accent switching via Kahlua.</label>
       <box class="card spaced">
@@ -47,9 +47,9 @@
           <button id="btn-acc-green" on-click="on_acc_green">Green</button>
         </box>
       </box>
-    </box>
+    </section>
 
-    <box id="page-about" class="content-area spaced">
+    <section id="page-about" class="content-area spaced">
       <label class="title-2">About Milotic Studio</label>
       <box class="card spaced">
         <label class="heading">Single-Source Cross-OS Native Binary</label>
@@ -57,6 +57,6 @@
         <label class="dim-label">Zero libc, zero malloc, 0%-idle wait_events(), 12-bit linear-light rendering.</label>
         <label class="dim-label">Pass --native-chrome for OS titlebar or --pantheon / --macos-csd / --win-csd for custom chrome.</label>
       </box>
-    </box>
+    </section>
   </stack>
 </window>

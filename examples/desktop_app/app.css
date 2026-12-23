@@ -1,3 +1,5 @@
-#sl-val { width: 240pt; }
-#tf-note { width: 320pt; }
-#swatch-card { height: 40pt; }
+#pages > section {
+    slider { width: 240pt; }
+    input[type="text"] { width: 320pt; }
+    #swatch-card { height: 40pt; }
+}
