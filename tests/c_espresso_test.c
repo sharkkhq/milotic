@@ -376,12 +376,12 @@ static void test_fifo_two_input_drain_delayed(void) {
     milotic_ctx_t *ui = milotic_espresso_ui(ectx);
     CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "fifo2 css");
     CHECK(milotic_load_uiml(ui,
-        "<window><text-field id=\"entry\" on-input=\"on_entry\"/><label id=\"echo\">0</label></window>",
+        "<window><text-field id=\"entry\" on-input=\"on_entry_with_a_handler_name_longer_than_the_old_sixty_four_byte_limit\"/><label id=\"echo\">0</label></window>",
         0, NULL) == MILOTIC_OK, "fifo2 uiml");
     milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
     CHECK(milotic_espresso_eval(ectx,
         "var n = '';\n"
-        "function on_entry(v, id) {\n"
+        "function on_entry_with_a_handler_name_longer_than_the_old_sixty_four_byte_limit(v, id) {\n"
         "  n += v + ':';\n"
         "  ui.get('echo').text(n);\n"
         "}\n", 0, 0) == MILOTIC_ESPRESSO_OK, "fifo2 eval");

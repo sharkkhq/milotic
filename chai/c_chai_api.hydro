@@ -422,13 +422,11 @@ region text
 
             local hptr: *const u8 = ev.handler_ptr
             local hlen: u64 = ev.handler_len as u64
-            local hbuf: [72]u8
             local polled: capi.MiloticEvent
 
             if kind == mtypes.EVENT_MENU_ITEM then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not score.is_valid_ident(hptr, hlen) then return 0 end
-                for i in 0 ..< hlen do hbuf[i] = hptr[i] end
                 local rm = ccore.gc_root_mark(vm)
                 local args: [2]u64
                 local nargs: u32 = 0
@@ -448,26 +446,24 @@ region text
                     nargs = 1
                 end
                 capi.milotic_poll_event(ui, &polled)
-                local err: i32 = invoke_global_fn(kctx, &hbuf[0], hlen, &args[0], nargs, kctx.callback_fuel)
+                local err: i32 = invoke_global_fn(kctx, hptr, hlen, &args[0], nargs, kctx.callback_fuel)
                 ccore.gc_root_restore(vm, rm)
                 if err ~= 0 then return err end
                 continue
             end
 
             if kind == mtypes.EVENT_DIALOG_CONFIRM then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not score.is_valid_ident(hptr, hlen) then return 0 end
-                for i in 0 ..< hlen do hbuf[i] = hptr[i] end
                 capi.milotic_poll_event(ui, &polled)
-                local err: i32 = invoke_global_fn(kctx, &hbuf[0], hlen, 0 as *const u64, 0, kctx.callback_fuel)
+                local err: i32 = invoke_global_fn(kctx, hptr, hlen, 0 as *const u64, 0, kctx.callback_fuel)
                 if err ~= 0 then return err end
                 continue
             end
 
             if kind == mtypes.EVENT_CHOOSER_CONFIRM then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not score.is_valid_ident(hptr, hlen) then return 0 end
-                for i in 0 ..< hlen do hbuf[i] = hptr[i] end
                 local rm = ccore.gc_root_mark(vm)
                 local tp: *const u8 = ev.text_ptr
                 if (tp as u64) == 0 then tp = "" as *const u8 end
@@ -479,20 +475,19 @@ region text
                 local args: [1]u64
                 args[0] = sv
                 capi.milotic_poll_event(ui, &polled)
-                local err: i32 = invoke_global_fn(kctx, &hbuf[0], hlen, &args[0], 1, kctx.callback_fuel)
+                local err: i32 = invoke_global_fn(kctx, hptr, hlen, &args[0], 1, kctx.callback_fuel)
                 ccore.gc_root_restore(vm, rm)
                 if err ~= 0 then return err end
                 continue
             end
 
             if kind == mtypes.EVENT_CHOOSER_CANCEL then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not score.is_valid_ident(hptr, hlen) then return 0 end
-                for i in 0 ..< hlen do hbuf[i] = hptr[i] end
                 local args: [1]u64
                 args[0] = ccore.VAL_NONE
                 capi.milotic_poll_event(ui, &polled)
-                local err: i32 = invoke_global_fn(kctx, &hbuf[0], hlen, &args[0], 1, kctx.callback_fuel)
+                local err: i32 = invoke_global_fn(kctx, hptr, hlen, &args[0], 1, kctx.callback_fuel)
                 if err ~= 0 then return err end
                 continue
             end
@@ -517,9 +512,8 @@ region text
                 continue
             end
 
-            if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+            if (hptr as u64) == 0 or hlen == 0 then return 0 end
             if not score.is_valid_ident(hptr, hlen) then return 0 end
-            for i in 0 ..< hlen do hbuf[i] = hptr[i] end
 
             local id_ptr: *const u8 = "" as *const u8
             local id_len: u64 = 0
@@ -593,7 +587,7 @@ region text
             end
 
             capi.milotic_poll_event(ui, &polled)
-            local err: i32 = invoke_global_fn(kctx, &hbuf[0], hlen, &args[0], nargs, kctx.callback_fuel)
+            local err: i32 = invoke_global_fn(kctx, hptr, hlen, &args[0], nargs, kctx.callback_fuel)
             ccore.gc_root_restore(vm, rm)
             if err ~= 0 then return err end
         end

@@ -292,7 +292,7 @@ region text
     // Direct zero-reparse global Lua function invocation (no lex/parse/compile).
     // Preserves exact `if type(fn) == "function" then fn(args...) end` semantics.
     function lookup_global_fn(kctx: *MiloticKahluaCtx, name_p: *const u8, name_l: u64, out_fn: *u8): bool
-        if (name_p as u64) == 0 or name_l == 0 or name_l > 64 then return false end
+        if (name_p as u64) == 0 or name_l == 0 then return false end
         if not bridge.is_valid_lua_ident(name_p, name_l) then return false end
         if not klua.kahlua_get_global(&kctx.vm[0], name_p, name_l, out_fn) then return false end
         local tag: u32 = klua.kahlua_val_tag(out_fn)
@@ -389,7 +389,7 @@ region text
             local polled: capi.MiloticEvent
 
             if kind == mtypes.EVENT_MENU_ITEM then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
                 if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
                 if ev.aux == 1 then
@@ -409,7 +409,7 @@ region text
             end
 
             if kind == mtypes.EVENT_DIALOG_CONFIRM then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
                 if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
                 capi.milotic_poll_event(ui, &polled)
@@ -419,7 +419,7 @@ region text
             end
 
             if kind == mtypes.EVENT_CHOOSER_CONFIRM then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
                 if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
                 local tp: *const u8 = ev.text_ptr
@@ -432,7 +432,7 @@ region text
             end
 
             if kind == mtypes.EVENT_CHOOSER_CANCEL then
-                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if (hptr as u64) == 0 or hlen == 0 then return 0 end
                 if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
                 if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
                 klua.kahlua_val_set_nil(&args[0])
@@ -455,7 +455,7 @@ region text
                 continue
             end
 
-            if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+            if (hptr as u64) == 0 or hlen == 0 then return 0 end
             if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
             if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
 
