@@ -645,6 +645,8 @@ region text
             return -1, false
         end
 
+        local is_input: bool = types.bytes_equal(t_ptr, t_len, "input", 5)
+        local typed: bool = false
         // Parse attributes with duplicate detection
         local seen_hashes: [32]u32
         local seen_count: u32 = 0
@@ -714,12 +716,30 @@ region text
             if p.err ~= types.OK then
                 return -1, false
             end
-            if not apply_attr(p, node_id, a_ptr, a_len, val_off, val_len) then
-                p.line = attr_line
-                p.col = attr_col
-                p.pos = a_start
-                return -1, false
+            if is_input and types.bytes_equal(a_ptr, a_len, "type", 4) then
+                local kind: types.Tag = types.input_tag(&p.tree.strings[val_off as u64], val_len as u64)
+                if typed then
+                    p.err = types.ERR_DUPLICATE_ATTR
+                elseif kind == types.Tag.None then
+                    p.err = types.ERR_SYNTAX
+                else
+                    typed = true
+                    p.tree.str_used = val_off
+                    local n: *types.Node = types.node_ptr(p.tree, node_id)
+                    n.tag = kind
+                    // A numeric value may precede its type attribute.
+                    if kind == types.Tag.SpinButton and n.value.len > 0 then
+                        n.num_val = parse_i32(types.span_ptr(p.tree, &n.value), n.value.len as u64)
+                    end
+                    continue
+                end
+            elseif apply_attr(p, node_id, a_ptr, a_len, val_off, val_len) then
+                continue
             end
+            p.line = attr_line
+            p.col = attr_col
+            p.pos = a_start
+            return -1, false
         end
 
         p.err = types.ERR_UNCLOSED_TAG

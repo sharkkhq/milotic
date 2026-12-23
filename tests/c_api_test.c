@@ -2118,6 +2118,45 @@ static void test_semantic_tag_shorthand_aliases(void) {
     report_suite("C16. Semantic Tag Shorthand Aliases (header/scroll/split/list/progress) in UIML & CSS");
 }
 
+static void test_typed_inputs(void) {
+    size_t need = milotic_footprint(NULL);
+    void *arena = calloc(1, need);
+    CHECK(arena != NULL, "input arena");
+    milotic_ctx_t *ctx = milotic_init(arena, need, NULL);
+    CHECK(ctx != NULL, "input init");
+    milotic_diagnostic_t diag = {0};
+    const char *doc = "<window><input id=\"a\"/><text-field id=\"b\"/>"
+        "<input id=\"c\" value=\"42\" type=\"number\"/><input type=\"number\" id=\"d\" value=\"7\"/>"
+        "<input checked=\"true\" type=\"checkbox\" id=\"e\">Check</input>"
+        "<input type=\"radio\" id=\"f\">Choose</input><search-field id=\"g\"/>"
+        "<input type=\"search\" id=\"h\"/><slider id=\"i\"/></window>";
+    const char *css = "window { input { width: 101pt; &[type=\"search\"] { width: 102pt; } } }"
+        "input[type = \"text\"] { width: 103pt; } input[type=\"checkbox\"]:checked { width: 104pt; }"
+        "radio-button { width: 105pt; } spin-button { width: 106pt; }"
+        "input { width: 107pt; } slider { width: 108pt; }";
+    CHECK(milotic_load_uiml(ctx, doc, 0, &diag) == MILOTIC_OK, "typed input markup");
+    CHECK(milotic_get_value(ctx, milotic_find(ctx, "c", 1)) == 42 &&
+          milotic_get_value(ctx, milotic_find(ctx, "d", 1)) == 7, "numeric attribute order");
+    CHECK(milotic_load_css(ctx, css, 0, &diag) == MILOTIC_OK, "input selectors");
+    milotic_tick(ctx, 640, 600, 1000000000ULL);
+    const int widths[] = {103, 103, 101, 101, 104, 101, 102, 102, 108};
+    for (size_t i = 0; i < sizeof(widths) / sizeof(widths[0]); ++i) {
+        char id = 'a' + i;
+        milotic_rect_t r;
+        CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, &id, 1), &r) && r.w == widths[i],
+              "input family, specificity and exact type");
+    }
+    CHECK(milotic_load_uiml(ctx, "<window>\n<input id=\"bad\" type=\"bogus\"/></window>", 0, &diag) == MILOTIC_ERR_SYNTAX &&
+          diag.line == 2 && diag.column == 17 && milotic_find(ctx, "bad", 0) < 0, "type diagnostic and rollback");
+    CHECK(milotic_load_uiml(ctx, "<input type=\"\"/>", 0, &diag) == MILOTIC_ERR_SYNTAX, "empty input type");
+    const char *bad[] = {"input[type=\"other\"] {}", "input[type=text] {}", "button[type=\"text\"] {}",
+                         "input[type^=\"s\"] {}", "input[type=\"text\"][type=\"text\"] {}", "input[type=\"text\""};
+    for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i)
+        CHECK(milotic_append_css(ctx, bad[i], 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL, "invalid input filter");
+    free(arena);
+    report_suite("C17. Typed Inputs and Exact Input Selectors");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -2138,6 +2177,7 @@ int main(int argc, char **argv) {
     test_skinned_progress_clip_and_uv_scroll();
     test_overlay_floating_windows_and_sweeps();
     test_semantic_tag_shorthand_aliases();
+    test_typed_inputs();
 
     free(icons);
     free(fonts);

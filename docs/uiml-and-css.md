@@ -48,9 +48,11 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
 ---
 
-## 3. Frozen UIML Tag Set (25 Tags)
+## 3. Native widgets and semantic spellings
 
 Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, `list` and `progress` as shorthand for `header-bar`, `scroll-view`, `split-pane`, `list-box` and `progress-bar`. Both spellings select the same native widget in CSS and work in `ui_add`. Closing tags must match the opening spelling exactly.
+
+`<input>` defaults to `type="text"`. The exact, case-sensitive values `text`, `search`, `checkbox`, `radio` and `number` select `text-field`, `search-field`, `check-box`, `radio-button` and `spin-button` respectively. Their attributes, events and text rules still apply: `<input type="checkbox">Remember me</input>` accepts a caption; text entries use `value`. Unknown or empty types fail at the `type` attribute.
 
 ### 3.1 Common Attributes (All Tags)
 
@@ -173,17 +175,19 @@ Chain compounds with whitespace for descendants or `>` for direct children. For 
 ```ebnf
 selector_list = selector, { ws, ",", ws, selector } ;
 selector      = compound, { ( ws, ">", ws | whitespace ), compound } ;
-compound      = ( tag | "*" ), { ".", ident }, [ "#", ident ], { ":", state }
+compound      = ( tag | "*" | "input", [ input_type ] ), { ".", ident }, [ "#", ident ], { ":", state }
               | ".", ident, { ".", ident }, [ "#", ident ], { ":", state }
               | "#", ident, { ":", state } ;
+input_type    = "[", ws, "type", ws, "=", ws, '"', ( "text" | "search" | "checkbox" | "radio" | "number" ), '"', ws, "]" ;
 state         = "hover" | "active" | "focus" | "checked" | "disabled"
               | "backdrop" | "first-child" | "last-child" | "first" | "last" ;
 ```
 
+- **Inputs:** `input` matches all five native controls, including legacy spellings. `input[type="search"]` narrows this to search entries, as does `input { &[type="search"] { ... } }`. The type filter counts as one class for specificity. Select by native kind, not by the presence of a literal attribute.
 - **State Semantics:** `:hover`, `:active`, `:focus`, `:checked`, and `:disabled` come from node state flags; `:backdrop` is active across all nodes when the window is unfocused (`tree.backdrop != 0`); `:first-child` and `:last-child` (also `:first` and `:last`) match the first and last sibling under a parent.
 - **Explicitly Forbidden Selectors (`ERR_CSS_FORBIDDEN_SEL`):**
   - Sibling combinators (`+`, `~`)
-  - Attribute selectors (`[attr=...]`)
+  - Attribute selectors other than a single exact, double-quoted `type` on `input`
   - Multiple IDs in one compound (`#a#b`)
   - Functional pseudo-classes (`:not()`, `:has()`, `:nth-child()`, etc.)
   - Pseudo-elements (`::before`, `::after`)
@@ -263,7 +267,7 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 
 ### 5.3 Default Stylesheet (`styles/system.css`)
 
-Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles all 25 tags and provides standard utility classes:
+Milotic ships an MIT-licensed default stylesheet at `styles/system.css` implementing 1:1 elementary/Pantheon visual defaults across Light/Dark themes and all 8 Aqua accents. It styles the native widgets and provides standard utility classes:
 
 - **Layout:** `.row`, `.col`, `.spaced` (`12pt` gap), `.tight` (`6pt` gap), `.padded` (`12pt`), `.content-area` (`18pt` padding, `grow: 1`), `.view`, `.card`, `.glass`, `.sidebar`, `.separator`, `.clickable`, `.hidden`
 - **Buttons:** `.flat`, `.suggested` / `.suggested-action`, `.destructive` / `.destructive-action`, `.linked`

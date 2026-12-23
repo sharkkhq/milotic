@@ -7,6 +7,9 @@ import "./ui_color.asm" as color
 import "std/scan.asm" as scan
 import "./types.hydro" as types
 
+// Selector-only family; typed inputs compile directly to their native tag.
+const INPUT_FAMILY: u8 = 255
+
 // Built-in dynamic semantic token IDs (stored in ColorRef._p0)
 export const TOK_ACCENT: u8              = 1
 export const TOK_ACCENT_100: u8          = 2
@@ -1011,6 +1014,7 @@ region text
                     return 0, false
                 end
                 out.tag = tag as u8
+                if types.bytes_equal(tptr, ln, "input", 5) then out.tag = INPUT_FAMILY end
                 spec += 1
                 got_any = true
             end
@@ -1091,8 +1095,38 @@ region text
                 end
                 spec += (1 as u64) << 21
                 got_any = true
+            elseif c == '[' and out.tag == INPUT_FAMILY then
+                advance(p)
+                if not skip_ws_only(p) then return 0, false end
+                local key, kl = parse_ident(p)
+                if not skip_ws_only(p) then return 0, false end
+                if not types.bytes_equal(&p.src[key], kl, "type", 4) or p.pos >= p.len or p.src[p.pos] ~= '=' then
+                    p.err = types.ERR_CSS_FORBIDDEN_SEL
+                    return 0, false
+                end
+                advance(p)
+                if not skip_ws_only(p) then return 0, false end
+                if p.pos >= p.len or p.src[p.pos] ~= '"' then
+                    p.err = types.ERR_CSS_FORBIDDEN_SEL
+                    return 0, false
+                end
+                advance(p)
+                local start, len = parse_ident(p)
+                local kind: types.Tag = types.input_tag(&p.src[start], len)
+                if kind == types.Tag.None or p.pos >= p.len or p.src[p.pos] ~= '"' then
+                    p.err = types.ERR_CSS_FORBIDDEN_SEL
+                    return 0, false
+                end
+                advance(p)
+                if not skip_ws_only(p) then return 0, false end
+                if p.pos >= p.len or p.src[p.pos] ~= ']' then
+                    p.err = types.ERR_CSS_FORBIDDEN_SEL
+                    return 0, false
+                end
+                advance(p)
+                out.tag = kind as u8
+                spec += (1 as u64) << 21
             elseif c == '[' or c == '+' or c == '~' then
-                // Explicitly forbidden attribute & sibling selectors
                 p.err = types.ERR_CSS_FORBIDDEN_SEL
                 return 0, false
             else
@@ -2098,7 +2132,9 @@ region text
     end
 
     function match_compound(tree: *const types.Tree, n: *const types.Node, sel: *const types.SelectorCompound): bool
-        if sel.tag ~= 0 and sel.tag ~= (n.tag as u8) then
+        if sel.tag == INPUT_FAMILY then
+            if n.tag ~= types.Tag.TextField and n.tag ~= types.Tag.SearchField and n.tag ~= types.Tag.CheckBox and n.tag ~= types.Tag.RadioButton and n.tag ~= types.Tag.SpinButton then return false end
+        elseif sel.tag ~= 0 and sel.tag ~= (n.tag as u8) then
             return false
         end
         if sel.has_id ~= 0 and sel.id_hash ~= n.id_hash then
@@ -2461,7 +2497,7 @@ region text
             if (rule.self_class_bloom & n_bloom) ~= rule.self_class_bloom then
                 continue
             end
-            if rule.self_sel.tag ~= 0 and rule.self_sel.tag ~= n_tag then
+            if rule.self_sel.tag ~= 0 and rule.self_sel.tag ~= n_tag and rule.self_sel.tag ~= INPUT_FAMILY then
                 continue
             end
             if rule.self_sel.state_mask ~= 0 and (n_states & rule.self_sel.state_mask) ~= rule.self_sel.state_mask then
