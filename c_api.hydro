@@ -11,6 +11,7 @@ import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
 import "./types.hydro" as types
 import "./signals.hydro" as signals
+import "./css.hydro" as css
 import "./render_sink.hydro" as sink
 import "./render.hydro" as ren
 import "./milotic.hydro" as milotic
@@ -653,7 +654,7 @@ region text
         end
 
         if ctx.tree.need_resolve ~= 0 then
-            milotic.resolve(&ctx.tree, &ctx.sheet, ctx.theme, ctx.accent)
+            css.resolve_pending(&ctx.tree, &ctx.sheet, ctx.theme, ctx.accent)
             ctx.tree.need_resolve = 0
         end
 
@@ -1304,7 +1305,6 @@ region text
             return types.ERR_INVALID_ARG
         end
         types.set_checked(&ctx.tree, node_id, checked)
-        ctx.tree.need_resolve = 1
         return types.OK
     end
 
@@ -1317,23 +1317,13 @@ region text
     export function milotic_add_class(ctx: *MiloticCtx, node_id: i32, cls_ptr: *const u8, cls_len: u64): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         local slen: u64 = resolve_len_or_cstr(cls_ptr, cls_len)
-        local rc, changed = types.add_class_changed(&ctx.tree, node_id, cls_ptr, slen)
-        if changed then
-            ctx.tree.need_resolve = 1
-            ctx.tree.need_relayout = 1
-        end
-        return rc
+        return types.add_class(&ctx.tree, node_id, cls_ptr, slen)
     end
 
     export function milotic_remove_class(ctx: *MiloticCtx, node_id: i32, cls_ptr: *const u8, cls_len: u64): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         local slen: u64 = resolve_len_or_cstr(cls_ptr, cls_len)
-        local rc, changed = types.remove_class_changed(&ctx.tree, node_id, cls_ptr, slen)
-        if changed then
-            ctx.tree.need_resolve = 1
-            ctx.tree.need_relayout = 1
-        end
-        return rc
+        return types.remove_class(&ctx.tree, node_id, cls_ptr, slen)
     end
 
     export function milotic_set_disabled(ctx: *MiloticCtx, node_id: i32, disabled: u32): u32
@@ -1341,7 +1331,6 @@ region text
             return types.ERR_INVALID_ARG
         end
         types.set_disabled(&ctx.tree, node_id, disabled)
-        ctx.tree.need_resolve = 1
         return types.OK
     end
 

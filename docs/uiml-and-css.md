@@ -253,7 +253,8 @@ This targets `.toolbar`, `.toolbar > button`, `.toolbar > button:hover` and `.to
 1. **Inheritance (Pre-Order):** Before applying tag defaults and matching rules, each child inherits `color`, `font-family`, `font-size`, `font-weight`, and `text-align` from its parent. (`text-overflow` is intentionally **not** inherited so wrapping containers do not force wrapping inside buttons or text entries.)
 2. **Tag Defaults:** Built-in layout defaults (e.g., `direction: row` on `<header-bar>`, `<split-pane>`, `<button>`, etc.; `display: grid` on `<grid>`; `overflow: scroll` on `<scroll-view>`; `shrink: 0` on leaf controls) apply before CSS rules.
 3. **Specificity and source order:** Compare selectors by ID count, then class and state count, then tag count. `*` contributes nothing. Later ties win. The stylesheet compiles this order at load time. It indexes the rightmost selector by ID hash, tag or shared rules (including the input family). Resolution merges candidate lists in cascade order, checks exact matches and applies every matching rule.
-4. **Built-In `.hidden` Invariant:** Any node with class `hidden` resolves unconditionally to `display: none` after all rules apply.
+4. **Invalidation:** A tick resolves changed ID, class and interaction-state subtrees in parent-first order, including descendants affected by inheritance and ancestor selectors. Structure, stylesheet and global appearance changes require a full pass. Layout changes repaint the whole frame because siblings can move.
+5. **Built-In `.hidden` Invariant:** Any node with class `hidden` resolves unconditionally to `display: none` after all rules apply.
 
 ---
 

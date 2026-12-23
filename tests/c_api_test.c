@@ -299,6 +299,47 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(milotic_get_node_rect(ctx, leaf, &item_rect) && memcmp(&item_rect, &nested_rect, sizeof item_rect) == 0,
           "flat and nested rules yield identical geometry");
 
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"left\"><box id=\"child\"/></box>"
+          "<box id=\"right\"/></window>", 0, &diag) == MILOTIC_OK, "branch fixture");
+    CHECK(milotic_load_css(ctx, "box { width: 80pt; height: 40pt; background: #112233; } "
+          "#left:disabled .hot { width: 51pt; background: #ffaa00; } "
+          "#right:checked { width: 65pt; } #other { width: 95pt; } .lit #child { background: #abcdef; }", 0, &diag) == MILOTIC_OK,
+          "branch styles");
+    int32_t left = milotic_find(ctx, "left", 0), right = milotic_find(ctx, "right", 0);
+    int32_t child = milotic_find(ctx, "child", 0);
+    uint32_t *pixels = calloc(400 * 240, sizeof *pixels);
+    CHECK(pixels != NULL, "branch framebuffer");
+    milotic_tick(ctx, 400, 240, 5000000000ULL);
+    CHECK(milotic_paint(ctx, pixels, 400, 240, 400), "initial branch paint");
+    CHECK(milotic_add_class(ctx, child, "hot", 0) == MILOTIC_OK &&
+          milotic_set_disabled(ctx, left, 1) == MILOTIC_OK && milotic_set_checked(ctx, right, 1) == MILOTIC_OK,
+          "coalesce descendant, ancestor and disjoint changes");
+    milotic_tick(ctx, 400, 240, 5100000000ULL);
+    uint32_t full = 0;
+    milotic_dirty_rects(ctx, NULL, 0, &full);
+    CHECK(full && milotic_get_node_rect(ctx, child, &item_rect) && item_rect.w == 51 &&
+          milotic_get_node_rect(ctx, right, &item_rect) && item_rect.w == 65, "reflow invalidates moved siblings");
+    CHECK(milotic_set_id(ctx, right, "other", 0) == MILOTIC_OK, "rename styled sibling");
+    milotic_tick(ctx, 400, 240, 5200000000ULL);
+    CHECK(milotic_get_node_rect(ctx, right, &item_rect) && item_rect.w == 95, "new ID changes style");
+    CHECK(milotic_set_disabled(ctx, left, 0) == MILOTIC_OK &&
+          milotic_append_css(ctx, "#other { width: 72pt; }", 0, &diag) == MILOTIC_OK &&
+          milotic_remove_class(ctx, child, "hot", 0) == MILOTIC_OK, "global invalidation between local edits");
+    milotic_tick(ctx, 400, 240, 5300000000ULL);
+    CHECK(milotic_get_node_rect(ctx, right, &item_rect) && item_rect.w == 72, "global pass wins");
+    CHECK(milotic_paint(ctx, pixels, 400, 240, 400), "paint before color change");
+    CHECK(milotic_add_class(ctx, left, "lit", 0) == MILOTIC_OK, "change ancestor color rule");
+    milotic_tick(ctx, 400, 240, 5400000000ULL);
+    CHECK(milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "color-only change keeps damage local");
+    CHECK(milotic_paint(ctx, pixels, 400, 240, 400) && milotic_get_node_rect(ctx, child, &item_rect),
+          "paint updated descendant");
+    CHECK(pixels[(item_rect.y + 20) * 400 + item_rect.x + 20] == 0xffabcdefu, "descendant repainted");
+    uint32_t *reference = calloc(400 * 240, sizeof *reference);
+    CHECK(reference && milotic_paint(ctx, reference, 400, 240, 400) &&
+          !memcmp(reference, pixels, 400 * 240 * sizeof *pixels), "partial paint matches full frame");
+    free(reference);
+    free(pixels);
+
     /* Strict refusal checks */
     CHECK(milotic_load_uiml(ctx, "<window><marquee>no</marquee></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
           "reject forbidden tag <marquee>");

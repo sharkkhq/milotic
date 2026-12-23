@@ -144,6 +144,10 @@ export const SLOT_CENTER: u8 = 2
 export const SLOT_END: u8    = 3
 
 // Spec 15 §4.2 Interaction & Structural States (bitmask)
+export const RESOLVE_BRANCHES: u8 = 2
+export const STYLE_PATH: u8 = 1
+export const STYLE_SUBTREE: u8 = 2
+
 export const STATE_HOVER: u8    = 0x01
 export const STATE_ACTIVE: u8   = 0x02
 export const STATE_FOCUS: u8    = 0x04
@@ -792,6 +796,7 @@ export struct Node
     tag:           Tag
     slot:          u8
     state_flags:   u8
+    style_dirty:   u8
     widget_flags:  u16
     icon_size:     u16
     text_cap:      u8
@@ -1551,7 +1556,7 @@ export struct Tree
     chrome_cluster_hover:   u8
     chrome_order:           u8
     chrome_style:           u8
-    has_backdrop_blur:      u8
+    backdrop_count:         u32
     undo_head:              u16
     undo_count:             u16
     redo_count:             u16
@@ -1867,7 +1872,7 @@ region text
         tree.chrome_cluster_hover = 0
         tree.chrome_order = WINCTRL_ORDER_CMM
         tree.chrome_style = CHROME_STYLE_SYMBOLIC
-        tree.has_backdrop_blur = 0
+        tree.backdrop_count = 0
         tree.undo_head = 0
         tree.undo_count = 0
         tree.redo_count = 0
@@ -2449,6 +2454,23 @@ region text
         tree.dirty_count = cnt + 1
     end
 
+    // A pending full resolve always wins. Stop at an already marked path.
+    export function invalidate_style(tree: *Tree, node_id: i32)
+        if node_handle(tree, node_id) == 0 then return end
+        mark_dirty(tree, node_id)
+        if tree.need_resolve == 1 then return end
+        tree.need_resolve = RESOLVE_BRANCHES
+        local n: *Node = node_ptr(tree, node_id)
+        n.style_dirty = STYLE_SUBTREE
+        local cur: i32 = n.parent
+        while cur >= 0 do
+            local p: *Node = node_ptr(tree, cur)
+            if p.style_dirty ~= 0 then break end
+            p.style_dirty = STYLE_PATH
+            cur = p.parent
+        end
+    end
+
     // Record a dirty physical rectangle (scaled focus/shadow padding, clipped to scroll/overflow ancestors)
     export function mark_dirty(tree: *Tree, node_id: i32)
         if node_id < 0 or (node_id as u32) >= tree.node_count then
@@ -2535,7 +2557,7 @@ region text
     // Expand partial dirty rects to completely cover any intersecting visible non-root
     // backdrop-filter: blur() box, preventing partial-clip blur seams on hover/click.
     export function expand_backdrop_blur_dirty(tree: *Tree)
-        if (tree as u64) == 0 or tree.has_backdrop_blur == 0 or tree.dirty_full ~= 0 or tree.dirty_count == 0 then
+        if (tree as u64) == 0 or tree.backdrop_count == 0 or tree.dirty_full ~= 0 or tree.dirty_count == 0 then
             return
         end
         local cnt: u32 = tree.dirty_count
@@ -2752,6 +2774,7 @@ region text
         n.tag = tag
         n.slot = SLOT_NONE
         n.state_flags = 0
+        n.style_dirty = 0
         n.widget_flags = WFLAG_DIRTY
         if tag == Tag.Window then
             n.widget_flags |= WFLAG_RESIZABLE
@@ -3382,7 +3405,7 @@ region text
         end
         unlink_id(tree, node_id)
         link_id(tree, node_id, ptr, len, off)
-        tree.need_resolve = 1
+        invalidate_style(tree, node_id)
         return OK
     end
 
@@ -3566,8 +3589,7 @@ region text
             n.state_flags &= (~STATE_DISABLED)
         end
         if n.state_flags ~= old_sf then
-            tree.need_resolve = 1
-            mark_dirty(tree, node_id)
+            invalidate_style(tree, node_id)
         end
     end
 
@@ -5071,8 +5093,7 @@ region text
         if n.classes.len ~= 0 then needed += 1 end
         if not reserve_classes(tree, n, needed, (n.class_count as u64) + 1) then return ERR_OUT_OF_STRINGS, false end
         append_class(tree, n, ptr, len, hash)
-        tree.need_resolve = 1
-        mark_dirty(tree, node_id)
+        invalidate_style(tree, node_id)
         return OK, true
     end
 
@@ -5104,8 +5125,7 @@ region text
         end
         n.classes.len = pos
         reindex_classes(tree, n)
-        tree.need_resolve = 1
-        mark_dirty(tree, node_id)
+        invalidate_style(tree, node_id)
         return OK, true
     end
 
@@ -5121,8 +5141,7 @@ region text
         if len > (tree.str_cap as u64) then return ERR_OUT_OF_STRINGS end
         if not reserve_classes(tree, n, len, class_token_count(ptr, len)) then return ERR_OUT_OF_STRINGS end
         normalize_classes(tree, n, ptr, len)
-        tree.need_resolve = 1
-        mark_dirty(tree, node_id)
+        invalidate_style(tree, node_id)
         return OK
     end
 
@@ -5140,8 +5159,7 @@ region text
             n.state_flags &= (~STATE_CHECKED)
         end
         if n.state_flags ~= old_sf or n.widget_flags ~= old_wf then
-            tree.need_resolve = 1
-            mark_dirty(tree, node_id)
+            invalidate_style(tree, node_id)
         end
     end
 

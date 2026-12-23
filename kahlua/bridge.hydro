@@ -2116,8 +2116,6 @@ region text
             local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
             if nid < 0 then return 0, true end
             milotic.set_checked(tree, nid, extract_bool(arg_slot_ptr(vm_ptr, nargs, 1)))
-            b.need_resolve = 1
-            b.need_paint = 1
             return 0, true
 
         when NAT_UI_ADD_CLASS then
@@ -2125,8 +2123,7 @@ region text
             local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
             local cl_p, cl_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
             if nid < 0 or (cl_p as u64) == 0 then return 0, true end
-            local _, ch = mtypes.add_class_changed(tree, nid, cl_p, cl_l)
-            if ch then b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1 end
+            mtypes.add_class(tree, nid, cl_p, cl_l)
             return 0, true
 
         when NAT_UI_REMOVE_CLASS then
@@ -2134,8 +2131,7 @@ region text
             local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
             local cl_p, cl_l = extract_str(arg_slot_ptr(vm_ptr, nargs, 1))
             if nid < 0 or (cl_p as u64) == 0 then return 0, true end
-            local _, ch = mtypes.remove_class_changed(tree, nid, cl_p, cl_l)
-            if ch then b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1 end
+            mtypes.remove_class(tree, nid, cl_p, cl_l)
             return 0, true
 
         when NAT_UI_SET_CLASS then
@@ -2151,13 +2147,11 @@ region text
             elseif etag == (klua.KAHLUA_TAG_INT as u32) then enabled = (klua.kahlua_val_as_int(en_v) ~= 0)
             elseif etag == (klua.KAHLUA_TAG_FLOAT as u32) then enabled = ((klua.kahlua_val_as_float(en_v) & 0x7FFFFFFFFFFFFFFF) ~= 0)
             else enabled = true end
-            local ch: bool = false
             if enabled then
-                local _, c = mtypes.add_class_changed(tree, nid, cl_p, cl_l); ch = c
+                mtypes.add_class(tree, nid, cl_p, cl_l)
             else
-                local _, c = mtypes.remove_class_changed(tree, nid, cl_p, cl_l); ch = c
+                mtypes.remove_class(tree, nid, cl_p, cl_l)
             end
-            if ch then b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1 end
             return 0, true
 
         when NAT_UI_SET_ACTIVE then
@@ -2298,7 +2292,6 @@ region text
             local nid: i32 = resolve_node_arg(tree, arg_slot_ptr(vm_ptr, nargs, 0))
             if nid < 0 then return 0, true end
             milotic.set_disabled(tree, nid, extract_bool(arg_slot_ptr(vm_ptr, nargs, 1)))
-            b.need_resolve = 1; b.need_paint = 1
             return 0, true
 
         when NAT_UI_SET_TOOLTIP then

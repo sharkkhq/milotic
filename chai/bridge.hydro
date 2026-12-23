@@ -517,8 +517,6 @@ region text
             local chk: u32 = 0
             if val_bool(args[1]) then chk = 1 end
             milotic.set_checked(tree, nid, chk)
-            st.need_resolve = 1
-            st.need_paint = 1
             return ccore.VAL_NONE
 
         elseif nat_id == score.NAT_UI_SET_DISABLED then
@@ -528,8 +526,6 @@ region text
             local dis: u32 = 0
             if val_bool(args[1]) then dis = 1 end
             milotic.set_disabled(tree, nid, dis)
-            st.need_resolve = 1
-            st.need_paint = 1
             return ccore.VAL_NONE
 
         elseif nat_id == score.NAT_UI_SET_ICON then
@@ -546,12 +542,7 @@ region text
             local nid: i32 = resolve_node_arg(tree, arg_get(args, argc, 0))
             local cp, cl = arg_str(args, argc, 1)
             if nid < 0 or (cp as u64) == 0 then return ccore.VAL_NONE end
-            local _, changed = mtypes.add_class_changed(tree, nid, cp, cl)
-            if changed then
-                st.need_resolve = 1
-                st.need_layout = 1
-                st.need_paint = 1
-            end
+            mtypes.add_class(tree, nid, cp, cl)
             return ccore.VAL_NONE
 
         elseif nat_id == score.NAT_UI_REMOVE_CLASS then
@@ -559,12 +550,7 @@ region text
             local nid: i32 = resolve_node_arg(tree, arg_get(args, argc, 0))
             local cp, cl = arg_str(args, argc, 1)
             if nid < 0 or (cp as u64) == 0 then return ccore.VAL_NONE end
-            local _, changed = mtypes.remove_class_changed(tree, nid, cp, cl)
-            if changed then
-                st.need_resolve = 1
-                st.need_layout = 1
-                st.need_paint = 1
-            end
+            mtypes.remove_class(tree, nid, cp, cl)
             return ccore.VAL_NONE
 
         elseif nat_id == score.NAT_UI_SET_CLASS then
@@ -573,18 +559,10 @@ region text
             local cp, cl = arg_str(args, argc, 1)
             if nid < 0 or (cp as u64) == 0 then return ccore.VAL_NONE end
             local enabled = val_bool(args[2])
-            local ch: bool = false
             if enabled then
-                local _, c = mtypes.add_class_changed(tree, nid, cp, cl)
-                ch = c
+                mtypes.add_class(tree, nid, cp, cl)
             else
-                local _, c = mtypes.remove_class_changed(tree, nid, cp, cl)
-                ch = c
-            end
-            if ch then
-                st.need_resolve = 1
-                st.need_layout = 1
-                st.need_paint = 1
+                mtypes.remove_class(tree, nid, cp, cl)
             end
             return ccore.VAL_NONE
 

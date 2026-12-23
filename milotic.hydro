@@ -216,7 +216,7 @@ region text
         if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
             local prev: *types.Node = types.node_ptr(tree, tree.focused_id)
             prev.state_flags &= (~types.STATE_FOCUS)
-            types.mark_dirty(tree, tree.focused_id)
+            types.invalidate_style(tree, tree.focused_id)
         end
         tree.focused_id = -1
     end
@@ -2297,14 +2297,14 @@ region text
         local sel_idx: i32 = 0
         while c >= 0 do
             local ch: *types.Node = types.node_ptr(tree, c)
+            local before: u8 = ch.state_flags
             if c == row_id then
                 ch.state_flags |= types.STATE_CHECKED
                 sel_idx = row_idx
             else
                 ch.state_flags &= (~types.STATE_CHECKED)
             end
-            tree.need_resolve = 1
-            types.mark_dirty(tree, c)
+            if before ~= ch.state_flags then types.invalidate_style(tree, c) end
             c = ch.next_sibling
             row_idx += 1
         end
@@ -2380,7 +2380,7 @@ region text
             local old: *types.Node = types.node_ptr(tree, tree.focused_id)
             types.notify(tree, tree.focused_id, types.HANDLER_BLUR, 0, 0)
             old.state_flags &= (~types.STATE_FOCUS)
-            types.mark_dirty(tree, tree.focused_id)
+            types.invalidate_style(tree, tree.focused_id)
         end
         tree.focused_id = new_id
         types.notify(tree, new_id, types.HANDLER_FOCUS, 0, 0)
@@ -2391,9 +2391,8 @@ region text
                 nw.caret_pos = nw.value.len
                 nw.sel_anchor = -1
             end
-            types.mark_dirty(tree, new_id)
+            types.invalidate_style(tree, new_id)
         end
-        tree.need_resolve = 1
     end
 
     // Focus a node while preserving its current caret_pos & sel_anchor (used by keypad/toolbar text edits)
@@ -2408,8 +2407,7 @@ region text
         if tree.focused_id == node_id then
             if (nw.state_flags & types.STATE_FOCUS) == 0 then
                 nw.state_flags |= types.STATE_FOCUS
-                tree.need_resolve = 1
-                types.mark_dirty(tree, node_id)
+                types.invalidate_style(tree, node_id)
             end
             return
         end
@@ -2417,13 +2415,12 @@ region text
             local old: *types.Node = types.node_ptr(tree, tree.focused_id)
             types.notify(tree, tree.focused_id, types.HANDLER_BLUR, 0, 0)
             old.state_flags &= (~types.STATE_FOCUS)
-            types.mark_dirty(tree, tree.focused_id)
+            types.invalidate_style(tree, tree.focused_id)
         end
         tree.focused_id = node_id
         types.notify(tree, node_id, types.HANDLER_FOCUS, 0, 0)
         nw.state_flags |= types.STATE_FOCUS
-        tree.need_resolve = 1
-        types.mark_dirty(tree, node_id)
+        types.invalidate_style(tree, node_id)
     end
 
     function update_slider_from_x(tree: *types.Tree, node_id: i32, x_pt: i32): u32
@@ -2475,8 +2472,7 @@ region text
                     else
                         continue
                     end
-                    tree.need_resolve = 1
-                    types.mark_dirty(tree, i as i32)
+                    types.invalidate_style(tree, i as i32)
                 end
             end
         end
@@ -3038,8 +3034,7 @@ region text
     export function clear_hover_and_tooltip(tree: *types.Tree)
         if tree.hovered_id >= 0 and (tree.hovered_id as u32) < tree.node_count then
             types.node_ptr(tree, tree.hovered_id).state_flags &= (~types.STATE_HOVER)
-            tree.need_resolve = 1
-            types.mark_dirty(tree, tree.hovered_id)
+            types.invalidate_style(tree, tree.hovered_id)
         end
         types.notify(tree, tree.hovered_id, types.HANDLER_POINTER_LEAVE, tree.pointer_x_pt, tree.pointer_y_pt as u32)
         tree.hovered_id = -1
@@ -3088,8 +3083,7 @@ region text
         if tree.pressed_id >= 0 and (tree.pressed_id as u32) < tree.node_count then
             local pn: *types.Node = types.node_ptr(tree, tree.pressed_id)
             pn.state_flags &= (~types.STATE_ACTIVE)
-            tree.need_resolve = 1
-            types.mark_dirty(tree, tree.pressed_id)
+            types.invalidate_style(tree, tree.pressed_id)
         end
         tree.pressed_id = -1
         tree.active_cursor = types.CURSOR_DEFAULT
@@ -3363,12 +3357,10 @@ region text
             local was_active: bool = (pn.state_flags & types.STATE_ACTIVE) ~= 0
             if inside and (not was_active) then
                 pn.state_flags |= types.STATE_ACTIVE
-                tree.need_resolve = 1
-                types.mark_dirty(tree, tree.pressed_id)
+                types.invalidate_style(tree, tree.pressed_id)
             elseif (not inside) and was_active then
                 pn.state_flags &= (~types.STATE_ACTIVE)
-                tree.need_resolve = 1
-                types.mark_dirty(tree, tree.pressed_id)
+                types.invalidate_style(tree, tree.pressed_id)
             end
             return types.EVENT_NONE
         end
@@ -3517,8 +3509,7 @@ region text
             if tree.hovered_id >= 0 and (tree.hovered_id as u32) < tree.node_count then
                 local old: *types.Node = types.node_ptr(tree, tree.hovered_id)
                 old.state_flags &= (~types.STATE_HOVER)
-                tree.need_resolve = 1
-                types.mark_dirty(tree, tree.hovered_id)
+                types.invalidate_style(tree, tree.hovered_id)
             end
             tree.hovered_id = target
             tree.hovered_sub_idx = new_sub
@@ -3526,8 +3517,7 @@ region text
                 local nw: *types.Node = types.node_ptr(tree, target)
                 if (nw.state_flags & types.STATE_DISABLED) == 0 then
                     nw.state_flags |= types.STATE_HOVER
-                    tree.need_resolve = 1
-                    types.mark_dirty(tree, target)
+                    types.invalidate_style(tree, target)
                 end
             end
         elseif new_sub ~= tree.hovered_sub_idx then
@@ -3926,8 +3916,7 @@ region text
             tree.dragging = 0
             tree.pressed_id = target
             tn.state_flags |= types.STATE_ACTIVE
-            tree.need_resolve = 1
-            types.mark_dirty(tree, target)
+            types.invalidate_style(tree, target)
 
             if tn.tag == types.Tag.Slider then
                 return update_slider_from_x(tree, target, x_pt)
@@ -3979,8 +3968,7 @@ region text
             tree.pressed_id = -1
             local pn: *types.Node = types.node_ptr(tree, pid)
             pn.state_flags &= (~types.STATE_ACTIVE)
-            tree.need_resolve = 1
-            types.mark_dirty(tree, pid)
+            types.invalidate_style(tree, pid)
 
             if dragged then return types.EVENT_NONE end
             if pn.tag == types.Tag.Slider then
@@ -4114,9 +4102,8 @@ region text
             n.state_flags |= types.STATE_CHECKED
             now_chk = 1
         end
-        tree.need_resolve = 1
+        types.invalidate_style(tree, node_id)
         if n.tag == types.Tag.Switch then start_switch_anim(tree, node_id, now_chk ~= 0) end
-        types.mark_dirty(tree, node_id)
         return emit_event(tree, types.EVENT_TOGGLE, node_id, now_chk, 0)
     end
 

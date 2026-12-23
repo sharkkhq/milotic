@@ -5,7 +5,7 @@
  * realistic 780x520 "Milotic Studio"-shaped application workload:
  *
  *   1. parse       milotic_load_uiml / milotic_load_css (single-pass parsers)
- *   2. style       full-tree CSS resolve (state change -> milotic_tick)
+ *   2. style       local and global CSS resolve (state change -> milotic_tick)
  *   3. lookup      milotic_find / get_node_rect / get_id / handle resolution
  *   4. mutation    widget value, text, class, state & tree-structure updates
  *   5. layout      height-for-width relayout (text change + viewport resize)
@@ -483,10 +483,10 @@ static int bench_parse_css(int scale, bench_result_t *r) {
 }
 
 /* ============================================================================
- * 3. Style — full-tree resolve driven by widget state changes
+ * 3. Style — branch and full-tree resolution
  * ========================================================================== */
 
-static int bench_style(int scale, bench_result_t *r) {
+static int measure_style(int scale, bench_result_t *r, int global) {
     app_t a;
     long iters = 400L * scale;
     uint64_t t0, ns, sum = 0;
@@ -497,9 +497,8 @@ static int bench_style(int scale, bench_result_t *r) {
 
     t0 = clock_ns();
     for (i = 0; i < iters; i++) {
+        if (global) milotic_set_backdrop(a.ctx, (uint32_t)(i & 1));
         for (k = 0; k < 8; k++) {
-            /* Flip 8 switches per frame: genuine :checked state change, so the
-               subsequent tick performs a full-tree style resolve. */
             uint32_t checked = (uint32_t)(i & 1);
             if (milotic_set_checked(a.ctx, a.switches[k], checked) != MILOTIC_OK) {
                 app_free(&a);
@@ -512,14 +511,22 @@ static int bench_style(int scale, bench_result_t *r) {
     ns = clock_ns() - t0;
     app_free(&a);
 
-    r->name = "style";
-    r->detail = "8 switch flips -> full-tree CSS resolve";
+    r->name = global ? "style-full" : "style";
+    r->detail = global ? "8 switches + backdrop -> full CSS resolve" : "8 switch flips -> branch CSS resolve";
     r->rate_unit = "M/s";
     r->units = 1.0;
     r->iters = iters;
     r->ns = ns;
     r->checksum = sum;
     return 1;
+}
+
+static int bench_style(int scale, bench_result_t *r) {
+    return measure_style(scale, r, 0);
+}
+
+static int bench_style_full(int scale, bench_result_t *r) {
+    return measure_style(scale, r, 1);
 }
 
 /* ============================================================================
@@ -988,6 +995,7 @@ static const bench_entry_t BENCHES[] = {
     { "parse-uiml", bench_parse_uiml },
     { "parse-css", bench_parse_css },
     { "style", bench_style },
+    { "style-full", bench_style_full },
     { "lookup", bench_lookup },
     { "mutation", bench_mutation },
     { "mutation-tree", bench_mutation_tree },

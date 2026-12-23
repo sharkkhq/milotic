@@ -2656,31 +2656,59 @@ region text
         if is_hidden then
             n.style.display = types.DISPLAY_NONE
         end
-        if node_id ~= tree.root and (n.style.backdrop_blur > 0 or n.style.backdrop_sat_q8 ~= 256 or n.style.backdrop_bri_q8 ~= 256) then
-            tree.has_backdrop_blur = 1
-        end
+        if node_id ~= tree.root and uses_backdrop(&n.style) then tree.backdrop_count += 1 end
         return style_layout_differs(&prev, &n.style)
     end
 
-    // Resolve the entire Tree in pre-order (O(1) stack sibling-pointer traversal, handles unlimited siblings)
+    function uses_backdrop(st: *const types.ComputedStyle): bool
+        return st.backdrop_blur > 0 or st.backdrop_sat_q8 ~= 256 or st.backdrop_bri_q8 ~= 256
+    end
+
     export function resolve_tree(tree: *types.Tree, sheet: *const types.Stylesheet, theme: u32, accent: u32)
+        resolve_pass(tree, sheet, theme, accent, false)
+    end
+
+    export function resolve_pending(tree: *types.Tree, sheet: *const types.Stylesheet, theme: u32, accent: u32)
+        resolve_pass(tree, sheet, theme, accent, tree.need_resolve == types.RESOLVE_BRANCHES and tree.theme == theme and tree.accent == accent)
+    end
+
+    function resolve_pass(tree: *types.Tree, sheet: *const types.Stylesheet, theme: u32, accent: u32, partial: bool)
         if (tree as u64) == 0 or (sheet as u64) == 0 or tree.root < 0 then
             return
         end
         tree.theme = theme
         tree.accent = accent
-        tree.has_backdrop_blur = 0
+        local branch: i32 = -1
+        if not partial then
+            tree.backdrop_count = 0
+            branch = tree.root
+        end
 
+        // Walk marked paths in preorder. Inside a changed subtree all descendants
+        // can depend on inherited values or an ancestor selector.
         local cur: i32 = tree.root
         while cur >= 0 do
-            if resolve_node(tree, sheet, cur, theme, accent) then
-                tree.need_relayout = 1
+            local n: *types.Node = types.node_ptr(tree, cur)
+            if branch < 0 and n.style_dirty == types.STYLE_SUBTREE then branch = cur end
+            local descend: bool = branch >= 0 or n.style_dirty == types.STYLE_PATH
+            n.style_dirty = 0
+            if branch >= 0 then
+                if partial then
+                    if cur ~= tree.root and uses_backdrop(&n.style) then tree.backdrop_count -= 1 end
+                    if cur ~= branch then types.mark_dirty(tree, cur) end
+                end
+                if resolve_node(tree, sheet, cur, theme, accent) then
+                    // Reflow may move siblings outside the invalidated branch.
+                    tree.need_relayout = 1
+                    tree.dirty_full = 1
+                end
+                if partial then types.mark_dirty(tree, cur) end
             end
-            local n: *const types.Node = types.node_const(tree, cur)
-            if n.first_child >= 0 then
+            if descend and n.first_child >= 0 then
                 cur = n.first_child
             else
                 while cur >= 0 do
+                    if cur == branch then branch = -1 end
                     if cur == tree.root then
                         cur = -1
                         break
