@@ -17,9 +17,9 @@ uiml_s:     incbin "./app.uiml"
 uiml_e:     byte 0
 css_s:      incbin "./app.css"
 css_e:      byte 0
-sdk_s:      incbin "../../build/sdk_ui.kbc"
+sdk_s:      incbin "../../sdk_ui.kbc"
 sdk_e:
-scr_s:      incbin "../../build/desktop_app.kbc"
+scr_s:      incbin "../../desktop_app.kbc"
 scr_e:
 
 emit spine.rodata

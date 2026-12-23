@@ -84,7 +84,7 @@ xml_escape() {
     printf '%s' "$s"
 }
 
-ROOT_ASM="$(asm_escape "$ROOT")"
+BUILD_DIR="${BUILD_DIR:-build}"
 TITLE_ASM="$(asm_escape "$TITLE")"
 APP_ID_ASM="$(asm_escape "$APP_ID")"
 TITLE_XML="$(xml_escape "$TITLE")"
@@ -105,13 +105,14 @@ else
     IFS=',' read -r -a TARGET_LIST <<< "$TARGETS"
 fi
 
-TMP="$(mktemp -d "${TMPDIR:-/tmp/opencode}/milotic_pack.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/milotic_pack.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 TMP_ASM="$(asm_escape "$TMP")"
 
-# Stage optional Kahlua include symlink
-mkdir -p "$TMP/inc"
-ln -sfn "$(cd "$KAHLUA_DIR" && pwd)/kahlua" "$TMP/inc/kahlua"
+make -C "$ROOT" hydro-host BUILD_DIR="$BUILD_DIR" SAPPHIRE="$SAPPHIRE" \
+    SAPPHIRE_ROOT="$SAPPHIRE_ROOT" KAHLUA_DIR="$(cd "$KAHLUA_DIR" && pwd)"
+[[ "$BUILD_DIR" = /* ]] || BUILD_DIR="$ROOT/$BUILD_DIR"
+GEN_ASM="$(asm_escape "$BUILD_DIR/gen")"
 
 # Precompile stripped KBC1 bytecode for sdk_ui.lua + optional app.lua
 "$KAHLUA_HOST" --check "$ROOT/kahlua/sdk_ui.lua"
@@ -152,7 +153,7 @@ if [[ -n "$ICONS" ]]; then
 fi
 
 cat > "$TMP/app_gen.asm" <<EOF
-import "${ROOT_ASM}/host/app_spine.asm" as spine
+import "${GEN_ASM}/host/app_spine.asm" as spine
 
 org spine.ORG_BASE
 
@@ -206,7 +207,7 @@ for tgt in "${TARGET_LIST[@]}"; do
     else
         out_bin="${OUT_PREFIX}_${tgt}${ext}"
     fi
-    "$SAPPHIRE" build "${extra[@]}" --target "$tgt" -I "$TMP/inc" -I "$SAPPHIRE_ROOT" -o "$out_bin" "$TMP/app_gen.asm"
+    "$SAPPHIRE" build "${extra[@]}" --target "$tgt" -I "$BUILD_DIR/inc" -I "$SAPPHIRE_ROOT" -o "$out_bin" "$TMP/app_gen.asm"
     chmod +x "$out_bin"
     echo "[PACK] Built $tgt -> $out_bin ($(wc -c < "$out_bin") bytes)"
 
