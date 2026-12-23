@@ -372,14 +372,14 @@ region text
         local vptr: *const u8 = ((tree.strings as u64) + (val_off as u64)) as *const u8
         local vlen: u64 = val_len as u64
 
+        if types.bytes_equal(name_ptr, name_len, "id", 2) then
+            p.err = types.assign_id(tree, node_id, vptr, vlen, true, val_off)
+            return p.err == types.OK
+        end
+
         // Strict attribute allowlist for replaced <viewport-3d> leaf element
         if n.tag == types.Tag.Viewport3D then
-            if types.bytes_equal(name_ptr, name_len, "id", 2) then
-                n.id.off = val_off
-                n.id.len = val_len
-                if val_len > 0 then n.id_hash = types.hash_bytes(vptr, vlen) end
-                return true
-            elseif types.bytes_equal(name_ptr, name_len, "class", 5) then
+            if types.bytes_equal(name_ptr, name_len, "class", 5) then
                 local cerr: u32 = types.set_class(tree, node_id, vptr, vlen)
                 if cerr ~= types.OK then p.err = cerr; return false end
                 return true
@@ -463,14 +463,7 @@ region text
             return false
         end
 
-        if types.bytes_equal(name_ptr, name_len, "id", 2) then
-            n.id.off = val_off
-            n.id.len = val_len
-            if val_len > 0 then
-                n.id_hash = types.hash_bytes(vptr, vlen)
-            end
-            return true
-        elseif types.bytes_equal(name_ptr, name_len, "class", 5) then
+        if types.bytes_equal(name_ptr, name_len, "class", 5) then
             local cerr: u32 = types.set_class(tree, node_id, vptr, vlen)
             if cerr ~= types.OK then
                 p.err = cerr
@@ -710,6 +703,8 @@ region text
                 return -1, false
             end
 
+            local attr_line: u32 = p.line
+            local attr_col: u32 = p.col
             local a_start, a_len = parse_ident(p)
             if a_len == 0 then
                 p.err = types.ERR_SYNTAX
@@ -742,6 +737,9 @@ region text
                 return -1, false
             end
             if not apply_attr(p, node_id, a_ptr, a_len, val_off, val_len) then
+                p.line = attr_line
+                p.col = attr_col
+                p.pos = a_start
                 return -1, false
             end
         end
@@ -845,6 +843,7 @@ region text
         end
 
         // Reset tree contents while preserving arenas & configuration
+        types.reset_ids(tree)
         tree.node_count = 0
         tree.str_used = 0
         tree.root = -1
@@ -948,10 +947,12 @@ region text
             tree.node_count = 0
             tree.str_used = 0
             tree.free_head = -1
+            types.reset_ids(tree)
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
                 out_diag.line = p.line
                 out_diag.column = p.col
+                out_diag.detail = p.pos as u32
             end
             return p.err
         end
@@ -1051,10 +1052,12 @@ region text
             tree.node_count = 0
             tree.str_used = 0
             tree.free_head = -1
+            types.reset_ids(tree)
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
                 out_diag.line = p.line
                 out_diag.column = p.col
+                out_diag.detail = p.pos as u32
             end
             return p.err
         end

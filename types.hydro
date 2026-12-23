@@ -91,6 +91,7 @@ export const ERR_CSS_MAX_RULES: u32       = 22
 export const ERR_CSS_MAX_DECLS: u32       = 23
 export const ERR_CSS_MAX_TOKENS: u32      = 24
 export const ERR_NOT_FOUND: u32           = 25
+export const ERR_DUPLICATE_ID: u32        = 26
 
 // ============================================================================
 // Spec 15 §3 Finite UIML Tag Set (25 Tags Total)
@@ -1441,6 +1442,9 @@ export struct Tree
     stripe_count:           u32
     stripes:                [32]StripeSpec
     drag_offset_y:          i32
+    // One-based node links; zero terminates a bucket chain.
+    id_heads:               [4096]u16
+    id_next:                [4096]u16
     sweep_count:            u32
     sweeps:                 [64]SweepSpec
 end
@@ -1524,6 +1528,7 @@ region text
         tree.nodes = nodes
         tree.node_cap = cap
         tree.node_count = 0
+        reset_ids(tree)
         tree.strings = strings
         tree.str_cap = str_cap
         tree.str_used = 0
@@ -2662,6 +2667,7 @@ region text
             end
 
             // Push onto node freelist
+            unlink_id(tree, cur)
             ch.tag = Tag.None
             ch.id_hash = 0
             ch.id.off = 0
@@ -2992,44 +2998,78 @@ region text
         mark_dirty(tree, node_id)
     end
 
+    export function reset_ids(tree: *Tree)
+        for i in 0 ..< tree.node_cap do
+            tree.id_heads[i as u64] = 0
+        end
+    end
+
+    function unlink_id(tree: *Tree, node_id: i32)
+        local n: *Node = node_ptr(tree, node_id)
+        if n.id.len == 0 then return end
+        local link: *u16 = &tree.id_heads[(n.id_hash % tree.node_cap) as u64]
+        while link[0] ~= 0 do
+            local cur: i32 = (link[0] as i32) - 1
+            if cur == node_id then
+                link[0] = tree.id_next[cur as u64]
+                return
+            end
+            link = &tree.id_next[cur as u64]
+        end
+    end
+
     export function find_by_id(tree: *const Tree, id_ptr: *const u8, id_len: u64): i32
         if id_len == 0 then
             return -1
         end
+        if tree.node_count == 0 then return -1 end
         local target_hash: u32 = hash_bytes(id_ptr, id_len)
-        local cnt: u32 = tree.node_count
-        for i in 0 ..< cnt do
-            local n: *const Node = node_const(tree, i as i32)
-            if n.tag ~= Tag.None and n.id_hash == target_hash and n.id.len == (id_len as u32) then
-                if span_equal(tree, &n.id, id_ptr, id_len) then
-                    return i as i32
-                end
+        local link: u16 = tree.id_heads[(target_hash % tree.node_cap) as u64]
+        while link ~= 0 do
+            local i: i32 = (link as i32) - 1
+            local n: *const Node = node_const(tree, i)
+            if n.id_hash == target_hash and span_equal(tree, &n.id, id_ptr, id_len) then
+                return i
             end
+            link = tree.id_next[i as u64]
         end
         return -1
     end
 
-    export function set_id(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+    // Parsed IDs already reside in the string arena. Runtime callers copy only after validation.
+    export function assign_id(tree: *Tree, node_id: i32, ptr: *const u8, len: u64, parsed: bool, offset: u32): u32
         if node_id < 0 or (node_id as u32) >= tree.node_count then
             return ERR_NOT_FOUND
         end
         local n: *Node = node_ptr(tree, node_id)
-        if len == 0 then
-            n.id.off = 0
-            n.id.len = 0
-            n.id_hash = 0
-            tree.need_resolve = 1
-            return OK
+        if n.tag == Tag.None then return ERR_NOT_FOUND end
+        if len == 0 and n.id.len == 0 then return OK end
+        if len > (tree.str_cap as u64) then return ERR_OUT_OF_STRINGS end
+        local owner: i32 = find_by_id(tree, ptr, len)
+        if owner == node_id then return OK end
+        if owner >= 0 then return ERR_DUPLICATE_ID end
+        local off: u32 = offset
+        if not parsed and len > 0 then
+            local copied, ok = arena_push_str(tree, ptr, len)
+            if not ok then return ERR_OUT_OF_STRINGS end
+            off = copied
         end
-        local off, ok = arena_push_str(tree, ptr, len)
-        if not ok then
-            return ERR_OUT_OF_STRINGS
-        end
+        unlink_id(tree, node_id)
         n.id.off = off
         n.id.len = len as u32
-        n.id_hash = hash_bytes(ptr, len)
+        n.id_hash = 0
+        if len > 0 then
+            n.id_hash = hash_bytes(ptr, len)
+            local bucket: u64 = (n.id_hash % tree.node_cap) as u64
+            tree.id_next[node_id as u64] = tree.id_heads[bucket]
+            tree.id_heads[bucket] = (node_id + 1) as u16
+        end
         tree.need_resolve = 1
         return OK
+    end
+
+    export function set_id(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32
+        return assign_id(tree, node_id, ptr, len, false, 0)
     end
 
     export function set_text_changed(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): (u32, bool)

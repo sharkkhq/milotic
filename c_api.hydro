@@ -1098,10 +1098,8 @@ region text
 
     export function milotic_set_id(ctx: *MiloticCtx, node_id: i32, id_ptr: *const u8, id_len: u64): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
-        local slen: u64 = resolve_len_or_cstr(id_ptr, id_len)
-        local rc: u32 = types.set_id(&ctx.tree, node_id, id_ptr, slen)
-        if rc == types.OK then ctx.tree.need_resolve = 1 end
-        return rc
+        if (id_ptr as u64) == 0 and id_len ~= 0 then return types.ERR_INVALID_ARG end
+        return types.set_id(&ctx.tree, node_id, id_ptr, resolve_len_or_cstr(id_ptr, id_len))
     end
 
     export function milotic_set_text(ctx: *MiloticCtx, node_id: i32, ptr: *const u8, len: u64): u32

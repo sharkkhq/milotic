@@ -56,7 +56,7 @@ Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNO
 
 | Attribute | Values & Behavior |
 | :--- | :--- |
-| `id` | Unique element identifier (FNV-1a hashed for `find_by_id` and `#id` CSS matching) |
+| `id` | Optional, case-sensitive document identifier. A duplicate reports `MILOTIC_ERR_DUPLICATE_ID` at the second attribute. A failed `milotic_set_id` preserves the old ID; clearing it or removing the node releases the name. |
 | `class` | Space-separated list of up to `8` CSS class names (`ERR_MAX_CLASSES` if exceeded) |
 | `disabled` | `"true"` sets `:disabled` state |
 | `slot` | `"start"` \| `"center"` \| `"end"` (HeaderBar child placement) |

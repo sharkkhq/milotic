@@ -98,6 +98,142 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(milotic_append_css(ctx, APP_CSS, 0, &diag) == MILOTIC_OK, "append app CSS");
     CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, &diag) == MILOTIC_OK, "load UIML");
 
+    /* Duplicate IDs: parse refusal, runtime rename preservation & ID release/reuse */
+    milotic_diagnostic_t dup_diag = {0};
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"dup-id\"/><box id=\"dup-id\"/></window>", 0, &dup_diag) == MILOTIC_ERR_DUPLICATE_ID,
+          "reject duplicate id on parse with MILOTIC_ERR_DUPLICATE_ID");
+    CHECK(dup_diag.error_code == MILOTIC_ERR_DUPLICATE_ID && dup_diag.line == 1 &&
+          dup_diag.column == 32 && dup_diag.byte_off == 31, "identify second id attribute");
+    CHECK(milotic_add_node(ctx, -1, MILOTIC_TAG_WINDOW) == 0, "build directly after parse failure");
+    CHECK(milotic_find(ctx, "dup-id", 0) < 0,
+          "failed duplicate-id parse leaves no partial id indexed");
+    CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, &diag) == MILOTIC_OK,
+          "reload UIML after duplicate-id rejection");
+
+    int32_t lbl_id = milotic_find(ctx, "lbl-title", 0);
+    int32_t btn_id = milotic_find(ctx, "btn-save", 0);
+    CHECK(lbl_id >= 0 && btn_id >= 0 && lbl_id != btn_id, "find nodes for runtime rename");
+
+    /* Renaming onto an existing id fails without clobbering the node or its value */
+    CHECK(milotic_set_id(ctx, lbl_id, "btn-save", 0) == MILOTIC_ERR_DUPLICATE_ID,
+          "reject duplicate id on runtime rename");
+    CHECK(milotic_find(ctx, "btn-save", 0) == btn_id && milotic_find(ctx, "lbl-title", 0) == lbl_id,
+          "duplicate runtime rename preserves existing owner and old id");
+    uint32_t tlen = 0;
+    const char *txt = milotic_get_text(ctx, lbl_id, &tlen);
+    CHECK(txt != NULL && tlen == 19 && memcmp(txt, "OS-Agnostic Milotic", 19) == 0,
+          "duplicate runtime rename preserves old text value");
+
+    /* Renaming to a fresh id updates lookup and preserves the old value */
+    int32_t sf_id = milotic_find(ctx, "sf-query", 0);
+    CHECK(sf_id >= 0, "find #sf-query for runtime rename");
+    CHECK(milotic_set_text_value(ctx, sf_id, "keep-me", 0) == MILOTIC_OK, "seed #sf-query value");
+    CHECK(milotic_set_id(ctx, sf_id, "sf-renamed", 0) == MILOTIC_OK, "runtime rename to fresh id");
+    CHECK(milotic_find(ctx, "sf-query", 0) < 0 && milotic_find(ctx, "sf-renamed", 0) == sf_id,
+          "runtime rename updates id lookup");
+    uint32_t vlen = 0;
+    const char *vptr = milotic_get_text_value(ctx, sf_id, &vlen);
+    CHECK(vptr != NULL && vlen == 7 && memcmp(vptr, "keep-me", 7) == 0,
+          "runtime rename preserves old value");
+
+    /* Released ids (rename and clear_children) can be reused */
+    int32_t list_id = milotic_find(ctx, "dyn-list", 0);
+    CHECK(list_id >= 0, "find #dyn-list for ID release/reuse");
+    CHECK(milotic_clear_children(ctx, list_id) == MILOTIC_OK, "clear #dyn-list before dynamic ids");
+    int32_t row_a = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
+    CHECK(row_a >= 0 && milotic_set_id(ctx, row_a, "recycled-id", 0) == MILOTIC_OK,
+          "assign id to dynamic row");
+    CHECK(milotic_find(ctx, "recycled-id", 0) == row_a, "dynamic id resolves");
+    CHECK(milotic_set_id(ctx, row_a, "recycled-id-2", 0) == MILOTIC_OK, "rename dynamic id");
+    int32_t row_b = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
+    CHECK(row_b >= 0 && milotic_set_id(ctx, row_b, "recycled-id", 0) == MILOTIC_OK,
+          "reuse id released by rename");
+    CHECK(milotic_find(ctx, "recycled-id", 0) == row_b, "reused renamed id resolves");
+
+    int32_t row_c = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
+    CHECK(row_c >= 0 && milotic_set_id(ctx, row_c, "sf-query", 0) == MILOTIC_OK,
+          "reuse original id released by runtime rename");
+    CHECK(milotic_find(ctx, "sf-query", 0) == row_c, "reused old id resolves");
+
+    CHECK(milotic_clear_children(ctx, list_id) == MILOTIC_OK, "clear dynamic rows to release ids");
+    CHECK(milotic_find(ctx, "recycled-id", 0) < 0 && milotic_find(ctx, "recycled-id-2", 0) < 0 &&
+          milotic_find(ctx, "sf-query", 0) < 0,
+          "cleared subtree ids no longer resolve");
+    int32_t row_d = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
+    CHECK(row_d >= 0 && milotic_set_id(ctx, row_d, "recycled-id", 0) == MILOTIC_OK,
+          "reuse id released by clear_children");
+    CHECK(milotic_find(ctx, "recycled-id", 0) == row_d, "reused cleared id resolves");
+
+    /* Self-rename is idempotent; rename round-trip releases and reclaims ids */
+    CHECK(milotic_set_id(ctx, lbl_id, "lbl-title", 0) == MILOTIC_OK,
+          "self-rename is idempotent OK");
+    CHECK(milotic_find(ctx, "lbl-title", 0) == lbl_id, "self-rename keeps lookup");
+    CHECK(milotic_set_id(ctx, row_d, "row-temp", 0) == MILOTIC_OK, "rename dynamic row to temp id");
+    CHECK(milotic_find(ctx, "recycled-id", 0) < 0 && milotic_find(ctx, "row-temp", 0) == row_d,
+          "rename releases old id and indexes new id");
+    CHECK(milotic_set_id(ctx, row_d, "recycled-id", 0) == MILOTIC_OK, "rename dynamic row back");
+    CHECK(milotic_find(ctx, "row-temp", 0) < 0 && milotic_find(ctx, "recycled-id", 0) == row_d,
+          "rename back reclaims original id and drops temp id");
+
+    /* Empty / NULL id clears identity and frees the old id */
+    CHECK(milotic_set_id(ctx, row_d, "", 0) == MILOTIC_OK, "empty id clears node identity");
+    CHECK(milotic_find(ctx, "recycled-id", 0) < 0, "cleared id no longer resolves");
+    CHECK(milotic_set_id(ctx, row_d, "recycled-id", 0) == MILOTIC_OK, "reassign id after clear");
+    CHECK(milotic_set_id(ctx, row_d, NULL, 1) == MILOTIC_ERR_INVALID_ARG &&
+          milotic_find(ctx, "recycled-id", 0) == row_d, "invalid pointer does not clear identity");
+    CHECK(milotic_set_id(ctx, row_d, NULL, 0) == MILOTIC_OK, "NULL/0 id clears node identity");
+    CHECK(milotic_find(ctx, "recycled-id", 0) < 0, "NULL-cleared id no longer resolves");
+
+    /* Invalid node ids and empty lookups are rejected cleanly */
+    CHECK(milotic_set_id(ctx, -1, "ghost-id", 0) == MILOTIC_ERR_NOT_FOUND,
+          "set_id(-1) rejected with ERR_NOT_FOUND");
+    CHECK(milotic_set_id(ctx, 999999, "ghost-id", 0) == MILOTIC_ERR_NOT_FOUND,
+          "set_id(out-of-range) rejected with ERR_NOT_FOUND");
+    CHECK(milotic_find(ctx, "ghost-id", 0) < 0, "rejected set_id leaves no index entry");
+    CHECK(milotic_find(ctx, "", 0) < 0 && milotic_find(ctx, NULL, 0) < 0,
+          "empty and NULL lookups return not found");
+
+    /* Duplicate-id rejection applies to dynamically added nodes too */
+    int32_t row_e = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
+    CHECK(row_e >= 0, "add dynamic row for duplicate-id attempt");
+    CHECK(milotic_set_id(ctx, row_e, "btn-save", 0) == MILOTIC_ERR_DUPLICATE_ID,
+          "reject duplicate id assigned to dynamic node");
+    CHECK(milotic_find(ctx, "btn-save", 0) == btn_id, "dynamic duplicate leaves existing owner intact");
+
+    /* clear_children releases ids across the entire subtree, not just direct children */
+    CHECK(milotic_set_id(ctx, row_e, "parent-row", 0) == MILOTIC_OK, "id on dynamic parent row");
+    int32_t row_f = milotic_add_node(ctx, row_e, MILOTIC_TAG_LABEL);
+    CHECK(row_f >= 0 && milotic_set_id(ctx, row_f, "child-row", 0) == MILOTIC_OK,
+          "id on nested dynamic row");
+    int32_t row_g = milotic_add_node(ctx, row_f, MILOTIC_TAG_LABEL);
+    CHECK(row_g >= 0 && milotic_set_id(ctx, row_g, "grandchild-row", 0) == MILOTIC_OK,
+          "id on grandchild dynamic row");
+    CHECK(milotic_find(ctx, "parent-row", 0) == row_e &&
+          milotic_find(ctx, "child-row", 0) == row_f &&
+          milotic_find(ctx, "grandchild-row", 0) == row_g,
+          "nested dynamic ids resolve");
+    CHECK(milotic_clear_children(ctx, list_id) == MILOTIC_OK, "clear nested dynamic subtree");
+    CHECK(milotic_find(ctx, "parent-row", 0) < 0 && milotic_find(ctx, "child-row", 0) < 0 &&
+          milotic_find(ctx, "grandchild-row", 0) < 0,
+          "nested cleared subtree ids all released");
+    int32_t row_h = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
+    CHECK(row_h >= 0 && milotic_set_id(ctx, row_h, "grandchild-row", 0) == MILOTIC_OK,
+          "reuse id released by nested clear_children");
+    CHECK(milotic_find(ctx, "grandchild-row", 0) == row_h, "reused nested id resolves");
+
+    /* Duplicate attr vs duplicate id validation, incl. <viewport-3d> id path */
+    milotic_diagnostic_t id_diag = {0};
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"vpdup\"/><viewport-3d id=\"vpdup\"/></window>", 0, &id_diag) == MILOTIC_ERR_DUPLICATE_ID,
+          "reject duplicate id across <viewport-3d> and <box>");
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"a\" id=\"b\"/></window>", 0, &id_diag) == MILOTIC_ERR_DUPLICATE_ATTR,
+          "duplicate id attribute rejected as MILOTIC_ERR_DUPLICATE_ATTR");
+    CHECK(milotic_load_uiml(ctx, "<window><viewport-3d id=\"vp-ok\" viewport-id=\"3\"/><label id=\"lbl-next\">x</label></window>", 0, &id_diag) == MILOTIC_OK,
+          "unique ids on <viewport-3d> and siblings parse");
+    CHECK(milotic_find(ctx, "vp-ok", 0) >= 0 && milotic_find(ctx, "lbl-next", 0) >= 0,
+          "<viewport-3d> id indexed via shared id path");
+    CHECK(milotic_find(ctx, "btn-save", 0) < 0 && milotic_find(ctx, "grandchild-row", 0) < 0,
+          "UIML reload clears prior id index");
+
     /* Strict refusal checks */
     CHECK(milotic_load_uiml(ctx, "<window><marquee>no</marquee></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
           "reject forbidden tag <marquee>");

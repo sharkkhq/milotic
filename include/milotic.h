@@ -58,7 +58,8 @@ enum {
     MILOTIC_ERR_CSS_MAX_RULES  = 22,
     MILOTIC_ERR_CSS_MAX_DECLS  = 23,
     MILOTIC_ERR_CSS_MAX_TOKENS = 24,
-    MILOTIC_ERR_NOT_FOUND      = 25
+    MILOTIC_ERR_NOT_FOUND      = 25,
+    MILOTIC_ERR_DUPLICATE_ID   = 26
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */
