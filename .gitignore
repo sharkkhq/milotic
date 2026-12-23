@@ -4,27 +4,3 @@ build/
 *.so
 *.ppm
 *.png
-
-# Hydro-generated portable .asm artifacts (rebuilt automatically via `make` / `make hydro`)
-/types.asm
-/render_sink.asm
-/uiml.asm
-/css.asm
-/layout.asm
-/desktop_preview.asm
-/render.asm
-/milotic.asm
-/c_api.asm
-/bifrost/renderer.asm
-/bifrost/session.asm
-/media/media.asm
-/script/bridge_core.asm
-/kahlua/bridge.asm
-/kahlua/c_kahlua_api.asm
-/chai/bridge.asm
-/chai/c_chai_api.asm
-/espresso/bridge.asm
-/espresso/c_espresso_api.asm
-/host/desktop.asm
-/host/sys_fonts.asm
-/tests/bifrost_milotic_rt.asm

@@ -28,4 +28,4 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 
 Pass a `milotic_diagnostic_t` to `milotic_load_uiml`. On failure report `error_code`, `line`, `column` and `byte_off`. On success, check important IDs with `milotic_find` and exercise the interaction: `apply_attr` in `uiml.hydro` can ignore unknown attributes.
 
-Use `docs/uiml-and-css.md` sections 2-3 for the grammar and widget reference. Check actual tag spellings and text support in `types.hydro` (`lookup_tag`, `is_text_leaf_tag`). For parser changes, cover both accepted markup and the corresponding failure in `tests/c_api_test.c`; run `make test`. Edit Hydro sources, not their generated `.asm` siblings.
+Use `docs/uiml-and-css.md` sections 2-3 for the grammar and widget reference. Check actual tag spellings and text support in `types.hydro` (`lookup_tag`, `is_text_leaf_tag`). For parser changes, cover both accepted markup and the corresponding failure in `tests/c_api_test.c`; run `make test`. Edit Hydro sources, not the generated `.asm` files in `build/gen/`.
