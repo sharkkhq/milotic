@@ -16,7 +16,7 @@
 #include <string.h>
 
 #include "milotic_chai.h"
-#include "dynamic_inputs.h"
+#include "dynamic_widgets.h"
 
 static int g_pass = 0;
 static int g_fail = 0;
@@ -434,11 +434,42 @@ static void test_dynamic_input_ui_add(void) {
     report_suite("C4. Dynamic ui_add input Tag Mapping, Type Validation & Non-Input Isolation");
 }
 
+static void test_dynamic_semantic_tags_ui_add(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "tag alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "tag init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(load_semantic_tag_fixture(ui), "tag fixture");
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_chai_eval(ctx,
+        "assert ui_add('tag-list', {'tag': 'main', 'id': 'tag-main'}) is not None\n"
+        "assert ui_add('tag-list', {'tag': 'nav', 'id': 'tag-nav'}) is not None\n"
+        "assert ui_add('tag-list', {'tag': 'section', 'id': 'tag-section'}) is not None\n"
+        "assert ui_add('tag-list', {'tag': 'aside', 'id': 'tag-aside'}) is not None\n"
+        "assert ui_add('tag-list', {'tag': 'footer', 'id': 'tag-footer'}) is not None\n"
+        "assert ui_add('tag-list', 'nav', 'tag-nav-pos') is not None\n"
+        "assert ui_add('tag-section', {'tag': 'label', 'id': 'tag-inner', 'text': 'Inner'}) is not None\n"
+        "assert ui_add('tag-list', {'tag': 'mains', 'id': 'tag-bad1'}) is None\n"
+        "assert ui_add('tag-list', 'foot', 'tag-bad2') is None\n",
+        0, 0) == MILOTIC_CHAI_OK, "chai dynamic semantic tag ui_add variants");
+
+    CHECK(semantic_tag_nodes_match(ui), "semantic tags map to distinct native tags and match own selectors");
+
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C5. Dynamic ui_add Semantic Container Tags (main/nav/section/aside/footer) & Near-Miss Rejection");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
     test_duplicate_id_rejection();
     test_dynamic_input_ui_add();
+    test_dynamic_semantic_tags_ui_add();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

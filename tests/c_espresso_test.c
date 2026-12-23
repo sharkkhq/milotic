@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "milotic_espresso.h"
-#include "dynamic_inputs.h"
+#include "dynamic_widgets.h"
 
 static int g_pass = 0, g_fail = 0;
 
@@ -307,11 +307,42 @@ static void test_dynamic_input_ui_add(void) {
     g_pass++;
 }
 
+static void test_dynamic_semantic_tags_ui_add(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "tag alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "tag init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(load_semantic_tag_fixture(ui), "tag fixture");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_espresso_eval(ectx,
+        "if (ui_add('tag-list', { tag: 'main', id: 'tag-main' }) === null) throw new Error('main rejected');\n"
+        "if (ui_add('tag-list', { tag: 'nav', id: 'tag-nav' }) === null) throw new Error('nav rejected');\n"
+        "if (ui_add('tag-list', { tag: 'section', id: 'tag-section' }) === null) throw new Error('section rejected');\n"
+        "if (ui_add('tag-list', { tag: 'aside', id: 'tag-aside' }) === null) throw new Error('aside rejected');\n"
+        "if (ui_add('tag-list', { tag: 'footer', id: 'tag-footer' }) === null) throw new Error('footer rejected');\n"
+        "if (ui_add('tag-list', 'nav', 'tag-nav-pos') === null) throw new Error('positional nav rejected');\n"
+        "if (ui_add('tag-section', { tag: 'label', id: 'tag-inner', text: 'Inner' }) === null) throw new Error('nested label rejected');\n"
+        "if (ui_add('tag-list', { tag: 'mains', id: 'tag-bad1' }) !== null) throw new Error('near-miss mains accepted');\n"
+        "if (ui_add('tag-list', 'foot', 'tag-bad2') !== null) throw new Error('near-miss foot accepted');\n",
+        0, 0) == MILOTIC_ESPRESSO_OK, "espresso dynamic semantic tag ui_add variants");
+
+    CHECK(semantic_tag_nodes_match(ui), "semantic tags map to distinct native tags and match own selectors");
+
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E5. Dynamic ui_add Semantic Container Tags (main/nav/section/aside/footer) & Near-Miss Rejection\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
     test_duplicate_id_rejection();
     test_dynamic_input_ui_add();
+    test_dynamic_semantic_tags_ui_add();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

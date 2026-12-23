@@ -34,7 +34,9 @@ function on_save(id) {
 }
 ```
 
-For dynamic inputs, pass `tag` = `input` and optional `type` = `text` (default), `search`, `checkbox`, `radio` or `number` in the `ui_add` object, dict or table. Invalid types insert nothing. In C, `milotic_lookup_tag` and `milotic_input_tag` take exact byte lengths and return a native tag or zero.
+For dynamic inputs, pass `tag` = `input` and optional `type` = `text` (default), `search`, `checkbox`, `radio` or `number` in the `ui_add` object, dict or table. Invalid types insert nothing. In the core C API (`milotic.h`), `milotic_lookup_tag` and `milotic_input_tag` take exact byte lengths and return a native tag or zero.
+
+For semantic layout containers, pass `tag` = `main`, `nav`, `section`, `aside` or `footer`. These are distinct native tags, not aliases of `box`: each resolves through the same shared tag table used by UIML and CSS, so `ui_add` (spec/positional) creates the node and only the matching tag selector applies. Unknown or near-miss names (e.g. `mains`, `foot`) insert nothing and return the same rejection sentinel as any failed `ui_add`.
 
 For dynamic nodes, pass independent `on_click`, `on_input`, `on_submit` and other `on_*` properties to `ui_add`. Change one callback with `ui_set_handler(id, "input", "edited")`; the event can also be spelled `on-input` or `on_input`.
 

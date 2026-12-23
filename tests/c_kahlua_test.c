@@ -16,7 +16,7 @@
 #include <string.h>
 
 #include "milotic_kahlua.h"
-#include "dynamic_inputs.h"
+#include "dynamic_widgets.h"
 
 static int g_pass = 0;
 static int g_fail = 0;
@@ -389,12 +389,41 @@ static void test_dynamic_input_ui_add(void) {
     report_suite("K5. Dynamic ui_add input Tag Mapping, Type Validation & Non-Input Isolation");
 }
 
+static void test_dynamic_semantic_tags_ui_add(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "tag alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "tag init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(load_semantic_tag_fixture(ui), "tag fixture");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "assert(ui_add('tag-list', { tag = 'main', id = 'tag-main' }) ~= nil)\n"
+        "assert(ui_add('tag-list', { tag = 'nav', id = 'tag-nav' }) ~= nil)\n"
+        "assert(ui_add('tag-list', { tag = 'section', id = 'tag-section' }) ~= nil)\n"
+        "assert(ui_add('tag-list', { tag = 'aside', id = 'tag-aside' }) ~= nil)\n"
+        "assert(ui_add('tag-list', { tag = 'footer', id = 'tag-footer' }) ~= nil)\n"
+        "assert(ui_add('tag-list', 'nav', 'tag-nav-pos') ~= nil)\n"
+        "assert(ui_add('tag-section', { tag = 'label', id = 'tag-inner', text = 'Inner' }) ~= nil)\n"
+        "assert(ui_add('tag-list', { tag = 'mains', id = 'tag-bad1' }) == nil)\n"
+        "assert(ui_add('tag-list', 'foot', 'tag-bad2') == nil)\n",
+        0, 0) == MILOTIC_KAHLUA_OK, "kahlua dynamic semantic tag ui_add variants");
+
+    CHECK(semantic_tag_nodes_match(ui), "semantic tags map to distinct native tags and match own selectors");
+
+    free(arena);
+    report_suite("K6. Dynamic ui_add Semantic Container Tags (main/nav/section/aside/footer) & Near-Miss Rejection");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
     test_kbc1_zero_copy_seed_gc_limits_and_parity();
     test_duplicate_id_rejection();
     test_dynamic_input_ui_add();
+    test_dynamic_semantic_tags_ui_add();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }
