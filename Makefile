@@ -116,7 +116,7 @@ EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
 ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check test test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check test bench test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
 
 DEPS_DIR := $(BUILD_DIR)/deps/gen
 HYDRO_DEP = -MF $(DEPS_DIR)/$(subst /,_,$*).d -MT $@
@@ -246,6 +246,13 @@ test-kahlua: $(KLIB_A) $(KLIB_SO)
 	$(abspath $(BUILD_DIR))/c_kahlua_test_static
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_kahlua_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic_kahlua -o $(BUILD_DIR)/c_kahlua_test_shared
 	$(abspath $(BUILD_DIR))/c_kahlua_test_shared
+
+# ---- Core C Benchmark Suite (repeatable; scale iterations with BENCH_SCALE=N) ----
+BENCH_SCALE ?=
+
+bench: $(LIB_A)
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/bench.c $(LIB_A) -o $(BUILD_DIR)/bench
+	$(abspath $(BUILD_DIR))/bench $(BENCH_SCALE)
 
 example: $(LIB_A)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/render_ppm.c $(LIB_A) -o $(BUILD_DIR)/render_ppm

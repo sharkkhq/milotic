@@ -49,6 +49,7 @@ Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hyd
 ```sh
 # 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
 make
+make bench  # Core workloads; BENCH_SCALE=3 repeats more iterations, BENCH_ONLY=input filters by substring
 
 # 2. Optional Bifrost Ergo GPU/SIMD renderer & Media/Compression/SPK/TEX1/MEX1 libraries
 make bifrost-all test-bifrost
