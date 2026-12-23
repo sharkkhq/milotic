@@ -453,6 +453,7 @@ static void test_ui_state_and_bind_text(void) {
         "if (ui_state_get('count') !== null) throw new Error('unset');\n"
         "if (ui_state_get('other') !== 'keep') throw new Error('other kept');\n"
         "ui_state_set('other', false);\n"
+        "if (ui_state_set('other', 2147483648)) throw new Error('overflow');\n"
         "if (ui_state_get('other') !== false) throw new Error('false');\n", 0, 0) == MILOTIC_ESPRESSO_OK,
         "espresso ui_state bool/independent/unset");
 

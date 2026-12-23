@@ -3,7 +3,6 @@
 
 
 _milotic_reactors = {}
-_milotic_next_token = [1]
 
 
 def milotic_react(token):
@@ -14,6 +13,20 @@ def milotic_react(token):
         ui_state_set(entry[1], entry[2]())
     else:
         entry[2]()
+
+
+def _milotic_observe(output, deps, fn, computed):
+    if not isinstance(deps, str) or not callable(fn):
+        return False
+    if computed and (not isinstance(output, str) or output == ""):
+        return False
+    token = ui_observe(output, deps)
+    if not isinstance(token, int) or token <= 0:
+        return False
+    if token == 1:
+        _milotic_reactors.clear()
+    _milotic_reactors[token] = (computed, output, fn)
+    return True
 
 
 class _Widget:
@@ -28,11 +41,11 @@ class _Widget:
         ui_set_value(self._id, v)
         return self
 
-    def checked(self, b):
+    def checked(self, b=False):
         ui_set_checked(self._id, bool(b))
         return self
 
-    def disabled(self, b):
+    def disabled(self, b=False):
         ui_set_disabled(self._id, bool(b))
         return self
 
@@ -48,7 +61,7 @@ class _Widget:
         ui_remove_class(self._id, c)
         return self
 
-    def set_class(self, c, b):
+    def set_class(self, c, b=False):
         ui_set_class(self._id, c, bool(b))
         return self
 
@@ -110,26 +123,10 @@ class _Ui:
         return ui_get_viewport_rect(id)
 
     def computed(self, name, deps, fn):
-        if not isinstance(name, str) or name == "":
-            return False
-        if not isinstance(deps, str) or not callable(fn):
-            return False
-        token = _milotic_next_token[0]
-        _milotic_next_token[0] = token + 1
-        if not ui_observe(name, deps, token):
-            return False
-        _milotic_reactors[token] = (True, name, fn)
-        return True
+        return _milotic_observe(name, deps, fn, True)
 
     def watch(self, deps, fn):
-        if not isinstance(deps, str) or not callable(fn):
-            return False
-        token = _milotic_next_token[0]
-        _milotic_next_token[0] = token + 1
-        if not ui_observe("", deps, token):
-            return False
-        _milotic_reactors[token] = (False, "", fn)
-        return True
+        return _milotic_observe("", deps, fn, False)
 
 
 class _App:

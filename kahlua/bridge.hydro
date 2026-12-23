@@ -2653,9 +2653,9 @@ region text
             return push_nil_result(vm_ptr, nargs), true
 
         when NAT_UI_STATE_SET then
-            if nargs < 1 then return 0, true end
+            if nargs < 1 then return push_bool_result(vm_ptr, nargs, 0), true end
             local np, nl = extract_str(arg_slot_ptr(vm_ptr, nargs, 0))
-            if (np as u64) == 0 or nl == 0 then return 0, true end
+            if (np as u64) == 0 or nl == 0 then return push_bool_result(vm_ptr, nargs, 0), true end
             local sv: signals.Value = { ..0 }
             local ok_val: bool = true
             if nargs < 2 then
@@ -2669,11 +2669,21 @@ region text
                     sv.kind = 1
                     if klua.kahlua_val_as_bool(a1) then sv.number = 1 else sv.number = 0 end
                 elseif tag == (klua.KAHLUA_TAG_INT as u32) then
-                    sv.kind = 2
-                    sv.number = klua.kahlua_val_as_int(a1) as i32
+                    local iv, ok_i = signals.checked_int(klua.kahlua_val_as_int(a1))
+                    if ok_i then
+                        sv.kind = 2
+                        sv.number = iv
+                    else
+                        ok_val = false
+                    end
                 elseif tag == (klua.KAHLUA_TAG_FLOAT as u32) then
-                    sv.kind = 2
-                    sv.number = krt.rt_f64_to_i64(klua.kahlua_val_as_float(a1)) as i32
+                    local iv, ok_i = signals.checked_int(krt.rt_f64_to_i64(klua.kahlua_val_as_float(a1)))
+                    if ok_i then
+                        sv.kind = 2
+                        sv.number = iv
+                    else
+                        ok_val = false
+                    end
                 elseif tag == (klua.KAHLUA_TAG_STR as u32) then
                     local sp, sl = klua.kahlua_val_as_str(a1)
                     if (sp as u64) == 0 then
@@ -2697,24 +2707,20 @@ region text
             return push_bool_result(vm_ptr, nargs, 0), true
 
         when NAT_UI_OBSERVE then
-            if nargs < 3 then return push_bool_result(vm_ptr, nargs, 0), true end
+            if nargs < 2 then return push_int_result(vm_ptr, nargs, 0), true end
             local a0: *const u8 = arg_slot_ptr(vm_ptr, nargs, 0)
             local a1: *const u8 = arg_slot_ptr(vm_ptr, nargs, 1)
             if klua.kahlua_val_tag(a0) ~= (klua.KAHLUA_TAG_STR as u32) or klua.kahlua_val_tag(a1) ~= (klua.KAHLUA_TAG_STR as u32) then
-                return push_bool_result(vm_ptr, nargs, 0), true
-            end
-            local tok_v, tok_ok = extract_int(arg_slot_ptr(vm_ptr, nargs, 2))
-            if not tok_ok or tok_v <= 0 or tok_v > 2147483647 then
-                return push_bool_result(vm_ptr, nargs, 0), true
+                return push_int_result(vm_ptr, nargs, 0), true
             end
             local op, ol = klua.kahlua_val_as_str(a0)
             local dp, dl = klua.kahlua_val_as_str(a1)
             if (op as u64) == 0 then
-                if ol ~= 0 then return push_bool_result(vm_ptr, nargs, 0), true end
+                if ol ~= 0 then return push_int_result(vm_ptr, nargs, 0), true end
                 op = ""
             end
             if (dp as u64) == 0 then
-                if dl ~= 0 then return push_bool_result(vm_ptr, nargs, 0), true end
+                if dl ~= 0 then return push_int_result(vm_ptr, nargs, 0), true end
                 dp = ""
             end
             local spec: signals.ObserverSpec = { ..0 }
@@ -2722,10 +2728,10 @@ region text
             spec.output_len = ol
             spec.deps = dp
             spec.deps_len = dl
-            spec.token = tok_v as i32
-            local ok: u32 = 0
-            if signals.observe(tree, &spec) == 0 then ok = 1 end
-            return push_bool_result(vm_ptr, nargs, ok), true
+            spec.token = 0
+            local tok: i32 = signals.observe_script(tree, &spec)
+            if tok < 0 then tok = 0 end
+            return push_int_result(vm_ptr, nargs, tok as i64), true
         end
 
         return 0, false

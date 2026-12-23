@@ -230,7 +230,7 @@ region text
 		espr.espresso_register_native(vm_ptr, "ui_set_window_size", 18, NAT_UI_SET_WINDOW_SIZE, 2)
 		espr.espresso_register_native(vm_ptr, "ui_state_get", 12, NAT_UI_STATE_GET, 1)
 		espr.espresso_register_native(vm_ptr, "ui_state_set", 12, NAT_UI_STATE_SET, 2)
-		espr.espresso_register_native(vm_ptr, "ui_observe", 10, NAT_UI_OBSERVE, 3)
+		espr.espresso_register_native(vm_ptr, "ui_observe", 10, NAT_UI_OBSERVE, 2)
 	end
 
 	// Safely convert any JS value to temporary UTF-8 buffer (roots `s` across `raw_alloc` GC!).
@@ -262,6 +262,21 @@ region text
 	function bool_to_u32(b: bool): u32
 		if b then return 1 end
 		return 0
+	end
+
+	function val_to_i32_checked(vm: *ecore.VmState, v: u64): (i32, bool)
+		if ecore.val_is_int32(v) then return ecore.val_as_i32(v), true end
+		local abs: u64 = v & 0x7FFFFFFFFFFFFFFF
+		local ok: bool = false
+		if (v & 0x8000000000000000) ~= 0 then
+			ok = abs <= 0x41E0000000000000
+		else
+			ok = abs <= 0x41DFFFFFFFC00000
+		end
+		if not ok then return 0, false end
+		local iv, ok_i = eobj.val_to_int32(vm, v)
+		if not ok_i or vm.has_exception ~= 0 then return 0, false end
+		return iv, true
 	end
 
 	function resolve_node(vm: *ecore.VmState, ui: *u8, v: u64): i32
@@ -743,11 +758,11 @@ region text
 			return ecore.VAL_NULL
 
 		elseif fn_id == NAT_UI_STATE_SET then
-			if argc < 1 or not ecore.val_is_str(argv[0]) then return ecore.VAL_UNDEFINED end
+			if argc < 1 or not ecore.val_is_str(argv[0]) then return ecore.val_from_bool(false) end
 			local np, nl = str_val_to_utf8(vm, argv[0])
 			if (np as u64) == 0 or nl == 0 then
 				if (np as u64) ~= 0 then ecore.raw_free(vm, np) end
-				return ecore.VAL_UNDEFINED
+				return ecore.val_from_bool(false)
 			end
 			local v: u64 = ecore.VAL_UNDEFINED
 			if argc >= 2 then v = argv[1] end
@@ -760,8 +775,8 @@ region text
 				sv.kind = 1
 				if eobj.val_to_boolean(v) then sv.number = 1 else sv.number = 0 end
 			elseif ecore.val_is_number(v) then
-				local iv, ok_i = eobj.val_to_int32(vm, v)
-				if ok_i and vm.has_exception == 0 then
+				local iv, ok_i = val_to_i32_checked(vm, v)
+				if ok_i then
 					sv.kind = 2
 					sv.number = iv
 				else
@@ -785,18 +800,15 @@ region text
 			ecore.raw_free(vm, np)
 			return ecore.val_from_bool(ok_val)
 		elseif fn_id == NAT_UI_OBSERVE then
-			if argc < 3 or not ecore.val_is_str(argv[0]) or not ecore.val_is_str(argv[1]) then
-				return ecore.val_from_bool(false)
+			if argc < 2 or not ecore.val_is_str(argv[0]) or not ecore.val_is_str(argv[1]) then
+				return ecore.val_from_i32(0)
 			end
-			if not ecore.val_is_number(argv[2]) then return ecore.val_from_bool(false) end
-			local tok, ok_t = eobj.val_to_int32(vm, argv[2])
-			if not ok_t or tok <= 0 then return ecore.val_from_bool(false) end
 			local raw_op, ol = str_val_to_utf8(vm, argv[0])
 			local raw_dp, dl = str_val_to_utf8(vm, argv[1])
 			if ((raw_op as u64) == 0 and ol ~= 0) or ((raw_dp as u64) == 0 and dl ~= 0) then
 				if (raw_op as u64) ~= 0 then ecore.raw_free(vm, raw_op) end
 				if (raw_dp as u64) ~= 0 then ecore.raw_free(vm, raw_dp) end
-				return ecore.val_from_bool(false)
+				return ecore.val_from_i32(0)
 			end
 			local op: *const u8 = raw_op as *const u8
 			local dp: *const u8 = raw_dp as *const u8
@@ -807,12 +819,13 @@ region text
 			spec.output_len = ol
 			spec.deps = dp
 			spec.deps_len = dl
-			spec.token = tok
+			spec.token = 0
 			spec._pad0 = 0
-			local ok_obs: bool = mext.th_observe(ui, &spec) == 0
+			local tok: i32 = mext.th_observe(ui, &spec)
 			if (raw_op as u64) ~= 0 then ecore.raw_free(vm, raw_op) end
 			if (raw_dp as u64) ~= 0 then ecore.raw_free(vm, raw_dp) end
-			return ecore.val_from_bool(ok_obs)
+			if tok < 0 then tok = 0 end
+			return ecore.val_from_i32(tok)
 		end
 
 		return ecore.VAL_UNDEFINED

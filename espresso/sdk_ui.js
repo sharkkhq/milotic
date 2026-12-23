@@ -3,8 +3,7 @@
 // and snake_case (Kahlua/Chai parity) method aliases.
 
 const _uiCache = Object.create(null);
-const _miloticReactors = Object.create(null);
-let _miloticNextToken = 1;
+let _miloticReactors = Object.create(null);
 
 globalThis.milotic_react = function (token) {
   const r = _miloticReactors[token];
@@ -15,6 +14,16 @@ globalThis.milotic_react = function (token) {
     r.fn();
   }
 };
+
+function _miloticObserve(output, deps, fn, computed) {
+  if (typeof deps !== "string" || typeof fn !== "function") return false;
+  if (computed && (typeof output !== "string" || output.length === 0)) return false;
+  const token = ui_observe(output, deps);
+  if (typeof token !== "number" || token <= 0) return false;
+  if (token === 1) _miloticReactors = Object.create(null);
+  _miloticReactors[token] = { computed: computed, output: output, fn: fn };
+  return true;
+}
 
 class _MiloticWidget {
   constructor(id) {
@@ -28,9 +37,6 @@ class _MiloticWidget {
   addClass(c) { ui_add_class(this.id, c); return this; }
   removeClass(c) { ui_remove_class(this.id, c); return this; }
   setClass(c, b) { ui_set_class(this.id, c, !!b); return this; }
-  add_class(c) { ui_add_class(this.id, c); return this; }
-  remove_class(c) { ui_remove_class(this.id, c); return this; }
-  set_class(c, b) { ui_set_class(this.id, c, !!b); return this; }
   clear() { ui_clear(this.id); return this; }
   add(spec, a, b, c) {
     if (arguments.length <= 1) return ui_add(this.id, spec);
@@ -38,17 +44,26 @@ class _MiloticWidget {
   }
   focus() { ui_focus(this.id); return this; }
   scrollTo(y, x) { ui_scroll_to(this.id, y | 0, (x || 0) | 0); return this; }
-  scroll_to(y, x) { ui_scroll_to(this.id, y | 0, (x || 0) | 0); return this; }
   active(childId) { ui_set_active(this.id, childId); return this; }
   viewportRect() { return ui_get_viewport_rect(this.id); }
-  viewport_rect() { return ui_get_viewport_rect(this.id); }
   on(ev, handler) { ui_set_handler(this.id, ev, handler); return this; }
   off(ev) { ui_set_handler(this.id, ev, null); return this; }
   onClick(handler) { ui_set_handler(this.id, "click", handler); return this; }
-  on_click(handler) { ui_set_handler(this.id, "click", handler); return this; }
 }
 
-globalThis.ui = {
+const _widgetAliases = {
+  add_class: "addClass",
+  remove_class: "removeClass",
+  set_class: "setClass",
+  scroll_to: "scrollTo",
+  viewport_rect: "viewportRect",
+  on_click: "onClick",
+};
+for (const alias in _widgetAliases) {
+  _MiloticWidget.prototype[alias] = _MiloticWidget.prototype[_widgetAliases[alias]];
+}
+
+const _ui = {
   get(id) {
     let w = _uiCache[id];
     if (!w) {
@@ -58,23 +73,11 @@ globalThis.ui = {
     return w;
   },
   getViewportRect(id) { return ui_get_viewport_rect(id); },
-  get_viewport_rect(id) { return ui_get_viewport_rect(id); },
-  computed(name, deps, fn) {
-    if (typeof name !== "string" || name.length === 0) return false;
-    if (typeof deps !== "string" || typeof fn !== "function") return false;
-    const token = _miloticNextToken++;
-    if (!ui_observe(name, deps, token)) return false;
-    _miloticReactors[token] = { computed: true, output: name, fn };
-    return true;
-  },
-  watch(deps, fn) {
-    if (typeof deps !== "string" || typeof fn !== "function") return false;
-    const token = _miloticNextToken++;
-    if (!ui_observe("", deps, token)) return false;
-    _miloticReactors[token] = { computed: false, output: "", fn };
-    return true;
-  },
+  computed(name, deps, fn) { return _miloticObserve(name, deps, fn, true); },
+  watch(deps, fn) { return _miloticObserve("", deps, fn, false); },
 };
+_ui.get_viewport_rect = _ui.getViewportRect;
+globalThis.ui = _ui;
 
 globalThis.app = {
   toast(msg, ms) {

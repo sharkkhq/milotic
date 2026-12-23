@@ -580,6 +580,7 @@ static void test_ui_state_and_bind_text(void) {
         "assert ui_state_get('count') is None\n"
         "assert ui_state_get('other') == 'keep'\n"
         "ui_state_set('other', False)\n"
+        "assert not ui_state_set('other', 2147483648)\n"
         "assert ui_state_get('other') is False\n", 0, 0) == MILOTIC_CHAI_OK,
         "chai ui_state bool/independent/unset");
 

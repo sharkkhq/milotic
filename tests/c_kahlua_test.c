@@ -527,6 +527,7 @@ static void test_ui_state_and_bind_text(void) {
         "assert(ui_state_get('count') == nil)\n"
         "assert(ui_state_get('other') == 'keep')\n"
         "ui_state_set('other', false)\n"
+        "assert(not ui_state_set('other', 2147483648))\n"
         "assert(ui_state_get('other') == false)\n", 0, 0) == MILOTIC_KAHLUA_OK,
         "kahlua ui_state bool/independent/unset");
 

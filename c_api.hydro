@@ -1452,6 +1452,11 @@ region text
         return 1
     end
 
+    export function milotic_observe_script(ctx: *MiloticCtx, spec: *const signals.ObserverSpec): i32
+        if (ctx as u64) == 0 then return 0 end
+        return signals.observe_script(&ctx.tree, spec)
+    end
+
     export function milotic_observe(ctx: *MiloticCtx, spec: *const signals.ObserverSpec): u32
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         return signals.observe(&ctx.tree, spec)

@@ -31,6 +31,7 @@ end
 
 struct Signal
     next: u32
+    bucket_next: u32
     hash: u32
     name: types.Span
     first: u32
@@ -79,6 +80,11 @@ struct Binding
 end
 
 region text
+    export function checked_int(v: i64): (i32, bool)
+        if v < -2147483648 or v > 2147483647 then return 0, false end
+        return v as i32, true
+    end
+
     function valid(name: *const u8, len: u64): bool
         if (name as u64) == 0 or len == 0 then return false end
         for i in 0 ..< len do
@@ -112,13 +118,23 @@ region text
 
     function lookup(tree: *const types.Tree, name: *const u8, len: u64): u32
         local hash: u32 = types.hash_bytes(name, len)
-        local link: u32 = tree.signal_head
+        local link: u32 = tree.signal_buckets[(hash & 63) as u64]
         while link ~= 0 do
             local s: *const Signal = signal_at(tree, link)
             if s.hash == hash and types.span_equal(tree, &s.name, name, len) then return link end
-            link = s.next
+            link = s.bucket_next
         end
         return 0
+    end
+
+    function rollback(tree: *types.Tree, head: u32, saved: u32, stop: u32)
+        while tree.signal_head ~= head do
+            local s: *Signal = signal_at(tree, tree.signal_head)
+            tree.signal_buckets[(s.hash & 63) as u64] = s.bucket_next
+            tree.signal_head = s.next
+        end
+        tree.str_used = saved
+        tree.signal_end = stop
     end
 
     function create(tree: *types.Tree, name: *const u8, len: u64): u32
@@ -131,6 +147,8 @@ region text
         s.name.off = off
         s.name.len = len as u32
         s.hash = types.hash_bytes(name, len)
+        s.bucket_next = tree.signal_buckets[(s.hash & 63) as u64]
+        tree.signal_buckets[(s.hash & 63) as u64] = link
         s.next = tree.signal_head
         tree.signal_head = link
         return link
@@ -300,16 +318,33 @@ region text
     export function observe(tree: *types.Tree, spec: *const ObserverSpec): u32
         if (tree as u64) == 0 or (spec as u64) == 0 or (spec.deps as u64) == 0 or spec.token <= 0 then return types.ERR_INVALID_ARG end
         if tree.active_observer ~= 0 then return types.ERR_REACTION end
+        local current: u32 = tree.observers
+        while current ~= 0 do
+            local other: *Observer = observer_at(tree, current)
+            if other.token == spec.token then return types.ERR_REACTION end
+            current = other.next
+        end
         local saved: u32 = tree.str_used
         local head: u32 = tree.signal_head
         local stop: u32 = tree.signal_end
         local rc: u32 = connect(tree, spec)
         if rc ~= types.OK then
-            tree.str_used = saved
-            tree.signal_head = head
-            tree.signal_end = stop
+            rollback(tree, head, saved, stop)
         end
         return rc
+    end
+
+    export function observe_script(tree: *types.Tree, spec: *const ObserverSpec): i32
+        if (tree as u64) == 0 or (spec as u64) == 0 then return 0 end
+        local request: ObserverSpec = spec.*
+        request.token = 1
+        if tree.observers ~= 0 then
+            local last: i32 = observer_at(tree, tree.observers).token
+            if last == 2147483647 then return 0 end
+            request.token = last + 1
+        end
+        if observe(tree, &request) ~= types.OK then return 0 end
+        return request.token
     end
 
     export function begin_reaction(tree: *types.Tree): i32
@@ -380,13 +415,12 @@ region text
         if key == 0 then key = create(tree, name, len) end
         if key == 0 then return types.ERR_OUT_OF_STRINGS end
         local s: *Signal = signal_at(tree, key)
+        if two_way and s.producer ~= 0 then return types.ERR_REACTION end
         local off, ok = types.arena_push_str(tree, token, count)
         local link: u32 = 0
         if ok then link = alloc(tree, sizeof(Binding) as u64) end
         if link == 0 then
-            tree.str_used = saved
-            tree.signal_head = head
-            tree.signal_end = stop
+            rollback(tree, head, saved, stop)
             return types.ERR_OUT_OF_STRINGS
         end
         local b: *Binding = binding_at(tree, link)
@@ -400,12 +434,12 @@ region text
         return types.OK
     end
 
-    function reserve_buffer(tree: *types.Tree, data: *Buffer, len: u64): bool
+    function reserve_buffer(tree: *types.Tree, data: *Buffer, len: u64, remaining: u64): bool
         if len <= (data.cap as u64) then return true end
         local cap: u64 = (data.cap as u64) * 2
         if cap < 16 then cap = 16 end
         if cap < len then cap = len end
-        local room: u64 = (tree.str_cap - tree.str_used) as u64
+        local room: u64 = ((tree.str_cap - tree.str_used) as u64) - remaining
         if len > room then return false end
         if cap > room then cap = len end
         data.off = tree.str_used
@@ -462,6 +496,9 @@ region text
             if v.kind ~= STRING or types.bytes_equal(&tree.strings[s.data.off as u64], s.size as u64, ptr, size) then return types.OK end
         end
         // Bindings from a given element are consecutive in document order.
+        local needed: u64 = 0
+        if size > (tree.str_cap as u64) then return types.ERR_OUT_OF_STRINGS end
+        if v.kind == STRING and size > (s.data.cap as u64) then needed = size end
         local class_id: i32 = -1
         local class_bytes: u64 = 0
         local class_count: u64 = 0
@@ -473,7 +510,7 @@ region text
             if id < 0 then continue end
             if b.prop == TEXT or b.prop == ENTRY or b.prop == ICON or b.prop == ACTIVE then
                 if b.prop ~= TEXT and v.kind ~= STRING and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
-                if (id ~= source or b.prop ~= ENTRY) and not reserve_buffer(tree, &b.data, size) then return types.ERR_OUT_OF_STRINGS end
+                if (id ~= source or b.prop ~= ENTRY) and size > (b.data.cap as u64) then needed += size end
             elseif b.prop == NUMBER then
                 if v.kind ~= INT and v.kind ~= UNSET then return types.ERR_INVALID_ARG end
             else
@@ -494,8 +531,11 @@ region text
                 end
             end
         end
+        // Leave room for every subscriber before growing any reusable buffer.
+        if needed > ((tree.str_cap - tree.str_used) as u64) then return types.ERR_OUT_OF_STRINGS end
         if v.kind == STRING then
-            if not reserve_buffer(tree, &s.data, size) then return types.ERR_OUT_OF_STRINGS end
+            if size > (s.data.cap as u64) then needed -= size end
+            if not reserve_buffer(tree, &s.data, size, needed) then return types.ERR_OUT_OF_STRINGS end
             for i in 0 ..< size do tree.strings[(s.data.off as u64) + i] = ptr[i] end
             ptr = &tree.strings[s.data.off as u64]
         end
@@ -515,6 +555,10 @@ region text
             local id: i32 = types.resolve_handle(tree, b.target)
             if id < 0 then continue end
             if id == source and b.prop == primary(types.node_const(tree, id).tag) then continue end
+            if (b.prop == TEXT or b.prop == ENTRY or b.prop == ICON or b.prop == ACTIVE) and size > (b.data.cap as u64) then
+                needed -= size
+                if not reserve_buffer(tree, &b.data, size, needed) then return types.ERR_OUT_OF_STRINGS end
+            end
             local err: u32 = apply(tree, b, id, ptr, size, num)
             if err ~= types.OK then return err end
         end
@@ -546,9 +590,7 @@ region text
             local s: *Signal = signal_at(tree, key)
             local rc: u32 = update(tree, s, value, -1)
             if rc ~= types.OK then
-                tree.signal_head = s.next
-                tree.signal_end = stop
-                tree.str_used = saved
+                rollback(tree, s.next, saved, stop)
             end
             return rc
         end
@@ -559,6 +601,7 @@ region text
         if (tree as u64) == 0 or types.node_handle(tree, id) == 0 then return types.ERR_INVALID_ARG end
         local n: *const types.Node = types.node_const(tree, id)
         if n.input_signal == 0 then return types.OK end
+        if signal_at(tree, n.input_signal).producer ~= 0 then return types.ERR_REACTION end
         local v: Value = { ..0 }
         if kind == types.EVENT_INPUT or (kind == types.EVENT_CLIPBOARD_COPY and tree.last_event.aux == 1) then
             v.kind = STRING

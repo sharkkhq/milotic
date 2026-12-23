@@ -98,6 +98,7 @@ alias milotic_add_named_node      = capi.milotic_add_named_node
 alias milotic_add_styled_node     = capi.milotic_add_styled_node
 alias milotic_clear_children      = capi.milotic_clear_children
 alias milotic_set_id              = capi.milotic_set_id
+alias milotic_observe_script      = capi.milotic_observe_script
 alias milotic_observe           = capi.milotic_observe
 alias milotic_begin_reaction           = capi.milotic_begin_reaction
 alias milotic_end_reaction           = capi.milotic_end_reaction
@@ -197,6 +198,7 @@ export milotic_add_named_node, function
 export milotic_add_styled_node, function
 export milotic_clear_children, function
 export milotic_set_id, function
+export milotic_observe_script, function
 export milotic_observe, function
 export milotic_begin_reaction, function
 export milotic_end_reaction, function

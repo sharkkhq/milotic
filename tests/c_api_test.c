@@ -2251,6 +2251,7 @@ static void test_reactions(void) {
     milotic_observer_spec_t watch = {NULL, 0, "end src", 7, 3};
     milotic_observer_spec_t cycle = {"src", 3, "end", 3, 4};
     CHECK(!milotic_observe(ctx, &last) && !milotic_observe(ctx, &first) && !milotic_observe(ctx, &watch), "reverse registration");
+    CHECK(milotic_observe(ctx, &watch) == MILOTIC_ERR_REACTION, "duplicate dispatch token rejected");
     CHECK(milotic_observe(ctx, &cycle) == MILOTIC_ERR_REACTION, "reject cycle without corrupting queued graph");
     milotic_value_t v = {.kind=MILOTIC_INT, .number=1};
     CHECK(!milotic_state_set(ctx, "src", 0, &v) && milotic_begin_reaction(ctx) == 1, "producer before dependent");
@@ -2320,6 +2321,14 @@ static void test_signals(void) {
     CHECK(len == 0, "removed subscription cannot target replacement");
     CHECK(milotic_load_uiml(ctx, "<label bind-text=\"name\"/>", 0, NULL) == MILOTIC_OK &&
           milotic_state_get(ctx, "name", 0, &got) == MILOTIC_OK && got.kind == MILOTIC_UNSET, "document owns state");
+    char large[1200];
+    memset(large, 'x', sizeof(large));
+    value.text = large;
+    value.len = sizeof(large);
+    CHECK(milotic_state_set(ctx, "name", 0, &value) == MILOTIC_ERR_OUT_OF_STRINGS &&
+          !milotic_state_get(ctx, "name", 0, &got) && got.kind == MILOTIC_UNSET, "fanout overflow leaves state untouched");
+    value.len = 850;
+    CHECK(!milotic_state_set(ctx, "name", 0, &value), "rejected write did not consume buffer space");
     CHECK(milotic_load_uiml(ctx, "<label bind=\"x\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX &&
           milotic_load_uiml(ctx, "<label bind-text=\"x + y\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX, "invalid bindings fail");
     free(arena);

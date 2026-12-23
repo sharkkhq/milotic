@@ -8,7 +8,17 @@ local _ui_cache = {}
 -- ---- Computed Signals & State Watchers ----
 
 local _milotic_reactors = {}
-local _milotic_next_token = 1
+
+local function _milotic_observe(output, deps, fn, computed)
+    if type(deps) ~= "string" or type(fn) ~= "function" then return false end
+    if computed and (type(output) ~= "string" or output == "") then return false end
+    if type(ui_observe) ~= "function" then return false end
+    local token = ui_observe(output, deps)
+    if type(token) ~= "number" or token <= 0 then return false end
+    if token == 1 then _milotic_reactors = {} end
+    _milotic_reactors[token] = { computed = computed, output = output, fn = fn }
+    return true
+end
 
 local function _ui_computed(self, name, deps, fn)
     if type(self) ~= "table" then
@@ -16,15 +26,7 @@ local function _ui_computed(self, name, deps, fn)
         deps = name
         name = self
     end
-    if type(name) ~= "string" or name == "" or type(deps) ~= "string" or type(fn) ~= "function" then
-        return false
-    end
-    if not ui_observe then return false end
-    local token = _milotic_next_token
-    _milotic_next_token = token + 1
-    if not ui_observe(name, deps, token) then return false end
-    _milotic_reactors[token] = { computed = true, output = name, fn = fn }
-    return true
+    return _milotic_observe(name, deps, fn, true)
 end
 
 local function _ui_watch(self, deps, fn)
@@ -32,15 +34,7 @@ local function _ui_watch(self, deps, fn)
         fn = deps
         deps = self
     end
-    if type(deps) ~= "string" or type(fn) ~= "function" then
-        return false
-    end
-    if not ui_observe then return false end
-    local token = _milotic_next_token
-    _milotic_next_token = token + 1
-    if not ui_observe("", deps, token) then return false end
-    _milotic_reactors[token] = { computed = false, output = "", fn = fn }
-    return true
+    return _milotic_observe("", deps, fn, false)
 end
 
 function milotic_react(token)

@@ -1395,6 +1395,7 @@ export struct Tree
     str_cap:         u32
     str_used:        u32
     signal_head:     u32
+    signal_buckets:  [64]u32
     signal_end:      u32
     observers:       u32
     pending_observers: u32
@@ -3146,6 +3147,7 @@ region text
 
     export function reset_ids(tree: *Tree)
         tree.signal_head = 0
+        for i in 0 ..< 64 do tree.signal_buckets[i] = 0 end
         tree.signal_end = 0
         tree.observers = 0
         tree.pending_observers = 0
