@@ -2105,6 +2105,24 @@ region text
             end
             sheet.rules[j as u64].cascade_index = i as u16
         end
+
+        // Link cascade positions, not source indices. Every rule belongs to one list.
+        for i in 0 ..< 512 do sheet.candidates[i] = 0 end
+        local pos: u32 = sheet.rule_count
+        while pos > 0 do
+            local entry: *types.CompiledRule = &sheet.rules[(pos - 1) as u64]
+            local sel: *const types.SelectorCompound = &sheet.rules[entry.cascade_index as u64].self_sel
+            local bucket: u64 = sel.tag as u64
+            if sel.id_name ~= 0 then
+                local id: *const types.SelectorName = &sheet.names[(sel.id_name - 1) as u64] as *const types.SelectorName
+                bucket = 256 + ((id.hash & 255) as u64)
+            elseif sel.tag == INPUT_FAMILY then
+                bucket = 0
+            end
+            entry.next_candidate = sheet.candidates[bucket]
+            sheet.candidates[bucket] = pos as u16
+            pos -= 1
+        end
         return types.OK
     end
 
@@ -2490,12 +2508,24 @@ region text
         local n_states: u8 = node_effective_states(tree, n)
         local is_hidden: bool = types.has_class(tree, n, "hidden", 6)
 
-        for r in 0 ..< sheet.rule_count do
-            local ridx: u16 = sheet.rules[r as u64].cascade_index
-            local rule: *const types.CompiledRule = &sheet.rules[ridx as u64]
-            if rule.self_sel.tag ~= 0 and rule.self_sel.tag ~= n_tag and rule.self_sel.tag ~= INPUT_FAMILY then
-                continue
-            end
+        local shared: u16 = 0
+        local tagged: u16 = 0
+        local named: u16 = 0
+        if sheet.rule_count > 0 then
+            shared = sheet.candidates[0]
+            tagged = sheet.candidates[n_tag as u64]
+            if n.id.len > 0 then named = sheet.candidates[(256 + (n.id_hash & 255)) as u64] end
+        end
+        while (shared | tagged | named) ~= 0 do
+            local pos: u16 = shared
+            if pos == 0 or (tagged ~= 0 and tagged < pos) then pos = tagged end
+            if pos == 0 or (named ~= 0 and named < pos) then pos = named end
+            local entry: *const types.CompiledRule = &sheet.rules[(pos - 1) as u64]
+            if pos == shared then shared = entry.next_candidate
+            elseif pos == tagged then tagged = entry.next_candidate
+            else named = entry.next_candidate end
+            local rule: *const types.CompiledRule = &sheet.rules[entry.cascade_index as u64]
+            if (rule.self_sel.class_bloom & n.class_bloom) ~= rule.self_sel.class_bloom then continue end
             if rule.self_sel.state_mask ~= 0 and (n_states & rule.self_sel.state_mask) ~= rule.self_sel.state_mask then
                 continue
             end

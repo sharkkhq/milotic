@@ -870,6 +870,7 @@ export struct CompiledRule
     cascade_index:    u16
     decl_start:       u32
     decl_count:       u16
+    next_candidate:   u16
     specificity:      u64
 end
 
@@ -915,6 +916,7 @@ export struct Stylesheet
     token_count: u32
     is_overlay:  u32
     step_count:  u32
+    candidates:  [512]u16
     tokens:      [128]ColorToken
 end
 
