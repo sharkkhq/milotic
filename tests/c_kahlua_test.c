@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include "milotic_kahlua.h"
+#include "dynamic_inputs.h"
 
 static int g_pass = 0;
 static int g_fail = 0;
@@ -358,11 +359,42 @@ static void test_duplicate_id_rejection(void) {
     report_suite("K4. Duplicate-ID Rejection Before Dynamic Node Creation");
 }
 
+static void test_dynamic_input_ui_add(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "input alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "input init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(load_input_fixture(ui), "input fixture");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-bad', type = 'bogus' }) == nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-bad-num', type = 5 }) == nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-bad-empty', type = '' }) == nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-def', text = 'Hello' }) ~= nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-text', type = 'text' }) ~= nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-search', type = 'search' }) ~= nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-check', type = 'checkbox' }) ~= nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-radio', type = 'radio' }) ~= nil)\n"
+        "assert(ui_add('input-list', { tag = 'input', id = 'in-num', type = 'number' }) ~= nil)\n"
+        "assert(ui_add('input-list', 'input', 'in-pos', '', 'Pos') ~= nil)\n"
+        "assert(ui_add('input-list', { tag = 'label', id = 'lbl-type-ignored', text = 'L', type = 'bogus' }) ~= nil)\n",
+        0, 0) == MILOTIC_KAHLUA_OK, "kahlua dynamic input ui_add variants");
+
+    CHECK(dynamic_inputs_match(ui, "in-def"), "rejected types allocate nothing and inputs match native selectors");
+
+    free(arena);
+    report_suite("K5. Dynamic ui_add input Tag Mapping, Type Validation & Non-Input Isolation");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
     test_kbc1_zero_copy_seed_gc_limits_and_parity();
     test_duplicate_id_rejection();
+    test_dynamic_input_ui_add();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

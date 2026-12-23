@@ -1234,6 +1234,16 @@ region text
         return types.set_tooltip(&ctx.tree, node_id, tip_ptr, slen)
     end
 
+    export function milotic_lookup_tag(ptr: *const u8, len: u64): u32
+        if (ptr as u64) == 0 then return 0 end
+        return types.lookup_tag(ptr, len) as u32
+    end
+
+    export function milotic_input_tag(ptr: *const u8, len: u64): u32
+        if (ptr as u64) == 0 then return 0 end
+        return types.input_tag(ptr, len) as u32
+    end
+
     export function milotic_handler_slot(ptr: *const u8, len: u64): u32
         return types.script_handler_slot(ptr, resolve_len_or_cstr(ptr, len))
     end

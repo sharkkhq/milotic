@@ -2180,6 +2180,17 @@ region text
                 if (tp as u64) == 0 then return push_nil_result(vm_ptr, nargs), true end
                 local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
                 if tag == mtypes.Tag.None then return push_nil_result(vm_ptr, nargs), true end
+                if mtypes.bytes_equal(tp, tl, "input", 5) then
+                    local tyv: [16]u8
+                    tbl_get(tbl, "type", 4, &tyv[0])
+                    if klua.kahlua_val_tag(&tyv[0]) ~= (klua.KAHLUA_TAG_NIL as u32) then
+                        local typ, tyl = extract_str(&tyv[0])
+                        if (typ as u64) == 0 or tyl == 0 then return push_nil_result(vm_ptr, nargs), true end
+                        local itag: mtypes.Tag = mtypes.input_tag(typ, tyl)
+                        if itag == mtypes.Tag.None then return push_nil_result(vm_ptr, nargs), true end
+                        tag = itag
+                    end
+                end
                 local idv: [16]u8
                 tbl_get(tbl, "id", 2, &idv[0])
                 local ip, il = extract_str(&idv[0])

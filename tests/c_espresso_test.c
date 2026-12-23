@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "milotic_espresso.h"
+#include "dynamic_inputs.h"
 
 static int g_pass = 0, g_fail = 0;
 
@@ -261,10 +262,56 @@ static void test_duplicate_id_rejection(void) {
     g_pass++;
 }
 
+static void test_dynamic_input_ui_add(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "input alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "input init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(load_input_fixture(ui), "input fixture");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_espresso_eval(ectx,
+        "const bad1 = ui_add('input-list', { tag: 'input', id: 'in-bad', type: 'bogus' });\n"
+        "if (bad1 !== null) throw new Error('bad type accepted');\n"
+        "const bad2 = ui_add('input-list', { tag: 'input', id: 'in-bad-num', type: 5 });\n"
+        "if (bad2 !== null) throw new Error('numeric type accepted');\n"
+        "const bad3 = ui_add('input-list', { tag: 'input', id: 'in-bad-empty', type: '' });\n"
+        "if (bad3 !== null) throw new Error('empty type accepted');\n"
+        "let labelTypeReads = 0;\n"
+        "const rl = ui_add('input-list', { tag: 'label', id: 'lbl-type-ignored', text: 'L', get type() { labelTypeReads++; return 'bogus'; } });\n"
+        "if (rl === null) throw new Error('label rejected');\n"
+        "if (labelTypeReads !== 0) throw new Error('type read for non-input: ' + labelTypeReads);\n"
+        "let inputTypeReads = 0;\n"
+        "const ri = ui_add('input-list', { tag: 'input', id: 'in-get', get type() { inputTypeReads++; return 'search'; } });\n"
+        "if (ri === null) throw new Error('input getter rejected');\n"
+        "if (inputTypeReads !== 1) throw new Error('type getter reads: ' + inputTypeReads);\n"
+        "let pairTypeReads = 0; let pairIdReads = 0;\n"
+        "const rg = ui_add('input-list', { tag: 'input', get id() { pairIdReads++; return 'in-both'; }, get type() { pairTypeReads++; return 'radio'; } });\n"
+        "if (rg === null || pairTypeReads !== 1 || pairIdReads !== 1) throw new Error('pair getter reads: ' + pairTypeReads + '/' + pairIdReads);\n"
+        "if (ui_add('input-list', { tag: 'input', id: 'in-def', text: 'Hello' }) === null) throw new Error('default input rejected');\n"
+        "if (ui_add('input-list', { tag: 'input', id: 'in-text', type: 'text' }) === null) throw new Error('text rejected');\n"
+        "if (ui_add('input-list', { tag: 'input', id: 'in-search', type: 'search' }) === null) throw new Error('search rejected');\n"
+        "if (ui_add('input-list', { tag: 'input', id: 'in-check', type: 'checkbox' }) === null) throw new Error('checkbox rejected');\n"
+        "if (ui_add('input-list', { tag: 'input', id: 'in-radio', type: 'radio' }) === null) throw new Error('radio rejected');\n"
+        "if (ui_add('input-list', { tag: 'input', id: 'in-num', type: 'number' }) === null) throw new Error('number rejected');\n"
+        "if (ui_add('input-list', 'input', 'in-pos', '', 'Pos') === null) throw new Error('positional input rejected');\n",
+        0, 0) == MILOTIC_ESPRESSO_OK, "espresso dynamic input ui_add variants");
+
+    CHECK(dynamic_inputs_match(ui, "lbl-type-ignored"), "rejected types allocate nothing and inputs match native selectors");
+
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E4. Dynamic ui_add input Tag Mapping, Type Validation & Single-Read Getters\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
     test_duplicate_id_rejection();
+    test_dynamic_input_ui_add();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

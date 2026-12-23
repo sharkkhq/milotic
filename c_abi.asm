@@ -109,6 +109,8 @@ alias milotic_remove_class        = capi.milotic_remove_class
 alias milotic_set_disabled        = capi.milotic_set_disabled
 alias milotic_set_icon            = capi.milotic_set_icon
 alias milotic_set_tooltip         = capi.milotic_set_tooltip
+alias milotic_lookup_tag          = capi.milotic_lookup_tag
+alias milotic_input_tag           = capi.milotic_input_tag
 alias milotic_handler_slot        = capi.milotic_handler_slot
 alias milotic_set_handler         = capi.milotic_set_handler
 alias milotic_set_active_child    = capi.milotic_set_active_child
@@ -197,6 +199,8 @@ export milotic_remove_class, function
 export milotic_set_disabled, function
 export milotic_set_icon, function
 export milotic_set_tooltip, function
+export milotic_lookup_tag, function
+export milotic_input_tag, function
 export milotic_handler_slot, function
 export milotic_set_handler, function
 export milotic_set_active_child, function

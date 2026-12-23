@@ -604,6 +604,16 @@ region text
                 if (tp as u64) == 0 or tl == 0 then return ccore.VAL_NONE end
                 local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
                 if tag == mtypes.Tag.None then return ccore.VAL_NONE end
+                if mtypes.bytes_equal(tp, tl, "input", 5) then
+                    local tyv: u64 = ccore.VAL_NONE
+                    if dict_get_k(vm, a1, "type", 4, &tyv) then
+                        local typ, tyl = val_str(tyv)
+                        if (typ as u64) == 0 or tyl == 0 then return ccore.VAL_NONE end
+                        local itag: mtypes.Tag = mtypes.input_tag(typ, tyl)
+                        if itag == mtypes.Tag.None then return ccore.VAL_NONE end
+                        tag = itag
+                    end
+                end
                 local idv: u64 = ccore.VAL_NONE
                 dict_get_k(vm, a1, "id", 2, &idv)
                 local ip, il = val_str(idv)

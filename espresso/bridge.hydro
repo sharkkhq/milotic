@@ -117,38 +117,6 @@ region text
 		return true
 	end
 
-	function lookup_tag(p: *const u8, l: u64): u32
-		if bytes_eq(p, l, "header", 6) or bytes_eq(p, l, "header-bar", 10) then return 2
-		elseif bytes_eq(p, l, "split", 5) or bytes_eq(p, l, "split-pane", 10) then return 6
-		elseif bytes_eq(p, l, "scroll", 6) then return 8
-		elseif bytes_eq(p, l, "list", 4) then return 9
-		elseif bytes_eq(p, l, "progress", 8) then return 21
-		elseif bytes_eq(p, l, "box", 3) then return 4
-		elseif bytes_eq(p, l, "label", 5) then return 20
-		elseif bytes_eq(p, l, "button", 6) then return 11
-		elseif bytes_eq(p, l, "icon", 4) then return 22
-		elseif bytes_eq(p, l, "switch", 6) then return 13
-		elseif bytes_eq(p, l, "check-box", 9) then return 14
-		elseif bytes_eq(p, l, "radio-button", 12) then return 15
-		elseif bytes_eq(p, l, "text-field", 10) then return 16
-		elseif bytes_eq(p, l, "search-field", 12) then return 17
-		elseif bytes_eq(p, l, "slider", 6) then return 18
-		elseif bytes_eq(p, l, "progress-bar", 12) then return 21
-		elseif bytes_eq(p, l, "grid", 4) then return 5
-		elseif bytes_eq(p, l, "stack", 5) then return 7
-		elseif bytes_eq(p, l, "scroll-view", 11) then return 8
-		elseif bytes_eq(p, l, "list-box", 8) then return 9
-		elseif bytes_eq(p, l, "overlay", 7) then return 10
-		elseif bytes_eq(p, l, "mode-buttons", 12) then return 12
-		elseif bytes_eq(p, l, "spin-button", 11) then return 19
-		elseif bytes_eq(p, l, "vector", 6) then return 23
-		elseif bytes_eq(p, l, "canvas", 6) then return 24
-		elseif bytes_eq(p, l, "viewport-3d", 11) then return 25
-		end
-		return 0
-	end
-
-
 	function hex_val(c: u8): (u32, bool)
 		if c >= '0' and c <= '9' then return (c - '0') as u32, true end
 		if c >= 'a' and c <= 'f' then return (c - 'a' + 10) as u32, true end
@@ -486,9 +454,26 @@ region text
 				if vm.has_exception ~= 0 or not ecore.val_is_str(tv) then return ecore.VAL_NULL end
 				local tp, tl = str_val_to_utf8(vm, tv)
 				if (tp as u64) == 0 then return ecore.VAL_NULL end
-				local tag: u32 = lookup_tag(tp as *const u8, tl)
+				local tag: u32 = mext.th_lookup_tag(tp as *const u8, tl)
+				local is_input: bool = tag ~= 0 and bytes_eq(tp as *const u8, tl, "input", 5)
 				ecore.raw_free(vm, tp)
 				if tag == 0 then return ecore.VAL_NULL end
+				if is_input then
+					local tyv: u64 = get_obj_prop(vm, o, "type")
+					if vm.has_exception ~= 0 then return ecore.VAL_NULL end
+					if tyv ~= ecore.VAL_UNDEFINED then
+						if not ecore.val_is_str(tyv) then return ecore.VAL_NULL end
+						local itp, itl = str_val_to_utf8(vm, tyv)
+						if (itp as u64) == 0 or itl == 0 then
+							if (itp as u64) ~= 0 then ecore.raw_free(vm, itp) end
+							return ecore.VAL_NULL
+						end
+						local itag: u32 = mext.th_input_tag(itp as *const u8, itl)
+						ecore.raw_free(vm, itp)
+						if itag == 0 then return ecore.VAL_NULL end
+						tag = itag
+					end
+				end
 				local idv: u64 = get_obj_prop(vm, o, "id")
 				if vm.has_exception ~= 0 then return ecore.VAL_NULL end
 				local nid: i32 = add_named_node(vm, ui, pid, tag, idv)
@@ -498,7 +483,7 @@ region text
 			elseif ecore.val_is_str(argv[1]) then
 				local tp, tl = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[1]))
 				if (tp as u64) == 0 then return ecore.VAL_NULL end
-				local tag: u32 = lookup_tag(tp as *const u8, tl)
+				local tag: u32 = mext.th_lookup_tag(tp as *const u8, tl)
 				ecore.raw_free(vm, tp)
 				if tag == 0 then return ecore.VAL_NULL end
 				local idv: u64 = ecore.VAL_UNDEFINED
