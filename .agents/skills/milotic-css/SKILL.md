@@ -1,0 +1,29 @@
+---
+name: milotic-css
+description: Style Milotic UIML with scoped CSS, theme tokens, flex and grid layout. Use to debug rejected selectors, incorrect sizing, cascade issues, or CSS engine changes.
+---
+
+# Milotic scoped CSS
+
+Look for an existing class or semantic color in `styles/system.css` first. Keep app overrides in the app stylesheet, as in `examples/desktop_app/app.css`. For the `milotic-uiml` editor:
+
+```css
+.actions { direction: row; align: center; gap: 8pt; padding: 12pt; }
+.actions > label { grow: 1; }
+#save { min-width: 88pt; }
+```
+
+Load `milotic_load_default_css` then `milotic_append_css` to keep the system theme. Use `milotic_load_css` to replace it. Check each result against `MILOTIC_OK` and report the diagnostic location before continuing.
+
+## Translate layout intent
+
+- Use `direction`, `align`, `justify`, `grow` and `shrink`, not browser `flex-*` properties. For a grid use `display: grid; grid-columns: 120pt 1fr;`.
+- Sizes include borders and padding. Use integer `pt` lengths or bare `0`, not `px` or `rem`. Use percentages only where accepted, such as `width`. Check minimums and padding before fixing a clipping issue with a larger window.
+- Use a single compound selector or one direct child (`>`). Replace `box label` or deeper chains with a class on the target. Use comma lists to share declarations. Use `:hover`, `:active`, `:focus`, `:checked`, `:disabled`, `:backdrop`, `:first` or `:last`, not functional pseudo-classes.
+- Prefer semantic colors that follow appearance changes. Define custom tokens before use, e.g. `@color marker #3678cc;` then `color: @marker;`. Eight-digit CSS hex is `#RRGGBBAA`, not host ARGB.
+
+## Trace a missing style
+
+Check the class and direct parent, current state, then specificity and source order. IDs outweigh individual classes and states; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.
+
+Consult `docs/uiml-and-css.md` sections 4-5, then `css.hydro` (`parse_compound`, `lookup_prop`, `resolve_node`) for current support. For geometry, inspect `layout.hydro` and read `milotic_get_node_rect` after a tick. Exercise actual app CSS in light and dark modes and at narrow widths. For engine changes add a focused case in `tests/c_api_test.c` and run `make test`.

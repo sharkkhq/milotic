@@ -1,0 +1,31 @@
+---
+name: milotic-uiml
+description: Author, debug, or extend Milotic .uiml widget trees, attributes, text, and named event handlers. Use for markup and parser diagnostics, not browser HTML.
+---
+
+# Milotic UIML
+
+Start with `examples/desktop_app/app.uiml` for a complete window. For a small interaction, pair this tree with the `milotic-css` and `milotic-bindings` examples:
+
+```xml
+<window title="Editor">
+  <header-bar/>
+  <box class="actions">
+    <label id="status">Ready</label>
+    <button id="save" class="suggested" on-click="on_save">Save</button>
+  </box>
+</window>
+```
+
+## Build the tree
+
+- Use UTF-8 without a BOM, LF endings, one root, lowercase hyphenated tag names, quoted attributes and explicit closing tags or `/>`. Do not repeat attributes.
+- Put text directly in `label`, `button`, `back-button`, `check-box` or `radio-button`. Wrap text inside a container in a `label`. Escape with `&amp;`, `&lt;`, `&gt;`, `&quot;` or `&apos;`, not numeric references.
+- Use unique, stable IDs for script lookups and space-separated classes for reusable styles. A `stack` selects a child by ID (`active="page-controls"`); a `header-bar` places children with `slot="start"`, `center` or `end`.
+- Name handlers, never inline code. Choose one primary handler per node: `on-click`, `on-toggle`, `on-change`, `on-input` and `on-close` share storage. `on-submit` and `on-drop` share a second slot. A text field can use both `on-input` and `on-submit`.
+
+## Diagnose and extend
+
+Pass a `milotic_diagnostic_t` to `milotic_load_uiml`. On failure report `error_code`, `line`, `column` and `byte_off`. On success, check important IDs with `milotic_find` and exercise the interaction: `apply_attr` in `uiml.hydro` can ignore unknown attributes.
+
+Use `docs/uiml-and-css.md` sections 2-3 for the grammar and widget reference. Check actual tag spellings and text support in `types.hydro` (`lookup_tag`, `is_text_leaf_tag`). For parser changes, cover both accepted markup and the corresponding failure in `tests/c_api_test.c`; run `make test`. Edit Hydro sources, not their generated `.asm` siblings.

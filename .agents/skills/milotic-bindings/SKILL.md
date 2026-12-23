@@ -1,0 +1,46 @@
+---
+name: milotic-bindings
+description: Connect Milotic UIML events to C hosts, Kahlua Lua, Chai Python, or Espresso JavaScript. Use for SDK calls, script callbacks, native bridges, and ABI changes.
+---
+
+# Milotic bindings
+
+Choose the host first. `include/milotic.h` and `examples/render_ppm.c` cover the scripting-free core (`make test`). For scripting, use the matching package, which includes the UI core:
+
+| Runtime | SDK | Host example | Check |
+| --- | --- | --- | --- |
+| Kahlua (Lua) | `kahlua/sdk_ui.lua` | `examples/kahlua_demo.c` | `make test-kahlua` |
+| Chai (Python) | `chai/sdk_ui.py` | `examples/chai_demo.c` | `make test-chai` |
+| Espresso (JavaScript) | `espresso/sdk_ui.js` | `examples/espresso_demo.c` | `make test-espresso` |
+
+## Wire a named handler
+
+For the `milotic-uiml` example, expose `on_save` at script scope. Look up the label by `status`, not the CSS selector `#status`. Choose **one** implementation:
+
+```lua
+function on_save(id)
+    ui:get("status"):text("Saved")
+end
+```
+
+```python
+def on_save(id):
+    ui.get("status").text("Saved")
+```
+
+```js
+function on_save(id) {
+  ui.get("status").text("Saved");
+}
+```
+
+A click supplies the widget ID. For a switch use `on-toggle` and accept `(checked, id)`. Check the selected SDK before porting: Lua uses colon calls, JavaScript offers aliases, and `add` does not return a widget in every runtime. A cached proxy is not proof that the node exists.
+
+## Embed and verify
+
+1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree.
+2. Load default CSS, append app CSS, load UIML, then tick with logical dimensions before evaluating code that reads geometry. Check parse diagnostics and the runtime's `eval` result and `last_output`.
+3. Send input to the UI. Pump pending events with the runtime's `pump` and service `poll_action` requests in the host. Tick and paint through the runtime wrapper. Call `destroy` before releasing the arena where the header provides it (Chai and Espresso).
+4. Follow `tests/c_<runtime>_test.c`: find `save`, press and release at its rectangle center, pump, and assert `milotic_get_text` for `status` changed from `Ready` to `Saved`. Evaluating the script alone does not exercise dispatch.
+
+For a new native, trace a similar `ui_*` call from the SDK through `<runtime>/bridge.hydro`. Check shared helpers in `script/` before duplicating logic. For public ABI changes keep `c_<runtime>_api.hydro`, the handwritten `c_<runtime>_abi.asm` and the header consistent. Run each affected runtime's suite; set `KAHLUA_DIR`, `CHAI_DIR` or `ESPRESSO_DIR` if Make cannot locate its dependency.
