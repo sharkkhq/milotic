@@ -12,6 +12,8 @@
  *   M7. Adversarial edge cases (overflow dims, corrupt bytes, tiny buffers, NULL args)
  * ============================================================================ */
 
+#define _POSIX_C_SOURCE 200809L
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -317,6 +319,18 @@ static void test_m4_milotic_ui_integration(void) {
     dd.info_out = &pinfo; dd.desired_format = MILOTIC_IMG_FMT_ARGB8_PREMUL;
     CHECK(milotic_image_decode(&dd) == MILOTIC_MEDIA_OK, "m4 decode UI PNG -> ARGB8_PREMUL");
 
+#ifdef MILOTIC_BENCH
+    struct timespec start, end;
+    CHECK(!clock_gettime(CLOCK_MONOTONIC, &start), "start clock");
+    for (int i = 0; i < 100; i++) {
+        CHECK(milotic_image_encode(MILOTIC_IMG_CODEC_PNG, &ed) == MILOTIC_MEDIA_OK, "benchmark encode");
+        dd.src_len = png_len;
+        CHECK(milotic_image_decode(&dd) == MILOTIC_MEDIA_OK, "benchmark decode");
+    }
+    CHECK(!clock_gettime(CLOCK_MONOTONIC, &end), "end clock");
+    printf("Media PNG %ux%u: %.1f us/round trip\n", w, h,
+           ((end.tv_sec - start.tv_sec) * 1e9 + end.tv_nsec - start.tv_nsec) / 1e5);
+#endif
     /* Also verify tight RGB8 decode updates metadata accurately */
     size_t rgb_sz = (size_t)w * h * 3u;
     uint8_t *rgb_px = (uint8_t *)malloc(rgb_sz);

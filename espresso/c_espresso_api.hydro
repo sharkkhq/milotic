@@ -170,6 +170,9 @@ region text
 		if err == 0 then
 			espr.espresso_set_fuel(vm_ptr, f)
 			err = espr.espresso_run_jobs(vm_ptr)
+			// Promote newly linked globals at the script boundary, before callback name
+			// lookup can force the first major collection inside a running dispatch.
+			if err == 0 then espr.espresso_gc_collect(vm_ptr) end
 		end
 		ectx.in_eval = 0
 		if err ~= 0 then

@@ -8,6 +8,8 @@
  *   B3. Hardware GPU auto-probe & live AMD RDNA2 rendering parity (when GPU present)
  * ============================================================================ */
 
+#define _POSIX_C_SOURCE 200809L
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -111,6 +113,16 @@ static void run_backend_test(milotic_ctx_t *ui, const milotic_quad_instance_t *q
 
     CHECK(milotic_bifrost_render(bf, &rdesc) == 0, "bifrost render succeeded");
 
+#ifdef MILOTIC_BENCH
+    struct timespec start, end;
+    CHECK(!clock_gettime(CLOCK_MONOTONIC, &start), "start clock");
+    for (int i = 0; i < 100; i++)
+        CHECK(milotic_bifrost_render(bf, &rdesc) == 0, "benchmark render");
+    CHECK(!clock_gettime(CLOCK_MONOTONIC, &end), "end clock");
+    printf("Bifrost %s 640x400 (%u quads, including readback): %.1f us/frame\n",
+           bk == MILOTIC_BIFROST_BACKEND_AMD ? "AMD" : "CPU", qcount,
+           ((end.tv_sec - start.tv_sec) * 1e9 + end.tv_nsec - start.tv_nsec) / 1e5);
+#endif
     uint32_t drawn = 0, skipped = 0, vp3d = 0;
     milotic_bifrost_last_stats(bf, &drawn, &skipped, &vp3d);
     CHECK(drawn >= 15, "drew >= 15 UI quads");

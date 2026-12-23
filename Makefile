@@ -116,7 +116,7 @@ EBRIDGE_ARM64   := $(BUILD_DIR)/milotic_espresso_bridge_arm64.o
 ELIB_A          := $(BUILD_DIR)/libmilotic_espresso.a
 ELIB_SO         := $(BUILD_DIR)/libmilotic_espresso.so
 
-.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check test bench test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
+.PHONY: all hydro hydro-kahlua hydro-host lib lib-all kahlua kahlua-all bifrost bifrost-all media media-all chai chai-all espresso espresso-all desktop-app desktop-app-all check test bench bench-runtimes bench-backends bench-all test-kahlua test-desktop test-bifrost test-media test-chai test-espresso test-vapor example example-kahlua example-chai example-espresso clean distclean
 
 DEPS_DIR := $(BUILD_DIR)/deps/gen
 HYDRO_DEP = -MF $(DEPS_DIR)/$(subst /,_,$*).d -MT $@
@@ -253,6 +253,20 @@ BENCH_SCALE ?=
 bench: $(LIB_A)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/bench.c $(LIB_A) -o $(BUILD_DIR)/bench
 	$(abspath $(BUILD_DIR))/bench $(BENCH_SCALE)
+
+bench-all: bench bench-runtimes bench-backends
+
+bench-backends: $(LIB_A) $(BLIB_A) $(MLIB_A)
+	@set -e; for backend in media bifrost; do \
+		$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include -DMILOTIC_BENCH tests/c_$${backend}_test.c $(LIB_A) $(BUILD_DIR)/libmilotic_$$backend.a -o $(BUILD_DIR)/bench_$$backend; \
+		$(abspath $(BUILD_DIR))/bench_$$backend; \
+	done
+
+bench-runtimes: $(KLIB_A) $(CLIB_A) $(ELIB_A)
+	@set -e; for rt in kahlua chai espresso; do \
+		$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include -DBENCH_$$rt tests/bench_runtime.c $(BUILD_DIR)/libmilotic_$$rt.a -o $(BUILD_DIR)/bench_$$rt; \
+		$(abspath $(BUILD_DIR))/bench_$$rt $(BENCH_ITERS); \
+	done
 
 example: $(LIB_A)
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include examples/render_ppm.c $(LIB_A) -o $(BUILD_DIR)/render_ppm
