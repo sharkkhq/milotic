@@ -417,6 +417,27 @@ static void test_dynamic_semantic_tags_ui_add(void) {
     report_suite("K6. Dynamic ui_add Semantic Container Tags (main/nav/section/aside/footer) & Near-Miss Rejection");
 }
 
+static void test_dynamic_class_list_ui_add(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "class alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "class init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(load_class_list_fixture(ui), "class fixture");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "assert(ui_add('cls-list', { tag = 'box', id = 'cls-spec', class = 'c01 c02 c03 c04 c05 c06 c07 c08 c09 c10' }) ~= nil)\n"
+        "assert(ui_add('cls-list', 'box', 'cls-pos', 'z01 z02 z03 z04 z05 z06 z07 z08 z09 z10') ~= nil)\n",
+        0, 0) == MILOTIC_KAHLUA_OK, "kahlua dynamic class list ui_add variants");
+
+    CHECK(class_list_nodes_match(ui), "whitespace-separated class lists keep all 10 classes and match last via CSS");
+
+    free(arena);
+    report_suite("K7. Dynamic ui_add Whitespace-Separated Class Lists (10 Classes, Last Matched via CSS)");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
@@ -424,6 +445,7 @@ int main(void) {
     test_duplicate_id_rejection();
     test_dynamic_input_ui_add();
     test_dynamic_semantic_tags_ui_add();
+    test_dynamic_class_list_ui_add();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

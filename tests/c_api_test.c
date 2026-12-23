@@ -2223,6 +2223,17 @@ static void test_class_sets(void) {
     CHECK(milotic_add_class(ctx, a, "m", 0) == MILOTIC_OK, "restore membership");
     milotic_tick(ctx, 640, 400, 1200000000ULL);
     CHECK(milotic_get_node_rect(ctx, a, &r) && r.h == 41, "reindex after relocation and removal");
+    CHECK(milotic_load_uiml(ctx, "<window/>", 0, &diag) == MILOTIC_OK, "empty dynamic fixture");
+    memset(oversized, 'a', 510);
+    milotic_node_spec_t spec = {.id_ptr = "new", .classes = oversized, .classes_len = 510};
+    CHECK(milotic_add_styled_node(ctx, 0, MILOTIC_TAG_BOX, &spec) < 0 &&
+          milotic_find(ctx, "new", 0) < 0, "class overflow does not claim ID");
+    spec.classes = "a b c d e f g h i j k l m cxfhmpubp";
+    spec.classes_len = 0;
+    CHECK(milotic_add_styled_node(ctx, 0, MILOTIC_TAG_BOX, &spec) == 1,
+          "reuse slot and ID after class overflow");
+    milotic_tick(ctx, 640, 400, 1300000000ULL);
+    CHECK(milotic_get_node_rect(ctx, 1, &r) && r.h == 41, "dynamic indexed compound");
     free(arena);
     report_suite("C19. Variable Class Sets and Exact Selector Names");
 }

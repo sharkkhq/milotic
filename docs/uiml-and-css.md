@@ -59,7 +59,7 @@ Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, 
 | Attribute | Values & Behavior |
 | :--- | :--- |
 | `id` | Optional, case-sensitive document identifier. A duplicate reports `MILOTIC_ERR_DUPLICATE_ID` at the second attribute. A failed `milotic_set_id` preserves the old ID; clearing it or removing the node releases the name. |
-| `class` | Whitespace-separated, case-sensitive set of CSS class names. Order is irrelevant and repeated names count once. |
+| `class` | Whitespace-separated, case-sensitive set of CSS class names. Order is irrelevant and repeated names count once. `milotic_add_styled_node` and both forms of script `ui_add` allocate the ID and class list together or insert nothing. |
 | `disabled` | `"true"` sets `:disabled` state |
 | `slot` | `"start"` \| `"center"` \| `"end"` (HeaderBar child placement) |
 | `tooltip` | Hover tooltip text string |

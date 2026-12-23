@@ -58,6 +58,14 @@ export struct MiloticFolderPeekSpec
 end
 const assert(sizeof(MiloticFolderPeekSpec) == 56)
 
+export struct MiloticNodeSpec
+    id_ptr:      *const u8
+    id_len:      u64
+    classes:     *const u8
+    classes_len: u64
+end
+const assert(sizeof(MiloticNodeSpec) == 32)
+
 export struct MiloticLimits
     max_nodes:        u32
     string_arena_cap: u32
@@ -1089,8 +1097,21 @@ region text
     end
 
     export function milotic_add_named_node(ctx: *MiloticCtx, parent_id: i32, tag: u32, ptr: *const u8, len: u64): i32
-        if (ctx as u64) == 0 or ((ptr as u64) == 0 and len ~= 0) then return -1 end
-        local id: i32 = types.add_named_node(&ctx.tree, parent_id, tag as types.Tag, ptr, resolve_len_or_cstr(ptr, len))
+        local spec: MiloticNodeSpec
+        spec.id_ptr = ptr
+        spec.id_len = len
+        spec.classes = 0 as *const u8
+        spec.classes_len = 0
+        return milotic_add_styled_node(ctx, parent_id, tag, &spec)
+    end
+
+    export function milotic_add_styled_node(ctx: *MiloticCtx, parent_id: i32, tag: u32, spec: *const MiloticNodeSpec): i32
+        if (ctx as u64) == 0 or (spec as u64) == 0 then return -1 end
+        if (spec.id_ptr as u64) == 0 and spec.id_len ~= 0 then return -1 end
+        if (spec.classes as u64) == 0 and spec.classes_len ~= 0 then return -1 end
+        local il: u64 = resolve_len_or_cstr(spec.id_ptr, spec.id_len)
+        local cl: u64 = resolve_len_or_cstr(spec.classes, spec.classes_len)
+        local id: i32 = types.add_styled_node(&ctx.tree, parent_id, tag as types.Tag, spec.id_ptr, il, spec.classes, cl)
         if id >= 0 then
             ctx.tree.need_resolve = 1
             ctx.tree.need_relayout = 1

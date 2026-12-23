@@ -314,6 +314,13 @@ enum {
 
 /* ---- Stable C ABI Structs ---- */
 
+typedef struct milotic_node_spec {
+    const char *id_ptr;
+    size_t id_len;
+    const char *classes;
+    size_t classes_len;
+} milotic_node_spec_t;
+
 typedef struct milotic_limits {
     uint32_t max_nodes;        /* 0 -> default (1024) */
     uint32_t string_arena_cap; /* 0 -> default (65536) */
@@ -596,6 +603,8 @@ MILOTIC_ABI uint32_t    milotic_get_viewport_rect(const milotic_ctx_t *ctx, cons
 MILOTIC_ABI int32_t     milotic_add_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag);
 /* Returns -1 without inserting a node on failure, including duplicate IDs. */
 MILOTIC_ABI int32_t     milotic_add_named_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag, const char *id_ptr, size_t id_len);
+/* Atomically reserve the ID and whitespace-separated class list before insertion. */
+MILOTIC_ABI int32_t     milotic_add_styled_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag, const milotic_node_spec_t *spec);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
 MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);
 MILOTIC_ABI uint32_t    milotic_set_text(milotic_ctx_t *ctx, int32_t node_id, const char *ptr, size_t len);

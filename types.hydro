@@ -3173,17 +3173,35 @@ region text
     end
 
     export function add_named_node(tree: *Tree, parent_id: i32, tag: Tag, ptr: *const u8, len: u64): i32
-        if len == 0 then return add_node(tree, parent_id, tag) end
-        if (ptr as u64) == 0 or len > (tree.str_cap as u64) then return -1 end
-        if find_by_id(tree, ptr, len) >= 0 then return -1 end
+        return add_styled_node(tree, parent_id, tag, ptr, len, 0 as *const u8, 0)
+    end
+
+    export function add_styled_node(tree: *Tree, parent_id: i32, tag: Tag, ptr: *const u8, len: u64, classes: *const u8, size: u64): i32
+        if len == 0 and size == 0 then return add_node(tree, parent_id, tag) end
+        if len > (tree.str_cap as u64) or size > (tree.str_cap as u64) then return -1 end
+        if len ~= 0 and ((ptr as u64) == 0 or find_by_id(tree, ptr, len) >= 0) then return -1 end
+        if size ~= 0 and (classes as u64) == 0 then return -1 end
+        local saved: u32 = tree.str_used
+        local slots: u64 = class_slots_for(0, class_token_count(classes, size))
+        local stop: u64 = class_storage_end(tree, (saved as u64) + len + size, slots)
+        if stop > (tree.str_cap as u64) then return -1 end
         local off, ok = arena_push_str(tree, ptr, len)
         if not ok then return -1 end
         local node_id: i32 = add_node(tree, parent_id, tag)
         if node_id < 0 then
-            tree.str_used = off
+            tree.str_used = saved
             return -1
         end
-        link_id(tree, node_id, ptr, len, off)
+        if len ~= 0 then link_id(tree, node_id, ptr, len, off) end
+        if size ~= 0 then
+            local n: *Node = node_ptr(tree, node_id)
+            n.classes.off = tree.str_used
+            n.class_cap = size as u32
+            n.class_slots = slots as u32
+            n.class_end = stop as u32
+            tree.str_used = n.class_end
+            normalize_classes(tree, n, classes, size)
+        end
         return node_id
     end
 
@@ -4734,26 +4752,41 @@ region text
         end
     end
 
-    function reserve_classes(tree: *Tree, n: *Node, needed: u64, count: u64): bool
-        local slots: u64 = n.class_slots as u64
+    function class_token_count(ptr: *const u8, len: u64): u64
+        local count: u64 = 0
+        for i in 0 ..< len do
+            if not class_space(ptr[i]) and (i == 0 or class_space(ptr[i - 1])) then count += 1 end
+        end
+        return count
+    end
+
+    function class_slots_for(slots: u64, count: u64): u64
         // Scan short lists directly; grow the index before it exceeds 75% load.
-        if count > 12 and count * 4 > slots * 3 then slots = count * 2 end
+        if count > 12 and count * 4 > slots * 3 then return count * 2 end
+        return slots
+    end
+
+    function class_storage_end(tree: *const Tree, stop: u64, slots: u64): u64
+        if slots == 0 then return stop end
+        local base: u64 = tree.strings as u64
+        return ((base + stop + 3) & (~(3 as u64))) - base + slots * 4
+    end
+
+    function reserve_classes(tree: *Tree, n: *Node, needed: u64, count: u64): bool
+        local slots: u64 = class_slots_for(n.class_slots as u64, count)
         if needed <= (n.class_cap as u64) and slots == (n.class_slots as u64) then return true end
         local off: u32 = tree.str_used
         if n.class_end == off then off = n.classes.off end
-        local avail: u64 = (tree.str_cap - off) as u64
-        if slots ~= 0 then
-            if slots * 4 > avail then return false end
-            avail -= slots * 4
-            local addr: u64 = (tree.strings as u64) + (off as u64) + avail
-            if (addr & 3) > avail then return false end
-            avail -= addr & 3
-        end
-        if needed > avail or (n.classes.len as u64) > avail then return false end
         local cap: u64 = n.class_cap as u64
         if cap < needed then cap *= 2 end
-        if cap < needed or cap > avail then cap = needed end
-        if cap < (n.classes.len as u64) then cap = n.classes.len as u64 end
+        if cap < needed then cap = needed end
+        local stop: u64 = class_storage_end(tree, (off as u64) + cap, slots)
+        if stop > (tree.str_cap as u64) then
+            cap = needed
+            if cap < (n.classes.len as u64) then cap = n.classes.len as u64 end
+            stop = class_storage_end(tree, (off as u64) + cap, slots)
+            if stop > (tree.str_cap as u64) then return false end
+        end
         if off ~= n.classes.off then
             for i in 0 ..< (n.classes.len as u64) do
                 tree.strings[(off as u64) + i] = tree.strings[(n.classes.off as u64) + i]
@@ -4762,11 +4795,6 @@ region text
         n.classes.off = off
         n.class_cap = cap as u32
         n.class_slots = slots as u32
-        local stop: u64 = (off as u64) + cap
-        if slots ~= 0 then
-            local base: u64 = tree.strings as u64
-            stop = ((base + stop + 3) & (~(3 as u64))) - base + slots * 4
-        end
         n.class_end = stop as u32
         tree.str_used = n.class_end
         reindex_classes(tree, n)
@@ -4836,11 +4864,7 @@ region text
         if (ptr as u64) == 0 and len ~= 0 then return ERR_INVALID_ARG end
         local n: *Node = node_ptr(tree, node_id)
         if len > (tree.str_cap as u64) then return ERR_OUT_OF_STRINGS end
-        local count: u64 = 0
-        for i in 0 ..< len do
-            if not class_space(ptr[i]) and (i == 0 or class_space(ptr[i - 1])) then count += 1 end
-        end
-        if not reserve_classes(tree, n, len, count) then return ERR_OUT_OF_STRINGS end
+        if not reserve_classes(tree, n, len, class_token_count(ptr, len)) then return ERR_OUT_OF_STRINGS end
         normalize_classes(tree, n, ptr, len)
         tree.need_resolve = 1
         mark_dirty(tree, node_id)

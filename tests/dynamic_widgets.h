@@ -64,4 +64,24 @@ static int semantic_tag_nodes_match(milotic_ctx_t *ui) {
     return text && tlen == 5 && memcmp(text, "Inner", 5) == 0;
 }
 
+static int load_class_list_fixture(milotic_ctx_t *ui) {
+    const char *css =
+        "#cls-list { width: 320pt; }\n"
+        ".c01.c10 { width: 246pt; }\n"
+        ".z01.z10 { width: 247pt; }\n";
+    return milotic_load_css(ui, css, 0, NULL) == MILOTIC_OK &&
+        milotic_load_uiml(ui, "<window><box id=\"cls-list\"/></window>", 0, NULL) == MILOTIC_OK;
+}
+
+static int class_list_nodes_match(milotic_ctx_t *ui) {
+    milotic_tick(ui, 640, 400, 2000000000ULL);
+    int32_t spec_id = milotic_find(ui, "cls-spec", 0);
+    int32_t pos_id = milotic_find(ui, "cls-pos", 0);
+    if (spec_id < 0 || pos_id < 0 || spec_id == pos_id) return 0;
+    milotic_rect_t spec_rect, pos_rect;
+    if (!milotic_get_node_rect(ui, spec_id, &spec_rect) || spec_rect.w != 246) return 0;
+    if (!milotic_get_node_rect(ui, pos_id, &pos_rect) || pos_rect.w != 247) return 0;
+    return 1;
+}
+
 #endif

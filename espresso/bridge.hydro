@@ -274,12 +274,23 @@ region text
 		return res
 	end
 
-	function add_named_node(vm: *ecore.VmState, ui: *u8, pid: i32, tag: u32, idv: u64): i32
-		if not ecore.val_is_str(idv) then return mext.th_add_named_node(ui, pid, tag, 0 as *const u8, 0) end
-		local p, l = str_val_to_utf8(vm, idv)
-		if (p as u64) == 0 then return -1 end
-		local nid: i32 = mext.th_add_named_node(ui, pid, tag, p as *const u8, l)
-		ecore.raw_free(vm, p)
+	function add_styled_node(vm: *ecore.VmState, ui: *u8, pid: i32, tag: u32, idv: u64, cv: u64): i32
+		local rm: u32 = ecore.gc_root_mark(vm)
+		ecore.gc_root_push(vm, cv)
+		local ip, il = str_val_to_utf8(vm, idv)
+		local cp, cl = str_val_to_utf8(vm, cv)
+		ecore.gc_root_restore(vm, rm)
+		local nid: i32 = -1
+		if (not ecore.val_is_str(idv) or (ip as u64) ~= 0) and (not ecore.val_is_str(cv) or (cp as u64) ~= 0) then
+			local spec: mext.MiloticNodeSpec
+			spec.id_ptr = ip as *const u8
+			spec.id_len = il
+			spec.classes = cp as *const u8
+			spec.classes_len = cl
+			nid = mext.th_add_styled_node(ui, pid, tag, &spec)
+		end
+		if (ip as u64) ~= 0 then ecore.raw_free(vm, ip) end
+		if (cp as u64) ~= 0 then ecore.raw_free(vm, cp) end
 		return nid
 	end
 
@@ -301,13 +312,7 @@ region text
 	function apply_obj_props(vm: *ecore.VmState, ui: *u8, o: *ecore.JsObject, nid: i32)
 		local rm: u32 = ecore.gc_root_mark(vm)
 		ecore.gc_root_push_obj(vm, o)
-		local v: u64 = get_obj_prop(vm, o, "class")
-		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-		if ecore.val_is_str(v) then
-			local p, l = str_val_to_utf8(vm, v)
-			if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
-		end
-		v = get_obj_prop(vm, o, "text")
+		local v: u64 = get_obj_prop(vm, o, "text")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if v ~= ecore.VAL_UNDEFINED and v ~= ecore.VAL_NULL then
 			local p, l = val_to_utf8(vm, v)
@@ -476,7 +481,12 @@ region text
 				end
 				local idv: u64 = get_obj_prop(vm, o, "id")
 				if vm.has_exception ~= 0 then return ecore.VAL_NULL end
-				local nid: i32 = add_named_node(vm, ui, pid, tag, idv)
+				local rm: u32 = ecore.gc_root_mark(vm)
+				ecore.gc_root_push(vm, idv)
+				local cv: u64 = get_obj_prop(vm, o, "class")
+				ecore.gc_root_restore(vm, rm)
+				if vm.has_exception ~= 0 then return ecore.VAL_NULL end
+				local nid: i32 = add_styled_node(vm, ui, pid, tag, idv, cv)
 				if nid < 0 then return ecore.VAL_NULL end
 				apply_obj_props(vm, ui, o, nid)
 				return ecore.val_from_i32(nid)
@@ -488,12 +498,10 @@ region text
 				if tag == 0 then return ecore.VAL_NULL end
 				local idv: u64 = ecore.VAL_UNDEFINED
 				if argc >= 3 then idv = argv[2] end
-				local nid: i32 = add_named_node(vm, ui, pid, tag, idv)
+				local cv: u64 = ecore.VAL_UNDEFINED
+				if argc >= 4 then cv = argv[3] end
+				local nid: i32 = add_styled_node(vm, ui, pid, tag, idv, cv)
 				if nid < 0 then return ecore.VAL_NULL end
-				if argc >= 4 and ecore.val_is_str(argv[3]) then
-					local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[3]))
-					if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
-				end
 				if argc >= 5 then
 					local p, l = val_to_utf8(vm, argv[4])
 					if (p as u64) ~= 0 then mext.th_set_text(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end

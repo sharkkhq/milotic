@@ -464,12 +464,36 @@ static void test_dynamic_semantic_tags_ui_add(void) {
     report_suite("C5. Dynamic ui_add Semantic Container Tags (main/nav/section/aside/footer) & Near-Miss Rejection");
 }
 
+static void test_dynamic_class_list_ui_add(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "class alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "class init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(load_class_list_fixture(ui), "class fixture");
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+
+    CHECK(milotic_chai_eval(ctx,
+        "assert ui_add('cls-list', {'tag': 'box', 'id': 'cls-spec', 'class': 'c01 c02 c03 c04 c05 c06 c07 c08 c09 c10'}) is not None\n"
+        "assert ui_add('cls-list', 'box', 'cls-pos', 'z01 z02 z03 z04 z05 z06 z07 z08 z09 z10') is not None\n",
+        0, 0) == MILOTIC_CHAI_OK, "chai dynamic class list ui_add variants");
+
+    CHECK(class_list_nodes_match(ui), "whitespace-separated class lists keep all 10 classes and match last via CSS");
+
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C6. Dynamic ui_add Whitespace-Separated Class Lists (10 Classes, Last Matched via CSS)");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
     test_duplicate_id_rejection();
     test_dynamic_input_ui_add();
     test_dynamic_semantic_tags_ui_add();
+    test_dynamic_class_list_ui_add();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

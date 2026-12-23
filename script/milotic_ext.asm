@@ -6,6 +6,14 @@
 
 module_version 1, 0, 0
 
+struct MiloticNodeSpec, layout=c
+	id_ptr:      u64 // hydro: *const u8
+	id_len:      u64
+	classes:     u64 // hydro: *const u8
+	classes_len: u64
+end
+assert MiloticNodeSpec.SIZE == 32
+
 struct MiloticEvent, layout=c
 	kind:        u32
 	node_id:     i32
@@ -55,7 +63,7 @@ extern milotic_paint_toast_pill, function
 extern milotic_find, function
 extern milotic_get_id, function
 extern milotic_get_viewport_rect, function
-extern milotic_add_named_node, function
+extern milotic_add_styled_node, function
 extern milotic_clear_children, function
 extern milotic_set_text, function
 extern milotic_set_text_value, function
@@ -86,7 +94,7 @@ extern milotic_scroll_to, function
 // hydro: function th_find(ctx: *const u8, id_ptr: *const u8, id_len: u64): i32
 // hydro: function th_get_id(ctx: *const u8, node_id: i32, out_len: *u32): *const u8
 // hydro: function th_get_viewport_rect(ctx: *const u8, id_z: *const u8, out_r: *MiloticViewportRect): u32
-// hydro: function th_add_named_node(ctx: *u8, parent_id: i32, tag: u32, p: *const u8, l: u64): i32
+// hydro: function th_add_styled_node(ctx: *u8, parent_id: i32, tag: u32, spec: *const MiloticNodeSpec): i32
 // hydro: function th_clear_children(ctx: *u8, parent_id: i32): u32
 // hydro: function th_set_text(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_set_text_value(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
@@ -157,9 +165,9 @@ th_get_viewport_rect:
 	do
 		tail_invoke milotic_get_viewport_rect
 	end
-th_add_named_node:
+th_add_styled_node:
 	do
-		tail_invoke milotic_add_named_node
+		tail_invoke milotic_add_styled_node
 	end
 th_clear_children:
 	do

@@ -199,11 +199,6 @@ region text
     function apply_table_node_props(vm: *ccore.VmState, tree: *mtypes.Tree, tbl_val: u64, nid: i32)
         local v: u64 = ccore.VAL_NONE
 
-        if dict_get_k(vm, tbl_val, "class", 5, &v) then
-            local p, l = val_str(v)
-            if (p as u64) ~= 0 then milotic.set_class(tree, nid, p, l) end
-        end
-
         local have_text = dict_get_k(vm, tbl_val, "text", 4, &v)
         if not have_text then have_text = dict_get_k(vm, tbl_val, "label", 5, &v) end
         if not have_text then have_text = dict_get_k(vm, tbl_val, "title", 5, &v) end
@@ -616,8 +611,11 @@ region text
                 end
                 local idv: u64 = ccore.VAL_NONE
                 dict_get_k(vm, a1, "id", 2, &idv)
+                local cv: u64 = ccore.VAL_NONE
+                dict_get_k(vm, a1, "class", 5, &cv)
                 local ip, il = val_str(idv)
-                local nid: i32 = mtypes.add_named_node(tree, pid, tag, ip, il)
+                local cp, cl = val_str(cv)
+                local nid: i32 = mtypes.add_styled_node(tree, pid, tag, ip, il, cp, cl)
                 if nid < 0 then return ccore.VAL_NONE end
                 apply_table_node_props(vm, tree, a1, nid)
                 st.need_resolve = 1
@@ -630,12 +628,9 @@ region text
                 local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
                 if tag == mtypes.Tag.None then return ccore.VAL_NONE end
                 local ip, il = arg_str(args, argc, 2)
-                local nid: i32 = mtypes.add_named_node(tree, pid, tag, ip, il)
+                local cp, cl = arg_str(args, argc, 3)
+                local nid: i32 = mtypes.add_styled_node(tree, pid, tag, ip, il, cp, cl)
                 if nid < 0 then return ccore.VAL_NONE end
-                if argc >= 4 then
-                    local p, l = arg_str(args, argc, 3)
-                    if (p as u64) ~= 0 then milotic.set_class(tree, nid, p, l) end
-                end
                 if argc >= 5 then
                     local p, l = arg_str(args, argc, 4)
                     if (p as u64) ~= 0 then milotic.set_text(tree, nid, p, l) end

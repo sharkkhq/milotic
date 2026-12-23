@@ -34,6 +34,8 @@ function on_save(id) {
 }
 ```
 
+Pass a whitespace-separated `class` list to `ui_add` in the spec or fourth positional argument. The C equivalent is `milotic_add_styled_node`. ID and class allocation failures insert nothing. Use single names for `ui_add_class`, `ui_remove_class` and `ui_set_class`.
+
 For dynamic inputs, pass `tag` = `input` and optional `type` = `text` (default), `search`, `checkbox`, `radio` or `number` in the `ui_add` object, dict or table. Invalid types insert nothing. In the core C API (`milotic.h`), `milotic_lookup_tag` and `milotic_input_tag` take exact byte lengths and return a native tag or zero.
 
 For semantic layout containers, pass `tag` = `main`, `nav`, `section`, `aside` or `footer`. These are distinct native tags, not aliases of `box`: each resolves through the same shared tag table used by UIML and CSS, so `ui_add` (spec/positional) creates the node and only the matching tag selector applies. Unknown or near-miss names (e.g. `mains`, `foot`) insert nothing and return the same rejection sentinel as any failed `ui_add`.
