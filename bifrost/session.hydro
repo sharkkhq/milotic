@@ -6,6 +6,7 @@
 module_version 1, 0, 0
 
 import "std/bifrost/types.asm" as bt
+import "std/bifrost/resources.asm" as resources
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/auto.asm" as bfa
 import "std/mem.asm" as mem
@@ -347,15 +348,13 @@ region text
 		if (d.data as u64) == 0 or d.data_bytes == 0 then return bt.ERR_INVALID end
 		if not tex_fmt_supported(d.fmt) then return bt.ERR_INVALID end
 
-		local bpp: u64 = bf.format_bpp(d.fmt) as u64
-		if bpp == 0 then return bt.ERR_INVALID end
-		local is_blk: u32 = bf.format_is_block4x4(d.fmt)
-		local blocks_w: u64 = d.width as u64
-		local rows: u64 = d.height as u64
-		if is_blk ~= 0 then
-			blocks_w = ((d.width as u64) + 3) >> 2
-			rows = ((d.height as u64) + 3) >> 2
-		end
+		local info: *const bt.FormatInfo = resources.format_info(d.fmt)
+		if (info as u64) == 0 or info.block_width == 0 or info.block_height == 0 then return bt.ERR_INVALID end
+		local bpp: u64 = info.bytes_per_block as u64
+		local bw: u64 = info.block_width as u64
+		local bh: u64 = info.block_height as u64
+		local blocks_w: u64 = ((d.width as u64) + bw - 1) / bw
+		local rows: u64 = ((d.height as u64) + bh - 1) / bh
 		if blocks_w == 0 or rows == 0 then return bt.ERR_INVALID end
 		local row_bytes: u64 = blocks_w * bpp
 		if row_bytes == 0 or row_bytes > 0xFFFFFFFF then return bt.ERR_INVALID end
