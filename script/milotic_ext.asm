@@ -50,6 +50,14 @@ struct MiloticToastSpec, layout=c
 end
 assert MiloticToastSpec.SIZE == 40
 
+struct MiloticValue, layout=c
+	kind:   u32
+	number: i32
+	text:   u64 // hydro: *const u8
+	len:    u64
+end
+assert MiloticValue.SIZE == 24
+
 struct MiloticObserverSpec, layout=c
 	output:     u64 // hydro: *const u8
 	output_len: u64

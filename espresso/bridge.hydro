@@ -70,14 +70,6 @@ export struct ScriptAction
 end
 const assert(sizeof(ScriptAction) == 32)
 
-export struct StateValue
-	kind:   u32
-	number: i32
-	text:   *const u8
-	len:    u64
-end
-const assert(sizeof(StateValue) == 24)
-
 export struct BridgeState
 	ui_ptr:          *u8
 	theme:           u32
@@ -757,7 +749,7 @@ region text
 				if (np as u64) ~= 0 then ecore.raw_free(vm, np) end
 				return ecore.VAL_NULL
 			end
-			local sv: StateValue = { ..0 }
+			local sv: mext.MiloticValue = { ..0 }
 			local rc: u32 = 0
 			if fn_id == NAT_UI_EVENT_GET then rc = mext.th_event_get(ui as *const u8, np as *const u8, nl, &sv as *u8)
 			else rc = mext.th_state_get(ui, np as *const u8, nl, &sv as *u8) end
@@ -791,7 +783,7 @@ region text
 			end
 			local v: u64 = ecore.VAL_UNDEFINED
 			if argc >= 2 then v = argv[1] end
-			local sv: StateValue = { ..0 }
+			local sv: mext.MiloticValue = { ..0 }
 			local ok_val: bool = true
 			local vp: *u8 = 0 as *u8
 			if v == ecore.VAL_UNDEFINED or v == ecore.VAL_NULL then

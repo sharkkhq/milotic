@@ -61,7 +61,7 @@ make kahlua-all test-kahlua
 make chai-all test-chai
 make espresso-all test-espresso
 make bench-all       # Core, scripting, Bifrost render/readback and media PNG round trips
-make bench-runtimes  # BENCH_ITERS=100000 input -> callback -> signal -> label iterations per VM
+make bench-runtimes  # BENCH_ITERS=100000 input -> callback -> signal -> label iterations per language; compares five rendered frames
 
 # 4. Render zero-asset demo PPM images
 make example example-kahlua example-chai example-espresso

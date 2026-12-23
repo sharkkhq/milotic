@@ -1,0 +1,14 @@
+import "../script/milotic_ext.asm" as ui
+
+region text
+    export function increment(ctx: *u8, ev: *const ui.MiloticEvent, value: *ui.MiloticValue)
+        value.number += 1
+        ui.th_state_set(ctx, "count", 5, value as *const u8)
+    end
+
+    export function echo(ctx: *u8, ev: *const ui.MiloticEvent, value: *ui.MiloticValue)
+        value.text = ev.text_ptr
+        value.len = ev.text_len as u64
+        ui.th_state_set(ctx, "echo", 4, value as *const u8)
+    end
+end

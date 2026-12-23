@@ -143,7 +143,7 @@ $(EINC_STAGE): | $(INC_STAGE)
 # Link only source inputs; Hydro writes the other modules directly into this tree.
 GEN_INPUTS := $(filter-out $(SAPPHIRE_ROOT)/%,$(CORE_INPUTS)) c_abi.asm embedded_assets.asm assets styles \
               script/milotic_ext.asm host/app_spine.asm host/os_bridge.asm \
-              bifrost/c_bifrost_abi.asm media/c_media_abi.asm tests/bifrost_milotic_main.asm \
+              bifrost/c_bifrost_abi.asm media/c_media_abi.asm tests/bifrost_milotic_main.asm tests/bench_handlers.asm \
               kahlua/c_kahlua_abi.asm kahlua/sdk_ui.lua chai/c_chai_abi.asm chai/sdk_ui.py \
               espresso/c_espresso_abi.asm espresso/sdk_ui.js examples/desktop_app/main.asm \
               examples/desktop_app/app.uiml examples/desktop_app/app.css
@@ -249,6 +249,7 @@ test-kahlua: $(KLIB_A) $(KLIB_SO)
 
 # ---- Core C Benchmark Suite (repeatable; scale iterations with BENCH_SCALE=N) ----
 BENCH_SCALE ?=
+BENCH_ITERS ?= 100000
 
 bench: $(LIB_A)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/bench.c $(LIB_A) -o $(BUILD_DIR)/bench
@@ -262,10 +263,18 @@ bench-backends: $(LIB_A) $(BLIB_A) $(MLIB_A)
 		$(abspath $(BUILD_DIR))/bench_$$backend; \
 	done
 
-bench-runtimes: $(KLIB_A) $(CLIB_A) $(ELIB_A)
-	@set -e; for rt in kahlua chai espresso; do \
-		$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include -DBENCH_$$rt tests/bench_runtime.c $(BUILD_DIR)/libmilotic_$$rt.a -o $(BUILD_DIR)/bench_$$rt; \
-		$(abspath $(BUILD_DIR))/bench_$$rt $(BENCH_ITERS); \
+$(BUILD_DIR)/bench_handlers.o: tests/bench_handlers.asm $(GEN_DIR)/tests/bench_hydro.asm script/milotic_ext.asm
+	$(SAPPHIRE) build --opt $(SAPPHIRE_OPT) --emit obj --prune --target $(HOST_TARGET) $(INC_FLAGS) -o $@ $(GEN_DIR)/tests/bench_handlers.asm
+
+bench-runtimes: $(BUILD_DIR)/bench_handlers.o $(LIB_A) $(KLIB_A) $(CLIB_A) $(ELIB_A)
+	@set -e; for rt in sapphire hydro kahlua chai espresso; do \
+		case $$rt in \
+			sapphire|hydro) lib="$(BUILD_DIR)/bench_handlers.o $(LIB_A)" ;; \
+			*) lib=$(BUILD_DIR)/libmilotic_$$rt.a ;; \
+		esac; \
+		$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include -DBENCH_$$rt tests/bench_runtime.c $$lib -o $(BUILD_DIR)/bench_$$rt; \
+		$(abspath $(BUILD_DIR))/bench_$$rt $(BENCH_ITERS) $(BUILD_DIR)/bench_$$rt.argb; \
+		cmp $(BUILD_DIR)/bench_sapphire.argb $(BUILD_DIR)/bench_$$rt.argb; \
 	done
 
 example: $(LIB_A)
