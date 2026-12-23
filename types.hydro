@@ -538,7 +538,10 @@ export const HANDLER_POINTER_ENTER: u32 = 20
 export const HANDLER_POINTER_LEAVE: u32 = 21
 export const HANDLER_SCROLL: u32 = 22
 export const HANDLER_RESIZE: u32 = 23
-export const HANDLER_LAST: u32 = HANDLER_RESIZE
+export const HANDLER_DRAG_START: u32 = 24
+export const HANDLER_DRAG_OVER: u32 = 25
+export const HANDLER_SELECT: u32 = 26
+export const HANDLER_LAST: u32 = HANDLER_SELECT
 
 export const EVENT_FOCUS: u32 = 32
 export const EVENT_BLUR: u32 = 33
@@ -553,6 +556,10 @@ export const EVENT_POINTER_ENTER: u32 = 41
 export const EVENT_POINTER_LEAVE: u32 = 42
 export const EVENT_SCROLL: u32 = 43
 export const EVENT_RESIZE: u32 = 44
+export const EVENT_DRAG_START: u32 = 45
+export const EVENT_DRAG_OVER: u32 = 46
+export const EVENT_SELECT: u32 = 47
+export const EVENT_DROP: u32 = 48
 
 // HeaderBar synthetic CSD chrome tracking ids
 export const CHROME_NONE: u8     = 0
@@ -1451,6 +1458,7 @@ export struct Tree
     event_error:     u32
     delivered:       *const QueuedEvent
     notify_mask:     u32
+    dragging:        u32
     nodes:           *Node
     node_cap:        u32
     node_count:      u32
@@ -2674,12 +2682,17 @@ region text
         if (name as u64) == 0 or name.len == 0 then return end
         local ev: EventPacket = { ..0 }
         ev.kind = EVENT_FOCUS + slot - HANDLER_FOCUS
+        if slot == HANDLER_DROP then ev.kind = EVENT_DROP end
         ev.node_id = id
         ev.handler_ptr = span_ptr(tree, name)
         ev.handler_len = name.len
         ev.value = value
         ev.aux = aux
-        if slot == HANDLER_UNMOUNT then
+        if (slot == HANDLER_DRAG_OVER or slot == HANDLER_DROP) and tree.pressed_id >= 0 then
+            local source: *const Node = node_const(tree, tree.pressed_id)
+            ev.text_ptr = span_ptr(tree, &source.id)
+            ev.text_len = source.id.len
+        elseif slot == HANDLER_UNMOUNT then
             ev.node_id = -1
             ev.text_ptr = span_ptr(tree, &n.id)
             ev.text_len = n.id.len
@@ -3296,6 +3309,7 @@ region text
 
     export function reset_ids(tree: *Tree)
         tree.notify_mask = 0
+        tree.dragging = 0
         tree.event_head = 0
         tree.event_tail = 0
         tree.event_error = 0
@@ -3619,6 +3633,9 @@ region text
         if bytes_equal(ptr, len, "pointer-leave", 13) then return HANDLER_POINTER_LEAVE end
         if bytes_equal(ptr, len, "scroll", 6) then return HANDLER_SCROLL end
         if bytes_equal(ptr, len, "resize", 6) then return HANDLER_RESIZE end
+        if bytes_equal(ptr, len, "drag-start", 10) then return HANDLER_DRAG_START end
+        if bytes_equal(ptr, len, "drag-over", 9) then return HANDLER_DRAG_OVER end
+        if bytes_equal(ptr, len, "select", 6) then return HANDLER_SELECT end
         if bytes_equal(ptr, len, "change", 6) then return HANDLER_CHANGE end
         if bytes_equal(ptr, len, "toggle", 6) then return HANDLER_TOGGLE end
         if bytes_equal(ptr, len, "input", 5) then return HANDLER_INPUT end
@@ -3647,6 +3664,8 @@ region text
         if bytes_equal(ep, el, "pointer_move", 12) then return HANDLER_POINTER_MOVE end
         if bytes_equal(ep, el, "pointer_enter", 13) then return HANDLER_POINTER_ENTER end
         if bytes_equal(ep, el, "pointer_leave", 13) then return HANDLER_POINTER_LEAVE end
+        if bytes_equal(ep, el, "drag_start", 10) then return HANDLER_DRAG_START end
+        if bytes_equal(ep, el, "drag_over", 9) then return HANDLER_DRAG_OVER end
         return handler_slot(ep, el)
     end
 
@@ -3702,7 +3721,7 @@ region text
         end
         name.off = off
         name.len = len
-        if slot >= HANDLER_FOCUS and len ~= 0 then tree.notify_mask |= 1 << slot end
+        if slot >= HANDLER_DROP and len ~= 0 then tree.notify_mask |= 1 << slot end
         return OK
     end
 

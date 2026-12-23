@@ -2246,6 +2246,25 @@ static void test_notifications(void) {
           "recycle before unmount dispatch");
     CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_UNMOUNT && ev.node_id == -1 &&
           ev.text_len == 2 && !memcmp(ev.text_ptr, "go", 2) && !milotic_poll_event(ctx, &ev), "unmount holds old ID only");
+    CHECK(!milotic_load_uiml(ctx, "<window><box><button id=\"source\" on-drag-start=\"start\">From</button>"
+          "<button id=\"dest\" on-drag-over=\"over\" on-drop=\"accept\">To</button>"
+          "<list on-select=\"pick\"><label id=\"row\">Item</label></list></box></window>", 0, NULL), "drag tree");
+    milotic_tick(ctx, 400, 260, 2000000000ULL);
+    milotic_rect_t dest;
+    CHECK(milotic_get_node_rect(ctx, 2, &r) && milotic_get_node_rect(ctx, 3, &dest), "drag geometry");
+    x = dest.x + dest.w / 2;
+    y = dest.y + dest.h / 2;
+    milotic_pointer_button(ctx, r.x + r.w / 2, r.y + r.h / 2, MILOTIC_BTN_PRIMARY, 1);
+    milotic_pointer_move(ctx, x, y);
+    milotic_pointer_button(ctx, x, y, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_DRAG_START && ev.node_id == 2 &&
+          milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_DRAG_OVER && ev.node_id == 3 &&
+          milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_DROP && ev.node_id == 3 &&
+          ev.text_len == 6 && !memcmp(ev.text_ptr, "source", 6) && !milotic_poll_event(ctx, &ev), "drop instead of activation");
+    milotic_focus(ctx, 5);
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_SELECT && ev.node_id == 4 &&
+          ev.value == 0 && ev.aux == 5, "selection identifies list, row index and row node");
     free(arena);
     report_suite("C23. Lifecycle, keyboard, pointer and focus notifications");
 }

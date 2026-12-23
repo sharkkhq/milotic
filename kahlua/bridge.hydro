@@ -1108,6 +1108,9 @@ region text
         apply_handler_prop(tree, tbl, nid, "on_pointer_leave", 16)
         apply_handler_prop(tree, tbl, nid, "on_scroll", 9)
         apply_handler_prop(tree, tbl, nid, "on_resize", 9)
+        apply_handler_prop(tree, tbl, nid, "on_drag_start", 13)
+        apply_handler_prop(tree, tbl, nid, "on_drag_over", 12)
+        apply_handler_prop(tree, tbl, nid, "on_select", 9)
     end
 
     function parse_hex_nibble(c: u8): i32

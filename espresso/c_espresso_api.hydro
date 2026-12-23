@@ -367,7 +367,7 @@ region text
 				args[0] = sv
 				args[1] = id_val
 				argc = 2
-			elseif kind == 11 or (kind >= 36 and kind <= 44) then
+			elseif kind == 11 or (kind >= 36 and kind <= 48) then
 				args[0] = id_val
 				args[1] = ecore.val_from_i32(ev.value)
 				args[2] = ecore.val_from_i32(ev.aux as i32)

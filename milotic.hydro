@@ -2308,6 +2308,7 @@ region text
             c = ch.next_sibling
             row_idx += 1
         end
+        types.notify(tree, rn.parent, types.HANDLER_SELECT, sel_idx, row_id as u32)
         return emit_event(tree, types.EVENT_CHANGE, row_id, sel_idx, 0)
     end
 
@@ -2358,6 +2359,7 @@ region text
                 return cur
             end
             if n.handlers ~= 0 then
+                if types.has_handler(tree, n, types.HANDLER_DRAG_START) then return cur end
                 for slot in types.HANDLER_POINTER_DOWN ..< (types.HANDLER_POINTER_LEAVE + 1) do
                     if types.has_handler(tree, n, slot) then return cur end
                 end
@@ -3051,6 +3053,7 @@ region text
     end
 
     export function cancel_active_interaction(tree: *types.Tree)
+        tree.dragging = 0
         if tree.drag_mode ~= types.DRAG_NONE then
             tree.drag_mode = types.DRAG_NONE
             tree.drag_offset = 0
@@ -3133,6 +3136,19 @@ region text
         end
         clear_hover_and_tooltip(tree)
         cancel_active_interaction(tree)
+    end
+
+    function notify_drop_target(tree: *types.Tree, slot: u32, x: i32, y: i32)
+        local id: i32 = hit_test(tree, x, y)
+        while id >= 0 do
+            local n: *const types.Node = types.node_const(tree, id)
+            if (n.state_flags & types.STATE_DISABLED) ~= 0 then return end
+            if types.has_handler(tree, n, slot) then
+                types.notify(tree, id, slot, x, y as u32)
+                return
+            end
+            id = n.parent
+        end
     end
 
     export function on_pointer_move(tree: *types.Tree, x_pt: i32, y_pt: i32): u32
@@ -3324,6 +3340,15 @@ region text
         // 5. Active press tracking (AppKit release-inside semantics + continuous slider drag)
         if tree.pressed_id >= 0 and (tree.pressed_id as u32) < tree.node_count then
             local pn: *types.Node = types.node_ptr(tree, tree.pressed_id)
+            types.notify(tree, tree.pressed_id, types.HANDLER_POINTER_MOVE, x_pt, y_pt as u32)
+            if tree.dragging == 0 and types.has_handler(tree, pn, types.HANDLER_DRAG_START) then
+                tree.dragging = 1
+                types.notify(tree, tree.pressed_id, types.HANDLER_DRAG_START, x_pt, y_pt as u32)
+            end
+            if tree.dragging ~= 0 then
+                notify_drop_target(tree, types.HANDLER_DRAG_OVER, x_pt, y_pt)
+                return types.EVENT_NONE
+            end
             if pn.tag == types.Tag.Slider then
                 tree.active_cursor = types.CURSOR_POINTER
                 return update_slider_from_x(tree, tree.pressed_id, x_pt)
@@ -3892,6 +3917,7 @@ region text
                 tn.sel_anchor = -1
                 tn.caret_pos = caret_pos_from_click_x(tree, target, x_pt)
             end
+            tree.dragging = 0
             tree.pressed_id = target
             tn.state_flags |= types.STATE_ACTIVE
             tree.need_resolve = 1
@@ -3939,12 +3965,18 @@ region text
 
             local pid: i32 = tree.pressed_id
             types.notify(tree, pid, types.HANDLER_POINTER_UP, x_pt, y_pt as u32)
+            local dragged: bool = tree.dragging ~= 0
+            if dragged then
+                notify_drop_target(tree, types.HANDLER_DROP, x_pt, y_pt)
+                tree.dragging = 0
+            end
             tree.pressed_id = -1
             local pn: *types.Node = types.node_ptr(tree, pid)
             pn.state_flags &= (~types.STATE_ACTIVE)
             tree.need_resolve = 1
             types.mark_dirty(tree, pid)
 
+            if dragged then return types.EVENT_NONE end
             if pn.tag == types.Tag.Slider then
                 // Slider already committed continuously during drag
                 return types.EVENT_NONE

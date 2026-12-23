@@ -544,7 +544,7 @@ region text
                 end
                 args[0] = sv
                 nargs = 1
-            elseif kind == mtypes.EVENT_CONTEXT_MENU or (kind >= mtypes.EVENT_KEY_DOWN and kind <= mtypes.EVENT_RESIZE) then
+            elseif kind == mtypes.EVENT_CONTEXT_MENU or (kind >= mtypes.EVENT_KEY_DOWN and kind <= mtypes.EVENT_DROP) then
                 local sv = make_str_val(vm, id_ptr, id_len)
                 if sv == ccore.VAL_EXC or not ccore.gc_root_push(vm, sv) then
                     ccore.gc_root_restore(vm, rm)

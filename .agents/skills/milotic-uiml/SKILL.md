@@ -27,7 +27,7 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 - Use `<input bind="query"/>` with `<label bind-text="query"/>` for a two-way entry and read-only mirror. `bind` follows the control type. Explicit `bind-*` attributes and `class-active="selected"` are one-way. Use signal names, never expressions. See `docs/uiml-and-css.md` for property types.
 - Name handlers, never inline code. Registrations are independent: use `on-input` and `on-submit` together on a text entry, `on-toggle` on a switch and `on-change` on a slider. An unknown `on-*` name or empty handler fails parsing. Registration does not make a widget emit a new event.
 
-Delegate `on-click`, `on-double-click`, `on-toggle`, `on-change`, `on-input` and `on-submit` to ancestors when appropriate. They bubble unless a handler stops propagation. Use `on-focus` / `on-blur`, `on-key-down` / `on-key-up`, `on-pointer-down` / `up` / `move` / `enter` / `leave`, `on-scroll`, `on-mount`, `on-unmount` and window `on-resize` for opt-in notifications. Unmount receives the former ID, not a live widget. See `docs/uiml-and-css.md` for payloads.
+Delegate `on-click`, `on-double-click`, `on-toggle`, `on-change`, `on-input` and `on-submit` to ancestors when appropriate. They bubble unless a handler stops propagation. Use `on-focus` / `on-blur`, `on-key-down` / `on-key-up`, `on-pointer-down` / `up` / `move` / `enter` / `leave`, `on-scroll`, `on-mount`, `on-unmount` and window `on-resize` for opt-in notifications. Use `on-select` for list selection and `on-drag-start`, `on-drag-over`, `on-drop` for local drags. Unmount receives the former ID, not a live widget. See `docs/uiml-and-css.md` for payloads.
 
 ## Diagnose and extend
 
