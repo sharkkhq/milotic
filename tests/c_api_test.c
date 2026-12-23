@@ -2203,6 +2203,43 @@ static void test_typed_inputs(void) {
     report_suite("C17. Typed Inputs and Exact Input Selectors");
 }
 
+static void MILOTIC_ABI increment(milotic_ctx_t *ctx, const milotic_event_t *event, void *data) {
+    int *calls = data;
+    CHECK(event->kind == MILOTIC_EVENT_CLICK && milotic_dispatch(ctx) < 0, "structured callback is non-reentrant");
+    milotic_value_t value = {.kind = MILOTIC_INT, .number = ++*calls};
+    CHECK(!milotic_state_set(ctx, "count", 0, &value), "callback writes document state");
+}
+
+static void test_native_dispatch(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    CHECK(arena != NULL, "native handler arena");
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    const char *doc = "<window><button id=\"plus\" on-click=\"increment\">+</button><label bind-text=\"count\"/></window>";
+    CHECK(ctx && !milotic_load_uiml(ctx, doc, 0, NULL), "native handler document");
+    milotic_event_t missing;
+    CHECK(milotic_validate_handlers(ctx, &missing) == MILOTIC_ERR_NOT_FOUND && missing.node_id == 1 &&
+          missing.handler_len == 9 && !memcmp(missing.handler_ptr, "increment", 9), "unresolved name and target");
+    int calls = 0;
+    CHECK(!milotic_register_handler(ctx, "increment", 0, increment, &calls) && !milotic_validate_handlers(ctx, &missing), "link handler");
+    CHECK(milotic_register_handler(ctx, "increment", 0, increment, NULL) == MILOTIC_ERR_DUPLICATE_HANDLER, "ambiguous handler rejected");
+    milotic_tick(ctx, 640, 400, 1000000000ULL);
+    milotic_focus(ctx, 1);
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
+    CHECK(milotic_dispatch(ctx) == 1 && milotic_dispatch(ctx) == 1 && !milotic_dispatch(ctx) && calls == 2, "FIFO native dispatch");
+    uint32_t len;
+    const char *text = milotic_get_text(ctx, 2, &len);
+    CHECK(text && len == 1 && *text == '2', "counter bound label");
+    CHECK(!milotic_register_handler(ctx, "increment", 0, NULL, NULL), "unlink callback");
+    milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
+    CHECK(!milotic_dispatch(ctx) && milotic_peek_event(ctx, &missing), "unclaimed event remains pending");
+    CHECK(!milotic_register_handler(ctx, "increment", 0, increment, &calls) && milotic_dispatch(ctx) == 1, "replace callback");
+    CHECK(!milotic_load_uiml(ctx, doc, 0, NULL) && milotic_validate_handlers(ctx, &missing) == MILOTIC_ERR_NOT_FOUND, "reload releases registry");
+    free(arena);
+    report_suite("C22. Native handler linkage and dispatch");
+}
+
 static void test_reactions(void) {
     size_t bytes = milotic_footprint(NULL);
     void *arena = malloc(bytes);
@@ -2369,6 +2406,7 @@ int main(int argc, char **argv) {
     test_class_sets();
     test_signals();
     test_reactions();
+    test_native_dispatch();
 
     free(icons);
     free(fonts);

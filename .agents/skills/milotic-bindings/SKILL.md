@@ -46,6 +46,8 @@ Use the event-specific `MILOTIC_HANDLER_*` constants with `milotic_set_handler`;
 
 For deferred native work, retain `milotic_node_handle(ctx, index)` rather than the recyclable index. Resolve it in the same context with `milotic_resolve_handle`; `-1` means the node was removed or the document replaced. Renaming a node does not invalidate its handle.
 
+For Sapphire, Hydro and C hosts, register native function addresses by name after document load with `milotic_register_handler`. The ABI is `(ctx, const event*, userdata) -> void`. `milotic_validate_handlers` reports the first unresolved name for a native-only document. Call `milotic_dispatch` until it returns zero, then poll unclaimed host events. A negative result rejects reentry. Script pumps try native registrations first. Unregister with a null callback before replacing a name. See `tests/c_api_test.c` (`test_native_dispatch`).
+
 ## Document state
 
 After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count", 1)` in all three runtimes. A `<label bind-text="count"/>` updates without ID lookup. Use `milotic_state_get` / `milotic_state_set` with `milotic_value_t` for native contexts, or `signals.get` / `signals.set` on a Hydro tree. Use booleans, signed 32-bit integers, strings or unset. Check for `MILOTIC_EVENT_BINDING_ERROR` during input. Reloading replaces state.

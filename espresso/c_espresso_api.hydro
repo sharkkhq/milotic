@@ -232,6 +232,9 @@ region text
 				if status ~= 0 then return -3 end
 				continue
 			end
+			local native: i32 = mext.th_dispatch(ectx.ui_ptr)
+			if native < 0 then return ESPRESSO_ERR_REENTRANT end
+			if native > 0 then continue end
 			local ev: mext.MiloticEvent
 			// Peek BEFORE consuming so window-manager & host-only events are NEVER dropped!
 			if mext.th_peek_event(ectx.ui_ptr as *const u8, &ev) == 0 then return 0 end

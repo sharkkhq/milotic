@@ -92,6 +92,7 @@ extern milotic_focus, function
 extern milotic_scroll_to, function
 extern milotic_state_get, function
 extern milotic_state_set, function
+extern milotic_dispatch, function
 extern milotic_observe, function
 extern milotic_begin_reaction, function
 extern milotic_end_reaction, function
@@ -130,6 +131,7 @@ extern milotic_end_reaction, function
 // hydro: function th_state_set(ctx: *u8, name: *const u8, len: u64, value: *const u8): u32
 // hydro: function th_begin_reaction(ctx: *u8): i32
 // hydro: function th_end_reaction(ctx: *u8): u32
+// hydro: function th_dispatch(ctx: *u8): i32
 // hydro: function th_observe(ctx: *u8, spec: *const MiloticObserverSpec): u32
 
 region text, align=16
@@ -268,6 +270,10 @@ th_begin_reaction:
 th_end_reaction:
 	do
 		tail_invoke milotic_end_reaction
+	end
+th_dispatch:
+	do
+		tail_invoke milotic_dispatch
 	end
 th_observe:
 	do

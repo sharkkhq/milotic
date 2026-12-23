@@ -61,7 +61,8 @@ enum {
     MILOTIC_ERR_NOT_FOUND      = 25,
     MILOTIC_ERR_DUPLICATE_ID   = 26,
     MILOTIC_ERR_CSS_NAMES      = 27,
-    MILOTIC_ERR_REACTION       = 28
+    MILOTIC_ERR_REACTION       = 28,
+    MILOTIC_ERR_DUPLICATE_HANDLER = 29
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */
@@ -614,6 +615,14 @@ MILOTIC_ABI int32_t     milotic_add_named_node(milotic_ctx_t *ctx, int32_t paren
 MILOTIC_ABI int32_t     milotic_add_styled_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag, const milotic_node_spec_t *spec);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
 MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);
+typedef void (MILOTIC_ABI *milotic_handler_fn)(milotic_ctx_t *, const milotic_event_t *, void *);
+/* Register after load. NULL removes a registration. Validate native-only documents
+ * before interaction; on failure missing contains the node, slot (value) and name. */
+MILOTIC_ABI uint32_t milotic_register_handler(milotic_ctx_t *ctx, const char *name, size_t len, milotic_handler_fn callback, void *userdata);
+MILOTIC_ABI uint32_t milotic_validate_handlers(const milotic_ctx_t *ctx, milotic_event_t *missing);
+/* Dispatch one native callback: 1 handled, 0 empty or host/script owned, -1 invalid or recursive. */
+MILOTIC_ABI int32_t milotic_dispatch(milotic_ctx_t *ctx);
+
 typedef struct milotic_observer_spec {
     const char *output; /* Empty for a watcher. */
     size_t output_len;

@@ -93,6 +93,7 @@ export const ERR_NOT_FOUND: u32           = 25
 export const ERR_DUPLICATE_ID: u32        = 26
 export const ERR_CSS_NAMES: u32           = 27
 export const ERR_REACTION: u32            = 28
+export const ERR_DUPLICATE_HANDLER: u32   = 29
 
 // ============================================================================
 // UIML tags. Append only: values are shared with the C ABI.
@@ -524,6 +525,7 @@ export const HANDLER_INPUT: u32    = 7
 export const HANDLER_CLOSE: u32    = 8
 export const HANDLER_SUBMIT: u32   = 9
 export const HANDLER_DROP: u32     = 10
+export const HANDLER_LAST: u32     = HANDLER_DROP
 
 // HeaderBar synthetic CSD chrome tracking ids
 export const CHROME_NONE: u8     = 0
@@ -3507,7 +3509,7 @@ region text
     end
 
     export function bind_handler(tree: *Tree, n: *Node, slot: u32, off: u32, len: u32): u32
-        if slot > HANDLER_DROP then return ERR_INVALID_ARG end
+        if slot > HANDLER_LAST then return ERR_INVALID_ARG end
         local name: *Span = handler_name(tree, n, slot) as *Span
         if (name as u64) == 0 then
             if len == 0 then return OK end
@@ -3529,7 +3531,7 @@ region text
 
     export function set_handler(tree: *Tree, node_id: i32, which: u32, ptr: *const u8, len: u64): u32
         if node_handle(tree, node_id) == 0 then return ERR_NOT_FOUND end
-        if which > HANDLER_DROP or ((ptr as u64) == 0 and len ~= 0) then return ERR_INVALID_ARG end
+        if which > HANDLER_LAST or ((ptr as u64) == 0 and len ~= 0) then return ERR_INVALID_ARG end
         local n: *Node = node_ptr(tree, node_id)
         local slot: u32 = legacy_slot(n, which)
         if len > (tree.str_cap as u64) then return ERR_OUT_OF_STRINGS end

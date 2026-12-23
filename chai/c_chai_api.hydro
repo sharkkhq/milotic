@@ -410,6 +410,9 @@ region text
                 if status ~= 0 then return -3 end
                 continue
             end
+            local native: i32 = capi.milotic_dispatch(ui)
+            if native < 0 then return CHAI_ERR_REENTRANT end
+            if native > 0 then continue end
             local ev: capi.MiloticEvent
             if capi.milotic_peek_event(ui, &ev) == 0 then return 0 end
             if ev.kind == mtypes.EVENT_NONE then return 0 end

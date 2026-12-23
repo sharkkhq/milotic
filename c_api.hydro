@@ -167,6 +167,15 @@ export struct MiloticCtx
     event_cap:       u64
     event_head:      u64
     event_tail:      u64
+    handlers:        *NativeHandler
+    dispatching:     u32
+end
+
+export struct NativeHandler
+    next: *NativeHandler
+    name: types.Span
+    callback: u64
+    userdata: *u8
 end
 
 // Payload bytes immediately follow the header. No pointers into mutable widget storage.
@@ -606,6 +615,7 @@ region text
         local diag: types.Diagnostic = { ..0 }
         ctx.event_head = 0
         ctx.event_tail = 0
+        ctx.handlers = 0 as *NativeHandler
         local rc: u32 = milotic.load_uiml(&ctx.tree, src, slen, &diag)
         copy_diag(&diag, out_diag)
         if rc == types.OK then
@@ -1362,6 +1372,84 @@ region text
     export function milotic_input_tag(ptr: *const u8, len: u64): u32
         if (ptr as u64) == 0 then return 0 end
         return types.input_tag(ptr, len) as u32
+    end
+
+    function find_handler(ctx: *const MiloticCtx, name: *const u8, len: u64): *NativeHandler
+        local h: *NativeHandler = ctx.handlers
+        while (h as u64) ~= 0 do
+            if types.span_equal(&ctx.tree, &h.name, name, len) then return h end
+            h = h.next
+        end
+        return h
+    end
+
+    export function milotic_register_handler(ctx: *MiloticCtx, name: *const u8, len: u64, callback: u64, userdata: *u8): u32
+        if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
+        local size: u64 = resolve_len_or_cstr(name, len)
+        if size == 0 or size > (ctx.tree.str_cap as u64) then return types.ERR_INVALID_ARG end
+        local h: *NativeHandler = find_handler(ctx, name, size)
+        if (h as u64) == 0 then
+            if callback == 0 then return types.ERR_NOT_FOUND end
+            local base: u64 = ctx.tree.strings as u64
+            local addr: u64 = (base + (ctx.tree.str_used as u64) + size + 7) & (~(7 as u64))
+            local stop: u64 = addr - base + (sizeof(NativeHandler) as u64)
+            if stop > (ctx.tree.str_cap as u64) then return types.ERR_OUT_OF_STRINGS end
+            local off, ok = types.arena_push_str(&ctx.tree, name, size)
+            if not ok then return types.ERR_OUT_OF_STRINGS end
+            h = addr as *NativeHandler
+            h.name.off = off
+            h.name.len = size as u32
+            h.next = ctx.handlers
+            ctx.handlers = h
+            ctx.tree.str_used = stop as u32
+            ctx.tree.signal_end = ctx.tree.str_used
+        elseif h.callback ~= 0 and callback ~= 0 then
+            return types.ERR_DUPLICATE_HANDLER
+        end
+        h.callback = callback
+        h.userdata = userdata
+        return types.OK
+    end
+
+    export function milotic_validate_handlers(ctx: *const MiloticCtx, missing: *MiloticEvent): u32
+        if (ctx as u64) == 0 or (missing as u64) == 0 then return types.ERR_INVALID_ARG end
+        for i in 0 ..< ctx.tree.node_count do
+            local n: *const types.Node = types.node_const(&ctx.tree, i as i32)
+            if n.tag == types.Tag.None or (n.handlers == 0 and n.on_secondary.len == 0) then continue end
+            for slot in types.HANDLER_DBLCLICK ..< (types.HANDLER_LAST + 1) do
+                local name: *const types.Span = types.handler_name(&ctx.tree, n, slot)
+                if (name as u64) == 0 or name.len == 0 then continue end
+                local ptr: *const u8 = types.span_ptr(&ctx.tree, name)
+                local h: *NativeHandler = find_handler(ctx, ptr, name.len as u64)
+                if (h as u64) == 0 or h.callback == 0 then
+                    missing.kind = types.EVENT_NONE
+                    missing.node_id = i as i32
+                    missing.value = slot as i32
+                    missing.aux = 0
+                    missing.handler_ptr = ptr
+                    missing.handler_len = name.len
+                    missing.text_ptr = 0 as *const u8
+                    missing.text_len = 0
+                    return types.ERR_NOT_FOUND
+                end
+            end
+        end
+        return types.OK
+    end
+
+    export function milotic_dispatch(ctx: *MiloticCtx): i32
+        if (ctx as u64) == 0 or ctx.dispatching ~= 0 then return -1 end
+        if (ctx.handlers as u64) == 0 then return 0 end
+        local ev: MiloticEvent
+        if milotic_peek_event(ctx, &ev) == 0 or ev.handler_len == 0 then return 0 end
+        local h: *NativeHandler = find_handler(ctx, ev.handler_ptr, ev.handler_len as u64)
+        if (h as u64) == 0 or h.callback == 0 then return 0 end
+        local fn: function(*MiloticCtx, *const MiloticEvent, *u8) = h.callback as function(*MiloticCtx, *const MiloticEvent, *u8)
+        milotic_poll_event(ctx, &ev)
+        ctx.dispatching = 1
+        fn(ctx, &ev, h.userdata)
+        ctx.dispatching = 0
+        return 1
     end
 
     export function milotic_observe(ctx: *MiloticCtx, spec: *const signals.ObserverSpec): u32

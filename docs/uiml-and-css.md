@@ -48,6 +48,8 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
 ---
 
+Native hosts register names with `milotic_register_handler` after loading the document. The callback receives context, event and caller data. Reject duplicate registrations or explicitly unregister before replacing one. `milotic_validate_handlers` checks native-only linkage. `milotic_dispatch` consumes one registered event and leaves unmatched events pending. Runtime pumps try native handlers before scripts. Do not retain event pointers or reenter dispatch.
+
 ### Document signals
 
 ```xml
