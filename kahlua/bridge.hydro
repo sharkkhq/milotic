@@ -959,12 +959,6 @@ region text
         local tree: *mtypes.Tree = b.tree
         local v: [16]u8
 
-        tbl_get(tbl, "id", 2, &v[0])
-        if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
-            local p, l = klua.kahlua_val_as_str(&v[0])
-            if (p as u64) ~= 0 then milotic.set_id(tree, nid, p, l) end
-        end
-
         tbl_get(tbl, "class", 5, &v[0])
         if klua.kahlua_val_tag(&v[0]) == (klua.KAHLUA_TAG_STR as u32) then
             local p, l = klua.kahlua_val_as_str(&v[0])
@@ -2196,7 +2190,10 @@ region text
                 if (tp as u64) == 0 then return push_nil_result(vm_ptr, nargs), true end
                 local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
                 if tag == mtypes.Tag.None then return push_nil_result(vm_ptr, nargs), true end
-                local nid: i32 = milotic.add_node(tree, pid, tag)
+                local idv: [16]u8
+                tbl_get(tbl, "id", 2, &idv[0])
+                local ip, il = extract_str(&idv[0])
+                local nid: i32 = mtypes.add_named_node(tree, pid, tag, ip, il)
                 if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
                 apply_table_node_props(b, tbl, nid)
                 b.need_resolve = 1; b.need_layout = 1; b.need_paint = 1
@@ -2205,12 +2202,9 @@ region text
                 local tp, tl = klua.kahlua_val_as_str(a1)
                 local tag: mtypes.Tag = mtypes.lookup_tag(tp, tl)
                 if tag == mtypes.Tag.None then return push_nil_result(vm_ptr, nargs), true end
-                local nid: i32 = milotic.add_node(tree, pid, tag)
+                local ip, il = extract_str_span(vm_ptr, nargs, 2)
+                local nid: i32 = mtypes.add_named_node(tree, pid, tag, ip, il)
                 if nid < 0 then return push_nil_result(vm_ptr, nargs), true end
-                if nargs >= 3 then
-                    local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 2))
-                    if (p as u64) ~= 0 then milotic.set_id(tree, nid, p, l) end
-                end
                 if nargs >= 4 then
                     local p, l = extract_str(arg_slot_ptr(vm_ptr, nargs, 3))
                     if (p as u64) ~= 0 then milotic.set_class(tree, nid, p, l) end

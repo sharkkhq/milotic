@@ -1075,8 +1075,12 @@ region text
     end
 
     export function milotic_add_node(ctx: *MiloticCtx, parent_id: i32, tag: u32): i32
-        if (ctx as u64) == 0 then return -1 end
-        local id: i32 = types.add_node(&ctx.tree, parent_id, tag as types.Tag)
+        return milotic_add_named_node(ctx, parent_id, tag, 0 as *const u8, 0)
+    end
+
+    export function milotic_add_named_node(ctx: *MiloticCtx, parent_id: i32, tag: u32, ptr: *const u8, len: u64): i32
+        if (ctx as u64) == 0 or ((ptr as u64) == 0 and len ~= 0) then return -1 end
+        local id: i32 = types.add_named_node(&ctx.tree, parent_id, tag as types.Tag, ptr, resolve_len_or_cstr(ptr, len))
         if id >= 0 then
             ctx.tree.need_resolve = 1
             ctx.tree.need_relayout = 1

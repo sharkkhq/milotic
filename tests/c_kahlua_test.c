@@ -301,10 +301,54 @@ static void test_kbc1_zero_copy_seed_gc_limits_and_parity(void) {
     report_suite("K3. Zero-Copy Stripped KBC1 Bytecode, SipHash Seed, GC Step, Limits & ABI Parity");
 }
 
+static void test_duplicate_id_rejection(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "dup alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "dup init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "dup css");
+    CHECK(milotic_load_uiml(ui,
+        "<window><label id=\"dup-root\">ORIG</label><box id=\"dup-list\"/></window>",
+        0, NULL) == MILOTIC_OK, "dup uiml");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+
+    int32_t root_id = milotic_find(ui, "dup-root", 0);
+    int32_t list_id = milotic_find(ui, "dup-list", 0);
+    CHECK(root_id >= 0 && list_id >= 0, "dup find seeded nodes");
+
+    CHECK(milotic_kahlua_eval(kctx,
+        "local r1 = ui_add('dup-list', { tag = 'label', id = 'dup-root', text = 'NO' })\n"
+        "assert(r1 == nil)\n"
+        "local r2 = ui_add('dup-list', 'label', 'dup-root', '', 'NO')\n"
+        "assert(r2 == nil)\n"
+        "local r3 = ui_add('dup-list', { tag = 'label', id = 'dup-new', text = 'YES' })\n"
+        "assert(r3 ~= nil)\n"
+        "local r4 = ui_add('dup-list', { tag = 'label', id = 'dup-new', text = 'AGAIN' })\n"
+        "assert(r4 == nil)\n"
+        "local r5 = ui_add('dup-list', 'label', 'dup-new', '', 'AGAIN')\n"
+        "assert(r5 == nil)\n", 0, 0) == MILOTIC_KAHLUA_OK, "kahlua duplicate-id ui_add rejected");
+    CHECK(milotic_find(ui, "dup-root", 0) == root_id, "dup original owner preserved");
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, root_id, &tlen);
+    CHECK(tptr && tlen == 4 && memcmp(tptr, "ORIG", 4) == 0, "dup original text preserved");
+    milotic_rect_t rect;
+    CHECK(!milotic_get_node_rect(ui, 4, &rect), "rejected adds must not create a fifth node");
+    int32_t fresh_id = milotic_find(ui, "dup-new", 0);
+    CHECK(fresh_id >= 0 && fresh_id != root_id && fresh_id != list_id, "dup fresh node accepted once");
+    tptr = milotic_get_text(ui, fresh_id, &tlen);
+    CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
+
+    free(arena);
+    report_suite("K4. Duplicate-ID Rejection Before Dynamic Node Creation");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
     test_kbc1_zero_copy_seed_gc_limits_and_parity();
+    test_duplicate_id_rejection();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

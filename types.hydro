@@ -3055,6 +3055,13 @@ region text
             off = copied
         end
         unlink_id(tree, node_id)
+        link_id(tree, node_id, ptr, len, off)
+        tree.need_resolve = 1
+        return OK
+    end
+
+    function link_id(tree: *Tree, node_id: i32, ptr: *const u8, len: u64, off: u32)
+        local n: *Node = node_ptr(tree, node_id)
         n.id.off = off
         n.id.len = len as u32
         n.id_hash = 0
@@ -3064,8 +3071,21 @@ region text
             tree.id_next[node_id as u64] = tree.id_heads[bucket]
             tree.id_heads[bucket] = (node_id + 1) as u16
         end
-        tree.need_resolve = 1
-        return OK
+    end
+
+    export function add_named_node(tree: *Tree, parent_id: i32, tag: Tag, ptr: *const u8, len: u64): i32
+        if len == 0 then return add_node(tree, parent_id, tag) end
+        if (ptr as u64) == 0 or len > (tree.str_cap as u64) then return -1 end
+        if find_by_id(tree, ptr, len) >= 0 then return -1 end
+        local off, ok = arena_push_str(tree, ptr, len)
+        if not ok then return -1 end
+        local node_id: i32 = add_node(tree, parent_id, tag)
+        if node_id < 0 then
+            tree.str_used = off
+            return -1
+        end
+        link_id(tree, node_id, ptr, len, off)
+        return node_id
     end
 
     export function set_id(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): u32

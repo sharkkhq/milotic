@@ -34,7 +34,7 @@ function on_save(id) {
 }
 ```
 
-A click supplies the widget ID. For a switch use `on-toggle` and accept `(checked, id)`. Check the selected SDK before porting: Lua uses colon calls, JavaScript offers aliases, and `add` does not return a widget in every runtime. A cached proxy is not proof that the node exists.
+A click supplies the widget ID. For a switch use `on-toggle` and accept `(checked, id)`. Check the selected SDK before porting: Lua uses colon calls, JavaScript offers aliases, and `add` does not return a widget in every runtime. A cached proxy is not proof that the node exists. For atomic creation use `milotic_add_named_node` in C or `ui_add` in scripts. Duplicate IDs insert nothing and return `-1`, Lua `nil`, Python `None` or JavaScript `null`, respectively.
 
 ## Embed and verify
 

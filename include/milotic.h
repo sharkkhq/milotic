@@ -577,6 +577,8 @@ MILOTIC_ABI const char *milotic_get_id(const milotic_ctx_t *ctx, int32_t node_id
 MILOTIC_ABI uint32_t    milotic_get_node_rect(const milotic_ctx_t *ctx, int32_t node_id, milotic_rect_t *out_rect);
 MILOTIC_ABI uint32_t    milotic_get_viewport_rect(const milotic_ctx_t *ctx, const char *id, milotic_viewport_rect_t *out);
 MILOTIC_ABI int32_t     milotic_add_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag);
+/* Returns -1 without inserting a node on failure, including duplicate IDs. */
+MILOTIC_ABI int32_t     milotic_add_named_node(milotic_ctx_t *ctx, int32_t parent_id, uint32_t tag, const char *id_ptr, size_t id_len);
 MILOTIC_ABI uint32_t    milotic_clear_children(milotic_ctx_t *ctx, int32_t parent_id);
 MILOTIC_ABI uint32_t    milotic_set_id(milotic_ctx_t *ctx, int32_t node_id, const char *id_ptr, size_t id_len);
 MILOTIC_ABI uint32_t    milotic_set_text(milotic_ctx_t *ctx, int32_t node_id, const char *ptr, size_t len);

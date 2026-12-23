@@ -91,6 +91,7 @@ alias milotic_get_id              = capi.milotic_get_id
 alias milotic_get_node_rect       = capi.milotic_get_node_rect
 alias milotic_get_viewport_rect   = capi.milotic_get_viewport_rect
 alias milotic_add_node            = capi.milotic_add_node
+alias milotic_add_named_node      = capi.milotic_add_named_node
 alias milotic_clear_children      = capi.milotic_clear_children
 alias milotic_set_id              = capi.milotic_set_id
 alias milotic_set_text            = capi.milotic_set_text
@@ -175,6 +176,7 @@ export milotic_get_id, function
 export milotic_get_node_rect, function
 export milotic_get_viewport_rect, function
 export milotic_add_node, function
+export milotic_add_named_node, function
 export milotic_clear_children, function
 export milotic_set_id, function
 export milotic_set_text, function

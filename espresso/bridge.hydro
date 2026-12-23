@@ -313,16 +313,19 @@ region text
 		return res
 	end
 
+	function add_named_node(vm: *ecore.VmState, ui: *u8, pid: i32, tag: u32, idv: u64): i32
+		if not ecore.val_is_str(idv) then return mext.th_add_named_node(ui, pid, tag, 0 as *const u8, 0) end
+		local p, l = str_val_to_utf8(vm, idv)
+		if (p as u64) == 0 then return -1 end
+		local nid: i32 = mext.th_add_named_node(ui, pid, tag, p as *const u8, l)
+		ecore.raw_free(vm, p)
+		return nid
+	end
+
 	function apply_obj_props(vm: *ecore.VmState, ui: *u8, o: *ecore.JsObject, nid: i32)
 		local rm: u32 = ecore.gc_root_mark(vm)
 		ecore.gc_root_push_obj(vm, o)
-		local v: u64 = get_obj_prop(vm, o, "id")
-		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
-		if ecore.val_is_str(v) then
-			local p, l = str_val_to_utf8(vm, v)
-			if (p as u64) ~= 0 then mext.th_set_id(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
-		end
-		v = get_obj_prop(vm, o, "class")
+		local v: u64 = get_obj_prop(vm, o, "class")
 		if vm.has_exception ~= 0 then ecore.gc_root_restore(vm, rm); return end
 		if ecore.val_is_str(v) then
 			local p, l = str_val_to_utf8(vm, v)
@@ -479,7 +482,9 @@ region text
 				local tag: u32 = lookup_tag(tp as *const u8, tl)
 				ecore.raw_free(vm, tp)
 				if tag == 0 then return ecore.VAL_NULL end
-				local nid: i32 = mext.th_add_node(ui, pid, tag)
+				local idv: u64 = get_obj_prop(vm, o, "id")
+				if vm.has_exception ~= 0 then return ecore.VAL_NULL end
+				local nid: i32 = add_named_node(vm, ui, pid, tag, idv)
 				if nid < 0 then return ecore.VAL_NULL end
 				apply_obj_props(vm, ui, o, nid)
 				return ecore.val_from_i32(nid)
@@ -489,12 +494,10 @@ region text
 				local tag: u32 = lookup_tag(tp as *const u8, tl)
 				ecore.raw_free(vm, tp)
 				if tag == 0 then return ecore.VAL_NULL end
-				local nid: i32 = mext.th_add_node(ui, pid, tag)
+				local idv: u64 = ecore.VAL_UNDEFINED
+				if argc >= 3 then idv = argv[2] end
+				local nid: i32 = add_named_node(vm, ui, pid, tag, idv)
 				if nid < 0 then return ecore.VAL_NULL end
-				if argc >= 3 and ecore.val_is_str(argv[2]) then
-					local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[2]))
-					if (p as u64) ~= 0 then mext.th_set_id(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end
-				end
 				if argc >= 4 and ecore.val_is_str(argv[3]) then
 					local p, l = estr.str_to_utf8_alloc(vm, ecore.val_as_str(argv[3]))
 					if (p as u64) ~= 0 then mext.th_add_class(ui, nid, p as *const u8, l); ecore.raw_free(vm, p) end

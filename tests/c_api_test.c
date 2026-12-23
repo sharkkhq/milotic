@@ -107,6 +107,12 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(milotic_add_node(ctx, -1, MILOTIC_TAG_WINDOW) == 0, "build directly after parse failure");
     CHECK(milotic_find(ctx, "dup-id", 0) < 0,
           "failed duplicate-id parse leaves no partial id indexed");
+    CHECK(milotic_add_named_node(ctx, 0, MILOTIC_TAG_LABEL, "x", SIZE_MAX) < 0,
+          "impossible ID length rejected before reading or inserting");
+    CHECK(milotic_add_named_node(ctx, 0, MILOTIC_TAG_LABEL, "Ab", 0) == 1 &&
+          milotic_add_named_node(ctx, 0, MILOTIC_TAG_LABEL, "Ab", 2) < 0 &&
+          milotic_add_named_node(ctx, 0, MILOTIC_TAG_LABEL, "ab", 2) == 2,
+          "named inserts are case-sensitive and failures consume no nodes");
     CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, &diag) == MILOTIC_OK,
           "reload UIML after duplicate-id rejection");
 

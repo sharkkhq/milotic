@@ -342,9 +342,55 @@ static void test_multi_vm_isolation_and_safety(void) {
     report_suite("C2. Multi-VM Isolation (Offset-0 vm), Seed/GC/Fuel/JIT Hooks & Clean Destroy");
 }
 
+static void test_duplicate_id_rejection(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "dup alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "dup init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "dup css");
+    CHECK(milotic_load_uiml(ui,
+        "<window><label id=\"dup-root\">ORIG</label><box id=\"dup-list\"/></window>",
+        0, NULL) == MILOTIC_OK, "dup uiml");
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+
+    int32_t root_id = milotic_find(ui, "dup-root", 0);
+    int32_t list_id = milotic_find(ui, "dup-list", 0);
+    CHECK(root_id >= 0 && list_id >= 0, "dup find seeded nodes");
+
+    CHECK(milotic_chai_eval(ctx,
+        "r1 = ui_add('dup-list', {'tag': 'label', 'id': 'dup-root', 'text': 'NO'})\n"
+        "assert r1 is None\n"
+        "r2 = ui_add('dup-list', 'label', 'dup-root', '', 'NO')\n"
+        "assert r2 is None\n"
+        "r3 = ui_add('dup-list', {'tag': 'label', 'id': 'dup-new', 'text': 'YES'})\n"
+        "assert r3 is not None\n"
+        "r4 = ui_add('dup-list', {'tag': 'label', 'id': 'dup-new', 'text': 'AGAIN'})\n"
+        "assert r4 is None\n"
+        "r5 = ui_add('dup-list', 'label', 'dup-new', '', 'AGAIN')\n"
+        "assert r5 is None\n", 0, 0) == MILOTIC_CHAI_OK, "chai duplicate-id ui_add rejected");
+    CHECK(milotic_find(ui, "dup-root", 0) == root_id, "dup original owner preserved");
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, root_id, &tlen);
+    CHECK(tptr && tlen == 4 && memcmp(tptr, "ORIG", 4) == 0, "dup original text preserved");
+    milotic_rect_t rect;
+    CHECK(!milotic_get_node_rect(ui, 4, &rect), "rejected adds must not create a fifth node");
+    int32_t fresh_id = milotic_find(ui, "dup-new", 0);
+    CHECK(fresh_id >= 0 && fresh_id != root_id && fresh_id != list_id, "dup fresh node accepted once");
+    tptr = milotic_get_text(ui, fresh_id, &tlen);
+    CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
+
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C3. Duplicate-ID Rejection Before Dynamic Node Creation");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
+    test_duplicate_id_rejection();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

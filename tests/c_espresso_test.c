@@ -198,9 +198,58 @@ static void test_e2_isolation_and_safety(void) {
     g_pass++;
 }
 
+static void test_duplicate_id_rejection(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "dup alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "dup init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "dup css");
+    CHECK(milotic_load_uiml(ui,
+        "<window><label id=\"dup-root\">ORIG</label><box id=\"dup-list\"/></window>",
+        0, NULL) == MILOTIC_OK, "dup uiml");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+
+    int32_t root_id = milotic_find(ui, "dup-root", 0);
+    int32_t list_id = milotic_find(ui, "dup-list", 0);
+    CHECK(root_id >= 0 && list_id >= 0, "dup find seeded nodes");
+
+    CHECK(milotic_espresso_eval(ectx,
+        "const r1 = ui_add('dup-list', { tag: 'label', id: 'dup-root', text: 'NO' });\n"
+        "if (r1 !== null) throw new Error('dup spec accepted');\n"
+        "const r2 = ui_add('dup-list', 'label', 'dup-root', '', 'NO');\n"
+        "if (r2 !== null) throw new Error('dup positional accepted');\n"
+        "let reads = 0;\n"
+        "const r3 = ui_add('dup-list', { tag: 'label', get id() { reads++; return 'dup-new'; }, text: 'YES' });\n"
+        "if (reads !== 1) throw new Error('id getter read more than once');\n"
+        "if (r3 === null) throw new Error('fresh rejected');\n"
+        "const r4 = ui_add('dup-list', { tag: 'label', id: 'dup-new', text: 'AGAIN' });\n"
+        "if (r4 !== null) throw new Error('fresh dup spec accepted');\n"
+        "const r5 = ui_add('dup-list', 'label', 'dup-new', '', 'AGAIN');\n"
+        "if (r5 !== null) throw new Error('fresh dup positional accepted');\n",
+        0, 0) == MILOTIC_ESPRESSO_OK, "espresso duplicate-id ui_add rejected");
+    CHECK(milotic_find(ui, "dup-root", 0) == root_id, "dup original owner preserved");
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, root_id, &tlen);
+    CHECK(tptr && tlen == 4 && memcmp(tptr, "ORIG", 4) == 0, "dup original text preserved");
+    milotic_rect_t rect;
+    CHECK(!milotic_get_node_rect(ui, 4, &rect), "rejected adds must not create a fifth node");
+    int32_t fresh_id = milotic_find(ui, "dup-new", 0);
+    CHECK(fresh_id >= 0 && fresh_id != root_id && fresh_id != list_id, "dup fresh node accepted once");
+    tptr = milotic_get_text(ui, fresh_id, &tlen);
+    CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
+
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E3. Duplicate-ID Rejection Before Dynamic Node Creation\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
+    test_duplicate_id_rejection();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

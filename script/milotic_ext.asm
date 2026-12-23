@@ -55,9 +55,8 @@ extern milotic_paint_toast_pill, function
 extern milotic_find, function
 extern milotic_get_id, function
 extern milotic_get_viewport_rect, function
-extern milotic_add_node, function
+extern milotic_add_named_node, function
 extern milotic_clear_children, function
-extern milotic_set_id, function
 extern milotic_set_text, function
 extern milotic_set_text_value, function
 extern milotic_set_value, function
@@ -84,9 +83,8 @@ extern milotic_scroll_to, function
 // hydro: function th_find(ctx: *const u8, id_ptr: *const u8, id_len: u64): i32
 // hydro: function th_get_id(ctx: *const u8, node_id: i32, out_len: *u32): *const u8
 // hydro: function th_get_viewport_rect(ctx: *const u8, id_z: *const u8, out_r: *MiloticViewportRect): u32
-// hydro: function th_add_node(ctx: *u8, parent_id: i32, tag: u32): i32
+// hydro: function th_add_named_node(ctx: *u8, parent_id: i32, tag: u32, p: *const u8, l: u64): i32
 // hydro: function th_clear_children(ctx: *u8, parent_id: i32): u32
-// hydro: function th_set_id(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_set_text(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_set_text_value(ctx: *u8, node_id: i32, p: *const u8, l: u64): u32
 // hydro: function th_set_value(ctx: *u8, node_id: i32, val: i32): u32
@@ -153,17 +151,13 @@ th_get_viewport_rect:
 	do
 		tail_invoke milotic_get_viewport_rect
 	end
-th_add_node:
+th_add_named_node:
 	do
-		tail_invoke milotic_add_node
+		tail_invoke milotic_add_named_node
 	end
 th_clear_children:
 	do
 		tail_invoke milotic_clear_children
-	end
-th_set_id:
-	do
-		tail_invoke milotic_set_id
 	end
 th_set_text:
 	do
