@@ -1061,6 +1061,16 @@ region text
     // 6. Dynamic Tree & Widget Mutation
     // ========================================================================
 
+    export function milotic_node_handle(ctx: *const MiloticCtx, node_id: i32): u64
+        if (ctx as u64) == 0 then return 0 end
+        return types.node_handle(&ctx.tree, node_id)
+    end
+
+    export function milotic_resolve_handle(ctx: *const MiloticCtx, handle: u64): i32
+        if (ctx as u64) == 0 then return -1 end
+        return types.resolve_handle(&ctx.tree, handle)
+    end
+
     export function milotic_find(ctx: *const MiloticCtx, id_ptr: *const u8, id_len: u64): i32
         if (ctx as u64) == 0 or (id_ptr as u64) == 0 then return -1 end
         local slen: u64 = resolve_len_or_cstr(id_ptr, id_len)

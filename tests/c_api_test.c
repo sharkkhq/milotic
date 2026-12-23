@@ -150,7 +150,10 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(row_a >= 0 && milotic_set_id(ctx, row_a, "recycled-id", 0) == MILOTIC_OK,
           "assign id to dynamic row");
     CHECK(milotic_find(ctx, "recycled-id", 0) == row_a, "dynamic id resolves");
+    uint64_t row_handle = milotic_node_handle(ctx, row_a);
+    uint64_t list_handle = milotic_node_handle(ctx, list_id);
     CHECK(milotic_set_id(ctx, row_a, "recycled-id-2", 0) == MILOTIC_OK, "rename dynamic id");
+    CHECK(milotic_resolve_handle(ctx, row_handle) == row_a, "handles survive rename");
     int32_t row_b = milotic_add_node(ctx, list_id, MILOTIC_TAG_LABEL);
     CHECK(row_b >= 0 && milotic_set_id(ctx, row_b, "recycled-id", 0) == MILOTIC_OK,
           "reuse id released by rename");
@@ -169,6 +172,8 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(row_d >= 0 && milotic_set_id(ctx, row_d, "recycled-id", 0) == MILOTIC_OK,
           "reuse id released by clear_children");
     CHECK(milotic_find(ctx, "recycled-id", 0) == row_d, "reused cleared id resolves");
+    CHECK(milotic_resolve_handle(ctx, row_handle) == -1 && milotic_resolve_handle(ctx, list_handle) == list_id,
+          "clearing a subtree expires only removed handles");
 
     /* Self-rename is idempotent; rename round-trip releases and reclaims ids */
     CHECK(milotic_set_id(ctx, lbl_id, "lbl-title", 0) == MILOTIC_OK,
@@ -1489,6 +1494,18 @@ static void test_non_button_event_handlers(void) {
     /* 6. Invalid slot rejected */
     CHECK(milotic_set_handler(ctx, card_a, 99u, "bad", 3) == MILOTIC_ERR_INVALID_ARG,
           "c9 invalid handler slot returns ERR_INVALID_ARG");
+
+    uint64_t old_card = milotic_node_handle(ctx, card_b);
+    milotic_pointer_button(ctx, bx, by, MILOTIC_BTN_PRIMARY, 1);
+    milotic_pointer_button(ctx, bx, by, MILOTIC_BTN_PRIMARY, 0);
+    CHECK(milotic_peek_event(ctx, &ev) && ev.node_id == card_b, "pending card click");
+    CHECK(milotic_clear_children(ctx, milotic_find(ctx, "stage", 0)) == MILOTIC_OK &&
+          milotic_node_handle(ctx, card_b) == 0 && !milotic_poll_event(ctx, &ev),
+          "removing the target discards its pending click");
+    CHECK(milotic_load_uiml(ctx, EV_UIML, 0, NULL) == MILOTIC_OK &&
+          milotic_find(ctx, "card-b", 0) == card_b && milotic_resolve_handle(ctx, old_card) == -1 &&
+          milotic_resolve_handle(ctx, milotic_node_handle(ctx, card_b)) == card_b,
+          "reloading the same document replaces handles even at identical indices");
 
     free(arena);
     report_suite("C9. Buttonless Event Handler Registration (milotic_set_handler & bubbling)");

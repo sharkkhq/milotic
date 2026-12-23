@@ -572,6 +572,10 @@ MILOTIC_ABI uint32_t milotic_peek_event(const milotic_ctx_t *ctx, milotic_event_
 MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
 
 /* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
+/* Handles belong to one context. Removal or document replacement invalidates them.
+ * Invalid node indices return 0; stale or invalid handles resolve to -1. */
+MILOTIC_ABI uint64_t    milotic_node_handle(const milotic_ctx_t *ctx, int32_t node_id);
+MILOTIC_ABI int32_t     milotic_resolve_handle(const milotic_ctx_t *ctx, uint64_t handle);
 MILOTIC_ABI int32_t     milotic_find(const milotic_ctx_t *ctx, const char *id_ptr, size_t id_len);
 MILOTIC_ABI const char *milotic_get_id(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
 MILOTIC_ABI uint32_t    milotic_get_node_rect(const milotic_ctx_t *ctx, int32_t node_id, milotic_rect_t *out_rect);

@@ -730,6 +730,7 @@ export struct Node
     last_child:    i32
     prev_sibling:  i32
     next_sibling:  i32
+    handle:        u64
     id_hash:       u32
     tag:           Tag
     slot:          u8
@@ -1345,6 +1346,7 @@ export struct Tree
     nodes:           *Node
     node_cap:        u32
     node_count:      u32
+    handle_base:     u64
     strings:         *u8
     str_cap:         u32
     str_used:        u32
@@ -1528,6 +1530,7 @@ region text
         tree.nodes = nodes
         tree.node_cap = cap
         tree.node_count = 0
+        tree.handle_base = 0
         reset_ids(tree)
         tree.strings = strings
         tree.str_cap = str_cap
@@ -2422,7 +2425,22 @@ region text
         return cur_max
     end
 
+    export function node_handle(tree: *const Tree, node_id: i32): u64
+        if node_id < 0 or (node_id as u32) >= tree.node_count then return 0 end
+        return node_const(tree, node_id).handle
+    end
+
+    export function resolve_handle(tree: *const Tree, handle: u64): i32
+        if handle == 0 then return -1 end
+        local id: i32 = (handle % (MAX_NODES as u64)) as i32
+        if node_handle(tree, id) ~= handle then return -1 end
+        return id
+    end
+
     export function add_node(tree: *Tree, parent_id: i32, tag: Tag): i32
+        // A generation per allocation, not per slot: UIML reloads reuse the entire node arena.
+        local generation: u64 = tree.handle_base + (MAX_NODES as u64)
+        if generation < tree.handle_base then return -1 end
         if tag == Tag.None or (tag as u32) > (Tag.Viewport3D as u32) then
             return -1
         end
@@ -2446,6 +2464,8 @@ region text
             tree.node_count += 1
         end
         local n: *Node = node_ptr(tree, id)
+        tree.handle_base = generation
+        n.handle = generation + (id as u64)
         n.parent = parent_id
         n.first_child = -1
         n.last_child = -1
@@ -2666,8 +2686,15 @@ region text
                 end
             end
 
+            if tree.last_event.node_id == cur then
+                tree.last_event.kind = EVENT_NONE
+                tree.last_event.node_id = -1
+                tree.last_event.handler.len = 0
+            end
+
             // Push onto node freelist
             unlink_id(tree, cur)
+            ch.handle = 0
             ch.tag = Tag.None
             ch.id_hash = 0
             ch.id.off = 0

@@ -36,6 +36,8 @@ function on_save(id) {
 
 A click supplies the widget ID. For a switch use `on-toggle` and accept `(checked, id)`. Check the selected SDK before porting: Lua uses colon calls, JavaScript offers aliases, and `add` does not return a widget in every runtime. A cached proxy is not proof that the node exists. For atomic creation use `milotic_add_named_node` in C or `ui_add` in scripts. Duplicate IDs insert nothing and return `-1`, Lua `nil`, Python `None` or JavaScript `null`, respectively.
 
+For deferred native work, retain `milotic_node_handle(ctx, index)` rather than the recyclable index. Resolve it in the same context with `milotic_resolve_handle`; `-1` means the node was removed or the document replaced. Renaming a node does not invalidate its handle.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree.

@@ -82,6 +82,8 @@ alias milotic_set_cursor_override = capi.milotic_set_cursor_override
 alias milotic_cursor_image        = capi.milotic_cursor_image
 alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
 alias milotic_poll_event          = capi.milotic_poll_event
+alias milotic_node_handle         = capi.milotic_node_handle
+alias milotic_resolve_handle      = capi.milotic_resolve_handle
 alias milotic_find                = capi.milotic_find
 alias milotic_get_node_rect       = capi.milotic_get_node_rect
 alias milotic_get_viewport_rect   = capi.milotic_get_viewport_rect
@@ -191,6 +193,8 @@ export milotic_set_cursor_override, function
 export milotic_cursor_image, function
 export milotic_has_pointer_capture, function
 export milotic_poll_event, function
+export milotic_node_handle, function
+export milotic_resolve_handle, function
 export milotic_find, function
 export milotic_get_node_rect, function
 export milotic_get_viewport_rect, function
