@@ -2,15 +2,27 @@
 
 **Milotic** is a standalone, OS-agnostic, zero-`malloc` client-side UI toolkit written in **Hydro** (compiling to portable dual-arch **Kyogre/Sapphire** assembly for `x86_64` and `aarch64`):
 
-- **Strict UIML v1 parser** — 24 frozen declarative widgets, single-pass UTF-8, zero HTML5/DOM quirks (`docs/uiml-and-css.md`).
-- **Scoped Flex/Grid CSS v1 engine** — 26 allowlisted properties, unconditional `border-box`, 12-bit linear-light semantic `@color` tokens (Light & Dark themes + 8 Aqua 5-shade accent ramps).
+- **Strict UIML v1 parser** — declarative widgets, single-pass UTF-8, zero HTML5/DOM quirks (`docs/uiml-and-css.md`).
+- **Scoped Flex/Grid CSS v1 engine** — allowlisted properties, unconditional `border-box`, 12-bit linear-light semantic `@color` tokens (Light & Dark themes + 8 Aqua 5-shade accent ramps).
 - **Canonical Pantheon default stylesheet** — `styles/system.css` included directly in the repo (and embedded into `libmilotic.a` via `milotic_load_default_css`).
 - **Deterministic 2-phase (4 linear `O(N)` sweeps) height-for-width layout** — Q16.16 live Retina scaling, smooth physics scroller, Tippy.js-style anchored overlays.
 - **12-bit linear-light renderer** — SDF rounded boxes, elevation shadows, `.glyf` font rendering, `.vpk` VEX icons, and built-in MIT procedural icon fallbacks when no icon pack is loaded.
 - **Freestanding C ABI (`include/milotic.h` + `libmilotic.a` / `libmilotic.so`)** — zero libc calls, zero OS syscalls, zero global mutable state, 61 `STB_GLOBAL` `milotic_*` symbols, works from C, C++, Rust, Zig, or bare-metal OSes.
 - **Configurable `HostPolicy`** — tune CSD window button layout (`PANTHEON`, `NONE`, `END`, `START`), `Cmd` vs `Ctrl` primary shortcuts, inner-border resize vs external compositor halo, rounded CSD corner alpha masking, and POSIX/Windows path separators.
 
+## Authoring a Milotic app
+
+The three repository skills use the same Save button example. For a complete app, see [examples/desktop_app](examples/desktop_app/).
+
+| Task | Skill | Implementation |
+| :--- | :--- | :--- |
+| Build a widget tree and name handlers | [UIML](.agents/skills/milotic-uiml/SKILL.md) | `types.hydro`, `uiml.hydro` |
+| Style widgets and debug layout | [Scoped CSS](.agents/skills/milotic-css/SKILL.md) | `styles/system.css`, `css.hydro`, `layout.hydro` |
+| Handle events from C, Lua, Python or JavaScript | [Bindings](.agents/skills/milotic-bindings/SKILL.md) | `include/`, `script/`, `kahlua/`, `chai/`, `espresso/` |
+
 ## Repository Layout
+
+Hydro generates `.asm` beside each `.hydro` source. Edit the `.hydro` file when both exist. The generated files are listed in `.gitignore`; tracked assembly such as `c_abi.asm`, `simd_ops.asm` and `ui_*.asm` is handwritten.
 
 | Path | Role |
 | :--- | :--- |
@@ -48,10 +60,10 @@ make espresso-all test-espresso
 # 4. Render zero-asset demo PPM images
 make example example-kahlua example-chai example-espresso
 
-# 4. Build & verify standalone cross-OS desktop app (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)
+# 5. Build & verify standalone cross-OS desktop app (Linux x64/ARM64, macOS ARM64/x64, Windows ARM64)
 make test-desktop
 
-# 5. Package any UIML + CSS + Kahlua Lua app into native standalone binaries (CSD or native OS chrome)
+# 6. Package any UIML + CSS + Kahlua Lua app into native standalone binaries (CSD or native OS chrome)
 ./tools/pack.sh --uiml examples/desktop_app/app.uiml --css examples/desktop_app/app.css \
     --lua examples/desktop_app/app.lua --title "Milotic Studio" \
     --chrome auto --target all --macos-bundle -o build/milotic_studio
@@ -87,4 +99,4 @@ Mounted as a git submodule at `user/lib/milotic` inside [`sharkkhq/ruby`](https:
 ## Licensing
 
 - **Milotic core, `styles/system.css`, C ABI, and procedural icon fallbacks:** **MIT** (`LICENSE`).
-- **Optional icon packs** (such as `sharkkhq/icons`, derived from `elementary/icons`, GPL-3.0) are loaded dynamically at runtime via `milotic_load_icons_vpk` and are never bundled into Milotic.
+- **Optional icons:** Hosts can load packs at runtime via `milotic_load_icons_vpk`. The repository also includes `assets/core_icons.vpk` (derived from `elementary/icons`, GPL-3.0; see [assets/ICONS_COPYING](assets/ICONS_COPYING)). Embedding it via `embedded_assets.asm` is opt-in.
