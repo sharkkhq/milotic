@@ -438,6 +438,38 @@ static void test_dynamic_class_list_ui_add(void) {
     report_suite("K7. Dynamic ui_add Whitespace-Separated Class Lists (10 Classes, Last Matched via CSS)");
 }
 
+static void test_fifo_two_input_drain_delayed(void) {
+    size_t fp = milotic_kahlua_footprint(NULL, 262144);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "fifo2 alloc arena");
+    milotic_kahlua_ctx_t *kctx = milotic_kahlua_init(arena, fp, NULL, 262144);
+    CHECK(kctx != NULL, "fifo2 init");
+    milotic_ctx_t *ui = milotic_kahlua_ui(kctx);
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "fifo2 css");
+    CHECK(milotic_load_uiml(ui,
+        "<window><text-field id=\"entry\" on-input=\"on_entry\"/><label id=\"echo\">0</label></window>",
+        0, NULL) == MILOTIC_OK, "fifo2 uiml");
+    milotic_kahlua_tick(kctx, 640, 400, 1000000000ULL);
+    CHECK(milotic_kahlua_eval(kctx,
+        "n = ''\n"
+        "function on_entry(v, id)\n"
+        "  n = n .. v .. ':'\n"
+        "  ui:get('echo'):text(n)\n"
+        "end\n", 0, 0) == MILOTIC_KAHLUA_OK, "fifo2 eval");
+    int32_t entry = milotic_find(ui, "entry", 5);
+    CHECK(entry >= 0, "fifo2 find entry");
+    milotic_focus(ui, entry);
+    CHECK(milotic_key(ui, 0, 'a', 0, 1) == MILOTIC_EVENT_INPUT, "fifo2 first input");
+    CHECK(milotic_key(ui, 0, 'b', 0, 1) == MILOTIC_EVENT_INPUT, "fifo2 second input");
+    CHECK(milotic_kahlua_pump(kctx) == MILOTIC_KAHLUA_OK, "fifo2 delayed pump drains both inputs");
+    int32_t echo = milotic_find(ui, "echo", 4);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "a:ab:", 5) == 0, "fifo2 both queued input callbacks ran in FIFO order");
+    free(arena);
+    report_suite("K8. FIFO Delayed Two-Input Callback Drain");
+}
+
 int main(void) {
     test_kahlua_app_lifecycle_and_actions();
     test_fuel_custom_natives_and_isolation();
@@ -446,6 +478,7 @@ int main(void) {
     test_dynamic_input_ui_add();
     test_dynamic_semantic_tags_ui_add();
     test_dynamic_class_list_ui_add();
+    test_fifo_two_input_drain_delayed();
     printf("[MILOTIC-KAHLUA-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

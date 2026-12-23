@@ -158,11 +158,25 @@ export struct MiloticCtx
     viewport_w:      i32
     viewport_h:      i32
     last_cursor:     u8
-    event_pending:   u8
     cursor_dirty:    u8
     _pad0:           u8
     cursor_override: i32
     custom_cursors:  [128]MiloticCursorImage
+    events:          *u8
+    event_cap:       u64
+    event_head:      u64
+    event_tail:      u64
+end
+
+// Payload bytes immediately follow the header. No pointers into mutable widget storage.
+struct QueuedEvent
+    target: u64
+    kind: u32
+    node_id: i32
+    value: i32
+    aux: u32
+    handler_len: u32
+    text_len: u32
 end
 
 region text
@@ -215,11 +229,62 @@ region text
         dst.byte_off = src.detail
     end
 
-    function note_event(ctx: *MiloticCtx, ev: u32): u32
-        if ev ~= types.EVENT_NONE then
-            ctx.event_pending = 1
+    function event_capacity(lim: *const MiloticLimits): u64
+        return align16((lim.max_nodes as u64) * (sizeof(QueuedEvent) as u64) + (lim.string_arena_cap as u64))
+    end
+
+    function event_size(handler_len: u32, text_len: u32): u64
+        return align16((sizeof(QueuedEvent) as u64) + (handler_len as u64) + (text_len as u64))
+    end
+
+    function live_head(ctx: *const MiloticCtx): u64
+        local pos: u64 = ctx.event_head
+        while pos < ctx.event_tail do
+            local q: *const QueuedEvent = &ctx.events[pos] as *const QueuedEvent
+            if q.node_id < 0 or types.resolve_handle(&ctx.tree, q.target) == q.node_id then break end
+            pos += event_size(q.handler_len, q.text_len)
         end
-        return ev
+        return pos
+    end
+
+    function note_event(ctx: *MiloticCtx, kind: u32): u32
+        if kind == types.EVENT_NONE then return kind end
+        local ev: MiloticEvent
+        snapshot_event(ctx, &ev)
+        local size: u64 = event_size(ev.handler_len, ev.text_len)
+        if ctx.event_tail + size > ctx.event_cap then
+            // Reclaim consumed records and any removed targets, preserving FIFO order.
+            local src: u64 = ctx.event_head
+            local dst: u64 = 0
+            while src < ctx.event_tail do
+                local old: *const QueuedEvent = &ctx.events[src] as *const QueuedEvent
+                local bytes: u64 = event_size(old.handler_len, old.text_len)
+                if old.node_id < 0 or types.resolve_handle(&ctx.tree, old.target) == old.node_id then
+                    if src ~= dst then
+                        for i in 0 ..< bytes do ctx.events[dst + i] = ctx.events[src + i] end
+                    end
+                    dst += bytes
+                end
+                src += bytes
+            end
+            ctx.event_head = 0
+            ctx.event_tail = dst
+            if dst + size > ctx.event_cap then return types.EVENT_QUEUE_FULL end
+        end
+        local q: *QueuedEvent = &ctx.events[ctx.event_tail] as *QueuedEvent
+        q.target = types.node_handle(&ctx.tree, ev.node_id)
+        q.kind = ev.kind
+        q.node_id = ev.node_id
+        q.value = ev.value
+        q.aux = ev.aux
+        q.handler_len = ev.handler_len
+        q.text_len = ev.text_len
+        local p: u64 = ctx.event_tail + (sizeof(QueuedEvent) as u64)
+        for i in 0 ..< (ev.handler_len as u64) do ctx.events[p + i] = ev.handler_ptr[i] end
+        p += ev.handler_len as u64
+        for i in 0 ..< (ev.text_len as u64) do ctx.events[p + i] = ev.text_ptr[i] end
+        ctx.event_tail += size
+        return kind
     end
 
     // ========================================================================
@@ -238,7 +303,7 @@ region text
         off += align16((lim.max_graphs as u64) * (sizeof(types.GraphData) as u64))
         off += align16(lim.font_cache_bytes as u64)
         off += align16(lim.icon_scratch_cap as u64)
-        return off
+        return off + event_capacity(&lim)
     end
 
     export function milotic_init(arena_mem: *u8, arena_bytes: u64, limits: *const MiloticLimits): *MiloticCtx
@@ -297,7 +362,8 @@ region text
         ctx.viewport_w = 0
         ctx.viewport_h = 0
         ctx.last_cursor = types.CURSOR_DEFAULT
-        ctx.event_pending = 0
+        ctx.events = &arena_mem[off + align16(lim.icon_scratch_cap as u64)]
+        ctx.event_cap = event_capacity(&lim)
         ctx.cursor_dirty = 0
         ctx.cursor_override = -1
         for ci in 0 ..< 128 do
@@ -537,6 +603,8 @@ region text
         if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
         local slen: u64 = resolve_len_or_cstr(src, len)
         local diag: types.Diagnostic = { ..0 }
+        ctx.event_head = 0
+        ctx.event_tail = 0
         local rc: u32 = milotic.load_uiml(&ctx.tree, src, slen, &diag)
         copy_diag(&diag, out_diag)
         if rc == types.OK then
@@ -925,11 +993,7 @@ region text
         return 0
     end
 
-    export function milotic_peek_event(ctx: *const MiloticCtx, out_ev: *MiloticEvent): u32
-        if (ctx as u64) == 0 or (out_ev as u64) == 0 then return 0 end
-        if ctx.event_pending == 0 or ctx.tree.last_event.kind == types.EVENT_NONE then
-            return 0
-        end
+    function snapshot_event(ctx: *const MiloticCtx, out_ev: *MiloticEvent)
         local ev: *const types.UiEvent = &ctx.tree.last_event
         out_ev.kind = ev.kind
         out_ev.node_id = ev.node_id
@@ -950,9 +1014,13 @@ region text
         elseif ev.kind == types.EVENT_CHOOSER_NAV and ctx.tree.chooser.dir_len > 0 then
             out_ev.text_ptr = &ctx.tree.chooser.dir_path[0]
             out_ev.text_len = ctx.tree.chooser.dir_len as u32
-        elseif ev.kind == types.EVENT_CHOOSER_CONFIRM and ctx.tree.chooser.result_len > 0 then
-            out_ev.text_ptr = &ctx.tree.chooser.result_path[0]
-            out_ev.text_len = ctx.tree.chooser.result_len as u32
+        elseif ev.kind == types.EVENT_CHOOSER_CONFIRM or ev.kind == types.EVENT_CHOOSER_CANCEL then
+            out_ev.handler_ptr = &ctx.tree.chooser.result_cb[0]
+            out_ev.handler_len = ctx.tree.chooser.cb_len as u32
+            if ev.kind == types.EVENT_CHOOSER_CONFIRM then
+                out_ev.text_ptr = &ctx.tree.chooser.result_path[0]
+                out_ev.text_len = ctx.tree.chooser.result_len as u32
+            end
         elseif ev.kind == types.EVENT_MENU_ITEM and ev.value >= 0 and (ev.value as u32) < (ctx.tree.menu.item_count as u32) then
             local it: *const types.MenuItem = &ctx.tree.menu.items[ev.value as u64]
             if it.cb_len > 0 then
@@ -960,6 +1028,7 @@ region text
                 out_ev.handler_len = it.cb_len as u32
             end
             if it.id_len > 0 then
+                out_ev.aux = 1
                 out_ev.text_ptr = &it.item_id[0]
                 out_ev.text_len = it.id_len as u32
             elseif it.label_len > 0 then
@@ -976,16 +1045,45 @@ region text
                 out_ev.text_len = n.value.len
             end
         end
+    end
+
+    function read_event(ctx: *const MiloticCtx, pos: u64, out_ev: *MiloticEvent)
+        local q: *const QueuedEvent = &ctx.events[pos] as *const QueuedEvent
+        out_ev.kind = q.kind
+        out_ev.node_id = q.node_id
+        out_ev.value = q.value
+        out_ev.aux = q.aux
+        out_ev.handler_len = q.handler_len
+        out_ev.text_len = q.text_len
+        local p: u64 = pos + (sizeof(QueuedEvent) as u64)
+        out_ev.handler_ptr = 0 as *const u8
+        out_ev.text_ptr = 0 as *const u8
+        if q.handler_len > 0 then out_ev.handler_ptr = &ctx.events[p] end
+        if q.text_len > 0 then out_ev.text_ptr = &ctx.events[p + (q.handler_len as u64)] end
+    end
+
+    export function milotic_peek_event(ctx: *const MiloticCtx, out_ev: *MiloticEvent): u32
+        if (ctx as u64) == 0 or (out_ev as u64) == 0 then return 0 end
+        local pos: u64 = live_head(ctx)
+        if pos == ctx.event_tail then return 0 end
+        read_event(ctx, pos, out_ev)
         return 1
     end
 
     export function milotic_poll_event(ctx: *MiloticCtx, out_ev: *MiloticEvent): u32
         if (ctx as u64) == 0 or (out_ev as u64) == 0 then return 0 end
-        if milotic_peek_event(ctx, out_ev) == 0 then
-            ctx.event_pending = 0
+        local pos: u64 = live_head(ctx)
+        if pos == ctx.event_tail then
+            ctx.event_head = 0
+            ctx.event_tail = 0
             return 0
         end
-        ctx.event_pending = 0
+        read_event(ctx, pos, out_ev)
+        ctx.event_head = pos + event_size(out_ev.handler_len, out_ev.text_len)
+        if ctx.event_head == ctx.event_tail then
+            ctx.event_head = 0
+            ctx.event_tail = 0
+        end
         return 1
     end
 

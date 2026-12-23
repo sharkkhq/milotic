@@ -341,147 +341,144 @@ region text
         return 4
     end
 
-    // Pump the pending UI event (if any) into its Lua callback handler automatically.
-    // Returns 0 if no error, or KAHLUA_ERR_* if Lua callback failed (toast surfaced).
+    function is_host_event(kind: u32): bool
+        return kind == mtypes.EVENT_CLOSE_REQUESTED or kind == mtypes.EVENT_TOGGLE_MAXIMIZE or kind == mtypes.EVENT_BEGIN_MOVE or kind == mtypes.EVENT_BEGIN_RESIZE or kind == mtypes.EVENT_MINIMIZE_REQ or kind == mtypes.EVENT_CLIPBOARD_PASTE or kind == mtypes.EVENT_CLIPBOARD_COPY or kind == mtypes.EVENT_CHOOSER_NAV
+    end
+
+    // Drain all consecutive Lua-handled UI events from the FIFO, stopping at the
+    // first host-only or unhandled event (left queued at the front for the host).
+    // Returns 0 if no error, or KAHLUA_ERR_* if a Lua callback failed (toast surfaced).
     export function milotic_kahlua_pump(kctx: *MiloticKahluaCtx): i32
         if (kctx as u64) == 0 then return 0 end
         local ui: *capi.MiloticCtx = kctx.ui_ptr
-        if ui.event_pending == 0 or ui.tree.last_event.kind == mtypes.EVENT_NONE then
-            return 0
-        end
-        local ev: *const mtypes.UiEvent = &ui.tree.last_event
-        local kind: u32 = ev.kind
-        // Leave pure window-manager events for the host to inspect via milotic_poll_event
-        if kind == mtypes.EVENT_CLOSE_REQUESTED or kind == mtypes.EVENT_TOGGLE_MAXIMIZE or kind == mtypes.EVENT_BEGIN_MOVE or kind == mtypes.EVENT_BEGIN_RESIZE or kind == mtypes.EVENT_MINIMIZE_REQ or kind == mtypes.EVENT_CLIPBOARD_PASTE or kind == mtypes.EVENT_CHOOSER_NAV then
-            return 0
-        end
-
-        // Resolve callback name & validate before consuming event or allocating args
-        local fn_val: [16]u8
-        local args: [48]u8
-        local nargs: u32 = 0
+        if (ui as u64) == 0 then return 0 end
         local vm_ptr: *u8 = &kctx.vm[0]
 
-        if kind == mtypes.EVENT_MENU_ITEM then
-            if ev.value < 0 or (ev.value as u32) >= (ui.tree.menu.item_count as u32) then return 0 end
-            local it: *const mtypes.MenuItem = &ui.tree.menu.items[ev.value as u64]
-            if not bridge.is_valid_lua_ident(&it.callback[0], it.cb_len as u64) then return 0 end
+        while true do
+            local ev: capi.MiloticEvent
+            if capi.milotic_peek_event(ui, &ev) == 0 then return 0 end
+            if ev.kind == mtypes.EVENT_NONE then return 0 end
+            local kind: u32 = ev.kind
+            if is_host_event(kind) then return 0 end
             if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
-            if not lookup_global_fn(kctx, &it.callback[0], it.cb_len as u64, &fn_val[0]) then
-                ui.event_pending = 0
-                return 0
+
+            local fn_val: [16]u8
+            local args: [48]u8
+            local nargs: u32 = 0
+            local hptr: *const u8 = ev.handler_ptr
+            local hlen: u64 = ev.handler_len as u64
+            local polled: capi.MiloticEvent
+
+            if kind == mtypes.EVENT_MENU_ITEM then
+                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
+                if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
+                if ev.aux == 1 then
+                    local tp: *const u8 = ev.text_ptr
+                    if (tp as u64) == 0 then tp = "" end
+                    if not klua.kahlua_val_set_str(vm_ptr, &args[0], tp, ev.text_len as u64) then return report_cb_oom(kctx) end
+                    klua.kahlua_val_set_int(&args[16], (ev.value + 1) as i64)
+                    nargs = 2
+                else
+                    klua.kahlua_val_set_int(&args[0], (ev.value + 1) as i64)
+                    nargs = 1
+                end
+                capi.milotic_poll_event(ui, &polled)
+                local rc: i32 = invoke_global_fn(kctx, &fn_val[0], &args[0], nargs)
+                if rc ~= 0 then return rc end
+                continue
             end
-            if it.id_len > 0 then
-                if not klua.kahlua_val_set_str(vm_ptr, &args[0], &it.item_id[0], it.id_len as u64) then return report_cb_oom(kctx) end
-                klua.kahlua_val_set_int(&args[16], (ev.value + 1) as i64)
-                nargs = 2
-            else
-                klua.kahlua_val_set_int(&args[0], (ev.value + 1) as i64)
+
+            if kind == mtypes.EVENT_DIALOG_CONFIRM then
+                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
+                if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
+                capi.milotic_poll_event(ui, &polled)
+                local rc: i32 = invoke_global_fn(kctx, &fn_val[0], &args[0], 0)
+                if rc ~= 0 then return rc end
+                continue
+            end
+
+            if kind == mtypes.EVENT_CHOOSER_CONFIRM then
+                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
+                if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
+                local tp: *const u8 = ev.text_ptr
+                if (tp as u64) == 0 then tp = "" end
+                if not klua.kahlua_val_set_str(vm_ptr, &args[0], tp, ev.text_len as u64) then return report_cb_oom(kctx) end
+                capi.milotic_poll_event(ui, &polled)
+                local rc: i32 = invoke_global_fn(kctx, &fn_val[0], &args[0], 1)
+                if rc ~= 0 then return rc end
+                continue
+            end
+
+            if kind == mtypes.EVENT_CHOOSER_CANCEL then
+                if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+                if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
+                if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
+                klua.kahlua_val_set_nil(&args[0])
+                capi.milotic_poll_event(ui, &polled)
+                local rc: i32 = invoke_global_fn(kctx, &fn_val[0], &args[0], 1)
+                if rc ~= 0 then return rc end
+                continue
+            end
+
+            if kind == mtypes.EVENT_KEY_ACCEL then
+                local kbuf: [16]u8
+                local klen: u64 = bridge.hid_key_name(ev.value as u32, &kbuf[0])
+                if klen == 0 then return 0 end
+                if not lookup_global_fn(kctx, "on_key", 6, &fn_val[0]) then return 0 end
+                if not klua.kahlua_val_set_str(vm_ptr, &args[0], &kbuf[0], klen) then return report_cb_oom(kctx) end
+                klua.kahlua_val_set_int(&args[16], ev.aux as i64)
+                capi.milotic_poll_event(ui, &polled)
+                local rc: i32 = invoke_global_fn(kctx, &fn_val[0], &args[0], 2)
+                if rc ~= 0 then return rc end
+                continue
+            end
+
+            if (hptr as u64) == 0 or hlen == 0 or hlen > 64 then return 0 end
+            if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
+            if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then return 0 end
+
+            local id_ptr: *const u8 = ""
+            local id_len: u64 = 0
+            if ev.node_id >= 0 and (ev.node_id as u32) < ui.tree.node_count then
+                local n: *const mtypes.Node = mtypes.node_const(&ui.tree, ev.node_id)
+                if n.id.len > 0 then
+                    id_ptr = mtypes.span_ptr(&ui.tree, &n.id)
+                    id_len = n.id.len as u64
+                end
+            end
+
+            if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK then
+                if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
                 nargs = 1
+            elseif kind == mtypes.EVENT_CONTEXT_MENU then
+                if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
+                klua.kahlua_val_set_int(&args[16], ev.value as i64)
+                klua.kahlua_val_set_int(&args[32], (ev.aux as i32) as i64)
+                nargs = 3
+            elseif kind == mtypes.EVENT_TOGGLE then
+                local bv: u32 = 0
+                if ev.value ~= 0 then bv = 1 end
+                klua.kahlua_val_set_bool(&args[0], bv)
+                if not klua.kahlua_val_set_str(vm_ptr, &args[16], id_ptr, id_len) then return report_cb_oom(kctx) end
+                nargs = 2
+            elseif kind == mtypes.EVENT_CHANGE then
+                klua.kahlua_val_set_int(&args[0], ev.value as i64)
+                if not klua.kahlua_val_set_str(vm_ptr, &args[16], id_ptr, id_len) then return report_cb_oom(kctx) end
+                nargs = 2
+            elseif kind == mtypes.EVENT_INPUT or kind == mtypes.EVENT_SUBMIT then
+                local tp: *const u8 = ev.text_ptr
+                if (tp as u64) == 0 then tp = "" end
+                if not set_two_str_args(vm_ptr, &args[0], tp, ev.text_len as u64, id_ptr, id_len) then return report_cb_oom(kctx) end
+                nargs = 2
             end
-            ui.event_pending = 0
-            return invoke_global_fn(kctx, &fn_val[0], &args[0], nargs)
-        end
 
-        if kind == mtypes.EVENT_DIALOG_CONFIRM then
-            if not bridge.is_valid_lua_ident(&ui.tree.dialog.confirm_cb[0], ui.tree.dialog.cb_len as u64) then return 0 end
-            if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
-            ui.event_pending = 0
-            if not lookup_global_fn(kctx, &ui.tree.dialog.confirm_cb[0], ui.tree.dialog.cb_len as u64, &fn_val[0]) then return 0 end
-            return invoke_global_fn(kctx, &fn_val[0], &args[0], 0)
+            capi.milotic_poll_event(ui, &polled)
+            local rc: i32 = invoke_global_fn(kctx, &fn_val[0], &args[0], nargs)
+            if rc ~= 0 then return rc end
         end
-
-        if kind == mtypes.EVENT_CHOOSER_CONFIRM then
-            if not bridge.is_valid_lua_ident(&ui.tree.chooser.result_cb[0], ui.tree.chooser.cb_len as u64) then return 0 end
-            if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
-            if not lookup_global_fn(kctx, &ui.tree.chooser.result_cb[0], ui.tree.chooser.cb_len as u64, &fn_val[0]) then
-                ui.event_pending = 0
-                return 0
-            end
-            if not klua.kahlua_val_set_str(vm_ptr, &args[0], &ui.tree.chooser.result_path[0], ui.tree.chooser.result_len as u64) then return report_cb_oom(kctx) end
-            ui.event_pending = 0
-            return invoke_global_fn(kctx, &fn_val[0], &args[0], 1)
-        end
-
-        if kind == mtypes.EVENT_CHOOSER_CANCEL then
-            if not bridge.is_valid_lua_ident(&ui.tree.chooser.result_cb[0], ui.tree.chooser.cb_len as u64) then return 0 end
-            if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
-            ui.event_pending = 0
-            if not lookup_global_fn(kctx, &ui.tree.chooser.result_cb[0], ui.tree.chooser.cb_len as u64, &fn_val[0]) then return 0 end
-            klua.kahlua_val_set_nil(&args[0])
-            return invoke_global_fn(kctx, &fn_val[0], &args[0], 1)
-        end
-
-        if kind == mtypes.EVENT_KEY_ACCEL then
-            local kbuf: [16]u8
-            local klen: u64 = bridge.hid_key_name(ev.value as u32, &kbuf[0])
-            if klen == 0 then return 0 end
-            if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
-            if not lookup_global_fn(kctx, "on_key", 6, &fn_val[0]) then
-                ui.event_pending = 0
-                return 0
-            end
-            if not klua.kahlua_val_set_str(vm_ptr, &args[0], &kbuf[0], klen) then return report_cb_oom(kctx) end
-            klua.kahlua_val_set_int(&args[16], ev.aux as i64)
-            ui.event_pending = 0
-            return invoke_global_fn(kctx, &fn_val[0], &args[0], 2)
-        end
-
-        if ev.handler.len == 0 or ev.handler.len > 64 then return 0 end
-        local hptr: *const u8 = mtypes.span_ptr(&ui.tree, &ev.handler)
-        local hlen: u64 = ev.handler.len as u64
-        if not bridge.is_valid_lua_ident(hptr, hlen) then return 0 end
-
-        if kctx.in_eval ~= 0 then return KAHLUA_ERR_REENTRANT end
-        if not lookup_global_fn(kctx, hptr, hlen, &fn_val[0]) then
-            if kind ~= mtypes.EVENT_CLIPBOARD_COPY then ui.event_pending = 0 end
-            return 0
-        end
-
-        local id_ptr: *const u8 = ""
-        local id_len: u64 = 0
-        local val_ptr: *const u8 = ""
-        local val_len: u64 = 0
-        if ev.node_id >= 0 and (ev.node_id as u32) < ui.tree.node_count then
-            local n: *const mtypes.Node = mtypes.node_const(&ui.tree, ev.node_id)
-            if n.id.len > 0 then
-                id_ptr = mtypes.span_ptr(&ui.tree, &n.id)
-                id_len = n.id.len as u64
-            end
-            if n.value.len > 0 then
-                val_ptr = mtypes.span_ptr(&ui.tree, &n.value)
-                val_len = n.value.len as u64
-            end
-        end
-
-        if kind == mtypes.EVENT_CLICK or kind == mtypes.EVENT_DOUBLE_CLICK then
-            if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
-            nargs = 1
-        elseif kind == mtypes.EVENT_CONTEXT_MENU then
-            if not klua.kahlua_val_set_str(vm_ptr, &args[0], id_ptr, id_len) then return report_cb_oom(kctx) end
-            klua.kahlua_val_set_int(&args[16], ev.value as i64)
-            klua.kahlua_val_set_int(&args[32], (ev.aux as i32) as i64)
-            nargs = 3
-        elseif kind == mtypes.EVENT_TOGGLE then
-            local bv: u32 = 0
-            if ev.value ~= 0 then bv = 1 end
-            klua.kahlua_val_set_bool(&args[0], bv)
-            if not klua.kahlua_val_set_str(vm_ptr, &args[16], id_ptr, id_len) then return report_cb_oom(kctx) end
-            nargs = 2
-        elseif kind == mtypes.EVENT_CHANGE then
-            klua.kahlua_val_set_int(&args[0], ev.value as i64)
-            if not klua.kahlua_val_set_str(vm_ptr, &args[16], id_ptr, id_len) then return report_cb_oom(kctx) end
-            nargs = 2
-        elseif kind == mtypes.EVENT_INPUT or kind == mtypes.EVENT_SUBMIT or (kind == mtypes.EVENT_CLIPBOARD_COPY and ev.aux == 1) then
-            if not set_two_str_args(vm_ptr, &args[0], val_ptr, val_len, id_ptr, id_len) then return report_cb_oom(kctx) end
-            nargs = 2
-        end
-
-        // Consume event once ready to dispatch (except CLIPBOARD_COPY so host can still copy clip_span)
-        if kind ~= mtypes.EVENT_CLIPBOARD_COPY then
-            ui.event_pending = 0
-        end
-        return invoke_global_fn(kctx, &fn_val[0], &args[0], nargs)
     end
 
     export function milotic_kahlua_fire_interval(kctx: *MiloticKahluaCtx): i32

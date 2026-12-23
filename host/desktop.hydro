@@ -570,12 +570,11 @@ region text
     // ---- Drain Milotic UI Events & Kahlua Portable Host Actions ----
 
     function drain_ui_and_kahlua(rt: *DesktopRuntime, kctx: *kapi.MiloticKahluaCtx, ui: *capi.MiloticCtx, now_ns: u64)
-        // 1. Pump Lua callbacks first (leaves pure WM events pending for step 2)
-        kapi.milotic_kahlua_pump(kctx)
-
-        // 2. Drain remaining Milotic WM / Clipboard / Chooser events
+        // Resume callbacks after each host event, including input produced by paste.
         local ev: capi.MiloticEvent
-        while capi.milotic_poll_event(ui, &ev) ~= 0 do
+        while true do
+            if kapi.milotic_kahlua_pump(kctx) ~= 0 then break end
+            if capi.milotic_poll_event(ui, &ev) == 0 then break end
             if ev.kind == mtypes.EVENT_CLOSE_REQUESTED then
                 rt.running = 0
             elseif ev.kind == mtypes.EVENT_TOGGLE_MAXIMIZE then

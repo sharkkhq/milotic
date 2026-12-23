@@ -217,102 +217,150 @@ region text
 
 	export function milotic_espresso_pump(ectx: *MiloticEspressoCtx): i32
 		if (ectx as u64) == 0 then return 0 end
-		local ev: mext.MiloticEvent
-		// Peek BEFORE consuming so window-manager & host-only events are NEVER dropped!
-		if mext.th_peek_event(ectx.ui_ptr as *const u8, &ev) == 0 or ev.kind == 0 then return 0 end
-		local kind: u32 = ev.kind
-		if kind == 6 or kind == 7 or kind == 8 or kind == 9 or kind == 14 or kind == 16 or kind == 18 then
-			return 0
-		end
-		if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
+		while true do
+			local ev: mext.MiloticEvent
+			// Peek BEFORE consuming so window-manager & host-only events are NEVER dropped!
+			if mext.th_peek_event(ectx.ui_ptr as *const u8, &ev) == 0 then return 0 end
+			if ev.kind == 0 then return 0 end
+			local kind: u32 = ev.kind
+			if kind == 6 or kind == 7 or kind == 8 or kind == 9 or kind == 14 or kind == 15 or kind == 16 or kind == 18 then
+				return 0
+			end
+			if ectx.in_eval ~= 0 then return ESPRESSO_ERR_REENTRANT end
 
-		local vm: *ecore.VmState = (&ectx.vm[0]) as *ecore.VmState
-		local args: [3]u64
-		local argc: u32 = 0
-		local rm: u32 = ecore.gc_root_mark(vm)
+			local vm: *ecore.VmState = (&ectx.vm[0]) as *ecore.VmState
+			local args: [3]u64
+			local argc: u32 = 0
+			local rm: u32 = ecore.gc_root_mark(vm)
+			local hlen: u64 = ev.handler_len as u64
+			local hbuf: [72]u8
+			local polled: mext.MiloticEvent
 
-		if kind == 12 then
-			// EVENT_MENU_ITEM: handler(item_id, index_1based) or handler(index_1based)
-			if (ev.handler_ptr as u64) == 0 or not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then
+			if kind == 12 then
+				// EVENT_MENU_ITEM: handler(item_id, index_1based) or handler(index_1based)
+				local hp: *const u8 = ev.handler_ptr
+				if (hp as u64) == 0 or hlen == 0 or hlen > 64 then
+					ecore.gc_root_restore(vm, rm); return 0
+				end
+				if not ebridge.is_valid_ident(hp, hlen) then
+					ecore.gc_root_restore(vm, rm); return 0
+				end
+				for i in 0 ..< hlen do hbuf[i] = hp[i] end
+				if ev.aux == 1 then
+					local tp: *const u8 = ev.text_ptr
+					if (tp as u64) == 0 then tp = "" end
+					local sv, ok = make_str_val(vm, tp, ev.text_len as u64)
+					if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+					ecore.gc_root_push(vm, sv)
+					args[0] = sv
+					args[1] = ecore.val_from_i32(ev.value + 1)
+					argc = 2
+				else
+					args[0] = ecore.val_from_i32(ev.value + 1)
+					argc = 1
+				end
+				mext.th_poll_event(ectx.ui_ptr, &polled)
+				local rc: i32 = call_js_global(ectx, &hbuf[0], hlen, &args[0], argc)
+				ecore.gc_root_restore(vm, rm)
+				if rc ~= 0 then return rc end
+				continue
+			end
+
+			if kind == 13 then
+				// EVENT_DIALOG_CONFIRM: handler()
+				local hp: *const u8 = ev.handler_ptr
+				if (hp as u64) == 0 or hlen == 0 or hlen > 64 then
+					ecore.gc_root_restore(vm, rm); return 0
+				end
+				if not ebridge.is_valid_ident(hp, hlen) then
+					ecore.gc_root_restore(vm, rm); return 0
+				end
+				for i in 0 ..< hlen do hbuf[i] = hp[i] end
+				mext.th_poll_event(ectx.ui_ptr, &polled)
+				local rc: i32 = call_js_global(ectx, &hbuf[0], hlen, 0 as *u64, 0)
+				ecore.gc_root_restore(vm, rm)
+				if rc ~= 0 then return rc end
+				continue
+			end
+
+			if kind == 19 or kind == 20 then
+				// EVENT_CHOOSER_CONFIRM / EVENT_CHOOSER_CANCEL: handler(path) / handler(undefined)
+				local hp: *const u8 = ev.handler_ptr
+				if (hp as u64) == 0 or hlen == 0 or hlen > 64 then
+					ecore.gc_root_restore(vm, rm); return 0
+				end
+				if not ebridge.is_valid_ident(hp, hlen) then
+					ecore.gc_root_restore(vm, rm); return 0
+				end
+				for i in 0 ..< hlen do hbuf[i] = hp[i] end
+				if kind == 19 then
+					local tp: *const u8 = ev.text_ptr
+					if (tp as u64) == 0 then tp = "" end
+					local sv, ok = make_str_val(vm, tp, ev.text_len as u64)
+					if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+					ecore.gc_root_push(vm, sv)
+					args[0] = sv
+					argc = 1
+				else
+					args[0] = ecore.VAL_UNDEFINED
+					argc = 1
+				end
+				mext.th_poll_event(ectx.ui_ptr, &polled)
+				local rc: i32 = call_js_global(ectx, &hbuf[0], hlen, &args[0], argc)
+				ecore.gc_root_restore(vm, rm)
+				if rc ~= 0 then return rc end
+				continue
+			end
+
+			local hp: *const u8 = ev.handler_ptr
+			if (hp as u64) == 0 or hlen == 0 or hlen > 64 then
 				ecore.gc_root_restore(vm, rm); return 0
 			end
-			if (ev.text_ptr as u64) ~= 0 and ev.text_len > 0 then
-				local sv, ok = make_str_val(vm, ev.text_ptr, ev.text_len as u64)
+			if not ebridge.is_valid_ident(hp, hlen) then
+				ecore.gc_root_restore(vm, rm); return 0
+			end
+			for i in 0 ..< hlen do hbuf[i] = hp[i] end
+
+			// Resolve target node's string id (100% parity with Kahlua & Chai!)
+			local id_len32: u32 = 0
+			local id_ptr: *const u8 = mext.th_get_id(ectx.ui_ptr as *const u8, ev.node_id, &id_len32)
+			if (id_ptr as u64) == 0 then id_ptr = ""; id_len32 = 0 end
+			local id_val, ok_id = make_str_val(vm, id_ptr, id_len32 as u64)
+			if not ok_id then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
+			ecore.gc_root_push(vm, id_val)
+
+			if kind == 1 or kind == 10 then
+				args[0] = id_val
+				argc = 1
+			elseif kind == 2 then
+				args[0] = ecore.val_from_bool(ev.value ~= 0)
+				args[1] = id_val
+				argc = 2
+			elseif kind == 3 then
+				args[0] = ecore.val_from_i32(ev.value)
+				args[1] = id_val
+				argc = 2
+			elseif kind == 4 or kind == 5 then
+				local tp: *const u8 = ev.text_ptr
+				if (tp as u64) == 0 then tp = "" end
+				local sv, ok = make_str_val(vm, tp, ev.text_len as u64)
 				if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
 				ecore.gc_root_push(vm, sv)
 				args[0] = sv
-				args[1] = ecore.val_from_i32(ev.value + 1)
+				args[1] = id_val
 				argc = 2
-			else
-				args[0] = ecore.val_from_i32(ev.value + 1)
-				argc = 1
+			elseif kind == 11 then
+				args[0] = id_val
+				args[1] = ecore.val_from_i32(ev.value)
+				args[2] = ecore.val_from_i32(ev.aux as i32)
+				argc = 3
 			end
-			mext.th_poll_event(ectx.ui_ptr, &ev)
-			local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, &args[0], argc)
+
+			mext.th_poll_event(ectx.ui_ptr, &polled)
+			local rc: i32 = call_js_global(ectx, &hbuf[0], hlen, &args[0], argc)
 			ecore.gc_root_restore(vm, rm)
-			return rc
+			if rc ~= 0 then return rc end
 		end
-
-		if kind == 13 then
-			// EVENT_DIALOG_CONFIRM: handler()
-			if (ev.handler_ptr as u64) == 0 or not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then
-				ecore.gc_root_restore(vm, rm); return 0
-			end
-			mext.th_poll_event(ectx.ui_ptr, &ev)
-			local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, 0 as *u64, 0)
-			ecore.gc_root_restore(vm, rm)
-			return rc
-		end
-
-		if (ev.handler_ptr as u64) == 0 or ev.handler_len == 0 or ev.handler_len > 64 then
-			ecore.gc_root_restore(vm, rm); return 0
-		end
-		if not ebridge.is_valid_ident(ev.handler_ptr, ev.handler_len as u64) then
-			ecore.gc_root_restore(vm, rm); return 0
-		end
-
-		// Resolve target node's string id (100% parity with Kahlua & Chai!)
-		local id_len32: u32 = 0
-		local id_ptr: *const u8 = mext.th_get_id(ectx.ui_ptr as *const u8, ev.node_id, &id_len32)
-		if (id_ptr as u64) == 0 then id_ptr = ""; id_len32 = 0 end
-		local id_val, ok_id = make_str_val(vm, id_ptr, id_len32 as u64)
-		if not ok_id then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
-		ecore.gc_root_push(vm, id_val)
-
-		if kind == 1 or kind == 10 then
-			args[0] = id_val
-			argc = 1
-		elseif kind == 2 then
-			args[0] = ecore.val_from_bool(ev.value ~= 0)
-			args[1] = id_val
-			argc = 2
-		elseif kind == 3 then
-			args[0] = ecore.val_from_i32(ev.value)
-			args[1] = id_val
-			argc = 2
-		elseif kind == 4 or kind == 5 or (kind == 15 and ev.aux == 1) then
-			local tp: *const u8 = ev.text_ptr
-			if (tp as u64) == 0 then tp = "" end
-			local sv, ok = make_str_val(vm, tp, ev.text_len as u64)
-			if not ok then ecore.gc_root_restore(vm, rm); capture_err(ectx, espr.ESPRESSO_STATUS_OOM); return espr.ESPRESSO_STATUS_OOM end
-			ecore.gc_root_push(vm, sv)
-			args[0] = sv
-			args[1] = id_val
-			argc = 2
-		elseif kind == 11 then
-			args[0] = id_val
-			args[1] = ecore.val_from_i32(ev.value)
-			args[2] = ecore.val_from_i32(ev.aux as i32)
-			argc = 3
-		end
-
-		// Consume event only now (leave CLIPBOARD_COPY pending so host can copy clip_span!)
-		if kind ~= 15 then
-			mext.th_poll_event(ectx.ui_ptr, &ev)
-		end
-		local rc: i32 = call_js_global(ectx, ev.handler_ptr, ev.handler_len as u64, &args[0], argc)
-		ecore.gc_root_restore(vm, rm)
-		return rc
 	end
 
 	export function milotic_espresso_fire_interval(ectx: *MiloticEspressoCtx): i32

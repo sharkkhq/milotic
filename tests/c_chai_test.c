@@ -487,6 +487,40 @@ static void test_dynamic_class_list_ui_add(void) {
     report_suite("C6. Dynamic ui_add Whitespace-Separated Class Lists (10 Classes, Last Matched via CSS)");
 }
 
+static void test_fifo_two_input_drain_delayed(void) {
+    const size_t heap = 1048576;
+    size_t fp = milotic_chai_footprint(NULL, heap);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "fifo2 alloc arena");
+    milotic_chai_ctx_t *ctx = milotic_chai_init(arena, fp, NULL, heap);
+    CHECK(ctx != NULL, "fifo2 init");
+    milotic_ctx_t *ui = milotic_chai_ui(ctx);
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "fifo2 css");
+    CHECK(milotic_load_uiml(ui,
+        "<window><text-field id=\"entry\" on-input=\"on_entry\"/><label id=\"echo\">0</label></window>",
+        0, NULL) == MILOTIC_OK, "fifo2 uiml");
+    milotic_chai_tick(ctx, 640, 400, 1000000000ULL);
+    CHECK(milotic_chai_eval(ctx,
+        "n = ''\n"
+        "def on_entry(v, id):\n"
+        "    global n\n"
+        "    n += v + ':'\n"
+        "    ui.get('echo').text(n)\n", 0, 0) == MILOTIC_CHAI_OK, "fifo2 eval");
+    int32_t entry = milotic_find(ui, "entry", 5);
+    CHECK(entry >= 0, "fifo2 find entry");
+    milotic_focus(ui, entry);
+    CHECK(milotic_key(ui, 0, 'a', 0, 1) == MILOTIC_EVENT_INPUT, "fifo2 first input");
+    CHECK(milotic_key(ui, 0, 'b', 0, 1) == MILOTIC_EVENT_INPUT, "fifo2 second input");
+    CHECK(milotic_chai_pump(ctx) == MILOTIC_CHAI_OK, "fifo2 delayed pump drains both inputs");
+    int32_t echo = milotic_find(ui, "echo", 4);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "a:ab:", 5) == 0, "fifo2 both queued input callbacks ran in FIFO order");
+    milotic_chai_destroy(ctx);
+    free(arena);
+    report_suite("C7. FIFO Delayed Two-Input Callback Drain");
+}
+
 int main(void) {
     test_chai_app_lifecycle_and_actions();
     test_multi_vm_isolation_and_safety();
@@ -494,6 +528,7 @@ int main(void) {
     test_dynamic_input_ui_add();
     test_dynamic_semantic_tags_ui_add();
     test_dynamic_class_list_ui_add();
+    test_fifo_two_input_drain_delayed();
     printf("[MILOTIC-CHAI-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }

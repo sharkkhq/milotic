@@ -1576,6 +1576,26 @@ static void test_non_button_event_handlers(void) {
     milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1);
     CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_SUBMIT && ev.handler_len == 4 &&
           !memcmp(ev.handler_ptr, "sent", 4), "on-submit survives on-drop and input removal");
+    milotic_set_handler(ctx, edit, MILOTIC_HANDLER_INPUT, "first", 0);
+    milotic_key(ctx, 0, 'a', 0, 1);
+    milotic_pointer_move(ctx, 0, 0);
+    milotic_set_handler(ctx, edit, MILOTIC_HANDLER_INPUT, "second", 0);
+    milotic_key(ctx, 0, 'b', 0, 1);
+    CHECK(milotic_peek_event(ctx, &ev) && ev.text_len == 3 && !memcmp(ev.text_ptr, "xya", 3),
+          "peek sees the first edit even after a no-op and another edit");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.handler_len == 5 && !memcmp(ev.handler_ptr, "first", 5) &&
+          ev.text_len == 3 && !memcmp(ev.text_ptr, "xya", 3), "first handler and text are snapshots");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.handler_len == 6 && !memcmp(ev.handler_ptr, "second", 6) &&
+          ev.text_len == 4 && !memcmp(ev.text_ptr, "xyab", 4), "second edit follows first");
+    size_t queued = 0;
+    while (queued < fp && milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_SUBMIT) queued++;
+    CHECK(queued > 1 && queued < fp && milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_QUEUE_FULL,
+          "backpressure is explicit");
+    CHECK(milotic_poll_event(ctx, &ev) && milotic_key(ctx, MILOTIC_HID_ENTER, 0, 0, 1) == MILOTIC_EVENT_SUBMIT,
+          "reuse consumed queue space");
+    size_t drained = 0;
+    while (milotic_poll_event(ctx, &ev)) drained++;
+    CHECK(drained == queued, "overflow and compaction preserve every pending event");
     CHECK(milotic_load_uiml(ctx, "<button on-clik=\"bad\"/>", 0, NULL) == MILOTIC_ERR_SYNTAX,
           "unknown event attributes fail instead of being ignored");
 

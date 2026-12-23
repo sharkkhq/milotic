@@ -240,6 +240,9 @@ enum {
     MILOTIC_PRESENT_MODE_MAILBOX = 1
 };
 
+/* Input was applied but its notification did not fit. Drain pending events before sending more. */
+#define MILOTIC_EVENT_QUEUE_FULL UINT32_MAX
+
 /* ---- Event Kinds (returned by input calls & milotic_poll_event) ---- */
 enum {
     MILOTIC_EVENT_NONE            = 0,
@@ -588,6 +591,8 @@ MILOTIC_ABI uint32_t milotic_register_cursor(milotic_ctx_t *ctx, uint32_t cursor
 MILOTIC_ABI void     milotic_set_cursor_override(milotic_ctx_t *ctx, int32_t cursor_id);
 MILOTIC_ABI uint32_t milotic_cursor_image(const milotic_ctx_t *ctx, milotic_cursor_image_t *out_img);
 MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
+/* FIFO snapshots. Peek leaves the head pending; poll consumes it. Borrowed payload
+ * bytes remain valid until the next input or document load. Removed targets are skipped. */
 MILOTIC_ABI uint32_t milotic_peek_event(const milotic_ctx_t *ctx, milotic_event_t *out_ev);
 MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
 

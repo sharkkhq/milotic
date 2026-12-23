@@ -377,6 +377,7 @@ export const PROP_BACKDROP_FILTER: u16 = 38
 export const PROP_FILL_SKIN: u16       = 39
 
 // UI Event Kinds emitted by interaction state machine
+export const EVENT_QUEUE_FULL: u32      = 0xFFFFFFFF
 export const EVENT_NONE: u32            = 0
 export const EVENT_CLICK: u32           = 1
 export const EVENT_TOGGLE: u32          = 2

@@ -46,7 +46,9 @@ end
 
 ### Handling Window-Management & Clipboard `UiEvent`s
 
-All input functions return a `UiEvent.kind` (`EVENT_*`) and populate `tree.last_event`:
+The low-level Hydro tree exposes the latest `tree.last_event`. The context API (`c_api.hydro`, `milotic.h`) also snapshots notifications into a FIFO sized from `max_nodes` and `string_arena_cap`. `milotic_peek_event` inspects the oldest live target; `milotic_poll_event` consumes it. Copy handler and text bytes before new input or document reload. `MILOTIC_EVENT_QUEUE_FULL` means the input was applied but its notification did not fit; drain without replaying the edit. Runtime pumps dispatch consecutive callbacks, stopping for host events. Handle one pending host event and pump again, as in `host/desktop.hydro`.
+
+Input kinds and host actions:
 
 | Event | Fields | Host Action |
 | :--- | :--- | :--- |

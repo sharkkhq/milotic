@@ -361,6 +361,40 @@ static void test_dynamic_class_list_ui_add(void) {
     g_pass++;
 }
 
+static void test_fifo_two_input_drain_delayed(void) {
+    size_t fp = milotic_espresso_footprint(NULL, 1024u * 1024u);
+    void *arena = malloc(fp);
+    CHECK(arena != NULL, "fifo2 alloc arena");
+    milotic_espresso_ctx_t *ectx = milotic_espresso_init(arena, fp, NULL, 1024u * 1024u);
+    CHECK(ectx != NULL, "fifo2 init");
+    milotic_ctx_t *ui = milotic_espresso_ui(ectx);
+    CHECK(milotic_load_default_css(ui, NULL) == MILOTIC_OK, "fifo2 css");
+    CHECK(milotic_load_uiml(ui,
+        "<window><text-field id=\"entry\" on-input=\"on_entry\"/><label id=\"echo\">0</label></window>",
+        0, NULL) == MILOTIC_OK, "fifo2 uiml");
+    milotic_espresso_tick(ectx, 640, 400, 1000000000ULL);
+    CHECK(milotic_espresso_eval(ectx,
+        "var n = '';\n"
+        "function on_entry(v, id) {\n"
+        "  n += v + ':';\n"
+        "  ui.get('echo').text(n);\n"
+        "}\n", 0, 0) == MILOTIC_ESPRESSO_OK, "fifo2 eval");
+    int32_t entry = milotic_find(ui, "entry", 5);
+    CHECK(entry >= 0, "fifo2 find entry");
+    milotic_focus(ui, entry);
+    CHECK(milotic_key(ui, 0, 'a', 0, 1) == MILOTIC_EVENT_INPUT, "fifo2 first input");
+    CHECK(milotic_key(ui, 0, 'b', 0, 1) == MILOTIC_EVENT_INPUT, "fifo2 second input");
+    CHECK(milotic_espresso_pump(ectx) == MILOTIC_ESPRESSO_OK, "fifo2 delayed pump drains both inputs");
+    int32_t echo = milotic_find(ui, "echo", 4);
+    uint32_t tlen = 0;
+    const char *tptr = milotic_get_text(ui, echo, &tlen);
+    CHECK(tptr && tlen == 5 && memcmp(tptr, "a:ab:", 5) == 0, "fifo2 both queued input callbacks ran in FIFO order");
+    milotic_espresso_destroy(ectx);
+    free(arena);
+    printf("[PASS] E7. FIFO Delayed Two-Input Callback Drain\n");
+    g_pass++;
+}
+
 int main(void) {
     test_e1_lifecycle();
     test_e2_isolation_and_safety();
@@ -368,6 +402,7 @@ int main(void) {
     test_dynamic_input_ui_add();
     test_dynamic_semantic_tags_ui_add();
     test_dynamic_class_list_ui_add();
+    test_fifo_two_input_drain_delayed();
     printf("[MILOTIC-ESPRESSO-TEST] Summary: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
