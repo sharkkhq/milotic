@@ -23,6 +23,7 @@ Load `milotic_load_default_css` then `milotic_append_css` to keep the system the
 - Use `direction`, `align`, `justify`, `grow` and `shrink`, not browser `flex-*` properties. For a grid use `display: grid; grid-columns: 120pt 1fr;`.
 - Sizes include borders and padding. Use integer `pt` lengths or bare `0`, not `px` or `rem`. Use percentages only where accepted, such as `width`. Check minimums and padding before fixing a clipping issue with a larger window.
 - Put declarations before nested blocks. A nested `.title` matches descendants, `> button` matches children and `&:hover` extends the current selector. Only use `&` at the beginning of a nested selector. Parent and child lists expand to all combinations.
+- `header`, `scroll`, `split`, `list` and `progress` match the same widgets as `header-bar`, `scroll-view`, `split-pane`, `list-box` and `progress-bar`.
 - Use whitespace for descendants and `>` for direct children. Combine them as in `.settings > .row label`. Sibling combinators are unsupported. Use comma lists to share declarations. Use `:hover`, `:active`, `:focus`, `:checked`, `:disabled`, `:backdrop`, `:first-child` or `:last-child` (also `:first` and `:last`), not functional pseudo-classes.
 - Prefer semantic colors that follow appearance changes. Define custom tokens before use, e.g. `@color marker #3678cc;` then `color: @marker;`. Eight-digit CSS hex is `#RRGGBBAA`, not host ARGB.
 

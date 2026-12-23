@@ -2063,7 +2063,9 @@ region text
         sheet.track_count = 0
     end
 
-    // Map canonical tag name to Tag enum (returns Tag.None on unknown tag)
+    // Map canonical tag name or semantic shorthand alias to Tag enum (returns Tag.None on unknown tag)
+    // Aliases: header -> header-bar, scroll -> scroll-view, split -> split-pane,
+    // list -> list-box, progress -> progress-bar.
     export function lookup_tag(ptr: *const u8, len: u64): Tag
         if len < 3 or len > 13 then
             return Tag.None
@@ -2083,6 +2085,7 @@ region text
             return Tag.None
         elseif b0 == 'h' then
             if bytes_equal(ptr, len, "header-bar", 10) then return Tag.HeaderBar end
+            if bytes_equal(ptr, len, "header", 6) then return Tag.HeaderBar end
             return Tag.None
         elseif b0 == 'i' then
             if bytes_equal(ptr, len, "icon", 4) then return Tag.Icon end
@@ -2090,6 +2093,7 @@ region text
         elseif b0 == 'l' then
             if bytes_equal(ptr, len, "label", 5) then return Tag.Label end
             if bytes_equal(ptr, len, "list-box", 8) then return Tag.ListBox end
+            if bytes_equal(ptr, len, "list", 4) then return Tag.ListBox end
             return Tag.None
         elseif b0 == 'm' then
             if bytes_equal(ptr, len, "mode-buttons", 12) then return Tag.ModeButtons end
@@ -2099,6 +2103,7 @@ region text
             return Tag.None
         elseif b0 == 'p' then
             if bytes_equal(ptr, len, "progress-bar", 12) then return Tag.ProgressBar end
+            if bytes_equal(ptr, len, "progress", 8) then return Tag.ProgressBar end
             return Tag.None
         elseif b0 == 'r' then
             if bytes_equal(ptr, len, "radio-button", 12) then return Tag.RadioButton end
@@ -2108,7 +2113,9 @@ region text
             if bytes_equal(ptr, len, "switch", 6) then return Tag.Switch end
             if bytes_equal(ptr, len, "slider", 6) then return Tag.Slider end
             if bytes_equal(ptr, len, "split-pane", 10) then return Tag.SplitPane end
+            if bytes_equal(ptr, len, "split", 5) then return Tag.SplitPane end
             if bytes_equal(ptr, len, "scroll-view", 11) then return Tag.ScrollView end
+            if bytes_equal(ptr, len, "scroll", 6) then return Tag.ScrollView end
             if bytes_equal(ptr, len, "spin-button", 11) then return Tag.SpinButton end
             if bytes_equal(ptr, len, "search-field", 12) then return Tag.SearchField end
             return Tag.None

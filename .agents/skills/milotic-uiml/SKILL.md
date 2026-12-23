@@ -9,7 +9,7 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 
 ```xml
 <window title="Editor">
-  <header-bar/>
+  <header/>
   <box class="actions">
     <label id="status">Ready</label>
     <button id="save" class="suggested" on-click="on_save">Save</button>

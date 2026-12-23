@@ -118,7 +118,12 @@ region text
 	end
 
 	function lookup_tag(p: *const u8, l: u64): u32
-		if bytes_eq(p, l, "box", 3) then return 4
+		if bytes_eq(p, l, "header", 6) or bytes_eq(p, l, "header-bar", 10) then return 2
+		elseif bytes_eq(p, l, "split", 5) or bytes_eq(p, l, "split-pane", 10) then return 6
+		elseif bytes_eq(p, l, "scroll", 6) then return 8
+		elseif bytes_eq(p, l, "list", 4) then return 9
+		elseif bytes_eq(p, l, "progress", 8) then return 21
+		elseif bytes_eq(p, l, "box", 3) then return 4
 		elseif bytes_eq(p, l, "label", 5) then return 20
 		elseif bytes_eq(p, l, "button", 6) then return 11
 		elseif bytes_eq(p, l, "icon", 4) then return 22

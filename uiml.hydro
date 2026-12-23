@@ -915,9 +915,10 @@ region text
 
         // Explicit iterative element stack (enforces MAX_DEPTH = 32 with zero recursion)
         local open_nodes: [32]i32
-        local open_tags: [32]types.Tag
+        local open_names: [32]u64
         local depth: u32 = 0
 
+        open_names[0] = p.pos + 1
         local root_id, root_self = parse_open_tag(&p, -1)
         if p.err ~= types.OK then
             tree.root = -1
@@ -936,9 +937,7 @@ region text
         end
 
         if not root_self then
-            local rn: *types.Node = types.node_ptr(tree, root_id)
             open_nodes[0] = root_id
-            open_tags[0] = rn.tag
             depth = 1
         end
 
@@ -980,7 +979,11 @@ region text
                         break
                     end
                     advance(&p)
-                    if ctag ~= open_tags[(depth - 1) as u64] then
+                    // Compare source spellings: aliases share a native tag but cannot close each other.
+                    local start: u64 = open_names[(depth - 1) as u64]
+                    if is_ident_cont(p.src[start + ct_len]) or not types.bytes_equal(&p.src[start], ct_len, ct_ptr, ct_len) then
+                        p.col -= (p.pos - ct_start) as u32
+                        p.pos = ct_start
                         p.err = types.ERR_MISMATCHED_TAG
                         break
                     end
@@ -989,7 +992,8 @@ region text
                 end
                 // Nested child element `<tag ...>`
                 local cur_parent: i32 = open_nodes[(depth - 1) as u64]
-                if open_tags[(depth - 1) as u64] == types.Tag.Viewport3D then
+                local parent: *types.Node = types.node_ptr(tree, cur_parent)
+                if parent.tag == types.Tag.Viewport3D then
                     p.err = types.ERR_SYNTAX
                     break
                 end
@@ -997,14 +1001,13 @@ region text
                     p.err = types.ERR_MAX_DEPTH
                     break
                 end
+                open_names[depth as u64] = p.pos + 1
                 local cid, cself = parse_open_tag(&p, cur_parent)
                 if p.err ~= types.OK then
                     break
                 end
                 if not cself then
-                    local cn: *types.Node = types.node_ptr(tree, cid)
                     open_nodes[depth as u64] = cid
-                    open_tags[depth as u64] = cn.tag
                     depth += 1
                 end
             else

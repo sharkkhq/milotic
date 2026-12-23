@@ -2035,6 +2035,89 @@ static void test_overlay_floating_windows_and_sweeps(void) {
     report_suite("C14. <overlay> Overhang (#3), Floating Sub-Windows Drag/Resize/Z-Order (#8) & Cooldown Sweeps (#9)");
 }
 
+static void test_semantic_tag_shorthand_aliases(void) {
+    size_t need = milotic_footprint(NULL);
+    void *arena = calloc(1, need);
+    CHECK(arena != NULL, "c16 arena alloc");
+    milotic_ctx_t *ctx = milotic_init(arena, need, NULL);
+    CHECK(ctx != NULL, "c16 init");
+    milotic_diagnostic_t diag = {0};
+
+    /* Alias element tags resolve to canonical native tags: canonical CSS selectors match alias-authored nodes. */
+    const char *alias_uiml =
+        "<window width=\"320\" height=\"240\">"
+        "  <header id=\"h-alias\"/>"
+        "  <split id=\"s-alias\"/>"
+        "  <scroll id=\"sc-alias\"/>"
+        "  <list id=\"l-alias\"></list>"
+        "  <progress id=\"p-alias\" fraction=\"0.5\"/>"
+        "</window>";
+    const char *canon_css =
+        "header-bar { width: 111pt; }\n"
+        "split-pane { width: 122pt; }\n"
+        "scroll-view { width: 133pt; }\n"
+        "list-box { width: 144pt; }\n"
+        "progress-bar { width: 155pt; }\n";
+    CHECK(milotic_load_css(ctx, canon_css, strlen(canon_css), &diag) == MILOTIC_OK, "c16 load canonical css");
+    CHECK(milotic_load_uiml(ctx, alias_uiml, strlen(alias_uiml), &diag) == MILOTIC_OK, "c16 load alias uiml");
+    milotic_tick(ctx, 320, 240, 1000000ULL);
+
+    milotic_rect_t r;
+    int32_t id = milotic_find(ctx, "h-alias", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.w == 111, "c16 <header> matches header-bar selector");
+    id = milotic_find(ctx, "s-alias", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.w == 122, "c16 <split> matches split-pane selector");
+    id = milotic_find(ctx, "sc-alias", 8);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.w == 133, "c16 <scroll> matches scroll-view selector");
+    id = milotic_find(ctx, "l-alias", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.w == 144, "c16 <list> matches list-box selector");
+    id = milotic_find(ctx, "p-alias", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.w == 155, "c16 <progress> matches progress-bar selector");
+
+    CHECK(milotic_load_uiml(ctx, "<list-box></list>", 0, &diag) == MILOTIC_ERR_MISMATCHED_TAG, "alias cannot close long tag");
+    CHECK(milotic_load_uiml(ctx, "<window>\n  <list id=\"bad\"></list-box></window>", 0, &diag) == MILOTIC_ERR_MISMATCHED_TAG &&
+          diag.line == 2 && diag.column == 20 && milotic_find(ctx, "bad", 0) < 0, "nested mismatch location and rollback");
+
+    /* Alias CSS selectors (including nested) match canonical native tags. */
+    const char *canon_uiml =
+        "<window width=\"320\" height=\"400\">"
+        "  <header-bar id=\"h-canon\"/>"
+        "  <split-pane id=\"s-canon\"/>"
+        "  <scroll-view id=\"sc-canon\"/>"
+        "  <list-box id=\"l-canon\"/>"
+        "  <progress-bar id=\"p-canon\" fraction=\"0.5\"/>"
+        "</window>";
+    const char *alias_css =
+        "window { header { height: 51pt; } }\n"
+        "split { height: 62pt; }\n"
+        "scroll { height: 73pt; }\n"
+        "list { height: 84pt; }\n"
+        "progress { height: 95pt; }\n";
+    CHECK(milotic_load_css(ctx, alias_css, strlen(alias_css), &diag) == MILOTIC_OK, "c16 load alias css");
+    CHECK(milotic_load_uiml(ctx, canon_uiml, strlen(canon_uiml), &diag) == MILOTIC_OK, "c16 load canonical uiml");
+    milotic_tick(ctx, 320, 400, 2000000ULL);
+
+    id = milotic_find(ctx, "h-canon", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.h == 51, "c16 header-bar matches nested header selector");
+    id = milotic_find(ctx, "s-canon", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.h == 62, "c16 split-pane matches split selector");
+    id = milotic_find(ctx, "sc-canon", 8);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.h == 73, "c16 scroll-view matches scroll selector");
+    id = milotic_find(ctx, "l-canon", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.h == 84, "c16 list-box matches list selector");
+    id = milotic_find(ctx, "p-canon", 7);
+    CHECK(id >= 0 && milotic_get_node_rect(ctx, id, &r) == 1 && r.h == 95, "c16 progress-bar matches progress selector");
+
+    /* Near-miss names remain rejected in both UIML and CSS. */
+    CHECK(milotic_load_uiml(ctx, "<window><headers/></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG, "c16 reject <headers>");
+    CHECK(milotic_load_uiml(ctx, "<window><scrol/></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG, "c16 reject <scrol>");
+    CHECK(milotic_append_css(ctx, "headers { width: 10pt; }", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL, "c16 reject headers selector");
+    CHECK(milotic_append_css(ctx, "splits { width: 10pt; }", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL, "c16 reject splits selector");
+
+    free(arena);
+    report_suite("C16. Semantic Tag Shorthand Aliases (header/scroll/split/list/progress) in UIML & CSS");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -2054,6 +2137,7 @@ int main(int argc, char **argv) {
     test_simd_swizzle_edge_widths();
     test_skinned_progress_clip_and_uv_scroll();
     test_overlay_floating_windows_and_sweeps();
+    test_semantic_tag_shorthand_aliases();
 
     free(icons);
     free(fonts);

@@ -242,6 +242,7 @@ static void test_duplicate_id_rejection(void) {
     CHECK(tptr && tlen == 3 && memcmp(tptr, "YES", 3) == 0, "dup fresh text preserved");
 
     CHECK(milotic_espresso_eval(ectx,
+          "if (ui_add('dup-list', 'list', 'short-list') === null) throw new Error('list rejected');"
           "ui_add('dup-list', {tag:'text-field', id:'entry', on_click:'tap', on_input:'edit', on_submit:'send'})", 0, 0)
           == MILOTIC_ESPRESSO_OK, "create dynamic entry with independent handlers");
     milotic_espresso_tick(ectx, 640, 400, 2000000000ULL);

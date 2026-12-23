@@ -50,7 +50,7 @@ ws1        = ( " " | "\t" | "\n" ), ws ;
 
 ## 3. Frozen UIML Tag Set (25 Tags)
 
-Every tag has a single, unambiguous role. Unknown tag names fail with `ERR_UNKNOWN_TAG`.
+Unknown tag names fail with `ERR_UNKNOWN_TAG`. Use `header`, `scroll`, `split`, `list` and `progress` as shorthand for `header-bar`, `scroll-view`, `split-pane`, `list-box` and `progress-bar`. Both spellings select the same native widget in CSS and work in `ui_add`. Closing tags must match the opening spelling exactly.
 
 ### 3.1 Common Attributes (All Tags)
 
