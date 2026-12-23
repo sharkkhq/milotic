@@ -80,6 +80,11 @@ export const TOK_GLASS_CTRL_BG: u8       = 69
 export const TOK_GLASS_CTRL_HOV: u8      = 70
 export const TOK_GLASS_CTRL_ACT: u8      = 71
 
+struct CssScope
+    first: u16
+    count: u16
+end
+
 struct CssParser
     src:      *const u8
     len:      u64
@@ -978,21 +983,20 @@ region text
     end
 
     // Parse one compound selector: (tag | "*") { "." ident } [ "#" ident ] { ":" state }
-    function parse_compound(p: *CssParser, out: *types.SelectorCompound): (u64, bool)
-        out.tag = 0
-        out.class_count = 0
-        out.state_mask = 0
-        out.has_id = 0
-        out.id_hash = 0
-        for i in 0 ..< 8 do
-            out.class_hashes[i] = 0
+    function parse_compound(p: *CssParser, out: *types.SelectorCompound, extend: bool): (u64, bool)
+        if not extend then
+            out.tag = 0
+            out.class_count = 0
+            out.state_mask = 0
+            out.has_id = 0
+            out.id_hash = 0
         end
 
         // Three 21-bit counters: even a selector spanning MAX_CSS_BYTES cannot carry between fields.
         local spec: u64 = 0
-        local got_any: bool = false
+        local got_any: bool = extend
 
-        if p.pos < p.len then
+        if not extend and p.pos < p.len then
             local b: u8 = p.src[p.pos]
             if b == '*' then
                 advance(p)
@@ -1173,8 +1177,8 @@ region text
         dst.state_mask = src.state_mask
         dst.has_id = src.has_id
         dst.id_hash = src.id_hash
-        for i in 0 ..< 8 do
-            dst.class_hashes[i] = src.class_hashes[i]
+        for i in 0 ..< (src.class_count as u32) do
+            dst.class_hashes[i as u64] = src.class_hashes[i as u64]
         end
     end
 
@@ -1834,11 +1838,7 @@ region text
         return (b0 | b1) as u16
     end
 
-    // Parse a rule block: `selector (, selector)* { decl* }`
-    function parse_rule(p: *CssParser): bool
-        local first_rule: u32 = p.sheet.rule_count
-        local sel_count: u32 = 0
-
+    function parse_selectors(p: *CssParser, parent: *const types.CssRule): bool
         while true do
             if not skip_ws_and_comments(p) then return false end
             if p.sheet.rule_count >= p.sheet.rule_cap then
@@ -1852,18 +1852,34 @@ region text
             rule.decl_count = 0
             rule.self_class_bloom = 0
 
+            local implicit: bool = false
+            local extend: bool = false
+            if (parent as u64) ~= 0 then
+                rule.ancestor = parent.ancestor
+                rule.specificity = parent.specificity
+                copy_compound(&rule.self_sel, &parent.self_sel)
+                if p.pos < p.len and p.src[p.pos] == '&' then
+                    advance(p)
+                    extend = true
+                else
+                    implicit = true
+                end
+            end
             while true do
-                local spec, ok = parse_compound(p, &rule.self_sel)
-                if not ok then return false end
-                rule.specificity += spec
-                if not skip_ws_and_comments(p) then return false end
-                if p.pos >= p.len or p.src[p.pos] == ',' or p.src[p.pos] == '{' then break end
+                if not implicit then
+                    local spec, ok = parse_compound(p, &rule.self_sel, extend)
+                    if not ok then return false end
+                    extend = false
+                    rule.specificity += spec
+                    if not skip_ws_and_comments(p) then return false end
+                    if p.pos >= p.len or p.src[p.pos] == ',' or p.src[p.pos] == '{' then break end
+                end
                 local direct: u8 = 0
                 if p.src[p.pos] == '>' then
                     direct = 1
                     advance(p)
                     if not skip_ws_and_comments(p) then return false end
-                elseif not p.had_ws then
+                elseif not implicit and not p.had_ws then
                     p.err = types.ERR_CSS_FORBIDDEN_SEL
                     return false
                 end
@@ -1877,6 +1893,7 @@ region text
                 step.direct = direct
                 p.sheet.step_count += 1
                 rule.ancestor = p.sheet.step_count as u16
+                implicit = false
             end
 
             local bloom: u16 = 0
@@ -1887,7 +1904,6 @@ region text
             rule.self_class_bloom = bloom
 
             p.sheet.rule_count += 1
-            sel_count += 1
 
             if p.pos >= p.len then
                 p.err = types.ERR_SYNTAX
@@ -1895,30 +1911,64 @@ region text
             end
             if advance(p) == '{' then break end
         end
+        return true
+    end
 
-        local decl_start: u32 = p.sheet.decl_count
+    function starts_declaration(p: *CssParser): bool
+        if p.pos >= p.len or not is_ident_start(p.src[p.pos]) then return false end
+        local stop: u64 = p.pos + 1
+        while stop < p.len and is_ident_cont(p.src[stop]) do stop += 1 end
+        return types.lookup_tag(&p.src[p.pos], stop - p.pos) == types.Tag.None
+    end
+
+    function parse_rule(p: *CssParser): bool
+        // Every open block owns at least one rule, so nesting needs no separate depth limit.
+        const assert(types.MAX_RULES <= 1024)
+        local scopes: [1024]CssScope
+        local depth: u32 = 0
         while true do
+            local first: u32 = p.sheet.rule_count
+            if depth == 0 then
+                if not parse_selectors(p, 0 as *const types.CssRule) then return false end
+            else
+                // Expand the selector list once per parent; declarations are shared by all products.
+                local outer: *const CssScope = &scopes[(depth - 1) as u64]
+                local pos: u64 = p.pos
+                local line: u32 = p.line
+                local col: u32 = p.col
+                for i in 0 ..< (outer.count as u32) do
+                    p.pos = pos
+                    p.line = line
+                    p.col = col
+                    if not parse_selectors(p, &p.sheet.rules[((outer.first as u32) + i) as u64]) then return false end
+                end
+            end
+            scopes[depth as u64].first = first as u16
+            scopes[depth as u64].count = (p.sheet.rule_count - first) as u16
+            depth += 1
+            local start: u32 = p.sheet.decl_count
             if not skip_ws_and_comments(p) then return false end
-            if p.pos >= p.len then
+            while starts_declaration(p) do
+                if not parse_declaration(p) then return false end
+                if not skip_ws_and_comments(p) then return false end
+            end
+            for i in first ..< p.sheet.rule_count do
+                local rule: *types.CssRule = &p.sheet.rules[i as u64]
+                rule.decl_start = start
+                rule.decl_count = (p.sheet.decl_count - start) as u16
+            end
+            while p.pos < p.len and p.src[p.pos] == '}' do
+                advance(p)
+                depth -= 1
+                if depth == 0 then return true end
+                if not skip_ws_and_comments(p) then return false end
+            end
+            if p.pos >= p.len or starts_declaration(p) then
                 p.err = types.ERR_SYNTAX
                 return false
             end
-            if p.src[p.pos] == '}' then
-                advance(p)
-                break
-            end
-            if not parse_declaration(p) then
-                return false
-            end
         end
-
-        local decl_cnt: u16 = (p.sheet.decl_count - decl_start) as u16
-        for k in 0 ..< sel_count do
-            local r: *types.CssRule = &p.sheet.rules[(first_rule + k) as u64]
-            r.decl_start = decl_start
-            r.decl_count = decl_cnt
-        end
-        return true
+        return false
     end
 
     function parse_impl(sheet: *types.Stylesheet, src: *const u8, src_len: u64, out_diag: *types.Diagnostic, overlay: u32): u32
@@ -1940,6 +1990,7 @@ region text
             return types.ERR_BOM
         end
 
+        local saved_overlay: u32 = sheet.is_overlay
         local saved_steps: u32 = sheet.step_count
         local saved_rules: u32 = sheet.rule_count
         local saved_decls: u32 = sheet.decl_count
@@ -1947,6 +1998,7 @@ region text
         local saved_tokens: u32 = sheet.token_count
         if overlay == 0 then
             sheet.step_count = 0
+            saved_overlay = 0
             saved_steps = 0
             sheet.rule_count = 0
             sheet.decl_count = 0
@@ -1987,6 +2039,7 @@ region text
         end
 
         if p.err ~= types.OK then
+            sheet.is_overlay = saved_overlay
             sheet.step_count = saved_steps
             sheet.rule_count = saved_rules
             sheet.decl_count = saved_decls
@@ -2000,6 +2053,8 @@ region text
             end
             return p.err
         end
+
+        if sheet.token_count == saved_tokens then sheet.is_overlay = saved_overlay end
 
         // Index the source-ordered arena only after a successful parse. Equal keys stay in source order.
         for i in saved_rules ..< sheet.rule_count do

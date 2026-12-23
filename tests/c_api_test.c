@@ -278,6 +278,27 @@ static void test_lifecycle_and_diagnostics(void) {
     CHECK(milotic_append_css(ctx, ".a/* comment */.b {}", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL,
           "comments alone do not introduce a descendant combinator");
 
+    const char *nested = "box { width: 120pt; height: 80pt; } "
+        ".unused, #outer { > .b, > .missing { &.b { box { & > #leaf { width: 74pt; "
+        "&:last-child { height: 29pt; } } } } } #leaf { width: 64pt; } }";
+    const char *flat = "box { width: 120pt; height: 80pt; } "
+        "#outer > .b.b box > #leaf { width: 74pt; } "
+        "#outer > .b.b box > #leaf:last-child { height: 29pt; } #outer #leaf { width: 64pt; }";
+    CHECK(milotic_load_css(ctx, nested, 0, &diag) == MILOTIC_OK, "nested lists, child, suffix and descendant rules");
+    const char *late = ".a { .b {}\n  width: 12pt; }";
+    CHECK(milotic_append_css(ctx, late, 0, &diag) == MILOTIC_ERR_SYNTAX && diag.line == 2 && diag.column == 3 &&
+          diag.byte_off == (uint32_t)(strstr(late, "width") - late), "point at declaration after a nested block");
+    CHECK(milotic_append_css(ctx, "box { .b & {} }", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL, "reject non-leading ampersand");
+    CHECK(milotic_append_css(ctx, "&.b {}", 0, &diag) == MILOTIC_ERR_CSS_FORB_SEL, "reject top-level ampersand");
+    milotic_tick(ctx, 400, 240, 4000000000ULL);
+    milotic_rect_t nested_rect;
+    CHECK(milotic_get_node_rect(ctx, leaf, &nested_rect) && nested_rect.w == 74 && nested_rect.h == 29,
+          "nested selector products preserve specificity and survive failed appends");
+    CHECK(milotic_load_css(ctx, flat, 0, &diag) == MILOTIC_OK, "equivalent flat selectors");
+    milotic_tick(ctx, 400, 240, 5000000000ULL);
+    CHECK(milotic_get_node_rect(ctx, leaf, &item_rect) && memcmp(&item_rect, &nested_rect, sizeof item_rect) == 0,
+          "flat and nested rules yield identical geometry");
+
     /* Strict refusal checks */
     CHECK(milotic_load_uiml(ctx, "<window><marquee>no</marquee></window>", 0, &diag) == MILOTIC_ERR_UNKNOWN_TAG,
           "reject forbidden tag <marquee>");

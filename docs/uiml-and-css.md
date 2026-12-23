@@ -189,6 +189,23 @@ state         = "hover" | "active" | "focus" | "checked" | "disabled"
   - Pseudo-elements (`::before`, `::after`)
   - Unknown tag names or unknown pseudo-states
 
+#### Nested blocks
+
+Put declarations before child rules. Nested selectors default to descendants; start with `>` for a direct child or `&` to reuse the parent selector. `&` is only valid at the beginning of a nested selector. A suffix such as `&.compact` or `&:hover` extends the parent's rightmost compound. Every parent/child selector-list pair compiles into an ordinary selector with its own specificity. Expanded selectors and ancestor steps use the same stylesheet pools as flat rules.
+
+```css
+.toolbar {
+    direction: row;
+    > button {
+        padding: 8pt;
+        &:hover { background: @accent; }
+    }
+    .title { grow: 1; }
+}
+```
+
+This targets `.toolbar`, `.toolbar > button`, `.toolbar > button:hover` and `.toolbar .title` in that order.
+
 ### 4.3 Specificity, Inheritance & Cascade
 
 1. **Inheritance (Pre-Order):** Before applying tag defaults and matching rules, each child inherits `color`, `font-family`, `font-size`, `font-weight`, and `text-align` from its parent. (`text-overflow` is intentionally **not** inherited so wrapping containers do not force wrapping inside buttons or text entries.)
