@@ -2595,6 +2595,19 @@ region text
         return false
     end
 
+    export function inspect_matches(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *const types.Node, indices: *u32, cap: u32): u32
+        local count: u32 = 0
+        for i in 0 ..< (sheet.rule_count as u64) do
+            local index = sheet.rules[i].cascade_index
+            local rule = &sheet.rules[index as u64]
+            if not match_compound(tree, sheet, n, &rule.self_sel) then continue end
+            if rule.ancestor ~= 0 and not match_ancestors(tree, sheet, n.parent, rule.ancestor) then continue end
+            if count < cap then indices[count as u64] = index as u32 end
+            count += 1
+        end
+        return count
+    end
+
     function resolve_node(tree: *types.Tree, sheet: *const types.Stylesheet, node_id: i32, theme: u32, accent: u32): bool
         local n: *types.Node = types.node_ptr(tree, node_id)
         local prev: types.ComputedStyle = n.style

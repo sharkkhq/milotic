@@ -743,6 +743,31 @@ enum {
 /* Explicit UIML role first, then native semantics. Invalid nodes return NONE. */
 MILOTIC_ABI uint32_t    milotic_a11y_get_role(const milotic_ctx_t *ctx, int32_t node_id);
 
+/* Read-only inspector. Query after tick on the UI thread. Strings are borrowed
+ * until the next mutation. Snapshot calls return 1 on success, 0 on failure. */
+typedef struct milotic_inspection {
+    int32_t root, focused;
+    uint32_t live, capacity, strings_used, strings_cap, rules, pending, scale_q16, fonts_loaded;
+} milotic_inspection_t;
+
+typedef struct milotic_node_inspection {
+    uint64_t handle;
+    const char *classes;
+    uint32_t classes_len, tag;
+    int32_t parent, first_child, next_sibling;
+    uint32_t state, color, background, face, ppem_q6;
+    milotic_rect_t points, pixels;
+} milotic_node_inspection_t;
+
+MILOTIC_ABI uint32_t milotic_inspect(const milotic_ctx_t *ctx, milotic_inspection_t *out);
+MILOTIC_ABI uint32_t milotic_inspect_node(const milotic_ctx_t *ctx, int32_t id, milotic_node_inspection_t *out);
+/* Logical hit test, respecting pointer-events; -1 for no target. */
+MILOTIC_ABI int32_t milotic_inspect_pick(const milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
+/* Total matches, copying up to cap zero-based compiled rule indices in cascade order. */
+MILOTIC_ABI uint32_t milotic_inspect_rules(const milotic_ctx_t *ctx, int32_t id, uint32_t *indices, uint32_t cap);
+/* Zero-based binding ordinal; NULL at end. Returns signal names, not values. */
+MILOTIC_ABI const char *milotic_inspect_binding(const milotic_ctx_t *ctx, int32_t id, uint32_t index, uint32_t *len);
+
 /* Handles belong to one context. Removal or document replacement invalidates them.
  * Invalid node indices return 0; stale or invalid handles resolve to -1. */
 MILOTIC_ABI uint64_t    milotic_node_handle(const milotic_ctx_t *ctx, int32_t node_id);

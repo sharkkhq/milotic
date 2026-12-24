@@ -176,6 +176,37 @@ export struct MiloticCtx
     dispatching:     u32
 end
 
+export struct Inspection
+    root: i32
+    focused: i32
+    live: u32
+    capacity: u32
+    strings_used: u32
+    strings_cap: u32
+    rules: u32
+    pending: u32
+    scale_q16: u32
+    fonts_loaded: u32
+end
+
+export struct NodeInspection
+    handle: u64
+    classes: *const u8
+    classes_len: u32
+    tag: u32
+    parent: i32
+    first_child: i32
+    next_sibling: i32
+    state: u32
+    color: u32
+    background: u32
+    face: u32
+    ppem_q6: u32
+    points: types.Rect
+    pixels: types.Rect
+end
+const assert(sizeof(NodeInspection) == 88)
+
 export struct NativeHandler
     next: *NativeHandler
     name: types.Span
@@ -1306,6 +1337,69 @@ region text
     export function milotic_a11y_get_role(ctx: *const MiloticCtx, node_id: i32): u32
         if (ctx as u64) == 0 then return types.A11Y_ROLE_NONE end
         return milotic.a11y_get_role(&ctx.tree, node_id)
+    end
+
+    export function milotic_inspect(ctx: *const MiloticCtx, result: *Inspection): u32
+        if ctx == nil or result == nil then return 0 end
+        local tree = &ctx.tree
+        result.root = tree.root
+        result.focused = tree.focused_id
+        result.live = 0
+        result.capacity = tree.node_cap
+        result.strings_used = tree.str_used
+        result.strings_cap = tree.str_cap
+        result.rules = ctx.sheet.rule_count
+        result.scale_q16 = ctx.scale_q16
+        result.fonts_loaded = ctx.fonts_loaded
+        for i in 0 ..< (tree.node_count as u64) do
+            if tree.nodes[i].tag ~= types.Tag.None then result.live += 1 end
+        end
+        result.pending = 0
+        local pos = tree.event_head
+        while pos < tree.event_tail do
+            local q = &tree.events[pos] as *const types.QueuedEvent
+            if q.node_id < 0 or types.resolve_handle(tree, q.target) == q.node_id then result.pending += 1 end
+            pos += types.event_size(q.handler_len, q.text_len)
+        end
+        return 1
+    end
+
+    export function milotic_inspect_pick(ctx: *const MiloticCtx, x: i32, y: i32): i32
+        if ctx == nil then return -1 end
+        return milotic.hit_test(&ctx.tree, x, y)
+    end
+
+    export function milotic_inspect_node(ctx: *const MiloticCtx, id: i32, result: *NodeInspection): u32
+        if ctx == nil or result == nil or types.node_handle(&ctx.tree, id) == 0 then return 0 end
+        local n = types.node_const(&ctx.tree, id)
+        result.handle = n.handle
+        result.classes = types.span_ptr(&ctx.tree, &n.classes)
+        result.classes_len = n.classes.len
+        result.tag = n.tag as u32
+        result.parent = n.parent
+        result.first_child = n.first_child
+        result.next_sibling = n.next_sibling
+        result.state = n.state_flags as u32
+        result.color = n.style.color
+        result.background = n.style.bg_color0
+        result.face = lay.style_font_face(&n.style)
+        result.ppem_q6 = lay.style_ppem_q6(&n.style, math.text_scale_q16(ctx.scale_q16, ctx.tree.text_scale as u32))
+        result.points = n.box_pt
+        result.pixels = n.box_px
+        return 1
+    end
+
+    export function milotic_inspect_rules(ctx: *const MiloticCtx, id: i32, indices: *u32, cap: u32): u32
+        if ctx == nil or types.node_handle(&ctx.tree, id) == 0 then return 0 end
+        if indices == nil then cap = 0 end
+        return css.inspect_matches(&ctx.tree, &ctx.sheet, types.node_const(&ctx.tree, id), indices, cap)
+    end
+
+    export function milotic_inspect_binding(ctx: *const MiloticCtx, id: i32, index: u32, len: *u32): *const u8
+        if len == nil then return 0 as *const u8 end
+        len[0] = 0
+        if ctx == nil or types.node_handle(&ctx.tree, id) == 0 then return 0 as *const u8 end
+        return signals.inspect_binding(&ctx.tree, types.node_handle(&ctx.tree, id), index, len)
     end
 
     export function milotic_node_handle(ctx: *const MiloticCtx, node_id: i32): u64

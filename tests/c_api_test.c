@@ -3347,6 +3347,40 @@ static void test_accessible_roles(void) {
 
 #include "decorations.h"
 
+static void test_inspector(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    const char *doc = "<window><button id=\"save\" class=\"primary primary\" bind-disabled=\"busy\" on-click=\"save\">Save</button></window>";
+    const char *css = "#save { font-size: 16pt; } window > .primary { height: 40pt; } button:hover { color: #112233; }";
+    CHECK(ctx && !milotic_load_css(ctx, css, strlen(css), NULL) && !milotic_load_uiml(ctx, doc, strlen(doc), NULL), "inspector fixture");
+    milotic_set_scale(ctx, MILOTIC_SCALE_2X, 0);
+    milotic_tick(ctx, 240, 100, 0);
+    milotic_inspection_t s;
+    milotic_node_inspection_t n;
+    int id = milotic_find(ctx, "save", 4);
+    CHECK(milotic_inspect(ctx, &s) && s.live == 2 && s.rules == 3 && !s.pending, "document snapshot");
+    CHECK(milotic_inspect_node(ctx, id, &n) && n.parent == s.root && n.handle == milotic_node_handle(ctx,id), "tree links");
+    CHECK(n.classes_len == 7 && !memcmp(n.classes, "primary", 7) && n.pixels.h == 2 * n.points.h && n.ppem_q6 == 32 * 64, "classes and scaled typography");
+    int x = n.points.x + n.points.w/2, y = n.points.y + n.points.h/2;
+    CHECK(milotic_inspect_pick(ctx, x, y) == id && milotic_inspect_pick(ctx, -1, y) == -1, "logical picking");
+    uint32_t rules[2] = {99,99}, len;
+    CHECK(milotic_inspect_rules(ctx, id, rules, 1) == 2 && rules[0] == 1 && rules[1] == 99, "cascade order and bounded output");
+    const char *name = milotic_inspect_binding(ctx, id, 0, &len);
+    CHECK(name && len == 4 && !memcmp(name, "busy", 4) && !milotic_inspect_binding(ctx, id, 1, &len), "signal lookup");
+    milotic_pointer_move(ctx, x, y);
+    milotic_pointer_button(ctx, x, y, 1, 1);
+    milotic_pointer_button(ctx, x, y, 1, 0);
+    milotic_tick(ctx, 240, 100, 0);
+    CHECK(milotic_inspect_rules(ctx, id, NULL, 0) == 3 && milotic_inspect(ctx, &s) && s.pending, "live state and unconsumed input");
+    milotic_event_t event;
+    CHECK(milotic_poll_event(ctx, &event) && event.node_id == id, "inspection did not consume input");
+    milotic_clear_children(ctx, s.root);
+    CHECK(!milotic_inspect_node(ctx, id, &n) && milotic_inspect(ctx, &s) && s.live == 1, "no recycled nodes");
+    free(arena);
+    report_suite("Inspector: picking, cascade, signals, scale and event lifetime");
+}
+
 static void test_clusters(void) {
     size_t bytes = milotic_footprint(NULL);
     void *arena = malloc(bytes);
@@ -3375,6 +3409,7 @@ static void test_clusters(void) {
 }
 
 int main(int argc, char **argv) {
+    test_inspector();
     test_clusters();
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;

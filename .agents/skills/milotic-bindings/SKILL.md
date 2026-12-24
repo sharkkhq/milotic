@@ -84,6 +84,10 @@ For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `re
 
 For changing host scenes, use `milotic_paint_layer` after tick, keep the straight ARGB buffer alive, and composite it over each fresh background. A zero return skips rasterization, not composition. Use `milotic_paint_over` for backdrop filters (`-2`). See `docs/porting.md`.
 
+## Inspect a running document
+
+After tick, call `milotic_inspect` and walk `root`, `first_child` and `next_sibling` via `milotic_inspect_node`. `milotic_inspect_pick` uses logical points without delivering input. Use `milotic_inspect_binding` for signal names; never log raw entry values by default. Copy borrowed strings before mutation. Enumerate only on demand, not in a release frame loop.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.

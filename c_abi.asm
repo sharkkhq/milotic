@@ -101,6 +101,11 @@ alias milotic_peek_event          = capi.milotic_peek_event
 alias milotic_poll_event          = capi.milotic_poll_event
 alias milotic_paint_toast_pill    = capi.milotic_paint_toast_pill
 alias milotic_a11y_get_role       = capi.milotic_a11y_get_role
+alias milotic_inspect             = capi.milotic_inspect
+alias milotic_inspect_node        = capi.milotic_inspect_node
+alias milotic_inspect_pick        = capi.milotic_inspect_pick
+alias milotic_inspect_rules       = capi.milotic_inspect_rules
+alias milotic_inspect_binding     = capi.milotic_inspect_binding
 alias milotic_node_handle         = capi.milotic_node_handle
 alias milotic_resolve_handle      = capi.milotic_resolve_handle
 alias milotic_virtual_window      = capi.milotic_virtual_window
@@ -224,6 +229,11 @@ export milotic_peek_event, function
 export milotic_poll_event, function
 export milotic_paint_toast_pill, function
 export milotic_a11y_get_role, function
+export milotic_inspect, function
+export milotic_inspect_node, function
+export milotic_inspect_pick, function
+export milotic_inspect_rules, function
+export milotic_inspect_binding, function
 export milotic_node_handle, function
 export milotic_resolve_handle, function
 export milotic_virtual_window, function
