@@ -138,6 +138,7 @@ Use `<main>` for primary content, `<nav>` for navigation, `<section>` for a rela
 | `<radio-button>` | Radio button (text leaf) | `label`, `group` (radio group name; defaults to sibling scope), `checked` (`"true"`), `on-toggle` |
 | `<text-field>` | Single-line UTF-8 editable text entry | `value`, `placeholder`, `password` (`"true"`\|`"false"`, masks rendered glyphs with `*` and blocks copy/cut), `on-input`, `on-submit` |
 | `<search-field>` | Search entry with search and clear icons | `value`, `placeholder`, `on-input`, `on-submit` |
+| `<range-2d>` | Two signed integer axes, top left minimum, X right, Y down | `min-x`, `max-x`, `step-x`, `value-x` and Y equivalents; `bind-x`, `bind-y`, `on-change` |
 | `<slider>` | Continuous/stepped range slider | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 | `<spin-button>` | Numeric stepper field | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 

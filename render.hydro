@@ -5049,6 +5049,22 @@ region text
                 fill_solid_rect(ctx, caret_x, iy + ((ih - caret_h) >> 1), math.scale_q16_min1(1, sc), caret_h, apply_opacity(eff_acc500, base_op))
             end
 
+        when .Range2D then
+            if base_op > 0 then
+                local pair = types.range_pair(tree, n)
+                local d = i32_min(i32_min(pw, ph), math.scale_q16_min1(types.SLIDER_KNOB_PT, sc))
+                local mx = (((n.num_val as i64) - (n.min_val as i64)) * ((pw - d) as i64)) / ((n.max_val as i64) - (n.min_val as i64))
+                local my = (((pair.y as i64) - (pair.min_y as i64)) * ((ph - d) as i64)) / ((pair.max_y as i64) - (pair.min_y as i64))
+                local marker: types.Rect
+                make_rect(px + (mx as i32), py + (my as i32), d, d, &marker)
+                if st.marker_skin_id == 0 or not paint_skin_frame(tree, ctx, n, st.marker_skin_id, &marker, base_op, 0) then
+                    local flags = ((base_op as u32) << 8) | 4
+                    if hovered then flags |= 1 end
+                    if active then flags |= 2 end
+                    paint_control_knob(tree, ctx, &marker, sc, flags, eff_acc700)
+                end
+            end
+
         when .Slider then
             local op: u8 = base_op
             if op > 0 then

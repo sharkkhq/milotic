@@ -128,6 +128,9 @@ alias milotic_set_text_value      = capi.milotic_set_text_value
 alias milotic_get_text            = capi.milotic_get_text
 alias milotic_get_text_value      = capi.milotic_get_text_value
 alias milotic_set_value           = capi.milotic_set_value
+alias milotic_set_pair            = capi.milotic_set_pair
+alias milotic_get_axis            = capi.milotic_get_axis
+alias milotic_adjust_axis         = capi.milotic_adjust_axis
 alias milotic_get_value           = capi.milotic_get_value
 alias milotic_set_checked         = capi.milotic_set_checked
 alias milotic_get_checked         = capi.milotic_get_checked
@@ -244,6 +247,9 @@ export milotic_set_text_value, function
 export milotic_get_text, function
 export milotic_get_text_value, function
 export milotic_set_value, function
+export milotic_set_pair, function
+export milotic_get_axis, function
+export milotic_adjust_axis, function
 export milotic_get_value, function
 export milotic_set_checked, function
 export milotic_get_checked, function

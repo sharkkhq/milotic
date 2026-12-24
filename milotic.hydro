@@ -66,6 +66,7 @@ region text
         when .TextField then return types.A11Y_ROLE_TEXTFIELD
         when .SearchField then return types.A11Y_ROLE_SEARCHBOX
         when .Slider then return types.A11Y_ROLE_SLIDER
+        when .Range2D then return types.A11Y_ROLE_RANGE_2D
         when .SpinButton then return types.A11Y_ROLE_SPINBUTTON
         when .Label then return types.A11Y_ROLE_LABEL
         when .ProgressBar then return types.A11Y_ROLE_PROGRESSBAR
@@ -2465,6 +2466,44 @@ region text
         types.invalidate_style(tree, node_id)
     end
 
+    function change_pair(tree: *types.Tree, id: i32, x: i64, y: i64): u32
+        local n = types.node_const(tree, id)
+        if (n.state_flags & types.STATE_DISABLED) ~= 0 then return types.EVENT_NONE end
+        local pair = types.range_pair(tree, n)
+        local old_x = n.num_val
+        local old_y = pair.y
+        if signals.set_pair(tree, id, x, y) ~= types.OK then return types.EVENT_BINDING_ERROR end
+        if n.num_val == old_x and pair.y == old_y then return types.EVENT_NONE end
+        return emit_event(tree, types.EVENT_CHANGE, id, n.num_val, pair.y as u32)
+    end
+
+    export function adjust_axis(tree: *types.Tree, id: i32, axis: u32, delta: i32): u32
+        if tree == nil or id < 0 or (id as u32) >= tree.node_count or axis > 1 then return types.EVENT_NONE end
+        local n = types.node_const(tree, id)
+        if n.tag ~= types.Tag.Range2D then return types.EVENT_NONE end
+        local pair = types.range_pair(tree, n)
+        local x = n.num_val as i64
+        local y = pair.y as i64
+        if axis == 0 then x += (n.step_val as i64) * (delta as i64)
+        else y += (pair.step_y as i64) * (delta as i64) end
+        return change_pair(tree, id, x, y)
+    end
+
+    function axis_at(point: i32, start: i32, size: i32, low: i32, high: i32): i64
+        local span = (size as i64) - (types.SLIDER_KNOB_PT as i64)
+        if span <= 0 then span = 1 end
+        local offset = (point as i64) - (start as i64) - ((types.SLIDER_KNOB_PT >> 1) as i64)
+        if offset <= 0 then return low as i64 end
+        if offset >= span then return high as i64 end
+        return (low as i64) + (offset * ((high as i64) - (low as i64)) + (span >> 1)) / span
+    end
+
+    function update_pad(tree: *types.Tree, id: i32, x: i32, y: i32): u32
+        local n = types.node_const(tree, id)
+        local pair = types.range_pair(tree, n)
+        return change_pair(tree, id, axis_at(x, n.box_pt.x, n.box_pt.w, n.min_val, n.max_val), axis_at(y, n.box_pt.y, n.box_pt.h, pair.min_y, pair.max_y))
+    end
+
     function update_slider_from_x(tree: *types.Tree, node_id: i32, x_pt: i32): u32
         local n: *types.Node = types.node_ptr(tree, node_id)
         local track_x: i32 = n.box_pt.x + (types.SLIDER_KNOB_PT >> 1)
@@ -3388,6 +3427,7 @@ region text
                 notify_drop_target(tree, types.HANDLER_DRAG_OVER, x_pt, y_pt)
                 return types.EVENT_NONE
             end
+            if pn.tag == types.Tag.Range2D then return update_pad(tree, tree.pressed_id, x_pt, y_pt) end
             if pn.tag == types.Tag.Slider then
                 tree.active_cursor = types.CURSOR_POINTER
                 return update_slider_from_x(tree, tree.pressed_id, x_pt)
@@ -3965,6 +4005,7 @@ region text
             tn.state_flags |= types.STATE_ACTIVE
             types.invalidate_style(tree, target)
 
+            if tn.tag == types.Tag.Range2D then return update_pad(tree, target, x_pt, y_pt) end
             if tn.tag == types.Tag.Slider then
                 return update_slider_from_x(tree, target, x_pt)
             end
@@ -4019,7 +4060,7 @@ region text
             types.invalidate_style(tree, pid)
 
             if dragged then return types.EVENT_NONE end
-            if pn.tag == types.Tag.Slider then
+            if pn.tag == types.Tag.Slider or pn.tag == types.Tag.Range2D then
                 // Slider already committed continuously during drag
                 return types.EVENT_NONE
             end
@@ -4657,6 +4698,12 @@ region text
                     end
                 end
 
+                if fn.tag == types.Tag.Range2D then
+                    if hid_code == HID_LEFT then return adjust_axis(tree, fid, 0, -1) end
+                    if hid_code == HID_RIGHT then return adjust_axis(tree, fid, 0, 1) end
+                    if hid_code == HID_UP then return adjust_axis(tree, fid, 1, -1) end
+                    if hid_code == HID_DOWN then return adjust_axis(tree, fid, 1, 1) end
+                end
                 // 6. Left / Right arrows adjust Slider, ModeButtons, SpinButton
                 if hid_code == HID_LEFT or hid_code == HID_RIGHT then
                     local delta: i32 = 1

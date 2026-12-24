@@ -102,6 +102,13 @@ export struct MiloticCursorImage
 end
 const assert(sizeof(MiloticCursorImage) == 32)
 
+export struct MiloticAxis
+    minimum: i32
+    maximum: i32
+    step: i32
+    value: i32
+end
+
 export struct MiloticDiagnostic
     error_code: u32
     line:       u32
@@ -1422,6 +1429,29 @@ region text
         end
         types.set_value(&ctx.tree, node_id, val)
         return types.OK
+    end
+
+    export function milotic_set_pair(ctx: *MiloticCtx, id: i32, x: i32, y: i32): u32
+        if ctx == nil then return types.ERR_INVALID_ARG end
+        return signals.set_pair(&ctx.tree, id, x as i64, y as i64)
+    end
+
+    export function milotic_get_axis(ctx: *const MiloticCtx, id: i32, axis: u32, out: *MiloticAxis): u32
+        if ctx == nil or out == nil or id < 0 or (id as u32) >= ctx.tree.node_count or axis > 1 then return types.ERR_INVALID_ARG end
+        local n = types.node_const(&ctx.tree, id)
+        if n.tag ~= types.Tag.Range2D then return types.ERR_INVALID_ARG end
+        if axis == 0 then
+            out.minimum = n.min_val; out.maximum = n.max_val; out.step = n.step_val; out.value = n.num_val
+        else
+            local pair = types.range_pair(&ctx.tree, n)
+            out.minimum = pair.min_y; out.maximum = pair.max_y; out.step = pair.step_y; out.value = pair.y
+        end
+        return types.OK
+    end
+
+    export function milotic_adjust_axis(ctx: *MiloticCtx, id: i32, axis: u32, steps: i32): u32
+        if ctx == nil then return types.EVENT_NONE end
+        return note_event(ctx, milotic.adjust_axis(&ctx.tree, id, axis, steps))
     end
 
     export function milotic_get_value(ctx: *const MiloticCtx, node_id: i32): i32

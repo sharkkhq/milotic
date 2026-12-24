@@ -691,6 +691,11 @@ region text
             content_h = i32_max(types.ENTRY_MIN_H_PT, px_to_pt_ceil(lh_px, sc))
             min_cw = types.ENTRY_MIN_W_PT
 
+        when .Range2D then
+            content_w = types.SLIDER_PREF_W_PT
+            content_h = content_w
+            min_cw = types.SLIDER_MIN_W_PT
+
         when .Slider then
             content_w = types.SLIDER_PREF_W_PT
             content_h = types.SLIDER_H_PT
@@ -1835,7 +1840,7 @@ region text
                 content_h = i32_max(0, n.pref_h - inset_y)
             end
             min_ch = content_h
-        elseif n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Canvas or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.TextField or n.tag == types.Tag.SearchField or n.tag == types.Tag.Slider or n.tag == types.Tag.ProgressBar or n.tag == types.Tag.SpinButton then
+        elseif n.tag == types.Tag.Icon or n.tag == types.Tag.Vector or n.tag == types.Tag.Canvas or n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton or n.tag == types.Tag.ModeButtons or n.tag == types.Tag.TextField or n.tag == types.Tag.SearchField or n.tag == types.Tag.Slider or n.tag == types.Tag.Range2D or n.tag == types.Tag.ProgressBar or n.tag == types.Tag.SpinButton then
             if n.tag == types.Tag.Switch then inset_y = 0 end
             content_h = i32_max(0, n.pref_h - inset_y)
             min_ch = content_h

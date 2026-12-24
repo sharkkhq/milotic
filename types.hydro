@@ -134,6 +134,7 @@ export enum Tag: u8
     Section     = 28
     Aside       = 29
     Footer      = 30
+    Range2D     = 31
 end
 
 // <viewport-3d> present modes (stored in Node.step_val; viewport_id in Node.num_val; aspect_ratio in Node.min_val/max_val)
@@ -444,6 +445,7 @@ export const A11Y_ROLE_GRAPH: u32       = 20
 export const A11Y_ROLE_CANVAS: u32      = 21
 export const A11Y_ROLE_ICON: u32        = 22
 export const A11Y_ROLE_POPOVER: u32     = 23
+export const A11Y_ROLE_RANGE_2D: u32    = 24
 
 // Dialog scope (Window-scoped sheet vs App/System centered modal)
 export const DIALOG_SCOPE_WINDOW: u8    = 0
@@ -855,7 +857,7 @@ export struct Node
     icon_name:     Span
     group:         Span
     handlers:      u32
-    input_signal:  u32
+    input_signal:  u32  // Range2D uses a RangePair slot containing both signal links.
     on_secondary:  Span  // Native file-drop target lookup
     tooltip:       Span
     tooltip_place: u8
@@ -1502,12 +1504,24 @@ export struct OverlayAnchor
     padding: u16
 end
 
+export struct RangePair
+    node_id: u16
+    _pad: u16
+    min_y: i32
+    max_y: i32
+    step_y: i32
+    y: i32
+    signal_x: u32
+    signal_y: u32
+end
+
 export struct NodeExtra
     node_id: u16
     _pad: u16
     anchor: OverlayAnchor
 end
 const assert(sizeof(NodeExtra) == 28)
+const assert(sizeof(RangePair) == sizeof(NodeExtra))
 const assert(sizeof(SweepSpec) == sizeof(NodeExtra))
 
 // Payload bytes immediately follow the header. No pointers into mutable widget storage.
@@ -2348,6 +2362,7 @@ region text
             if bytes_equal(ptr, len, "progress", 8) then return Tag.ProgressBar end
             return Tag.None
         elseif b0 == 'r' then
+            if bytes_equal(ptr, len, "range-2d", 8) then return Tag.Range2D end
             if bytes_equal(ptr, len, "radio-button", 12) then return Tag.RadioButton end
             return Tag.None
         elseif b0 == 's' then
@@ -2403,7 +2418,7 @@ region text
         if tag == Tag.Switch or tag == Tag.CheckBox or tag == Tag.RadioButton then
             return true
         end
-        if tag == Tag.TextField or tag == Tag.SearchField or tag == Tag.Slider or tag == Tag.SpinButton then
+        if tag == Tag.TextField or tag == Tag.SearchField or tag == Tag.Slider or tag == Tag.Range2D or tag == Tag.SpinButton then
             return true
         end
         return false
@@ -2768,6 +2783,10 @@ region text
         q.phase = phase
         q.x = tree.pointer_x_pt
         q.y = tree.pointer_y_pt
+        if ev.kind == EVENT_CHANGE and ev.node_id >= 0 and (ev.node_id as u32) < tree.node_count and node_const(tree, ev.node_id).tag == Tag.Range2D then
+            q.x = ev.value
+            q.y = ev.aux as i32
+        end
         q.kind = ev.kind
         q.node_id = ev.node_id
         q.value = ev.value
@@ -2823,7 +2842,7 @@ region text
         // A generation per allocation, not per slot: UIML reloads reuse the entire node arena.
         local generation: u64 = tree.handle_base + (MAX_NODES as u64)
         if generation < tree.handle_base then return -1 end
-        if tag == Tag.None or (tag as u32) > (Tag.Footer as u32) then
+        if tag == Tag.None or (tag as u32) > (Tag.Range2D as u32) then
             return -1
         end
         if parent_id >= 0 then
@@ -2834,6 +2853,7 @@ region text
                 return -1
             end
         end
+        if tag == Tag.Range2D and not fits_extra(tree, tree.str_used as u64) then return -1 end
         local id: i32 = -1
         if tree.free_head >= 0 and (tree.free_head as u32) < tree.node_count then
             id = tree.free_head
@@ -2887,6 +2907,12 @@ region text
         n.anchor_slot = 0
         n.handlers = 0
         n.input_signal = 0
+        if tag == Tag.Range2D then
+            n.input_signal = acquire_extra(tree, id) as u32
+            local pair = range_pair(tree, n)
+            pair.min_y = 0; pair.max_y = 100; pair.step_y = 1; pair.y = 0
+            pair.signal_x = 0; pair.signal_y = 0
+        end
         n.on_secondary.off = 0
         n.on_secondary.len = 0
         n.tooltip.off = 0
@@ -3034,6 +3060,7 @@ region text
                 remove_node_sweep(tree, cur)
             end
             if ch.anchor_slot ~= 0 then store_anchor(tree, cur, nil) end
+            if ch.tag == Tag.Range2D then release_extra(tree, ch.input_signal as u16) end
             if tree.drag_node_id == cur then
                 tree.drag_node_id = -1
                 tree.drag_mode = DRAG_NONE
@@ -3206,11 +3233,28 @@ region text
             dst[0] = last[0]
             local moved = node_ptr(tree, last.node_id as i32)
             if (moved.sweep_slot as u32) == tree.extra_count then moved.sweep_slot = slot
-            else moved.anchor_slot = slot end
+            elseif (moved.anchor_slot as u32) == tree.extra_count then moved.anchor_slot = slot
+            else moved.input_signal = slot as u32 end
         end
         tree.extra_count -= 1
         tree.str_cap += sizeof(NodeExtra) as u32
         if tree.extra_count == 0 then tree.str_cap = tree.str_budget end
+    end
+
+    export function fits_extra(tree: *const Tree, used: u64): bool
+        return (tree.strings as u64) + used + ((tree.extra_count as u64) + 1) * (sizeof(NodeExtra) as u64) <= tree.extra_end
+    end
+
+    export function range_pair(tree: *const Tree, n: *const Node): *RangePair
+        return extra_addr(tree, n.input_signal as u16) as *RangePair
+    end
+
+    export function snap_axis(value: i64, low: i32, high: i32, step: i32): i32
+        if value <= (low as i64) then return low end
+        if value >= (high as i64) then return high end
+        local snapped = (low as i64) + ((value - (low as i64) + ((step as i64) >> 1)) / (step as i64)) * (step as i64)
+        if snapped > (high as i64) then return high end
+        return snapped as i32
     end
 
     function acquire_extra(tree: *Tree, node_id: i32): u16
@@ -3542,7 +3586,7 @@ region text
         local saved: u32 = tree.str_used
         local slots: u64 = class_slots_for(0, class_token_count(classes, size))
         local stop: u64 = class_storage_end(tree, (saved as u64) + len + size, slots)
-        if stop > (tree.str_cap as u64) then return -1 end
+        if stop > (tree.str_cap as u64) or (tag == Tag.Range2D and not fits_extra(tree, stop)) then return -1 end
         local off, ok = arena_push_str(tree, ptr, len)
         if not ok then return -1 end
         local node_id: i32 = add_node(tree, parent_id, tag)
@@ -3810,7 +3854,7 @@ region text
         if which ~= HANDLER_PRIMARY then return which end
         if n.tag == Tag.TextField or n.tag == Tag.SearchField then return HANDLER_INPUT end
         if n.tag == Tag.CheckBox or n.tag == Tag.RadioButton or n.tag == Tag.Switch then return HANDLER_TOGGLE end
-        if n.tag == Tag.Slider or n.tag == Tag.SpinButton or n.tag == Tag.ModeButtons then return HANDLER_CHANGE end
+        if n.tag == Tag.Slider or n.tag == Tag.Range2D or n.tag == Tag.SpinButton or n.tag == Tag.ModeButtons then return HANDLER_CHANGE end
         if n.tag == Tag.Window then return HANDLER_CLOSE end
         return HANDLER_CLICK
     end
@@ -5277,7 +5321,9 @@ region text
         end
         local n: *Node = node_ptr(tree, node_id)
         local clamped: i32 = val
-        if n.tag == Tag.Slider or n.tag == Tag.SpinButton then
+        if n.tag == Tag.Range2D then
+            clamped = snap_axis(val as i64, n.min_val, n.max_val, n.step_val)
+        elseif n.tag == Tag.Slider or n.tag == Tag.SpinButton then
             if clamped < n.min_val then
                 clamped = n.min_val
             end

@@ -3059,6 +3059,51 @@ static void test_retained_layer(void) {
     report_suite("C30. Retained transparent UI over alternating scenes");
 }
 
+static void test_range_pair(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    const char *css = "window { padding: 0; } range-2d { width: 116pt; height: 116pt; skin: 1; thumb-skin: 2; }";
+    const char *doc = "<window><range-2d id=\"pad\" bind-x=\"pan\" bind-y=\"level\" min-x=\"-10\" max-x=\"10\" step-x=\"2\" "
+        "min-y=\"-50\" max-y=\"50\" step-y=\"5\" on-change=\"move\"/></window>";
+    CHECK(ctx && !milotic_load_css(ctx, css, 0, NULL), "range CSS");
+    CHECK(milotic_load_uiml(ctx, "<range-2d step-x=\"0\"/>", 0, NULL) == MILOTIC_ERR_INVALID_ARG, "invalid step");
+    CHECK(milotic_load_uiml(ctx, "<range-2d bind-x=\"a\" bind-y=\"a\"/>", 0, NULL) == MILOTIC_ERR_INVALID_ARG, "distinct axes");
+    CHECK(!milotic_load_uiml(ctx, doc, 0, NULL), "range tree");
+    uint32_t tex[] = {0xff334455, 0xff00ee00};
+    milotic_atlas_slot_t atlas = {tex, 2, 1, 2, MILOTIC_ATLAS_FMT_ARGB8};
+    milotic_skin_frame_t skins[] = {{.mode=1, .sw=1, .sh=1}, {.mode=1, .sx=1, .sw=1, .sh=1}};
+    milotic_set_atlases(ctx, &atlas, 1);
+    milotic_set_skins(ctx, skins, 2);
+    milotic_set_scale(ctx, 98304, 0);
+    milotic_tick(ctx, 160, 160, 1000);
+    int id = milotic_find(ctx, "pad", 0);
+    milotic_axis_t x, y;
+    CHECK(milotic_a11y_get_role(ctx, id) == MILOTIC_A11Y_ROLE_RANGE_2D && !milotic_get_axis(ctx, id, 0, &x) &&
+          !milotic_get_axis(ctx, id, 1, &y) && x.minimum == -10 && x.step == 2 && y.maximum == 50 && y.step == 5, "range semantics");
+    milotic_event_t ev;
+    CHECK(!milotic_set_pair(ctx, id, 32, -73) && !milotic_poll_event(ctx, &ev), "programmatic clamp, no event");
+    uint32_t pixels[240*240];
+    CHECK(milotic_paint(ctx, pixels, 240, 240, 240) && pixels[10*240+162] == tex[1] && pixels[80*240+80] == tex[0], "scaled marker at top right");
+    CHECK(milotic_pointer_button(ctx, 8, 108, 1, 1) == MILOTIC_EVENT_CHANGE && milotic_has_pointer_capture(ctx), "bottom left press");
+    CHECK(milotic_pointer_move(ctx, 230, -20) == MILOTIC_EVENT_CHANGE, "drag past both bounds");
+    milotic_pointer_button(ctx, 230, -20, 1, 0);
+    CHECK(!milotic_has_pointer_capture(ctx) && milotic_poll_event(ctx, &ev) && ev.value == -10 && (int32_t)ev.aux == 50, "first pair snapshot");
+    milotic_value_t val;
+    CHECK(!milotic_event_get(ctx, "y", 0, &val) && val.number == 50, "structured Y");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.value == 10 && (int32_t)ev.aux == -50 && !milotic_poll_event(ctx, &ev), "one coherent event per move");
+    CHECK(!milotic_state_get(ctx, "pan", 0, &val) && val.number == 10 && !milotic_state_get(ctx, "level", 0, &val) && val.number == -50, "two-way pair");
+    CHECK(milotic_focus(ctx, id) && milotic_key(ctx, 80, 0, 0, 1) == MILOTIC_EVENT_CHANGE && milotic_key(ctx, 81, 0, 0, 1) == MILOTIC_EVENT_CHANGE, "arrow keys");
+    CHECK(milotic_adjust_axis(ctx, id, 1, 2) == MILOTIC_EVENT_CHANGE && !milotic_get_axis(ctx, id, 1, &y) && y.value == -35 &&
+          !milotic_get_axis(ctx, id, 0, &x) && x.value == 8, "assistive steps");
+    val.number = 19;
+    CHECK(!milotic_state_set(ctx, "level", 0, &val) && !milotic_get_axis(ctx, id, 1, &y) && y.value == 20, "bound Y snaps");
+    CHECK(!milotic_set_disabled(ctx, id, 1) && !milotic_adjust_axis(ctx, id, 0, -1) && !milotic_pointer_button(ctx, 8, 8, 1, 1)
+          && !milotic_has_pointer_capture(ctx), "disabled pad");
+    free(arena);
+    report_suite("C31. Two-axis range, capture, bindings, skin and assistive actions");
+}
+
 static void test_translation(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -3134,6 +3179,7 @@ int main(int argc, char **argv) {
     test_decorations();
     test_accessible_roles();
     test_translation();
+    test_range_pair();
     test_retained_layer();
     test_pointer_disposition();
     test_anchors(fonts, flen);

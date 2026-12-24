@@ -2478,7 +2478,7 @@ region text
             st.fill_skin_id = d.flags
         elseif prop == types.PROP_TRACK_SKIN and n.tag == types.Tag.Slider then
             st.track_skin_id = d.flags
-        elseif prop == types.PROP_THUMB_SKIN and n.tag == types.Tag.Slider then
+        elseif prop == types.PROP_THUMB_SKIN and (n.tag == types.Tag.Slider or n.tag == types.Tag.Range2D) then
             st.marker_skin_id = d.flags
         elseif prop == types.PROP_INDICATOR_SKIN and (n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton) then
             st.marker_skin_id = d.flags

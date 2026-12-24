@@ -62,6 +62,8 @@ Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. 
 
 Register `milotic_set_named_skins` before loading CSS with skin names. Sort `milotic_skin_name_t` entries by exact name bytes, not frame ID. Keep the array, names and frames alive and immutable until successful replacement. Map errors use `diag.byte_off` as an entry index; missing references point into CSS.
 
+For `range-2d`, read the signed pair from `ui.event().x` and `.y` in `on-change` (Lua `ui:event()`), or native `value` and `(int32_t)aux`. `milotic_set_pair` updates both signals without an input event. Expose two adjustable axes to assistive tools with `milotic_get_axis` and `milotic_adjust_axis` (0 = X, 1 = Y).
+
 For embedded hosts, send each pointer move, button or scroll once and inspect `milotic_pointer_disposition(ctx)` immediately. Forward only `MILOTIC_POINTER_IGNORED`; a captured release may be handled even though `milotic_has_pointer_capture(ctx)` is now false.
 
 Use `milotic_set_node_anchor` for a non-base overlay child tied to a viewport point or rectangle (logical points). Set `MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP` for edge handling. The copied anchor uses 28 arena bytes. Tick after attaching, changing text or resizing. Pass `NULL` to restore absolute placement. Use `pointer-events: none` for decorative labels.

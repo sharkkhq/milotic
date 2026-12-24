@@ -236,7 +236,8 @@ enum {
     MILOTIC_TAG_NAV          = 27,
     MILOTIC_TAG_SECTION      = 28,
     MILOTIC_TAG_ASIDE        = 29,
-    MILOTIC_TAG_FOOTER       = 30
+    MILOTIC_TAG_FOOTER       = 30,
+    MILOTIC_TAG_RANGE_2D     = 31
 };
 
 /* ---- <viewport-3d> Present Modes (matches types.PRESENT_MODE_*) ---- */
@@ -733,7 +734,8 @@ enum {
     MILOTIC_A11Y_ROLE_GRAPH       = 20,
     MILOTIC_A11Y_ROLE_CANVAS      = 21,
     MILOTIC_A11Y_ROLE_ICON        = 22,
-    MILOTIC_A11Y_ROLE_POPOVER     = 23
+    MILOTIC_A11Y_ROLE_POPOVER     = 23,
+    MILOTIC_A11Y_ROLE_RANGE_2D    = 24
 };
 
 /* Explicit UIML role first, then native semantics. Invalid nodes return NONE. */
@@ -801,6 +803,15 @@ MILOTIC_ABI uint32_t    milotic_set_text_value(milotic_ctx_t *ctx, int32_t node_
 MILOTIC_ABI const char *milotic_get_text(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
 MILOTIC_ABI const char *milotic_get_text_value(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
 MILOTIC_ABI uint32_t    milotic_set_value(milotic_ctx_t *ctx, int32_t node_id, int32_t val);
+typedef struct milotic_axis {
+    int32_t minimum, maximum, step, value;
+} milotic_axis_t;
+/* Range-2D: axis 0 = X (right), 1 = Y (down). Set/get return MILOTIC_OK or
+ * an error. Adjust performs a user action and returns an event code. CHANGE
+ * carries X in value and signed Y in (int32_t)aux. */
+MILOTIC_ABI uint32_t milotic_set_pair(milotic_ctx_t *ctx, int32_t id, int32_t x, int32_t y);
+MILOTIC_ABI uint32_t milotic_get_axis(const milotic_ctx_t *ctx, int32_t id, uint32_t axis, milotic_axis_t *out);
+MILOTIC_ABI uint32_t milotic_adjust_axis(milotic_ctx_t *ctx, int32_t id, uint32_t axis, int32_t steps);
 MILOTIC_ABI int32_t     milotic_get_value(const milotic_ctx_t *ctx, int32_t node_id);
 MILOTIC_ABI uint32_t    milotic_set_checked(milotic_ctx_t *ctx, int32_t node_id, uint32_t checked);
 MILOTIC_ABI uint32_t    milotic_get_checked(const milotic_ctx_t *ctx, int32_t node_id);

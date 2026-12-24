@@ -396,6 +396,17 @@ region text
         local vptr: *const u8 = ((tree.strings as u64) + (val_off as u64)) as *const u8
         local vlen: u64 = val_len as u64
 
+        if n.tag == types.Tag.Range2D then
+            local pair = types.range_pair(tree, n)
+            if types.bytes_equal(name_ptr, name_len, "min-x", 5) then n.min_val = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "max-x", 5) then n.max_val = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "step-x", 6) then n.step_val = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "value-x", 7) then n.num_val = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "min-y", 5) then pair.min_y = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "max-y", 5) then pair.max_y = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "step-y", 6) then pair.step_y = parse_i32(vptr, vlen); return true end
+            if types.bytes_equal(name_ptr, name_len, "value-y", 7) then pair.y = parse_i32(vptr, vlen); return true end
+        end
         if types.bytes_equal(name_ptr, name_len, "role", 4) then
             n.a11y_role = parse_a11y_role(vptr, vlen)
             return true
@@ -669,6 +680,10 @@ region text
             return -1, false
         end
 
+        if tag == types.Tag.Range2D and not types.fits_extra(p.tree, p.tree.str_used as u64) then
+            p.err = types.ERR_OUT_OF_STRINGS
+            return -1, false
+        end
         local node_id: i32 = types.add_node(p.tree, parent_id, tag)
         if node_id < 0 then
             p.err = types.ERR_MAX_NODES
@@ -700,6 +715,16 @@ region text
             end
             local c: u8 = p.src[p.pos]
             if c == '>' or c == '/' then
+                if tag == types.Tag.Range2D then
+                    local pad = types.node_ptr(p.tree, node_id)
+                    local pair = types.range_pair(p.tree, pad)
+                    if pad.step_val <= 0 or pair.step_y <= 0 or pad.max_val <= pad.min_val or pair.max_y <= pair.min_y then
+                        p.err = types.ERR_INVALID_ARG
+                        return -1, false
+                    end
+                    pad.num_val = types.snap_axis(pad.num_val as i64, pad.min_val, pad.max_val, pad.step_val)
+                    pair.y = types.snap_axis(pair.y as i64, pair.min_y, pair.max_y, pair.step_y)
+                end
                 if binding.len > 0 then
                     p.err = signals.bind(p.tree, node_id, bind_attr, bind_size, types.span_ptr(p.tree, &binding), binding.len as u64)
                     if p.err ~= types.OK then return -1, false end
@@ -1005,6 +1030,8 @@ region text
             tree.node_count = 0
             tree.str_used = 0
             tree.free_head = -1
+            tree.extra_count = 0
+            tree.str_cap = tree.str_budget
             types.reset_ids(tree)
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
@@ -1112,6 +1139,8 @@ region text
             tree.node_count = 0
             tree.str_used = 0
             tree.free_head = -1
+            tree.extra_count = 0
+            tree.str_cap = tree.str_budget
             types.reset_ids(tree)
             if (out_diag as u64) ~= 0 then
                 out_diag.error_code = p.err
