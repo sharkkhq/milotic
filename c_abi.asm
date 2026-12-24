@@ -73,6 +73,8 @@ alias milotic_set_scale           = capi.milotic_set_scale
 alias milotic_set_reduce_motion   = capi.milotic_set_reduce_motion
 alias milotic_load_uiml           = capi.milotic_load_uiml
 alias milotic_load_css            = capi.milotic_load_css
+alias milotic_reload_css_bytes    = capi.milotic_reload_css_bytes
+alias milotic_reload_css          = capi.milotic_reload_css
 alias milotic_append_css          = capi.milotic_append_css
 alias milotic_tick                = capi.milotic_tick
 alias milotic_next_anim_delay_ns  = capi.milotic_next_anim_delay_ns
@@ -203,6 +205,8 @@ export milotic_set_scale, function
 export milotic_set_reduce_motion, function
 export milotic_load_uiml, function
 export milotic_load_css, function
+export milotic_reload_css_bytes, function
+export milotic_reload_css, function
 export milotic_append_css, function
 export milotic_tick, function
 export milotic_next_anim_delay_ns, function

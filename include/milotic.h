@@ -676,6 +676,18 @@ MILOTIC_ABI uint32_t milotic_load_uiml(milotic_ctx_t *ctx, const char *src, size
 MILOTIC_ABI uint32_t milotic_load_css(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
 MILOTIC_ABI uint32_t milotic_append_css(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
 
+/* Atomically replace base + optional app overlay. Unlike load_css, failure keeps
+ * the previous cascade. The scratch byte range must not overlap the arena or sources;
+ * release it immediately after return. Tick before reading updated geometry. */
+typedef struct milotic_css_sources {
+    const char *base;
+    size_t base_len;
+    const char *app;
+    size_t app_len;
+} milotic_css_sources_t;
+MILOTIC_ABI size_t milotic_reload_css_bytes(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_reload_css(milotic_ctx_t *ctx, const milotic_css_sources_t *src, void *scratch, size_t bytes, milotic_diagnostic_t *out_diag);
+
 /* ---- 4. 0%-Idle Tick, Damage Rects & Painting ---- */
 MILOTIC_ABI uint32_t milotic_tick(milotic_ctx_t *ctx, int32_t viewport_w_pt, int32_t viewport_h_pt, uint64_t now_ns);
 MILOTIC_ABI uint64_t milotic_next_anim_delay_ns(const milotic_ctx_t *ctx, uint64_t now_ns);

@@ -3419,9 +3419,96 @@ static void test_clusters(void) {
     report_suite("Editing clusters: accents, flags, skin tones, joined emoji and variation selectors");
 }
 
+static void test_live_css_replacement(void) {
+    milotic_limits_t limits = {.max_grid_tracks = 1};
+    size_t bytes = milotic_footprint(&limits);
+    void *arena = malloc(bytes);
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, &limits);
+    milotic_diagnostic_t diag;
+    const char *doc = "<window><input id=\"field\" class=\"card\"/><input type=\"checkbox\" id=\"flag\"/></window>";
+    const char *css_v1 = ".card { width: 120pt; } #field { height: 44pt; } #flag:checked { width: 64pt; height: 28pt; }";
+    const char *css_bad = "#field { width: 190pt; height: 70pt; } box + box {}";
+    const char *css_v2 = "#field { width: 185pt; height: 52pt; } #flag:checked { width: 92pt; height: 34pt; }";
+
+    CHECK(ctx != NULL, "live css ctx");
+    CHECK(milotic_load_uiml(ctx, doc, 0, &diag) == MILOTIC_OK, "live css uiml");
+    CHECK(milotic_load_css(ctx, css_v1, 0, &diag) == MILOTIC_OK, "live css initial load");
+
+    int32_t field = milotic_find(ctx, "field", 0);
+    int32_t flag = milotic_find(ctx, "flag", 0);
+    CHECK(field >= 0 && flag >= 0, "live css find nodes");
+    uint64_t field_handle = milotic_node_handle(ctx, field);
+    uint64_t flag_handle = milotic_node_handle(ctx, flag);
+    CHECK(field_handle != 0 && flag_handle != 0, "live css initial handles");
+    CHECK(milotic_set_text_value(ctx, field, "keep-me", 7) == MILOTIC_OK &&
+          milotic_set_checked(ctx, flag, 1) == MILOTIC_OK, "live css seed node state");
+    milotic_tick(ctx, 320, 200, 1000000000ULL);
+
+    milotic_rect_t field_v1, flag_v1, rect;
+    uint32_t field_rules[4] = {0}, flag_rules[4] = {0}, got_rules[4] = {0};
+    CHECK(milotic_get_node_rect(ctx, field, &field_v1) && field_v1.w == 120 && field_v1.h == 44 &&
+          milotic_get_node_rect(ctx, flag, &flag_v1) && flag_v1.w == 64 && flag_v1.h == 28,
+          "live css initial geometry");
+    CHECK(milotic_inspect_rules(ctx, field, field_rules, 4) == 2 &&
+          field_rules[0] == 0 && field_rules[1] == 1 &&
+          milotic_inspect_rules(ctx, flag, flag_rules, 4) == 1 && flag_rules[0] == 2,
+          "live css initial rule matches");
+
+    size_t needed = milotic_reload_css_bytes(ctx);
+    void *scratch = malloc(needed);
+    milotic_css_sources_t src = { css_v2, 0, css_bad, 0 };
+    CHECK(scratch && milotic_reload_css(ctx, &src, scratch, needed - 1, &diag) == MILOTIC_ERR_INVALID_ARG,
+          "reject undersized reload storage");
+    CHECK(milotic_reload_css(ctx, &src, scratch, needed, &diag) == MILOTIC_ERR_CSS_FORB_SEL &&
+          diag.error_code == MILOTIC_ERR_CSS_FORB_SEL, "live css reject invalid replacement");
+    src.app = "window { grid-columns: 40pt 1fr; }";
+    CHECK(milotic_reload_css(ctx, &src, scratch, needed, &diag) == MILOTIC_ERR_SIZE_LIMIT,
+          "reject partial grid track storage");
+    milotic_set_appearance(ctx, MILOTIC_THEME_DARK, 0, 0);
+    milotic_tick(ctx, 320, 200, 2000000000ULL);
+    CHECK(milotic_inspect_rules(ctx, field, got_rules, 4) == 2 &&
+          got_rules[0] == field_rules[0] && got_rules[1] == field_rules[1] &&
+          milotic_inspect_rules(ctx, flag, got_rules, 4) == 1 && got_rules[0] == flag_rules[0],
+          "failed css replacement preserves old matches after forced restyle");
+    CHECK(milotic_get_node_rect(ctx, field, &rect) && memcmp(&rect, &field_v1, sizeof rect) == 0 &&
+          milotic_get_node_rect(ctx, flag, &rect) && memcmp(&rect, &flag_v1, sizeof rect) == 0,
+          "failed css replacement preserves old geometry after forced restyle");
+
+    src.app = NULL;
+    CHECK(milotic_reload_css(ctx, &src, scratch, needed, &diag) == MILOTIC_OK, "live css valid replacement");
+    milotic_tick(ctx, 320, 200, 3000000000ULL);
+    uint32_t tlen = 0;
+    const char *txt = milotic_get_text_value(ctx, field, &tlen);
+    CHECK(milotic_find(ctx, "field", 0) == field && milotic_node_handle(ctx, field) == field_handle &&
+          milotic_find(ctx, "flag", 0) == flag && milotic_node_handle(ctx, flag) == flag_handle,
+          "successful css replacement keeps node handles");
+    CHECK(txt != NULL && tlen == 7 && memcmp(txt, "keep-me", 7) == 0 &&
+          milotic_get_checked(ctx, flag) == 1, "successful css replacement preserves live state");
+    CHECK(milotic_get_node_rect(ctx, field, &rect) && rect.w == 185 && rect.h == 52 &&
+          milotic_get_node_rect(ctx, flag, &rect) && rect.w == 92 && rect.h == 34,
+          "successful css replacement updates geometry");
+    CHECK(milotic_inspect_rules(ctx, field, got_rules, 4) == 1 && got_rules[0] == 0 &&
+          milotic_inspect_rules(ctx, flag, got_rules, 4) == 1 && got_rules[0] == 1,
+          "successful css replacement updates matches");
+
+    src.app = "window { display: none; background: #ffffff; }";
+    CHECK(!milotic_reload_css(ctx, &src, scratch, needed, &diag), "hide root on reload");
+    free(scratch);
+    milotic_tick(ctx, 320, 200, 4000000000ULL);
+    uint32_t *pixels = malloc(320 * 200 * sizeof(*pixels));
+    CHECK(pixels, "test framebuffer");
+    memset(pixels, 0xff, 320 * 200 * sizeof(*pixels));
+    milotic_paint(ctx, pixels, 320, 200, 320);
+    CHECK(!pixels[100 * 320 + 160], "hidden root clears previous frame");
+    free(pixels);
+    free(arena);
+    report_suite("Live CSS replacement: failed reload preserves sheet, valid reload updates geometry");
+}
+
 int main(int argc, char **argv) {
     test_inspector();
     test_clusters();
+    test_live_css_replacement();
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
     unsigned char *icons = (argc > 2) ? read_file_opt(argv[2], &ilen) : NULL;

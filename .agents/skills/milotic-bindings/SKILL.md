@@ -88,6 +88,8 @@ For changing host scenes, use `milotic_paint_layer` after tick, keep the straigh
 
 After tick, call `milotic_inspect` and walk `root`, `first_child` and `next_sibling` via `milotic_inspect_node`. `milotic_inspect_pick` uses logical points without delivering input. Use `milotic_inspect_binding` for signal names; never log raw entry values by default. Copy borrowed strings before mutation. Enumerate only on demand, not in a release frame loop. `milotic_inspect_fonts` reports GLYF coverage cache pressure and outline vs MTSDF raster counts. After `milotic_load_fonts_glyf`, attach an optional borrowed secondary pack with `milotic_set_font_fallback`; keep both buffers alive and tick again before paint.
 
+For live editing, pass `milotic_css_sources_t` (base plus optional app CSS) to `milotic_reload_css` with a disjoint scratch buffer of `milotic_reload_css_bytes(ctx)` bytes. Free scratch after the call. Report diagnostics on failure; the old sheet remains active. On success tick again. `milotic_load_css` alone is destructive on parse errors.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.

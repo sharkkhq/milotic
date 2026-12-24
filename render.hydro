@@ -6374,7 +6374,7 @@ region text
         if (not sink.is_gpu(ctx)) and ctx.preserve_bg == 0 then
             local rn: *const types.Node = types.node_const(tree, tree.root)
             local rst: *const types.ComputedStyle = &rn.style
-            local need_clear: bool = (rst.bg_kind == types.BG_NONE) or (rst.opacity < 255) or (((rst.bg_color0 >> 24) & 0xFF) < 255)
+            local need_clear: bool = rst.display == types.DISPLAY_NONE or (rn.widget_flags & types.WFLAG_HIDDEN) ~= 0 or (rst.bg_kind == types.BG_NONE) or (rst.opacity < 255) or (((rst.bg_color0 >> 24) & 0xFF) < 255)
             if (not need_clear) and (rst.bg_kind == types.BG_GRAD_V or rst.bg_kind == types.BG_GRAD_H) then
                 if ((rst.bg_color1 >> 24) & 0xFF) < 255 then
                     need_clear = true

@@ -5,6 +5,7 @@
 
 import "std/draw2d/blit.asm" as blit
 import "std/math/fixed.asm" as math
+import "std/mem.asm" as mem
 import "./ui_color.asm" as color
 import "./font_glyf.asm" as font
 import "./ui_surface.asm" as surf
@@ -107,6 +108,13 @@ export struct MiloticAxis
     maximum: i32
     step: i32
     value: i32
+end
+
+export struct CssSources
+    base: *const u8
+    base_len: u64
+    app: *const u8
+    app_len: u64
 end
 
 export struct MiloticDiagnostic
@@ -723,6 +731,40 @@ region text
             ctx.tree.dirty_full = 1
         end
         return rc
+    end
+
+    export function milotic_reload_css_bytes(ctx: *const MiloticCtx): u64
+        if ctx == nil then return 0 end
+        // milotic_init packs rules (including selector names), declarations and tracks consecutively.
+        return (sizeof(types.Stylesheet) as u64) + ((ctx.sheet.tracks as u64) - (ctx.sheet.rules as u64)) +
+            (ctx.sheet.track_cap as u64) * (sizeof(types.GridTrack) as u64)
+    end
+
+    export function milotic_reload_css(ctx: *MiloticCtx, src: *const CssSources, scratch: *u8, bytes: u64, out_diag: *MiloticDiagnostic): u32
+        local diag: types.Diagnostic = { error_code = types.ERR_INVALID_ARG, ..0 }
+        local needed = milotic_reload_css_bytes(ctx)
+        if ctx == nil or src == nil or src.base == nil or (src.app == nil and src.app_len ~= 0) or scratch == nil or bytes < needed then
+            copy_diag(&diag, out_diag)
+            return types.ERR_INVALID_ARG
+        end
+        local header = sizeof(types.Stylesheet) as u64
+        local storage = ctx.sheet.rules as *u8
+        mem.copy(scratch, &ctx.sheet as *const u8, header as usize)
+        mem.copy(&scratch[header], storage, (needed - header) as usize)
+        local rc = milotic.load_css(&ctx.sheet, src.base, resolve_len_or_cstr(src.base, src.base_len), &diag)
+        if rc == types.OK and src.app ~= nil then
+            rc = milotic.append_css(&ctx.sheet, src.app, resolve_len_or_cstr(src.app, src.app_len), &diag)
+        end
+        copy_diag(&diag, out_diag)
+        if rc ~= types.OK then
+            mem.copy(&ctx.sheet as *u8, scratch, header as usize)
+            mem.copy(storage, &scratch[header], (needed - header) as usize)
+            return rc
+        end
+        ctx.tree.need_resolve = 1
+        ctx.tree.need_relayout = 1
+        ctx.tree.dirty_full = 1
+        return types.OK
     end
 
     export function milotic_append_css(ctx: *MiloticCtx, src: *const u8, len: u64, out_diag: *MiloticDiagnostic): u32

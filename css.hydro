@@ -1546,7 +1546,11 @@ region text
                         ok = false
                         break
                     end
-                    if (p.sheet.tracks as u64) ~= 0 and p.sheet.track_count < p.sheet.track_cap then
+                    if p.sheet.tracks ~= nil then
+                        if p.sheet.track_count >= p.sheet.track_cap then
+                            p.err = types.ERR_SIZE_LIMIT
+                            return false
+                        end
                         p.sheet.tracks[p.sheet.track_count as u64].kind = tkind
                         p.sheet.tracks[p.sheet.track_count as u64].val = tv
                         p.sheet.track_count += 1
