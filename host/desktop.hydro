@@ -687,8 +687,15 @@ region text
         dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, &digits[0], len)
     end
 
+    function elapsed_us(start_ns: u64, end_ns: u64): i32
+        if end_ns <= start_ns then return 0 end
+        local us: u64 = (end_ns - start_ns) / 1000
+        if us > 2147483647 then return 2147483647 end
+        return us as i32
+    end
+
     // Draw after the application. Never insert inspector nodes into its layout or event path.
-    function inspect_frame(rt: *DesktopRuntime, ui: *capi.MiloticCtx, pinned: *const u8)
+    function inspect_frame(rt: *DesktopRuntime, ui: *capi.MiloticCtx, pinned: *const u8, tick_us: i32, paint_us: i32, profile: bool)
         local doc: capi.Inspection
         capi.milotic_inspect(ui, &doc)
         local id: i32 = -1
@@ -709,6 +716,7 @@ region text
         local line = pt_to_px(18, rt.scale_q8) as i32
         local pad = pt_to_px(8, rt.scale_q8) as i32
         local height = line * 4 + pad * 2
+        if profile then height = line * 5 + pad * 2 end
         local top = (rt.fb_h as i32) - height
         if top < 0 or (node.pixels.y + node.pixels.h > top and node.pixels.y >= height) then top = 0 end
         local panel: surface.RoundedBoxSpec = {
@@ -755,6 +763,12 @@ region text
         hud_number(ui, &dp, "     outlines  ", stats.cache.outline_rasts as i32)
         hud_number(ui, &dp, "     MTSDF  ", stats.cache.msdf_rasts as i32)
         hud_number(ui, &dp, "     resets  ", stats.cache.resets as i32)
+        if profile then
+            dp.base_y += line; dp.x_q6 = pad * 64
+            hud_number(ui, &dp, "Tick  ", tick_us)
+            hud_number(ui, &dp, " us     app paint  ", paint_us)
+            hud_text(ui, &dp, " us")
+        end
     end
 
     // ---- Main Cross-Platform Desktop App Entry Point ----
@@ -943,7 +957,7 @@ region text
             elseif ensure_fb(rt, win_w, win_h) then
                 kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
                 kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, win_w as i32, win_h as i32, win_w as i32)
-                if inspect then inspect_frame(rt, ui, pinned) end
+                if inspect then inspect_frame(rt, ui, pinned, 0, 0, false) end
                 if (headless_ppm as u64) ~= 0 then
                     if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
                         exit_rc = 6
@@ -1053,7 +1067,12 @@ region text
                 if vp_w_pt < 1 then vp_w_pt = 1 end
                 if vp_h_pt < 1 then vp_h_pt = 1 end
 
+                local profile: bool = inspect and (pointer_inside or pinned ~= nil)
+                local tick_start_ns: u64 = 0
+                if profile then tick_start_ns = ostime.clock_monotonic_ns() end
                 local tflags: u32 = kapi.milotic_kahlua_tick(kctx, vp_w_pt, vp_h_pt, now_ns)
+                local tick_us: i32 = 0
+                if profile then tick_us = elapsed_us(tick_start_ns, ostime.clock_monotonic_ns()) end
                 if (tflags & capi.FRAME_CURSOR_CHANGED) ~= 0 then
                     sync_cursor_and_capture(rt, ui)
                 end
@@ -1061,8 +1080,12 @@ region text
                 if (tflags & capi.FRAME_REDRAW) ~= 0 or rt.need_present ~= 0 then
                     if ensure_fb(rt, fb_w, fb_h) then
                         if inspect then ui.tree.dirty_full = 1 end
+                        local paint_start_ns: u64 = 0
+                        if profile then paint_start_ns = ostime.clock_monotonic_ns() end
                         kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, fb_w as i32, fb_h as i32, fb_w as i32)
-                        if inspect and (pointer_inside or pinned ~= nil) then inspect_frame(rt, ui, pinned) end
+                        local paint_us: i32 = 0
+                        if profile then paint_us = elapsed_us(paint_start_ns, ostime.clock_monotonic_ns()) end
+                        if profile then inspect_frame(rt, ui, pinned, tick_us, paint_us, true) end
                         local surf: wabi.Surface = {
                             pixels = rt.fb_ptr as u64,
                             width = fb_w,
