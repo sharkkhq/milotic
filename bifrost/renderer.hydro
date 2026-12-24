@@ -8,6 +8,7 @@
 module_version 1, 0, 0
 
 import "std/draw2d/blit.asm" as blit
+import "std/math/fixed.asm" as math
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/ui2d.asm" as ui2d
@@ -699,7 +700,23 @@ region text
 								flags     = 0,
 								_pad0     = 0,
 							}
+							local base = r.ui.vert_count
 							rc = ui2d.sprite(&r.ui, &sp)
+							if (q.flags & mtypes.QUAD_FLAG_SKIN_TURN) ~= 0 and r.ui.vert_count == base + 4 then
+								local degrees = ((q.aux & 65535) as i64) * 360
+								local cs = (math.cosine_degrees_q16(degrees) as f32) / 65536.0
+								local sn = (math.sine_degrees_q16(degrees) as f32) / 65536.0
+								local vs = r.ui.vb_buf.cpu_va as *ui2d.UiVertex
+								for j in 0 ..< 4 do
+									local v = &vs[(base as usize) + (j as usize)]
+									v.sx = sp.x + (1.0 + v.lx * cs - v.ly * sn) * sp.w * 0.5
+									v.sy = sp.y + (1.0 + v.lx * sn + v.ly * cs) * sp.h * 0.5
+									if (q.flags & mtypes.QUAD_FLAG_DISC) ~= 0 then
+										v.mode = 3.0 // ui2d.MODE_DISC
+										v.param = 1.0
+									end
+								end
+							end
 							if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
 						else
 							r.quads_skipped += 1

@@ -588,6 +588,36 @@ static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
     }
     CHECK(skin.uv_off_x == 1 && skin.uv_off_y == -1, "immutable frame");
 
+    /* Red/blue halves make clockwise rotation and frame isolation visible. */
+    for (int i = 0; i < 64; ++i) atlas_px[i] = (i%8 < 4) ? 0xff0000ffu : 0xffff0000u;
+    CHECK(upload_tex(bf, MILOTIC_TEX_ID_ATLAS_BASE, atlas_px, 8, 8, 32,
+          MILOTIC_BIFROST_FMT_RGBA8, sizeof atlas_px) == 0, "upload dial");
+    skin.sx = 1; skin.sy = 1; skin.sw = 6; skin.sh = 6;
+    skin.flags = MILOTIC_SKIN_F_ROTATE | MILOTIC_SKIN_F_CIRCLE_CLIP;
+    skin.uv_off_x = skin.uv_off_y = 0;
+    milotic_set_skins(ctx, &skin, 1);
+    CHECK(!milotic_load_css(ctx, "window { background: #000000; direction: row; } box { width: 24pt; height: 24pt; skin: 1; }", 0, NULL), "dial CSS");
+    milotic_tick(ctx, 48, 24, 2500000000ULL);
+    uint32_t dials[48*24];
+    CHECK(milotic_try_set_node_badge(ctx, moving, "Z", 1) && milotic_set_node_rotation(ctx, moving, 16384) &&
+          milotic_try_set_node_badge(ctx, moving, NULL, 0), "angle survives badge clear");
+    const int32_t angles[] = {16384, -16384, 8192, 0};
+    for (int i = 0; i < 4; ++i) {
+        CHECK(milotic_set_node_rotation(ctx, moving, angles[i]) && milotic_paint(ctx, dials, 48, 24, 48), "rotate shared frame");
+        CHECK(milotic_set_node_rotation(ctx, moving, angles[i]+65536) && !milotic_dirty_rects(ctx, NULL, 0, &full) && !full,
+              "equivalent turn idle");
+        CHECK(milotic_paint_quads(ctx, 48, 24, quads, 256, &qcount, &qovf) && !qovf &&
+              !render_q(bf, quads, qcount, 48, 24, 0xff000000, fb), "render dial quads");
+        CHECK(dials[12*48+5] == 0xffff0000 && dials[12*48+18] == 0xff0000ff, "stationary dial");
+        CHECK(dials[24] == 0xff000000 && fb[24] == 0xff000000, "dial corner clipped");
+        if (i < 2) CHECK(dials[5*48+36] == (i ? 0xff0000ffu : 0xffff0000u), "clockwise and negative quarter turns");
+        for (int y = 5; y < 19; ++y) for (int x = 29; x < 43; ++x) {
+            uint32_t c = dials[y*48+x];
+            CHECK(px_near(fb[y*48+x], (c>>16)&255, (c>>8)&255, c&255, 3), "dial bilinear parity");
+            if (i == 3) CHECK(c == dials[y*48+x-24], "reset dial");
+        }
+    }
+
     /* White guard texels surround a six-pixel frame with alternating motifs. */
     for (int y = 0; y < 8; ++y) for (int x = 0; x < 8; ++x)
         atlas_px[y*8+x] = (!x || !y || x == 7 || y == 7) ? 0xffffffffu :

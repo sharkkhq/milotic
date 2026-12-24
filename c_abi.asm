@@ -47,6 +47,7 @@ alias milotic_get_host_policy     = capi.milotic_get_host_policy
 alias milotic_set_window_controls = capi.milotic_set_window_controls
 alias milotic_set_header_scheme   = capi.milotic_set_header_scheme
 alias milotic_set_node_stripes    = capi.milotic_set_node_stripes
+alias milotic_set_node_rotation   = capi.milotic_set_node_rotation
 alias milotic_set_node_uv         = capi.milotic_set_node_uv
 alias milotic_set_node_anchor     = capi.milotic_set_node_anchor
 alias milotic_set_node_pos        = capi.milotic_set_node_pos
@@ -162,6 +163,7 @@ export milotic_get_host_policy, function
 export milotic_set_window_controls, function
 export milotic_set_header_scheme, function
 export milotic_set_node_stripes, function
+export milotic_set_node_rotation, function
 export milotic_set_node_uv, function
 export milotic_set_node_anchor, function
 export milotic_set_node_pos, function

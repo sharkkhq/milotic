@@ -481,6 +481,7 @@ enum {
     MILOTIC_SKIN_F_UV_WRAP_X   = 2,
     MILOTIC_SKIN_F_UV_WRAP_Y   = 4,
     MILOTIC_SKIN_F_OVERLAY     = 8,
+    MILOTIC_SKIN_F_ROTATE      = 16,
     MILOTIC_SKIN_REPEAT_TOP    = 32,
     MILOTIC_SKIN_REPEAT_BOTTOM = 64,
     MILOTIC_SKIN_REPEAT_LEFT   = 128,
@@ -553,7 +554,9 @@ enum {
     MILOTIC_QUAD_FLAG_BORDER     = 1u << 2,
     MILOTIC_QUAD_FLAG_BEVEL      = 1u << 3,
     MILOTIC_QUAD_FLAG_CATCHLIGHT = 1u << 4,
-    MILOTIC_QUAD_FLAG_ROTATED    = 1u << 5
+    MILOTIC_QUAD_FLAG_ROTATED    = 1u << 5,
+    MILOTIC_QUAD_FLAG_SKIN_TURN  = 1u << 6, /* aux: clockwise Q16 turns */
+    MILOTIC_QUAD_FLAG_DISC       = 1u << 7
 };
 
 /* 64-byte GPU instanced quad descriptor (matches types.UiQuadInstance byte-for-byte) */
@@ -600,6 +603,11 @@ enum {
 };
 
 MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_id, const uint32_t *colors, uint32_t count);
+/* Clockwise Q16 turns on ROTATE stretch frames (16384 = 90 degrees).
+ * Zero resets. Uses the original atlas rect, not UV offsets. Use a one-texel
+ * extruded gutter for GPU bilinear filtering. Shares the sweep/badge record.
+ * Returns 0 on invalid node or exhausted decoration budget. */
+MILOTIC_ABI uint32_t milotic_set_node_rotation(milotic_ctx_t *ctx, int32_t node_id, int32_t turns_q16);
 /* Add signed atlas pixels to the frame offset on wrapped axes. (0,0) resets.
  * Applies to stretch and the middle of 3H; returns 1 on success, 0 for invalid targets. */
 MILOTIC_ABI uint32_t milotic_set_node_uv(milotic_ctx_t *ctx, int32_t node_id, int32_t x, int32_t y);
