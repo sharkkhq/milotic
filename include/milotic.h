@@ -726,6 +726,7 @@ MILOTIC_ABI uint32_t milotic_set_skin_borders(milotic_ctx_t *ctx, const milotic_
 MILOTIC_ABI void     milotic_set_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count);
 MILOTIC_ABI void     milotic_compose_folder_peek_rgba(const milotic_folder_peek_spec_t *spec);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);
+/* text_scale is a preset index: 0 = 100%, 1 = 115%, 2 = 130% (clamped to 2). */
 MILOTIC_ABI void     milotic_set_scale(milotic_ctx_t *ctx, uint32_t scale_q16, uint32_t text_scale);
 MILOTIC_ABI void     milotic_set_reduce_motion(milotic_ctx_t *ctx, uint32_t enabled);
 

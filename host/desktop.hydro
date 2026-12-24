@@ -682,7 +682,7 @@ region text
             elseif act.kind == kapi.ACTION_APPEARANCE then
                 capi.milotic_set_appearance(ui, act.a, act.b, now_ns)
                 if act.c >= 32768 then
-                    capi.milotic_set_scale(ui, act.c, 100)
+                    capi.milotic_set_scale(ui, act.c, ui.tree.text_scale as u32)
                 end
                 rt.need_present = 1
             elseif act.kind == kapi.ACTION_INTERVAL then
@@ -1013,7 +1013,7 @@ region text
             local sc: u32 = oswin.backing_scale(&rt.win)
             if sc >= 128 then rt.scale_q8 = sc end
         end
-        capi.milotic_set_scale(ui, rt.scale_q8 << 8, 100)
+        capi.milotic_set_scale(ui, rt.scale_q8 << 8, 0)
 
         local now_ns: u64 = ostime.clock_monotonic_ns()
         sync_os_appearance(rt, kctx, ui, now_ns, true)
@@ -1161,7 +1161,7 @@ region text
                 elseif iev.kind == wabi.EV_RESIZE then
                     if rt.platform_id ~= PLAT_LINUX and iev.c >= 128 then
                         rt.scale_q8 = iev.c as u32
-                        capi.milotic_set_scale(ui, rt.scale_q8 << 8, 100)
+                        capi.milotic_set_scale(ui, rt.scale_q8 << 8, ui.tree.text_scale as u32)
                     end
                     local nw_pt: i32 = iev.a
                     local nh_pt: i32 = iev.b
