@@ -1195,12 +1195,14 @@ region text
     function uv_changed(ctx: *const types.PaintContext, skin_id: u16, n: *const types.Node, x: i32, y: i32): bool
         if skin_id == 0 or (ctx.skins as u64) == 0 or (skin_id as u32) > ctx.skin_count then return false end
         local sf = &ctx.skins[(skin_id - 1) as u64]
-        if sf.mode ~= types.SKIN_STRETCH and sf.mode ~= types.SKIN_SLICE_3H then return false end
+        if sf.mode ~= types.SKIN_STRETCH and sf.mode ~= types.SKIN_SLICE_3H and sf.mode ~= types.SKIN_SLICE_3V then return false end
         local w: i32 = sf.sw as i32
         if sf.mode == types.SKIN_SLICE_3H then w -= (sf.inset_l as i32) + (sf.inset_r as i32) end
-        if w <= 0 or sf.sh == 0 then return false end
+        local h: i32 = sf.sh as i32
+        if sf.mode == types.SKIN_SLICE_3V then h -= (sf.inset_t as i32) + (sf.inset_b as i32) end
+        if w <= 0 or h <= 0 then return false end
         if (sf.flags & types.SKIN_F_UV_WRAP_X) ~= 0 and skin_wrap_mod(n.uv_x, w) ~= skin_wrap_mod(x, w) then return true end
-        return (sf.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 and skin_wrap_mod(n.uv_y, sf.sh as i32) ~= skin_wrap_mod(y, sf.sh as i32)
+        return (sf.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 and skin_wrap_mod(n.uv_y, h) ~= skin_wrap_mod(y, h)
     end
 
     export function set_node_uv(tree: *types.Tree, ctx: *const types.PaintContext, node_id: i32, x: i32, y: i32): bool
@@ -1268,6 +1270,7 @@ region text
         meta:     u32
         clip_rad: i32
         flags:    u16
+        nearest:  bool
         uv_off_x: i32
         uv_off_y: i32
     end
@@ -1278,7 +1281,7 @@ region text
         local is_circle: bool = (a.flags & types.SKIN_F_CIRCLE_CLIP) ~= 0
         local wrap_x: bool = (a.flags & types.SKIN_F_UV_WRAP_X) ~= 0
         local wrap_y: bool = (a.flags & types.SKIN_F_UV_WRAP_Y) ~= 0
-        if (not is_circle) and a.clip_rad <= 0 and (not wrap_x) and (not wrap_y) and a.uv_off_x == 0 and a.uv_off_y == 0 then
+        if not a.nearest and (not is_circle) and a.clip_rad <= 0 and (not wrap_x) and (not wrap_y) and a.uv_off_x == 0 and a.uv_off_y == 0 then
             blit_skin_patch(s, at, &a.sr, &a.dr, eff_a)
             return
         end
@@ -1309,6 +1312,11 @@ region text
         local v_step: i64 = math.divide_signed_64((a.sr.h as i64) << 16, a.dr.h as i64)
         local u_init: i64 = ((cx0 - a.dr.x) as i64) * u_step + (u_step >> 1) - 32768
         local v_cur: i64 = ((cy0 - a.dr.y) as i64) * v_step + (v_step >> 1) - 32768
+        if a.nearest then
+            // Break exact half-texel ties toward the upper sample, as in the GPU path.
+            u_init += math.divide_signed_64(16384, a.dr.w as i64)
+            v_cur += math.divide_signed_64(16384, a.dr.h as i64)
+        end
         local off_x: i32 = a.uv_off_x as i32
         local off_y: i32 = a.uv_off_y as i32
 
@@ -1450,11 +1458,28 @@ region text
         local v0: u16 = math.divide_unsigned_64((sy0 as u64) * 65535, ah) as u16
         local u1: u16 = math.divide_unsigned_64((sx1 as u64) * 65535, aw) as u16
         local v1: u16 = math.divide_unsigned_64((sy1 as u64) * 65535, ah) as u16
+        local filter_flags: u32 = types.QUAD_FLAG_PREMUL
+        if not a.nearest then
+            filter_flags |= types.QUAD_FLAG_BILINEAR
+        else
+            // Pixel centres lie on a 1/(2*destination) texel lattice. A half
+            // lattice step resolves ties consistently without crossing a non-tie.
+            if a.sr.w ~= a.dr.w then
+                local du = math.divide_unsigned_64(16384, aw * (a.dr.w as u64)) as i32
+                u0 = i32_min(65535, (u0 as i32) + du) as u16
+                u1 = i32_min(65535, (u1 as i32) + du) as u16
+            end
+            if a.sr.h ~= a.dr.h then
+                local dv = math.divide_unsigned_64(16384, ah * (a.dr.h as u64)) as i32
+                v0 = i32_min(65535, (v0 as i32) + dv) as u16
+                v1 = i32_min(65535, (v1 as i32) + dv) as u16
+            end
+        end
         local tq: sink.TexturedQuadSpec = {
             dst_x = a.dr.x, dst_y = a.dr.y, dst_w = a.dr.w, dst_h = a.dr.h,
             tex_id = types.ATLAS_TEX_BASE + atlas_idx,
             tint_argb = ((eff_a as u32) << 24) | 0x00FFFFFF,
-            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+            flags = filter_flags,
             radius_px = gpu_rad as u32,
             aux = atlas_idx,
             uv_x0 = u0, uv_y0 = v0, uv_x1 = u1, uv_y1 = v1,
@@ -1481,6 +1506,41 @@ region text
     end
 
     // Paint a registered SkinFrame (STRETCH, SLICE_3H, or SLICE_9) from ctx.atlases[] into dst
+    // Iterate only visible tiles. Truncate both source and destination for
+    // the trailing fragment so a partial motif is never squeezed to fit.
+    function emit_repeated_patch(ctx: *const types.PaintContext, a: *const SkinPatchArgs, rx: bool, ry: bool)
+        local clip: types.ClipRect
+        sink.get_clip(ctx, &clip)
+        local x0 = i32_max(clip.x0, a.dr.x)
+        local y0 = i32_max(clip.y0, a.dr.y)
+        local x1 = i32_min(clip.x1, a.dr.x + a.dr.w)
+        local y1 = i32_min(clip.y1, a.dr.y + a.dr.h)
+        if x1 <= x0 or y1 <= y0 then return end
+        local tile: SkinPatchArgs = a.*
+        local first = a.dr.x
+        local y = a.dr.y
+        if rx then first = x0 - ((x0 - first) % a.sr.w) end
+        if ry then y = y0 - ((y0 - y) % a.sr.h) end
+        while y < y1 do
+            tile.dr.y = y
+            if ry then
+                tile.dr.h = i32_min(a.sr.h, a.dr.y + a.dr.h - y)
+                tile.sr.h = tile.dr.h
+            end
+            local x = first
+            while x < x1 do
+                tile.dr.x = x
+                if rx then
+                    tile.dr.w = i32_min(a.sr.w, a.dr.x + a.dr.w - x)
+                    tile.sr.w = tile.dr.w
+                end
+                emit_skin_patch_ex(ctx, &tile)
+                x += tile.dr.w
+            end
+            y += tile.dr.h
+        end
+    end
+
     function set_patch_uv(pa: *SkinPatchArgs, sf: *const types.SkinFrame, n: *const types.Node)
         pa.uv_off_x = sf.uv_off_x as i32
         pa.uv_off_y = sf.uv_off_y as i32
@@ -1516,6 +1576,7 @@ region text
         pa.meta = (sf.atlas_idx as u32) | ((eff_a as u32) << 16)
         pa.clip_rad = clip_rad
         pa.flags = sf.flags
+        pa.nearest = false
         pa.uv_off_x = 0
         pa.uv_off_y = 0
 
@@ -1536,49 +1597,14 @@ region text
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
                 paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
             end
-        elseif sf.mode == types.SKIN_SLICE_3H then
+        elseif sf.mode == types.SKIN_SLICE_3H or sf.mode == types.SKIN_SLICE_3V or sf.mode == types.SKIN_SLICE_9 then
             local sl: i32 = i32_min(sf.inset_l as i32, sw)
             local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
-            local sm: i32 = sw - sl - sr_w
-            local dl: i32 = sl
-            local dr_w: i32 = sr_w
-            if sf.dst_inset > 0 then
-                local di: i32 = sf.dst_inset as i32
-                if sl > 0 then dl = di else dl = 0 end
-                if sr_w > 0 then dr_w = di else dr_w = 0 end
-            end
-            if dl + dr_w > dw then
-                dl = math.divide_signed_64((dl as i64) * (dw as i64), (dl + dr_w) as i64) as i32
-                dr_w = dw - dl
-            end
-            local dm: i32 = dw - dl - dr_w
-            if sl > 0 and dl > 0 then
-                make_rect(sx, sy, sl, sh, &pa.sr)
-                make_rect(dx, dy, dl, dh, &pa.dr)
-                pa.uv_off_x = 0; pa.uv_off_y = 0
-                emit_skin_patch_ex(ctx, &pa)
-            end
-            if sm > 0 and dm > 0 then
-                make_rect(sx + sl, sy, sm, sh, &pa.sr)
-                make_rect(dx + dl, dy, dm, dh, &pa.dr)
-                set_patch_uv(&pa, sf, n)
-                emit_skin_patch_ex(ctx, &pa)
-            end
-            if sr_w > 0 and dr_w > 0 then
-                make_rect(sx + sl + sm, sy, sr_w, sh, &pa.sr)
-                make_rect(dx + dl + dm, dy, dr_w, dh, &pa.dr)
-                pa.uv_off_x = 0; pa.uv_off_y = 0
-                emit_skin_patch_ex(ctx, &pa)
-            end
-            if ((sf.tint_argb >> 24) & 0xFF) > 0 then
-                paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
-            end
-        elseif sf.mode == types.SKIN_SLICE_9 then
-            local sl: i32 = i32_min(sf.inset_l as i32, sw)
-            local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
-            local smw: i32 = sw - sl - sr_w
             local st_i: i32 = i32_min(sf.inset_t as i32, sh)
             local sb: i32 = i32_min(sf.inset_b as i32, sh - st_i)
+            if sf.mode == types.SKIN_SLICE_3H then st_i = 0; sb = 0 end
+            if sf.mode == types.SKIN_SLICE_3V then sl = 0; sr_w = 0 end
+            local smw: i32 = sw - sl - sr_w
             local smh: i32 = sh - st_i - sb
             local dl: i32 = sl
             local dr_w: i32 = sr_w
@@ -1591,11 +1617,22 @@ region text
                 if st_i > 0 then dt = di else dt = 0 end
                 if sb > 0 then db = di else db = 0 end
             end
-            if dl + dr_w > dw then
+            // Nearest sampling prevents new slice policies from bleeding neighboring atlas texels.
+            pa.nearest = sf.mode == types.SKIN_SLICE_3V or (sf.flags & types.SKIN_SLICE_FLAGS) ~= 0
+            if ctx.skin_borders ~= nil then
+                local borders = &ctx.skin_borders[idx as u64]
+                if (borders.left | borders.right | borders.top | borders.bottom) ~= 0 then pa.nearest = true end
+                if sl > 0 and borders.left > 0 then dl = borders.left as i32 end
+                if sr_w > 0 and borders.right > 0 then dr_w = borders.right as i32 end
+                if st_i > 0 and borders.top > 0 then dt = borders.top as i32 end
+                if sb > 0 and borders.bottom > 0 then db = borders.bottom as i32 end
+            end
+            // Empty source centers cannot stretch: let the two caps meet.
+            if dl + dr_w > dw or smw == 0 then
                 dl = math.divide_signed_64((dl as i64) * (dw as i64), (dl + dr_w) as i64) as i32
                 dr_w = dw - dl
             end
-            if dt + db > dh then
+            if dt + db > dh or smh == 0 then
                 dt = math.divide_signed_64((dt as i64) * (dh as i64), (dt + db) as i64) as i32
                 db = dh - dt
             end
@@ -1618,7 +1655,6 @@ region text
             dws[0] = dl;           dws[1] = dmw;           dws[2] = dr_w
             dys[0] = dy;           dys[1] = dy + dt;       dys[2] = dy + dt + dmh
             dhs[0] = dt;           dhs[1] = dmh;           dhs[2] = db
-            pa.uv_off_x = 0; pa.uv_off_y = 0
 
             for ry in 0 ..< 3 do
                 if shs[ry] > 0 and dhs[ry] > 0 then
@@ -1626,13 +1662,23 @@ region text
                         if sws[rx] > 0 and dws[rx] > 0 then
                             make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &pa.sr)
                             make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &pa.dr)
-                            emit_skin_patch_ex(ctx, &pa)
-                            if rx == 1 and ry == 1 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
+                            local center: bool = rx == 1 and ry == 1
+                            if center and (sf.flags & types.SKIN_OMIT_CENTER) ~= 0 then continue end
+                            pa.uv_off_x = 0; pa.uv_off_y = 0
+                            if center and sf.mode ~= types.SKIN_SLICE_9 then set_patch_uv(&pa, sf, n) end
+                            local repeat_x: bool = rx == 1 and ((ry == 0 and (sf.flags & types.SKIN_REPEAT_TOP) ~= 0) or (ry == 2 and (sf.flags & types.SKIN_REPEAT_BOTTOM) ~= 0) or (center and (sf.flags & types.SKIN_REPEAT_CENTER_X) ~= 0))
+                            local repeat_y: bool = ry == 1 and ((rx == 0 and (sf.flags & types.SKIN_REPEAT_LEFT) ~= 0) or (rx == 2 and (sf.flags & types.SKIN_REPEAT_RIGHT) ~= 0) or (center and (sf.flags & types.SKIN_REPEAT_CENTER_Y) ~= 0))
+                            if repeat_x or repeat_y then emit_repeated_patch(ctx, &pa, repeat_x, repeat_y)
+                            else emit_skin_patch_ex(ctx, &pa) end
+                            if center and sf.mode == types.SKIN_SLICE_9 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
                                 fill_solid_rect(ctx, dxs[1], dys[1], dws[1], dhs[1], apply_opacity(sf.tint_argb, op))
                             end
                         end
                     end
                 end
+            end
+            if sf.mode ~= types.SKIN_SLICE_9 and (sf.flags & types.SKIN_OMIT_CENTER) == 0 and (sf.tint_argb >> 24) ~= 0 then
+                paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
             end
         else
             return false

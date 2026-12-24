@@ -587,6 +587,53 @@ static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
         }
     }
     CHECK(skin.uv_off_x == 1 && skin.uv_off_y == -1, "immutable frame");
+
+    /* White guard texels surround a six-pixel frame with alternating motifs. */
+    for (int y = 0; y < 8; ++y) for (int x = 0; x < 8; ++x)
+        atlas_px[y*8+x] = (!x || !y || x == 7 || y == 7) ? 0xffffffffu :
+            ((x+y) & 1 ? 0xff00ff00u : 0xffff00ffu);
+    CHECK(upload_tex(bf, MILOTIC_TEX_ID_ATLAS_BASE, atlas_px, 8, 8, 32,
+          MILOTIC_BIFROST_FMT_RGBA8, sizeof atlas_px) == 0, "upload guarded atlas");
+    milotic_skin_frame_t frame = {.mode = MILOTIC_SKIN_SLICE_9, .alpha = 255, .sx = 1, .sy = 1, .sw = 6, .sh = 6,
+        .inset_l = 1, .inset_t = 1, .inset_r = 1, .inset_b = 1,
+        .flags = MILOTIC_SKIN_REPEAT_TOP | MILOTIC_SKIN_REPEAT_LEFT | MILOTIC_SKIN_OMIT_CENTER};
+    milotic_skin_borders_t borders = {2, 3, 1, 2};
+    milotic_set_scale(ctx, 98304, 0);
+    CHECK(milotic_load_css(ctx, "window { background: #000000; } box { width: 12pt; height: 10pt; skin: 1; }", 0, NULL) == MILOTIC_OK,
+          "slice CSS");
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"slice\"/></window>", 0, NULL) == MILOTIC_OK, "slice scene");
+    milotic_tick(ctx, 12, 10, 3000000000ULL);
+    uint32_t sliced[18*15];
+    for (int pass = 0; pass < 4; ++pass) {
+        if (pass == 1) {
+            frame.mode = MILOTIC_SKIN_SLICE_3V;
+            frame.flags = MILOTIC_SKIN_REPEAT_CENTER_Y;
+        } else if (pass == 2) {
+            frame.mode = MILOTIC_SKIN_SLICE_9;
+            frame.flags = MILOTIC_SKIN_REPEAT_CENTER_X;
+            frame.inset_l = 3; frame.inset_r = 3;
+        } else if (pass == 3) {
+            borders.left = 24; borders.right = 21; borders.top = 16; borders.bottom = 17;
+        }
+        milotic_set_skins(ctx, &frame, 1);
+        CHECK(milotic_set_skin_borders(ctx, &borders, 1) == MILOTIC_OK, "set per-side borders");
+        CHECK(milotic_paint(ctx, sliced, 18, 15, 18) && milotic_paint_quads(ctx, 18, 15, quads, 256, &qcount, &qovf)
+              && !qovf && qcount < 40, "bounded slice emission");
+        CHECK(render_q(bf, quads, qcount, 18, 15, 0xff000000u, fb) == 0, "render sliced frame");
+        for (int y = 0; y < 15; ++y) for (int x = 0; x < 18; ++x) {
+            uint32_t c = sliced[y*18+x];
+            int hole = !pass && x >= 2 && x < 17 && y >= 3 && y < 13;
+            CHECK(hole ? c == 0xff000000u : (c == 0xff00ff00u || c == 0xffff00ffu), "no gaps or guard bleed");
+            if (!px_near(fb[y*18+x], (c>>16)&255, (c>>8)&255, c&255, 2)) {
+                fprintf(stderr, "slice pass %d (%d,%d) CPU %08x Bifrost %08x\n", pass, x, y, c, fb[y*18+x]);
+                CHECK(0, "slice CPU/GPU parity");
+            }
+            if (!pass && y == 0 && x >= 2 && x < 17)
+                CHECK(c == atlas_px[8+2+(x-2)%4], "cropped top repeat");
+            if (pass == 1 && x == 0 && y >= 3 && y < 13)
+                CHECK(c == atlas_px[(2+(y-3)%4)*8+1], "cropped vertical rail repeat");
+        }
+    }
     milotic_bifrost_close(bf);
     free(fb);
     free(barena);

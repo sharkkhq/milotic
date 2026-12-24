@@ -290,6 +290,8 @@ All skin properties accept exact, case-sensitive CSS identifiers (`skin: toolbar
 
 The loader resolves names to 16-bit IDs, including inactive state rules. Replacing the map relinks the existing declarations before publishing the frames. A duplicate or invalid entry reports its zero-based index in `byte_off`; an unresolved name reports its line, column and byte offset in the originating CSS input. Failed map replacement leaves the installed theme intact. No name lookups occur during painting.
 
+For rails, use `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V` to keep end caps fixed. The optional `milotic_set_skin_borders` table specifies left, top, right and bottom widths in destination pixels (zero inherits the frame default). Reinstall it after replacing frames. For nine-slice frames, set `MILOTIC_SKIN_REPEAT_TOP`, `MILOTIC_SKIN_REPEAT_BOTTOM`, `MILOTIC_SKIN_REPEAT_LEFT` or `MILOTIC_SKIN_REPEAT_RIGHT` independently. `MILOTIC_SKIN_REPEAT_CENTER_X` and `MILOTIC_SKIN_REPEAT_CENTER_Y` tile the middle in either direction. `MILOTIC_SKIN_OMIT_CENTER` leaves the middle unpainted. Extended slices use nearest sampling and crop trailing repeats in atlas pixels; legacy frames keep their filter.
+
 | Property | Allowed Values |
 | :--- | :--- |
 | `background` | `none` \| `<color>` \| `linear-gradient(vertical\|horizontal, <color>, <color>)` |

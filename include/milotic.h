@@ -471,7 +471,8 @@ enum {
     MILOTIC_SKIN_NONE     = 0,
     MILOTIC_SKIN_STRETCH  = 1,
     MILOTIC_SKIN_SLICE_3H = 2,
-    MILOTIC_SKIN_SLICE_9  = 3
+    MILOTIC_SKIN_SLICE_9  = 3,
+    MILOTIC_SKIN_SLICE_3V = 4
 };
 
 /* SkinFrame behavior flags (matches types.SKIN_F_*) */
@@ -479,7 +480,14 @@ enum {
     MILOTIC_SKIN_F_CIRCLE_CLIP = 1,
     MILOTIC_SKIN_F_UV_WRAP_X   = 2,
     MILOTIC_SKIN_F_UV_WRAP_Y   = 4,
-    MILOTIC_SKIN_F_OVERLAY     = 8
+    MILOTIC_SKIN_F_OVERLAY     = 8,
+    MILOTIC_SKIN_REPEAT_TOP    = 32,
+    MILOTIC_SKIN_REPEAT_BOTTOM = 64,
+    MILOTIC_SKIN_REPEAT_LEFT   = 128,
+    MILOTIC_SKIN_REPEAT_RIGHT  = 256,
+    MILOTIC_SKIN_REPEAT_CENTER_X = 512,
+    MILOTIC_SKIN_REPEAT_CENTER_Y = 1024,
+    MILOTIC_SKIN_OMIT_CENTER   = 2048
 };
 
 /* 24-byte atlas texture slot descriptor (matches types.AtlasSlot byte-for-byte) */
@@ -628,6 +636,12 @@ MILOTIC_ABI void     milotic_set_atlases(milotic_ctx_t *ctx, const milotic_atlas
  * table with this API; the legacy setter assumes stable index assignments. */
 MILOTIC_ABI uint32_t milotic_set_named_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count,
                                             const milotic_skin_name_t *names, uint32_t name_count, milotic_diagnostic_t *diag);
+typedef struct milotic_skin_borders {
+    uint16_t left, top, right, bottom; /* destination pixels; 0 uses frame default */
+} milotic_skin_borders_t;
+/* Optional borrowed table parallel to frames. Register after set_skins or
+ * set_named_skins; replacing frames or passing NULL,0 resets the overrides. */
+MILOTIC_ABI uint32_t milotic_set_skin_borders(milotic_ctx_t *ctx, const milotic_skin_borders_t *borders, uint32_t count);
 MILOTIC_ABI void     milotic_set_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count);
 MILOTIC_ABI void     milotic_compose_folder_peek_rgba(const milotic_folder_peek_spec_t *spec);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);

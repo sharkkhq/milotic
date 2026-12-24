@@ -1107,6 +1107,22 @@ export const SKIN_NONE: u8     = 0
 export const SKIN_STRETCH: u8  = 1
 export const SKIN_SLICE_3H: u8 = 2
 export const SKIN_SLICE_9: u8  = 3
+export const SKIN_SLICE_3V: u8 = 4
+export const SKIN_REPEAT_TOP: u16 = 32
+export const SKIN_REPEAT_BOTTOM: u16 = 64
+export const SKIN_REPEAT_LEFT: u16 = 128
+export const SKIN_REPEAT_RIGHT: u16 = 256
+export const SKIN_REPEAT_CENTER_X: u16 = 512
+export const SKIN_REPEAT_CENTER_Y: u16 = 1024
+export const SKIN_OMIT_CENTER: u16 = 2048
+export const SKIN_SLICE_FLAGS: u16 = 0x0FE0
+
+export struct SkinBorders
+    left: u16
+    top: u16
+    right: u16
+    bottom: u16
+end
 
 export const SKIN_F_CIRCLE_CLIP: u16 = 1   // Clip blitted skin to inscribed circle/ellipse of dst
 export const SKIN_F_UV_WRAP_X: u16   = 2   // Wrap horizontal source U coordinate modulo sw inside [sx, sx+sw)
@@ -1160,8 +1176,9 @@ export struct PaintContext
     _pad_pc0:         u8
     _pad_pc1:         u16
     _pad_pc2:         u32
+    skin_borders:     *const SkinBorders
 end
-const assert(sizeof(PaintContext) == 152)
+const assert(sizeof(PaintContext) == 160)
 
 export struct MenuItem
     kind:         u8

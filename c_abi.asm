@@ -61,6 +61,7 @@ alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
 alias milotic_set_atlases              = capi.milotic_set_atlases
 alias milotic_set_named_skins          = capi.milotic_set_named_skins
+alias milotic_set_skin_borders         = capi.milotic_set_skin_borders
 alias milotic_set_skins                = capi.milotic_set_skins
 alias milotic_compose_folder_peek_rgba = capi.milotic_compose_folder_peek_rgba
 alias milotic_set_appearance      = capi.milotic_set_appearance
@@ -172,6 +173,7 @@ export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function
 export milotic_set_atlases, function
 export milotic_set_named_skins, function
+export milotic_set_skin_borders, function
 export milotic_set_skins, function
 export milotic_compose_folder_peek_rgba, function
 export milotic_set_appearance, function

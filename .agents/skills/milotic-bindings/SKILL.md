@@ -68,6 +68,8 @@ Use `milotic_set_node_anchor` for a non-base overlay child tied to a viewport po
 
 Move an already floating overlay child with `milotic_set_node_pos` in signed logical points relative to the overlay content origin. Clean subtrees translate without measurement; size, style and viewport changes still need a tick. `milotic_get_node_rect` reports physical pixels.
 
+For fixed end caps choose `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V`. Use `MILOTIC_SKIN_REPEAT_TOP`, `BOTTOM`, `LEFT`, `RIGHT`, `CENTER_X`, `CENTER_Y` or `MILOTIC_SKIN_OMIT_CENTER` for independent patch policies. Install optional per-side destination pixels via `milotic_set_skin_borders` after setting frames. Frame replacement clears that parallel table.
+
 For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.
 
 ## Embed and verify

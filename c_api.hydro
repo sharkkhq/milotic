@@ -548,6 +548,7 @@ region text
         if diag.error_code ~= types.OK then return diag.error_code end
         ctx.paint_ctx.skins = skins
         ctx.paint_ctx.skin_count = count
+        ctx.paint_ctx.skin_borders = nil
         css.resolve_tree(&ctx.tree, &ctx.sheet, ctx.theme, ctx.accent)
         ctx.tree.dirty_full = 1
         return types.OK
@@ -557,7 +558,18 @@ region text
         if (ctx as u64) == 0 then return end
         ctx.paint_ctx.skins = skins
         ctx.paint_ctx.skin_count = count
+        ctx.paint_ctx.skin_borders = nil
         ctx.tree.dirty_full = 1
+    end
+
+    export function milotic_set_skin_borders(ctx: *MiloticCtx, borders: *const types.SkinBorders, count: u32): u32
+        if ctx == nil then return types.ERR_INVALID_ARG end
+        if borders == nil then
+            if count ~= 0 then return types.ERR_INVALID_ARG end
+        elseif count ~= ctx.paint_ctx.skin_count then return types.ERR_INVALID_ARG end
+        ctx.paint_ctx.skin_borders = borders
+        ctx.tree.dirty_full = 1
+        return types.OK
     end
 
     export function milotic_compose_folder_peek_rgba(spec: *const MiloticFolderPeekSpec)
@@ -868,6 +880,7 @@ region text
             atlases = ctx.paint_ctx.atlases,
             atlas_count = ctx.paint_ctx.atlas_count,
             skins = ctx.paint_ctx.skins,
+            skin_borders = ctx.paint_ctx.skin_borders,
             skin_count = ctx.paint_ctx.skin_count,
             preserve_bg = ctx.paint_ctx.preserve_bg,
             backend_kind = types.RENDER_BACKEND_GPU_QUADS,

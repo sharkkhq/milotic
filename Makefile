@@ -392,7 +392,7 @@ $(BOBJ_ARM64): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
 
 bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BLIB_A) $(BLIB_SO)
 
-test-bifrost: $(LIB_A) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(GEN_DIR)/tests/bifrost_milotic_rt.asm | $(INC_STAGE)
+test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(GEN_DIR)/tests/bifrost_milotic_rt.asm | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_bifrost_test.c $(LIB_A) $(BLIB_A) -o $(BUILD_DIR)/c_bifrost_test_static
 	$(abspath $(BUILD_DIR))/c_bifrost_test_static
