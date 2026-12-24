@@ -66,7 +66,7 @@ alias draw_elevation_shadow_ex = sb.draw_elevation_shadow_ex
 contract resolve_elevation_layers
 	inputs    abi.arg0, abi.arg1, abi.arg2
 	outputs   none
-	clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
+	clobbers  abi.volatile_gp, flags
 	stack_max 128
 	stack_net 0
 end
@@ -78,7 +78,7 @@ align 4
 resolve_elevation_layers:
 	do
 		let spec_in @ abi.arg0, amb_in @ abi.arg1, con_in @ abi.arg2
-		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+		let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
 		let res @ abi.ret0
 		let t0 @ abi.t0, t1 @ abi.t1
 
@@ -92,6 +92,8 @@ resolve_elevation_layers:
 			ret
 		end
 
+		// The tier dies before a2 receives its offset; spec_p dies before a4 receives alpha.
+		let a4 @ abi.s0, a5 @ abi.arg2
 		frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(focus_q: u64), align 16
 			let spec_p @ abi.s0, amb_p @ abi.s1, con_p @ abi.s2
 			let sc_q @ abi.s3, alpha_m @ abi.s4

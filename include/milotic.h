@@ -62,7 +62,12 @@ enum {
     MILOTIC_ERR_DUPLICATE_ID   = 26,
     MILOTIC_ERR_CSS_NAMES      = 27,
     MILOTIC_ERR_REACTION       = 28,
-    MILOTIC_ERR_DUPLICATE_HANDLER = 29
+    MILOTIC_ERR_DUPLICATE_HANDLER = 29,
+    MILOTIC_ERR_SKIN_MAP       = 30,
+    MILOTIC_ERR_DUPLICATE_SKIN = 31,
+    MILOTIC_ERR_UNKNOWN_SKIN   = 32,
+    MILOTIC_ERR_DUPLICATE_KEY  = 33,
+    MILOTIC_ERR_ROW_BINDING    = 34
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */
@@ -233,7 +238,8 @@ enum {
     MILOTIC_TAG_NAV          = 27,
     MILOTIC_TAG_SECTION      = 28,
     MILOTIC_TAG_ASIDE        = 29,
-    MILOTIC_TAG_FOOTER       = 30
+    MILOTIC_TAG_FOOTER       = 30,
+    MILOTIC_TAG_RANGE_2D     = 31
 };
 
 /* ---- <viewport-3d> Present Modes (matches types.PRESENT_MODE_*) ---- */
@@ -295,33 +301,6 @@ enum {
 };
 
 /* ---- Accessibility (A11y) Roles, States & Actions (matches types.A11Y_*) ---- */
-enum {
-    MILOTIC_A11Y_ROLE_NONE        = 0,
-    MILOTIC_A11Y_ROLE_WINDOW      = 1,
-    MILOTIC_A11Y_ROLE_TOOLBAR     = 2,
-    MILOTIC_A11Y_ROLE_GROUP       = 3,
-    MILOTIC_A11Y_ROLE_BUTTON      = 4,
-    MILOTIC_A11Y_ROLE_CHECKBOX    = 5,
-    MILOTIC_A11Y_ROLE_RADIO       = 6,
-    MILOTIC_A11Y_ROLE_SWITCH      = 7,
-    MILOTIC_A11Y_ROLE_TEXTFIELD   = 8,
-    MILOTIC_A11Y_ROLE_SEARCHBOX   = 9,
-    MILOTIC_A11Y_ROLE_SLIDER      = 10,
-    MILOTIC_A11Y_ROLE_SPINBUTTON  = 11,
-    MILOTIC_A11Y_ROLE_LABEL       = 12,
-    MILOTIC_A11Y_ROLE_PROGRESSBAR = 13,
-    MILOTIC_A11Y_ROLE_LIST        = 14,
-    MILOTIC_A11Y_ROLE_SCROLLAREA  = 15,
-    MILOTIC_A11Y_ROLE_DIALOG      = 16,
-    MILOTIC_A11Y_ROLE_TABLIST     = 17,
-    MILOTIC_A11Y_ROLE_IMAGE       = 18,
-    MILOTIC_A11Y_ROLE_VIEWPORT    = 19,
-    MILOTIC_A11Y_ROLE_GRAPH       = 20,
-    MILOTIC_A11Y_ROLE_CANVAS      = 21,
-    MILOTIC_A11Y_ROLE_ICON        = 22,
-    MILOTIC_A11Y_ROLE_POPOVER     = 23
-};
-
 enum {
     MILOTIC_A11Y_STATE_FOCUSED  = 1u << 0,
     MILOTIC_A11Y_STATE_CHECKED  = 1u << 1,
@@ -552,7 +531,8 @@ enum {
     MILOTIC_SKIN_NONE     = 0,
     MILOTIC_SKIN_STRETCH  = 1,
     MILOTIC_SKIN_SLICE_3H = 2,
-    MILOTIC_SKIN_SLICE_9  = 3
+    MILOTIC_SKIN_SLICE_9  = 3,
+    MILOTIC_SKIN_SLICE_3V = 4
 };
 
 /* SkinFrame behavior flags (matches types.SKIN_F_*) */
@@ -560,7 +540,16 @@ enum {
     MILOTIC_SKIN_F_CIRCLE_CLIP = 1,
     MILOTIC_SKIN_F_UV_WRAP_X   = 2,
     MILOTIC_SKIN_F_UV_WRAP_Y   = 4,
-    MILOTIC_SKIN_F_OVERLAY     = 8
+    MILOTIC_SKIN_F_OVERLAY     = 8,
+    MILOTIC_SKIN_F_ROTATE      = 16,
+    MILOTIC_SKIN_REPEAT_TOP    = 32,
+    MILOTIC_SKIN_REPEAT_BOTTOM = 64,
+    MILOTIC_SKIN_REPEAT_LEFT   = 128,
+    MILOTIC_SKIN_REPEAT_RIGHT  = 256,
+    MILOTIC_SKIN_REPEAT_CENTER_X = 512,
+    MILOTIC_SKIN_REPEAT_CENTER_Y = 1024,
+    MILOTIC_SKIN_OMIT_CENTER   = 2048,
+    MILOTIC_SKIN_F_COMPACT     = 4096 /* opt into Bifrost atlas nine-slice commands */
 };
 
 /* 24-byte atlas texture slot descriptor (matches types.AtlasSlot byte-for-byte) */
@@ -592,6 +581,12 @@ typedef struct milotic_skin_frame {
     int16_t  uv_off_y;  /* +0x1E vertical UV scroll offset in atlas px */
 } milotic_skin_frame_t;
 
+typedef struct milotic_skin_name {
+    const char *ptr;
+    uint32_t len; /* exact byte length */
+    uint32_t id;  /* one-based frame index */
+} milotic_skin_name_t;
+
 /* ---- GPU Quad-Batch Primitive Kinds & Flags (matches types.QUAD_*) ---- */
 enum {
     MILOTIC_QUAD_SOLID       = 0,
@@ -620,7 +615,10 @@ enum {
     MILOTIC_QUAD_FLAG_BORDER     = 1u << 2,
     MILOTIC_QUAD_FLAG_BEVEL      = 1u << 3,
     MILOTIC_QUAD_FLAG_CATCHLIGHT = 1u << 4,
-    MILOTIC_QUAD_FLAG_ROTATED    = 1u << 5
+    MILOTIC_QUAD_FLAG_ROTATED    = 1u << 5,
+    MILOTIC_QUAD_FLAG_SKIN_TURN  = 1u << 6, /* aux: clockwise Q16 turns */
+    MILOTIC_QUAD_FLAG_DISC       = 1u << 7,
+    MILOTIC_QUAD_FLAG_ATLAS_SLICE = 1u << 8
 };
 
 /* 64-byte GPU instanced quad descriptor (matches types.UiQuadInstance byte-for-byte) */
@@ -667,16 +665,64 @@ enum {
 };
 
 MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_id, const uint32_t *colors, uint32_t count);
+/* Clockwise Q16 turns on ROTATE stretch frames (16384 = 90 degrees).
+ * Zero resets. Uses the original atlas rect, not UV offsets. Use a one-texel
+ * extruded gutter for GPU bilinear filtering. Shares the sweep/badge record.
+ * Returns 0 on invalid node or exhausted decoration budget. */
+MILOTIC_ABI uint32_t milotic_set_node_rotation(milotic_ctx_t *ctx, int32_t node_id, int32_t turns_q16);
+/* Add signed atlas pixels to the frame offset on wrapped axes. (0,0) resets.
+ * Applies to stretch and the middle of 3H; returns 1 on success, 0 for invalid targets. */
+MILOTIC_ABI uint32_t milotic_set_node_uv(milotic_ctx_t *ctx, int32_t node_id, int32_t x, int32_t y);
+enum { MILOTIC_ANCHOR_FLIP = 1, MILOTIC_ANCHOR_CLAMP = 2 };
+typedef struct milotic_overlay_anchor {
+    milotic_rect_t rect; /* viewport logical points; w=h=0 for a point */
+    int32_t gap;
+    uint8_t placement; /* MILOTIC_PLACE_* */
+    uint8_t opts;      /* MILOTIC_ANCHOR_* bitmask */
+    uint16_t padding;  /* viewport margin in points (0..64) */
+} milotic_overlay_anchor_t;
+/* Non-base overlay children only. Copies spec; NULL restores ordinary placement.
+ * Returns MILOTIC_OK, MILOTIC_ERR_INVALID_ARG or MILOTIC_ERR_OUT_OF_STRINGS. */
+MILOTIC_ABI uint32_t milotic_set_node_anchor(milotic_ctx_t *ctx, int32_t node_id, const milotic_overlay_anchor_t *spec);
+/* Signed logical points from the overlay content origin. Already arranged
+ * floating subtrees move immediately if no layout/style work is pending. */
 MILOTIC_ABI uint32_t milotic_set_node_pos(milotic_ctx_t *ctx, int32_t node_id, int32_t x_pt, int32_t y_pt);
 MILOTIC_ABI uint32_t milotic_set_node_size(milotic_ctx_t *ctx, int32_t node_id, int32_t w_pt, int32_t h_pt);
 MILOTIC_ABI uint32_t milotic_raise_node(milotic_ctx_t *ctx, int32_t node_id);
+/* Checked setters return 1 on success, 0 for invalid node/context or arena exhaustion.
+ * Both effects share 28 bytes per decorated node from string_arena_cap. Clear
+ * with zero permille and NULL badge to release it. Badges retain up to 15 bytes. */
+MILOTIC_ABI uint32_t milotic_try_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
+MILOTIC_ABI uint32_t milotic_try_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI void     milotic_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
 MILOTIC_ABI void     milotic_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_fallback_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
+/* Attach a borrowed GLYF pack after loading the primary. NULL, 0 detaches it.
+ * Loading another primary also detaches the fallback. Invalid packs leave it intact. */
+MILOTIC_ABI uint32_t milotic_set_font_fallback(milotic_ctx_t *ctx, const void *data, size_t len);
+typedef struct milotic_font_stats {
+    uint32_t hits, misses, outlines, mtsdf, resets;
+    uint32_t used, capacity; /* coverage arena bytes */
+    uint32_t fallback_faces;
+} milotic_font_stats_t;
+/* Returns zero without a loaded GLYF service. Counters wrap at 32 bits. */
+MILOTIC_ABI uint32_t milotic_inspect_fonts(const milotic_ctx_t *ctx, milotic_font_stats_t *out);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
 MILOTIC_ABI void     milotic_set_atlases(milotic_ctx_t *ctx, const milotic_atlas_slot_t *atlases, uint32_t count);
+/* Names must be strictly byte-sorted. Frames, names and strings are borrowed
+ * and immutable until successfully replaced. A map error reports the zero-based
+ * entry in byte_off; unresolved names report the CSS location. Replace a named
+ * table with this API; the legacy setter assumes stable index assignments. */
+MILOTIC_ABI uint32_t milotic_set_named_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count,
+                                            const milotic_skin_name_t *names, uint32_t name_count, milotic_diagnostic_t *diag);
+typedef struct milotic_skin_borders {
+    uint16_t left, top, right, bottom; /* destination pixels; 0 uses frame default */
+} milotic_skin_borders_t;
+/* Optional borrowed table parallel to frames. Register after set_skins or
+ * set_named_skins; replacing frames or passing NULL,0 resets the overrides. */
+MILOTIC_ABI uint32_t milotic_set_skin_borders(milotic_ctx_t *ctx, const milotic_skin_borders_t *borders, uint32_t count);
 MILOTIC_ABI void     milotic_set_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count);
 MILOTIC_ABI void     milotic_compose_folder_peek_rgba(const milotic_folder_peek_spec_t *spec);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);
@@ -688,12 +734,33 @@ MILOTIC_ABI uint32_t milotic_load_uiml(milotic_ctx_t *ctx, const char *src, size
 MILOTIC_ABI uint32_t milotic_load_css(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
 MILOTIC_ABI uint32_t milotic_append_css(milotic_ctx_t *ctx, const char *src, size_t len, milotic_diagnostic_t *out_diag);
 
+/* Atomically replace base + optional app overlay. Unlike load_css, failure keeps
+ * the previous cascade. The scratch byte range must not overlap the arena or sources;
+ * release it immediately after return. Tick before reading updated geometry. */
+typedef struct milotic_css_sources {
+    const char *base;
+    size_t base_len;
+    const char *app;
+    size_t app_len;
+} milotic_css_sources_t;
+MILOTIC_ABI size_t milotic_reload_css_bytes(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_reload_css(milotic_ctx_t *ctx, const milotic_css_sources_t *src, void *scratch, size_t bytes, milotic_diagnostic_t *out_diag);
+
 /* ---- 4. 0%-Idle Tick, Damage Rects & Painting ---- */
 MILOTIC_ABI uint32_t milotic_tick(milotic_ctx_t *ctx, int32_t viewport_w_pt, int32_t viewport_h_pt, uint64_t now_ns);
 MILOTIC_ABI uint64_t milotic_next_anim_delay_ns(const milotic_ctx_t *ctx, uint64_t now_ns);
 MILOTIC_ABI uint32_t milotic_dirty_rects(const milotic_ctx_t *ctx, milotic_rect_t *out_rects, uint32_t cap, uint32_t *out_full);
 MILOTIC_ABI uint32_t milotic_paint(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+/* Opt-in retained straight ARGB layer. After tick, returns rasterized region count,
+ * 0 for idle, -1 for invalid arguments, -2 for backdrop filters (use paint_over).
+ * damage is the clipped upload envelope in pixels; a zero stride means width.
+ * Keep the buffer alive and unchanged until replacement or direct painting.
+ * Invalidate after external edits/reallocation at the same address. */
+MILOTIC_ABI int32_t milotic_paint_layer(milotic_ctx_t *ctx, uint32_t *pixels, int32_t width, int32_t height, int32_t stride, milotic_rect_t *damage);
+MILOTIC_ABI void milotic_invalidate_layer(milotic_ctx_t *ctx);
+/* Composite the last retained layer over a fresh, disjoint ARGB scene. Returns 1 on success. */
+MILOTIC_ABI uint32_t milotic_composite_layer(const milotic_ctx_t *ctx, uint32_t *dst, int32_t width, int32_t height, int32_t stride);
 MILOTIC_ABI uint32_t milotic_paint_over(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_over_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h, milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow);
@@ -711,6 +778,11 @@ MILOTIC_ABI uint32_t milotic_cursor(const milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_register_cursor(milotic_ctx_t *ctx, uint32_t cursor_id, const milotic_cursor_image_t *img);
 MILOTIC_ABI void     milotic_set_cursor_override(milotic_ctx_t *ctx, int32_t cursor_id);
 MILOTIC_ABI uint32_t milotic_cursor_image(const milotic_ctx_t *ctx, milotic_cursor_image_t *out_img);
+/* Inspect immediately after move/button/scroll. Forward only IGNORED to the host.
+ * Capture reports the state after dispatch, so an outside release can be handled
+ * while leaving capture clear. Neither query dispatches or hit-tests. */
+enum { MILOTIC_POINTER_IGNORED = 0, MILOTIC_POINTER_HANDLED = 1, MILOTIC_POINTER_BLOCKED = 2 };
+MILOTIC_ABI uint32_t milotic_pointer_disposition(const milotic_ctx_t *ctx);
 MILOTIC_ABI uint32_t milotic_has_pointer_capture(const milotic_ctx_t *ctx);
 /* Return and clear sticky MILOTIC_EVENT_QUEUE_FULL, including notifications from void operations. */
 MILOTIC_ABI uint32_t milotic_take_event_error(milotic_ctx_t *ctx);
@@ -720,6 +792,62 @@ MILOTIC_ABI uint32_t milotic_peek_event(const milotic_ctx_t *ctx, milotic_event_
 MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
 
 /* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
+enum {
+    MILOTIC_A11Y_ROLE_NONE        = 0,
+    MILOTIC_A11Y_ROLE_WINDOW      = 1,
+    MILOTIC_A11Y_ROLE_TOOLBAR     = 2,
+    MILOTIC_A11Y_ROLE_GROUP       = 3,
+    MILOTIC_A11Y_ROLE_BUTTON      = 4,
+    MILOTIC_A11Y_ROLE_CHECKBOX    = 5,
+    MILOTIC_A11Y_ROLE_RADIO       = 6,
+    MILOTIC_A11Y_ROLE_SWITCH      = 7,
+    MILOTIC_A11Y_ROLE_TEXTFIELD   = 8,
+    MILOTIC_A11Y_ROLE_SEARCHBOX   = 9,
+    MILOTIC_A11Y_ROLE_SLIDER      = 10,
+    MILOTIC_A11Y_ROLE_SPINBUTTON  = 11,
+    MILOTIC_A11Y_ROLE_LABEL       = 12,
+    MILOTIC_A11Y_ROLE_PROGRESSBAR = 13,
+    MILOTIC_A11Y_ROLE_LIST        = 14,
+    MILOTIC_A11Y_ROLE_SCROLLAREA  = 15,
+    MILOTIC_A11Y_ROLE_DIALOG      = 16,
+    MILOTIC_A11Y_ROLE_TABLIST     = 17,
+    MILOTIC_A11Y_ROLE_IMAGE       = 18,
+    MILOTIC_A11Y_ROLE_VIEWPORT    = 19,
+    MILOTIC_A11Y_ROLE_GRAPH       = 20,
+    MILOTIC_A11Y_ROLE_CANVAS      = 21,
+    MILOTIC_A11Y_ROLE_ICON        = 22,
+    MILOTIC_A11Y_ROLE_POPOVER     = 23,
+    MILOTIC_A11Y_ROLE_RANGE_2D    = 24
+};
+
+/* Explicit UIML role first, then native semantics. Invalid nodes return NONE. */
+MILOTIC_ABI uint32_t    milotic_a11y_get_role(const milotic_ctx_t *ctx, int32_t node_id);
+
+/* Read-only inspector. Query after tick on the UI thread. Strings are borrowed
+ * until the next mutation. Snapshot calls return 1 on success, 0 on failure. */
+typedef struct milotic_inspection {
+    int32_t root, focused;
+    uint32_t live, capacity, strings_used, strings_cap, rules, pending, scale_q16, fonts_loaded;
+} milotic_inspection_t;
+
+typedef struct milotic_node_inspection {
+    uint64_t handle;
+    const char *classes;
+    uint32_t classes_len, tag;
+    int32_t parent, first_child, next_sibling;
+    uint32_t state, color, background, face, ppem_q6;
+    milotic_rect_t points, pixels;
+} milotic_node_inspection_t;
+
+MILOTIC_ABI uint32_t milotic_inspect(const milotic_ctx_t *ctx, milotic_inspection_t *out);
+MILOTIC_ABI uint32_t milotic_inspect_node(const milotic_ctx_t *ctx, int32_t id, milotic_node_inspection_t *out);
+/* Logical hit test, respecting pointer-events; -1 for no target. */
+MILOTIC_ABI int32_t milotic_inspect_pick(const milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
+/* Total matches, copying up to cap zero-based compiled rule indices in cascade order. */
+MILOTIC_ABI uint32_t milotic_inspect_rules(const milotic_ctx_t *ctx, int32_t id, uint32_t *indices, uint32_t cap);
+/* Zero-based binding ordinal; NULL at end. Returns signal names, not values. */
+MILOTIC_ABI const char *milotic_inspect_binding(const milotic_ctx_t *ctx, int32_t id, uint32_t index, uint32_t *len);
+
 /* Handles belong to one context. Removal or document replacement invalidates them.
  * Invalid node indices return 0; stale or invalid handles resolve to -1. */
 MILOTIC_ABI uint64_t    milotic_node_handle(const milotic_ctx_t *ctx, int32_t node_id);
@@ -766,6 +894,34 @@ typedef struct milotic_value {
     size_t len;
 } milotic_value_t;
 
+typedef struct milotic_row_field {
+    const char *name;
+    size_t len;
+    milotic_value_t value;
+} milotic_row_field_t;
+typedef struct milotic_row {
+    int32_t key;
+    uint32_t count;
+    const milotic_row_field_t *fields;
+} milotic_row_t;
+/* A dedicated empty container owns the instances. Load the template once in
+ * a separate immutable context. Field names and string values use exact lengths.
+ * On key/binding errors diag.byte_off is the zero-based model index. */
+MILOTIC_ABI uint32_t milotic_reconcile(milotic_ctx_t *ctx, int32_t parent, const milotic_ctx_t *template_ctx,
+                                      const milotic_row_t *rows, uint32_t count, milotic_diagnostic_t *diag);
+/* Dedicated vertical scroll. offsets contains count+1 absolute row boundaries in points.
+ * See milotic_virtual.h for the indexed provider and anchor management. */
+typedef struct milotic_virtual_window {
+    const milotic_row_t *rows;
+    const int32_t *offsets;
+    uint32_t count;
+    int32_t extent, scroll_y;
+} milotic_virtual_window_t;
+MILOTIC_ABI uint32_t milotic_virtual_window(milotic_ctx_t *ctx, int32_t id, const milotic_ctx_t *tpl,
+                                            const milotic_virtual_window_t *window, milotic_diagnostic_t *diag);
+MILOTIC_ABI int32_t milotic_wrapped_height(milotic_ctx_t *ctx, int32_t style_node, const char *text, size_t len, int32_t width_pt);
+MILOTIC_ABI int32_t milotic_find_row(const milotic_ctx_t *ctx, int32_t parent, int32_t key, const char *local_id, size_t len);
+
 enum { MILOTIC_STOP_PROPAGATION = 1, MILOTIC_PREVENT_DEFAULT = 2 };
 /* Read fields of the current delivery before polling again or sending more input.
  * Only the host close request is cancelable. */
@@ -782,6 +938,15 @@ MILOTIC_ABI uint32_t    milotic_set_text_value(milotic_ctx_t *ctx, int32_t node_
 MILOTIC_ABI const char *milotic_get_text(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
 MILOTIC_ABI const char *milotic_get_text_value(const milotic_ctx_t *ctx, int32_t node_id, uint32_t *out_len);
 MILOTIC_ABI uint32_t    milotic_set_value(milotic_ctx_t *ctx, int32_t node_id, int32_t val);
+typedef struct milotic_axis {
+    int32_t minimum, maximum, step, value;
+} milotic_axis_t;
+/* Range-2D: axis 0 = X (right), 1 = Y (down). Set/get return MILOTIC_OK or
+ * an error. Adjust performs a user action and returns an event code. CHANGE
+ * carries X in value and signed Y in (int32_t)aux. */
+MILOTIC_ABI uint32_t milotic_set_pair(milotic_ctx_t *ctx, int32_t id, int32_t x, int32_t y);
+MILOTIC_ABI uint32_t milotic_get_axis(const milotic_ctx_t *ctx, int32_t id, uint32_t axis, milotic_axis_t *out);
+MILOTIC_ABI uint32_t milotic_adjust_axis(milotic_ctx_t *ctx, int32_t id, uint32_t axis, int32_t steps);
 MILOTIC_ABI int32_t     milotic_get_value(const milotic_ctx_t *ctx, int32_t node_id);
 MILOTIC_ABI uint32_t    milotic_set_checked(milotic_ctx_t *ctx, int32_t node_id, uint32_t checked);
 MILOTIC_ABI uint32_t    milotic_get_checked(const milotic_ctx_t *ctx, int32_t node_id);

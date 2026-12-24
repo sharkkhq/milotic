@@ -18,6 +18,7 @@ import "../ui_effects.asm" as effects
 import "std/font/glyf.asm" as font
 import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
+import "std/unicode.asm" as uprops
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
 import "../signals.asm" as msignals
@@ -51,6 +52,8 @@ alias milotic_get_host_policy          = capi.milotic_get_host_policy
 alias milotic_set_window_controls      = capi.milotic_set_window_controls
 alias milotic_set_header_scheme        = capi.milotic_set_header_scheme
 alias milotic_set_node_stripes         = capi.milotic_set_node_stripes
+alias milotic_set_font_fallback   = capi.milotic_set_font_fallback
+alias milotic_inspect_fonts       = capi.milotic_inspect_fonts
 alias milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
 alias milotic_load_icons_vpk           = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
@@ -86,6 +89,11 @@ alias milotic_has_pointer_capture = capi.milotic_has_pointer_capture
 alias milotic_take_event_error          = capi.milotic_take_event_error
 alias milotic_peek_event          = capi.milotic_peek_event
 alias milotic_poll_event          = capi.milotic_poll_event
+alias milotic_inspect             = capi.milotic_inspect
+alias milotic_inspect_node        = capi.milotic_inspect_node
+alias milotic_inspect_pick        = capi.milotic_inspect_pick
+alias milotic_inspect_rules       = capi.milotic_inspect_rules
+alias milotic_inspect_binding     = capi.milotic_inspect_binding
 alias milotic_node_handle         = capi.milotic_node_handle
 alias milotic_resolve_handle      = capi.milotic_resolve_handle
 alias milotic_find                = capi.milotic_find
@@ -163,6 +171,8 @@ export milotic_get_host_policy, function
 export milotic_set_window_controls, function
 export milotic_set_header_scheme, function
 export milotic_set_node_stripes, function
+export milotic_set_font_fallback, function
+export milotic_inspect_fonts, function
 export milotic_load_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function
@@ -198,6 +208,11 @@ export milotic_has_pointer_capture, function
 export milotic_take_event_error, function
 export milotic_peek_event, function
 export milotic_poll_event, function
+export milotic_inspect, function
+export milotic_inspect_node, function
+export milotic_inspect_pick, function
+export milotic_inspect_rules, function
+export milotic_inspect_binding, function
 export milotic_node_handle, function
 export milotic_resolve_handle, function
 export milotic_find, function
@@ -479,7 +494,9 @@ end
     emit vec.text
     emit vec.rodata
     align 4
+    emit uprops.text_props
     emit mtypes.text
+    emit uprops.rodata_props
     emit mtypes.rodata
     align 4
     emit msink.text

@@ -210,3 +210,58 @@ When `HostPolicy.window_radius_pt > 0` and `tree.maximized == 0`, `paint` runs a
 | **Fonts** (`.glyf` via Sapphire `std/font/glyf.asm`) | Pass `*font.Service` to `layout(...)` and `PaintContext.fonts` | `fonts = NULL`: layout uses deterministic integer estimates (`w = len * (fs * 3 / 4)`, `h = fs + 5`, scaled by `scale_q16`); `paint` skips glyph rasterization safely (headless / unit-test mode). | Engine is **MIT**; font files carry their own license (e.g., Inter / Roboto Mono: OFL-1.1). |
 | **Icon Pack** (`.vpk`, `VPK2` container of VEX v1.1 vectors) | Pass RO pointer/len in `PaintContext.icons_pack` / `icons_len` | `icons_pack = NULL`: built-in **MIT procedural icon fallbacks** render search, clear, dialog info/warning badges, and file-chooser folder/file glyphs automatically. | External packs (e.g., `elementary/icons` compiled to `.vpk`) remain separate data packs under their own license (GPL-3.0). |
 | **Vector / Media Assets** (`<vector>`) | Supply `vector_src`/`vector_len` or decoded `media_data`/`media_kind` (`MEDIA_KIND_VEX` / `MEDIA_KIND_PNG`) in `PaintContext` | Skipped cleanly when `NULL` / `MEDIA_KIND_NONE`. | App-owned. |
+
+---
+
+## 6. Retaining a transparent layer over a changing scene
+
+Use a transparent root (`window { background: none; }`) and keep one host-owned ARGB buffer per context. After `milotic_tick`, call `milotic_paint_layer(ctx, pixels, width, height, stride, &damage)` with physical dimensions and stride in pixels. It clears each dirty clip to transparent and replays intersecting content in paint order. A positive return counts rasterized regions; `damage` encloses the pixels to upload. Zero means no raster or upload work. A buffer, stride, viewport or scale change triggers a full refresh. Call `milotic_invalidate_layer` if the host modifies the pixels or reuses an address. Switching to direct or quad painting ends retention.
+
+Composite the **whole** retained layer over each fresh scene, even when damage is empty. `milotic_composite_layer(ctx, dst, width, height, stride)` uses linear-light source-over for straight ARGB8. The buffers must not overlap. For a premultiplied compositor, decode RGB to linear light and multiply by alpha once during upload, then use `ONE, ONE_MINUS_SRC_ALPHA`. The retained buffer itself is not premultiplied. Quantizing the intermediate layer can introduce small rounding differences.
+
+`-1` means invalid arguments. `-2` means the UI samples the backdrop: use `milotic_paint_over` on each fresh scene for blur, saturation or brightness filters. Also use direct paint for host-dependent custom drawing or assets requiring a different blending space. `make bench BENCH_ONLY=layer` measures idle updates and final composition separately.
+
+## 7. Bifrost atlas nine-slice benchmark
+
+Run `make bench-backends` on Linux. The atlas benchmark uses 120 frames sharing an atlas, a nonzero origin, a clipped column, a tiny destination, unequal source and destination borders and 1.5x scale. It checks byte-identical output on both paths, and checks that tint still uses patches. Encoding time covers `milotic_paint_quads` (1,000 iterations). GPU time is the mean of 100 timestamp intervals around the UI pass, excluding host readback. Draws count nonempty UI batches submitted to `bf.draw`.
+
+| RDNA2 sample | Encode | Commands | Bytes | Draws | Vertices | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Patches | 38.77 us | 1,077 | 68,928 | 1 | 4,300 | 37.98 us |
+| Compact | 9.38 us | 122 | 7,808 | 1 | 4,300 | 39.91 us |
+
+Use `MILOTIC_SKIN_F_COMPACT` on ordinary nine-slice frames to reduce CPU cost and command storage, not to reduce draw calls. The default remains patches for external consumers. With `MILOTIC_QUAD_FLAG_ATLAS_SLICE`, `QUAD_NINE_SLICE` encodes normalized inner UVs in `uv_*`, outer UV pairs in `color2_argb` and `radius_px` (U low, V high), and destination left/top in `border_px`/`blur_px`, right/bottom in `aux` (right low). Unsupported effects use patches.
+
+## 8. Standalone UI Leaf Modules
+
+Four modules carry Milotic's Pantheon design tokens, elevation tiers, chrome helpers and motion physics without any dependency on the Milotic UIML/CSS/layout engine. Hosts and sibling libraries (e.g. Emerald components, Porygon, Wingull, Pelipper) can import them directly and pay only for the regions they emit:
+
+| Module | Contents | Imports |
+| :--- | :--- | :--- |
+| `ui_color.asm` | Theme/accent/shade/silver/black constants, 8x5 Aqua accent palette (`rodata`), `accent_shade`, `fill_highlight`, `suggested_hover_bottom`, `dim_for_backdrop`, `lerp_accent_shade`, zero-byte color re-exports | `std/draw2d/color.asm` |
+| `ui_effects.asm` | Elevation tier constants, `ElevationSpec` (`layout=c`), `resolve_elevation_layers`, zero-byte blur/shadow re-exports | `std/draw2d/blit.asm`, `std/draw2d/blur.asm`, `std/math/fixed.asm` |
+| `ui_surface.asm` | Traffic-light glyph constants, `AngledStripesSpec` (`layout=c`), `draw_traffic_light_glyph`, `draw_angled_stripes`, zero-byte surface/blit re-exports | `std/draw2d/blit.asm`, `std/draw2d/color.asm`, `std/draw2d/surface.asm`, `std/math/fixed.asm` |
+| `ui_motion.asm` | Timing/tween/scrollbar constants, `ScrollbarSpec`, `Tween`, `AppearanceMorph` (`layout=c`), scrollbar/tween/appearance routines, zero-byte motion re-exports | `std/draw2d/motion.asm` |
+
+### Leaf Import Contract
+
+- Each module emits **0 bytes on import**. Emit only the regions you use (e.g. `emit color.rodata`, `emit color.text`, `emit effects.text`, `emit surf.text`, `emit motion.text`).
+- None of the four modules imports `milotic.hydro`, `uiml.hydro`, `css.hydro`, `layout.hydro`, or any `user/lib/gfx/` path; all dependencies resolve through Sapphire `std/`.
+- Repository sources contain no `user/lib/gfx/` imports or `@hydro-input` entries.
+
+Run the leaf verification script from the repository root:
+
+```sh
+./tools/check-ui-leaves.sh
+```
+
+For each module, on every checked ABI (`sysv_x64`, `aapcs64`, `darwin_x64`, `darwin_a64`, `win64_a64`, `win64_x64`), it verifies:
+
+1. Dependencies are `std/` only.
+2. The module declares no mutable `data`/`bss` regions (zero hidden globals).
+3. A file containing only `import "<module>" as leaf` assembles to a 0-byte binary (`sapphire build --target <abi>`).
+4. Contract proofs including unemitted region bodies pass (`sapphire check --target <abi> --check-unemitted --contracts --failures-only <module>`), with a clean summary of `N proven, 0 violated, 0 unproven, 0 findings`.
+
+Environment overrides: `SAPPHIRE=/path/to/sapphire` selects the toolchain and `UI_LEAF_ABIS="sysv_x64 aapcs64"` restricts the ABI list.
+
+The six leaf targets are independent of the desktop packaging matrix. A successful check proves the assembly contracts and empty imports, not runtime behavior on every host OS.

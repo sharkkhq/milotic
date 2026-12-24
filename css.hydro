@@ -1193,6 +1193,7 @@ region text
         elseif b0 == 'h' then
             if types.bytes_equal(ptr, len, "height", 6) then return types.PROP_HEIGHT end
         elseif b0 == 'i' then
+            if types.bytes_equal(ptr, len, "indicator-skin", 14) then return types.PROP_INDICATOR_SKIN end
             if types.bytes_equal(ptr, len, "inner-highlight", 15) then return types.PROP_INNER_HIGHLIGHT end
         elseif b0 == 'j' then
             if types.bytes_equal(ptr, len, "justify", 7) then return types.PROP_JUSTIFY end
@@ -1207,11 +1208,14 @@ region text
             if types.bytes_equal(ptr, len, "overflow", 8) then return types.PROP_OVERFLOW end
         elseif b0 == 'p' then
             if types.bytes_equal(ptr, len, "padding", 7) then return types.PROP_PADDING end
+            if types.bytes_equal(ptr, len, "pointer-events", 14) then return types.PROP_POINTER_EVENTS end
         elseif b0 == 's' then
             if types.bytes_equal(ptr, len, "shrink", 6) then return types.PROP_SHRINK end
             if types.bytes_equal(ptr, len, "shadow", 6) then return types.PROP_SHADOW end
             if types.bytes_equal(ptr, len, "skin", 4) then return types.PROP_SKIN end
         elseif b0 == 't' then
+            if types.bytes_equal(ptr, len, "track-skin", 10) then return types.PROP_TRACK_SKIN end
+            if types.bytes_equal(ptr, len, "thumb-skin", 10) then return types.PROP_THUMB_SKIN end
             if types.bytes_equal(ptr, len, "text-align", 10) then return types.PROP_TEXT_ALIGN end
             if types.bytes_equal(ptr, len, "text-overflow", 13) then return types.PROP_TEXT_OVERFLOW end
             if types.bytes_equal(ptr, len, "text-direction", 14) then return types.PROP_TEXT_DIRECTION end
@@ -1295,6 +1299,81 @@ region text
     end
 
     // Parse one declaration `prop: value;` into sheet.decls (shadow may push 1 or 2 decls)
+    function skin_property(prop: u16): bool
+        return prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN or prop == types.PROP_TRACK_SKIN or prop == types.PROP_THUMB_SKIN or prop == types.PROP_INDICATOR_SKIN
+    end
+
+    function compare_skin(key: *const u8, len: u64, entry: *const types.SkinName): i32
+        local size: u64 = entry.len as u64
+        local stop: u64 = size
+        if len < stop then stop = len end
+        for i in 0 ..< stop do
+            if key[i] ~= entry.ptr[i] then return (key[i] as i32) - (entry.ptr[i] as i32) end
+        end
+        if len < size then return -1 end
+        if len > size then return 1 end
+        return 0
+    end
+
+    function find_skin(names: *const types.SkinName, count: u32, key: *const u8, len: u64): u32
+        local lo: u32 = 0
+        local hi: u32 = count
+        while lo < hi do
+            local mid: u32 = lo + ((hi - lo) >> 1)
+            local cmp = compare_skin(key, len, &names[mid as u64])
+            if cmp == 0 then return mid + 1 end
+            if cmp < 0 then hi = mid else lo = mid + 1 end
+        end
+        return 0
+    end
+
+    // v0 is a one-based map index; v1..3 retain source coordinates for relinking.
+    // Stage new indices in otherwise unused declaration scratch before publishing IDs.
+    export function link_skins(sheet: *types.Stylesheet, names: *const types.SkinName, count: u32, frames: u32, diag: *types.Diagnostic): u32
+        if count ~= 0 and names == nil then return types.ERR_SKIN_MAP end
+        for i in 0 ..< (count as u64) do
+            local entry = &names[i]
+            diag.detail = i as u32
+            if entry.ptr == nil or entry.len == 0 or entry.id == 0 or entry.id > frames or entry.id > 65535 then return types.ERR_SKIN_MAP end
+            if not is_ident_start(entry.ptr[0]) or types.bytes_equal(entry.ptr, entry.len as u64, "none", 4) then return types.ERR_SKIN_MAP end
+            for k in 1 ..< (entry.len as u64) do
+                if not is_ident_cont(entry.ptr[k]) then return types.ERR_SKIN_MAP end
+            end
+            if i > 0 then
+                local cmp = compare_skin(entry.ptr, entry.len as u64, &names[i - 1])
+                if cmp == 0 then return types.ERR_DUPLICATE_SKIN end
+                if cmp < 0 then return types.ERR_SKIN_MAP end
+            end
+        end
+        diag.detail = 0
+        if sheet.skin_name_count ~= 0 then
+            for i in 0 ..< (sheet.decl_count as u64) do
+                local d = &sheet.decls[i]
+                if skin_property(d.prop) and d.v0 ~= 0 then
+                    local old = &sheet.skin_names[(d.v0 - 1) as u64]
+                    local index = find_skin(names, count, old.ptr, old.len as u64)
+                    if index == 0 then
+                        diag.line = d.v1 as u32
+                        diag.column = d.v2 as u32
+                        diag.detail = d.v3 as u32
+                        return types.ERR_UNKNOWN_SKIN
+                    end
+                    d.c0.val = index
+                end
+            end
+            for i in 0 ..< (sheet.decl_count as u64) do
+                local d = &sheet.decls[i]
+                if skin_property(d.prop) and d.v0 ~= 0 then
+                    d.v0 = d.c0.val as i32
+                    d.flags = names[(d.v0 - 1) as u64].id as u16
+                end
+            end
+        end
+        sheet.skin_names = names
+        sheet.skin_name_count = count
+        return types.OK
+    end
+
     function parse_declaration(p: *CssParser): bool
         if not skip_ws_and_comments(p) then return false end
         local pst, pln = parse_ident(p)
@@ -1468,7 +1547,11 @@ region text
                         ok = false
                         break
                     end
-                    if (p.sheet.tracks as u64) ~= 0 and p.sheet.track_count < p.sheet.track_cap then
+                    if p.sheet.tracks ~= nil then
+                        if p.sheet.track_count >= p.sheet.track_cap then
+                            p.err = types.ERR_SIZE_LIMIT
+                            return false
+                        end
                         p.sheet.tracks[p.sheet.track_count as u64].kind = tkind
                         p.sheet.tracks[p.sheet.track_count as u64].val = tv
                         p.sheet.track_count += 1
@@ -1807,6 +1890,13 @@ region text
             elseif types.bytes_equal(vp, ln, "auto", 4) then d.flags = types.TEXT_DIR_AUTO as u16
             else ok = false end
 
+        elseif prop == types.PROP_POINTER_EVENTS then
+            local st, ln = parse_ident(p)
+            local vp = &p.src[st]
+            if types.bytes_equal(vp, ln, "auto", 4) then d.flags = 0
+            elseif types.bytes_equal(vp, ln, "none", 4) then d.flags = types.SFLAG_POINTER_NONE as u16
+            elseif types.bytes_equal(vp, ln, "block", 5) then d.flags = types.SFLAG_POINTER_BLOCK as u16
+            else ok = false end
         elseif prop == types.PROP_CURSOR then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
@@ -1854,7 +1944,7 @@ region text
                 else ok = false end
             end
 
-        elseif prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN then
+        elseif skin_property(prop) then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
                 if (not okv) or sv < 0 or sv > 65535 then ok = false
@@ -1863,7 +1953,21 @@ region text
                 local st, ln = parse_ident(p)
                 local vp: *const u8 = &p.src[st]
                 if types.bytes_equal(vp, ln, "none", 4) then d.flags = 0
-                else ok = false end
+                elseif ln == 0 then ok = false
+                else
+                    local index = find_skin(p.sheet.skin_names, p.sheet.skin_name_count, vp, ln)
+                    if index == 0 then
+                        p.pos = st
+                        p.col -= ln as u32
+                        p.err = types.ERR_UNKNOWN_SKIN
+                        return false
+                    end
+                    d.flags = p.sheet.skin_names[(index - 1) as u64].id as u16
+                    d.v0 = index as i32
+                    d.v1 = p.line as i32
+                    d.v2 = (p.col - (ln as u32)) as i32
+                    d.v3 = st as i32
+                end
             end
         end
 
@@ -2220,7 +2324,8 @@ region text
         return true
     end
 
-    function apply_decl(tree: *const types.Tree, sheet: *const types.Stylesheet, st: *types.ComputedStyle, d: *const types.StyleDecl, theme: u32, accent: u32)
+    function apply_decl(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *types.Node, d: *const types.StyleDecl, theme: u32, accent: u32)
+        local st = &n.style
         local prop: u16 = d.prop
         if prop == types.PROP_DISPLAY then
             st.display = d.flags as u8
@@ -2380,10 +2485,18 @@ region text
             st.text_dir = d.flags as u8
         elseif prop == types.PROP_CURSOR then
             st.cursor = d.flags as u8
+        elseif prop == types.PROP_POINTER_EVENTS then
+            st.style_flags = (st.style_flags & (~(types.SFLAG_POINTER_NONE | types.SFLAG_POINTER_BLOCK))) | (d.flags as u32)
         elseif prop == types.PROP_SKIN then
             st.skin_id = d.flags
         elseif prop == types.PROP_FILL_SKIN then
             st.fill_skin_id = d.flags
+        elseif prop == types.PROP_TRACK_SKIN and n.tag == types.Tag.Slider then
+            st.track_skin_id = d.flags
+        elseif prop == types.PROP_THUMB_SKIN and (n.tag == types.Tag.Slider or n.tag == types.Tag.Range2D) then
+            st.marker_skin_id = d.flags
+        elseif prop == types.PROP_INDICATOR_SKIN and (n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton) then
+            st.marker_skin_id = d.flags
         end
     end
 
@@ -2478,7 +2591,7 @@ region text
         if a.font_family ~= b.font_family or a.font_weight ~= b.font_weight or a.font_size ~= b.font_size or a.text_align ~= b.text_align or a.text_overflow ~= b.text_overflow or a.text_dir ~= b.text_dir then
             return true
         end
-        if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or a.style_flags ~= b.style_flags then
+        if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or ((a.style_flags ^ b.style_flags) & (~(types.SFLAG_POINTER_NONE | types.SFLAG_POINTER_BLOCK))) ~= 0 then
             return true
         end
         if (not length_eq(&a.width, &b.width)) or (not length_eq(&a.height, &b.height)) or (not length_eq(&a.min_width, &b.min_width)) or (not length_eq(&a.min_height, &b.min_height)) or (not length_eq(&a.max_width, &b.max_width)) or (not length_eq(&a.max_height, &b.max_height)) then
@@ -2495,6 +2608,19 @@ region text
             end
         end
         return false
+    end
+
+    export function inspect_matches(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *const types.Node, indices: *u32, cap: u32): u32
+        local count: u32 = 0
+        for i in 0 ..< (sheet.rule_count as u64) do
+            local index = sheet.rules[i].cascade_index
+            local rule = &sheet.rules[index as u64]
+            if not match_compound(tree, sheet, n, &rule.self_sel) then continue end
+            if rule.ancestor ~= 0 and not match_ancestors(tree, sheet, n.parent, rule.ancestor) then continue end
+            if count < cap then indices[count as u64] = index as u32 end
+            count += 1
+        end
+        return count
     end
 
     function resolve_node(tree: *types.Tree, sheet: *const types.Stylesheet, node_id: i32, theme: u32, accent: u32): bool
@@ -2559,7 +2685,7 @@ region text
             local dcnt: u32 = rule.decl_count as u32
             for k in 0 ..< dcnt do
                 local d: *const types.StyleDecl = &sheet.decls[(dstart + k) as u64]
-                apply_decl(tree, sheet, &n.style, d, theme, accent)
+                apply_decl(tree, sheet, n, d, theme, accent)
             end
         end
 

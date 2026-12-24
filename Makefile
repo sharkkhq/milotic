@@ -236,10 +236,14 @@ $(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles
 kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
 test: $(LIB_A) $(LIB_SO)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/height_index_test.c -o $(BUILD_DIR)/height_index_test
+	$(abspath $(BUILD_DIR))/height_index_test
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/virtual_test.c $(LIB_A) -o $(BUILD_DIR)/virtual_test
+	$(abspath $(BUILD_DIR))/virtual_test $(SAPPHIRE_ROOT)/std/font/fonts.glyf
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c $(LIB_A) -o $(BUILD_DIR)/c_api_test_static
 	$(abspath $(BUILD_DIR))/c_api_test_static
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -o $(BUILD_DIR)/c_api_test_shared
-	$(abspath $(BUILD_DIR))/c_api_test_shared
+	$(abspath $(BUILD_DIR))/c_api_test_shared $(SAPPHIRE_ROOT)/std/font/fonts.glyf assets/core_icons.vpk
 
 test-kahlua: $(KLIB_A) $(KLIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_kahlua_test.c $(KLIB_A) -o $(BUILD_DIR)/c_kahlua_test_static
@@ -314,7 +318,15 @@ desktop-app-all: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(GEN_DIR)/sdk_
 test-desktop: desktop-app-all
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_csd.ppm --headless-png $(BUILD_DIR)/studio_x64_csd.png --macos-csd --light
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_ssd.ppm --native-chrome --dark
-	@if command -v qemu-aarch64 >/dev/null 2>&1; then \
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_x64.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --headless-ppm $(BUILD_DIR)/portable_x64.ppm
+	@! cmp -s $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/portable_x64.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --app-css examples/desktop_app/app.css --headless-ppm $(BUILD_DIR)/external_css.ppm
+	cmp $(BUILD_DIR)/portable_x64.ppm $(BUILD_DIR)/external_css.ppm
+	@rc=0; $(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --app-css examples/desktop_app/app.uiml --headless-ppm $(BUILD_DIR)/external_css.ppm || rc=$$?; test $$rc = 8
+	@set -e; if command -v qemu-aarch64 >/dev/null 2>&1; then \
+		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_a64.ppm; \
+		cmp $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/inspect_a64.ppm; \
 		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --headless-ppm $(BUILD_DIR)/studio_a64_csd.ppm --headless-png $(BUILD_DIR)/studio_a64_csd.png --macos-csd --light; \
 		cmp $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_a64_csd.ppm; \
 		cmp $(BUILD_DIR)/studio_x64_csd.png $(BUILD_DIR)/studio_a64_csd.png; \
@@ -392,7 +404,7 @@ $(BOBJ_ARM64): bifrost/c_bifrost_abi.asm $(BIFROST_ASM_OBJS) | $(INC_STAGE)
 
 bifrost-all: $(BOBJ_X64) $(BOBJ_ARM64) $(BLIB_A) $(BLIB_SO)
 
-test-bifrost: $(LIB_A) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(GEN_DIR)/tests/bifrost_milotic_rt.asm | $(INC_STAGE)
+test-bifrost: $(LIB_A) $(LIB_SO) $(BLIB_A) $(BLIB_SO) $(ASM_OBJS) $(BIFROST_ASM_OBJS) $(GEN_DIR)/tests/bifrost_milotic_rt.asm | $(INC_STAGE)
 	@mkdir -p $(BUILD_DIR)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_bifrost_test.c $(LIB_A) $(BLIB_A) -o $(BUILD_DIR)/c_bifrost_test_static
 	$(abspath $(BUILD_DIR))/c_bifrost_test_static

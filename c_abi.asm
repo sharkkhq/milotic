@@ -21,6 +21,7 @@ import "./ui_effects.asm" as effects
 import "std/font/glyf.asm" as font
 import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
+import "std/unicode.asm" as uprops
 import "./types.asm" as mtypes
 import "./render_sink.asm" as msink
 import "./signals.asm" as msignals
@@ -48,16 +49,25 @@ alias milotic_get_host_policy     = capi.milotic_get_host_policy
 alias milotic_set_window_controls = capi.milotic_set_window_controls
 alias milotic_set_header_scheme   = capi.milotic_set_header_scheme
 alias milotic_set_node_stripes    = capi.milotic_set_node_stripes
+alias milotic_set_node_rotation   = capi.milotic_set_node_rotation
+alias milotic_set_node_uv         = capi.milotic_set_node_uv
+alias milotic_set_node_anchor     = capi.milotic_set_node_anchor
 alias milotic_set_node_pos        = capi.milotic_set_node_pos
 alias milotic_set_node_size       = capi.milotic_set_node_size
 alias milotic_raise_node          = capi.milotic_raise_node
+alias milotic_try_set_node_sweep  = capi.milotic_try_set_node_sweep
+alias milotic_try_set_node_badge  = capi.milotic_try_set_node_badge
 alias milotic_set_node_sweep      = capi.milotic_set_node_sweep
 alias milotic_set_node_badge      = capi.milotic_set_node_badge
-alias milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
-alias milotic_load_fallback_fonts_glyf = capi.milotic_load_fallback_fonts_glyf
+alias milotic_load_fallback_fonts_glyf = capi.milotic_set_font_fallback
+alias milotic_set_font_fallback   = capi.milotic_set_font_fallback
+alias milotic_inspect_fonts       = capi.milotic_inspect_fonts
+alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
 alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
 alias milotic_set_atlases              = capi.milotic_set_atlases
+alias milotic_set_named_skins          = capi.milotic_set_named_skins
+alias milotic_set_skin_borders         = capi.milotic_set_skin_borders
 alias milotic_set_skins                = capi.milotic_set_skins
 alias milotic_compose_folder_peek_rgba = capi.milotic_compose_folder_peek_rgba
 alias milotic_set_appearance      = capi.milotic_set_appearance
@@ -65,14 +75,20 @@ alias milotic_set_scale           = capi.milotic_set_scale
 alias milotic_set_reduce_motion   = capi.milotic_set_reduce_motion
 alias milotic_load_uiml           = capi.milotic_load_uiml
 alias milotic_load_css            = capi.milotic_load_css
+alias milotic_reload_css_bytes    = capi.milotic_reload_css_bytes
+alias milotic_reload_css          = capi.milotic_reload_css
 alias milotic_append_css          = capi.milotic_append_css
 alias milotic_tick                = capi.milotic_tick
 alias milotic_next_anim_delay_ns  = capi.milotic_next_anim_delay_ns
 alias milotic_dirty_rects         = capi.milotic_dirty_rects
 alias milotic_paint               = capi.milotic_paint
 alias milotic_paint_rgba          = capi.milotic_paint_rgba
+alias milotic_paint_layer         = capi.milotic_paint_layer
+alias milotic_invalidate_layer    = capi.milotic_invalidate_layer
+alias milotic_composite_layer     = capi.milotic_composite_layer
 alias milotic_paint_over          = capi.milotic_paint_over
 alias milotic_paint_over_rgba     = capi.milotic_paint_over_rgba
+alias milotic_pointer_disposition = capi.milotic_pointer_disposition
 alias milotic_pointer_move        = capi.milotic_pointer_move
 alias milotic_pointer_leave       = capi.milotic_pointer_leave
 alias milotic_pointer_button      = capi.milotic_pointer_button
@@ -90,8 +106,18 @@ alias milotic_take_event_error          = capi.milotic_take_event_error
 alias milotic_peek_event          = capi.milotic_peek_event
 alias milotic_poll_event          = capi.milotic_poll_event
 alias milotic_paint_toast_pill    = capi.milotic_paint_toast_pill
+alias milotic_a11y_get_role       = capi.milotic_a11y_get_role
+alias milotic_inspect             = capi.milotic_inspect
+alias milotic_inspect_node        = capi.milotic_inspect_node
+alias milotic_inspect_pick        = capi.milotic_inspect_pick
+alias milotic_inspect_rules       = capi.milotic_inspect_rules
+alias milotic_inspect_binding     = capi.milotic_inspect_binding
 alias milotic_node_handle         = capi.milotic_node_handle
 alias milotic_resolve_handle      = capi.milotic_resolve_handle
+alias milotic_virtual_window      = capi.milotic_virtual_window
+alias milotic_wrapped_height      = capi.milotic_wrapped_height
+alias milotic_reconcile           = capi.milotic_reconcile
+alias milotic_find_row            = capi.milotic_find_row
 alias milotic_find                = capi.milotic_find
 alias milotic_get_id              = capi.milotic_get_id
 alias milotic_get_node_rect       = capi.milotic_get_node_rect
@@ -118,6 +144,9 @@ alias milotic_set_text_value      = capi.milotic_set_text_value
 alias milotic_get_text            = capi.milotic_get_text
 alias milotic_get_text_value      = capi.milotic_get_text_value
 alias milotic_set_value           = capi.milotic_set_value
+alias milotic_set_pair            = capi.milotic_set_pair
+alias milotic_get_axis            = capi.milotic_get_axis
+alias milotic_adjust_axis         = capi.milotic_adjust_axis
 alias milotic_get_value           = capi.milotic_get_value
 alias milotic_set_checked         = capi.milotic_set_checked
 alias milotic_get_checked         = capi.milotic_get_checked
@@ -166,16 +195,25 @@ export milotic_get_host_policy, function
 export milotic_set_window_controls, function
 export milotic_set_header_scheme, function
 export milotic_set_node_stripes, function
+export milotic_set_node_rotation, function
+export milotic_set_node_uv, function
+export milotic_set_node_anchor, function
 export milotic_set_node_pos, function
 export milotic_set_node_size, function
 export milotic_raise_node, function
+export milotic_try_set_node_sweep, function
+export milotic_try_set_node_badge, function
 export milotic_set_node_sweep, function
 export milotic_set_node_badge, function
+export milotic_set_font_fallback, function
+export milotic_inspect_fonts, function
 export milotic_load_fonts_glyf, function
 export milotic_load_fallback_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function
 export milotic_set_atlases, function
+export milotic_set_named_skins, function
+export milotic_set_skin_borders, function
 export milotic_set_skins, function
 export milotic_compose_folder_peek_rgba, function
 export milotic_set_appearance, function
@@ -183,14 +221,20 @@ export milotic_set_scale, function
 export milotic_set_reduce_motion, function
 export milotic_load_uiml, function
 export milotic_load_css, function
+export milotic_reload_css_bytes, function
+export milotic_reload_css, function
 export milotic_append_css, function
 export milotic_tick, function
 export milotic_next_anim_delay_ns, function
 export milotic_dirty_rects, function
 export milotic_paint, function
 export milotic_paint_rgba, function
+export milotic_paint_layer, function
+export milotic_invalidate_layer, function
+export milotic_composite_layer, function
 export milotic_paint_over, function
 export milotic_paint_over_rgba, function
+export milotic_pointer_disposition, function
 export milotic_pointer_move, function
 export milotic_pointer_leave, function
 export milotic_pointer_button, function
@@ -208,8 +252,18 @@ export milotic_take_event_error, function
 export milotic_peek_event, function
 export milotic_poll_event, function
 export milotic_paint_toast_pill, function
+export milotic_a11y_get_role, function
+export milotic_inspect, function
+export milotic_inspect_node, function
+export milotic_inspect_pick, function
+export milotic_inspect_rules, function
+export milotic_inspect_binding, function
 export milotic_node_handle, function
 export milotic_resolve_handle, function
+export milotic_virtual_window, function
+export milotic_wrapped_height, function
+export milotic_reconcile, function
+export milotic_find_row, function
 export milotic_find, function
 export milotic_get_id, function
 export milotic_get_node_rect, function
@@ -236,6 +290,9 @@ export milotic_set_text_value, function
 export milotic_get_text, function
 export milotic_get_text_value, function
 export milotic_set_value, function
+export milotic_set_pair, function
+export milotic_get_axis, function
+export milotic_adjust_axis, function
 export milotic_get_value, function
 export milotic_set_checked, function
 export milotic_get_checked, function
@@ -293,6 +350,7 @@ region rodata, alloc, align=16
     emit_once crc32c.rodata
     emit color.rodata
     emit vec.rodata
+    emit uprops.rodata_props
     emit mtypes.rodata
     emit msink.rodata
     emit msignals.rodata
@@ -412,6 +470,7 @@ milotic_paint_quads:
     emit_once crc32c.text
     emit font.text
     emit vec.text
+    emit uprops.text_props
     emit mtypes.text
     emit msink.text
     emit msignals.text

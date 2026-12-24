@@ -125,7 +125,7 @@ end
 contract scrollbar_thumb
 	inputs    abi.arg0
 	outputs   abi.ret0, abi.ret1
-	clobbers  abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.t0, abi.t1, flags
+	clobbers  abi.arg1, abi.arg2, abi.arg3, abi.t0, abi.t1, flags
 	stack_max 64
 	stack_net 0
 end
@@ -134,8 +134,8 @@ end
 contract scrollbar_drag_pos_q8
 	inputs    abi.arg0, abi.arg1, abi.arg2
 	outputs   abi.ret0
-	clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret1, abi.t0, abi.t1, flags
-	stack_max 112
+	clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.ret1, abi.t0, abi.t1, flags
+	stack_max 128
 	stack_net 0
 end
 
@@ -149,12 +149,22 @@ contract tween_init
 end
 
 // hydro: function tween_set(tw: *Tween, target_q16: u32, dur_ns: u64, now_ns: u64, reduce_motion: u32)
-contract tween_set
-	inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
-	outputs   none
-	clobbers  abi.arg1, abi.arg4, abi.t0, abi.t1, flags
-	stack_max 0
-	stack_net 0
+if_abi win64_x64
+	contract tween_set
+		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+		outputs   none
+		clobbers  abi.ret0, abi.arg1, abi.t0, abi.t1, flags
+		stack_max 0
+		stack_net 0
+	end
+else
+	contract tween_set
+		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
+		outputs   none
+		clobbers  abi.arg1, abi.arg4, abi.t0, abi.t1, flags
+		stack_max 0
+		stack_net 0
+	end
 end
 
 // hydro: function tween_snap(tw: *Tween)
@@ -194,12 +204,22 @@ contract appear_init
 end
 
 // hydro: function appear_set(m: *AppearanceMorph, new_theme: u32, new_accent: u32, now_ns: u64, reduce_motion: u32): u32
-contract appear_set
-	inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
-	outputs   abi.ret0
-	clobbers  abi.arg1, abi.arg2, abi.arg4, abi.t0, abi.t1, flags
-	stack_max 0
-	stack_net 0
+if_abi win64_x64
+	contract appear_set
+		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+		outputs   abi.ret0
+		clobbers  abi.arg1, abi.arg2, abi.t0, abi.t1, flags
+		stack_max 0
+		stack_net 0
+	end
+else
+	contract appear_set
+		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
+		outputs   abi.ret0
+		clobbers  abi.arg1, abi.arg2, abi.arg4, abi.t0, abi.t1, flags
+		stack_max 0
+		stack_net 0
+	end
 end
 
 // hydro: function appear_step(m: *AppearanceMorph, now_ns: u64, reduce_motion: u32): u32
@@ -303,7 +323,8 @@ scrollbar_thumb:
 
         frame save abi.s0, abi.s1, abi.s2, abi.s3, align 16
             let track_pos @ abi.s0, track_len @ abi.s1, travel @ abi.s2, thumb_len @ abi.s3
-            let vp @ abi.arg1, ct @ abi.arg3, pos_v @ abi.arg4, inv_f @ abi.arg5
+            // div clobbers rdx (Win64 arg1). The viewport dies before pos_v is loaded.
+            let vp @ abi.t1, pos_v @ abi.t1, inv_f @ abi.t0, ct @ abi.arg3
 
             track_pos:32 = mem32[spec_in + ScrollbarSpec.track_pos]
             track_pos <<= 32
@@ -524,22 +545,27 @@ tween_init:
 // tween_set(tw: *Tween, target_q16: u32, dur_ns: u64, now_ns: u64, reduce_motion: u32)
 tween_set:
     do
-        let tw @ abi.arg0, tgt @ abi.arg1, dur @ abi.arg2, now_ns @ abi.arg3, red @ abi.arg4
+        let tw @ abi.arg0, tgt @ abi.arg1, dur @ abi.arg2, now_ns @ abi.arg3
         let t0 @ abi.t0, t1 @ abi.t1
 
         if tw == 0 then
             ret
         end
         tgt:32 := tgt:32
-        red:32 := red:32
         movi @t0, Q16_ONE
         if tgt >u t0 then
             tgt := t0
         end
 
         // Snap immediately when reduce_motion != 0, dur_ns == 0, now_ns == 0, or already at target
-        t1:32 = mem32[tw + Tween.val_q16]
-        if red ~= 0 then
+        if_abi win64_x64
+            mov @t1:32, dword [rsp + 40]
+        elseif_arch x86_64
+            mov @t1:32, r8d
+        elseif_arch aarch64
+            mov @t1:32, w4
+        end
+        if t1 ~= 0 then
             goto .snap
         end
         if dur == 0 then
@@ -548,6 +574,7 @@ tween_set:
         if now_ns == 0 then
             goto .snap
         end
+        t1:32 = mem32[tw + Tween.val_q16]
         if t1 == tgt then
             goto .snap
         end
@@ -752,7 +779,7 @@ appear_init:
 // appear_set(m: *AppearanceMorph, new_theme: u32, new_accent: u32, now_ns: u64, reduce_motion: u32) -> changed: u32
 appear_set:
     do
-        let m @ abi.arg0, nt @ abi.arg1, na @ abi.arg2, now_ns @ abi.arg3, red @ abi.arg4
+        let m @ abi.arg0, nt @ abi.arg1, na @ abi.arg2, now_ns @ abi.arg3
         let res @ abi.ret0
         let t0 @ abi.t0, t1 @ abi.t1
 
@@ -762,7 +789,6 @@ appear_set:
         end
         nt:32 := nt:32
         na:32 := na:32
-        red:32 := red:32
 
         // No-op when unchanged: never abort an in-flight morph!
         t0:32 = mem32[m + AppearanceMorph.theme]
@@ -774,13 +800,21 @@ appear_set:
             end
         end
 
-        if red ~= 0 then
+        if_abi win64_x64
+            mov @t1:32, dword [rsp + 40]
+        elseif_arch x86_64
+            mov @t1:32, r8d
+        elseif_arch aarch64
+            mov @t1:32, w4
+        end
+        if t1 ~= 0 then
             goto .snap
         end
         if now_ns == 0 then
             goto .snap
         end
 
+        t1:32 = mem32[m + AppearanceMorph.accent]
         mem32[m + AppearanceMorph.prev_theme] = t0:32
         mem32[m + AppearanceMorph.prev_accent] = t1:32
         mem32[m + AppearanceMorph.theme] = nt:32

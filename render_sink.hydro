@@ -673,44 +673,6 @@ region text
         types.quad_batch_push(ctx.quad_batch, &q)
     end
 
-    // Strict RFC 3629 UTF-8 decoder at ptr[pos ..< len]; rejects overlongs, surrogates & >U+10FFFF.
-    // Always advances >= 1 byte; emits U+FFFD on any malformed byte sequence.
-    function decode_utf8(ptr: *const u8, len: u64, pos: u64): (u32, u64)
-        local b0: u32 = ptr[pos] as u32
-        local rem: u64 = len - pos
-        if b0 < 0x80 then
-            return b0, 1
-        elseif (b0 & 0xE0) == 0xC0 and rem >= 2 then
-            local b1: u32 = ptr[pos + 1] as u32
-            if (b1 & 0xC0) == 0x80 then
-                local cp: u32 = ((b0 & 0x1F) << 6) | (b1 & 0x3F)
-                if cp >= 0x80 then
-                    return cp, 2
-                end
-            end
-        elseif (b0 & 0xF0) == 0xE0 and rem >= 3 then
-            local b1: u32 = ptr[pos + 1] as u32
-            local b2: u32 = ptr[pos + 2] as u32
-            if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 then
-                local cp: u32 = ((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F)
-                if cp >= 0x800 and (cp < 0xD800 or cp > 0xDFFF) then
-                    return cp, 3
-                end
-            end
-        elseif (b0 & 0xF8) == 0xF0 and rem >= 4 then
-            local b1: u32 = ptr[pos + 1] as u32
-            local b2: u32 = ptr[pos + 2] as u32
-            local b3: u32 = ptr[pos + 3] as u32
-            if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 and (b3 & 0xC0) == 0x80 then
-                local cp: u32 = ((b0 & 0x07) << 18) | ((b1 & 0x3F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F)
-                if cp >= 0x10000 and cp <= 0x10FFFF then
-                    return cp, 4
-                end
-            end
-        end
-        return 0xFFFD, 1
-    end
-
     // Draw UTF-8 text run; preserves exact end_x_q6 return value (critical for text-overflow: ellipsis).
     export function draw_text(ctx: *const types.PaintContext, params: *const font.DrawParams, ptr: *const u8, len: u64): i32
         if (params as u64) == 0 then return 0 end
@@ -757,7 +719,7 @@ region text
         local pen_x_q6: i32 = params.x_q6
         local pos: u64 = 0
         while pos < len do
-            local cp, step = decode_utf8(ptr, len, pos)
+            local cp, step = types.decode_utf8(ptr, len, pos)
             local adv_q6: i32 = fallback_adv_q6
             if has_fonts then
                 adv_q6 = font.measure_text(ctx.fonts, params, &ptr[pos], step)

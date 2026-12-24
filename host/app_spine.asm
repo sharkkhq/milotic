@@ -44,6 +44,7 @@ import "../ui_effects.asm" as effects
 import "std/font/glyf.asm" as font
 import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
+import "std/unicode.asm" as uprops
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
 import "../signals.asm" as msignals
@@ -589,8 +590,10 @@ region text, align=16
 	align 16
 	emit vec.rodata
 	align 16
+	emit uprops.text_props
 	emit mtypes.text
 	align 16
+	emit uprops.rodata_props
 	emit mtypes.rodata
 	align 16
 	emit msink.text

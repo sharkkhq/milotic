@@ -4,7 +4,7 @@
 
 const _uiCache = Object.create(null);
 const _miloticEventFields = [
-  "type", "target", "current_target", "id", "current_id", "value",
+  "type", "target", "current_target", "id", "current_id", "item_key", "value",
   "checked", "text", "x", "y", "key", "modifiers", "timestamp",
 ];
 let _miloticReactors = Object.create(null);

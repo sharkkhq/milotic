@@ -4,6 +4,7 @@
 
 import "std/draw2d/blit.asm" as blit
 import "std/mem_simd.asm" as smem
+import "std/unicode.asm" as uprops
 import "std/math/fixed.asm" as math
 import "./ui_color.asm" as color
 import "std/font/glyf.asm" as font
@@ -94,6 +95,11 @@ export const ERR_DUPLICATE_ID: u32        = 26
 export const ERR_CSS_NAMES: u32           = 27
 export const ERR_REACTION: u32            = 28
 export const ERR_DUPLICATE_HANDLER: u32   = 29
+export const ERR_SKIN_MAP: u32            = 30
+export const ERR_DUPLICATE_SKIN: u32      = 31
+export const ERR_UNKNOWN_SKIN: u32        = 32
+export const ERR_DUPLICATE_KEY: u32       = 33
+export const ERR_ROW_BINDING: u32         = 34
 
 // ============================================================================
 // UIML tags. Append only: values are shared with the C ABI.
@@ -131,6 +137,7 @@ export enum Tag: u8
     Section     = 28
     Aside       = 29
     Footer      = 30
+    Range2D     = 31
 end
 
 // <viewport-3d> present modes (stored in Node.step_val; viewport_id in Node.num_val; aspect_ratio in Node.min_val/max_val)
@@ -166,6 +173,7 @@ export const WFLAG_DIRTY: u16        = 0x0010
 export const WFLAG_CUSTOM_SPLIT: u16 = 0x0020
 export const WFLAG_ROW_DIR: u16      = 0x0040
 export const WFLAG_LINE_BREAK: u16   = 0x0080
+export const WFLAG_VIRTUAL: u16      = 1 << 8 // ScrollView owns row offsets and full content extent
 export const WFLAG_FIRST_CLICK: u16  = 1 << 9
 export const WFLAG_PASSWORD: u16     = 1 << 10
 export const WFLAG_HAS_STRIPES: u16  = 1 << 11
@@ -230,6 +238,8 @@ export const SCROLLBAR_TRACK_THICK_PT: i32 = 5
 export const SCROLLBAR_IDLE_THICK_PT: i32  = 4
 export const SCROLLBAR_ACTIVE_THICK_PT: i32 = 6
 export const SCROLLBAR_HIT_STRIP_PT: i32   = 14
+export const SCROLL_Q8_MAX_PT: i32         = 0x7FFFFF
+export const SCROLL_Q8_WINDOW_PT: i32      = 0x3FFFFF
 export const MEDIA_DEFAULT_PT: i32         = 32
 export const LABEL_WRAP_MIN_CAP_PT: i32    = 160
 export const OVERLAY_BOTTOM_PAD_PT: i32    = 18
@@ -238,6 +248,11 @@ export const OVERLAY_BOTTOM_PAD_PT: i32    = 18
 export const SFLAG_SHRINK_SET: u32     = 0x01
 export const SFLAG_TEXT_ALIGN_SET: u32 = 0x02
 export const SFLAG_JUSTIFY_SET: u32    = 0x04
+export const SFLAG_POINTER_NONE: u32   = 0x08
+export const SFLAG_POINTER_BLOCK: u32  = 0x10
+export const POINTER_IGNORED: u16      = 0
+export const POINTER_HANDLED: u16      = 1
+export const POINTER_BLOCKED: u16      = 2
 
 // Decoded media attachment kinds for <vector> (legacy PaintContext.media_kind)
 export const MEDIA_KIND_NONE: u32 = 0
@@ -386,6 +401,10 @@ export const PROP_SKIN: u16            = 37
 export const PROP_BACKDROP_FILTER: u16 = 38
 export const PROP_FILL_SKIN: u16       = 39
 export const PROP_TEXT_DIRECTION: u16  = 40
+export const PROP_TRACK_SKIN: u16      = 41
+export const PROP_THUMB_SKIN: u16      = 42
+export const PROP_INDICATOR_SKIN: u16  = 43
+export const PROP_POINTER_EVENTS: u16  = 44
 
 // UI Event Kinds emitted by interaction state machine
 export const EVENT_BINDING_ERROR: u32   = 0xFFFFFFFE
@@ -419,6 +438,23 @@ export const EVENT_FILE_DIALOG_REQ: u32   = 25
 export const EVENT_FILE_DIALOG_DONE: u32  = 26
 
 // Accessibility (A11y) Roles, States & Actions (matches include/milotic.h)
+export const A11Y_STATE_FOCUSED: u32   = 1 << 0
+export const A11Y_STATE_CHECKED: u32   = 1 << 1
+export const A11Y_STATE_DISABLED: u32  = 1 << 2
+export const A11Y_STATE_SELECTED: u32  = 1 << 3
+export const A11Y_STATE_PASSWORD: u32  = 1 << 4
+export const A11Y_STATE_HIDDEN: u32    = 1 << 5
+export const A11Y_STATE_PRESSED: u32   = 1 << 6
+export const A11Y_STATE_HOVERED: u32   = 1 << 7
+export const A11Y_STATE_EXPANDED: u32  = 1 << 8
+export const A11Y_STATE_RTL: u32       = 1 << 9
+
+export const A11Y_ACTION_PRESS: u32            = 1
+export const A11Y_ACTION_FOCUS: u32            = 2
+export const A11Y_ACTION_INCREMENT: u32        = 3
+export const A11Y_ACTION_DECREMENT: u32        = 4
+export const A11Y_ACTION_SCROLL_INTO_VIEW: u32 = 5
+
 export const A11Y_ROLE_NONE: u32        = 0
 export const A11Y_ROLE_WINDOW: u32      = 1
 export const A11Y_ROLE_TOOLBAR: u32     = 2
@@ -443,23 +479,7 @@ export const A11Y_ROLE_GRAPH: u32       = 20
 export const A11Y_ROLE_CANVAS: u32      = 21
 export const A11Y_ROLE_ICON: u32        = 22
 export const A11Y_ROLE_POPOVER: u32     = 23
-
-export const A11Y_STATE_FOCUSED: u32   = 1 << 0
-export const A11Y_STATE_CHECKED: u32   = 1 << 1
-export const A11Y_STATE_DISABLED: u32  = 1 << 2
-export const A11Y_STATE_SELECTED: u32  = 1 << 3
-export const A11Y_STATE_PASSWORD: u32  = 1 << 4
-export const A11Y_STATE_HIDDEN: u32    = 1 << 5
-export const A11Y_STATE_PRESSED: u32   = 1 << 6
-export const A11Y_STATE_HOVERED: u32   = 1 << 7
-export const A11Y_STATE_EXPANDED: u32  = 1 << 8
-export const A11Y_STATE_RTL: u32       = 1 << 9
-
-export const A11Y_ACTION_PRESS: u32            = 1
-export const A11Y_ACTION_FOCUS: u32            = 2
-export const A11Y_ACTION_INCREMENT: u32        = 3
-export const A11Y_ACTION_DECREMENT: u32        = 4
-export const A11Y_ACTION_SCROLL_INTO_VIEW: u32 = 5
+export const A11Y_ROLE_RANGE_2D: u32    = 24
 
 // Dialog scope (Window-scoped sheet vs App/System centered modal)
 export const DIALOG_SCOPE_WINDOW: u8    = 0
@@ -794,8 +814,10 @@ export struct ComputedStyle
     fill_skin_id:    u16
     text_dir:        u8
     _pad_cs0:        u8
+    track_skin_id:   u16
     backdrop_sat_q8: u16
     backdrop_bri_q8: u16
+    marker_skin_id:  u16  // Slider thumb or checkbox/radio indicator
     gap_row:         i32
     gap_col:         i32
     width:           Length
@@ -845,6 +867,7 @@ export struct Node
     last_child:    i32
     prev_sibling:  i32
     next_sibling:  i32
+    uv_x:          i32  // Paired with uv_y in trailing padding; keep Node size and offsets stable.
     handle:        u64
     id_hash:       u32
     tag:           Tag
@@ -857,12 +880,14 @@ export struct Node
     a11y_role:     u8
     dir_attr:      u8
     _pad_n1:       u8
+    anchor_slot:   u16
     classes:       Span
     class_cap:     u32
     class_count:   u32
     class_slots:   u32
     class_end:     u32
     class_bloom:   u16
+    sweep_slot:    u16
     id:            Span
     text:          Span
     value:         Span
@@ -870,7 +895,7 @@ export struct Node
     icon_name:     Span
     group:         Span
     handlers:      u32
-    input_signal:  u32
+    input_signal:  u32  // Range2D uses a RangePair slot containing both signal links.
     on_secondary:  Span  // Native file-drop target lookup
     tooltip:       Span
     aria_label:    Span
@@ -905,6 +930,7 @@ export struct Node
     box_pt:        Rect
     box_px:        Rect
     style:         ComputedStyle
+    uv_y:          i32
 end
 
 // ============================================================================
@@ -969,7 +995,15 @@ export struct ColorToken
 end
 const assert(sizeof(ColorToken) == 16)
 
+export struct SkinName
+    ptr: *const u8
+    len: u32
+    id:  u32
+end
+
 export struct Stylesheet
+    skin_names: *const SkinName
+    skin_name_count: u32
     rules:       *CompiledRule
     names:       *u8
     name_cap:    u32
@@ -1039,6 +1073,9 @@ export const QUAD_FLAG_BORDER: u32     = 1 << 2
 export const QUAD_FLAG_BEVEL: u32      = 1 << 3
 export const QUAD_FLAG_CATCHLIGHT: u32 = 1 << 4
 export const QUAD_FLAG_ROTATED: u32    = 1 << 5
+export const QUAD_FLAG_SKIN_TURN: u32  = 1 << 6
+export const QUAD_FLAG_ATLAS_SLICE: u32 = 1 << 8
+export const QUAD_FLAG_DISC: u32       = 1 << 7
 
 export const QUAD_CLIP_STACK_CAP: u32  = 64
 
@@ -1115,6 +1152,24 @@ export const SKIN_NONE: u8     = 0
 export const SKIN_STRETCH: u8  = 1
 export const SKIN_SLICE_3H: u8 = 2
 export const SKIN_SLICE_9: u8  = 3
+export const SKIN_SLICE_3V: u8 = 4
+export const SKIN_F_COMPACT: u16 = 4096
+export const SKIN_F_ROTATE: u16 = 16
+export const SKIN_REPEAT_TOP: u16 = 32
+export const SKIN_REPEAT_BOTTOM: u16 = 64
+export const SKIN_REPEAT_LEFT: u16 = 128
+export const SKIN_REPEAT_RIGHT: u16 = 256
+export const SKIN_REPEAT_CENTER_X: u16 = 512
+export const SKIN_REPEAT_CENTER_Y: u16 = 1024
+export const SKIN_OMIT_CENTER: u16 = 2048
+export const SKIN_SLICE_FLAGS: u16 = 0x0FE0
+
+export struct SkinBorders
+    left: u16
+    top: u16
+    right: u16
+    bottom: u16
+end
 
 export const SKIN_F_CIRCLE_CLIP: u16 = 1   // Clip blitted skin to inscribed circle/ellipse of dst
 export const SKIN_F_UV_WRAP_X: u16   = 2   // Wrap horizontal source U coordinate modulo sw inside [sx, sx+sw)
@@ -1168,8 +1223,9 @@ export struct PaintContext
     _pad_pc0:         u8
     _pad_pc1:         u16
     _pad_pc2:         u32
+    skin_borders:     *const SkinBorders
 end
-const assert(sizeof(PaintContext) == 152)
+const assert(sizeof(PaintContext) == 160)
 
 export struct MenuItem
     kind:         u8
@@ -1243,8 +1299,10 @@ export struct ScrollAnim
     sb_width_q16:   u32                     // 0 (4 pt) .. 65536 (6 pt)
     last_scroll_ns: u64                     // monotonic ns of last scroll impulse/hover
     scroller:       motion.SmoothScroller   // 32 B Q24.8 exponential smooth scroller
+    origin_y:       i32                     // logical pt origin for Q24.8 scroller window (0 when <= 8M pt)
+    _pad0:          u32
 end
-const assert(sizeof(ScrollAnim) == 56)
+const assert(sizeof(ScrollAnim) == 64)
 
 export struct ControlAnim
     node_id:    i32             // -1 = unused
@@ -1471,18 +1529,42 @@ export struct StripeSpec
 end
 const assert(sizeof(StripeSpec) == 28)
 
-export const SWEEP_MAX_SLOTS: u32 = 64
-
 export struct SweepSpec
-    node_id:   i32
+    node_id:   u16
+    rotation:  u16
     permille:  u16
     mode:      u8
     badge_len: u8
     tint_argb: u32
     badge:     [16]u8
-    _pad:      u32
 end
-const assert(sizeof(SweepSpec) == 32)
+export struct OverlayAnchor
+    rect: Rect
+    gap: i32
+    placement: u8
+    opts: u8
+    padding: u16
+end
+
+export struct RangePair
+    node_id: u16
+    _pad: u16
+    min_y: i32
+    max_y: i32
+    step_y: i32
+    y: i32
+    signal_x: u32
+    signal_y: u32
+end
+
+export struct NodeExtra
+    node_id: u16
+    _pad: u16
+    anchor: OverlayAnchor
+end
+const assert(sizeof(NodeExtra) == 28)
+const assert(sizeof(RangePair) == sizeof(NodeExtra))
+const assert(sizeof(SweepSpec) == sizeof(NodeExtra))
 
 export struct A11yNodeInfo
     node_id:     i32
@@ -1532,7 +1614,34 @@ export struct EventPacket
 end
 const assert(sizeof(EventPacket) == 40)
 
+export struct RowSlot
+    next: *RowSlot
+    parent: u64
+    root: u64
+    template_id: u64
+    template_handle: u64
+    key: i32
+    requested: u32
+    node_count: u32
+    image_size: u32
+    mapping: *u64
+    image: u32
+    bytes: u32
+    capacity: u32
+end
+
+export struct RowPlan
+    slot: *RowSlot
+    index: u32
+    bytes: u32
+    pending: u32
+    capacity: u32
+end
+
 export struct Tree
+    rows: *RowSlot
+    row_plan: *RowPlan
+    row_capacity: u32
     events:          *u8
     event_cap:       u64
     event_head:      u64
@@ -1591,7 +1700,7 @@ export struct Tree
     hovered_scroll_id:   i32
     hovered_scroll_axis: u8
     has_last_ptr:        u8
-    _pad1:               u16
+    pointer_disposition: u16
     fonts:               *font.Service
     last_click_ms:       u64
     clip_span:       Span
@@ -1654,8 +1763,6 @@ export struct Tree
     // One-based node links; zero terminates a bucket chain.
     id_heads:               [4096]u16
     id_next:                [4096]u16
-    sweep_count:            u32
-    sweeps:                 [64]SweepSpec
     // IME composition / preedit state
     ime_node_id:            i32
     ime_len:                u32
@@ -1677,6 +1784,9 @@ export struct Tree
     fdlg_res_len:           u32
     fdlg_res_accepted:      u32
     fdlg_res_path:          [512]u8
+    extra_count:            u32
+    str_budget:             u32
+    extra_end:              u64
 end
 
 // ============================================================================
@@ -1684,6 +1794,44 @@ end
 // ============================================================================
 
 region text
+
+    // Strict RFC 3629 UTF-8 decoder at ptr[pos ..< len]; rejects overlongs, surrogates & >U+10FFFF.
+    // Always advances >= 1 byte; emits U+FFFD on any malformed byte sequence.
+    export function decode_utf8(ptr: *const u8, len: u64, pos: u64): (u32, u64)
+        local b0: u32 = ptr[pos] as u32
+        local rem: u64 = len - pos
+        if b0 < 0x80 then
+            return b0, 1
+        elseif (b0 & 0xE0) == 0xC0 and rem >= 2 then
+            local b1: u32 = ptr[pos + 1] as u32
+            if (b1 & 0xC0) == 0x80 then
+                local cp: u32 = ((b0 & 0x1F) << 6) | (b1 & 0x3F)
+                if cp >= 0x80 then
+                    return cp, 2
+                end
+            end
+        elseif (b0 & 0xF0) == 0xE0 and rem >= 3 then
+            local b1: u32 = ptr[pos + 1] as u32
+            local b2: u32 = ptr[pos + 2] as u32
+            if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 then
+                local cp: u32 = ((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F)
+                if cp >= 0x800 and (cp < 0xD800 or cp > 0xDFFF) then
+                    return cp, 3
+                end
+            end
+        elseif (b0 & 0xF8) == 0xF0 and rem >= 4 then
+            local b1: u32 = ptr[pos + 1] as u32
+            local b2: u32 = ptr[pos + 2] as u32
+            local b3: u32 = ptr[pos + 3] as u32
+            if (b1 & 0xC0) == 0x80 and (b2 & 0xC0) == 0x80 and (b3 & 0xC0) == 0x80 then
+                local cp: u32 = ((b0 & 0x07) << 18) | ((b1 & 0x3F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F)
+                if cp >= 0x10000 and cp <= 0x10FFFF then
+                    return cp, 4
+                end
+            end
+        end
+        return 0xFFFD, 1
+    end
 
     // Deterministic FNV-1a 32-bit hash (always non-zero: maps 0 -> 1)
     // Format signed i32 as decimal string into caller buffer; returns byte length
@@ -1717,6 +1865,76 @@ region text
             hi -= 1
         end
         return p
+    end
+
+    function regional(cp: u32): bool
+        return cp >= 0x1F1E6 and cp <= 0x1F1FF
+    end
+
+    function extends_cluster(cp: u32): bool
+        if cp < 0x300 then return false end
+        if cp == 0x200C or (cp >= 0x1F3FB and cp <= 0x1F3FF) or (cp >= 0xE0020 and cp <= 0xE007F) then return true end
+        local cat: u32 = uprops.unicode_general_category(cp)
+        return cat >= uprops.GC_MN and cat <= uprops.GC_ME
+    end
+
+    // Editing clusters: marks, paired regional indicators and joined emoji.
+    export function cluster_next(ptr: *const u8, pos: u64, len: u64): u64
+        if pos >= len then return len end
+        if ptr[pos] < 128 and (pos + 1 == len or ptr[pos + 1] < 128) then return pos + 1 end
+        local base, step = decode_utf8(ptr, len, pos)
+        local p: u64 = pos + step
+        if base < 32 then return p end
+        while p < len and ptr[p] >= 128 do
+            local cp, size = decode_utf8(ptr, len, p)
+            if cp == 0x200D then
+                p += size
+                if p >= len or not uprops.unicode_is_emoji(base) then break end
+                local other, width = decode_utf8(ptr, len, p)
+                if not uprops.unicode_is_emoji(other) then break end
+                base = other
+                p += width
+            elseif extends_cluster(cp) or (p == pos + step and regional(base) and regional(cp)) then
+                p += size
+            else
+                break
+            end
+        end
+        return p
+    end
+
+    function prev_scalar(ptr: *const u8, pos: u64): u64
+        local p: u64 = pos - 1
+        while p > 0 and (ptr[p] & 0xC0) == 0x80 do p -= 1 end
+        return p
+    end
+
+    export function cluster_prev(ptr: *const u8, pos: u64): u64
+        if pos == 0 then return 0 end
+        local p: u64 = prev_scalar(ptr, pos)
+        // Start before the local run that can affect flag parity or ZWJ context.
+        while p > 0 do
+            local cp, _size = decode_utf8(ptr, pos, p)
+            local prev: u64 = prev_scalar(ptr, p)
+            if cp ~= 0x200D and not extends_cluster(cp) then
+                local before, _width = decode_utf8(ptr, pos, prev)
+                if before ~= 0x200D and not (regional(cp) and regional(before)) then break end
+            end
+            p = prev
+        end
+        while p < pos do
+            local after: u64 = cluster_next(ptr, p, pos)
+            if after >= pos then break end
+            p = after
+        end
+        return p
+    end
+
+    export function cluster_floor(ptr: *const u8, pos: u64, len: u64): u64
+        if pos == 0 or pos >= len or ptr[pos] < 128 then return pos end
+        local start: u64 = cluster_prev(ptr, pos)
+        if cluster_next(ptr, start, len) > pos then return start end
+        return pos
     end
 
     export function hash_bytes(ptr: *const u8, len: u64): u32
@@ -1809,12 +2027,9 @@ region text
         tree.drag_node_id = -1
         tree.drag_offset = 0
         tree.drag_offset_y = 0
-        tree.sweep_count = 0
-        for swi in 0 ..< SWEEP_MAX_SLOTS do
-            tree.sweeps[swi as u64].node_id = -1
-            tree.sweeps[swi as u64].permille = 0
-            tree.sweeps[swi as u64].badge_len = 0
-        end
+        tree.extra_count = 0
+        tree.str_budget = str_cap
+        tree.extra_end = ((strings as u64) + (str_cap as u64)) & (~(3 as u64))
         tree.last_click_node = -1
         tree.last_click_x = 0
         tree.last_click_y = 0
@@ -1840,7 +2055,7 @@ region text
         tree.hovered_scroll_id = -1
         tree.hovered_scroll_axis = 0
         tree.has_last_ptr = 0
-        tree._pad1 = 0
+        tree.pointer_disposition = POINTER_IGNORED
         tree.fonts = 0 as *font.Service
         tree.last_click_ms = 0
         tree.clip_span.off = 0
@@ -2023,6 +2238,8 @@ region text
             tree.scroll_anims[si as u64].scroller.active = 0
             tree.scroll_anims[si as u64].scroller.vel_q8 = 0
             tree.scroll_anims[si as u64].scroller.last_ns = 0
+            tree.scroll_anims[si as u64].origin_y = 0
+            tree.scroll_anims[si as u64]._pad0 = 0
         end
         for ci in 0 ..< MAX_CTRL_ANIMS do
             tree.ctrl_anims[ci as u64].node_id = -1
@@ -2124,6 +2341,103 @@ region text
                 tree.scroll_anims[si as u64].sb_alpha_q16 = 0
                 tree.scroll_anims[si as u64].sb_width_q16 = 0
                 tree.scroll_anims[si as u64].scroller.active = 0
+                tree.scroll_anims[si as u64].origin_y = 0
+            end
+        end
+    end
+
+    export function scroll_anim_bounds(origin_y: i32, max_s: i32): (i32, i32)
+        if max_s <= 0 then
+            return 0, 0
+        end
+        if origin_y == 0 and max_s <= SCROLL_Q8_MAX_PT then
+            return 0, max_s << 8
+        end
+        local win: i64 = SCROLL_Q8_WINDOW_PT as i64
+        local lo_pt: i64 = -(origin_y as i64)
+        local hi_pt: i64 = (max_s as i64) - (origin_y as i64)
+        if lo_pt < -win then lo_pt = -win end
+        if lo_pt > win then lo_pt = win end
+        if hi_pt < -win then hi_pt = -win end
+        if hi_pt > win then hi_pt = win end
+        if hi_pt < lo_pt then hi_pt = lo_pt end
+        return (lo_pt as i32) << 8, (hi_pt as i32) << 8
+    end
+
+    export function scroll_anim_decode(origin_y: i32, q8: i32, max_s: i32): i32
+        local ms: i32 = max_s
+        if ms < 0 then ms = 0 end
+        local y64: i64 = (origin_y as i64) + (((q8 as i64) + 128) >> 8)
+        if y64 < 0 then y64 = 0 end
+        if y64 > (ms as i64) then y64 = ms as i64 end
+        return y64 as i32
+    end
+
+    export function scroll_anim_jump(sa: *ScrollAnim, scroll_y: i32, max_s: i32)
+        local ms: i32 = max_s
+        if ms < 0 then ms = 0 end
+        local sy: i32 = scroll_y
+        if sy < 0 then sy = 0 end
+        if sy > ms then sy = ms end
+        if ms <= SCROLL_Q8_MAX_PT then
+            sa.origin_y = 0
+            motion.scroller_set_bounds(&sa.scroller, 0, ms << 8)
+            motion.scroller_jump(&sa.scroller, sy << 8)
+        else
+            sa.origin_y = sy
+            local min_q8, max_q8 = scroll_anim_bounds(sy, ms)
+            motion.scroller_set_bounds(&sa.scroller, min_q8, max_q8)
+            motion.scroller_jump(&sa.scroller, 0)
+        end
+    end
+
+    export function scroll_anim_sync_bounds(sa: *ScrollAnim, cur_y: i32, max_s: i32)
+        local ms: i32 = max_s
+        if ms < 0 then ms = 0 end
+        if ms <= SCROLL_Q8_MAX_PT and sa.origin_y == 0 then
+            local max_q8: i32 = ms << 8
+            if sa.scroller.min_q8 ~= 0 or sa.scroller.max_q8 ~= max_q8 or sa.scroller.pos_q8 < 0 or sa.scroller.pos_q8 > max_q8 then
+                motion.scroller_set_bounds(&sa.scroller, 0, max_q8)
+            end
+            return
+        end
+        local cy: i32 = cur_y
+        if cy < 0 then cy = 0 end
+        if cy > ms then cy = ms end
+        local half_win: i64 = (SCROLL_Q8_WINDOW_PT >> 1) as i64
+        local diff: i64 = (cy as i64) - (sa.origin_y as i64)
+        local need_rebase: bool = (ms <= SCROLL_Q8_MAX_PT) or (sa.origin_y < 0) or (sa.origin_y > ms) or (diff > half_win) or (diff < -half_win)
+        if need_rebase then
+            local new_origin: i32 = 0
+            if ms > SCROLL_Q8_MAX_PT then new_origin = cy end
+            local min_q8, max_q8 = scroll_anim_bounds(new_origin, ms)
+            if sa.scroller.active == 0 then
+                sa.origin_y = new_origin
+                motion.scroller_set_bounds(&sa.scroller, min_q8, max_q8)
+                local rel: i32 = cy - new_origin
+                motion.scroller_jump(&sa.scroller, rel << 8)
+            else
+                local shift_q8: i64 = ((new_origin as i64) - (sa.origin_y as i64)) << 8
+                local pos64: i64 = (sa.scroller.pos_q8 as i64) - shift_q8
+                local tgt64: i64 = (sa.scroller.target_q8 as i64) - shift_q8
+                local lo64: i64 = min_q8 as i64
+                local hi64: i64 = max_q8 as i64
+                if pos64 < lo64 then pos64 = lo64 elseif pos64 > hi64 then pos64 = hi64 end
+                if tgt64 < lo64 then tgt64 = lo64 elseif tgt64 > hi64 then tgt64 = hi64 end
+                sa.origin_y = new_origin
+                sa.scroller.min_q8 = min_q8
+                sa.scroller.max_q8 = max_q8
+                sa.scroller.pos_q8 = pos64 as i32
+                sa.scroller.target_q8 = tgt64 as i32
+                if sa.scroller.pos_q8 == sa.scroller.target_q8 then
+                    sa.scroller.active = 0
+                    sa.scroller.vel_q8 = 0
+                end
+            end
+        else
+            local min_q8, max_q8 = scroll_anim_bounds(sa.origin_y, ms)
+            if sa.scroller.min_q8 ~= min_q8 or sa.scroller.max_q8 ~= max_q8 or sa.scroller.pos_q8 < min_q8 or sa.scroller.pos_q8 > max_q8 then
+                motion.scroller_set_bounds(&sa.scroller, min_q8, max_q8)
             end
         end
     end
@@ -2301,6 +2615,8 @@ region text
         if rcap > MAX_RULES then
             rcap = MAX_RULES
         end
+        sheet.skin_names = nil
+        sheet.skin_name_count = 0
         sheet.rules = rules as *CompiledRule
         sheet.names = ((rules as u64) + (rcap as u64) * (sizeof(CompiledRule) as u64)) as *u8
         sheet.name_cap = rcap * ((sizeof(CssRule) as u32) - (sizeof(CompiledRule) as u32))
@@ -2376,6 +2692,7 @@ region text
             if bytes_equal(ptr, len, "progress", 8) then return Tag.ProgressBar end
             return Tag.None
         elseif b0 == 'r' then
+            if bytes_equal(ptr, len, "range-2d", 8) then return Tag.Range2D end
             if bytes_equal(ptr, len, "radio-button", 12) then return Tag.RadioButton end
             return Tag.None
         elseif b0 == 's' then
@@ -2431,7 +2748,7 @@ region text
         if tag == Tag.Switch or tag == Tag.CheckBox or tag == Tag.RadioButton then
             return true
         end
-        if tag == Tag.TextField or tag == Tag.SearchField or tag == Tag.Slider or tag == Tag.SpinButton then
+        if tag == Tag.TextField or tag == Tag.SearchField or tag == Tag.Slider or tag == Tag.Range2D or tag == Tag.SpinButton then
             return true
         end
         return false
@@ -2461,6 +2778,8 @@ region text
         st.fill_skin_id = 0
         st.text_dir = TEXT_DIR_LTR
         st._pad_cs0 = 0
+        st.track_skin_id = 0
+        st.marker_skin_id = 0
         st.backdrop_sat_q8 = 256
         st.backdrop_bri_q8 = 256
         st.gap_row = 0
@@ -2598,7 +2917,7 @@ region text
             return
         end
 
-        // Scale shadow & focus padding by tree.scale_q16 (min 6pt, capped at 32pt)
+        // Cover the entire shadow offset at both the old and new placement.
         local sc: u32 = tree.scale_q16
         if sc == 0 then sc = math.SCALE_ONE as u32 end
         local pad_pt: i32 = 6
@@ -2622,7 +2941,6 @@ region text
             local m1: i32 = n.style.shadow1_blur + off1 + 4
             if m1 > pad_pt then pad_pt = m1 end
         end
-        if pad_pt > 32 then pad_pt = 32 end
         local pad_px: i32 = math.scale_q16_min1(pad_pt, sc)
 
         local rx0: i32 = n.box_px.x - pad_px
@@ -2797,6 +3115,10 @@ region text
         q.phase = phase
         q.x = tree.pointer_x_pt
         q.y = tree.pointer_y_pt
+        if ev.kind == EVENT_CHANGE and ev.node_id >= 0 and (ev.node_id as u32) < tree.node_count and node_const(tree, ev.node_id).tag == Tag.Range2D then
+            q.x = ev.value
+            q.y = ev.aux as i32
+        end
         q.kind = ev.kind
         q.node_id = ev.node_id
         q.value = ev.value
@@ -2830,6 +3152,8 @@ region text
             ev.text_len = source.id.len
         elseif slot == HANDLER_UNMOUNT then
             ev.node_id = -1
+            local row = item_row(tree, id)
+            if row ~= nil then ev.value = row.key; ev.aux = 1 end
             ev.text_ptr = span_ptr(tree, &n.id)
             ev.text_len = n.id.len
         end
@@ -2852,7 +3176,7 @@ region text
         // A generation per allocation, not per slot: UIML reloads reuse the entire node arena.
         local generation: u64 = tree.handle_base + (MAX_NODES as u64)
         if generation < tree.handle_base then return -1 end
-        if tag == Tag.None or (tag as u32) > (Tag.Footer as u32) then
+        if tag == Tag.None or (tag as u32) > (Tag.Range2D as u32) then
             return -1
         end
         if parent_id >= 0 then
@@ -2863,6 +3187,7 @@ region text
                 return -1
             end
         end
+        if tag == Tag.Range2D and not fits_extra(tree, tree.str_used as u64) then return -1 end
         local id: i32 = -1
         if tree.free_head >= 0 and (tree.free_head as u32) < tree.node_count then
             id = tree.free_head
@@ -2912,8 +3237,16 @@ region text
         n.icon_name.len = 0
         n.group.off = 0
         n.group.len = 0
+        n.sweep_slot = 0
+        n.anchor_slot = 0
         n.handlers = 0
         n.input_signal = 0
+        if tag == Tag.Range2D then
+            n.input_signal = acquire_extra(tree, id) as u32
+            local pair = range_pair(tree, n)
+            pair.min_y = 0; pair.max_y = 100; pair.step_y = 1; pair.y = 0
+            pair.signal_x = 0; pair.signal_y = 0
+        end
         n.on_secondary.off = 0
         n.on_secondary.len = 0
         n.tooltip.off = 0
@@ -2950,6 +3283,8 @@ region text
         n.attr_min_h = 0
         n.attr_cols = 0
         n.attr_gap = 0
+        n.uv_x = 0
+        n.uv_y = 0
         n.float_x = 0
         n.float_y = 0
         n.scroll_y = 0
@@ -3003,6 +3338,7 @@ region text
             return
         end
         local n: *Node = node_ptr(tree, node_id)
+        n.widget_flags &= (~WFLAG_VIRTUAL)
         n.scroll_y = 0
         n.content_h = 0
         n.scroll_x = 0
@@ -3016,6 +3352,25 @@ region text
             return
         end
 
+        recycle_chain(tree, q_head, q_tail)
+    end
+
+    export function remove_subtree(tree: *Tree, id: i32)
+        if node_handle(tree, id) == 0 then return end
+        local n = node_ptr(tree, id)
+        if n.parent < 0 then return end
+        local parent = node_ptr(tree, n.parent)
+        if n.prev_sibling >= 0 then node_ptr(tree, n.prev_sibling).next_sibling = n.next_sibling
+        else parent.first_child = n.next_sibling end
+        if n.next_sibling >= 0 then node_ptr(tree, n.next_sibling).prev_sibling = n.prev_sibling
+        else parent.last_child = n.prev_sibling end
+        n.next_sibling = -1
+        recycle_chain(tree, id, id)
+    end
+
+    function recycle_chain(tree: *Tree, first: i32, last: i32)
+        local q_head = first
+        local q_tail = last
         while q_head >= 0 do
             local cur: i32 = q_head
             local ch: *Node = node_ptr(tree, cur)
@@ -3062,8 +3417,9 @@ region text
             end
             if (ch.widget_flags & WFLAG_HAS_SWEEP) ~= 0 then
                 remove_node_sweep(tree, cur)
-                ch.widget_flags &= (~WFLAG_HAS_SWEEP)
             end
+            if ch.anchor_slot ~= 0 then store_anchor(tree, cur, nil) end
+            if ch.tag == Tag.Range2D then release_extra(tree, ch.input_signal as u16) end
             if tree.drag_node_id == cur then
                 tree.drag_node_id = -1
                 tree.drag_mode = DRAG_NONE
@@ -3162,6 +3518,66 @@ region text
         tree.dirty_full = 1
     end
 
+    // A template is a freshly parsed, immutable tree. Its spans and linked
+    // handler records are relative to one aligned image per reusable slot.
+    export function instantiate_row(tree: *Tree, source: *const Tree, parent: i32, slot: *RowSlot): u32
+        local base = slot.image
+        for i in 0 ..< (source.str_used as u64) do tree.strings[(base as u64) + i] = source.strings[i] end
+        for i in 0 ..< (source.node_count as u64) do
+            local src = node_const(source, i as i32)
+            local pid = parent
+            if src.parent >= 0 then pid = resolve_handle(tree, slot.mapping[src.parent as u64]) end
+            local id = add_node(tree, pid, src.tag)
+            if id < 0 then return ERR_MAX_NODES end
+            slot.mapping[i] = node_handle(tree, id)
+            local dst = node_ptr(tree, id)
+            local handle = dst.handle
+            local prev = dst.prev_sibling
+            dst[0] = src[0]
+            dst.handle = handle
+            dst.parent = pid; dst.prev_sibling = prev; dst.next_sibling = -1
+            dst.first_child = -1; dst.last_child = -1
+            dst.id.off += base; dst.classes.off += base; dst.class_end += base
+            dst.text.off += base; dst.value.off += base; dst.placeholder.off += base
+            dst.icon_name.off += base; dst.group.off += base; dst.tooltip.off += base
+            dst.on_secondary.off += base
+            if dst.handlers ~= 0 then dst.handlers += base end
+            local link = dst.handlers
+            while link ~= 0 do
+                local entry = handler_entry(tree, link) as *HandlerEntry
+                entry.name.off += base
+                if entry.next ~= 0 then entry.next += base end
+                link = entry.next
+            end
+            reset_style(&dst.style)
+        end
+        slot.root = slot.mapping[0]
+        tree.notify_mask |= source.notify_mask
+        tree.handler_revision += 1
+        return OK
+    end
+
+    export function item_row(tree: *const Tree, id: i32): *RowSlot
+        if tree.rows == nil then return nil end
+        local cur = id
+        while cur >= 0 and (cur as u32) < tree.node_count do
+            local n = node_const(tree, cur)
+            if n.handle == 0 then return nil end
+            local slot = tree.rows
+            while slot ~= nil do
+                if slot.root ~= 0 and n.handle >= slot.root then
+                    // Instance nodes are created consecutively. The low bits
+                    // of each handle are the independently recycled node index.
+                    local offset = n.handle / (MAX_NODES as u64) - slot.root / (MAX_NODES as u64)
+                    if offset < (slot.node_count as u64) and slot.mapping[offset] == n.handle then return slot end
+                end
+                slot = slot.next
+            end
+            cur = n.parent
+        end
+        return nil
+    end
+
     // Scheme-matched HeaderBar tinting (0 = default system theme, else 0xFFRRGGBB)
     export function set_header_scheme(tree: *Tree, bg_argb: u32)
         if (tree as u64) == 0 then return end
@@ -3223,108 +3639,145 @@ region text
         end
     end
 
-    export function remove_node_sweep(tree: *Tree, node_id: i32): bool
-        if (tree as u64) == 0 or node_id < 0 then return false end
-        local cnt: u32 = tree.sweep_count
-        for i in 0 ..< cnt do
-            if tree.sweeps[i as u64].node_id == node_id then
-                local last: u32 = cnt - 1
-                if i < last then
-                    tree.sweeps[i as u64] = tree.sweeps[last as u64]
-                end
-                tree.sweeps[last as u64].node_id = -1
-                tree.sweeps[last as u64].permille = 0
-                tree.sweeps[last as u64].badge_len = 0
-                tree.sweep_count = last
-                return true
-            end
-        end
-        return false
+    // Packed records grow down from the aligned end of the string arena.
+    // A one-based slot stays stable when ordinary strings grow or shrink.
+    export function extra_addr(tree: *const Tree, slot: u16): u64
+        return tree.extra_end - (slot as u64) * (sizeof(NodeExtra) as u64)
     end
 
-    export function set_node_sweep(tree: *Tree, node_id: i32, permille: u32, mode: u32, tint_argb: u32)
-        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return end
+    function release_extra(tree: *Tree, slot: u16)
+        if (slot as u32) ~= tree.extra_count then
+            local last = extra_addr(tree, tree.extra_count as u16) as *NodeExtra
+            local dst = extra_addr(tree, slot) as *NodeExtra
+            dst[0] = last[0]
+            local moved = node_ptr(tree, last.node_id as i32)
+            if (moved.sweep_slot as u32) == tree.extra_count then moved.sweep_slot = slot
+            elseif (moved.anchor_slot as u32) == tree.extra_count then moved.anchor_slot = slot
+            else moved.input_signal = slot as u32 end
+        end
+        tree.extra_count -= 1
+        tree.str_cap += sizeof(NodeExtra) as u32
+        if tree.extra_count == 0 then tree.str_cap = tree.str_budget end
+    end
+
+    export function fits_extra(tree: *const Tree, used: u64): bool
+        return (tree.strings as u64) + used + ((tree.extra_count as u64) + 1) * (sizeof(NodeExtra) as u64) <= tree.extra_end
+    end
+
+    export function range_pair(tree: *const Tree, n: *const Node): *RangePair
+        return extra_addr(tree, n.input_signal as u16) as *RangePair
+    end
+
+    export function snap_axis(value: i64, low: i32, high: i32, step: i32): i32
+        if value <= (low as i64) then return low end
+        if value >= (high as i64) then return high end
+        local snapped = (low as i64) + ((value - (low as i64) + ((step as i64) >> 1)) / (step as i64)) * (step as i64)
+        if snapped > (high as i64) then return high end
+        return snapped as i32
+    end
+
+    function acquire_extra(tree: *Tree, node_id: i32): u16
+        local size: u64 = ((tree.extra_count as u64) + 1) * (sizeof(NodeExtra) as u64)
+        if (tree.strings as u64) + (tree.str_used as u64) + size > tree.extra_end then return 0 end
+        tree.str_cap = (tree.extra_end - size - (tree.strings as u64)) as u32
+        tree.extra_count += 1
+        local slot = tree.extra_count as u16
+        local extra = extra_addr(tree, slot) as *NodeExtra
+        extra.node_id = node_id as u16
+        extra._pad = 0
+        return slot
+    end
+
+    export function store_anchor(tree: *Tree, node_id: i32, spec: *const OverlayAnchor): bool
+        local n = node_ptr(tree, node_id)
+        if spec == nil then
+            if n.anchor_slot ~= 0 then release_extra(tree, n.anchor_slot) end
+            n.anchor_slot = 0
+            return true
+        end
+        if n.anchor_slot == 0 then n.anchor_slot = acquire_extra(tree, node_id) end
+        if n.anchor_slot == 0 then return false end
+        local extra = extra_addr(tree, n.anchor_slot) as *NodeExtra
+        extra.anchor = spec[0]
+        return true
+    end
+
+    export function remove_node_sweep(tree: *Tree, node_id: i32): bool
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
         local n: *Node = node_ptr(tree, node_id)
+        if n.sweep_slot == 0 then return false end
+        release_extra(tree, n.sweep_slot)
+        n.sweep_slot = 0
+        n.widget_flags &= (~WFLAG_HAS_SWEEP)
+        return true
+    end
+
+    function ensure_sweep(tree: *Tree, n: *Node, node_id: i32): *SweepSpec
+        if n.sweep_slot ~= 0 then return extra_addr(tree, n.sweep_slot) as *SweepSpec end
+        n.sweep_slot = acquire_extra(tree, node_id)
+        if n.sweep_slot == 0 then return nil end
+        n.widget_flags |= WFLAG_HAS_SWEEP
+        local sp = extra_addr(tree, n.sweep_slot) as *SweepSpec
+        sp.permille = 0
+        sp.badge_len = 0
+        sp.rotation = 0
+        return sp
+    end
+
+    export function set_node_rotation(tree: *Tree, node_id: i32, turns_q16: i32): bool
+        if tree == nil or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
+        local n = node_ptr(tree, node_id)
+        if n.tag == Tag.None then return false end
+        local angle = (turns_q16 & 65535) as u16
+        if angle == 0 and n.sweep_slot == 0 then return true end
+        local sp = ensure_sweep(tree, n, node_id)
+        if sp == nil then return false end
+        if angle == sp.rotation then return true end
+        sp.rotation = angle
+        if angle == 0 and sp.permille == 0 and sp.badge_len == 0 then remove_node_sweep(tree, node_id) end
+        mark_dirty(tree, node_id)
+        return true
+    end
+
+    export function set_node_sweep(tree: *Tree, node_id: i32, permille: u32, mode: u32, tint_argb: u32): bool
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
+        local n: *Node = node_ptr(tree, node_id)
+        if n.tag == Tag.None then return false end
+        if permille == 0 and n.sweep_slot == 0 then return true end
+        local sp: *SweepSpec = ensure_sweep(tree, n, node_id)
+        if (sp as u64) == 0 then return false end
         local pm: u32 = permille
         if pm > 1000 then pm = 1000 end
-        local idx: i32 = -1
-        local scnt: u32 = tree.sweep_count
-        for i in 0 ..< scnt do
-            if tree.sweeps[i as u64].node_id == node_id then
-                idx = i as i32
-                break
-            end
-        end
-        if pm == 0 then
-            if idx >= 0 and tree.sweeps[idx as u64].badge_len > 0 then
-                tree.sweeps[idx as u64].permille = 0
-                mark_dirty(tree, node_id)
-            else
-                local removed: bool = remove_node_sweep(tree, node_id)
-                local had: bool = (n.widget_flags & WFLAG_HAS_SWEEP) ~= 0
-                n.widget_flags &= (~WFLAG_HAS_SWEEP)
-                if removed or had then mark_dirty(tree, node_id) end
-            end
-            return
-        end
-        if idx < 0 then
-            if scnt >= SWEEP_MAX_SLOTS then return end
-            idx = scnt as i32
-            tree.sweep_count = scnt + 1
-            tree.sweeps[idx as u64].node_id = node_id
-            tree.sweeps[idx as u64].badge_len = 0
-        end
-        local sp: *SweepSpec = &tree.sweeps[idx as u64]
+        if sp.permille == (pm as u16) and (pm == 0 or (sp.mode == ((mode & 1) as u8) and sp.tint_argb == tint_argb)) then return true end
         sp.permille = pm as u16
         sp.mode = (mode & 1) as u8
         sp.tint_argb = tint_argb
-        n.widget_flags |= WFLAG_HAS_SWEEP
+        if pm == 0 and sp.badge_len == 0 and sp.rotation == 0 then remove_node_sweep(tree, node_id) end
         mark_dirty(tree, node_id)
+        return true
     end
 
-    export function set_node_badge(tree: *Tree, node_id: i32, ptr: *const u8, len: u64)
-        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return end
+    export function set_node_badge(tree: *Tree, node_id: i32, ptr: *const u8, len: u64): bool
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
         local n: *Node = node_ptr(tree, node_id)
+        if n.tag == Tag.None then return false end
         local blen: u64 = len
         if (ptr as u64) == 0 then blen = 0 end
         if blen > 15 then blen = 15 end
-        local idx: i32 = -1
-        local scnt: u32 = tree.sweep_count
-        for i in 0 ..< scnt do
-            if tree.sweeps[i as u64].node_id == node_id then
-                idx = i as i32
-                break
-            end
-        end
-        if blen == 0 then
-            if idx >= 0 and tree.sweeps[idx as u64].permille > 0 then
-                tree.sweeps[idx as u64].badge_len = 0
-                mark_dirty(tree, node_id)
-            else
-                local removed: bool = remove_node_sweep(tree, node_id)
-                local had: bool = (n.widget_flags & WFLAG_HAS_SWEEP) ~= 0
-                n.widget_flags &= (~WFLAG_HAS_SWEEP)
-                if removed or had then mark_dirty(tree, node_id) end
-            end
-            return
-        end
-        if idx < 0 then
-            if scnt >= SWEEP_MAX_SLOTS then return end
-            idx = scnt as i32
-            tree.sweep_count = scnt + 1
-            tree.sweeps[idx as u64].node_id = node_id
-            tree.sweeps[idx as u64].permille = 0
-            tree.sweeps[idx as u64].mode = SWEEP_VERTICAL
-            tree.sweeps[idx as u64].tint_argb = 0
-        end
-        local sp: *SweepSpec = &tree.sweeps[idx as u64]
+        if blen == 0 and n.sweep_slot == 0 then return true end
+        local sp: *SweepSpec = ensure_sweep(tree, n, node_id)
+        if (sp as u64) == 0 then return false end
+        local changed: bool = (sp.badge_len as u64) ~= blen
         for k in 0 ..< blen do
+            if not changed and sp.badge[k] ~= ptr[k] then changed = true end
             sp.badge[k] = ptr[k]
         end
+        if not changed then return true end
         sp.badge[blen] = 0
         sp.badge_len = blen as u8
-        n.widget_flags |= WFLAG_HAS_SWEEP
+        if blen == 0 and sp.permille == 0 and sp.rotation == 0 then remove_node_sweep(tree, node_id) end
         mark_dirty(tree, node_id)
+        return true
     end
 
     // Raise a child node to the topmost Z-order (last_child) of its parent in O(1) time (#8)
@@ -3458,6 +3911,9 @@ region text
         tree.event_tail = 0
         tree.event_error = 0
         tree.delivered = 0 as *const QueuedEvent
+        tree.rows = nil
+        tree.row_plan = nil
+        tree.row_capacity = 0
         tree.signal_head = 0
         for i in 0 ..< 64 do tree.signal_buckets[i] = 0 end
         tree.signal_end = 0
@@ -3552,7 +4008,7 @@ region text
         local saved: u32 = tree.str_used
         local slots: u64 = class_slots_for(0, class_token_count(classes, size))
         local stop: u64 = class_storage_end(tree, (saved as u64) + len + size, slots)
-        if stop > (tree.str_cap as u64) then return -1 end
+        if stop > (tree.str_cap as u64) or (tag == Tag.Range2D and not fits_extra(tree, stop)) then return -1 end
         local off, ok = arena_push_str(tree, ptr, len)
         if not ok then return -1 end
         local node_id: i32 = add_node(tree, parent_id, tag)
@@ -3700,7 +4156,11 @@ region text
         local old_sf: u8 = n.state_flags
         if disabled ~= 0 then
             n.state_flags |= STATE_DISABLED
-            n.state_flags &= (~(STATE_HOVER | STATE_ACTIVE))
+            n.state_flags &= (~(STATE_HOVER | STATE_ACTIVE | STATE_FOCUS))
+            if tree.focused_id == node_id then
+                tree.focused_id = -1
+                notify(tree, node_id, HANDLER_BLUR, 0, 0)
+            end
             if tree.hovered_id == node_id then tree.hovered_id = -1 end
             if tree.pressed_id == node_id then tree.pressed_id = -1 end
         else
@@ -3820,7 +4280,7 @@ region text
         if which ~= HANDLER_PRIMARY then return which end
         if n.tag == Tag.TextField or n.tag == Tag.SearchField then return HANDLER_INPUT end
         if n.tag == Tag.CheckBox or n.tag == Tag.RadioButton or n.tag == Tag.Switch then return HANDLER_TOGGLE end
-        if n.tag == Tag.Slider or n.tag == Tag.SpinButton or n.tag == Tag.ModeButtons then return HANDLER_CHANGE end
+        if n.tag == Tag.Slider or n.tag == Tag.Range2D or n.tag == Tag.SpinButton or n.tag == Tag.ModeButtons then return HANDLER_CHANGE end
         if n.tag == Tag.Window then return HANDLER_CLOSE end
         return HANDLER_CLICK
     end
@@ -5287,7 +5747,9 @@ region text
         end
         local n: *Node = node_ptr(tree, node_id)
         local clamped: i32 = val
-        if n.tag == Tag.Slider or n.tag == Tag.SpinButton then
+        if n.tag == Tag.Range2D then
+            clamped = snap_axis(val as i64, n.min_val, n.max_val, n.step_val)
+        elseif n.tag == Tag.Slider or n.tag == Tag.SpinButton then
             if clamped < n.min_val then
                 clamped = n.min_val
             end

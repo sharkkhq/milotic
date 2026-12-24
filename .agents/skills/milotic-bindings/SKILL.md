@@ -58,6 +58,38 @@ After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count",
 
 Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", changed)` (Lua colon syntax). Check registration and pump results. Callbacks take no arguments; read dependencies with `ui_state_get`. A computation returns its result; a watcher performs side effects. Set inputs before pumping. Native hosts use `milotic_observe`, `milotic_begin_reaction` and `milotic_end_reaction`; see `tests/c_api_test.c`.
 
+Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. Check for zero (invalid target or insufficient arena space). Budget 28 bytes per decorated node plus up to three alignment bytes per document in `string_arena_cap`. Clear both effects and reset any rotation to reclaim the slot.
+
+Register `milotic_set_named_skins` before loading CSS with skin names. Sort `milotic_skin_name_t` entries by exact name bytes, not frame ID. Keep the array, names and frames alive and immutable until successful replacement. Map errors use `diag.byte_off` as an entry index; missing references point into CSS.
+
+For a virtual log, use `include/milotic_virtual.h` with a dedicated scroll, positive height provider and keyed row reader. Pass prefix trims and the new count to `milotic_virtual_refresh`; refresh after scrolling and before the final layout tick. See `tests/virtual_test.c` for follow-tail, rewrap and selection by key.
+
+Use `milotic_reconcile` to supply ordered `milotic_row_t` snapshots to a dedicated container. Keep a separate immutable template context, pass unique signed keys, and read `item_key` from structured events. Do not edit generated child lists manually. `milotic_find_row(ctx, parent, key, NULL, 0)` returns a row root.
+
+For `range-2d`, read the signed pair from `ui.event().x` and `.y` in `on-change` (Lua `ui:event()`), or native `value` and `(int32_t)aux`. `milotic_set_pair` updates both signals without an input event. Expose two adjustable axes to assistive tools with `milotic_get_axis` and `milotic_adjust_axis` (0 = X, 1 = Y).
+
+For embedded hosts, send each pointer move, button or scroll once and inspect `milotic_pointer_disposition(ctx)` immediately. Forward only `MILOTIC_POINTER_IGNORED`; a captured release may be handled even though `milotic_has_pointer_capture(ctx)` is now false.
+
+Use `milotic_set_node_anchor` for a non-base overlay child tied to a viewport point or rectangle (logical points). Set `MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP` for edge handling. The copied anchor uses 28 arena bytes. Tick after attaching, changing text or resizing. Pass `NULL` to restore absolute placement. Use `pointer-events: none` for decorative labels.
+
+Move an already floating overlay child with `milotic_set_node_pos` in signed logical points relative to the overlay content origin. Clean subtrees translate without measurement; size, style and viewport changes still need a tick. `milotic_get_node_rect` reports physical pixels.
+
+For fixed end caps choose `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V`. Use `MILOTIC_SKIN_REPEAT_TOP`, `BOTTOM`, `LEFT`, `RIGHT`, `CENTER_X`, `CENTER_Y` or `MILOTIC_SKIN_OMIT_CENTER` for independent patch policies. Install optional per-side destination pixels via `milotic_set_skin_borders` after setting frames. Frame replacement clears that parallel table.
+
+For Bifrost-only hosts, `MILOTIC_SKIN_F_COMPACT` opts ordinary nine-slice frames into a smaller atlas command stream. This saves encoding time, not draw calls. See `make bench-backends` and `docs/porting.md`.
+
+For a dial use `MILOTIC_SKIN_STRETCH` with `MILOTIC_SKIN_F_ROTATE | MILOTIC_SKIN_F_CIRCLE_CLIP`. Pass clockwise Q16 turns to `milotic_set_node_rotation` (`16384` is 90 degrees). This shares the 28-byte badge/sweep record. Rotation uses the original source rectangle instead of UV offsets; keep a duplicated one-texel gutter around subframes for hardware bilinear filtering.
+
+For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.
+
+For changing host scenes, use `milotic_paint_layer` after tick, keep the straight ARGB buffer alive, and composite it over each fresh background. A zero return skips rasterization, not composition. Use `milotic_paint_over` for backdrop filters (`-2`). See `docs/porting.md`.
+
+## Inspect a running document
+
+After tick, call `milotic_inspect` and walk `root`, `first_child` and `next_sibling` via `milotic_inspect_node`. `milotic_inspect_pick` uses logical points without delivering input. Use `milotic_inspect_binding` for signal names; never log raw entry values by default. Copy borrowed strings before mutation. Enumerate only on demand, not in a release frame loop. `milotic_inspect_fonts` reports GLYF coverage cache pressure and outline vs MTSDF raster counts. After `milotic_load_fonts_glyf`, attach an optional borrowed secondary pack with `milotic_set_font_fallback`; keep both buffers alive and tick again before paint.
+
+For live editing, pass `milotic_css_sources_t` (base plus optional app CSS) to `milotic_reload_css` with a disjoint scratch buffer of `milotic_reload_css_bytes(ctx)` bytes. Free scratch after the call. Report diagnostics on failure; the old sheet remains active. On success tick again. `milotic_load_css` alone is destructive on parse errors.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.

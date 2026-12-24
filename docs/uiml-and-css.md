@@ -73,6 +73,31 @@ Signal names are case-sensitive `[A-Za-z_][A-Za-z0-9_-]*`, not expressions. Load
 - `bind-text` formats strings, signed 32-bit integers, fixed-point fractions or booleans on text leaves. `bind-value` targets entries, sliders, numbers and progress. Script fractions round to the nearest thousandth (ties away from zero). `MILOTIC_FIXED` stores the scaled signed integer: 0.5 maps to 500 on progress. `bind-checked`, `bind-disabled`, `bind-enabled`, `bind-hidden` and `class-NAME` take booleans. `bind-active` selects a stack child by ID; `bind-name` sets an icon name. These explicit forms are one-way. Use only one binding for a control's primary property.
 - C/Sapphire: `milotic_state_get` / `milotic_state_set` in `include/milotic.h`. Hydro: `signals.get` / `signals.set` with `signals.Value`. Lua, Python and JavaScript: `ui_state_get("query")` and `ui_state_set("query", "draft")`. Check the setter's boolean result. Clear with `nil`, `None` or `null`. A native input return of `MILOTIC_EVENT_BINDING_ERROR` means publication failed after the control changed.
 
+### Keyed rows
+
+Compile a reusable subtree with `milotic_load_uiml` in a separate, immutable template context. Its root is one row; for example:
+
+```xml
+<button id="action" class="tool" bind-disabled="locked" on-click="run">
+    <icon bind-name="glyph"/>
+    <label id="caption" bind-text="title"/>
+</button>
+```
+
+Give `milotic_reconcile(ctx, parent, template_ctx, rows, count, &diag)` a dedicated, initially empty container and an ordered snapshot of `milotic_row_t` values. Keep the template context alive and unchanged; row field data is copied. Supply exact name and string byte lengths. `bind-text` and `bind-name` take strings; `bind-disabled`, `bind-enabled` and `bind-checked` take booleans; `bind-value` takes integers for numeric controls. Templates use one-way bindings, not editable `bind` or computed observers. Each row must supply every referenced field exactly once. Duplicate signed keys or bad fields report the zero-based row in `diag.byte_off`.
+
+Instances retain their node handles and focus across reorder. Use `milotic_find_row(ctx, parent, key, "caption", 0)` for a local ID and `NULL, 0` for the root. Scoped IDs do not enter global `milotic_find`. Read `item_key` from the structured event, including on unmount. Pass an empty snapshot to remove all items; slots and string buffers are reused at their high-water sizes until document reload. Do not mutate generated child lists directly. See `test_row_template` in `tests/c_api_test.c`.
+
+### Virtual logs and lists
+
+Use an empty `<scroll id="log"/>` and a separate keyed row template. Include `milotic_virtual.h` for the C provider or submit a `milotic_virtual_window` directly from native code. The host owns retention and selection. Use unique signed keys, not array indices, and bind the selected state from your model. Only mounted keys resolve through `milotic_find_row`; read `item_key` on actions rather than saving node indices.
+
+1. Allocate `int32_t bit[capacity]` for retained heights, `milotic_row_t rows[room]` and `int32_t offsets[room+1]` for the visible rows plus overscan on both sides. Call `milotic_virtual_init` once per document/view. Set `follow_tail = 1` to start at the end and follow appends only while at the bottom.
+2. Tick to resolve styles. Supply a `milotic_provider_t`: `measure` returns a positive outer height in points at the given width, `read` supplies the keyed row with fields valid through refresh. For wrapping use `milotic_wrapped_height` with a resolved node styled like the label, its outer width and exact text bytes. Include any other row chrome in the height. Total extent including scroll insets must fit signed 32-bit points.
+3. Call `milotic_virtual_refresh` on model or viewport changes and after scrolling, including animated ticks. Pass the new count, number removed from the front since last success, and inner viewport dimensions in points. Remaining keys must retain order. Set `refresh_fields` for data changes like selection and `remeasure` for typography or height changes. Width changes remeasure automatically. Retry a failed transition with the same dimensions and counts before further edits. Tick after a changed window before painting.
+
+The provider owns vertical spacing: use zero row margins and include gaps in measured heights. Appending measures only new records. Width changes measure every retained record to keep the scrollbar exact. Scroll lookup and each height insertion use a circular Fenwick index (four bytes per capacity slot, logarithmic work). A surviving first visible key keeps its intra-row offset, clamped if the row shrinks. If trimmed away, the first remaining row becomes the anchor. See `tests/virtual_test.c` for a complete provider.
+
 ### Computed signals and watchers
 
 ```js
@@ -138,6 +163,7 @@ Use `<main>` for primary content, `<nav>` for navigation, `<section>` for a rela
 | `<radio-button>` | Radio button (text leaf) | `label`, `group` (radio group name; defaults to sibling scope), `checked` (`"true"`), `on-toggle` |
 | `<text-field>` | Single-line UTF-8 editable text entry | `value`, `placeholder`, `password` (`"true"`\|`"false"`, masks rendered glyphs with `*` and blocks copy/cut), `on-input`, `on-submit` |
 | `<search-field>` | Search entry with search and clear icons | `value`, `placeholder`, `on-input`, `on-submit` |
+| `<range-2d>` | Two signed integer axes, top left minimum, X right, Y down | `min-x`, `max-x`, `step-x`, `value-x` and Y equivalents; `bind-x`, `bind-y`, `on-change` |
 | `<slider>` | Continuous/stepped range slider | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 | `<spin-button>` | Numeric stepper field | `min` (default `0`), `max` (default `100`), `step` (default `1`), `value`, `on-change` |
 
@@ -151,6 +177,8 @@ Use `<main>` for primary content, `<nav>` for navigation, `<section>` for a rela
 | `<vector>` | Vector or raster artwork asset | `src` (or `name`), `width`, `height` |
 | `<canvas>` | Custom drawing / chart / pixel-buffer surface | `width`, `height` |
 | `<viewport-3d>` | Zero-copy native `std/gfx` 3D GPU swapchain surface (Porygon underlay punch-through / `QUAD_VIEWPORT_3D` / bound RGBA `MediaSlot`) | `viewport-id` (`u32`), `present-mode` (`"vsync"`\|`"mailbox"`), `aspect-ratio` (`"W:H"`\|`"W/H"`\|decimal), `width`, `height`, `min-width`, `min-height`, `style`, `data` |
+
+To attach a persistent annotation to a viewport location, use `milotic_set_node_anchor` on any non-base `<overlay>` child. Provide a rectangle in logical viewport points (zero width and height for a point), `MILOTIC_PLACE_*` alignment, gap and optional `MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP`. The solver uses the current measured size in the same tick. Subsequent position-only updates reuse the arranged subtree. This does not open a popover or change focus. `NULL` restores normal placement, including `x`/`y` offsets. Use `pointer-events: none` for decorations.
 
 *Transient surfaces (context/dropdown menus, anchored popovers, toasts, modal dialogs, and file choosers) are managed by Milotic's overlay layer either around nodes inside `<overlay>` or via runtime API calls (`menu_begin*`, `popover_show`, `dialog_show*`, `file_chooser_open`) without requiring extra UIML tags.*
 
@@ -278,13 +306,25 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | `width`, `height` | `auto` \| `<pt>` \| `<pct>%` (plus `min-width`, `min-height`, `max-width`, `max-height`) |
 | `padding`, `margin` | `1`..`4` `<pt>` values (CSS top/right/bottom/left shorthand; margins never collapse) |
 | `overflow` | `visible` \| `clip` \| `scroll` |
+| `pointer-events` | `auto` (default), `none` (skip this entire subtree, even descendants with `auto`), `block` (allow controls inside; stop unclaimed input at this surface). Keyboard focus is unaffected. |
 
-### 5.2 Visual & Typography Properties (15 Properties)
+After dispatching a move, button or scroll once, read `milotic_pointer_disposition(ctx)` (Hydro: `tree.pointer_disposition`). Only `MILOTIC_POINTER_IGNORED` should reach the host. `HANDLED` includes a captured release outside the widget. `BLOCKED` covers modal backdrops and explicit blockers. `milotic_has_pointer_capture` reports current capture independently of the last dispatch.
+
+### 5.2 Visual & Typography Properties
+
+All skin properties accept exact, case-sensitive CSS identifiers (`skin: toolbar_button_hover`), one-based frame IDs or `none`. Before loading named CSS, call `milotic_set_named_skins` with a byte-sorted array of `{ptr, len, id}` mappings. Keep the frames, map and names immutable until the next successful replacement. Map order is independent of atlas order. Do not use the numeric-only setter to reorder named frames.
+
+The loader resolves names to 16-bit IDs, including inactive state rules. Replacing the map relinks the existing declarations before publishing the frames. A duplicate or invalid entry reports its zero-based index in `byte_off`; an unresolved name reports its line, column and byte offset in the originating CSS input. Failed map replacement leaves the installed theme intact. No name lookups occur during painting.
+
+For rails, use `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V` to keep end caps fixed. The optional `milotic_set_skin_borders` table specifies left, top, right and bottom widths in destination pixels (zero inherits the frame default). Reinstall it after replacing frames. For nine-slice frames, set `MILOTIC_SKIN_REPEAT_TOP`, `MILOTIC_SKIN_REPEAT_BOTTOM`, `MILOTIC_SKIN_REPEAT_LEFT` or `MILOTIC_SKIN_REPEAT_RIGHT` independently. `MILOTIC_SKIN_REPEAT_CENTER_X` and `MILOTIC_SKIN_REPEAT_CENTER_Y` tile the middle in either direction. `MILOTIC_SKIN_OMIT_CENTER` leaves the middle unpainted. Extended slices use nearest sampling and crop trailing repeats in atlas pixels; legacy frames keep their filter.
 
 | Property | Allowed Values |
 | :--- | :--- |
 | `background` | `none` \| `<color>` \| `linear-gradient(vertical\|horizontal, <color>, <color>)` |
-| `skin` | `none` \| `<id>` (1-based index `1..65535` into caller-registered `SkinFrame` table for 9-slice / 3-slice / stretch atlas chrome; replaces flat fill/border while keeping text, caret & widget indicators on top) |
+| `track-skin`, `thumb-skin` | `none`, `<name>` or `<id>` for the slider trough and thumb. A skinned trough replaces the native accent fill unless `fill-skin` is supplied. |
+| `fill-skin` | `none`, `<name>` or `<id>` for the filled portion of a slider or progress bar. |
+| `indicator-skin` | `none`, `<name>` or `<id>` for the complete checkbox or radio indicator, including the mark. Use `:checked` and `:disabled` for variants. |
+| `skin` | `none` \| `<name>` \| `<id>` (1-based index `1..65535` into caller-registered `SkinFrame` table for 9-slice / 3-slice / stretch atlas chrome; replaces flat fill/border while keeping text, caret & widget indicators on top) |
 | `color` | `<color>` |
 | `border` | `none` \| `<pt> <color>` (also per-side: `border-top`, `border-right`, `border-bottom`, `border-left`) |
 | `border-radius` | `1`..`4` `<pt>` values |

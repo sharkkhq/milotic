@@ -361,7 +361,13 @@ static void test_host_policy_and_painting(const unsigned char *fonts, size_t fon
     CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, NULL) == MILOTIC_OK, "load uiml");
 
     if (fonts && fonts_len > 0) {
+        milotic_font_stats_t stats;
+        CHECK(!milotic_inspect_fonts(ctx, &stats) && milotic_set_font_fallback(ctx, fonts, fonts_len), "fallback needs primary");
         CHECK(milotic_load_fonts_glyf(ctx, fonts, fonts_len) == MILOTIC_OK, "load GLYF fonts");
+        CHECK(!milotic_set_font_fallback(ctx, fonts, fonts_len), "attach fallback");
+        CHECK(milotic_set_font_fallback(ctx, fonts, fonts_len - 1), "reject truncated fallback");
+        CHECK(milotic_inspect_fonts(ctx, &stats) && stats.fallback_faces && stats.capacity, "failed replacement retains fallback");
+        CHECK(!milotic_set_font_fallback(ctx, NULL, 0) && milotic_inspect_fonts(ctx, &stats) && !stats.fallback_faces, "detach fallback");
     }
     if (icons && icons_len > 0) {
         CHECK(milotic_load_icons_vpk(ctx, icons, icons_len) == MILOTIC_OK, "load VPK2 icons");
@@ -431,6 +437,11 @@ static void test_host_policy_and_painting(const unsigned char *fonts, size_t fon
 
     uint32_t painted = milotic_paint(ctx, fb, 640, 400, 640);
     CHECK(painted >= 1, "milotic_paint painted frame");
+    if (fonts) {
+        milotic_font_stats_t stats;
+        CHECK(milotic_inspect_fonts(ctx, &stats) && stats.misses && (stats.outlines || stats.mtsdf) &&
+              stats.used <= stats.capacity, "GLYF raster and cache counters after paint");
+    }
     CHECK(fb[0] == 0x00000000u, "corner (0,0) alpha-masked to 0");
     CHECK((fb[200 * 640 + 320] >> 24) == 0xFFu, "center pixel opaque");
 
@@ -2002,6 +2013,73 @@ static void test_skinned_progress_clip_and_uv_scroll(void) {
     CHECK(fb[(r.y + 0)  * 200 + (r.x + 0)]  == 0xFF101018u, "c13 border-radius clips skinned corner");
     CHECK(fb[(r.y + 16) * 200 + (r.x + 16)] == 0xFF20D040u, "c13 border-radius keeps skinned interior");
 
+    const char *parts = "window { padding: 8pt; gap: 6pt; }"
+        "slider { width: 100pt; height: 20pt; track-skin: 1; fill-skin: 2; thumb-skin: 5; }"
+        "check-box, radio-button { padding: 0; width: 100pt; height: 20pt; indicator-skin: 1;"
+        " &:checked { indicator-skin: 2; } &:disabled { indicator-skin: 5; } }";
+    CHECK(milotic_load_css(ctx, parts, 0, &diag) == MILOTIC_OK, "control part selectors");
+    CHECK(milotic_load_uiml(ctx, "<window><slider id=\"s\" min=\"0\" max=\"100\" value=\"50\"/>"
+          "<input type=\"checkbox\" id=\"c\"/><input type=\"radio\" id=\"r\" checked=\"true\"/></window>", 0, &diag) == MILOTIC_OK,
+          "native control skin fixture");
+    milotic_tick(ctx, 200, 180, 2000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200), "paint control skins");
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "s", 0), &r), "slider geometry");
+    uint32_t *row = fb + (r.y + r.h/2)*200 + r.x;
+    CHECK(row[20] == 0xFF20D040u && row[80] == 0xFF303030u, "slider fill and track");
+    CHECK(row[46] == 0xFF2040FFu && row[54] == 0xFFFF2020u, "thumb at native midpoint");
+    int check = milotic_find(ctx, "c", 0), radio = milotic_find(ctx, "r", 0);
+    CHECK(milotic_get_node_rect(ctx, check, &r), "checkbox geometry");
+    int ci = (r.y + r.h/2)*200 + r.x + 4;
+    CHECK(milotic_get_node_rect(ctx, radio, &r), "radio geometry");
+    int ri = (r.y + r.h/2)*200 + r.x + 4;
+    CHECK(fb[ci] == 0xFF303030u && fb[ri] == 0xFF20D040u, "unchecked and checked indicators");
+    CHECK(milotic_set_checked(ctx, check, 1) == MILOTIC_OK && milotic_set_disabled(ctx, radio, 1) == MILOTIC_OK,
+          "native state changes");
+    milotic_tick(ctx, 200, 180, 3000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[ci] == 0xFF20D040u && fb[ri] == 0xFF2040FFu,
+          "checked and disabled selectors update indicator skins");
+    milotic_quad_instance_t parts_q[128];
+    uint32_t count = 0, overflow = 0, patches = 0;
+    CHECK(milotic_paint_quads(ctx, 200, 180, parts_q, 128, &count, &overflow) && !overflow, "control part quads");
+    for (uint32_t i = 0; i < count; ++i) if (parts_q[i].kind == MILOTIC_QUAD_TEXTURED) ++patches;
+    CHECK(patches == 7, "track, fill, wrapped thumb, checkbox and wrapped radio");
+
+    const milotic_skin_name_t names[] = {{"base",4,1}, {"hot",3,2}, {"off",3,5}};
+    const milotic_skin_name_t reordered[] = {{"base",4,2}, {"hot",3,1}, {"off",3,3}};
+    const milotic_skin_name_t duplicate[] = {{"base",4,1}, {"base",4,2}};
+    const milotic_skin_frame_t next[] = {skins[1], skins[0], skins[4]};
+    CHECK(milotic_set_named_skins(ctx, skins, 6, names, 3, &diag) == MILOTIC_OK, "install skin map");
+    const char *named = "window { padding: 8pt; gap: 6pt; }\n"
+        "button { width: 100pt; height: 20pt; skin: base; &:hover { skin: hot; } &:disabled { skin: off; } }\n"
+        "progress { width: 100pt; height: 12pt; skin: base; fill-skin: hot; }";
+    CHECK(milotic_load_css(ctx, named, 0, &diag) == MILOTIC_OK, "named nested CSS");
+    CHECK(milotic_load_uiml(ctx, "<window><button id=\"b\"/><progress id=\"p\" fraction=\"0.5\"/></window>", 0, &diag) == MILOTIC_OK,
+          "named theme tree");
+    milotic_tick(ctx, 200, 180, 4000000ULL);
+    int button = milotic_find(ctx, "b", 0);
+    CHECK(milotic_get_node_rect(ctx, button, &r), "named button rect");
+    int bi = (r.y + r.h/2)*200 + r.x + 10;
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[bi] == 0xFF303030u, "normal named skin");
+    milotic_pointer_move(ctx, r.x + 10, r.y + r.h/2);
+    milotic_tick(ctx, 200, 180, 5000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[bi] == 0xFF20D040u, "hover named skin");
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "p", 0), &r), "named progress rect");
+    row = fb + (r.y + r.h/2)*200 + r.x;
+    CHECK(row[10] == 0xFF20D040u && row[80] == 0xFF303030u, "named progress fill");
+    uint32_t reference[200*180];
+    memcpy(reference, fb, sizeof reference);
+    CHECK(milotic_set_named_skins(ctx, next, 3, duplicate, 2, &diag) == MILOTIC_ERR_DUPLICATE_SKIN && diag.byte_off == 1,
+          "duplicate at second map entry");
+    CHECK(milotic_set_named_skins(ctx, next, 3, reordered, 2, &diag) == MILOTIC_ERR_UNKNOWN_SKIN && diag.line == 2 &&
+          diag.byte_off == (uint32_t)(strstr(named, "off;") - named), "missing disabled frame points at CSS");
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && !memcmp(reference, fb, sizeof reference), "failed remap keeps old theme");
+    CHECK(milotic_set_named_skins(ctx, next, 3, reordered, 3, &diag) == MILOTIC_OK, "remap without CSS changes");
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && !memcmp(reference, fb, sizeof reference), "reorder preserves pixels");
+    CHECK(milotic_append_css(ctx, "button {\n skin: missing; }", 0, &diag) == MILOTIC_ERR_UNKNOWN_SKIN &&
+          diag.line == 2 && diag.column == 8, "unknown name points at token");
+    CHECK(milotic_set_disabled(ctx, button, 1) == MILOTIC_OK, "disable named button");
+    milotic_tick(ctx, 200, 180, 6000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[bi] == 0xFF2040FFu, "disabled frame after remap");
     free(fb);
     free(arena);
     report_suite("C13. Skinned <progress-bar> (#1) & SkinFrame Circle/Radius Clip + UV Wrap Scroll (#4)");
@@ -2632,11 +2710,940 @@ static void test_class_sets(void) {
     report_suite("C19. Variable Class Sets and Exact Selector Names");
 }
 
+static uint32_t sweep_test_div255(uint32_t v) {
+    uint32_t t = v + 128u;
+    return (t + (t >> 8)) >> 8;
+}
+
+static uint32_t sweep_test_blend(uint32_t dst, uint32_t tint) {
+    uint32_t sa = (tint >> 24) & 0xFFu;
+    if (sa == 255u) return 0xFF000000u | (tint & 0x00FFFFFFu);
+    uint32_t inv = 255u - sa;
+    uint32_t sr = (tint >> 16) & 0xFFu;
+    uint32_t sg = (tint >> 8) & 0xFFu;
+    uint32_t sb = tint & 0xFFu;
+    uint32_t da = (dst >> 24) & 0xFFu;
+    uint32_t orr = sweep_test_div255(sr * sa + ((dst >> 16) & 0xFFu) * inv);
+    uint32_t og = sweep_test_div255(sg * sa + ((dst >> 8) & 0xFFu) * inv);
+    uint32_t ob = sweep_test_div255(sb * sa + (dst & 0xFFu) * inv);
+    uint32_t oa = sa + sweep_test_div255(da * inv);
+    if (oa > 255u) oa = 255u;
+    return (oa << 24) | (orr << 16) | (og << 8) | ob;
+}
+
+static void sweep_test_tint_mask(const milotic_quad_instance_t *quads, uint32_t count, uint32_t tint,
+                                 int w, int h, unsigned char *mask, uint32_t *out_n) {
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        const milotic_quad_instance_t *q = &quads[i];
+        if (q->kind != MILOTIC_QUAD_SOLID || q->color_argb != tint) continue;
+        n++;
+        int x0 = q->dst_x;
+        int y0 = q->dst_y;
+        int x1 = x0 + q->dst_w;
+        int y1 = y0 + q->dst_h;
+        if (x0 < (int)q->clip_x0) x0 = (int)q->clip_x0;
+        if (y0 < (int)q->clip_y0) y0 = (int)q->clip_y0;
+        if (x1 > (int)q->clip_x1) x1 = (int)q->clip_x1;
+        if (y1 > (int)q->clip_y1) y1 = (int)q->clip_y1;
+        if (x0 < 0) x0 = 0;
+        if (y0 < 0) y0 = 0;
+        if (x1 > w) x1 = w;
+        if (y1 > h) y1 = h;
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                mask[y * w + x] = 1;
+            }
+        }
+    }
+    if (out_n) *out_n = n;
+}
+
+/* #15: SWEEP_RADIAL must paint the same clockwise sector on CPU and GPU quad backends. */
+static void test_radial_sweep_backend_parity(void) {
+    size_t asz = milotic_footprint(NULL);
+    void *arena = calloc(1, asz);
+    CHECK(arena != NULL, "c20 arena alloc");
+    milotic_ctx_t *ctx = milotic_init(arena, asz, NULL);
+    CHECK(ctx != NULL, "c20 init");
+
+    const char *css_src =
+        "window { background: #101018; }"
+        "overlay { width: 100%; height: 100%; }"
+        ".base { width: 100%; height: 100%; background: #101018; }"
+        ".ovbase { width: 100%; height: 100%; }"
+        ".sq { width: 32pt; height: 32pt; background: #FFFFFF; }"
+        ".clipbox { width: 60pt; height: 34pt; overflow: clip; background: #202020; }"
+        ".rect { width: 30pt; height: 18pt; background: #FFFFFF; }";
+    milotic_diagnostic_t diag;
+    memset(&diag, 0, sizeof(diag));
+    CHECK(milotic_load_css(ctx, css_src, strlen(css_src), &diag) == MILOTIC_OK, "c20 load_css");
+
+    const char *uiml =
+        "<window width=\"200\" height=\"140\">"
+        "  <overlay>"
+        "    <box class=\"base\"/>"
+        "    <box id=\"sq\" class=\"sq\" x=\"20\" y=\"20\"/>"
+        "    <box id=\"clipbox\" class=\"clipbox\" x=\"80\" y=\"20\">"
+        "      <overlay>"
+        "        <box class=\"ovbase\"/>"
+        "        <box id=\"rect\" class=\"rect\" x=\"38\" y=\"17\"/>"
+        "      </overlay>"
+        "    </box>"
+        "  </overlay>"
+        "</window>";
+    CHECK(milotic_load_uiml(ctx, uiml, strlen(uiml), &diag) == MILOTIC_OK, "c20 load_uiml");
+
+    int id_sq = milotic_find(ctx, "sq", 2);
+    int id_clip = milotic_find(ctx, "clipbox", 7);
+    int id_rect = milotic_find(ctx, "rect", 4);
+    CHECK(id_sq >= 0 && id_clip >= 0 && id_rect >= 0, "c20 nodes found");
+
+    static const uint32_t TINT_SQ = 0xFF12AB34u;
+    static const uint32_t TINT_SOFT = 0x8012AB34u;
+    static const uint32_t TINT_RECT = 0xFFE0A020u;
+    static const uint32_t TINT_VERT = 0xFF00CC44u;
+    static const uint32_t pms[] = {0, 117, 250, 331, 500, 642, 750, 811, 1000};
+
+    milotic_set_scale(ctx, MILOTIC_SCALE_1X, 0);
+    milotic_tick(ctx, 200, 140, 1000000ULL);
+
+    const int W = 200;
+    const int H = 140;
+    const int W2 = 300;
+    const int H2 = 210;
+    const int MAXPIX = W2 * H2;
+    const int QCAP = 1024;
+    uint32_t *fb_base = (uint32_t *)calloc((size_t)MAXPIX, sizeof(uint32_t));
+    uint32_t *fb_cpu = (uint32_t *)calloc((size_t)MAXPIX, sizeof(uint32_t));
+    unsigned char *cpu_mask = (unsigned char *)calloc((size_t)MAXPIX, 1);
+    unsigned char *gpu_mask = (unsigned char *)calloc((size_t)MAXPIX, 1);
+    milotic_quad_instance_t *quads = (milotic_quad_instance_t *)calloc((size_t)QCAP, sizeof(*quads));
+    CHECK(fb_base && fb_cpu && cpu_mask && gpu_mask && quads, "c20 buffers alloc");
+
+    /* Baseline 1x: clear any sweeps, paint full tree with opaque root. */
+    milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_tick(ctx, 200, 140, 1000000ULL);
+    CHECK(milotic_paint_over(ctx, fb_base, W, H, W) >= 1, "c20 baseline paint");
+
+    milotic_rect_t rsq;
+    CHECK(milotic_get_node_rect(ctx, id_sq, &rsq) == 1, "c20 sq rect");
+    CHECK(rsq.w == 32 && rsq.h == 32, "c20 sq is 32x32 at 1x");
+
+    for (size_t idx = 0; idx < sizeof(pms) / sizeof(*pms); idx++) {
+        uint32_t pm = pms[idx];
+        if (pm == 0u) {
+            milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_RADIAL, 0);
+        } else {
+            milotic_set_node_sweep(ctx, id_sq, pm, MILOTIC_SWEEP_RADIAL, TINT_SQ);
+        }
+        milotic_tick(ctx, 200, 140, 2000000ULL + (uint64_t)idx);
+        memset(fb_cpu, 0, (size_t)W * (size_t)H * sizeof(uint32_t));
+        memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+        CHECK(milotic_paint_over(ctx, fb_cpu, W, H, W) >= 1, "c20 cpu radial paint");
+
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W, H, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 gpu radial paint");
+        memset(cpu_mask, 0, (size_t)W * (size_t)H);
+        memset(gpu_mask, 0, (size_t)W * (size_t)H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (fb_cpu[y * W + x] != fb_base[y * W + x]) cpu_mask[y * W + x] = 1;
+            }
+        }
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_SQ, W, H, gpu_mask, &n_sw);
+        /* Independent reference: the former software per-pixel predicate. */
+        for (int y = 0; y < rsq.h; ++y) {
+            for (int x = 0; x < rsq.w; ++x) {
+                int dx = 2*x + 1 - rsq.w, dy = 2*y + 1 - rsq.h;
+                int q = dx >= 0 ? (dy < 0 ? 0 : 1) : (dy >= 0 ? 2 : 3);
+                int sum = abs(dx) + abs(dy);
+                unsigned angle = sum ? 250*q + 250*abs(q & 1 ? dy : dx)/sum : 0;
+                CHECK(gpu_mask[(rsq.y+y)*W+rsq.x+x] == (angle < pm), "radial sector matches reference");
+            }
+        }
+        uint32_t covered = 0;
+        for (int i = 0; i < W * H; i++) {
+            CHECK(cpu_mask[i] == gpu_mask[i], "c20 cpu/gpu radial coverage parity at 1x");
+            if (cpu_mask[i]) covered++;
+        }
+        if (pm == 0u) {
+            CHECK(n_sw == 0 && covered == 0, "c20 radial 0 permille paints nothing");
+            continue;
+        }
+        CHECK(n_sw > 0 && covered > 0, "c20 radial paints sector");
+        /* Coalesced solid spans: far fewer quads than covered pixels, bounded by scanlines. */
+        CHECK(n_sw <= (uint32_t)rsq.h * 2u && n_sw * 4u <= covered, "c20 radial emits coalesced solid spans");
+        if (pm == 1000u) {
+            CHECK(covered == (uint32_t)(rsq.w * rsq.h), "c20 radial 1000 permille covers full control");
+        }
+        if (pm == 250u) {
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + rsq.w - 4)] == TINT_SQ,
+                  "c20 radial 250 covers Q0 top-right");
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 4)] == fb_base[(rsq.y + 4) * W + (rsq.x + 4)],
+                  "c20 radial 250 leaves Q3 top-left clear");
+            CHECK(fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + rsq.w - 4)] ==
+                      fb_base[(rsq.y + rsq.h - 4) * W + (rsq.x + rsq.w - 4)],
+                  "c20 radial 250 leaves Q1 bottom-right clear");
+            CHECK(fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)] ==
+                      fb_base[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)],
+                  "c20 radial 250 leaves Q2 bottom-left clear");
+        }
+        if (pm == 500u) {
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + rsq.w - 4)] == TINT_SQ &&
+                  fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + rsq.w - 4)] == TINT_SQ,
+                  "c20 radial 500 covers right half");
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 4)] == fb_base[(rsq.y + 4) * W + (rsq.x + 4)] &&
+                  fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)] ==
+                      fb_base[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)],
+                  "c20 radial 500 leaves left half clear");
+        }
+        if (pm == 750u) {
+            CHECK(fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)] == TINT_SQ,
+                  "c20 radial 750 covers Q2 bottom-left");
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 4)] == fb_base[(rsq.y + 4) * W + (rsq.x + 4)],
+                  "c20 radial 750 leaves Q3 top-left clear");
+        }
+        if (pm == 1000u) {
+            CHECK(fb_cpu[(rsq.y + 2) * W + (rsq.x + 2)] == TINT_SQ &&
+                  fb_cpu[(rsq.y + rsq.h - 2) * W + (rsq.x + rsq.w - 2)] == TINT_SQ,
+                  "c20 radial 1000 fills full control");
+        }
+    }
+
+    /* Translucent tint: alpha and straight src-over result preserved on both backends. */
+    milotic_set_node_sweep(ctx, id_sq, 500, MILOTIC_SWEEP_RADIAL, TINT_SOFT);
+    milotic_tick(ctx, 200, 140, 2500000ULL);
+    memset(fb_cpu, 0, (size_t)W * (size_t)H * sizeof(uint32_t));
+    memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+    CHECK(milotic_paint_over(ctx, fb_cpu, W, H, W) >= 1, "c20 soft cpu paint");
+    {
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W, H, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 soft gpu paint");
+        memset(cpu_mask, 0, (size_t)W * (size_t)H);
+        memset(gpu_mask, 0, (size_t)W * (size_t)H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (fb_cpu[y * W + x] != fb_base[y * W + x]) cpu_mask[y * W + x] = 1;
+            }
+        }
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_SOFT, W, H, gpu_mask, &n_sw);
+        uint32_t covered = 0;
+        for (int i = 0; i < W * H; i++) {
+            CHECK(cpu_mask[i] == gpu_mask[i], "c20 translucent cpu/gpu coverage parity");
+            if (cpu_mask[i]) covered++;
+        }
+        CHECK(n_sw > 0 && covered > 0, "c20 translucent radial emitted");
+        int px = (rsq.y + 4) * W + (rsq.x + rsq.w - 4);
+        CHECK(fb_cpu[px] == sweep_test_blend(fb_base[px], TINT_SOFT),
+              "c20 translucent radial preserves opacity blend");
+    }
+
+    /* Fractional scale (1.5x), clipped non-square control parity at all permille steps. */
+    milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_scale(ctx, 98304u, 0);
+    milotic_tick(ctx, 200, 140, 3000000ULL);
+    memset(fb_base, 0, (size_t)W2 * (size_t)H2 * sizeof(uint32_t));
+    CHECK(milotic_paint_over(ctx, fb_base, W2, H2, W2) >= 1, "c20 1.5x baseline paint");
+    milotic_rect_t rrect, rclip;
+    CHECK(milotic_get_node_rect(ctx, id_rect, &rrect) == 1 &&
+          milotic_get_node_rect(ctx, id_clip, &rclip) == 1,
+          "c20 1.5x rects");
+    CHECK(rrect.w == 45 && rrect.h == 27 && rrect.w != rrect.h,
+          "c20 fractional scale non-square control");
+    CHECK(rrect.x + rrect.w > rclip.x + rclip.w, "c20 1.5x rect is clipped by ancestor");
+
+    uint32_t prev_covered = 0;
+    for (size_t idx = 0; idx < sizeof(pms) / sizeof(*pms); idx++) {
+        uint32_t pm = pms[idx];
+        if (pm == 0u) {
+            milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_RADIAL, 0);
+        } else {
+            milotic_set_node_sweep(ctx, id_rect, pm, MILOTIC_SWEEP_RADIAL, TINT_RECT);
+        }
+        milotic_tick(ctx, 200, 140, 3100000ULL + (uint64_t)idx);
+        memset(fb_cpu, 0, (size_t)W2 * (size_t)H2 * sizeof(uint32_t));
+        memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+        CHECK(milotic_paint_over(ctx, fb_cpu, W2, H2, W2) >= 1, "c20 1.5x cpu radial paint");
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W2, H2, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 1.5x gpu radial paint");
+        memset(cpu_mask, 0, (size_t)W2 * (size_t)H2);
+        memset(gpu_mask, 0, (size_t)W2 * (size_t)H2);
+        for (int y = 0; y < H2; y++) {
+            for (int x = 0; x < W2; x++) {
+                if (fb_cpu[y * W2 + x] != fb_base[y * W2 + x]) cpu_mask[y * W2 + x] = 1;
+            }
+        }
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_RECT, W2, H2, gpu_mask, &n_sw);
+        uint32_t covered = 0;
+        for (int y = 0; y < H2; y++) {
+            for (int x = 0; x < W2; x++) {
+                int i = y * W2 + x;
+                CHECK(cpu_mask[i] == gpu_mask[i], "c20 clipped fractional cpu/gpu parity");
+                if (gpu_mask[i]) {
+                    CHECK(x >= rclip.x && x < rclip.x + rclip.w && y >= rclip.y && y < rclip.y + rclip.h,
+                          "c20 clipped radial never escapes clip rect");
+                    covered++;
+                }
+            }
+        }
+        if (pm == 0u) {
+            CHECK(n_sw == 0 && covered == 0, "c20 clipped radial 0 empty");
+        } else {
+            CHECK(n_sw > 0 && covered > 0, "c20 clipped radial emitted");
+            CHECK(covered >= prev_covered, "c20 clipped radial coverage grows monotonically");
+            prev_covered = covered;
+        }
+        if (pm == 1000u) {
+            int vx0 = rrect.x > rclip.x ? rrect.x : rclip.x;
+            int vy0 = rrect.y > rclip.y ? rrect.y : rclip.y;
+            int vx1 = (rrect.x + rrect.w) < (rclip.x + rclip.w) ? (rrect.x + rrect.w) : (rclip.x + rclip.w);
+            int vy1 = (rrect.y + rrect.h) < (rclip.y + rclip.h) ? (rrect.y + rrect.h) : (rclip.y + rclip.h);
+            uint32_t visible_area = (vx1 > vx0 && vy1 > vy0) ? (uint32_t)((vx1 - vx0) * (vy1 - vy0)) : 0u;
+            CHECK(visible_area > 0, "c20 clipped control has visible area");
+            CHECK(covered == visible_area, "c20 clipped radial 1000 covers only visible rect");
+            CHECK(covered < (uint32_t)(rrect.w * rrect.h), "c20 clipped radial 1000 respects clip");
+        }
+    }
+
+    /* Existing vertical mode retained on both backends. */
+    milotic_set_scale(ctx, MILOTIC_SCALE_1X, 0);
+    milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_RADIAL, 0);
+    milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_RADIAL, 0);
+    milotic_tick(ctx, 200, 140, 4000000ULL);
+    CHECK(milotic_paint_over(ctx, fb_base, W, H, W) >= 1, "c20 vertical baseline paint");
+    milotic_set_node_sweep(ctx, id_sq, 500, MILOTIC_SWEEP_VERTICAL, TINT_VERT);
+    milotic_tick(ctx, 200, 140, 4100000ULL);
+    memset(fb_cpu, 0, (size_t)W * (size_t)H * sizeof(uint32_t));
+    memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+    CHECK(milotic_paint_over(ctx, fb_cpu, W, H, W) >= 1, "c20 vertical cpu paint");
+    {
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W, H, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 vertical gpu paint");
+        memset(gpu_mask, 0, (size_t)W * (size_t)H);
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_VERT, W, H, gpu_mask, &n_sw);
+        uint32_t covered = 0;
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (gpu_mask[y * W + x]) covered++;
+            }
+        }
+        uint32_t half = (uint32_t)(rsq.h * 500 / 1000);
+        CHECK(n_sw > 0 && covered == half * (uint32_t)rsq.w, "c20 vertical gpu quad coverage retained");
+        CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 16)] == TINT_VERT,
+              "c20 vertical cpu darkens top half");
+        CHECK(fb_cpu[(rsq.y + 26) * W + (rsq.x + 16)] == 0xFFFFFFFFu,
+              "c20 vertical cpu leaves bottom half clear");
+    }
+
+    free(quads);
+    free(gpu_mask);
+    free(cpu_mask);
+    free(fb_cpu);
+    free(fb_base);
+    free(arena);
+    report_suite("C24. SWEEP_RADIAL CPU/GPU Parity (Coalesced Spans, Opacity, Clip, Fractional Scale & Vertical Mode)");
+}
+
+static void test_pointer_disposition(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    const char *css = "window { padding: 0; } overlay { width: 200pt; height: 100pt; overflow: clip; }"
+        "button { width: 80pt; height: 28pt; } #art { width: 200pt; height: 100pt; pointer-events: none; }"
+        "#shield { width: 35pt; height: 100pt; pointer-events: block; }"
+        "scroll { width: 70pt; height: 70pt; } #tall { height: 300pt; shrink: 0; }";
+    const char *doc = "<window><overlay><box/><button x=\"12\" y=\"15\" on-click=\"once\"/>"
+        "<scroll id=\"sc\" x=\"90\" y=\"12\"><box id=\"tall\"/></scroll>"
+        "<box id=\"shield\" x=\"150\" y=\"20\"/><box id=\"art\" x=\"0\" y=\"0\"><button/></box></overlay></window>";
+    CHECK(ctx && milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK && milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK,
+          "pointer fixture");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_tick(ctx, 240, 150, 1000000);
+    milotic_pointer_move(ctx, 23, 23);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED, "hover through subtree");
+    milotic_pointer_button(ctx, 23, 23, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED && milotic_has_pointer_capture(ctx), "press captured");
+    milotic_pointer_button(ctx, 23, 23, 1, 0);
+    milotic_event_t ev;
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED && !milotic_has_pointer_capture(ctx) &&
+          milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_CLICK && ev.handler_len == 4 &&
+          !memcmp(ev.handler_ptr, "once", 4) && !milotic_poll_event(ctx, &ev), "exactly one activation");
+    milotic_pointer_button(ctx, 23, 23, 1, 1);
+    milotic_pointer_button(ctx, 245, 155, 1, 0);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED && !milotic_has_pointer_capture(ctx) &&
+          !milotic_poll_event(ctx, &ev), "outside release consumed without click");
+    CHECK(milotic_scroll(ctx, 106, 34, 0, 120) && milotic_get_scroll_y(ctx, milotic_find(ctx, "sc", 0)) > 0 &&
+          milotic_pointer_disposition(ctx) == MILOTIC_POINTER_HANDLED, "wheel through decoration");
+    milotic_scroll(ctx, 155, 35, 0, 120);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "shield covers scrollbar");
+    milotic_pointer_button(ctx, 155, 35, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED && !milotic_has_pointer_capture(ctx), "blocked press");
+    milotic_pointer_button(ctx, 155, 35, 1, 0);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "blocked release");
+    milotic_pointer_move(ctx, 165, 110);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_IGNORED, "clipped shield does not block");
+    milotic_pointer_button(ctx, 40, 80, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_IGNORED, "host receives unclaimed press");
+    milotic_dialog_open(ctx, "Modal", "Test", "OK", "Cancel", 0);
+    milotic_scroll(ctx, 23, 23, 0, 120);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "modal blocks wheel");
+    milotic_pointer_button(ctx, 1, 1, 1, 1);
+    CHECK(milotic_pointer_disposition(ctx) == MILOTIC_POINTER_BLOCKED, "modal dismissal does not fall through");
+    free(arena);
+    report_suite("C28. Embedded pointer disposition, capture and stacking");
+}
+
+static void test_anchors(const unsigned char *fonts, size_t flen) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    CHECK(ctx, "anchor context");
+    if (fonts) CHECK(milotic_load_fonts_glyf(ctx, fonts, flen) == MILOTIC_OK, "anchor fonts");
+    const char *css = "window { padding: 0; } overlay { width: 200pt; height: 150pt; overflow: clip; }"
+        "label { width: 60pt; text-overflow: wrap; pointer-events: none; }";
+    const char *doc = "<window><overlay><button id=\"back\" on-click=\"hit_center\"/>"
+        "<label id=\"tip\" x=\"7\" y=\"9\">A</label></overlay></window>";
+    CHECK(milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK && milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK, "anchor fixture");
+    int tip = milotic_find(ctx, "tip", 0), back = milotic_find(ctx, "back", 0);
+    milotic_overlay_anchor_t a = {{100,120,0,0}, 5, MILOTIC_PLACE_TOP, MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP, 2};
+    CHECK(milotic_set_node_anchor(ctx, back, &a) == MILOTIC_ERR_INVALID_ARG, "base is not an annotation");
+    CHECK(milotic_try_set_node_badge(ctx, tip, "x", 1), "share arena with badge");
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK, "attach point");
+    CHECK(milotic_try_set_node_badge(ctx, tip, NULL, 0), "compact anchor over freed badge");
+    milotic_tick(ctx, 200, 150, 1);
+    milotic_rect_t r;
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.x == 70 && r.y + r.h == 115, "above measured point");
+    int h = r.h;
+    CHECK(milotic_set_text(ctx, tip, "a long label that wraps", 0) == MILOTIC_OK, "change annotation");
+    milotic_tick(ctx, 200, 150, 2);
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.y + r.h == 115 && (!fonts || r.h > h), "same-frame rewrap");
+    a.rect = (milotic_rect_t){0,1,10,4};
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK && milotic_get_node_rect(ctx, tip, &r) &&
+          r.x == 15 && r.y == 2, "rect chooses right-start to minimize overflow");
+    a.rect = (milotic_rect_t){0,1,0,0};
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK && milotic_get_node_rect(ctx, tip, &r) &&
+          r.x == 2 && r.y == 6, "point flips and clamps at top left");
+    a.rect = (milotic_rect_t){199,149,0,0};
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK && milotic_get_node_rect(ctx, tip, &r) &&
+          r.x + r.w == 198 && r.y + r.h == 144, "bottom right");
+    CHECK(click_hits_center(ctx, 165, 140), "annotation does not intercept clicks");
+    milotic_set_scale(ctx, MILOTIC_SCALE_2X, 0);
+    milotic_tick(ctx, 200, 150, 3);
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.x+r.w == 396 && r.y+r.h == 288, "logical anchor after scale");
+    CHECK(milotic_try_set_node_sweep(ctx, tip, 250, MILOTIC_SWEEP_RADIAL, 0), "add sweep alongside anchor");
+    CHECK(milotic_set_node_anchor(ctx, tip, NULL) == MILOTIC_OK, "detach anchor");
+    CHECK(milotic_try_set_node_sweep(ctx, tip, 0, 0, 0), "compacted sweep remains reachable");
+    milotic_tick(ctx, 200, 150, 4);
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.x == 14 && r.y == 18, "restore original absolute offsets");
+    free(arena);
+    report_suite("C29. Measured viewport anchors");
+}
+
+static void test_retained_layer(void) {
+    enum { W = 160, H = 96, S = W + 1 };
+    const char *css = "window { background: none; padding: 0; } overlay { width: 160pt; height: 96pt; overflow: clip; }"
+        "#low { width: 48pt; height: 32pt; background: #cc443380; }"
+        "#top { width: 40pt; height: 36pt; background: #2266dd80; }";
+    const char *doc = "<window><overlay><box/><box id=\"low\" x=\"15\" y=\"20\"/><box id=\"top\" x=\"35\" y=\"26\"/></overlay></window>";
+    uint32_t layer[S*H], direct[W*H], scene[W*H];
+    memset(layer, 0x55, sizeof layer);
+    size_t size = milotic_footprint(NULL);
+    void *arenas[] = {malloc(size), malloc(size)};
+    milotic_ctx_t *ui[2];
+    for (int i = 0; i < 2; ++i) {
+        ui[i] = milotic_init(arenas[i], size, NULL);
+        CHECK(ui[i] && !milotic_load_css(ui[i], css, 0, NULL) && !milotic_load_uiml(ui[i], doc, 0, NULL), "layer scene");
+    }
+    milotic_rect_t region;
+    for (int frame = 0; frame < 8; ++frame) {
+        for (int i = 0; i < 2; ++i) {
+            int id = milotic_find(ui[i], "top", 0);
+            if (frame == 2) CHECK(milotic_set_node_pos(ui[i], id, -9, 10), "clip moved layer");
+            if (frame == 4) CHECK(!milotic_add_class(ui[i], id, "hidden", 0), "hide layer");
+            if (frame == 6) CHECK(!milotic_remove_class(ui[i], id, "hidden", 0) && milotic_set_node_size(ui[i], id, 85, 24), "resize layer");
+            milotic_tick(ui[i], W, H, 1000 + frame);
+        }
+        int work = milotic_paint_layer(ui[0], layer, W, H, S, &region);
+        if (frame & 1) CHECK(!work && !region.w && !region.h, "background-only frame performs no raster work");
+        else CHECK(work > 0 && region.w && region.h, "mutation generates upload damage");
+        if (frame == 2) CHECK(region.x == 0 && region.w < W && region.h < H, "clipped partial upload");
+        if (!frame) CHECK(layer[0] == 0 && layer[23*S+18] == 0x80cc4433u, "transparent clear and straight alpha");
+        for (int y = 0; y < H; ++y) CHECK(layer[y*S+W] == 0x55555555, "preserve stride padding");
+        for (int j = 0; j < W*H; ++j) scene[j] = direct[j] = frame & 1 ? 0xffffffffu : 0xff000000u;
+        CHECK(milotic_composite_layer(ui[0], scene, W, H, W) && milotic_paint_over(ui[1], direct, W, H, W), "composite scene");
+        for (int j = 0; j < W*H; ++j) for (int shift = 0; shift < 32; shift += 8) {
+            int a = (scene[j] >> shift) & 255, b = (direct[j] >> shift) & 255;
+            CHECK(abs(a-b) <= 2, "retained and direct within 8-bit compositing rounding");
+        }
+    }
+    CHECK(milotic_paint_layer(ui[0], layer, W-1, H, S, &region) == 1 && region.w == W-1, "resize invalidates layer");
+    CHECK(!milotic_append_css(ui[0], "#low { backdrop-blur: 2pt; }", 0, NULL), "add backdrop");
+    milotic_tick(ui[0], W, H, 5000);
+    CHECK(milotic_paint_layer(ui[0], layer, W, H, S, &region) == -2, "backdrop requires direct paint");
+    free(arenas[0]); free(arenas[1]);
+    report_suite("C30. Retained transparent UI over alternating scenes");
+}
+
+static void test_range_pair(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    const char *css = "window { padding: 0; } range-2d { width: 116pt; height: 116pt; skin: 1; thumb-skin: 2; }";
+    const char *doc = "<window><range-2d id=\"pad\" bind-x=\"pan\" bind-y=\"level\" min-x=\"-10\" max-x=\"10\" step-x=\"2\" "
+        "min-y=\"-50\" max-y=\"50\" step-y=\"5\" on-change=\"move\"/></window>";
+    CHECK(ctx && !milotic_load_css(ctx, css, 0, NULL), "range CSS");
+    CHECK(milotic_load_uiml(ctx, "<range-2d step-x=\"0\"/>", 0, NULL) == MILOTIC_ERR_INVALID_ARG, "invalid step");
+    CHECK(milotic_load_uiml(ctx, "<range-2d bind-x=\"a\" bind-y=\"a\"/>", 0, NULL) == MILOTIC_ERR_INVALID_ARG, "distinct axes");
+    CHECK(!milotic_load_uiml(ctx, doc, 0, NULL), "range tree");
+    uint32_t tex[] = {0xff334455, 0xff00ee00};
+    milotic_atlas_slot_t atlas = {tex, 2, 1, 2, MILOTIC_ATLAS_FMT_ARGB8};
+    milotic_skin_frame_t skins[] = {{.mode=1, .sw=1, .sh=1}, {.mode=1, .sx=1, .sw=1, .sh=1}};
+    milotic_set_atlases(ctx, &atlas, 1);
+    milotic_set_skins(ctx, skins, 2);
+    milotic_set_scale(ctx, 98304, 0);
+    milotic_tick(ctx, 160, 160, 1000);
+    int id = milotic_find(ctx, "pad", 0);
+    milotic_axis_t x, y;
+    CHECK(milotic_a11y_get_role(ctx, id) == MILOTIC_A11Y_ROLE_RANGE_2D && !milotic_get_axis(ctx, id, 0, &x) &&
+          !milotic_get_axis(ctx, id, 1, &y) && x.minimum == -10 && x.step == 2 && y.maximum == 50 && y.step == 5, "range semantics");
+    milotic_event_t ev;
+    CHECK(!milotic_set_pair(ctx, id, 32, -73) && !milotic_poll_event(ctx, &ev), "programmatic clamp, no event");
+    uint32_t pixels[240*240];
+    CHECK(milotic_paint(ctx, pixels, 240, 240, 240) && pixels[10*240+162] == tex[1] && pixels[80*240+80] == tex[0], "scaled marker at top right");
+    CHECK(milotic_pointer_button(ctx, 8, 108, 1, 1) == MILOTIC_EVENT_CHANGE && milotic_has_pointer_capture(ctx), "bottom left press");
+    CHECK(milotic_pointer_move(ctx, 230, -20) == MILOTIC_EVENT_CHANGE, "drag past both bounds");
+    milotic_pointer_button(ctx, 230, -20, 1, 0);
+    CHECK(!milotic_has_pointer_capture(ctx) && milotic_poll_event(ctx, &ev) && ev.value == -10 && (int32_t)ev.aux == 50, "first pair snapshot");
+    milotic_value_t val;
+    CHECK(!milotic_event_get(ctx, "y", 0, &val) && val.number == 50, "structured Y");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.value == 10 && (int32_t)ev.aux == -50 && !milotic_poll_event(ctx, &ev), "one coherent event per move");
+    CHECK(!milotic_state_get(ctx, "pan", 0, &val) && val.number == 10 && !milotic_state_get(ctx, "level", 0, &val) && val.number == -50, "two-way pair");
+    CHECK(milotic_focus(ctx, id) && milotic_key(ctx, 80, 0, 0, 1) == MILOTIC_EVENT_CHANGE && milotic_key(ctx, 81, 0, 0, 1) == MILOTIC_EVENT_CHANGE, "arrow keys");
+    CHECK(milotic_adjust_axis(ctx, id, 1, 2) == MILOTIC_EVENT_CHANGE && !milotic_get_axis(ctx, id, 1, &y) && y.value == -35 &&
+          !milotic_get_axis(ctx, id, 0, &x) && x.value == 8, "assistive steps");
+    val.number = 19;
+    CHECK(!milotic_state_set(ctx, "level", 0, &val) && !milotic_get_axis(ctx, id, 1, &y) && y.value == 20, "bound Y snaps");
+    CHECK(!milotic_set_disabled(ctx, id, 1) && !milotic_adjust_axis(ctx, id, 0, -1) && !milotic_pointer_button(ctx, 8, 8, 1, 1)
+          && !milotic_has_pointer_capture(ctx), "disabled pad");
+    free(arena);
+    report_suite("C31. Two-axis range, capture, bindings, skin and assistive actions");
+}
+
+static void test_row_template(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size), *scratch = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL), *tpl = milotic_init(scratch, size, NULL);
+    const char *source = "<button id=\"action\" class=\"tool\" bind-disabled=\"locked\" on-click=\"run\">"
+        "<icon bind-name=\"glyph\"/><label id=\"caption\" bind-text=\"title\" on-unmount=\"removed\"/></button>";
+    CHECK(ctx && tpl && !milotic_load_uiml(tpl, source, 0, NULL) &&
+          !milotic_load_uiml(ctx, "<window><nav id=\"bar\"/></window>", 0, NULL), "compile toolbar");
+    CHECK(!milotic_load_css(ctx, "nav { direction: row; height: 40pt; } .tool { width: 80pt; height: 32pt; }", 0, NULL), "toolbar CSS");
+    int bar = milotic_find(ctx, "bar", 0);
+    milotic_row_field_t a[] = {{"title", 5, {.kind=MILOTIC_STRING,.text="Save",.len=4}},
+        {"glyph", 5, {.kind=MILOTIC_STRING,.text="save",.len=4}}, {"locked", 6, {.kind=MILOTIC_BOOL}}};
+    milotic_row_field_t b[3];
+    memcpy(b, a, sizeof a);
+    b[0].value.text = "Load";
+    b[2].value.number = 1;
+    milotic_row_t items[] = {{17,3,a}, {91,3,b}};
+    milotic_diagnostic_t diag;
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 2, &diag), "instantiate rows");
+    milotic_tick(ctx, 300, 100, 1000);
+    int save = milotic_find_row(ctx, bar, 17, "action", 0), load = milotic_find_row(ctx, bar, 91, NULL, 0);
+    CHECK(save >= 0 && load >= 0 && save != load && milotic_find(ctx, "action", 0) < 0, "scoped identities");
+    uint64_t handle = milotic_node_handle(ctx, save);
+    CHECK(milotic_focus(ctx, save) && !milotic_focus(ctx, load), "disabled binding and focus");
+    items[0].key = 91;
+    CHECK(milotic_reconcile(ctx, bar, tpl, items, 2, &diag) == MILOTIC_ERR_DUPLICATE_KEY && diag.byte_off == 1, "duplicate key rejected");
+    items[0] = (milotic_row_t){91,2,b}; items[1] = (milotic_row_t){17,3,a};
+    CHECK(milotic_reconcile(ctx, bar, tpl, items, 2, &diag) == MILOTIC_ERR_ROW_BINDING && diag.byte_off == 0, "missing binding");
+    items[0].count = 3;
+    b[0].value.text = "Reload"; b[0].value.len = 6;
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 2, &diag), "reorder and grow label");
+    milotic_tick(ctx, 300, 100, 2000);
+    milotic_rect_t left, right;
+    CHECK(milotic_get_node_rect(ctx, load, &left) && milotic_get_node_rect(ctx, save, &right) && right.x > left.x &&
+          milotic_resolve_handle(ctx, handle) == save, "reordered stable nodes");
+    uint32_t len;
+    const char *text = milotic_get_text(ctx, milotic_find_row(ctx, bar, 91, "caption", 0), &len);
+    CHECK(text && len == 6 && !memcmp(text, "Reload", 6), "row-local signal update");
+    milotic_event_t ev;
+    milotic_value_t key;
+    milotic_key(ctx, 40, 0, 0, 1);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_CLICK && ev.node_id == save &&
+          !milotic_event_get(ctx, "item_key", 0, &key) && key.number == 17, "focused action follows key");
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 1, NULL) && milotic_resolve_handle(ctx, handle) == -1,
+          "removed key expires");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_UNMOUNT &&
+          !milotic_event_get(ctx, "item_key", 0, &key) && key.number == 17, "unmount retains key without target");
+    for (int i = 0; i < 2000; ++i) {
+        items[1].key = 100 + i;
+        CHECK(!milotic_reconcile(ctx, bar, tpl, items, 2, NULL), "slot reuse remains bounded");
+        while (milotic_poll_event(ctx, &ev)) {}
+    }
+    CHECK(!milotic_reconcile(ctx, bar, tpl, NULL, 0, NULL) && milotic_find_row(ctx, bar, 91, NULL, 0) < 0, "empty model");
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 1, NULL), "mount after empty");
+    int root = milotic_find_row(ctx, bar, 91, NULL, 0);
+    CHECK(!milotic_clear_children(ctx, root), "remove scoped descendants externally");
+    int other = milotic_add_node(ctx, 0, MILOTIC_TAG_LABEL);
+    CHECK(other >= 0 && milotic_reconcile(ctx, bar, tpl, items, 1, NULL) == MILOTIC_ERR_INVALID_ARG &&
+          milotic_find_row(ctx, bar, 91, "caption", 0) == -1, "never rebind recycled descendant indices");
+    free(scratch); free(arena);
+    report_suite("C32. Keyed template reconciliation and action identity");
+}
+
+static void test_translation(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    const char *css = "window { background: #242424; padding: 0; } overlay { width: 160pt; height: 100pt; padding: 3pt; overflow: clip; }"
+        "#panel { width: 55pt; height: 27pt; background: #223355; shadow: 2pt 3pt 4pt #00000088; }"
+        "#peer { width: 40pt; height: 30pt; background: #884411; }"
+        "button { width: 31pt; height: 21pt; background: #3366aa; }";
+    const char *doc = "<window><overlay><box/><box id=\"peer\" x=\"17\" y=\"14\"/>"
+        "<box id=\"panel\" x=\"11\" y=\"11\"><button id=\"hit\" on-click=\"hit_center\"/></box></overlay></window>";
+    CHECK(ctx && milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK && milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK,
+          "translation fixture");
+    milotic_set_scale(ctx, 98304, 0);
+    milotic_tick(ctx, 160, 100, 1000000);
+    int panel = milotic_find(ctx, "panel", 0), hit = milotic_find(ctx, "hit", 0);
+    uint32_t fb[240*150] = {0}, ref[240*150] = {0}, full;
+    CHECK(milotic_paint(ctx, fb, 240, 150, 240), "initial float frame");
+    const int pos[][2] = {{-9,14}, {120,80}, {76,32}};
+    for (size_t i = 0; i < sizeof pos / sizeof *pos; i++) {
+        int x = pos[i][0], y = pos[i][1];
+        CHECK(milotic_set_node_pos(ctx, panel, x, y), "translate");
+        milotic_rect_t child;
+        CHECK(milotic_get_node_rect(ctx, hit, &child) && child.x == (3*(x+3) + (x < -3 ? -1 : 1))/2, "child moves before tick");
+        milotic_tick(ctx, 160, 100, 2000000+i);
+        CHECK(milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "local old/new damage");
+        CHECK(milotic_paint(ctx, fb, 240, 150, 240) && milotic_paint(ctx, ref, 240, 150, 240), "incremental and full paint");
+        CHECK(!memcmp(fb, ref, sizeof fb), "fractional translation matches full paint");
+        CHECK(milotic_set_node_pos(ctx, panel, x, y) && !milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "same position idle");
+    }
+    CHECK(!click_hits_center(ctx, 25, 24) && click_hits_center(ctx, 90, 45), "only translated button responds");
+    free(arena);
+    report_suite("C27. Fractional floating subtree translation");
+}
+
+static void test_large_vertical_scroll(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size), *tarena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    milotic_ctx_t *tpl = milotic_init(tarena, size, NULL);
+    const char *css =
+        "window { background: #ffffff; padding: 0; }"
+        "#sv { width: 200pt; height: 400pt; padding: 0; background: #ffffff; }"
+        "#top { width: 180pt; height: 10000000pt; }"
+        "#rows { width: 180pt; padding: 0; gap: 0; }"
+        ".row { width: 180pt; height: 40pt; background: #224488; }"
+        "#bot { width: 180pt; height: 1999920pt; }"
+        "#ord { width: 200pt; height: 200pt; padding: 0; }"
+        "#ord-body { width: 180pt; height: 2000pt; }";
+    const char *doc =
+        "<window><scroll-view id=\"sv\"><box id=\"top\"/><box id=\"rows\"/><box id=\"bot\"/></scroll-view></window>";
+    const char *row_uiml = "<button id=\"btn\" class=\"row\" bind-text=\"label\" on-click=\"pick\"/>";
+    CHECK(ctx && tpl &&
+          milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK &&
+          milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK &&
+          milotic_load_uiml(tpl, row_uiml, 0, NULL) == MILOTIC_OK,
+          "large scroll fixture");
+
+    int sv = milotic_find(ctx, "sv", 0);
+    int rows_box = milotic_find(ctx, "rows", 0);
+    milotic_row_field_t f0 = { "label", 5, { .kind = MILOTIC_STRING, .text = "Row A", .len = 5 } };
+    milotic_row_field_t f1 = { "label", 5, { .kind = MILOTIC_STRING, .text = "Row B", .len = 5 } };
+    milotic_row_t rows[2] = { { 101, 1, &f0 }, { 102, 1, &f1 } };
+    milotic_diagnostic_t diag = {0};
+    CHECK(milotic_reconcile(ctx, rows_box, tpl, rows, 2, &diag) == MILOTIC_OK, "reconcile rows inside large scroll-view");
+
+    uint64_t now = 1000000000ULL;
+    milotic_tick(ctx, 200, 400, now);
+    const int32_t max_s = 12000000 - 400; /* 11,999,600 > 0x7FFFFF (8,388,607) */
+
+    /* 1. Programmatic scroll_to past 8M pt and #19 row visibility */
+    milotic_scroll_to(ctx, sv, 10000000);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "scroll_to 10M pt");
+    int btn0 = milotic_find_row(ctx, rows_box, 101, "btn", 3);
+    milotic_rect_t r0 = {0};
+    CHECK(btn0 >= 0 && milotic_get_node_rect(ctx, btn0, &r0) && r0.y == 0 && r0.h == 40,
+          "reconciled row at 10M pt positioned at viewport top");
+
+    /* 2. Wheel scroll at 10M pt with reduce_motion = 1 */
+    milotic_set_reduce_motion(ctx, 1);
+    CHECK(milotic_scroll(ctx, 100, 200, 0, 120) == 1, "wheel down reduce_motion at 10M");
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000048, "wheel down +48pt at 10M");
+    CHECK(milotic_scroll(ctx, 100, 200, 0, -120) == 1, "wheel up reduce_motion at 10M");
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "wheel up -48pt back to 10M");
+
+    /* 3. Smooth wheel scroll at 10M pt with reduce_motion = 0 */
+    milotic_set_reduce_motion(ctx, 0);
+    CHECK(milotic_scroll(ctx, 100, 200, 0, 120) == 1, "smooth wheel down at 10M");
+    for (int i = 0; i < 40; i++) milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000048, "smooth wheel down settles at 10,000,048");
+    CHECK(milotic_scroll(ctx, 100, 200, 0, -120) == 1, "smooth wheel up at 10M");
+    for (int i = 0; i < 40; i++) milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "smooth wheel up settles at 10,000,000");
+
+    /* 4. Reconcile reorder while scrolled at 10M pt preserves scroll_y and routes item_key */
+    milotic_row_t swapped[2] = { rows[1], rows[0] };
+    CHECK(milotic_reconcile(ctx, rows_box, tpl, swapped, 2, &diag) == MILOTIC_OK, "reconcile swap at 10M");
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "reconcile preserves 10M scroll_y");
+    milotic_pointer_button(ctx, 50, 15, 1, 1);
+    milotic_pointer_button(ctx, 50, 15, 1, 0);
+    int saw_key = 0;
+    milotic_event_t ev;
+    while (milotic_poll_event(ctx, &ev)) {
+        milotic_value_t key = {0};
+        if (ev.kind == MILOTIC_EVENT_CLICK &&
+            milotic_event_get(ctx, "item_key", 8, &key) == MILOTIC_OK && key.number == 102) {
+            saw_key = 1;
+        }
+    }
+    CHECK(saw_key == 1, "click on reconciled row at 10M pt reports swapped item_key");
+
+    /* 5. Bottom clamp and scrollbar thumb rendering at >8M pt */
+    milotic_scroll_to(ctx, sv, -1);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s, "scroll_to(-1) reaches 11,999,600");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_scroll(ctx, 100, 200, 0, 120);
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s, "wheel down at bottom stays clamped");
+    milotic_scroll(ctx, 100, 200, 0, -120);
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s - 48, "wheel up from bottom moves -48pt");
+
+    /* Verify rendered scrollbar thumb is at bottom (not snapped to top) when scrolled to bottom */
+    milotic_scroll_to(ctx, sv, max_s);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    uint32_t *fb = (uint32_t *)calloc(200 * 400, sizeof(uint32_t));
+    CHECK(fb && milotic_paint(ctx, fb, 200, 400, 200), "paint large scroll at bottom");
+    /* Scrollbar sits at x in [191..196]; top track y=10 should be white, bottom track y=385 should be darkened */
+    CHECK(fb[10 * 200 + 194] == 0xFFFFFFFFu && fb[385 * 200 + 194] != 0xFFFFFFFFu,
+          "scrollbar thumb rendered at bottom of track (no Q8 wrap to top)");
+
+    /* 6. Scrollbar track click & drag from top -> mid -> bottom -> top */
+    milotic_scroll_to(ctx, sv, 0);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    milotic_pointer_button(ctx, 194, 200, 1, 1); /* track click near center */
+    int32_t mid_y = milotic_get_scroll_y(ctx, sv);
+    CHECK(mid_y > 5000000 && mid_y < 7000000, "scrollbar track click jumps near midpoint (~6M pt)");
+    milotic_pointer_move(ctx, 194, 396); /* drag to bottom */
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s, "scrollbar drag reaches exact max_s (no Q8 overflow/wrap)");
+    milotic_pointer_move(ctx, 194, 4); /* drag to top */
+    CHECK(milotic_get_scroll_y(ctx, sv) == 0, "scrollbar drag returns to 0");
+    milotic_pointer_button(ctx, 194, 4, 1, 0);
+
+    /* 7. Ordinary scroll-view (<= 8M pt) preserves normal smooth scroll & drag */
+    const char *ord_doc = "<window><scroll-view id=\"ord\"><box id=\"ord-body\"/></scroll-view></window>";
+    CHECK(milotic_load_uiml(ctx, ord_doc, 0, NULL) == MILOTIC_OK, "load ordinary scroll-view");
+    int ord = milotic_find(ctx, "ord", 0);
+    milotic_set_reduce_motion(ctx, 0);
+    milotic_tick(ctx, 200, 200, now += 16000000ULL);
+    CHECK(milotic_scroll(ctx, 100, 100, 0, 120) == 1, "ordinary wheel scroll");
+    for (int i = 0; i < 40; i++) milotic_tick(ctx, 200, 200, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, ord) == 48, "ordinary smooth scroll settles at 48pt");
+    milotic_pointer_button(ctx, 194, 195, 1, 1);
+    CHECK(milotic_get_scroll_y(ctx, ord) == 1800, "ordinary scrollbar track click reaches bottom");
+    milotic_pointer_button(ctx, 194, 195, 1, 0);
+
+    free(fb);
+    free(tpl);
+    free(arena);
+    report_suite("C33. Large vertical scroll (>8M pt) thumb/drag/wheel & #19 compatibility");
+}
+
+static void test_accessible_roles(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    CHECK(ctx && milotic_load_uiml(ctx, "<window><canvas id=\"plot\" role=\"graph\"/></window>", 0, NULL) == MILOTIC_OK,
+          "load role override");
+    int plot = milotic_find(ctx, "plot", 0);
+    CHECK(milotic_a11y_get_role(ctx, plot) == MILOTIC_A11Y_ROLE_GRAPH, "explicit graph role");
+    CHECK(milotic_clear_children(ctx, 0) == MILOTIC_OK, "remove plot");
+    CHECK(milotic_a11y_get_role(ctx, plot) == MILOTIC_A11Y_ROLE_NONE, "removed role");
+    CHECK(milotic_add_node(ctx, 0, MILOTIC_TAG_CANVAS) == plot, "recycle plot slot");
+    CHECK(milotic_a11y_get_role(ctx, plot) == MILOTIC_A11Y_ROLE_CANVAS, "override cleared");
+    free(arena);
+    report_suite("C26. Accessible canvas roles");
+}
+
+#include "decorations.h"
+
+static void test_inspector(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    const char *doc = "<window><button id=\"save\" class=\"primary primary\" bind-disabled=\"busy\" on-click=\"save\">Save</button></window>";
+    const char *css = "#save { font-size: 16pt; } window > .primary { height: 40pt; } button:hover { color: #112233; }";
+    CHECK(ctx && !milotic_load_css(ctx, css, strlen(css), NULL) && !milotic_load_uiml(ctx, doc, strlen(doc), NULL), "inspector fixture");
+    milotic_set_scale(ctx, MILOTIC_SCALE_2X, 0);
+    milotic_tick(ctx, 240, 100, 0);
+    milotic_inspection_t s;
+    milotic_node_inspection_t n;
+    int id = milotic_find(ctx, "save", 4);
+    CHECK(milotic_inspect(ctx, &s) && s.live == 2 && s.rules == 3 && !s.pending, "document snapshot");
+    CHECK(milotic_inspect_node(ctx, id, &n) && n.parent == s.root && n.handle == milotic_node_handle(ctx,id), "tree links");
+    CHECK(n.classes_len == 7 && !memcmp(n.classes, "primary", 7) && n.pixels.h == 2 * n.points.h && n.ppem_q6 == 32 * 64, "classes and scaled typography");
+    int x = n.points.x + n.points.w/2, y = n.points.y + n.points.h/2;
+    CHECK(milotic_inspect_pick(ctx, x, y) == id && milotic_inspect_pick(ctx, -1, y) == -1, "logical picking");
+    uint32_t rules[2] = {99,99}, len;
+    CHECK(milotic_inspect_rules(ctx, id, rules, 1) == 2 && rules[0] == 1 && rules[1] == 99, "cascade order and bounded output");
+    const char *name = milotic_inspect_binding(ctx, id, 0, &len);
+    CHECK(name && len == 4 && !memcmp(name, "busy", 4) && !milotic_inspect_binding(ctx, id, 1, &len), "signal lookup");
+    milotic_pointer_move(ctx, x, y);
+    milotic_pointer_button(ctx, x, y, 1, 1);
+    milotic_pointer_button(ctx, x, y, 1, 0);
+    milotic_tick(ctx, 240, 100, 0);
+    CHECK(milotic_inspect_rules(ctx, id, NULL, 0) == 3 && milotic_inspect(ctx, &s) && s.pending, "live state and unconsumed input");
+    milotic_event_t event;
+    CHECK(milotic_poll_event(ctx, &event) && event.node_id == id, "inspection did not consume input");
+    milotic_clear_children(ctx, s.root);
+    CHECK(!milotic_inspect_node(ctx, id, &n) && milotic_inspect(ctx, &s) && s.live == 1, "no recycled nodes");
+    free(arena);
+    report_suite("Inspector: picking, cascade, signals, scale and event lifetime");
+}
+
+static void test_clusters(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    const char *doc = "<window><input id=\"field\"/></window>";
+    CHECK(ctx && !milotic_load_uiml(ctx, doc, strlen(doc), NULL), "cluster document");
+    int id = milotic_find(ctx, "field", 5);
+    CHECK(milotic_focus(ctx, id), "focus cluster field");
+    const char *samples[] = {"e\u0301", "\U0001F1EB\U0001F1F7", "\U0001F44D\U0001F3FE",
+                             "\U0001F469\u200D\U0001F4BB", "\u2764\uFE0F"};
+    for (size_t i = 0; i < sizeof samples / sizeof *samples; i++) {
+        char text[64];
+        snprintf(text, sizeof text, "a%sb", samples[i]);
+        CHECK(!milotic_set_text_value(ctx, id, text, strlen(text)), "seed cluster");
+        milotic_key(ctx, MILOTIC_HID_END, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_LEFT, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_LEFT, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_RIGHT, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1);
+        uint32_t len;
+        const char *out = milotic_get_text_value(ctx, id, &len);
+        CHECK(len == 2 && !memcmp(out, "ab", 2), "move and delete whole cluster");
+    }
+    free(arena);
+    report_suite("Editing clusters: accents, flags, skin tones, joined emoji and variation selectors");
+}
+
+static void test_live_css_replacement(void) {
+    milotic_limits_t limits = {.max_grid_tracks = 1};
+    size_t bytes = milotic_footprint(&limits);
+    void *arena = malloc(bytes);
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, &limits);
+    milotic_diagnostic_t diag;
+    const char *doc = "<window><input id=\"field\" class=\"card\"/><input type=\"checkbox\" id=\"flag\"/></window>";
+    const char *css_v1 = ".card { width: 120pt; } #field { height: 44pt; } #flag:checked { width: 64pt; height: 28pt; }";
+    const char *css_bad = "#field { width: 190pt; height: 70pt; } box + box {}";
+    const char *css_v2 = "#field { width: 185pt; height: 52pt; } #flag:checked { width: 92pt; height: 34pt; }";
+
+    CHECK(ctx != NULL, "live css ctx");
+    CHECK(milotic_load_uiml(ctx, doc, 0, &diag) == MILOTIC_OK, "live css uiml");
+    CHECK(milotic_load_css(ctx, css_v1, 0, &diag) == MILOTIC_OK, "live css initial load");
+
+    int32_t field = milotic_find(ctx, "field", 0);
+    int32_t flag = milotic_find(ctx, "flag", 0);
+    CHECK(field >= 0 && flag >= 0, "live css find nodes");
+    uint64_t field_handle = milotic_node_handle(ctx, field);
+    uint64_t flag_handle = milotic_node_handle(ctx, flag);
+    CHECK(field_handle != 0 && flag_handle != 0, "live css initial handles");
+    CHECK(milotic_set_text_value(ctx, field, "keep-me", 7) == MILOTIC_OK &&
+          milotic_set_checked(ctx, flag, 1) == MILOTIC_OK, "live css seed node state");
+    milotic_tick(ctx, 320, 200, 1000000000ULL);
+
+    milotic_rect_t field_v1, flag_v1, rect;
+    uint32_t field_rules[4] = {0}, flag_rules[4] = {0}, got_rules[4] = {0};
+    CHECK(milotic_get_node_rect(ctx, field, &field_v1) && field_v1.w == 120 && field_v1.h == 44 &&
+          milotic_get_node_rect(ctx, flag, &flag_v1) && flag_v1.w == 64 && flag_v1.h == 28,
+          "live css initial geometry");
+    CHECK(milotic_inspect_rules(ctx, field, field_rules, 4) == 2 &&
+          field_rules[0] == 0 && field_rules[1] == 1 &&
+          milotic_inspect_rules(ctx, flag, flag_rules, 4) == 1 && flag_rules[0] == 2,
+          "live css initial rule matches");
+
+    size_t needed = milotic_reload_css_bytes(ctx);
+    void *scratch = malloc(needed);
+    milotic_css_sources_t src = { css_v2, 0, css_bad, 0 };
+    CHECK(scratch && milotic_reload_css(ctx, &src, scratch, needed - 1, &diag) == MILOTIC_ERR_INVALID_ARG,
+          "reject undersized reload storage");
+    CHECK(milotic_reload_css(ctx, &src, scratch, needed, &diag) == MILOTIC_ERR_CSS_FORB_SEL &&
+          diag.error_code == MILOTIC_ERR_CSS_FORB_SEL, "live css reject invalid replacement");
+    src.app = "window { grid-columns: 40pt 1fr; }";
+    CHECK(milotic_reload_css(ctx, &src, scratch, needed, &diag) == MILOTIC_ERR_SIZE_LIMIT,
+          "reject partial grid track storage");
+    milotic_set_appearance(ctx, MILOTIC_THEME_DARK, 0, 0);
+    milotic_tick(ctx, 320, 200, 2000000000ULL);
+    CHECK(milotic_inspect_rules(ctx, field, got_rules, 4) == 2 &&
+          got_rules[0] == field_rules[0] && got_rules[1] == field_rules[1] &&
+          milotic_inspect_rules(ctx, flag, got_rules, 4) == 1 && got_rules[0] == flag_rules[0],
+          "failed css replacement preserves old matches after forced restyle");
+    CHECK(milotic_get_node_rect(ctx, field, &rect) && memcmp(&rect, &field_v1, sizeof rect) == 0 &&
+          milotic_get_node_rect(ctx, flag, &rect) && memcmp(&rect, &flag_v1, sizeof rect) == 0,
+          "failed css replacement preserves old geometry after forced restyle");
+
+    src.app = NULL;
+    CHECK(milotic_reload_css(ctx, &src, scratch, needed, &diag) == MILOTIC_OK, "live css valid replacement");
+    milotic_tick(ctx, 320, 200, 3000000000ULL);
+    uint32_t tlen = 0;
+    const char *txt = milotic_get_text_value(ctx, field, &tlen);
+    CHECK(milotic_find(ctx, "field", 0) == field && milotic_node_handle(ctx, field) == field_handle &&
+          milotic_find(ctx, "flag", 0) == flag && milotic_node_handle(ctx, flag) == flag_handle,
+          "successful css replacement keeps node handles");
+    CHECK(txt != NULL && tlen == 7 && memcmp(txt, "keep-me", 7) == 0 &&
+          milotic_get_checked(ctx, flag) == 1, "successful css replacement preserves live state");
+    CHECK(milotic_get_node_rect(ctx, field, &rect) && rect.w == 185 && rect.h == 52 &&
+          milotic_get_node_rect(ctx, flag, &rect) && rect.w == 92 && rect.h == 34,
+          "successful css replacement updates geometry");
+    CHECK(milotic_inspect_rules(ctx, field, got_rules, 4) == 1 && got_rules[0] == 0 &&
+          milotic_inspect_rules(ctx, flag, got_rules, 4) == 1 && got_rules[0] == 1,
+          "successful css replacement updates matches");
+
+    src.app = "window { display: none; background: #ffffff; }";
+    CHECK(!milotic_reload_css(ctx, &src, scratch, needed, &diag), "hide root on reload");
+    free(scratch);
+    milotic_tick(ctx, 320, 200, 4000000000ULL);
+    uint32_t *pixels = malloc(320 * 200 * sizeof(*pixels));
+    CHECK(pixels, "test framebuffer");
+    memset(pixels, 0xff, 320 * 200 * sizeof(*pixels));
+    milotic_paint(ctx, pixels, 320, 200, 320);
+    CHECK(!pixels[100 * 320 + 160], "hidden root clears previous frame");
+    free(pixels);
+    free(arena);
+    report_suite("Live CSS replacement: failed reload preserves sheet, valid reload updates geometry");
+}
+
 int main(int argc, char **argv) {
+    test_inspector();
+    test_clusters();
+    test_live_css_replacement();
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
     unsigned char *icons = (argc > 2) ? read_file_opt(argv[2], &ilen) : NULL;
 
+    if ((argc > 1 && !fonts) || (argc > 2 && !icons)) {
+        fprintf(stderr, "Unable to read requested GLYF or VPK fixture\n");
+        free(fonts);
+        free(icons);
+        return 1;
+    }
     test_lifecycle_and_diagnostics();
     test_host_policy_and_painting(fonts, flen, icons, ilen);
     test_interactions_dynamic_and_multi_instance();
@@ -2652,6 +3659,16 @@ int main(int argc, char **argv) {
     test_skinned_progress_clip_and_uv_scroll();
     test_overlay_floating_windows_and_sweeps();
     test_ime_bidi_a11y_drop_dialogs_popups();
+    test_radial_sweep_backend_parity();
+    test_decorations();
+    test_accessible_roles();
+    test_translation();
+    test_range_pair();
+    test_row_template();
+    test_large_vertical_scroll();
+    test_retained_layer();
+    test_pointer_disposition();
+    test_anchors(fonts, flen);
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();

@@ -56,6 +56,13 @@ export struct TexUploadDesc
 end
 const assert(sizeof(TexUploadDesc) == 40)
 
+export struct FrameProfile
+	ticks: u64
+	clock_hz: u64
+	draws: u32
+	vertices: u32
+end
+
 export struct BifrostSession
 	dev:           bt.Device
 	caps:          bt.Caps
@@ -267,6 +274,10 @@ region text
 	end
 
 	export function session_render(s: *BifrostSession, d: *const RenderDesc): i32
+		return session_render_profile(s, d, nil)
+	end
+
+	export function session_render_profile(s: *BifrostSession, d: *const RenderDesc, profile: *FrameProfile): i32
 		if (s as u64) == 0 or s.ready == 0 or (d as u64) == 0 or (d.out_bgra as u64) == 0 or d.vp_w == 0 or d.vp_h == 0 then
 			return bt.ERR_INVALID
 		end
@@ -306,9 +317,20 @@ region text
 			cmd          = &cmd,
 			target_tex_h = rt_h,
 		}
+		// The last 16 bytes of the slab are outside all command and UI buffers.
+		local timed = profile ~= nil and s.backend_kind == bt.BACKEND_AMD and s.caps.clock_hz ~= 0
+		local ts = s.slab.gpu_va + SLAB_BYTES - 16
+		if timed then
+			rc = bf.timestamp(&cmd, ts, 0)
+			if rc ~= bt.OK then return rc end
+		end
 		rc = bfren.render_frame(&s.ren, &fdesc)
 		if rc ~= bt.OK then return rc end
 
+		if timed then
+			rc = bf.timestamp(&cmd, ts + 8, 0)
+			if rc ~= bt.OK then return rc end
+		end
 		rc = bf.barrier(&cmd, bt.BARRIER_TO_HOST)
 		if rc ~= bt.OK then return rc end
 		rc = bf.finish(&cmd)
@@ -318,6 +340,20 @@ region text
 		rc = bf.wait(&s.dev, &fence, 0xFFFFFFFFFFFFFFFF)
 		if rc ~= bt.OK then return rc end
 
+		if profile ~= nil then
+			profile.draws = 0
+			profile.vertices = s.ren.ui.vert_count
+			for i in 0 ..< (s.ren.ui.batch_count as u64) do
+				if s.ren.ui.batches[i].index_count > 0 then profile.draws += 1 end
+			end
+			profile.ticks = 0
+			profile.clock_hz = 0
+			if timed then
+				local stamps = (s.slab.cpu_va + SLAB_BYTES - 16) as *const u64
+				profile.ticks = stamps[1] - stamps[0]
+				profile.clock_hz = s.caps.clock_hz
+			end
+		end
 		local src_base: u64 = s.off_tex.cpu_va
 		if src_base == 0 then return bt.ERR_INVALID end
 		local pitch: u64 = s.off_tex.pitch as u64

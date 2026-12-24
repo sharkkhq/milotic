@@ -6,7 +6,7 @@
 #   tools/pack.sh --uiml app.uiml [--css app.css] [--lua app.lua]
 #                 [--title "My App"] [--app-id com.example.app]
 #                 [--width 780] [--height 520]
-#                 [--chrome auto|native|pantheon|macos|win]
+#                 [--chrome auto|native|portable|pantheon|macos|win]
 #                 [--fonts fonts.glyf] [--icons icons.vpk]
 #                 [--target sysv_x64|aapcs64|darwin_a64|darwin_x64|win64_a64|all]
 #                 [--macos-bundle] [-o out_prefix]
@@ -91,12 +91,16 @@ TITLE_XML="$(xml_escape "$TITLE")"
 APP_ID_XML="$(xml_escape "$APP_ID")"
 
 case "$CHROME" in
-    auto|csd)  CHROME_ID=0 ;;
-    native|ssd) CHROME_ID=1 ;;
-    pantheon)  CHROME_ID=2 ;;
-    macos)     CHROME_ID=3 ;;
-    win)       CHROME_ID=4 ;;
-    *)         echo "[FAIL] unknown --chrome value: $CHROME (expected auto|native|pantheon|macos|win)" >&2; exit 1 ;;
+    auto|csd)                    CHROME_ID=0 ;;
+    native|ssd)                  CHROME_ID=1 ;;
+    pantheon)                   CHROME_ID=2 ;;
+    portable)
+        CHROME_ID=2
+        FONTS="${FONTS:-$SAPPHIRE_ROOT/std/font/fonts.glyf}"
+        ;;
+    macos)                       CHROME_ID=3 ;;
+    win)                         CHROME_ID=4 ;;
+    *)                           echo "[FAIL] unknown --chrome value: $CHROME (expected auto|native|portable|pantheon|macos|win)" >&2; exit 1 ;;
 esac
 
 if [[ "$TARGETS" == "all" ]]; then

@@ -1338,6 +1338,34 @@ region text
         return m
     end
 
+    function uv_changed(ctx: *const types.PaintContext, skin_id: u16, n: *const types.Node, x: i32, y: i32): bool
+        if skin_id == 0 or (ctx.skins as u64) == 0 or (skin_id as u32) > ctx.skin_count then return false end
+        local sf = &ctx.skins[(skin_id - 1) as u64]
+        if sf.mode ~= types.SKIN_STRETCH and sf.mode ~= types.SKIN_SLICE_3H and sf.mode ~= types.SKIN_SLICE_3V then return false end
+        local w: i32 = sf.sw as i32
+        if sf.mode == types.SKIN_SLICE_3H then w -= (sf.inset_l as i32) + (sf.inset_r as i32) end
+        local h: i32 = sf.sh as i32
+        if sf.mode == types.SKIN_SLICE_3V then h -= (sf.inset_t as i32) + (sf.inset_b as i32) end
+        if w <= 0 or h <= 0 then return false end
+        if (sf.flags & types.SKIN_F_UV_WRAP_X) ~= 0 and skin_wrap_mod(n.uv_x, w) ~= skin_wrap_mod(x, w) then return true end
+        return (sf.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 and skin_wrap_mod(n.uv_y, h) ~= skin_wrap_mod(y, h)
+    end
+
+    export function set_node_uv(tree: *types.Tree, ctx: *const types.PaintContext, node_id: i32, x: i32, y: i32): bool
+        if tree == nil or ctx == nil or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
+        local n = types.node_ptr(tree, node_id)
+        if n.tag == types.Tag.None then return false end
+        if n.uv_x == x and n.uv_y == y then return true end
+        if uv_changed(ctx, n.style.skin_id, n, x, y) or uv_changed(ctx, n.style.marker_skin_id, n, x, y) or
+            uv_changed(ctx, n.style.track_skin_id, n, x, y) or
+            ((n.tag == types.Tag.ProgressBar or n.tag == types.Tag.Slider) and uv_changed(ctx, n.style.fill_skin_id, n, x, y)) then
+            types.mark_dirty(tree, node_id)
+        end
+        n.uv_x = x
+        n.uv_y = y
+        return true
+    end
+
     // Returns true if pixel center (px + 0.5, py + 0.5) lies inside the rounded-rect or inscribed ellipse of clip_box
     function skin_clip_inside(px: i32, py: i32, clip_box: *const types.Rect, clip_rad: i32, is_circle: bool): bool
         local bx: i32 = clip_box.x
@@ -1388,9 +1416,9 @@ region text
         meta:     u32
         clip_rad: i32
         flags:    u16
-        uv_off_x: i16
-        uv_off_y: i16
-        _pad_sp:  u16
+        nearest:  bool
+        uv_off_x: i32
+        uv_off_y: i32
     end
 
     // Extended CPU skin patch blitter supporting circular/rounded clipping and sub-rect UV scroll/wrap
@@ -1399,7 +1427,7 @@ region text
         local is_circle: bool = (a.flags & types.SKIN_F_CIRCLE_CLIP) ~= 0
         local wrap_x: bool = (a.flags & types.SKIN_F_UV_WRAP_X) ~= 0
         local wrap_y: bool = (a.flags & types.SKIN_F_UV_WRAP_Y) ~= 0
-        if (not is_circle) and a.clip_rad <= 0 and (not wrap_x) and (not wrap_y) and a.uv_off_x == 0 and a.uv_off_y == 0 then
+        if not a.nearest and (not is_circle) and a.clip_rad <= 0 and (not wrap_x) and (not wrap_y) and a.uv_off_x == 0 and a.uv_off_y == 0 then
             blit_skin_patch(s, at, &a.sr, &a.dr, eff_a)
             return
         end
@@ -1430,6 +1458,11 @@ region text
         local v_step: i64 = math.divide_signed_64((a.sr.h as i64) << 16, a.dr.h as i64)
         local u_init: i64 = ((cx0 - a.dr.x) as i64) * u_step + (u_step >> 1) - 32768
         local v_cur: i64 = ((cy0 - a.dr.y) as i64) * v_step + (v_step >> 1) - 32768
+        if a.nearest then
+            // Break exact half-texel ties toward the upper sample, as in the GPU path.
+            u_init += math.divide_signed_64(16384, a.dr.w as i64)
+            v_cur += math.divide_signed_64(16384, a.dr.h as i64)
+        end
         local off_x: i32 = a.uv_off_x as i32
         local off_y: i32 = a.uv_off_y as i32
 
@@ -1571,11 +1604,28 @@ region text
         local v0: u16 = math.divide_unsigned_64((sy0 as u64) * 65535, ah) as u16
         local u1: u16 = math.divide_unsigned_64((sx1 as u64) * 65535, aw) as u16
         local v1: u16 = math.divide_unsigned_64((sy1 as u64) * 65535, ah) as u16
+        local filter_flags: u32 = types.QUAD_FLAG_PREMUL
+        if not a.nearest then
+            filter_flags |= types.QUAD_FLAG_BILINEAR
+        else
+            // Pixel centres lie on a 1/(2*destination) texel lattice. A half
+            // lattice step resolves ties consistently without crossing a non-tie.
+            if a.sr.w ~= a.dr.w then
+                local du = math.divide_unsigned_64(16384, aw * (a.dr.w as u64)) as i32
+                u0 = i32_min(65535, (u0 as i32) + du) as u16
+                u1 = i32_min(65535, (u1 as i32) + du) as u16
+            end
+            if a.sr.h ~= a.dr.h then
+                local dv = math.divide_unsigned_64(16384, ah * (a.dr.h as u64)) as i32
+                v0 = i32_min(65535, (v0 as i32) + dv) as u16
+                v1 = i32_min(65535, (v1 as i32) + dv) as u16
+            end
+        end
         local tq: sink.TexturedQuadSpec = {
             dst_x = a.dr.x, dst_y = a.dr.y, dst_w = a.dr.w, dst_h = a.dr.h,
             tex_id = types.ATLAS_TEX_BASE + atlas_idx,
             tint_argb = ((eff_a as u32) << 24) | 0x00FFFFFF,
-            flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR,
+            flags = filter_flags,
             radius_px = gpu_rad as u32,
             aux = atlas_idx,
             uv_x0 = u0, uv_y0 = v0, uv_x1 = u1, uv_y1 = v1,
@@ -1601,8 +1651,135 @@ region text
         end
     end
 
-    // Paint a registered SkinFrame (STRETCH, SLICE_3H, or SLICE_9) from ctx.atlases[] into dst
-    function paint_skin_frame(ctx: *const types.PaintContext, skin_id: u16, dst: *const types.Rect, op: u8, clip_rad: i32): bool
+    // Iterate only visible tiles. Truncate both source and destination for
+    // the trailing fragment so a partial motif is never squeezed to fit.
+    function emit_repeated_patch(ctx: *const types.PaintContext, a: *const SkinPatchArgs, rx: bool, ry: bool)
+        local clip: types.ClipRect
+        sink.get_clip(ctx, &clip)
+        local x0 = i32_max(clip.x0, a.dr.x)
+        local y0 = i32_max(clip.y0, a.dr.y)
+        local x1 = i32_min(clip.x1, a.dr.x + a.dr.w)
+        local y1 = i32_min(clip.y1, a.dr.y + a.dr.h)
+        if x1 <= x0 or y1 <= y0 then return end
+        local tile: SkinPatchArgs = a.*
+        local first = a.dr.x
+        local y = a.dr.y
+        if rx then first = x0 - ((x0 - first) % a.sr.w) end
+        if ry then y = y0 - ((y0 - y) % a.sr.h) end
+        while y < y1 do
+            tile.dr.y = y
+            if ry then
+                tile.dr.h = i32_min(a.sr.h, a.dr.y + a.dr.h - y)
+                tile.sr.h = tile.dr.h
+            end
+            local x = first
+            while x < x1 do
+                tile.dr.x = x
+                if rx then
+                    tile.dr.w = i32_min(a.sr.w, a.dr.x + a.dr.w - x)
+                    tile.sr.w = tile.dr.w
+                end
+                emit_skin_patch_ex(ctx, &tile)
+                x += tile.dr.w
+            end
+            y += tile.dr.h
+        end
+    end
+
+    function set_patch_uv(pa: *SkinPatchArgs, sf: *const types.SkinFrame, n: *const types.Node)
+        pa.uv_off_x = sf.uv_off_x as i32
+        pa.uv_off_y = sf.uv_off_y as i32
+        if (sf.flags & types.SKIN_F_UV_WRAP_X) ~= 0 then
+            pa.uv_off_x = skin_wrap_mod(pa.uv_off_x + skin_wrap_mod(n.uv_x, pa.sr.w), pa.sr.w)
+        end
+        if (sf.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 then
+            pa.uv_off_y = skin_wrap_mod(pa.uv_off_y + skin_wrap_mod(n.uv_y, pa.sr.h), pa.sr.h)
+        end
+    end
+
+    function paint_dial(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, at: *const types.AtlasSlot, a: *const SkinPatchArgs)
+        if a.dr.w <= 0 or a.dr.h <= 0 then return end
+        local turns: u32 = 0
+        if n.sweep_slot ~= 0 then
+            local extra = types.extra_addr(tree, n.sweep_slot) as *const types.SweepSpec
+            turns = extra.rotation as u32
+        end
+        local disc = (a.flags & types.SKIN_F_CIRCLE_CLIP) ~= 0
+        local alpha = (a.meta >> 16) & 255
+        if sink.is_gpu(ctx) then
+            local prev: types.ClipRect
+            if not sink.push_clip(ctx, a.dr.x, a.dr.y, a.dr.x + a.dr.w, a.dr.y + a.dr.h, &prev) then return end
+            local q: sink.TexturedQuadSpec = {
+                dst_x = a.dr.x, dst_y = a.dr.y, dst_w = a.dr.w, dst_h = a.dr.h,
+                tex_id = types.ATLAS_TEX_BASE + (a.meta & 65535),
+                tint_argb = (alpha << 24) | 0x00FFFFFF,
+                flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR | types.QUAD_FLAG_SKIN_TURN,
+                aux = turns,
+                uv_x0 = ((a.sr.x as u64) * 65535 / (at.width as u64)) as u16,
+                uv_y0 = ((a.sr.y as u64) * 65535 / (at.height as u64)) as u16,
+                uv_x1 = (((a.sr.x + a.sr.w) as u64) * 65535 / (at.width as u64)) as u16,
+                uv_y1 = (((a.sr.y + a.sr.h) as u64) * 65535 / (at.height as u64)) as u16,
+                ..0,
+            }
+            if disc then q.flags |= types.QUAD_FLAG_DISC end
+            sink.draw_textured_quad(ctx, &q)
+            sink.pop_clip(ctx, &prev)
+            return
+        end
+
+        local s = ctx.surface
+        local x0 = i32_max(a.dr.x, i32_max(0, s.clip_x0))
+        local y0 = i32_max(a.dr.y, i32_max(0, s.clip_y0))
+        local x1 = i32_min(a.dr.x + a.dr.w, i32_min(s.width as i32, s.clip_x1))
+        local y1 = i32_min(a.dr.y + a.dr.h, i32_min(s.height as i32, s.clip_y1))
+        if x0 >= x1 or y0 >= y1 then return end
+        // Inverse-map normalized pixel centres. Accumulate with 16 extra
+        // fractional bits so large zooms do not drift across the frame.
+        local degrees = (turns as i64) * 360
+        local cs = math.cosine_degrees_q16(degrees)
+        local sn = math.sine_degrees_q16(degrees)
+        local du = (cs << 16) / (a.dr.w as i64)
+        local dv = (-sn << 16) / (a.dr.w as i64)
+        local ru = (sn << 16) / (a.dr.h as i64)
+        local rv = (cs << 16) / (a.dr.h as i64)
+        local dx = (((x0 - a.dr.x) << 1) + 1 - a.dr.w) as i64
+        local dy = (((y0 - a.dr.y) << 1) + 1 - a.dr.h) as i64
+        local row_u: i64 = 2147483648 + ((dx * du + dy * ru) >> 1)
+        local row_v: i64 = 2147483648 + ((dx * dv + dy * rv) >> 1)
+        local pixels = s.pixels as *u32
+        local stride = at.stride_px as u64
+        if stride < (at.width as u64) then stride = at.width as u64 end
+        local rgba = at.fmt == types.ATLAS_FMT_RGBA8
+        for y in y0 ..< y1 do
+            local u = row_u
+            local v = row_v
+            local base = (y as u64) * (s.stride_px as u64)
+            for x in x0 ..< x1 do
+                if u >= 0 and u < 4294967296 and v >= 0 and v < 4294967296 and skin_clip_inside(x, y, &a.dr, a.clip_rad, disc) then
+                    local us = ((u * (a.sr.w as i64)) >> 16) - 32768
+                    local vs = ((v * (a.sr.h as i64)) >> 16) - 32768
+                    if us < 0 then us = 0 end
+                    if vs < 0 then vs = 0 end
+                    local sx = a.sr.x + ((us >> 16) as i32)
+                    local sy = a.sr.y + ((vs >> 16) as i32)
+                    local ex = i32_min(sx + 1, a.sr.x + a.sr.w - 1)
+                    local ey = i32_min(sy + 1, a.sr.y + a.sr.h - 1)
+                    local fx = ((us >> 8) & 255) as u32
+                    local fy = ((vs >> 8) & 255) as u32
+                    local top = lerp_argb_u8(atlas_fetch_argb(at.pixels, stride, sx, sy, rgba), atlas_fetch_argb(at.pixels, stride, ex, sy, rgba), fx)
+                    local bot = lerp_argb_u8(atlas_fetch_argb(at.pixels, stride, sx, ey, rgba), atlas_fetch_argb(at.pixels, stride, ex, ey, rgba), fx)
+                    local color_px = lerp_argb_u8(top, bot, fy)
+                    local idx = base + (x as u64)
+                    local sa = div255_u32((color_px >> 24) * alpha)
+                    pixels[idx] = blit.blend_over(pixels[idx], blit.premul_rgb(color_px & 0x00FFFFFF, sa))
+                end
+                u += du; v += dv
+            end
+            row_u += ru; row_v += rv
+        end
+    end
+
+    function paint_skin_frame(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, skin_id: u16, dst: *const types.Rect, op: u8, clip_rad: i32): bool
         if skin_id == 0 or (ctx.skins as u64) == 0 or (ctx.atlases as u64) == 0 then return false end
         local idx: u32 = (skin_id - 1) as u32
         if idx >= ctx.skin_count then return false end
@@ -1626,9 +1803,9 @@ region text
         pa.meta = (sf.atlas_idx as u32) | ((eff_a as u32) << 16)
         pa.clip_rad = clip_rad
         pa.flags = sf.flags
-        pa.uv_off_x = sf.uv_off_x
-        pa.uv_off_y = sf.uv_off_y
-        pa._pad_sp = 0
+        pa.nearest = false
+        pa.uv_off_x = 0
+        pa.uv_off_y = 0
 
         local sx: i32 = sf.sx as i32
         local sy: i32 = sf.sy as i32
@@ -1642,53 +1819,24 @@ region text
         if sf.mode == types.SKIN_STRETCH then
             make_rect(sx, sy, sw, sh, &pa.sr)
             make_rect(dx, dy, dw, dh, &pa.dr)
-            emit_skin_patch_ex(ctx, &pa)
-            if ((sf.tint_argb >> 24) & 0xFF) > 0 then
-                paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
-            end
-        elseif sf.mode == types.SKIN_SLICE_3H then
-            local sl: i32 = i32_min(sf.inset_l as i32, sw)
-            local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
-            local sm: i32 = sw - sl - sr_w
-            local dl: i32 = sl
-            local dr_w: i32 = sr_w
-            if sf.dst_inset > 0 then
-                local di: i32 = sf.dst_inset as i32
-                if sl > 0 then dl = di else dl = 0 end
-                if sr_w > 0 then dr_w = di else dr_w = 0 end
-            end
-            if dl + dr_w > dw then
-                dl = math.divide_signed_64((dl as i64) * (dw as i64), (dl + dr_w) as i64) as i32
-                dr_w = dw - dl
-            end
-            local dm: i32 = dw - dl - dr_w
-            if sl > 0 and dl > 0 then
-                make_rect(sx, sy, sl, sh, &pa.sr)
-                make_rect(dx, dy, dl, dh, &pa.dr)
-                pa.uv_off_x = 0; pa.uv_off_y = 0
-                emit_skin_patch_ex(ctx, &pa)
-            end
-            if sm > 0 and dm > 0 then
-                make_rect(sx + sl, sy, sm, sh, &pa.sr)
-                make_rect(dx + dl, dy, dm, dh, &pa.dr)
-                pa.uv_off_x = sf.uv_off_x; pa.uv_off_y = sf.uv_off_y
-                emit_skin_patch_ex(ctx, &pa)
-            end
-            if sr_w > 0 and dr_w > 0 then
-                make_rect(sx + sl + sm, sy, sr_w, sh, &pa.sr)
-                make_rect(dx + dl + dm, dy, dr_w, dh, &pa.dr)
-                pa.uv_off_x = 0; pa.uv_off_y = 0
+            if (sf.flags & types.SKIN_F_ROTATE) ~= 0 then
+                if ((sx + sw) as u32) > at.width or ((sy + sh) as u32) > at.height then return false end
+                paint_dial(tree, ctx, n, at, &pa)
+            else
+                set_patch_uv(&pa, sf, n)
                 emit_skin_patch_ex(ctx, &pa)
             end
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
                 paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
             end
-        elseif sf.mode == types.SKIN_SLICE_9 then
+        elseif sf.mode == types.SKIN_SLICE_3H or sf.mode == types.SKIN_SLICE_3V or sf.mode == types.SKIN_SLICE_9 then
             local sl: i32 = i32_min(sf.inset_l as i32, sw)
             local sr_w: i32 = i32_min(sf.inset_r as i32, sw - sl)
-            local smw: i32 = sw - sl - sr_w
             local st_i: i32 = i32_min(sf.inset_t as i32, sh)
             local sb: i32 = i32_min(sf.inset_b as i32, sh - st_i)
+            if sf.mode == types.SKIN_SLICE_3H then st_i = 0; sb = 0 end
+            if sf.mode == types.SKIN_SLICE_3V then sl = 0; sr_w = 0 end
+            local smw: i32 = sw - sl - sr_w
             local smh: i32 = sh - st_i - sb
             local dl: i32 = sl
             local dr_w: i32 = sr_w
@@ -1701,17 +1849,54 @@ region text
                 if st_i > 0 then dt = di else dt = 0 end
                 if sb > 0 then db = di else db = 0 end
             end
-            if dl + dr_w > dw then
+            // Nearest sampling prevents new slice policies from bleeding neighboring atlas texels.
+            pa.nearest = sf.mode == types.SKIN_SLICE_3V or (sf.flags & types.SKIN_SLICE_FLAGS) ~= 0
+            if ctx.skin_borders ~= nil then
+                local borders = &ctx.skin_borders[idx as u64]
+                if (borders.left | borders.right | borders.top | borders.bottom) ~= 0 then pa.nearest = true end
+                if sl > 0 and borders.left > 0 then dl = borders.left as i32 end
+                if sr_w > 0 and borders.right > 0 then dr_w = borders.right as i32 end
+                if st_i > 0 and borders.top > 0 then dt = borders.top as i32 end
+                if sb > 0 and borders.bottom > 0 then db = borders.bottom as i32 end
+            end
+            // Empty source centers cannot stretch: let the two caps meet.
+            if dl + dr_w > dw or smw == 0 then
                 dl = math.divide_signed_64((dl as i64) * (dw as i64), (dl + dr_w) as i64) as i32
                 dr_w = dw - dl
             end
-            if dt + db > dh then
+            if dt + db > dh or smh == 0 then
                 dt = math.divide_signed_64((dt as i64) * (dh as i64), (dt + db) as i64) as i32
                 db = dh - dt
             end
             local dmw: i32 = dw - dl - dr_w
             local dmh: i32 = dh - dt - db
 
+            if is_gpu and sf.mode == types.SKIN_SLICE_9 and sf.flags == types.SKIN_F_COMPACT and clip_rad == 0 and (sf.tint_argb >> 24) == 0 and not pa.nearest and smw > 0 and smh > 0 and ((sx + sw) as u32) <= at.width and ((sy + sh) as u32) <= at.height then
+                // Reuse the 64-byte command. Outer UV pairs occupy the unused
+                // secondary colour and radius; the inner UVs use normal fields.
+                local aw = at.width as u64
+                local ah = at.height as u64
+                local u0 = ((sx as u64) * 65535 / aw) as u32
+                local v0 = ((sy as u64) * 65535 / ah) as u32
+                local u1 = (((sx + sw) as u64) * 65535 / aw) as u32
+                local v1 = (((sy + sh) as u64) * 65535 / ah) as u32
+                local q: types.UiQuadInstance = {
+                    kind = types.QUAD_NINE_SLICE,
+                    flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR | types.QUAD_FLAG_ATLAS_SLICE,
+                    dst_x = dx, dst_y = dy, dst_w = dw, dst_h = dh,
+                    color_argb = ((eff_a as u32) << 24) | 0x00FFFFFF,
+                    tex_id = types.ATLAS_TEX_BASE + (sf.atlas_idx as u32),
+                    color2_argb = u0 | (v0 << 16), radius_px = u1 | (v1 << 16),
+                    uv_x0 = (((sx + sl) as u64) * 65535 / aw) as u16,
+                    uv_y0 = (((sy + st_i) as u64) * 65535 / ah) as u16,
+                    uv_x1 = (((sx + sw - sr_w) as u64) * 65535 / aw) as u16,
+                    uv_y1 = (((sy + sh - sb) as u64) * 65535 / ah) as u16,
+                    border_px = dl as u16, blur_px = dt as u16,
+                    aux = (dr_w as u32) | ((db as u32) << 16), ..0,
+                }
+                types.quad_batch_push(ctx.quad_batch, &q)
+                return true
+            end
             local sxs: [3]i32
             local sws: [3]i32
             local sys: [3]i32
@@ -1728,7 +1913,6 @@ region text
             dws[0] = dl;           dws[1] = dmw;           dws[2] = dr_w
             dys[0] = dy;           dys[1] = dy + dt;       dys[2] = dy + dt + dmh
             dhs[0] = dt;           dhs[1] = dmh;           dhs[2] = db
-            pa.uv_off_x = 0; pa.uv_off_y = 0
 
             for ry in 0 ..< 3 do
                 if shs[ry] > 0 and dhs[ry] > 0 then
@@ -1736,13 +1920,23 @@ region text
                         if sws[rx] > 0 and dws[rx] > 0 then
                             make_rect(sxs[rx], sys[ry], sws[rx], shs[ry], &pa.sr)
                             make_rect(dxs[rx], dys[ry], dws[rx], dhs[ry], &pa.dr)
-                            emit_skin_patch_ex(ctx, &pa)
-                            if rx == 1 and ry == 1 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
+                            local center: bool = rx == 1 and ry == 1
+                            if center and (sf.flags & types.SKIN_OMIT_CENTER) ~= 0 then continue end
+                            pa.uv_off_x = 0; pa.uv_off_y = 0
+                            if center and sf.mode ~= types.SKIN_SLICE_9 then set_patch_uv(&pa, sf, n) end
+                            local repeat_x: bool = rx == 1 and ((ry == 0 and (sf.flags & types.SKIN_REPEAT_TOP) ~= 0) or (ry == 2 and (sf.flags & types.SKIN_REPEAT_BOTTOM) ~= 0) or (center and (sf.flags & types.SKIN_REPEAT_CENTER_X) ~= 0))
+                            local repeat_y: bool = ry == 1 and ((rx == 0 and (sf.flags & types.SKIN_REPEAT_LEFT) ~= 0) or (rx == 2 and (sf.flags & types.SKIN_REPEAT_RIGHT) ~= 0) or (center and (sf.flags & types.SKIN_REPEAT_CENTER_Y) ~= 0))
+                            if repeat_x or repeat_y then emit_repeated_patch(ctx, &pa, repeat_x, repeat_y)
+                            else emit_skin_patch_ex(ctx, &pa) end
+                            if center and sf.mode == types.SKIN_SLICE_9 and ((sf.tint_argb >> 24) & 0xFF) > 0 then
                                 fill_solid_rect(ctx, dxs[1], dys[1], dws[1], dhs[1], apply_opacity(sf.tint_argb, op))
                             end
                         end
                     end
                 end
+            end
+            if sf.mode ~= types.SKIN_SLICE_9 and (sf.flags & types.SKIN_OMIT_CENTER) == 0 and (sf.tint_argb >> 24) ~= 0 then
+                paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
             end
         else
             return false
@@ -1753,7 +1947,7 @@ region text
 
     // Skinned <progress-bar> (sharkkhq/milotic#1): supports track skin, fill-skin,
     // custom background/color fills, padding insets, sharp/rounded radius, and SKIN_F_OVERLAY bezels.
-    function paint_skinned_progress_bar(ctx: *const types.PaintContext, n: *const types.Node, sc: u32, op: u8, px: i32, py: i32)
+    function paint_skinned_progress_bar(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, op: u8, px: i32, py: i32)
         local st: *const types.ComputedStyle = &n.style
         local pw: i32 = n.box_px.w
         local ph: i32 = n.box_px.h
@@ -1779,7 +1973,7 @@ region text
         end
 
         if st.skin_id > 0 and not is_overlay then
-            local _ts: bool = paint_skin_frame(ctx, st.skin_id, &pb_r, op, rad_px)
+            local _ts: bool = paint_skin_frame(tree, ctx, n, st.skin_id, &pb_r, op, rad_px)
         end
 
         local in_x: i32 = px + bdr_px + pad_l
@@ -1808,14 +2002,14 @@ region text
             if st.fill_skin_id > 0 then
                 local fl_r: types.Rect
                 make_rect(fx, in_y, fw, in_h, &fl_r)
-                local _fs: bool = paint_skin_frame(ctx, st.fill_skin_id, &fl_r, op, rad_px)
+                local _fs: bool = paint_skin_frame(tree, ctx, n, st.fill_skin_id, &fl_r, op, rad_px)
             elseif st.color ~= 0 then
                 fill_solid_rect(ctx, fx, in_y, fw, in_h, apply_opacity(st.color, op))
             end
         end
 
         if st.skin_id > 0 and is_overlay then
-            local _os: bool = paint_skin_frame(ctx, st.skin_id, &pb_r, op, rad_px)
+            local _os: bool = paint_skin_frame(tree, ctx, n, st.skin_id, &pb_r, op, rad_px)
         end
 
         if bdr_px > 0 and st.border_c_top ~= 0 then
@@ -1826,19 +2020,98 @@ region text
             fill_solid_rect(ctx, px + pw - bdr_px, py, bdr_px, ph, bc)
         end
     end
-    // Paint optional icon cooldown/duration sweep overlay & bottom-right stack badge (#9)
-    function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
-        if (n.widget_flags & types.WFLAG_HAS_SWEEP) == 0 or tree.sweep_count == 0 then return end
-        local idx: i32 = -1
-        local cnt: u32 = tree.sweep_count
-        for i in 0 ..< cnt do
-            if tree.sweeps[i as u64].node_id == node_id then
-                idx = i as i32
-                break
+    // Solve floor(250 * numerator / (abs(dx) + abs(dy))) < phase
+    // per half-row, in doubled pixel-centre coordinates. Only one quadrant
+    // can have a sloping boundary; merge identical rows before emitting.
+    function draw_radial_sweep(ctx: *const types.PaintContext, px: i32, py: i32, pw: i32, ph: i32, pm: u32, tint: u32)
+        if not sink.valid(ctx) or pm == 0 or (tint >> 24) == 0 then return end
+        if not sink.is_gpu(ctx) and (ctx.surface.pixels as u64) == 0 then return end
+        local clip: types.ClipRect
+        sink.get_clip(ctx, &clip)
+        local top: i32 = i32_max(py, i32_max(0, clip.y0))
+        local bottom: i32 = i32_min(py + ph, i32_min(sink.viewport_h(ctx), clip.y1))
+        local left: i32 = i32_max(px, i32_max(0, clip.x0))
+        local right: i32 = i32_min(px + pw, i32_min(sink.viewport_w(ctx), clip.x1))
+        if left >= right or top >= bottom then return end
+        local mid: i32 = px + (pw >> 1)
+        for side in 0 ..< 2 do
+            local start: i32 = top
+            local x0: i32 = 0
+            local x1: i32 = 0
+            local y: i32 = top
+            while y <= bottom do
+                local lo: i32 = left
+                local hi: i32 = right
+                local dy: i32 = ((y - py) << 1) + 1 - ph
+                local phase: i32 = pm as i32
+                local near: bool = dy < 0
+                if side == 0 then
+                    lo = i32_max(mid, left)
+                    if dy >= 0 then phase -= 250 end
+                else
+                    hi = i32_min(mid, right)
+                    near = dy >= 0
+                    phase -= 500
+                    if dy < 0 then phase -= 250 end
+                end
+                if phase <= 0 then
+                    hi = lo
+                elseif dy ~= 0 and (phase < 250 or (phase == 250 and not near)) then
+                    local ay: i64 = dy as i64
+                    if ay < 0 then ay = -ay end
+                    local limit: i64 = 0
+                    if near then
+                        limit = math.divide_signed_64(ay * (phase as i64) - 1, (250 - phase) as i64)
+                    else
+                        limit = math.divide_signed_64(ay * ((250 - phase) as i64), phase as i64)
+                    end
+                    local radius: i32 = pw
+                    if limit < (pw as i64) then radius = limit as i32 end
+                    local edge: i32 = px + ((pw + radius + 1) >> 1)
+                    if side ~= 0 then edge = px + pw - (edge - px) end
+                    if near == (side == 0) then hi = i32_min(hi, edge)
+                    else lo = i32_max(lo, edge) end
+                end
+                if dy == 0 then
+                    if side == 0 and pm <= 250 then hi = i32_min(right, mid + (pw & 1)) end
+                    if side ~= 0 and pm <= 750 then hi = lo end
+                end
+                if y == bottom or x0 ~= lo or x1 ~= hi then
+                    if x1 > x0 then
+                        if sink.is_gpu(ctx) or (tint >> 24) == 255 then
+                            fill_solid_rect(ctx, x0, start, x1 - x0, y - start, tint)
+                        else
+                            // Preserve the original straight-alpha sweep blend, not chrome's linear-light fill.
+                            local pixels: *u32 = ctx.surface.pixels as *u32
+                            local sa: u32 = tint >> 24
+                            local inv: u32 = 255 - sa
+                            local sr: u32 = ((tint >> 16) & 255) * sa
+                            local sg: u32 = ((tint >> 8) & 255) * sa
+                            local sb: u32 = (tint & 255) * sa
+                            for row in start ..< y do
+                                local off: u64 = (row as u64) * (ctx.surface.stride_px as u64)
+                                for col in x0 ..< x1 do
+                                    local idx: u64 = off + (col as u64)
+                                    local dp: u32 = pixels[idx]
+                                    local r: u32 = div255_u32(sr + ((dp >> 16) & 255) * inv)
+                                    local g: u32 = div255_u32(sg + ((dp >> 8) & 255) * inv)
+                                    local blue: u32 = div255_u32(sb + (dp & 255) * inv)
+                                    local alpha: u32 = sa + div255_u32((dp >> 24) * inv)
+                                    pixels[idx] = (alpha << 24) | (r << 16) | (g << 8) | blue
+                                end
+                            end
+                        end
+                    end
+                    x0 = lo; x1 = hi; start = y
+                end
+                y += 1
             end
         end
-        if idx < 0 then return end
-        local sp: *const types.SweepSpec = &tree.sweeps[idx as u64]
+    end
+
+    // Paint optional icon cooldown/duration sweep overlay & bottom-right stack badge (#9)
+    function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
+        local sp: *const types.SweepSpec = types.extra_addr(tree, n.sweep_slot) as *const types.SweepSpec
         local px: i32 = n.box_px.x + xf.dx_px
         local py: i32 = n.box_px.y + xf.dy_px
         local pw: i32 = n.box_px.w
@@ -1853,61 +2126,9 @@ region text
             local tint: u32 = sp.tint_argb
             if tint == 0 then tint = 0xA8040610 end
             tint = apply_opacity(tint, op)
-            if sp.mode == types.SWEEP_RADIAL and (not sink.is_gpu(ctx)) and (ctx.surface as u64) ~= 0 and (ctx.surface.pixels as u64) ~= 0 then
-                // Clockwise 12-o'clock radial pie sweep (integer octant angle -> 0..1000 permille)
-                local s: *blit.BlitSurface = ctx.surface
-                local cx0: i32 = i32_max(i32_max(0, s.clip_x0), px)
-                local cy0: i32 = i32_max(i32_max(0, s.clip_y0), py)
-                local cx1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), px + pw)
-                local cy1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), py + ph)
-                local mid_x2: i32 = (px << 1) + pw
-                local mid_y2: i32 = (py << 1) + ph
-                local sa: u32 = (tint >> 24) & 0xFF
-                local sr: u32 = (tint >> 16) & 0xFF
-                local sg: u32 = (tint >> 8) & 0xFF
-                local sb: u32 = tint & 0xFF
-                local inv: u32 = 255 - sa
-                local dst_px: *u32 = s.pixels as *u32
-                local dst_stride: u64 = s.stride_px as u64
-                local y: i32 = cy0
-                while y < cy1 do
-                    local drow: u64 = (y as u64) * dst_stride
-                    local dy: i32 = ((y << 1) + 1) - mid_y2
-                    local x: i32 = cx0
-                    while x < cx1 do
-                        local dx: i32 = ((x << 1) + 1) - mid_x2
-                        local ax: i32 = dx; if ax < 0 then ax = -ax end
-                        local ay: i32 = dy; if ay < 0 then ay = -ay end
-                        local sum: i32 = ax + ay
-                        local ang: u32 = 0
-                        if sum > 0 then
-                            // Approximate clockwise fraction [0..1000) from 12 o'clock (-Y):
-                            // Q0 (dx>=0, dy<0): [0..250), Q1 (dx>=0, dy>=0): [250..500),
-                            // Q2 (dx<0, dy>=0): [500..750), Q3 (dx<0, dy<0): [750..1000)
-                            if dx >= 0 and dy < 0 then
-                                ang = (math.divide_signed_64((ax as i64) * 250, sum as i64)) as u32
-                            elseif dx >= 0 and dy >= 0 then
-                                ang = 250 + ((math.divide_signed_64((ay as i64) * 250, sum as i64)) as u32)
-                            elseif dx < 0 and dy >= 0 then
-                                ang = 500 + ((math.divide_signed_64((ax as i64) * 250, sum as i64)) as u32)
-                            else
-                                ang = 750 + ((math.divide_signed_64((ay as i64) * 250, sum as i64)) as u32)
-                            end
-                        end
-                        if ang < pm then
-                            local dp: u32 = dst_px[drow + (x as u64)]
-                            local da: u32 = (dp >> 24) & 0xFF
-                            local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
-                            local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
-                            local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
-                            local out_a: u32 = sa + div255_u32(da * inv)
-                            if out_a > 255 then out_a = 255 end
-                            dst_px[drow + (x as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
-                        end
-                        x += 1
-                    end
-                    y += 1
-                end
+            if sp.mode == types.SWEEP_RADIAL then
+                // Clockwise 12-o'clock radial pie sweep on both CPU and GPU sinks via coalesced solid spans
+                draw_radial_sweep(ctx, px, py, pw, ph, pm, tint)
             else
                 // Vertical top-to-bottom sweep curtain + crisp horizon line
                 local h_cov: i32 = math.divide_signed_64((ph as i64) * (pm as i64), 1000) as i32
@@ -2046,7 +2267,7 @@ region text
         if (not suppress_box) and st.skin_id > 0 then
             local sk_r: types.Rect
             make_rect(px, py, pw, ph, &sk_r)
-            if paint_skin_frame(ctx, st.skin_id, &sk_r, op, rad_px) then
+            if paint_skin_frame(tree, ctx, n, st.skin_id, &sk_r, op, rad_px) then
                 return
             end
         end
@@ -4743,28 +4964,28 @@ region text
                 local bx: i32 = ix
                 local by: i32 = iy + ((ih - bsz) >> 1)
                 local cr: i32 = math.scale_q16_min1(types.CHECK_RADIUS_PT, sc)
-                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
-
                 local cbr: types.Rect
                 make_rect(bx, by, bsz, bsz, &cbr)
-                local tfl: u32 = ((op as u32) << 8)
-                if checked or mixed then tfl |= 1 end
-                if hovered then tfl |= 2 end
-                if active then tfl |= 4 end
-                if is_backdrop then tfl |= 8 end
-                paint_toggle_box(tree, ctx, &cbr, cr, tfl, sc)
+                if st.marker_skin_id == 0 or not paint_skin_frame(tree, ctx, n, st.marker_skin_id, &cbr, op, 0) then
+                    local tfl: u32 = ((op as u32) << 8)
+                    if checked or mixed then tfl |= 1 end
+                    if hovered then tfl |= 2 end
+                    if active then tfl |= 4 end
+                    if is_backdrop then tfl |= 8 end
+                    paint_toggle_box(tree, ctx, &cbr, cr, tfl, sc)
 
-                local mark_c: u32 = apply_opacity(color.contrast_ink(eff_acc500), op)
-                if mixed then
-                    local dw: i32 = i32_max(6, bsz - 6)
-                    local dh: i32 = math.scale_q16_min1(2, sc)
-                    fill_solid_rect(ctx, bx + ((bsz - dw) >> 1), by + ((bsz - dh) >> 1), dw, dh, mark_c)
-                elseif checked then
-                    local isz: i32 = i32_max(8, bsz - 4)
-                    local ir: types.Rect
-                    make_rect(bx + 2, by + 2, isz, isz, &ir)
-                    if not draw_icon_exact(ctx, "object-select-symbolic", 22, &ir, mark_c) then
-                        fill_solid_rect(ctx, bx + 4, by + 4, i32_max(4, bsz - 8), i32_max(4, bsz - 8), mark_c)
+                    local mark_c: u32 = apply_opacity(color.contrast_ink(eff_acc500), op)
+                    if mixed then
+                        local dw: i32 = i32_max(6, bsz - 6)
+                        local dh: i32 = math.scale_q16_min1(2, sc)
+                        fill_solid_rect(ctx, bx + ((bsz - dw) >> 1), by + ((bsz - dh) >> 1), dw, dh, mark_c)
+                    elseif checked then
+                        local isz: i32 = i32_max(8, bsz - 4)
+                        local ir: types.Rect
+                        make_rect(bx + 2, by + 2, isz, isz, &ir)
+                        if not draw_icon_exact(ctx, "object-select-symbolic", 22, &ir, mark_c) then
+                            fill_solid_rect(ctx, bx + 4, by + 4, i32_max(4, bsz - 8), i32_max(4, bsz - 8), mark_c)
+                        end
                     end
                 end
 
@@ -4787,36 +5008,36 @@ region text
                 local br: i32 = bsz >> 1
                 local bx: i32 = ix
                 local by: i32 = iy + ((ih - bsz) >> 1)
-                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
-
                 local rbr: types.Rect
                 make_rect(bx, by, bsz, bsz, &rbr)
-                local tfl: u32 = ((op as u32) << 8)
-                if checked then tfl |= 1 end
-                if hovered then tfl |= 2 end
-                if active then tfl |= 4 end
-                if is_backdrop then tfl |= 8 end
-                paint_toggle_box(tree, ctx, &rbr, br, tfl, sc)
+                if st.marker_skin_id == 0 or not paint_skin_frame(tree, ctx, n, st.marker_skin_id, &rbr, op, 0) then
+                    local tfl: u32 = ((op as u32) << 8)
+                    if checked then tfl |= 1 end
+                    if hovered then tfl |= 2 end
+                    if active then tfl |= 4 end
+                    if is_backdrop then tfl |= 8 end
+                    paint_toggle_box(tree, ctx, &rbr, br, tfl, sc)
 
-                if checked then
-                    local dot_d: i32 = math.scale_q16(types.RADIO_DOT_PT, sc)
-                    local dot: surf.RoundedBoxSpec
-                    dot.x = bx + ((bsz - dot_d) >> 1)
-                    dot.y = by + ((bsz - dot_d) >> 1)
-                    dot.width = dot_d
-                    dot.height = dot_d
-                    dot.radius_px = dot_d >> 1
-                    dot._pad = 0
-                    if color.contrast_ink(eff_acc500) == 0xFF1A1A1A then
-                        dot.fill_top = apply_opacity(0xFF1A1A1A, op)
-                        dot.fill_bottom = apply_opacity(0xFF1A1A1A, op)
-                    else
-                        dot.fill_top = apply_opacity(0xFFFFFFFF, op)
-                        dot.fill_bottom = apply_opacity(0xFFF0F0F0, op)
+                    if checked then
+                        local dot_d: i32 = math.scale_q16(types.RADIO_DOT_PT, sc)
+                        local dot: surf.RoundedBoxSpec
+                        dot.x = bx + ((bsz - dot_d) >> 1)
+                        dot.y = by + ((bsz - dot_d) >> 1)
+                        dot.width = dot_d
+                        dot.height = dot_d
+                        dot.radius_px = dot_d >> 1
+                        dot._pad = 0
+                        if color.contrast_ink(eff_acc500) == 0xFF1A1A1A then
+                            dot.fill_top = apply_opacity(0xFF1A1A1A, op)
+                            dot.fill_bottom = apply_opacity(0xFF1A1A1A, op)
+                        else
+                            dot.fill_top = apply_opacity(0xFFFFFFFF, op)
+                            dot.fill_bottom = apply_opacity(0xFFF0F0F0, op)
+                        end
+                        dot.border_color = 0
+                        dot.highlight_color = 0
+                        sink.draw_rounded_box(ctx, &dot)
                     end
-                    dot.border_color = 0
-                    dot.highlight_color = 0
-                    sink.draw_rounded_box(ctx, &dot)
                 end
 
                 if n.text.len > 0 then
@@ -5036,6 +5257,22 @@ region text
                 fill_solid_rect(ctx, caret_x, iy + ((ih - caret_h) >> 1), math.scale_q16_min1(1, sc), caret_h, apply_opacity(eff_acc500, base_op))
             end
 
+        when .Range2D then
+            if base_op > 0 then
+                local pair = types.range_pair(tree, n)
+                local d = i32_min(i32_min(pw, ph), math.scale_q16_min1(types.SLIDER_KNOB_PT, sc))
+                local mx = (((n.num_val as i64) - (n.min_val as i64)) * ((pw - d) as i64)) / ((n.max_val as i64) - (n.min_val as i64))
+                local my = (((pair.y as i64) - (pair.min_y as i64)) * ((ph - d) as i64)) / ((pair.max_y as i64) - (pair.min_y as i64))
+                local marker: types.Rect
+                make_rect(px + (mx as i32), py + (my as i32), d, d, &marker)
+                if st.marker_skin_id == 0 or not paint_skin_frame(tree, ctx, n, st.marker_skin_id, &marker, base_op, 0) then
+                    local flags = ((base_op as u32) << 8) | 4
+                    if hovered then flags |= 1 end
+                    if active then flags |= 2 end
+                    paint_control_knob(tree, ctx, &marker, sc, flags, eff_acc700)
+                end
+            end
+
         when .Slider then
             local op: u8 = base_op
             if op > 0 then
@@ -5046,12 +5283,12 @@ region text
                 local track_x: i32 = px + knob_r
                 local track_w: i32 = i32_max(1, pw - knob_d)
                 local track_y: i32 = py + ((ph - track_h) >> 1)
-                local tr_rad: i32 = track_h >> 1
 
                 // Unified recessed trough with crisp linear-light border, inset rim & header-aware catch-light
                 local sl_r: types.Rect
                 make_rect(track_x, track_y, track_w, track_h, &sl_r)
-                paint_slider_trough(tree, ctx, n, &sl_r, sc, op)
+                local skinned_track: bool = st.track_skin_id ~= 0 and paint_skin_frame(tree, ctx, n, st.track_skin_id, &sl_r, op, 0)
+                if not skinned_track then paint_slider_trough(tree, ctx, n, &sl_r, sc, op) end
 
                 // Filled accent portion inset inside trough border so border stays crisp
                 local span_v: i32 = n.max_val - n.min_val
@@ -5064,7 +5301,12 @@ region text
                 end
                 local in_h: i32 = i32_max(1, track_h - (bdr_px << 1))
                 local in_w: i32 = i32_max(0, fill_w - bdr_px)
-                if in_w > 0 then
+                local skinned_fill: bool = false
+                if fill_w > 0 and st.fill_skin_id ~= 0 then
+                    sl_r.w = fill_w
+                    skinned_fill = paint_skin_frame(tree, ctx, n, st.fill_skin_id, &sl_r, op, 0)
+                end
+                if in_w > 0 and not skinned_fill and not skinned_track then
                     local fl: surf.RoundedBoxSpec = {
                         x = track_x + bdr_px, y = track_y + bdr_px, width = in_w, height = in_h,
                         radius_px = in_h >> 1,
@@ -5081,10 +5323,12 @@ region text
                 local ky: i32 = py + ((ph - knob_d) >> 1)
                 local krect: types.Rect
                 make_rect(kx, ky, knob_d, knob_d, &krect)
-                local kfl: u32 = ((op as u32) << 8) | 4
-                if hovered then kfl |= 1 end
-                if active then kfl |= 2 end
-                paint_control_knob(tree, ctx, &krect, sc, kfl, eff_acc700)
+                if st.marker_skin_id == 0 or not paint_skin_frame(tree, ctx, n, st.marker_skin_id, &krect, op, 0) then
+                    local kfl: u32 = ((op as u32) << 8) | 4
+                    if hovered then kfl |= 1 end
+                    if active then kfl |= 2 end
+                    paint_control_knob(tree, ctx, &krect, sc, kfl, eff_acc700)
+                end
             end
 
         when .ProgressBar then
@@ -5095,7 +5339,7 @@ region text
                     (st.fill_skin_id > 0 and ((st.fill_skin_id - 1) as u32) < ctx.skin_count)
                 )
                 if has_valid_skin then
-                    paint_skinned_progress_bar(ctx, n, sc, op, px, py)
+                    paint_skinned_progress_bar(tree, ctx, n, sc, op, px, py)
                 else
                     local bdr_px: i32 = math.scale_q16_min1(1, sc)
                     local rad: i32 = ph >> 1
@@ -6338,7 +6582,7 @@ region text
         if (not sink.is_gpu(ctx)) and ctx.preserve_bg == 0 then
             local rn: *const types.Node = types.node_const(tree, tree.root)
             local rst: *const types.ComputedStyle = &rn.style
-            local need_clear: bool = (rst.bg_kind == types.BG_NONE) or (rst.opacity < 255) or (((rst.bg_color0 >> 24) & 0xFF) < 255)
+            local need_clear: bool = rst.display == types.DISPLAY_NONE or (rn.widget_flags & types.WFLAG_HIDDEN) ~= 0 or (rst.bg_kind == types.BG_NONE) or (rst.opacity < 255) or (((rst.bg_color0 >> 24) & 0xFF) < 255)
             if (not need_clear) and (rst.bg_kind == types.BG_GRAD_V or rst.bg_kind == types.BG_GRAD_H) then
                 if ((rst.bg_color1 >> 24) & 0xFF) < 255 then
                     need_clear = true
@@ -6403,7 +6647,7 @@ region text
                         end
                         paint_widget_content(tree, ctx, cur, sc, &cur_xf)
                         if (n.widget_flags & types.WFLAG_HAS_SWEEP) ~= 0 then
-                            paint_node_sweep(tree, ctx, cur, n, sc, &cur_xf)
+                            paint_node_sweep(tree, ctx, n, sc, &cur_xf)
                         end
                         paint_focus_ring(tree, ctx, n, sc, &cur_xf)
                     end

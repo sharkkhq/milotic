@@ -29,6 +29,18 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 
 Delegate `on-click`, `on-double-click`, `on-toggle`, `on-change`, `on-input` and `on-submit` to ancestors when appropriate. They bubble unless a handler stops propagation. Use `on-focus` / `on-blur`, `on-key-down` / `on-key-up`, `on-pointer-down` / `up` / `move` / `enter` / `leave`, `on-scroll`, `on-mount`, `on-unmount` and window `on-resize` for opt-in notifications. Use `on-select` for list selection and `on-drag-start`, `on-drag-over`, `on-drop` for local drags. Unmount receives the former ID, not a live widget. See `docs/uiml-and-css.md` for payloads.
 
+Use `<range-2d min-x="-10" max-x="10" step-x="2" bind-x="pan" bind-y="level" on-change="move"/>` for a single captured XY gesture. Each axis defaults to 0..100, step 1. Use distinct integer signals. X increases right and Y down from the top left. `value-x` and `value-y` specify initial values; steps must be positive and each maximum greater than its minimum.
+
+For keyed rows load a separate template document such as `<button id="run" bind-disabled="locked" on-click="run"><icon bind-name="glyph"/><label bind-text="title"/></button>`. Local IDs are resolved with `milotic_find_row`, not document `milotic_find`. See `tests/c_api_test.c` (`test_row_template`).
+
+In `<overlay>`, put the base content first. Use `x` and `y` for absolute child offsets, or pass the host's viewport point to `milotic_set_node_anchor` for measured placement. Anchors do not create modal popovers or move focus.
+
+A `<canvas>` with native graph data exposes the graph role unless a desktop preview takes precedence. An explicit `role` (for example `role="img"`) overrides that inference without changing rendering. Query it with `milotic_a11y_get_role`.
+
+For large logs, reserve an empty `<scroll id="log"/>` for a native virtual provider. Compile the keyed row template in a separate context; keep selection in the model, not in recycled controls. See `docs/uiml-and-css.md` under Virtual logs and lists.
+
+Entry navigation, deletion, wrapping and ellipsis keep common combining marks, paired flags and joined emoji together. This is not full Unicode segmentation, bidi or shaping. Glyph coverage depends on the loaded GLYF pack.
+
 ## Diagnose and extend
 
 Pass a `milotic_diagnostic_t` to `milotic_load_uiml`. On failure report `error_code`, `line`, `column` and `byte_off`. On success, check important IDs with `milotic_find` and exercise the interaction: `apply_attr` in `uiml.hydro` can ignore unknown attributes.

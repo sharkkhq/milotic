@@ -536,6 +536,187 @@ static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
     CHECK(green_px > 100, "CSS skin center slice sampled green from uploaded atlas");
     CHECK(magenta_px > 40, "CSS skin border slice sampled magenta from uploaded atlas");
 
+    int id = milotic_find(ctx, "skin-box", 0);
+    milotic_rect_t rect;
+    CHECK(milotic_get_node_rect(ctx, id, &rect), "sweep geometry");
+    for (unsigned turn = 0; turn <= 4; ++turn) {
+        CHECK(milotic_try_set_node_sweep(ctx, id, turn * 250, MILOTIC_SWEEP_RADIAL, 0xFFFF0000u), "set radial sweep");
+        CHECK(milotic_paint_quads(ctx, 640, 400, quads, 256, &qcount, &qovf) && !qovf, "encode radial sweep");
+        CHECK(render_q(bf, quads, qcount, 640, 400, 0xFF000000u, fb) == 0, "render radial sweep");
+        for (int y = 0; y < rect.h; ++y) {
+            for (int x = 0; x < rect.w; ++x) {
+                unsigned quadrant = x < rect.w/2 ? (y < rect.h/2 ? 3 : 2) : (y < rect.h/2 ? 0 : 1);
+                uint32_t pixel = fb[(rect.y+y)*640 + rect.x+x];
+                CHECK(px_near(pixel, 255, 0, 0, 2) == (quadrant < turn), "Bifrost radial coverage");
+            }
+        }
+    }
+
+    /* A cropped viewport cuts the second tape. Test both wrap seams without
+     * re-registering the atlas or ticking between animation steps. */
+    skin.mode = MILOTIC_SKIN_STRETCH;
+    skin.flags = MILOTIC_SKIN_F_UV_WRAP_X | MILOTIC_SKIN_F_UV_WRAP_Y;
+    skin.uv_off_x = 1;
+    skin.uv_off_y = -1;
+    milotic_set_skins(ctx, &skin, 1);
+    CHECK(milotic_load_css(ctx, "window { padding: 0; gap: 0; direction: row; } "
+          "box { width: 8pt; height: 8pt; skin: 1; }", 0, NULL) == MILOTIC_OK, "UV style");
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"fixed\"/><box id=\"moving\"/></window>", 0, NULL) == MILOTIC_OK, "UV tree");
+    milotic_tick(ctx, 16, 8, 2000000000ULL);
+    int moving = milotic_find(ctx, "moving", 0);
+    uint32_t cpu[14*8] = {0}, initial[14*8], full = 0;
+    const int offsets[][2] = {{0,0}, {-4,4}, {2,-2}, {-1,1}, {0,0}};
+    for (size_t step = 0; step < sizeof offsets / sizeof *offsets; ++step) {
+        int u = offsets[step][0], v = offsets[step][1];
+        CHECK(milotic_set_node_uv(ctx, moving, u, v), "set UV offset");
+        if (step) CHECK(milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "UV change is local");
+        CHECK(milotic_paint(ctx, cpu, 14, 8, 14), "paint clipped tapes");
+        CHECK(milotic_set_node_uv(ctx, moving, u+8, v-8), "equivalent UV offset");
+        CHECK(!milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "whole periods cause no damage");
+        CHECK(milotic_set_node_uv(ctx, moving, u, v), "restore raw UV offset");
+        CHECK(milotic_paint_quads(ctx, 14, 8, quads, 256, &qcount, &qovf) && !qovf, "encode tapes");
+        CHECK(render_q(bf, quads, qcount, 14, 8, 0xFF000000u, fb) == 0, "render tapes");
+        if (!step) memcpy(initial, cpu, sizeof cpu);
+        for (int y = 0; y < 8; ++y) for (int x = 0; x < 14; ++x) {
+            int sx = (x + 1 + (x < 8 ? 0 : u) + 8) % 8;
+            int sy = (y - 1 + (x < 8 ? 0 : v) + 8) % 8;
+            int i = y*14 + x;
+            CHECK(cpu[i] == atlas_px[sy*8+sx], "independent frame-relative wrap");
+            CHECK(px_near(fb[i], (cpu[i] >> 16) & 255, (cpu[i] >> 8) & 255, cpu[i] & 255, 2), "UV backend parity");
+            if (x < 8 || (!u && !v)) CHECK(cpu[i] == initial[i], "peer unchanged and reset exact");
+        }
+    }
+    CHECK(skin.uv_off_x == 1 && skin.uv_off_y == -1, "immutable frame");
+
+    /* Red/blue halves make clockwise rotation and frame isolation visible. */
+    for (int i = 0; i < 64; ++i) atlas_px[i] = (i%8 < 4) ? 0xff0000ffu : 0xffff0000u;
+    CHECK(upload_tex(bf, MILOTIC_TEX_ID_ATLAS_BASE, atlas_px, 8, 8, 32,
+          MILOTIC_BIFROST_FMT_RGBA8, sizeof atlas_px) == 0, "upload dial");
+    skin.sx = 1; skin.sy = 1; skin.sw = 6; skin.sh = 6;
+    skin.flags = MILOTIC_SKIN_F_ROTATE | MILOTIC_SKIN_F_CIRCLE_CLIP;
+    skin.uv_off_x = skin.uv_off_y = 0;
+    milotic_set_skins(ctx, &skin, 1);
+    CHECK(!milotic_load_css(ctx, "window { background: #000000; direction: row; } box { width: 24pt; height: 24pt; skin: 1; }", 0, NULL), "dial CSS");
+    milotic_tick(ctx, 48, 24, 2500000000ULL);
+    uint32_t dials[48*24];
+    CHECK(milotic_try_set_node_badge(ctx, moving, "Z", 1) && milotic_set_node_rotation(ctx, moving, 16384) &&
+          milotic_try_set_node_badge(ctx, moving, NULL, 0), "angle survives badge clear");
+    const int32_t angles[] = {16384, -16384, 8192, 0};
+    for (int i = 0; i < 4; ++i) {
+        CHECK(milotic_set_node_rotation(ctx, moving, angles[i]) && milotic_paint(ctx, dials, 48, 24, 48), "rotate shared frame");
+        CHECK(milotic_set_node_rotation(ctx, moving, angles[i]+65536) && !milotic_dirty_rects(ctx, NULL, 0, &full) && !full,
+              "equivalent turn idle");
+        CHECK(milotic_paint_quads(ctx, 48, 24, quads, 256, &qcount, &qovf) && !qovf &&
+              !render_q(bf, quads, qcount, 48, 24, 0xff000000, fb), "render dial quads");
+        CHECK(dials[12*48+5] == 0xffff0000 && dials[12*48+18] == 0xff0000ff, "stationary dial");
+        CHECK(dials[24] == 0xff000000 && fb[24] == 0xff000000, "dial corner clipped");
+        if (i < 2) CHECK(dials[5*48+36] == (i ? 0xff0000ffu : 0xffff0000u), "clockwise and negative quarter turns");
+        for (int y = 5; y < 19; ++y) for (int x = 29; x < 43; ++x) {
+            uint32_t c = dials[y*48+x];
+            CHECK(px_near(fb[y*48+x], (c>>16)&255, (c>>8)&255, c&255, 3), "dial bilinear parity");
+            if (i == 3) CHECK(c == dials[y*48+x-24], "reset dial");
+        }
+    }
+
+    /* White guard texels surround a six-pixel frame with alternating motifs. */
+    for (int y = 0; y < 8; ++y) for (int x = 0; x < 8; ++x)
+        atlas_px[y*8+x] = (!x || !y || x == 7 || y == 7) ? 0xffffffffu :
+            ((x+y) & 1 ? 0xff00ff00u : 0xffff00ffu);
+    CHECK(upload_tex(bf, MILOTIC_TEX_ID_ATLAS_BASE, atlas_px, 8, 8, 32,
+          MILOTIC_BIFROST_FMT_RGBA8, sizeof atlas_px) == 0, "upload guarded atlas");
+    milotic_skin_frame_t frame = {.mode = MILOTIC_SKIN_SLICE_9, .alpha = 255, .sx = 1, .sy = 1, .sw = 6, .sh = 6,
+        .inset_l = 1, .inset_t = 1, .inset_r = 1, .inset_b = 1,
+        .flags = MILOTIC_SKIN_REPEAT_TOP | MILOTIC_SKIN_REPEAT_LEFT | MILOTIC_SKIN_OMIT_CENTER};
+    milotic_skin_borders_t borders = {2, 3, 1, 2};
+    milotic_set_scale(ctx, 98304, 0);
+    CHECK(milotic_load_css(ctx, "window { background: #000000; } box { width: 12pt; height: 10pt; skin: 1; }", 0, NULL) == MILOTIC_OK,
+          "slice CSS");
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"slice\"/></window>", 0, NULL) == MILOTIC_OK, "slice scene");
+    milotic_tick(ctx, 12, 10, 3000000000ULL);
+    uint32_t sliced[18*15];
+    for (int pass = 0; pass < 4; ++pass) {
+        if (pass == 1) {
+            frame.mode = MILOTIC_SKIN_SLICE_3V;
+            frame.flags = MILOTIC_SKIN_REPEAT_CENTER_Y;
+        } else if (pass == 2) {
+            frame.mode = MILOTIC_SKIN_SLICE_9;
+            frame.flags = MILOTIC_SKIN_REPEAT_CENTER_X;
+            frame.inset_l = 3; frame.inset_r = 3;
+        } else if (pass == 3) {
+            borders.left = 24; borders.right = 21; borders.top = 16; borders.bottom = 17;
+        }
+        milotic_set_skins(ctx, &frame, 1);
+        CHECK(milotic_set_skin_borders(ctx, &borders, 1) == MILOTIC_OK, "set per-side borders");
+        CHECK(milotic_paint(ctx, sliced, 18, 15, 18) && milotic_paint_quads(ctx, 18, 15, quads, 256, &qcount, &qovf)
+              && !qovf && qcount < 40, "bounded slice emission");
+        CHECK(render_q(bf, quads, qcount, 18, 15, 0xff000000u, fb) == 0, "render sliced frame");
+        for (int y = 0; y < 15; ++y) for (int x = 0; x < 18; ++x) {
+            uint32_t c = sliced[y*18+x];
+            int hole = !pass && x >= 2 && x < 17 && y >= 3 && y < 13;
+            CHECK(hole ? c == 0xff000000u : (c == 0xff00ff00u || c == 0xffff00ffu), "no gaps or guard bleed");
+            if (!px_near(fb[y*18+x], (c>>16)&255, (c>>8)&255, c&255, 2)) {
+                fprintf(stderr, "slice pass %d (%d,%d) CPU %08x Bifrost %08x\n", pass, x, y, c, fb[y*18+x]);
+                CHECK(0, "slice CPU/GPU parity");
+            }
+            if (!pass && y == 0 && x >= 2 && x < 17)
+                CHECK(c == atlas_px[8+2+(x-2)%4], "cropped top repeat");
+            if (pass == 1 && x == 0 && y >= 3 && y < 13)
+                CHECK(c == atlas_px[(2+(y-3)%4)*8+1], "cropped vertical rail repeat");
+        }
+    }
+    enum { COLS = 12, ROWS = 10, WIDTH = 360, HEIGHT = 180, CAP = 1200 };
+    milotic_quad_instance_t commands[CAP];
+    uint32_t reference[WIDTH*HEIGHT];
+    char grid[8192] = "<window><overlay><box/>";
+    size_t used = strlen(grid);
+    for (int i = 0; i < COLS*ROWS; ++i) {
+        int n = snprintf(grid+used, sizeof grid-used, "<box class=\"%s\" x=\"%d\" y=\"%d\"/>",
+                         i == 1 ? "tiny" : "frame", (i%COLS)*20-1, (i/COLS)*12);
+        CHECK(n > 0 && (size_t)n < sizeof grid-used, "atlas grid capacity");
+        used += (size_t)n;
+    }
+    CHECK(used + sizeof "</overlay></window>" <= sizeof grid, "grid suffix");
+    strcpy(grid+used, "</overlay></window>");
+    CHECK(!milotic_load_css(ctx, "window { background: none; } overlay { width: 240pt; height: 120pt; overflow: clip; }"
+          ".frame { width: 20pt; height: 12pt; skin: 1; } .tiny { width: 2pt; height: 2pt; skin: 1; }", 0, NULL) &&
+          !milotic_load_uiml(ctx, grid, 0, NULL), "atlas benchmark scene");
+    milotic_tick(ctx, 240, 120, 4000000000ULL);
+    frame.inset_l = 1; frame.inset_r = 2; frame.dst_inset = 3;
+    for (int compact = 0; compact < 2; ++compact) {
+        frame.flags = compact ? MILOTIC_SKIN_F_COMPACT : 0;
+        milotic_set_skins(ctx, &frame, 1);
+        CHECK(milotic_paint_quads(ctx, WIDTH, HEIGHT, commands, CAP, &qcount, &qovf) && !qovf, "encode atlas grid");
+        unsigned slices = 0;
+        for (uint32_t i = 0; i < qcount; ++i) slices += commands[i].kind == MILOTIC_QUAD_NINE_SLICE;
+        CHECK(compact ? slices == COLS*ROWS : !slices && qcount > 1000, "atlas command count");
+        milotic_bifrost_render_desc_t desc = {commands, qcount, WIDTH, HEIGHT, 0xff000000u, fb};
+        CHECK(!milotic_bifrost_render(bf, &desc), "render atlas grid");
+        if (!compact) memcpy(reference, fb, sizeof reference);
+        else CHECK(!memcmp(reference, fb, sizeof reference), "compact and patch pixels identical");
+#ifdef MILOTIC_BENCH
+        struct timespec start, end;
+        CHECK(!clock_gettime(CLOCK_MONOTONIC, &start), "start slice encoding");
+        for (int i = 0; i < 1000; ++i)
+            CHECK(milotic_paint_quads(ctx, WIDTH, HEIGHT, commands, CAP, &qcount, &qovf) && !qovf, "time slice encoding");
+        CHECK(!clock_gettime(CLOCK_MONOTONIC, &end), "end slice encoding");
+        double encode_us = ((end.tv_sec-start.tv_sec)*1e9 + end.tv_nsec-start.tv_nsec)/1e6;
+        milotic_bifrost_frame_profile_t profile;
+        uint64_t ticks = 0;
+        for (int i = 0; i < 100; ++i) {
+            CHECK(!milotic_bifrost_render_profile(bf, &desc, &profile) && profile.draws && profile.vertices, "profile slices");
+            ticks += profile.ticks;
+        }
+        printf("atlas %s %s: %.2f us encode, %u commands, %zu bytes, %u draws, %u vertices",
+               bk == MILOTIC_BIFROST_BACKEND_AMD ? "AMD" : "CPU", compact ? "compact" : "patch",
+               encode_us, qcount, qcount*sizeof *commands, profile.draws, profile.vertices);
+        if (profile.clock_hz) printf(", %.2f us GPU", 1e4*ticks/profile.clock_hz);
+        puts("");
+#endif
+    }
+    frame.tint_argb = 0x80ff0000u;
+    milotic_set_skins(ctx, &frame, 1);
+    CHECK(milotic_paint_quads(ctx, WIDTH, HEIGHT, commands, CAP, &qcount, &qovf) && !qovf, "tinted fallback");
+    for (uint32_t i = 0; i < qcount; ++i) CHECK(commands[i].kind != MILOTIC_QUAD_NINE_SLICE, "tint requires patches");
     milotic_bifrost_close(bf);
     free(fb);
     free(barena);

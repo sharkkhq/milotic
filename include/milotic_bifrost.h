@@ -60,6 +60,12 @@ MILOTIC_ABI milotic_bifrost_t *milotic_bifrost_init(void *arena, size_t bytes, u
 MILOTIC_ABI void               milotic_bifrost_close(milotic_bifrost_t *bf);
 MILOTIC_ABI uint32_t           milotic_bifrost_backend(const milotic_bifrost_t *bf);
 MILOTIC_ABI uint32_t           milotic_bifrost_last_stats(const milotic_bifrost_t *bf, uint32_t *out_drawn, uint32_t *out_skipped, uint32_t *out_vp3d);
+typedef struct milotic_bifrost_frame_profile {
+    uint64_t ticks, clock_hz; /* GPU command timestamps; both zero when unavailable */
+    uint32_t draws, vertices;
+} milotic_bifrost_frame_profile_t;
+MILOTIC_ABI int32_t milotic_bifrost_render_profile(milotic_bifrost_t *bf, const milotic_bifrost_render_desc_t *desc,
+                                                    milotic_bifrost_frame_profile_t *profile);
 MILOTIC_ABI int32_t            milotic_bifrost_render(milotic_bifrost_t *bf, const milotic_bifrost_render_desc_t *desc);
 MILOTIC_ABI int32_t            milotic_bifrost_upload_texture(milotic_bifrost_t *bf, const milotic_bifrost_tex_desc_t *desc);
 MILOTIC_ABI int32_t            milotic_bifrost_free_texture(milotic_bifrost_t *bf, uint32_t tex_id);

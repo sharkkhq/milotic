@@ -88,7 +88,7 @@ contract dim_for_backdrop
 	inputs    abi.arg0, abi.arg1
 	outputs   abi.ret0
 	clobbers  abi.volatile_gp, flags
-	stack_max 160
+	stack_max 176
 	stack_net 0
 end
 
@@ -97,7 +97,7 @@ contract lerp_accent_shade
 	inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
 	outputs   abi.ret0
 	clobbers  abi.volatile_gp, flags
-	stack_max 176
+	stack_max 192
 	stack_net 0
 end
 

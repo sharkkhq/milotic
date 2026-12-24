@@ -79,12 +79,22 @@ alias corner_clip_restore  = s2d.corner_clip_restore
 // ---- Milotic UI Chrome Contracts ----
 
 // hydro: function draw_traffic_light_glyph(surf: *blit.BlitSurface, dx: i32, dy: i32, dot_px: i32, kind: u32, glyph_argb: u32)
-contract draw_traffic_light_glyph
-	inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
-	outputs   none
-	clobbers  abi.volatile_gp, flags
-	stack_max 384
-	stack_net 0
+if_abi win64_x64
+	contract draw_traffic_light_glyph
+		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+		outputs   none
+		clobbers  abi.volatile_gp, flags
+		stack_max 384
+		stack_net 0
+	end
+else
+	contract draw_traffic_light_glyph
+		inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
+		outputs   none
+		clobbers  abi.volatile_gp, flags
+		stack_max 384
+		stack_net 0
+	end
 end
 
 // hydro: function draw_angled_stripes(surf: *blit.BlitSurface, spec: *const AngledStripesSpec)
@@ -92,7 +102,7 @@ contract draw_angled_stripes
 	inputs    abi.arg0, abi.arg1
 	outputs   none
 	clobbers  abi.volatile_gp, flags
-	stack_max 416
+	stack_max 448
 	stack_net 0
 end
 
@@ -102,8 +112,8 @@ region text, align=16
 draw_traffic_light_glyph:
     do
         let surf_in @ abi.arg0, dx_in @ abi.arg1, dy_in @ abi.arg2
-        let dot_in @ abi.arg3, kind_in @ abi.arg4, argb_in @ abi.arg5
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let dot_in @ abi.arg3
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let res @ abi.ret0, res1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
 
@@ -118,17 +128,17 @@ draw_traffic_light_glyph:
             ret
         end
 
-        // Zero-extend kind and guard kind in 0..3
-        kind_in:32 := kind_in:32
-        if kind_in >u TRAFFIC_GLYPH_RESTORE then
-            ret
+        if_abi win64_x64
+            mov @t1:32, dword [rsp + 40]
+            mov @t0:32, dword [rsp + 48]
+        elseif_arch x86_64
+            mov @t1:32, r8d
+            mov @t0:32, r9d
+        elseif_arch aarch64
+            mov @t1:32, w4
+            mov @t0:32, w5
         end
-
-        // Guard glyph_alpha != 0
-        t0 := argb_in
-        t0 >>= 24
-        t0 &= 0xFF
-        if t0 == 0 then
+        if t1 >u TRAFFIC_GLYPH_RESTORE then
             ret
         end
 
@@ -136,9 +146,14 @@ draw_traffic_light_glyph:
             let dst_ptr @ abi.s0, sx @ abi.s1, x1_r @ abi.s2
             let kind_r @ abi.s3, param1 @ abi.s4, param2 @ abi.s5
 
-            mem64[stack + frame.glyph_alpha] = t0
+            kind_r := t1
+            t1 := t0
+            t1 >>= 24
+            if t1 == 0 then
+                goto .ret
+            end
+            mem64[stack + frame.glyph_alpha] = t1
             movi @t1, 0x00FFFFFF
-            t0 := argb_in
             t0 &= t1
             mem64[stack + frame.rgb] = t0
 
@@ -164,7 +179,6 @@ draw_traffic_light_glyph:
             mem64[stack + frame.dy] = dy_in
 
             mem64[stack + frame.dot_px] = dot_in
-            kind_r := kind_in
 
             t0 := dot_in
             t0 <<= 3
@@ -201,6 +215,11 @@ draw_traffic_light_glyph:
                 goto .ret
             end
             x1_r := t1
+            x1_r -= dx_in
+            x1_r <<= 4
+            x1_r += 2
+            t0 = mem64[stack + frame.cx_q4]
+            x1_r -= t0
 
             // Clip Y to [max(0, clip_y0, dy + 1), min(height, clip_y1, dy + dot_px - 1))
             t0:32 = mem32[surf_in + blit.BlitSurface.clip_y0]
@@ -318,63 +337,62 @@ draw_traffic_light_glyph:
                 t0 -= a1
                 mem64[stack + frame.uy_base] = t0
 
-                // Pixel loop over clipped [x0 .. x1)
-                while sx <s x1_r do
-                    // ux_base = (sx - dx) * 16 + 2 - cx_q4
-                    a4 := sx
-                    t0 = mem64[stack + frame.dx]
-                    a4 -= t0
-                    a4 <<= 4
-                    a4 += 2
-                    t0 = mem64[stack + frame.cx_q4]
-                    a4 -= t0
-
+                // Convert x to subpixel space once per row; the inner loop
+                // restores ux after each set of four samples.
+                let ux @ abi.s1, sample @ abi.arg2
+                t0 = mem64[stack + frame.dx]
+                ux -= t0
+                ux <<= 4
+                ux += 2
+                t0 = mem64[stack + frame.cx_q4]
+                ux -= t0
+                while ux <s x1_r do
                     a3 = mem64[stack + frame.uy_base]
-                    a0 = 0          // hits in 0..16
-                    a1 = 4          // 4 subpixel rows (oy in {2, 6, 10, 14})
+                    a0 = 0
+                    a1 = 16
                     while a1 ~= 0 do
-                        a2 = 4      // 4 subpixel cols (ox in {2, 6, 10, 14})
-                        while a2 ~= 0 do
+                        t0 = 1
+                        while t0 ~= 0 do
                             if kind_r == TRAFFIC_GLYPH_CLOSE then
                                 // Diag 1: t1 = clamp(ux + uy, -lim, lim); e1 = (2*ux - t1, 2*uy - t1)
-                                a5 := a4
-                                a5 += a3
+                                sample := ux
+                                sample += a3
                                 t0 = 0
                                 t0 -= param1
-                                if a5 <s t0 then
-                                    a5 := t0
-                                elseif a5 >s param1 then
-                                    a5 := param1
+                                if sample <s t0 then
+                                    sample := t0
+                                elseif sample >s param1 then
+                                    sample := param1
                                 end
-                                t0 := a4
+                                t0 := ux
                                 t0 <<= 1
-                                t0 -= a5
+                                t0 -= sample
                                 t0 *= t0
                                 t1 := a3
                                 t1 <<= 1
-                                t1 -= a5
+                                t1 -= sample
                                 t1 *= t1
                                 t0 += t1
                                 if t0 <=u param2 then
                                     a0 += 1
                                 else
                                     // Diag 2: t2 = clamp(ux - uy, -lim, lim); e2 = (2*ux - t2, 2*uy + t2)
-                                    a5 := a4
-                                    a5 -= a3
+                                    sample := ux
+                                    sample -= a3
                                     t0 = 0
                                     t0 -= param1
-                                    if a5 <s t0 then
-                                        a5 := t0
-                                    elseif a5 >s param1 then
-                                        a5 := param1
+                                    if sample <s t0 then
+                                        sample := t0
+                                    elseif sample >s param1 then
+                                        sample := param1
                                     end
-                                    t0 := a4
+                                    t0 := ux
                                     t0 <<= 1
-                                    t0 -= a5
+                                    t0 -= sample
                                     t0 *= t0
                                     t1 := a3
                                     t1 <<= 1
-                                    t1 += a5
+                                    t1 += sample
                                     t1 *= t1
                                     t0 += t1
                                     if t0 <=u param2 then
@@ -383,10 +401,10 @@ draw_traffic_light_glyph:
                                 end
                             elseif kind_r == TRAFFIC_GLYPH_MINIMIZE then
                                 // Horizontal rounded-cap capsule: max(0, |ux| - L)^2 + uy^2 <= r^2
-                                t0 := a4
+                                t0 := ux
                                 if t0 <s 0 then
                                     t0 = 0
-                                    t0 -= a4
+                                    t0 -= ux
                                 end
                                 t0 -= param1
                                 if t0 <s 0 then
@@ -401,10 +419,10 @@ draw_traffic_light_glyph:
                                 end
                             elseif kind_r == TRAFFIC_GLYPH_MAXIMIZE then
                                 // Union of horizontal & vertical rounded-cap capsules
-                                t0 := a4
+                                t0 := ux
                                 if t0 <s 0 then
                                     t0 = 0
-                                    t0 -= a4
+                                    t0 -= ux
                                 end
                                 t0 -= param1
                                 if t0 <s 0 then
@@ -427,7 +445,7 @@ draw_traffic_light_glyph:
                                         t0 = 0
                                     end
                                     t0 *= t0
-                                    t1 := a4
+                                    t1 := ux
                                     t1 *= t1
                                     t0 += t1
                                     if t0 <=u param2 then
@@ -436,10 +454,10 @@ draw_traffic_light_glyph:
                                 end
                             else
                                 // TRAFFIC_GLYPH_RESTORE: rounded hollow square
-                                t0 := a4
+                                t0 := ux
                                 if t0 <s 0 then
                                     t0 = 0
-                                    t0 -= a4
+                                    t0 -= ux
                                 end
                                 t0 -= param1    // qx = |ux| - B_q4
                                 t1 := a3
@@ -449,13 +467,13 @@ draw_traffic_light_glyph:
                                 end
                                 t1 -= param1    // qy = |uy| - B_q4
 
-                                a5 = 0
+                                sample = 0
                                 if t0 >s 0 then
                                     if t1 >s 0 then
-                                        a5 = 1
+                                        sample = 1
                                     end
                                 end
-                                if a5 ~= 0 then
+                                if sample ~= 0 then
                                     t0 *= t0
                                     t1 *= t1
                                     t0 += t1
@@ -471,19 +489,20 @@ draw_traffic_light_glyph:
                                         t1 -= t0
                                         t0 := t1
                                     end
-                                    a5 = mem64[stack + frame.rs_q4]
-                                    if t0 <=s a5 then
+                                    sample = mem64[stack + frame.rs_q4]
+                                    if t0 <=s sample then
                                         a0 += 1
                                     end
                                 end
                             end
 
-                            a4 += 4
-                            a2 -= 1
+                            ux += 4
+                            a1 -= 1
+                            t0 := a1
+                            t0 &= 3
                         end
-                        a4 -= 16
+                        ux -= 16
                         a3 += 4
-                        a1 -= 1
                     end
 
                     if a0 ~= 0 then
@@ -507,7 +526,7 @@ draw_traffic_light_glyph:
                     end
 
                     dst_ptr += 4
-                    sx += 1
+                    ux += 16
                 end
 
                 t0 = mem64[stack + frame.sy]
@@ -530,7 +549,7 @@ draw_traffic_light_glyph:
 draw_angled_stripes:
     do
         let surf_in @ abi.arg0, spec_in @ abi.arg1
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let res @ abi.ret0
         let t0 @ abi.t0, t1 @ abi.t1
 
@@ -618,19 +637,19 @@ draw_angled_stripes:
             end
             mem64[stack + frame.bh] = a3
 
-            a4:32 = mem32[spec_in + AngledStripesSpec.ribbon_w]
-            a4 <<= 32
-            a4 >>>= 32
-            if a4 <=s 0 then
+            aux_r:32 = mem32[spec_in + AngledStripesSpec.ribbon_w]
+            aux_r <<= 32
+            aux_r >>>= 32
+            if aux_r <=s 0 then
                 goto .ret
             end
-            if a4 >s a2 then
-                a4 := a2
+            if aux_r >s a2 then
+                aux_r := a2
             end
 
             // base_lead_q8 = (width - ribbon_w) << 8
             t0 := a2
-            t0 -= a4
+            t0 -= aux_r
             t0 <<= 8
             mem64[stack + frame.base_lead_q8] = t0
 
@@ -668,10 +687,10 @@ draw_angled_stripes:
             mem32[stack + frame.r_br] = t1:32
 
             // Load box origin (bx, by)
-            a5:32 = mem32[spec_in + AngledStripesSpec.x]
-            a5 <<= 32
-            a5 >>>= 32
-            mem64[stack + frame.bx] = a5
+            rel_r:32 = mem32[spec_in + AngledStripesSpec.x]
+            rel_r <<= 32
+            rel_r >>>= 32
+            mem64[stack + frame.bx] = rel_r
 
             t0:32 = mem32[spec_in + AngledStripesSpec.y]
             t0 <<= 32
@@ -685,8 +704,8 @@ draw_angled_stripes:
             if t0 <s 0 then
                 t0 = 0
             end
-            if a5 >s t0 then
-                t0 := a5
+            if rel_r >s t0 then
+                t0 := rel_r
             end
             mem64[stack + frame.x0] = t0
 
@@ -697,7 +716,7 @@ draw_angled_stripes:
             if x1_r >s t1 then
                 x1_r := t1
             end
-            t1 := a5
+            t1 := rel_r
             t1 += a2
             if t1 <s x1_r then
                 x1_r := t1
@@ -707,15 +726,15 @@ draw_angled_stripes:
             end
 
             // Clip [by, by+bh) against surface bounds [0, surf.height) and surf.clip_y0..clip_y1
-            a5 = mem64[stack + frame.by]
+            rel_r = mem64[stack + frame.by]
             t0:32 = mem32[surf_in + blit.BlitSurface.clip_y0]
             t0 <<= 32
             t0 >>>= 32
             if t0 <s 0 then
                 t0 = 0
             end
-            if a5 >s t0 then
-                t0 := a5
+            if rel_r >s t0 then
+                t0 := rel_r
             end
             mem64[stack + frame.py] = t0
 
@@ -726,7 +745,7 @@ draw_angled_stripes:
             if a2 >s t1 then
                 a2 := t1
             end
-            t1 := a5
+            t1 := rel_r
             t1 += a3
             if t1 <s a2 then
                 a2 := t1
@@ -737,7 +756,7 @@ draw_angled_stripes:
             mem64[stack + frame.y1] = a2
 
             // Precompute per-stripe step sw_q8 = (ribbon_w << 8) / count (one divide before row loop)
-            a0 := a4
+            a0 := aux_r
             a0 <<= 8
             a1:32 = mem32[stack + frame.count]
             invoke math.divide_unsigned_32
@@ -830,11 +849,11 @@ draw_angled_stripes:
 
                 if px <s x1_r then
                     // Classify corner zone for this scanline (0=none, 1=TR, 2=BR)
-                    a4 = 0
+                    aux_r = 0
                     a0:32 = mem32[stack + frame.r_tr]
                     if a0 ~= 0 then
                         if a2 <s a0 then
-                            a4 = 1
+                            aux_r = 1
                             // dy2 = 2 * r_tr - (2 * ly + 1)
                             a0 <<= 1
                             a1 := a2
@@ -845,12 +864,12 @@ draw_angled_stripes:
                             mem64[stack + frame.row_dy2_sq] = a0
                         end
                     end
-                    if a4 == 0 then
+                    if aux_r == 0 then
                         a0:32 = mem32[stack + frame.r_br]
                         if a0 ~= 0 then
                             a1 = mem64[stack + frame.br_y_start]
                             if a2 >=s a1 then
-                                a4 = 2
+                                aux_r = 2
                                 // dy2 = 2 * (ly - br_y_start) + 1
                                 a0 := a2
                                 a0 -= a1
@@ -861,7 +880,7 @@ draw_angled_stripes:
                             end
                         end
                     end
-                    mem32[stack + frame.row_corner] = a4:32
+                    mem32[stack + frame.row_corner] = aux_r:32
 
                     // dst_ptr = pixels + (py * stride + px) * 4
                     dst_ptr = mem64[stack + frame.stride]
@@ -993,17 +1012,17 @@ draw_angled_stripes:
 
                                         // Find stripe index si (0..count-1) & local_q8 (zero division)
                                         a3 = 0
-                                        a4 = 0
+                                        a2 = 0
                                         if rel_r >s 0 then
-                                            a4 := rel_r
-                                            a5:32 = mem32[stack + frame.count]
-                                            a5 -= 1
+                                            a2 := rel_r
+                                            a0:32 = mem32[stack + frame.count]
+                                            a0 -= 1
                                             t0 = mem64[stack + frame.sw_q8]
-                                            while a3 <u a5 do
-                                                if a4 <u t0 then
+                                            while a3 <u a0 do
+                                                if a2 <u t0 then
                                                     break
                                                 end
-                                                a4 -= t0
+                                                a2 -= t0
                                                 a3 += 1
                                             end
                                         end
@@ -1016,10 +1035,9 @@ draw_angled_stripes:
                                         a1:32 = mem32[t0]
 
                                         if a3 >u 0 then
-                                            if a4 <u 128 then
+                                            if a2 <u 128 then
                                                 // Blend colors[si - 1] -> colors[si] by t = local_q8 + 128
                                                 a0:32 = mem32[t0 - 4]
-                                                a2 := a4
                                                 a2 += 128
                                                 t1 := a2
                                                 a2 <<= 8
@@ -1029,18 +1047,18 @@ draw_angled_stripes:
                                                 goto .stripe_col_ready
                                             end
                                         end
-                                        a5:32 = mem32[stack + frame.count]
-                                        a5 -= 1
-                                        if a3 <u a5 then
-                                            a5 = mem64[stack + frame.sw_q8]
-                                            if a4 <u a5 then
-                                                a5 -= a4
-                                                if a5 <u 128 then
+                                        a0:32 = mem32[stack + frame.count]
+                                        a0 -= 1
+                                        if a3 <u a0 then
+                                            a0 = mem64[stack + frame.sw_q8]
+                                            if a2 <u a0 then
+                                                a0 -= a2
+                                                if a0 <u 128 then
                                                     // Blend colors[si] -> colors[si + 1] by t = 128 - (sw_q8 - local_q8)
+                                                    a2 = 128
+                                                    a2 -= a0
                                                     a0:32 := a1:32
                                                     a1:32 = mem32[t0 + 4]
-                                                    a2 = 128
-                                                    a2 -= a5
                                                     t1 := a2
                                                     a2 <<= 8
                                                     a2 |= t1
