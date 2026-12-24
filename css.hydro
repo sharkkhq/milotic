@@ -1193,6 +1193,7 @@ region text
         elseif b0 == 'h' then
             if types.bytes_equal(ptr, len, "height", 6) then return types.PROP_HEIGHT end
         elseif b0 == 'i' then
+            if types.bytes_equal(ptr, len, "indicator-skin", 14) then return types.PROP_INDICATOR_SKIN end
             if types.bytes_equal(ptr, len, "inner-highlight", 15) then return types.PROP_INNER_HIGHLIGHT end
         elseif b0 == 'j' then
             if types.bytes_equal(ptr, len, "justify", 7) then return types.PROP_JUSTIFY end
@@ -1212,6 +1213,8 @@ region text
             if types.bytes_equal(ptr, len, "shadow", 6) then return types.PROP_SHADOW end
             if types.bytes_equal(ptr, len, "skin", 4) then return types.PROP_SKIN end
         elseif b0 == 't' then
+            if types.bytes_equal(ptr, len, "track-skin", 10) then return types.PROP_TRACK_SKIN end
+            if types.bytes_equal(ptr, len, "thumb-skin", 10) then return types.PROP_THUMB_SKIN end
             if types.bytes_equal(ptr, len, "text-align", 10) then return types.PROP_TEXT_ALIGN end
             if types.bytes_equal(ptr, len, "text-overflow", 13) then return types.PROP_TEXT_OVERFLOW end
         elseif b0 == 'w' then
@@ -1845,7 +1848,7 @@ region text
                 else ok = false end
             end
 
-        elseif prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN then
+        elseif prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN or prop == types.PROP_TRACK_SKIN or prop == types.PROP_THUMB_SKIN or prop == types.PROP_INDICATOR_SKIN then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
                 if (not okv) or sv < 0 or sv > 65535 then ok = false
@@ -2211,7 +2214,8 @@ region text
         return true
     end
 
-    function apply_decl(tree: *const types.Tree, sheet: *const types.Stylesheet, st: *types.ComputedStyle, d: *const types.StyleDecl, theme: u32, accent: u32)
+    function apply_decl(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *types.Node, d: *const types.StyleDecl, theme: u32, accent: u32)
+        local st = &n.style
         local prop: u16 = d.prop
         if prop == types.PROP_DISPLAY then
             st.display = d.flags as u8
@@ -2373,6 +2377,12 @@ region text
             st.skin_id = d.flags
         elseif prop == types.PROP_FILL_SKIN then
             st.fill_skin_id = d.flags
+        elseif prop == types.PROP_TRACK_SKIN and n.tag == types.Tag.Slider then
+            st.track_skin_id = d.flags
+        elseif prop == types.PROP_THUMB_SKIN and n.tag == types.Tag.Slider then
+            st.marker_skin_id = d.flags
+        elseif prop == types.PROP_INDICATOR_SKIN and (n.tag == types.Tag.CheckBox or n.tag == types.Tag.RadioButton) then
+            st.marker_skin_id = d.flags
         end
     end
 
@@ -2539,7 +2549,7 @@ region text
             local dcnt: u32 = rule.decl_count as u32
             for k in 0 ..< dcnt do
                 local d: *const types.StyleDecl = &sheet.decls[(dstart + k) as u64]
-                apply_decl(tree, sheet, &n.style, d, theme, accent)
+                apply_decl(tree, sheet, n, d, theme, accent)
             end
         end
 

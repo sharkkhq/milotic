@@ -30,6 +30,8 @@ Load `milotic_load_default_css` then `milotic_append_css` to keep the system the
 - For reactive styling, use `class-loading="busy"` in UIML and `&.loading` in a nested rule. `bind-hidden` controls the built-in `hidden` class. A state write updates class membership before the next style pass.
 - Prefer semantic colors that follow appearance changes. Define custom tokens before use, e.g. `@color marker #3678cc;` then `color: @marker;`. Eight-digit CSS hex is `#RRGGBBAA`, not host ARGB.
 
+Use `slider { track-skin: 1; fill-skin: 2; thumb-skin: 3; }` for native slider parts and `input[type="checkbox"] { indicator-skin: 4; &:checked { indicator-skin: 5; } }` for complete indicators. Radio buttons also use `indicator-skin`. These are one-based frame IDs; `none` restores native drawing. A custom track omits the default accent fill.
+
 ## Trace a missing style
 
 IDs and classes match exact case-sensitive names. Compound class selectors have no fixed class count; `MILOTIC_ERR_CSS_NAMES` means the shared selector name pool is full (increase `max_rules`). Check the class and ancestor chain, current state, then specificity and source order. Compare ID counts first, then classes and states, then tags; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.

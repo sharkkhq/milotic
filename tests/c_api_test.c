@@ -1990,6 +1990,36 @@ static void test_skinned_progress_clip_and_uv_scroll(void) {
     CHECK(fb[(r.y + 0)  * 200 + (r.x + 0)]  == 0xFF101018u, "c13 border-radius clips skinned corner");
     CHECK(fb[(r.y + 16) * 200 + (r.x + 16)] == 0xFF20D040u, "c13 border-radius keeps skinned interior");
 
+    const char *parts = "window { padding: 8pt; gap: 6pt; }"
+        "slider { width: 100pt; height: 20pt; track-skin: 1; fill-skin: 2; thumb-skin: 5; }"
+        "check-box, radio-button { padding: 0; width: 100pt; height: 20pt; indicator-skin: 1;"
+        " &:checked { indicator-skin: 2; } &:disabled { indicator-skin: 5; } }";
+    CHECK(milotic_load_css(ctx, parts, 0, &diag) == MILOTIC_OK, "control part selectors");
+    CHECK(milotic_load_uiml(ctx, "<window><slider id=\"s\" min=\"0\" max=\"100\" value=\"50\"/>"
+          "<input type=\"checkbox\" id=\"c\"/><input type=\"radio\" id=\"r\" checked=\"true\"/></window>", 0, &diag) == MILOTIC_OK,
+          "native control skin fixture");
+    milotic_tick(ctx, 200, 180, 2000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200), "paint control skins");
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "s", 0), &r), "slider geometry");
+    uint32_t *row = fb + (r.y + r.h/2)*200 + r.x;
+    CHECK(row[20] == 0xFF20D040u && row[80] == 0xFF303030u, "slider fill and track");
+    CHECK(row[46] == 0xFF2040FFu && row[54] == 0xFFFF2020u, "thumb at native midpoint");
+    int check = milotic_find(ctx, "c", 0), radio = milotic_find(ctx, "r", 0);
+    CHECK(milotic_get_node_rect(ctx, check, &r), "checkbox geometry");
+    int ci = (r.y + r.h/2)*200 + r.x + 4;
+    CHECK(milotic_get_node_rect(ctx, radio, &r), "radio geometry");
+    int ri = (r.y + r.h/2)*200 + r.x + 4;
+    CHECK(fb[ci] == 0xFF303030u && fb[ri] == 0xFF20D040u, "unchecked and checked indicators");
+    CHECK(milotic_set_checked(ctx, check, 1) == MILOTIC_OK && milotic_set_disabled(ctx, radio, 1) == MILOTIC_OK,
+          "native state changes");
+    milotic_tick(ctx, 200, 180, 3000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[ci] == 0xFF20D040u && fb[ri] == 0xFF2040FFu,
+          "checked and disabled selectors update indicator skins");
+    milotic_quad_instance_t parts_q[128];
+    uint32_t count = 0, overflow = 0, patches = 0;
+    CHECK(milotic_paint_quads(ctx, 200, 180, parts_q, 128, &count, &overflow) && !overflow, "control part quads");
+    for (uint32_t i = 0; i < count; ++i) if (parts_q[i].kind == MILOTIC_QUAD_TEXTURED) ++patches;
+    CHECK(patches == 7, "track, fill, wrapped thumb, checkbox and wrapped radio");
     free(fb);
     free(arena);
     report_suite("C13. Skinned <progress-bar> (#1) & SkinFrame Circle/Radius Clip + UV Wrap Scroll (#4)");

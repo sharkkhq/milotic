@@ -1208,7 +1208,9 @@ region text
         local n = types.node_ptr(tree, node_id)
         if n.tag == types.Tag.None then return false end
         if n.uv_x == x and n.uv_y == y then return true end
-        if uv_changed(ctx, n.style.skin_id, n, x, y) or (n.tag == types.Tag.ProgressBar and uv_changed(ctx, n.style.fill_skin_id, n, x, y)) then
+        if uv_changed(ctx, n.style.skin_id, n, x, y) or uv_changed(ctx, n.style.marker_skin_id, n, x, y) or
+            uv_changed(ctx, n.style.track_skin_id, n, x, y) or
+            ((n.tag == types.Tag.ProgressBar or n.tag == types.Tag.Slider) and uv_changed(ctx, n.style.fill_skin_id, n, x, y)) then
             types.mark_dirty(tree, node_id)
         end
         n.uv_x = x
@@ -4658,28 +4660,28 @@ region text
                 local bx: i32 = ix
                 local by: i32 = iy + ((ih - bsz) >> 1)
                 local cr: i32 = math.scale_q16_min1(types.CHECK_RADIUS_PT, sc)
-                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
-
                 local cbr: types.Rect
                 make_rect(bx, by, bsz, bsz, &cbr)
-                local tfl: u32 = ((op as u32) << 8)
-                if checked or mixed then tfl |= 1 end
-                if hovered then tfl |= 2 end
-                if active then tfl |= 4 end
-                if is_backdrop then tfl |= 8 end
-                paint_toggle_box(tree, ctx, &cbr, cr, tfl, sc)
+                if st.marker_skin_id == 0 or not paint_skin_frame(ctx, n, st.marker_skin_id, &cbr, op, 0) then
+                    local tfl: u32 = ((op as u32) << 8)
+                    if checked or mixed then tfl |= 1 end
+                    if hovered then tfl |= 2 end
+                    if active then tfl |= 4 end
+                    if is_backdrop then tfl |= 8 end
+                    paint_toggle_box(tree, ctx, &cbr, cr, tfl, sc)
 
-                local mark_c: u32 = apply_opacity(color.contrast_ink(eff_acc500), op)
-                if mixed then
-                    local dw: i32 = i32_max(6, bsz - 6)
-                    local dh: i32 = math.scale_q16_min1(2, sc)
-                    fill_solid_rect(ctx, bx + ((bsz - dw) >> 1), by + ((bsz - dh) >> 1), dw, dh, mark_c)
-                elseif checked then
-                    local isz: i32 = i32_max(8, bsz - 4)
-                    local ir: types.Rect
-                    make_rect(bx + 2, by + 2, isz, isz, &ir)
-                    if not draw_icon_exact(ctx, "object-select-symbolic", 22, &ir, mark_c) then
-                        fill_solid_rect(ctx, bx + 4, by + 4, i32_max(4, bsz - 8), i32_max(4, bsz - 8), mark_c)
+                    local mark_c: u32 = apply_opacity(color.contrast_ink(eff_acc500), op)
+                    if mixed then
+                        local dw: i32 = i32_max(6, bsz - 6)
+                        local dh: i32 = math.scale_q16_min1(2, sc)
+                        fill_solid_rect(ctx, bx + ((bsz - dw) >> 1), by + ((bsz - dh) >> 1), dw, dh, mark_c)
+                    elseif checked then
+                        local isz: i32 = i32_max(8, bsz - 4)
+                        local ir: types.Rect
+                        make_rect(bx + 2, by + 2, isz, isz, &ir)
+                        if not draw_icon_exact(ctx, "object-select-symbolic", 22, &ir, mark_c) then
+                            fill_solid_rect(ctx, bx + 4, by + 4, i32_max(4, bsz - 8), i32_max(4, bsz - 8), mark_c)
+                        end
                     end
                 end
 
@@ -4702,36 +4704,36 @@ region text
                 local br: i32 = bsz >> 1
                 local bx: i32 = ix
                 local by: i32 = iy + ((ih - bsz) >> 1)
-                local bdr_px: u32 = math.scale_q16_min1(1, sc) as u32
-
                 local rbr: types.Rect
                 make_rect(bx, by, bsz, bsz, &rbr)
-                local tfl: u32 = ((op as u32) << 8)
-                if checked then tfl |= 1 end
-                if hovered then tfl |= 2 end
-                if active then tfl |= 4 end
-                if is_backdrop then tfl |= 8 end
-                paint_toggle_box(tree, ctx, &rbr, br, tfl, sc)
+                if st.marker_skin_id == 0 or not paint_skin_frame(ctx, n, st.marker_skin_id, &rbr, op, 0) then
+                    local tfl: u32 = ((op as u32) << 8)
+                    if checked then tfl |= 1 end
+                    if hovered then tfl |= 2 end
+                    if active then tfl |= 4 end
+                    if is_backdrop then tfl |= 8 end
+                    paint_toggle_box(tree, ctx, &rbr, br, tfl, sc)
 
-                if checked then
-                    local dot_d: i32 = math.scale_q16(types.RADIO_DOT_PT, sc)
-                    local dot: surf.RoundedBoxSpec
-                    dot.x = bx + ((bsz - dot_d) >> 1)
-                    dot.y = by + ((bsz - dot_d) >> 1)
-                    dot.width = dot_d
-                    dot.height = dot_d
-                    dot.radius_px = dot_d >> 1
-                    dot._pad = 0
-                    if color.contrast_ink(eff_acc500) == 0xFF1A1A1A then
-                        dot.fill_top = apply_opacity(0xFF1A1A1A, op)
-                        dot.fill_bottom = apply_opacity(0xFF1A1A1A, op)
-                    else
-                        dot.fill_top = apply_opacity(0xFFFFFFFF, op)
-                        dot.fill_bottom = apply_opacity(0xFFF0F0F0, op)
+                    if checked then
+                        local dot_d: i32 = math.scale_q16(types.RADIO_DOT_PT, sc)
+                        local dot: surf.RoundedBoxSpec
+                        dot.x = bx + ((bsz - dot_d) >> 1)
+                        dot.y = by + ((bsz - dot_d) >> 1)
+                        dot.width = dot_d
+                        dot.height = dot_d
+                        dot.radius_px = dot_d >> 1
+                        dot._pad = 0
+                        if color.contrast_ink(eff_acc500) == 0xFF1A1A1A then
+                            dot.fill_top = apply_opacity(0xFF1A1A1A, op)
+                            dot.fill_bottom = apply_opacity(0xFF1A1A1A, op)
+                        else
+                            dot.fill_top = apply_opacity(0xFFFFFFFF, op)
+                            dot.fill_bottom = apply_opacity(0xFFF0F0F0, op)
+                        end
+                        dot.border_color = 0
+                        dot.highlight_color = 0
+                        sink.draw_rounded_box(ctx, &dot)
                     end
-                    dot.border_color = 0
-                    dot.highlight_color = 0
-                    sink.draw_rounded_box(ctx, &dot)
                 end
 
                 if n.text.len > 0 then
@@ -4899,12 +4901,12 @@ region text
                 local track_x: i32 = px + knob_r
                 local track_w: i32 = i32_max(1, pw - knob_d)
                 local track_y: i32 = py + ((ph - track_h) >> 1)
-                local tr_rad: i32 = track_h >> 1
 
                 // Unified recessed trough with crisp linear-light border, inset rim & header-aware catch-light
                 local sl_r: types.Rect
                 make_rect(track_x, track_y, track_w, track_h, &sl_r)
-                paint_slider_trough(tree, ctx, n, &sl_r, sc, op)
+                local skinned_track: bool = st.track_skin_id ~= 0 and paint_skin_frame(ctx, n, st.track_skin_id, &sl_r, op, 0)
+                if not skinned_track then paint_slider_trough(tree, ctx, n, &sl_r, sc, op) end
 
                 // Filled accent portion inset inside trough border so border stays crisp
                 local span_v: i32 = n.max_val - n.min_val
@@ -4917,7 +4919,12 @@ region text
                 end
                 local in_h: i32 = i32_max(1, track_h - (bdr_px << 1))
                 local in_w: i32 = i32_max(0, fill_w - bdr_px)
-                if in_w > 0 then
+                local skinned_fill: bool = false
+                if fill_w > 0 and st.fill_skin_id ~= 0 then
+                    sl_r.w = fill_w
+                    skinned_fill = paint_skin_frame(ctx, n, st.fill_skin_id, &sl_r, op, 0)
+                end
+                if in_w > 0 and not skinned_fill and not skinned_track then
                     local fl: surf.RoundedBoxSpec = {
                         x = track_x + bdr_px, y = track_y + bdr_px, width = in_w, height = in_h,
                         radius_px = in_h >> 1,
@@ -4934,10 +4941,12 @@ region text
                 local ky: i32 = py + ((ph - knob_d) >> 1)
                 local krect: types.Rect
                 make_rect(kx, ky, knob_d, knob_d, &krect)
-                local kfl: u32 = ((op as u32) << 8) | 4
-                if hovered then kfl |= 1 end
-                if active then kfl |= 2 end
-                paint_control_knob(tree, ctx, &krect, sc, kfl, eff_acc700)
+                if st.marker_skin_id == 0 or not paint_skin_frame(ctx, n, st.marker_skin_id, &krect, op, 0) then
+                    local kfl: u32 = ((op as u32) << 8) | 4
+                    if hovered then kfl |= 1 end
+                    if active then kfl |= 2 end
+                    paint_control_knob(tree, ctx, &krect, sc, kfl, eff_acc700)
+                end
             end
 
         when .ProgressBar then

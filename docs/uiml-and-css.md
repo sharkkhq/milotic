@@ -284,6 +284,9 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | Property | Allowed Values |
 | :--- | :--- |
 | `background` | `none` \| `<color>` \| `linear-gradient(vertical\|horizontal, <color>, <color>)` |
+| `track-skin`, `thumb-skin` | `none` or `<id>` for the slider trough and thumb. A skinned trough replaces the native accent fill unless `fill-skin` is supplied. |
+| `fill-skin` | `none` or `<id>` for the filled portion of a slider or progress bar. |
+| `indicator-skin` | `none` or `<id>` for the complete checkbox or radio indicator, including the mark. Use `:checked` and `:disabled` for variants. |
 | `skin` | `none` \| `<id>` (1-based index `1..65535` into caller-registered `SkinFrame` table for 9-slice / 3-slice / stretch atlas chrome; replaces flat fill/border while keeping text, caret & widget indicators on top) |
 | `color` | `<color>` |
 | `border` | `none` \| `<pt> <color>` (also per-side: `border-top`, `border-right`, `border-bottom`, `border-left`) |

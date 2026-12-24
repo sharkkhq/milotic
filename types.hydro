@@ -381,6 +381,9 @@ export const PROP_CURSOR: u16          = 36
 export const PROP_SKIN: u16            = 37
 export const PROP_BACKDROP_FILTER: u16 = 38
 export const PROP_FILL_SKIN: u16       = 39
+export const PROP_TRACK_SKIN: u16      = 41
+export const PROP_THUMB_SKIN: u16      = 42
+export const PROP_INDICATOR_SKIN: u16  = 43
 
 // UI Event Kinds emitted by interaction state machine
 export const EVENT_BINDING_ERROR: u32   = 0xFFFFFFFE
@@ -764,9 +767,10 @@ export struct ComputedStyle
     backdrop_blur:   u16
     skin_id:         u16
     fill_skin_id:    u16
-    _pad_cs0:        u16
+    track_skin_id:   u16
     backdrop_sat_q8: u16
     backdrop_bri_q8: u16
+    marker_skin_id:  u16  // Slider thumb or checkbox/radio indicator
     gap_row:         i32
     gap_col:         i32
     width:           Length
@@ -2371,7 +2375,8 @@ region text
         st.backdrop_blur = 0
         st.skin_id = 0
         st.fill_skin_id = 0
-        st._pad_cs0 = 0
+        st.track_skin_id = 0
+        st.marker_skin_id = 0
         st.backdrop_sat_q8 = 256
         st.backdrop_bri_q8 = 256
         st.gap_row = 0
