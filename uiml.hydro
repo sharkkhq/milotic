@@ -366,12 +366,40 @@ region text
         return 0, 0
     end
 
+    function parse_a11y_role(vptr: *const u8, vlen: u64): u8
+        if types.bytes_equal(vptr, vlen, "window", 6) then return types.A11Y_ROLE_WINDOW as u8 end
+        if types.bytes_equal(vptr, vlen, "toolbar", 7) then return types.A11Y_ROLE_TOOLBAR as u8 end
+        if types.bytes_equal(vptr, vlen, "group", 5) then return types.A11Y_ROLE_GROUP as u8 end
+        if types.bytes_equal(vptr, vlen, "button", 6) then return types.A11Y_ROLE_BUTTON as u8 end
+        if types.bytes_equal(vptr, vlen, "checkbox", 8) then return types.A11Y_ROLE_CHECKBOX as u8 end
+        if types.bytes_equal(vptr, vlen, "radio", 5) then return types.A11Y_ROLE_RADIO as u8 end
+        if types.bytes_equal(vptr, vlen, "switch", 6) then return types.A11Y_ROLE_SWITCH as u8 end
+        if types.bytes_equal(vptr, vlen, "textbox", 7) or types.bytes_equal(vptr, vlen, "textfield", 9) then return types.A11Y_ROLE_TEXTFIELD as u8 end
+        if types.bytes_equal(vptr, vlen, "searchbox", 9) then return types.A11Y_ROLE_SEARCHBOX as u8 end
+        if types.bytes_equal(vptr, vlen, "slider", 6) then return types.A11Y_ROLE_SLIDER as u8 end
+        if types.bytes_equal(vptr, vlen, "spinbutton", 10) then return types.A11Y_ROLE_SPINBUTTON as u8 end
+        if types.bytes_equal(vptr, vlen, "label", 5) or types.bytes_equal(vptr, vlen, "status", 6) then return types.A11Y_ROLE_LABEL as u8 end
+        if types.bytes_equal(vptr, vlen, "progressbar", 11) then return types.A11Y_ROLE_PROGRESSBAR as u8 end
+        if types.bytes_equal(vptr, vlen, "list", 4) or types.bytes_equal(vptr, vlen, "listbox", 7) then return types.A11Y_ROLE_LIST as u8 end
+        if types.bytes_equal(vptr, vlen, "dialog", 6) or types.bytes_equal(vptr, vlen, "alertdialog", 11) then return types.A11Y_ROLE_DIALOG as u8 end
+        if types.bytes_equal(vptr, vlen, "tablist", 7) then return types.A11Y_ROLE_TABLIST as u8 end
+        if types.bytes_equal(vptr, vlen, "img", 3) or types.bytes_equal(vptr, vlen, "image", 5) then return types.A11Y_ROLE_IMAGE as u8 end
+        if types.bytes_equal(vptr, vlen, "graph", 5) then return types.A11Y_ROLE_GRAPH as u8 end
+        if types.bytes_equal(vptr, vlen, "canvas", 6) then return types.A11Y_ROLE_CANVAS as u8 end
+        return 0
+    end
+
     // Apply parsed attribute (name, decoded span) to node
     function apply_attr(p: *Parser, node_id: i32, name_ptr: *const u8, name_len: u64, val_off: u32, val_len: u32): bool
         local tree: *types.Tree = p.tree
         local n: *types.Node = types.node_ptr(tree, node_id)
         local vptr: *const u8 = ((tree.strings as u64) + (val_off as u64)) as *const u8
         local vlen: u64 = val_len as u64
+
+        if types.bytes_equal(name_ptr, name_len, "role", 4) then
+            n.a11y_role = parse_a11y_role(vptr, vlen)
+            return true
+        end
 
         if types.bytes_equal(name_ptr, name_len, "id", 2) then
             p.err = types.assign_id(tree, node_id, vptr, vlen, true, val_off)

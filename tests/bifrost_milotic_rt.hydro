@@ -65,6 +65,19 @@ region text
 
 		local ctx: *capi.MiloticCtx = capi.milotic_init(args.ui_arena as *u8, args.ui_bytes, 0 as *const capi.MiloticLimits)
 		if (ctx as u64) == 0 then return 2 end
+		local roles: *const u8 = "<window><canvas id=\"chart\"/><canvas id=\"custom\" role=\"img\"/></window>"
+		if capi.milotic_load_uiml(ctx, roles, 0, nil) ~= 0 then return 22 end
+		local chart = capi.milotic_find(ctx, "chart", 5)
+		local custom = capi.milotic_find(ctx, "custom", 6)
+		if capi.milotic_a11y_get_role(ctx, chart) ~= mtypes.A11Y_ROLE_CANVAS then return 23 end
+		if mtypes.graph_acquire(&ctx.tree, chart) == nil or mtypes.graph_acquire(&ctx.tree, custom) == nil then return 24 end
+		if capi.milotic_a11y_get_role(ctx, chart) ~= mtypes.A11Y_ROLE_GRAPH then return 25 end
+		if capi.milotic_a11y_get_role(ctx, custom) ~= mtypes.A11Y_ROLE_IMAGE then return 26 end
+		local preview: mtypes.PreviewSpec
+		mtypes.tree_set_previews(&ctx.tree, &preview, 1)
+		if mtypes.preview_acquire(&ctx.tree, chart) == nil then return 27 end
+		if capi.milotic_a11y_get_role(ctx, chart) ~= mtypes.A11Y_ROLE_CANVAS then return 28 end
+		mtypes.tree_set_previews(&ctx.tree, nil, 0)
 		if capi.milotic_load_css(ctx, args.css_ptr, args.css_len, 0 as *capi.MiloticDiagnostic) ~= 0 then return 3 end
 		if capi.milotic_load_uiml(ctx, uiml, uiml_len, 0 as *capi.MiloticDiagnostic) ~= 0 then return 4 end
 		capi.milotic_set_reduce_motion(ctx, 1)

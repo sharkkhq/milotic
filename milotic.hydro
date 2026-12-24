@@ -51,6 +51,47 @@ region text
     // Unified Facade Wrappers
     // ========================================================================
 
+    function a11y_role_for_node(tree: *const types.Tree, node_id: i32, n: *const types.Node): u32
+        if n.a11y_role ~= 0 then
+            return n.a11y_role as u32
+        end
+        match n.tag
+        when .Window then return types.A11Y_ROLE_WINDOW
+        when .HeaderBar then return types.A11Y_ROLE_TOOLBAR
+        when .Box, .Grid, .SplitPane, .Stack then return types.A11Y_ROLE_GROUP
+        when .Button, .BackButton then return types.A11Y_ROLE_BUTTON
+        when .CheckBox then return types.A11Y_ROLE_CHECKBOX
+        when .RadioButton then return types.A11Y_ROLE_RADIO
+        when .Switch then return types.A11Y_ROLE_SWITCH
+        when .TextField then return types.A11Y_ROLE_TEXTFIELD
+        when .SearchField then return types.A11Y_ROLE_SEARCHBOX
+        when .Slider then return types.A11Y_ROLE_SLIDER
+        when .SpinButton then return types.A11Y_ROLE_SPINBUTTON
+        when .Label then return types.A11Y_ROLE_LABEL
+        when .ProgressBar then return types.A11Y_ROLE_PROGRESSBAR
+        when .ListBox then return types.A11Y_ROLE_LIST
+        when .ScrollView then return types.A11Y_ROLE_SCROLLAREA
+        when .Overlay then return types.A11Y_ROLE_POPOVER
+        when .ModeButtons then return types.A11Y_ROLE_TABLIST
+        when .Icon then return types.A11Y_ROLE_ICON
+        when .Vector then return types.A11Y_ROLE_IMAGE
+        when .Canvas then
+            if types.preview_find(tree, node_id) == nil and types.graph_find(tree, node_id) ~= nil then
+                return types.A11Y_ROLE_GRAPH
+            end
+            return types.A11Y_ROLE_CANVAS
+        when .Viewport3D then return types.A11Y_ROLE_VIEWPORT
+        else return types.A11Y_ROLE_GROUP
+        end
+    end
+
+    export function a11y_get_role(tree: *const types.Tree, node_id: i32): u32
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return types.A11Y_ROLE_NONE end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        if n.tag == types.Tag.None then return types.A11Y_ROLE_NONE end
+        return a11y_role_for_node(tree, node_id, n)
+    end
+
     export function init_tree(tree: *types.Tree, nodes: *types.Node, node_cap: u32, strings: *u8, str_cap: u32): u32
         return types.tree_init(tree, nodes, node_cap, strings, str_cap)
     end

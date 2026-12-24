@@ -1184,6 +1184,11 @@ region text
     // 6. Dynamic Tree & Widget Mutation
     // ========================================================================
 
+    export function milotic_a11y_get_role(ctx: *const MiloticCtx, node_id: i32): u32
+        if (ctx as u64) == 0 then return types.A11Y_ROLE_NONE end
+        return milotic.a11y_get_role(&ctx.tree, node_id)
+    end
+
     export function milotic_node_handle(ctx: *const MiloticCtx, node_id: i32): u64
         if (ctx as u64) == 0 then return 0 end
         return types.node_handle(&ctx.tree, node_id)

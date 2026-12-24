@@ -640,6 +640,36 @@ MILOTIC_ABI uint32_t milotic_peek_event(const milotic_ctx_t *ctx, milotic_event_
 MILOTIC_ABI uint32_t milotic_poll_event(milotic_ctx_t *ctx, milotic_event_t *out_ev);
 
 /* ---- 6. Dynamic Tree & Widget Control (len == 0 accepts C strings) ---- */
+enum {
+    MILOTIC_A11Y_ROLE_NONE        = 0,
+    MILOTIC_A11Y_ROLE_WINDOW      = 1,
+    MILOTIC_A11Y_ROLE_TOOLBAR     = 2,
+    MILOTIC_A11Y_ROLE_GROUP       = 3,
+    MILOTIC_A11Y_ROLE_BUTTON      = 4,
+    MILOTIC_A11Y_ROLE_CHECKBOX    = 5,
+    MILOTIC_A11Y_ROLE_RADIO       = 6,
+    MILOTIC_A11Y_ROLE_SWITCH      = 7,
+    MILOTIC_A11Y_ROLE_TEXTFIELD   = 8,
+    MILOTIC_A11Y_ROLE_SEARCHBOX   = 9,
+    MILOTIC_A11Y_ROLE_SLIDER      = 10,
+    MILOTIC_A11Y_ROLE_SPINBUTTON  = 11,
+    MILOTIC_A11Y_ROLE_LABEL       = 12,
+    MILOTIC_A11Y_ROLE_PROGRESSBAR = 13,
+    MILOTIC_A11Y_ROLE_LIST        = 14,
+    MILOTIC_A11Y_ROLE_SCROLLAREA  = 15,
+    MILOTIC_A11Y_ROLE_DIALOG      = 16,
+    MILOTIC_A11Y_ROLE_TABLIST     = 17,
+    MILOTIC_A11Y_ROLE_IMAGE       = 18,
+    MILOTIC_A11Y_ROLE_VIEWPORT    = 19,
+    MILOTIC_A11Y_ROLE_GRAPH       = 20,
+    MILOTIC_A11Y_ROLE_CANVAS      = 21,
+    MILOTIC_A11Y_ROLE_ICON        = 22,
+    MILOTIC_A11Y_ROLE_POPOVER     = 23
+};
+
+/* Explicit UIML role first, then native semantics. Invalid nodes return NONE. */
+MILOTIC_ABI uint32_t    milotic_a11y_get_role(const milotic_ctx_t *ctx, int32_t node_id);
+
 /* Handles belong to one context. Removal or document replacement invalidates them.
  * Invalid node indices return 0; stale or invalid handles resolve to -1. */
 MILOTIC_ABI uint64_t    milotic_node_handle(const milotic_ctx_t *ctx, int32_t node_id);

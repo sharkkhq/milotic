@@ -90,6 +90,7 @@ alias milotic_take_event_error          = capi.milotic_take_event_error
 alias milotic_peek_event          = capi.milotic_peek_event
 alias milotic_poll_event          = capi.milotic_poll_event
 alias milotic_paint_toast_pill    = capi.milotic_paint_toast_pill
+alias milotic_a11y_get_role       = capi.milotic_a11y_get_role
 alias milotic_node_handle         = capi.milotic_node_handle
 alias milotic_resolve_handle      = capi.milotic_resolve_handle
 alias milotic_find                = capi.milotic_find
@@ -196,6 +197,7 @@ export milotic_take_event_error, function
 export milotic_peek_event, function
 export milotic_poll_event, function
 export milotic_paint_toast_pill, function
+export milotic_a11y_get_role, function
 export milotic_node_handle, function
 export milotic_resolve_handle, function
 export milotic_find, function

@@ -2852,6 +2852,22 @@ static void test_radial_sweep_backend_parity(void) {
     report_suite("C24. SWEEP_RADIAL CPU/GPU Parity (Coalesced Spans, Opacity, Clip, Fractional Scale & Vertical Mode)");
 }
 
+static void test_accessible_roles(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    CHECK(ctx && milotic_load_uiml(ctx, "<window><canvas id=\"plot\" role=\"graph\"/></window>", 0, NULL) == MILOTIC_OK,
+          "load role override");
+    int plot = milotic_find(ctx, "plot", 0);
+    CHECK(milotic_a11y_get_role(ctx, plot) == MILOTIC_A11Y_ROLE_GRAPH, "explicit graph role");
+    CHECK(milotic_clear_children(ctx, 0) == MILOTIC_OK, "remove plot");
+    CHECK(milotic_a11y_get_role(ctx, plot) == MILOTIC_A11Y_ROLE_NONE, "removed role");
+    CHECK(milotic_add_node(ctx, 0, MILOTIC_TAG_CANVAS) == plot, "recycle plot slot");
+    CHECK(milotic_a11y_get_role(ctx, plot) == MILOTIC_A11Y_ROLE_CANVAS, "override cleared");
+    free(arena);
+    report_suite("C26. Accessible canvas roles");
+}
+
 #include "decorations.h"
 
 int main(int argc, char **argv) {
@@ -2875,6 +2891,7 @@ int main(int argc, char **argv) {
     test_overlay_floating_windows_and_sweeps();
     test_radial_sweep_backend_parity();
     test_decorations();
+    test_accessible_roles();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();
