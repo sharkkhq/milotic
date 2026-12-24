@@ -5,7 +5,7 @@
 _milotic_reactors = {}
 
 _MILOTIC_EVENT_FIELDS = (
-    "type", "target", "current_target", "id", "current_id", "value",
+    "type", "target", "current_target", "id", "current_id", "item_key", "value",
     "checked", "text", "x", "y", "key", "modifiers", "timestamp",
 )
 

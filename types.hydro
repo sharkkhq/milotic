@@ -97,6 +97,8 @@ export const ERR_DUPLICATE_HANDLER: u32   = 29
 export const ERR_SKIN_MAP: u32            = 30
 export const ERR_DUPLICATE_SKIN: u32      = 31
 export const ERR_UNKNOWN_SKIN: u32        = 32
+export const ERR_DUPLICATE_KEY: u32       = 33
+export const ERR_ROW_BINDING: u32         = 34
 
 // ============================================================================
 // UIML tags. Append only: values are shared with the C ABI.
@@ -1552,7 +1554,34 @@ export struct EventPacket
 end
 const assert(sizeof(EventPacket) == 40)
 
+export struct RowSlot
+    next: *RowSlot
+    parent: u64
+    root: u64
+    template_id: u64
+    template_handle: u64
+    key: i32
+    requested: u32
+    node_count: u32
+    image_size: u32
+    mapping: *u64
+    image: u32
+    bytes: u32
+    capacity: u32
+end
+
+export struct RowPlan
+    slot: *RowSlot
+    index: u32
+    bytes: u32
+    pending: u32
+    capacity: u32
+end
+
 export struct Tree
+    rows: *RowSlot
+    row_plan: *RowPlan
+    row_capacity: u32
     events:          *u8
     event_cap:       u64
     event_head:      u64
@@ -2820,6 +2849,8 @@ region text
             ev.text_len = source.id.len
         elseif slot == HANDLER_UNMOUNT then
             ev.node_id = -1
+            local row = item_row(tree, id)
+            if row ~= nil then ev.value = row.key; ev.aux = 1 end
             ev.text_ptr = span_ptr(tree, &n.id)
             ev.text_len = n.id.len
         end
@@ -3012,6 +3043,25 @@ region text
             return
         end
 
+        recycle_chain(tree, q_head, q_tail)
+    end
+
+    export function remove_subtree(tree: *Tree, id: i32)
+        if node_handle(tree, id) == 0 then return end
+        local n = node_ptr(tree, id)
+        if n.parent < 0 then return end
+        local parent = node_ptr(tree, n.parent)
+        if n.prev_sibling >= 0 then node_ptr(tree, n.prev_sibling).next_sibling = n.next_sibling
+        else parent.first_child = n.next_sibling end
+        if n.next_sibling >= 0 then node_ptr(tree, n.next_sibling).prev_sibling = n.prev_sibling
+        else parent.last_child = n.prev_sibling end
+        n.next_sibling = -1
+        recycle_chain(tree, id, id)
+    end
+
+    function recycle_chain(tree: *Tree, first: i32, last: i32)
+        local q_head = first
+        local q_tail = last
         while q_head >= 0 do
             local cur: i32 = q_head
             local ch: *Node = node_ptr(tree, cur)
@@ -3157,6 +3207,66 @@ region text
 
         tree.need_resolve = 1
         tree.dirty_full = 1
+    end
+
+    // A template is a freshly parsed, immutable tree. Its spans and linked
+    // handler records are relative to one aligned image per reusable slot.
+    export function instantiate_row(tree: *Tree, source: *const Tree, parent: i32, slot: *RowSlot): u32
+        local base = slot.image
+        for i in 0 ..< (source.str_used as u64) do tree.strings[(base as u64) + i] = source.strings[i] end
+        for i in 0 ..< (source.node_count as u64) do
+            local src = node_const(source, i as i32)
+            local pid = parent
+            if src.parent >= 0 then pid = resolve_handle(tree, slot.mapping[src.parent as u64]) end
+            local id = add_node(tree, pid, src.tag)
+            if id < 0 then return ERR_MAX_NODES end
+            slot.mapping[i] = node_handle(tree, id)
+            local dst = node_ptr(tree, id)
+            local handle = dst.handle
+            local prev = dst.prev_sibling
+            dst[0] = src[0]
+            dst.handle = handle
+            dst.parent = pid; dst.prev_sibling = prev; dst.next_sibling = -1
+            dst.first_child = -1; dst.last_child = -1
+            dst.id.off += base; dst.classes.off += base; dst.class_end += base
+            dst.text.off += base; dst.value.off += base; dst.placeholder.off += base
+            dst.icon_name.off += base; dst.group.off += base; dst.tooltip.off += base
+            dst.on_secondary.off += base
+            if dst.handlers ~= 0 then dst.handlers += base end
+            local link = dst.handlers
+            while link ~= 0 do
+                local entry = handler_entry(tree, link) as *HandlerEntry
+                entry.name.off += base
+                if entry.next ~= 0 then entry.next += base end
+                link = entry.next
+            end
+            reset_style(&dst.style)
+        end
+        slot.root = slot.mapping[0]
+        tree.notify_mask |= source.notify_mask
+        tree.handler_revision += 1
+        return OK
+    end
+
+    export function item_row(tree: *const Tree, id: i32): *RowSlot
+        if tree.rows == nil then return nil end
+        local cur = id
+        while cur >= 0 and (cur as u32) < tree.node_count do
+            local n = node_const(tree, cur)
+            if n.handle == 0 then return nil end
+            local slot = tree.rows
+            while slot ~= nil do
+                if slot.root ~= 0 and n.handle >= slot.root then
+                    // Instance nodes are created consecutively. The low bits
+                    // of each handle are the independently recycled node index.
+                    local offset = n.handle / (MAX_NODES as u64) - slot.root / (MAX_NODES as u64)
+                    if offset < (slot.node_count as u64) and slot.mapping[offset] == n.handle then return slot end
+                end
+                slot = slot.next
+            end
+            cur = n.parent
+        end
+        return nil
     end
 
     // Scheme-matched HeaderBar tinting (0 = default system theme, else 0xFFRRGGBB)
@@ -3492,6 +3602,9 @@ region text
         tree.event_tail = 0
         tree.event_error = 0
         tree.delivered = 0 as *const QueuedEvent
+        tree.rows = nil
+        tree.row_plan = nil
+        tree.row_capacity = 0
         tree.signal_head = 0
         for i in 0 ..< 64 do tree.signal_buckets[i] = 0 end
         tree.signal_end = 0
@@ -3734,7 +3847,11 @@ region text
         local old_sf: u8 = n.state_flags
         if disabled ~= 0 then
             n.state_flags |= STATE_DISABLED
-            n.state_flags &= (~(STATE_HOVER | STATE_ACTIVE))
+            n.state_flags &= (~(STATE_HOVER | STATE_ACTIVE | STATE_FOCUS))
+            if tree.focused_id == node_id then
+                tree.focused_id = -1
+                notify(tree, node_id, HANDLER_BLUR, 0, 0)
+            end
             if tree.hovered_id == node_id then tree.hovered_id = -1 end
             if tree.pressed_id == node_id then tree.pressed_id = -1 end
         else

@@ -73,6 +73,21 @@ Signal names are case-sensitive `[A-Za-z_][A-Za-z0-9_-]*`, not expressions. Load
 - `bind-text` formats strings, signed 32-bit integers, fixed-point fractions or booleans on text leaves. `bind-value` targets entries, sliders, numbers and progress. Script fractions round to the nearest thousandth (ties away from zero). `MILOTIC_FIXED` stores the scaled signed integer: 0.5 maps to 500 on progress. `bind-checked`, `bind-disabled`, `bind-enabled`, `bind-hidden` and `class-NAME` take booleans. `bind-active` selects a stack child by ID; `bind-name` sets an icon name. These explicit forms are one-way. Use only one binding for a control's primary property.
 - C/Sapphire: `milotic_state_get` / `milotic_state_set` in `include/milotic.h`. Hydro: `signals.get` / `signals.set` with `signals.Value`. Lua, Python and JavaScript: `ui_state_get("query")` and `ui_state_set("query", "draft")`. Check the setter's boolean result. Clear with `nil`, `None` or `null`. A native input return of `MILOTIC_EVENT_BINDING_ERROR` means publication failed after the control changed.
 
+### Keyed rows
+
+Compile a reusable subtree with `milotic_load_uiml` in a separate, immutable template context. Its root is one row; for example:
+
+```xml
+<button id="action" class="tool" bind-disabled="locked" on-click="run">
+    <icon bind-name="glyph"/>
+    <label id="caption" bind-text="title"/>
+</button>
+```
+
+Give `milotic_reconcile(ctx, parent, template_ctx, rows, count, &diag)` a dedicated, initially empty container and an ordered snapshot of `milotic_row_t` values. Keep the template context alive and unchanged; row field data is copied. Supply exact name and string byte lengths. `bind-text` and `bind-name` take strings; `bind-disabled`, `bind-enabled` and `bind-checked` take booleans; `bind-value` takes integers for numeric controls. Templates use one-way bindings, not editable `bind` or computed observers. Each row must supply every referenced field exactly once. Duplicate signed keys or bad fields report the zero-based row in `diag.byte_off`.
+
+Instances retain their node handles and focus across reorder. Use `milotic_find_row(ctx, parent, key, "caption", 0)` for a local ID and `NULL, 0` for the root. Scoped IDs do not enter global `milotic_find`. Read `item_key` from the structured event, including on unmount. Pass an empty snapshot to remove all items; slots and string buffers are reused at their high-water sizes until document reload. Do not mutate generated child lists directly. See `test_row_template` in `tests/c_api_test.c`.
+
 ### Computed signals and watchers
 
 ```js

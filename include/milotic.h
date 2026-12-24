@@ -65,7 +65,9 @@ enum {
     MILOTIC_ERR_DUPLICATE_HANDLER = 29,
     MILOTIC_ERR_SKIN_MAP       = 30,
     MILOTIC_ERR_DUPLICATE_SKIN = 31,
-    MILOTIC_ERR_UNKNOWN_SKIN   = 32
+    MILOTIC_ERR_UNKNOWN_SKIN   = 32,
+    MILOTIC_ERR_DUPLICATE_KEY  = 33,
+    MILOTIC_ERR_ROW_BINDING    = 34
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */
@@ -786,6 +788,23 @@ typedef struct milotic_value {
     const char *text;
     size_t len;
 } milotic_value_t;
+
+typedef struct milotic_row_field {
+    const char *name;
+    size_t len;
+    milotic_value_t value;
+} milotic_row_field_t;
+typedef struct milotic_row {
+    int32_t key;
+    uint32_t count;
+    const milotic_row_field_t *fields;
+} milotic_row_t;
+/* A dedicated empty container owns the instances. Load the template once in
+ * a separate immutable context. Field names and string values use exact lengths.
+ * On key/binding errors diag.byte_off is the zero-based model index. */
+MILOTIC_ABI uint32_t milotic_reconcile(milotic_ctx_t *ctx, int32_t parent, const milotic_ctx_t *template_ctx,
+                                      const milotic_row_t *rows, uint32_t count, milotic_diagnostic_t *diag);
+MILOTIC_ABI int32_t milotic_find_row(const milotic_ctx_t *ctx, int32_t parent, int32_t key, const char *local_id, size_t len);
 
 enum { MILOTIC_STOP_PROPAGATION = 1, MILOTIC_PREVENT_DEFAULT = 2 };
 /* Read fields of the current delivery before polling again or sending more input.

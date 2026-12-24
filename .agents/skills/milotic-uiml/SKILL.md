@@ -31,7 +31,9 @@ Delegate `on-click`, `on-double-click`, `on-toggle`, `on-change`, `on-input` and
 
 Use `<range-2d min-x="-10" max-x="10" step-x="2" bind-x="pan" bind-y="level" on-change="move"/>` for a single captured XY gesture. Each axis defaults to 0..100, step 1. Use distinct integer signals. X increases right and Y down from the top left. `value-x` and `value-y` specify initial values; steps must be positive and each maximum greater than its minimum.
 
-In `<overlay>`,  put the base content first. Use `x` and `y` for absolute child offsets, or pass the host's viewport point to `milotic_set_node_anchor` for measured placement. Anchors do not create modal popovers or move focus.
+For keyed rows load a separate template document such as `<button id="run" bind-disabled="locked" on-click="run"><icon bind-name="glyph"/><label bind-text="title"/></button>`. Local IDs are resolved with `milotic_find_row`, not document `milotic_find`. See `tests/c_api_test.c` (`test_row_template`).
+
+In `<overlay>`, put the base content first. Use `x` and `y` for absolute child offsets, or pass the host's viewport point to `milotic_set_node_anchor` for measured placement. Anchors do not create modal popovers or move focus.
 
 A `<canvas>` with native graph data exposes the graph role unless a desktop preview takes precedence. An explicit `role` (for example `role="img"`) overrides that inference without changing rendering. Query it with `milotic_a11y_get_role`.
 

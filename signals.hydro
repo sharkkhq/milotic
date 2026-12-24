@@ -28,6 +28,18 @@ const ICON: u32 = 9
 const AXIS_X: u32 = 10
 const AXIS_Y: u32 = 11
 
+export struct RowField
+    name: *const u8
+    len: u64
+    value: Value
+end
+
+export struct Row
+    key: i32
+    count: u32
+    fields: *const RowField
+end
+
 struct Buffer
     off: u32
     cap: u32
@@ -187,6 +199,11 @@ region text
         if types.bytes_equal(name, len, "type", 4) then result.number = q.kind as i32
         elseif types.bytes_equal(name, len, "target", 6) then result.number = q.node_id
         elseif types.bytes_equal(name, len, "current_target", 14) then result.number = q.current
+        elseif types.bytes_equal(name, len, "item_key", 8) then
+            if q.kind == types.EVENT_UNMOUNT and q.aux == 1 then result.number = q.value; return types.OK end
+            local row = types.item_row(tree, types.resolve_handle(tree, q.target))
+            if row == nil then return types.ERR_NOT_FOUND end
+            result.number = row.key
         elseif types.bytes_equal(name, len, "value", 5) then result.number = q.value
         elseif types.bytes_equal(name, len, "x", 1) then result.number = q.x
         elseif types.bytes_equal(name, len, "y", 1) then result.number = q.y
@@ -533,6 +550,299 @@ region text
             if b.prop == ACTIVE then tree.need_resolve = 1; tree.dirty_full = 1 end
             tree.need_relayout = 1
             types.mark_dirty(tree, id)
+        end
+        return types.OK
+    end
+
+    function row_field(source: *const types.Tree, row: *const Row, s: *const Signal): *const Value
+        local value: *const Value = nil
+        for i in 0 ..< (row.count as u64) do
+            local field = &row.fields[i]
+            if field.name ~= nil and types.span_equal(source, &s.name, field.name, field.len) then
+                if value ~= nil then return nil end
+                value = &field.value
+            end
+        end
+        return value
+    end
+
+    // Preflight the complete model before unmounting any live instance.
+    function row_size(source: *const types.Tree, row: *const Row): (u64, u32)
+        if row.count ~= 0 and row.fields == nil then return 0, types.ERR_ROW_BINDING end
+        local bytes: u64 = 0
+        local link = source.signal_head
+        while link ~= 0 do
+            local s = signal_at(source, link)
+            local v = row_field(source, row, s)
+            if v == nil then return 0, types.ERR_ROW_BINDING end
+            local sub = s.first
+            while sub ~= 0 do
+                local b = binding_at(source, sub)
+                if b.prop == TEXT or b.prop == ICON then
+                    if v.kind ~= STRING or v.len > 0xFFFFFFFF or (v.len > 0 and v.text == nil) then return 0, types.ERR_ROW_BINDING end
+                    bytes += v.len
+                elseif b.prop == DISABLED or b.prop == ENABLED or b.prop == CHECKED then
+                    if v.kind ~= BOOL or (v.number ~= 0 and v.number ~= 1) then return 0, types.ERR_ROW_BINDING end
+                elseif b.prop == NUMBER then
+                    if v.kind ~= INT then return 0, types.ERR_ROW_BINDING end
+                else return 0, types.ERR_ROW_BINDING end
+                sub = b.next
+            end
+            link = s.next
+        end
+        return bytes, types.OK
+    end
+
+    function fill_row(tree: *types.Tree, source: *const types.Tree, row: *const Row, slot: *types.RowSlot): u32
+        local link = source.signal_head
+        local off = slot.bytes
+        while link ~= 0 do
+            local s = signal_at(source, link)
+            local v = row_field(source, row, s)
+            local sub = s.first
+            while sub ~= 0 do
+                local b = binding_at(source, sub)
+                local index = types.resolve_handle(source, b.target)
+                local id = types.resolve_handle(tree, slot.mapping[index as u64])
+                local target = types.node_ptr(tree, id)
+                if b.prop == TEXT or b.prop == ICON then
+                    local dest = &target.text
+                    if b.prop == ICON then dest = &target.icon_name end
+                    if dest.off ~= off or not types.span_equal(tree, dest, v.text, v.len) then
+                        for k in 0 ..< v.len do tree.strings[(off as u64) + k] = v.text[k] end
+                        dest.off = off; dest.len = v.len as u32
+                        target.text_cap = 0
+                        tree.need_relayout = 1
+                        tree.dirty_full = 1
+                    end
+                    off += v.len as u32
+                elseif b.prop ~= NUMBER or target.num_val ~= v.number then
+                    local rc = apply(tree, b, id, nil, 0, v.number)
+                    if rc ~= types.OK then return rc end
+                end
+                sub = b.next
+            end
+            link = s.next
+        end
+        return types.OK
+    end
+
+    function new_slot(tree: *types.Tree, source: *const types.Tree, parent: u64): *types.RowSlot
+        local map_bytes = (source.node_count as u64) * 8
+        local size = (sizeof(types.RowSlot) as u64) + map_bytes + (source.str_used as u64)
+        local end_off = alloc(tree, size)
+        if end_off == 0 then return nil end
+        local begin = (end_off as u64) - size
+        local slot = &tree.strings[begin] as *types.RowSlot
+        slot.mapping = &tree.strings[begin + (sizeof(types.RowSlot) as u64)] as *u64
+        slot.image = end_off - source.str_used
+        slot.image_size = source.str_used
+        slot.node_count = source.node_count
+        slot.template_id = source as u64
+        slot.template_handle = source.handle_base
+        slot.parent = parent
+        slot.next = tree.rows
+        tree.rows = slot
+        return slot
+    end
+
+    export function find_row(tree: *const types.Tree, parent: i32, key: i32, name: *const u8, len: u64): i32
+        local owner = types.node_handle(tree, parent)
+        if owner == 0 or (len ~= 0 and name == nil) then return -1 end
+        local slot = tree.rows
+        while slot ~= nil do
+            if slot.parent == owner and slot.key == key and types.resolve_handle(tree, slot.root) >= 0 then
+                if len == 0 then return types.resolve_handle(tree, slot.root) end
+                local index: u64 = 0
+                while index < (slot.node_count as u64) do
+                    local id = types.resolve_handle(tree, slot.mapping[index])
+                    if id >= 0 and types.span_equal(tree, &types.node_const(tree, id).id, name, len) then return id end
+                    index += 1
+                end
+                return -1
+            end
+            slot = slot.next
+        end
+        return -1
+    end
+
+    export function reconcile(tree: *types.Tree, parent: i32, source: *const types.Tree, rows: *const Row, count: u32, diag: *types.Diagnostic): u32
+        if tree == nil or diag == nil then return types.ERR_INVALID_ARG end
+        local used = tree.str_used
+        local stop = tree.signal_end
+        local head = tree.rows
+        local plan = tree.row_plan
+        local capacity = tree.row_capacity
+        local rc = reconcile_impl(tree, parent, source, rows, count, diag)
+        if rc ~= types.OK then
+            tree.str_used = used; tree.signal_end = stop
+            tree.rows = head; tree.row_plan = plan; tree.row_capacity = capacity
+        end
+        return rc
+    end
+
+    function reconcile_impl(tree: *types.Tree, parent: i32, source: *const types.Tree, rows: *const Row, count: u32, diag: *types.Diagnostic): u32
+        if tree == nil or source == nil or (tree as u64) == (source as u64) or source.root ~= 0 or (count > 0 and rows == nil) then return types.ERR_INVALID_ARG end
+        local owner = types.node_handle(tree, parent)
+        if owner == 0 or source.node_count == 0 or source.extra_count ~= 0 or source.free_head >= 0 then return types.ERR_INVALID_ARG end
+        if (count as u64) * (source.node_count as u64) > (tree.node_cap as u64) then return types.ERR_MAX_NODES end
+        local p = types.node_ptr(tree, parent)
+        if p.tag == types.Tag.Overlay then return types.ERR_INVALID_ARG end
+        local depth: u32 = 0
+        local ancestor = parent
+        while ancestor >= 0 do
+            depth += 1
+            ancestor = types.node_const(tree, ancestor).parent
+        end
+        for i in 0 ..< (source.node_count as u64) do
+            local node = types.node_const(source, i as i32)
+            if node.input_signal ~= 0 or node.tag == types.Tag.HeaderBar or node.tag == types.Tag.Window or node.parent >= (i as i32) then return types.ERR_ROW_BINDING end
+            local level = depth
+            ancestor = i as i32
+            while ancestor >= 0 do
+                level += 1
+                if level > types.MAX_DEPTH then return types.ERR_MAX_DEPTH end
+                ancestor = types.node_const(source, ancestor).parent
+            end
+        end
+        // A shared high-water scratch table serves both as an open-addressed
+        // key index and a plan in model order. No per-update heap allocations.
+        if count > tree.row_capacity then
+            local capacity: u32 = 1
+            while capacity < count do capacity *= 2 end
+            local size = (capacity as u64) * 2 * (sizeof(types.RowPlan) as u64)
+            local stop = alloc(tree, size)
+            if stop == 0 then return types.ERR_OUT_OF_STRINGS end
+            tree.row_plan = &tree.strings[(stop as u64) - size] as *types.RowPlan
+            tree.row_capacity = capacity
+        end
+        local plan = tree.row_plan
+        local buckets = count * 2
+        for i in 0 ..< (buckets as u64) do plan[i].index = 0; plan[i].slot = nil end
+        for i in 0 ..< (count as u64) do
+            diag.detail = i as u32
+            local row = &rows[i]
+            local bytes, err = row_size(source, row)
+            if err ~= types.OK then return err end
+            if bytes > (tree.str_cap as u64) then return types.ERR_OUT_OF_STRINGS end
+            local k = ((row.key as u32) * 2654435769) % buckets
+            while plan[k as u64].index ~= 0 do
+                if rows[(plan[k as u64].index - 1) as u64].key == row.key then return types.ERR_DUPLICATE_KEY end
+                k = (k + 1) % buckets
+            end
+            plan[k as u64].index = (i as u32) + 1
+            plan[i].bytes = bytes as u32
+        end
+        local available = tree.node_cap - tree.node_count
+        local free = tree.free_head
+        while free >= 0 do
+            available += 1
+            free = types.node_const(tree, free).next_sibling
+        end
+        local existing: u32 = 0
+        local slot = tree.rows
+        while slot ~= nil do
+            if slot.parent == owner then
+                if slot.template_id ~= (source as u64) or slot.template_handle ~= source.handle_base or slot.image_size ~= source.str_used or slot.node_count ~= source.node_count then return types.ERR_INVALID_ARG end
+                slot.requested = 0
+                if types.resolve_handle(tree, slot.root) < 0 then slot.root = 0 end
+                if slot.root ~= 0 then
+                    for j in 0 ..< (slot.node_count as u64) do
+                        if types.resolve_handle(tree, slot.mapping[j]) < 0 then return types.ERR_INVALID_ARG end
+                    end
+                    available += source.node_count
+                    existing += 1
+                    if count > 0 then
+                        local k = ((slot.key as u32) * 2654435769) % buckets
+                        while plan[k as u64].index ~= 0 do
+                            local index = plan[k as u64].index - 1
+                            if rows[index as u64].key == slot.key then
+                                plan[index as u64].slot = slot
+                                slot.requested = index + 1
+                                break
+                            end
+                            k = (k + 1) % buckets
+                        end
+                    end
+                end
+            end
+            slot = slot.next
+        end
+        local child = p.first_child
+        while child >= 0 do
+            if existing == 0 then return types.ERR_INVALID_ARG end
+            existing -= 1
+            child = types.node_const(tree, child).next_sibling
+        end
+        if existing ~= 0 then return types.ERR_INVALID_ARG end
+        if count * source.node_count > available then return types.ERR_MAX_NODES end
+        local spare = tree.rows
+        for i in 0 ..< (count as u64) do
+            diag.detail = i as u32
+            slot = plan[i].slot
+            if slot == nil then
+                while spare ~= nil do
+                    if spare.parent == owner and spare.requested == 0 then break end
+                    if types.resolve_handle(tree, spare.parent) < 0 and spare.node_count == source.node_count and spare.image_size == source.str_used then
+                        spare.parent = owner; spare.root = 0
+                        spare.template_id = source as u64; spare.template_handle = source.handle_base
+                        break
+                    end
+                    spare = spare.next
+                end
+                if spare ~= nil then slot = spare; spare = spare.next
+                else slot = new_slot(tree, source, owner) end
+                if slot == nil then return types.ERR_OUT_OF_STRINGS end
+                plan[i].slot = slot
+                slot.requested = (i as u32) + 1
+            end
+            local bytes = plan[i].bytes
+            plan[i].pending = slot.bytes
+            plan[i].capacity = slot.capacity
+            if bytes > slot.capacity then
+                local cap = bytes
+                if slot.capacity <= (tree.str_cap >> 1) and slot.capacity * 2 > cap then cap = slot.capacity * 2 end
+                local stop = alloc(tree, cap as u64)
+                if stop == 0 and cap > bytes then cap = bytes; stop = alloc(tree, cap as u64) end
+                if stop == 0 then return types.ERR_OUT_OF_STRINGS end
+                plan[i].pending = stop - cap
+                plan[i].capacity = cap
+            end
+        end
+        diag.detail = 0
+        slot = tree.rows
+        while slot ~= nil do
+            if slot.parent == owner and slot.root ~= 0 and (slot.requested == 0 or rows[(slot.requested - 1) as u64].key ~= slot.key) then
+                types.remove_subtree(tree, types.resolve_handle(tree, slot.root))
+                slot.root = 0
+            end
+            slot = slot.next
+        end
+        local cursor = p.first_child
+        local reorder = false
+        for i in 0 ..< (count as u64) do
+            slot = plan[i].slot
+            slot.bytes = plan[i].pending
+            slot.capacity = plan[i].capacity
+            local fresh = slot.root == 0
+            if fresh then
+                slot.key = rows[i].key
+                local rc = types.instantiate_row(tree, source, parent, slot)
+                if rc ~= types.OK then return rc end
+            end
+            local err = fill_row(tree, source, &rows[i], slot)
+            if err ~= types.OK then return err end
+            if fresh then
+                for j in 0 ..< (source.node_count as u64) do types.notify(tree, types.resolve_handle(tree, slot.mapping[j]), types.HANDLER_MOUNT, 0, 0) end
+            end
+            if cursor ~= types.resolve_handle(tree, slot.root) then reorder = true end
+            if cursor >= 0 then cursor = types.node_const(tree, cursor).next_sibling end
+        end
+        if reorder then
+            for i in 0 ..< (count as u64) do
+                types.raise_child(tree, types.resolve_handle(tree, plan[i].slot.root))
+            end
+            tree.need_resolve = 1
         end
         return types.OK
     end

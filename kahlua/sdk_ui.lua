@@ -86,7 +86,7 @@ end
 -- ---- Structured Event Snapshot & Control ----
 
 local _milotic_event_fields = {
-    "type", "target", "current_target", "id", "current_id", "value",
+    "type", "target", "current_target", "id", "current_id", "item_key", "value",
     "checked", "text", "x", "y", "key", "modifiers", "timestamp",
 }
 

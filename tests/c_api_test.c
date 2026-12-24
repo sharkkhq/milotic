@@ -3104,6 +3104,69 @@ static void test_range_pair(void) {
     report_suite("C31. Two-axis range, capture, bindings, skin and assistive actions");
 }
 
+static void test_row_template(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size), *scratch = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL), *tpl = milotic_init(scratch, size, NULL);
+    const char *source = "<button id=\"action\" class=\"tool\" bind-disabled=\"locked\" on-click=\"run\">"
+        "<icon bind-name=\"glyph\"/><label id=\"caption\" bind-text=\"title\" on-unmount=\"removed\"/></button>";
+    CHECK(ctx && tpl && !milotic_load_uiml(tpl, source, 0, NULL) &&
+          !milotic_load_uiml(ctx, "<window><nav id=\"bar\"/></window>", 0, NULL), "compile toolbar");
+    CHECK(!milotic_load_css(ctx, "nav { direction: row; height: 40pt; } .tool { width: 80pt; height: 32pt; }", 0, NULL), "toolbar CSS");
+    int bar = milotic_find(ctx, "bar", 0);
+    milotic_row_field_t a[] = {{"title", 5, {.kind=MILOTIC_STRING,.text="Save",.len=4}},
+        {"glyph", 5, {.kind=MILOTIC_STRING,.text="save",.len=4}}, {"locked", 6, {.kind=MILOTIC_BOOL}}};
+    milotic_row_field_t b[3];
+    memcpy(b, a, sizeof a);
+    b[0].value.text = "Load";
+    b[2].value.number = 1;
+    milotic_row_t items[] = {{17,3,a}, {91,3,b}};
+    milotic_diagnostic_t diag;
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 2, &diag), "instantiate rows");
+    milotic_tick(ctx, 300, 100, 1000);
+    int save = milotic_find_row(ctx, bar, 17, "action", 0), load = milotic_find_row(ctx, bar, 91, NULL, 0);
+    CHECK(save >= 0 && load >= 0 && save != load && milotic_find(ctx, "action", 0) < 0, "scoped identities");
+    uint64_t handle = milotic_node_handle(ctx, save);
+    CHECK(milotic_focus(ctx, save) && !milotic_focus(ctx, load), "disabled binding and focus");
+    items[0].key = 91;
+    CHECK(milotic_reconcile(ctx, bar, tpl, items, 2, &diag) == MILOTIC_ERR_DUPLICATE_KEY && diag.byte_off == 1, "duplicate key rejected");
+    items[0] = (milotic_row_t){91,2,b}; items[1] = (milotic_row_t){17,3,a};
+    CHECK(milotic_reconcile(ctx, bar, tpl, items, 2, &diag) == MILOTIC_ERR_ROW_BINDING && diag.byte_off == 0, "missing binding");
+    items[0].count = 3;
+    b[0].value.text = "Reload"; b[0].value.len = 6;
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 2, &diag), "reorder and grow label");
+    milotic_tick(ctx, 300, 100, 2000);
+    milotic_rect_t left, right;
+    CHECK(milotic_get_node_rect(ctx, load, &left) && milotic_get_node_rect(ctx, save, &right) && right.x > left.x &&
+          milotic_resolve_handle(ctx, handle) == save, "reordered stable nodes");
+    uint32_t len;
+    const char *text = milotic_get_text(ctx, milotic_find_row(ctx, bar, 91, "caption", 0), &len);
+    CHECK(text && len == 6 && !memcmp(text, "Reload", 6), "row-local signal update");
+    milotic_event_t ev;
+    milotic_value_t key;
+    milotic_key(ctx, 40, 0, 0, 1);
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_CLICK && ev.node_id == save &&
+          !milotic_event_get(ctx, "item_key", 0, &key) && key.number == 17, "focused action follows key");
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 1, NULL) && milotic_resolve_handle(ctx, handle) == -1,
+          "removed key expires");
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_UNMOUNT &&
+          !milotic_event_get(ctx, "item_key", 0, &key) && key.number == 17, "unmount retains key without target");
+    for (int i = 0; i < 2000; ++i) {
+        items[1].key = 100 + i;
+        CHECK(!milotic_reconcile(ctx, bar, tpl, items, 2, NULL), "slot reuse remains bounded");
+        while (milotic_poll_event(ctx, &ev)) {}
+    }
+    CHECK(!milotic_reconcile(ctx, bar, tpl, NULL, 0, NULL) && milotic_find_row(ctx, bar, 91, NULL, 0) < 0, "empty model");
+    CHECK(!milotic_reconcile(ctx, bar, tpl, items, 1, NULL), "mount after empty");
+    int root = milotic_find_row(ctx, bar, 91, NULL, 0);
+    CHECK(!milotic_clear_children(ctx, root), "remove scoped descendants externally");
+    int other = milotic_add_node(ctx, 0, MILOTIC_TAG_LABEL);
+    CHECK(other >= 0 && milotic_reconcile(ctx, bar, tpl, items, 1, NULL) == MILOTIC_ERR_INVALID_ARG &&
+          milotic_find_row(ctx, bar, 91, "caption", 0) == -1, "never rebind recycled descendant indices");
+    free(scratch); free(arena);
+    report_suite("C32. Keyed template reconciliation and action identity");
+}
+
 static void test_translation(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -3180,6 +3243,7 @@ int main(int argc, char **argv) {
     test_accessible_roles();
     test_translation();
     test_range_pair();
+    test_row_template();
     test_retained_layer();
     test_pointer_disposition();
     test_anchors(fonts, flen);
