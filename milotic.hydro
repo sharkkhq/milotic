@@ -2362,7 +2362,7 @@ region text
         return emit_event(tree, types.EVENT_CHANGE, row_id, sel_idx, 0)
     end
 
-    function is_node_visible_chain(tree: *const types.Tree, node_id: i32): bool
+    export function is_node_visible_chain(tree: *const types.Tree, node_id: i32): bool
         local cur: i32 = node_id
         local steps: u32 = 0
         while cur >= 0 and (cur as u32) < tree.node_count and steps < 128 do

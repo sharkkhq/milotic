@@ -8,7 +8,7 @@ import "std/scan.asm" as scan
 import "./types.hydro" as types
 
 // Selector-only family; typed inputs compile directly to their native tag.
-const INPUT_FAMILY: u8 = 255
+export const INPUT_FAMILY: u8 = 255
 
 // Built-in dynamic semantic token IDs (stored in ColorRef._p0)
 export const TOK_ACCENT: u8              = 1
@@ -2610,13 +2610,16 @@ region text
         return false
     end
 
+    export function inspect_match(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *const types.Node, rule: *const types.CompiledRule): bool
+        return match_compound(tree, sheet, n, &rule.self_sel) and (rule.ancestor == 0 or match_ancestors(tree, sheet, n.parent, rule.ancestor))
+    end
+
     export function inspect_matches(tree: *const types.Tree, sheet: *const types.Stylesheet, n: *const types.Node, indices: *u32, cap: u32): u32
         local count: u32 = 0
         for i in 0 ..< (sheet.rule_count as u64) do
             local index = sheet.rules[i].cascade_index
             local rule = &sheet.rules[index as u64]
-            if not match_compound(tree, sheet, n, &rule.self_sel) then continue end
-            if rule.ancestor ~= 0 and not match_ancestors(tree, sheet, n.parent, rule.ancestor) then continue end
+            if not inspect_match(tree, sheet, n, rule) then continue end
             if count < cap then indices[count as u64] = index as u32 end
             count += 1
         end

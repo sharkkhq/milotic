@@ -59,6 +59,7 @@ import "kahlua/lib.asm" as klua
 import "../kahlua/bridge.asm" as mbridge
 import "../kahlua/c_kahlua_api.asm" as kapi
 import "./os_bridge.asm" as osbridge
+import "./inspector.asm" as inspector
 import "./desktop.asm" as desktop
 
 ORG_BASE  = host.ORG_BASE
@@ -640,6 +641,7 @@ region text, align=16
 	align 16
 	emit kapi.rodata
 	align 16
+	emit inspector.text
 	emit desktop.text
 	emit deflate.text
 	emit codec.text
@@ -658,6 +660,7 @@ _sp_sys_css_end:
 	emit deflate.rodata
 	emit codec.rodata
 	emit simd_ops.rodata
+	emit inspector.rodata
 	emit desktop.rodata
 end
 

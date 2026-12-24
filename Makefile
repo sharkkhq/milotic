@@ -70,7 +70,7 @@ BIFROST_HYDRO_SRCS := bifrost/renderer.hydro bifrost/session.hydro
 BIFROST_ASM_OBJS   := $(GEN_DIR)/types.asm $(addprefix $(GEN_DIR)/,$(BIFROST_HYDRO_SRCS:.hydro=.asm))
 MEDIA_HYDRO_SRCS   := media/media.hydro
 MEDIA_ASM_OBJS     := $(ASM_OBJS) $(addprefix $(GEN_DIR)/,$(MEDIA_HYDRO_SRCS:.hydro=.asm))
-HOST_HYDRO_SRCS   := host/desktop.hydro
+HOST_HYDRO_SRCS   := host/inspector.hydro host/desktop.hydro
 HOST_ASM_OBJS     := $(addprefix $(GEN_DIR)/,$(HOST_HYDRO_SRCS:.hydro=.asm))
 KAHLUA_HOST       ?= $(abspath $(KAHLUA_DIR))/build/kahlua_host
 
@@ -324,6 +324,9 @@ test-desktop: desktop-app-all
 	cmp $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/auto_x64.ppm
 	cmp $(BUILD_DIR)/auto_x64.ppm $(BUILD_DIR)/portable_x64.ppm
 	@! cmp -s $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/portable_x64.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --inspect-id hb --light --headless-ppm $(BUILD_DIR)/inspect_header.ppm
+	$(CC) -std=c99 -Wall -Wextra -Werror tests/desktop_inspector.c -o $(BUILD_DIR)/desktop_inspector
+	$(BUILD_DIR)/desktop_inspector $(BUILD_DIR)/auto_x64.ppm $(BUILD_DIR)/inspect_header.ppm
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --app-css examples/desktop_app/app.css --headless-ppm $(BUILD_DIR)/external_css.ppm
 	cmp $(BUILD_DIR)/portable_x64.ppm $(BUILD_DIR)/external_css.ppm
 	@rc=0; $(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --app-css examples/desktop_app/app.uiml --headless-ppm $(BUILD_DIR)/external_css.ppm || rc=$$?; test $$rc = 8

@@ -1,0 +1,477 @@
+// Desktop-only tools. Keep selection by generation, never by a recycled node index.
+import "../types.hydro" as t
+import "../css.hydro" as css
+import "../milotic.hydro" as milotic
+import "../c_api.hydro" as api
+import "../render_sink.hydro" as sink
+import "../ui_surface.asm" as surf
+import "std/font/glyf.asm" as font
+import "std/math/fixed.asm" as math
+
+export struct State
+    selected: u64
+    preview: u64
+    revealed: u64
+    details: i32
+    scroll: i32
+    wheel: i32
+    tab: i32
+    top: bool
+    picking: bool
+    held: u32
+end
+
+struct Dock
+    x: i32
+    y: i32
+    w: i32
+    h: i32
+    split: i32
+    rows: i32
+    tool: i32
+end
+
+const LINE: i32 = 20
+const BAR: i32 = 32
+const TEXT: u32 = 0xFFE0E6EF
+const ACCENT: u32 = 0xFF86CCFF
+const MUTED: u32 = 0xFFA8B6CB
+
+region text
+    function dock(ui: *const api.MiloticCtx, s: *const State, d: *Dock)
+        local w = ui.tree.viewport_w - 24
+        local h = ui.tree.viewport_h
+        local rows = (h / 2 - BAR - 8) / LINE
+        if rows > 9 then rows = 9 end
+        if rows < 1 then rows = 1 end
+        local height = BAR + 8 + rows * LINE
+        local y = h - height - 12
+        if s.top or y < 12 then y = 12 end
+        local tool = w / 6
+        if tool > 88 then tool = 88 end
+        if tool < 1 then tool = 1 end
+        d.x = 12; d.y = y; d.w = w; d.h = height
+        d.split = 12 + w * 45 / 100; d.rows = rows; d.tool = tool
+    end
+
+    export function contains(ui: *const api.MiloticCtx, s: *const State, x: i32, y: i32): bool
+        local d: Dock
+        dock(ui, s, &d)
+        return x >= d.x and x < d.x + d.w and y >= d.y and y < d.y + d.h
+    end
+
+    // Preorder follows live sibling links, including hidden nodes, without recursion.
+    function advance(tree: *const t.Tree, id: i32, depth: *i32): i32
+        local n = t.node_const(tree, id)
+        if n.first_child >= 0 then
+            depth[0] += 1
+            return n.first_child
+        end
+        while n.next_sibling < 0 do
+            if n.parent < 0 then return -1 end
+            n = t.node_const(tree, n.parent)
+            depth[0] -= 1
+        end
+        return n.next_sibling
+    end
+
+    export function scroll(ui: *const api.MiloticCtx, s: *State, x: i32, delta: i32)
+        local d: Dock
+        dock(ui, s, &d)
+        local amount = (s.wheel as i64) + (delta as i64)
+        s.wheel = (amount % 40) as i32
+        if x >= d.split then
+            s.details += (amount / 40) as i32
+            if s.details < 0 then s.details = 0 end
+            return
+        end
+        s.scroll += (amount / 40) as i32
+        local limit = (ui.tree.node_count as i32) - d.rows
+        if s.scroll > limit then s.scroll = limit end
+        if s.scroll < 0 then s.scroll = 0 end
+    end
+
+    // Returns true only for the close tool.
+    export function press(ui: *const api.MiloticCtx, s: *State, x: i32, y: i32): bool
+        local d: Dock
+        dock(ui, s, &d)
+        if not contains(ui, s, x, y) then
+            s.selected = t.node_handle(&ui.tree, api.milotic_inspect_pick(ui, x, y))
+            s.picking = false
+        elseif y < d.y + BAR then
+            local tool = (x - d.x) / d.tool
+            if tool == 0 then
+                s.picking = not s.picking
+                s.selected = 0
+                s.preview = 0
+            elseif tool <= 3 then s.tab = tool - 1; s.details = 0
+            elseif tool == 4 then s.top = not s.top
+            elseif tool == 5 then return true end
+        elseif x < d.split and y >= d.y + BAR + 4 then
+            local row = (y - d.y - BAR - 4) / LINE
+            if row >= d.rows then return false end
+            local id = ui.tree.root
+            local depth: i32 = 0
+            local i: i32 = 0
+            while id >= 0 and i < s.scroll + row do
+                id = advance(&ui.tree, id, &depth)
+                i += 1
+            end
+            if id >= 0 then
+                s.selected = t.node_handle(&ui.tree, id)
+                s.picking = false
+            end
+        end
+        return false
+    end
+
+    function tag_name(tag: t.Tag): *const u8
+        match tag
+        when .Window then return "window"
+        when .HeaderBar then return "header"
+        when .BackButton then return "back-button"
+        when .Box then return "box"
+        when .Grid then return "grid"
+        when .SplitPane then return "split"
+        when .Stack then return "stack"
+        when .ScrollView then return "scroll"
+        when .ListBox then return "list"
+        when .Overlay then return "overlay"
+        when .Button then return "button"
+        when .ModeButtons then return "mode-buttons"
+        when .Switch then return "switch"
+        when .CheckBox then return "check-box"
+        when .RadioButton then return "radio-button"
+        when .TextField then return "text-field"
+        when .SearchField then return "search-field"
+        when .Slider then return "slider"
+        when .SpinButton then return "spin-button"
+        when .Label then return "label"
+        when .ProgressBar then return "progress"
+        when .Icon then return "icon"
+        when .Vector then return "vector"
+        when .Canvas then return "canvas"
+        when .Viewport3D then return "viewport-3d"
+        when .Main then return "main"
+        when .Nav then return "nav"
+        when .Section then return "section"
+        when .Aside then return "aside"
+        when .Footer then return "footer"
+        when .Range2D then return "range-2d"
+        else return "?"
+        end
+    end
+
+    function px(ui: *const api.MiloticCtx, v: i32): i32
+        return math.scale_q16(v, ui.scale_q16)
+    end
+
+    function rect(ui: *api.MiloticCtx, x: i32, y: i32, w: i32, h: i32, color: u32)
+        if w <= 0 or h <= 0 then return end
+        local b: surf.RoundedBoxSpec = { x = px(ui, x), y = px(ui, y), width = px(ui, x+w) - px(ui, x), height = px(ui, y+h) - px(ui, y), fill_top = color, fill_bottom = color, ..0 }
+        sink.draw_bordered_box(&ui.paint_ctx, &b)
+    end
+
+    function highlight(ui: *api.MiloticCtx, n: *const t.Node)
+        local r = n.box_px
+        if n.style.display == t.DISPLAY_NONE or r.w <= 0 or r.h <= 0 then return end
+        local b: surf.CornerBoxSpec = {
+            x = r.x, y = r.y, width = r.w, height = r.h,
+            radius_tl = px(ui, n.style.radius.top), radius_tr = px(ui, n.style.radius.right),
+            radius_bl = px(ui, n.style.radius.left), radius_br = px(ui, n.style.radius.bottom),
+            fill_top_argb = 0x304CA6FF, fill_bottom_argb = 0x304CA6FF,
+            border_argb = 0xFF52C3FF, border_width_px = 1, border_sides_mask = surf.BORDER_SIDE_ALL as u32, ..0,
+        }
+        // The application surface is already masked. Keep the outline inside its curved edge.
+        local rad = px(ui, ui.tree.host.window_radius_pt as i32)
+        if rad > 0 and ui.tree.maximized == 0 and r.w > 2 and r.h > 2 then
+            local right = r.x + r.w == (ui.paint_ctx.surface.width as i32)
+            local bottom = r.y + r.h == (ui.paint_ctx.surface.height as i32)
+            if r.y == 0 and r.x == 0 then b.radius_tl = rad end
+            if r.y == 0 and right then b.radius_tr = rad end
+            if bottom and r.x == 0 then b.radius_bl = rad end
+            if bottom and right then b.radius_br = rad end
+            if r.x == 0 then b.x += 1; b.width -= 1 end
+            if r.y == 0 then b.y += 1; b.height -= 1 end
+            if right then b.width -= 1 end
+            if bottom then b.height -= 1 end
+        end
+        local clip: t.ClipRect
+        sink.get_clip(&ui.paint_ctx, &clip)
+        local parent = n.parent
+        while parent >= 0 do
+            local a = t.node_const(&ui.tree, parent)
+            if a.tag == t.Tag.ScrollView or a.style.overflow == t.OVERFLOW_CLIP or a.style.overflow == t.OVERFLOW_SCROLL then
+                local box = a.box_px
+                if box.x > clip.x0 then clip.x0 = box.x end
+                if box.y > clip.y0 then clip.y0 = box.y end
+                if box.x + box.w < clip.x1 then clip.x1 = box.x + box.w end
+                if box.y + box.h < clip.y1 then clip.y1 = box.y + box.h end
+            end
+            parent = a.parent
+        end
+        local previous: t.ClipRect
+        if sink.push_clip(&ui.paint_ctx, clip.x0, clip.y0, clip.x1, clip.y1, &previous) then
+            sink.draw_bordered_box_ex(&ui.paint_ctx, &b)
+            sink.pop_clip(&ui.paint_ctx, &previous)
+        end
+    end
+
+    function at(ui: *api.MiloticCtx, dp: *font.DrawParams, x: i32, y: i32, color: u32)
+        dp.x_q6 = px(ui, x) * 64
+        dp.base_y = px(ui, y + 15)
+        dp.fg_argb = color
+    end
+
+    function text(ui: *api.MiloticCtx, dp: *font.DrawParams, label: *const u8)
+        local len: u64 = 0
+        while label[len] ~= 0 do len += 1 end
+        dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, label, len)
+    end
+
+    function number(ui: *api.MiloticCtx, dp: *font.DrawParams, label: *const u8, value: i32)
+        text(ui, dp, label)
+        local digits: [12]u8
+        local len = t.format_i32(&digits[0], value)
+        dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, &digits[0], len)
+    end
+
+    function color_value(ui: *api.MiloticCtx, dp: *font.DrawParams, label: *const u8, color: u32)
+        text(ui, dp, label)
+        local hex: *const u8 = "0123456789ABCDEF"
+        local buf: [8]u8
+        local rgba = (color << 8) | (color >> 24)
+        for i in 0 ..< 8 do
+            buf[i] = hex[((rgba >> 28) & 15) as u64]
+            rgba = rgba << 4
+        end
+        dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, &buf[0], 8)
+    end
+
+    function edges(ui: *api.MiloticCtx, dp: *font.DrawParams, label: *const u8, e: *const t.Edges)
+        number(ui, dp, label, e.top); number(ui, dp, "  ", e.right)
+        number(ui, dp, "  ", e.bottom); number(ui, dp, "  ", e.left)
+    end
+
+    function identity(ui: *api.MiloticCtx, dp: *font.DrawParams, n: *const t.Node)
+        text(ui, dp, tag_name(n.tag))
+        if n.id.len > 0 then
+            dp.fg_argb = 0xFFC7AAFF
+            text(ui, dp, "#")
+            dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, t.span_ptr(&ui.tree, &n.id), n.id.len as u64)
+        end
+        if n.classes.len > 0 then
+            dp.fg_argb = 0xFF9ADAB6
+            text(ui, dp, "  ")
+            dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, t.span_ptr(&ui.tree, &n.classes), n.classes.len as u64)
+        end
+    end
+
+    function selector(ui: *api.MiloticCtx, dp: *font.DrawParams, sel: *const t.SelectorCompound)
+        if sel.tag == css.INPUT_FAMILY then text(ui, dp, "input")
+        elseif sel.tag ~= 0 then text(ui, dp, tag_name(sel.tag as t.Tag))
+        elseif sel.id_name == 0 and sel.classes == 0 then text(ui, dp, "*") end
+        local link = sel.id_name
+        local is_id = link ~= 0
+        if not is_id then link = sel.classes end
+        while link ~= 0 do
+            local off = (link - 1) as u64
+            local entry = (&ui.sheet.names[off]) as *const t.SelectorName
+            if is_id then text(ui, dp, "#") else text(ui, dp, ".") end
+            dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, &ui.sheet.names[off + (sizeof(t.SelectorName) as u64)], entry.len as u64)
+            if is_id then link = sel.classes; is_id = false else link = entry.previous end
+        end
+        local mask = sel.state_mask
+        if (mask & t.STATE_HOVER) ~= 0 then text(ui, dp, ":hover") end
+        if (mask & t.STATE_ACTIVE) ~= 0 then text(ui, dp, ":active") end
+        if (mask & t.STATE_FOCUS) ~= 0 then text(ui, dp, ":focus") end
+        if (mask & t.STATE_DISABLED) ~= 0 then text(ui, dp, ":disabled") end
+        if (mask & t.STATE_CHECKED) ~= 0 then text(ui, dp, ":checked") end
+        if (mask & t.STATE_BACKDROP) ~= 0 then text(ui, dp, ":backdrop") end
+        if (mask & t.STATE_FIRST) ~= 0 then text(ui, dp, ":first-child") end
+        if (mask & t.STATE_LAST) ~= 0 then text(ui, dp, ":last-child") end
+    end
+
+    function scrollbar(ui: *api.MiloticCtx, x: i32, y: i32, rows: i32, count: i32, offset: i32)
+        if count <= rows then return end
+        local track = rows * LINE
+        local thumb = track * rows / count
+        if thumb < 8 then thumb = 8 end
+        rect(ui, x, y + offset * (track - thumb) / (count - rows), 3, thumb, MUTED)
+    end
+
+    function tool_label(s: *const State, tool: i32): *const u8
+        if tool == 0 then
+            if s.picking then return "Cancel" end
+            return "Pick"
+        elseif tool == 1 then return "Styles"
+        elseif tool == 2 then return "Layout"
+        elseif tool == 3 then return "Stats"
+        elseif tool == 4 then
+            if s.top then return "Bottom" end
+            return "Top"
+        end
+        return "Close"
+    end
+
+    export function paint(ui: *api.MiloticCtx, s: *State, hover: i32, tick: i32, paint_time: i32)
+        if ui.fonts_loaded == 0 then return end
+        local d: Dock
+        dock(ui, s, &d)
+        if d.w <= 0 then return end
+        local doc: api.Inspection
+        local stats: api.FontStats
+        api.milotic_inspect(ui, &doc)
+        api.milotic_inspect_fonts(ui, &stats)
+        if t.resolve_handle(&ui.tree, s.selected) < 0 then s.selected = 0 end
+        local target = t.resolve_handle(&ui.tree, s.selected)
+        if target < 0 then
+            if hover >= 0 then s.preview = t.node_handle(&ui.tree, hover) end
+            target = t.resolve_handle(&ui.tree, s.preview)
+        end
+        local handle = t.node_handle(&ui.tree, target)
+        if handle ~= s.revealed then
+            s.revealed = handle
+            s.details = 0
+            local cur = ui.tree.root
+            local depth: i32 = 0
+            local pos: i32 = 0
+            while target >= 0 and cur >= 0 and cur ~= target do
+                cur = advance(&ui.tree, cur, &depth)
+                pos += 1
+            end
+            if target >= 0 and (pos < s.scroll or pos >= s.scroll + d.rows) then s.scroll = pos - d.rows / 2 end
+        end
+        local visible = target >= 0 and milotic.is_node_visible_chain(&ui.tree, target)
+        if visible then highlight(ui, t.node_const(&ui.tree, target)) end
+        local dp: font.DrawParams = { face = 0, ppem_q6 = px(ui, 13) as u32 * 64, ..0 }
+        local prev: t.ClipRect
+        rect(ui, d.x - 1, d.y - 1, d.w + 2, d.h + 2, 0xFF506079)
+        rect(ui, d.x, d.y, d.w, d.h, 0xFF171D27)
+        rect(ui, d.x, d.y, d.w, BAR, 0xFF242E40)
+        rect(ui, d.split, d.y + BAR, 1, d.h - BAR, 0xFF39465B)
+        for i in 0 ..< 6 do
+            local tool = i as i32
+            local x = d.x + tool * d.tool
+            local active = tool == s.tab + 1 or (tool == 0 and s.picking)
+            if active then rect(ui, x, d.y + BAR - 2, d.tool, 2, ACCENT) end
+            if sink.push_clip(&ui.paint_ctx, px(ui, x), px(ui, d.y), px(ui, x + d.tool), px(ui, d.y + BAR), &prev) then
+                at(ui, &dp, x + 8, d.y + 6, TEXT)
+                if active then dp.fg_argb = ACCENT end
+                text(ui, &dp, tool_label(s, tool))
+                sink.pop_clip(&ui.paint_ctx, &prev)
+            end
+        end
+        local y = d.y + BAR + 4
+        local limit = (doc.live as i32) - d.rows
+        if s.scroll > limit then s.scroll = limit end
+        if s.scroll < 0 then s.scroll = 0 end
+        if sink.push_clip(&ui.paint_ctx, px(ui, d.x), px(ui, y), px(ui, d.split), px(ui, y + d.rows * LINE), &prev) then
+            local id = ui.tree.root
+            local depth: i32 = 0
+            local row = -s.scroll
+            while id >= 0 and row < d.rows do
+                if row >= 0 then
+                    local n = t.node_const(&ui.tree, id)
+                    local top = y + row * LINE
+                    if id == target then rect(ui, d.x, top, d.split - d.x, LINE, 0xFF27496D) end
+                    local indent = depth * 12
+                    if indent > d.w / 4 then indent = d.w / 4 end
+                    at(ui, &dp, d.x + 8 + indent, top, ACCENT)
+                    if n.style.display == t.DISPLAY_NONE then dp.fg_argb = MUTED end
+                    if n.first_child >= 0 then text(ui, &dp, "-  ") else text(ui, &dp, "    ") end
+                    identity(ui, &dp, n)
+                end
+                row += 1
+                id = advance(&ui.tree, id, &depth)
+            end
+            scrollbar(ui, d.split - 4, y, d.rows, doc.live as i32, s.scroll)
+            sink.pop_clip(&ui.paint_ctx, &prev)
+        end
+        local x = d.split + 12
+        local matches: i32 = 0
+        local lines: i32 = 8
+        if s.tab == 0 and target >= 0 then
+            matches = api.milotic_inspect_rules(ui, target, nil, 0) as i32
+            lines += matches
+        end
+        if s.details > lines - d.rows then s.details = lines - d.rows end
+        if target < 0 and s.tab ~= 2 then lines = 1; s.details = 0 end
+        if s.details < 0 then s.details = 0 end
+        scrollbar(ui, d.x + d.w - 4, y, d.rows, lines, s.details)
+        if not sink.push_clip(&ui.paint_ctx, px(ui, x), px(ui, y), px(ui, d.x + d.w - 4), px(ui, y + d.rows * LINE), &prev) then return end
+        y -= s.details * LINE
+        at(ui, &dp, x, y, ACCENT)
+        if s.tab == 2 then
+            number(ui, &dp, "Nodes   ", doc.live as i32); number(ui, &dp, " / ", doc.capacity as i32)
+            at(ui, &dp, x, y + LINE, TEXT)
+            number(ui, &dp, "String bytes   ", doc.strings_used as i32); number(ui, &dp, " / ", doc.strings_cap as i32)
+            at(ui, &dp, x, y + 2*LINE, TEXT); number(ui, &dp, "Queued events   ", doc.pending as i32)
+            at(ui, &dp, x, y + 3*LINE, ACCENT); text(ui, &dp, "GLYF")
+            at(ui, &dp, x, y + 4*LINE, TEXT); number(ui, &dp, "Hits   ", stats.cache.hits as i32); number(ui, &dp, "     Misses   ", stats.cache.misses as i32)
+            at(ui, &dp, x, y + 5*LINE, TEXT); number(ui, &dp, "Outlines   ", stats.cache.outline_rasts as i32); number(ui, &dp, "     MTSDF   ", stats.cache.msdf_rasts as i32)
+            at(ui, &dp, x, y + 6*LINE, TEXT); number(ui, &dp, "Cache resets   ", stats.cache.resets as i32)
+            if tick >= 0 then
+                at(ui, &dp, x, y + 7*LINE, ACCENT); number(ui, &dp, "Tick   ", tick); number(ui, &dp, " us     Full paint   ", paint_time); text(ui, &dp, " us")
+            end
+        elseif target < 0 then
+            text(ui, &dp, "Select a node or hover the app")
+        else
+            local node: api.NodeInspection
+            api.milotic_inspect_node(ui, target, &node)
+            local n = t.node_const(&ui.tree, target)
+            local st = &n.style
+            identity(ui, &dp, n)
+            at(ui, &dp, x, y + LINE, TEXT)
+            number(ui, &dp, "Size   ", node.points.w); number(ui, &dp, " x ", node.points.h); text(ui, &dp, " pt")
+            number(ui, &dp, "     Node   ", target)
+            if not visible then text(ui, &dp, "   hidden") end
+            at(ui, &dp, x, y + 2*LINE, TEXT)
+            if s.tab == 0 then
+                color_value(ui, &dp, "color: #", node.color)
+                at(ui, &dp, x, y + 3*LINE, TEXT); color_value(ui, &dp, "background: #", node.background)
+                at(ui, &dp, x, y + 4*LINE, TEXT); number(ui, &dp, "opacity: ", (st.opacity as i32) * 100 / 255); text(ui, &dp, "%")
+                at(ui, &dp, x, y + 5*LINE, TEXT); number(ui, &dp, "face: ", node.face as i32); number(ui, &dp, "     ppem: ", ((node.ppem_q6 + 32) >> 6) as i32)
+                at(ui, &dp, x, y + 6*LINE, MUTED)
+                local len: u32 = 0
+                local signal = api.milotic_inspect_binding(ui, target, 0, &len)
+                if len > 0 then text(ui, &dp, "Binding   "); sink.draw_text(&ui.paint_ctx, &dp, signal, len as u64)
+                else text(ui, &dp, "No signal binding") end
+                at(ui, &dp, x, y + 7*LINE, ACCENT); number(ui, &dp, "Matched rules   ", matches)
+                local row: i32 = 8
+                local i = ui.sheet.rule_count
+                while i > 0 and row < s.details + d.rows and row < lines do
+                    i -= 1
+                    local index = ui.sheet.rules[i as u64].cascade_index
+                    local rule = &ui.sheet.rules[index as u64]
+                    if not css.inspect_match(&ui.tree, &ui.sheet, n, rule) then continue end
+                    if row >= s.details then
+                        at(ui, &dp, x, y + row * LINE, TEXT)
+                        number(ui, &dp, "#", index as i32); text(ui, &dp, "   ")
+                        selector(ui, &dp, &rule.self_sel)
+                        local link = rule.ancestor
+                        while link ~= 0 and dp.x_q6 < px(ui, d.x + d.w) * 64 do
+                            local step = &ui.sheet.rules[(link - 1) as u64].step
+                            if step.direct ~= 0 then text(ui, &dp, "  <  ") else text(ui, &dp, "  <<  ") end
+                            selector(ui, &dp, &step.selector)
+                            link = step.previous
+                        end
+                    end
+                    row += 1
+                end
+            else
+                number(ui, &dp, "Position   ", node.points.x); number(ui, &dp, ", ", node.points.y)
+                at(ui, &dp, x, y + 3*LINE, TEXT)
+                if st.display == t.DISPLAY_NONE then text(ui, &dp, "display: none")
+                elseif st.display == t.DISPLAY_GRID then text(ui, &dp, "display: grid")
+                elseif st.direction == t.DIR_ROW then text(ui, &dp, "display: flex   row")
+                else text(ui, &dp, "display: flex   column") end
+                at(ui, &dp, x, y + 4*LINE, TEXT); number(ui, &dp, "grow: ", st.grow as i32); number(ui, &dp, "     shrink: ", st.shrink as i32)
+                at(ui, &dp, x, y + 5*LINE, MUTED); edges(ui, &dp, "margin:  ", &st.margin)
+                at(ui, &dp, x, y + 6*LINE, ACCENT); edges(ui, &dp, "border:  ", &st.border_w)
+                at(ui, &dp, x, y + 7*LINE, TEXT); edges(ui, &dp, "padding:  ", &st.padding)
+            end
+        end
+        sink.pop_clip(&ui.paint_ctx, &prev)
+    end
+end
