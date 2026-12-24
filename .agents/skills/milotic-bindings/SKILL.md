@@ -60,6 +60,8 @@ Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", c
 
 Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. Check for zero (invalid target or insufficient arena space). Budget 28 bytes per decorated node plus up to three alignment bytes per document in `string_arena_cap`. Clear both effects to reclaim the slot.
 
+For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.

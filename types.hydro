@@ -816,6 +816,7 @@ export struct Node
     last_child:    i32
     prev_sibling:  i32
     next_sibling:  i32
+    uv_x:          i32  // Paired with uv_y in trailing padding; keep Node size and offsets stable.
     handle:        u64
     id_hash:       u32
     tag:           Tag
@@ -874,6 +875,7 @@ export struct Node
     box_pt:        Rect
     box_px:        Rect
     style:         ComputedStyle
+    uv_y:          i32
 end
 
 // ============================================================================
@@ -2855,6 +2857,8 @@ region text
         n.attr_min_h = 0
         n.attr_cols = 0
         n.attr_gap = 0
+        n.uv_x = 0
+        n.uv_y = 0
         n.float_x = 0
         n.float_y = 0
         n.scroll_y = 0

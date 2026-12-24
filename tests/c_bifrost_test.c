@@ -552,6 +552,41 @@ static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
         }
     }
 
+    /* A cropped viewport cuts the second tape. Test both wrap seams without
+     * re-registering the atlas or ticking between animation steps. */
+    skin.mode = MILOTIC_SKIN_STRETCH;
+    skin.flags = MILOTIC_SKIN_F_UV_WRAP_X | MILOTIC_SKIN_F_UV_WRAP_Y;
+    skin.uv_off_x = 1;
+    skin.uv_off_y = -1;
+    milotic_set_skins(ctx, &skin, 1);
+    CHECK(milotic_load_css(ctx, "window { padding: 0; gap: 0; direction: row; } "
+          "box { width: 8pt; height: 8pt; skin: 1; }", 0, NULL) == MILOTIC_OK, "UV style");
+    CHECK(milotic_load_uiml(ctx, "<window><box id=\"fixed\"/><box id=\"moving\"/></window>", 0, NULL) == MILOTIC_OK, "UV tree");
+    milotic_tick(ctx, 16, 8, 2000000000ULL);
+    int moving = milotic_find(ctx, "moving", 0);
+    uint32_t cpu[14*8] = {0}, initial[14*8], full = 0;
+    const int offsets[][2] = {{0,0}, {-4,4}, {2,-2}, {-1,1}, {0,0}};
+    for (size_t step = 0; step < sizeof offsets / sizeof *offsets; ++step) {
+        int u = offsets[step][0], v = offsets[step][1];
+        CHECK(milotic_set_node_uv(ctx, moving, u, v), "set UV offset");
+        if (step) CHECK(milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "UV change is local");
+        CHECK(milotic_paint(ctx, cpu, 14, 8, 14), "paint clipped tapes");
+        CHECK(milotic_set_node_uv(ctx, moving, u+8, v-8), "equivalent UV offset");
+        CHECK(!milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "whole periods cause no damage");
+        CHECK(milotic_set_node_uv(ctx, moving, u, v), "restore raw UV offset");
+        CHECK(milotic_paint_quads(ctx, 14, 8, quads, 256, &qcount, &qovf) && !qovf, "encode tapes");
+        CHECK(render_q(bf, quads, qcount, 14, 8, 0xFF000000u, fb) == 0, "render tapes");
+        if (!step) memcpy(initial, cpu, sizeof cpu);
+        for (int y = 0; y < 8; ++y) for (int x = 0; x < 14; ++x) {
+            int sx = (x + 1 + (x < 8 ? 0 : u) + 8) % 8;
+            int sy = (y - 1 + (x < 8 ? 0 : v) + 8) % 8;
+            int i = y*14 + x;
+            CHECK(cpu[i] == atlas_px[sy*8+sx], "independent frame-relative wrap");
+            CHECK(px_near(fb[i], (cpu[i] >> 16) & 255, (cpu[i] >> 8) & 255, cpu[i] & 255, 2), "UV backend parity");
+            if (x < 8 || (!u && !v)) CHECK(cpu[i] == initial[i], "peer unchanged and reset exact");
+        }
+    }
+    CHECK(skin.uv_off_x == 1 && skin.uv_off_y == -1, "immutable frame");
     milotic_bifrost_close(bf);
     free(fb);
     free(barena);

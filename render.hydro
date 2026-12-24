@@ -1192,6 +1192,30 @@ region text
         return m
     end
 
+    function uv_changed(ctx: *const types.PaintContext, skin_id: u16, n: *const types.Node, x: i32, y: i32): bool
+        if skin_id == 0 or (ctx.skins as u64) == 0 or (skin_id as u32) > ctx.skin_count then return false end
+        local sf = &ctx.skins[(skin_id - 1) as u64]
+        if sf.mode ~= types.SKIN_STRETCH and sf.mode ~= types.SKIN_SLICE_3H then return false end
+        local w: i32 = sf.sw as i32
+        if sf.mode == types.SKIN_SLICE_3H then w -= (sf.inset_l as i32) + (sf.inset_r as i32) end
+        if w <= 0 or sf.sh == 0 then return false end
+        if (sf.flags & types.SKIN_F_UV_WRAP_X) ~= 0 and skin_wrap_mod(n.uv_x, w) ~= skin_wrap_mod(x, w) then return true end
+        return (sf.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 and skin_wrap_mod(n.uv_y, sf.sh as i32) ~= skin_wrap_mod(y, sf.sh as i32)
+    end
+
+    export function set_node_uv(tree: *types.Tree, ctx: *const types.PaintContext, node_id: i32, x: i32, y: i32): bool
+        if tree == nil or ctx == nil or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
+        local n = types.node_ptr(tree, node_id)
+        if n.tag == types.Tag.None then return false end
+        if n.uv_x == x and n.uv_y == y then return true end
+        if uv_changed(ctx, n.style.skin_id, n, x, y) or (n.tag == types.Tag.ProgressBar and uv_changed(ctx, n.style.fill_skin_id, n, x, y)) then
+            types.mark_dirty(tree, node_id)
+        end
+        n.uv_x = x
+        n.uv_y = y
+        return true
+    end
+
     // Returns true if pixel center (px + 0.5, py + 0.5) lies inside the rounded-rect or inscribed ellipse of clip_box
     function skin_clip_inside(px: i32, py: i32, clip_box: *const types.Rect, clip_rad: i32, is_circle: bool): bool
         local bx: i32 = clip_box.x
@@ -1242,9 +1266,8 @@ region text
         meta:     u32
         clip_rad: i32
         flags:    u16
-        uv_off_x: i16
-        uv_off_y: i16
-        _pad_sp:  u16
+        uv_off_x: i32
+        uv_off_y: i32
     end
 
     // Extended CPU skin patch blitter supporting circular/rounded clipping and sub-rect UV scroll/wrap
@@ -1456,7 +1479,18 @@ region text
     end
 
     // Paint a registered SkinFrame (STRETCH, SLICE_3H, or SLICE_9) from ctx.atlases[] into dst
-    function paint_skin_frame(ctx: *const types.PaintContext, skin_id: u16, dst: *const types.Rect, op: u8, clip_rad: i32): bool
+    function set_patch_uv(pa: *SkinPatchArgs, sf: *const types.SkinFrame, n: *const types.Node)
+        pa.uv_off_x = sf.uv_off_x as i32
+        pa.uv_off_y = sf.uv_off_y as i32
+        if (sf.flags & types.SKIN_F_UV_WRAP_X) ~= 0 then
+            pa.uv_off_x = skin_wrap_mod(pa.uv_off_x + skin_wrap_mod(n.uv_x, pa.sr.w), pa.sr.w)
+        end
+        if (sf.flags & types.SKIN_F_UV_WRAP_Y) ~= 0 then
+            pa.uv_off_y = skin_wrap_mod(pa.uv_off_y + skin_wrap_mod(n.uv_y, pa.sr.h), pa.sr.h)
+        end
+    end
+
+    function paint_skin_frame(ctx: *const types.PaintContext, n: *const types.Node, skin_id: u16, dst: *const types.Rect, op: u8, clip_rad: i32): bool
         if skin_id == 0 or (ctx.skins as u64) == 0 or (ctx.atlases as u64) == 0 then return false end
         local idx: u32 = (skin_id - 1) as u32
         if idx >= ctx.skin_count then return false end
@@ -1480,9 +1514,8 @@ region text
         pa.meta = (sf.atlas_idx as u32) | ((eff_a as u32) << 16)
         pa.clip_rad = clip_rad
         pa.flags = sf.flags
-        pa.uv_off_x = sf.uv_off_x
-        pa.uv_off_y = sf.uv_off_y
-        pa._pad_sp = 0
+        pa.uv_off_x = 0
+        pa.uv_off_y = 0
 
         local sx: i32 = sf.sx as i32
         local sy: i32 = sf.sy as i32
@@ -1496,6 +1529,7 @@ region text
         if sf.mode == types.SKIN_STRETCH then
             make_rect(sx, sy, sw, sh, &pa.sr)
             make_rect(dx, dy, dw, dh, &pa.dr)
+            set_patch_uv(&pa, sf, n)
             emit_skin_patch_ex(ctx, &pa)
             if ((sf.tint_argb >> 24) & 0xFF) > 0 then
                 paint_skin_tint(ctx, dst, apply_opacity(sf.tint_argb, op), clip_rad, sf.flags)
@@ -1525,7 +1559,7 @@ region text
             if sm > 0 and dm > 0 then
                 make_rect(sx + sl, sy, sm, sh, &pa.sr)
                 make_rect(dx + dl, dy, dm, dh, &pa.dr)
-                pa.uv_off_x = sf.uv_off_x; pa.uv_off_y = sf.uv_off_y
+                set_patch_uv(&pa, sf, n)
                 emit_skin_patch_ex(ctx, &pa)
             end
             if sr_w > 0 and dr_w > 0 then
@@ -1633,7 +1667,7 @@ region text
         end
 
         if st.skin_id > 0 and not is_overlay then
-            local _ts: bool = paint_skin_frame(ctx, st.skin_id, &pb_r, op, rad_px)
+            local _ts: bool = paint_skin_frame(ctx, n, st.skin_id, &pb_r, op, rad_px)
         end
 
         local in_x: i32 = px + bdr_px + pad_l
@@ -1662,14 +1696,14 @@ region text
             if st.fill_skin_id > 0 then
                 local fl_r: types.Rect
                 make_rect(fx, in_y, fw, in_h, &fl_r)
-                local _fs: bool = paint_skin_frame(ctx, st.fill_skin_id, &fl_r, op, rad_px)
+                local _fs: bool = paint_skin_frame(ctx, n, st.fill_skin_id, &fl_r, op, rad_px)
             elseif st.color ~= 0 then
                 fill_solid_rect(ctx, fx, in_y, fw, in_h, apply_opacity(st.color, op))
             end
         end
 
         if st.skin_id > 0 and is_overlay then
-            local _os: bool = paint_skin_frame(ctx, st.skin_id, &pb_r, op, rad_px)
+            local _os: bool = paint_skin_frame(ctx, n, st.skin_id, &pb_r, op, rad_px)
         end
 
         if bdr_px > 0 and st.border_c_top ~= 0 then
@@ -1927,7 +1961,7 @@ region text
         if (not suppress_box) and st.skin_id > 0 then
             local sk_r: types.Rect
             make_rect(px, py, pw, ph, &sk_r)
-            if paint_skin_frame(ctx, st.skin_id, &sk_r, op, rad_px) then
+            if paint_skin_frame(ctx, n, st.skin_id, &sk_r, op, rad_px) then
                 return
             end
         end

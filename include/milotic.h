@@ -583,6 +583,9 @@ enum {
 };
 
 MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_id, const uint32_t *colors, uint32_t count);
+/* Add signed atlas pixels to the frame offset on wrapped axes. (0,0) resets.
+ * Applies to stretch and the middle of 3H; returns 1 on success, 0 for invalid targets. */
+MILOTIC_ABI uint32_t milotic_set_node_uv(milotic_ctx_t *ctx, int32_t node_id, int32_t x, int32_t y);
 MILOTIC_ABI uint32_t milotic_set_node_pos(milotic_ctx_t *ctx, int32_t node_id, int32_t x_pt, int32_t y_pt);
 MILOTIC_ABI uint32_t milotic_set_node_size(milotic_ctx_t *ctx, int32_t node_id, int32_t w_pt, int32_t h_pt);
 MILOTIC_ABI uint32_t milotic_raise_node(milotic_ctx_t *ctx, int32_t node_id);

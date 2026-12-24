@@ -433,6 +433,11 @@ region text
         milotic.set_node_stripes(&ctx.tree, node_id, colors, count)
     end
 
+    export function milotic_set_node_uv(ctx: *MiloticCtx, node_id: i32, x: i32, y: i32): u32
+        if ctx ~= nil and ren.set_node_uv(&ctx.tree, &ctx.paint_ctx, node_id, x, y) then return 1 end
+        return 0
+    end
+
     export function milotic_set_node_pos(ctx: *MiloticCtx, node_id: i32, x_pt: i32, y_pt: i32): u32
         if (ctx as u64) == 0 or node_id < 0 or (node_id as u32) >= ctx.tree.node_count then return 0 end
         local n: *types.Node = types.node_ptr(&ctx.tree, node_id)
