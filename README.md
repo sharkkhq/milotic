@@ -81,11 +81,13 @@ make test-desktop
 
 ```sh
 make desktop-app
-build/milotic_studio --inspect
+build/milotic_studio --inspect --app-css examples/desktop_app/app.css
 build/milotic_studio --inspect-id lbl-count --headless-png build/count.png
 ```
 
-Move the pointer to highlight the hit target, or pin a document ID. The overlay shows logical size, requested face and ppem, matching rule count, first bound signal, node and string usage, queued events and GLYF cache counters. It never prints input values. Inspection forces full painting on presented frames; counters are sampled before the panel and include earlier panel draws. Disable it for timings. Studio embeds the font pack; for a fontless package pass `--fonts assets/fonts.glyf`. A headless inspection without fonts or with an unknown ID exits with status 7.
+`--app-css PATH` replaces the packaged app stylesheet, keeping the packaged base. Save your edits and press **F5** to reload without resetting the document, scripts or focus. There is no file polling. Bad edits print diagnostics to stderr and leave the last good styles active. An initial load failure exits with status 8. Without `--app-css`, F5 remains an app key. These CLI options require a launcher that forwards arguments (Linux and macOS; `host/app_spine.asm` currently passes none on Windows).
+
+Move the pointer to highlight the hit target, or pin a document ID. The overlay shows logical size, requested face and ppem, matching rule count, first bound signal, node and string usage, queued events and GLYF cache counters. It never prints input values. Inspection forces full painting on presented frames; counters are sampled before the panel and include earlier panel draws. Interactive inspection shows tick and full application paint in microseconds, excluding the panel and presentation. Headless captures omit timings. Disable inspection to benchmark incremental frames. Studio embeds the font pack; for a fontless package pass `--fonts assets/fonts.glyf`. A headless inspection without fonts or with an unknown ID exits with status 7.
 
 Native hosts can use the read-only `milotic_inspect*` calls in `include/milotic.h` without an overlay. `milotic_set_font_fallback` attaches one borrowed secondary GLYF pack after loading the primary. The bundled faces use outlines; GLYF can use MTSDF for grayscale display text at 28 ppem and above when the selected face contains those data. Check actual raster counts with `milotic_inspect_fonts`.
 

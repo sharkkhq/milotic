@@ -37,7 +37,7 @@ For a decorative overlay use `pointer-events: none` (the entire subtree is skipp
 
 ## Trace a missing style
 
-Run Studio with `--inspect` to hover or `--inspect-id save` to pin the target. Check size, face, ppem and match count. Use `milotic_inspect_rules` after tick for compiled rule indices in cascade order, not source line numbers. Disable inspection before benchmarking.
+Run Studio with `--inspect` to hover or `--inspect-id save` to pin the target. Add `--app-css examples/desktop_app/app.css` on Linux or macOS and press F5 after editing. This replaces the app layer rather than accumulating rules. Check stderr for load errors; a failed reload keeps the previous styles. Check size, face, ppem and match count. Use `milotic_inspect_rules` after tick for compiled rule indices in cascade order, not source line numbers. Disable inspection before benchmarking.
 
 IDs and classes match exact case-sensitive names. Compound class selectors have no fixed class count; `MILOTIC_ERR_CSS_NAMES` means the shared selector name pool is full (increase `max_rules`). Check the class and ancestor chain, current state, then specificity and source order. Compare ID counts first, then classes and states, then tags; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.
 

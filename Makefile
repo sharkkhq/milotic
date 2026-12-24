@@ -321,6 +321,9 @@ test-desktop: desktop-app-all
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_x64.ppm
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --headless-ppm $(BUILD_DIR)/portable_x64.ppm
 	@! cmp -s $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/portable_x64.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --app-css examples/desktop_app/app.css --headless-ppm $(BUILD_DIR)/external_css.ppm
+	cmp $(BUILD_DIR)/portable_x64.ppm $(BUILD_DIR)/external_css.ppm
+	@rc=0; $(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --app-css examples/desktop_app/app.uiml --headless-ppm $(BUILD_DIR)/external_css.ppm || rc=$$?; test $$rc = 8
 	@set -e; if command -v qemu-aarch64 >/dev/null 2>&1; then \
 		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_a64.ppm; \
 		cmp $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/inspect_a64.ppm; \

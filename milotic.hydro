@@ -3442,7 +3442,18 @@ region text
             return types.EVENT_NONE
         end
 
-        // 6. Standard hover, cursor, scrollbar hover, and tooltip update
+        return update_hover(tree, x_pt, y_pt, true)
+    end
+
+    // Re-hit-test stationary pointers after a live layout change, without synthesizing movement.
+    export function refresh_hover(tree: *types.Tree, x_pt: i32, y_pt: i32)
+        if modal_overlay_active(tree) then return end
+        local disposition = tree.pointer_disposition
+        update_hover(tree, x_pt, y_pt, false)
+        tree.pointer_disposition = disposition
+    end
+
+    function update_hover(tree: *types.Tree, x_pt: i32, y_pt: i32, moved: bool): u32
         local hit: i32 = dispatch_hit(tree, x_pt, y_pt)
         local sb_hov_id: i32 = find_scrollbar_hit(tree, x_pt, y_pt, hit)
         local sb_hov_axis: u8 = 0
@@ -3604,7 +3615,7 @@ region text
             end
         end
         if target >= 0 or sb_hov_id >= 0 or tree.chrome_hover ~= types.CHROME_NONE then tree.pointer_disposition = types.POINTER_HANDLED end
-        types.notify(tree, target, types.HANDLER_POINTER_MOVE, x_pt, y_pt as u32)
+        if moved then types.notify(tree, target, types.HANDLER_POINTER_MOVE, x_pt, y_pt as u32) end
         return types.EVENT_NONE
     end
 
