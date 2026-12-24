@@ -8,7 +8,7 @@ import "../ui_color.asm" as color
 import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "../font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "../types.hydro" as mtypes
 import "../render_sink.hydro" as sink
 import "../milotic.hydro" as milotic

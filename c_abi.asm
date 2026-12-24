@@ -18,7 +18,8 @@ import "./ui_color.asm" as color
 import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
+import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
 import "./types.asm" as mtypes
 import "./render_sink.asm" as msink
@@ -52,7 +53,8 @@ alias milotic_set_node_size       = capi.milotic_set_node_size
 alias milotic_raise_node          = capi.milotic_raise_node
 alias milotic_set_node_sweep      = capi.milotic_set_node_sweep
 alias milotic_set_node_badge      = capi.milotic_set_node_badge
-alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
+alias milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
+alias milotic_load_fallback_fonts_glyf = capi.milotic_load_fallback_fonts_glyf
 alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
 alias milotic_set_atlases              = capi.milotic_set_atlases
@@ -143,6 +145,19 @@ alias milotic_dialog_dismiss      = capi.milotic_dialog_dismiss
 alias milotic_chooser_open        = capi.milotic_chooser_open
 alias milotic_chooser_add_entry   = capi.milotic_chooser_add_entry
 alias milotic_chooser_dismiss     = capi.milotic_chooser_dismiss
+alias milotic_ime_preedit         = capi.milotic_ime_preedit
+alias milotic_ime_commit          = capi.milotic_ime_commit
+alias milotic_ime_cancel          = capi.milotic_ime_cancel
+alias milotic_get_ime_rect        = capi.milotic_get_ime_rect
+alias milotic_drop_files          = capi.milotic_drop_files
+alias milotic_request_file_dialog = capi.milotic_request_file_dialog
+alias milotic_deliver_file_dialog = capi.milotic_deliver_file_dialog
+alias milotic_get_active_popup_rect = capi.milotic_get_active_popup_rect
+alias milotic_a11y_get_root       = capi.milotic_a11y_get_root
+alias milotic_a11y_get_node       = capi.milotic_a11y_get_node
+alias milotic_a11y_get_children   = capi.milotic_a11y_get_children
+alias milotic_a11y_hit_test       = capi.milotic_a11y_hit_test
+alias milotic_a11y_perform_action = capi.milotic_a11y_perform_action
 
 export milotic_footprint, function
 export milotic_init, function
@@ -157,6 +172,7 @@ export milotic_raise_node, function
 export milotic_set_node_sweep, function
 export milotic_set_node_badge, function
 export milotic_load_fonts_glyf, function
+export milotic_load_fallback_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function
 export milotic_set_atlases, function
@@ -247,6 +263,19 @@ export milotic_dialog_dismiss, function
 export milotic_chooser_open, function
 export milotic_chooser_add_entry, function
 export milotic_chooser_dismiss, function
+export milotic_ime_preedit, function
+export milotic_ime_commit, function
+export milotic_ime_cancel, function
+export milotic_get_ime_rect, function
+export milotic_drop_files, function
+export milotic_request_file_dialog, function
+export milotic_deliver_file_dialog, function
+export milotic_get_active_popup_rect, function
+export milotic_a11y_get_root, function
+export milotic_a11y_get_node, function
+export milotic_a11y_get_children, function
+export milotic_a11y_hit_test, function
+export milotic_a11y_perform_action, function
 
 // ============================================================================
 // Read-Only Data: Embedded Canonical styles/system.css + Library Rodata
@@ -261,6 +290,7 @@ region rodata, alloc, align=16
     emit deflate.rodata
     emit codec.rodata
     emit math.rodata
+    emit_once crc32c.rodata
     emit color.rodata
     emit vec.rodata
     emit mtypes.rodata
@@ -379,6 +409,7 @@ milotic_paint_quads:
     emit motion.text
     emit surf.text
     emit effects.text
+    emit_once crc32c.text
     emit font.text
     emit vec.text
     emit mtypes.text

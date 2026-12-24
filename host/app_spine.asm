@@ -41,7 +41,8 @@ import "../ui_color.asm" as color
 import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "../font_glyf.asm" as font
+import "std/font/glyf.asm" as font
+import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
@@ -573,6 +574,7 @@ region text, align=16
 	emit math.text
 	align 16
 	emit math.rodata
+	emit_once crc32c.rodata
 	align 16
 	emit color.text
 	align 16
@@ -581,6 +583,7 @@ region text, align=16
 	emit motion.text
 	emit surf.text
 	emit effects.text
+	emit_once crc32c.text
 	emit font.text
 	emit vec.text
 	align 16

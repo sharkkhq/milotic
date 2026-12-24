@@ -16,7 +16,8 @@ import "../ui_color.asm" as color
 import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "../font_glyf.asm" as font
+import "std/font/glyf.asm" as font
+import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
@@ -309,6 +310,7 @@ region rodata, alloc, align=16
     emit codec.rodata
     emit simd_ops.rodata
     emit math.rodata
+    emit_once crc32c.rodata
     emit color.rodata
     emit vec.rodata
     emit mtypes.rodata
@@ -463,6 +465,7 @@ milotic_kahlua_init:
     emit motion.text
     emit surf.text
     emit effects.text
+    emit_once crc32c.text
     emit font.text
     emit vec.text
     emit mtypes.text

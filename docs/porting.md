@@ -75,6 +75,8 @@ All pointer coordinates passed to Milotic are **logical points (`pt`)** relative
 
 Milotic uses **USB HID Usage Page `0x07`** keycodes alongside the OS-translated Unicode scalar `utf32` (for text entry; `0` if non-printable). Only `is_down != 0` events are acted upon.
 
+Forward each editing or navigation repeat as another key down (`is_down = 1`), followed by one key up on release. The window backend owns the delay and cadence. When using Sapphire's `EV_TEXT`, send the physical `EV_KEY` with `utf32 = 0` and commit each printable scalar once via `EV_TEXT`. Keep repeats scoped to the original focus and suppress repeated button activation, submission and shortcuts.
+
 | Constant | HID (`0x07`) | Linux evdev | X11 KeySym | macOS Virtual Key | Windows `VK_*` |
 | :--- | :---: | :--- | :--- | :---: | :--- |
 | `HID_A` | `0x04` | `KEY_A` | `XK_a` | `0x00` | `'A'` (`0x41`) |
@@ -205,6 +207,6 @@ When `HostPolicy.window_radius_pt > 0` and `tree.maximized == 0`, `paint` runs a
 | Asset | Supply Mechanism | Fallback when Omitted | License |
 | :--- | :--- | :--- | :--- |
 | **Default Stylesheet** (`styles/system.css`) | Pass bytes to `load_css(...)` | Bare tag defaults only | **MIT** (bundled) |
-| **Fonts** (`.glyf` via `FontService`) | Pass `*font.Service` to `layout(...)` and `PaintContext.fonts` | `fonts = NULL`: layout uses deterministic integer estimates (`w = len * (fs * 3 / 4)`, `h = fs + 5`, scaled by `scale_q16`); `paint` skips glyph rasterization safely (headless / unit-test mode). | Engine is **MIT**; font files carry their own license (e.g., Inter / Roboto Mono: OFL-1.1). |
+| **Fonts** (`.glyf` via Sapphire `std/font/glyf.asm`) | Pass `*font.Service` to `layout(...)` and `PaintContext.fonts` | `fonts = NULL`: layout uses deterministic integer estimates (`w = len * (fs * 3 / 4)`, `h = fs + 5`, scaled by `scale_q16`); `paint` skips glyph rasterization safely (headless / unit-test mode). | Engine is **MIT**; font files carry their own license (e.g., Inter / Roboto Mono: OFL-1.1). |
 | **Icon Pack** (`.vpk`, `VPK2` container of VEX v1.1 vectors) | Pass RO pointer/len in `PaintContext.icons_pack` / `icons_len` | `icons_pack = NULL`: built-in **MIT procedural icon fallbacks** render search, clear, dialog info/warning badges, and file-chooser folder/file glyphs automatically. | External packs (e.g., `elementary/icons` compiled to `.vpk`) remain separate data packs under their own license (GPL-3.0). |
 | **Vector / Media Assets** (`<vector>`) | Supply `vector_src`/`vector_len` or decoded `media_data`/`media_kind` (`MEDIA_KIND_VEX` / `MEDIA_KIND_PNG`) in `PaintContext` | Skipped cleanly when `NULL` / `MEDIA_KIND_NONE`. | App-owned. |

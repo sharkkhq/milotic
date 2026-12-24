@@ -1367,6 +1367,18 @@ static void test_game_ui_features(const unsigned char *fonts, size_t flen) {
     vptr = milotic_get_text_value(ctx, pw_id, &vlen);
     CHECK(vptr != NULL && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 password raw value back to Secret");
 
+    /* A hold delivers multiple downs and a single release. Each down removes
+       one scalar, even when adjacent characters have different UTF-8 widths. */
+    milotic_key(ctx, 0, 0x00e9, 0, 1);
+    milotic_key(ctx, 0, 0x1f30d, 0, 1);
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1) == MILOTIC_EVENT_INPUT, "c8 held backspace press");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr && vlen == 8 && memcmp(vptr, "Secret\xc3\xa9", 8) == 0, "c8 removed four-byte scalar");
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1) == MILOTIC_EVENT_INPUT, "c8 held backspace repeat");
+    CHECK(milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 0) == MILOTIC_EVENT_NONE, "c8 release is inert");
+    vptr = milotic_get_text_value(ctx, pw_id, &vlen);
+    CHECK(vptr && vlen == 6 && memcmp(vptr, "Secret", 6) == 0, "c8 repeat removed two-byte scalar only");
+
     /* Unfocus #pw so #pw ("Secret" masked -> "******") and #plain ("******") render identically */
     milotic_focus(ctx, -1);
 
@@ -2097,6 +2109,119 @@ static void test_overlay_floating_windows_and_sweeps(void) {
     report_suite("C14. <overlay> Overhang (#3), Floating Sub-Windows Drag/Resize/Z-Order (#8) & Cooldown Sweeps (#9)");
 }
 
+static void test_ime_bidi_a11y_drop_dialogs_popups(void) {
+    CHECK(sizeof(milotic_a11y_node_t) == 88, "c15 sizeof(milotic_a11y_node_t) == 88");
+
+    size_t need = milotic_footprint(NULL);
+    void *arena = calloc(1, need);
+    milotic_ctx_t *ctx = milotic_init(arena, need, NULL);
+    CHECK(ctx != NULL, "c15 init");
+
+    milotic_diagnostic_t diag = {0};
+    CHECK(milotic_load_default_css(ctx, &diag) == MILOTIC_OK, "c15 default css");
+
+    const char *uiml =
+        "<window id=\"root\" title=\"A11y\" dir=\"ltr\">"
+        "  <box id=\"drop-zone\" on-drop=\"handle_drop\" aria-label=\"Drop Area\" aria-description=\"Drop files here\">"
+        "    <text-field id=\"tf\" placeholder=\"Type here\" value=\"Hi\" aria-label=\"Name Field\" />"
+        "    <label id=\"rtl-lbl\" dir=\"rtl\" role=\"status\">(123) \xD7\xA9\xD7\x9C\xD7\x95\xD7\x9D</label>"
+        "    <label id=\"auto-lbl\" dir=\"auto\">\xD8\xB3\xD9\x84\xD8\xA7\xD9\x85</label>"
+        "    <switch id=\"sw\" aria-label=\"Dark Mode\" />"
+        "    <slider id=\"sl\" min=\"0\" max=\"100\" step=\"10\" value=\"40\" aria-label=\"Volume\" />"
+        "    <button id=\"btn\" aria-label=\"Apply Changes\">OK</button>"
+        "  </box>"
+        "</window>";
+    const char *css =
+        "#drop-zone { width: 300pt; height: 220pt; padding: 8pt; gap: 6pt; }"
+        "#tf { width: 200pt; height: 28pt; }"
+        "#rtl-lbl { text-direction: rtl; }"
+        "#btn { width: 80pt; height: 28pt; }";
+
+    CHECK(milotic_load_uiml(ctx, uiml, strlen(uiml), &diag) == MILOTIC_OK, "c15 load uiml");
+    CHECK(milotic_append_css(ctx, css, strlen(css), &diag) == MILOTIC_OK, "c15 append css");
+    milotic_tick(ctx, 320, 240, 1000000ULL);
+
+    /* 1. Fallback font API rejects invalid calls gracefully */
+    CHECK(milotic_load_fallback_fonts_glyf(ctx, NULL, 0) == MILOTIC_ERR_INVALID_ARG, "c15 fallback requires primary font");
+
+    /* 2. IME preedit, candidate rect, cancel & commit */
+    int32_t id_tf = milotic_find(ctx, "tf", 2);
+    CHECK(id_tf >= 0, "c15 find tf");
+    CHECK(milotic_focus(ctx, id_tf) == 1, "c15 focus tf");
+    milotic_rect_t ime_r = {0};
+    CHECK(milotic_get_ime_rect(ctx, &ime_r) == 1 && ime_r.h >= 12, "c15 get_ime_rect active on focused text-field");
+
+    uint32_t ev_k = milotic_ime_preedit(ctx, "nihon", 5, 2, 5);
+    CHECK(ev_k == MILOTIC_EVENT_IME_PREEDIT, "c15 ime_preedit returns EVENT_IME_PREEDIT");
+    milotic_event_t ev = {0};
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.kind == MILOTIC_EVENT_IME_PREEDIT && ev.node_id == id_tf && ev.text_len == 5 && memcmp(ev.text_ptr, "nihon", 5) == 0, "c15 ime_preedit event payload");
+
+    uint32_t *fb = (uint32_t *)calloc(320 * 240, 4);
+    CHECK(milotic_paint(ctx, fb, 320, 240, 320) >= 1, "c15 paint with IME preedit & RTL labels");
+
+    CHECK(milotic_ime_cancel(ctx) == MILOTIC_EVENT_IME_PREEDIT, "c15 ime_cancel clears preedit");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.text_len == 0, "c15 ime_cancel event empty");
+
+    CHECK(milotic_ime_commit(ctx, "!", 1) == MILOTIC_EVENT_IME_COMMIT, "c15 ime_commit returns EVENT_IME_COMMIT");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.kind == MILOTIC_EVENT_IME_COMMIT && ev.node_id == id_tf, "c15 ime_commit event");
+    uint32_t vlen = 0;
+    const char *vptr = milotic_get_text_value(ctx, id_tf, &vlen);
+    CHECK(vlen == 3 && memcmp(vptr, "Hi!", 3) == 0, "c15 ime_commit appended text to Hi!");
+
+    /* 3. Accessibility tree queries, roles, ARIA labels/descriptions, RTL state & actions */
+    int32_t aroot = milotic_a11y_get_root(ctx);
+    CHECK(aroot == 0, "c15 a11y root is 0");
+    milotic_a11y_node_t ai = {0};
+    CHECK(milotic_a11y_get_node(ctx, aroot, &ai) == MILOTIC_OK && ai.role == MILOTIC_A11Y_ROLE_WINDOW && ai.child_count == 1, "c15 a11y root info");
+
+    int32_t id_rtl = milotic_find(ctx, "rtl-lbl", 7);
+    CHECK(milotic_a11y_get_node(ctx, id_rtl, &ai) == MILOTIC_OK && ai.role == MILOTIC_A11Y_ROLE_LABEL && (ai.states & MILOTIC_A11Y_STATE_RTL) != 0, "c15 a11y RTL state & role");
+
+    int32_t id_dz = milotic_find(ctx, "drop-zone", 9);
+    CHECK(milotic_a11y_get_node(ctx, id_dz, &ai) == MILOTIC_OK && ai.name_len == 9 && memcmp(ai.name_ptr, "Drop Area", 9) == 0 && ai.desc_len == 15 && memcmp(ai.desc_ptr, "Drop files here", 15) == 0, "c15 a11y aria-label & aria-description");
+    int32_t kids[16] = {0};
+    CHECK(milotic_a11y_get_children(ctx, id_dz, kids, 16) == 6, "c15 a11y_get_children returns 6");
+
+    int32_t id_sw = milotic_find(ctx, "sw", 2);
+    CHECK(milotic_a11y_perform_action(ctx, id_sw, MILOTIC_A11Y_ACTION_PRESS) == MILOTIC_EVENT_TOGGLE, "c15 a11y PRESS toggles switch");
+    CHECK(milotic_get_checked(ctx, id_sw) == 1, "c15 switch checked via a11y");
+
+    int32_t id_sl = milotic_find(ctx, "sl", 2);
+    CHECK(milotic_a11y_perform_action(ctx, id_sl, MILOTIC_A11Y_ACTION_INCREMENT) == MILOTIC_EVENT_CHANGE && milotic_get_value(ctx, id_sl) == 50, "c15 a11y INCREMENT slider -> 50");
+    CHECK(milotic_a11y_perform_action(ctx, id_sl, MILOTIC_A11Y_ACTION_DECREMENT) == MILOTIC_EVENT_CHANGE && milotic_get_value(ctx, id_sl) == 40, "c15 a11y DECREMENT slider -> 40");
+
+    CHECK(milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_TOGGLE && ev.node_id == id_sw &&
+          milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_CHANGE && ev.value == 50 &&
+          milotic_poll_event(ctx, &ev) && ev.kind == MILOTIC_EVENT_CHANGE && ev.value == 40,
+          "c15 accessibility actions retain order and intermediate values");
+
+    /* 4. Drag-and-drop file delivery */
+    const char drop_paths[] = "/tmp/a.png\0/tmp/b.txt\0";
+    CHECK(milotic_drop_files(ctx, 20, 20, drop_paths, sizeof(drop_paths) - 1) == MILOTIC_EVENT_DROP_FILES, "c15 drop_files returns EVENT_DROP_FILES");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.kind == MILOTIC_EVENT_DROP_FILES && ev.node_id == id_dz && ev.value == 2 && ev.handler_len == 11 && memcmp(ev.handler_ptr, "handle_drop", 11) == 0, "c15 drop_files targets drop-zone with count=2 & handler");
+
+    /* 5. Native file dialog request & delivery */
+    CHECK(milotic_request_file_dialog(ctx, MILOTIC_FILE_DIALOG_OPEN, "Open Image", 10, "*.png", 5) == MILOTIC_EVENT_FILE_DIALOG_REQ, "c15 request_file_dialog");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.kind == MILOTIC_EVENT_FILE_DIALOG_REQ && ev.value == MILOTIC_FILE_DIALOG_OPEN && ev.text_len == 10 && ev.handler_len == 5, "c15 file_dialog_req payload");
+    CHECK(milotic_deliver_file_dialog(ctx, "/home/user/pic.png", 18, 1) == MILOTIC_EVENT_FILE_DIALOG_DONE, "c15 deliver_file_dialog");
+    CHECK(milotic_poll_event(ctx, &ev) == 1 && ev.kind == MILOTIC_EVENT_FILE_DIALOG_DONE && ev.value == 1 && ev.text_len == 18 && memcmp(ev.text_ptr, "/home/user/pic.png", 18) == 0, "c15 file_dialog_done payload");
+
+    /* 6. Active popup rect query */
+    milotic_rect_t pop_r = {0};
+    int32_t pop_nid = -99;
+    CHECK(milotic_get_active_popup_rect(ctx, &pop_r, &pop_nid) == 0, "c15 no popup initially");
+    milotic_menu_begin(ctx, 40, 40);
+    milotic_menu_add_item(ctx, "Open", 4, "on_open", 7, 0);
+    milotic_menu_finish(ctx);
+    CHECK(milotic_get_active_popup_rect(ctx, &pop_r, &pop_nid) == 1 && pop_r.w > 0 && pop_r.h > 0, "c15 active menu popup rect reported");
+    milotic_menu_dismiss(ctx);
+    CHECK(milotic_get_active_popup_rect(ctx, &pop_r, &pop_nid) == 0, "c15 dismissed menu clears popup rect");
+
+    free(fb);
+    free(arena);
+    report_suite("C15. IME Preedit/Commit, BiDi RTL, Accessibility Tree & Actions, File Drop, File Dialog & Popup Rect");
+}
+
 static void test_semantic_tag_shorthand_aliases(void) {
     size_t need = milotic_footprint(NULL);
     void *arena = calloc(1, need);
@@ -2526,6 +2651,7 @@ int main(int argc, char **argv) {
     test_simd_swizzle_edge_widths();
     test_skinned_progress_clip_and_uv_scroll();
     test_overlay_floating_windows_and_sweeps();
+    test_ime_bidi_a11y_drop_dialogs_popups();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();

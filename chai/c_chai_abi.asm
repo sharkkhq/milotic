@@ -6,6 +6,7 @@
 
 import "std/arch/cpu.asm" as scpu
 import "std/image/png.asm" as png
+import "std/compress/deflate.asm" as deflate
 import "std/mem_simd.asm" as spmem
 import "std/draw2d/blit.asm" as blit
 import "../simd_ops.asm" as simd_ops
@@ -14,7 +15,8 @@ import "../ui_color.asm" as color
 import "../ui_motion.asm" as motion
 import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
-import "../font_glyf.asm" as font
+import "std/font/glyf.asm" as font
+import "std/hash/crc32c.asm" as crc32c
 import "std/vex/vex.asm" as vec
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
@@ -454,10 +456,13 @@ end
     align 4
     emit blit.text
     align 4
+    emit_once deflate.text
+    emit_once deflate.rodata
     emit png.text
     align 4
     emit math.text
     emit math.rodata
+    emit_once crc32c.rodata
     align 4
     emit color.text
     emit color.rodata
@@ -468,6 +473,7 @@ end
     align 4
     emit effects.text
     align 4
+    emit_once crc32c.text
     emit font.text
     align 4
     emit vec.text

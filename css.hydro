@@ -1214,6 +1214,7 @@ region text
         elseif b0 == 't' then
             if types.bytes_equal(ptr, len, "text-align", 10) then return types.PROP_TEXT_ALIGN end
             if types.bytes_equal(ptr, len, "text-overflow", 13) then return types.PROP_TEXT_OVERFLOW end
+            if types.bytes_equal(ptr, len, "text-direction", 14) then return types.PROP_TEXT_DIRECTION end
         elseif b0 == 'w' then
             if types.bytes_equal(ptr, len, "wrap", 4) then return types.PROP_WRAP end
             if types.bytes_equal(ptr, len, "width", 5) then return types.PROP_WIDTH end
@@ -1798,6 +1799,14 @@ region text
             elseif types.bytes_equal(vp, ln, "wrap", 4) then d.flags = types.TEXT_WRAP as u16
             else ok = false end
 
+        elseif prop == types.PROP_TEXT_DIRECTION then
+            local st, ln = parse_ident(p)
+            local vp: *const u8 = &p.src[st]
+            if types.bytes_equal(vp, ln, "ltr", 3) then d.flags = types.TEXT_DIR_LTR as u16
+            elseif types.bytes_equal(vp, ln, "rtl", 3) then d.flags = types.TEXT_DIR_RTL as u16
+            elseif types.bytes_equal(vp, ln, "auto", 4) then d.flags = types.TEXT_DIR_AUTO as u16
+            else ok = false end
+
         elseif prop == types.PROP_CURSOR then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
@@ -2367,6 +2376,8 @@ region text
             st.style_flags |= types.SFLAG_TEXT_ALIGN_SET
         elseif prop == types.PROP_TEXT_OVERFLOW then
             st.text_overflow = d.flags as u8
+        elseif prop == types.PROP_TEXT_DIRECTION then
+            st.text_dir = d.flags as u8
         elseif prop == types.PROP_CURSOR then
             st.cursor = d.flags as u8
         elseif prop == types.PROP_SKIN then
@@ -2464,7 +2475,7 @@ region text
         if a.grow ~= b.grow or a.shrink ~= b.shrink or a.overflow ~= b.overflow or a.grid_col_count ~= b.grid_col_count then
             return true
         end
-        if a.font_family ~= b.font_family or a.font_weight ~= b.font_weight or a.font_size ~= b.font_size or a.text_align ~= b.text_align or a.text_overflow ~= b.text_overflow then
+        if a.font_family ~= b.font_family or a.font_weight ~= b.font_weight or a.font_size ~= b.font_size or a.text_align ~= b.text_align or a.text_overflow ~= b.text_overflow or a.text_dir ~= b.text_dir then
             return true
         end
         if a.gap_row ~= b.gap_row or a.gap_col ~= b.gap_col or a.style_flags ~= b.style_flags then
@@ -2500,6 +2511,15 @@ region text
             n.style.font_size = p.style.font_size
             n.style.font_weight = p.style.font_weight
             n.style.text_align = p.style.text_align
+            n.style.text_dir = p.style.text_dir
+        end
+
+        if n.dir_attr == 1 then
+            n.style.text_dir = types.TEXT_DIR_LTR
+        elseif n.dir_attr == 2 then
+            n.style.text_dir = types.TEXT_DIR_RTL
+        elseif n.dir_attr == 3 then
+            n.style.text_dir = types.TEXT_DIR_AUTO
         end
 
         apply_tag_defaults(tree, n, theme)

@@ -12,7 +12,7 @@
 
 import "std/math/fixed.asm" as math
 import "./ui_motion.asm" as motion
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "./types.hydro" as types
 
 region text

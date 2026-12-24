@@ -6,7 +6,7 @@
 import "std/draw2d/blit.asm" as blit
 import "std/math/fixed.asm" as math
 import "./ui_color.asm" as color
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
 import "./types.hydro" as types
@@ -493,6 +493,15 @@ region text
         ctx.fonts_loaded = 1
         ctx.paint_ctx.fonts = &ctx.fonts
         ctx.tree.fonts = &ctx.fonts
+        ctx.tree.need_relayout = 1
+        ctx.tree.dirty_full = 1
+        return types.OK
+    end
+
+    export function milotic_load_fallback_fonts_glyf(ctx: *MiloticCtx, data: *const u8, len: u64): u32
+        if (ctx as u64) == 0 or ctx.fonts_loaded == 0 then return types.ERR_INVALID_ARG end
+        local rc: u32 = font.set_fallback(&ctx.fonts, data, len) as u32
+        if rc ~= 0 then return rc end
         ctx.tree.need_relayout = 1
         ctx.tree.dirty_full = 1
         return types.OK
@@ -1024,11 +1033,42 @@ region text
         elseif ev.kind == types.EVENT_DIALOG_CONFIRM and ctx.tree.dialog.cb_len > 0 then
             out_ev.handler_ptr = &ctx.tree.dialog.confirm_cb[0]
             out_ev.handler_len = ctx.tree.dialog.cb_len as u32
-        elseif (ev.kind == types.EVENT_INPUT or ev.kind == types.EVENT_SUBMIT) and ev.node_id >= 0 and (ev.node_id as u32) < ctx.tree.node_count then
+        elseif (ev.kind == types.EVENT_INPUT or ev.kind == types.EVENT_SUBMIT or ev.kind == types.EVENT_IME_COMMIT) and ev.node_id >= 0 and (ev.node_id as u32) < ctx.tree.node_count then
             local n: *const types.Node = types.node_const(&ctx.tree, ev.node_id)
             if n.value.len > 0 then
                 out_ev.text_ptr = types.span_ptr(&ctx.tree, &n.value)
                 out_ev.text_len = n.value.len
+            end
+        elseif ev.kind == types.EVENT_IME_PREEDIT then
+            if ctx.tree.ime_len > 0 then
+                out_ev.text_ptr = &ctx.tree.ime_buf[0]
+                out_ev.text_len = ctx.tree.ime_len
+            end
+        elseif ev.kind == types.EVENT_DROP_FILES then
+            if ctx.tree.drop_len > 0 then
+                out_ev.text_ptr = &ctx.tree.drop_buf[0]
+                out_ev.text_len = ctx.tree.drop_len
+            end
+            if ev.node_id >= 0 and (ev.node_id as u32) < ctx.tree.node_count then
+                local dn: *const types.Node = types.node_const(&ctx.tree, ev.node_id)
+                if dn.on_secondary.len > 0 then
+                    out_ev.handler_ptr = types.span_ptr(&ctx.tree, &dn.on_secondary)
+                    out_ev.handler_len = dn.on_secondary.len
+                end
+            end
+        elseif ev.kind == types.EVENT_FILE_DIALOG_REQ then
+            if ctx.tree.fdlg_title_len > 0 then
+                out_ev.text_ptr = &ctx.tree.fdlg_title[0]
+                out_ev.text_len = ctx.tree.fdlg_title_len as u32
+            end
+            if ctx.tree.fdlg_filter_len > 0 then
+                out_ev.handler_ptr = &ctx.tree.fdlg_filter[0]
+                out_ev.handler_len = ctx.tree.fdlg_filter_len as u32
+            end
+        elseif ev.kind == types.EVENT_FILE_DIALOG_DONE then
+            if ctx.tree.fdlg_res_len > 0 then
+                out_ev.text_ptr = &ctx.tree.fdlg_res_path[0]
+                out_ev.text_len = ctx.tree.fdlg_res_len
             end
         end
     end
@@ -1658,6 +1698,86 @@ region text
     export function milotic_chooser_dismiss(ctx: *MiloticCtx)
         if (ctx as u64) == 0 then return end
         types.file_chooser_dismiss(&ctx.tree)
+    end
+
+    // ---- 8. IME Composition, Drag-and-Drop, Native File Dialogs, Popups & Accessibility ----
+
+    export function milotic_ime_preedit(ctx: *MiloticCtx, ptr: *const u8, len: u64, cursor_start: u32, cursor_end: u32): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local slen: u64 = resolve_len_or_cstr(ptr, len)
+        local ev: u32 = milotic.ime_preedit(&ctx.tree, ptr, slen, cursor_start, cursor_end)
+        return note_event(ctx, ev)
+    end
+
+    export function milotic_ime_commit(ctx: *MiloticCtx, ptr: *const u8, len: u64): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local slen: u64 = resolve_len_or_cstr(ptr, len)
+        local ev: u32 = milotic.ime_commit(&ctx.tree, ptr, slen)
+        return note_event(ctx, ev)
+    end
+
+    export function milotic_ime_cancel(ctx: *MiloticCtx): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local ev: u32 = milotic.ime_cancel(&ctx.tree)
+        return note_event(ctx, ev)
+    end
+
+    export function milotic_get_ime_rect(ctx: *const MiloticCtx, out_rect: *types.Rect): u32
+        if (ctx as u64) == 0 then return 0 end
+        return milotic.get_ime_rect(&ctx.tree, out_rect)
+    end
+
+    export function milotic_drop_files(ctx: *MiloticCtx, x_pt: i32, y_pt: i32, paths_ptr: *const u8, paths_len: u64): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local slen: u64 = resolve_len_or_cstr(paths_ptr, paths_len)
+        local ev: u32 = milotic.drop_files(&ctx.tree, x_pt, y_pt, paths_ptr, slen)
+        return note_event(ctx, ev)
+    end
+
+    export function milotic_request_file_dialog(ctx: *MiloticCtx, mode: u32, title_ptr: *const u8, title_len: u64, filter_ptr: *const u8, filter_len: u64): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local tlen: u64 = resolve_len_or_cstr(title_ptr, title_len)
+        local flen: u64 = resolve_len_or_cstr(filter_ptr, filter_len)
+        local ev: u32 = milotic.request_file_dialog(&ctx.tree, mode, title_ptr, tlen, filter_ptr, flen)
+        return note_event(ctx, ev)
+    end
+
+    export function milotic_deliver_file_dialog(ctx: *MiloticCtx, path_ptr: *const u8, path_len: u64, accepted: u32): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local plen: u64 = resolve_len_or_cstr(path_ptr, path_len)
+        local ev: u32 = milotic.deliver_file_dialog(&ctx.tree, path_ptr, plen, accepted)
+        return note_event(ctx, ev)
+    end
+
+    export function milotic_get_active_popup_rect(ctx: *const MiloticCtx, out_rect: *types.Rect, out_node_id: *i32): u32
+        if (ctx as u64) == 0 then return 0 end
+        return milotic.get_active_popup_rect(&ctx.tree, out_rect, out_node_id)
+    end
+
+    export function milotic_a11y_get_root(ctx: *const MiloticCtx): i32
+        if (ctx as u64) == 0 then return -1 end
+        return milotic.a11y_get_root(&ctx.tree)
+    end
+
+    export function milotic_a11y_get_node(ctx: *const MiloticCtx, node_id: i32, out_info: *types.A11yNodeInfo): u32
+        if (ctx as u64) == 0 then return types.ERR_INVALID_ARG end
+        return milotic.a11y_get_node(&ctx.tree, node_id, out_info)
+    end
+
+    export function milotic_a11y_get_children(ctx: *const MiloticCtx, node_id: i32, out_ids: *i32, cap: u32): u32
+        if (ctx as u64) == 0 then return 0 end
+        return milotic.a11y_get_children(&ctx.tree, node_id, out_ids, cap)
+    end
+
+    export function milotic_a11y_hit_test(ctx: *const MiloticCtx, x_pt: i32, y_pt: i32): i32
+        if (ctx as u64) == 0 then return -1 end
+        return milotic.hit_test(&ctx.tree, x_pt, y_pt)
+    end
+
+    export function milotic_a11y_perform_action(ctx: *MiloticCtx, node_id: i32, action: u32): u32
+        if (ctx as u64) == 0 then return types.EVENT_NONE end
+        local ev: u32 = milotic.a11y_perform_action(&ctx.tree, node_id, action)
+        return note_event(ctx, ev)
     end
 
 end

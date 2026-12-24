@@ -1,6 +1,6 @@
 // user/lib/milotic/render.hydro — 1:1 elementary OS 8 / Pantheon Pixel Renderer
 // Delegates 100% of graphics math, linear-light color, SDF boxes, shadows, typography, and VEX vectors
-// directly to std/math/fixed.asm, std/draw2d/{color,surface,blur}.asm, font_glyf.asm, std/vex/vex.asm, and std/draw2d/blit.asm.
+// directly to std/math/fixed.asm, std/draw2d/{color,surface,blur}.asm, std/font/glyf.asm, std/vex/vex.asm, and std/draw2d/blit.asm.
 
 import "std/draw2d/blit.asm" as blit
 import "std/math/fixed.asm" as math
@@ -8,7 +8,7 @@ import "./ui_color.asm" as color
 import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "std/vex/vex.asm" as vec
 import "./simd_ops.asm" as simd_ops
 import "./types.hydro" as types
@@ -839,6 +839,134 @@ region text
         return sink.draw_text(ctx, dp, ptr, len)
     end
 
+    // ---- Unicode BiDi / RTL Detection & Visual Run Reordering ----
+
+    function utf8_decode_one(ptr: *const u8, len: u64, pos: u64): (u32, u64)
+        local b0: u32 = ptr[pos] as u32
+        if b0 < 0x80 then return b0, 1 end
+        if (b0 & 0xE0) == 0xC0 and pos + 1 < len then
+            local cp: u32 = ((b0 & 0x1F) << 6) | ((ptr[pos + 1] as u32) & 0x3F)
+            return cp, 2
+        elseif (b0 & 0xF0) == 0xE0 and pos + 2 < len then
+            local cp: u32 = ((b0 & 0x0F) << 12) | (((ptr[pos + 1] as u32) & 0x3F) << 6) | ((ptr[pos + 2] as u32) & 0x3F)
+            return cp, 3
+        elseif (b0 & 0xF8) == 0xF0 and pos + 3 < len then
+            local cp: u32 = ((b0 & 0x07) << 18) | (((ptr[pos + 1] as u32) & 0x3F) << 12) | (((ptr[pos + 2] as u32) & 0x3F) << 6) | ((ptr[pos + 3] as u32) & 0x3F)
+            return cp, 4
+        end
+        return b0, 1
+    end
+
+    function is_rtl_codepoint(cp: u32): bool
+        if cp >= 0x0590 and cp <= 0x08FF then return true end
+        if cp >= 0xFB1D and cp <= 0xFDFF then return true end
+        if cp >= 0xFE70 and cp <= 0xFEFC then return true end
+        if cp == 0x200F or cp == 0x202B or cp == 0x202E or cp == 0x2067 then return true end
+        return false
+    end
+
+    function is_strong_ltr_cp(cp: u32): bool
+        if (cp >= 65 and cp <= 90) or (cp >= 97 and cp <= 122) then return true end
+        if cp >= 0x00C0 and cp <= 0x058F then return true end
+        if cp >= 0x0900 and cp <= 0x1FFF then return true end
+        if cp >= 0x3040 and cp <= 0xD7AF then return true end
+        return false
+    end
+
+    export function detect_rtl_utf8(ptr: *const u8, len: u64): bool
+        if (ptr as u64) == 0 or len == 0 then return false end
+        local pos: u64 = 0
+        while pos < len do
+            local cp, adv = utf8_decode_one(ptr, len, pos)
+            if is_rtl_codepoint(cp) then return true end
+            if is_strong_ltr_cp(cp) then return false end
+            pos += adv
+        end
+        return false
+    end
+
+    function bidi_mirror_ascii(b: u8): u8
+        if b == 40 then return 41 end      // '(' -> ')'
+        if b == 41 then return 40 end      // ')' -> '('
+        if b == 91 then return 93 end      // '[' -> ']'
+        if b == 93 then return 91 end      // ']' -> '['
+        if b == 123 then return 125 end    // '{' -> '}'
+        if b == 125 then return 123 end    // '}' -> '{'
+        if b == 60 then return 62 end      // '<' -> '>'
+        if b == 62 then return 60 end      // '>' -> '<'
+        return b
+    end
+
+    // Reorder a single UTF-8 line into visual RTL order, keeping embedded ASCII digit/Latin runs LTR
+    // and mirroring paired ASCII brackets. Writes up to `cap` bytes into `dst` and returns length.
+    export function reorder_rtl_utf8(src: *const u8, len: u64, dst: *u8, cap: u64): u64
+        if (src as u64) == 0 or (dst as u64) == 0 or len == 0 or cap == 0 then return 0 end
+        local n: u64 = len
+        if n > cap then n = cap end
+        // Collect UTF-8 codepoint spans [start, blen] (up to 128 chars per line segment)
+        local cp_off: [128]u16
+        local cp_len: [128]u8
+        local cp_ltr: [128]u8
+        local cnt: u32 = 0
+        local pos: u64 = 0
+        while pos < n and cnt < 128 do
+            local cp, adv = utf8_decode_one(src, n, pos)
+            if pos + adv > n then break end
+            cp_off[cnt as u64] = pos as u16
+            cp_len[cnt as u64] = adv as u8
+            local is_num_or_lat: u8 = 0
+            if (cp >= 48 and cp <= 57) or (cp >= 65 and cp <= 90) or (cp >= 97 and cp <= 122) then
+                is_num_or_lat = 1
+            end
+            cp_ltr[cnt as u64] = is_num_or_lat
+            cnt += 1
+            pos += adv
+        end
+        // Emit visual RTL: walk from cnt-1 down to 0, preserving contiguous LTR/digit runs in forward order
+        local out_pos: u64 = 0
+        local idx: i32 = (cnt as i32) - 1
+        while idx >= 0 do
+            if cp_ltr[idx as u64] ~= 0 then
+                local run_end: i32 = idx
+                local run_start: i32 = idx
+                while run_start > 0 and cp_ltr[(run_start - 1) as u64] ~= 0 do
+                    run_start -= 1
+                end
+                local k: i32 = run_start
+                while k <= run_end do
+                    local so: u64 = cp_off[k as u64] as u64
+                    local sl: u64 = cp_len[k as u64] as u64
+                    for b in 0 ..< sl do
+                        if out_pos < cap then
+                            dst[out_pos] = src[so + b]
+                            out_pos += 1
+                        end
+                    end
+                    k += 1
+                end
+                idx = run_start - 1
+            else
+                local so: u64 = cp_off[idx as u64] as u64
+                local sl: u64 = cp_len[idx as u64] as u64
+                if sl == 1 then
+                    if out_pos < cap then
+                        dst[out_pos] = bidi_mirror_ascii(src[so])
+                        out_pos += 1
+                    end
+                else
+                    for b in 0 ..< sl do
+                        if out_pos < cap then
+                            dst[out_pos] = src[so + b]
+                            out_pos += 1
+                        end
+                    end
+                end
+                idx -= 1
+            end
+        end
+        return out_pos
+    end
+
     function draw_text_in_rect(ctx: *const types.PaintContext, st: *const types.ComputedStyle, ptr: *const u8, len: u64, spec: *const TextDrawSpec)
         local rx: i32 = spec.rect.x
         local ry: i32 = spec.rect.y
@@ -850,6 +978,24 @@ region text
         local has_fonts: bool = ((ctx.fonts as u64) ~= 0)
         if ((not has_fonts) and (not sink.is_gpu(ctx))) or len == 0 or rw <= 0 or rh <= 0 then
             return
+        end
+
+        // BiDi / RTL direction resolution: explicit RTL or auto-detected strong RTL script
+        local rtl_buf: [256]u8
+        local draw_ptr: *const u8 = ptr
+        local draw_len: u64 = len
+        local is_rtl: bool = (st.text_dir == types.TEXT_DIR_RTL)
+        if (not is_rtl) and st.text_dir == types.TEXT_DIR_AUTO then
+            is_rtl = detect_rtl_utf8(ptr, len)
+        end
+        if is_rtl then
+            if align == types.TEXT_START and (st.style_flags & types.SFLAG_TEXT_ALIGN_SET) == 0 then
+                align = types.TEXT_END
+            end
+            if len <= 256 then
+                draw_len = reorder_rtl_utf8(ptr, len, &rtl_buf[0], 256)
+                draw_ptr = &rtl_buf[0]
+            end
         end
 
         // Expand clip box slightly for negative-LSB overhangs and 0-blur text shadows/outlines
@@ -923,21 +1069,21 @@ region text
 
         // Fast path: start-aligned clipped text needs zero upfront measurement
         if st.text_overflow == types.TEXT_CLIP and align == types.TEXT_START then
-            draw_text_with_shadow(ctx, st, &dp, ptr, len, scale_q16)
+            draw_text_with_shadow(ctx, st, &dp, draw_ptr, draw_len, scale_q16)
             sink.pop_clip(ctx, &prev_clip)
             return
         end
 
-        local tw_q6: i32 = (len as i32) * (((ppem_q6 * 3) >> 2) as i32)
+        local tw_q6: i32 = (draw_len as i32) * (((ppem_q6 * 3) >> 2) as i32)
         if has_fonts then
-            tw_q6 = font.measure_text(ctx.fonts, &dp, ptr, len)
+            tw_q6 = font.measure_text(ctx.fonts, &dp, draw_ptr, draw_len)
         end
         local tw: i32 = (tw_q6 + 63) >> 6
 
         local has_nl: bool = false
         if st.text_overflow == types.TEXT_WRAP then
-            for k in 0 ..< len do
-                if ptr[k] == 10 then
+            for k in 0 ..< draw_len do
+                if draw_ptr[k] == 10 then
                     has_nl = true
                     break
                 end
@@ -948,11 +1094,11 @@ region text
             // Multi-line UTF-8-safe word wrap via canonical layout.next_wrap_line (1:1 parity with Sweep 3)
             local cur_y: i32 = ry + asc
             local line_start: u64 = 0
-            while line_start < len and cur_y - asc < ry + rh do
-                local line_end, next_pos = layout.next_wrap_line(ctx.fonts, &dp, ptr, len, line_start, rw)
+            while line_start < draw_len and cur_y - asc < ry + rh do
+                local line_end, next_pos = layout.next_wrap_line(ctx.fonts, &dp, draw_ptr, draw_len, line_start, rw)
                 local line_len: u64 = line_end - line_start
                 if line_len > 0 then
-                    local line_ptr: *const u8 = &ptr[line_start]
+                    local line_ptr: *const u8 = &draw_ptr[line_start]
                     local draw_x: i32 = rx
                     if align == types.TEXT_CENTER or align == types.TEXT_END then
                         local lw_px: i32 = (font.measure_text(ctx.fonts, &dp, line_ptr, line_len) + 63) >> 6
@@ -982,12 +1128,12 @@ region text
             if has_fonts and st.text_overflow == types.TEXT_ELLIPSIS and tw > rw then
                 local dots_w: i32 = (font.measure_text(ctx.fonts, &dp, "...", 3) + 63) >> 6
                 local avail: i32 = i32_max(0, rw - dots_w)
-                local fit: u64 = layout.fit_text_prefix(ctx.fonts, &dp, ptr, len, avail)
-                local end_x_q6: i32 = draw_text_with_shadow(ctx, st, &dp, ptr, fit, scale_q16)
+                local fit: u64 = layout.fit_text_prefix(ctx.fonts, &dp, draw_ptr, draw_len, avail)
+                local end_x_q6: i32 = draw_text_with_shadow(ctx, st, &dp, draw_ptr, fit, scale_q16)
                 dp.x_q6 = end_x_q6
                 draw_text_with_shadow(ctx, st, &dp, "...", 3, scale_q16)
             else
-                draw_text_with_shadow(ctx, st, &dp, ptr, len, scale_q16)
+                draw_text_with_shadow(ctx, st, &dp, draw_ptr, draw_len, scale_q16)
             end
         end
 
@@ -4731,6 +4877,40 @@ region text
             if caret > disp_len then caret = disp_len end
             local focused: bool = (n.state_flags & types.STATE_FOCUS) ~= 0
 
+            // Splice active IME preedit composition inline at caret (non-password fields)
+            local ime_comp: [512]u8
+            local ime_active: bool = focused and (not is_pw) and tree.ime_node_id == node_id and tree.ime_len > 0
+            local ime_pre_off: u32 = 0
+            local ime_pre_len: u32 = 0
+            if ime_active then
+                local pre_l: u32 = tree.ime_len
+                if pre_l > 256 then pre_l = 256 end
+                local base_l: u32 = disp_len
+                if base_l + pre_l > 512 then
+                    if caret > 256 then caret = 256 end
+                    base_l = 512 - pre_l
+                end
+                local c0: u32 = caret
+                if c0 > base_l then c0 = base_l end
+                for bi in 0 ..< c0 do
+                    ime_comp[bi as u64] = disp_ptr[bi as u64]
+                end
+                for pi in 0 ..< pre_l do
+                    ime_comp[(c0 + pi) as u64] = tree.ime_buf[pi as u64]
+                end
+                local rem: u32 = base_l - c0
+                for ri in 0 ..< rem do
+                    ime_comp[(c0 + pre_l + ri) as u64] = disp_ptr[(c0 + ri) as u64]
+                end
+                disp_ptr = &ime_comp[0]
+                disp_len = base_l + pre_l
+                ime_pre_off = c0
+                ime_pre_len = pre_l
+                local ic_end: u32 = tree.ime_cursor_end
+                if ic_end > pre_l then ic_end = pre_l end
+                caret = c0 + ic_end
+            end
+
             // Prepare font DrawParams once for horizontal scroll, selection & caret measurement
             local dp: font.DrawParams = {
                 face = layout.style_font_face(st),
@@ -4810,6 +4990,34 @@ region text
                     make_text_spec(&ts, text_x0, iy, i32_max(tw, (tx + tw) - text_x0), ih, fg)
                     ts.scale_q16 = tsc
                     draw_text_in_rect(ctx, st, disp_ptr, disp_len as u64, &ts)
+                    // Draw crisp IME preedit composition underline (+ accent active-clause bar)
+                    if ime_active and (ctx.fonts as u64) ~= 0 then
+                        local px0: i32 = 0
+                        if ime_pre_off > 0 then
+                            px0 = (font.measure_text(ctx.fonts, &dp, disp_ptr, ime_pre_off as u64) + 63) >> 6
+                        end
+                        local px1: i32 = (font.measure_text(ctx.fonts, &dp, disp_ptr, (ime_pre_off + ime_pre_len) as u64) + 63) >> 6
+                        local ux0: i32 = i32_max(tx, i32_min(tx + tw, text_x0 + px0))
+                        local ux1: i32 = i32_max(tx, i32_min(tx + tw, text_x0 + px1))
+                        local ul_h: i32 = math.scale_q16_min1(1, sc)
+                        local ul_y: i32 = iy + ih - ul_h - 1
+                        if ux1 > ux0 then
+                            fill_solid_rect(ctx, ux0, ul_y, ux1 - ux0, ul_h, apply_opacity(fg, base_op))
+                        end
+                        local cs: u32 = tree.ime_cursor_start
+                        local ce: u32 = tree.ime_cursor_end
+                        if cs > ime_pre_len then cs = ime_pre_len end
+                        if ce > ime_pre_len then ce = ime_pre_len end
+                        if ce > cs then
+                            local ax0: i32 = (font.measure_text(ctx.fonts, &dp, disp_ptr, (ime_pre_off + cs) as u64) + 63) >> 6
+                            local ax1: i32 = (font.measure_text(ctx.fonts, &dp, disp_ptr, (ime_pre_off + ce) as u64) + 63) >> 6
+                            local bx0: i32 = i32_max(tx, i32_min(tx + tw, text_x0 + ax0))
+                            local bx1: i32 = i32_max(tx, i32_min(tx + tw, text_x0 + ax1))
+                            if bx1 > bx0 then
+                                fill_solid_rect(ctx, bx0, ul_y - ul_h, bx1 - bx0, ul_h * 2, apply_opacity(eff_acc500, base_op))
+                            end
+                        end
+                    end
                     sink.pop_clip(ctx, &tf_prev)
                 end
             elseif n.placeholder.len > 0 then

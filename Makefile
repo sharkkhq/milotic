@@ -58,7 +58,7 @@ CINC_STAGE := $(BUILD_DIR)/inc/chai
 EINC_STAGE := $(BUILD_DIR)/inc/espresso
 
 HYDRO_SRCS          := types.hydro signals.hydro render_sink.hydro uiml.hydro css.hydro layout.hydro desktop_preview.hydro render.hydro milotic.hydro c_api.hydro
-CORE_INPUTS         := simd_ops.asm ui_color.asm ui_effects.asm ui_surface.asm ui_motion.asm font_glyf.asm
+CORE_INPUTS         := simd_ops.asm ui_color.asm ui_effects.asm ui_surface.asm ui_motion.asm $(SAPPHIRE_ROOT)/std/font/glyf.asm $(SAPPHIRE_ROOT)/std/font/fonts.glyf
 ASM_OBJS            := $(addprefix $(GEN_DIR)/,$(HYDRO_SRCS:.hydro=.asm)) $(CORE_INPUTS)
 KAHLUA_HYDRO_SRCS   := kahlua/bridge.hydro kahlua/c_kahlua_api.hydro
 KAHLUA_ASM_OBJS     := $(addprefix $(GEN_DIR)/,$(KAHLUA_HYDRO_SRCS:.hydro=.asm))

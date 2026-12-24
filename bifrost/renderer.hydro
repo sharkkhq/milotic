@@ -11,7 +11,7 @@ import "std/draw2d/blit.asm" as blit
 import "std/bifrost/types.asm" as bt
 import "std/bifrost/bifrost.asm" as bf
 import "std/bifrost/ui2d.asm" as ui2d
-import "../font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "../types.hydro" as mtypes
 
 export const MODE_SHADOW: f32 = 6.0

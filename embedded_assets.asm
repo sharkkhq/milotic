@@ -5,9 +5,10 @@
 //
 // Licensing:
 //   - assets/core_icons.vpk: GPL-3.0 (derived from elementary/icons, see assets/ICONS_COPYING)
-//   - assets/fonts.glyf:     OFL-1.1 / Apache-2.0 (Inter + Roboto Mono, see assets/FONTS_LICENSE.txt)
+//   - std/font/fonts.glyf: OFL-1.1 (Inter + Roboto Mono, see std/font/FONTS_LICENSE.txt)
 
 import "./c_api.asm" as capi
+import "std/font/glyf.asm" as font
 
 region icons_rodata, align=8
 default_icons_vpk:
@@ -17,7 +18,7 @@ end
 
 region fonts_rodata, align=8
 default_fonts_glyf:
-	incbin "./assets/fonts.glyf"
+	emit font.default_pack
 default_fonts_glyf_end:
 end
 

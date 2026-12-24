@@ -1,7 +1,7 @@
 // user/lib/milotic/render_sink.hydro — Dual-Backend Rendering Sink (CPU BlitSurface | GPU Quad-Batch)
 // Cleanly decouples Milotic's UI renderer, miniature desktop preview engine, and Kahlua toast overlay
 // from CPU pixel buffers so every widget emits identical visual intent to either:
-//   - RENDER_BACKEND_CPU       -> BlitSurface / std/draw2d/{surface,blur} + font_glyf / VEX
+//   - RENDER_BACKEND_CPU       -> BlitSurface / std/draw2d/{surface,blur} + std/font/glyf / VEX
 //   - RENDER_BACKEND_GPU_QUADS -> caller-owned UiQuadBatch (zero heap allocations, ctx.surface may be NULL)
 
 import "std/mem.asm" as mem
@@ -9,7 +9,7 @@ import "std/draw2d/blit.asm" as blit
 import "std/math/fixed.asm" as math
 import "./ui_surface.asm" as surf
 import "./ui_effects.asm" as effects
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "std/vex/vex.asm" as vec
 import "./simd_ops.asm" as simd_ops
 import "./types.hydro" as types

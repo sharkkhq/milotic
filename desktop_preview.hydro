@@ -7,7 +7,7 @@ import "std/math/fixed.asm" as math
 import "./ui_color.asm" as color
 import "./ui_motion.asm" as motion
 import "./ui_surface.asm" as surf
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "std/vex/vex.asm" as vec
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink

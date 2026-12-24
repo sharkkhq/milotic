@@ -3,7 +3,7 @@
 // AppKit press-tracking, Tab focus cycling, HeaderBar CSD chrome, and 8-edge resize detection.
 
 import "std/math/fixed.asm" as math
-import "./font_glyf.asm" as font
+import "std/font/glyf.asm" as font
 import "./ui_motion.asm" as motion
 import "./types.hydro" as types
 import "./render_sink.hydro" as sink
@@ -2376,6 +2376,15 @@ region text
         if tree.focused_id == new_id then
             return
         end
+        if tree.ime_len > 0 or tree.ime_node_id >= 0 then
+            if tree.ime_node_id >= 0 and (tree.ime_node_id as u32) < tree.node_count then
+                types.mark_dirty(tree, tree.ime_node_id)
+            end
+            tree.ime_node_id = -1
+            tree.ime_len = 0
+            tree.ime_cursor_start = 0
+            tree.ime_cursor_end = 0
+        end
         if tree.focused_id >= 0 and (tree.focused_id as u32) < tree.node_count then
             local old: *types.Node = types.node_ptr(tree, tree.focused_id)
             types.notify(tree, tree.focused_id, types.HANDLER_BLUR, 0, 0)
@@ -4722,6 +4731,407 @@ region text
 
         // 7. Focus-independent window keyboard accelerator fallback
         return emit_event(tree, types.EVENT_KEY_ACCEL, -1, hid_code as i32, modifiers)
+    end
+
+    // ========================================================================
+    // IME Composition, File Drop, Native File Dialog & Out-of-Bounds Popups
+    // ========================================================================
+
+    export function ime_preedit(tree: *types.Tree, ptr: *const u8, len: u64, cursor_start: u32, cursor_end: u32): u32
+        emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        local fid: i32 = tree.focused_id
+        if fid < 0 or (fid as u32) >= tree.node_count then
+            tree.ime_node_id = -1
+            tree.ime_len = 0
+            return types.EVENT_NONE
+        end
+        local fn: *types.Node = types.node_ptr(tree, fid)
+        if (fn.tag ~= types.Tag.TextField and fn.tag ~= types.Tag.SearchField) or (fn.state_flags & types.STATE_DISABLED) ~= 0 then
+            return types.EVENT_NONE
+        end
+        local clen: u32 = 0
+        if (ptr as u64) ~= 0 and len > 0 then
+            local n: u64 = len
+            if n > 256 then n = 256 end
+            for i in 0 ..< n do
+                tree.ime_buf[i] = ptr[i]
+            end
+            clen = n as u32
+        end
+        local cs: u32 = cursor_start
+        local ce: u32 = cursor_end
+        if cs > clen then cs = clen end
+        if ce > clen then ce = clen end
+        if ce < cs then ce = cs end
+        if clen > 0 then
+            tree.ime_node_id = fid
+        else
+            tree.ime_node_id = -1
+        end
+        tree.ime_len = clen
+        tree.ime_cursor_start = cs
+        tree.ime_cursor_end = ce
+        types.mark_dirty(tree, fid)
+        return emit_event(tree, types.EVENT_IME_PREEDIT, fid, clen as i32, ce)
+    end
+
+    export function ime_cancel(tree: *types.Tree): u32
+        emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        local prev: i32 = tree.ime_node_id
+        tree.ime_node_id = -1
+        tree.ime_len = 0
+        tree.ime_cursor_start = 0
+        tree.ime_cursor_end = 0
+        if prev >= 0 and (prev as u32) < tree.node_count then
+            types.mark_dirty(tree, prev)
+            return emit_event(tree, types.EVENT_IME_PREEDIT, prev, 0, 0)
+        end
+        return types.EVENT_NONE
+    end
+
+    export function ime_commit(tree: *types.Tree, ptr: *const u8, len: u64): u32
+        local prev: i32 = tree.ime_node_id
+        tree.ime_node_id = -1
+        tree.ime_len = 0
+        tree.ime_cursor_start = 0
+        tree.ime_cursor_end = 0
+        if prev >= 0 and (prev as u32) < tree.node_count then
+            types.mark_dirty(tree, prev)
+        end
+        if (ptr as u64) == 0 or len == 0 then
+            emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+            return types.EVENT_NONE
+        end
+        local ev: u32 = paste_text(tree, ptr, len)
+        if ev ~= types.EVENT_NONE then
+            local fid: i32 = tree.focused_id
+            local vlen: i32 = 0
+            if fid >= 0 and (fid as u32) < tree.node_count then
+                vlen = types.node_const(tree, fid).value.len as i32
+            end
+            return emit_event(tree, types.EVENT_IME_COMMIT, fid, vlen, len as u32)
+        end
+        return types.EVENT_NONE
+    end
+
+    export function get_ime_rect(tree: *const types.Tree, out_rect: *types.Rect): u32
+        if (out_rect as u64) == 0 then return 0 end
+        local fid: i32 = tree.focused_id
+        if fid < 0 or (fid as u32) >= tree.node_count then return 0 end
+        local fn: *const types.Node = types.node_const(tree, fid)
+        if fn.tag ~= types.Tag.TextField and fn.tag ~= types.Tag.SearchField then return 0 end
+        local pad_l: i32 = fn.style.padding.left
+        if pad_l < 6 then pad_l = 6 end
+        local cx: i32 = fn.box_pt.x + pad_l
+        if (tree.fonts as u64) ~= 0 and fn.value.len > 0 then
+            local caret: u32 = fn.caret_pos
+            if caret > fn.value.len then caret = fn.value.len end
+            if caret > 0 then
+                local sc: u32 = math.SCALE_ONE as u32
+                local dp: font.DrawParams = {
+                    face    = lay.style_font_face(&fn.style),
+                    ppem_q6 = lay.style_ppem_q6(&fn.style, sc),
+                    fg_argb = 0xFFFFFFFF,
+                    ..0,
+                }
+                local px_w: i32 = (font.measure_text(tree.fonts, &dp, types.span_ptr(tree, &fn.value), caret as u64) + 63) >> 6
+                cx += px_w
+            end
+        end
+        if cx > fn.box_pt.x + fn.box_pt.w - 4 then
+            cx = fn.box_pt.x + fn.box_pt.w - 4
+        end
+        out_rect.x = cx
+        out_rect.y = fn.box_pt.y + 2
+        out_rect.w = 2
+        out_rect.h = fn.box_pt.h - 4
+        if out_rect.h < 12 then out_rect.h = 12 end
+        return 1
+    end
+
+    export function drop_files(tree: *types.Tree, x_pt: i32, y_pt: i32, paths_ptr: *const u8, paths_len: u64): u32
+        emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        if (paths_ptr as u64) == 0 or paths_len == 0 then
+            return types.EVENT_NONE
+        end
+        local n: u64 = paths_len
+        if n > 1023 then n = 1023 end
+        local cnt: u32 = 0
+        local in_item: bool = false
+        for i in 0 ..< n do
+            local ch: u8 = paths_ptr[i]
+            tree.drop_buf[i] = ch
+            if ch == 0 then
+                if in_item then
+                    cnt += 1
+                    in_item = false
+                end
+            else
+                in_item = true
+            end
+        end
+        if in_item then cnt += 1 end
+        tree.drop_buf[n] = 0
+        tree.drop_x_pt = x_pt
+        tree.drop_y_pt = y_pt
+        tree.drop_len = n as u32
+        local target: i32 = hit_test(tree, x_pt, y_pt)
+        // Walk up to nearest node with on-drop handler if present
+        local cur: i32 = target
+        while cur >= 0 and (cur as u32) < tree.node_count do
+            local cn: *const types.Node = types.node_const(tree, cur)
+            if cn.on_secondary.len > 0 then
+                target = cur
+                break
+            end
+            cur = cn.parent
+        end
+        tree.drop_node_id = target
+        return emit_event(tree, types.EVENT_DROP_FILES, target, cnt as i32, n as u32)
+    end
+
+    export function request_file_dialog(tree: *types.Tree, mode: u32, title_ptr: *const u8, title_len: u64, filter_ptr: *const u8, filter_len: u64): u32
+        tree.fdlg_mode = mode
+        local tlen: u64 = title_len
+        if (title_ptr as u64) == 0 then tlen = 0 end
+        if tlen > 127 then tlen = 127 end
+        for i in 0 ..< tlen do tree.fdlg_title[i] = title_ptr[i] end
+        tree.fdlg_title[tlen] = 0
+        tree.fdlg_title_len = tlen as u16
+
+        local flen: u64 = filter_len
+        if (filter_ptr as u64) == 0 then flen = 0 end
+        if flen > 127 then flen = 127 end
+        for i in 0 ..< flen do tree.fdlg_filter[i] = filter_ptr[i] end
+        tree.fdlg_filter[flen] = 0
+        tree.fdlg_filter_len = flen as u16
+        return emit_event(tree, types.EVENT_FILE_DIALOG_REQ, -1, mode as i32, tlen as u32)
+    end
+
+    export function deliver_file_dialog(tree: *types.Tree, path_ptr: *const u8, path_len: u64, accepted: u32): u32
+        local plen: u64 = path_len
+        if (path_ptr as u64) == 0 or accepted == 0 then plen = 0 end
+        if plen > 511 then plen = 511 end
+        for i in 0 ..< plen do tree.fdlg_res_path[i] = path_ptr[i] end
+        tree.fdlg_res_path[plen] = 0
+        tree.fdlg_res_len = plen as u32
+        tree.fdlg_res_accepted = accepted
+        return emit_event(tree, types.EVENT_FILE_DIALOG_DONE, -1, accepted as i32, plen as u32)
+    end
+
+    export function get_active_popup_rect(tree: *const types.Tree, out_rect: *types.Rect, out_node_id: *i32): u32
+        if (out_rect as u64) == 0 then return 0 end
+        if tree.menu.visible ~= 0 then
+            out_rect.* = tree.menu.box_pt
+            if (out_node_id as u64) ~= 0 then out_node_id[0] = -1 end
+            return 1
+        end
+        if tree.popover.visible ~= 0 then
+            out_rect.* = tree.popover.box_pt
+            if (out_node_id as u64) ~= 0 then out_node_id[0] = tree.popover.panel_node_id end
+            return 1
+        end
+        if tree.tooltip_node_id >= 0 and (tree.tooltip_node_id as u32) < tree.node_count then
+            local tn: *const types.Node = types.node_const(tree, tree.tooltip_node_id)
+            out_rect.* = tn.box_pt
+            if (out_node_id as u64) ~= 0 then out_node_id[0] = tree.tooltip_node_id end
+            return 1
+        end
+        return 0
+    end
+
+    // ========================================================================
+    // Accessibility (A11y) Tree Query & Semantic Actions
+    // ========================================================================
+
+    function a11y_role_for_node(tree: *const types.Tree, node_id: i32, n: *const types.Node): u32
+        if n.a11y_role ~= 0 then
+            return n.a11y_role as u32
+        end
+        match n.tag
+        when .Window then return types.A11Y_ROLE_WINDOW
+        when .HeaderBar then return types.A11Y_ROLE_TOOLBAR
+        when .Box, .Grid, .SplitPane, .Stack then return types.A11Y_ROLE_GROUP
+        when .Button, .BackButton then return types.A11Y_ROLE_BUTTON
+        when .CheckBox then return types.A11Y_ROLE_CHECKBOX
+        when .RadioButton then return types.A11Y_ROLE_RADIO
+        when .Switch then return types.A11Y_ROLE_SWITCH
+        when .TextField then return types.A11Y_ROLE_TEXTFIELD
+        when .SearchField then return types.A11Y_ROLE_SEARCHBOX
+        when .Slider then return types.A11Y_ROLE_SLIDER
+        when .SpinButton then return types.A11Y_ROLE_SPINBUTTON
+        when .Label then return types.A11Y_ROLE_LABEL
+        when .ProgressBar then return types.A11Y_ROLE_PROGRESSBAR
+        when .ListBox then return types.A11Y_ROLE_LIST
+        when .ScrollView then return types.A11Y_ROLE_SCROLLAREA
+        when .Overlay then return types.A11Y_ROLE_POPOVER
+        when .ModeButtons then return types.A11Y_ROLE_TABLIST
+        when .Icon then return types.A11Y_ROLE_ICON
+        when .Vector then return types.A11Y_ROLE_IMAGE
+        when .Canvas then
+            if types.preview_find(tree, node_id) == nil and types.graph_find(tree, node_id) ~= nil then
+                return types.A11Y_ROLE_GRAPH
+            end
+            return types.A11Y_ROLE_CANVAS
+        when .Viewport3D then return types.A11Y_ROLE_VIEWPORT
+        else return types.A11Y_ROLE_GROUP
+        end
+    end
+
+    export function a11y_get_root(tree: *const types.Tree): i32
+        if (tree as u64) == 0 then return -1 end
+        return tree.root
+    end
+
+    export function a11y_get_node(tree: *const types.Tree, node_id: i32, out_info: *types.A11yNodeInfo): u32
+        if (tree as u64) == 0 or (out_info as u64) == 0 then return types.ERR_INVALID_ARG end
+        if node_id < 0 or (node_id as u32) >= tree.node_count then return types.ERR_NOT_FOUND end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        if n.tag == types.Tag.None then return types.ERR_NOT_FOUND end
+
+        out_info.node_id = node_id
+        out_info.parent_id = n.parent
+        out_info.role = a11y_role_for_node(tree, node_id, n)
+        local st: u32 = 0
+        if (n.state_flags & types.STATE_FOCUS) ~= 0 or tree.focused_id == node_id then st |= types.A11Y_STATE_FOCUSED end
+        if (n.state_flags & types.STATE_CHECKED) ~= 0 then st |= types.A11Y_STATE_CHECKED end
+        if (n.state_flags & types.STATE_DISABLED) ~= 0 then st |= types.A11Y_STATE_DISABLED end
+        if (n.state_flags & types.STATE_ACTIVE) ~= 0 then st |= types.A11Y_STATE_PRESSED end
+        if (n.state_flags & types.STATE_HOVER) ~= 0 then st |= types.A11Y_STATE_HOVERED end
+        if (n.widget_flags & types.WFLAG_PASSWORD) ~= 0 then st |= types.A11Y_STATE_PASSWORD end
+        if n.style.display == types.DISPLAY_NONE then st |= types.A11Y_STATE_HIDDEN end
+        if n.style.text_dir == types.TEXT_DIR_RTL then st |= types.A11Y_STATE_RTL end
+        if tree.popover.visible ~= 0 and tree.popover.anchor_node_id == node_id then st |= types.A11Y_STATE_EXPANDED end
+        out_info.states = st
+
+        out_info.bounds_pt = n.box_pt
+        local ccnt: u32 = 0
+        local c: i32 = n.first_child
+        while c >= 0 and (c as u32) < tree.node_count do
+            ccnt += 1
+            c = types.node_const(tree, c).next_sibling
+        end
+        out_info.child_count = ccnt
+        out_info.num_value = n.num_val
+        out_info.min_value = n.min_val
+        out_info.max_value = n.max_val
+
+        // Accessible name priority: aria-label > text > placeholder > id
+        if n.aria_label.len > 0 then
+            out_info.name_ptr = types.span_ptr(tree, &n.aria_label)
+            out_info.name_len = n.aria_label.len
+        elseif n.text.len > 0 then
+            out_info.name_ptr = types.span_ptr(tree, &n.text)
+            out_info.name_len = n.text.len
+        elseif n.placeholder.len > 0 then
+            out_info.name_ptr = types.span_ptr(tree, &n.placeholder)
+            out_info.name_len = n.placeholder.len
+        elseif n.id.len > 0 then
+            out_info.name_ptr = types.span_ptr(tree, &n.id)
+            out_info.name_len = n.id.len
+        else
+            out_info.name_ptr = 0 as *const u8
+            out_info.name_len = 0
+        end
+
+        // Accessible description priority: aria-description > tooltip
+        if n.aria_desc.len > 0 then
+            out_info.desc_ptr = types.span_ptr(tree, &n.aria_desc)
+            out_info.desc_len = n.aria_desc.len
+        elseif n.tooltip.len > 0 then
+            out_info.desc_ptr = types.span_ptr(tree, &n.tooltip)
+            out_info.desc_len = n.tooltip.len
+        else
+            out_info.desc_ptr = 0 as *const u8
+            out_info.desc_len = 0
+        end
+
+        if n.value.len > 0 and (n.widget_flags & types.WFLAG_PASSWORD) == 0 then
+            out_info.value_ptr = types.span_ptr(tree, &n.value)
+            out_info.value_len = n.value.len
+        else
+            out_info.value_ptr = 0 as *const u8
+            out_info.value_len = 0
+        end
+        out_info._pad0 = 0
+        return types.OK
+    end
+
+    export function a11y_get_children(tree: *const types.Tree, node_id: i32, out_ids: *i32, cap: u32): u32
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return 0 end
+        local n: *const types.Node = types.node_const(tree, node_id)
+        local written: u32 = 0
+        local c: i32 = n.first_child
+        while c >= 0 and (c as u32) < tree.node_count do
+            if (out_ids as u64) ~= 0 and written < cap then
+                out_ids[written as u64] = c
+            end
+            written += 1
+            c = types.node_const(tree, c).next_sibling
+        end
+        return written
+    end
+
+    export function a11y_perform_action(tree: *types.Tree, node_id: i32, action: u32): u32
+        emit_event(tree, types.EVENT_NONE, -1, 0, 0)
+        if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then
+            return types.EVENT_NONE
+        end
+        local n: *types.Node = types.node_ptr(tree, node_id)
+        if n.tag == types.Tag.None or (n.state_flags & types.STATE_DISABLED) ~= 0 then
+            return types.EVENT_NONE
+        end
+        if action == types.A11Y_ACTION_FOCUS then
+            set_focused_node(tree, node_id)
+            return types.EVENT_NONE
+        elseif action == types.A11Y_ACTION_PRESS then
+            if n.tag == types.Tag.Switch or n.tag == types.Tag.CheckBox then
+                local nv: u32 = 1
+                if (n.state_flags & types.STATE_CHECKED) ~= 0 then nv = 0 end
+                types.set_checked(tree, node_id, nv)
+                tree.need_resolve = 1
+                types.mark_dirty(tree, node_id)
+                return emit_event(tree, types.EVENT_TOGGLE, node_id, nv as i32, 0)
+            elseif n.tag == types.Tag.RadioButton then
+                types.set_checked(tree, node_id, 1)
+                tree.need_resolve = 1
+                types.mark_dirty(tree, node_id)
+                return emit_event(tree, types.EVENT_TOGGLE, node_id, 1, 0)
+            else
+                set_focused_node(tree, node_id)
+                types.mark_dirty(tree, node_id)
+                return emit_event(tree, types.EVENT_CLICK, node_id, n.num_val, 0)
+            end
+        elseif action == types.A11Y_ACTION_INCREMENT or action == types.A11Y_ACTION_DECREMENT then
+            if n.tag == types.Tag.Slider or n.tag == types.Tag.SpinButton then
+                local step: i32 = n.step_val
+                if step <= 0 then step = 1 end
+                local delta: i64 = step as i64
+                if action == types.A11Y_ACTION_DECREMENT then delta = -delta end
+                local nv64: i64 = (n.num_val as i64) + delta
+                if nv64 < (n.min_val as i64) then nv64 = n.min_val as i64 end
+                if nv64 > (n.max_val as i64) then nv64 = n.max_val as i64 end
+                local nv: i32 = nv64 as i32
+                if nv ~= n.num_val then
+                    n.num_val = nv
+                    types.mark_dirty(tree, node_id)
+                    return emit_event(tree, types.EVENT_CHANGE, node_id, nv, 0)
+                end
+            end
+        elseif action == types.A11Y_ACTION_SCROLL_INTO_VIEW then
+            local p: i32 = n.parent
+            while p >= 0 and (p as u32) < tree.node_count do
+                local pn: *const types.Node = types.node_const(tree, p)
+                if pn.tag == types.Tag.ScrollView or pn.style.overflow == types.OVERFLOW_SCROLL then
+                    local rel_y: i32 = n.box_pt.y - pn.box_pt.y + pn.scroll_y
+                    if rel_y < 0 then rel_y = 0 end
+                    scroll_to(tree, p, rel_y)
+                    break
+                end
+                p = pn.parent
+            end
+        end
+        return types.EVENT_NONE
     end
 
 end

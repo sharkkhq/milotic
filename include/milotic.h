@@ -284,9 +284,93 @@ enum {
     MILOTIC_EVENT_CLIPBOARD_PASTE = 16,
     MILOTIC_EVENT_KEY_ACCEL       = 17,
     MILOTIC_EVENT_CHOOSER_NAV     = 18,
-    MILOTIC_EVENT_CHOOSER_CONFIRM = 19,
-    MILOTIC_EVENT_CHOOSER_CANCEL  = 20
+    MILOTIC_EVENT_CHOOSER_CONFIRM   = 19,
+    MILOTIC_EVENT_CHOOSER_CANCEL    = 20,
+    MILOTIC_EVENT_DIALOG_CANCEL     = 21,
+    MILOTIC_EVENT_IME_PREEDIT       = 22,
+    MILOTIC_EVENT_IME_COMMIT        = 23,
+    MILOTIC_EVENT_DROP_FILES        = 24,
+    MILOTIC_EVENT_FILE_DIALOG_REQ   = 25,
+    MILOTIC_EVENT_FILE_DIALOG_DONE  = 26
 };
+
+/* ---- Accessibility (A11y) Roles, States & Actions (matches types.A11Y_*) ---- */
+enum {
+    MILOTIC_A11Y_ROLE_NONE        = 0,
+    MILOTIC_A11Y_ROLE_WINDOW      = 1,
+    MILOTIC_A11Y_ROLE_TOOLBAR     = 2,
+    MILOTIC_A11Y_ROLE_GROUP       = 3,
+    MILOTIC_A11Y_ROLE_BUTTON      = 4,
+    MILOTIC_A11Y_ROLE_CHECKBOX    = 5,
+    MILOTIC_A11Y_ROLE_RADIO       = 6,
+    MILOTIC_A11Y_ROLE_SWITCH      = 7,
+    MILOTIC_A11Y_ROLE_TEXTFIELD   = 8,
+    MILOTIC_A11Y_ROLE_SEARCHBOX   = 9,
+    MILOTIC_A11Y_ROLE_SLIDER      = 10,
+    MILOTIC_A11Y_ROLE_SPINBUTTON  = 11,
+    MILOTIC_A11Y_ROLE_LABEL       = 12,
+    MILOTIC_A11Y_ROLE_PROGRESSBAR = 13,
+    MILOTIC_A11Y_ROLE_LIST        = 14,
+    MILOTIC_A11Y_ROLE_SCROLLAREA  = 15,
+    MILOTIC_A11Y_ROLE_DIALOG      = 16,
+    MILOTIC_A11Y_ROLE_TABLIST     = 17,
+    MILOTIC_A11Y_ROLE_IMAGE       = 18,
+    MILOTIC_A11Y_ROLE_VIEWPORT    = 19,
+    MILOTIC_A11Y_ROLE_GRAPH       = 20,
+    MILOTIC_A11Y_ROLE_CANVAS      = 21,
+    MILOTIC_A11Y_ROLE_ICON        = 22,
+    MILOTIC_A11Y_ROLE_POPOVER     = 23
+};
+
+enum {
+    MILOTIC_A11Y_STATE_FOCUSED  = 1u << 0,
+    MILOTIC_A11Y_STATE_CHECKED  = 1u << 1,
+    MILOTIC_A11Y_STATE_DISABLED = 1u << 2,
+    MILOTIC_A11Y_STATE_SELECTED = 1u << 3,
+    MILOTIC_A11Y_STATE_PASSWORD = 1u << 4,
+    MILOTIC_A11Y_STATE_HIDDEN   = 1u << 5,
+    MILOTIC_A11Y_STATE_PRESSED  = 1u << 6,
+    MILOTIC_A11Y_STATE_HOVERED  = 1u << 7,
+    MILOTIC_A11Y_STATE_EXPANDED = 1u << 8,
+    MILOTIC_A11Y_STATE_RTL      = 1u << 9
+};
+
+enum {
+    MILOTIC_A11Y_ACTION_PRESS            = 1,
+    MILOTIC_A11Y_ACTION_FOCUS            = 2,
+    MILOTIC_A11Y_ACTION_INCREMENT        = 3,
+    MILOTIC_A11Y_ACTION_DECREMENT        = 4,
+    MILOTIC_A11Y_ACTION_SCROLL_INTO_VIEW = 5
+};
+
+enum {
+    MILOTIC_FILE_DIALOG_OPEN   = 0,
+    MILOTIC_FILE_DIALOG_SAVE   = 1,
+    MILOTIC_FILE_DIALOG_FOLDER = 2
+};
+
+/* 88-byte accessibility node snapshot (matches types.A11yNodeInfo byte-for-byte) */
+typedef struct milotic_a11y_node {
+    int32_t     node_id;
+    int32_t     parent_id;
+    uint32_t    role;
+    uint32_t    states;
+    int32_t     x_pt;
+    int32_t     y_pt;
+    int32_t     w_pt;
+    int32_t     h_pt;
+    uint32_t    child_count;
+    int32_t     num_value;
+    int32_t     min_value;
+    int32_t     max_value;
+    const char *name_ptr;
+    uint32_t    name_len;
+    uint32_t    desc_len;
+    const char *desc_ptr;
+    const char *value_ptr;
+    uint32_t    value_len;
+    uint32_t    _pad0;
+} milotic_a11y_node_t;
 
 /* ---- Menu Flags & File Chooser Modes ---- */
 enum {
@@ -589,6 +673,7 @@ MILOTIC_ABI uint32_t milotic_raise_node(milotic_ctx_t *ctx, int32_t node_id);
 MILOTIC_ABI void     milotic_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
 MILOTIC_ABI void     milotic_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
+MILOTIC_ABI uint32_t milotic_load_fallback_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
 MILOTIC_ABI void     milotic_set_atlases(milotic_ctx_t *ctx, const milotic_atlas_slot_t *atlases, uint32_t count);
@@ -728,6 +813,21 @@ MILOTIC_ABI void     milotic_dialog_dismiss(milotic_ctx_t *ctx);
 MILOTIC_ABI void     milotic_chooser_open(milotic_ctx_t *ctx, uint32_t mode, const char *dir_ptr, size_t dir_len, const char *default_ptr, size_t default_len);
 MILOTIC_ABI uint32_t milotic_chooser_add_entry(milotic_ctx_t *ctx, const char *name_ptr, size_t name_len, uint32_t is_dir);
 MILOTIC_ABI void     milotic_chooser_dismiss(milotic_ctx_t *ctx);
+
+/* ---- 8. IME Composition, File Drop, Native File Dialogs, Popups & Accessibility ---- */
+MILOTIC_ABI uint32_t milotic_ime_preedit(milotic_ctx_t *ctx, const char *utf8, size_t len, uint32_t cursor_start, uint32_t cursor_end);
+MILOTIC_ABI uint32_t milotic_ime_commit(milotic_ctx_t *ctx, const char *utf8, size_t len);
+MILOTIC_ABI uint32_t milotic_ime_cancel(milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_get_ime_rect(const milotic_ctx_t *ctx, milotic_rect_t *out_rect);
+MILOTIC_ABI uint32_t milotic_drop_files(milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt, const char *paths_nul_sep, size_t len);
+MILOTIC_ABI uint32_t milotic_request_file_dialog(milotic_ctx_t *ctx, uint32_t mode, const char *title, size_t title_len, const char *filter, size_t filter_len);
+MILOTIC_ABI uint32_t milotic_deliver_file_dialog(milotic_ctx_t *ctx, const char *path_utf8, size_t len, uint32_t accepted);
+MILOTIC_ABI uint32_t milotic_get_active_popup_rect(const milotic_ctx_t *ctx, milotic_rect_t *out_rect, int32_t *out_node_id);
+MILOTIC_ABI int32_t  milotic_a11y_get_root(const milotic_ctx_t *ctx);
+MILOTIC_ABI uint32_t milotic_a11y_get_node(const milotic_ctx_t *ctx, int32_t node_id, milotic_a11y_node_t *out_info);
+MILOTIC_ABI uint32_t milotic_a11y_get_children(const milotic_ctx_t *ctx, int32_t node_id, int32_t *out_ids, uint32_t cap);
+MILOTIC_ABI int32_t  milotic_a11y_hit_test(const milotic_ctx_t *ctx, int32_t x_pt, int32_t y_pt);
+MILOTIC_ABI uint32_t milotic_a11y_perform_action(milotic_ctx_t *ctx, int32_t node_id, uint32_t action);
 
 #ifdef __cplusplus
 }

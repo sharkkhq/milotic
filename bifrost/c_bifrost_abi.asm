@@ -17,7 +17,8 @@ import "std/arch/cpu.asm" as cpu
 import "std/math/fixed.asm" as math
 import "../ui_color.asm" as color
 import "../ui_surface.asm" as surf
-import "../font_glyf.asm" as font
+import "std/font/glyf.asm" as font
+import "std/hash/crc32c.asm" as crc32c
 import "std/bifrost/ui2d_shaders.asm" as uish
 import "./renderer.asm" as bfren
 import "./session.asm" as bfsess
@@ -43,6 +44,7 @@ alias milotic_bifrost_load_fonts_glyf = bfsess.session_load_fonts
 region rodata, alloc, align=16
 	emit_once deflate.rodata
 	emit_once math.rodata
+	emit_once crc32c.rodata
 	emit_once color.rodata
 end
 
@@ -218,6 +220,7 @@ end
 	emit_once math.text
 	emit_once color.text
 	emit_once surf.text
+	emit_once crc32c.text
 	emit_once font.text
 	emit_once bfa.core
 	emit_once ui2d.text

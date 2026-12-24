@@ -45,7 +45,7 @@ For direct Sapphire builds, use `build/gen/c_abi.asm` after `make hydro` or `bui
 
 ## Standalone Quickstart (C / Rust / Any OS)
 
-Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain and its self-contained `std/` — including `std/vex/`, `std/draw2d/`, `std/image/`, `std/bifrost/`, `std/compress/`, `std/storage/`; zero external graphics repos required; optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) / `chai` / `espresso` for scripting packages).
+Dependencies: [`sapphire`](https://github.com/sharkkhq/sapphire) (Sapphire + Hydro toolchain and its self-contained `std/` — including `std/vex/`, `std/draw2d/`, `std/font/glyf.asm` and its default `std/font/fonts.glyf` pack, `std/image/`, `std/bifrost/`, `std/compress/`, `std/storage/`; zero external graphics repos required; optional [`sharkkhq/kahlua`](https://github.com/sharkkhq/kahlua) / `chai` / `espresso` for scripting packages).
 
 ```sh
 # 1. Core Milotic (scripting-free): libmilotic.a + libmilotic.so + C tests
