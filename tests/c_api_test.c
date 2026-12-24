@@ -3201,6 +3201,134 @@ static void test_translation(void) {
     report_suite("C27. Fractional floating subtree translation");
 }
 
+static void test_large_vertical_scroll(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size), *tarena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    milotic_ctx_t *tpl = milotic_init(tarena, size, NULL);
+    const char *css =
+        "window { background: #ffffff; padding: 0; }"
+        "#sv { width: 200pt; height: 400pt; padding: 0; background: #ffffff; }"
+        "#top { width: 180pt; height: 10000000pt; }"
+        "#rows { width: 180pt; padding: 0; gap: 0; }"
+        ".row { width: 180pt; height: 40pt; background: #224488; }"
+        "#bot { width: 180pt; height: 1999920pt; }"
+        "#ord { width: 200pt; height: 200pt; padding: 0; }"
+        "#ord-body { width: 180pt; height: 2000pt; }";
+    const char *doc =
+        "<window><scroll-view id=\"sv\"><box id=\"top\"/><box id=\"rows\"/><box id=\"bot\"/></scroll-view></window>";
+    const char *row_uiml = "<button id=\"btn\" class=\"row\" bind-text=\"label\" on-click=\"pick\"/>";
+    CHECK(ctx && tpl &&
+          milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK &&
+          milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK &&
+          milotic_load_uiml(tpl, row_uiml, 0, NULL) == MILOTIC_OK,
+          "large scroll fixture");
+
+    int sv = milotic_find(ctx, "sv", 0);
+    int rows_box = milotic_find(ctx, "rows", 0);
+    milotic_row_field_t f0 = { "label", 5, { .kind = MILOTIC_STRING, .text = "Row A", .len = 5 } };
+    milotic_row_field_t f1 = { "label", 5, { .kind = MILOTIC_STRING, .text = "Row B", .len = 5 } };
+    milotic_row_t rows[2] = { { 101, 1, &f0 }, { 102, 1, &f1 } };
+    milotic_diagnostic_t diag = {0};
+    CHECK(milotic_reconcile(ctx, rows_box, tpl, rows, 2, &diag) == MILOTIC_OK, "reconcile rows inside large scroll-view");
+
+    uint64_t now = 1000000000ULL;
+    milotic_tick(ctx, 200, 400, now);
+    const int32_t max_s = 12000000 - 400; /* 11,999,600 > 0x7FFFFF (8,388,607) */
+
+    /* 1. Programmatic scroll_to past 8M pt and #19 row visibility */
+    milotic_scroll_to(ctx, sv, 10000000);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "scroll_to 10M pt");
+    int btn0 = milotic_find_row(ctx, rows_box, 101, "btn", 3);
+    milotic_rect_t r0 = {0};
+    CHECK(btn0 >= 0 && milotic_get_node_rect(ctx, btn0, &r0) && r0.y == 0 && r0.h == 40,
+          "reconciled row at 10M pt positioned at viewport top");
+
+    /* 2. Wheel scroll at 10M pt with reduce_motion = 1 */
+    milotic_set_reduce_motion(ctx, 1);
+    CHECK(milotic_scroll(ctx, 100, 200, 0, 120) == 1, "wheel down reduce_motion at 10M");
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000048, "wheel down +48pt at 10M");
+    CHECK(milotic_scroll(ctx, 100, 200, 0, -120) == 1, "wheel up reduce_motion at 10M");
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "wheel up -48pt back to 10M");
+
+    /* 3. Smooth wheel scroll at 10M pt with reduce_motion = 0 */
+    milotic_set_reduce_motion(ctx, 0);
+    CHECK(milotic_scroll(ctx, 100, 200, 0, 120) == 1, "smooth wheel down at 10M");
+    for (int i = 0; i < 40; i++) milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000048, "smooth wheel down settles at 10,000,048");
+    CHECK(milotic_scroll(ctx, 100, 200, 0, -120) == 1, "smooth wheel up at 10M");
+    for (int i = 0; i < 40; i++) milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "smooth wheel up settles at 10,000,000");
+
+    /* 4. Reconcile reorder while scrolled at 10M pt preserves scroll_y and routes item_key */
+    milotic_row_t swapped[2] = { rows[1], rows[0] };
+    CHECK(milotic_reconcile(ctx, rows_box, tpl, swapped, 2, &diag) == MILOTIC_OK, "reconcile swap at 10M");
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == 10000000, "reconcile preserves 10M scroll_y");
+    milotic_pointer_button(ctx, 50, 15, 1, 1);
+    milotic_pointer_button(ctx, 50, 15, 1, 0);
+    int saw_key = 0;
+    milotic_event_t ev;
+    while (milotic_poll_event(ctx, &ev)) {
+        milotic_value_t key = {0};
+        if (ev.kind == MILOTIC_EVENT_CLICK &&
+            milotic_event_get(ctx, "item_key", 8, &key) == MILOTIC_OK && key.number == 102) {
+            saw_key = 1;
+        }
+    }
+    CHECK(saw_key == 1, "click on reconciled row at 10M pt reports swapped item_key");
+
+    /* 5. Bottom clamp and scrollbar thumb rendering at >8M pt */
+    milotic_scroll_to(ctx, sv, -1);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s, "scroll_to(-1) reaches 11,999,600");
+    milotic_set_reduce_motion(ctx, 1);
+    milotic_scroll(ctx, 100, 200, 0, 120);
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s, "wheel down at bottom stays clamped");
+    milotic_scroll(ctx, 100, 200, 0, -120);
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s - 48, "wheel up from bottom moves -48pt");
+
+    /* Verify rendered scrollbar thumb is at bottom (not snapped to top) when scrolled to bottom */
+    milotic_scroll_to(ctx, sv, max_s);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    uint32_t *fb = (uint32_t *)calloc(200 * 400, sizeof(uint32_t));
+    CHECK(fb && milotic_paint(ctx, fb, 200, 400, 200), "paint large scroll at bottom");
+    /* Scrollbar sits at x in [191..196]; top track y=10 should be white, bottom track y=385 should be darkened */
+    CHECK(fb[10 * 200 + 194] == 0xFFFFFFFFu && fb[385 * 200 + 194] != 0xFFFFFFFFu,
+          "scrollbar thumb rendered at bottom of track (no Q8 wrap to top)");
+
+    /* 6. Scrollbar track click & drag from top -> mid -> bottom -> top */
+    milotic_scroll_to(ctx, sv, 0);
+    milotic_tick(ctx, 200, 400, now += 16000000ULL);
+    milotic_pointer_button(ctx, 194, 200, 1, 1); /* track click near center */
+    int32_t mid_y = milotic_get_scroll_y(ctx, sv);
+    CHECK(mid_y > 5000000 && mid_y < 7000000, "scrollbar track click jumps near midpoint (~6M pt)");
+    milotic_pointer_move(ctx, 194, 396); /* drag to bottom */
+    CHECK(milotic_get_scroll_y(ctx, sv) == max_s, "scrollbar drag reaches exact max_s (no Q8 overflow/wrap)");
+    milotic_pointer_move(ctx, 194, 4); /* drag to top */
+    CHECK(milotic_get_scroll_y(ctx, sv) == 0, "scrollbar drag returns to 0");
+    milotic_pointer_button(ctx, 194, 4, 1, 0);
+
+    /* 7. Ordinary scroll-view (<= 8M pt) preserves normal smooth scroll & drag */
+    const char *ord_doc = "<window><scroll-view id=\"ord\"><box id=\"ord-body\"/></scroll-view></window>";
+    CHECK(milotic_load_uiml(ctx, ord_doc, 0, NULL) == MILOTIC_OK, "load ordinary scroll-view");
+    int ord = milotic_find(ctx, "ord", 0);
+    milotic_set_reduce_motion(ctx, 0);
+    milotic_tick(ctx, 200, 200, now += 16000000ULL);
+    CHECK(milotic_scroll(ctx, 100, 100, 0, 120) == 1, "ordinary wheel scroll");
+    for (int i = 0; i < 40; i++) milotic_tick(ctx, 200, 200, now += 16000000ULL);
+    CHECK(milotic_get_scroll_y(ctx, ord) == 48, "ordinary smooth scroll settles at 48pt");
+    milotic_pointer_button(ctx, 194, 195, 1, 1);
+    CHECK(milotic_get_scroll_y(ctx, ord) == 1800, "ordinary scrollbar track click reaches bottom");
+    milotic_pointer_button(ctx, 194, 195, 1, 0);
+
+    free(fb);
+    free(tpl);
+    free(arena);
+    report_suite("C33. Large vertical scroll (>8M pt) thumb/drag/wheel & #19 compatibility");
+}
+
 static void test_accessible_roles(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -3244,6 +3372,7 @@ int main(int argc, char **argv) {
     test_translation();
     test_range_pair();
     test_row_template();
+    test_large_vertical_scroll();
     test_retained_layer();
     test_pointer_disposition();
     test_anchors(fonts, flen);

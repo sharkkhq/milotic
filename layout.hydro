@@ -2643,17 +2643,38 @@ region text
         if n.content_h <= n.box_pt.h or n.box_pt.h <= 0 or n.box_pt.w <= types.SCROLLBAR_MIN_BOX_PT then
             return false
         end
+        local track_pos: i32 = n.box_pt.y + types.SCROLLBAR_MARGIN_PT
         local track_len: i32 = i32_max(types.SCROLLBAR_MIN_BOX_PT, n.box_pt.h - (types.SCROLLBAR_MARGIN_PT << 1))
-        local spec: motion.ScrollbarSpec
-        spec.track_pos = n.box_pt.y + types.SCROLLBAR_MARGIN_PT
-        spec.track_len = track_len
-        spec.min_thumb = types.SCROLLBAR_THUMB_MIN_PT
-        spec.inverted = 0
-        spec.viewport_len = n.box_pt.h as u32
-        spec.content_len = n.content_h as u32
-        spec.pos_q8 = n.scroll_y << 8
-        spec._pad = 0
-        local thumb_y, thumb_h = motion.scrollbar_thumb(&spec)
+        local max_s: i32 = n.content_h - n.box_pt.h
+        local thumb_y: i32 = track_pos
+        local thumb_h: i32 = 0
+        if max_s <= types.SCROLL_Q8_MAX_PT and n.scroll_y <= types.SCROLL_Q8_MAX_PT then
+            local spec: motion.ScrollbarSpec
+            spec.track_pos = track_pos
+            spec.track_len = track_len
+            spec.min_thumb = types.SCROLLBAR_THUMB_MIN_PT
+            spec.inverted = 0
+            spec.viewport_len = n.box_pt.h as u32
+            spec.content_len = n.content_h as u32
+            spec.pos_q8 = n.scroll_y << 8
+            spec._pad = 0
+            local ty, th = motion.scrollbar_thumb(&spec)
+            thumb_y = ty
+            thumb_h = th
+        else
+            local th64: u64 = ((track_len as u64) * (n.box_pt.h as u64)) / (n.content_h as u64)
+            thumb_h = th64 as i32
+            if thumb_h < types.SCROLLBAR_THUMB_MIN_PT then thumb_h = types.SCROLLBAR_THUMB_MIN_PT end
+            if thumb_h > track_len then thumb_h = track_len end
+            local travel: i32 = track_len - thumb_h
+            local pos: i32 = n.scroll_y
+            if pos < 0 then pos = 0 end
+            if pos > max_s then pos = max_s end
+            if travel > 0 and max_s > 0 then
+                local off64: u64 = ((pos as u64) * (travel as u64)) / (max_s as u64)
+                thumb_y = track_pos + (off64 as i32)
+            end
+        end
         if thumb_h <= 0 then
             return false
         end
@@ -2775,10 +2796,7 @@ region text
             if sa.node_id >= 0 and (sa.node_id as u32) < tree.node_count then
                 local sn: *const types.Node = types.node_const(tree, sa.node_id)
                 local max_s: i32 = i32_max(0, sn.content_h - sn.box_pt.h)
-                local max_q8: i32 = max_s << 8
-                if sa.scroller.max_q8 ~= max_q8 or sa.scroller.pos_q8 > max_q8 then
-                    motion.scroller_set_bounds(&sa.scroller, 0, max_q8)
-                end
+                types.scroll_anim_sync_bounds(sa, sn.scroll_y, max_s)
             end
         end
     end
