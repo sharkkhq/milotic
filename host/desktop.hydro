@@ -425,7 +425,6 @@ region text
     function paint_frame(rt: *DesktopRuntime, panel: *DesktopRuntime, kctx: *kapi.MiloticKahluaCtx, ui: *capi.MiloticCtx, inspect: bool, hover: i32, tick: i32)
         local dev = &rt.inspector
         local w = rt.fb_w; local h = rt.fb_h
-        local ax: u32 = 0; local ay: u32 = 0
         local tx: u32 = 0; local ty: u32 = 0
         local tw = w; local th = h
         if inspect then
@@ -433,21 +432,20 @@ region text
             if panel ~= nil then
                 tw = panel.win.client_w; th = panel.win.client_h
                 dev.width = tw as i32; dev.height = th as i32
-            elseif dev.side < 2 then
-                if dev.height > 0 then th = pt_to_px(dev.height as u32, rt.scale_q8) else th = 0 end
-                if th >= h then th = h - 1 end
-                h -= th
-                if dev.side == 0 then ty = h else ay = th end
             else
-                if dev.width > 0 then tw = pt_to_px(dev.width as u32, rt.scale_q8) else tw = 0 end
-                if tw >= w then tw = w - 1 end
-                w -= tw
-                if dev.side == 2 then ax = tw else tx = w end
+                if dev.x > 0 then tx = pt_to_px(dev.x as u32, rt.scale_q8) end
+                if dev.y > 0 then ty = pt_to_px(dev.y as u32, rt.scale_q8) end
+                tw = 0; th = 0
+                if tx < w and ty < h and dev.width > 0 and dev.height > 0 then
+                    tw = w - tx; th = h - ty
+                    if dev.side == 2 and pt_to_px(dev.width as u32, rt.scale_q8) < tw then tw = pt_to_px(dev.width as u32, rt.scale_q8) end
+                    if dev.side == 1 and pt_to_px((dev.y + dev.height) as u32, rt.scale_q8) < h then th = pt_to_px((dev.y + dev.height) as u32, rt.scale_q8) - ty end
+                end
             end
         end
         local start: u64 = 0
         if tick >= 0 and inspect then start = ostime.clock_monotonic_ns() end
-        kapi.milotic_kahlua_paint(kctx, &rt.fb_ptr[ay * rt.fb_w + ax], w as i32, h as i32, rt.fb_w as i32)
+        kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, w as i32, h as i32, rt.fb_w as i32)
         if not inspect then return end
         local elapsed: i32 = -1
         if tick >= 0 then elapsed = elapsed_us(start, ostime.clock_monotonic_ns()) end
@@ -929,6 +927,15 @@ region text
                     rt.chrome_mode = CHROME_NATIVE_SSD
                 elseif str_eq(arg, "--inspect") then
                     inspect = true
+                elseif str_eq(arg, "--inspect-dock") then
+                    if i + 1 >= spec.argc then osvm.free(rt_mem, rt_sz as usize); return 1 end
+                    i += 1
+                    if str_eq(spec.argv[i], "top") then rt.inspector.side = 1
+                    elseif str_eq(spec.argv[i], "left") then rt.inspector.side = 2
+                    elseif str_eq(spec.argv[i], "right") then rt.inspector.side = 3
+                    elseif str_eq(spec.argv[i], "bottom") then rt.inspector.side = 0
+                    else osvm.free(rt_mem, rt_sz as usize); return 1 end
+                    inspect = true
                 elseif str_eq(arg, "--app-css") then
                     if i + 1 >= spec.argc then osvm.free(rt_mem, rt_sz as usize); return 1 end
                     i += 1
@@ -1091,8 +1098,9 @@ region text
             elseif inspect and not start_inspector(ui, dev, pinned) then
                 exit_rc = 7
             elseif ensure_fb(rt, win_w, win_h) then
-                tools.arrange(dev, win_w as i32, win_h as i32, inspect)
-                kapi.milotic_kahlua_tick(kctx, dev.app_w, dev.app_h, 1000000000)
+                tools.reserve_content(dev, &ui.tree, win_w as i32, win_h as i32, inspect)
+                kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
+                if inspect then tools.below_header(dev, &ui.tree) end
                 paint_frame(rt, nil, kctx, ui, inspect, -1, -1)
                 if (headless_ppm as u64) ~= 0 then
                     if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
@@ -1219,12 +1227,10 @@ region text
                 if vp_w_pt < 1 then vp_w_pt = 1 end
                 if vp_h_pt < 1 then vp_h_pt = 1 end
 
-                local old_x = dev.app_x; local old_y = dev.app_y
-                local old_w = dev.app_w; local old_h = dev.app_h
-                tools.arrange(dev, vp_w_pt, vp_h_pt, inspect)
-                vp_w_pt = dev.app_w; vp_h_pt = dev.app_h
-                if old_w ~= vp_w_pt or old_h ~= vp_h_pt or old_x ~= dev.app_x or old_y ~= dev.app_y then
-                    if (old_w > 0 or inspect) and (old_w ~= vp_w_pt or old_h ~= vp_h_pt) then
+                local old_w = dev.window_w; local old_h = dev.window_h
+                local changed = tools.reserve_content(dev, &ui.tree, vp_w_pt, vp_h_pt, inspect)
+                if changed or old_w ~= vp_w_pt or old_h ~= vp_h_pt then
+                    if changed or (old_w > 0 and (old_w ~= vp_w_pt or old_h ~= vp_h_pt)) then
                         kapi.milotic_kahlua_notify_resize(kctx, vp_w_pt, vp_h_pt)
                     end
                     dev.revealed = 0
@@ -1236,13 +1242,14 @@ region text
                 local tick_start_ns: u64 = 0
                 if profile then tick_start_ns = ostime.clock_monotonic_ns() end
                 local tflags: u32 = kapi.milotic_kahlua_tick(kctx, vp_w_pt, vp_h_pt, now_ns)
+                if inspect then tools.below_header(dev, &ui.tree) end
                 if refresh_hover then
                     refresh_hover = false
                     if pointer_inside and capi.milotic_has_pointer_capture(ui) == 0 then
                         if inspect and tools.contains(dev, rt.last_x_pt, rt.last_y_pt) then
                             capi.milotic_pointer_leave(ui)
                         else
-                            milotic.refresh_hover(&ui.tree, rt.last_x_pt - dev.app_x, rt.last_y_pt - dev.app_y)
+                            milotic.refresh_hover(&ui.tree, rt.last_x_pt, rt.last_y_pt)
                         end
                         drain_ui_and_kahlua(rt, kctx, ui, now_ns)
                         tflags |= kapi.milotic_kahlua_tick(kctx, vp_w_pt, vp_h_pt, now_ns)
@@ -1258,7 +1265,7 @@ region text
                     if ensure_fb(rt, fb_w, fb_h) then
                         local hover: i32 = -1
                         if profile and pointer_inside and not dev.dragging and not tools.contains(dev, rt.last_x_pt, rt.last_y_pt) then
-                            hover = capi.milotic_inspect_pick(ui, rt.last_x_pt - dev.app_x, rt.last_y_pt - dev.app_y)
+                            hover = capi.milotic_inspect_pick(ui, rt.last_x_pt, rt.last_y_pt)
                         end
                         paint_frame(rt, panel, kctx, ui, profile, hover, tick_us)
                         local surf: wabi.Surface = {
@@ -1360,7 +1367,7 @@ region text
                             continue
                         end
                     end
-                    capi.milotic_pointer_move(ui, x_pt - dev.app_x, y_pt - dev.app_y)
+                    capi.milotic_pointer_move(ui, x_pt, y_pt)
                 elseif iev.kind == wabi.EV_POINTER_LEAVE then
                     pointer_inside = false
                     dev.preview = 0
@@ -1409,7 +1416,7 @@ region text
                                     dev.held |= bit
                                     if mbtn == 1 then
                                         if not tools.contains(dev, x_pt, y_pt) then
-                                            dev.selected = mtypes.node_handle(&ui.tree, capi.milotic_inspect_pick(ui, x_pt - dev.app_x, y_pt - dev.app_y))
+                                            dev.selected = mtypes.node_handle(&ui.tree, capi.milotic_inspect_pick(ui, x_pt, y_pt))
                                             dev.picking = false
                                         elseif tools.press(ui, dev, x_pt - dev.x, y_pt - dev.y) then
                                             inspect = false
@@ -1426,7 +1433,7 @@ region text
                                 capi.milotic_set_backdrop(ui, 0)
                             end
                         end
-                        capi.milotic_pointer_button(ui, x_pt - dev.app_x, y_pt - dev.app_y, mbtn, is_down)
+                        capi.milotic_pointer_button(ui, x_pt, y_pt, mbtn, is_down)
                         drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
                     end
                 elseif iev.kind == wabi.EV_POINTER_AXIS then
@@ -1434,7 +1441,7 @@ region text
                         tools.scroll(dev, rt.last_x_pt - dev.x, rt.last_y_pt - dev.y, iev.a)
                         rt.need_present = 1
                     else
-                        capi.milotic_scroll(ui, rt.last_x_pt - dev.app_x, rt.last_y_pt - dev.app_y, iev.b, iev.a)
+                        capi.milotic_scroll(ui, rt.last_x_pt, rt.last_y_pt, iev.b, iev.a)
                     end
                 elseif iev.kind == wabi.EV_KEY then
                     local hid: u32 = oswin.evdev_to_hid(iev.a)

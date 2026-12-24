@@ -27,10 +27,9 @@ export struct State
     y: i32
     width: i32
     height: i32
-    app_x: i32
-    app_y: i32
-    app_w: i32
-    app_h: i32
+    chrome: i32
+    window_w: i32
+    window_h: i32
     picking: bool
     held: u32
 end
@@ -56,27 +55,56 @@ const MUTED: u32 = 0xFFA8B6CB
 
 region text
     // Bottom, top, left, right. Split in logical units; the host rounds the shared edge once.
-    export function arrange(s: *State, w: i32, h: i32, enabled: bool)
-        s.app_x = 0; s.app_y = 0; s.app_w = w; s.app_h = h
+    function arrange(s: *State, w: i32, h: i32, enabled: bool)
+        s.window_w = w; s.window_h = h
         s.x = 0; s.y = 0
         if not enabled or s.detached then return end
         s.width = w; s.height = h
         if s.side < 2 then
             s.height = h * 2 / 5
-            s.app_h -= s.height
-            if s.side == 0 then s.y = s.app_h else s.app_y = s.height end
+            if s.side == 0 then s.y = h - s.height end
         else
             s.width = w * 2 / 5
-            s.app_w -= s.width
-            if s.side == 2 then s.app_x = s.width else s.x = s.app_w end
+            if s.side == 3 then s.x = w - s.width end
         end
     end
 
+    export function reserve_content(s: *State, tree: *t.Tree, w: i32, h: i32, enabled: bool): bool
+        arrange(s, w, h, enabled)
+        local dx: i32 = 0; local dy: i32 = 0
+        if enabled and not s.detached then
+            if s.side < 2 then dy = s.height else dx = s.width end
+        end
+        if s.side == 3 then dx = -dx end
+        if s.side == 0 then dy = -dy end
+        if tree.content_inset_x == dx and tree.content_inset_y == dy then return false end
+        tree.content_inset_x = dx; tree.content_inset_y = dy
+        tree.need_relayout = 1
+        return true
+    end
+
+    export function below_header(s: *State, tree: *const t.Tree)
+        if s.detached then return end
+        s.chrome = 0
+        if tree.header_id < 0 then return end
+        local n = t.node_const(tree, tree.header_id)
+        if n.parent ~= tree.root or not milotic.is_node_visible_chain(tree, tree.header_id) then return end
+        s.chrome = n.box_pt.y + n.box_pt.h
+        if s.side == 0 then
+            if s.chrome > s.y then s.height -= s.chrome - s.y; s.y = s.chrome end
+        else
+            s.y = s.chrome
+            if s.side >= 2 then s.height -= s.chrome end
+        end
+        if s.height > tree.viewport_h - s.y then s.height = tree.viewport_h - s.y end
+        if s.height < 0 then s.height = 0 end
+    end
+
     export function drop_side(s: *const State, x: i32, y: i32): i32
-        local w = s.app_w
-        local h = s.app_h
-        if s.side < 2 then h += s.height else w += s.width end
+        local w = s.window_w; local h = s.window_h
         if x < 0 or y < 0 or x >= w or y >= h then return -1 end
+        h -= s.chrome; y -= s.chrome
+        if y < 0 then return 1 end
         local dx = x; local dy = y
         if w - x < dx then dx = w - x end
         if h - y < dy then dy = h - y end
@@ -370,14 +398,15 @@ region text
 
     export function drag_hint(ui: *api.MiloticCtx, s: *State, x: i32, y: i32)
         local side = drop_side(s, x, y)
-        local w = s.app_w; local h = s.app_h
-        if s.side < 2 then h += s.height else w += s.width end
+        local w = s.window_w; local h = s.window_h
         if side < 0 then
             if not s.can_detach then return end
-            rect(ui, w / 4, h / 4, w / 2, h / 2, 0x554CA6FF)
+            h -= s.chrome
+            rect(ui, w / 4, s.chrome + h / 4, w / 2, h / 2, 0x554CA6FF)
         else
             local hint: State = { side = side, ..0 }
             arrange(&hint, w, h, true)
+            below_header(&hint, &ui.tree)
             rect(ui, hint.x, hint.y, hint.width, hint.height, 0x554CA6FF)
         end
     end

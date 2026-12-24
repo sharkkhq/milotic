@@ -1698,6 +1698,13 @@ region text
         local ix: i32 = n.box_pt.x + st.padding.left + st.border_w.left
         local iw: i32 = i32_max(0, n.box_pt.w - st.padding.left - st.padding.right - st.border_w.left - st.border_w.right)
 
+        local inset: i32 = 0
+        local full_x = ix; local full_w = iw
+        if node_id == tree.root then
+            inset = tree.content_inset_x
+            ix += i32_max(0, inset)
+            iw = i32_max(0, iw - i32_max(inset, -inset))
+        end
         if n.tag == types.Tag.HeaderBar then
             assign_w_header_bar(tree, node_id, ix, iw)
         elseif n.tag == types.Tag.SplitPane then
@@ -1774,6 +1781,13 @@ region text
             assign_w_grid(tree, node_id, ix, iw)
         else
             assign_w_flex(tree, node_id, ix, iw)
+        end
+        // Restore the chrome before descending into its slots, not after layout.
+        if inset ~= 0 and tree.header_id >= 0 then
+            local header = types.node_const(tree, tree.header_id)
+            if header.parent == node_id and header.style.display ~= types.DISPLAY_NONE and (header.widget_flags & types.WFLAG_HIDDEN) == 0 then
+                assign_x_w(tree, tree.header_id, full_x, full_w)
+            end
         end
     end
 
@@ -2555,6 +2569,12 @@ region text
         local iw: i32 = i32_max(0, n.box_pt.w - st.padding.left - st.padding.right - st.border_w.left - st.border_w.right)
         local ih: i32 = i32_max(0, n.box_pt.h - st.padding.top - st.padding.bottom - st.border_w.top - st.border_w.bottom)
 
+        local inset: i32 = 0
+        if node_id == tree.root then
+            inset = tree.content_inset_y
+            iy += i32_max(0, inset)
+            ih = i32_max(0, ih - i32_max(inset, -inset))
+        end
         if n.tag == types.Tag.HeaderBar then
             arrange_h_header_bar(tree, node_id, iy, ih)
         elseif n.tag == types.Tag.SplitPane then
@@ -2625,6 +2645,12 @@ region text
             arrange_h_grid(tree, node_id, iy, ih)
         else
             arrange_h_flex(tree, node_id, iy, iw, ih)
+        end
+        if inset > 0 and tree.header_id >= 0 then
+            local header = types.node_const(tree, tree.header_id)
+            if header.parent == node_id and header.style.display ~= types.DISPLAY_NONE and (header.widget_flags & types.WFLAG_HIDDEN) == 0 then
+                assign_y_h(tree, tree.header_id, header.box_pt.y - inset, header.box_pt.h)
+            end
         end
     end
 

@@ -10,7 +10,7 @@ static FILE *frame(const char *path, int *width, int *height) {
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 5);
+    assert(argc == 8);
     int w, h, iw, ih;
     FILE *base = frame(argv[1], &w, &h);
     FILE *inspected = frame(argv[2], &iw, &ih);
@@ -33,8 +33,26 @@ int main(int argc, char **argv) {
     assert(outline > w / 2 && dock > w * h / 8);
     fclose(base);
     fclose(inspected);
+    for (int side = 3; side < argc; side++) {
+        if (side == 4) continue;
+        base = frame(argv[1], &w, &h);
+        FILE *view = frame(argv[side], &iw, &ih);
+        assert(iw == w && ih == h);
+        int changed = 0;
+        for (int y = 0; y <= 36; y++) {
+            for (int x = 0; x < w; x++) {
+                unsigned char a[3], b[3];
+                assert(fread(a, 1, 3, base) == 3 && fread(b, 1, 3, view) == 3);
+                if (y < 36) assert(!memcmp(a, b, 3));
+                else if (memcmp(a, b, 3)) changed++;
+            }
+        }
+        assert(changed == (side == 3 ? 0 : side == 5 ? w : w * 2 / 5));
+        fclose(view);
+        fclose(base);
+    }
 
-    /* The app must reflow exactly as in a shorter window, not be covered by tools. */
+    /* Only the gradient span and bottom corner mask differ from a shorter window. */
     FILE *docked = frame(argv[3], &iw, &ih);
     FILE *app = frame(argv[4], &w, &h);
     assert(iw == w && ih > h);
@@ -43,9 +61,10 @@ int main(int argc, char **argv) {
             unsigned char a[3], b[3];
             assert(fread(a, 1, 3, docked) == 3);
             if (y < h) {
-                assert(fread(b, 1, 3, app) == 3 && !memcmp(a, b, 3));
-            } else if (y == h || y == ih - 1) {
-                assert(a[0] < a[1] && a[1] < a[2] && a[2] < 100);
+                assert(fread(b, 1, 3, app) == 3);
+                if (y < h - 10 || (x >= 10 && x < w - 10)) {
+                    for (int c = 0; c < 3; c++) assert(a[c] - b[c] >= -4 && a[c] - b[c] <= 4);
+                }
             }
         }
     }

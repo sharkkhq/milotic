@@ -1687,6 +1687,9 @@ export struct Tree
     scale_q16:       u32
     viewport_w:      i32
     viewport_h:      i32
+    // Host-reserved content strips: positive at start, negative at end.
+    content_inset_x: i32
+    content_inset_y: i32
     backdrop:        u32
     maximized:       u32
     chrome_hover:        u8
@@ -2042,6 +2045,8 @@ region text
         tree.scale_q16 = math.SCALE_ONE as u32
         tree.viewport_w = 0
         tree.viewport_h = 0
+        tree.content_inset_x = 0
+        tree.content_inset_y = 0
         tree.backdrop = 0
         tree.maximized = 0
         tree.chrome_hover = CHROME_NONE
