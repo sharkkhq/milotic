@@ -86,7 +86,7 @@ For changing host scenes, use `milotic_paint_layer` after tick, keep the straigh
 
 ## Inspect a running document
 
-After tick, call `milotic_inspect` and walk `root`, `first_child` and `next_sibling` via `milotic_inspect_node`. `milotic_inspect_pick` uses logical points without delivering input. Use `milotic_inspect_binding` for signal names; never log raw entry values by default. Copy borrowed strings before mutation. Enumerate only on demand, not in a release frame loop.
+After tick, call `milotic_inspect` and walk `root`, `first_child` and `next_sibling` via `milotic_inspect_node`. `milotic_inspect_pick` uses logical points without delivering input. Use `milotic_inspect_binding` for signal names; never log raw entry values by default. Copy borrowed strings before mutation. Enumerate only on demand, not in a release frame loop. `milotic_inspect_fonts` reports GLYF coverage cache pressure and outline vs MTSDF raster counts. After `milotic_load_fonts_glyf`, attach an optional borrowed secondary pack with `milotic_set_font_fallback`; keep both buffers alive and tick again before paint.
 
 ## Embed and verify
 

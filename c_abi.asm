@@ -58,6 +58,8 @@ alias milotic_try_set_node_sweep  = capi.milotic_try_set_node_sweep
 alias milotic_try_set_node_badge  = capi.milotic_try_set_node_badge
 alias milotic_set_node_sweep      = capi.milotic_set_node_sweep
 alias milotic_set_node_badge      = capi.milotic_set_node_badge
+alias milotic_set_font_fallback   = capi.milotic_set_font_fallback
+alias milotic_inspect_fonts       = capi.milotic_inspect_fonts
 alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
 alias milotic_load_icons_vpk      = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
@@ -186,6 +188,8 @@ export milotic_try_set_node_sweep, function
 export milotic_try_set_node_badge, function
 export milotic_set_node_sweep, function
 export milotic_set_node_badge, function
+export milotic_set_font_fallback, function
+export milotic_inspect_fonts, function
 export milotic_load_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function

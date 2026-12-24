@@ -77,6 +77,18 @@ make test-desktop
 
 `--chrome portable` pins Pantheon client-side controls and embeds `assets/fonts.glyf` unless `--fonts` overrides it. The runtime `--portable-chrome` switch changes only the controls. `auto` retains platform conventions. Match viewport, scale, theme and assets for comparable renders; the OS still controls the outer surface. Add `--icons assets/core_icons.vpk` for the optional GPL-3.0 VEX pack (see `assets/ICONS_COPYING`); otherwise the MIT procedural icons remain available. See `assets/FONTS_LICENSE.txt` for font redistribution.
 
+### Inspect a running UI
+
+```sh
+make desktop-app
+build/milotic_studio --inspect
+build/milotic_studio --inspect-id lbl-count --headless-png build/count.png
+```
+
+Move the pointer to highlight the hit target, or pin a document ID. The overlay shows logical size, requested face and ppem, matching rule count, first bound signal, node and string usage, queued events and GLYF cache counters. It never prints input values. Inspection forces full painting on presented frames; counters are sampled before the panel and include earlier panel draws. Disable it for timings. Studio embeds the font pack; for a fontless package pass `--fonts assets/fonts.glyf`. A headless inspection without fonts or with an unknown ID exits with status 7.
+
+Native hosts can use the read-only `milotic_inspect*` calls in `include/milotic.h` without an overlay. `milotic_set_font_fallback` attaches one borrowed secondary GLYF pack after loading the primary. The bundled faces use outlines; GLYF can use MTSDF for grayscale display text at 28 ppem and above when the selected face contains those data. Check actual raster counts with `milotic_inspect_fonts`.
+
 Minimal C host loop:
 
 ```c

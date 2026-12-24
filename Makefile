@@ -243,7 +243,7 @@ test: $(LIB_A) $(LIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c $(LIB_A) -o $(BUILD_DIR)/c_api_test_static
 	$(abspath $(BUILD_DIR))/c_api_test_static
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -o $(BUILD_DIR)/c_api_test_shared
-	$(abspath $(BUILD_DIR))/c_api_test_shared
+	$(abspath $(BUILD_DIR))/c_api_test_shared assets/fonts.glyf assets/core_icons.vpk
 
 test-kahlua: $(KLIB_A) $(KLIB_SO)
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_kahlua_test.c $(KLIB_A) -o $(BUILD_DIR)/c_kahlua_test_static
@@ -318,7 +318,12 @@ desktop-app-all: $(ASM_OBJS) $(KAHLUA_ASM_OBJS) $(HOST_ASM_OBJS) $(GEN_DIR)/sdk_
 test-desktop: desktop-app-all
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_csd.ppm --headless-png $(BUILD_DIR)/studio_x64_csd.png --macos-csd --light
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --headless-ppm $(BUILD_DIR)/studio_x64_ssd.ppm --native-chrome --dark
-	@if command -v qemu-aarch64 >/dev/null 2>&1; then \
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_x64.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --headless-ppm $(BUILD_DIR)/portable_x64.ppm
+	@! cmp -s $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/portable_x64.ppm
+	@set -e; if command -v qemu-aarch64 >/dev/null 2>&1; then \
+		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --portable-chrome --inspect-id lbl-count --headless-ppm $(BUILD_DIR)/inspect_a64.ppm; \
+		cmp $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/inspect_a64.ppm; \
 		qemu-aarch64 $(abspath $(BUILD_DIR))/milotic_studio_aapcs64 --headless-ppm $(BUILD_DIR)/studio_a64_csd.ppm --headless-png $(BUILD_DIR)/studio_a64_csd.png --macos-csd --light; \
 		cmp $(BUILD_DIR)/studio_x64_csd.ppm $(BUILD_DIR)/studio_a64_csd.ppm; \
 		cmp $(BUILD_DIR)/studio_x64_csd.png $(BUILD_DIR)/studio_a64_csd.png; \

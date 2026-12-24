@@ -189,6 +189,12 @@ export struct Inspection
     fonts_loaded: u32
 end
 
+export struct FontStats
+    cache: font.Stats
+    capacity: u32
+    fallback_faces: u32
+end
+
 export struct NodeInspection
     handle: u64
     classes: *const u8
@@ -556,6 +562,23 @@ region text
         ctx.tree.need_relayout = 1
         ctx.tree.dirty_full = 1
         return types.OK
+    end
+
+    export function milotic_set_font_fallback(ctx: *MiloticCtx, data: *const u8, len: u64): u32
+        if ctx == nil or ctx.fonts_loaded == 0 then return types.ERR_INVALID_ARG end
+        local rc = font.set_fallback(&ctx.fonts, data, len)
+        if rc ~= 0 then return rc as u32 end
+        ctx.tree.need_relayout = 1
+        ctx.tree.dirty_full = 1
+        return types.OK
+    end
+
+    export function milotic_inspect_fonts(ctx: *const MiloticCtx, result: *FontStats): u32
+        if ctx == nil or result == nil or ctx.fonts_loaded == 0 then return 0 end
+        font.stats(&ctx.fonts, &result.cache)
+        result.capacity = ctx.fonts.arena_cap
+        result.fallback_faces = ctx.fonts.fb_num_faces
+        return 1
     end
 
     export function milotic_load_icons_vpk(ctx: *MiloticCtx, data: *const u8, len: u64): u32

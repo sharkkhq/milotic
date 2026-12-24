@@ -51,6 +51,8 @@ alias milotic_get_host_policy          = capi.milotic_get_host_policy
 alias milotic_set_window_controls      = capi.milotic_set_window_controls
 alias milotic_set_header_scheme        = capi.milotic_set_header_scheme
 alias milotic_set_node_stripes         = capi.milotic_set_node_stripes
+alias milotic_set_font_fallback   = capi.milotic_set_font_fallback
+alias milotic_inspect_fonts       = capi.milotic_inspect_fonts
 alias milotic_load_fonts_glyf          = capi.milotic_load_fonts_glyf
 alias milotic_load_icons_vpk           = capi.milotic_load_icons_vpk
 alias milotic_set_media_slots          = capi.milotic_set_media_slots
@@ -180,6 +182,8 @@ export milotic_get_host_policy, function
 export milotic_set_window_controls, function
 export milotic_set_header_scheme, function
 export milotic_set_node_stripes, function
+export milotic_set_font_fallback, function
+export milotic_inspect_fonts, function
 export milotic_load_fonts_glyf, function
 export milotic_load_icons_vpk, function
 export milotic_set_media_slots, function

@@ -361,7 +361,13 @@ static void test_host_policy_and_painting(const unsigned char *fonts, size_t fon
     CHECK(milotic_load_uiml(ctx, SAMPLE_UIML, 0, NULL) == MILOTIC_OK, "load uiml");
 
     if (fonts && fonts_len > 0) {
+        milotic_font_stats_t stats;
+        CHECK(!milotic_inspect_fonts(ctx, &stats) && milotic_set_font_fallback(ctx, fonts, fonts_len), "fallback needs primary");
         CHECK(milotic_load_fonts_glyf(ctx, fonts, fonts_len) == MILOTIC_OK, "load GLYF fonts");
+        CHECK(!milotic_set_font_fallback(ctx, fonts, fonts_len), "attach fallback");
+        CHECK(milotic_set_font_fallback(ctx, fonts, fonts_len - 1), "reject truncated fallback");
+        CHECK(milotic_inspect_fonts(ctx, &stats) && stats.fallback_faces && stats.capacity, "failed replacement retains fallback");
+        CHECK(!milotic_set_font_fallback(ctx, NULL, 0) && milotic_inspect_fonts(ctx, &stats) && !stats.fallback_faces, "detach fallback");
     }
     if (icons && icons_len > 0) {
         CHECK(milotic_load_icons_vpk(ctx, icons, icons_len) == MILOTIC_OK, "load VPK2 icons");
@@ -431,6 +437,11 @@ static void test_host_policy_and_painting(const unsigned char *fonts, size_t fon
 
     uint32_t painted = milotic_paint(ctx, fb, 640, 400, 640);
     CHECK(painted >= 1, "milotic_paint painted frame");
+    if (fonts) {
+        milotic_font_stats_t stats;
+        CHECK(milotic_inspect_fonts(ctx, &stats) && stats.misses && (stats.outlines || stats.mtsdf) &&
+              stats.used <= stats.capacity, "GLYF raster and cache counters after paint");
+    }
     CHECK(fb[0] == 0x00000000u, "corner (0,0) alpha-masked to 0");
     CHECK((fb[200 * 640 + 320] >> 24) == 0xFFu, "center pixel opaque");
 
@@ -3415,6 +3426,12 @@ int main(int argc, char **argv) {
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
     unsigned char *icons = (argc > 2) ? read_file_opt(argv[2], &ilen) : NULL;
 
+    if ((argc > 1 && !fonts) || (argc > 2 && !icons)) {
+        fprintf(stderr, "Unable to read requested GLYF or VPK fixture\n");
+        free(fonts);
+        free(icons);
+        return 1;
+    }
     test_lifecycle_and_diagnostics();
     test_host_policy_and_painting(fonts, flen, icons, ilen);
     test_interactions_dynamic_and_multi_instance();

@@ -20,6 +20,9 @@ import "std/image/types.asm" as it
 import "std/image/png.asm" as imgpng
 import "./os_bridge.asm" as osbridge
 import "../types.hydro" as mtypes
+import "../font_glyf.asm" as font
+import "../ui_surface.asm" as surface
+import "../render_sink.hydro" as sink
 import "../c_api.hydro" as capi
 import "../kahlua/c_kahlua_api.hydro" as kapi
 
@@ -671,6 +674,89 @@ region text
         return kapi.milotic_kahlua_eval(kctx, ptr, len, 0)
     end
 
+    function hud_text(ui: *capi.MiloticCtx, dp: *font.DrawParams, label: *const u8)
+        local len: u64 = 0
+        while label[len] ~= 0 do len += 1 end
+        dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, label, len)
+    end
+
+    function hud_number(ui: *capi.MiloticCtx, dp: *font.DrawParams, label: *const u8, value: i32)
+        hud_text(ui, dp, label)
+        local digits: [12]u8
+        local len = mtypes.format_i32(&digits[0], value)
+        dp.x_q6 = sink.draw_text(&ui.paint_ctx, dp, &digits[0], len)
+    end
+
+    // Draw after the application. Never insert inspector nodes into its layout or event path.
+    function inspect_frame(rt: *DesktopRuntime, ui: *capi.MiloticCtx, pinned: *const u8)
+        local doc: capi.Inspection
+        capi.milotic_inspect(ui, &doc)
+        local id: i32 = -1
+        if pinned ~= nil then
+            id = capi.milotic_find(ui, pinned, 0)
+        else
+            id = capi.milotic_inspect_pick(ui, rt.last_x_pt, rt.last_y_pt)
+        end
+        local node: capi.NodeInspection
+        if capi.milotic_inspect_node(ui, id, &node) == 0 then return end
+        local highlight: surface.RoundedBoxSpec = {
+            x = node.pixels.x, y = node.pixels.y, width = node.pixels.w, height = node.pixels.h,
+            border_color = 0xFF46DCCB, fill_top = 0x143BCFD0, fill_bottom = 0x143BCFD0, ..0,
+        }
+        sink.draw_bordered_box(&ui.paint_ctx, &highlight)
+        local stats: capi.FontStats
+        if capi.milotic_inspect_fonts(ui, &stats) == 0 then return end
+        local line = pt_to_px(18, rt.scale_q8) as i32
+        local pad = pt_to_px(8, rt.scale_q8) as i32
+        local height = line * 4 + pad * 2
+        local top = (rt.fb_h as i32) - height
+        if top < 0 or (node.pixels.y + node.pixels.h > top and node.pixels.y >= height) then top = 0 end
+        local panel: surface.RoundedBoxSpec = {
+            x = 0, y = top, width = rt.fb_w as i32, height = height,
+            fill_top = 0xFF142333, fill_bottom = 0xFF142333, ..0,
+        }
+        sink.draw_bordered_box(&ui.paint_ctx, &panel)
+        local dp: font.DrawParams = {
+            face = 0, ppem_q6 = pt_to_px(13, rt.scale_q8) * 64,
+            x_q6 = pad * 64, base_y = top + pad + (line * 3) / 4, fg_argb = 0xFF70EADD, ..0,
+        }
+        hud_number(ui, &dp, "MILOTIC   node ", id)
+        local len: u32 = 0
+        local name = capi.milotic_get_id(ui, id, &len)
+        if len > 0 then
+            hud_text(ui, &dp, "   #")
+            dp.x_q6 = sink.draw_text(&ui.paint_ctx, &dp, name, len as u64)
+        end
+        if node.classes_len > 0 then
+            hud_text(ui, &dp, "   classes: ")
+            dp.x_q6 = sink.draw_text(&ui.paint_ctx, &dp, node.classes, node.classes_len as u64)
+        end
+        dp.fg_argb = 0xFFF2F6FC
+        dp.base_y += line; dp.x_q6 = pad * 64
+        hud_number(ui, &dp, "Bounds  ", node.points.w)
+        hud_number(ui, &dp, " x ", node.points.h)
+        hud_number(ui, &dp, " pt     face ", node.face as i32)
+        hud_number(ui, &dp, "     ppem ", ((node.ppem_q6 + 32) >> 6) as i32)
+        hud_number(ui, &dp, "     CSS matches ", capi.milotic_inspect_rules(ui, id, nil, 0) as i32)
+        local signal = capi.milotic_inspect_binding(ui, id, 0, &len)
+        if len > 0 then
+            hud_text(ui, &dp, "     signal: ")
+            dp.x_q6 = sink.draw_text(&ui.paint_ctx, &dp, signal, len as u64)
+        end
+        dp.base_y += line; dp.x_q6 = pad * 64
+        hud_number(ui, &dp, "Nodes  ", doc.live as i32)
+        hud_number(ui, &dp, " / ", doc.capacity as i32)
+        hud_number(ui, &dp, "     string bytes  ", doc.strings_used as i32)
+        hud_number(ui, &dp, " / ", doc.strings_cap as i32)
+        hud_number(ui, &dp, "     queued  ", doc.pending as i32)
+        dp.base_y += line; dp.x_q6 = pad * 64
+        hud_number(ui, &dp, "GLYF   hits  ", stats.cache.hits as i32)
+        hud_number(ui, &dp, "     misses  ", stats.cache.misses as i32)
+        hud_number(ui, &dp, "     outlines  ", stats.cache.outline_rasts as i32)
+        hud_number(ui, &dp, "     MTSDF  ", stats.cache.msdf_rasts as i32)
+        hud_number(ui, &dp, "     resets  ", stats.cache.resets as i32)
+    end
+
     // ---- Main Cross-Platform Desktop App Entry Point ----
 
     export function desktop_run(spec: *const DesktopAppSpec): i64
@@ -697,6 +783,9 @@ region text
         local cli_fonts_path: *const u8 = 0 as *const u8
         local cli_icons_path: *const u8 = 0 as *const u8
         local no_jit: u32 = 0
+        local inspect: bool = false
+        local pointer_inside: bool = false
+        local pinned: *const u8 = nil
 
         // 2. Parse optional CLI overrides (works identically on Linux/macOS)
         if spec.argc > 1 and (spec.argv as u64) ~= 0 then
@@ -705,6 +794,13 @@ region text
                 local arg: *const u8 = spec.argv[i]
                 if str_eq(arg, "--native-chrome") or str_eq(arg, "--ssd") then
                     rt.chrome_mode = CHROME_NATIVE_SSD
+                elseif str_eq(arg, "--inspect") then
+                    inspect = true
+                elseif str_eq(arg, "--inspect-id") then
+                    if i + 1 >= spec.argc then osvm.free(rt_mem, rt_sz as usize); return 1 end
+                    i += 1
+                    pinned = spec.argv[i]
+                    inspect = true
                 elseif str_eq(arg, "--no-jit") then
                     no_jit = 1
                 elseif str_eq(arg, "--csd") then
@@ -842,9 +938,12 @@ region text
             local exit_rc: i64 = 0
             if kapi.milotic_kahlua_pump(kctx) ~= 0 then
                 exit_rc = 6
+            elseif inspect and (ui.fonts_loaded == 0 or (pinned ~= nil and capi.milotic_find(ui, pinned, 0) < 0)) then
+                exit_rc = 7
             elseif ensure_fb(rt, win_w, win_h) then
                 kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
                 kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, win_w as i32, win_h as i32, win_w as i32)
+                if inspect then inspect_frame(rt, ui, pinned) end
                 if (headless_ppm as u64) ~= 0 then
                     if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
                         exit_rc = 6
@@ -961,7 +1060,9 @@ region text
 
                 if (tflags & capi.FRAME_REDRAW) ~= 0 or rt.need_present ~= 0 then
                     if ensure_fb(rt, fb_w, fb_h) then
+                        if inspect then ui.tree.dirty_full = 1 end
                         kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, fb_w as i32, fb_h as i32, fb_w as i32)
+                        if inspect and (pointer_inside or pinned ~= nil) then inspect_frame(rt, ui, pinned) end
                         local surf: wabi.Surface = {
                             pixels = rt.fb_ptr as u64,
                             width = fb_w,
@@ -1051,8 +1152,12 @@ region text
                     end
                     rt.last_x_pt = x_pt
                     rt.last_y_pt = y_pt
+                    pointer_inside = true
+                    if inspect and pinned == nil then rt.need_present = 1 end
                     capi.milotic_pointer_move(ui, x_pt, y_pt)
                 elseif iev.kind == wabi.EV_POINTER_LEAVE then
+                    pointer_inside = false
+                    if inspect and pinned == nil then rt.need_present = 1 end
                     capi.milotic_pointer_leave(ui)
                 elseif iev.kind == wabi.EV_POINTER_BUTTON then
                     local x_pt: i32 = iev.a

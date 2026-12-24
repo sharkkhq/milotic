@@ -640,6 +640,16 @@ MILOTIC_ABI uint32_t milotic_try_set_node_badge(milotic_ctx_t *ctx, int32_t node
 MILOTIC_ABI void     milotic_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
 MILOTIC_ABI void     milotic_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);
+/* Attach a borrowed GLYF pack after loading the primary. NULL, 0 detaches it.
+ * Loading another primary also detaches the fallback. Invalid packs leave it intact. */
+MILOTIC_ABI uint32_t milotic_set_font_fallback(milotic_ctx_t *ctx, const void *data, size_t len);
+typedef struct milotic_font_stats {
+    uint32_t hits, misses, outlines, mtsdf, resets;
+    uint32_t used, capacity; /* coverage arena bytes */
+    uint32_t fallback_faces;
+} milotic_font_stats_t;
+/* Returns zero without a loaded GLYF service. Counters wrap at 32 bits. */
+MILOTIC_ABI uint32_t milotic_inspect_fonts(const milotic_ctx_t *ctx, milotic_font_stats_t *out);
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
 MILOTIC_ABI void     milotic_set_atlases(milotic_ctx_t *ctx, const milotic_atlas_slot_t *atlases, uint32_t count);

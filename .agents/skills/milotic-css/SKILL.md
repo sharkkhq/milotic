@@ -37,6 +37,8 @@ For a decorative overlay use `pointer-events: none` (the entire subtree is skipp
 
 ## Trace a missing style
 
+Run Studio with `--inspect` to hover or `--inspect-id save` to pin the target. Check size, face, ppem and match count. Use `milotic_inspect_rules` after tick for compiled rule indices in cascade order, not source line numbers. Disable inspection before benchmarking.
+
 IDs and classes match exact case-sensitive names. Compound class selectors have no fixed class count; `MILOTIC_ERR_CSS_NAMES` means the shared selector name pool is full (increase `max_rules`). Check the class and ancestor chain, current state, then specificity and source order. Compare ID counts first, then classes and states, then tags; later ties win. Remove `hidden` to reveal a node; it overrides even an explicit `display` rule.
 
 Consult `docs/uiml-and-css.md` sections 4-5, then `css.hydro` (`parse_compound`, `lookup_prop`, `resolve_node`) for current support. For geometry, inspect `layout.hydro` and read `milotic_get_node_rect` after a tick. Exercise actual app CSS in light and dark modes and at narrow widths. For resolver changes, compare `make bench BENCH_ONLY=style` before and after: `style` updates eight switch branches; `style-full` also changes backdrop. Check ancestor matches, inherited properties and repaint bounds after geometry changes. Keep shared, tag and ID candidates in cascade order. For engine changes add a focused case in `tests/c_api_test.c` and run `make test`.
