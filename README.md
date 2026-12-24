@@ -87,7 +87,9 @@ build/milotic_studio --inspect-id lbl-count --headless-png build/count.png
 
 `--app-css PATH` replaces the packaged app stylesheet, keeping the packaged base. Save your edits and press **F5** to reload without resetting the document, scripts or focus. There is no file polling. Bad edits print diagnostics to stderr and leave the last good styles active. An initial load failure exits with status 8. Without `--app-css`, F5 remains an app key. These CLI options require a launcher that forwards arguments (Linux and macOS; `host/app_spine.asm` currently passes none on Windows).
 
-Press **F12** to toggle the inspector in a font-enabled desktop app. Hover to preview, click a document row to pin it, or use **Pick** to select a widget without activating it. **Pick** again clears a pin; **Cancel** returns to hover. Move the dock with **Top** / **Bottom**. Scroll the tree and the details pane independently.
+Press **F12** to toggle the inspector in a font-enabled desktop app. Hover to preview, click a document row to pin it, or use **Pick** to select a widget without activating it. **Pick** again clears a pin; **Cancel** returns to hover. Drag the **Drag** grip or empty toolbar to any window edge. The inspector spans that edge and the application reflows into the remaining space. Narrow docks stack the tree above the details pane. Scroll the two panes independently.
+
+On Linux, click **Detach** or drop the grip in the center to open a separate inspector window. **Dock** restores the previous edge. Closing the inspector leaves the application running. On macOS and Windows, **Side** cycles edges instead: the underlying window pumps do not yet route input separately for two windows.
 
 - **Styles** shows computed colors, opacity, typography, the first signal binding and matching selectors in descending cascade order. Compiled rule numbers aren't source lines. Read selectors from the target outward: `<` means parent, `<<` means ancestor. Edit the external CSS and use F5 to see changes.
 - **Layout** shows logical position, size, display mode and box edges in top/right/bottom/left order. Hidden nodes remain inspectable without highlighting stale bounds.

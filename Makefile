@@ -326,7 +326,9 @@ test-desktop: desktop-app-all
 	@! cmp -s $(BUILD_DIR)/inspect_x64.ppm $(BUILD_DIR)/portable_x64.ppm
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --inspect-id hb --light --headless-ppm $(BUILD_DIR)/inspect_header.ppm
 	$(CC) -std=c99 -Wall -Wextra -Werror tests/desktop_inspector.c -o $(BUILD_DIR)/desktop_inspector
-	$(BUILD_DIR)/desktop_inspector $(BUILD_DIR)/auto_x64.ppm $(BUILD_DIR)/inspect_header.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --inspect --light --headless-ppm $(BUILD_DIR)/inspect_dock.ppm
+	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --height 312 --light --headless-ppm $(BUILD_DIR)/inspect_app.ppm
+	$(BUILD_DIR)/desktop_inspector $(BUILD_DIR)/auto_x64.ppm $(BUILD_DIR)/inspect_header.ppm $(BUILD_DIR)/inspect_dock.ppm $(BUILD_DIR)/inspect_app.ppm
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --app-css examples/desktop_app/app.css --headless-ppm $(BUILD_DIR)/external_css.ppm
 	cmp $(BUILD_DIR)/portable_x64.ppm $(BUILD_DIR)/external_css.ppm
 	@rc=0; $(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --app-css examples/desktop_app/app.uiml --headless-ppm $(BUILD_DIR)/external_css.ppm || rc=$$?; test $$rc = 8

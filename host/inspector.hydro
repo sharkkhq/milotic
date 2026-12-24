@@ -14,9 +14,23 @@ export struct State
     revealed: u64
     details: i32
     scroll: i32
+    live: i32
     wheel: i32
     tab: i32
-    top: bool
+    side: i32
+    dragging: bool
+    detached: bool
+    can_detach: bool
+    drag_x: i32
+    drag_y: i32
+    x: i32
+    y: i32
+    width: i32
+    height: i32
+    app_x: i32
+    app_y: i32
+    app_w: i32
+    app_h: i32
     picking: bool
     held: u32
 end
@@ -27,6 +41,9 @@ struct Dock
     w: i32
     h: i32
     split: i32
+    details_x: i32
+    details_y: i32
+    details_rows: i32
     rows: i32
     tool: i32
 end
@@ -38,26 +55,60 @@ const ACCENT: u32 = 0xFF86CCFF
 const MUTED: u32 = 0xFFA8B6CB
 
 region text
-    function dock(ui: *const api.MiloticCtx, s: *const State, d: *Dock)
-        local w = ui.tree.viewport_w - 24
-        local h = ui.tree.viewport_h
-        local rows = (h / 2 - BAR - 8) / LINE
-        if rows > 9 then rows = 9 end
-        if rows < 1 then rows = 1 end
-        local height = BAR + 8 + rows * LINE
-        local y = h - height - 12
-        if s.top or y < 12 then y = 12 end
-        local tool = w / 6
-        if tool > 88 then tool = 88 end
-        if tool < 1 then tool = 1 end
-        d.x = 12; d.y = y; d.w = w; d.h = height
-        d.split = 12 + w * 45 / 100; d.rows = rows; d.tool = tool
+    // Bottom, top, left, right. Split in logical units; the host rounds the shared edge once.
+    export function arrange(s: *State, w: i32, h: i32, enabled: bool)
+        s.app_x = 0; s.app_y = 0; s.app_w = w; s.app_h = h
+        s.x = 0; s.y = 0
+        if not enabled or s.detached then return end
+        s.width = w; s.height = h
+        if s.side < 2 then
+            s.height = h * 2 / 5
+            s.app_h -= s.height
+            if s.side == 0 then s.y = s.app_h else s.app_y = s.height end
+        else
+            s.width = w * 2 / 5
+            s.app_w -= s.width
+            if s.side == 2 then s.app_x = s.width else s.x = s.app_w end
+        end
     end
 
-    export function contains(ui: *const api.MiloticCtx, s: *const State, x: i32, y: i32): bool
-        local d: Dock
-        dock(ui, s, &d)
-        return x >= d.x and x < d.x + d.w and y >= d.y and y < d.y + d.h
+    export function drop_side(s: *const State, x: i32, y: i32): i32
+        local w = s.app_w
+        local h = s.app_h
+        if s.side < 2 then h += s.height else w += s.width end
+        if x < 0 or y < 0 or x >= w or y >= h then return -1 end
+        local dx = x; local dy = y
+        if w - x < dx then dx = w - x end
+        if h - y < dy then dy = h - y end
+        if dx * 4 > w and dy * 4 > h then return -1 end
+        if dx * h < dy * w then
+            if x * 2 < w then return 2 end
+            return 3
+        end
+        if y * 2 < h then return 1 end
+        return 0
+    end
+
+    export function contains(s: *const State, x: i32, y: i32): bool
+        return not s.detached and x >= s.x and x < s.x + s.width and y >= s.y and y < s.y + s.height
+    end
+
+    function dock(s: *const State, d: *Dock)
+        d.x = 0; d.y = 0; d.w = s.width; d.h = s.height
+        d.tool = d.w / 7
+        if d.tool > 76 then d.tool = 76 end
+        if d.tool < 1 then d.tool = 1 end
+        d.rows = (d.h - BAR - 8) / LINE
+        if d.rows < 0 then d.rows = 0 end
+        d.split = d.w * 45 / 100
+        d.details_x = d.split + 10; d.details_y = BAR + 4
+        d.details_rows = d.rows
+        if d.w < 560 and d.rows >= 2 then
+            d.split = d.w
+            d.rows /= 2
+            d.details_rows -= d.rows
+            d.details_x = 8; d.details_y += d.rows * LINE
+        end
     end
 
     // Preorder follows live sibling links, including hidden nodes, without recursion.
@@ -75,18 +126,18 @@ region text
         return n.next_sibling
     end
 
-    export function scroll(ui: *const api.MiloticCtx, s: *State, x: i32, delta: i32)
+    export function scroll(s: *State, x: i32, y: i32, delta: i32)
         local d: Dock
-        dock(ui, s, &d)
+        dock(s, &d)
         local amount = (s.wheel as i64) + (delta as i64)
         s.wheel = (amount % 40) as i32
-        if x >= d.split then
+        if x >= d.split or (d.split == d.w and y >= d.details_y) then
             s.details += (amount / 40) as i32
             if s.details < 0 then s.details = 0 end
             return
         end
         s.scroll += (amount / 40) as i32
-        local limit = (ui.tree.node_count as i32) - d.rows
+        local limit = s.live - d.rows
         if s.scroll > limit then s.scroll = limit end
         if s.scroll < 0 then s.scroll = 0 end
     end
@@ -94,19 +145,20 @@ region text
     // Returns true only for the close tool.
     export function press(ui: *const api.MiloticCtx, s: *State, x: i32, y: i32): bool
         local d: Dock
-        dock(ui, s, &d)
-        if not contains(ui, s, x, y) then
-            s.selected = t.node_handle(&ui.tree, api.milotic_inspect_pick(ui, x, y))
-            s.picking = false
-        elseif y < d.y + BAR then
+        dock(s, &d)
+        if x < 0 or y < 0 or x >= d.w or y >= d.h then return false end
+        if y < d.y + BAR then
             local tool = (x - d.x) / d.tool
             if tool == 0 then
                 s.picking = not s.picking
                 s.selected = 0
                 s.preview = 0
             elseif tool <= 3 then s.tab = tool - 1; s.details = 0
-            elseif tool == 4 then s.top = not s.top
-            elseif tool == 5 then return true end
+            elseif tool == 4 then
+                if s.can_detach then s.detached = not s.detached
+                else s.side = (s.side + 1) % 4 end
+            elseif tool == 5 then return true
+            else s.dragging = true; s.drag_x = x + s.x; s.drag_y = y + s.y end
         elseif x < d.split and y >= d.y + BAR + 4 then
             local row = (y - d.y - BAR - 4) / LINE
             if row >= d.rows then return false end
@@ -293,7 +345,7 @@ region text
     end
 
     function scrollbar(ui: *api.MiloticCtx, x: i32, y: i32, rows: i32, count: i32, offset: i32)
-        if count <= rows then return end
+        if rows <= 0 or count <= rows then return end
         local track = rows * LINE
         local thumb = track * rows / count
         if thumb < 8 then thumb = 8 end
@@ -308,27 +360,49 @@ region text
         elseif tool == 2 then return "Layout"
         elseif tool == 3 then return "Stats"
         elseif tool == 4 then
-            if s.top then return "Bottom" end
-            return "Top"
+            if not s.can_detach then return "Side" end
+            if s.detached then return "Dock" end
+            return "Detach"
+        elseif tool == 6 then return "Drag"
         end
         return "Close"
     end
 
-    export function paint(ui: *api.MiloticCtx, s: *State, hover: i32, tick: i32, paint_time: i32)
+    export function drag_hint(ui: *api.MiloticCtx, s: *State, x: i32, y: i32)
+        local side = drop_side(s, x, y)
+        local w = s.app_w; local h = s.app_h
+        if s.side < 2 then h += s.height else w += s.width end
+        if side < 0 then
+            if not s.can_detach then return end
+            rect(ui, w / 4, h / 4, w / 2, h / 2, 0x554CA6FF)
+        else
+            local hint: State = { side = side, ..0 }
+            arrange(&hint, w, h, true)
+            rect(ui, hint.x, hint.y, hint.width, hint.height, 0x554CA6FF)
+        end
+    end
+
+    export function outline(ui: *api.MiloticCtx, s: *State, hover: i32): i32
+        local target = t.resolve_handle(&ui.tree, s.selected)
+        if target < 0 then
+            s.selected = 0
+            if hover >= 0 then s.preview = t.node_handle(&ui.tree, hover) end
+            target = t.resolve_handle(&ui.tree, s.preview)
+        end
+        if target >= 0 and milotic.is_node_visible_chain(&ui.tree, target) then highlight(ui, t.node_const(&ui.tree, target)) end
+        return target
+    end
+
+    export function paint(ui: *api.MiloticCtx, s: *State, target: i32, tick: i32, paint_time: i32)
         if ui.fonts_loaded == 0 then return end
         local d: Dock
-        dock(ui, s, &d)
+        dock(s, &d)
         if d.w <= 0 then return end
         local doc: api.Inspection
         local stats: api.FontStats
         api.milotic_inspect(ui, &doc)
+        s.live = doc.live as i32
         api.milotic_inspect_fonts(ui, &stats)
-        if t.resolve_handle(&ui.tree, s.selected) < 0 then s.selected = 0 end
-        local target = t.resolve_handle(&ui.tree, s.selected)
-        if target < 0 then
-            if hover >= 0 then s.preview = t.node_handle(&ui.tree, hover) end
-            target = t.resolve_handle(&ui.tree, s.preview)
-        end
         local handle = t.node_handle(&ui.tree, target)
         if handle ~= s.revealed then
             s.revealed = handle
@@ -343,30 +417,34 @@ region text
             if target >= 0 and (pos < s.scroll or pos >= s.scroll + d.rows) then s.scroll = pos - d.rows / 2 end
         end
         local visible = target >= 0 and milotic.is_node_visible_chain(&ui.tree, target)
-        if visible then highlight(ui, t.node_const(&ui.tree, target)) end
+
         local dp: font.DrawParams = { face = 0, ppem_q6 = px(ui, 13) as u32 * 64, ..0 }
         local prev: t.ClipRect
-        rect(ui, d.x - 1, d.y - 1, d.w + 2, d.h + 2, 0xFF506079)
-        rect(ui, d.x, d.y, d.w, d.h, 0xFF171D27)
-        rect(ui, d.x, d.y, d.w, BAR, 0xFF242E40)
-        rect(ui, d.split, d.y + BAR, 1, d.h - BAR, 0xFF39465B)
-        for i in 0 ..< 6 do
+        rect(ui, 0, 0, d.w + 2, d.h + 2, 0xFF171D27)
+        rect(ui, 0, 0, d.w + 2, BAR, 0xFF242E40)
+        if d.tool < 52 then dp.ppem_q6 = px(ui, 11) as u32 * 64 end
+        for i in 0 ..< 7 do
             local tool = i as i32
             local x = d.x + tool * d.tool
             local active = tool == s.tab + 1 or (tool == 0 and s.picking)
             if active then rect(ui, x, d.y + BAR - 2, d.tool, 2, ACCENT) end
             if sink.push_clip(&ui.paint_ctx, px(ui, x), px(ui, d.y), px(ui, x + d.tool), px(ui, d.y + BAR), &prev) then
-                at(ui, &dp, x + 8, d.y + 6, TEXT)
+                at(ui, &dp, x + 4, d.y + 6, TEXT)
                 if active then dp.fg_argb = ACCENT end
-                text(ui, &dp, tool_label(s, tool))
+                if d.tool < 42 then
+                    local short: *const u8 = "PSLT^x="
+                    if tool == 4 and s.detached then text(ui, &dp, "v")
+                    else sink.draw_text(&ui.paint_ctx, &dp, &short[i], 1) end
+                else text(ui, &dp, tool_label(s, tool)) end
                 sink.pop_clip(&ui.paint_ctx, &prev)
             end
         end
+        dp.ppem_q6 = px(ui, 13) as u32 * 64
         local y = d.y + BAR + 4
         local limit = (doc.live as i32) - d.rows
         if s.scroll > limit then s.scroll = limit end
         if s.scroll < 0 then s.scroll = 0 end
-        if sink.push_clip(&ui.paint_ctx, px(ui, d.x), px(ui, y), px(ui, d.split), px(ui, y + d.rows * LINE), &prev) then
+        if sink.push_clip(&ui.paint_ctx, px(ui, d.x), px(ui, y), px(ui, d.split - 4), px(ui, y + d.rows * LINE), &prev) then
             local id = ui.tree.root
             local depth: i32 = 0
             local row = -s.scroll
@@ -385,10 +463,14 @@ region text
                 row += 1
                 id = advance(&ui.tree, id, &depth)
             end
-            scrollbar(ui, d.split - 4, y, d.rows, doc.live as i32, s.scroll)
             sink.pop_clip(&ui.paint_ctx, &prev)
         end
-        local x = d.split + 12
+        scrollbar(ui, d.split - 4, y, d.rows, doc.live as i32, s.scroll)
+        if d.split == d.w then rect(ui, 0, d.details_y - 1, d.w, 1, 0xFF39465B)
+        else rect(ui, d.split, d.y + BAR, 1, d.h - BAR, 0xFF39465B) end
+        local x = d.details_x
+        y = d.details_y
+        d.rows = d.details_rows
         local matches: i32 = 0
         local lines: i32 = 8
         if s.tab == 0 and target >= 0 then

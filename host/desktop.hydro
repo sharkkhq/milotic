@@ -16,6 +16,7 @@ import "std/os/time.asm" as ostime
 import "std/os/vm.asm" as osvm
 import "std/os/fs.asm" as osfs
 import "std/crypto/random.asm" as osrand
+import "std/draw2d/blit.asm" as blit
 import "std/image/types.asm" as it
 import "std/image/png.asm" as imgpng
 import "./os_bridge.asm" as osbridge
@@ -331,6 +332,150 @@ region text
         osfs.write(2, text, len as usize)
     end
 
+    function open_tools(spec: *const DesktopAppSpec): *DesktopRuntime
+        local size = align_page(sizeof(DesktopRuntime) as u64)
+        local bytes = size + align_page(spec.win_backend_bytes)
+        local mem = osvm.alloc_rw(bytes as usize)
+        if mem == nil then return nil end
+        local panel = mem as *DesktopRuntime
+        panel.win.backend_storage = (&mem[size]) as u64
+        panel.win.backend_bytes = spec.win_backend_bytes
+        local title: *const u8 = "Milotic Inspector"
+        local cfg: wabi.WinConfig = {
+            size = sizeof(wabi.WinConfig) as u32, flags = wabi.WIN_CFG_SSD | wabi.WIN_CFG_NO_ESC_QUIT,
+            width = 740, height = 440, title_utf8_z = title as u64,
+            app_id_utf8_z = spec.app_id_z as u64, platform_ctx = spec.platform_ctx, ..0,
+        }
+        if oswin.open(&panel.win, &cfg, &panel.evq) < 0 then
+            osvm.free(mem, bytes as usize)
+            return nil
+        end
+        panel.scale_q8 = wabi.WIN_SCALE_1X
+        return panel
+    end
+
+    function close_tools(panel: *DesktopRuntime, spec: *const DesktopAppSpec)
+        if panel == nil then return end
+        oswin.close(&panel.win)
+        if panel.fb_ptr ~= nil then osvm.free(panel.fb_ptr as *u8, panel.fb_cap as usize) end
+        local bytes = align_page(sizeof(DesktopRuntime) as u64) + align_page(spec.win_backend_bytes)
+        osvm.free(panel as *u8, bytes as usize)
+    end
+
+    function pump_tools(rt: *DesktopRuntime, panel: *DesktopRuntime, ui: *capi.MiloticCtx): bool
+        local dev = &rt.inspector
+        if oswin.pump(&panel.win) == wabi.WIN_ECLOSED then return false end
+        oswin.check_resize(&panel.win, 16384, 16384)
+        local ev: wabi.InputEvent
+        while oswin.next_event(&panel.win, &ev) > 0 do
+            if ev.kind == wabi.EV_CLOSE then return false end
+            if ev.kind == wabi.EV_KEY and oswin.evdev_to_hid(ev.a) == 0x45 and (ev.flags & wabi.EVF_PRESS) ~= 0 then return false end
+            if ev.kind == wabi.EV_POINTER_BUTTON or ev.kind == wabi.EV_POINTER_MOTION then
+                panel.last_x_pt = ev.a; panel.last_y_pt = ev.b
+                if ev.kind ~= wabi.EV_POINTER_BUTTON or ev.c ~= wabi.BTN_LEFT or (ev.flags & wabi.EVF_PRESS) == 0 then continue end
+                if tools.press(ui, dev, panel.last_x_pt, panel.last_y_pt) then return false end
+                if dev.dragging then
+                    dev.dragging = false
+                    oswin.op(&panel.win, wabi.WIN_OP_START_MOVE, 0)
+                end
+                if not dev.detached then rt.need_present = 1; break end
+            elseif ev.kind == wabi.EV_POINTER_AXIS then
+                tools.scroll(dev, panel.last_x_pt, panel.last_y_pt, ev.a)
+            elseif ev.kind ~= wabi.EV_EXPOSE and ev.kind ~= wabi.EV_RESIZE then continue end
+            rt.need_present = 1
+        end
+        return true
+    end
+
+    function wait_windows(rt: *DesktopRuntime, panel: *DesktopRuntime, ns: u64): i64
+        if panel == nil or rt.platform_id ~= PLAT_LINUX then return oswin.wait_events(&rt.win, ns) end
+        // Separate Wayland/X11 connections. Sleep on both without an idle timer.
+        if panel.evq.head ~= panel.evq.tail or rt.evq.head ~= rt.evq.tail then return 0 end
+        local main_fd = oswin.poll_fd(&rt.win)
+        local panel_fd = oswin.poll_fd(&panel.win)
+        if main_fd < 0 then return wabi.WIN_ECLOSED end
+        if panel_fd < 0 then
+            host_message("Inspector connection lost\n")
+            rt.inspector.detached = false
+            return 0
+        end
+        local deadline = osbridge.pending_deadline(rt.win.backend_storage, rt.win.backend_id)
+        local other = osbridge.pending_deadline(panel.win.backend_storage, panel.win.backend_id)
+        if other > 0 and (deadline == 0 or other < deadline) then deadline = other end
+        local timeout = ns
+        if deadline > 0 then
+            local now = ostime.clock_monotonic_ns()
+            if deadline <= now then return 0 end
+            if timeout == 0 or deadline - now < timeout then timeout = deadline - now end
+        end
+        local fds: [2]u64
+        fds[0] = (main_fd as u64) | 0x100000000
+        fds[1] = (panel_fd as u64) | 0x100000000
+        local ms: i64 = -1
+        if timeout > 0 then ms = ((timeout - 1) / 1000000 + 1) as i64 end
+        if ms > 2147483647 then ms = 2147483647 end
+        local result = osbridge.wait_pair(&fds[0], 2, ms)
+        if result < 0 and result ~= -4 then
+            host_message("Inspector event wait failed; redocking\n")
+            rt.inspector.detached = false
+        end
+        return 0
+    end
+
+    function paint_frame(rt: *DesktopRuntime, panel: *DesktopRuntime, kctx: *kapi.MiloticKahluaCtx, ui: *capi.MiloticCtx, inspect: bool, hover: i32, tick: i32)
+        local dev = &rt.inspector
+        local w = rt.fb_w; local h = rt.fb_h
+        local ax: u32 = 0; local ay: u32 = 0
+        local tx: u32 = 0; local ty: u32 = 0
+        local tw = w; local th = h
+        if inspect then
+            ui.tree.dirty_full = 1
+            if panel ~= nil then
+                tw = panel.win.client_w; th = panel.win.client_h
+                dev.width = tw as i32; dev.height = th as i32
+            elseif dev.side < 2 then
+                if dev.height > 0 then th = pt_to_px(dev.height as u32, rt.scale_q8) else th = 0 end
+                if th >= h then th = h - 1 end
+                h -= th
+                if dev.side == 0 then ty = h else ay = th end
+            else
+                if dev.width > 0 then tw = pt_to_px(dev.width as u32, rt.scale_q8) else tw = 0 end
+                if tw >= w then tw = w - 1 end
+                w -= tw
+                if dev.side == 2 then ax = tw else tx = w end
+            end
+        end
+        local start: u64 = 0
+        if tick >= 0 and inspect then start = ostime.clock_monotonic_ns() end
+        kapi.milotic_kahlua_paint(kctx, &rt.fb_ptr[ay * rt.fb_w + ax], w as i32, h as i32, rt.fb_w as i32)
+        if not inspect then return end
+        local elapsed: i32 = -1
+        if tick >= 0 then elapsed = elapsed_us(start, ostime.clock_monotonic_ns()) end
+        local target = tools.outline(ui, dev, hover)
+        if tw == 0 or th == 0 then return end
+        local dst = rt
+        if panel ~= nil then
+            if not ensure_fb(panel, tw, th) then host_message("Inspector framebuffer unavailable\n"); dev.detached = false; return end
+            dst = panel
+        end
+        local surface: blit.BlitSurface
+        blit.surface_init(&surface, &dst.fb_ptr[ty * dst.fb_w + tx], tw, th, dst.fb_w)
+        local scale = ui.scale_q16
+        ui.paint_ctx.surface = &surface
+        ui.scale_q16 = dst.scale_q8 << 8
+        tools.paint(ui, dev, target, tick, elapsed)
+        if dev.dragging then
+            blit.surface_init(&surface, rt.fb_ptr, rt.fb_w, rt.fb_h, rt.fb_w)
+            tools.drag_hint(ui, dev, rt.last_x_pt, rt.last_y_pt)
+        end
+        ui.scale_q16 = scale
+        ui.paint_ctx.surface = &ui.surface
+        if panel ~= nil then
+            local surf: wabi.Surface = { pixels = panel.fb_ptr as u64, width = tw, height = th, stride_bytes = tw * 4, byte_len = panel.fb_w as u64 * th as u64 * 4, ..0 }
+            oswin.present(&panel.win, &surf, nil, wabi.WIN_PRESENT_OPAQUE)
+        end
+    end
+
     function start_inspector(ui: *const capi.MiloticCtx, dev: *tools.State, pinned: *const u8): bool
         if ui.fonts_loaded == 0 then
             host_message("Inspector requires a GLYF pack; pass --fonts PATH\n")
@@ -601,6 +746,7 @@ region text
         end
 
         local cap: u32 = capi.milotic_has_pointer_capture(ui)
+        if rt.inspector.held ~= 0 then cap = 1 end
         if cap ~= rt.last_captured then
             oswin.op(&rt.win, wabi.WIN_OP_SET_CAPTURE, cap as u64)
             rt.last_captured = cap
@@ -933,6 +1079,8 @@ region text
         end
 
         local dev = &rt.inspector
+        // The Win32 and Cocoa pumps currently consume process-wide input without window routing.
+        dev.can_detach = spec.platform_id == PLAT_LINUX
 
         // 5. Fast deterministic --headless-ppm / --headless-png path (zero display server required!)
         if (headless_ppm as u64) ~= 0 or (headless_png as u64) ~= 0 then
@@ -943,9 +1091,9 @@ region text
             elseif inspect and not start_inspector(ui, dev, pinned) then
                 exit_rc = 7
             elseif ensure_fb(rt, win_w, win_h) then
-                kapi.milotic_kahlua_tick(kctx, win_w as i32, win_h as i32, 1000000000)
-                kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, win_w as i32, win_h as i32, win_w as i32)
-                if inspect then tools.paint(ui, dev, -1, -1, -1) end
+                tools.arrange(dev, win_w as i32, win_h as i32, inspect)
+                kapi.milotic_kahlua_tick(kctx, dev.app_w, dev.app_h, 1000000000)
+                paint_frame(rt, nil, kctx, ui, inspect, -1, -1)
                 if (headless_ppm as u64) ~= 0 then
                     if write_ppm_file(headless_ppm, rt.fb_ptr, win_w, win_h) < 0 then
                         exit_rc = 6
@@ -1022,7 +1170,20 @@ region text
 
         // 7. 0%-Idle Tickless Desktop Event Loop
         local repeat_focus: i32 = -2
+        local panel: *DesktopRuntime = nil
         while rt.running ~= 0 do
+            if not inspect then dev.detached = false; dev.dragging = false; dev.held = 0 end
+            if dev.detached and panel == nil then
+                dev.held = 0
+                panel = open_tools(spec)
+                if panel == nil then
+                    host_message("Cannot open inspector window; keeping it docked\n")
+                    dev.detached = false
+                end
+            elseif not dev.detached and panel ~= nil then
+                close_tools(panel, spec)
+                panel = nil
+            end
             now_ns = ostime.clock_monotonic_ns()
 
             // Fire due Lua interval timer
@@ -1058,14 +1219,31 @@ region text
                 if vp_w_pt < 1 then vp_w_pt = 1 end
                 if vp_h_pt < 1 then vp_h_pt = 1 end
 
+                local old_x = dev.app_x; local old_y = dev.app_y
+                local old_w = dev.app_w; local old_h = dev.app_h
+                tools.arrange(dev, vp_w_pt, vp_h_pt, inspect)
+                vp_w_pt = dev.app_w; vp_h_pt = dev.app_h
+                if old_w ~= vp_w_pt or old_h ~= vp_h_pt or old_x ~= dev.app_x or old_y ~= dev.app_y then
+                    if (old_w > 0 or inspect) and (old_w ~= vp_w_pt or old_h ~= vp_h_pt) then
+                        kapi.milotic_kahlua_notify_resize(kctx, vp_w_pt, vp_h_pt)
+                    end
+                    dev.revealed = 0
+                    refresh_hover = true
+                    ui.tree.dirty_full = 1
+                    rt.need_present = 1
+                end
                 local profile: bool = inspect and ui.fonts_loaded ~= 0
                 local tick_start_ns: u64 = 0
                 if profile then tick_start_ns = ostime.clock_monotonic_ns() end
                 local tflags: u32 = kapi.milotic_kahlua_tick(kctx, vp_w_pt, vp_h_pt, now_ns)
                 if refresh_hover then
                     refresh_hover = false
-                    if pointer_inside and capi.milotic_has_pointer_capture(ui) == 0 and not (inspect and tools.contains(ui, dev, rt.last_x_pt, rt.last_y_pt)) then
-                        milotic.refresh_hover(&ui.tree, rt.last_x_pt, rt.last_y_pt)
+                    if pointer_inside and capi.milotic_has_pointer_capture(ui) == 0 then
+                        if inspect and tools.contains(dev, rt.last_x_pt, rt.last_y_pt) then
+                            capi.milotic_pointer_leave(ui)
+                        else
+                            milotic.refresh_hover(&ui.tree, rt.last_x_pt - dev.app_x, rt.last_y_pt - dev.app_y)
+                        end
                         drain_ui_and_kahlua(rt, kctx, ui, now_ns)
                         tflags |= kapi.milotic_kahlua_tick(kctx, vp_w_pt, vp_h_pt, now_ns)
                     end
@@ -1078,19 +1256,11 @@ region text
 
                 if (tflags & capi.FRAME_REDRAW) ~= 0 or rt.need_present ~= 0 then
                     if ensure_fb(rt, fb_w, fb_h) then
-                        if inspect then ui.tree.dirty_full = 1 end
-                        local paint_start_ns: u64 = 0
-                        if profile then paint_start_ns = ostime.clock_monotonic_ns() end
-                        kapi.milotic_kahlua_paint(kctx, rt.fb_ptr, fb_w as i32, fb_h as i32, fb_w as i32)
-                        local paint_us: i32 = 0
-                        if profile then paint_us = elapsed_us(paint_start_ns, ostime.clock_monotonic_ns()) end
-                        if profile then
-                            local hover: i32 = -1
-                            if pointer_inside and not tools.contains(ui, dev, rt.last_x_pt, rt.last_y_pt) then
-                                hover = capi.milotic_inspect_pick(ui, rt.last_x_pt, rt.last_y_pt)
-                            end
-                            tools.paint(ui, dev, hover, tick_us, paint_us)
+                        local hover: i32 = -1
+                        if profile and pointer_inside and not dev.dragging and not tools.contains(dev, rt.last_x_pt, rt.last_y_pt) then
+                            hover = capi.milotic_inspect_pick(ui, rt.last_x_pt - dev.app_x, rt.last_y_pt - dev.app_y)
                         end
+                        paint_frame(rt, panel, kctx, ui, profile, hover, tick_us)
                         local surf: wabi.Surface = {
                             pixels = rt.fb_ptr as u64,
                             width = fb_w,
@@ -1127,7 +1297,14 @@ region text
             end
 
             // Block with 0% idle CPU until OS event or next animation/timer deadline
-            local wrc: i64 = oswin.wait_events(&rt.win, wait_ns)
+            if panel ~= nil and not dev.detached then continue end
+            local wrc = wait_windows(rt, panel, wait_ns)
+            if panel ~= nil and not pump_tools(rt, panel, ui) then
+                inspect = false
+                dev.picking = false
+                ui.tree.dirty_full = 1
+                rt.need_present = 1
+            end
             if wrc == wabi.WIN_ECLOSED then
                 rt.running = 0
                 break
@@ -1149,7 +1326,7 @@ region text
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_FOCUS then
                     repeat_focus = -2
-                    if (iev.flags & 1) == 0 then dev.held = 0 end
+                    if (iev.flags & 1) == 0 then dev.held = 0; dev.dragging = false end
                     local is_back: u32 = 1
                     if (iev.flags & 1) ~= 0 then is_back = 0 end
                     capi.milotic_set_backdrop(ui, is_back)
@@ -1163,13 +1340,6 @@ region text
                         rt.scale_q8 = iev.c as u32
                         capi.milotic_set_scale(ui, rt.scale_q8 << 8, ui.tree.text_scale as u32)
                     end
-                    local nw_pt: i32 = iev.a
-                    local nh_pt: i32 = iev.b
-                    if rt.platform_id == PLAT_WIN64 then
-                        nw_pt = px_to_pt(iev.a, rt.scale_q8)
-                        nh_pt = px_to_pt(iev.b, rt.scale_q8)
-                    end
-                    kapi.milotic_kahlua_notify_resize(kctx, nw_pt, nh_pt)
                     rt.need_present = 1
                 elseif iev.kind == wabi.EV_APPEARANCE then
                     sync_os_appearance(rt, kctx, ui, ostime.clock_monotonic_ns(), true)
@@ -1185,12 +1355,12 @@ region text
                     pointer_inside = true
                     if inspect then
                         rt.need_present = 1
-                        if capi.milotic_has_pointer_capture(ui) == 0 and (dev.picking or dev.held ~= 0 or tools.contains(ui, dev, x_pt, y_pt)) then
+                        if capi.milotic_has_pointer_capture(ui) == 0 and (dev.picking or dev.held ~= 0 or tools.contains(dev, x_pt, y_pt)) then
                             capi.milotic_pointer_leave(ui)
                             continue
                         end
                     end
-                    capi.milotic_pointer_move(ui, x_pt, y_pt)
+                    capi.milotic_pointer_move(ui, x_pt - dev.app_x, y_pt - dev.app_y)
                 elseif iev.kind == wabi.EV_POINTER_LEAVE then
                     pointer_inside = false
                     dev.preview = 0
@@ -1219,6 +1389,15 @@ region text
                         local bit: u32 = 1 << mbtn
                         if (iev.flags & wabi.EVF_PRESS) == 0 and (dev.held & bit) ~= 0 then
                             dev.held &= ~bit
+                            if mbtn == 1 and dev.dragging then
+                                dev.dragging = false
+                                if x_pt ~= dev.drag_x or y_pt ~= dev.drag_y then
+                                    local side = tools.drop_side(dev, x_pt, y_pt)
+                                    if side < 0 then dev.detached = dev.can_detach else dev.side = side end
+                                end
+                                rt.need_present = 1
+                                refresh_hover = true
+                            end
                             continue
                         end
                         if (iev.flags & wabi.EVF_PRESS) ~= 0 then
@@ -1226,12 +1405,18 @@ region text
                             pointer_inside = true
                             if inspect then
                                 rt.need_present = 1
-                                if capi.milotic_has_pointer_capture(ui) == 0 and (dev.picking or tools.contains(ui, dev, x_pt, y_pt)) then
+                                if capi.milotic_has_pointer_capture(ui) == 0 and (dev.picking or tools.contains(dev, x_pt, y_pt)) then
                                     dev.held |= bit
-                                    if mbtn == 1 and tools.press(ui, dev, x_pt, y_pt) then
-                                        inspect = false
-                                        ui.tree.dirty_full = 1
-                                        refresh_hover = true
+                                    if mbtn == 1 then
+                                        if not tools.contains(dev, x_pt, y_pt) then
+                                            dev.selected = mtypes.node_handle(&ui.tree, capi.milotic_inspect_pick(ui, x_pt - dev.app_x, y_pt - dev.app_y))
+                                            dev.picking = false
+                                        elseif tools.press(ui, dev, x_pt - dev.x, y_pt - dev.y) then
+                                            inspect = false
+                                            dev.picking = false
+                                            ui.tree.dirty_full = 1
+                                            refresh_hover = true
+                                        end
                                     end
                                     continue
                                 end
@@ -1241,15 +1426,15 @@ region text
                                 capi.milotic_set_backdrop(ui, 0)
                             end
                         end
-                        capi.milotic_pointer_button(ui, x_pt, y_pt, mbtn, is_down)
+                        capi.milotic_pointer_button(ui, x_pt - dev.app_x, y_pt - dev.app_y, mbtn, is_down)
                         drain_ui_and_kahlua(rt, kctx, ui, ostime.clock_monotonic_ns())
                     end
                 elseif iev.kind == wabi.EV_POINTER_AXIS then
-                    if inspect and tools.contains(ui, dev, rt.last_x_pt, rt.last_y_pt) then
-                        tools.scroll(ui, dev, rt.last_x_pt, iev.a)
+                    if inspect and capi.milotic_has_pointer_capture(ui) == 0 and tools.contains(dev, rt.last_x_pt, rt.last_y_pt) then
+                        tools.scroll(dev, rt.last_x_pt - dev.x, rt.last_y_pt - dev.y, iev.a)
                         rt.need_present = 1
                     else
-                        capi.milotic_scroll(ui, rt.last_x_pt, rt.last_y_pt, iev.b, iev.a)
+                        capi.milotic_scroll(ui, rt.last_x_pt - dev.app_x, rt.last_y_pt - dev.app_y, iev.b, iev.a)
                     end
                 elseif iev.kind == wabi.EV_KEY then
                     local hid: u32 = oswin.evdev_to_hid(iev.a)
@@ -1310,6 +1495,7 @@ region text
         end
 
         // 8. Clean Shutdown
+        close_tools(panel, spec)
         oswin.close(&rt.win)
         if (rt.fb_ptr as u64) ~= 0 then osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize) end
         if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end
