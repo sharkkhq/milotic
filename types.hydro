@@ -1032,6 +1032,7 @@ export const QUAD_FLAG_BEVEL: u32      = 1 << 3
 export const QUAD_FLAG_CATCHLIGHT: u32 = 1 << 4
 export const QUAD_FLAG_ROTATED: u32    = 1 << 5
 export const QUAD_FLAG_SKIN_TURN: u32  = 1 << 6
+export const QUAD_FLAG_ATLAS_SLICE: u32 = 1 << 8
 export const QUAD_FLAG_DISC: u32       = 1 << 7
 
 export const QUAD_CLIP_STACK_CAP: u32  = 64
@@ -1110,6 +1111,7 @@ export const SKIN_STRETCH: u8  = 1
 export const SKIN_SLICE_3H: u8 = 2
 export const SKIN_SLICE_9: u8  = 3
 export const SKIN_SLICE_3V: u8 = 4
+export const SKIN_F_COMPACT: u16 = 4096
 export const SKIN_F_ROTATE: u16 = 16
 export const SKIN_REPEAT_TOP: u16 = 32
 export const SKIN_REPEAT_BOTTOM: u16 = 64

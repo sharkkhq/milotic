@@ -219,7 +219,18 @@ Composite the **whole** retained layer over each fresh scene, even when damage i
 
 `-1` means invalid arguments. `-2` means the UI samples the backdrop: use `milotic_paint_over` on each fresh scene for blur, saturation or brightness filters. Also use direct paint for host-dependent custom drawing or assets requiring a different blending space. `make bench BENCH_ONLY=layer` measures idle updates and final composition separately.
 
-## 7. Standalone UI Leaf Modules
+## 7. Bifrost atlas nine-slice benchmark
+
+Run `make bench-backends` on Linux. The atlas benchmark uses 120 frames sharing an atlas, a nonzero origin, a clipped column, a tiny destination, unequal source and destination borders and 1.5x scale. It checks byte-identical output on both paths, and checks that tint still uses patches. Encoding time covers `milotic_paint_quads` (1,000 iterations). GPU time is the mean of 100 timestamp intervals around the UI pass, excluding host readback. Draws count nonempty UI batches submitted to `bf.draw`.
+
+| RDNA2 sample | Encode | Commands | Bytes | Draws | Vertices | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Patches | 38.77 us | 1,077 | 68,928 | 1 | 4,300 | 37.98 us |
+| Compact | 9.38 us | 122 | 7,808 | 1 | 4,300 | 39.91 us |
+
+Use `MILOTIC_SKIN_F_COMPACT` on ordinary nine-slice frames to reduce CPU cost and command storage, not to reduce draw calls. The default remains patches for external consumers. With `MILOTIC_QUAD_FLAG_ATLAS_SLICE`, `QUAD_NINE_SLICE` encodes normalized inner UVs in `uv_*`, outer UV pairs in `color2_argb` and `radius_px` (U low, V high), and destination left/top in `border_px`/`blur_px`, right/bottom in `aux` (right low). Unsupported effects use patches.
+
+## 8. Standalone UI Leaf Modules
 
 Four modules carry Milotic's Pantheon design tokens, elevation tiers, chrome helpers and motion physics without any dependency on the Milotic UIML/CSS/layout engine. Hosts and sibling libraries (e.g. Emerald components, Porygon, Wingull, Pelipper) can import them directly and pay only for the regions they emit:
 

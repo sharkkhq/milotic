@@ -70,6 +70,8 @@ Move an already floating overlay child with `milotic_set_node_pos` in signed log
 
 For fixed end caps choose `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V`. Use `MILOTIC_SKIN_REPEAT_TOP`, `BOTTOM`, `LEFT`, `RIGHT`, `CENTER_X`, `CENTER_Y` or `MILOTIC_SKIN_OMIT_CENTER` for independent patch policies. Install optional per-side destination pixels via `milotic_set_skin_borders` after setting frames. Frame replacement clears that parallel table.
 
+For Bifrost-only hosts, `MILOTIC_SKIN_F_COMPACT` opts ordinary nine-slice frames into a smaller atlas command stream. This saves encoding time, not draw calls. See `make bench-backends` and `docs/porting.md`.
+
 For a dial use `MILOTIC_SKIN_STRETCH` with `MILOTIC_SKIN_F_ROTATE | MILOTIC_SKIN_F_CIRCLE_CLIP`. Pass clockwise Q16 turns to `milotic_set_node_rotation` (`16384` is 90 degrees). This shares the 28-byte badge/sweep record. Rotation uses the original source rectangle instead of UV offsets; keep a duplicated one-texel gutter around subframes for hardware bilinear filtering.
 
 For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.

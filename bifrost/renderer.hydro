@@ -732,66 +732,87 @@ region text
 					local ent: *const TexEntry = find_texture(r, q.tex_id)
 					if (ent as u64) ~= 0 and ent.width > 0 and ent.height > 0 then
 						if ui2d.bind_texture(&r.ui, ent.tex, quad_filter(q), 1) == bt.OK then
-							local il: u32 = q.uv_x0 as u32
-							local it: u32 = q.uv_y0 as u32
-							local ir: u32 = q.uv_x1 as u32
-							local ib: u32 = q.uv_y1 as u32
-							// Clamp inner UVs so iu0 <= iu1 and iv0 <= iv1
-							local ilc: u32 = il
-							if ilc > ent.width then ilc = ent.width end
-							local irc: u32 = ir
-							if irc > ent.width - ilc then irc = ent.width - ilc end
-							local itc: u32 = it
-							if itc > ent.height then itc = ent.height end
-							local ibc: u32 = ib
-							if ibc > ent.height - itc then ibc = ent.height - itc end
-							local iw: f32 = ent.width as f32
-							local ih: f32 = ent.height as f32
-							local iu0: f32 = (ilc as f32) / iw
-							local iu1: f32 = 1.0 - (irc as f32) / iw
-							if iu1 < iu0 then iu1 = iu0 end
-							local iv0: f32 = (itc as f32) / ih
-							local iv1: f32 = 1.0 - (ibc as f32) / ih
-							if iv1 < iv0 then iv1 = iv0 end
-							// Clamp destination pads from clamped source insets so pad_l + pad_r <= dst_w and pad_t + pad_b <= dst_h
-							local pad_l: f32 = ilc as f32
-							local pad_t: f32 = itc as f32
-							local pad_r: f32 = irc as f32
-							local pad_b: f32 = ibc as f32
-							local dw: f32 = q.dst_w as f32
-							local dh: f32 = q.dst_h as f32
-							local sumw: f32 = pad_l + pad_r
-							if sumw > dw and sumw > 0.0 then
-								local scw: f32 = dw / sumw
-								pad_l *= scw
-								pad_r *= scw
+							local ns: ui2d.UiNineSlice
+							if (q.flags & mtypes.QUAD_FLAG_ATLAS_SLICE) ~= 0 then
+								ns.pad_l = q.border_px as f32
+								ns.pad_t = q.blur_px as f32
+								ns.pad_r = (q.aux & 65535) as f32
+								ns.pad_b = (q.aux >> 16) as f32
+								ns.u0 = ((q.color2_argb & 65535) as f32) / 65535.0
+								ns.v0 = ((q.color2_argb >> 16) as f32) / 65535.0
+								ns.u1 = ((q.radius_px & 65535) as f32) / 65535.0
+								ns.v1 = ((q.radius_px >> 16) as f32) / 65535.0
+								ns.iu0 = (q.uv_x0 as f32) / 65535.0
+								ns.iv0 = (q.uv_y0 as f32) / 65535.0
+								ns.iu1 = (q.uv_x1 as f32) / 65535.0
+								ns.iv1 = (q.uv_y1 as f32) / 65535.0
+								ns.x = q.dst_x as f32; ns.y = q.dst_y as f32
+								ns.w = q.dst_w as f32; ns.h = q.dst_h as f32
+								ns.rgba = argb_to_ui_rgba(q.color_argb)
+								ns._pad0 = 0
+							else
+								local il: u32 = q.uv_x0 as u32
+								local it: u32 = q.uv_y0 as u32
+								local ir: u32 = q.uv_x1 as u32
+								local ib: u32 = q.uv_y1 as u32
+								// Clamp inner UVs so iu0 <= iu1 and iv0 <= iv1
+								local ilc: u32 = il
+								if ilc > ent.width then ilc = ent.width end
+								local irc: u32 = ir
+								if irc > ent.width - ilc then irc = ent.width - ilc end
+								local itc: u32 = it
+								if itc > ent.height then itc = ent.height end
+								local ibc: u32 = ib
+								if ibc > ent.height - itc then ibc = ent.height - itc end
+								local iw: f32 = ent.width as f32
+								local ih: f32 = ent.height as f32
+								local iu0: f32 = (ilc as f32) / iw
+								local iu1: f32 = 1.0 - (irc as f32) / iw
+								if iu1 < iu0 then iu1 = iu0 end
+								local iv0: f32 = (itc as f32) / ih
+								local iv1: f32 = 1.0 - (ibc as f32) / ih
+								if iv1 < iv0 then iv1 = iv0 end
+								// Clamp destination pads from clamped source insets so pad_l + pad_r <= dst_w and pad_t + pad_b <= dst_h
+								local pad_l: f32 = ilc as f32
+								local pad_t: f32 = itc as f32
+								local pad_r: f32 = irc as f32
+								local pad_b: f32 = ibc as f32
+								local dw: f32 = q.dst_w as f32
+								local dh: f32 = q.dst_h as f32
+								local sumw: f32 = pad_l + pad_r
+								if sumw > dw and sumw > 0.0 then
+									local scw: f32 = dw / sumw
+									pad_l *= scw
+									pad_r *= scw
+								end
+								local sumh: f32 = pad_t + pad_b
+								if sumh > dh and sumh > 0.0 then
+									local sch: f32 = dh / sumh
+									pad_t *= sch
+									pad_b *= sch
+								end
+								local whole: ui2d.UiNineSlice = {
+									x     = q.dst_x as f32,
+									y     = q.dst_y as f32,
+									w     = dw,
+									h     = dh,
+									pad_l = pad_l,
+									pad_t = pad_t,
+									pad_r = pad_r,
+									pad_b = pad_b,
+									u0    = 0.0,
+									v0    = 0.0,
+									u1    = 1.0,
+									v1    = 1.0,
+									iu0   = iu0,
+									iv0   = iv0,
+									iu1   = iu1,
+									iv1   = iv1,
+									rgba  = argb_to_ui_rgba(q.color_argb),
+									_pad0 = 0,
+								}
+								ns = whole
 							end
-							local sumh: f32 = pad_t + pad_b
-							if sumh > dh and sumh > 0.0 then
-								local sch: f32 = dh / sumh
-								pad_t *= sch
-								pad_b *= sch
-							end
-							local ns: ui2d.UiNineSlice = {
-								x     = q.dst_x as f32,
-								y     = q.dst_y as f32,
-								w     = dw,
-								h     = dh,
-								pad_l = pad_l,
-								pad_t = pad_t,
-								pad_r = pad_r,
-								pad_b = pad_b,
-								u0    = 0.0,
-								v0    = 0.0,
-								u1    = 1.0,
-								v1    = 1.0,
-								iu0   = iu0,
-								iv0   = iv0,
-								iu1   = iu1,
-								iv1   = iv1,
-								rgba  = argb_to_ui_rgba(q.color_argb),
-								_pad0 = 0,
-							}
 							rc = ui2d.nine_slice(&r.ui, &ns)
 							if rc == bt.OK then r.quads_drawn += 1 else r.quads_skipped += 1 end
 						else

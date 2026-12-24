@@ -488,7 +488,8 @@ enum {
     MILOTIC_SKIN_REPEAT_RIGHT  = 256,
     MILOTIC_SKIN_REPEAT_CENTER_X = 512,
     MILOTIC_SKIN_REPEAT_CENTER_Y = 1024,
-    MILOTIC_SKIN_OMIT_CENTER   = 2048
+    MILOTIC_SKIN_OMIT_CENTER   = 2048,
+    MILOTIC_SKIN_F_COMPACT     = 4096 /* opt into Bifrost atlas nine-slice commands */
 };
 
 /* 24-byte atlas texture slot descriptor (matches types.AtlasSlot byte-for-byte) */
@@ -556,7 +557,8 @@ enum {
     MILOTIC_QUAD_FLAG_CATCHLIGHT = 1u << 4,
     MILOTIC_QUAD_FLAG_ROTATED    = 1u << 5,
     MILOTIC_QUAD_FLAG_SKIN_TURN  = 1u << 6, /* aux: clockwise Q16 turns */
-    MILOTIC_QUAD_FLAG_DISC       = 1u << 7
+    MILOTIC_QUAD_FLAG_DISC       = 1u << 7,
+    MILOTIC_QUAD_FLAG_ATLAS_SLICE = 1u << 8
 };
 
 /* 64-byte GPU instanced quad descriptor (matches types.UiQuadInstance byte-for-byte) */

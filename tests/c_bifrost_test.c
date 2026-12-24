@@ -664,6 +664,59 @@ static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
                 CHECK(c == atlas_px[(2+(y-3)%4)*8+1], "cropped vertical rail repeat");
         }
     }
+    enum { COLS = 12, ROWS = 10, WIDTH = 360, HEIGHT = 180, CAP = 1200 };
+    milotic_quad_instance_t commands[CAP];
+    uint32_t reference[WIDTH*HEIGHT];
+    char grid[8192] = "<window><overlay><box/>";
+    size_t used = strlen(grid);
+    for (int i = 0; i < COLS*ROWS; ++i) {
+        int n = snprintf(grid+used, sizeof grid-used, "<box class=\"%s\" x=\"%d\" y=\"%d\"/>",
+                         i == 1 ? "tiny" : "frame", (i%COLS)*20-1, (i/COLS)*12);
+        CHECK(n > 0 && (size_t)n < sizeof grid-used, "atlas grid capacity");
+        used += (size_t)n;
+    }
+    CHECK(used + sizeof "</overlay></window>" <= sizeof grid, "grid suffix");
+    strcpy(grid+used, "</overlay></window>");
+    CHECK(!milotic_load_css(ctx, "window { background: none; } overlay { width: 240pt; height: 120pt; overflow: clip; }"
+          ".frame { width: 20pt; height: 12pt; skin: 1; } .tiny { width: 2pt; height: 2pt; skin: 1; }", 0, NULL) &&
+          !milotic_load_uiml(ctx, grid, 0, NULL), "atlas benchmark scene");
+    milotic_tick(ctx, 240, 120, 4000000000ULL);
+    frame.inset_l = 1; frame.inset_r = 2; frame.dst_inset = 3;
+    for (int compact = 0; compact < 2; ++compact) {
+        frame.flags = compact ? MILOTIC_SKIN_F_COMPACT : 0;
+        milotic_set_skins(ctx, &frame, 1);
+        CHECK(milotic_paint_quads(ctx, WIDTH, HEIGHT, commands, CAP, &qcount, &qovf) && !qovf, "encode atlas grid");
+        unsigned slices = 0;
+        for (uint32_t i = 0; i < qcount; ++i) slices += commands[i].kind == MILOTIC_QUAD_NINE_SLICE;
+        CHECK(compact ? slices == COLS*ROWS : !slices && qcount > 1000, "atlas command count");
+        milotic_bifrost_render_desc_t desc = {commands, qcount, WIDTH, HEIGHT, 0xff000000u, fb};
+        CHECK(!milotic_bifrost_render(bf, &desc), "render atlas grid");
+        if (!compact) memcpy(reference, fb, sizeof reference);
+        else CHECK(!memcmp(reference, fb, sizeof reference), "compact and patch pixels identical");
+#ifdef MILOTIC_BENCH
+        struct timespec start, end;
+        CHECK(!clock_gettime(CLOCK_MONOTONIC, &start), "start slice encoding");
+        for (int i = 0; i < 1000; ++i)
+            CHECK(milotic_paint_quads(ctx, WIDTH, HEIGHT, commands, CAP, &qcount, &qovf) && !qovf, "time slice encoding");
+        CHECK(!clock_gettime(CLOCK_MONOTONIC, &end), "end slice encoding");
+        double encode_us = ((end.tv_sec-start.tv_sec)*1e9 + end.tv_nsec-start.tv_nsec)/1e6;
+        milotic_bifrost_frame_profile_t profile;
+        uint64_t ticks = 0;
+        for (int i = 0; i < 100; ++i) {
+            CHECK(!milotic_bifrost_render_profile(bf, &desc, &profile) && profile.draws && profile.vertices, "profile slices");
+            ticks += profile.ticks;
+        }
+        printf("atlas %s %s: %.2f us encode, %u commands, %zu bytes, %u draws, %u vertices",
+               bk == MILOTIC_BIFROST_BACKEND_AMD ? "AMD" : "CPU", compact ? "compact" : "patch",
+               encode_us, qcount, qcount*sizeof *commands, profile.draws, profile.vertices);
+        if (profile.clock_hz) printf(", %.2f us GPU", 1e4*ticks/profile.clock_hz);
+        puts("");
+#endif
+    }
+    frame.tint_argb = 0x80ff0000u;
+    milotic_set_skins(ctx, &frame, 1);
+    CHECK(milotic_paint_quads(ctx, WIDTH, HEIGHT, commands, CAP, &qcount, &qovf) && !qovf, "tinted fallback");
+    for (uint32_t i = 0; i < qcount; ++i) CHECK(commands[i].kind != MILOTIC_QUAD_NINE_SLICE, "tint requires patches");
     milotic_bifrost_close(bf);
     free(fb);
     free(barena);

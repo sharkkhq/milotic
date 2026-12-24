@@ -28,6 +28,8 @@ export milotic_bifrost_close, function
 export milotic_bifrost_backend, function
 export milotic_bifrost_last_stats, function
 export milotic_bifrost_render, function
+alias milotic_bifrost_render_profile = bfsess.session_render_profile
+export milotic_bifrost_render_profile, function
 export milotic_bifrost_upload_texture, function
 export milotic_bifrost_free_texture, function
 export milotic_bifrost_load_fonts_glyf, function

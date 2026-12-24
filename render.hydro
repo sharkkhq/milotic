@@ -1725,6 +1725,32 @@ region text
             local dmw: i32 = dw - dl - dr_w
             local dmh: i32 = dh - dt - db
 
+            if is_gpu and sf.mode == types.SKIN_SLICE_9 and sf.flags == types.SKIN_F_COMPACT and clip_rad == 0 and (sf.tint_argb >> 24) == 0 and not pa.nearest and smw > 0 and smh > 0 and ((sx + sw) as u32) <= at.width and ((sy + sh) as u32) <= at.height then
+                // Reuse the 64-byte command. Outer UV pairs occupy the unused
+                // secondary colour and radius; the inner UVs use normal fields.
+                local aw = at.width as u64
+                local ah = at.height as u64
+                local u0 = ((sx as u64) * 65535 / aw) as u32
+                local v0 = ((sy as u64) * 65535 / ah) as u32
+                local u1 = (((sx + sw) as u64) * 65535 / aw) as u32
+                local v1 = (((sy + sh) as u64) * 65535 / ah) as u32
+                local q: types.UiQuadInstance = {
+                    kind = types.QUAD_NINE_SLICE,
+                    flags = types.QUAD_FLAG_PREMUL | types.QUAD_FLAG_BILINEAR | types.QUAD_FLAG_ATLAS_SLICE,
+                    dst_x = dx, dst_y = dy, dst_w = dw, dst_h = dh,
+                    color_argb = ((eff_a as u32) << 24) | 0x00FFFFFF,
+                    tex_id = types.ATLAS_TEX_BASE + (sf.atlas_idx as u32),
+                    color2_argb = u0 | (v0 << 16), radius_px = u1 | (v1 << 16),
+                    uv_x0 = (((sx + sl) as u64) * 65535 / aw) as u16,
+                    uv_y0 = (((sy + st_i) as u64) * 65535 / ah) as u16,
+                    uv_x1 = (((sx + sw - sr_w) as u64) * 65535 / aw) as u16,
+                    uv_y1 = (((sy + sh - sb) as u64) * 65535 / ah) as u16,
+                    border_px = dl as u16, blur_px = dt as u16,
+                    aux = (dr_w as u32) | ((db as u32) << 16), ..0,
+                }
+                types.quad_batch_push(ctx.quad_batch, &q)
+                return true
+            end
             local sxs: [3]i32
             local sws: [3]i32
             local sys: [3]i32
