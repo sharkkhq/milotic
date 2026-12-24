@@ -727,8 +727,37 @@ static int bench_layout(int scale, bench_result_t *r) {
 }
 
 /* ============================================================================
- * 8. Layout — viewport resize relayout
+ * 8. Layout — floating translation and viewport resize
  * ========================================================================== */
+
+static int bench_translate(int scale, bench_result_t *r) {
+    app_t a;
+    const char *doc = "<window><overlay><box/><box id=\"dyn\" x=\"0\" y=\"0\" width=\"100\" height=\"40\">"
+                      "<button id=\"target\">Tap</button></box></overlay></window>";
+    if (!app_load_tree(&a, doc, strlen(doc), 0, 0)) return 0;
+    int id = milotic_find(a.ctx, "target", 0);
+    milotic_rect_t before, after;
+    if (!milotic_get_node_rect(a.ctx, id, &before)) { app_free(&a); return 0; }
+    long iters = 100000L * scale;
+    uint64_t start = clock_ns();
+    for (long i = 0; i < iters; ++i) {
+        if (!milotic_set_node_pos(a.ctx, a.dyn_id, (int)(i % 100), 8)) { app_free(&a); return 0; }
+        milotic_tick(a.ctx, VW, VH, a.clock++);
+    }
+    r->ns = clock_ns() - start;
+    uint32_t full;
+    int ok = milotic_get_node_rect(a.ctx, id, &after) && after.x == before.x + 99 && after.y == before.y + 8 &&
+             milotic_dirty_rects(a.ctx, NULL, 0, &full) && !full;
+    app_free(&a);
+    if (!ok) return 0;
+    r->name = "translate";
+    r->detail = "floating parent + button, position and tick";
+    r->rate_unit = "M/s";
+    r->units = 1;
+    r->iters = iters;
+    r->checksum = after.x + after.y;
+    return 1;
+}
 
 static int bench_layout_resize(int scale, bench_result_t *r) {
     app_t a;
@@ -1001,6 +1030,7 @@ static const bench_entry_t BENCHES[] = {
     { "mutation-tree", bench_mutation_tree },
     { "layout", bench_layout },
     { "layout-resize", bench_layout_resize },
+    { "translate", bench_translate },
     { "input", bench_input },
     { "idle", bench_idle },
     { "frame-dirty", bench_frame_dirty },

@@ -3309,11 +3309,7 @@ region text
                 local max_y: i32 = (tree.viewport_h - 24) - py_off
                 if nx < min_x then nx = min_x elseif nx > max_x then nx = max_x end
                 if ny < min_y then ny = min_y elseif ny > max_y then ny = max_y end
-                fn.float_x = nx
-                fn.float_y = ny
-                fn.widget_flags |= types.WFLAG_FLOATING
-                tree.need_relayout = 1
-                tree.dirty_full = 1
+                lay.set_node_pos(tree, fid, nx, ny)
             end
             return types.EVENT_NONE
         elseif tree.drag_mode == types.DRAG_FLOAT_RESIZE then

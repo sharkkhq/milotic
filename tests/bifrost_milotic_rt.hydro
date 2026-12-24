@@ -78,6 +78,14 @@ region text
 		if mtypes.preview_acquire(&ctx.tree, chart) == nil then return 27 end
 		if capi.milotic_a11y_get_role(ctx, chart) ~= mtypes.A11Y_ROLE_CANVAS then return 28 end
 		mtypes.tree_set_previews(&ctx.tree, nil, 0)
+		local floating: *const u8 = "<window><overlay><box/><box id=\"float\" x=\"1\" y=\"1\"><button>Move</button></box></overlay></window>"
+		if capi.milotic_load_uiml(ctx, floating, 0, nil) ~= 0 then return 29 end
+		capi.milotic_tick(ctx, 640, 400, 0)
+		local fid = capi.milotic_find(ctx, "float", 5)
+		for step in 0 ..< 100 do
+			if capi.milotic_set_node_pos(ctx, fid, step as i32, 12) == 0 then return 30 end
+			if ctx.tree.need_relayout ~= 0 or ctx.tree.need_resolve ~= 0 then return 31 end
+		end
 		if capi.milotic_load_css(ctx, args.css_ptr, args.css_len, 0 as *capi.MiloticDiagnostic) ~= 0 then return 3 end
 		if capi.milotic_load_uiml(ctx, uiml, uiml_len, 0 as *capi.MiloticDiagnostic) ~= 0 then return 4 end
 		capi.milotic_set_reduce_motion(ctx, 1)

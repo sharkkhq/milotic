@@ -2527,7 +2527,7 @@ region text
             return
         end
 
-        // Scale shadow & focus padding by tree.scale_q16 (min 6pt, capped at 32pt)
+        // Cover the entire shadow offset at both the old and new placement.
         local sc: u32 = tree.scale_q16
         if sc == 0 then sc = math.SCALE_ONE as u32 end
         local pad_pt: i32 = 6
@@ -2551,7 +2551,6 @@ region text
             local m1: i32 = n.style.shadow1_blur + off1 + 4
             if m1 > pad_pt then pad_pt = m1 end
         end
-        if pad_pt > 32 then pad_pt = 32 end
         local pad_px: i32 = math.scale_q16_min1(pad_pt, sc)
 
         local rx0: i32 = n.box_px.x - pad_px

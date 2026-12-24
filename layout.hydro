@@ -2416,14 +2416,16 @@ region text
         end
     end
 
-    // Shift horizontal coordinates of an entire visible subtree by dx logical points (O(1)-stack iterative)
-    function shift_subtree_x(tree: *types.Tree, root_id: i32, dx: i32)
-        if dx == 0 then return end
+    // Damage the entire old subtree before changing any ancestor clip. A second
+    // preorder pass assigns both scaled edges and records the new visual bounds.
+    function shift_subtree(tree: *types.Tree, root_id: i32, dx: i32, dy: i32, damage: bool)
         local cur: i32 = root_id
         while cur >= 0 do
             local n: *types.Node = types.node_ptr(tree, cur)
             if n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
-                assign_x_w(tree, cur, n.box_pt.x + dx, n.box_pt.w)
+                if dx ~= 0 then assign_x_w(tree, cur, n.box_pt.x + dx, n.box_pt.w) end
+                if dy ~= 0 then assign_y_h(tree, cur, n.box_pt.y + dy, n.box_pt.h) end
+                if damage then types.mark_dirty(tree, cur) end
                 if n.first_child >= 0 then
                     cur = n.first_child
                     continue
@@ -2442,6 +2444,32 @@ region text
                 cur = cn.parent
             end
         end
+    end
+
+    export function set_node_pos(tree: *types.Tree, node_id: i32, x: i32, y: i32): bool
+        if tree == nil or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
+        local n = types.node_ptr(tree, node_id)
+        if n.tag == types.Tag.None then return false end
+        local floating: bool = (n.widget_flags & types.WFLAG_FLOATING) ~= 0
+        if floating and n.float_x == x and n.float_y == y then return true end
+        n.float_x = x
+        n.float_y = y
+        n.widget_flags |= types.WFLAG_FLOATING
+        if floating and n.parent >= 0 and tree.need_relayout == 0 and tree.need_resolve == 0 and tree.popover.visible == 0 and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
+            local p = types.node_const(tree, n.parent)
+            if p.tag == types.Tag.Overlay and p.first_child ~= node_id then
+                local dx: i32 = p.box_pt.x + p.style.padding.left + p.style.border_w.left + x - n.box_pt.x
+                local dy: i32 = p.box_pt.y + p.style.padding.top + p.style.border_w.top + y - n.box_pt.y
+                if dx ~= 0 or dy ~= 0 then
+                    if tree.dirty_full == 0 then shift_subtree(tree, node_id, 0, 0, true) end
+                    shift_subtree(tree, node_id, dx, dy, tree.dirty_full == 0)
+                end
+                return true
+            end
+        end
+        tree.need_relayout = 1
+        tree.dirty_full = 1
+        return true
     end
 
     function arrange_h_children(tree: *types.Tree, node_id: i32)
@@ -2494,7 +2522,7 @@ region text
                             tree.popover.box_pt.w = solved.w
                             tree.popover.box_pt.h = solved.h
                             if solved.x ~= on.box_pt.x then
-                                shift_subtree_x(tree, ov, solved.x - on.box_pt.x)
+                                shift_subtree(tree, ov, solved.x - on.box_pt.x, 0, false)
                             end
                             assign_y_h(tree, ov, solved.y, oh)
                         elseif (on.widget_flags & types.WFLAG_FLOATING) ~= 0 then

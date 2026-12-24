@@ -2919,6 +2919,40 @@ static void test_radial_sweep_backend_parity(void) {
     report_suite("C24. SWEEP_RADIAL CPU/GPU Parity (Coalesced Spans, Opacity, Clip, Fractional Scale & Vertical Mode)");
 }
 
+static void test_translation(void) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    const char *css = "window { background: #242424; padding: 0; } overlay { width: 160pt; height: 100pt; padding: 3pt; overflow: clip; }"
+        "#panel { width: 55pt; height: 27pt; background: #223355; shadow: 2pt 3pt 4pt #00000088; }"
+        "#peer { width: 40pt; height: 30pt; background: #884411; }"
+        "button { width: 31pt; height: 21pt; background: #3366aa; }";
+    const char *doc = "<window><overlay><box/><box id=\"peer\" x=\"17\" y=\"14\"/>"
+        "<box id=\"panel\" x=\"11\" y=\"11\"><button id=\"hit\" on-click=\"hit_center\"/></box></overlay></window>";
+    CHECK(ctx && milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK && milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK,
+          "translation fixture");
+    milotic_set_scale(ctx, 98304, 0);
+    milotic_tick(ctx, 160, 100, 1000000);
+    int panel = milotic_find(ctx, "panel", 0), hit = milotic_find(ctx, "hit", 0);
+    uint32_t fb[240*150] = {0}, ref[240*150] = {0}, full;
+    CHECK(milotic_paint(ctx, fb, 240, 150, 240), "initial float frame");
+    const int pos[][2] = {{-9,14}, {120,80}, {76,32}};
+    for (size_t i = 0; i < sizeof pos / sizeof *pos; i++) {
+        int x = pos[i][0], y = pos[i][1];
+        CHECK(milotic_set_node_pos(ctx, panel, x, y), "translate");
+        milotic_rect_t child;
+        CHECK(milotic_get_node_rect(ctx, hit, &child) && child.x == (3*(x+3) + (x < -3 ? -1 : 1))/2, "child moves before tick");
+        milotic_tick(ctx, 160, 100, 2000000+i);
+        CHECK(milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "local old/new damage");
+        CHECK(milotic_paint(ctx, fb, 240, 150, 240) && milotic_paint(ctx, ref, 240, 150, 240), "incremental and full paint");
+        CHECK(!memcmp(fb, ref, sizeof fb), "fractional translation matches full paint");
+        CHECK(milotic_set_node_pos(ctx, panel, x, y) && !milotic_dirty_rects(ctx, NULL, 0, &full) && !full, "same position idle");
+    }
+    CHECK(!click_hits_center(ctx, 25, 24) && click_hits_center(ctx, 90, 45), "only translated button responds");
+    free(arena);
+    report_suite("C27. Fractional floating subtree translation");
+}
+
 static void test_accessible_roles(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -2959,6 +2993,7 @@ int main(int argc, char **argv) {
     test_radial_sweep_backend_parity();
     test_decorations();
     test_accessible_roles();
+    test_translation();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();

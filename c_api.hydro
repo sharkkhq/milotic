@@ -12,6 +12,7 @@ import "./ui_effects.asm" as effects
 import "./types.hydro" as types
 import "./signals.hydro" as signals
 import "./css.hydro" as css
+import "./layout.hydro" as lay
 import "./render_sink.hydro" as sink
 import "./render.hydro" as ren
 import "./milotic.hydro" as milotic
@@ -439,14 +440,8 @@ region text
     end
 
     export function milotic_set_node_pos(ctx: *MiloticCtx, node_id: i32, x_pt: i32, y_pt: i32): u32
-        if (ctx as u64) == 0 or node_id < 0 or (node_id as u32) >= ctx.tree.node_count then return 0 end
-        local n: *types.Node = types.node_ptr(&ctx.tree, node_id)
-        n.float_x = x_pt
-        n.float_y = y_pt
-        n.widget_flags |= types.WFLAG_FLOATING
-        ctx.tree.need_relayout = 1
-        ctx.tree.dirty_full = 1
-        return 1
+        if ctx ~= nil and lay.set_node_pos(&ctx.tree, node_id, x_pt, y_pt) then return 1 end
+        return 0
     end
 
     export function milotic_set_node_size(ctx: *MiloticCtx, node_id: i32, w_pt: i32, h_pt: i32): u32
