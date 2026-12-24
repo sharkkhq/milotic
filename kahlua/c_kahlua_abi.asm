@@ -18,6 +18,7 @@ import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
 import "../font_glyf.asm" as font
 import "std/vex/vex.asm" as vec
+import "std/unicode.asm" as uprops
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
 import "../signals.asm" as msignals
@@ -311,6 +312,7 @@ region rodata, alloc, align=16
     emit math.rodata
     emit color.rodata
     emit vec.rodata
+    emit uprops.rodata_props
     emit mtypes.rodata
     emit msink.rodata
     emit msignals.rodata
@@ -465,6 +467,7 @@ milotic_kahlua_init:
     emit effects.text
     emit font.text
     emit vec.text
+    emit uprops.text_props
     emit mtypes.text
     emit msink.text
     emit msignals.text

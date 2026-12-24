@@ -142,11 +142,18 @@ region text
         if len == 0 or avail_w_px <= 0 then
             return 0
         end
-        if measure_span_px(fonts, dp, ptr, len) <= avail_w_px then
-            return len
-        end
         local lo: u64 = 0
-        local hi: u64 = len
+        local hi: u64 = 16
+        while hi < len do
+            while hi < len and (ptr[hi] & 0xC0) == 0x80 do hi += 1 end
+            if measure_span_px(fonts, dp, ptr, hi) > avail_w_px then break end
+            lo = hi
+            hi *= 2
+        end
+        if hi >= len then
+            hi = len
+            if measure_span_px(fonts, dp, ptr, len) <= avail_w_px then return len end
+        end
         while lo < hi do
             local mid: u64 = lo + ((hi - lo) >> 1)
             while mid > lo and (ptr[mid] & 0xC0) == 0x80 do
@@ -164,7 +171,7 @@ region text
                 hi = mid
             end
         end
-        return lo
+        return types.cluster_floor(ptr, lo, len)
     end
 
     // Canonical O(log L) UTF-8-safe word-wrap line splitter shared between layout.hydro and render.hydro.
@@ -248,9 +255,9 @@ region text
             end
         end
 
-        // Guarantee forward progress of at least one UTF-8 character
+        lo = pos + types.cluster_floor(&ptr[pos], lo - pos, len - pos)
         if lo <= pos then
-            local one: u64 = pos + utf8_char_len(ptr, pos, len)
+            local one: u64 = types.cluster_next(ptr, pos, len)
             if one < len and ptr[one] == 10 then
                 return one, one + 1
             end
@@ -263,7 +270,7 @@ region text
             sp = len - 1
         end
         while sp > pos do
-            if ptr[sp] == 32 then
+            if ptr[sp] == 32 and types.cluster_next(ptr, sp, len) == sp + 1 then
                 return sp, sp + 1
             end
             sp -= 1

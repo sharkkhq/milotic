@@ -16,6 +16,7 @@ import "../ui_surface.asm" as surf
 import "../ui_effects.asm" as effects
 import "../font_glyf.asm" as font
 import "std/vex/vex.asm" as vec
+import "std/unicode.asm" as uprops
 import "../types.asm" as mtypes
 import "../render_sink.asm" as msink
 import "../signals.asm" as msignals
@@ -473,7 +474,9 @@ end
     emit vec.text
     emit vec.rodata
     align 4
+    emit uprops.text_props
     emit mtypes.text
+    emit uprops.rodata_props
     emit mtypes.rodata
     align 4
     emit msink.text

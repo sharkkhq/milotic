@@ -2572,21 +2572,11 @@ region text
     // ========================================================================
 
     function utf8_prev_pos(ptr: *const u8, pos: u32): u32
-        if pos == 0 then return 0 end
-        local p: u32 = pos - 1
-        while p > 0 and (ptr[p as u64] & 0xC0) == 0x80 do
-            p -= 1
-        end
-        return p
+        return types.cluster_prev(ptr, pos as u64) as u32
     end
 
     function utf8_next_pos(ptr: *const u8, pos: u32, len: u32): u32
-        if pos >= len then return len end
-        local p: u32 = pos + 1
-        while p < len and (ptr[p as u64] & 0xC0) == 0x80 do
-            p += 1
-        end
-        return p
+        return types.cluster_next(ptr, pos as u64, len as u64) as u32
     end
 
     function utf8_encode_cp(cp: u32, out_buf: *u8): u64
@@ -2679,26 +2669,19 @@ region text
         local rel_px: i32 = math.scale_q16(x_pt, sc) - text_x0
         if rel_px <= 0 then return 0 end
 
-        local prev_pos: u32 = 0
-        local prev_w: i32 = 0
-        local pos: u32 = 0
-        while pos < mlen do
-            local next_pos: u32 = pos + 1
-            if not is_pwd then
-                while next_pos < mlen and (vptr[next_pos as u64] & 0xC0) == 0x80 do
-                    next_pos += 1
-                end
-            end
-            local w: i32 = (font.measure_text(tree.fonts, &dp, mptr, next_pos as u64) + 63) >> 6
-            if w >= rel_px then
-                if rel_px < ((prev_w + w) >> 1) then return prev_pos end
-                return next_pos
-            end
-            prev_pos = next_pos
-            prev_w = w
-            pos = next_pos
+        // Find the two surrounding cluster edges without measuring every prefix.
+        local lo: u64 = lay.fit_text_prefix(tree.fonts, &dp, mptr, mlen as u64, rel_px - 1)
+        if lo >= (mlen as u64) then return n.value.len end
+        if is_pwd then
+            while lo > 0 and (vptr[lo] & 0xC0) == 0x80 do lo -= 1 end
+            lo = types.cluster_floor(vptr, lo, n.value.len as u64)
         end
-        return n.value.len
+        local hi: u64 = types.cluster_next(vptr, lo, n.value.len as u64)
+        if hi > (mlen as u64) then return lo as u32 end
+        local left: i32 = (font.measure_text(tree.fonts, &dp, mptr, lo) + 63) >> 6
+        local right: i32 = (font.measure_text(tree.fonts, &dp, mptr, hi) + 63) >> 6
+        if rel_px < ((left + right) >> 1) then return lo as u32 end
+        return hi as u32
     end
 
     function copy_printable(dst: *u8, src: *const u8, len: u64): u64
@@ -2939,7 +2922,15 @@ region text
 
     function text_replace_range(tree: *types.Tree, fid: i32, lo: u32, hi: u32, ins_ptr: *const u8, ins_len: u64): bool
         text_undo_push(tree, fid)
-        return text_replace_range_raw(tree, fid, lo, hi, ins_ptr, ins_len)
+        if not text_replace_range_raw(tree, fid, lo, hi, ins_ptr, ins_len) then return false end
+        // An insertion or deletion can join clusters across the splice.
+        local n = types.node_ptr(tree, fid)
+        local ptr = types.span_ptr(tree, &n.value)
+        local start = types.cluster_floor(ptr, n.caret_pos as u64, n.value.len as u64)
+        if start < (n.caret_pos as u64) then
+            n.caret_pos = types.cluster_next(ptr, start, n.value.len as u64) as u32
+        end
+        return true
     end
 
     // Insert UTF-8 text at caret (replacing active selection) on a TextField / SearchField

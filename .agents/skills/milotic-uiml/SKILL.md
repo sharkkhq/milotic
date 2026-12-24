@@ -39,6 +39,8 @@ A `<canvas>` with native graph data exposes the graph role unless a desktop prev
 
 For large logs, reserve an empty `<scroll id="log"/>` for a native virtual provider. Compile the keyed row template in a separate context; keep selection in the model, not in recycled controls. See `docs/uiml-and-css.md` under Virtual logs and lists.
 
+Entry navigation, deletion, wrapping and ellipsis keep common combining marks, paired flags and joined emoji together. This is not full Unicode segmentation, bidi or shaping. Glyph coverage depends on the loaded GLYF pack.
+
 ## Diagnose and extend
 
 Pass a `milotic_diagnostic_t` to `milotic_load_uiml`. On failure report `error_code`, `line`, `column` and `byte_off`. On success, check important IDs with `milotic_find` and exercise the interaction: `apply_attr` in `uiml.hydro` can ignore unknown attributes.

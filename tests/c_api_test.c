@@ -3347,7 +3347,35 @@ static void test_accessible_roles(void) {
 
 #include "decorations.h"
 
+static void test_clusters(void) {
+    size_t bytes = milotic_footprint(NULL);
+    void *arena = malloc(bytes);
+    milotic_ctx_t *ctx = milotic_init(arena, bytes, NULL);
+    const char *doc = "<window><input id=\"field\"/></window>";
+    CHECK(ctx && !milotic_load_uiml(ctx, doc, strlen(doc), NULL), "cluster document");
+    int id = milotic_find(ctx, "field", 5);
+    CHECK(milotic_focus(ctx, id), "focus cluster field");
+    const char *samples[] = {"e\u0301", "\U0001F1EB\U0001F1F7", "\U0001F44D\U0001F3FE",
+                             "\U0001F469\u200D\U0001F4BB", "\u2764\uFE0F"};
+    for (size_t i = 0; i < sizeof samples / sizeof *samples; i++) {
+        char text[64];
+        snprintf(text, sizeof text, "a%sb", samples[i]);
+        CHECK(!milotic_set_text_value(ctx, id, text, strlen(text)), "seed cluster");
+        milotic_key(ctx, MILOTIC_HID_END, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_LEFT, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_LEFT, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_RIGHT, 0, 0, 1);
+        milotic_key(ctx, MILOTIC_HID_BACKSPACE, 0, 0, 1);
+        uint32_t len;
+        const char *out = milotic_get_text_value(ctx, id, &len);
+        CHECK(len == 2 && !memcmp(out, "ab", 2), "move and delete whole cluster");
+    }
+    free(arena);
+    report_suite("Editing clusters: accents, flags, skin tones, joined emoji and variation selectors");
+}
+
 int main(int argc, char **argv) {
+    test_clusters();
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
     unsigned char *icons = (argc > 2) ? read_file_opt(argv[2], &ilen) : NULL;
