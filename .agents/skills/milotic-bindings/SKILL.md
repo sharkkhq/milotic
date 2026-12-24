@@ -64,6 +64,8 @@ Register `milotic_set_named_skins` before loading CSS with skin names. Sort `mil
 
 For embedded hosts, send each pointer move, button or scroll once and inspect `milotic_pointer_disposition(ctx)` immediately. Forward only `MILOTIC_POINTER_IGNORED`; a captured release may be handled even though `milotic_has_pointer_capture(ctx)` is now false.
 
+Use `milotic_set_node_anchor` for a non-base overlay child tied to a viewport point or rectangle (logical points). Set `MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP` for edge handling. The copied anchor uses 28 arena bytes. Tick after attaching, changing text or resizing. Pass `NULL` to restore absolute placement. Use `pointer-events: none` for decorative labels.
+
 Move an already floating overlay child with `milotic_set_node_pos` in signed logical points relative to the overlay content origin. Clean subtrees translate without measurement; size, style and viewport changes still need a tick. `milotic_get_node_rect` reports physical pixels.
 
 For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.

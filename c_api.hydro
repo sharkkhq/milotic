@@ -439,6 +439,11 @@ region text
         return 0
     end
 
+    export function milotic_set_node_anchor(ctx: *MiloticCtx, node_id: i32, spec: *const types.OverlayAnchor): u32
+        if ctx == nil then return types.ERR_INVALID_ARG end
+        return lay.set_node_anchor(&ctx.tree, node_id, spec)
+    end
+
     export function milotic_set_node_pos(ctx: *MiloticCtx, node_id: i32, x_pt: i32, y_pt: i32): u32
         if ctx ~= nil and lay.set_node_pos(&ctx.tree, node_id, x_pt, y_pt) then return 1 end
         return 0

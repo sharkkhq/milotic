@@ -2968,6 +2968,52 @@ static void test_pointer_disposition(void) {
     report_suite("C28. Embedded pointer disposition, capture and stacking");
 }
 
+static void test_anchors(const unsigned char *fonts, size_t flen) {
+    size_t size = milotic_footprint(NULL);
+    void *arena = malloc(size);
+    milotic_ctx_t *ctx = milotic_init(arena, size, NULL);
+    CHECK(ctx, "anchor context");
+    if (fonts) CHECK(milotic_load_fonts_glyf(ctx, fonts, flen) == MILOTIC_OK, "anchor fonts");
+    const char *css = "window { padding: 0; } overlay { width: 200pt; height: 150pt; overflow: clip; }"
+        "label { width: 60pt; text-overflow: wrap; pointer-events: none; }";
+    const char *doc = "<window><overlay><button id=\"back\" on-click=\"hit_center\"/>"
+        "<label id=\"tip\" x=\"7\" y=\"9\">A</label></overlay></window>";
+    CHECK(milotic_load_css(ctx, css, 0, NULL) == MILOTIC_OK && milotic_load_uiml(ctx, doc, 0, NULL) == MILOTIC_OK, "anchor fixture");
+    int tip = milotic_find(ctx, "tip", 0), back = milotic_find(ctx, "back", 0);
+    milotic_overlay_anchor_t a = {{100,120,0,0}, 5, MILOTIC_PLACE_TOP, MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP, 2};
+    CHECK(milotic_set_node_anchor(ctx, back, &a) == MILOTIC_ERR_INVALID_ARG, "base is not an annotation");
+    CHECK(milotic_try_set_node_badge(ctx, tip, "x", 1), "share arena with badge");
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK, "attach point");
+    CHECK(milotic_try_set_node_badge(ctx, tip, NULL, 0), "compact anchor over freed badge");
+    milotic_tick(ctx, 200, 150, 1);
+    milotic_rect_t r;
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.x == 70 && r.y + r.h == 115, "above measured point");
+    int h = r.h;
+    CHECK(milotic_set_text(ctx, tip, "a long label that wraps", 0) == MILOTIC_OK, "change annotation");
+    milotic_tick(ctx, 200, 150, 2);
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.y + r.h == 115 && (!fonts || r.h > h), "same-frame rewrap");
+    a.rect = (milotic_rect_t){0,1,10,4};
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK && milotic_get_node_rect(ctx, tip, &r) &&
+          r.x == 15 && r.y == 2, "rect chooses right-start to minimize overflow");
+    a.rect = (milotic_rect_t){0,1,0,0};
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK && milotic_get_node_rect(ctx, tip, &r) &&
+          r.x == 2 && r.y == 6, "point flips and clamps at top left");
+    a.rect = (milotic_rect_t){199,149,0,0};
+    CHECK(milotic_set_node_anchor(ctx, tip, &a) == MILOTIC_OK && milotic_get_node_rect(ctx, tip, &r) &&
+          r.x + r.w == 198 && r.y + r.h == 144, "bottom right");
+    CHECK(click_hits_center(ctx, 165, 140), "annotation does not intercept clicks");
+    milotic_set_scale(ctx, MILOTIC_SCALE_2X, 0);
+    milotic_tick(ctx, 200, 150, 3);
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.x+r.w == 396 && r.y+r.h == 288, "logical anchor after scale");
+    CHECK(milotic_try_set_node_sweep(ctx, tip, 250, MILOTIC_SWEEP_RADIAL, 0), "add sweep alongside anchor");
+    CHECK(milotic_set_node_anchor(ctx, tip, NULL) == MILOTIC_OK, "detach anchor");
+    CHECK(milotic_try_set_node_sweep(ctx, tip, 0, 0, 0), "compacted sweep remains reachable");
+    milotic_tick(ctx, 200, 150, 4);
+    CHECK(milotic_get_node_rect(ctx, tip, &r) && r.x == 14 && r.y == 18, "restore original absolute offsets");
+    free(arena);
+    report_suite("C29. Measured viewport anchors");
+}
+
 static void test_translation(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -3044,6 +3090,7 @@ int main(int argc, char **argv) {
     test_accessible_roles();
     test_translation();
     test_pointer_disposition();
+    test_anchors(fonts, flen);
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();

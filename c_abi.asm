@@ -48,6 +48,7 @@ alias milotic_set_window_controls = capi.milotic_set_window_controls
 alias milotic_set_header_scheme   = capi.milotic_set_header_scheme
 alias milotic_set_node_stripes    = capi.milotic_set_node_stripes
 alias milotic_set_node_uv         = capi.milotic_set_node_uv
+alias milotic_set_node_anchor     = capi.milotic_set_node_anchor
 alias milotic_set_node_pos        = capi.milotic_set_node_pos
 alias milotic_set_node_size       = capi.milotic_set_node_size
 alias milotic_raise_node          = capi.milotic_raise_node
@@ -158,6 +159,7 @@ export milotic_set_window_controls, function
 export milotic_set_header_scheme, function
 export milotic_set_node_stripes, function
 export milotic_set_node_uv, function
+export milotic_set_node_anchor, function
 export milotic_set_node_pos, function
 export milotic_set_node_size, function
 export milotic_raise_node, function

@@ -840,7 +840,7 @@ export struct Node
     icon_size:     u16
     text_cap:      u8
     a11y_role:     u8
-    _pad_n1:       u16
+    anchor_slot:   u16
     classes:       Span
     class_cap:     u32
     class_count:   u32
@@ -1471,7 +1471,20 @@ export struct SweepSpec
     tint_argb: u32
     badge:     [16]u8
 end
-const assert(sizeof(SweepSpec) == 28)
+export struct OverlayAnchor
+    rect: Rect
+    gap: i32
+    placement: u8
+    opts: u8
+    padding: u16
+end
+
+export struct NodeExtra
+    node_id: i32
+    anchor: OverlayAnchor
+end
+const assert(sizeof(NodeExtra) == 28)
+const assert(sizeof(SweepSpec) == sizeof(NodeExtra))
 
 // Payload bytes immediately follow the header. No pointers into mutable widget storage.
 export struct QueuedEvent
@@ -1623,9 +1636,9 @@ export struct Tree
     // One-based node links; zero terminates a bucket chain.
     id_heads:               [4096]u16
     id_next:                [4096]u16
-    sweep_count:            u32
+    extra_count:            u32
     str_budget:             u32
-    sweep_end:              u64
+    extra_end:              u64
 end
 
 // ============================================================================
@@ -1758,9 +1771,9 @@ region text
         tree.drag_node_id = -1
         tree.drag_offset = 0
         tree.drag_offset_y = 0
-        tree.sweep_count = 0
+        tree.extra_count = 0
         tree.str_budget = str_cap
-        tree.sweep_end = ((strings as u64) + (str_cap as u64)) & (~(3 as u64))
+        tree.extra_end = ((strings as u64) + (str_cap as u64)) & (~(3 as u64))
         tree.last_click_node = -1
         tree.last_click_x = 0
         tree.last_click_y = 0
@@ -2847,6 +2860,7 @@ region text
         n.group.off = 0
         n.group.len = 0
         n.sweep_slot = 0
+        n.anchor_slot = 0
         n.handlers = 0
         n.input_signal = 0
         n.on_secondary.off = 0
@@ -2994,8 +3008,8 @@ region text
             end
             if (ch.widget_flags & WFLAG_HAS_SWEEP) ~= 0 then
                 remove_node_sweep(tree, cur)
-                ch.widget_flags &= (~WFLAG_HAS_SWEEP)
             end
+            if ch.anchor_slot ~= 0 then store_anchor(tree, cur, nil) end
             if tree.drag_node_id == cur then
                 tree.drag_node_id = -1
                 tree.drag_mode = DRAG_NONE
@@ -3157,39 +3171,65 @@ region text
 
     // Packed records grow down from the aligned end of the string arena.
     // A one-based slot stays stable when ordinary strings grow or shrink.
-    function sweep_ptr(tree: *Tree, slot: u16): *SweepSpec
-        return (tree.sweep_end - (slot as u64) * (sizeof(SweepSpec) as u64)) as *SweepSpec
+    export function extra_addr(tree: *const Tree, slot: u16): u64
+        return tree.extra_end - (slot as u64) * (sizeof(NodeExtra) as u64)
+    end
+
+    function release_extra(tree: *Tree, slot: u16)
+        if (slot as u32) ~= tree.extra_count then
+            local last = extra_addr(tree, tree.extra_count as u16) as *NodeExtra
+            local dst = extra_addr(tree, slot) as *NodeExtra
+            dst[0] = last[0]
+            local moved = node_ptr(tree, last.node_id)
+            if (moved.sweep_slot as u32) == tree.extra_count then moved.sweep_slot = slot
+            else moved.anchor_slot = slot end
+        end
+        tree.extra_count -= 1
+        tree.str_cap += sizeof(NodeExtra) as u32
+        if tree.extra_count == 0 then tree.str_cap = tree.str_budget end
+    end
+
+    function acquire_extra(tree: *Tree, node_id: i32): u16
+        local size: u64 = ((tree.extra_count as u64) + 1) * (sizeof(NodeExtra) as u64)
+        if (tree.strings as u64) + (tree.str_used as u64) + size > tree.extra_end then return 0 end
+        tree.str_cap = (tree.extra_end - size - (tree.strings as u64)) as u32
+        tree.extra_count += 1
+        local slot = tree.extra_count as u16
+        local extra = extra_addr(tree, slot) as *NodeExtra
+        extra.node_id = node_id
+        return slot
+    end
+
+    export function store_anchor(tree: *Tree, node_id: i32, spec: *const OverlayAnchor): bool
+        local n = node_ptr(tree, node_id)
+        if spec == nil then
+            if n.anchor_slot ~= 0 then release_extra(tree, n.anchor_slot) end
+            n.anchor_slot = 0
+            return true
+        end
+        if n.anchor_slot == 0 then n.anchor_slot = acquire_extra(tree, node_id) end
+        if n.anchor_slot == 0 then return false end
+        local extra = extra_addr(tree, n.anchor_slot) as *NodeExtra
+        extra.anchor = spec[0]
+        return true
     end
 
     export function remove_node_sweep(tree: *Tree, node_id: i32): bool
         if (tree as u64) == 0 or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
         local n: *Node = node_ptr(tree, node_id)
         if n.sweep_slot == 0 then return false end
-        if (n.sweep_slot as u32) ~= tree.sweep_count then
-            local last: *SweepSpec = sweep_ptr(tree, tree.sweep_count as u16)
-            local dst: *SweepSpec = sweep_ptr(tree, n.sweep_slot)
-            dst[0] = last[0]
-            local moved: *Node = node_ptr(tree, last.node_id)
-            moved.sweep_slot = n.sweep_slot
-        end
-        tree.sweep_count -= 1
-        tree.str_cap += sizeof(SweepSpec) as u32
-        if tree.sweep_count == 0 then tree.str_cap = tree.str_budget end
+        release_extra(tree, n.sweep_slot)
         n.sweep_slot = 0
         n.widget_flags &= (~WFLAG_HAS_SWEEP)
         return true
     end
 
     function ensure_sweep(tree: *Tree, n: *Node, node_id: i32): *SweepSpec
-        if n.sweep_slot ~= 0 then return sweep_ptr(tree, n.sweep_slot) end
-        local size: u64 = ((tree.sweep_count as u64) + 1) * (sizeof(SweepSpec) as u64)
-        if (tree.strings as u64) + (tree.str_used as u64) + size > tree.sweep_end then return 0 as *SweepSpec end
-        tree.str_cap = (tree.sweep_end - size - (tree.strings as u64)) as u32
-        tree.sweep_count += 1
-        n.sweep_slot = tree.sweep_count as u16
+        if n.sweep_slot ~= 0 then return extra_addr(tree, n.sweep_slot) as *SweepSpec end
+        n.sweep_slot = acquire_extra(tree, node_id)
+        if n.sweep_slot == 0 then return nil end
         n.widget_flags |= WFLAG_HAS_SWEEP
-        local sp: *SweepSpec = sweep_ptr(tree, n.sweep_slot)
-        sp.node_id = node_id
+        local sp = extra_addr(tree, n.sweep_slot) as *SweepSpec
         sp.permille = 0
         sp.badge_len = 0
         return sp

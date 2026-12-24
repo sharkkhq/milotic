@@ -595,6 +595,17 @@ MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_i
 /* Add signed atlas pixels to the frame offset on wrapped axes. (0,0) resets.
  * Applies to stretch and the middle of 3H; returns 1 on success, 0 for invalid targets. */
 MILOTIC_ABI uint32_t milotic_set_node_uv(milotic_ctx_t *ctx, int32_t node_id, int32_t x, int32_t y);
+enum { MILOTIC_ANCHOR_FLIP = 1, MILOTIC_ANCHOR_CLAMP = 2 };
+typedef struct milotic_overlay_anchor {
+    milotic_rect_t rect; /* viewport logical points; w=h=0 for a point */
+    int32_t gap;
+    uint8_t placement; /* MILOTIC_PLACE_* */
+    uint8_t opts;      /* MILOTIC_ANCHOR_* bitmask */
+    uint16_t padding;  /* viewport margin in points (0..64) */
+} milotic_overlay_anchor_t;
+/* Non-base overlay children only. Copies spec; NULL restores ordinary placement.
+ * Returns MILOTIC_OK, MILOTIC_ERR_INVALID_ARG or MILOTIC_ERR_OUT_OF_STRINGS. */
+MILOTIC_ABI uint32_t milotic_set_node_anchor(milotic_ctx_t *ctx, int32_t node_id, const milotic_overlay_anchor_t *spec);
 /* Signed logical points from the overlay content origin. Already arranged
  * floating subtrees move immediately if no layout/style work is pending. */
 MILOTIC_ABI uint32_t milotic_set_node_pos(milotic_ctx_t *ctx, int32_t node_id, int32_t x_pt, int32_t y_pt);

@@ -29,6 +29,8 @@ Start with `examples/desktop_app/app.uiml` for a complete window. For a small in
 
 Delegate `on-click`, `on-double-click`, `on-toggle`, `on-change`, `on-input` and `on-submit` to ancestors when appropriate. They bubble unless a handler stops propagation. Use `on-focus` / `on-blur`, `on-key-down` / `on-key-up`, `on-pointer-down` / `up` / `move` / `enter` / `leave`, `on-scroll`, `on-mount`, `on-unmount` and window `on-resize` for opt-in notifications. Use `on-select` for list selection and `on-drag-start`, `on-drag-over`, `on-drop` for local drags. Unmount receives the former ID, not a live widget. See `docs/uiml-and-css.md` for payloads.
 
+In `<overlay>`, put the base content first. Use `x` and `y` for absolute child offsets, or pass the host's viewport point to `milotic_set_node_anchor` for measured placement. Anchors do not create modal popovers or move focus.
+
 A `<canvas>` with native graph data exposes the graph role unless a desktop preview takes precedence. An explicit `role` (for example `role="img"`) overrides that inference without changing rendering. Query it with `milotic_a11y_get_role`.
 
 ## Diagnose and extend

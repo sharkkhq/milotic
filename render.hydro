@@ -1807,7 +1807,7 @@ region text
 
     // Paint optional icon cooldown/duration sweep overlay & bottom-right stack badge (#9)
     function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
-        local sp: *const types.SweepSpec = (tree.sweep_end - (n.sweep_slot as u64) * (sizeof(types.SweepSpec) as u64)) as *const types.SweepSpec
+        local sp: *const types.SweepSpec = types.extra_addr(tree, n.sweep_slot) as *const types.SweepSpec
         local px: i32 = n.box_px.x + xf.dx_px
         local py: i32 = n.box_px.y + xf.dy_px
         local pw: i32 = n.box_px.w

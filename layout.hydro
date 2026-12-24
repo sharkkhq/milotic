@@ -1726,7 +1726,7 @@ region text
                             local pre_r: types.Rect
                             types.solve_anchored_rect(sp, ow, on.pref_h, tree.viewport_w, tree.viewport_h, &pre_r)
                             assign_x_w(tree, ov, pre_r.x, ow)
-                        elseif (on.widget_flags & types.WFLAG_FLOATING) ~= 0 then
+                        elseif on.anchor_slot ~= 0 or (on.widget_flags & types.WFLAG_FLOATING) ~= 0 then
                             // Explicit signed (float_x, float_y) child inside <overlay> (#3 overhang / #8 floating sub-window)
                             local ow: i32 = clamp_size(resolve_len(&on.style.width, iw, on.pref_w), &on.style.min_width, &on.style.max_width, iw)
                             assign_x_w(tree, ov, ix + on.float_x, ow)
@@ -2423,12 +2423,16 @@ region text
         while cur >= 0 do
             local n: *types.Node = types.node_ptr(tree, cur)
             if n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
-                if dx ~= 0 then assign_x_w(tree, cur, n.box_pt.x + dx, n.box_pt.w) end
-                if dy ~= 0 then assign_y_h(tree, cur, n.box_pt.y + dy, n.box_pt.h) end
-                if damage then types.mark_dirty(tree, cur) end
-                if n.first_child >= 0 then
-                    cur = n.first_child
-                    continue
+                if cur == root_id or n.anchor_slot == 0 or not damage then
+                    if dx ~= 0 then assign_x_w(tree, cur, n.box_pt.x + dx, n.box_pt.w) end
+                    if dy ~= 0 then assign_y_h(tree, cur, n.box_pt.y + dy, n.box_pt.h) end
+                    if damage then types.mark_dirty(tree, cur) end
+                    if n.first_child >= 0 then
+                        cur = n.first_child
+                        continue
+                    end
+                elseif damage then
+                    types.mark_dirty(tree, cur)
                 end
             end
             while cur >= 0 do
@@ -2446,6 +2450,47 @@ region text
         end
     end
 
+    function solve_overlay(tree: *const types.Tree, n: *const types.Node, height: i32, out_rect: *types.Rect)
+        local extra = types.extra_addr(tree, n.anchor_slot) as *const types.NodeExtra
+        local a = &extra.anchor
+        local place: types.MenuPlaceSpec = {
+            anchor_mode = types.ANCHOR_EXPLICIT, placement = a.placement, opts = a.opts,
+            anchor_x = a.rect.x, anchor_y = a.rect.y, anchor_w = a.rect.w, anchor_h = a.rect.h,
+            offset_dist = a.gap, padding = a.padding as i32, ..0,
+        }
+        types.solve_anchored_rect(&place, n.box_pt.w, height, tree.viewport_w, tree.viewport_h, out_rect)
+    end
+
+    function translate(tree: *types.Tree, id: i32, dx: i32, dy: i32)
+        if dx == 0 and dy == 0 then return end
+        if tree.dirty_full == 0 then shift_subtree(tree, id, 0, 0, true) end
+        shift_subtree(tree, id, dx, dy, true)
+    end
+
+    export function set_node_anchor(tree: *types.Tree, id: i32, spec: *const types.OverlayAnchor): u32
+        if tree == nil or id < 0 or (id as u32) >= tree.node_count then return types.ERR_INVALID_ARG end
+        local n = types.node_ptr(tree, id)
+        if n.tag == types.Tag.None or n.parent < 0 then return types.ERR_INVALID_ARG end
+        local parent = types.node_const(tree, n.parent)
+        if parent.tag ~= types.Tag.Overlay or parent.first_child == id then return types.ERR_INVALID_ARG end
+        local active: bool = n.anchor_slot ~= 0
+        if spec == nil then
+            if not active then return types.OK end
+        elseif spec.placement > types.PLACE_CENTER or spec.opts > 3 or spec.padding > 64 or spec.rect.w < 0 or spec.rect.h < 0 then
+            return types.ERR_INVALID_ARG
+        end
+        if not types.store_anchor(tree, id, spec) then return types.ERR_OUT_OF_STRINGS end
+        if spec ~= nil and active and tree.need_relayout == 0 and tree.need_resolve == 0 and tree.popover.panel_node_id ~= id and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
+            local solved: types.Rect
+            solve_overlay(tree, n, n.box_pt.h, &solved)
+            translate(tree, id, solved.x - n.box_pt.x, solved.y - n.box_pt.y)
+        else
+            tree.need_relayout = 1
+            tree.dirty_full = 1
+        end
+        return types.OK
+    end
+
     export function set_node_pos(tree: *types.Tree, node_id: i32, x: i32, y: i32): bool
         if tree == nil or node_id < 0 or (node_id as u32) >= tree.node_count then return false end
         local n = types.node_ptr(tree, node_id)
@@ -2455,15 +2500,13 @@ region text
         n.float_x = x
         n.float_y = y
         n.widget_flags |= types.WFLAG_FLOATING
+        if n.anchor_slot ~= 0 then return true end
         if floating and n.parent >= 0 and tree.need_relayout == 0 and tree.need_resolve == 0 and tree.popover.visible == 0 and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
             local p = types.node_const(tree, n.parent)
             if p.tag == types.Tag.Overlay and p.first_child ~= node_id then
                 local dx: i32 = p.box_pt.x + p.style.padding.left + p.style.border_w.left + x - n.box_pt.x
                 local dy: i32 = p.box_pt.y + p.style.padding.top + p.style.border_w.top + y - n.box_pt.y
-                if dx ~= 0 or dy ~= 0 then
-                    if tree.dirty_full == 0 then shift_subtree(tree, node_id, 0, 0, true) end
-                    shift_subtree(tree, node_id, dx, dy, tree.dirty_full == 0)
-                end
+                translate(tree, node_id, dx, dy)
                 return true
             end
         end
@@ -2525,6 +2568,12 @@ region text
                                 shift_subtree(tree, ov, solved.x - on.box_pt.x, 0, false)
                             end
                             assign_y_h(tree, ov, solved.y, oh)
+                        elseif on.anchor_slot ~= 0 then
+                            local solved: types.Rect
+                            solve_overlay(tree, on, oh, &solved)
+                            if solved.x ~= on.box_pt.x then shift_subtree(tree, ov, solved.x - on.box_pt.x, 0, false) end
+                            assign_y_h(tree, ov, solved.y, oh)
+                            tree.dirty_full = 1
                         elseif (on.widget_flags & types.WFLAG_FLOATING) ~= 0 then
                             assign_y_h(tree, ov, iy + on.float_y, oh)
                         else
@@ -2656,7 +2705,7 @@ region text
         while cur >= 0 do
             local n: *types.Node = types.node_ptr(tree, cur)
             local descend: i32 = -1
-            if n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
+            if n.anchor_slot == 0 and n.style.display ~= types.DISPLAY_NONE and (n.widget_flags & types.WFLAG_HIDDEN) == 0 then
                 if delta_x_pt ~= 0 then
                     assign_x_w(tree, cur, n.box_pt.x - delta_x_pt, n.box_pt.w)
                 end

@@ -152,6 +152,8 @@ Use `<main>` for primary content, `<nav>` for navigation, `<section>` for a rela
 | `<canvas>` | Custom drawing / chart / pixel-buffer surface | `width`, `height` |
 | `<viewport-3d>` | Zero-copy native `std/gfx` 3D GPU swapchain surface (Porygon underlay punch-through / `QUAD_VIEWPORT_3D` / bound RGBA `MediaSlot`) | `viewport-id` (`u32`), `present-mode` (`"vsync"`\|`"mailbox"`), `aspect-ratio` (`"W:H"`\|`"W/H"`\|decimal), `width`, `height`, `min-width`, `min-height`, `style`, `data` |
 
+To attach a persistent annotation to a viewport location, use `milotic_set_node_anchor` on any non-base `<overlay>` child. Provide a rectangle in logical viewport points (zero width and height for a point), `MILOTIC_PLACE_*` alignment, gap and optional `MILOTIC_ANCHOR_FLIP | MILOTIC_ANCHOR_CLAMP`. The solver uses the current measured size in the same tick. Subsequent position-only updates reuse the arranged subtree. This does not open a popover or change focus. `NULL` restores normal placement, including `x`/`y` offsets. Use `pointer-events: none` for decorations.
+
 *Transient surfaces (context/dropdown menus, anchored popovers, toasts, modal dialogs, and file choosers) are managed by Milotic's overlay layer either around nodes inside `<overlay>` or via runtime API calls (`menu_begin*`, `popover_show`, `dialog_show*`, `file_chooser_open`) without requiring extra UIML tags.*
 
 ---

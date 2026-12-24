@@ -930,7 +930,7 @@ region text
         tree.dialog.visible = 0
         tree.chooser.visible = 0
         tree.stripe_count = 0
-        tree.sweep_count = 0
+        tree.extra_count = 0
         tree.str_cap = tree.str_budget
         tree.undo_head = 0
         tree.undo_count = 0
