@@ -220,7 +220,7 @@ header-bar {
     display: flex;
     direction: row;
     align: center;
-    min-height: 44pt;
+    min-height: 36pt;
     padding: 0pt 10pt;
     gap: 6pt;
     background: linear-gradient(vertical, @header-bg-top, @header-bg-bottom);
@@ -261,7 +261,7 @@ header-bar > button:disabled:backdrop {
 }
 
 header-bar.compact {
-    min-height: 38pt;
+    min-height: 32pt;
     padding: 0pt 8pt;
 }
 

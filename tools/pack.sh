@@ -95,7 +95,7 @@ case "$CHROME" in
     native|ssd)                  CHROME_ID=1 ;;
     pantheon)                   CHROME_ID=2 ;;
     portable)
-        CHROME_ID=2
+        CHROME_ID=3
         FONTS="${FONTS:-$SAPPHIRE_ROOT/std/font/fonts.glyf}"
         ;;
     macos)                       CHROME_ID=3 ;;

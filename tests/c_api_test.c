@@ -627,7 +627,10 @@ static void test_header_centering_and_surface_gradients(void) {
     CHECK(milotic_paint(ctx, fb, 900, 400, 900) >= 1, "c4 paint light");
 
     uint32_t hdr_top_r = (fb[3 * 900 + 760] >> 16) & 0xFFu;
-    uint32_t hdr_bot_r = (fb[40 * 900 + 760] >> 16) & 0xFFu;
+    milotic_rect_t header;
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "hb", 0), &header) && header.h == 36,
+          "standard header fits controls in 36pt");
+    uint32_t hdr_bot_r = (fb[(header.h - 4) * 900 + 760] >> 16) & 0xFFu;
     CHECK(hdr_top_r > hdr_bot_r && hdr_top_r >= 0xD6u && hdr_bot_r <= 0xCCu,
           "light header vertical gradient 0xDBDDE3 -> 0xC6C9D1");
 
@@ -641,8 +644,10 @@ static void test_header_centering_and_surface_gradients(void) {
     CHECK(side_top_r > side_bot_r && side_top_r >= 0xC8u && side_bot_r <= 0xC6u,
           "light sidebar vertical gradient 0xCCCFD7 -> 0xC2C5CE");
 
-    uint32_t card_top_r = (fb[68 * 900 + 400] >> 16) & 0xFFu;
-    uint32_t card_bot_r = (fb[175 * 900 + 400] >> 16) & 0xFFu;
+    milotic_rect_t card;
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "crd", 0), &card) && card.h == 120, "c4 card rect");
+    uint32_t card_top_r = (fb[(card.y + 6) * 900 + 400] >> 16) & 0xFFu;
+    uint32_t card_bot_r = (fb[(card.y + card.h - 6) * 900 + 400] >> 16) & 0xFFu;
     CHECK(card_top_r > card_bot_r && card_top_r >= 0xE8u && card_bot_r >= 0xE0u && card_bot_r > win_top_r,
           "light card vertical gradient 0xECEDF0 -> 0xE3E5EA (no elevation inversion)");
 
@@ -1166,7 +1171,7 @@ static void test_viewport_3d(void) {
     milotic_dialog_open(ctx, "Render Settings", "Apply 3D MSAA?", "Apply", "Cancel", 0);
     milotic_tick(ctx, 640, 400, 1080000000ULL);
     CHECK(milotic_paint(ctx, fb, 640, 400, 640) >= 1, "c7 paint modal dialog over <viewport-3d>");
-    CHECK((fb[200 * 640 + 320] >> 24) == 0xFFu, "c7 modal dialog card composites opaque ON TOP of <viewport-3d>");
+    CHECK((fb[cy * 640 + 320] >> 24) == 0xFFu, "c7 modal dialog card composites opaque ON TOP of <viewport-3d>");
     CHECK((fb[cy * 640 + cx] >> 24) > 0u, "c7 modal dialog scrim/card covers <viewport-3d>");
     milotic_dialog_dismiss(ctx);
 
@@ -1744,7 +1749,7 @@ static void test_custom_hardware_cursors(void) {
 static void test_chrome_controls_header_scheme_and_stripes(void) {
     static const char *CSD_UIML =
         "<window title=\"Chrome Test\" width=\"480\" height=\"240\" resizable=\"true\">\n"
-        "  <header-bar id=\"hb\"><label id=\"ttl\">Chrome</label></header-bar>\n"
+        "  <header-bar id=\"hb\" class=\"compact\"><label id=\"ttl\">Chrome</label></header-bar>\n"
         "  <box class=\"content-area\">\n"
         "    <box id=\"swatch\" class=\"card\"/>\n"
         "  </box>\n"
@@ -1779,6 +1784,9 @@ static void test_chrome_controls_header_scheme_and_stripes(void) {
     CHECK(fb != NULL, "c11 alloc fb");
     CHECK(milotic_paint(ctx, fb, 480, 240, 480) >= 1, "c11 paint tinted CSD + stripes");
 
+    milotic_rect_t header;
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "hb", 0), &header) && header.h == 32,
+          "compact traffic-light header fits in 32pt");
     /* Verify header-bar picked up strong blue tint (B > R) */
     uint32_t hb_px = fb[18u * 480u + 240u];
     uint32_t hb_r = (hb_px >> 16) & 0xFFu;
@@ -1791,6 +1799,13 @@ static void test_chrome_controls_header_scheme_and_stripes(void) {
     uint32_t px_l = fb[(size_t)(rsw.y + rsw.h / 2) * 480u + (size_t)(rsw.x + 12)];
     uint32_t px_r = fb[(size_t)(rsw.y + rsw.h / 2) * 480u + (size_t)(rsw.x + rsw.w - 12)];
     CHECK(px_l != px_r, "c11 angled node stripes render distinct bands");
+
+    const uint32_t actions[] = {MILOTIC_EVENT_CLOSE_REQUESTED, MILOTIC_EVENT_MINIMIZE_REQ, MILOTIC_EVENT_TOGGLE_MAXIMIZE};
+    for (int i = 0; i < 3; i++) {
+        int x = 18 + i * 20, y = header.y + header.h / 2;
+        milotic_pointer_button(ctx, x, y, MILOTIC_BTN_PRIMARY, 1);
+        CHECK(milotic_pointer_button(ctx, x, y, MILOTIC_BTN_PRIMARY, 0) == actions[i], "c11 traffic-light action");
+    }
 
     /* Switch to right-side controls + clear tint */
     milotic_set_window_controls(ctx, 1, MILOTIC_WINCTRL_ORDER_MMC, 0);

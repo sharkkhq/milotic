@@ -35,7 +35,7 @@ end
 | Target Platform | `flags` | `chrome_layout` | `resize_border_pt` | `window_radius_pt` | `path_sep` | Notes |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Ruby / Emerald / Porygon** *(default)* | `0` | `CHROME_LAYOUT_PANTHEON` (`0`) | `0` | `0` | `0` (`'/'`) | Close left, Maximize right; Porygon owns 8 pt outer resize halo and corner clipping. |
-| **Linux Wayland (CSD)** | `0` | `CHROME_LAYOUT_PANTHEON` (`0`) or `CHROME_LAYOUT_END` (`2`) | `6` | `6`–`8` | `'/'` | Map `EVENT_BEGIN_MOVE` -> `xdg_toplevel_move`, `EVENT_BEGIN_RESIZE` -> `xdg_toplevel_resize` with `EDGE_*`. |
+| **Linux Wayland (CSD)** | `0` | `CHROME_LAYOUT_START` (`3`) | `6` | `10` | `'/'` | Desktop default: `milotic_set_window_controls(ctx, 0, MILOTIC_WINCTRL_ORDER_CMM, 1)` for traffic lights. Map `EVENT_BEGIN_MOVE` -> `xdg_toplevel_move`, `EVENT_BEGIN_RESIZE` -> `xdg_toplevel_resize` with `EDGE_*`. |
 | **Linux X11 / SDL (Native WM Frame)** | `HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'/'` | HeaderBar acts as a pure toolbar; WM owns titlebar, buttons, drag, and resize. |
 | **Linux X11 / SDL (Borderless CSD)** | `0` | `CHROME_LAYOUT_END` (`2`) or `CHROME_LAYOUT_PANTHEON` (`0`) | `6` | `6` (if ARGB visual) | `'/'` | Map `EVENT_BEGIN_MOVE` / `EVENT_BEGIN_RESIZE` to `_NET_WM_MOVERESIZE` or SDL hit-test. |
 | **macOS AppKit / Metal (Native Titlebar)** | `HOST_SUPER_PRIMARY \| HOST_NO_HEADER_DRAG` | `CHROME_LAYOUT_NONE` (`1`) | `0` | `0` | `'/'` | `Cmd+X/C/V/A` and `Cmd+W` shortcuts; native traffic lights & resize. |

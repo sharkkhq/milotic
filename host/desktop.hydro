@@ -235,12 +235,10 @@ region text
 
         local eff: u32 = mode
         if eff == CHROME_AUTO_CSD then
-            if plat == PLAT_DARWIN then
-                eff = CHROME_MACOS_CSD
-            elseif plat == PLAT_WIN64 then
+            if plat == PLAT_WIN64 then
                 eff = CHROME_WIN_CSD
             else
-                eff = CHROME_PANTHEON
+                eff = CHROME_MACOS_CSD
             end
         end
 
@@ -875,9 +873,9 @@ region text
                     no_jit = 1
                 elseif str_eq(arg, "--csd") then
                     rt.chrome_mode = CHROME_AUTO_CSD
-                elseif str_eq(arg, "--pantheon") or str_eq(arg, "--portable-chrome") then
+                elseif str_eq(arg, "--pantheon") then
                     rt.chrome_mode = CHROME_PANTHEON
-                elseif str_eq(arg, "--macos-csd") then
+                elseif str_eq(arg, "--macos-csd") or str_eq(arg, "--portable-chrome") then
                     rt.chrome_mode = CHROME_MACOS_CSD
                 elseif str_eq(arg, "--win-csd") then
                     rt.chrome_mode = CHROME_WIN_CSD
