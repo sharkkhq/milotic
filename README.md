@@ -72,8 +72,10 @@ make test-desktop
 # 6. Package any UIML + CSS + Kahlua Lua app into native standalone binaries (CSD or native OS chrome)
 ./tools/pack.sh --uiml examples/desktop_app/app.uiml --css examples/desktop_app/app.css \
     --lua examples/desktop_app/app.lua --title "Milotic Studio" \
-    --chrome auto --target all --macos-bundle -o build/milotic_studio
+    --chrome portable --target all --macos-bundle -o build/milotic_studio
 ```
+
+`--chrome portable` pins Pantheon client-side controls and embeds `assets/fonts.glyf` unless `--fonts` overrides it. The runtime `--portable-chrome` switch changes only the controls. `auto` retains platform conventions. Match viewport, scale, theme and assets for comparable renders; the OS still controls the outer surface. Add `--icons assets/core_icons.vpk` for the optional GPL-3.0 VEX pack (see `assets/ICONS_COPYING`); otherwise the MIT procedural icons remain available. See `assets/FONTS_LICENSE.txt` for font redistribution.
 
 Minimal C host loop:
 
