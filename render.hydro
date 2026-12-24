@@ -1680,6 +1680,95 @@ region text
             fill_solid_rect(ctx, px + pw - bdr_px, py, bdr_px, ph, bc)
         end
     end
+    // Solve floor(250 * numerator / (abs(dx) + abs(dy))) < phase
+    // per half-row, in doubled pixel-centre coordinates. Only one quadrant
+    // can have a sloping boundary; merge identical rows before emitting.
+    function draw_radial_sweep(ctx: *const types.PaintContext, px: i32, py: i32, pw: i32, ph: i32, pm: u32, tint: u32)
+        if not sink.valid(ctx) or pm == 0 or (tint >> 24) == 0 then return end
+        if not sink.is_gpu(ctx) and (ctx.surface.pixels as u64) == 0 then return end
+        local clip: types.ClipRect
+        sink.get_clip(ctx, &clip)
+        local top: i32 = i32_max(py, i32_max(0, clip.y0))
+        local bottom: i32 = i32_min(py + ph, i32_min(sink.viewport_h(ctx), clip.y1))
+        local left: i32 = i32_max(px, i32_max(0, clip.x0))
+        local right: i32 = i32_min(px + pw, i32_min(sink.viewport_w(ctx), clip.x1))
+        if left >= right or top >= bottom then return end
+        local mid: i32 = px + (pw >> 1)
+        for side in 0 ..< 2 do
+            local start: i32 = top
+            local x0: i32 = 0
+            local x1: i32 = 0
+            local y: i32 = top
+            while y <= bottom do
+                local lo: i32 = left
+                local hi: i32 = right
+                local dy: i32 = ((y - py) << 1) + 1 - ph
+                local phase: i32 = pm as i32
+                local near: bool = dy < 0
+                if side == 0 then
+                    lo = i32_max(mid, left)
+                    if dy >= 0 then phase -= 250 end
+                else
+                    hi = i32_min(mid, right)
+                    near = dy >= 0
+                    phase -= 500
+                    if dy < 0 then phase -= 250 end
+                end
+                if phase <= 0 then
+                    hi = lo
+                elseif dy ~= 0 and (phase < 250 or (phase == 250 and not near)) then
+                    local ay: i64 = dy as i64
+                    if ay < 0 then ay = -ay end
+                    local limit: i64 = 0
+                    if near then
+                        limit = math.divide_signed_64(ay * (phase as i64) - 1, (250 - phase) as i64)
+                    else
+                        limit = math.divide_signed_64(ay * ((250 - phase) as i64), phase as i64)
+                    end
+                    local radius: i32 = pw
+                    if limit < (pw as i64) then radius = limit as i32 end
+                    local edge: i32 = px + ((pw + radius + 1) >> 1)
+                    if side ~= 0 then edge = px + pw - (edge - px) end
+                    if near == (side == 0) then hi = i32_min(hi, edge)
+                    else lo = i32_max(lo, edge) end
+                end
+                if dy == 0 then
+                    if side == 0 and pm <= 250 then hi = i32_min(right, mid + (pw & 1)) end
+                    if side ~= 0 and pm <= 750 then hi = lo end
+                end
+                if y == bottom or x0 ~= lo or x1 ~= hi then
+                    if x1 > x0 then
+                        if sink.is_gpu(ctx) or (tint >> 24) == 255 then
+                            fill_solid_rect(ctx, x0, start, x1 - x0, y - start, tint)
+                        else
+                            // Preserve the original straight-alpha sweep blend, not chrome's linear-light fill.
+                            local pixels: *u32 = ctx.surface.pixels as *u32
+                            local sa: u32 = tint >> 24
+                            local inv: u32 = 255 - sa
+                            local sr: u32 = ((tint >> 16) & 255) * sa
+                            local sg: u32 = ((tint >> 8) & 255) * sa
+                            local sb: u32 = (tint & 255) * sa
+                            for row in start ..< y do
+                                local off: u64 = (row as u64) * (ctx.surface.stride_px as u64)
+                                for col in x0 ..< x1 do
+                                    local idx: u64 = off + (col as u64)
+                                    local dp: u32 = pixels[idx]
+                                    local r: u32 = div255_u32(sr + ((dp >> 16) & 255) * inv)
+                                    local g: u32 = div255_u32(sg + ((dp >> 8) & 255) * inv)
+                                    local blue: u32 = div255_u32(sb + (dp & 255) * inv)
+                                    local alpha: u32 = sa + div255_u32((dp >> 24) * inv)
+                                    pixels[idx] = (alpha << 24) | (r << 16) | (g << 8) | blue
+                                end
+                            end
+                        end
+                    end
+                    x0 = lo; x1 = hi; start = y
+                end
+                y += 1
+            end
+        end
+    end
+
     // Paint optional icon cooldown/duration sweep overlay & bottom-right stack badge (#9)
     function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
         if (n.widget_flags & types.WFLAG_HAS_SWEEP) == 0 or tree.sweep_count == 0 then return end
@@ -1707,61 +1796,9 @@ region text
             local tint: u32 = sp.tint_argb
             if tint == 0 then tint = 0xA8040610 end
             tint = apply_opacity(tint, op)
-            if sp.mode == types.SWEEP_RADIAL and (not sink.is_gpu(ctx)) and (ctx.surface as u64) ~= 0 and (ctx.surface.pixels as u64) ~= 0 then
-                // Clockwise 12-o'clock radial pie sweep (integer octant angle -> 0..1000 permille)
-                local s: *blit.BlitSurface = ctx.surface
-                local cx0: i32 = i32_max(i32_max(0, s.clip_x0), px)
-                local cy0: i32 = i32_max(i32_max(0, s.clip_y0), py)
-                local cx1: i32 = i32_min(i32_min(s.width as i32, s.clip_x1), px + pw)
-                local cy1: i32 = i32_min(i32_min(s.height as i32, s.clip_y1), py + ph)
-                local mid_x2: i32 = (px << 1) + pw
-                local mid_y2: i32 = (py << 1) + ph
-                local sa: u32 = (tint >> 24) & 0xFF
-                local sr: u32 = (tint >> 16) & 0xFF
-                local sg: u32 = (tint >> 8) & 0xFF
-                local sb: u32 = tint & 0xFF
-                local inv: u32 = 255 - sa
-                local dst_px: *u32 = s.pixels as *u32
-                local dst_stride: u64 = s.stride_px as u64
-                local y: i32 = cy0
-                while y < cy1 do
-                    local drow: u64 = (y as u64) * dst_stride
-                    local dy: i32 = ((y << 1) + 1) - mid_y2
-                    local x: i32 = cx0
-                    while x < cx1 do
-                        local dx: i32 = ((x << 1) + 1) - mid_x2
-                        local ax: i32 = dx; if ax < 0 then ax = -ax end
-                        local ay: i32 = dy; if ay < 0 then ay = -ay end
-                        local sum: i32 = ax + ay
-                        local ang: u32 = 0
-                        if sum > 0 then
-                            // Approximate clockwise fraction [0..1000) from 12 o'clock (-Y):
-                            // Q0 (dx>=0, dy<0): [0..250), Q1 (dx>=0, dy>=0): [250..500),
-                            // Q2 (dx<0, dy>=0): [500..750), Q3 (dx<0, dy<0): [750..1000)
-                            if dx >= 0 and dy < 0 then
-                                ang = (math.divide_signed_64((ax as i64) * 250, sum as i64)) as u32
-                            elseif dx >= 0 and dy >= 0 then
-                                ang = 250 + ((math.divide_signed_64((ay as i64) * 250, sum as i64)) as u32)
-                            elseif dx < 0 and dy >= 0 then
-                                ang = 500 + ((math.divide_signed_64((ax as i64) * 250, sum as i64)) as u32)
-                            else
-                                ang = 750 + ((math.divide_signed_64((ay as i64) * 250, sum as i64)) as u32)
-                            end
-                        end
-                        if ang < pm then
-                            local dp: u32 = dst_px[drow + (x as u64)]
-                            local da: u32 = (dp >> 24) & 0xFF
-                            local out_r: u32 = div255_u32(sr * sa + ((dp >> 16) & 0xFF) * inv)
-                            local out_g: u32 = div255_u32(sg * sa + ((dp >> 8) & 0xFF) * inv)
-                            local out_b: u32 = div255_u32(sb * sa + (dp & 0xFF) * inv)
-                            local out_a: u32 = sa + div255_u32(da * inv)
-                            if out_a > 255 then out_a = 255 end
-                            dst_px[drow + (x as u64)] = (out_a << 24) | (out_r << 16) | (out_g << 8) | out_b
-                        end
-                        x += 1
-                    end
-                    y += 1
-                end
+            if sp.mode == types.SWEEP_RADIAL then
+                // Clockwise 12-o'clock radial pie sweep on both CPU and GPU sinks via coalesced solid spans
+                draw_radial_sweep(ctx, px, py, pw, ph, pm, tint)
             else
                 // Vertical top-to-bottom sweep curtain + crisp horizon line
                 local h_cov: i32 = math.divide_signed_64((ph as i64) * (pm as i64), 1000) as i32

@@ -2507,6 +2507,351 @@ static void test_class_sets(void) {
     report_suite("C19. Variable Class Sets and Exact Selector Names");
 }
 
+static uint32_t sweep_test_div255(uint32_t v) {
+    uint32_t t = v + 128u;
+    return (t + (t >> 8)) >> 8;
+}
+
+static uint32_t sweep_test_blend(uint32_t dst, uint32_t tint) {
+    uint32_t sa = (tint >> 24) & 0xFFu;
+    if (sa == 255u) return 0xFF000000u | (tint & 0x00FFFFFFu);
+    uint32_t inv = 255u - sa;
+    uint32_t sr = (tint >> 16) & 0xFFu;
+    uint32_t sg = (tint >> 8) & 0xFFu;
+    uint32_t sb = tint & 0xFFu;
+    uint32_t da = (dst >> 24) & 0xFFu;
+    uint32_t orr = sweep_test_div255(sr * sa + ((dst >> 16) & 0xFFu) * inv);
+    uint32_t og = sweep_test_div255(sg * sa + ((dst >> 8) & 0xFFu) * inv);
+    uint32_t ob = sweep_test_div255(sb * sa + (dst & 0xFFu) * inv);
+    uint32_t oa = sa + sweep_test_div255(da * inv);
+    if (oa > 255u) oa = 255u;
+    return (oa << 24) | (orr << 16) | (og << 8) | ob;
+}
+
+static void sweep_test_tint_mask(const milotic_quad_instance_t *quads, uint32_t count, uint32_t tint,
+                                 int w, int h, unsigned char *mask, uint32_t *out_n) {
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        const milotic_quad_instance_t *q = &quads[i];
+        if (q->kind != MILOTIC_QUAD_SOLID || q->color_argb != tint) continue;
+        n++;
+        int x0 = q->dst_x;
+        int y0 = q->dst_y;
+        int x1 = x0 + q->dst_w;
+        int y1 = y0 + q->dst_h;
+        if (x0 < (int)q->clip_x0) x0 = (int)q->clip_x0;
+        if (y0 < (int)q->clip_y0) y0 = (int)q->clip_y0;
+        if (x1 > (int)q->clip_x1) x1 = (int)q->clip_x1;
+        if (y1 > (int)q->clip_y1) y1 = (int)q->clip_y1;
+        if (x0 < 0) x0 = 0;
+        if (y0 < 0) y0 = 0;
+        if (x1 > w) x1 = w;
+        if (y1 > h) y1 = h;
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                mask[y * w + x] = 1;
+            }
+        }
+    }
+    if (out_n) *out_n = n;
+}
+
+/* #15: SWEEP_RADIAL must paint the same clockwise sector on CPU and GPU quad backends. */
+static void test_radial_sweep_backend_parity(void) {
+    size_t asz = milotic_footprint(NULL);
+    void *arena = calloc(1, asz);
+    CHECK(arena != NULL, "c20 arena alloc");
+    milotic_ctx_t *ctx = milotic_init(arena, asz, NULL);
+    CHECK(ctx != NULL, "c20 init");
+
+    const char *css_src =
+        "window { background: #101018; }"
+        "overlay { width: 100%; height: 100%; }"
+        ".base { width: 100%; height: 100%; background: #101018; }"
+        ".ovbase { width: 100%; height: 100%; }"
+        ".sq { width: 32pt; height: 32pt; background: #FFFFFF; }"
+        ".clipbox { width: 60pt; height: 34pt; overflow: clip; background: #202020; }"
+        ".rect { width: 30pt; height: 18pt; background: #FFFFFF; }";
+    milotic_diagnostic_t diag;
+    memset(&diag, 0, sizeof(diag));
+    CHECK(milotic_load_css(ctx, css_src, strlen(css_src), &diag) == MILOTIC_OK, "c20 load_css");
+
+    const char *uiml =
+        "<window width=\"200\" height=\"140\">"
+        "  <overlay>"
+        "    <box class=\"base\"/>"
+        "    <box id=\"sq\" class=\"sq\" x=\"20\" y=\"20\"/>"
+        "    <box id=\"clipbox\" class=\"clipbox\" x=\"80\" y=\"20\">"
+        "      <overlay>"
+        "        <box class=\"ovbase\"/>"
+        "        <box id=\"rect\" class=\"rect\" x=\"38\" y=\"17\"/>"
+        "      </overlay>"
+        "    </box>"
+        "  </overlay>"
+        "</window>";
+    CHECK(milotic_load_uiml(ctx, uiml, strlen(uiml), &diag) == MILOTIC_OK, "c20 load_uiml");
+
+    int id_sq = milotic_find(ctx, "sq", 2);
+    int id_clip = milotic_find(ctx, "clipbox", 7);
+    int id_rect = milotic_find(ctx, "rect", 4);
+    CHECK(id_sq >= 0 && id_clip >= 0 && id_rect >= 0, "c20 nodes found");
+
+    static const uint32_t TINT_SQ = 0xFF12AB34u;
+    static const uint32_t TINT_SOFT = 0x8012AB34u;
+    static const uint32_t TINT_RECT = 0xFFE0A020u;
+    static const uint32_t TINT_VERT = 0xFF00CC44u;
+    static const uint32_t pms[] = {0, 117, 250, 331, 500, 642, 750, 811, 1000};
+
+    milotic_set_scale(ctx, MILOTIC_SCALE_1X, 0);
+    milotic_tick(ctx, 200, 140, 1000000ULL);
+
+    const int W = 200;
+    const int H = 140;
+    const int W2 = 300;
+    const int H2 = 210;
+    const int MAXPIX = W2 * H2;
+    const int QCAP = 1024;
+    uint32_t *fb_base = (uint32_t *)calloc((size_t)MAXPIX, sizeof(uint32_t));
+    uint32_t *fb_cpu = (uint32_t *)calloc((size_t)MAXPIX, sizeof(uint32_t));
+    unsigned char *cpu_mask = (unsigned char *)calloc((size_t)MAXPIX, 1);
+    unsigned char *gpu_mask = (unsigned char *)calloc((size_t)MAXPIX, 1);
+    milotic_quad_instance_t *quads = (milotic_quad_instance_t *)calloc((size_t)QCAP, sizeof(*quads));
+    CHECK(fb_base && fb_cpu && cpu_mask && gpu_mask && quads, "c20 buffers alloc");
+
+    /* Baseline 1x: clear any sweeps, paint full tree with opaque root. */
+    milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_tick(ctx, 200, 140, 1000000ULL);
+    CHECK(milotic_paint_over(ctx, fb_base, W, H, W) >= 1, "c20 baseline paint");
+
+    milotic_rect_t rsq;
+    CHECK(milotic_get_node_rect(ctx, id_sq, &rsq) == 1, "c20 sq rect");
+    CHECK(rsq.w == 32 && rsq.h == 32, "c20 sq is 32x32 at 1x");
+
+    for (size_t idx = 0; idx < sizeof(pms) / sizeof(*pms); idx++) {
+        uint32_t pm = pms[idx];
+        if (pm == 0u) {
+            milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_RADIAL, 0);
+        } else {
+            milotic_set_node_sweep(ctx, id_sq, pm, MILOTIC_SWEEP_RADIAL, TINT_SQ);
+        }
+        milotic_tick(ctx, 200, 140, 2000000ULL + (uint64_t)idx);
+        memset(fb_cpu, 0, (size_t)W * (size_t)H * sizeof(uint32_t));
+        memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+        CHECK(milotic_paint_over(ctx, fb_cpu, W, H, W) >= 1, "c20 cpu radial paint");
+
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W, H, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 gpu radial paint");
+        memset(cpu_mask, 0, (size_t)W * (size_t)H);
+        memset(gpu_mask, 0, (size_t)W * (size_t)H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (fb_cpu[y * W + x] != fb_base[y * W + x]) cpu_mask[y * W + x] = 1;
+            }
+        }
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_SQ, W, H, gpu_mask, &n_sw);
+        /* Independent reference: the former software per-pixel predicate. */
+        for (int y = 0; y < rsq.h; ++y) {
+            for (int x = 0; x < rsq.w; ++x) {
+                int dx = 2*x + 1 - rsq.w, dy = 2*y + 1 - rsq.h;
+                int q = dx >= 0 ? (dy < 0 ? 0 : 1) : (dy >= 0 ? 2 : 3);
+                int sum = abs(dx) + abs(dy);
+                unsigned angle = sum ? 250*q + 250*abs(q & 1 ? dy : dx)/sum : 0;
+                CHECK(gpu_mask[(rsq.y+y)*W+rsq.x+x] == (angle < pm), "radial sector matches reference");
+            }
+        }
+        uint32_t covered = 0;
+        for (int i = 0; i < W * H; i++) {
+            CHECK(cpu_mask[i] == gpu_mask[i], "c20 cpu/gpu radial coverage parity at 1x");
+            if (cpu_mask[i]) covered++;
+        }
+        if (pm == 0u) {
+            CHECK(n_sw == 0 && covered == 0, "c20 radial 0 permille paints nothing");
+            continue;
+        }
+        CHECK(n_sw > 0 && covered > 0, "c20 radial paints sector");
+        /* Coalesced solid spans: far fewer quads than covered pixels, bounded by scanlines. */
+        CHECK(n_sw <= (uint32_t)rsq.h * 2u && n_sw * 4u <= covered, "c20 radial emits coalesced solid spans");
+        if (pm == 1000u) {
+            CHECK(covered == (uint32_t)(rsq.w * rsq.h), "c20 radial 1000 permille covers full control");
+        }
+        if (pm == 250u) {
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + rsq.w - 4)] == TINT_SQ,
+                  "c20 radial 250 covers Q0 top-right");
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 4)] == fb_base[(rsq.y + 4) * W + (rsq.x + 4)],
+                  "c20 radial 250 leaves Q3 top-left clear");
+            CHECK(fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + rsq.w - 4)] ==
+                      fb_base[(rsq.y + rsq.h - 4) * W + (rsq.x + rsq.w - 4)],
+                  "c20 radial 250 leaves Q1 bottom-right clear");
+            CHECK(fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)] ==
+                      fb_base[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)],
+                  "c20 radial 250 leaves Q2 bottom-left clear");
+        }
+        if (pm == 500u) {
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + rsq.w - 4)] == TINT_SQ &&
+                  fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + rsq.w - 4)] == TINT_SQ,
+                  "c20 radial 500 covers right half");
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 4)] == fb_base[(rsq.y + 4) * W + (rsq.x + 4)] &&
+                  fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)] ==
+                      fb_base[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)],
+                  "c20 radial 500 leaves left half clear");
+        }
+        if (pm == 750u) {
+            CHECK(fb_cpu[(rsq.y + rsq.h - 4) * W + (rsq.x + 4)] == TINT_SQ,
+                  "c20 radial 750 covers Q2 bottom-left");
+            CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 4)] == fb_base[(rsq.y + 4) * W + (rsq.x + 4)],
+                  "c20 radial 750 leaves Q3 top-left clear");
+        }
+        if (pm == 1000u) {
+            CHECK(fb_cpu[(rsq.y + 2) * W + (rsq.x + 2)] == TINT_SQ &&
+                  fb_cpu[(rsq.y + rsq.h - 2) * W + (rsq.x + rsq.w - 2)] == TINT_SQ,
+                  "c20 radial 1000 fills full control");
+        }
+    }
+
+    /* Translucent tint: alpha and straight src-over result preserved on both backends. */
+    milotic_set_node_sweep(ctx, id_sq, 500, MILOTIC_SWEEP_RADIAL, TINT_SOFT);
+    milotic_tick(ctx, 200, 140, 2500000ULL);
+    memset(fb_cpu, 0, (size_t)W * (size_t)H * sizeof(uint32_t));
+    memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+    CHECK(milotic_paint_over(ctx, fb_cpu, W, H, W) >= 1, "c20 soft cpu paint");
+    {
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W, H, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 soft gpu paint");
+        memset(cpu_mask, 0, (size_t)W * (size_t)H);
+        memset(gpu_mask, 0, (size_t)W * (size_t)H);
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (fb_cpu[y * W + x] != fb_base[y * W + x]) cpu_mask[y * W + x] = 1;
+            }
+        }
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_SOFT, W, H, gpu_mask, &n_sw);
+        uint32_t covered = 0;
+        for (int i = 0; i < W * H; i++) {
+            CHECK(cpu_mask[i] == gpu_mask[i], "c20 translucent cpu/gpu coverage parity");
+            if (cpu_mask[i]) covered++;
+        }
+        CHECK(n_sw > 0 && covered > 0, "c20 translucent radial emitted");
+        int px = (rsq.y + 4) * W + (rsq.x + rsq.w - 4);
+        CHECK(fb_cpu[px] == sweep_test_blend(fb_base[px], TINT_SOFT),
+              "c20 translucent radial preserves opacity blend");
+    }
+
+    /* Fractional scale (1.5x), clipped non-square control parity at all permille steps. */
+    milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_VERTICAL, 0);
+    milotic_set_scale(ctx, 98304u, 0);
+    milotic_tick(ctx, 200, 140, 3000000ULL);
+    memset(fb_base, 0, (size_t)W2 * (size_t)H2 * sizeof(uint32_t));
+    CHECK(milotic_paint_over(ctx, fb_base, W2, H2, W2) >= 1, "c20 1.5x baseline paint");
+    milotic_rect_t rrect, rclip;
+    CHECK(milotic_get_node_rect(ctx, id_rect, &rrect) == 1 &&
+          milotic_get_node_rect(ctx, id_clip, &rclip) == 1,
+          "c20 1.5x rects");
+    CHECK(rrect.w == 45 && rrect.h == 27 && rrect.w != rrect.h,
+          "c20 fractional scale non-square control");
+    CHECK(rrect.x + rrect.w > rclip.x + rclip.w, "c20 1.5x rect is clipped by ancestor");
+
+    uint32_t prev_covered = 0;
+    for (size_t idx = 0; idx < sizeof(pms) / sizeof(*pms); idx++) {
+        uint32_t pm = pms[idx];
+        if (pm == 0u) {
+            milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_RADIAL, 0);
+        } else {
+            milotic_set_node_sweep(ctx, id_rect, pm, MILOTIC_SWEEP_RADIAL, TINT_RECT);
+        }
+        milotic_tick(ctx, 200, 140, 3100000ULL + (uint64_t)idx);
+        memset(fb_cpu, 0, (size_t)W2 * (size_t)H2 * sizeof(uint32_t));
+        memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+        CHECK(milotic_paint_over(ctx, fb_cpu, W2, H2, W2) >= 1, "c20 1.5x cpu radial paint");
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W2, H2, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 1.5x gpu radial paint");
+        memset(cpu_mask, 0, (size_t)W2 * (size_t)H2);
+        memset(gpu_mask, 0, (size_t)W2 * (size_t)H2);
+        for (int y = 0; y < H2; y++) {
+            for (int x = 0; x < W2; x++) {
+                if (fb_cpu[y * W2 + x] != fb_base[y * W2 + x]) cpu_mask[y * W2 + x] = 1;
+            }
+        }
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_RECT, W2, H2, gpu_mask, &n_sw);
+        uint32_t covered = 0;
+        for (int y = 0; y < H2; y++) {
+            for (int x = 0; x < W2; x++) {
+                int i = y * W2 + x;
+                CHECK(cpu_mask[i] == gpu_mask[i], "c20 clipped fractional cpu/gpu parity");
+                if (gpu_mask[i]) {
+                    CHECK(x >= rclip.x && x < rclip.x + rclip.w && y >= rclip.y && y < rclip.y + rclip.h,
+                          "c20 clipped radial never escapes clip rect");
+                    covered++;
+                }
+            }
+        }
+        if (pm == 0u) {
+            CHECK(n_sw == 0 && covered == 0, "c20 clipped radial 0 empty");
+        } else {
+            CHECK(n_sw > 0 && covered > 0, "c20 clipped radial emitted");
+            CHECK(covered >= prev_covered, "c20 clipped radial coverage grows monotonically");
+            prev_covered = covered;
+        }
+        if (pm == 1000u) {
+            int vx0 = rrect.x > rclip.x ? rrect.x : rclip.x;
+            int vy0 = rrect.y > rclip.y ? rrect.y : rclip.y;
+            int vx1 = (rrect.x + rrect.w) < (rclip.x + rclip.w) ? (rrect.x + rrect.w) : (rclip.x + rclip.w);
+            int vy1 = (rrect.y + rrect.h) < (rclip.y + rclip.h) ? (rrect.y + rrect.h) : (rclip.y + rclip.h);
+            uint32_t visible_area = (vx1 > vx0 && vy1 > vy0) ? (uint32_t)((vx1 - vx0) * (vy1 - vy0)) : 0u;
+            CHECK(visible_area > 0, "c20 clipped control has visible area");
+            CHECK(covered == visible_area, "c20 clipped radial 1000 covers only visible rect");
+            CHECK(covered < (uint32_t)(rrect.w * rrect.h), "c20 clipped radial 1000 respects clip");
+        }
+    }
+
+    /* Existing vertical mode retained on both backends. */
+    milotic_set_scale(ctx, MILOTIC_SCALE_1X, 0);
+    milotic_set_node_sweep(ctx, id_rect, 0, MILOTIC_SWEEP_RADIAL, 0);
+    milotic_set_node_sweep(ctx, id_sq, 0, MILOTIC_SWEEP_RADIAL, 0);
+    milotic_tick(ctx, 200, 140, 4000000ULL);
+    CHECK(milotic_paint_over(ctx, fb_base, W, H, W) >= 1, "c20 vertical baseline paint");
+    milotic_set_node_sweep(ctx, id_sq, 500, MILOTIC_SWEEP_VERTICAL, TINT_VERT);
+    milotic_tick(ctx, 200, 140, 4100000ULL);
+    memset(fb_cpu, 0, (size_t)W * (size_t)H * sizeof(uint32_t));
+    memset(quads, 0, (size_t)QCAP * sizeof(*quads));
+    CHECK(milotic_paint_over(ctx, fb_cpu, W, H, W) >= 1, "c20 vertical cpu paint");
+    {
+        uint32_t qcnt = 0, qovf = 0;
+        CHECK(milotic_paint_quads(ctx, W, H, quads, QCAP, &qcnt, &qovf) == 1 && qovf == 0,
+              "c20 vertical gpu paint");
+        memset(gpu_mask, 0, (size_t)W * (size_t)H);
+        uint32_t n_sw = 0;
+        sweep_test_tint_mask(quads, qcnt, TINT_VERT, W, H, gpu_mask, &n_sw);
+        uint32_t covered = 0;
+        for (int y = 0; y < H; y++) {
+            for (int x = 0; x < W; x++) {
+                if (gpu_mask[y * W + x]) covered++;
+            }
+        }
+        uint32_t half = (uint32_t)(rsq.h * 500 / 1000);
+        CHECK(n_sw > 0 && covered == half * (uint32_t)rsq.w, "c20 vertical gpu quad coverage retained");
+        CHECK(fb_cpu[(rsq.y + 4) * W + (rsq.x + 16)] == TINT_VERT,
+              "c20 vertical cpu darkens top half");
+        CHECK(fb_cpu[(rsq.y + 26) * W + (rsq.x + 16)] == 0xFFFFFFFFu,
+              "c20 vertical cpu leaves bottom half clear");
+    }
+
+    free(quads);
+    free(gpu_mask);
+    free(cpu_mask);
+    free(fb_cpu);
+    free(fb_base);
+    free(arena);
+    report_suite("C24. SWEEP_RADIAL CPU/GPU Parity (Coalesced Spans, Opacity, Clip, Fractional Scale & Vertical Mode)");
+}
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -2526,6 +2871,7 @@ int main(int argc, char **argv) {
     test_simd_swizzle_edge_widths();
     test_skinned_progress_clip_and_uv_scroll();
     test_overlay_floating_windows_and_sweeps();
+    test_radial_sweep_backend_parity();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();
