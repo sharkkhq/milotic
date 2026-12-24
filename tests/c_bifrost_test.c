@@ -536,6 +536,22 @@ static void run_css_skin_test(uint32_t prefer_gpu, const char *label) {
     CHECK(green_px > 100, "CSS skin center slice sampled green from uploaded atlas");
     CHECK(magenta_px > 40, "CSS skin border slice sampled magenta from uploaded atlas");
 
+    int id = milotic_find(ctx, "skin-box", 0);
+    milotic_rect_t rect;
+    CHECK(milotic_get_node_rect(ctx, id, &rect), "sweep geometry");
+    for (unsigned turn = 0; turn <= 4; ++turn) {
+        CHECK(milotic_try_set_node_sweep(ctx, id, turn * 250, MILOTIC_SWEEP_RADIAL, 0xFFFF0000u), "set radial sweep");
+        CHECK(milotic_paint_quads(ctx, 640, 400, quads, 256, &qcount, &qovf) && !qovf, "encode radial sweep");
+        CHECK(render_q(bf, quads, qcount, 640, 400, 0xFF000000u, fb) == 0, "render radial sweep");
+        for (int y = 0; y < rect.h; ++y) {
+            for (int x = 0; x < rect.w; ++x) {
+                unsigned quadrant = x < rect.w/2 ? (y < rect.h/2 ? 3 : 2) : (y < rect.h/2 ? 0 : 1);
+                uint32_t pixel = fb[(rect.y+y)*640 + rect.x+x];
+                CHECK(px_near(pixel, 255, 0, 0, 2) == (quadrant < turn), "Bifrost radial coverage");
+            }
+        }
+    }
+
     milotic_bifrost_close(bf);
     free(fb);
     free(barena);
