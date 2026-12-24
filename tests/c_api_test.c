@@ -3014,6 +3014,51 @@ static void test_anchors(const unsigned char *fonts, size_t flen) {
     report_suite("C29. Measured viewport anchors");
 }
 
+static void test_retained_layer(void) {
+    enum { W = 160, H = 96, S = W + 1 };
+    const char *css = "window { background: none; padding: 0; } overlay { width: 160pt; height: 96pt; overflow: clip; }"
+        "#low { width: 48pt; height: 32pt; background: #cc443380; }"
+        "#top { width: 40pt; height: 36pt; background: #2266dd80; }";
+    const char *doc = "<window><overlay><box/><box id=\"low\" x=\"15\" y=\"20\"/><box id=\"top\" x=\"35\" y=\"26\"/></overlay></window>";
+    uint32_t layer[S*H], direct[W*H], scene[W*H];
+    memset(layer, 0x55, sizeof layer);
+    size_t size = milotic_footprint(NULL);
+    void *arenas[] = {malloc(size), malloc(size)};
+    milotic_ctx_t *ui[2];
+    for (int i = 0; i < 2; ++i) {
+        ui[i] = milotic_init(arenas[i], size, NULL);
+        CHECK(ui[i] && !milotic_load_css(ui[i], css, 0, NULL) && !milotic_load_uiml(ui[i], doc, 0, NULL), "layer scene");
+    }
+    milotic_rect_t region;
+    for (int frame = 0; frame < 8; ++frame) {
+        for (int i = 0; i < 2; ++i) {
+            int id = milotic_find(ui[i], "top", 0);
+            if (frame == 2) CHECK(milotic_set_node_pos(ui[i], id, -9, 10), "clip moved layer");
+            if (frame == 4) CHECK(!milotic_add_class(ui[i], id, "hidden", 0), "hide layer");
+            if (frame == 6) CHECK(!milotic_remove_class(ui[i], id, "hidden", 0) && milotic_set_node_size(ui[i], id, 85, 24), "resize layer");
+            milotic_tick(ui[i], W, H, 1000 + frame);
+        }
+        int work = milotic_paint_layer(ui[0], layer, W, H, S, &region);
+        if (frame & 1) CHECK(!work && !region.w && !region.h, "background-only frame performs no raster work");
+        else CHECK(work > 0 && region.w && region.h, "mutation generates upload damage");
+        if (frame == 2) CHECK(region.x == 0 && region.w < W && region.h < H, "clipped partial upload");
+        if (!frame) CHECK(layer[0] == 0 && layer[23*S+18] == 0x80cc4433u, "transparent clear and straight alpha");
+        for (int y = 0; y < H; ++y) CHECK(layer[y*S+W] == 0x55555555, "preserve stride padding");
+        for (int j = 0; j < W*H; ++j) scene[j] = direct[j] = frame & 1 ? 0xffffffffu : 0xff000000u;
+        CHECK(milotic_composite_layer(ui[0], scene, W, H, W) && milotic_paint_over(ui[1], direct, W, H, W), "composite scene");
+        for (int j = 0; j < W*H; ++j) for (int shift = 0; shift < 32; shift += 8) {
+            int a = (scene[j] >> shift) & 255, b = (direct[j] >> shift) & 255;
+            CHECK(abs(a-b) <= 2, "retained and direct within 8-bit compositing rounding");
+        }
+    }
+    CHECK(milotic_paint_layer(ui[0], layer, W-1, H, S, &region) == 1 && region.w == W-1, "resize invalidates layer");
+    CHECK(!milotic_append_css(ui[0], "#low { backdrop-blur: 2pt; }", 0, NULL), "add backdrop");
+    milotic_tick(ui[0], W, H, 5000);
+    CHECK(milotic_paint_layer(ui[0], layer, W, H, S, &region) == -2, "backdrop requires direct paint");
+    free(arenas[0]); free(arenas[1]);
+    report_suite("C30. Retained transparent UI over alternating scenes");
+}
+
 static void test_translation(void) {
     size_t size = milotic_footprint(NULL);
     void *arena = malloc(size);
@@ -3089,6 +3134,7 @@ int main(int argc, char **argv) {
     test_decorations();
     test_accessible_roles();
     test_translation();
+    test_retained_layer();
     test_pointer_disposition();
     test_anchors(fonts, flen);
     test_semantic_tag_shorthand_aliases();

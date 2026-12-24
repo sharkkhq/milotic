@@ -1012,6 +1012,39 @@ static int bench_paint_full(int scale, bench_result_t *r) {
  * Driver
  * ========================================================================== */
 
+static int measure_layer(int scale, bench_result_t *r, int composite) {
+    void *arena = NULL;
+    milotic_ctx_t *ctx = bare_ctx_new(&arena);
+    milotic_rect_t damage;
+    uint32_t *layer = malloc(VW * VH * sizeof *layer);
+    uint32_t *scene = calloc(VW * VH, sizeof *scene);
+    long iters = (composite ? 100L : 100000L) * scale;
+    int ok = ctx && layer && scene && !milotic_load_css(ctx, "window { background: none; } box { width: 120pt; height: 48pt; background: #2266dd80; }", 0, NULL)
+          && !milotic_load_uiml(ctx, "<window><box/></window>", 0, NULL);
+    if (!ok) goto done;
+    milotic_tick(ctx, VW, VH, 1);
+    ok = milotic_paint_layer(ctx, layer, VW, VH, VW, &damage) == 1 && damage.w == VW;
+    uint64_t start = clock_ns();
+    for (long i = 0; ok && i < iters; ++i) {
+        if (composite) ok = milotic_composite_layer(ctx, scene, VW, VH, VW);
+        else ok = milotic_paint_layer(ctx, layer, VW, VH, VW, &damage) == 0;
+    }
+    r->ns = clock_ns() - start;
+    r->name = composite ? "layer-composite" : "layer-idle";
+    r->detail = composite ? "blend retained UI over host surface" : "unchanged UI, zero regions painted";
+    r->rate_unit = "M/s";
+    r->units = 1;
+    r->iters = iters;
+    r->checksum = composite ? scene[24*VW+60] : (uint32_t)damage.w;
+    ok = ok && (composite ? r->checksum != 0 : r->checksum == 0);
+done:
+    free(arena); free(layer); free(scene);
+    return ok;
+}
+
+static int bench_layer_idle(int scale, bench_result_t *r) { return measure_layer(scale, r, 0); }
+static int bench_layer_composite(int scale, bench_result_t *r) { return measure_layer(scale, r, 1); }
+
 typedef int (*bench_fn)(int scale, bench_result_t *r);
 
 /* name -> runner; kept in one table so BENCH_ONLY can filter before running. */
@@ -1035,6 +1068,8 @@ static const bench_entry_t BENCHES[] = {
     { "idle", bench_idle },
     { "frame-dirty", bench_frame_dirty },
     { "paint-idle", bench_paint_idle },
+    { "layer-idle", bench_layer_idle },
+    { "layer-composite", bench_layer_composite },
     { "paint-full", bench_paint_full }
 };
 

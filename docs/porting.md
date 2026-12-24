@@ -211,7 +211,15 @@ When `HostPolicy.window_radius_pt > 0` and `tree.maximized == 0`, `paint` runs a
 
 ---
 
-## 6. Standalone UI Leaf Modules
+## 6. Retaining a transparent layer over a changing scene
+
+Use a transparent root (`window { background: none; }`) and keep one host-owned ARGB buffer per context. After `milotic_tick`, call `milotic_paint_layer(ctx, pixels, width, height, stride, &damage)` with physical dimensions and stride in pixels. It clears each dirty clip to transparent and replays intersecting content in paint order. A positive return counts rasterized regions; `damage` encloses the pixels to upload. Zero means no raster or upload work. A buffer, stride, viewport or scale change triggers a full refresh. Call `milotic_invalidate_layer` if the host modifies the pixels or reuses an address. Switching to direct or quad painting ends retention.
+
+Composite the **whole** retained layer over each fresh scene, even when damage is empty. `milotic_composite_layer(ctx, dst, width, height, stride)` uses linear-light source-over for straight ARGB8. The buffers must not overlap. For a premultiplied compositor, decode RGB to linear light and multiply by alpha once during upload, then use `ONE, ONE_MINUS_SRC_ALPHA`. The retained buffer itself is not premultiplied. Quantizing the intermediate layer can introduce small rounding differences.
+
+`-1` means invalid arguments. `-2` means the UI samples the backdrop: use `milotic_paint_over` on each fresh scene for blur, saturation or brightness filters. Also use direct paint for host-dependent custom drawing or assets requiring a different blending space. `make bench BENCH_ONLY=layer` measures idle updates and final composition separately.
+
+## 7. Standalone UI Leaf Modules
 
 Four modules carry Milotic's Pantheon design tokens, elevation tiers, chrome helpers and motion physics without any dependency on the Milotic UIML/CSS/layout engine. Hosts and sibling libraries (e.g. Emerald components, Porygon, Wingull, Pelipper) can import them directly and pay only for the regions they emit:
 

@@ -659,6 +659,15 @@ MILOTIC_ABI uint64_t milotic_next_anim_delay_ns(const milotic_ctx_t *ctx, uint64
 MILOTIC_ABI uint32_t milotic_dirty_rects(const milotic_ctx_t *ctx, milotic_rect_t *out_rects, uint32_t cap, uint32_t *out_full);
 MILOTIC_ABI uint32_t milotic_paint(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
+/* Opt-in retained straight ARGB layer. After tick, returns rasterized region count,
+ * 0 for idle, -1 for invalid arguments, -2 for backdrop filters (use paint_over).
+ * damage is the clipped upload envelope in pixels; a zero stride means width.
+ * Keep the buffer alive and unchanged until replacement or direct painting.
+ * Invalidate after external edits/reallocation at the same address. */
+MILOTIC_ABI int32_t milotic_paint_layer(milotic_ctx_t *ctx, uint32_t *pixels, int32_t width, int32_t height, int32_t stride, milotic_rect_t *damage);
+MILOTIC_ABI void milotic_invalidate_layer(milotic_ctx_t *ctx);
+/* Composite the last retained layer over a fresh, disjoint ARGB scene. Returns 1 on success. */
+MILOTIC_ABI uint32_t milotic_composite_layer(const milotic_ctx_t *ctx, uint32_t *dst, int32_t width, int32_t height, int32_t stride);
 MILOTIC_ABI uint32_t milotic_paint_over(milotic_ctx_t *ctx, uint32_t *argb_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_over_rgba(milotic_ctx_t *ctx, uint32_t *rgba_pixels, int32_t width_px, int32_t height_px, int32_t stride_px);
 MILOTIC_ABI uint32_t milotic_paint_quads(milotic_ctx_t *ctx, int32_t vp_w, int32_t vp_h, milotic_quad_instance_t *out_quads, uint32_t cap, uint32_t *out_count, uint32_t *out_overflow);

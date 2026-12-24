@@ -72,6 +72,8 @@ For fixed end caps choose `MILOTIC_SKIN_SLICE_3H` or `MILOTIC_SKIN_SLICE_3V`. Us
 
 For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.
 
+For changing host scenes, use `milotic_paint_layer` after tick, keep the straight ARGB buffer alive, and composite it over each fresh background. A zero return skips rasterization, not composition. Use `milotic_paint_over` for backdrop filters (`-2`). See `docs/porting.md`.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.

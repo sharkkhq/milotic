@@ -162,7 +162,7 @@ export struct MiloticCtx
     viewport_h:      i32
     last_cursor:     u8
     cursor_dirty:    u8
-    _pad0:           u8
+    layer_active:    u8
     cursor_override: i32
     custom_cursors:  [128]MiloticCursorImage
     handlers:        *NativeHandler
@@ -706,6 +706,7 @@ region text
         if ctx.tree.need_relayout ~= 0 and ctx.viewport_w > 0 and ctx.viewport_h > 0 then
             local fsvc: *font.Service = 0 as *font.Service
             if ctx.fonts_loaded ~= 0 then fsvc = &ctx.fonts end
+            if ctx.layer_active ~= 0 then ctx.tree.dirty_full = 1 end
             milotic.layout(&ctx.tree, ctx.viewport_w, ctx.viewport_h, ctx.scale_q16, fsvc)
             ctx.tree.need_relayout = 0
         end
@@ -771,6 +772,13 @@ region text
         if stride_px < 0 or (stride_px > 0 and stride_px < width_px) then
             return 0
         end
+        local layer: bool = (flags & 4) ~= 0
+        if layer then
+            ctx.layer_active = 1
+        else
+            if ctx.layer_active ~= 0 then ctx.tree.dirty_full = 1 end
+            ctx.layer_active = 0
+        end
         local to_rgba: bool = (flags & 1) ~= 0
         local preserve_bg: bool = (flags & 2) ~= 0
         local st_px: i32 = stride_px
@@ -780,7 +788,7 @@ region text
         ctx.paint_ctx.surface = &ctx.surface
         ctx.paint_ctx.backend_kind = types.RENDER_BACKEND_CPU
         ctx.paint_ctx.quad_batch = 0 as *types.UiQuadBatch
-        if preserve_bg then
+        if preserve_bg or layer then
             ctx.paint_ctx.preserve_bg = 1
         else
             ctx.paint_ctx.preserve_bg = 0
@@ -796,6 +804,7 @@ region text
         local painted: u32 = 0
         if preserve_bg or ctx.tree.dirty_full ~= 0 or ctx.tree.dirty_count == 0 then
             blit.set_clip(&ctx.surface, 0, 0, width_px, height_px)
+            if layer then sink.clear_clip_transparent(&ctx.paint_ctx) end
             if preserve_bg and to_rgba then
                 swizzle_argb_to_rgba_rect(pixels, st_px as u64, 0, 0, width_px, height_px)
             end
@@ -820,6 +829,7 @@ region text
                 local ry1: i32 = ry1_64 as i32
                 if rx0 < rx1 and ry0 < ry1 then
                     blit.set_clip(&ctx.surface, rx0, ry0, rx1, ry1)
+                    if layer then sink.clear_clip_transparent(&ctx.paint_ctx) end
                     milotic.paint(&ctx.tree, &ctx.paint_ctx)
                     if to_rgba then
                         swizzle_argb_to_rgba_rect(pixels, st_px as u64, rx0, ry0, rx1, ry1)
@@ -830,6 +840,63 @@ region text
         end
         types.clear_dirty(&ctx.tree)
         return painted
+    end
+
+    export function milotic_paint_layer(ctx: *MiloticCtx, pixels: *u32, w: i32, h: i32, stride: i32, damage: *MiloticRect): i32
+        if ctx == nil or pixels == nil or damage == nil or w <= 0 or h <= 0 or (stride ~= 0 and stride < w) then return -1 end
+        damage.x = 0; damage.y = 0; damage.w = 0; damage.h = 0
+        if ctx.tree.backdrop_count ~= 0 then return -2 end
+        local pitch = stride
+        if pitch == 0 then pitch = w end
+        if ctx.layer_active == 0 or (ctx.surface.pixels as u64) ~= (pixels as u64) or ctx.surface.width ~= (w as u32) or ctx.surface.height ~= (h as u32) or ctx.surface.stride_px ~= (pitch as u32) then
+            ctx.tree.dirty_full = 1
+        end
+        if ctx.tree.dirty_full ~= 0 then
+            damage.w = w; damage.h = h
+        else
+            if ctx.tree.dirty_count == 0 then return 0 end
+            local x0 = w; local y0 = h
+            local x1: i32 = 0; local y1: i32 = 0
+            for i in 0 ..< (ctx.tree.dirty_count as u64) do
+                local r = &ctx.tree.dirty_rects[i]
+                if r.x >= w or r.y >= h then continue end
+                if r.x < x0 then x0 = r.x end
+                if r.y < y0 then y0 = r.y end
+                if r.x + r.w > x1 then x1 = r.x + r.w end
+                if r.y + r.h > y1 then y1 = r.y + r.h end
+            end
+            if x1 > w then x1 = w end
+            if y1 > h then y1 = h end
+            if x1 <= x0 or y1 <= y0 then
+                types.clear_dirty(&ctx.tree)
+                return 0
+            end
+            damage.x = x0; damage.y = y0; damage.w = x1 - x0; damage.h = y1 - y0
+        end
+        return paint_impl(ctx, pixels, w, h, pitch, 4) as i32
+    end
+
+    export function milotic_invalidate_layer(ctx: *MiloticCtx)
+        if ctx ~= nil then ctx.tree.dirty_full = 1 end
+    end
+
+    export function milotic_composite_layer(ctx: *const MiloticCtx, dst: *u32, w: i32, h: i32, stride: i32): u32
+        if ctx == nil or ctx.layer_active == 0 or dst == nil or w <= 0 or h <= 0 or (stride ~= 0 and stride < w) then return 0 end
+        local s = &ctx.surface
+        if (w as u32) ~= s.width or (h as u32) ~= s.height or (dst as u64) == (s.pixels as u64) then return 0 end
+        local pitch = stride
+        if pitch == 0 then pitch = w end
+        local src = s.pixels as *const u32
+        for y in 0 ..< (h as u64) do
+            local base = y * (pitch as u64)
+            local off = y * (s.stride_px as u64)
+            for x in 0 ..< (w as u64) do
+                local pixel = src[off + x]
+                if pixel >= 0xFF000000 then dst[base + x] = pixel
+                elseif pixel >= 0x01000000 then dst[base + x] = color.blend_linear_over(dst[base + x], pixel, 255) end
+            end
+        end
+        return 1
     end
 
     export function milotic_paint(ctx: *MiloticCtx, argb_pixels: *u32, width_px: i32, height_px: i32, stride_px: i32): u32
@@ -892,6 +959,7 @@ region text
         end
 
         milotic.paint(&ctx.tree, &pctx)
+        ctx.layer_active = 0
         types.clear_dirty(&ctx.tree)
 
         if (args.out_count as u64) ~= 0 then
