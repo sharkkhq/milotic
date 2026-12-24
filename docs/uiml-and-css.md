@@ -88,6 +88,16 @@ Give `milotic_reconcile(ctx, parent, template_ctx, rows, count, &diag)` a dedica
 
 Instances retain their node handles and focus across reorder. Use `milotic_find_row(ctx, parent, key, "caption", 0)` for a local ID and `NULL, 0` for the root. Scoped IDs do not enter global `milotic_find`. Read `item_key` from the structured event, including on unmount. Pass an empty snapshot to remove all items; slots and string buffers are reused at their high-water sizes until document reload. Do not mutate generated child lists directly. See `test_row_template` in `tests/c_api_test.c`.
 
+### Virtual logs and lists
+
+Use an empty `<scroll id="log"/>` and a separate keyed row template. Include `milotic_virtual.h` for the C provider or submit a `milotic_virtual_window` directly from native code. The host owns retention and selection. Use unique signed keys, not array indices, and bind the selected state from your model. Only mounted keys resolve through `milotic_find_row`; read `item_key` on actions rather than saving node indices.
+
+1. Allocate `int32_t bit[capacity]` for retained heights, `milotic_row_t rows[room]` and `int32_t offsets[room+1]` for the visible rows plus overscan on both sides. Call `milotic_virtual_init` once per document/view. Set `follow_tail = 1` to start at the end and follow appends only while at the bottom.
+2. Tick to resolve styles. Supply a `milotic_provider_t`: `measure` returns a positive outer height in points at the given width, `read` supplies the keyed row with fields valid through refresh. For wrapping use `milotic_wrapped_height` with a resolved node styled like the label, its outer width and exact text bytes. Include any other row chrome in the height. Total extent including scroll insets must fit signed 32-bit points.
+3. Call `milotic_virtual_refresh` on model or viewport changes and after scrolling, including animated ticks. Pass the new count, number removed from the front since last success, and inner viewport dimensions in points. Remaining keys must retain order. Set `refresh_fields` for data changes like selection and `remeasure` for typography or height changes. Width changes remeasure automatically. Retry a failed transition with the same dimensions and counts before further edits. Tick after a changed window before painting.
+
+The provider owns vertical spacing: use zero row margins and include gaps in measured heights. Appending measures only new records. Width changes measure every retained record to keep the scrollbar exact. Scroll lookup and each height insertion use a circular Fenwick index (four bytes per capacity slot, logarithmic work). A surviving first visible key keeps its intra-row offset, clamped if the row shrinks. If trimmed away, the first remaining row becomes the anchor. See `tests/virtual_test.c` for a complete provider.
+
 ### Computed signals and watchers
 
 ```js

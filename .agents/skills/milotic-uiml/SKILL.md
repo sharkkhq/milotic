@@ -37,6 +37,8 @@ In `<overlay>`, put the base content first. Use `x` and `y` for absolute child o
 
 A `<canvas>` with native graph data exposes the graph role unless a desktop preview takes precedence. An explicit `role` (for example `role="img"`) overrides that inference without changing rendering. Query it with `milotic_a11y_get_role`.
 
+For large logs, reserve an empty `<scroll id="log"/>` for a native virtual provider. Compile the keyed row template in a separate context; keep selection in the model, not in recycled controls. See `docs/uiml-and-css.md` under Virtual logs and lists.
+
 ## Diagnose and extend
 
 Pass a `milotic_diagnostic_t` to `milotic_load_uiml`. On failure report `error_code`, `line`, `column` and `byte_off`. On success, check important IDs with `milotic_find` and exercise the interaction: `apply_attr` in `uiml.hydro` can ignore unknown attributes.

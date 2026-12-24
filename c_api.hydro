@@ -1326,6 +1326,46 @@ region text
         return diag.error_code
     end
 
+    export function milotic_wrapped_height(ctx: *MiloticCtx, id: i32, text: *const u8, len: u64, width: i32): i32
+        if ctx == nil or types.node_handle(&ctx.tree, id) == 0 or width <= 0 or (text == nil and len ~= 0) then return -1 end
+        return lay.wrapped_height(&ctx.tree, id, text, len, width)
+    end
+
+    export struct VirtualWindow
+        rows: *const signals.Row
+        offsets: *const i32
+        count: u32
+        extent: i32
+        scroll_y: i32
+    end
+
+    export function milotic_virtual_window(ctx: *MiloticCtx, id: i32, tpl: *const MiloticCtx, win: *const VirtualWindow, diag: *MiloticDiagnostic): u32
+        if ctx == nil or win == nil or types.node_handle(&ctx.tree, id) == 0 then return types.ERR_INVALID_ARG end
+        local view = types.node_ptr(&ctx.tree, id)
+        if view.tag ~= types.Tag.ScrollView or win.extent < 0 or win.scroll_y < 0 or win.scroll_y > win.extent or win.count > ctx.tree.node_cap then return types.ERR_INVALID_ARG end
+        if win.count > 0 and (win.offsets == nil or win.offsets[0] < 0 or win.offsets[win.count as u64] > win.extent) then return types.ERR_INVALID_ARG end
+        for i in 0 ..< (win.count as u64) do
+            if win.offsets[i + 1] <= win.offsets[i] then return types.ERR_INVALID_ARG end
+        end
+        local inset = view.style.padding.top + view.style.padding.bottom + view.style.border_w.top + view.style.border_w.bottom
+        if win.extent > 0x7FFFFFFF - inset then return types.ERR_INVALID_ARG end
+        local rc = milotic_reconcile(ctx, id, tpl, win.rows, win.count, diag)
+        if rc ~= types.OK then return rc end
+        view.widget_flags |= types.WFLAG_VIRTUAL
+        view.content_h = win.extent + inset
+        local child = view.first_child
+        for i in 0 ..< (win.count as u64) do
+            local row = types.node_ptr(&ctx.tree, child)
+            row.float_y = win.offsets[i]
+            row.attr_h = win.offsets[i + 1] - win.offsets[i]
+            child = row.next_sibling
+        end
+        ctx.tree.need_relayout = 1
+        ctx.tree.dirty_full = 1
+        if view.scroll_y ~= win.scroll_y then milotic.scroll_to(&ctx.tree, id, win.scroll_y) end
+        return types.OK
+    end
+
     export function milotic_find_row(ctx: *const MiloticCtx, parent: i32, key: i32, local_id: *const u8, len: u64): i32
         if ctx == nil then return -1 end
         return signals.find_row(&ctx.tree, parent, key, local_id, resolve_len_or_cstr(local_id, len))

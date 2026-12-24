@@ -638,7 +638,7 @@ region text
         local pending_layout: bool = (tree.dirty_full ~= 0 or tree.need_relayout ~= 0)
         if y < 0 then
             if pending_layout then
-                n.scroll_y = 0x3FFFFFFF
+                n.scroll_y = 0x7FFFFFFF
             else
                 n.scroll_y = max_s
             end

@@ -102,6 +102,8 @@ alias milotic_paint_toast_pill    = capi.milotic_paint_toast_pill
 alias milotic_a11y_get_role       = capi.milotic_a11y_get_role
 alias milotic_node_handle         = capi.milotic_node_handle
 alias milotic_resolve_handle      = capi.milotic_resolve_handle
+alias milotic_virtual_window      = capi.milotic_virtual_window
+alias milotic_wrapped_height      = capi.milotic_wrapped_height
 alias milotic_reconcile           = capi.milotic_reconcile
 alias milotic_find_row            = capi.milotic_find_row
 alias milotic_find                = capi.milotic_find
@@ -223,6 +225,8 @@ export milotic_paint_toast_pill, function
 export milotic_a11y_get_role, function
 export milotic_node_handle, function
 export milotic_resolve_handle, function
+export milotic_virtual_window, function
+export milotic_wrapped_height, function
 export milotic_reconcile, function
 export milotic_find_row, function
 export milotic_find, function

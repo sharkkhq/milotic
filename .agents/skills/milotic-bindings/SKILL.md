@@ -62,6 +62,8 @@ Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. 
 
 Register `milotic_set_named_skins` before loading CSS with skin names. Sort `milotic_skin_name_t` entries by exact name bytes, not frame ID. Keep the array, names and frames alive and immutable until successful replacement. Map errors use `diag.byte_off` as an entry index; missing references point into CSS.
 
+For a virtual log, use `include/milotic_virtual.h` with a dedicated scroll, positive height provider and keyed row reader. Pass prefix trims and the new count to `milotic_virtual_refresh`; refresh after scrolling and before the final layout tick. See `tests/virtual_test.c` for follow-tail, rewrap and selection by key.
+
 Use `milotic_reconcile` to supply ordered `milotic_row_t` snapshots to a dedicated container. Keep a separate immutable template context, pass unique signed keys, and read `item_key` from structured events. Do not edit generated child lists manually. `milotic_find_row(ctx, parent, key, NULL, 0)` returns a row root.
 
 For `range-2d`, read the signed pair from `ui.event().x` and `.y` in `on-change` (Lua `ui:event()`), or native `value` and `(int32_t)aux`. `milotic_set_pair` updates both signals without an input event. Expose two adjustable axes to assistive tools with `milotic_get_axis` and `milotic_adjust_axis` (0 = X, 1 = Y).

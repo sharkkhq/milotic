@@ -308,6 +308,14 @@ region text
         return max_w
     end
 
+    export function wrapped_height(tree: *types.Tree, id: i32, text: *const u8, len: u64, width: i32): i32
+        local st = &types.node_const(tree, id).style
+        local sc = tree.scale_q16
+        local px = math.scale_q16(width, sc) - math.scale_q16(st.padding.left + st.border_w.left, sc) - math.scale_q16(st.padding.right + st.border_w.right, sc)
+        local h = measure_wrapped_text_h_px(tree.fonts, st, text, len, i32_max(1, px), math.text_scale_q16(sc, tree.text_scale as u32))
+        return px_to_pt_ceil(h, sc) + st.padding.top + st.padding.bottom + st.border_w.top + st.border_w.bottom
+    end
+
     // Measure wrapped text height in physical pixels for a given physical pixel content width
     function measure_wrapped_text_h_px(fonts: *font.Service, st: *const types.ComputedStyle, ptr: *const u8, len: u64, avail_w_px: i32, scale_q16: u32): i32
         local sc: u32 = scale_q16
@@ -2522,6 +2530,18 @@ region text
 
     function arrange_h_children(tree: *types.Tree, node_id: i32)
         local n: *const types.Node = types.node_const(tree, node_id)
+        if n.tag == types.Tag.ScrollView and (n.widget_flags & types.WFLAG_VIRTUAL) ~= 0 then
+            local view = types.node_ptr(tree, node_id)
+            view.scroll_y = i32_min(view.scroll_y, i32_max(0, view.content_h - view.box_pt.h))
+            local top = n.box_pt.y + n.style.padding.top + n.style.border_w.top
+            local child = n.first_child
+            while child >= 0 do
+                local row = types.node_const(tree, child)
+                assign_y_h(tree, child, top + (row.float_y - n.scroll_y), row.attr_h)
+                child = row.next_sibling
+            end
+            return
+        end
         if n.first_child < 0 and n.tag ~= types.Tag.HeaderBar then return end
         local st: *const types.ComputedStyle = &n.style
         local iy: i32 = n.box_pt.y + st.padding.top + st.border_w.top

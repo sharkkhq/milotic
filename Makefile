@@ -236,6 +236,10 @@ $(KOBJ_WIN64_A64): kahlua/c_kahlua_abi.asm $(ASM_OBJS) $(KAHLUA_ASM_OBJS) styles
 kahlua-all: $(KOBJ_X64) $(KOBJ_ARM64) $(KOBJ_DARWIN_X64) $(KOBJ_WIN64_A64) $(KLIB_A) $(KLIB_SO)
 
 test: $(LIB_A) $(LIB_SO)
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/height_index_test.c -o $(BUILD_DIR)/height_index_test
+	$(abspath $(BUILD_DIR))/height_index_test
+	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/virtual_test.c $(LIB_A) -o $(BUILD_DIR)/virtual_test
+	$(abspath $(BUILD_DIR))/virtual_test
 	$(CC) -fPIE -pie -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c $(LIB_A) -o $(BUILD_DIR)/c_api_test_static
 	$(abspath $(BUILD_DIR))/c_api_test_static
 	$(CC) -std=c99 -O2 -Wall -Wextra -Werror -I include tests/c_api_test.c -L$(BUILD_DIR) -Wl,-rpath,$(abspath $(BUILD_DIR)) -lmilotic -o $(BUILD_DIR)/c_api_test_shared

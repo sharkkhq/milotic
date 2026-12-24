@@ -804,6 +804,17 @@ typedef struct milotic_row {
  * On key/binding errors diag.byte_off is the zero-based model index. */
 MILOTIC_ABI uint32_t milotic_reconcile(milotic_ctx_t *ctx, int32_t parent, const milotic_ctx_t *template_ctx,
                                       const milotic_row_t *rows, uint32_t count, milotic_diagnostic_t *diag);
+/* Dedicated vertical scroll. offsets contains count+1 absolute row boundaries in points.
+ * See milotic_virtual.h for the indexed provider and anchor management. */
+typedef struct milotic_virtual_window {
+    const milotic_row_t *rows;
+    const int32_t *offsets;
+    uint32_t count;
+    int32_t extent, scroll_y;
+} milotic_virtual_window_t;
+MILOTIC_ABI uint32_t milotic_virtual_window(milotic_ctx_t *ctx, int32_t id, const milotic_ctx_t *tpl,
+                                            const milotic_virtual_window_t *window, milotic_diagnostic_t *diag);
+MILOTIC_ABI int32_t milotic_wrapped_height(milotic_ctx_t *ctx, int32_t style_node, const char *text, size_t len, int32_t width_pt);
 MILOTIC_ABI int32_t milotic_find_row(const milotic_ctx_t *ctx, int32_t parent, int32_t key, const char *local_id, size_t len);
 
 enum { MILOTIC_STOP_PROPAGATION = 1, MILOTIC_PREVENT_DEFAULT = 2 };

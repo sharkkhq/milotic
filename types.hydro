@@ -172,6 +172,7 @@ export const WFLAG_DIRTY: u16        = 0x0010
 export const WFLAG_CUSTOM_SPLIT: u16 = 0x0020
 export const WFLAG_ROW_DIR: u16      = 0x0040
 export const WFLAG_LINE_BREAK: u16   = 0x0080
+export const WFLAG_VIRTUAL: u16      = 1 << 8 // ScrollView owns row offsets and full content extent
 export const WFLAG_FIRST_CLICK: u16  = 1 << 9
 export const WFLAG_PASSWORD: u16     = 1 << 10
 export const WFLAG_HAS_STRIPES: u16  = 1 << 11
@@ -3133,6 +3134,7 @@ region text
             return
         end
         local n: *Node = node_ptr(tree, node_id)
+        n.widget_flags &= (~WFLAG_VIRTUAL)
         n.scroll_y = 0
         n.content_h = 0
         n.scroll_x = 0
