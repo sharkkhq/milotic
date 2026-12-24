@@ -495,7 +495,11 @@ region text
         osfs.write(2, &digits[0], len as usize)
     end
 
-    function reload_app_css(ui: *capi.MiloticCtx, spec: *const DesktopAppSpec, path: *const u8): bool
+    function release_css(dev: *tools.State)
+        if dev.css_storage ~= nil then osvm.free(dev.css_storage, dev.css_bytes as usize) end
+    end
+
+    function reload_app_css(ui: *capi.MiloticCtx, spec: *const DesktopAppSpec, path: *const u8, dev: *tools.State): bool
         host_message(path)
         local size = osfs.file_size(path)
         if size < 0 or (size as u64) > mtypes.MAX_CSS_BYTES then
@@ -503,15 +507,24 @@ region text
             return false
         end
         local needed = capi.milotic_reload_css_bytes(ui)
-        local capacity = align_page(needed + (size as u64) + 1)
+        local capacity = align_page(needed)
         local scratch = osvm.alloc_rw(capacity as usize)
         if scratch == nil then
             host_message(": cannot allocate CSS scratch\n")
             return false
         end
-        local data = &scratch[needed]
+        local map_size = (ui.sheet.decl_cap as u64) * (sizeof(mtypes.DeclarationSource) as u64)
+        local bytes = align_page(map_size + (size as u64) + 1)
+        local storage = osvm.alloc_rw(bytes as usize)
+        if storage == nil then
+            osvm.free(scratch, capacity as usize)
+            host_message(": cannot allocate CSS source map\n")
+            return false
+        end
+        local data = &storage[map_size]
         local got = osfs.read_file_buf(path, data, ((size as u64) + 1) as usize)
         if (got as i64) ~= size then
+            osvm.free(storage, bytes as usize)
             osvm.free(scratch, capacity as usize)
             host_message(": incomplete read or file changed; retry\n")
             return false
@@ -520,13 +533,19 @@ region text
         local src: capi.CssSources = { base = spec.default_css, base_len = spec.default_css_len, app = data, app_len = size as u64 }
         if src.base == nil or src.base_len == 0 then src.base = ""; src.base_len = 0 end
         local diag: capi.MiloticDiagnostic
+        local previous = ui.sheet.sources
+        ui.sheet.sources = storage as *mtypes.DeclarationSource
         local rc = capi.milotic_reload_css(ui, &src, scratch, needed, &diag)
         osvm.free(scratch, capacity as usize)
         if rc ~= mtypes.OK then
+            ui.sheet.sources = previous
+            osvm.free(storage, bytes as usize)
             host_message(":"); css_number(diag.line); host_message(":"); css_number(diag.column)
             host_message(": CSS error "); css_number(rc); host_message("\n")
             return false
         end
+        release_css(dev)
+        dev.css_storage = storage; dev.css_bytes = bytes
         host_message(": loaded\n")
         return true
     end
@@ -990,7 +1009,10 @@ region text
         local lua_heap: u64 = spec.lua_heap_bytes
         if lua_heap == 0 then lua_heap = DEF_LUA_HEAP end
         local arena_fp: u64 = kapi.milotic_kahlua_footprint(0 as *const capi.MiloticLimits, lua_heap)
-        local arena_alloc: u64 = align_page(arena_fp)
+        local folds_offset = align_page(arena_fp)
+        local map_offset = folds_offset + (capi.DEF_MAX_NODES as u64) * 8
+        local arena_alloc: u64 = align_page(map_offset)
+        if css_path == nil then arena_alloc += align_page((capi.DEF_MAX_DECLS as u64) * (sizeof(mtypes.DeclarationSource) as u64)) end
         local arena_mem: *u8 = osvm.alloc_rw(arena_alloc as usize)
         if (arena_mem as u64) == 0 then
             osvm.free(rt_mem, rt_sz as usize)
@@ -1030,15 +1052,18 @@ region text
             end
         end
 
+        rt.inspector.folded = &arena_mem[folds_offset] as *u64
+
         // 4. Load stylesheets, UIML, embedded/CLI fonts & icons, and KBC1/Lua scripts
         if css_path ~= nil then
-            if not reload_app_css(ui, spec, css_path) then
+            if not reload_app_css(ui, spec, css_path, &rt.inspector) then
                 if jit_slab ~= nil then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
                 osvm.free(arena_mem, arena_alloc as usize)
                 osvm.free(rt_mem, rt_sz as usize)
                 return 8
             end
         else
+            ui.sheet.sources = &arena_mem[map_offset] as *mtypes.DeclarationSource
             if spec.default_css ~= nil and spec.default_css_len > 0 then
                 capi.milotic_load_css(ui, spec.default_css, spec.default_css_len, nil)
             end
@@ -1120,6 +1145,7 @@ region text
             if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
             if (jit_slab as u64) ~= 0 then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
             osvm.free(arena_mem, arena_alloc as usize)
+            release_css(dev)
             osvm.free(rt_mem, rt_sz as usize)
             return exit_rc
         end
@@ -1152,6 +1178,7 @@ region text
             if (rt.ext_icons_ptr as u64) ~= 0 then osvm.free(rt.ext_icons_ptr, rt.ext_icons_cap as usize) end
             if (jit_slab as u64) ~= 0 then osvm.jit_free(jit_slab, jit_slab_sz as usize) end
             osvm.free(arena_mem, arena_alloc as usize)
+            release_css(dev)
             osvm.free(rt_mem, rt_sz as usize)
             return 7
         end
@@ -1471,7 +1498,7 @@ region text
                         end
                     elseif css_path ~= nil and hid == 0x3E then // F5, including release and repeat
                         if (iev.flags & wabi.EVF_PRESS) ~= 0 and (iev.flags & wabi.EVF_REPEAT) == 0 then
-                            if reload_app_css(ui, spec, css_path) then
+                            if reload_app_css(ui, spec, css_path, dev) then
                                 rt.need_present = 1
                                 refresh_hover = true
                             end
@@ -1503,6 +1530,7 @@ region text
 
         // 8. Clean Shutdown
         close_tools(panel, spec)
+        release_css(dev)
         oswin.close(&rt.win)
         if (rt.fb_ptr as u64) ~= 0 then osvm.free(rt.fb_ptr as *u8, rt.fb_cap as usize) end
         if (rt.ext_fonts_ptr as u64) ~= 0 then osvm.free(rt.ext_fonts_ptr, rt.ext_fonts_cap as usize) end

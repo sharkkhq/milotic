@@ -1001,7 +1001,15 @@ export struct SkinName
     id:  u32
 end
 
+// Optional host-owned source map, one entry per declaration slot. Keep CSS bytes alive while reading it.
+export struct DeclarationSource
+    text: *const u8
+    len: u32
+    line: u32
+end
+
 export struct Stylesheet
+    sources: *DeclarationSource
     skin_names: *const SkinName
     skin_name_count: u32
     rules:       *CompiledRule
@@ -2620,6 +2628,7 @@ region text
         if rcap > MAX_RULES then
             rcap = MAX_RULES
         end
+        sheet.sources = nil
         sheet.skin_names = nil
         sheet.skin_name_count = 0
         sheet.rules = rules as *CompiledRule

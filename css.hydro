@@ -2095,7 +2095,19 @@ region text
             local start: u32 = p.sheet.decl_count
             if not skip_ws_and_comments(p) then return false end
             while starts_declaration(p) do
+                local offset = p.pos; local line = p.line
+                local before = p.sheet.decl_count
                 if not parse_declaration(p) then return false end
+                if p.sheet.sources ~= nil then
+                    // Expanded shorthands share one authored line.
+                    for j in before ..< p.sheet.decl_count do
+                        local source = &p.sheet.sources[j as u64]
+                        source.text = &p.src[offset]
+                        source.line = line
+                        source.len = 0
+                        if j == before then source.len = (p.pos - offset) as u32 end
+                    end
+                end
                 if not skip_ws_and_comments(p) then return false end
             end
             for i in first ..< p.sheet.rule_count do

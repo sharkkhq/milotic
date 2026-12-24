@@ -330,6 +330,13 @@ test-desktop: desktop-app-all
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --height 312 --light --headless-ppm $(BUILD_DIR)/inspect_app.ppm
 	@for side in top left right; do $(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --inspect-dock $$side --light --headless-ppm $(BUILD_DIR)/inspect_$$side.ppm || exit 1; done
 	$(BUILD_DIR)/desktop_inspector $(BUILD_DIR)/auto_x64.ppm $(BUILD_DIR)/inspect_header.ppm $(BUILD_DIR)/inspect_dock.ppm $(BUILD_DIR)/inspect_app.ppm $(BUILD_DIR)/inspect_top.ppm $(BUILD_DIR)/inspect_left.ppm $(BUILD_DIR)/inspect_right.ppm
+	@sed 's/width: 320pt/width:    320pt/' examples/desktop_app/app.css > $(BUILD_DIR)/inspect_spacing.css
+	@for css in examples/desktop_app/app.css $(BUILD_DIR)/inspect_spacing.css; do \
+		$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --inspect-id tf-note --app-css $$css --headless-ppm $(BUILD_DIR)/$$(basename $$css).ppm || exit 1; \
+	done
+	@# Same computed width, different declaration text in the Styles pane.
+	cmp -n $$((780*312*3+15)) $(BUILD_DIR)/app.css.ppm $(BUILD_DIR)/inspect_spacing.css.ppm
+	@! cmp -s $(BUILD_DIR)/app.css.ppm $(BUILD_DIR)/inspect_spacing.css.ppm
 	$(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --portable-chrome --app-css examples/desktop_app/app.css --headless-ppm $(BUILD_DIR)/external_css.ppm
 	cmp $(BUILD_DIR)/portable_x64.ppm $(BUILD_DIR)/external_css.ppm
 	@rc=0; $(abspath $(BUILD_DIR))/milotic_studio_sysv_x64 --app-css examples/desktop_app/app.uiml --headless-ppm $(BUILD_DIR)/external_css.ppm || rc=$$?; test $$rc = 8
