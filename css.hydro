@@ -1297,6 +1297,81 @@ region text
     end
 
     // Parse one declaration `prop: value;` into sheet.decls (shadow may push 1 or 2 decls)
+    function skin_property(prop: u16): bool
+        return prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN or prop == types.PROP_TRACK_SKIN or prop == types.PROP_THUMB_SKIN or prop == types.PROP_INDICATOR_SKIN
+    end
+
+    function compare_skin(key: *const u8, len: u64, entry: *const types.SkinName): i32
+        local size: u64 = entry.len as u64
+        local stop: u64 = size
+        if len < stop then stop = len end
+        for i in 0 ..< stop do
+            if key[i] ~= entry.ptr[i] then return (key[i] as i32) - (entry.ptr[i] as i32) end
+        end
+        if len < size then return -1 end
+        if len > size then return 1 end
+        return 0
+    end
+
+    function find_skin(names: *const types.SkinName, count: u32, key: *const u8, len: u64): u32
+        local lo: u32 = 0
+        local hi: u32 = count
+        while lo < hi do
+            local mid: u32 = lo + ((hi - lo) >> 1)
+            local cmp = compare_skin(key, len, &names[mid as u64])
+            if cmp == 0 then return mid + 1 end
+            if cmp < 0 then hi = mid else lo = mid + 1 end
+        end
+        return 0
+    end
+
+    // v0 is a one-based map index; v1..3 retain source coordinates for relinking.
+    // Stage new indices in otherwise unused declaration scratch before publishing IDs.
+    export function link_skins(sheet: *types.Stylesheet, names: *const types.SkinName, count: u32, frames: u32, diag: *types.Diagnostic): u32
+        if count ~= 0 and names == nil then return types.ERR_SKIN_MAP end
+        for i in 0 ..< (count as u64) do
+            local entry = &names[i]
+            diag.detail = i as u32
+            if entry.ptr == nil or entry.len == 0 or entry.id == 0 or entry.id > frames or entry.id > 65535 then return types.ERR_SKIN_MAP end
+            if not is_ident_start(entry.ptr[0]) or types.bytes_equal(entry.ptr, entry.len as u64, "none", 4) then return types.ERR_SKIN_MAP end
+            for k in 1 ..< (entry.len as u64) do
+                if not is_ident_cont(entry.ptr[k]) then return types.ERR_SKIN_MAP end
+            end
+            if i > 0 then
+                local cmp = compare_skin(entry.ptr, entry.len as u64, &names[i - 1])
+                if cmp == 0 then return types.ERR_DUPLICATE_SKIN end
+                if cmp < 0 then return types.ERR_SKIN_MAP end
+            end
+        end
+        diag.detail = 0
+        if sheet.skin_name_count ~= 0 then
+            for i in 0 ..< (sheet.decl_count as u64) do
+                local d = &sheet.decls[i]
+                if skin_property(d.prop) and d.v0 ~= 0 then
+                    local old = &sheet.skin_names[(d.v0 - 1) as u64]
+                    local index = find_skin(names, count, old.ptr, old.len as u64)
+                    if index == 0 then
+                        diag.line = d.v1 as u32
+                        diag.column = d.v2 as u32
+                        diag.detail = d.v3 as u32
+                        return types.ERR_UNKNOWN_SKIN
+                    end
+                    d.c0.val = index
+                end
+            end
+            for i in 0 ..< (sheet.decl_count as u64) do
+                local d = &sheet.decls[i]
+                if skin_property(d.prop) and d.v0 ~= 0 then
+                    d.v0 = d.c0.val as i32
+                    d.flags = names[(d.v0 - 1) as u64].id as u16
+                end
+            end
+        end
+        sheet.skin_names = names
+        sheet.skin_name_count = count
+        return types.OK
+    end
+
     function parse_declaration(p: *CssParser): bool
         if not skip_ws_and_comments(p) then return false end
         local pst, pln = parse_ident(p)
@@ -1848,7 +1923,7 @@ region text
                 else ok = false end
             end
 
-        elseif prop == types.PROP_SKIN or prop == types.PROP_FILL_SKIN or prop == types.PROP_TRACK_SKIN or prop == types.PROP_THUMB_SKIN or prop == types.PROP_INDICATOR_SKIN then
+        elseif skin_property(prop) then
             if p.pos < p.len and p.src[p.pos] >= '0' and p.src[p.pos] <= '9' then
                 local sv, okv = parse_signed_int(p)
                 if (not okv) or sv < 0 or sv > 65535 then ok = false
@@ -1857,7 +1932,21 @@ region text
                 local st, ln = parse_ident(p)
                 local vp: *const u8 = &p.src[st]
                 if types.bytes_equal(vp, ln, "none", 4) then d.flags = 0
-                else ok = false end
+                elseif ln == 0 then ok = false
+                else
+                    local index = find_skin(p.sheet.skin_names, p.sheet.skin_name_count, vp, ln)
+                    if index == 0 then
+                        p.pos = st
+                        p.col -= ln as u32
+                        p.err = types.ERR_UNKNOWN_SKIN
+                        return false
+                    end
+                    d.flags = p.sheet.skin_names[(index - 1) as u64].id as u16
+                    d.v0 = index as i32
+                    d.v1 = p.line as i32
+                    d.v2 = (p.col - (ln as u32)) as i32
+                    d.v3 = st as i32
+                end
             end
         end
 

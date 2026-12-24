@@ -279,15 +279,19 @@ Every element uses **`box-sizing: border-box`** unconditionally. All lengths are
 | `padding`, `margin` | `1`..`4` `<pt>` values (CSS top/right/bottom/left shorthand; margins never collapse) |
 | `overflow` | `visible` \| `clip` \| `scroll` |
 
-### 5.2 Visual & Typography Properties (15 Properties)
+### 5.2 Visual & Typography Properties
+
+All skin properties accept exact, case-sensitive CSS identifiers (`skin: toolbar_button_hover`), one-based frame IDs or `none`. Before loading named CSS, call `milotic_set_named_skins` with a byte-sorted array of `{ptr, len, id}` mappings. Keep the frames, map and names immutable until the next successful replacement. Map order is independent of atlas order. Do not use the numeric-only setter to reorder named frames.
+
+The loader resolves names to 16-bit IDs, including inactive state rules. Replacing the map relinks the existing declarations before publishing the frames. A duplicate or invalid entry reports its zero-based index in `byte_off`; an unresolved name reports its line, column and byte offset in the originating CSS input. Failed map replacement leaves the installed theme intact. No name lookups occur during painting.
 
 | Property | Allowed Values |
 | :--- | :--- |
 | `background` | `none` \| `<color>` \| `linear-gradient(vertical\|horizontal, <color>, <color>)` |
-| `track-skin`, `thumb-skin` | `none` or `<id>` for the slider trough and thumb. A skinned trough replaces the native accent fill unless `fill-skin` is supplied. |
-| `fill-skin` | `none` or `<id>` for the filled portion of a slider or progress bar. |
-| `indicator-skin` | `none` or `<id>` for the complete checkbox or radio indicator, including the mark. Use `:checked` and `:disabled` for variants. |
-| `skin` | `none` \| `<id>` (1-based index `1..65535` into caller-registered `SkinFrame` table for 9-slice / 3-slice / stretch atlas chrome; replaces flat fill/border while keeping text, caret & widget indicators on top) |
+| `track-skin`, `thumb-skin` | `none`, `<name>` or `<id>` for the slider trough and thumb. A skinned trough replaces the native accent fill unless `fill-skin` is supplied. |
+| `fill-skin` | `none`, `<name>` or `<id>` for the filled portion of a slider or progress bar. |
+| `indicator-skin` | `none`, `<name>` or `<id>` for the complete checkbox or radio indicator, including the mark. Use `:checked` and `:disabled` for variants. |
+| `skin` | `none` \| `<name>` \| `<id>` (1-based index `1..65535` into caller-registered `SkinFrame` table for 9-slice / 3-slice / stretch atlas chrome; replaces flat fill/border while keeping text, caret & widget indicators on top) |
 | `color` | `<color>` |
 | `border` | `none` \| `<pt> <color>` (also per-side: `border-top`, `border-right`, `border-bottom`, `border-left`) |
 | `border-radius` | `1`..`4` `<pt>` values |

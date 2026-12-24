@@ -94,6 +94,9 @@ export const ERR_DUPLICATE_ID: u32        = 26
 export const ERR_CSS_NAMES: u32           = 27
 export const ERR_REACTION: u32            = 28
 export const ERR_DUPLICATE_HANDLER: u32   = 29
+export const ERR_SKIN_MAP: u32            = 30
+export const ERR_DUPLICATE_SKIN: u32      = 31
+export const ERR_UNKNOWN_SKIN: u32        = 32
 
 // ============================================================================
 // UIML tags. Append only: values are shared with the C ABI.
@@ -944,7 +947,15 @@ export struct ColorToken
 end
 const assert(sizeof(ColorToken) == 16)
 
+export struct SkinName
+    ptr: *const u8
+    len: u32
+    id:  u32
+end
+
 export struct Stylesheet
+    skin_names: *const SkinName
+    skin_name_count: u32
     rules:       *CompiledRule
     names:       *u8
     name_cap:    u32
@@ -2217,6 +2228,8 @@ region text
         if rcap > MAX_RULES then
             rcap = MAX_RULES
         end
+        sheet.skin_names = nil
+        sheet.skin_name_count = 0
         sheet.rules = rules as *CompiledRule
         sheet.names = ((rules as u64) + (rcap as u64) * (sizeof(CompiledRule) as u64)) as *u8
         sheet.name_cap = rcap * ((sizeof(CssRule) as u32) - (sizeof(CompiledRule) as u32))

@@ -62,7 +62,10 @@ enum {
     MILOTIC_ERR_DUPLICATE_ID   = 26,
     MILOTIC_ERR_CSS_NAMES      = 27,
     MILOTIC_ERR_REACTION       = 28,
-    MILOTIC_ERR_DUPLICATE_HANDLER = 29
+    MILOTIC_ERR_DUPLICATE_HANDLER = 29,
+    MILOTIC_ERR_SKIN_MAP       = 30,
+    MILOTIC_ERR_DUPLICATE_SKIN = 31,
+    MILOTIC_ERR_UNKNOWN_SKIN   = 32
 };
 
 /* ---- Themes & 8 Aqua Accents ---- */
@@ -508,6 +511,12 @@ typedef struct milotic_skin_frame {
     int16_t  uv_off_y;  /* +0x1E vertical UV scroll offset in atlas px */
 } milotic_skin_frame_t;
 
+typedef struct milotic_skin_name {
+    const char *ptr;
+    uint32_t len; /* exact byte length */
+    uint32_t id;  /* one-based frame index */
+} milotic_skin_name_t;
+
 /* ---- GPU Quad-Batch Primitive Kinds & Flags (matches types.QUAD_*) ---- */
 enum {
     MILOTIC_QUAD_SOLID       = 0,
@@ -600,6 +609,12 @@ MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *dat
 MILOTIC_ABI uint32_t milotic_load_icons_vpk(milotic_ctx_t *ctx, const void *data, size_t len);
 MILOTIC_ABI void     milotic_set_media_slots(milotic_ctx_t *ctx, const milotic_media_slot_t *slots, uint32_t count);
 MILOTIC_ABI void     milotic_set_atlases(milotic_ctx_t *ctx, const milotic_atlas_slot_t *atlases, uint32_t count);
+/* Names must be strictly byte-sorted. Frames, names and strings are borrowed
+ * and immutable until successfully replaced. A map error reports the zero-based
+ * entry in byte_off; unresolved names report the CSS location. Replace a named
+ * table with this API; the legacy setter assumes stable index assignments. */
+MILOTIC_ABI uint32_t milotic_set_named_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count,
+                                            const milotic_skin_name_t *names, uint32_t name_count, milotic_diagnostic_t *diag);
 MILOTIC_ABI void     milotic_set_skins(milotic_ctx_t *ctx, const milotic_skin_frame_t *skins, uint32_t count);
 MILOTIC_ABI void     milotic_compose_folder_peek_rgba(const milotic_folder_peek_spec_t *spec);
 MILOTIC_ABI void     milotic_set_appearance(milotic_ctx_t *ctx, uint32_t theme, uint32_t accent, uint64_t now_ns);

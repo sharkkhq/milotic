@@ -60,6 +60,8 @@ Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", c
 
 Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. Check for zero (invalid target or insufficient arena space). Budget 28 bytes per decorated node plus up to three alignment bytes per document in `string_arena_cap`. Clear both effects to reclaim the slot.
 
+Register `milotic_set_named_skins` before loading CSS with skin names. Sort `milotic_skin_name_t` entries by exact name bytes, not frame ID. Keep the array, names and frames alive and immutable until successful replacement. Map errors use `diag.byte_off` as an entry index; missing references point into CSS.
+
 For animated atlas offsets use `milotic_set_node_uv(ctx, id, x, y)` or Hydro `render.set_node_uv(tree, paint_ctx, id, x, y)`. Signed pixel offsets add to the frame on wrapped axes; `(0, 0)` resets. Do not mutate the shared frame or reload the theme.
 
 ## Embed and verify

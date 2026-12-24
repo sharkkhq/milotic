@@ -537,6 +537,22 @@ region text
         ctx.tree.dirty_full = 1
     end
 
+    export function milotic_set_named_skins(ctx: *MiloticCtx, skins: *const types.SkinFrame, count: u32, names: *const types.SkinName, name_count: u32, out_diag: *MiloticDiagnostic): u32
+        local diag: types.Diagnostic = { ..0 }
+        if ctx == nil or (skins == nil and count ~= 0) then
+            diag.error_code = types.ERR_INVALID_ARG
+        else
+            diag.error_code = css.link_skins(&ctx.sheet, names, name_count, count, &diag)
+        end
+        copy_diag(&diag, out_diag)
+        if diag.error_code ~= types.OK then return diag.error_code end
+        ctx.paint_ctx.skins = skins
+        ctx.paint_ctx.skin_count = count
+        css.resolve_tree(&ctx.tree, &ctx.sheet, ctx.theme, ctx.accent)
+        ctx.tree.dirty_full = 1
+        return types.OK
+    end
+
     export function milotic_set_skins(ctx: *MiloticCtx, skins: *const types.SkinFrame, count: u32)
         if (ctx as u64) == 0 then return end
         ctx.paint_ctx.skins = skins

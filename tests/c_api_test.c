@@ -2020,6 +2020,43 @@ static void test_skinned_progress_clip_and_uv_scroll(void) {
     CHECK(milotic_paint_quads(ctx, 200, 180, parts_q, 128, &count, &overflow) && !overflow, "control part quads");
     for (uint32_t i = 0; i < count; ++i) if (parts_q[i].kind == MILOTIC_QUAD_TEXTURED) ++patches;
     CHECK(patches == 7, "track, fill, wrapped thumb, checkbox and wrapped radio");
+
+    const milotic_skin_name_t names[] = {{"base",4,1}, {"hot",3,2}, {"off",3,5}};
+    const milotic_skin_name_t reordered[] = {{"base",4,2}, {"hot",3,1}, {"off",3,3}};
+    const milotic_skin_name_t duplicate[] = {{"base",4,1}, {"base",4,2}};
+    const milotic_skin_frame_t next[] = {skins[1], skins[0], skins[4]};
+    CHECK(milotic_set_named_skins(ctx, skins, 6, names, 3, &diag) == MILOTIC_OK, "install skin map");
+    const char *named = "window { padding: 8pt; gap: 6pt; }\n"
+        "button { width: 100pt; height: 20pt; skin: base; &:hover { skin: hot; } &:disabled { skin: off; } }\n"
+        "progress { width: 100pt; height: 12pt; skin: base; fill-skin: hot; }";
+    CHECK(milotic_load_css(ctx, named, 0, &diag) == MILOTIC_OK, "named nested CSS");
+    CHECK(milotic_load_uiml(ctx, "<window><button id=\"b\"/><progress id=\"p\" fraction=\"0.5\"/></window>", 0, &diag) == MILOTIC_OK,
+          "named theme tree");
+    milotic_tick(ctx, 200, 180, 4000000ULL);
+    int button = milotic_find(ctx, "b", 0);
+    CHECK(milotic_get_node_rect(ctx, button, &r), "named button rect");
+    int bi = (r.y + r.h/2)*200 + r.x + 10;
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[bi] == 0xFF303030u, "normal named skin");
+    milotic_pointer_move(ctx, r.x + 10, r.y + r.h/2);
+    milotic_tick(ctx, 200, 180, 5000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[bi] == 0xFF20D040u, "hover named skin");
+    CHECK(milotic_get_node_rect(ctx, milotic_find(ctx, "p", 0), &r), "named progress rect");
+    row = fb + (r.y + r.h/2)*200 + r.x;
+    CHECK(row[10] == 0xFF20D040u && row[80] == 0xFF303030u, "named progress fill");
+    uint32_t reference[200*180];
+    memcpy(reference, fb, sizeof reference);
+    CHECK(milotic_set_named_skins(ctx, next, 3, duplicate, 2, &diag) == MILOTIC_ERR_DUPLICATE_SKIN && diag.byte_off == 1,
+          "duplicate at second map entry");
+    CHECK(milotic_set_named_skins(ctx, next, 3, reordered, 2, &diag) == MILOTIC_ERR_UNKNOWN_SKIN && diag.line == 2 &&
+          diag.byte_off == (uint32_t)(strstr(named, "off;") - named), "missing disabled frame points at CSS");
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && !memcmp(reference, fb, sizeof reference), "failed remap keeps old theme");
+    CHECK(milotic_set_named_skins(ctx, next, 3, reordered, 3, &diag) == MILOTIC_OK, "remap without CSS changes");
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && !memcmp(reference, fb, sizeof reference), "reorder preserves pixels");
+    CHECK(milotic_append_css(ctx, "button {\n skin: missing; }", 0, &diag) == MILOTIC_ERR_UNKNOWN_SKIN &&
+          diag.line == 2 && diag.column == 8, "unknown name points at token");
+    CHECK(milotic_set_disabled(ctx, button, 1) == MILOTIC_OK, "disable named button");
+    milotic_tick(ctx, 200, 180, 6000000ULL);
+    CHECK(milotic_paint(ctx, fb, 200, 180, 200) && fb[bi] == 0xFF2040FFu, "disabled frame after remap");
     free(fb);
     free(arena);
     report_suite("C13. Skinned <progress-bar> (#1) & SkinFrame Circle/Radius Clip + UV Wrap Scroll (#4)");
