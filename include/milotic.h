@@ -586,6 +586,11 @@ MILOTIC_ABI void     milotic_set_node_stripes(milotic_ctx_t *ctx, int32_t node_i
 MILOTIC_ABI uint32_t milotic_set_node_pos(milotic_ctx_t *ctx, int32_t node_id, int32_t x_pt, int32_t y_pt);
 MILOTIC_ABI uint32_t milotic_set_node_size(milotic_ctx_t *ctx, int32_t node_id, int32_t w_pt, int32_t h_pt);
 MILOTIC_ABI uint32_t milotic_raise_node(milotic_ctx_t *ctx, int32_t node_id);
+/* Checked setters return 1 on success, 0 for invalid node/context or arena exhaustion.
+ * Both effects share 28 bytes per decorated node from string_arena_cap. Clear
+ * with zero permille and NULL badge to release it. Badges retain up to 15 bytes. */
+MILOTIC_ABI uint32_t milotic_try_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
+MILOTIC_ABI uint32_t milotic_try_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI void     milotic_set_node_sweep(milotic_ctx_t *ctx, int32_t node_id, uint32_t permille, uint32_t mode, uint32_t tint_argb);
 MILOTIC_ABI void     milotic_set_node_badge(milotic_ctx_t *ctx, int32_t node_id, const char *utf8, size_t len);
 MILOTIC_ABI uint32_t milotic_load_fonts_glyf(milotic_ctx_t *ctx, const void *data, size_t len);

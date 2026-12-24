@@ -462,6 +462,18 @@ region text
         return 0
     end
 
+    export function milotic_try_set_node_sweep(ctx: *MiloticCtx, node_id: i32, permille: u32, mode: u32, tint_argb: u32): u32
+        if (ctx as u64) == 0 then return 0 end
+        if types.set_node_sweep(&ctx.tree, node_id, permille, mode, tint_argb) then return 1 end
+        return 0
+    end
+
+    export function milotic_try_set_node_badge(ctx: *MiloticCtx, node_id: i32, ptr: *const u8, len: u64): u32
+        if (ctx as u64) == 0 then return 0 end
+        if types.set_node_badge(&ctx.tree, node_id, ptr, resolve_len_or_cstr(ptr, len)) then return 1 end
+        return 0
+    end
+
     export function milotic_set_node_sweep(ctx: *MiloticCtx, node_id: i32, permille: u32, mode: u32, tint_argb: u32)
         if (ctx as u64) == 0 then return end
         types.set_node_sweep(&ctx.tree, node_id, permille, mode, tint_argb)

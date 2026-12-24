@@ -58,6 +58,8 @@ After loading UIML, use `ui_state_get("count")` and check `ui_state_set("count",
 
 Register `ui.computed("total", "price qty", calculate)` and `ui.watch("total", changed)` (Lua colon syntax). Check registration and pump results. Callbacks take no arguments; read dependencies with `ui_state_get`. A computation returns its result; a watcher performs side effects. Set inputs before pumping. Native hosts use `milotic_observe`, `milotic_begin_reaction` and `milotic_end_reaction`; see `tests/c_api_test.c`.
 
+Use `milotic_try_set_node_sweep` and `milotic_try_set_node_badge` for overlays. Check for zero (invalid target or insufficient arena space). Budget 28 bytes per decorated node plus up to three alignment bytes per document in `string_arena_cap`. Clear both effects to reclaim the slot.
+
 ## Embed and verify
 
 1. Use `include/milotic_<runtime>.h` for the selected package. Allocate the reported footprint, check initialization, and obtain its UI with `milotic_<runtime>_ui`. Do not initialize a second tree. Load helper scripts before UIML if the application uses multiple evaluations. After UIML load, register native handlers before evaluating the entry script. Nonempty eval and pump check `on-*` names automatically. On `ERR_HANDLER` (`-4`), read `last_output`, supply the missing callable global and pump again; do not replay side effects.

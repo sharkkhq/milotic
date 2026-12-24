@@ -50,6 +50,8 @@ alias milotic_set_node_stripes    = capi.milotic_set_node_stripes
 alias milotic_set_node_pos        = capi.milotic_set_node_pos
 alias milotic_set_node_size       = capi.milotic_set_node_size
 alias milotic_raise_node          = capi.milotic_raise_node
+alias milotic_try_set_node_sweep  = capi.milotic_try_set_node_sweep
+alias milotic_try_set_node_badge  = capi.milotic_try_set_node_badge
 alias milotic_set_node_sweep      = capi.milotic_set_node_sweep
 alias milotic_set_node_badge      = capi.milotic_set_node_badge
 alias milotic_load_fonts_glyf     = capi.milotic_load_fonts_glyf
@@ -154,6 +156,8 @@ export milotic_set_node_stripes, function
 export milotic_set_node_pos, function
 export milotic_set_node_size, function
 export milotic_raise_node, function
+export milotic_try_set_node_sweep, function
+export milotic_try_set_node_badge, function
 export milotic_set_node_sweep, function
 export milotic_set_node_badge, function
 export milotic_load_fonts_glyf, function

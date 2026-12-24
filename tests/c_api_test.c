@@ -2852,6 +2852,8 @@ static void test_radial_sweep_backend_parity(void) {
     report_suite("C24. SWEEP_RADIAL CPU/GPU Parity (Coalesced Spans, Opacity, Clip, Fractional Scale & Vertical Mode)");
 }
 
+#include "decorations.h"
+
 int main(int argc, char **argv) {
     size_t flen = 0, ilen = 0;
     unsigned char *fonts = (argc > 1) ? read_file_opt(argv[1], &flen) : NULL;
@@ -2872,6 +2874,7 @@ int main(int argc, char **argv) {
     test_skinned_progress_clip_and_uv_scroll();
     test_overlay_floating_windows_and_sweeps();
     test_radial_sweep_backend_parity();
+    test_decorations();
     test_semantic_tag_shorthand_aliases();
     test_typed_inputs();
     test_semantic_containers();

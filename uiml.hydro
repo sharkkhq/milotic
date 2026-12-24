@@ -903,6 +903,7 @@ region text
         tree.chooser.visible = 0
         tree.stripe_count = 0
         tree.sweep_count = 0
+        tree.str_cap = tree.str_budget
         tree.undo_head = 0
         tree.undo_count = 0
         tree.clip_span.off = 0

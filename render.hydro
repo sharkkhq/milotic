@@ -1770,18 +1770,8 @@ region text
     end
 
     // Paint optional icon cooldown/duration sweep overlay & bottom-right stack badge (#9)
-    function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, node_id: i32, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
-        if (n.widget_flags & types.WFLAG_HAS_SWEEP) == 0 or tree.sweep_count == 0 then return end
-        local idx: i32 = -1
-        local cnt: u32 = tree.sweep_count
-        for i in 0 ..< cnt do
-            if tree.sweeps[i as u64].node_id == node_id then
-                idx = i as i32
-                break
-            end
-        end
-        if idx < 0 then return end
-        local sp: *const types.SweepSpec = &tree.sweeps[idx as u64]
+    function paint_node_sweep(tree: *const types.Tree, ctx: *const types.PaintContext, n: *const types.Node, sc: u32, xf: *const types.PaintXform)
+        local sp: *const types.SweepSpec = (tree.sweep_end - (n.sweep_slot as u64) * (sizeof(types.SweepSpec) as u64)) as *const types.SweepSpec
         local px: i32 = n.box_px.x + xf.dx_px
         local py: i32 = n.box_px.y + xf.dy_px
         local pw: i32 = n.box_px.w
@@ -6232,7 +6222,7 @@ region text
                         end
                         paint_widget_content(tree, ctx, cur, sc, &cur_xf)
                         if (n.widget_flags & types.WFLAG_HAS_SWEEP) ~= 0 then
-                            paint_node_sweep(tree, ctx, cur, n, sc, &cur_xf)
+                            paint_node_sweep(tree, ctx, n, sc, &cur_xf)
                         end
                         paint_focus_ring(tree, ctx, n, sc, &cur_xf)
                     end
